@@ -172,7 +172,9 @@ Các cài đặt của tài khoản nằm đầu tiên, mỗi cài đặt có m�
 - **Ưu tiên cho công việc thủy thủ đoàn** khiến thủy thủ đoàn dùng tài khoản này trước.
   Khi tài khoản này còn 10% hoặc ít hơn và một tài khoản khác của thủy thủ đoàn với cùng nhà cung cấp còn nhiều hơn, công việc mới của thủy thủ đoàn dùng tài khoản kia, và Hoạt động báo một lần.
   Một dấu ✱ đánh dấu tài khoản đó.
-- **Đang tạm dừng** dừng mọi công việc trên tài khoản này trong lúc công tắc của nó bật.
+- **Đang tạm dừng** không giao việc mới cho tài khoản này trong lúc công tắc của nó bật.
+  Thủy thủ đang làm việc trên tài khoản này dừng ở điểm an toàn kế tiếp và làm tiếp khi bạn tắt công tắc.
+  Thuyền phó của bạn trả lời nốt câu đang trả lời và không bắt đầu câu nào khác trên tài khoản này.
 - **Dùng cho** đặt những dự án nào được dùng tài khoản này: **Tất cả dự án**, mặc định, hoặc **Dự án đã chọn**, được đánh dấu trong một danh sách mở ra dưới hàng.
   Một tài khoản bị giới hạn cho biết số dự án, chẳng hạn **2 dự án**.
   Tìm theo tên hoặc mã của dự án, hoặc dùng **Chọn tất cả đang hiện**.
@@ -263,6 +265,7 @@ Nếu lần kiểm tra lại cho thấy không có gì thay đổi, thẻ cũng 
 Một số nhà cung cấp có thể tiếp tục trả lời bằng tín dụng bạn thiết lập với họ.
 Với tài khoản Claude, Codex hoặc OpenCode Go, menu có **Tiếp tục dùng tín dụng**.
 Khi đó thủy thủ đoàn chỉ dùng tín dụng sau khi đã dùng hết mọi hạn mức có sẵn trong gói.
+Khi mục này tắt, thủy thủ trên tài khoản đã hết hạn mức dừng ở điểm an toàn kế tiếp thay vì dùng tín dụng.
 Infinitary không bao giờ mua tín dụng hay đặt giới hạn cho tín dụng; việc đó do trang của chính nhà cung cấp đảm nhận.
 OpenCode Go dùng số dư OpenCode của bạn, khi **Use balance** đang bật trên opencode.ai.
 OpenCode không cho biết nó có đang bật hay không, nên Infinitary biết qua câu trả lời: nếu đang tắt, hoặc số dư hay ngân sách của bạn đã hết, OpenCode từ chối và thủy thủ đoàn ngừng dùng tài khoản đó cho đến khi hạn mức đặt lại.

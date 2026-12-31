@@ -26,6 +26,7 @@ import {
   queuePartsRefusal,
   queueStartedBacklogRefusal,
   queueStartedRefusal,
+  reopenedPlanSaid,
   startedOnActivity,
   UNQUEUED_ACTIVITY_SAID,
 } from "@shared/taskQueue";
@@ -368,6 +369,8 @@ export class TaskStarts {
       crashHeld?: boolean;
       /** What the first mate's start rested on, which its line names. */
       basis?: BacklogStart;
+      /** It is a plan the captain saved: its card comes back and nothing builds. */
+      savedPlan?: boolean;
     },
   ): boolean {
     const run = this.writer.write((): boolean => {
@@ -379,17 +382,20 @@ export class TaskStarts {
       const basis = input.actor !== "captain" ? input.basis : undefined;
       // A crash-held turn stays held (docs/inbox.md), so its line says so,
       // beside the basis a first mate's start rested on.
-      const line = basis
-        ? startedOnActivity(basis, input.crashHeld)
-        : saidLine(
-            input.crashHeld
-              ? said(
-                  actor === "captain"
-                    ? "taskRecordLeftBacklogHeldYou"
-                    : "taskRecordLeftBacklogHeldFirstmate",
-                )
-              : leftBacklogActivitySaid(actor),
-          );
+      const line =
+        input.savedPlan && !input.crashHeld
+          ? saidLine(reopenedPlanSaid(actor))
+          : basis
+            ? startedOnActivity(basis, input.crashHeld)
+            : saidLine(
+                input.crashHeld
+                  ? said(
+                      actor === "captain"
+                        ? "taskRecordLeftBacklogHeldYou"
+                        : "taskRecordLeftBacklogHeldFirstmate",
+                    )
+                  : leftBacklogActivitySaid(actor),
+              );
       this.writer.addEvent({
         taskId: id,
         at,

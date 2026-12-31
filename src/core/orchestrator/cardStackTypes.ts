@@ -53,6 +53,8 @@ export type CardServiceHost = {
   cardStore: CardStore;
   /** Reads the card search off this thread; absent, `cardStore` reads it here. */
   cardSlices?: CardSliceRead | undefined;
+  /** A reply saved the task's plan to the backlog; its crewmate's own turn is left to end. */
+  planSaved?(taskId: string): void;
   /** A card placed, revised or gone on a task: the ladder's captain gate follows. */
   syncCaptainGate(taskId: string, now: number): void;
   /** An answer task closes on its card's resolution (Task B), unless something on it still asks (`CardService.holdingAnswer`). */
@@ -99,9 +101,10 @@ export type CardServiceHost = {
   /**
    * What keeps a reworked merge card in its close-out wait (INF-6241,
    * `reworkHold`), or undefined when it returns as every card does. Read
-   * from typed facts, never the card's words.
+   * from typed facts, never the card's words. `waitedAt` is the last
+   * verdict's own.
    */
-  reworkHold?(card: Card): ReworkVerdict | undefined;
+  reworkHold?(card: Card, waitedAt?: number): ReworkVerdict | undefined;
   /**
    * Whether a card the Critique or Advise press sent away still waits for its
    * critique or advice (`secondReadHolds` in `critiqueHold.ts`); `closeOut` says its

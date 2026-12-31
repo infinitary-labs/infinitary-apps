@@ -49,6 +49,7 @@ import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
 import { automationHandlers } from "./dispatcher/automationHandlers";
+import { batchNameFiles, saveWithBatchName } from "./dispatcher/batchNameSave";
 import { browserHandlers, NO_TASK_BROWSERS } from "./dispatcher/browserHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import {
@@ -611,8 +612,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return await saveFollowingFolder(services, repoId, changes, () =>
-          configureWithAccount(services, before, repoId, changes),
+        return await saveWithBatchName(services, repoId, changes, (rest) =>
+          saveFollowingFolder(services, repoId, rest, () =>
+            configureWithAccount(services, before, repoId, rest),
+          ),
         );
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
@@ -623,6 +626,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         throw caught;
       }
     },
+
+    "inf:repos:batch-name-files": (repoId, name) => batchNameFiles(services, repoId, name),
 
     "inf:repos:apply-file-settings": async (repoId, commit) => {
       await services.projectFiles.applySettings(repoId, commit);

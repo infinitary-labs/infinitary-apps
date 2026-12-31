@@ -160,7 +160,7 @@ With other keys, search commands for **Move a cursor in the card** (or **Select 
 On a decision card, use `{` and `}` with Vim or Tmux (or **Next question** and **Previous question** with other keys) to step between questions and onto the footer buttons past the last one; Space picks an option, Enter picks a radio choice and moves to the next question, `1` to `9` pick an option by number, and `i` or Enter opens a text field to type with Escape returning to the cursor.
 From the cursor, press Shift with an arrow (or `v` with Vim or Tmux) to select words, grow the selection with the move keys (`o` swaps its ends under Vim or Tmux), and press Enter to write a note, `y` to copy, or `V` (Shift+V) under Vim or Tmux to point at the whole part.
 Escape leaves selection back to the cursor and a second Escape hides the cursor; after you queue a note, the cursor returns to the end of those words.
-A strip at the bottom of the window lists the active keys for each mode.
+A strip at the bottom of the window lists the active keys for each mode; on a laptop-sized window it stands just above the message box instead, so it never covers what you type.
 
 Each note waits in the thread, marked **Not sent**, with **Edit** and **Remove**.
 **Point at** turns off after each note, so press it again for the next part.
@@ -168,6 +168,7 @@ With two notes waiting, **Chat** reads **Send 2 notes**, and sends them together
 The card's author reads each note with the part it points at, and with where it sits in words: the option or line holding the words you picked, the question or heading above them, and on an automation's card the task whose row they sit in.
 So a note on a word the card says many times still reaches the one question you meant.
 Your first mate passes a note only to the task or item that place names; when the place could mean several, it asks you in the card's thread which one you meant before it passes the note on.
+It can look a note up again later, with where you wrote it, including one you sent with a card's button.
 
 ### Pointing at a picture
 
@@ -199,6 +200,14 @@ To bring a card back, click its task in Tasks.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
 You can name the card in your own words, even a closed one, which comes back read-only; when your words fit more than one card, it asks which you mean.
 A card shown inside an automation's card moves with that card.
+
+## Reading a long card
+
+A card grows to the room your window has, and a laptop-sized window gives it nearly everything between the top bar and the message box.
+Scroll a longer card to read on: its title goes up with its words, so more of them fit.
+Once the title is out of sight, its name stands in the card's top line; press the name to go back to the top.
+The buttons and the field for your words stay in place.
+On a merge card too long for the window, the facts by the buttons take one line, with the change's name cut short; point at the name, or move to it with Tab, to read it whole.
 
 ## Maximizing a card
 
@@ -426,9 +435,10 @@ Your terminal shows the command again and runs it only when you press Return; cl
 How it ended comes back to the card's thread with the end of its output, and a step that is done when its command succeeds completes on its own.
 When the step names your first mate’s Mac or Linux computer, you can also choose **Run over SSH** in a window on another computer.
 Check the computer, account and command, enter the administrator password if needed, then choose **Run command**.
-Only sudo receives that password, not the command or your first mate.
+Only that computer’s sign-in and sudo receive that password, not the command or your first mate.
 The card learns whether the command succeeded, not its output.
-You need an SSH key that signs you in from this computer, and Remote Login on the Mac or an SSH server on Linux.
+That computer needs Remote Login on a Mac, or an SSH server on Linux.
+Infinitary signs in with an SSH key that computer already accepts, and with the password you typed when it accepts none; from a Windows PC you need the key.
 On a Windows target, on your phone or without SSH, use **Copy** and run the command yourself.
 If you ran the command yourself, choose **I ran it myself** on the card, in any window or on your phone, and the step completes on your word.
 When a crewmate needs such a step before anything is approved, such as a disk report only an administrator can run, the step's own card comes up at once, and the crewmate's card says it is up now.

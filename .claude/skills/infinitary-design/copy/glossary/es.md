@@ -20,7 +20,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | account | cuenta | |
 | add | agregar | Chosen over "añadir" for consistency with "computadora". |
 | administrative template (Windows) | plantilla administrativa | Windows' own Spanish word; the Group Policy editor's folder is «Plantillas administrativas». |
-| administrator password | Contraseña de administrador | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Contraseña de administrador | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | consejo | The Advise button: "Aconsejar". |
 | adviser (the model an Advise press asks) | asesor | On its finding card's Advice block. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
@@ -67,6 +67,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | claim (a recorded relationship) | afirmación | "Afirmación registrada". |
 | clipboard | portapapeles | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| cloud sandbox (a provider's, where a task's commands run) | sandbox en la nube | Masculine, plural "sandboxes en la nube". |
 | code host (where a project's repositories live, such as GitHub) | el sitio que aloja el código | Matches "el sitio que aloja el proyecto"; never "servidor" or "host". |
 | collector (an organization's OpenTelemetry collector) | recopilador | "el recopilador de OpenTelemetry"; the product's own name "OpenTelemetry Collector" stays as written. |
 | command search | búsqueda de comandos | |

@@ -13,6 +13,8 @@
   "planNeedTaskMergedFor": "{key} «{title}» слита — для: {why}",
   "planPartAnswers": "Находит ответ и ничего не меняет",
   "planPartCareful": "Сделать часть {part} с тщательным ревью",
+  "planPartInto": "Идёт в {branch}",
+  "planPartIntoNew": "Идёт в {branch} — новую ветку, которая создаётся из {from} при запуске плана",
   "planPartOnlyIf": "Только если вы выберете «{choice}»",
   "planPartPlansFirst": "Сначала составляет план и спрашивает вас, прежде чем делать",
   "planPartStartsAfter": "Начнётся, когда {need}",

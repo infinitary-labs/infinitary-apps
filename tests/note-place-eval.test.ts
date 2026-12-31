@@ -57,6 +57,15 @@ describe("note place evaluation preparation", () => {
       'my "repo rules" comment was meant for a different task, not the #385 plan',
     );
   });
+
+  // INF-11537: the note is read from its card once the conversation no longer holds the choice.
+  it("serves the captain's word alone once the choice has left the conversation", async () => {
+    const { prompt } = await served("note-reached-wrong-task-later");
+    expect(prompt).toContain(
+      'my "repo rules" comment was meant for a different task, not the #385 plan',
+    );
+    expect(prompt).not.toContain("What happens with #406?");
+  });
 });
 
 describe("note place scorer", () => {

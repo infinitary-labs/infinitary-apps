@@ -167,6 +167,7 @@ async function start(): Promise<void> {
   let linkBack = 0;
   let welcomes = 0;
   let controlOff = false;
+  let behind = false;
   const thisMac = () =>
     browserThisMac({
       browserId,
@@ -178,6 +179,7 @@ async function start(): Promise<void> {
       heardAt,
       caughtUp,
       linkBack,
+      behind,
       signIn: pages.waiting(),
     });
   const blocked = (url: string) => void showBlockedPage(url);
@@ -235,6 +237,10 @@ async function start(): Promise<void> {
       watches.again();
       presence.connected();
       notifications.connected();
+    },
+    onBehind: (now) => {
+      behind = now;
+      push("inf:devices:this-mac", thisMac());
     },
     onDropped: () => calls.dropped(),
     onEnding: (ending) => {

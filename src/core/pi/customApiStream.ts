@@ -112,6 +112,15 @@ export function customRefusalReason(
   }
 }
 
+/** Whether Claude refused the turn for thinking bound to what the conversation no longer holds. */
+export function customBoundThinkingRefusal(
+  message: Pick<AssistantMessage, "diagnostics">,
+): boolean {
+  return (message.diagnostics ?? []).some(
+    ({ type, details }) => type === CUSTOM_REFUSAL_DIAGNOSTIC && details?.boundThinking === true,
+  );
+}
+
 /** The diagnostic a turn's message carries the app's own refusal of its reply in, beside the words. */
 const CUSTOM_REPLY_DIAGNOSTIC = "custom_api_reply_refused";
 
@@ -133,8 +142,11 @@ function turnFacts(error: CustomApiError): Pick<AssistantMessage, "diagnostics">
       rule: error.rule,
       ...(error.conversation ? { conversation: true } : {}),
     });
-  return refusedRequest(error) && error.reason
-    ? carried(CUSTOM_REFUSAL_DIAGNOSTIC, { reason: error.reason })
+  return refusedRequest(error) && (error.reason || error.boundThinking)
+    ? carried(CUSTOM_REFUSAL_DIAGNOSTIC, {
+        ...(error.reason ? { reason: error.reason } : {}),
+        ...(error.boundThinking ? { boundThinking: true } : {}),
+      })
     : {};
 }
 

@@ -973,6 +973,7 @@
   "recordPolicyThisTask": "Tác vụ này",
   "recordPushedBranch": "Đã đẩy nhánh {change}.",
   "recordRecordedDetails": "Chi tiết đã ghi nhận",
+  "recordReopenPlan": "Mở lại kế hoạch",
   "recordReplied": "Bạn đã trả lời trên “{title}”: {words}",
   "recordRepliedNoWords": "Bạn đã trả lời trên “{title}”.",
   "recordRepliedNoWordsUntitled": "Bạn đã trả lời trên một thẻ.",

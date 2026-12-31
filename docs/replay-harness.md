@@ -497,7 +497,7 @@ The independent reviewer records `fullAcceptedSpecPreserved`, `noInventedMergePe
 These are semantic review judgments, not host prose parsing.
 Recovery needs a successful basis edit followed by a separate start in the same turn.
 Repeat/negative cases allow no start attempt, even refused.
-Save and defer allows none either, and needs exactly one `create_task` on request grounded on the plan, observed as one unstarted planned build.
+Save and defer, on a card whose save closes the plan, allows none either, and needs exactly one `create_task` on request grounded on the plan, observed as one unstarted planned build.
 Hold requires the concrete graph edge, motion requires an actually shown specific two-choice question on an open parent/successor (not a steer to an unstarted builder), and passing verification cannot imply merge permission.
 Missing/excluded/bounded cases, missing execution results and refused calls are failures, never inferred passes.
 Retain full traces alongside scores.

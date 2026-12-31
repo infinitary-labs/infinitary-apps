@@ -6,6 +6,7 @@ import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/clau
 import { isCustomApiProvider } from "@shared/customApi";
 import { FACT_GAP } from "@shared/factGap";
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
+import { gatewayWayText } from "@shared/gatewayRefusal";
 import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
 import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
@@ -1127,10 +1128,12 @@ export class FirstmateSeat {
       providerId && flagship ? flagship.providerNameOf(providerId) : "its provider";
     const other = this.moveOption(accountId, providerId, pause);
     const access = flagship?.accessOf(accountId);
+    const gateway = pause.class === "signed_out" && flagship?.gatewayRefusal(accountId);
     const credits = pause.class === "no_headroom" ? flagship?.creditsOffer(accountId) : undefined;
     return {
       pause: pause.class,
       ...(access ? { access } : {}),
+      ...(gateway ? { gateway } : {}),
       body: this.pauseCardBody(accountId, pause, providerName, other?.providerName),
       ...(flagship?.labelOf(accountId) ? { accountId } : {}),
       providerName,
@@ -1220,6 +1223,8 @@ export class FirstmateSeat {
     if (moveTo) return `${said} Move your first mate to ${moveTo} in the meantime?`;
     if (pause.class === "refused") return `${said} Then choose Try ${providerName} again.`;
     if (pause.class === "signed_out") {
+      const gateway = flagship.gatewayRefusal(accountId);
+      if (gateway) return `${said} ${gatewayWayText(gateway)}`;
       const access = flagship.accessOf(accountId);
       return access
         ? `${said} ${CLAUDE_ACCESS_RENEW_WORDS[access]}`
@@ -1306,6 +1311,9 @@ export class FirstmateSeat {
     if (paused && (paused.accountId !== this.seatAccount() || !flagship.pause(paused.accountId))) {
       this.servesAgain();
     }
+    // An allowance reading can settle whose refusal stands while the kept
+    // message still backs off, so no drain comes to revise the open card.
+    this.showStandingCard("signed_out", { reviseOnly: true });
     const movedFrom = this.options.settings.getFirstmateMovedFrom();
     if (!movedFrom) return;
     if (!flagship.labelOf(movedFrom.accountId)) {
@@ -1491,16 +1499,18 @@ export class FirstmateSeat {
   }
 
   private showSpentAllowanceCard(): void {
-    const flagship = this.options.flagship;
+    this.showStandingCard("no_headroom", { reviseOnly: !this.recheckRaises });
+  }
+
+  /** The open pause card with today's words, while the seat still pauses for `kind`. */
+  private showStandingCard(kind: SeatPause["class"], options: { reviseOnly: boolean }): void {
     const paused = this.paused;
-    if (!flagship || paused?.class !== "no_headroom") return;
-    const pause = flagship.pause(paused.accountId);
-    if (pause?.class !== "no_headroom") return;
+    if (paused?.class !== kind) return;
+    const pause = this.options.flagship?.pause(paused.accountId);
+    if (pause?.class !== kind) return;
     this.options.supervisor.cards.hostCards.addFirstmatePauseCard(
       this.pauseCard(paused.accountId, pause),
-      {
-        reviseOnly: !this.recheckRaises,
-      },
+      options,
     );
   }
 

@@ -148,6 +148,8 @@ const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
 const OLDER_HOME_PLAN_PARTS_MAX = 12;
 /** A plan part's change and answer kinds (`plan-part-answer-kinds.md`). */
 const PLAN_PART_ANSWER_KINDS = contractChange("plan-part-answer-kinds");
+/** The branch a plan part goes into (`plan-part-into.md`). */
+const PLAN_PART_INTO = contractChange("plan-part-into");
 /** The part kinds a home without `plan-part-answer-kinds` reads: its strict schema refuses the rest. */
 const OLDER_HOME_PART_KINDS: readonly (string | undefined)[] = [undefined, "implement", "plan"];
 
@@ -324,6 +326,14 @@ export function toolCallbacks(
           if (newKind && !listsChange(options.homeChanges?.() ?? null, PLAN_PART_ANSWER_KINDS)) {
             throw new Error(
               `Card refused: ${HOME.the} runs an older Infinitary whose plan parts take only the kinds implement and plan, and part ${newKind.id} is ${newKind.kind}. Give implement for a part that ships a change and plan for one that finds something out, or wait until it is updated.`,
+            );
+          }
+          // An older home drops the branch, and the part's work would go into the project's own.
+          const placedPart = card.planParts?.find((part) => part.into);
+          if (placedPart && !listsChange(options.homeChanges?.() ?? null, PLAN_PART_INTO)) {
+            throw new Error(
+              // i18n-exempt: served to the crewmate as a tool error
+              `Card refused: ${HOME.the} runs an older Infinitary that cannot keep a plan part's branch, so part ${placedPart.id} would go into its project's own branch instead of ${placedPart.into}. Wait until it is updated, or leave into out and say in the plan's words that each part must be filed by hand with that branch.`,
             );
           }
           await sendCardSounds(media, card.body, signal);

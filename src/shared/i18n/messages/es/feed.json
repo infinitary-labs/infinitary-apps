@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "El trabajo de la tripulación en {account} espera mientras la cuenta está en pausa.",
+  "feedAccountSpentCrewWaits": "El trabajo de la tripulación en {account} espera a que se restablezca su asignación.",
   "feedAddListingMoved": "No se pudo agregar «{title}»: la versión que mostraba su tarjeta ya no aparece en Comunidad.",
   "feedAddListingUnread": "No se pudo agregar «{title}»: no se pudo leer la lista de Comunidad. Vuelve a pedirlo.",
   "feedAddListingWithdrawn": "No se pudo agregar «{title}»: se retiró de Comunidad.",
@@ -210,6 +212,8 @@
   "feedFirstmateStepFiled": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión",
   "feedFirstmateStepFiledWhy": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión: {why}",
   "feedFirstmateWaitedOnCommand": "tu primer oficial lo reintentará por su cuenta: el comando de la app {command} no respondió a tiempo",
+  "feedGatewayRefusedOrganization": "la dirección de tu organización para Claude rechazó la solicitud, o Anthropic rechazó tu inicio de sesión a través de ella: «{words}» - pide a tu organización la clave propia de la dirección si la necesita y pulsa Volver a intentar",
+  "feedGatewayRefusedOwn": "la dirección de tu configuración de Claude Code rechazó la solicitud, o Anthropic rechazó tu inicio de sesión a través de ella: «{words}» - añade la clave propia de la dirección si la necesita y pulsa Volver a intentar",
   "feedGuidanceKeepsPlace": "Tu fusión de «{task}» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.",
   "feedHandedToFirstmate": "Entregada a tu primer oficial, que la hace con sus propias herramientas",
   "feedLineKeptByDirection": "Sigue aquí en la cola de ejecuciones pesadas, como dice tu directriz: {direction}",
@@ -241,6 +245,7 @@
   "feedMicrophoneStopped": "Infinitary detuvo {program}: intentó usar el micrófono",
   "feedMicrophoneStoppedAny": "Infinitary detuvo un programa: intentó usar el micrófono",
   "feedModelCreditsRanOut": "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca",
+  "feedModelSpentCrewWaits": "El trabajo de la tripulación en {account} que necesita {model} espera a que se restablezca esa asignación.",
   "feedMoved": "Pasó a un modelo más potente: continúa como {key}",
   "feedMovedOnTier": "Pasó a un modelo más potente: {tier}; continúa como {key}",
   "feedNoChecksEnded": "Proyecto {name}: vuelve a exigir comprobaciones: {check} se ejecutó en {change}.",

@@ -39,7 +39,7 @@ import type { ShellCalls } from "../session/shellCalls";
 import { budgetCustomCompaction } from "./compactionBudget";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import type { PersistentState } from "./crewPersistent";
-import { withoutCompactedThinking } from "./customCompactedThinking";
+import { withoutStaleThinking } from "./customCompactedThinking";
 import { customPictureContext } from "./customPictureContext";
 import {
   cutShortTurn,
@@ -207,7 +207,7 @@ export class PiRollingSession implements ModelSession {
           await convert.call(
             agent,
             isCustomApiProvider(session.model?.provider ?? "")
-              ? withoutCompactedThinking(
+              ? withoutStaleThinking(
                   pictures(messages),
                   session.model,
                   session.thinkingLevel,

@@ -270,7 +270,12 @@ async function settled(
   }
 }
 
-function commitOf(repoDir: string, tree: string, parents: readonly string[]): Promise<string> {
+/** A commit of `tree` that no branch names, with the same id each time it is made of the same parts. */
+export function commitOf(
+  repoDir: string,
+  tree: string,
+  parents: readonly string[],
+): Promise<string> {
   // i18n-exempt: the message of a commit no branch names, never shown to a person
   return git(
     repoDir,

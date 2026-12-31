@@ -973,6 +973,7 @@
   "recordPolicyThisTask": "このタスク",
   "recordPushedBranch": "ブランチ {change} をプッシュしました。",
   "recordRecordedDetails": "記録された詳細",
+  "recordReopenPlan": "計画を再び開く",
   "recordReplied": "「{title}」で返信しました：{words}",
   "recordRepliedNoWords": "「{title}」で返信しました。",
   "recordRepliedNoWordsUntitled": "カードで返信しました。",

@@ -172,7 +172,9 @@ Its settings come first, each with a switch that shows whether it is on; picking
 - **Prefer for crew work** makes your crew use this account first.
   When it has 10% or less left and another of your crew's accounts with that provider has more, new crew work uses the other one, and Activity says so once.
   A ✱ marks it.
-- **Paused** stops all work on this account while its switch is on.
+- **Paused** keeps new work off this account while its switch is on.
+  A crewmate already working on it stops at its next safe point and goes on once you turn the switch off.
+  Your first mate finishes the answer it is giving, and starts no other on it.
 - **Use on** sets which projects may use this account: **All projects**, the default, or **Selected projects**, ticked in a list that opens under the row.
   A limited account shows how many, such as **2 projects**.
   Search by a project's name or key, or use **Select all shown**.
@@ -263,6 +265,7 @@ If a recheck finds nothing changed, the card also offers to try your provider ag
 Some providers can keep answering on credits you set up with them.
 For a Claude, Codex or OpenCode Go account, the menu holds **Keep going on credits**.
 Your crew then spends credits only after every included allowance.
+While it is off, a crewmate on an account whose allowance is used up stops at its next safe point instead of spending credits.
 Infinitary never buys credits or sets their limit; the provider's own site does.
 OpenCode Go spends your OpenCode balance, once **Use balance** is on at opencode.ai.
 OpenCode does not say whether it is on, so Infinitary finds out from its answer: if it is off, or your balance or budget is used up, OpenCode refuses and your crew stops using that account until its allowance resets.

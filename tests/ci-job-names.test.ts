@@ -177,6 +177,19 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       needs: { "submitted-version": { ...pass, outputs: { version: "1.0.0" } } },
     },
   },
+  // The hourly check on an Android build on its way out (android-soak.yml, docs/android/soak-check.md).
+  ...(
+    [
+      ["Hourly", "schedule"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "android-soak.yml",
+    trigger,
+    scenario: {
+      github: { event_name, repository: releaseConfig.repository, ref: "refs/heads/main" },
+    },
+  })),
   // The App Store step's read-only preflight (app-store-preflight.yml, docs/ios.md "The preflight").
   {
     file: "app-store-preflight.yml",
@@ -312,7 +325,7 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     scenario: { github: { event_name: "workflow_dispatch" }, inputs: { parts: "play-listing" } },
   },
   // The Android app's Play release (android-release.yml, docs/android.md "Releases on Google Play"): an upload, whose
-  // call of android.yml runs every journey part, and a move.
+  // call of android.yml runs every journey part, a move, and the store listing.
   {
     file: "android-release.yml",
     trigger: "Requested Play upload",
@@ -360,6 +373,15 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       github: { event_name: "workflow_dispatch" },
       inputs: { version: "0.1.0", move: "closed", build: "3" },
       needs: { resolve: { result: "success", outputs: { mode: "closed" } } },
+    },
+  },
+  {
+    file: "android-release.yml",
+    trigger: "Requested Play listing",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { version: "", move: "none", listing_run: "51195514596" },
+      needs: { resolve: { result: "success", outputs: { mode: "listing" } } },
     },
   },
   {

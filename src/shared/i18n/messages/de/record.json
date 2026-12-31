@@ -1012,6 +1012,7 @@
   "recordPolicyThisTask": "Diese Aufgabe",
   "recordPushedBranch": "Branch {change} gepusht.",
   "recordRecordedDetails": "Erfasste Details",
+  "recordReopenPlan": "Plan wieder öffnen",
   "recordReplied": "Du hast unter „{title}“ geantwortet: {words}",
   "recordRepliedNoWords": "Du hast unter „{title}“ geantwortet.",
   "recordRepliedNoWordsUntitled": "Du hast unter einer Karte geantwortet.",

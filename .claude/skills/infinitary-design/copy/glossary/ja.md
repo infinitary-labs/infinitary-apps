@@ -19,7 +19,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | account | アカウント | Standard. |
 | address (of a computer) | アドレス | A computer's SSH address, and a browser page's address. |
 | administrative template (Windows) | 管理用テンプレート | Windows's own Japanese name in the Group Policy editor. |
-| administrator password | 管理者パスワード | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | 管理者パスワード | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | 助言 | The Advise button: "助言". |
 | adviser (the model an Advise press asks) | 助言役 | On its finding card's Advice block. |
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
@@ -67,6 +67,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | CI's queue (where a check run waits) | CI のキュー | As the app says it: 「CI のキューで待機中」. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
+| cloud sandbox (a provider's, where a task's commands run) | クラウドサンドボックス | サンドボックス alone once it is clear. |
 | code host (where a project's repositories live, such as GitHub) | コードのホスト | Matches プロジェクトのホスト. |
 | collector (an organization's OpenTelemetry collector) | コレクター | Long-vowel mark; "OpenTelemetry Collector" stays as written when it names the product. |
 | command (run in Terminal) | コマンド | Run in 「ターミナル」, macOS's own Japanese name for Terminal. |

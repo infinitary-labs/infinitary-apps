@@ -11,6 +11,7 @@ import { currentCheckStatus } from "@shared/checkSnapshot";
 import { type Said, saidPart } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { Batches, type BatchesOptions } from "../batches/batches";
+import type { BatchNames } from "../batches/batchNames";
 import { headHere } from "../batches/combine";
 import { isBatchBranch } from "../batches/leftovers";
 import { unread } from "../batches/stackReplay";
@@ -68,6 +69,8 @@ export async function settleBatchMembers(
  * once, with its changes' earlier send-backs. The first pass after a start reconciles every open batch from the host.
  */
 export function createOwnBatches(owners: {
+  /** The project's batch branch name while another waits or leaves; absent, the one it has. */
+  names?: Pick<BatchNames, "forBatch" | "merged">;
   repos: BatchesOptions["repos"];
   forgeFor: BatchesOptions["forgeFor"];
   ticker: Pick<Ticker, "now" | "register">;
@@ -190,6 +193,12 @@ export function createOwnBatches(owners: {
     repos: owners.repos,
     forgeFor,
     now: owners.ticker.now,
+    ...(owners.names
+      ? {
+          batchName: owners.names.forBatch.bind(owners.names),
+          batchMerged: owners.names.merged.bind(owners.names),
+        }
+      : {}),
     request: currentRequest,
     // A pass asks the merge question for every approved change, and each answer reads the
     // project, whose row holds the whole batch, and its standing directions: one projection

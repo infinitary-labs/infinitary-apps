@@ -19,7 +19,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | address (a server's) | 位址 | Taiwan's word for a network address, as in 伺服器位址. |
 | address (of a computer) | 位址 | A computer's SSH address; a browser page's address is 網址. |
 | administrative template (Windows) | 系統管理範本 | Microsoft's own Taiwan name, as Group Policy's「系統管理範本」node shows it. |
-| administrator password | 管理員密碼 | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | 管理員密碼 | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | 意見 | The Advise button: "徵求意見". |
 | adviser (the model an Advise press asks) | 顧問 | On its finding card's Advice block. |
 | agent plugins | 代理程式外掛 | Only the plugins turned on in the person's coding agent; a panel stays 面板, never 外掛. |
@@ -69,6 +69,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | CI's queue (where a check run waits) | CI 佇列 | As the app says it: 「在 CI 佇列中等待」. |
 | clipboard | 剪貼簿 | Where Copy value puts a secret's value. |
 | clone | 複製 | Microsoft Taiwan's word for git clone (複製存放庫); 克隆 reads as mainland. |
+| cloud sandbox (a provider's, where a task's commands run) | 雲端沙盒 | 沙盒 alone once it is clear; never 沙箱. |
 | code host (where a project's repositories live, such as GitHub) | 程式碼主機 | Matches 專案的主機; 程式碼 is Taiwan's word for code. |
 | collector (an organization's OpenTelemetry collector) | 收集器 | OpenTelemetry Collector stays in English as the product's name. |
 | command (run in Terminal) | 指令 | The one-time command run in「終端機」, macOS's own Taiwan name for Terminal. |

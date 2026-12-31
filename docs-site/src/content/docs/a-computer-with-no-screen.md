@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 Once you connect, you can also find this command in **Settings → Devices** if the computer still needs permission to start before you log in.
-Choose **Run over SSH** to run it from your window with your own SSH key.
+Choose **Run over SSH** to run it from your window, signed in with an SSH key or that account’s password.
 
 To check that Infinitary runs, use `infinitary status`.
 

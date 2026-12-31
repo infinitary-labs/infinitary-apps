@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 连接后，如果电脑仍需获得在登录前启动的权限，你也能在 **设置 → 设备** 中找到这条命令。
-选择 **通过 SSH 运行**，即可在窗口中使用自己的 SSH 密钥运行命令。
+选择 **通过 SSH 运行**，即可在窗口中使用 SSH 密钥或该账户的密码登录并运行命令。
 
 要检查 Infinitary 是否在运行，请使用 `infinitary status`。
 

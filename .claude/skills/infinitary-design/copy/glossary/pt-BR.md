@@ -18,7 +18,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | About (the phone's Settings row) | Sobre | Under This phone; holds the app's version and the privacy policy. |
 | account | conta | |
 | administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |
-| administrator password | Senha de administrador | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Senha de administrador | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | conselho | The Advise button: "Aconselhar". |
 | adviser (the model an Advise press asks) | conselheiro | On its finding card's Advice block. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
@@ -64,6 +64,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| cloud sandbox (a provider's, where a task's commands run) | sandbox na nuvem | Masculine, plural "sandboxes na nuvem". |
 | code host (where a project's repositories live, such as GitHub) | host de código | Masculine; matches "o host do projeto". |
 | collector (an organization's OpenTelemetry collector) | coletor | "coletor OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | busca de comandos | |

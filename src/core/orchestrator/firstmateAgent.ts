@@ -1034,6 +1034,7 @@ export class FirstmateAgent {
       pause.class,
       providerName,
       flagship.accessOf(paused.accountId) !== undefined,
+      pause.class === "signed_out" ? flagship.gatewayRefusal(paused.accountId) : undefined,
     );
     this.keepReplyLine([askId], { text, eligibility: "queued" });
     this.options.broadcastEvent({ type: "firstmate_note", text });

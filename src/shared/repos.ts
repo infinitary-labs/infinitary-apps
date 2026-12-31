@@ -1,18 +1,20 @@
 import { z } from "zod";
 import { BATCH_BRANCH_NAME_MAX } from "./batchBranchName";
 import { batchAsksSchema, batchRecordSchema } from "./batches";
+import { batchBranchRulesSchema, batchNamesSchema } from "./batchNames";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
 import { costLimitSchema } from "./costLimit";
 import { decisionCardsSchema } from "./decisionCards";
-import { HERE, PLACE_SAID } from "./deviceNames";
+import { HERE, hereWords, PLACE_SAID } from "./deviceNames";
 import { type ForgeKind, hasChangeRequests } from "./forge";
 import { changeRequestHost, serverFactsAt } from "./forgeKinds";
+import * as m from "./i18n/messages.generated";
 import { englishOf, type Said, type SaidPart, said } from "./i18n/said";
 import { placementRequirementsSchema } from "./placement";
 import { repoFileSettingsSchema } from "./projectFiles";
 import { rigorSchema } from "./rigor";
-import { runsInSchema } from "./runsIn";
+import { CLOUD, runsInSchema } from "./runsIn";
 import { goesIntoOwnBranch, type WorkingBranchProject, workingBranchSchema } from "./workingBranch";
 
 /**
@@ -419,6 +421,12 @@ export const repoPolicyPatchSchema = z
      */
     batchBranch: batchBranchSchema.nullable().optional(),
     /**
+     * How `batchBranch` is saved while the project's files name the one in use (docs/forge.md,
+     * "A new name waits for the checks"): a crew task adds it to the rules first, or the next
+     * batch takes it now. Absent, the home refuses the name where files do.
+     */
+    batchBranchRules: batchBranchRulesSchema.optional(),
+    /**
      * Settings → Projects' Disclose AI assistance (docs/forge.md, "Disclosing AI
      * assistance"): the line that opens what the crew posts to an
      * outside contributor, an empty string to post none, or null for the
@@ -452,7 +460,12 @@ export const repoPolicyPatchSchema = z
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     // i18n-exempt: a tool answer served to the first mate
     message:
-      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch (with batchBranchRules), contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+  })
+  .refine((patch) => patch.batchBranchRules === undefined || patch.batchBranch !== undefined, {
+    // i18n-exempt: a tool answer served to the first mate
+    message:
+      "pass batchBranch beside batchBranchRules, which says how that name is saved; to go on with a name that waits, pass that name again",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -625,6 +638,11 @@ export const repoViewSchema = z.object({
    */
   batchBranch: batchBranchSchema.optional(),
   /**
+   * The name that waits until the project's check files hold it, and the names whose rules are
+   * still to come out (docs/forge.md, "A new name waits for the checks"); absent for neither.
+   */
+  batchNames: batchNamesSchema.optional(),
+  /**
    * The project's own line opening what the crew posts to an outside
    * contributor, or an empty string for none (docs/forge.md, "Disclosing AI
    * assistance"); absent, the default line.
@@ -665,14 +683,20 @@ export function ownsBatches(delivery: RepoDelivery, repo: Pick<RepoView, "host">
   return delivery === "queue-pr" && hostTakesBatches(repo.host);
 }
 
+/** Why nothing but the first mate's computer runs a task whose commands run in a cloud sandbox. */
+export const cloudRunsHereFacts = () => ({ here: hereWords().this });
+export const cloudRunsOnlyHere = (): string => m.settingsRunsOnCloudHere(cloudRunsHereFacts());
+
 /**
  * Why a project's tasks can run only on this Mac, or null when its Runs on
- * may name another computer: the personal workspace builds in place here.
+ * may name another computer: the personal workspace builds in place here,
+ * and a cloud sandbox is reached from here alone, where its account's key is kept.
  * A project with no origin runs elsewhere too, its history sent there from
  * this Mac (docs/helper.md, "Its working copies").
  */
-export function runsHereOnly(repo: Pick<RepoView, "kind">): string | null {
+export function runsHereOnly(repo: Pick<RepoView, "kind" | "runsIn">): string | null {
   if (repo.kind === "personal") return `The personal workspace stays on ${HERE.this}.`;
+  if (repo.runsIn === CLOUD) return cloudRunsOnlyHere();
   return null;
 }
 

@@ -611,7 +611,7 @@ export function ownAllowance(
           write: (accountId, wait) => vault.setQuotaWait(accountId, wait),
         },
         onAccepted: (accountId, windows, plan) => {
-          vault.noteAccepted(accountId);
+          vault.noteAccepted(accountId, "reading");
           // A plan other than the last reading's can change what the account
           // is offered: its list is read now.
           if (plans.changed(accountId, plan)) void store.readAccount(accountId);
@@ -621,6 +621,7 @@ export function ownAllowance(
           // More usage credits than when a credits-only model was refused: it serves again.
           vault.modelHolds.noteCreditsLeft(accountId, room.creditsLeft);
         },
+        onRejected: (accountId) => vault.noteRejected(accountId),
         now,
       });
     },

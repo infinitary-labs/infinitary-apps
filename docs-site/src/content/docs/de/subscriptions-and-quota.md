@@ -172,7 +172,9 @@ Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an i
 - **Für Crew-Arbeit bevorzugen** lässt deine Crew zuerst dieses Konto nutzen.
   Hat es noch 10 % oder weniger und ein anderes Crew-Konto bei diesem Anbieter mehr, nutzt neue Crew-Arbeit das andere, und die Aktivität sagt das einmal.
   Ein ✱ markiert es.
-- **Pausiert** hält alle Arbeit auf diesem Konto an, solange sein Schalter an ist.
+- **Pausiert** hält neue Arbeit von diesem Konto fern, solange sein Schalter an ist.
+  Ein Crewmitglied, das schon darauf arbeitet, hält am nächsten sicheren Punkt an und macht weiter, sobald du den Schalter ausschaltest.
+  Dein erster Offizier beendet die Antwort, die er gerade gibt, und beginnt darauf keine weitere.
 - **Verwenden für** legt fest, welche Projekte dieses Konto nutzen dürfen: **Alle Projekte**, die Voreinstellung, oder **Ausgewählte Projekte**, die du in einer Liste unter der Zeile ankreuzt.
   Ein eingeschränktes Konto zeigt, wie viele es sind, etwa **2 Projekte**.
   Suche nach dem Namen oder Schlüssel eines Projekts, oder nimm **Alle angezeigten auswählen**.
@@ -263,6 +265,7 @@ Findet die erneute Prüfung keine Änderung, bietet die Karte auch an, es bei de
 Manche Anbieter können weiter antworten, und zwar mit Guthaben, das du bei ihnen eingerichtet hast.
 Bei einem Claude-, Codex- oder OpenCode-Go-Konto enthält das Menü **Mit Guthaben weitermachen**.
 Deine Crew gibt Guthaben dann erst nach jedem enthaltenen Kontingent aus.
+Solange es aus ist, hält ein Crewmitglied auf einem Konto mit aufgebrauchtem Kontingent am nächsten sicheren Punkt an, statt Guthaben auszugeben.
 Infinitary kauft nie Guthaben und legt auch nie dessen Limit fest; das erledigt die Website des Anbieters.
 OpenCode Go nutzt dein OpenCode-Guthaben, sobald **Use balance** auf opencode.ai an ist.
 OpenCode teilt nicht mit, ob es an ist, also erfährt Infinitary es aus der Antwort: Ist es aus oder ist dein Guthaben oder Budget aufgebraucht, lehnt OpenCode ab, und deine Crew nutzt dieses Konto nicht mehr, bis sein Kontingent zurückgesetzt wird.

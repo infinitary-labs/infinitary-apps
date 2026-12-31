@@ -166,13 +166,27 @@ Deine Crew arbeitet nie direkt im Ordner deines Projekts.
 Jedes Crewmitglied arbeitet in seiner eigenen Arbeitskopie deines Projekts, auf seinem eigenen Branch.
 Deine Dateien bleiben unverändert, bis du eine Änderung zusammenführst.
 
-Auf der Seite des Projekts in **Einstellungen → Projekte** legt **Läuft in** fest, wo deine Crew ihre Befehle ausführt: **Arbeitskopie**, die Voreinstellung, oder ein lokaler Container mit **Docker**, **Podman** oder **Apple container**.
+Auf der Seite des Projekts in **Einstellungen → Projekte** legt **Läuft in** fest, wo deine Crew ihre Befehle ausführt: **Arbeitskopie**, die Voreinstellung, ein lokaler Container mit **Docker**, **Podman** oder **Apple container** oder eine **Cloud-Sandbox**.
 In einem Container erreichen Befehle das Netzwerk sowie die eigene Kopie und die Ordner der Aufgabe, nicht die anderen Dateien deines Computers.
 Installiere die Container-App selbst und lass sie auf jedem Computer laufen, der Aufgaben des Projekts ausführt, sonst starten diese Aufgaben nicht.
 Antigravity führt seine Befehle auf dem Computer selbst aus und übernimmt deshalb in einem solchen Projekt keine Aufgaben.
 Auf einem Mac mit Apple Chip bietet die Liste auch eine virtuelle Maschine mit Linux oder macOS auf **Tart** an, das du selbst installierst. Die mit macOS bringt Xcode mit.
 Die erste virtuelle Maschine eines Computers lädt ihr System, oft Dutzende Gigabyte, und macOS lässt auf einem Mac höchstens zwei virtuelle Maschinen mit macOS gleichzeitig laufen.
 Eine bereits gestartete Aufgabe bleibt, wo sie ist, wenn du das änderst.
+
+### Cloud-Sandboxes {#cloud-sandboxes}
+
+Eine Cloud-Sandbox führt die Befehle deiner Crew auf den Computern eines Anbieters aus, über dein eigenes Konto dort.
+Verbinde E2B, boat.dev oder Agent37 einmal in **Einstellungen → Integrationen**, und jedes deiner Projekte kann es nutzen (siehe [So verbindest du einen Anbieter](/de/integrations/#cloud-sandboxes)).
+
+Wenn du für ein Projekt **Cloud-Sandbox** wählst, nennt Infinitary die Anbieter, an die sein Code ginge und die dein Konto dort belasten, solange eine Sandbox läuft.
+Es sendet nichts dorthin, bevor du **Erlauben** drückst, und ein Anbieter, den du später verbindest, braucht seine eigene Zustimmung.
+Eine neue Aufgabe geht an den ersten dieser Anbieter in deiner Reihenfolge, dessen Schlüssel funktioniert und dessen Monatslimit noch Platz hat.
+Eine begonnene Aufgabe bleibt bei ihrem Anbieter.
+
+Der API-Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf dem Computer, auf dem dein erster Offizier lebt, deshalb führt dieser Computer diese Aufgaben aus.
+Er muss vorerst ein Mac oder ein Linux-Computer sein.
+Modelle, deren eigene Werkzeuge nur auf dem Computer funktionieren, wie die von Claude, übernehmen dort keine Aufgaben.
 
 ## Auf ein Projekt konzentrieren {#focus-on-one-project}
 
@@ -217,8 +231,9 @@ Leer lassen heißt, den Standardbranch des Projekts zu verwenden.
 Ein Name, der dort kein Branch ist, wird abgelehnt, und die Arbeit startet nicht von einem anderen Branch.
 Ein Pull Request, den du auf einen anderen Branch zielst, bleibt dort gezielt.
 Wenn du für ein einzelnes Stück Arbeit einen Branch nennst, startet diese Aufgabe von ihm, und ihre Änderung geht in ihn.
+Ein Plan, den du freigibst, kann für jeden Teil einen nennen: Die Plankarte zeigt ihn unter diesem Teil, und mit deiner Freigabe wird ein Branch angelegt, den der Plan als neu nennt.
 Diese Änderung öffnet ihren eigenen Pull Request und wird allein zusammengeführt, wenn du sie freigibst, auch wenn das Projekt in Stapeln zusammenführt.
-Die Details der Aufgabe und ihre Merge-Karte nennen diesen Branch.
+Die Details der Aufgabe nennen diesen Branch, und jede Merge-Karte nennt den Branch, in den ihre Änderung geht.
 **Wohin Änderungen gehen** bietet:
 
 - **Pull Requests**: Jede Änderung wird als Pull Request auf GitHub, GitLab oder Bitbucket angeboten.

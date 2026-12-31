@@ -45,8 +45,9 @@ import type { CrewCore } from "./crewCore";
 import type { LaneHold } from "./crewRuntime";
 import type { CrewmateRestart } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import type { CrewTurns } from "./crewTurns";
 import { premiumRetryPossible } from "./holds";
-import type { AccountServeability } from "./idleLadder";
+import type { AccountHoldFacts, AccountServeability, TaskAccount } from "./idleAccountHolds";
 import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
 import { crewJob } from "./jobWakes";
@@ -479,6 +480,8 @@ export class CrewFacts {
    * `SERVABLE_BOUND_MS` is not one: the sweep serves a due row within a
    * tick, so one left that long is a leftover nothing is serving, and
    * counting it would hide idle work for as long as it stays (INF-7116).
+   * In the backlog a turn takes only the rows a send let through (`admit`),
+   * so what waits there for a Start is not one either.
    */
   servesTurn(taskId: string, now: number): boolean {
     const fresh = this.core.options.inbox.deliverable(
@@ -486,7 +489,12 @@ export class CrewFacts {
       INBOX_ATTEMPT_MAX,
       now - SERVABLE_BOUND_MS,
     );
-    return this.served(taskId, fresh).length > 0;
+    if (fresh.length === 0) return false;
+    const through = this.inBacklog(taskId)
+      ? (this.sendBounds.get(taskId) ?? -1)
+      : Number.POSITIVE_INFINITY;
+    const goes = fresh.filter((row) => row.id <= through && !this.stopHolds(taskId, row.facts));
+    return this.served(taskId, goes).length > 0;
   }
 
   /** The rows of `rows` a turn would serve, or none when none may start or join one. */
@@ -632,8 +640,14 @@ export class CrewFacts {
     return record?.status === "active" && record.backlogSince != null;
   }
 
-  /** Whether a crew stop holds this message on the task's lane until a recorded start (#357). */
+  /**
+   * Whether a message waits on the task's lane until a recorded start: a
+   * review handoff a crew stop holds (#357), and the choice that saved a
+   * plan, which is no word to work on now.
+   */
   stopHolds(taskId: string, facts: WakeFacts | undefined): boolean {
+    if (facts?.kind === "card-choice")
+      return this.core.cards.putOffs.savedOn(taskId).some((card) => card.id === facts.card.id);
     return reviewHandoff(facts) && this.crewStopped(taskId);
   }
 
@@ -699,16 +713,17 @@ export class CrewFacts {
   }
 
   /**
-   * A task lane is held while a typed cut-off stands on its account (the
-   * cut-off contract, docs/inbox.md; `IdleLadder.cutOffHolds`, the one
-   * predicate the wakes read too): its rows are not attempted at all - no
-   * attempt spent, no backoff advanced, no session resumed - until the
-   * cut-off ends. A resumed task keeps its account even so
-   * (`reselectForResume`), so the record's account is read too. The idle
-   * ladder reads the hold as the task moving. A lane whose computer that
-   * runs work is out of reach, or back and not yet caught up, is held the
-   * same way (`outOfReach`), and so is a review's until that computer caught
-   * up with its builder too (`ReviewReads.awaitsBuilder`).
+   * A task lane is held while a typed cut-off stands on its account, or the
+   * account takes no turn by its own settings or reading (docs/inbox.md, "A
+   * lane on a withheld account"; `IdleLadder.cutOffHolds`, the one predicate
+   * the wakes read too): its rows are not attempted at all - no attempt
+   * spent, no backoff advanced, no session resumed - until that ends. A
+   * resumed task keeps its account even so (`reselectForResume`), so the
+   * record's account is read too. The idle ladder reads the hold as the task
+   * moving. A lane whose computer that runs work is out of reach, or back
+   * and not yet caught up, is held the same way (`outOfReach`), and so is a
+   * review's until that computer caught up with its builder too
+   * (`ReviewReads.awaitsBuilder`).
    */
   laneHeld(taskId: string): boolean {
     return this.laneHold(taskId) !== undefined;
@@ -764,7 +779,7 @@ export class CrewFacts {
             model: held.cutOff.model,
             ...(held.cutOff.limit !== undefined ? { limit: held.cutOff.limit } : {}),
           }
-        : { kind: "account" };
+        : { kind: "account", ...(held.cutOff.class === "paused" ? { paused: true as const } : {}) };
     // This computer's update, or the update of the computer the task runs on.
     if (this.core.updates.heldForUpdate(taskId)) return { kind: "update" };
     if (this.core.updates.waitsForUpdateThere(taskId)) return { kind: "update" };
@@ -777,15 +792,26 @@ export class CrewFacts {
     return undefined;
   }
 
-  /** The cut-off standing on the account the task's lane runs on (`IdleLadder.heldBy`). */
+  /**
+   * The task's account takes no turn on its model, by its own settings and
+   * reading alone: a refusal is left out, since it ends its own turn.
+   */
+  accountStopped(taskId: string): boolean {
+    return this.core.ladder.stoppedByAccount(this.laneAccount(taskId));
+  }
+
+  /** What holds the account the task's lane runs on (`IdleLadder.heldBy`). */
   private accountHeld(taskId: string) {
+    return this.core.ladder.heldBy(this.laneAccount(taskId));
+  }
+
+  private laneAccount(taskId: string): TaskAccount {
     const record = this.core.options.tasks.get(taskId);
-    const accountId = this.core.tasks.get(taskId)?.accountId ?? record?.accountId;
-    return this.core.ladder.heldBy({
+    return {
       id: taskId,
-      accountId: accountId ?? null,
+      accountId: this.core.tasks.get(taskId)?.accountId ?? record?.accountId ?? null,
       deviceId: record?.deviceId ?? null,
-    });
+    };
   }
 
   /**
@@ -1026,14 +1052,18 @@ export class CrewFacts {
           : inLanguage(SOURCE_LANGUAGE, () => startQueueWait(this.core.options.tasks, record));
       // A stop its crew declared (#357) names who, why and until, and what a start rests on.
       const stop = this.core.options.tasks.starts.crewStopOf(record);
-      const dependency = start?.blockers.length ? blockedText(start.blockers) : undefined;
+      const saved = this.core.cards.putOffs.savedOn(record.id).length > 0;
+      const dependency = !saved && start?.blockers.length ? blockedText(start.blockers) : undefined;
       // crew_status says how long; the first mate's context says since when (`times.gate`).
       const backlogWords = (how: string) =>
         stop
           ? // i18n-exempt: crew_status, served only to the first mate's model
             `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${how}: ${stop.why}; until ${stop.until}${dependency ? `; ${dependency}` : ""}`
-          : // i18n-exempt: crew_status, served only to the first mate's model
-            `started, in the backlog ${how}${dependency ? `; ${dependency}` : ""}`;
+          : saved
+            ? // i18n-exempt: crew_status, served only to the first mate's model
+              `a plan the captain saved, in the backlog ${how}: its start brings the plan's card back and builds nothing`
+            : // i18n-exempt: crew_status, served only to the first mate's model
+              `started, in the backlog ${how}${dependency ? `; ${dependency}` : ""}`;
       const backlogSince =
         record.status === "active" && record.backlogSince != null ? record.backlogSince : undefined;
       const backlog =
@@ -1355,6 +1385,7 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     cutOff: (account) => machines?.cutOffOf(account) ?? here?.cutOff(account),
     modelHeld: (account, model) =>
       machines?.modelHeldOf?.(account, model) ?? here?.modelHeld?.(account, model),
+    stop: (account, model) => machines?.stopOf?.(account, model) ?? here?.stop?.(account, model),
     providerName: (account) => {
       const place = machines?.accountPlace(account);
       return place
@@ -1363,6 +1394,20 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     },
     known: (account) => machines?.knows(account) ?? true,
     movesByItself: (taskId, account) => here?.movesByItself?.(taskId, account) ?? false,
+  };
+}
+
+/** What the idle ladder's account holds read of the crew (`AccountHoldFacts`), from the options and its turns. */
+export function accountHoldFacts(
+  options: CrewSupervisorOptions,
+  turns: () => Pick<CrewTurns, "spentMove" | "accountStops">,
+): Pick<AccountHoldFacts, "serveability" | "spentMove" | "accountHeld" | "stopHeldTurns"> {
+  const serveability = serveabilityOf(options);
+  return {
+    ...(serveability ? { serveability } : {}),
+    ...(options.router ? { spentMove: (taskId) => turns().spentMove(taskId) } : {}),
+    ...(options.accountHeld ? { accountHeld: options.accountHeld } : {}),
+    stopHeldTurns: () => turns().accountStops.check(),
   };
 }
 

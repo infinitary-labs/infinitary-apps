@@ -647,7 +647,9 @@ jobs:
     # to the PC's Linux places, leaving GitHub's Linux machines to the
     # batch's checks (docs/public-ci.md, "The project's own Linux jobs").
     # Only this project's own batch branches reach this file.
-    runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').watch || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    # Merge batch #3739 takes GitHub's machine: the PC was away, and a watch
+    # that never starts keeps the batch's checks pending.
+    runs-on: ${{ (github.event.pull_request.number == 3739 && 'ubuntu-24.04') || fromJSON(vars.LINUX_QUEUES || '{}').watch || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     continue-on-error: true
     outputs:
       stop: ${{ steps.watch.outputs.stop }}

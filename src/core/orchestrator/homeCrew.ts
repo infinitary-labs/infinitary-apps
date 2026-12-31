@@ -44,6 +44,7 @@ import { captainWords } from "../policy/actionGateService";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
 import { timeZoneFact } from "../prompts/timeZone";
+import { crewAccountStop } from "../quota/accountStops";
 import type { HomeQuota } from "../quota/homeQuota";
 import type { QuotaService } from "../quota/quotaService";
 import type { RecordReader } from "../recordReads/recordReader";
@@ -78,6 +79,7 @@ import { resolveCommitName, sessionCommitName } from "../workspace/commitName";
 import type { ProjectContributions } from "../workspace/projectContributions";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
+import { sayAccountHeld } from "./accountHeldNews";
 import type { CardDrafts, EndedDrafts } from "./cardDrafts";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
@@ -188,7 +190,10 @@ export function startHomeCrew({
   later,
   theirStories,
   boardTasks,
+  onSpentAt,
 }: {
+  /** An account's spent allowance holds crew work: its run-out card (`startHomeCredits`). */
+  onSpentAt: (piProviders: string[], deviceId?: string, accountId?: string) => void;
   /** The board's rows as its panels read them, waiting for a board not built yet. */
   boardTasks: () => Promise<readonly BatchHoldRow[]>;
   theirStories: NonNullable<CrewSupervisorOptions["theirStories"]>;
@@ -349,6 +354,7 @@ export function startHomeCrew({
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
+    hostDefaultBranch: (repo) => forgeFor(repo).defaultBranch(),
     theirStories,
     projectReading: (computerId, origin, account) =>
       automaticPlacement.projectReading(computerId, origin, account),
@@ -482,6 +488,12 @@ export function startHomeCrew({
       ...selectorsAttachment(selectors),
       // An account a computer that runs work holds is named by its key there.
       accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
+      gatewayRefusal: (providerId) =>
+        vault
+          .list(providerId)
+          .filter((account) => account.enabled)
+          .map((account) => vault.cutOff(account.id)?.gateway)
+          .find((refusal) => refusal !== undefined),
       allowsTask: (accountId, taskId) =>
         limits.allows(accountId, selectors.at(null).projectOf(taskId)),
       activateOneActive: (toAccountKey, fromAccountKey) =>
@@ -528,11 +540,14 @@ export function startHomeCrew({
         return seat !== null && accountKeyOn(null, seat) === key;
       },
     },
-    // Crew delivery reads that fact: a lane is held while a cut-off stands
-    // on its account, and the Firstmate hears the cut-off and its end.
+    // Crew delivery reads these facts: a lane is held while a cut-off stands
+    // on its account, or its settings or reading stop it, and the Firstmate
+    // hears the hold and its end.
     serveability: {
       cutOff: (accountId) => vault.cutOff(accountId),
       modelHeld: (accountId, model) => vault.modelHolds.held(accountId, model),
+      stop: (accountId, model) =>
+        crewAccountStop(vault.get(accountId), quota.latest(), ticker.now(), model),
       providerName: (accountId) => {
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";
@@ -540,6 +555,12 @@ export function startHomeCrew({
       // An account a computer that runs work holds is named by its key there.
       movesByItself: (taskId, accountId) => runOutTarget(taskId, accountId) !== undefined,
     },
+    accountHeld: sayAccountHeld({
+      accountsOf: (deviceId) => later.port().at(deviceId).signIns.now()?.accounts,
+      onSpentAt,
+      modelName: (model) => router.modelLabel(model),
+      say: (fact) => broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
+    }),
     costLimits: {
       store: costLimitStore,
       appLimit: () => settings.getTaskCostLimit(),

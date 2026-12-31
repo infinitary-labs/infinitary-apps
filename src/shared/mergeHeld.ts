@@ -52,6 +52,15 @@ export function mergeActionsOf(card: Pick<Card, "actions"> & { body?: string }):
 }
 
 /**
+ * A Merge of the task's own change, offered or taken off while the card is
+ * behind (INF-4031); a merge of a pull request the task reviews is not one.
+ */
+export function ownMerge(card: Pick<Card, "actions"> & { body?: string }): boolean {
+  const merges = mergeActionsOf(card);
+  return merges.length > 0 && merges.every((action) => !mergeEffectOf(action)?.review);
+}
+
+/**
  * An authored body without the host's held mark (INF-4031): only the host
  * writes the line, so a body an agent sends never carries one.
  */

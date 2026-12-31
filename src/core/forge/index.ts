@@ -70,6 +70,7 @@ export type {
   ForgeChecks,
   ForgeComment,
   ForgeFailure,
+  ForgeJob,
   ForgeLocation,
   ForgeOverall,
   ForgeProject,

@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 連接後，如果電腦仍需取得在登入前啟動的權限，你也能在 **設定 → 裝置** 中找到這個指令。
-選擇 **透過 SSH 執行**，即可在視窗中使用自己的 SSH 金鑰執行指令。
+選擇 **透過 SSH 執行**，即可在視窗中使用 SSH 金鑰或該帳號的密碼登入並執行指令。
 
 想確認 Infinitary 正在執行，請使用 `infinitary status`。
 

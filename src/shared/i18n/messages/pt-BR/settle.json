@@ -143,6 +143,7 @@
   "settleHoldOfferChecking": "o app ainda está verificando se esta mesclagem precisa da sua resposta - tente de novo em breve",
   "settleHoldOpenQuestion": "uma pergunta sobre ela espera sua resposta - responda ou mescle você mesmo",
   "settleHoldOperationTask": "ela entrega uma operação, não código, então não há nada para mesclar",
+  "settleHoldOtherBase": "a solicitação de pull dela vai para {base}, não para {into}, a branch definida para o trabalho dela",
   "settleHoldOtherChange": "a alteração dela não é a que você aprovou",
   "settleHoldOtherPull": "a solicitação de pull dela não é a que você aprovou",
   "settleHoldPersonalDiscard": "ela trabalha direto no seu espaço pessoal, então não há nada para descartar",

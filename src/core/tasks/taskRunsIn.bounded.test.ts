@@ -6,6 +6,7 @@
 import type { RunsIn } from "@shared/runsIn";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
@@ -33,7 +34,7 @@ function service() {
 }
 
 describe("where a started task runs its commands", () => {
-  it("is what its project said as it started, in every order of choices, starts and returns", () => {
+  it("is what its project said as it started, in every order of choices, starts and returns", async () => {
     const tasks = service();
     let tried = 0;
     for (const order of orders(LONGEST)) {
@@ -53,7 +54,8 @@ describe("where a started task runs its commands", () => {
         if (started)
           expect(tasks.placement.settleRunsIn(id, project), order.join(", ")).toBe(started.runsIn);
       }
+      await freeSpentMemory();
     }
     expect(tried).toBe(STEPS.length ** LONGEST);
-  });
+  }, 60_000);
 });

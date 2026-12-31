@@ -224,7 +224,9 @@ function OrganizationHooks({ rows }: { rows: readonly OrganizationHookRow[] }) {
             )}
           </div>
           {row.notRun ? <div style={QUIET}>{hookNotRunWords(row.notRun)}</div> : null}
-          {row.problem ? <div style={QUIET}>{organizationProblemWords(row.problem)}</div> : null}
+          {row.problem ? (
+            <div style={QUIET}>{organizationProblemWords(row.problemField ?? row.problem)}</div>
+          ) : null}
           {row.if !== undefined && !row.notRun ? (
             <div style={QUIET} data-hook-if="">
               {m.settingsHooksIfIgnored({ rule: row.if })}

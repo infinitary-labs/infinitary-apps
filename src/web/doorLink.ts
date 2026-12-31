@@ -6,6 +6,7 @@ import {
   browserChallengeSchema,
   browserProofText,
 } from "@shared/browsers";
+import { CARDS_DELTA_CHANNEL, HeldCards } from "@shared/cardChanges";
 import { ownChannel, SPELLINGS } from "@shared/codeNames";
 import {
   CONNECTION_CLOSE,
@@ -48,6 +49,8 @@ export type DoorLinkOptions = {
    */
   onPush: (channel: string, payload: unknown, replayed: boolean) => void;
   onContact: (contact: DoorContact, welcome: DoorWelcome | null) => void;
+  /** An answer went ahead of updates still on their way, or the last of those came, as `HomeLinkState.behind` says. */
+  onBehind: (behind: boolean) => void;
   /** A welcomed connection closed, before anything dials again or the link ends. */
   onDropped: () => void;
   onEnding: (ending: DoorEnding) => void;
@@ -108,7 +111,7 @@ class PartsReader {
       }
       return text;
     }
-    // A call's frame, which the home writes between the parts, starts with a line feed, as no part does.
+    // A call's frame or a click's answer, which the home writes between the parts, starts with a line feed, as no part does.
     if (text.startsWith("\n")) return text;
     this.parts.push(text);
     this.have += this.encoder.encode(text).length;
@@ -131,6 +134,11 @@ export class DoorLink {
   private cursor: ConnectionCursor | null = null;
   /** The newest push the latest welcome numbered: one at or before it is a replay. */
   private welcomedAt = 0;
+  /** The card list this connection's pushes add up to. */
+  private heldCards = new HeldCards();
+  /** The newest push an answer went ahead of, and whether the page still waits for it. */
+  private passed = 0;
+  private behind = false;
   private takesParts = false;
   private nextId = 1;
   private readonly waiting = new Map<number, Waiting>();
@@ -298,6 +306,13 @@ export class DoorLink {
     return true;
   }
 
+  private notePassed(): void {
+    const behind = this.cursor !== null && this.passed > this.cursor.seq;
+    if (behind === this.behind) return;
+    this.behind = behind;
+    this.options.onBehind(behind);
+  }
+
   private again(): void {
     if (this.ended) return;
     this.options.onContact(this.tries === 0 ? "reaching" : "lost", null);
@@ -331,10 +346,14 @@ export class DoorLink {
         this.everWelcomed = true;
         const epoch = String(frame.epoch);
         this.welcomedAt = Number(frame.seq);
+        this.heldCards = new HeldCards();
         // A replay goes on from this page's place, which moves with each replayed push, so a drop
         // partway through replays the rest (docs/connection.md, "Catching up").
-        if (frame.catchUp !== "replay" || this.cursor?.epoch !== epoch)
+        if (frame.catchUp !== "replay" || this.cursor?.epoch !== epoch) {
           this.cursor = { epoch, seq: this.welcomedAt };
+          this.passed = 0;
+        }
+        this.notePassed();
         const changes = [
           ...((frame.changes as string[] | undefined) ?? []),
           ...((frame.laterChanges as string[] | undefined) ?? []),
@@ -358,12 +377,27 @@ export class DoorLink {
           this.abandon(this.socket);
           return;
         }
+        let channel = ownChannel(String(frame.channel));
+        let payload = frame.payload;
+        if (channel === "inf:cards") this.heldCards.whole(Number(frame.seq), payload);
+        else if (channel === CARDS_DELTA_CHANNEL) {
+          channel = "inf:cards";
+          payload = this.heldCards.changed(Number(frame.seq), payload);
+          if (payload === null) {
+            // The place stays before it, so the replay brings the list whole.
+            if (this.socket) this.abandon(this.socket);
+            return;
+          }
+        }
         if (this.cursor && typeof frame.seq === "number")
           this.cursor = { ...this.cursor, seq: frame.seq };
-        const channel = ownChannel(String(frame.channel));
         const replayed = typeof frame.seq === "number" && frame.seq <= this.welcomedAt;
         if (VIEW_PUSHES.has(channel as never) || PAGE_PUSHES.has(channel as never))
-          this.options.onPush(channel, frame.payload, replayed);
+          this.options.onPush(channel, payload, replayed);
+        // A whole list a later one replaced: what an answer went ahead of comes in that one.
+        if (typeof frame.by === "number" && Number(frame.seq) <= this.passed)
+          this.passed = Math.max(this.passed, frame.by);
+        this.notePassed();
         return;
       }
       case "live": {
@@ -379,6 +413,10 @@ export class DoorLink {
         if (frame.ok === true) {
           // Said before the answer, as `HomeLink` does, so the window shows the change with it.
           if (frame.unconfirmed === true) this.options.onPush("inf:save:unconfirmed", {}, false);
+          if (typeof frame.after === "number") {
+            this.passed = Math.max(this.passed, frame.after);
+            this.notePassed();
+          }
           waiting.resolve(frame.value);
         } else waiting.reject(new Error(String(frame.error ?? "The first mate refused it.")));
         return;

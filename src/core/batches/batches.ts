@@ -144,7 +144,7 @@ import {
 import { type BatchUnmerged, unmergedWait } from "./unmerged";
 import { UnnamedBases } from "./unnamedBases";
 import { BATCH_WORDS } from "./words";
-import { batchItems, notStartedOn, withWorkflows, workflowsRan } from "./workflows";
+import { batchItems, batchRan, notStartedOn, withRan } from "./workflows";
 
 export { BATCH_WORDS, type BatchPassedRefusal, batchTitle, NO_DECLARED_FIX_REFUSAL };
 
@@ -308,6 +308,14 @@ export type BatchesOptions = TaskReads & {
   /** The credit each landed commit lost; injectable for a test. */
   creditLost?: typeof missingCredit;
   generated?: typeof generatedOnTop;
+  /**
+   * The name a new batch combined onto `base` takes (docs/forge.md, "A new name waits for the
+   * checks"): read before the batch is recorded, and answered in the turn that records it.
+   * Absent, the name the project has then.
+   */
+  batchName?: (repo: RepoView, base: string) => Promise<() => string>;
+  /** A batch merged, and whether its version was declared passed rather than read so. */
+  batchMerged?: (repoId: string, open: OpenBatch, declaredPassed: boolean) => void;
   /** The code that ends a new batch branch's name; injectable for a test. */
   branchCode?: () => string;
   /**
@@ -1032,9 +1040,9 @@ export class Batches {
     lap("leftovers");
   }
 
-  /** A new batch's branch, under the name the project has as it is formed. */
-  private newBranch(repo: RepoView): string {
-    const name = batchBranchName(this.options.repos.get(repo.id) ?? repo);
+  /** A new batch's branch, under `name` or the one the project has as it is formed. */
+  private newBranch(repo: RepoView, name?: string): string {
+    name ??= batchBranchName(this.options.repos.get(repo.id) ?? repo);
     return `${name}${this.options.branchCode?.() ?? randomBytes(4).toString("hex")}`;
   }
 
@@ -1287,9 +1295,9 @@ export class Batches {
     });
     // GitHub starts no workflow while the pull request conflicts, so one missing from such a
     // reading is still expected of the version combined next.
-    const finished = conflicts ? undefined : workflowsRan(checks, items);
-    const workflows = finished && withWorkflows(record, open.branch, finished);
-    if (workflows && workflows !== record) record = this.save(repo.id, workflows);
+    const finished = conflicts ? undefined : batchRan(checks, items);
+    const known = finished && withRan(record, open.branch, finished);
+    if (known && known !== record) record = this.save(repo.id, known);
     const summary = checkSnapshotSummary({
       headSha: open.head,
       items,
@@ -1509,8 +1517,11 @@ export class Batches {
       );
       if (stopped) return stopped;
     }
-    // An open batch keeps the branch it opened with; only a new one takes the project's present name.
-    const branch = record.open?.branch ?? this.newBranch(repo);
+    const { batchName } = this.options;
+    const nameOf =
+      record.open || !result.members.length || !batchName
+        ? undefined
+        : await turnRead(() => batchName(repo, result.base));
     // A push whose record was lost moved the branch: every combine, the automatic ones
     // and Try again or a send-back alike, goes over what the host holds.
     const expected = !result.members.length
@@ -1523,6 +1534,9 @@ export class Batches {
     // The project may have moved during any read above: nothing goes to a former address.
     if (!(await stackReady(this.options, repo, result.members)) || !this.stillAt(repo))
       return this.record(repo.id);
+    // An open batch keeps the branch it opened with; only a new one takes a name, decided in the
+    // turn that records it, after the last wait above, so a name kept or changed meanwhile stands.
+    const branch = record.open?.branch ?? this.newBranch(repo, nameOf?.());
     // The base this combine verified for a declared fix is kept before the push, which may
     // never come back: it joins the saved record alone, whose hold and version stay as they were.
     const { pushing: _earlier, ...based } = withBases(this.record(repo.id), result);

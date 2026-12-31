@@ -755,3 +755,65 @@ describe("batch-checks.yml stops at a failed code check", () => {
     }
   });
 });
+
+// The captain's "Skip them for this batch" for merge batch #3739, while the
+// clean Windows 11 machines were away: the skip is that batch's alone.
+describe("merge batch #3739's one-time skip", () => {
+  const pass = { result: "success" };
+  const built = {
+    ...pass,
+    outputs: {
+      rounds: "[1]",
+      round_count: "1",
+      checks: '["card-overlay-windows","installed-windows"]',
+    },
+  };
+  const batchOf = (number: number) => ({
+    ...github,
+    event_name: "pull_request",
+    event: { pull_request: { number } },
+  });
+  const freshWindows = [
+    "Install and run the Windows app (fresh Windows 11)",
+    "Show the card overlay over a game (fresh Windows 11)",
+  ];
+  const ownNames = (names: string[]) => names.map((name) => name.split(" · ").at(-1)!).sort();
+
+  it("leaves out only its two fresh Windows 11 checks, which every other batch and a release still run", () => {
+    const listed = (number: number) =>
+      runJobs(
+        "batch-checks.yml",
+        {
+          github: batchOf(number),
+          vars: placements[0],
+          inputs: { trigger: "Merge batch" },
+          needs: { "windows-paths": { ...pass, outputs: { windows: "true" } }, build: built },
+        },
+        true,
+      ).map((job) => job.name);
+    const next = listed(3740);
+    const skipped = listed(3739);
+    expect(ownNames(next.filter((name) => !skipped.includes(name)))).toEqual(freshWindows);
+    expect(skipped.filter((name) => !next.includes(name))).toEqual([]);
+
+    const release = runJobs(
+      "windows.yml",
+      {
+        github: { ...github, event_name: "workflow_dispatch", event: { inputs: {} } },
+        inputs: { trigger: "Alpha", queue: "release" },
+        needs: { build: built },
+      },
+      true,
+    ).map((job) => job.name);
+    expect(ownNames(release)).toEqual(expect.arrayContaining(freshWindows));
+  });
+
+  it("watches it from GitHub's machine, and every other batch from the watch's own queue", () => {
+    const watch = jobsOf("batch-checks.yml").watch as { "runs-on"?: string };
+    const vars = { LINUX_QUEUES: JSON.stringify({ watch: "shell-pc-linux" }) };
+    const runner = (number: number) =>
+      workflowValue(watch["runs-on"]!, { github: batchOf(number), vars });
+    expect(runner(3739)).toBe("ubuntu-24.04");
+    expect(runner(3740)).toBe("shell-pc-linux");
+  });
+});

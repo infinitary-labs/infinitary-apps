@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "{account} 已暂停，其上的船员工作正在等待。",
+  "feedAccountSpentCrewWaits": "{account} 上的船员工作正在等待其额度重置。",
   "feedAddListingMoved": "无法添加“{title}”：卡片上显示的版本已不在社区的列表中。",
   "feedAddListingUnread": "无法添加“{title}”：无法读取社区的列表。请再要求添加一次。",
   "feedAddListingWithdrawn": "无法添加“{title}”：它已从社区撤下。",
@@ -192,6 +194,8 @@
   "feedFirstmateStepFiled": "{change} 合并时，按其合并卡片所列，记为大副的任务",
   "feedFirstmateStepFiledWhy": "{change} 合并时，按其合并卡片所列，记为大副的任务：{why}",
   "feedFirstmateWaitedOnCommand": "你的大副会自动重试——应用的命令 {command} 没有及时响应",
+  "feedGatewayRefusedOrganization": "你组织的 Claude 地址拒绝了请求，或者 Anthropic 拒绝了经由它的登录：“{words}” - 如果该地址需要自己的密钥，请向你的组织索取，然后按“重试”",
+  "feedGatewayRefusedOwn": "你 Claude Code 设置中的地址拒绝了请求，或者 Anthropic 拒绝了经由它的登录：“{words}” - 如果该地址需要自己的密钥，请加上，然后按“重试”",
   "feedGuidanceKeepsPlace": "你对“{task}”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。",
   "feedHandedToFirstmate": "已交给大副，由大副用自己的工具完成",
   "feedLineKeptByDirection": "按你的指引，留在这里繁重运行的排队中：{direction}",
@@ -223,6 +227,7 @@
   "feedMicrophoneStopped": "Infinitary 已停止 {program}：它试图使用麦克风",
   "feedMicrophoneStoppedAny": "Infinitary 已停止一个程序：它试图使用麦克风",
   "feedModelCreditsRanOut": "这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续",
+  "feedModelSpentCrewWaits": "{account} 上需要 {model} 的船员工作正在等待该额度重置。",
   "feedMoved": "已换用更强的模型：由 {key} 继续",
   "feedMovedOnTier": "已换用更强的模型：{tier}；由 {key} 继续",
   "feedNoChecksEnded": "项目 {name}：重新要求拉取请求检查：{check} 在 {change} 上运行了。",

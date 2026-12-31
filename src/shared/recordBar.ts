@@ -12,6 +12,9 @@ export const RECORD_NEXT_LABELS: Readonly<Record<RecordBarNext, string>> = {
   get start() {
     return m.recordStart();
   },
+  get "reopen-plan"() {
+    return m.recordReopenPlan();
+  },
   get "try-again"() {
     return m.recordTryAgain();
   },
@@ -42,6 +45,25 @@ const START_ANYWAY_ASK: Readonly<Record<RoomStart["short"], (at: { computer: str
     memory: m.taskStartAnywayMemory,
     processor: m.taskStartAnywayProcessor,
   };
+
+/**
+ * What Start says on a plan the captain saved, in the process's language:
+ * the button, what it does, the board's ask before it and its line after, and
+ * why such a plan is not queued.
+ */
+export const REOPEN_PLAN_WORDS = {
+  get label() {
+    return m.recordReopenPlan();
+  },
+  get detail() {
+    return m.taskReopenPlanDetail();
+  },
+  ask: (key: string) => m.taskReopenPlanAsk({ key }),
+  done: (key: string) => m.taskReopenPlanDone({ key }),
+  get first() {
+    return m.taskReopenPlanFirst();
+  },
+};
 
 /** What Start now asks once on a task that waits for room: the computer it starts on, and what that computer is short of. */
 export function startAnywayAsk({ computer, short }: RoomStart): string {

@@ -13,6 +13,8 @@
   "planNeedTaskMergedFor": "{key} “{title}” được gộp, để {why}",
   "planPartAnswers": "Tìm câu trả lời và không thay đổi gì",
   "planPartCareful": "Xây dựng phần {part} kèm lượt rà soát cẩn thận",
+  "planPartInto": "Vào {branch}",
+  "planPartIntoNew": "Vào {branch}, một nhánh mới được tạo từ {from} khi kế hoạch bắt đầu",
   "planPartOnlyIf": "Chỉ khi bạn chọn “{choice}”",
   "planPartPlansFirst": "Lập kế hoạch trước và hỏi bạn trước khi xây dựng",
   "planPartStartsAfter": "Bắt đầu sau khi {need}",

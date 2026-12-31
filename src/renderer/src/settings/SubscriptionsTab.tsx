@@ -712,6 +712,12 @@ export function SubscriptionsTab() {
         rowAt(account.id, "pin"),
       );
     },
+    tryAgain: (account) =>
+      editAccount(
+        () => window.infinitary.accounts.tryAgain(account.id),
+        ACCOUNT_DRAWS.tryAgain(account.id),
+        rowAt(account.id, "try-again"),
+      ),
     keepGoing: (account) => {
       const on = !account.keepGoingOnCredits;
       return editAccount(

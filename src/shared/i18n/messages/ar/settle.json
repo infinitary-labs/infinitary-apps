@@ -167,6 +167,7 @@
   "settleHoldOfferChecking": "ما زال التطبيق يتحقق مما إذا كان هذا الدمج يحتاج إلى إجابتك - حاول مجددًا بعد قليل",
   "settleHoldOpenQuestion": "سؤال عنها ينتظر إجابتك - أجب عنه، أو ادمجها بنفسك",
   "settleHoldOperationTask": "نتيجتها عملية وليست شيفرة، فلا يوجد ما يُدمج",
+  "settleHoldOtherBase": "طلب السحب الخاص بها يذهب إلى {base}، لا إلى {into}، الفرع المحدد لعملها",
   "settleHoldOtherChange": "تغييرها ليس التغيير الذي وافقت عليه",
   "settleHoldOtherPull": "طلب السحب الخاص بها ليس الطلب الذي وافقت عليه",
   "settleHoldPersonalDiscard": "تعمل مباشرة في مساحة عملك الشخصية، فلا يوجد ما يُتجاهل",

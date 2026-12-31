@@ -172,7 +172,9 @@ Sus ajustes van primero, cada uno con un interruptor que muestra si está activa
 - **Preferir para el trabajo de la tripulación** hace que tu tripulación use primero esta cuenta.
   Cuando le queda un 10 % o menos y otra de las cuentas de tu tripulación con ese proveedor tiene más, el trabajo nuevo de la tripulación usa la otra, y Actividad lo dice una vez.
   Un ✱ la marca.
-- **En pausa** detiene todo el trabajo en esta cuenta mientras su interruptor está activado.
+- **En pausa** impide que esta cuenta reciba trabajo nuevo mientras su interruptor está activado.
+  Un tripulante que ya trabaja en ella se detiene en su siguiente punto seguro y sigue cuando desactivas el interruptor.
+  Tu primer oficial termina la respuesta que está dando y no empieza otra en ella.
 - **Usar en** fija qué proyectos pueden usar esta cuenta: **Todos los proyectos**, la opción predeterminada, o **Proyectos elegidos**, que marcas en una lista que se abre bajo la fila.
   Una cuenta limitada muestra cuántos son, por ejemplo **2 proyectos**.
   Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
@@ -263,6 +265,7 @@ Si la consulta no encuentra ningún cambio, la tarjeta también ofrece intentarl
 Algunos proveedores pueden seguir respondiendo con créditos que configuras con ellos.
 Para una cuenta de Claude, Codex u OpenCode Go, el menú tiene **Seguir con créditos**.
 Tu tripulación solo gasta créditos después de toda asignación incluida.
+Mientras está desactivado, un tripulante en una cuenta con la asignación agotada se detiene en su siguiente punto seguro en lugar de gastar créditos.
 Infinitary nunca compra créditos ni fija su límite; lo hace el propio sitio del proveedor.
 OpenCode Go gasta tu saldo de OpenCode, una vez que **Use balance** está activado en opencode.ai.
 OpenCode no indica si está activado, así que Infinitary lo averigua por su respuesta: si está desactivado, o tu saldo o presupuesto se ha agotado, OpenCode rechaza la solicitud y tu tripulación deja de usar esa cuenta hasta que se restablezca su asignación.

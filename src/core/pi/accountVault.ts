@@ -67,6 +67,7 @@ import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
 import { type CustomApiSecrets, startCustomApiKeys } from "./customApiKeys";
+import { newCutOff, settledCutOff, withCredits, withGateway } from "./cutOffChanges";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
@@ -161,7 +162,7 @@ export class AccountVault {
     changed: (id) => this.cutOffChanged(id),
     now: () => this.now(),
   });
-  /** Who hears a cut-off recorded or cleared (`onCutOffChange`). */
+  /** Who hears a cut-off recorded or cleared, or a pause (`onCutOffChange`). */
   private readonly cutOffListeners = new Set<(accountId: string) => void>();
   private readonly loginListeners = new Set<(accountId: string) => void>();
   private readonly readerListeners = new Set<(accountId: string) => void>();
@@ -301,6 +302,7 @@ export class AccountVault {
               since: cutOff.since,
               ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
               ...(cutOff.credits === true ? { credits: true as const } : {}),
+              ...(cutOff.gateway ? { gateway: cutOff.gateway } : {}),
             },
           }
         : {}),
@@ -697,37 +699,11 @@ export class AccountVault {
     // The same cut-off seen again is the fact that already stands; only a
     // spent allowance learns its reset and what its credits are.
     if (standing?.class === cutOff.class) {
-      const learned = {
-        ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
-        ...(cutOff.creditsState !== undefined ? { creditsState: cutOff.creditsState } : {}),
-      };
-      const next = { ...standing, ...learned };
-      if (
-        account.cutOff &&
-        (next.resetsAt !== standing.resetsAt || next.creditsState !== standing.creditsState)
-      ) {
-        account.cutOff = { ...account.cutOff, ...learned };
-        this.saveRegistry();
-      }
+      if (standing.gateway) this.setGatewayRefusal(account, cutOff.gateway);
+      else if (account.cutOff) this.keepCutOff(account, withCredits(account.cutOff, cutOff));
       return;
     }
-    // The stamp is left for the next read to adopt: the last one may predate
-    // a renewal, and a stale stamp would clear the fact on the next read.
-    account.cutOff = {
-      class: cutOff.class,
-      since: now,
-      ...(cutOff.class === "no_headroom" && cutOff.resetsAt !== undefined
-        ? { resetsAt: cutOff.resetsAt }
-        : {}),
-      ...(cutOff.class === "no_headroom" && seen?.leftPercent !== undefined
-        ? { leftPercent: seen.leftPercent }
-        : {}),
-      ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
-      ...(cutOff.class === "no_headroom" && cutOff.creditsState !== undefined
-        ? { creditsState: cutOff.creditsState }
-        : {}),
-      stamp: {},
-    };
+    account.cutOff = newCutOff(cutOff, seen, now);
     this.saveRegistry();
     this.reproject(accountId);
     this.cutOffChanged(accountId);
@@ -735,8 +711,8 @@ export class AccountVault {
   }
 
   /**
-   * Hear every cut-off recorded or cleared, on any account, once the fact
-   * is saved and after the caller's own work: crew delivery re-reads
+   * Hear every cut-off recorded or cleared, and every pause and its end,
+   * on any account, once the fact is saved and after the caller's own work: crew delivery re-reads
    * serveability at once rather than at the next tick. Returns the
    * unsubscription.
    */
@@ -855,14 +831,38 @@ export class AccountVault {
    * The provider accepted this account's login again: a good allowance
    * reading, or a turn that succeeded on it. A sign-out was waiting on a
    * rewrite a still-live login never makes, so this is what lets work resume.
-   * A refusal is not a credential problem and stays. Answers whether a
-   * sign-out stood.
+   * A refusal is not a credential problem and stays. A reading is asked of
+   * Anthropic itself, so it says nothing of the address a 401 came back
+   * from: that refusal stays, now known to be the address's own. Answers
+   * whether a sign-out ended.
    */
-  noteAccepted(accountId: string): boolean {
+  noteAccepted(accountId: string, by: "turn" | "reading" = "turn"): boolean {
     this.acceptedMarks.set(accountId, this.acceptedMark(accountId) + 1);
-    if (this.cutOff(accountId)?.class !== "signed_out") return false;
+    const standing = this.cutOff(accountId);
+    if (standing?.class !== "signed_out") return false;
+    if (by === "reading" && standing.gateway) {
+      const account = this.requireRegistryAccount(accountId);
+      this.setGatewayRefusal(account, { ...standing.gateway, accepted: true });
+      return false;
+    }
     this.clearCutOff(accountId);
     return true;
+  }
+
+  /**
+   * The provider refused the account's login on a reading asked of it
+   * directly, after a renewal: a 401 that came back from an address was its
+   * own, so the way back is a sign-in like any other.
+   */
+  noteRejected(accountId: string): void {
+    const account = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (account?.cutOff?.gateway) this.setGatewayRefusal(account, undefined);
+  }
+
+  /** Keep what is now known of the address a standing refusal came back from, and say so when it changed. */
+  private setGatewayRefusal(account: AccountRecord, next: AccountCutOff["gateway"]): void {
+    if (account.cutOff && this.keepCutOff(account, withGateway(account.cutOff, next)))
+      this.cutOffChanged(account.id);
   }
 
   /**
@@ -894,11 +894,14 @@ export class AccountVault {
   }
 
   /**
-   * The captain's "Try Claude again": a refusal clears on their word, and
-   * the next turn is the attempt. Answers whether a refusal stood.
+   * The captain's "Try Claude again": a refusal, Claude's own or an
+   * address's, clears on their word, and the next turn is the attempt; the
+   * next read sees a key added to the settings. Answers whether one stood.
    */
   tryAgain(accountId: string): boolean {
-    if (this.cutOff(accountId)?.class !== "refused") return false;
+    const standing = this.cutOff(accountId);
+    if (standing?.class !== "refused" && !standing?.gateway) return false;
+    this.healthReadAt.delete(accountId);
     this.clearCutOff(accountId);
     return true;
   }
@@ -1289,6 +1292,7 @@ export class AccountVault {
     if (enabled && isCustomApiProvider(account.providerId))
       void this.runtimeFor(accountId).catch(() => undefined);
     this.saveRegistry();
+    this.cutOffChanged(accountId);
   }
 
   /**
@@ -1572,26 +1576,18 @@ export class AccountVault {
    */
   private settleCutOff(accountId: string, stamp: CredentialStamp | undefined): void {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
-    const standing = this.cutOff(accountId);
-    if (!account?.cutOff || !standing) return;
-    const seen = stamp ?? {};
-    const changed = (part: keyof CredentialStamp) =>
-      standing.stamp[part] !== undefined &&
-      seen[part] !== undefined &&
-      seen[part] !== standing.stamp[part];
-    const cleared =
-      (standing.class === "no_headroom" && changed("login")) ||
-      (standing.class === "signed_out" && (changed("login") || changed("written"))) ||
-      (standing.class === "refused" && (changed("login") || changed("client")));
-    if (cleared) {
-      this.clearCutOff(accountId);
-      return;
-    }
-    const adopted = { ...seen, ...standing.stamp };
-    if ((Object.keys(adopted) as (keyof CredentialStamp)[]).some((part) => !standing.stamp[part])) {
-      account.cutOff = { ...account.cutOff, stamp: adopted };
-      this.saveRegistry();
-    }
+    if (!account?.cutOff || !this.cutOff(accountId)) return;
+    const settled = settledCutOff(account.cutOff, stamp ?? {});
+    if (settled) this.keepCutOff(account, settled);
+    else this.clearCutOff(accountId);
+  }
+
+  /** Save what a standing cut-off became, and answer whether it changed. */
+  private keepCutOff(account: AccountRecord, next: AccountCutOff): boolean {
+    if (next === account.cutOff) return false;
+    account.cutOff = next;
+    this.saveRegistry();
+    return true;
   }
 
   /**

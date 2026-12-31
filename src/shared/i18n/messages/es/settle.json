@@ -143,6 +143,7 @@
   "settleHoldOfferChecking": "la app aún comprueba si esta fusión necesita tu respuesta: vuelve a intentarlo en breve",
   "settleHoldOpenQuestion": "una pregunta sobre ella espera tu respuesta: respóndela o fusiónala tú",
   "settleHoldOperationTask": "entrega una operación, no código, así que no hay nada que fusionar",
+  "settleHoldOtherBase": "su solicitud de incorporación de cambios va a {base}, no a {into}, la rama fijada para su trabajo",
   "settleHoldOtherChange": "su cambio no es el que aprobaste",
   "settleHoldOtherPull": "su solicitud de incorporación de cambios no es la que aprobaste",
   "settleHoldPersonalDiscard": "trabaja directamente en tu espacio personal, así que no hay nada que descartar",

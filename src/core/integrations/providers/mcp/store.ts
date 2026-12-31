@@ -242,7 +242,7 @@ const SCOPE_MAX = 2048;
 
 const signInSchema = z
   .object({
-    /** The server's id in `mcp.json`. */
+    /** The server's id in `mcp.json`, or, once the sign-in is ending, one no server has (`endSignIn` in `mcpSignIns.ts`). */
     id: z.string().min(1).max(48),
     /** The sign-in's own address (its issuer), from the server's documents. */
     issuer: z.string().min(1).max(2048),

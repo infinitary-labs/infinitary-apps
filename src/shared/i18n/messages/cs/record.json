@@ -1090,6 +1090,7 @@
   "recordPolicyThisTask": "Tento úkol",
   "recordPushedBranch": "Větev {change} pushnuta.",
   "recordRecordedDetails": "Zaznamenané podrobnosti",
+  "recordReopenPlan": "Znovu otevřít plán",
   "recordReplied": "Vaše odpověď pod kartou „{title}“: {words}",
   "recordRepliedNoWords": "Vaše odpověď pod kartou „{title}“.",
   "recordRepliedNoWordsUntitled": "Vaše odpověď pod kartou.",

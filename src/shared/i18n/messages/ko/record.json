@@ -973,6 +973,7 @@
   "recordPolicyThisTask": "이 작업",
   "recordPushedBranch": "분기 {change}을(를) 푸시했어요.",
   "recordRecordedDetails": "기록된 세부 정보",
+  "recordReopenPlan": "계획 다시 열기",
   "recordReplied": "\"{title}\"에서 답장했어요: {words}",
   "recordRepliedNoWords": "\"{title}\"에서 답장했어요.",
   "recordRepliedNoWordsUntitled": "카드에서 답장했어요.",

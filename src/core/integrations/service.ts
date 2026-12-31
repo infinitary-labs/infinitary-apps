@@ -79,6 +79,7 @@ import {
   sameAction,
   sendingRef,
 } from "./connectionRows";
+import { connectionFacts } from "./connectionView";
 import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
 import { eventView } from "./eventViews";
 import { IntegrationRoster, type RuleReads } from "./integrationRoster";
@@ -103,7 +104,6 @@ import {
 } from "./readerReach";
 import { freshFence, keptLabelOf } from "./rowFence";
 import { grantRule, pressGroup } from "./rulePresses";
-import { writeRules } from "./ruleWrites";
 import { type PlacedCall, placedLine, screenCall, stillHeld } from "./screenCall";
 import {
   type IntegrationListen,
@@ -112,6 +112,7 @@ import {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
+import { SignInTurns } from "./signInTurns";
 import { ConnectionUseOnGate } from "./useOn";
 
 /**
@@ -149,7 +150,7 @@ export class IntegrationsService {
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
   /** Use on (docs/integrations.md, "Use on"), read before any rule or yes. */
-  private readonly useOn: ConnectionUseOnGate;
+  readonly useOn: ConnectionUseOnGate;
   private readonly keeps: IntegrationPlaceKeeps;
   private readonly placeNames: KeptPlaceNames;
   private readonly grants: PanelGrants;
@@ -161,6 +162,7 @@ export class IntegrationsService {
   private readonly edits: ConnectionEdits;
   /** The names calls reached a removed row by, which its binding no longer says while its words are deleted. */
   private readonly removedCalls: LegacyCalls[] = [];
+  private readonly signInTurns: SignInTurns;
   readonly keyHandOver: KeyHandOver;
   /** The connection references kept (`StandingRefs`): the crew withdraws an ask kept for any other. */
   readonly standing: StandingRefs;
@@ -168,6 +170,7 @@ export class IntegrationsService {
   constructor(private readonly options: IntegrationsServiceOptions) {
     this.standing = new StandingRefs(options.store);
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
+    this.signInTurns = new SignInTurns(this.yeses, options.store);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.placeNames = new KeptPlaceNames(this.yeses, () => this.changed());
     this.consent = new CallConsent(this.yeses, options);
@@ -598,6 +601,7 @@ export class IntegrationsService {
     } catch (error) {
       return done({ kind: "refused", why: this.redact(String(error)) });
     }
+    const clicked = row;
     row = this.rows().find((entry) => entry.connection.id === ask.integration);
     if (!row) return done({ kind: "refused", why: `${ask.place} is no longer connected` });
     // The id alone can name a connection added after this one was removed.
@@ -607,6 +611,9 @@ export class IntegrationsService {
         why: `it was kept before the app could tell one ${ask.place} connection from another; ask again`,
       });
     if (ask.connection !== row.ref) return done({ kind: "refused", why: replacedWhy(ask.place) });
+    // Before the click keeps any yes: it was given under the sign-in there as it was made.
+    const ended = this.signInTurns.refused(clicked, ask.place);
+    if (ended) return done({ kind: "refused", why: ended });
     const view = { name: this.names.rowName(row) };
     const spec = row.connection.actions.find((entry) => entry.name === ask.action);
     if (row.settings.paused) return done({ kind: "refused", why: `${view.name} is paused` });
@@ -758,10 +765,7 @@ export class IntegrationsService {
       return `${redact(within(marked))}\n${fencedListReminder(keptLabel)}`;
     };
     try {
-      if (
-        row.connection.canEditRuns &&
-        this.options.store.connections()[row.connection.id]?.ref !== row.ref
-      )
+      if (this.signInTurns.replaced(row))
         return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
       // Read again here, the one door to the place, whatever let the call this far.
       const outside = this.useOn.refused(caller, row);
@@ -1005,8 +1009,7 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /**
    * Sign one connection in again in the person's browser (an MCP server
-   * whose sign-in ended). Its switches stay as they were; Always allow
-   * ends on each of its actions, since the sign-in may be another account.
+   * whose sign-in ended). Its switches stay; its yeses end (`SignInTurns`).
    */
   async signInAgain(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
@@ -1015,7 +1018,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: rowName }));
     const waiting = this.browserSignIn.start(rowName);
     try {
-      await row.binding.signInAgain(row.connection.id, waiting.handle);
+      const keep = this.signInTurns.keep(row, waiting, () => this.rows());
+      await row.binding.signInAgain(row.connection.id, waiting.handle, keep);
     } catch (error) {
       const ended = waiting.ended();
       if (ended) throw new IntegrationRefusal(ended);
@@ -1023,12 +1027,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     } finally {
       waiting.done();
     }
-    const after = this.byId(id);
-    const reads = this.options.store.ruleReads();
-    const allowed = after.connection.actions.filter((spec) => this.allowed(after, spec, reads));
-    writeRules(this.options.store, after.ref, allowed, false);
-    this.yeses.forgetConnection(after.ref);
-    this.yeses.forgetGroups(after.ref);
     const view = this.changed();
     this.options.ruleChanged?.();
     return view;
@@ -1123,7 +1121,8 @@ Do not repeat this call; read ${name} to check what happened first.`
    * Forget the connection's sign-in and its settings, and for a kind that
    * keeps words from outside, what agents read through it. The binding first
    * tells the place to forget it where it can (Google's revocation), and
-   * the row goes whatever the place answered.
+   * the row goes whatever the place answered, unless the binding refuses
+   * because work of the person's would be lost with it.
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
@@ -1138,6 +1137,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
+      if (error instanceof IntegrationRefusal) throw error;
       console.warn(
         `[integrations] ${id} could not be signed out where it lives; forgetting it here: ${error instanceof Error ? error.message : String(error)}`,
       );
@@ -1225,6 +1225,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const away = reconcileRows(this.options.store, rows);
     this.yeses.prune(rows.map(yesRow), away);
     this.keeps.prune(rows.map((row) => row.ref));
+    this.signInTurns.note(rows);
     return rows;
   }
 
@@ -1246,13 +1247,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.runs !== undefined ? { runs: row.connection.runs } : {}),
       ...(row.connection.runsAt ? { runsAt: row.connection.runsAt } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
-      ...(row.connection.door ? { door: row.connection.door } : {}),
-      ...(row.connection.signIn ? { signIn: true as const } : {}),
-      ...(row.connection.firstSignIn ? { firstSignIn: true as const } : {}),
-      ...(row.connection.held ? { held: row.connection.held } : {}),
-      ...(row.connection.blocked ? { blocked: true as const } : {}),
-      ...(row.connection.outOfCredits ? { outOfCredits: true as const } : {}),
-      ...(row.connection.discord ? { discord: row.connection.discord } : {}),
+      ...connectionFacts(row.connection),
       ...(row.binding.client ? { client: row.binding.client(row.connection.id) } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       groupRules: [...(reads.groupRules()[row.ref]?.allow ?? [])],

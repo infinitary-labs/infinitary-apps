@@ -1060,6 +1060,12 @@ A watch without options, as every window's is, gets the page's stream as it come
   that still is dropped and another is taken once the page rests,
   and each picture of a page gets its still once (`src/main/host/pageStill.bounded.test.ts`).
   A page whose text cursor blinks rests in two pictures, and each gets one still.
+  Chrome mostly refuses or never answers a screenshot it was taking as the page's document was replaced,
+  so a navigation ends the still at once, whose inputs and stream go on,
+  and the new page gets its own still once it rests, even when it looks the same.
+  A still that Chrome refuses on a page that stayed is not asked for again until the page's picture changes.
+  A page too busy to answer holds each input for a second at most and its stream for five,
+  and a still with no answer after a minute is given up (`STILL_HELD_MS`, `STILL_LOST_MS`).
   Linux and Windows send none, since a hidden window there may leave a screenshot unanswered.
 - `field` on each picture says what the page's focus is in: an editable field by its kind (`TASK_BROWSER_FIELD_KINDS`) and its box on the page, or null when it is in none.
   It is absent when the page did not answer in time, as one stopped on a dialog.
@@ -1274,6 +1280,10 @@ Both are core requests every view may ask (`inf:browser:take`, `inf:browser:retu
 
 `BrowserControl.takeControl` (`src/core/browser/browserControl.ts`) marks the browser `taking` at once, so every crewmate command that starts from then on refuses, including one already queued behind the command running.
 The running command finishes, or fails within its 30-second bound, and its answer goes to the crewmate as usual; then the browser is `captain`.
+A take that opens a sign-in in the kept profile ("Signed-in sites") hands the page over only once the kept page has replaced the one it shows,
+before that page loads its address,
+or on the page as it is when no kept page opened (`SavedSignInGrants.openForSignIn`):
+the kept profile's own Chrome may take seconds to start, and a tap or a typed word sent meanwhile would go with the page it replaces.
 The host's own steps on the task's queue hold it no longer than that for a page's load:
 a sign-in's or a kept sign-in's reopen in the kept profile,
 Open again,
@@ -1282,7 +1292,7 @@ a page from the project and a page loaded again once its saved start answers (`l
 Past the bound the page stays open and goes on loading,
 and the step ends as if it had opened,
 so a page that never finishes loading never keeps the captain's next move or the crewmate's next command waiting.
-While it is `taking` the view's row reads `finishing the crewmate's current action…`.
+While it is `taking` the view's row reads `finishing the crewmate's current action…`, and the captain's input is refused.
 Nothing the captain opens or downloads while the browser is `captain` goes on the audit stream (`docs/audit-stream.md`, "The captain's hold").
 
 While the captain holds it:
@@ -1523,7 +1533,10 @@ Every browser opened in the kept profile shares it, and one kept connection guar
 
 **Signing in.**
 A crewmate that asks the captain to sign in, or to create an account, marks its request with `emit_card`'s top-level `browser_sign_in` true, beside `browser_handoff` ("Asking for help").
-The captain's click takes the browser and reopens its page at the same address in the kept profile (`BrowserControl.takeControl`, `SavedSignInGrants.openForSignIn`), so what the captain signs in to stays.
+The captain's click takes the browser and reopens its page at the same address in the kept profile (`BrowserControl.takeControl`,
+`SavedSignInGrants.openForSignIn`),
+so what the captain signs in to stays;
+the page is the captain's from there ("Taking control").
 A request without it, such as a payment review, leaves the page where it is, and the captain's sign-in there goes with the browser.
 While the captain signs in, each site the page passes through, such as a separate sign-in service, is noted on the browser (`passed`).
 
@@ -2462,6 +2475,14 @@ and that the captain's row never says the crewmate read the hidden page.
 `chromeEngine.integration.test.ts` holds a hidden page through a move within it, going back to it and a reload in real Chrome.
 `tests/browser/task-browser-hide-page.test.tsx` holds the tick in the row: absent without `canHide`, unticked at first, ticked and sent by keys, and cleared by another page and by a new take.
 `taskBrowsers.handoff.test.ts` holds taking and returning control against the stand-in page: a take while a command runs lets it finish and refuses the one queued behind it, the captain's input reaches the page and nothing records it, what the page said in the captain's time never reaches the crewmate, a return during a reload waits for it and refuses every older ref, each return is one named wake, a stale handle is refused, a crash or a quit in the captain's hands wakes not the browser's own crewmate, and a request pauses the browser only on the site it names.
+`taskBrowsers.takenPage.bounded.test.ts` holds that no order gives the captain a page its take then replaces:
+every order of up to two takes,
+returns,
+resizes,
+page moves,
+crewmate reads and stops around a sign-in's move to the kept profile,
+whether its page opens or cannot,
+with a tap after each step that reaches the page only while the fact says `captain`.
 `taskBrowsers.dialogs.test.ts` holds a page's dialog against the stand-in page: the captain's OK and a prompt's answer reaching the page, a press refused while one waits and an answer to one gone, Cancel for a window that does not draw it and while the crewmate drives, which the crewmate is told, and a paired view of the home with and without the change; its bounded check runs every sequence of up to four takes, returns, dialogs, answers, closes and presses on the real core and checks each dialog's answer and the fact against the rule.
 `browsers.dialogs.test.ts` (`src/core/helper/`) holds the same across computers: the captain's OK at the home reaching the page on a computer that runs work, a paired view with and without the change, and a computer without it answering Cancel while the home refuses the answer in words.
 `tests/e2e/task-browser-dialogs.spec.ts` has the captain take a local page and answer its confirm by Enter and by Escape with the focus back on the page, its alert with OK alone, and Return control end a confirm still waiting as Cancel, with the page's window hidden and no box attached to it throughout.

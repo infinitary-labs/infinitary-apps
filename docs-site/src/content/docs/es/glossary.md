@@ -207,6 +207,7 @@ Consulta [Conocimiento](/es/knowledge/#tell-your-first-mate-about-yourself).
 
 Una tarjeta que trae un tripulante antes de construir algo más grande, que solo pregunta las decisiones que te corresponden.
 **Aprobar y construir** inicia el trabajo, y **Guardar y aplazar** guarda el plan para más adelante.
+Pulsa **Reabrir el plan** en un plan guardado, o pídelo, y vuelve la misma tarjeta con tus respuestas anteriores ya elegidas.
 Consulta [Lo que puedes pedir](/es/what-you-can-ask-for/#a-plan-before-building).
 
 ### Sitios privados {#private-sites}

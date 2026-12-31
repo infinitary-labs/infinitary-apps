@@ -26,7 +26,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | action (an integration action) | akce | |
 | address (where a computer or host answers) | adresa | "k adrese {host}". |
 | administrative template (Windows) | šablona pro správu | Windows' own Czech word; the Group Policy editor's folder is „Šablony pro správu“. |
-| administrator password | Heslo správce | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Heslo správce | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | rada | The Advise button: "Poradit". |
 | adviser (the model an Advise press asks) | poradce | On its finding card's Advice block. |
 | agent plugins | pluginy agenta | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
@@ -88,6 +88,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | client (a Google sign-in client) | klient | "tajný klíč klienta". |
 | clipboard | schránka | Where Copy value puts a secret's value. |
 | clone | klonovat | "naklonováno", never "zkopírováno". |
+| cloud sandbox (a provider's, where a task's commands run) | cloudový sandbox | Masculine, plural "cloudové sandboxy". |
 | collection | kolekce | |
 | collector (an organization's OpenTelemetry collector) | kolektor | Masculine, "kolektor OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | hledání příkazů | |

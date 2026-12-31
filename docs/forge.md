@@ -83,13 +83,14 @@ The first mate's `create_task`, `spawn_crewmate` and `update_task`, before the s
 The call refuses,
 in words naming why,
 a branch that is not where the project lives (on origin,
-or in the folder of a project kept on this computer),
+or in the folder when the work merges on this computer,
+an origin beside it or not),
 one of the project's batch branches (`isBatchBranch`),
 the task's own branch,
 a task with no project,
 and any task on the personal workspace;
 a refused call files and changes nothing.
-A branch that is already the project's own keeps nothing, so the task follows its project.
+A branch that is already the project's own keeps nothing, so the task follows its project; while the host cannot say which branch that is, the call refuses and says to try again.
 Without a checker wired to the tool, `into` is refused rather than kept unchecked, and an unstarted task naming one cannot move to another repository or project until `into` is cleared, nor set `into` in the same update as such a move, since `into` is checked only in the repository the task is in; started work that names one keeps its repository.
 `branch_from` still sets only where the work starts.
 
@@ -103,7 +104,23 @@ An `open_change` or `show_merge_card` that names no base, for a branch whose pul
 The host is asked for the pull request the task names for the branch (its current change or its published story's), so when it answers another while that one is still open, the call stops and writes nothing.
 A change going into a branch other than the project's working branch opens its own pull request onto it and merges alone at the captain's click, on a batched project too; a batch never carries it.
 `github_write` refuses moving or deleting the branch an open task of that project goes into, as it refuses the working branch.
-The task's details, the merge card's fact strip and the phone's task page name the branch while it is not the project's own.
+A task's own pull request goes into the branch the task was given or onto the task's own branch, and onto no other (`goesElsewhere`, `src/core/orchestrator/otherBranch.ts`).
+`open_change` and `show_merge_card` refuse one onto another base,
+and every merge reads the base again, one past the branch rules included,
+in a project that merges by itself too,
+since the host can move an open pull request after it was approved.
+The captain's words pass it, as the soft hold `other-branch` (`docs/delivery-rigor.md`).
+A plan's part carries the branch to the task it files (`docs/task-graph.md`, "A part's branch").
+Every merge card's fact strip names the branch its change goes into,
+the project's own included (`ChangeBase`,
+`src/core/orchestrator/changeBase.ts`):
+the pull request's own base as last read,
+else the branch the task's work goes into,
+else the one the merge itself takes (`branchProjectMergesInto`, `src/core/orchestrator/projectBranch.ts`):
+the default the host names now, read at most once a minute, or where a local merge lands (`landingBranch`).
+The folder's own `origin/HEAD` never answers for a host, since a clone keeps the default it was made with;
+a host that cannot be read leaves the last answer, or none.
+The task's details and the phone's task page name the branch while it is not the project's own.
 
 ## One branch onto several bases
 
@@ -235,7 +252,18 @@ The provider tests, `projectContributions.test.ts`, and the `fork-contribution.s
 
 ## The kinds
 
-- `github`: `providers/github/githubForge.ts` (its signed workflow downloads in `downloads.ts`, release-file uploads in `releaseUploads.ts`, failure reading in `failures.ts`), GitHub's REST API with the app's own GitHub sign-in as a bearer token (git integration PR 1.2; below), on github.com and on each GitHub Enterprise host at that host's own API (`githubApiBaseFor`).
+- `github`: `providers/github/githubForge.ts`,
+  GitHub's REST API with the app's own GitHub sign-in as a bearer token (git integration PR 1.2; below),
+  on github.com and on each GitHub Enterprise host at that host's own API (`githubApiBaseFor`).
+  It keeps its owners behind its own methods, all beside it:
+  `merges.ts` merging, within the rules and past them,
+  `mergeRules.ts` what the project's settings and rule sets say of a merge,
+  `teamQueueFiles.ts` the old team queue's files,
+  `projects.ts` the projects a sign-in lists,
+  `pulls.ts` a pull request as GitHub answers it and a refused write to one,
+  `downloads.ts` signed workflow downloads,
+  `releaseUploads.ts` release-file uploads,
+  and `failures.ts` failure reading.
   `INFINITARY_GITHUB_API_URL` (github.com) and `INFINITARY_GITHUB_ENTERPRISE_API_URL` (every enterprise host) are honoured only in an unpackaged app.
   The home's forge wiring (`src/core/forge/homeForges.ts`) binds every GitHub project to it; no other program's GitHub sign-in is ever read, and the app no longer runs any GitHub tool of the Mac's.
 - `gitlab`: `providers/gitlab/gitlabForge.ts`, GitLab's REST API (`/api/v4`) with the app’s own sign-in, on gitlab.com and on each self-hosted server ("GitLab merge requests" below).
@@ -451,6 +479,11 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   every credential helper emptied for the endpoint,
   then the shipped helper `resources/git-credential-infinitary` as its only one.
   Each spawn reads the route's host lists once: the app's own git names its settings to `hostEnv`, which then leaves the route's out rather than build settings that would be replaced.
+  The app's own git gets none of it for a command that only prints an address and reaches no host (`git remote get-url`,
+  `git remote -v`,
+  `git ls-remote --get-url`;
+  `printsAddress` in `src/core/workspace/git.ts`),
+  so a reader learns the code host's address and never the endpoint's.
   The helper prints the user name `infinitary` and the key in the file `INFINITARY_GIT_KEY` names, and nothing else; a shell without a key gets nothing, and git fails at once.
   `CARGO_NET_GIT_FETCH_WITH_CLI=true` sends Cargo's git dependencies through git, and so through the endpoint.
   No child carries the sign-ins' folder.
@@ -2810,6 +2843,7 @@ A change on another computer is counted the same way there; one whose computer p
 The count is the net diff from that version, not a sum of each commit's edits or of the batch's changes.
 A review round counts the reviewed version from the same batch versions (`countBasesOf`, `src/core/orchestrator/reviewCarry.ts`),
 so a change built on a waiting batch's version reads its own size in the review history and on the first mate's task row,
+and its reviewer's checklist and diff start at the same commit unless it still holds the change's own earlier work (`docs/delivery-rigor.md`, "The review"),
 while its change reading keeps the versions its crewmate was told to rebuild on, which a passed review's carry compares.
 
 A repair of a captain-approved Careful change goes through builder validation and lineage, without a routine reread of code or proof.
@@ -2877,7 +2911,7 @@ A reading of the fast runs alone, all passed, would otherwise read green and mer
 So the project's batch record keeps the workflows its last finished batch reading ran,
 each by the host's id for it and the event that started it,
 with the names of its checks that reading only skipped (`BatchRecord.workflows`,
-`workflowsRan` in `src/core/batches/workflows.ts`):
+`batchRan` in `src/core/batches/workflows.ts`):
 a reading counts as finished when it is complete,
 readable and has nothing pending while its pull request does not conflict,
 since GitHub starts no workflow on one that does,
@@ -3942,11 +3976,14 @@ It is refused when:
   so `acme/batch-` can become `acme/` while a batch is open;
 - the branches where the project lives cannot be read.
 
-The other way round, a task's written branch is refused when it starts with the project's batch branch name or is a parent of it (`branchNameRefusal`).
+The other way round,
+a task's written branch is refused when it starts with the project's batch branch name,
+or with one that waits ("A new name waits for the checks"),
+or is a parent of either (`branchNameRefusal`).
 A teammate can still make a branch under the name later, and the app leaves it alone.
 
 **A check that starts only on the old name needs the new one added.**
-The page says so while another name is typed and not saved yet.
+The page says so while another name is typed and not saved yet, and reads the project's files before it saves one ("A new name waits for the checks").
 On GitHub, where a workflow the last finished batch ran has not started on the first batch under another name after the ten-minute wait ("A batch's own workflows"),
 that workflow counts as failed,
 so the batch holds rather than merges unchecked, naming the workflow, the branch and the name before it (`BatchRecord.workflowsOn`, `BatchHold.notStarted`).
@@ -3958,13 +3995,95 @@ The feed's line and Settings name the one that did not run, and only count sever
 Either is answered as any hold is,
 and whoever repairs it is told that a rule on the old name is the likely cause,
 and to declare the version passed where its changes rightly leave a check out (`notStartedCause`).
-A host whose checks name no workflow, as GitLab's and Bitbucket's do not, gives nothing to compare, so nothing holds there.
+**Where no check names its workflow, jobs are compared by name.**
+The record also keeps the names of the jobs the last finished batch ran (`BatchRecord.jobs`), from the names a reading of a batch gives (`ForgeChecks.jobs`):
+
+- On GitLab, each job of the version's pipelines, without the kind of pipeline its check's name may carry, such as `[branch]`.
+- On Bitbucket Cloud, each step of the version's pipelines in this repository, read once no check is running.
+  The build statuses themselves name the pipeline's number and branch, so no two batches share one.
+  Where Bitbucket refuses a finished pipeline for good, such as a deleted one, no name is known: nothing holds for it, and the record keeps what it had.
+- On GitHub, each check that no workflow owns: another app's check run or a commit status.
+
+The first batch under another name waits for each of these it lacks until ten minutes after its push, and as long as any check still runs, since a CI may make a job only once the ones before it ended.
+Then the job counts as failed, by its name, in the same hold and words (`missingJobs`).
+One the batch only skips counts as failed at once,
+as a check of a workflow does;
+a GitLab job a person may start but need not,
+and a Bitbucket step still waiting for a person in a pipeline that ended,
+read as skipped.
+A batch under the same name never waits or holds for a job by its name.
+
+Some results stay outside this:
+
+- **Bitbucket Data Center** runs no pipelines of its own.
+  Its checks are build statuses other services post, whose names often hold the branch or the build's number, so no stable name is left to compare, and it gives none.
+- **Another CI service's result on GitLab** is a commit status, which GitLab shows in a pipeline and never lists as a job:
+  its jobs endpoint (`GET /projects/:id/pipelines/:pipeline_id/jobs`) returns only the pipeline's own builds (`Ci::JobsFinder`),
+  and a public pipeline made only of such results (`source` `external`) answers it with an empty list.
+  The app reads those results through their pipeline's own status alone, so one that stops under a new name is not noticed.
+- **Another CI service's result on Bitbucket Cloud** is a build status with no steps, named as that service likes, so it is not compared either.
 
 Evidence:
 `src/core/batches/batchBranchName.test.ts` (an open batch across every order of name changes, holds and restarts; the hold for a workflow that never starts and for a check that is only skipped),
+`src/core/batches/batchBranchJobs.bounded.test.ts` (the hold for a job by its name, over every pair of what two jobs did in the last batch and in this one, under another name and the same one),
+the names each host gives in `gitlab/batches.test.ts`, `bitbucketForge.test.ts` and `github/checkReads.test.ts`,
 `src/core/workspace/batchBranchCheck.test.ts` (the refusals, against real git),
 and the journey `tests/e2e/batch-branch-name.spec.ts`,
 which sets the name by keys.
+
+### A new name waits for the checks
+
+A rule tied to the old batch branch name would leave the first batches under a new one unchecked,
+so a new name is saved only once the project's files were read (`BatchNames`, `src/core/batches/batchNames.ts`).
+The home reads the branch batches go into and the host's default branch, whose copy of some rules is the one that runs,
+from fetched commits and never from a folder (`nameFiles.ts`).
+A check file is one under `.github/`, `.circleci/`, `.buildkite/` or `.gitlab/`, or one named `.gitlab-ci.yml`, `bitbucket-pipelines.yml`, `azure-pipelines.yml` or `Jenkinsfile`.
+A name is found with its slashes escaped too, and never inside a longer word.
+A wide rule such as `acme/**` does not name it, so it is not found; the hold above is the net for it, and for a rule kept outside the files.
+
+- **No file names the name in use:** the new one is saved at once.
+- **Every check file that names it names the new one too:** the new one waits for no task, and the next batch takes it.
+- **Otherwise nothing is saved** until the person chooses: Add the new name first, or Use it now.
+  Settings lists the check files and folds the others behind their count (`inf:repos:batch-name-files`),
+  and the first mate's change without `batchBranchRules` is refused with the files' names.
+
+**Add first** files a task that adds the new name beside the old one (`batchNameTasks.ts`), and the name waits (`RepoView.batchNames.wait`).
+Batches keep the old name until a new batch forms on a base whose check files all hold both, whoever added it;
+a listed file that is gone asks for nothing.
+Where only other files named the old name, nothing in them says a rule was changed, so the task's own merge ends the wait.
+A task that merged with a check file left out ends no wait: the row counts the files still short and offers Ask again.
+Where the project's work goes into a branch other than the default one, both copies of a file count, and the row names the default branch beside a copy found only there.
+A change reaches one branch, so the task goes into the one whose files lack the name (`WorkShape.into`);
+where both lack it, it goes into the branch batches go into, and its goal asks the crewmate to file a follow-up for the default one.
+The name is read at the new batch's base and taken in the turn that records the batch,
+so Keep or another name pressed meanwhile stands, and a read that fails keeps the name in use.
+
+**Use it now** takes the name for the next batch without waiting; the hold still catches a workflow that does not start.
+It needs no reading, so files that cannot be read never refuse it.
+
+While a name waits:
+
+- another name replaces it, and the open task gets it, with a steer where it already started, or a new task takes its place where the change now goes into the other branch;
+- the same name saved again leaves its open task as it is;
+- the name in use, or Keep, ends the wait and closes the task;
+- a task closed without merging is said on the row, with Ask again, Use it now and Keep.
+
+**The old name comes out last.**
+A second task takes it out of the rules, as a change of its own, once all of these hold (`removal`, `nameRules.ts`):
+a batch under the new name merged with its checks passed, not on a declaration;
+no name waits, and the task that added the new one is closed;
+no batch of this home and no branch where the project lives starts with the old name;
+and every check file that holds it holds the new one too.
+The home looks at most every ten minutes.
+Choosing the old name again closes that task.
+A teammate whose own Infinitary still uses the old name would lose their batches' checks, which this home cannot see, so the task says so on its merge card.
+
+Evidence:
+`src/core/batches/batchNames.bounded.test.ts` (the three rules in every order of three events from seven starts),
+`src/core/batches/batchNames.test.ts` (an open batch across a waiting name, and a default branch whose copy lacks it, on the real `Batches`),
+`src/core/batches/nameFiles.git.test.ts` (the search, on real git),
+`src/core/orchestrator/batchNameTasks.test.ts` (the tasks),
+and the journey `tests/e2e/batch-branch-rules.spec.ts`.
 
 ### The Batches panel
 
@@ -5126,6 +5245,9 @@ The home trims what each fills, so a template may end each item of a list with a
 A record's section is drawn each time the home draws the merge card or the pull request (`recordSections`, `src/core/forge/recordSections.ts`), never saved in `cardSections`, because the card joins the record's kept files when it is drawn; a saved story keeps only the record's summary, `liveValidation`, and its own `checked` and `verification`, so a story saved before these files draws the same words.
 The home draws it first among the sections at its order, so a section with the same number follows it.
 The pull request's data carries no kept files and no approvals, so no template can publish them.
+The story's 60,000-character limit leaves those approvals out of its count,
+because no author can shorten them and the pull request never shows them;
+the merge card's size check counts them as drawn (`cardSizeRefusal`).
 A runbook that is on replaces a record's section by declaring the record's id with `from` naming the record; that id belongs to the record, so a manifest declaring it without `from`, or `from` under another id, is invalid.
 The replacement draws at its own title, place and order; when its schema refuses the record's data, or its card holds a question, field or button other than the log reader's, or fails the card shape check, the app's own section draws instead, so the record is always shown.
 Then the answer of prepare_change, or of show_merge_card when it prepares the story or saves it again with proof accepted since, names the replacement and why, for the crewmate to report to the first mate; the story is still saved.

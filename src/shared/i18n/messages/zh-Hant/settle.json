@@ -127,6 +127,7 @@
   "settleHoldOfferChecking": "Infinitary 還在確認這次合併是否需要你回答，請稍後再試",
   "settleHoldOpenQuestion": "有個關於它的問題在等你回答，請回答，或自己合併",
   "settleHoldOperationTask": "它交付的是一項操作而不是程式碼，所以沒有可以合併的內容",
+  "settleHoldOtherBase": "它的 pull request 合入 {base}，而不是為這項工作指定的分支 {into}",
   "settleHoldOtherChange": "它的變更不是你核准的那一個",
   "settleHoldOtherPull": "它的 pull request 不是你核准的那一個",
   "settleHoldPersonalDiscard": "它直接在你的個人工作區裡進行，所以沒有可以捨棄的內容",

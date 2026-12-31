@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "Crew work on {account} is waiting while the account is paused.",
+  "feedAccountSpentCrewWaits": "Crew work on {account} is waiting for its allowance to reset.",
   "feedAddListingMoved": "Could not add \"{title}\": the version its card showed is no longer listed in Community.",
   "feedAddListingUnread": "Could not add \"{title}\": the list in Community could not be read. Ask for it again.",
   "feedAddListingWithdrawn": "Could not add \"{title}\": it was withdrawn from Community.",
@@ -201,6 +203,8 @@
   "feedFirstmateStepFiled": "Filed for your first mate when {change} merged, as its merge card listed",
   "feedFirstmateStepFiledWhy": "Filed for your first mate when {change} merged, as its merge card listed: {why}",
   "feedFirstmateWaitedOnCommand": "your first mate will try again - the app's command {command} did not answer in time",
+  "feedGatewayRefusedOrganization": "your organization's address for Claude refused the request, or Anthropic refused your sign-in through it: “{words}” - ask your organization for the address's own key if it needs one, then press Try again",
+  "feedGatewayRefusedOwn": "the address in your Claude Code settings refused the request, or Anthropic refused your sign-in through it: “{words}” - add the address's own key if it needs one, then press Try again",
   "feedGuidanceKeepsPlace": "Your merge of \"{task}\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.",
   "feedHandedToFirstmate": "Handed to your first mate, which does it with its own tools",
   "feedLineKeptByDirection": "Stays in the heavy-run line here, as your direction says: {direction}",
@@ -232,6 +236,7 @@
   "feedMicrophoneStopped": "Infinitary stopped {program}: it tried to use the microphone",
   "feedMicrophoneStoppedAny": "Infinitary stopped a program: it tried to use the microphone",
   "feedModelCreditsRanOut": "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets",
+  "feedModelSpentCrewWaits": "Crew work on {account} that needs {model} is waiting for that allowance to reset.",
   "feedMoved": "Moved to a stronger model: continues as {key}",
   "feedMovedOnTier": "Moved to a stronger model: {tier}; continues as {key}",
   "feedNoChecksEnded": "Project {name}: requires pull request checks again: {check} ran on {change}.",

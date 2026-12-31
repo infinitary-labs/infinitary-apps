@@ -226,7 +226,7 @@ its newest report,
 the captain's last answer,
 and what waits behind it (`standingWorkText.ts`).
 A reason is words: the app reads no meaning into it and hands it on between reader-data marks.
-Beside the rows, open work on request is counted by age and saved plans not built are counted, never listed.
+Beside the rows, open work on request is counted by age and saved plans not built are counted, never listed: a plan saved in the backlog from its save, and an older separate build from its filing.
 
 ### A row's answer
 

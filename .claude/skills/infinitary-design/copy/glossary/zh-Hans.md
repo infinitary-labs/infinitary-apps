@@ -20,7 +20,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | address (a server's) | 地址 | |
 | address (of a computer) | 地址 | The address used with SSH; also a browser page's address. |
 | administrative template (Windows) | 管理模板 | Microsoft's own Simplified Chinese name, as Group Policy's “管理模板” node shows it. |
-| administrator password | 管理员密码 | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | 管理员密码 | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | 意见 | The Advise button: "征求意见". |
 | adviser (the model an Advise press asks) | 顾问 | On its finding card's Advice block. |
 | agent plugins | 智能体插件 | Only the plugins turned on in the person's coding agent; a panel stays 面板. |
@@ -69,6 +69,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | CI's queue (where a check run waits) | CI 队列 | As the app says it: “在 CI 队列中等待”. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
 | clone | 克隆 | Never 复制. |
+| cloud sandbox (a provider's, where a task's commands run) | 云沙盒 | 沙盒 alone once it is clear; never 沙箱. |
 | code host (where a project's repositories live, such as GitHub) | 代码托管平台 | Matches 项目的托管平台. |
 | collector (an organization's OpenTelemetry collector) | 收集器 | OpenTelemetry Collector stays in English as the product's name. |
 | command (run in Terminal) | 命令 | The one-time command run in “终端”, macOS's own name for Terminal. |

@@ -133,7 +133,7 @@ export class SessionHostOpen {
       throw new Error(m.commandHomeUpdate());
     }
     const localSource = await this.options.source?.();
-    const sourceFacts = sourceContext(localSource, spec.homeSource);
+    const sourceFacts = spec.withoutSource ? "" : sourceContext(localSource, spec.homeSource);
     // This computer's build and the home's, which wrote the instructions (`crewmateBuild`).
     const build = crewmateBuild(localSource && sourceIdentity(localSource), spec.homeSource);
     if (this.host.stopped()) throw new Error("This computer is stopping.");
@@ -189,7 +189,7 @@ export class SessionHostOpen {
       // closed, and only a failed factory.open below releases the personal
       // copy's reader.
       const commitName = await this.options.commitName?.(folders.work, held.task);
-      const instructions = `${spec.instructions}\n${sourceFacts}`;
+      const instructions = [spec.instructions, ...(sourceFacts ? [sourceFacts] : [])].join("\n");
       // This computer's own policy adds to what the home read for the task:
       // with personal resources off here, neither the kept copy nor this
       // user's own home folder is read (docs/managed-policy.md).
@@ -276,7 +276,7 @@ export class SessionHostOpen {
               ...hosted.callbacks,
               ...(spec.fenced ? { fenced: true as const } : {}),
               // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
-              guides: true,
+              guides: spec.builderText ? "builder" : true,
             },
           ),
         ),

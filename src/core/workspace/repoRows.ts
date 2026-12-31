@@ -4,6 +4,7 @@ import {
   batchAsksSchema,
   withFiledRepair,
 } from "@shared/batches";
+import { type BatchNames, batchNamesSchema } from "@shared/batchNames";
 import { contributionRouteSchema } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
 import { forgeOf, type KnownForgeHost } from "@shared/forge";
@@ -46,6 +47,7 @@ export type Row = HostRow & {
   no_checks_json?: string | null;
   batch_gap_minutes?: number | null;
   batch_branch?: string | null;
+  batch_names_json?: string | null;
   contributor_disclosure?: string | null;
   decision_cards?: string | null;
   merge_notes?: number | null;
@@ -59,7 +61,7 @@ export type Row = HostRow & {
 // `typeof` reads that from the row's header, where `IS NOT NULL` loads the whole text first.
 // i18n-exempt: a database statement's columns, read by no person
 export const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, batch_names_json, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account";
 
 export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
   const contribution = row.contribution_json ? JSON.parse(row.contribution_json) : null;
@@ -92,6 +94,7 @@ export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
     ...(row.no_checks_json ? noChecksOf(row.no_checks_json) : {}),
     ...(row.batch_gap_minutes ? { batchGap: row.batch_gap_minutes } : {}),
     ...(row.batch_branch ? { batchBranch: row.batch_branch } : {}),
+    ...(row.batch_names_json ? batchNamesOf(row.batch_names_json) : {}),
     ...(row.contributor_disclosure != null
       ? { contributorDisclosure: row.contributor_disclosure }
       : {}),
@@ -108,6 +111,16 @@ export function reviewGateOf(json: string): { reviewGate?: ReviewGateRecord } {
   try {
     const parsed = reviewGateRecordSchema.safeParse(JSON.parse(json));
     return parsed.success ? { reviewGate: parsed.data } : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The batch branch names on their way in and out; a garbled value reads as none, so the name in use stays. */
+export function batchNamesOf(json: string): { batchNames?: BatchNames } {
+  try {
+    const parsed = batchNamesSchema.safeParse(JSON.parse(json));
+    return parsed.success ? { batchNames: parsed.data } : {};
   } catch {
     return {};
   }

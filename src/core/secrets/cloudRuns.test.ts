@@ -111,6 +111,27 @@ describe.skipIf(process.platform === "win32")("a protected run on a provider's m
     },
   );
 
+  // The review of INF-18860: the card said "Your yes to this project did not
+  // cover this request." though the person never gave that project a yes.
+  it(
+    "names no yes to its project where only Always allowed covers its secret",
+    BUDGET,
+    async () => {
+      const environments = await environmentsAt(PROVIDER);
+      const f = fixture({
+        environmentOf: (task) => environments.insideOf(task),
+        projectOf: () => ({ id: "reports", name: "Reports" }),
+      });
+      await f.put("release-key");
+      const w = await scriptFolder();
+      await YESES["Always allowed"](f);
+      const { request } = await run(f, w, "cloud");
+      expect(useCard(f, request)?.body).toContain(
+        "<dt>Why it asks</dt><dd>This task has not asked for this before.</dd>",
+      );
+    },
+  );
+
   it(
     "offers no lasting yes on its card, where the same run in a local container does",
     BUDGET,

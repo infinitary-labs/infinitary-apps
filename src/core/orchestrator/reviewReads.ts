@@ -188,10 +188,12 @@ export class ReviewReads {
     // provider failure, takes the builder's newer commit like any later
     // turn (INF-3141). A head that cannot be read then keeps the prepared one.
     const firstAssignment = keepsFirstAssignment(review);
-    const facts = await this.host.reviewFacts(builder, read?.head).catch((caught: unknown) => {
-      if (firstAssignment) return undefined;
-      throw caught;
-    });
+    const facts = await this.host
+      .reviewFacts(builder, { since: read?.head, passed: review.delivery?.passedHead })
+      .catch((caught: unknown) => {
+        if (firstAssignment) return undefined;
+        throw caught;
+      });
     if (!facts) {
       const kept = restarted ? renderSavedAppToolMentions(review.prompt) : "";
       return kept ? { text: kept } : undefined;

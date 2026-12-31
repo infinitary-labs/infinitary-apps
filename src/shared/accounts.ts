@@ -2,7 +2,7 @@ import { z } from "zod";
 import { useOnSchema } from "./accountUseOn";
 import { CUT_OFF_CLASSES } from "./authFailure";
 import { accountBudgetSchema } from "./budget";
-import { CLAUDE_ACCESS_SOURCES } from "./claudeAccess";
+import { CLAUDE_ACCESS_SOURCES, gatewayRefusalSchema } from "./claudeAccess";
 
 /**
  * Account views for the multi-account broker (the AccountVault). An account
@@ -103,14 +103,15 @@ export const accountViewSchema = z.object({
   planSide: z.enum(["work", "personal"]).optional(),
   /**
    * Where a Claude account's access comes from when it is not a
-   * subscription sign-in: a token command set up for Claude Code by an
-   * organization, or in the person's own Claude Code settings
-   * (`src/shared/claudeAccess.ts`). Absent for a subscription.
+   * subscription sign-in: a token command or an address's own key set up
+   * for Claude Code by an organization, or in the person's own Claude Code
+   * settings (`src/shared/claudeAccess.ts`). Absent for a subscription.
    */
   access: z.enum(CLAUDE_ACCESS_SOURCES).optional(),
   /**
    * Who set the address a Claude subscription's requests go to, when Claude
-   * Code's settings name an address and no token command. Absent otherwise.
+   * Code's settings name an address with no token command or key of its own.
+   * Absent otherwise.
    */
   gateway: z.enum(CLAUDE_ACCESS_SOURCES).optional(),
   /**
@@ -139,6 +140,8 @@ export const accountViewSchema = z.object({
       since: z.number(),
       resetsAt: z.number().optional(),
       credits: z.literal(true).optional(),
+      /** The address the refusal came back from (`gateway-refusal.md`). */
+      gateway: gatewayRefusalSchema.optional(),
     })
     .optional(),
   /**

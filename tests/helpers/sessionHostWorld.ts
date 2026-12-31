@@ -391,7 +391,6 @@ export async function placed(
   let host: SessionHost | undefined;
   /** Each line the computer's conversations logged, in order. */
   const logs: string[] = [];
-  let belowUi: boolean | undefined;
   /** Each session spec this computer's Pi and Claude factories were asked to open, in order. */
   const opened: SessionSpec[] = [];
   const claudeFactory = options.claude?.factory;
@@ -401,8 +400,7 @@ export async function placed(
       say: () => {},
       retryMs: options.retryMs ?? [20],
       ...(options.letGoMs ? { letGoMs: options.letGoMs } : {}),
-      conversations: async ({ dataDir: dir, ask, homeVersion, belowUi: below }) => {
-        belowUi = below;
+      conversations: async ({ dataDir: dir, ask, homeVersion }) => {
         const copies = options.copies
           ? Object.assign(folderCopies(dir), options.copies === true ? {} : options.copies)
           : undefined;
@@ -537,8 +535,6 @@ export async function placed(
       if (!host) throw new Error("No conversation was opened.");
       return host;
     },
-    /** Whether the run had its conversations keep a crewmate's builds and tests below the UI. */
-    belowUi: () => belowUi,
     /** The home opens the conversation: one it holds, or a new one on `spec`. */
     open: async () => {
       const answer = await order("inf:session:open", [

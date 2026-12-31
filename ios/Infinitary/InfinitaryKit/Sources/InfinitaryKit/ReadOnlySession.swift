@@ -1094,7 +1094,7 @@ import Observation
                         PhoneContract.homeMoveReachPhone,
                         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses,
                         PhoneContract.callVoiceCardIds, PhoneContract.callVoiceSections,
-                        PhoneContract.callBetweenParts, PhoneContract.callTurns, PhoneContract.browserDialogs, PhoneContract.callEndLimited]]
+                        PhoneContract.callBetweenParts, PhoneContract.cardsDelta, PhoneContract.callTurns, PhoneContract.browserDialogs, PhoneContract.callEndLimited]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }
@@ -1142,6 +1142,8 @@ import Observation
         lookAtHeld = { delivered.yield(.lookAtHeld(at: .now)) }
         defer { if transport == nil { socket.cancel(with: .goingAway, reason: nil) } }
         var reading = arrivals.makeAsyncIterator()
+        // The list this connection's card pushes add up to, in arrival order: a new connection's first is whole.
+        var cardBase: PhoneCardBase?
         var welcomed = false
         do {
             helloSent = .now
@@ -1170,7 +1172,8 @@ import Observation
                 }
                 // INF-2566: the frame is parsed and its payload decoded off the main thread, then read here in order.
                 let newest = moving.waiting.lazy.reversed().compactMap { try? $0.cards() }.first ?? syncedCards
-                let arrived = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: newest)
+                let arrived = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: newest, base: cardBase)
+                if arrived.pushChannel == "inf:cards" { cardBase = arrived.cardBase }
                 guard current == generation, !Task.isCancelled else { break }
                 let waited = moving.due
                 let ready = moving.takes(arrived, arrived.holdKind(reads: pending), at: .now)

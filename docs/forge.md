@@ -909,12 +909,12 @@ Evidence: `providers/bitbucket/dataCenterForge.test.ts` holds the sign-in, the p
 
 A Gitea server is kind `gitea` at the typed address (no built-in public host); `GITEA_SIGN_IN_HOST` (`forgeKinds.ts`) is in `SIGN_IN_KINDS` only, so changes push via `PlainGitForge`.
 `hasChangeRequests("gitea")` and `hostTakesBatches` are false, Integrations has no actions (`KIND_API` omits Gitea), and the crew's gateway refuses the host.
-The key form opens `https://<host>/user/settings/applications` (`user: Read`, `repository: Read and Write`; `forgeKeyScopesText`).
-`createGiteaServer` (`providers/gitea/signIn.ts`) checks `/api/v1/version` (>= 1.26, including 28+; refusing Forgejo `+gitea-`), then `/api/v1/user` for `id` and login (`gitUser`).
-`GiteaClient` (`client.ts`) uses `Authorization: token` on `/api/v1` (unpackaged `INFINITARY_GITEA_API_URL` only), forbids redirects, caps at 256 KiB / 30 s, and strips reflected keys.
-`addressIsOnlyHost` blocks `http://`, ports, logins and `www.`; `openGitRoute` routes standard HTTPS only; `GiteaProjects` lists 25/page (20 pages), looks up repos, and rewrites off-host URLs.
+The key form opens `https://<host>/user/settings/applications` (`user: Read`, `repository: Read and Write`; `forgeKeyScopesText`, `gitea-signin.spec.ts`).
+`createGiteaServer` (`providers/gitea/signIn.ts`) checks `/api/v1/version` (>= 1.26, 28+; refusing Forgejo `+gitea-`), then `/api/v1/user` for `id` and `gitUser` (`gitea.test.ts`).
+`GiteaClient` sends `Authorization: token` only to that server's `/api/v1` (overridden by `INFINITARY_GITEA_API_URL` only unpackaged), forbids redirects, caps at 256 KiB / 30 s, and strips keys.
+`addressIsOnlyHost` blocks `http://`, ports, logins and `www.`; `openGitRoute` routes HTTPS only; `GiteaProjects` lists 25/page (20 pages), finds repos, and rewrites off-host URLs (`gitea.test.ts`).
 Projects are stamped `gitea`, guarded by `guardGiteaProjects` (`docs/saved-data/gitea-projects.md`), and paired computers keep their own keys (`signIns.forges.test.ts`, `placedSignIns.test.ts`).
-Older views (`giteaCompatibility.ts`, `taskAllow.ts`) project Gitea to `git`, omit Gitea rows/servers, and show the fallback line (`gitea.test.ts`, `gitea-signin.spec.ts`).
+Older views (`giteaCompatibility.ts`, `taskAllow.ts`) project Gitea to `git`, omit Gitea rows/servers, and show the fallback line (`giteaCompatibility.test.ts`).
 
 ## GitLab merge requests
 

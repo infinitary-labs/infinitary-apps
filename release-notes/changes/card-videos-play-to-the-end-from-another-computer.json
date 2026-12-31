@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-videos-play-to-the-end-from-another-computer",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Card videos play to the end from another computer",
+      "body": "When you use Infinitary from another computer, a video on a card now plays all the way through. Before, one larger than about 1 MB stopped early.",
+      "noPicture": "The player looks as before; what changed is that playback goes on past the first part, which a still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

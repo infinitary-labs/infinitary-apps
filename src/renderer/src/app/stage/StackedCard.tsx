@@ -1,5 +1,6 @@
 import { allowMenu, allowReachWords } from "@shared/allowMenu";
 import { hasBuildMenu } from "@shared/buildMenu";
+import { buildsElsewhereWords } from "@shared/buildWaits";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import { followsWords } from "@shared/cardFollows";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
@@ -20,6 +21,7 @@ import {
   splitMergeClosesLine,
 } from "@shared/cards";
 import { carriedWithChoiceWords } from "@shared/choiceCarried";
+import { FACT_GAP } from "@shared/factGap";
 import { FSEVENTSD_RESTART_OP } from "@shared/hostOps";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -88,6 +90,7 @@ import { useBodyEntrance } from "../../cards/SurfaceReveal";
 import { LinkButtonVotes } from "../../cards/share/LinkInputPanel";
 import { CardProjectParts, CardTaskKey, KeyedText } from "../../cards/TaskKey";
 import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
+import { useBuildWaits } from "../../cards/useBuildWaits";
 import { Button, ResponseCard } from "../../design";
 import { RiskChart, riskBodyInset, riskChartBox } from "../../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../../design/cards/riskRadar";
@@ -543,6 +546,11 @@ export function StackedCard({
   // What the approval's menu holds now, named above the buttons while anything is picked.
   const builds = card.actions.find((action) => menuOf(action) === "build");
   const buildPicks = builds && picked?.actionId === builds.id ? buildPickWords(picked) : undefined;
+  const buildWaits = useBuildWaits(card.id, active && !bare ? builds?.id : undefined);
+  // Said while the builds would run on another computer than the plan did, picked or not.
+  const buildsElsewhere = builds
+    ? buildsElsewhereWords(buildWaits, buildPicks && picked?.settings.computer)
+    : [];
   // Chat ends the choices wherever the card's field is drawn: under the card's
   // own field, or in the thread's slot under its field (INF-924, INF-9039).
   const chat =
@@ -691,8 +699,10 @@ export function StackedCard({
               }
               // Heard after the button's own line, which the tooltip shows alone.
               alsoDescribed={
-                actionOff === null && buildPicks && action.id === builds?.id
-                  ? formatList(buildPicks)
+                actionOff === null && action.id === builds?.id
+                  ? [...(buildPicks ? [formatList(buildPicks)] : []), ...buildsElsewhere].join(
+                      FACT_GAP,
+                    ) || undefined
                   : undefined
               }
               aria-disabled={unanswered && action.default ? true : undefined}
@@ -747,6 +757,7 @@ export function StackedCard({
                 label={words}
                 variant={footerVariant(action)}
                 busy={Boolean(pending)}
+                waits={buildWaits}
               >
                 {button}
               </BuildSplit>
@@ -985,6 +996,23 @@ export function StackedCard({
           >
             {buildPicks.map((words) => (
               <span key={words}>{words}</span>
+            ))}
+          </span>
+        )}
+        {buildsElsewhere.length > 0 && !confirming && (
+          <span
+            data-builds-elsewhere=""
+            style={{
+              flexBasis: "100%",
+              textAlign: "end",
+              fontSize: "var(--text-sm)",
+              color: "var(--fg-2)",
+            }}
+          >
+            {buildsElsewhere.map((words) => (
+              <span key={words} style={{ display: "block" }}>
+                {words}
+              </span>
             ))}
           </span>
         )}

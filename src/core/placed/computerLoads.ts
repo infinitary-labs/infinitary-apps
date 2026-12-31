@@ -12,6 +12,7 @@ import {
   NORMAL_PRIORITY,
   runsNoCommand,
 } from "@shared/load";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { BoundJob } from "../orchestrator/jobWakes";
@@ -271,6 +272,19 @@ export class ComputerLoads {
     const snapshot =
       computerId === null ? this.options.local.snapshot() : this.held.get(computerId)?.snapshot;
     return snapshot?.runs.filter((run) => run.state === "waiting").length ?? 0;
+  }
+
+  /** How many runs wait now in the line of a computer, its device id or this-mac, from a fresh reading only; undefined while that is unknown. */
+  waitingNow(computerId: string): number | undefined {
+    const reading = this.read(computerId === RUNS_ON_THIS_MAC ? null : computerId);
+    return reading?.status === "fresh"
+      ? reading.runs.filter((run) => run.state === "waiting").length
+      : undefined;
+  }
+
+  /** Asks that line again behind the caller, for the next `waitingNow`; this computer's own is always current. */
+  askNow(computerId: string): void {
+    if (computerId !== RUNS_ON_THIS_MAC) void this.refresh(computerId);
   }
 
   supports(computerId: string): boolean {

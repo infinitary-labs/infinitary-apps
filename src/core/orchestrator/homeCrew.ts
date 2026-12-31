@@ -40,6 +40,7 @@ import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
+import { hostPlatform } from "../platform";
 import { captainWords } from "../policy/actionGateService";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
@@ -176,6 +177,7 @@ export function startHomeCrew({
   loadLine,
   loadScheduler,
   environments,
+  cloud,
   files,
   availableModels,
   quota,
@@ -189,6 +191,7 @@ export function startHomeCrew({
   onCardPlaced,
   later,
   theirStories,
+  newVersions,
   boardTasks,
   onSpentAt,
 }: {
@@ -197,6 +200,7 @@ export function startHomeCrew({
   /** The board's rows as its panels read them, waiting for a board not built yet. */
   boardTasks: () => Promise<readonly BatchHoldRow[]>;
   theirStories: NonNullable<CrewSupervisorOptions["theirStories"]>;
+  newVersions: NonNullable<CrewSupervisorOptions["newVersions"]>;
   /** The app's routed web search (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan (docs/image-generation.md). */
@@ -219,7 +223,10 @@ export function startHomeCrew({
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
   reachOf: HomeDevices["reachOf"];
-  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
+  homeDevices: Pick<
+    HomeDevices,
+    "pairing" | "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns"
+  >;
   crewBinder: SessionBinder;
   vault: AccountVault;
   classifier: DecisionKindClassifier;
@@ -286,6 +293,8 @@ export function startHomeCrew({
   loadScheduler: HomeDevices["scheduler"];
   /** This computer's task containers (docs/worker-environments.md, "In the app"). */
   environments: import("../environments/taskEnvironments").TaskEnvironments;
+  /** The cloud accounts a task's Runs on may name (docs/worker-environments.md). */
+  cloud: import("../environments/cloudSandboxes").CloudSandboxes;
   files: ReturnType<typeof startHomeFiles>;
   availableModels: HomeRouting["availableModels"];
   quota: QuotaService;
@@ -356,6 +365,7 @@ export function startHomeCrew({
     forgeAccounts: (host) => forgeSignIns.accounts(host),
     hostDefaultBranch: (repo) => forgeFor(repo).defaultBranch(),
     theirStories,
+    newVersions,
     projectReading: (computerId, origin, account) =>
       automaticPlacement.projectReading(computerId, origin, account),
     forgeAccountOf: (host, user) => {
@@ -580,6 +590,7 @@ export function startHomeCrew({
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
+    accountMoved: (taskId) => loadLine.accountMoved(taskId),
     runningJobCount: (taskId) => jobs.runningJobCount(taskId),
     lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
     moveChangedLine: (computerId) =>
@@ -636,6 +647,7 @@ export function startHomeCrew({
     reviewGate: (taskId, reviewId) => changeDelivery.reviews.reviewGate(taskId, reviewId),
     readPull: (taskId, prNumber, mergeTask, place) =>
       changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place),
+    openPulls: (taskId) => changeDelivery.openPulls(taskId),
     mergedStory: (taskId, pull) => changeDelivery.merges.mergedStory(taskId, pull),
     closePullRequest: (taskId) => changeDelivery.merges.close(taskId),
     checkCi: (taskId) => callsByTask(taskId, () => changeDelivery.checks.readForOffer(taskId)),
@@ -683,6 +695,7 @@ export function startHomeCrew({
     browserDisabled,
     onDisk,
     environments,
+    cloud,
     ...(taskCommands
       ? {
           taskCommands,
@@ -719,6 +732,11 @@ export function startHomeCrew({
             // Read at each conversation's start (docs/heavy-runs.md, "When the scheduler is off").
             scheduled: (machine: string) =>
               loadScheduler.isOn(machine === LOCAL_MACHINE_ID ? null : machine),
+            onWindows: (machine: string) =>
+              machine === LOCAL_MACHINE_ID
+                ? hostPlatform() === "win32"
+                : homeDevices.pairing.list().find((device) => device.id === machine)?.system ===
+                  "windows",
           },
         }
       : {}),

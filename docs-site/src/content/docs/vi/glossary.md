@@ -73,7 +73,7 @@ Xem [Bàn phím](/vi/keyboard/#command-search).
 ### Máy tính chạy công việc {#computer-that-runs-work}
 
 Một máy tính khác bạn đã thêm để làm công việc cho các dự án của bạn, không cần mở cửa sổ nào ở đó và có gói đăng ký riêng.
-**Chạy trên**, trong Cài đặt → **Dự án**, chọn máy tính cho từng dự án.
+**Chạy trên**, trong Cài đặt → **Dự án**, chọn máy tính, hoặc một sandbox đám mây, cho từng dự án.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/#a-computer-that-runs-work).
 
 ### Máy tính nơi thuyền phó hoạt động {#computer-where-your-first-mate-lives}

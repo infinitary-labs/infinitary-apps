@@ -30,6 +30,7 @@ import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/fo
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
 import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
+import { CloudHolds } from "./cloudHold";
 import type { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
@@ -212,6 +213,7 @@ export class CrewStarts {
   private readonly settle: StartSettle;
   readonly reasoning: ReasoningHolds;
   readonly spent: SpentStarts;
+  readonly cloud: CloudHolds;
   private readonly rooms: RoomRetries;
   private readonly startsBehind: StartsBehind;
   private readonly requested: RequestedStarts;
@@ -221,6 +223,7 @@ export class CrewStarts {
     this.settle = new StartSettle(core, this.lostAt);
     this.reasoning = new ReasoningHolds(core);
     this.spent = new SpentStarts(core);
+    this.cloud = new CloudHolds(core);
     this.rooms = new RoomRetries(core);
     this.startsBehind = new StartsBehind(core, this.settle, this.spent, this);
     this.requested = new RequestedStarts(core, this.settle, this.captainStarts, this);
@@ -229,6 +232,7 @@ export class CrewStarts {
       this.settle,
       this.reasoning,
       this.spent,
+      this.cloud,
       this.captainStarts,
       this.lostAt,
       this,

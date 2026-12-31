@@ -73,7 +73,7 @@ Consulta [Teclado](/es/keyboard/#command-search).
 ### Computadora que hace trabajo {#computer-that-runs-work}
 
 Otra computadora que agregaste y que hace el trabajo de tus proyectos, sin ninguna ventana abierta ahí y con sus propias suscripciones.
-**Se ejecuta en**, en Configuración → **Proyectos**, elige la computadora para cada proyecto.
+**Se ejecuta en**, en Configuración → **Proyectos**, elige la computadora, o un sandbox en la nube, para cada proyecto.
 Consulta [Tus otras computadoras](/es/your-other-computers/#a-computer-that-runs-work).
 
 ### Computadora donde vive tu primer oficial {#computer-where-your-first-mate-lives}

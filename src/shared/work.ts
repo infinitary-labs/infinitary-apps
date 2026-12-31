@@ -885,6 +885,8 @@ export const workRequests = {
         unseen: z.literal(true).optional(),
         /** With `interrupted`: that computer's pause for an update stopped it. */
         paused: z.literal(true).optional(),
+        /** With `interrupted`: its task's move to another account or model ended it (`moved-client-jobs.md`). */
+        moved: z.literal(true).optional(),
         /** When this run of it started, on that computer's clock: a resumed subagent runs again under its id. */
         startedAt: z.number().int().nonnegative().optional(),
       }),
@@ -1296,11 +1298,16 @@ export const workOrders = {
    * Lets go of the live client at an idle boundary; the next prompt
    * reattaches. `idle` lets go only while nothing of the conversation runs,
    * its client's own background work included, and `letGo` answers whether
-   * no client runs for it now (`idle-let-go.md`).
+   * no client runs for it now (`idle-let-go.md`). `moved`: the task moves
+   * to another account or model, so what its client ran says the move ended
+   * it, and its waiting heavy runs keep their places (`moved-client-jobs.md`).
    */
   "inf:session:detach": {
     effect: "change",
-    request: ordered({ idle: z.literal(true).optional() }),
+    request: ordered({
+      idle: z.literal(true).optional(),
+      moved: z.literal(true).optional(),
+    }),
     response: z.object({ ok: z.literal(true), letGo: z.boolean().optional() }),
   },
   /** Ends the conversation for good; its stops run there first (`closeOrder`, docs/leftover-programs.md). */

@@ -70,7 +70,7 @@ export type LaneHold =
   | { kind: "move-cancel" }
   | { kind: "hand-over" }
   | { kind: "model"; cause: ModelWaitCause }
-  | { kind: "account"; paused?: true; model?: string; limit?: string }
+  | { kind: "account"; paused?: true; model?: string; limit?: string; budget?: true }
   | { kind: "update" }
   /** Its computer, or that computer's catching up with the builder a review reads (`ReviewReads.awaitsBuilder`). */
   | { kind: "out-of-reach" }
@@ -219,6 +219,12 @@ export type MoveTarget = {
   providerName: string;
   /** Open a new conversation instead of resuming the prior session token. */
   fresh?: true;
+  /**
+   * The open waits for this: what the move ended is on the task's lane by then
+   * (`CrewSessions.releaseForMove`). Waited for inside the open, never before it, so a message
+   * that comes meanwhile joins the move's open rather than starting one of its own.
+   */
+  after?: Promise<void>;
 };
 
 /** Whether the running turn leaves its task as it was: it reads a quiet look or a priority notice, and no row that moves it (`leavesTaskAsItWas`). */
@@ -494,6 +500,8 @@ export type TaskRuntime = {
   lastTurnContextOverflow?: true;
   /** Beside `lastTurnContextOverflow`: no conversation on this model has room (`turn_failed`'s `windowTooSmall`). */
   lastTurnWindowTooSmall?: true;
+  /** Beside `lastTurnContextOverflow`: the provider refused to summarize the conversation (`turn_failed`'s `summaryRefused`). */
+  lastTurnSummaryRefused?: true;
   /** `lastTurnError` is the system refusing to start its client for want of room (`ClientStartShortage`). */
   lastTurnStartShortage?: true;
   /** `lastTurnError` is its computer's link refusing the prompt as longer than one frame. */

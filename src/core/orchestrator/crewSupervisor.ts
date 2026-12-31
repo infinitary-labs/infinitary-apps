@@ -82,6 +82,7 @@ import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
 import { reworkHoldHostOf } from "./reworkHoldHost";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
+import { SandboxLacks } from "./sandboxLacks";
 import { endReadsCutOff } from "./secondReads";
 import { SettleFacts } from "./settleCardFacts";
 import { createSettleOwners, type SettleOwners } from "./settleOwners";
@@ -126,7 +127,7 @@ export class CrewSupervisor {
   private readonly tasks = new Map<string, TaskRuntime>();
 
   /** The facts a settle card's task writes on the card: its fact strip and its follow-ups. */
-  private readonly settleFacts: SettleFacts;
+  readonly settleFacts: SettleFacts;
   /**
    * Every part a reworked merge card's hold reads is built (INF-6241): the
    * card stack restores before the watch's postures and the ladder exist,
@@ -160,6 +161,7 @@ export class CrewSupervisor {
   readonly updates: CrewUpdates;
   /** Each task's cost limit: the hold a task past it meets, and the captain's answer. */
   readonly costLimits: CostLimits;
+  readonly sandbox: SandboxLacks;
   /** The crew a restart or an update cut, watched until each carries on or stops. */
   private readonly restarts: RestartWatch;
   private readonly placedSessions: CrewSessionPlacement;
@@ -358,6 +360,9 @@ export class CrewSupervisor {
       get reviews() {
         return supervisor.reviews;
       },
+      get sandbox() {
+        return supervisor.sandbox;
+      },
       get settling() {
         return supervisor.settling;
       },
@@ -402,6 +407,7 @@ export class CrewSupervisor {
     this.placedSessions = new CrewSessionPlacement(core, (taskId, held) =>
       this.placedLetGo(taskId, held),
     );
+    this.sandbox = new SandboxLacks(core);
     this.costLimits = new CostLimits(options, {
       now: this.now,
       runtimes: () => this.tasks.values(),
@@ -448,6 +454,7 @@ export class CrewSupervisor {
       newerMessages: this.facts.newerMessages,
       settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
       theirMark: (card) => this.settleFacts.theirMark(card),
+      ...(options.newVersions ? { newVersions: options.newVersions } : {}),
       withTheirStory: (card) =>
         options.theirStories?.draw(card, this.settleFacts.theirStory(card), () =>
           this.cards.scheduleBroadcast(),
@@ -455,6 +462,7 @@ export class CrewSupervisor {
       mergeLabel: (card) => this.cardActions.merges.mergeLabel(card),
       sendOnlyRound: (card) => this.cardActions.merges.sendOnlyRound(card),
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),
+      mergeWithoutApproval: (card) => this.cardActions.merges.mergeWithoutApproval(card),
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
@@ -553,6 +561,9 @@ export class CrewSupervisor {
       placement: this.placement,
       runtime: (taskId) => this.tasks.get(taskId),
       releaseSession: (runtime) => this.sessions.releaseSession(runtime),
+      releaseForMove: (runtime) => this.sessions.releaseForMove(runtime),
+      moveWaits: (taskId) => this.sessions.moveWaits(taskId),
+      moveWaitsThere: (taskId) => this.sessions.moveWaitsThere(taskId),
       forgetRuntime: (taskId) => this.tasks.delete(taskId),
       resumeTask: (taskId, actor, move) => this.sessions.resumeTask(taskId, actor, move),
       deliverPendingToTask: (task) => this.turns.deliverPendingToTask(task),
@@ -577,6 +588,7 @@ export class CrewSupervisor {
       stopForSwitch: (taskId) => this.steer.interruptFromCrewmateTab(taskId, { switching: true }),
       carryOn: (task) => this.turns.carryOnUnlessHeld(task),
       tellFirstmate: (taskId, wake) => this.routeCrewEvent(taskId, wake, "agent"),
+      leavesSandbox: (taskId) => this.sandbox.leaving(taskId),
     });
     this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
     const runbooks = options.runbooks;
@@ -618,7 +630,7 @@ export class CrewSupervisor {
       localRepair: (taskId, clash, actor) =>
         this.cardActions.merges.localRepair(taskId, clash, actor),
       answerDoneHeld: (card, stillAsks) => this.cardActions.tellAnswerDone(card, stillAsks),
-      appApprovalEnded: (taskId, ended, why) => this.crewmateCards.giveBack(taskId, ended, why),
+      appApprovalEnded: (...ended) => this.crewmateCards.giveBack(...ended),
       keptStopped: (taskId, wake) => {
         const still = this.options.tasks.get(taskId);
         if (!still || TaskService.isClosed(still)) return;
@@ -676,6 +688,7 @@ export class CrewSupervisor {
       },
       ...(options.closePullRequest ? { closePullRequest: options.closePullRequest } : {}),
       ...(options.readPull ? { readPull: options.readPull } : {}),
+      ...(options.openPulls ? { openPulls: options.openPulls } : {}),
       ...(options.mergedStory ? { mergedStory: options.mergedStory } : {}),
       assessRepair: (taskId) => this.reviews.assessRepair(taskId),
       fileFolderRepair: (merged, refusal) => this.inPlaceWork.fileFolderRepair(merged, refusal),
@@ -713,8 +726,9 @@ export class CrewSupervisor {
         ...(machines ? { placedStatus: (taskId: string) => machines.workStatus(taskId) } : {}),
         ...(machines?.retireMoved
           ? {
-              retireThere: (deviceId: string, taskId: string) =>
-                machines.retireMoved?.(deviceId, taskId, this.now()) ?? Promise.resolve(),
+              retireThere: async (deviceId: string, taskId: string) => {
+                await machines.retireMoved?.(deviceId, taskId, this.now());
+              },
             }
           : {}),
         moving: (taskId) => this.moves.isMoving(taskId),

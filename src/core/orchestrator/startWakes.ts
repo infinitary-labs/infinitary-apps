@@ -388,6 +388,8 @@ export type StartFacts =
       kind: "named-model-wait";
       task: WakeKeyedTask;
       model: string;
+      /** Its Runs on names a cloud sandbox, where that model does not work. */
+      cloud?: true;
     }
   | {
       /**
@@ -456,14 +458,15 @@ export function systemWaitWake(
  * The one wake about a task waiting for the model the captain named, once
  * per task and model: every later sweep compares the same computers again.
  */
-export function namedModelWaitWake(task: WakeKeyedTask, model: string): TypedWake {
+export function namedModelWaitWake(task: WakeKeyedTask, model: string, cloud = false): TypedWake {
   return {
     facts: {
       kind: "named-model-wait",
       task: { id: task.id, key: task.key, title: task.title },
       model,
+      ...(cloud ? { cloud: true as const } : {}),
     },
-    once: `named-model-wait:${model}`,
+    once: `named-model-wait:${model}${cloud ? ":cloud" : ""}`,
   };
 }
 
@@ -685,8 +688,11 @@ export const START_WORDS: KindWords<StartFacts> = {
     return `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" requires ${wanted}, and no computer runs it: ${runs.join(", ")}. No room or reading ends this wait: it starts once a computer that runs ${wanted} is paired and in reach, or once what it requires changes (${seatTool("update_task")} placement_requirements).`;
   },
   "named-model-wait": (facts) =>
-    // i18n-exempt: a wake served to the first mate's model
-    `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" was asked to run on ${facts.model}, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. When ${facts.model} is no model's key but an everyday name that fits one placed model in models_by_intelligence_bucket better than any other, or, when no placed model fits, one off model in ${inSeatCommands("app_state read models.offered")} better than any other, set that key with ${seatTool("update_task")} override_model_id and start_now without asking. Otherwise, as when ${facts.model} is itself a model's key, two models fit it equally or none does, ask the captain on a card whether to keep waiting for ${facts.model}, such as until they sign in to it on a computer, or to run it on another model: on their words, ${seatTool("update_task")} override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.`,
+    facts.cloud
+      ? // i18n-exempt: a wake served to the first mate's model
+        `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" was asked to run in a cloud sandbox and on ${facts.model}, which does not work there, so it waits instead of starting on another model or on a computer. Ask the captain on a card whether to run it on another model in the cloud sandbox, or on ${facts.model} on a computer: on their words, ${seatTool("update_task")} override_model_id names the model they choose, or clears it with an empty value so the app picks, or runs_on names the computer, this-mac alone for a review, with start_now.`
+      : // i18n-exempt: a wake served to the first mate's model
+        `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" was asked to run on ${facts.model}, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. When ${facts.model} is no model's key but an everyday name that fits one placed model in models_by_intelligence_bucket better than any other, or, when no placed model fits, one off model in ${inSeatCommands("app_state read models.offered")} better than any other, set that key with ${seatTool("update_task")} override_model_id and start_now without asking. Otherwise, as when ${facts.model} is itself a model's key, two models fit it equally or none does, ask the captain on a card whether to keep waiting for ${facts.model}, such as until they sign in to it on a computer, or to run it on another model: on their words, ${seatTool("update_task")} override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.`,
   "computer-left-out": (facts) => renderComputerLeftOut(facts),
 };
 

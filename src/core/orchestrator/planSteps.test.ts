@@ -1550,8 +1550,13 @@ describe("parts on a card that is not a plan's", () => {
         title: "Which guard",
         body: "<p>Which guard should it be?</p>",
         actions: [
-          { id: "strict", label: "Strict", default: true },
-          { id: "loose", label: "Loose" },
+          {
+            id: "strict",
+            label: "Strict",
+            follows: "Its author takes it from here.",
+            default: true,
+          },
+          { id: "loose", label: "Loose", follows: "Its author takes it from here." },
         ],
         parts: [
           { id: "guard", title: "Add the guard", kind: "implement", goal: "Guard it.", needs: [] },

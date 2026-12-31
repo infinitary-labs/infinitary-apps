@@ -77,6 +77,17 @@ function standing(
   return { stands: unsure ? "signed-out" : "unshared" };
 }
 
+/** What the item's open share task was asked for, or undefined while none of the `live` ones is its. */
+export function openShareOf(
+  tasks: Pick<TaskService, "markersFinding" | "markersOf">,
+  live: readonly string[],
+  item: ShareItem,
+): MineItem["open"] {
+  const [task] = tasks.markersFinding(live, { marker: shareMarker(item) }).keys();
+  if (task === undefined) return undefined;
+  return tasks.markersOf(task).includes(TAKE_BACK_MARKER) ? "take-back" : "share";
+}
+
 export async function madeItems(parts: {
   items: ShareHost["items"];
   login: ShareHost["login"];
@@ -92,18 +103,12 @@ export async function madeItems(parts: {
   const live = tasks.listLive().map((task) => task.id);
   return items.map(({ kind, id, name }) => {
     const item = { kind, id };
-    const [task] = tasks.markersFinding(live, { marker: shareMarker(item) }).keys();
+    const open = openShareOf(tasks, live, item);
     return {
       ...item,
       name,
       ...standing(listings, item, login, links, facts),
-      ...(task === undefined
-        ? {}
-        : {
-            open: tasks.markersOf(task).includes(TAKE_BACK_MARKER)
-              ? ("take-back" as const)
-              : ("share" as const),
-          }),
+      ...(open ? { open } : {}),
     };
   });
 }

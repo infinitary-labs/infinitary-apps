@@ -186,6 +186,7 @@ Every action of every new or existing connection starts at Asks you (`ask`), inc
 Always allowed (`allow`) runs it without a card; Off (`never`) refuses it.
 A binding whose place puts its own question to the person before reading or changing what others own or see declares it (`IntegrationBinding.asksItself`: the place's name and the effects it asks about); Google does, with reads and changes, and GitHub and MCP servers do not, since no MCP server's question is relayed (INF-10361, the captain's answer "Reads and changes: Infinitary asks only before sends").
 Those actions start at Always allowed on new and existing connections, drawn in Settings as Google asks, so Infinitary shows no card and Google's question ("Google") is the only one; there is no new rule value.
+A change by a task that only answers is the exception: Infinitary's card comes first, and Google may then ask too (`docs/forge.md`, "A task told to change nothing").
 The card that hands the captain to Settings to connect Google says Google asks before reads and changes and Infinitary before each send, where every other kind's says each action asks until Always allow.
 An action the person sets to Asks you stays there: `chosen-asks.json` keeps that choice by connection reference and action (`placeAsks.ts`), Always allowed drops it, a removed or replaced connection's choices go with it, and an unreadable file leaves every such action asking.
 A call to such a place carries the agent's reason whatever its rule, since the place's question shows it; a call with none is refused before anything is sent, except a panel's, whose reason is its manifest's.
@@ -198,7 +199,13 @@ Only this time and Not now;
 the yeses draw as one Allow button with a menu ("The Allow menu"),
 which starts on Always allow for a read and on Only this time for a change or a send.
 Always allow runs the call and saves what its card offered (`IntegrationAsk.always`): the whole action's grant for a read, an action whose kind names no place, or an ask kept before INF-7339 piece 2; Only this time runs it once and leaves Asks you; Not now refuses the call without running it.
-A change or send whose kind names its place offers Always allow here instead (INF-7339 piece 2, the captain's pick "The same place only; the whole action stays a Settings choice"): it keeps a lasting yes for that connection, action and place, which any task, the first mate and a panel then run inside without a card.
+A change or send whose kind names its place offers Always allow here instead (INF-7339 piece 2,
+the captain's pick "The same place only;
+the whole action stays a Settings choice"):
+it keeps a lasting yes for that connection,
+action and place,
+which any task but one that only answers,
+the first mate and a panel then run inside without a card.
 A removal and a change to the container itself offer no lasting yes, whichever kind declares them, and a click of Always allow on one is refused (`lastingYes`, `src/core/yeses/integrationYeses.ts`); outside a container, Always allow here keeps the exact place, which for a forge is the same kind of request to that address, its method and path without the query.
 A crewmate's ask also offers Allow for this task, between Only this time and Always allow (INF-2993).
 It covers the same action in the same place, which the kind reads from the call's checked input (`IntegrationActionSpec.scope`, `src/core/integrations/scopes.ts`).
@@ -228,6 +235,16 @@ and for every action at once by signing the connection in again).
 The crewmate's later call that one covers runs at once, after the Off, input and key checks, and every ask of that task already waiting inside it on a card that is up, the card that comes up after the click included, runs on the same click, leaving its card; an ask on a card still waiting its turn waits for that card.
 A crewmate's call that no yes covers may still run once when the person turned on Screen approval requests ("Inside a job you allowed").
 The task's timeline keeps one line naming the allowance, and `write-answered` tells the crewmate what it covers.
+Each later change or send a crewmate's saved yes lets run adds a line of its own to that task's timeline, a row its Activity never folds,
+naming the yes - Always allowed in Settings,
+Always allow here or Allow for this task - with the action,
+its place and how it ended (`savedYesLine`,
+`src/core/integrations/screenCall.ts`);
+a read adds none.
+A task that only answers asks before each change or send whatever lasting yes is saved,
+Allow for this task aside,
+and its card offers no lasting yes (`docs/forge.md`,
+"A task told to change nothing").
 The allowances carry to the same work (`sameWorkAllowances`, `src/core/tasks/alreadyAllowed.ts`): a task that takes over this one's work or retries it, along `sameWorkLineage`, runs inside them too, while a follow-up does not, and a task's own calls lose them once it closes; the record keeps them after the close so the work that carries it on still reads them.
 Turning the action off, changing its rule, replacing the connection or changing the action ends them.
 A `github_write` the app keeps asks through the same rules and joins the same card as the connection's `write` (`docs/forge.md`,
@@ -451,6 +468,8 @@ The check that kept the call gives the reason (`src/core/integrations/whyAsks.ts
 In order:
 the crew's mode is Ask first;
 Automatic review sent it to the captain;
+the task only answers,
+and the same call from a task meant to change things would have gone;
 this task has a yes for this action, in another place,
 or one that does not cover this request, such as a removal in the project whose changes it covers;
 its yes ended,
@@ -476,7 +495,7 @@ The order is the rules, then the model, then the person: the question is asked o
 - The task holds a live Allow for this task on the same connection and action typed as adds and changes in one container (`PlaceFacts` size `changes`), with the reason of the card it was given on, no longer than the question reads whole (`jobYeses`).
   An older yes with no place facts or no reason is never screened against.
 - The captain has not said Not now to, or left unticked, an ask of the same connection and action on this task (`integrationDeclines` on the task's delivery facts, kept until it closes and written in the same transaction that resolves the card, so neither a stop before the answer runs nor the capped list dropping the answered row loses it).
-- The caller is a crewmate's task that is not an unsafe data reader; the first mate's and a panel's calls never reach it.
+- The caller is a crewmate's task that is not an unsafe data reader and does not only answer; the first mate's and a panel's calls never reach it.
 
 Each qualifying yes is read on its own, in turn: its lines (adds and changes in octo/meterlab), its reason, and the new call's method, project and path; the question never reads the new call's reason, which the person has not seen, and never joins two yeses into one job.
 It answers `inside`, `outside` or `unsure`, and one screening, every yes and any fallback model together, ends after 15 seconds (`INSIDE_JOB_DEADLINE_MS`); a later answer is ignored.
@@ -791,11 +810,11 @@ so a yes never lets a call run under another sign-in than its own.
 The server refusing such a request, or an event's look under the earlier key, ends that request alone:
 only a refusal of the sign-in the row holds now signs it out (`signedOut` in `mcpSignIns.ts`).
 Sign in again pressed twice keeps the later press's sign-in: the earlier one, once its wait ended, takes back only its own keys and pending sign-in, never the later one's, however late its browser or its server answers.
-Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009) and forgets them in Secrets either way.
-A sign-in removed or replaced stays in `mcp-sign-ins.json`, under an id no server has, until both are done (`endSignIn`):
-an app that closes before then forgets its keys in Secrets at its next start,
-except one another sign-in still names,
-and asks the server for no revocation again.
+Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009), those a renewal still running brings included, and forgets them in Secrets either way.
+A sign-in being tried, removed or replaced stays in `mcp-sign-ins.json`, under an id no server has, until its keys left Secrets,
+and `mcp-sign-ins-ending.json` keeps its server's name and network class (`docs/saved-data/mcp-sign-in-ending.md`):
+after a close before then, the next start revokes it and forgets its keys (`endLeft`),
+and one that finds Secrets locked leaves it to the start after.
 A revocation does not take the registered app off every service's list, and Notion kept listing such entries.
 So after Remove, and after Sign in again on a row signed in before, Settings says where to clear Infinitary at the service (`src/renderer/src/settings/mcpLeftover.ts`).
 For Notion's address it names Disconnect under Manage workspace clients in Notion's MCP settings, since Remove under Enabled clients left such entries listed.
@@ -819,7 +838,7 @@ Its copy holds the secret as it was kept, so Replace can write a new one into it
 Sign in again uses the same app: its code is traded for keys through the `mcp-sign-in` broker's `exchange`, which adds the kept secret inside Secrets with no card and sends only a code trade's own fields, back to the fixed return address, and only to the token address saved with the sign-in it replaces, refusing one the server's documents name in its place; the new sign-in shares the secret's entry with the one it replaces, which is forgotten only once nothing names it.
 A second row at the same address may sign in with the app another row keeps: `app` names that row as `{ keptFrom }` (the `x-integration` change), and the binding refuses it unless that row's sign-in used an app of the person's own at the same address; the new sign-in then runs as Sign in again does, sharing the app's secret entry.
 Who a sign-in is, when the service names it (X's @handle), is kept in `mcp-sign-in-accounts.json`, 0600 beside `mcp-sign-ins.json`, so the sign-ins file keeps its shape for older builds.
-A sign-in whose server is gone is forgotten at launch, only when both files read whole.
+A sign-in whose server a build without sign-ins removed ends at launch the same way, only when both files read whole.
 Answers and event summaries from a server at an address reach agents fenced as data from outside (`mcp-data`, "Data from outside"), kept for no days, so a read ties no conversation or panel to another kind's deletion; a program's stay unfenced.
 An older build reads `mcp.json` as before and still lists the server; its requests are refused until it signs in, which it cannot.
 
@@ -1149,6 +1168,25 @@ Without a kept client, the Google chip in Settings → Integrations opens the se
 Its first step opens Google's page for a Desktop app client in Personal mode (`GOOGLE_CLIENT_SETUP_PAGE`); its second takes the client file Google gives for it, dropped, chosen or pasted into a masked field, and hands it whole to the home through `inf:integrations:client`.
 The first step lists the three things to do on that page, which Google fills in from the link: type any name, tick Google's user data policy box, and press Continue, then Download JSON; it ends "Leave everything else as it is."
 The home reads the file's `installed` fields (`clientFile.ts`), refusing a Web application file, one that is not Google's, or one missing its id or secret, and keeps nothing it refused; a file it takes becomes the kept client through `keepClientFile`, and the setup goes on to Google's notice and consent page for that client, reminding the person to sign in with the Google account that made it.
+While a client file is kept and its account is not connected,
+Google's notice offers Replace client file beside its accept and Cancel,
+on the chip's notice and on that of a row that asks to sign in again:
+it opens the setup,
+and the file kept before stays until another is taken.
+The chip's notice also offers Remove client file,
+which forgets that file and its secret (`inf:integrations:forget-client`,
+the binding's `forgetClient`) and opens the setup;
+while Secrets cannot open, it refuses and keeps the file;
+it reaches only the next account's client,
+never a connected one's,
+whose removal is its row's own.
+That account's sign-in still waiting for the browser ends as cancelled (`signInAttempt`),
+once another file is kept or before the file is removed.
+A refused file leaves it waiting, and every other account's waiting sign-in goes on.
+While the file is being removed, the notice's buttons are off.
+A window on another computer,
+a paired browser and a phone offer Remove client file only when the home lists the `integration-forget-client` change (`thisMac.forgetClient`,
+the phones' `homeForgetsClient`).
 The row's typed client facts (`client` on the row and the addable entry: `kept`, `refused`, `endsAt`, and `runClient` for a run that names its own client) give its states: Set up with no client kept; Sign in with one kept and no sign-in; Connected; Sign in again for a refused sign-in, or one made with Infinitary's retired client, which nothing renews and whose button opens the setup; Your Google client stopped, offering Set up again, when Google refused the client; Stops on a date, offering Set up again, when the sign-in records when it ends, since a client still in Testing ends each sign-in after seven days.
 The contract still lists `retiring`, which only a home from before Infinitary's own client retired sends and no view reads, because a desktop view reads that shape strictly; the contract's next major removes it.
 With an own client, the consent page names its id, and the code exchange and every renewal go through the same broker, which puts the secret in the form's `client_secret` field beside the code or the lasting key, so the binding never holds it.
@@ -1376,7 +1414,7 @@ E2B,
 boat.dev and Agent37 are connected once and serve every project:
 one row of kind `cloud-sandboxes` per account,
 over `src/core/environments/cloudSandboxes.ts` (`providers/cloud/cloudIntegration.ts`).
-A project never names one: its Runs in says only Cloud sandbox ([Worker environments](worker-environments.md#cloud-sandboxes)).
+A project never names one: its Runs on says only Cloud sandbox ([Worker environments](worker-environments.md#cloud-sandboxes)).
 The kind is addable where the first mate's computer runs macOS or Linux, and a view that does not list the `cloud-sandboxes` change is given neither the rows nor the kind, as with Discord's.
 
 - **Connecting.**
@@ -1395,8 +1433,8 @@ The kind is addable where the first mate's computer runs macOS or Linux, and a v
   New tasks try the accounts in the order the rows stand; Use first in a row's menu moves it before the others.
 - **The yes.**
   Use on says which projects an account serves, and a project's code goes there only once the person also clicked Allow for that project and that account.
-  They are asked as a project first chooses Cloud sandbox, and once for all the projects already there as an account is connected or its Use on is saved.
-  The first mate can change Use on and Runs in on the person's words, and neither counts as that yes.
+  They are asked as a project first chooses Cloud sandbox, once for all the projects already there as an account is connected or its Use on is saved, and on a card when a task waits for nothing else.
+  The first mate can change Use on and Runs on on the person's words, and neither counts as that yes.
 - **Paused.**
   Nothing new or stopped starts there, and running sandboxes go on until they stop.
   Closing a task still deletes its own, except a stopped one whose last work did not come home: bringing it home needs that sandbox started, so it stays until the account is on again.
@@ -1760,7 +1798,10 @@ It also refuses a handshake of the earlier sign-in, asked again with a key just 
 and renews the new one's key as it is kept,
 and finds the row connected with the new sign-in's key in use.
 `slackEvents.test.ts` and `xEvents.test.ts` refuse an event's look the same way,
-and `ownApp.test.ts` closes the app while a sign-in is being revoked, by Sign in again and by Remove, and finds its keys gone from Secrets after the next start and the app's shared secret kept.
+and `ownApp.test.ts` closes the app while a sign-in is being revoked, by Sign in again and by Remove, and finds it revoked and its keys gone after the next start and the app's shared secret kept.
+`mcpIntegration.signInEnding.bounded.test.ts` closes the app at every step a sign-in ends or is tried through,
+before a start that finds Secrets open or locked,
+and holds a renewal as its server is removed.
 `src/core/secrets/programBroker.test.ts` starts nothing once the program changed after its use was prepared, still starts after its data file changed, and hides the key in a failed start's words.
 `tests/e2e/integrations-mcp.spec.ts` adds the stand-in by keyboard, reads through an Always allow card, refuses one change with Not now, runs another with Only this time, and changes the read’s state by keyboard; it also opens Edit command from the menu at the end of the row, verifies focus on Runs, and checks that Escape closes the editor and returns focus to the menu button.
 It then adds the stand-in that asks for a sign-in by keyboard, signs in through the stand-in's page, and sees the row open on its tools.

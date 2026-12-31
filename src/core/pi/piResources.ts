@@ -544,11 +544,12 @@ export function buildCrewmateSystemPrompt(
   integrations?: boolean,
   /**
    * Its shell has the load command: `true` reads how to declare a heavy run,
+   * `"windows"` also reads that its memory there is committed memory,
    * and `"off"`, where its computer's System resource scheduler is off, keeps
    * the command only for cancel and serves none of the line's words
    * (docs/heavy-runs.md, "When the scheduler is off").
    */
-  load?: boolean | "off",
+  load?: boolean | "windows" | "off",
   runbookText?: string,
   /**
    * The Secrets command it was granted: requests and asks, here or on a
@@ -608,8 +609,14 @@ export function buildCrewmateSystemPrompt(
     ...(search !== undefined ? [crewmateSearchLine(search, browser === true)] : []),
     ...(browser ? [CREWMATE_BROWSER_LINE] : []),
     ...(integrations ? [CREWMATE_INTEGRATIONS_LINE] : []),
-    ...(load === true
-      ? [backend === "antigravity" ? ANTIGRAVITY_LOAD_LINE : CREWMATE_LOAD_LINE]
+    ...(load === true || load === "windows"
+      ? [
+          backend === "antigravity"
+            ? ANTIGRAVITY_LOAD_LINE
+            : load === "windows"
+              ? CREWMATE_WINDOWS_LOAD_LINE
+              : CREWMATE_LOAD_LINE,
+        ]
       : []),
     ...(stops ? [CREWMATE_STOPS_LINE] : []),
     ...(secrets === "use" ? [crewmateSecretsLine(load !== "off")] : []),
@@ -736,18 +743,26 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
  * The peak a run's end line names is a report for the crewmate's next
  * declaration; the app never resizes, warns about or refuses one by it.
  */
-function loadLine(start: string): string {
+function loadLine(start: string, memory = ""): string {
   // i18n-exempt: served to a crewmate model, never shown to a person
-  return `Run directly only when you know before launch that the whole run needs little CPU and memory. Else reserve capacity, even for one process (installs, cold or large checks, chained builds, test suites, commands that may choose heavy work later). Use \`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\`; \`infinitary-load-axi --help\` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess. ${start} An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was. Stop a run only with \`infinitary-load-axi cancel <id>\` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks.`;
+  return `Run directly only when you know before launch that the whole run needs little CPU and memory. Else reserve capacity, even for one process (installs, cold or large checks, chained builds, test suites, commands that may choose heavy work later). Use \`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\`; \`infinitary-load-axi --help\` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess.${memory} ${start} An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was. Stop a run only with \`infinitary-load-axi cancel <id>\` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. On a Mac about to run out of memory, Infinitary stops the largest crew program outside the line or at twice its declared memory, and tells whoever ran it.`;
 }
 
 /**
  * The background start is said before the run, since a Claude crewmate reads
  * nothing a run prints while that command holds its turn.
  */
-export const CREWMATE_LOAD_LINE = loadLine(
+// i18n-exempt: served to a crewmate model, never shown to a person
+const BACKGROUND_START =
+  "Start a heavy run as a background command with your shell's longest time limit (its line wait counts), so messages reach you while it waits and runs; its end wakes you. Keep external work inside its lifetime.";
+
+export const CREWMATE_LOAD_LINE = loadLine(BACKGROUND_START);
+
+/** On a Windows computer, whose memory ceiling refuses by committed memory (docs/windows.md, "Task programs under one memory ceiling"). */
+export const CREWMATE_WINDOWS_LOAD_LINE = loadLine(
+  BACKGROUND_START,
   // i18n-exempt: served to a crewmate model, never shown to a person
-  "Start a heavy run as a background command with your shell's longest time limit (its line wait counts), so messages reach you while it waits and runs; its end wakes you. Keep external work inside its lifetime.",
+  " On this Windows computer the memory you declare is committed memory, all the run allocates, touched or not: Windows refuses memory past a ceiling every task shares, so a run that declares too little can start and lose its result halfway.",
 );
 
 /**

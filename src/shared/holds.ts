@@ -187,6 +187,15 @@ export const HOLDS = {
     name: "the review-only merge hold",
     way: "the captain chooses Send for review only if this pull request is still a draft, then clicks Merge on its current merge card; neither words nor an override pass it",
   },
+  // i18n-exempt: the merge refusal is served to agents in English
+  "project-review": {
+    appliesWhen: ["merge"],
+    endedBy: ["outside", "captain"],
+    level: "soft",
+    restsOn: "consent",
+    name: "the project's review rule",
+    way: "someone approves the pull request where the project lives, or the captain clicks Merge without an approval on the task's current merge card or turns off the project's Merges need a review; neither words nor an override pass it",
+  },
   "host-rules": {
     appliesWhen: ["merge"],
     endedBy: ["outside"],

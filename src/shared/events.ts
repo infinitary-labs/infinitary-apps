@@ -179,6 +179,8 @@ export const cutOffSchema = z.object({
   creditsState: z.enum(CREDITS_REFUSED_STATES).optional(),
   /** The address the refusal came back from (`gateway-refusal.md`). */
   gateway: gatewayRefusalSchema.optional(),
+  /** What is spent is a limit set at the provider on the key itself (docs/quota.md, "A limit set at OpenRouter"). */
+  spendingLimit: z.literal(true).optional(),
 });
 
 /**
@@ -230,6 +232,13 @@ export const turnFailedSchema = z.object({
    * window can help (`window-too-small.md`). Absent on an older side.
    */
   windowTooSmall: z.literal(true).optional(),
+  /**
+   * Beside `contextOverflow`: the provider refused to summarize the
+   * conversation while its model answered ordinary requests there, so the
+   * conversation ends and a new one goes on (`summary-refused.md`). `error`
+   * holds the provider's words. Absent on an older side.
+   */
+  summaryRefused: z.literal(true).optional(),
   /**
    * The model refused the conversation (the API's `stop_reason`
    * `refusal`), with the provider's category when it named one. Absent

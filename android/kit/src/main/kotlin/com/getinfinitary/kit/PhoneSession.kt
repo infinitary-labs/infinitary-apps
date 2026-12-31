@@ -357,6 +357,8 @@ class PhoneSession(
     var onSignInEnded: ((String) -> Unit)? = null
     /** The computer takes a sign-in's return from this phone (`sign-in-return`), said in its welcome or folded into major 16. */
     var homeTakesSignInReturn = false; private set
+    /** The computer removes a client file kept before its account signs in. */
+    var homeForgetsClient = false; private set
 
     /**
      * A sign-in waits on the browser, which opens over the app and so sends it away: the connection stays while it
@@ -997,6 +999,7 @@ class PhoneSession(
         homeDrawsPictures = PhoneContract.listedPictures in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
+        homeForgetsClient = PhoneGoogleWords.forgetClient in changes
         update.welcomed(frame["protocolVersion"].text, changes)
         _homeTakesPushes.value = PhoneContract.phonePushFcm in changes
         homeTakesWithdrawals = PhoneContract.phonePushWithdraw in changes

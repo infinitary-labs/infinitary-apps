@@ -177,7 +177,8 @@ export class WorktreePool {
    * discarded) the work the tree holds. Only the fast part runs here - the
    * tree is detached so its branch can be deleted, and moved out of the
    * task's path - so a settle waits on a rename, as it did with the trash;
-   * the reset runs in the background. False leaves the tree where it was.
+   * the reset runs in the background. False leaves the tree where it was,
+   * its branch still checked out.
    */
   park(cwd: string, repoDir: string): Promise<boolean> {
     return this.track(this.takeIn(cwd, repoDir));
@@ -188,14 +189,20 @@ export class WorktreePool {
       const common = await commonDir(repoDir);
       const key = repoKey(common);
       return await this.lines.run(key, async () => {
-        const linked = await linkedCopyAt(cwd, common);
-        if (!linked) return false;
+        if (!(await linkedCopyAt(cwd, common))) return false;
         const staging = join(this.poolDir, key, `${RETURNING_PREFIX}${slotId()}`);
+        const branch = await git(cwd, ["symbolic-ref", "--quiet", "HEAD"]).catch(() => null);
         // Detaching keeps every file as it is; it only frees the branch.
         await git(cwd, ["checkout", "--quiet", "--detach"]);
-        await mkdir(dirname(staging), { recursive: true });
-        await forgetCopyMark(linked);
-        await git(repoDir, ["worktree", "move", cwd, staging]);
+        try {
+          await mkdir(dirname(staging), { recursive: true });
+          await git(repoDir, ["worktree", "move", cwd, staging]);
+        } catch (refused) {
+          // Windows refuses the move while a program is in the tree, which
+          // then stays as it was: naming its branch again touches no file.
+          if (branch) await git(cwd, ["symbolic-ref", "HEAD", branch]).catch(() => {});
+          throw refused;
+        }
         // Begun while the line is still held, so the boot's sweep, which
         // reads the folder in this line, never begins the same return again.
         this.inBackground(staging, () => this.finishReturn(staging));
@@ -267,6 +274,10 @@ export class WorktreePool {
       // Reset and clean both reach into a mounted disk; the retire below refuses it too, so it stays.
       await refuseMounts(staging);
       const common = await ownCheckout(staging);
+      const linked = await linkedCopyAt(staging, common);
+      if (!linked) refuseUnconfirmedCopy(staging);
+      // Clear only after the move; a copy that cannot be parked still belongs to its task.
+      await forgetCopyMark(linked);
       await git(staging, ["reset", "--hard", "--quiet"]);
       // -x: ignored files go too (build output, .env, reports from the last
       // task); -e keeps every node_modules, at any depth, out of the clean.

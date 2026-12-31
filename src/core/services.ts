@@ -56,7 +56,6 @@ import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { type KeysReady, keysReadyGate } from "./integrations/keysReady";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { homeSharedCopies } from "./listings/homeSharedCopies";
-import { startShare } from "./listings/shareFromApp";
 import { homeShareHost } from "./listings/shareHost";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
@@ -142,7 +141,6 @@ import { startHomeLeftovers } from "./tasks/homeLeftovers";
 import { startHomeTaskFiles } from "./tasks/homeTaskFiles";
 import { attachCrewFacts, startHomeTaskProtocol } from "./tasks/homeTaskProtocol";
 import { startHomeWorkPresentation } from "./tasks/homeWorkPresentation";
-import { runsInOf } from "./tasks/taskRunsIn";
 import { TaskService } from "./tasks/taskService";
 import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
@@ -479,9 +477,8 @@ async function buildServices(
     copies: () => budgetCopies(),
     computers: () => workComputers(),
   });
-  const quota = homeQuota.quota;
+  const { quota, recordClaudeRateLimit, noteCutOff } = homeQuota;
   const quotaCatalogModels = homeQuota.catalogModels;
-  const { recordClaudeRateLimit, noteCutOff } = homeQuota;
   // The run-out cards and saved-reset use (docs/quota.md); attached once the
   // card stack and the computers' sign-ins exist.
   const credits = lateHomeCredits();
@@ -503,10 +500,7 @@ async function buildServices(
     placedWork,
     ledger,
     tasks,
-    contained: (taskId) => {
-      const task = tasks.get(taskId);
-      return task ? runsInOf(task, task.repoId ? repos.get(task.repoId) : undefined) : null;
-    },
+    contained: (taskId) => tasks.placement.runsInOf(taskId),
     // A resume or pick on a computer that runs work narrows its last report once per run of reads.
     readFacts: (read) => tasks.readProjection(read),
     ticker,
@@ -651,6 +645,7 @@ async function buildServices(
       appLimit: () => settings.getTaskCostLimit(),
       projectLimit: (repoId) => repos.get(repoId)?.costLimit,
       records: recordReader,
+      spent: homeQuota.noteSpend,
     });
   taskFacts.cost = usage.taskCostOf;
   const homeName = (): string => devices.names.own() ?? sourceComputer;
@@ -741,6 +736,7 @@ async function buildServices(
     moveKeys: moveIntegrationKeys,
     offerPanels,
     onConnectionsChanged,
+    onRowsChanged,
   } = startHomeIntegrations({
     host,
     paths,
@@ -917,24 +913,27 @@ async function buildServices(
   // What the share command and Settings' Share reach (docs/listing-share.md).
   const shareHost = homeShareHost({
     paths,
-    workspaceDir: paths.personalWorkspaceDir,
     builtinRunbooksDir: join(runbookSource, "resources/runbooks"),
     runbooks,
     forgeSignIns,
     accountForge: forges.accountForge,
     githubGateway,
+    isTaskKey: (words) => tasks.byKey(words) !== undefined,
     held: feedbackHost.held,
     drawPreview: host.panelPreviewer,
     now: ticker.now,
   });
-  const { sharedCopies, start: startSharedCopies } = homeSharedCopies({
+  const shares = homeSharedCopies({
     db,
     paths,
     shareHost,
+    runbooks,
     githubGateway,
     tasks,
     ticker,
+    crew: () => supervisor,
   });
+  const { sharedCopies, newVersions } = shares;
   // A call's voice reads the card in front with its picks, so a change to its draft reaches the call too.
   let draftChanged = () => {};
   const cardDrafts = new CardDrafts(db, (draft) => {
@@ -967,6 +966,7 @@ async function buildServices(
   const watchGate = new WatchGate(forges.calls);
   const supervisor: CrewSupervisor = startHomeCrew({
     theirStories,
+    newVersions: (card) => newVersions.of(card),
     boardTasks: async () => (await taskProtocol.boardRead()).tasks,
     onSpentAt: credits.onSpentAt,
     watchGate,
@@ -1040,6 +1040,7 @@ async function buildServices(
     loadLine,
     loadScheduler,
     environments,
+    cloud,
     files,
     availableModels,
     quota,
@@ -1068,6 +1069,8 @@ async function buildServices(
   });
   attachCrewFacts(taskFacts, supervisor, computerLoads);
   onConnectionsChanged(() => supervisor.integrationAsks.withdrawReplaced());
+  // An account, its pause, a yes or a limit changed: a task waiting for a cloud sandbox may start now.
+  onRowsChanged(() => supervisor.starts.cloud.recheck());
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   const { secrets, secretBrings } = startHomeSecrets({
     host,
@@ -1140,8 +1143,9 @@ async function buildServices(
       counter: sharing,
     },
     addedChanged: () => emit("inf:settings:added:changed", {}),
+    listRead: () => void newVersions.refresh(),
   });
-  startSharedCopies(listings);
+  shares.start(listings);
   startTimings.mark("crew-plugins");
   const { projectContributions, projectSetups, projectChanges, teamQueueLeft } = startHomeProjects({
     repos,
@@ -1405,7 +1409,7 @@ async function buildServices(
     broadcastEvent,
     notifyFirstmate: (wake, origin) => notifyFirstmate(wake, origin),
   });
-  const { fileEvents, freezeRecorder } = watches;
+  const { fileEvents } = watches;
   lowDiskTasks = watches.lowDiskTasks;
   holdSeat = (accountId) => firstmate.holdSeatFor(accountId);
   if (!options.paused) {
@@ -1712,14 +1716,7 @@ async function buildServices(
     removeRunbook,
     added,
     listings,
-    startShare: (item) =>
-      startShare(item, {
-        items: shareHost.items,
-        runbooks,
-        tasks,
-        intake: supervisor.intake,
-        linkedShare: (own) => sharedCopies.linkedShare(own),
-      }),
+    startShare: shares.startShare,
     sharedCopies,
     panelMounts,
     get browsers() {
@@ -1755,7 +1752,7 @@ async function buildServices(
     // The committed source a computer matched to this run from source builds.
     homeSource: () => (starter ? homeSourceOf(starter) : null),
     tailscale,
-    freezeRecorder,
+    ...watches.services,
     automaticPlacement,
     computerDirections,
     placed,

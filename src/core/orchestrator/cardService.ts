@@ -10,6 +10,7 @@ import {
 } from "@shared/cardLeave";
 import type { CardPlace, CardPlaces } from "@shared/cardPlace";
 import {
+  asksSideStep,
   type Card,
   type CardAnswer,
   type CardChanges,
@@ -479,9 +480,9 @@ export class CardService {
   }
 
   /**
-   * What a basis answered, never a merge decision or a permission its
-   * crewmate asked: each card that answered an answer task, and any other
-   * task's newest answered card alone.
+   * What a basis answered, never a permission its crewmate asked, and a merge
+   * decision or a side step's ask only when it is all there is: each card that
+   * answered an answer task, and any other task's newest answered card alone.
    */
   answersForTask(taskId: string): Card[] {
     const record = this.host.tasks.get(taskId);
@@ -500,6 +501,14 @@ export class CardService {
       planCardOf(record.delivery),
       permission,
     );
+  }
+
+  /** Every card a task's crewmate showed about its work, newest first: no permission or side step it asked for. */
+  crewmateCards(taskId: string): Card[] {
+    const delivery = this.host.tasks.get(taskId)?.delivery;
+    return this.host.cardStore
+      .crewmateCards(taskId)
+      .filter((card) => !asksPermission(delivery, card) && !asksSideStep(card));
   }
 
   /** When the captain was last offered the card as it stands: when it ended, else its newest offer, else its creation. */

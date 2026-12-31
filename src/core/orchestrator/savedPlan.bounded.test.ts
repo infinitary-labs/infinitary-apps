@@ -57,9 +57,14 @@ const PLAN = {
 <label><input type="radio" name="where" value="other" data-inf-write-in> Something else</label>
 </fieldset>`,
   actions: [
-    { id: "abandon", label: "Abandon", declines: true },
+    { id: "abandon", label: "Abandon", follows: "Its author takes it from here.", declines: true },
     { id: "defer", label: "Save and defer", until: SAVE },
-    { id: "build", label: "Approve and build", default: true },
+    {
+      id: "build",
+      label: "Approve and build",
+      follows: "Its author takes it from here.",
+      default: true,
+    },
   ],
   parts: [PRIVACY, GUARD],
   required_actions: [],

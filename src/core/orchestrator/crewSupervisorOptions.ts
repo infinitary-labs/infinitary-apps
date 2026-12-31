@@ -201,6 +201,7 @@ export type SignInHold = {
   providerId: string;
   class: CutOffClass;
   resetsAt?: number;
+  spendingLimit?: true;
 };
 
 /** The account-selection surface the supervisor consumes (AccountSelector). */
@@ -566,6 +567,8 @@ export type CrewSupervisorOptions = {
   forgeAccounts?: (host: string) => import("@shared/forgeAccounts").HeldAccount[];
   /** Draws someone else's own story on a card about their pull request; absent, none is drawn. */
   theirStories?: Pick<import("./theirStory").TheirStories, "draw">;
+  /** The new versions a card offers of what its own work changed; absent, no card offers one. */
+  newVersions?: import("./cardStackTypes").CardServiceHost["newVersions"];
   /** Resolve a project's contribution destination before starting code work, on either computer. */
   prepareContribution?: (taskId: string) => Promise<string | undefined>;
   /** The one task writer (task-system P0): every record change goes through it. */
@@ -708,6 +711,8 @@ export type CrewSupervisorOptions = {
   quotaGateRefValid?: (ref: string) => boolean;
   /** A task's running background jobs count as liveness (R2 + P4). */
   hasRunningJobs?: (taskId: string) => boolean;
+  /** The task moves to another account or model here: its waiting heavy runs keep their places (`LoadLine.accountMoved`). */
+  accountMoved?: (taskId: string) => void;
   /** How many background jobs of a task run on this computer. */
   runningJobCount?: (taskId: string) => number;
   /** The free disk space at a folder, in bytes; the disk's own reading unless a test names one. */
@@ -761,6 +766,8 @@ export type CrewSupervisorOptions = {
     settled(taskId: string): Promise<void>;
     /** Ends the container of an open task that left this computer (`LeftoverPrograms.leave`). */
     leave?(taskId: string): Promise<LeftoversReport | undefined>;
+    /** Runs what an open task registered in the cloud sandbox it left (`LeftoverPrograms.stopInLeft`). */
+    stopInLeft?(taskId: string): Promise<void>;
   };
   /**
    * Runs each part of a task's close, and each crewmate turn's end, as a
@@ -828,6 +835,8 @@ export type CrewSupervisorOptions = {
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
   ) => Promise<ForgePull | undefined>;
+  /** The pull requests open from the task's own branches (`SettleServiceHost.openPulls`). */
+  openPulls?: (taskId: string) => Promise<import("./openPulls").OpenPulls>;
   /** The merge card a pull request read merged outside the app can show, or why none (INF-3799). */
   mergedStory?: (taskId: string, pull: ForgePull) => MergedStory | undefined;
   removeQueuedApproval?: (
@@ -1016,11 +1025,18 @@ export type CrewSupervisorOptions = {
      * reads the words on declaring a heavy run; absent reads on.
      */
     scheduled?: (machine: string) => boolean;
+    /** Whether that computer runs Windows, whose declared memory is committed memory; absent reads no. */
+    onWindows?: (machine: string) => boolean;
   };
+  /** The accounts a task may run at in a cloud sandbox, on the first mate's own computer; absent, none does. */
+  cloud?: Pick<
+    import("../environments/cloudSandboxes").CloudSandboxes,
+    "offered" | "asks" | "spent" | "allow"
+  >;
   /** This computer's task containers; absent, a task whose commands run in one is refused here. */
   environments?: Pick<
     import("../environments/taskEnvironments").TaskEnvironments,
-    "open" | "refusal"
+    "open" | "refusal" | "bringHome" | "leaveCloud" | "deleteLeft"
   >;
   /**
    * Resolves once everything the app saved before it is asked is on the disk

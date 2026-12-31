@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
@@ -7,6 +8,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { computerPresenceOf } from "@shared/devices";
 import { isFeedbackRequest } from "@shared/feedback";
 import { forgeOf } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import {
   type CoreInvokeChannel,
   HOME_CAPABILITIES,
@@ -57,6 +59,7 @@ import {
   catalogLines,
   createCatalogDispatch,
 } from "./dispatcher/catalogDispatch";
+import { ChangeLines } from "./dispatcher/changeLines";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
 import { deviceReachHandlers } from "./dispatcher/deviceReachHandlers";
 import { deviceSwitchHandlers } from "./dispatcher/deviceSwitchHandlers";
@@ -92,7 +95,7 @@ import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
 import { withPlaceQuestion } from "./orchestrator/placeQuestion";
 import { projectFilterOf } from "./orchestrator/projectFilter";
 import { removeOverflowFiles } from "./overflow";
-import type { OwnWindow } from "./ownWindow";
+import { type OwnWindow, START_AT_LOGIN_ANSWER_MS } from "./ownWindow";
 import { answerPhoneAsk, isPhoneAsk, phoneOnly } from "./phoneAsks";
 import type { CustomApiFileSource } from "./pi/customApiFileSource";
 import type { AuthInteractionBridge } from "./pi/piAuth";
@@ -295,7 +298,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     }
     if (ownWindow.open())
       return (
-        await ownWindow.ask({ kind: "start-at-login", ...(set === undefined ? {} : { set }) })
+        await ownWindow.ask(
+          { kind: "start-at-login", ...(set === undefined ? {} : { set }) },
+          { ms: START_AT_LOGIN_ANSWER_MS, words: m.settingsStartAtLoginUnanswered() },
+        )
       ).enabled;
     const remembered = readStartAtLogin(services.paths.userData) ?? false;
     if (set !== undefined && set !== remembered) throw new Error(OWN_WINDOW_WORDS.noWindowForLogin);
@@ -314,12 +320,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   /**
    * What the Scheduler says of a change to a rule this dispatcher runs: the
    * words of its trail, in place of a feed line of the Scheduler's own
-   * (docs/automation.md, "Where it shows"). Only a catalog change sets it,
-   * and those run one at a time (`catalogTail`).
+   * (docs/automation.md, "Where it shows"). Each catalog change has its own,
+   * since two may run at once (`dispatcher/changeLines.ts`).
    */
-  const automation: { said: string | undefined } = { said: undefined };
+  const automation = new AsyncLocalStorage<{ said?: string }>();
   const say = (text: string) => {
-    automation.said = text;
+    const change = automation.getStore();
+    if (change) change.said = text;
   };
 
   /**
@@ -1528,7 +1535,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
   // A rapid succession of Settings writes is one ordered trail. Without
   // this seam, awaited snapshots can attribute the next write to both calls.
-  let catalogTail = Promise.resolve();
+  const changeLines = new ChangeLines(
+    (deviceId) => services.devices.list().find((device) => device.id === deviceId)?.name,
+  );
   // A large model download must not hold unrelated Settings writes behind it.
   // Its own queue still takes the readiness snapshot after the previous download.
   let voiceTail = Promise.resolve();
@@ -1565,6 +1574,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       silencesHeard.from(actor.deviceId, request as InvokeRequest<"inf:work:silent">[0]);
       return { ok: true } as InvokeResponse<C>;
     }
+    if (channel === "inf:work:memory-stopped")
+      return {
+        kept: services.memoryStops.heard(
+          actor.deviceId,
+          request as InvokeRequest<"inf:work:memory-stopped">[0],
+        ),
+      } as InvokeResponse<C>;
     if (channel === "inf:work:tailscale") {
       const [status, network] = parseInvokeRequest("inf:work:tailscale", rawArgs);
       deviceTailscale.reportedFromWork(actor.deviceId, status, network);
@@ -1787,11 +1803,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       );
       return result;
     }
-    const result = catalogTail.then(() => dispatch(channel, rawArgs, actor));
-    catalogTail = result.then(
-      () => undefined,
-      () => undefined,
+    return changeLines.ask(channel, rawArgs, lines[0] as ActionName, actor, () =>
+      dispatch(channel, rawArgs, actor),
     );
-    return result;
   }
 }

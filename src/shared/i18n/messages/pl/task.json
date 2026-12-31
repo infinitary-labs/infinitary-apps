@@ -303,6 +303,7 @@
   "taskStartAnywayMemory": "{computer} ma mało wolnej pamięci. Uruchomienie tego zadania może spowolnić ten komputer.",
   "taskStartAnywayProcessor": "{computer} wykonuje dużo innej pracy. Uruchomienie tego zadania może spowolnić ten komputer.",
   "taskStartAnywayWarning": "{computer} ma mało pamięci. Uruchomienie tego zadania może spowolnić ten komputer.",
+  "taskStartWaitsBudget": "{task} czeka na budżet {budget} u dostawcy {provider} na komputerze {name}, który odnowi się o {time}. Uruchomi się samo, gdy tylko to nastąpi, a {here} nigdy go nie przejmie.",
   "taskStartWaitsTag": "Nie można jeszcze uruchomić zadania {task}: uruchomi się, gdy jeden z tagów jego projektu obejmie całą scaloną pracę, na którą ono czeka.",
   "taskStartWithFirstmate": "Zadaniem {task} zajmuje się już twój pierwszy oficer: wykonuje pracę własnymi narzędziami, więc nie uruchamia go żaden członek załogi.",
   "taskStatusAnswerReady": "Odpowiedź gotowa",
@@ -399,6 +400,7 @@
   "taskWaitBackgroundRunningSince": "Praca w tle, trwa od {time}",
   "taskWaitBackgroundWork": "Praca w tle",
   "taskWaitBacklog": "Czeka na „Uruchom”",
+  "taskWaitBudget": "Budżet {budget} u dostawcy {provider}",
   "taskWaitChainUntil": "Czeka na {on}. {end} czeka do {time}",
   "taskWaitChainUpdate": "Czeka na {on}. {end} czeka na aktualizację aplikacji",
   "taskWaitChainVia": "Czeka na {on}, a to czeka na {end}",
@@ -424,5 +426,6 @@
   "taskWaitOnUntil": "Czeka na {on}, a to czeka do {time}",
   "taskWaitOnUpdate": "Czeka na {on}, a to czeka na aktualizację aplikacji",
   "taskWaitScheduledContinuation": "Zaplanowana kontynuacja",
-  "taskWaitScheduledStart": "Zaplanowane uruchomienie"
+  "taskWaitScheduledStart": "Zaplanowane uruchomienie",
+  "taskWaitsBudgetThere": "{task} czeka na budżet {budget} u dostawcy {provider} na komputerze {name}, który odnowi się o {time}."
 }

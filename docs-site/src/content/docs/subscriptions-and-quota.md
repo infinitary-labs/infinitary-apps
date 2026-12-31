@@ -38,6 +38,8 @@ A Claude account added before this keeps using your Terminal's Claude login unti
 Your own Claude Code setup, such as your instructions, skills and plugins, still comes from your Claude Code folder.
 
 When a Claude account runs out of allowance, the tasks on it move by themselves, between turns, to the Claude account with the most allowance left that their project may use, and each conversation carries on there.
+A task still running a command in the background stays on the account until the command ends or something waits for the task, such as a message from you, so it can stay on a used-up account for a while.
+When a move does stop a command, the task's timeline names it, and the crewmate hears where its output is.
 Your first mate moves the same way, only to an account set to **All projects**, and Activity says so each time; nothing moves back when the first account resets.
 When you move your first mate to another provider from a pause card, a card offers to move back once the original account can serve again; press **Stay on** to keep your current provider so later recoveries stop asking.
 If no account the project may use has allowance, the work waits for the reset.
@@ -351,12 +353,15 @@ Set it from the account's menu with **Spending budget**, from a custom API's **B
 A day starts at midnight, a week on Monday and a month on the 1st, in the time of the computer where your first mate lives.
 Infinitary counts what the account spent in that period from each model's price, on any of your computers, and your crew weighs the account as it weighs a subscription's allowance.
 While spending is behind an even pace to the end of the period, the crew uses the account more; once it is ahead, the crew uses other accounts first.
-When the budget is spent, the account pauses until the next day, week or month starts.
+The reply that spends the budget stops the account: a crewmate working on it stops at its next safe point, and its work waits until the next day, week or month starts, or until you raise or remove the budget.
+Your first mate finishes the answer it is giving; a card then names the budget and offers to raise it.
 With two or more OpenRouter or Amazon Bedrock accounts, give each one a budget: until every one has one, they are all weighed as they are without a budget.
 A custom API needs a price or **Free** on every model first, and a custom API whose models are all **Free** has nothing to count.
 When replies had no price or no token counts, the row says its amount is at least what it shows; with no priced reply yet, the account is weighed as it is without a budget.
 An allowance reader, when set, wins over a budget.
 **Why this model** and the card for a spent allowance name the budget.
+A limit you set at OpenRouter itself works too: when it is used up, your crew's work on that account stops and waits, and your first mate says so.
+The work goes on once the limit resets or you raise it at OpenRouter, with no new sign-in.
 
 ### Connections from a file
 

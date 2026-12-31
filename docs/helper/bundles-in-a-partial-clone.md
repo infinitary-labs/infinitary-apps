@@ -5,7 +5,7 @@ In one, git's own verify and fetch of a bundle can list every object the host ev
 So `takeBundle` (`src/core/workspace/bundles.ts`) takes a bundle there at the cost of what it holds:
 
 1. Every commit the bundle leaves out is whole here, down to this repository's refs.
-2. The bundle is unpacked.
+2. The bundle is unpacked, with git's own maintenance off: unpacking can download the older text of a changed file, and that download would start it, reading the project's whole history.
 3. Everything the branch adds is walked with downloads off, and the ref moves only when nothing is missing.
 
 What it cannot prove that way goes through git's own verify and fetch:

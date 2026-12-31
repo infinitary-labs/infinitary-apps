@@ -96,6 +96,15 @@ beforeAll(async () => {
   there = join(root, "there");
   const from = pathToFileURL(host).href;
   await git(root, ["clone", "--quiet", "--bare", "--filter=blob:none", from, home]);
+  // Whether git's own maintenance reads the project after a download depends on the git version
+  // and the person's settings; with these, any git that is left to start it does, and waits for it.
+  for (const setting of [
+    "maintenance.auto=true",
+    "maintenance.autoDetach=false",
+    "maintenance.commit-graph.enabled=true",
+    "maintenance.commit-graph.auto=1",
+  ])
+    await git(home, ["config", ...setting.split("=")]);
   await git(root, ["clone", "--quiet", "--bare", from, there]);
   await git(there, ["repack", "-a", "-d", "-b", "--quiet"]);
 }, 60_000);
@@ -180,7 +189,7 @@ describe("a branch brought from another computer into a folder that lacks the ho
         ? readFileSync(join(here, PACK_READS), "utf8").split("\n").length
         : 0;
       const said = `${texts.join(", ")}, ${known} brought before`;
-      if (read >= UNRELATED) wrong.push(`${said}: read ${read} objects`);
+      if (read >= UNRELATED / 2) wrong.push(`${said}: read ${read} objects`);
       if ((await commitOf(here, TO)) !== tip) wrong.push(`${said}: not taken`);
       const lacks = (
         await git(here, ["rev-list", "--objects", "--missing=print", TO, "--not", main], {

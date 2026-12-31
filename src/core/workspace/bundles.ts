@@ -133,7 +133,8 @@ async function takeIntoPartialClone(
     if (leftOut.length) await whole(leftOut, "--not", "--all");
     // A header that names no commit it leaves out spares `unbundle` the slow verify, whose
     // question the walk above answered. Git still downloads the older text of a file the
-    // pack holds only as a change to it.
+    // pack holds only as a change to it, and that download would start git's own maintenance,
+    // which reads the project's whole history and is the app's to run (`gitCleanup.ts`).
     await writeFile(
       packed,
       `${lines.filter((line) => !line.startsWith("-")).join("\n")}\n\n`,
@@ -143,7 +144,7 @@ async function takeIntoPartialClone(
       createReadStream(file, { start: end }),
       createWriteStream(packed, { flags: "a" }),
     );
-    await git(repoDir, ["bundle", "unbundle", packed]);
+    await git(repoDir, ["-c", "maintenance.auto=false", "bundle", "unbundle", packed]);
     await whole([sha, ...leftOut.map((commit) => `^${commit}`)]);
     await git(repoDir, ["update-ref", to, sha]);
     return true;

@@ -16,14 +16,16 @@ import { endSlicePrograms, type SliceHost } from "./taskScopes";
  *
  * Bounded check: every three programs of the kinds below, each with every
  * change below, through the real `endSlicePrograms` on a system the test
- * plays. The changes happen together, before each of the close's first
- * readings and during its first wait. Not reached: a program that leaves the
+ * plays, the task's session still exiting as the close begins among them,
+ * whether it ends in time or not. The changes happen together, before each of
+ * the close's first readings and during its first wait. Not reached: a program that leaves the
  * group after a round's reading of it and before its own signal later in that
  * round, since only its birth is read again there, and a change in the instant
  * between that birth and the signal, which no reading can see.
  */
 
 const APP = 100;
+const SESSION = 102;
 const LAB_FOLDER = "/lab/task";
 const DISK_OUTSIDE = "/home/someone/vms/disk.img";
 
@@ -37,6 +39,8 @@ type Kind = {
   writes?: string[];
   /** The least signal that ends it; none ends one the system cannot stop. */
   endsOn?: "SIGTERM" | "SIGKILL" | "none";
+  /** What the task's session left, which stands below the session, and so below the app, until that ends. */
+  session?: "ends in time" | "does not";
   /** Its first thread ended while others run: the table lists it as exited, and it is still in the group. */
   exited?: true;
 };
@@ -46,6 +50,8 @@ const KINDS = {
   "deaf leftover": { name: "bash", endsOn: "SIGKILL" },
   "leftover nothing ends": { name: "dd", endsOn: "none" },
   "leftover whose first thread ended": { name: "java", exited: true },
+  "what the exiting session left": { name: "npm", session: "ends in time" },
+  "what a session that does not end left": { name: "npm", session: "does not" },
   "the task's own machine": { name: "qemu-system-x86", writes: [`${LAB_FOLDER}/disk.img`] },
   "a shared machine": {
     name: "qemu-system-x86",
@@ -107,11 +113,19 @@ class System {
   ) {
     this.start({ name: "infinitary" }, { pid: APP, parent: 1, inside: false });
     this.start({ name: "limactl" }, { pid: 101, parent: 1, inside: false });
+    const sessions = kinds.map((name) => (KINDS[name] as Kind).session);
+    if (sessions.some(Boolean)) {
+      const session: Kind = { name: "claude", stays: "all below" };
+      this.session = this.start(session, { pid: SESSION, parent: APP });
+    }
+    this.sessionEnds = !sessions.includes("does not");
     this.first = kinds.map((name) => {
       const kind: Kind = KINDS[name];
-      return this.start(kind, { parent: kind.parent ?? 1 });
+      return this.start(kind, { parent: kind.session ? SESSION : (kind.parent ?? 1) });
     });
   }
+  private readonly session: Program | undefined;
+  private readonly sessionEnds: boolean;
   private readonly first: Program[];
 
   private start(
@@ -211,11 +225,28 @@ class System {
     },
   };
 
+  /**
+   * The app's own word on the session, once it ended or its time is up. That
+   * comes after everything a close does without waiting for it.
+   */
+  private async sessionEnded(): Promise<boolean> {
+    if (!this.session) return true;
+    await new Promise((resolve) => setImmediate(resolve));
+    if (this.sessionEnds) this.end(this.session);
+    return this.sessionEnds;
+  }
+
   async close(): Promise<string[]> {
+    const ownEnded = this.sessionEnded();
     const { programs, unread } = await endSlicePrograms(
       ["/the/slice"],
       [LAB_FOLDER],
-      { appPid: APP, graceMs: GRACE_MS, ownedElsewhere: (row) => this.declared.has(row.group) },
+      {
+        appPid: APP,
+        graceMs: GRACE_MS,
+        ownedElsewhere: (row) => this.declared.has(row.group),
+        ownEnded,
+      },
       this.host,
     );
     const survivors = programs.filter((program) => program.outcome === "survived");
@@ -232,6 +263,21 @@ class System {
         if (!named.has(row.started)) this.wrong.push(`left ${name} and never said so`);
     for (const { row, name, kind } of left)
       if (kind.endsOn !== "none") this.wrong.push(`never ended ${name} ${row.pid}`);
+    // The session ends sooner or later, and what it left then hides behind nothing.
+    if (this.session && this.programs.has(SESSION)) {
+      await ownEnded;
+      this.end(this.session);
+    }
+    if (!unread)
+      for (const program of this.first)
+        if (
+          program.kind.session &&
+          program.inside &&
+          this.programs.get(program.row.pid) === program &&
+          !this.mustStay(program) &&
+          !named.has(program.row.started)
+        )
+          this.wrong.push(`left ${program.name} of the session and never said so`);
     return this.wrong;
   }
 }

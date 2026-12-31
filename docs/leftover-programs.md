@@ -59,7 +59,10 @@ Neither holds the close's answer (`docs/task-record.md`, "After the close answer
    A stop handed on from another task keeps that task's branches.
    A task's branches stay on the computer whose endpoint they were pushed through: a stop that runs on another computer gets a key for none of them there.
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
-2. On Linux, what is left in the task's own group ends ("Programs left in its group").
+2. The app waits, for at most 15 seconds, until the programs it ran for the task have ended (`ProcessRoots.ended`): its session, which the close ends without waiting for it, among them.
+   What such a program left running stands below it until then, and so reads as the app's own.
+   Where one does not end in time, the line says the folders could not be checked.
+   On Linux, what is left in the task's own group then ends ("Programs left in its group").
 3. The app lists the programs that hold a file open under the working copy or the temporary folder,
    or work in one of them:
    through `lsof` on a Mac,
@@ -114,7 +117,8 @@ and one entry for each survivor, with the birth a cleanup look needs.
 A slice that could not be read counts as folders that could not be checked.
 `src/core/placed/taskScopes.bounded.test.ts` checks every case up to a limit:
 a close signals only a program that is in the slice at that moment and never one that stays,
-and a close that reports nothing left has left nothing that should end.
+and a close that reports nothing left has left nothing that should end,
+also when the task's session is still ending as the close begins.
 
 ## A shared machine
 

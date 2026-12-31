@@ -73,6 +73,23 @@ export class ProcessRoots {
     };
   }
 
+  /** Whether every root of the owner has ended, waiting at most `ms` for those that still run. */
+  ended(owner: string, ms: number): Promise<boolean> {
+    const none = () => ![...this.roots.values()].includes(owner);
+    if (none()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const unfollow = this.follow(() => {
+        if (none()) finish();
+      });
+      const finish = () => {
+        clearTimeout(timer);
+        unfollow();
+        resolve(none());
+      };
+      const timer = setTimeout(finish, ms);
+    });
+  }
+
   sessions(): ReadonlySet<number> {
     return new Set(this.sessionRoots);
   }

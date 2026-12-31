@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { buildTaskKeeper } from "../../../scripts/build-load-supervisor";
 import { runsOnLinux } from "../../../tests/helpers/linuxSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { claudeClientSpawn } from "../claude/claudeClientProcess";
 import {
   type CrewGroups,
   crewCeiling,
@@ -115,36 +116,54 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
     resetTaskKeeper();
   });
 
-  /** A task whose session runs `script` outside the task's folders, and has since been killed, as a close kills it. */
-  async function closedSession(script: string, root = scratchDir("infinitary-task-group-")) {
+  /**
+   * A task whose session runs `script` outside the task's folders, and has since been killed, as a
+   * close kills it. With `exits` it is the app's own client instead, still running, which runs that
+   * once its input closes, as one writes its transcript.
+   */
+  async function closedSession(
+    script: string,
+    root = scratchDir("infinitary-task-group-"),
+    exits?: string,
+  ) {
     const id = `t${process.pid}x${tasks.length}`;
     tasks.push(id);
     const taskFolder = join(root, "crewmates", id);
     const temp = join(taskFolder, "temp");
     const outside = join(root, `${id}-outside`);
     for (const folder of [temp, outside]) mkdirSync(folder, { recursive: true });
-    const lines = `cd '${outside}'\n${LEAVE}\n${script}\n${ALL_LEFT}\ntouch ready\nsleep 1000`;
+    const lines = `cd '${outside}'\n${LEAVE}\n${script}\n${ALL_LEFT}\ntouch ready\n${exits ? `read -r _\n${exits}` : "sleep 1000"}`;
     const command = asTaskProgram("/bin/bash", ["-c", lines], "linux", { owner: id, label: "lab" });
-    const session = spawn(command.file, command.args, {
-      cwd: temp,
-      detached: true,
-      stdio: "ignore",
-      env: hostEnv(),
-    });
+    const session = exits
+      ? (claudeClientSpawn({ owner: id })({
+          command: "/bin/bash",
+          args: ["-c", lines],
+          cwd: temp,
+          env: hostEnv(),
+          signal: new AbortController().signal,
+        }) as ChildProcess)
+      : spawn(command.file, command.args, {
+          cwd: temp,
+          detached: true,
+          stdio: "ignore",
+          env: hostEnv(),
+        });
     sessions.push(session);
     await expect.poll(() => existsSync(join(outside, "ready")), { timeout: 10_000 }).toBe(true);
-    process.kill(-(session.pid as number), "SIGKILL");
+    if (!exits) process.kill(-(session.pid as number), "SIGKILL");
     const members = async () =>
       ((await linuxSlices.members(groupFolder(crewFolder, id))) ?? []).filter(lives);
     // `leave` counts a program just before it becomes the one named, which a busy computer delays.
     await expect
-      .poll(async () => (await members()).filter((pid) => argsOf(pid).includes(COUNTED)))
+      .poll(async () =>
+        (await members()).filter((pid) => argsOf(pid).includes(`bash\0-c\0${COUNTED}`)),
+      )
       .toEqual([]);
     const pid = (name: string) => Number(readFileSync(join(outside, `${name}.pid`), "utf8"));
     const left = async () => (await members()).map(nameOf);
     const close = (more: Partial<Parameters<typeof sweepLeftovers>[0]> = {}) =>
       sweepLeftovers({ taskId: id, taskFolder, folders: [temp], keeps: "keep", ...more });
-    return { id, root, taskFolder, pid, left, close };
+    return { id, root, taskFolder, session, pid, left, close };
   }
 
   it("ends every program it left, wherever it works and whatever starts during the close", async () => {
@@ -200,6 +219,36 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
     });
     const report = await task.close();
     expect(report.programs).toMatchObject([{ name: "sleep", outcome: "ended", count: 1 }]);
+  });
+
+  // The live run for issue #3422 that reported nothing and left six programs: a close starts its sweep
+  // while the session's client still exits, and until then what it left stands below the app.
+  it("ends what is left when the close comes while the session is still exiting", async () => {
+    const task = await closedSession("leave sleep 900", undefined, "sleep 0.5");
+    task.session.stdin?.end();
+    const report = await task.close();
+    expect(report.programs).toMatchObject([{ name: "sleep", outcome: "ended", count: 1 }]);
+    await expect.poll(task.left).toEqual([]);
+  });
+
+  it("ends what holds the task's folders while the session is still exiting, without the groups", async () => {
+    const task = await closedSession(
+      `leave bash -c 'cd "$1"; exec sleep 900' hold "$OLDPWD"`,
+      undefined,
+      "sleep 0.5",
+    );
+    resetCrewGroups({ kind: "off", why: "no-user-systemd" });
+    task.session.stdin?.end();
+    const report = await task.close();
+    expect(report.programs).toMatchObject([{ name: "sleep", outcome: "ended" }]);
+    await expect.poll(task.left).toEqual([]);
+  });
+
+  it("says it could not check when the session does not end", async () => {
+    const task = await closedSession("leave sleep 900", undefined, "sleep 900");
+    const report = await task.close({ ownEndMs: 200 });
+    expect(report).toMatchObject({ programs: [], holders: "unreadable" });
+    expect(await task.left()).toContain("sleep");
   });
 
   it("leaves another open task's run alone", async () => {

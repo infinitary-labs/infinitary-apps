@@ -93,17 +93,27 @@ const key = (row: ProcessReading) => `${row.pid} ${row.started}`;
 /**
  * Ends what is left in the slices, all of it at once: an end request,
  * repeated for programs that appear meanwhile, then a kill after the grace
- * period. `unread` says a reading failed or never settled, so something may
- * still run that the outcomes do not name.
+ * period. `unread` says a reading failed or never settled, or the task's own
+ * programs never ended, so something may still run that the outcomes do not
+ * name.
  */
 export async function endSlicePrograms(
   slices: readonly string[],
   /** The task's folders, which tell a machine of its own from a shared one (`mayBeShared`). */
   folders: readonly string[],
-  options: Pick<HolderOptions, "appPid" | "ownedElsewhere"> & { graceMs?: number } = {},
+  options: Pick<HolderOptions, "appPid" | "ownedElsewhere"> & {
+    graceMs?: number;
+    /**
+     * Whether what the app ran for the closed task has ended. What a program
+     * of the app's left running stands below it until it ends, and so reads
+     * as the app's own: the first look waits for this.
+     */
+    ownEnded?: Promise<boolean>;
+  } = {},
   host: SliceHost = linuxSlices,
 ): Promise<{ programs: ProgramOutcome[]; unread: boolean }> {
   const prefixes = await prefixesOf(folders);
+  const ownEnded = (await options.ownEnded) ?? true;
 
   const members = async (): Promise<Set<number> | null> => {
     const all = new Set<number>();
@@ -208,7 +218,10 @@ export async function endSlicePrograms(
   // One the last good look still saw was never proven ended.
   if (!settled)
     for (const [id, leftover] of last.left) outcomes.set(id, { ...leftover, outcome: SURVIVED });
-  return { programs: folded([...outcomes.values()]), unread: !settled && last.left.size === 0 };
+  return {
+    programs: folded([...outcomes.values()]),
+    unread: !ownEnded || (!settled && last.left.size === 0),
+  };
 }
 
 /** Programs of one name that went the same way are one entry; a survivor stays its own, with the birth a later look needs. */

@@ -47,6 +47,13 @@ import { endWindowsTree } from "./windowsTree";
 /** How long one registered stop may run before it is ended and counted as not finished. */
 export const STOP_TIME_MS = 60_000;
 
+/**
+ * How long the look for leftovers waits for the task's own programs to end:
+ * past the time its session has to go before it is stopped outright
+ * (`DISPOSE_LIMIT_MS`) and that stop's own.
+ */
+const OWN_END_MS = 15_000;
+
 /** How long a stop's git key outlives the stop's own time, for a push still being answered at the kill. */
 const KEY_MARGIN_MS = 10_000;
 
@@ -90,6 +97,7 @@ export type LeftoverSweep = {
   holders?: HolderOptions;
   stopTimeMs?: number;
   graceMs?: number;
+  ownEndMs?: number;
   endDiskPauses?: () => Promise<ProgramOutcome[]>;
 };
 
@@ -269,18 +277,26 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
     ...(removes.length > 0 ? { removed: removes.map((entry) => entry.outcome) } : {}),
   };
   const unfinished = [...ran, ...removes];
+  // The close asked them to end before this sweep, and what they left reads as
+  // the app's own until they have.
+  const ownEnded = input.taskId
+    ? processRoots.ended(input.taskId, input.ownEndMs ?? OWN_END_MS)
+    : Promise.resolve(true);
   // What a handed stop or keep names may be in the group, so the group goes
   // on with them, to the successor's close.
   const group =
-    handed.stops + handed.keeps > 0 ? { programs: [], unread: false } : await sweepGroups(input);
+    handed.stops + handed.keeps > 0
+      ? { programs: [], unread: false }
+      : await sweepGroups(input, ownEnded);
   paused.push(...group.programs);
+  const allEnded = await ownEnded;
   // Its folders go either way, so what still holds them ends (the captain's
   // answer on the review of INF-3447's piece 1).
   const reading = await findFolderHolders(
     environment ? [] : input.folders.filter((folder) => existsSync(folder)),
     input.holders,
   );
-  const holders = group.unread ? "unreadable" : reading.status;
+  const holders = group.unread || !allEnded ? "unreadable" : reading.status;
   if (reading.status !== "checked") {
     const keptInFile = keepLeftovers(input.taskFolder, unfinished, paused);
     return {
@@ -317,7 +333,10 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
 }
 
 /** Ends what is left in the task's own Linux group and in those of the tasks it carried on; nothing where the groups are off. */
-async function sweepGroups(input: LeftoverSweep): ReturnType<typeof endSlicePrograms> {
+async function sweepGroups(
+  input: LeftoverSweep,
+  ownEnded: Promise<boolean>,
+): ReturnType<typeof endSlicePrograms> {
   const groups = await settledCrewGroups();
   // Taken with the groups off too: what is left in the stops file reads as a stop left behind.
   const carried = takeGroups(input.taskFolder);
@@ -325,7 +344,11 @@ async function sweepGroups(input: LeftoverSweep): ReturnType<typeof endSliceProg
   return endSlicePrograms(
     [input.taskId, ...carried].map((task) => groupFolder(groups.crewFolder, task)),
     input.folders,
-    { ...input.holders, ...(input.graceMs !== undefined ? { graceMs: input.graceMs } : {}) },
+    {
+      ...input.holders,
+      ownEnded,
+      ...(input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
+    },
   );
 }
 

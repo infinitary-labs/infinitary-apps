@@ -322,19 +322,19 @@ function whenFrameHoldsFocus(
  * GESTURE_FOCUS_FRAMES animation frames, for a gate that may wait on the
  * main process. After the shell put focus on a frame element itself, the
  * page goes on naming that frame when the captain's click moves focus
- * straight into another one (`focusFrame`, `giveFocusBack`), so a page that never names
- * this frame asks where Chromium itself has focus (`inf:frames:focused`),
- * which only his click or key moves into a frame in the app.
+ * straight into another one (`focusFrame`, `giveFocusBack`). The app asks
+ * where Chromium has focus (`inf:frames:focused`) even when the page names
+ * the frame; a paired browser uses its own focus proof instead.
  */
-export function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
-  return new Promise((resolve) =>
-    whenFrameHoldsFocus(
-      frame,
-      () => resolve(true),
-      GESTURE_FOCUS_FRAMES,
-      () => resolve(provesFocus() ? provedFocusIn(frame()) : chromiumFocusIn(frame())),
-    ),
+export async function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
+  const element = frame();
+  if (!element) return false;
+  await new Promise<void>((resolve) =>
+    whenFrameHoldsFocus(() => element, resolve, GESTURE_FOCUS_FRAMES, resolve),
   );
+  if (frame() !== element) return false;
+  const held = provesFocus() ? await provedFocusIn(element) : await chromiumFocusIn(element);
+  return held && frame() === element;
 }
 
 /**
@@ -367,10 +367,7 @@ async function provedFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> 
 }
 
 export async function takeFrameGesture(frame: () => HTMLIFrameElement | null): Promise<boolean> {
-  const element = frame();
-  if (!element || !(await frameHoldsFocus(() => element)) || frame() !== element) return false;
-  if (!(await chromiumFocusIn(element)) || frame() !== element) return false;
-  return takeGesture();
+  return (await frameHoldsFocus(frame)) && takeGesture();
 }
 
 async function chromiumFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {

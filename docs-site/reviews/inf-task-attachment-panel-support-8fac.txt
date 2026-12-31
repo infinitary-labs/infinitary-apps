@@ -1,0 +1,11 @@
+reviewed ar/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed de/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed es/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed fr/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed ja/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed ko/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed pt-br/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed ru/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed vi/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed zh-hans/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6
+reviewed zh-hant/panels.md #files-a-panel-shows read=7dd5a0e227895c58 lines=1ad3c83c,32a9d21f,c83a33a6

@@ -83,7 +83,11 @@ export function cloudCrewFixture(
       continue;
     }
     // Its claim is what settles that it runs in the cloud, as a queued task's start does.
-    seedTask(tasks, { ...seed, status: "queued", shape: { runs_on_ask: CLOUD } });
+    seedTask(tasks, {
+      ...seed,
+      status: "queued",
+      shape: { kind: "implement", runs_on_ask: CLOUD },
+    });
     tasks.starts.claimForDispatch(id);
     tasks.starts.dispatch(id, {
       workspace: { repoDir: "", worktreeDir, branch: "" },

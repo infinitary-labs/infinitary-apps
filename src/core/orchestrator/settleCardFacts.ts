@@ -773,7 +773,7 @@ export class SettleFacts {
         "change",
         link ? `<a href="${link}">${label}</a>` : label,
         undefined,
-        draft
+        approval?.draft
           ? `${FACT_GAP}${saidMark(said("settleChangeDraft"))}`
           : // A pull request opened before the task's delivery moved to
             // local-only: the local merge closes it (`landTaskOnce`).

@@ -12,6 +12,7 @@ import {
 
 type ApprovalCardFact = {
   dot: "idle" | "warn";
+  draft?: true;
   label?: Said;
   value: Said;
   rest?: SaidSentence;
@@ -29,6 +30,7 @@ export function approvalCardFact(
     const kept = offeredDraftReview(delivery);
     return {
       dot: !sendOnly && draftNamesChanges(kept, own) ? "warn" : "idle",
+      draft: true,
       label,
       value: sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn, own),
     };

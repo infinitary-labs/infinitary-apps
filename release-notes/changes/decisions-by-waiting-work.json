@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "decisions-by-waiting-work",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Decisions that other tasks wait on move up the stack",
+      "body": "A decision card now counts the tasks waiting on its task, directly or in a chain, and takes the urgency of the most urgent among them, with more waiting tasks coming first on a tie. The card you are reading stays in place when the order changes.",
+      "noPicture": "Only the order of the cards changes: every card and row looks as it did.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

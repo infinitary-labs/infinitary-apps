@@ -296,7 +296,7 @@ export async function focusFrameAfterStage(
 /**
  * Returns once the stage has come to rest and the window has drawn it at rest:
  * nothing is leaving, and the shown entry, the cards peeking behind it, the
- * card's height and what carries the card layer have finished their moves
+ * card's height, the card layer and what carries it have finished their moves
  * (`stageMoves.ts`, `cardPresentation.ts`, overlay.css). Chromium sends a
  * native press to the page it finds under the pointer in what the window last
  * drew, and as a move ends that can be stale: a press on the shown card's page
@@ -314,15 +314,13 @@ export async function stageAtRest(page: Page): Promise<void> {
   await expect(page.locator('[data-card-layer] [data-stage-entry="outgoing"]')).toHaveCount(0);
   await page.waitForFunction(
     () => {
-      // An animation on what carries the card layer moves every card with
-      // it, as the overlay panel's entrance does (`card-overlay-in`); the
-      // list slides on a wrapper of its own as the center view changes.
+      // An animation on the card layer or what carries it moves every card
+      // with it, as the layer's own top does when the window or the composer
+      // changes height (`STAGE_LIFT_EASE`) and the overlay panel's entrance
+      // does (`card-overlay-in`); the list slides on a wrapper of its own as
+      // the center view changes.
       const carriers: Element[] = [];
-      for (
-        let part = document.querySelector("[data-card-layer]")?.parentElement;
-        part;
-        part = part.parentElement
-      )
+      for (let part = document.querySelector("[data-card-layer]"); part; part = part.parentElement)
         carriers.push(part);
       return [
         ...document.querySelectorAll(

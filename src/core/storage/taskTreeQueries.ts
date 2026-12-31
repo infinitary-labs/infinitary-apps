@@ -228,3 +228,39 @@ export function rankRow(
     | undefined;
   return row ? { priority: row.priority, parentId: row.parent_id } : undefined;
 }
+
+/** A live task that waits on another. */
+export type HeldUpTask = { id: string; priority: number };
+
+/**
+ * The live tasks each of these tasks holds up, by its id: those a `blocks`
+ * link makes wait on it, and those waiting on them in turn, each once however
+ * many ways lead to it. A closed task holds up nothing and passes nothing on,
+ * so a chain ends there. A task nothing waits on has no entry.
+ */
+export function heldUp(db: AppDatabase, ids: readonly string[]): Map<string, HeldUpTask[]> {
+  const held = new Map<string, HeldUpTask[]>();
+  if (ids.length === 0) return held;
+  // UNION, not UNION ALL: it drops a pair already met, so links in a ring end.
+  const rows = prepared(
+    db,
+    // i18n-exempt: an SQL query, never shown to a person
+    `WITH RECURSIVE held(root, id) AS (
+       SELECT id, id FROM tasks
+       WHERE id IN (SELECT value FROM json_each(?)) AND status IN ('open', 'active')
+       UNION
+       SELECT held.root, t.id FROM held
+       JOIN task_links l ON l.from_id = held.id AND l.type = 'blocks'
+       JOIN tasks t ON t.id = l.to_id AND t.status IN ('open', 'active')
+     )
+     SELECT held.root, t.id, t.priority
+     FROM held JOIN tasks t ON t.id = held.id
+     WHERE held.id <> held.root`,
+  ).all(JSON.stringify(ids)) as (HeldUpTask & { root: string })[];
+  for (const { root, ...task } of rows) {
+    const tasks = held.get(root);
+    if (tasks) tasks.push(task);
+    else held.set(root, [task]);
+  }
+  return held;
+}

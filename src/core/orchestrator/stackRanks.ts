@@ -13,17 +13,20 @@ const NORMAL_TASK_RANK = 2;
 
 /** What the ranks read: the task record, and the cards a run card lists in its place. */
 type StackRankReader = {
-  tasks: Pick<TaskService, "rankRow" | "readProjection" | "capture" | "listedTasks">;
+  tasks: Pick<TaskService, "rankRow" | "heldUp" | "readProjection" | "capture" | "listedTasks">;
   /** The open cards a run card lists in its place (`RunCards.listedIn`). */
   listedIn(runCardId: string): readonly string[];
   /** An open card by id, for a run card's rows. */
   card(id: string): Pick<Card, "taskId"> | undefined;
 };
 
+/** The stack's keys inside one card priority: the card's task rank, and how many tasks it holds up. */
+type CardRank = { rank: number; heldUp: number };
+
 /**
- * Each card's task rank, the stack's second key inside one card priority
- * (`compareStack`): the priority of the task the card asks about, 0 urgent
- * to 3 low, read from each task's row without composing its record.
+ * Each card's keys inside one card priority (`compareStack`), read from the
+ * tasks' rows without composing a record: the rank of the task the card asks
+ * about, 0 urgent to 3 low, and how many live tasks wait on that task.
  *
  * - A reviewer's Review finding card asks about its builder (`reviewedTaskOf`).
  * - A run card asks about its most urgent row's task.
@@ -34,36 +37,51 @@ type StackRankReader = {
  * - Any other card asks about its own task.
  *
  * No task, or a task the record does not know, ranks normal.
+ *
+ * A decision takes the rank of the most urgent task waiting on what it asks
+ * about, directly or through a chain, when that is more urgent (#1719). A
+ * note, or a card already ended, asks for nothing, so no work waits on it.
  */
-function stackRanks(
-  read: StackRankReader,
-  cards: readonly Card[],
-): (card: Pick<Card, "id">) => number {
+function stackRanks(read: StackRankReader, cards: readonly Card[]): Map<string, CardRank> {
   // The lean row reads keep the task flags' snapshot free of composed records (INF-2186).
   const rows = { get: (id: string) => read.tasks.rankRow(id) };
+  const askedAbout = (card: Card): readonly (string | undefined)[] => {
+    if (isRunCard(card.id)) return read.listedIn(card.id).map((id) => read.card(id)?.taskId);
+    const reviewed = reviewedTaskOf(card, rows);
+    if (reviewed) return [reviewed];
+    if (card.author === "firstmate" && !card.taskId && card.actions.length > 0)
+      return read.tasks.capture.cardRelated(card.id);
+    const listed = card.taskId ? [] : read.tasks.listedTasks.of(card.id);
+    return listed.length > 0 ? listed : [card.taskId];
+  };
   const priorityOf = (taskId: string | undefined) =>
     (taskId ? rows.get(taskId)?.priority : undefined) ?? NORMAL_TASK_RANK;
-  const mostUrgent = (taskIds: readonly (string | undefined)[]) =>
-    taskIds.length === 0 ? NORMAL_TASK_RANK : Math.min(...taskIds.map(priorityOf));
-  const rankOf = (card: Card): number => {
-    if (isRunCard(card.id))
-      return mostUrgent(read.listedIn(card.id).map((id) => read.card(id)?.taskId));
-    const reviewed = reviewedTaskOf(card, rows);
-    if (reviewed) return priorityOf(reviewed);
-    if (card.author === "firstmate" && !card.taskId && card.actions.length > 0)
-      return mostUrgent(read.tasks.capture.cardRelated(card.id));
-    const listed = card.taskId ? [] : read.tasks.listedTasks.of(card.id);
-    return listed.length > 0 ? mostUrgent(listed) : priorityOf(card.taskId);
-  };
-  const ranks = new Map(cards.map((card) => [card.id, rankOf(card)]));
-  return (card) => ranks.get(card.id) ?? NORMAL_TASK_RANK;
+  const asked = cards.map((card) => {
+    const about = askedAbout(card);
+    const decides = card.actions.length > 0 && !card.ended;
+    return { card, about, blocking: decides ? about.filter((id) => id !== undefined) : [] };
+  });
+  const held = read.tasks.heldUp([...new Set(asked.flatMap(({ blocking }) => blocking))]);
+  return new Map(
+    asked.map(({ card, about, blocking }): [string, CardRank] => {
+      const own = about.length === 0 ? NORMAL_TASK_RANK : Math.min(...about.map(priorityOf));
+      // By id, so a task that two of the card's tasks hold up counts once; the card's own tasks never count.
+      const waiting = new Map(
+        blocking
+          .flatMap((id) => held.get(id) ?? [])
+          .filter(({ id }) => !blocking.includes(id))
+          .map(({ id, priority }) => [id, priority]),
+      );
+      return [card.id, { rank: Math.min(own, ...waiting.values()), heldUp: waiting.size }];
+    }),
+  );
 }
 
 /**
  * The stack's order, and its push when a task change moved it, such as a
- * priority change, and only then: task writes are frequent (INF-6958), so a
- * change that leaves the order as last pushed pushes nothing. It checks once
- * after the current turn's changes are in, not once per change.
+ * priority change or a new wait, and only then: task writes are frequent
+ * (INF-6958), so a change that leaves the order as last pushed pushes nothing.
+ * It checks once after the current turn's changes are in, not once per change.
  */
 export class StackOrder {
   private pushed = "";
@@ -102,8 +120,15 @@ export class StackOrder {
 
   /** These cards in stack order. */
   sort<C extends Card>(cards: readonly C[]): C[] {
-    const rank = this.read.tasks.readProjection(() => stackRanks(this.read, cards));
-    return [...cards].sort((a, b) => compareStack(a, b, rank));
+    const ranks = this.read.tasks.readProjection(() => stackRanks(this.read, cards));
+    return [...cards].sort((a, b) =>
+      compareStack(
+        a,
+        b,
+        (card) => ranks.get(card.id)?.rank ?? NORMAL_TASK_RANK,
+        (card) => ranks.get(card.id)?.heldUp ?? 0,
+      ),
+    );
   }
 
   /** The stack went out in its current order. */

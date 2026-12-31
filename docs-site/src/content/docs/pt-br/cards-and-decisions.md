@@ -11,7 +11,9 @@ Os cartões aparecem no meio da janela, por cima do seu imediato.
 
 Quando há mais de um cartão esperando, eles formam uma pilha, e você vê um de cada vez.
 Um cartão novo chega sem tirar do lugar o que você está lendo.
-Entre cartões do mesmo tipo, os de tarefas mais urgentes vêm primeiro, depois os mais antigos; quando a prioridade de uma tarefa muda, os cartões se reordenam sem tirar do lugar o que você está lendo.
+Entre cartões do mesmo tipo, os de tarefas mais urgentes vêm primeiro, depois os mais antigos.
+Uma decisão também conta as tarefas que esperam pela sua, diretamente ou em cadeia, assume a urgência da mais urgente entre elas e, em caso de empate, vem primeiro a que tem mais tarefas esperando.
+Quando a ordem muda, os cartões se reordenam sem tirar do lugar o que você está lendo.
 
 - **Mostrar o próximo cartão**: ⇧⌘] (Ctrl+Shift+] no Linux e no Windows).
 - **Mostrar o cartão anterior**: ⇧⌘[ (Ctrl+Shift+[ no Linux e no Windows).

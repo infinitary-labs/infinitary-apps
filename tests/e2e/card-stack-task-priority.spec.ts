@@ -15,6 +15,8 @@ import {
   STACK_NEW_CARD_TITLE,
   STACK_PRIORITY_ASK,
   STACK_PRIORITY_TASK,
+  STACK_WAIT_ASK,
+  STACK_WAIT_ENDS_ASK,
   stackTaskPriority,
 } from "./scenarios/stackTaskPriority";
 import { pagerAt, showCard, shownCard, stageAtRest } from "./stack";
@@ -23,7 +25,9 @@ import { pagerAt, showCard, shownCard, stageAtRest } from "./stack";
 // priority to order them?" and "within each card priority group we order by
 // task priority (important first)", and the approved plan's "A new card or a
 // priority change moves cards into place at once, and the card on screen
-// stays shown".
+// stays shown". And #1719: open decisions go by the most urgent live task
+// waiting on them, directly or through a chain, then by how many tasks wait,
+// and the rows of an open card list move to their new places at once.
 
 type Seed = {
   readonly id: string;
@@ -122,7 +126,7 @@ async function ask(page: Page, words: string): Promise<void> {
 }
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("each card priority group orders its cards by their task's priority, and a priority change or a new card re-sorts without moving the shown card", async ({}) => {
+test("each card priority group orders its cards by their task's priority and the work waiting on them, and a priority change, a new card or a new wait re-sorts without moving the shown card", async ({}) => {
   const userDataDir = scratchDir("infinitary-stack-priority-");
   seed(userDataDir);
   const launched = await launchApp({
@@ -200,6 +204,45 @@ test("each card priority group orders its cards by their task's priority, and a 
       await picture("shown-after-join");
       await listed("list-after-join", ["joined", "theme", "settings", "release", "onboarding"]);
       await expect(shownCard(page, titleOf("settings"))).toBeVisible();
+    });
+
+    await test.step("work starts waiting on the shown decision, each task behind another: it moves to the front and stays shown where it was", async () => {
+      await showCard(page, titleOf("theme"));
+      await expect(pagerAt(page, 2, 5)).toBeVisible();
+      await stageAtRest(page);
+      const title = shownCard(page, titleOf("theme"));
+      const place = await title.boundingBox();
+      await picture("shown-before-wait");
+      await ask(page, STACK_WAIT_ASK);
+      await expect(pagerAt(page, 1, 5)).toBeVisible({ timeout: 30_000 });
+      await expect(title).toBeVisible();
+      await stageAtRest(page);
+      expect(await title.boundingBox()).toEqual(place);
+      await picture("shown-after-wait");
+      await listed("list-after-wait", ["theme", "joined", "settings", "release", "onboarding"]);
+    });
+
+    await test.step("the wait ends while the decision is shown: it takes its old place and stays shown", async () => {
+      await expect(shownCard(page, titleOf("theme"))).toBeVisible();
+      await ask(page, STACK_WAIT_ENDS_ASK);
+      await expect(pagerAt(page, 2, 5)).toBeVisible({ timeout: 30_000 });
+      await expect(shownCard(page, titleOf("theme"))).toBeVisible();
+    });
+
+    await test.step("the wait starts again while the list is open: the decision's row moves to its new place at once and stays the lit one", async () => {
+      await viewSwitch(page, "list").click();
+      const lit = page.locator("[data-card-list-resting] [data-list-row-lit]");
+      await expect(listRows(page)).toContainText(
+        ["joined", "theme", "settings", "release", "onboarding"].map(titleOf),
+      );
+      await expect(lit).toContainText(titleOf("theme"));
+      await ask(page, STACK_WAIT_ASK);
+      await expect(listRows(page)).toContainText(
+        ["theme", "joined", "settings", "release", "onboarding"].map(titleOf),
+        { timeout: 30_000 },
+      );
+      await expect(lit).toContainText(titleOf("theme"));
+      await picture("list-moved-while-open");
     });
   } finally {
     await launched.close();

@@ -524,10 +524,11 @@ export class SessionHost {
         }
         await (detach.moved ? this.endForMove(held, held.session) : held.session.detach());
         // Only the idle order ends what the task's commands left running: the
-        // home sends the plain one when it quits, switches the task's account
-        // or renews the conversation, while the work goes on. And only once the
-        // client has exited: until then a command it still runs is the app's
-        // own descendant, which `endShellLeftovers` leaves.
+        // home sends the plain one when it quits or renews the conversation,
+        // and the moved one when it moves the task to another account or
+        // model, while the work goes on. And only once the client has exited:
+        // until then a command it still runs is the app's own descendant,
+        // which `endShellLeftovers` leaves.
         const leftovers = !detach.idle
           ? undefined
           : await this.options.letGo?.(held.task).catch((error: unknown) => {

@@ -279,7 +279,8 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
 
 On a computer that runs work, the idle let-go's detach order does the same there once the client has exited.
 Its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
-The plain detach order the home sends whenever it lets go of the conversation there ends none of them, such as when it quits, switches the task's account or renews the conversation.
+Every other form of the detach order ends none of them, since the work goes on.
+The home sends the plain one when it quits or renews the conversation, and the moved one when it moves the task to another account or model.
 
 A program the crewmate keeps for rework past a wait, such as a dev server, lasts through it when the command that started it also registered its stop with `infinitary-stops-axi add`.
 The stops launcher sends its own process number, and the app marks the task's group that program is in (`keepStoppedGroup`, `src/core/placed/shellGroups.ts`).

@@ -188,44 +188,54 @@ describe("the idle detach order", () => {
 
   /**
    * The review of this change on #2154: the home sends the plain detach order
-   * when it quits, switches the task's account or renews the conversation,
-   * none of which is a wait, so it ends nothing the task's commands left.
+   * when it quits or renews the conversation, and the moved one when it moves
+   * the task to another account or model, none of which is a wait, so neither
+   * ends what the task's commands left.
    */
-  it.skipIf(process.platform === "win32")(
-    "ends nothing the task's commands left running at a plain detach order",
-    async () => {
-      const claude = await scriptedClaudeWorld();
-      const shellGroups = new ShellGroups();
-      const at = await placed({ claude, shellGroups });
-      const spec: PlacedSpec = { ...at.spec, binding: { backend: "claude" }, model: claude.model };
-      const work = new PlacedTasks(at.dataDir).folders(TASK).work;
-      let leftover: number | undefined;
-      try {
-        claude.answer({ text: "The suite ran." });
-        await at.order("inf:session:open", [{ orderId: "open:1", task: TASK, spec }]);
-        await at.order("inf:session:prompt", [
-          { orderId: "prompt:1", task: TASK, text: "Run the suite." },
-        ]);
-        await at.ended(1);
-        mkdirSync(work, { recursive: true });
-        const command = commandShell(work);
-        expect(await claimShellGroup(shellGroups, TASK, pidOf(command))).toBe(true);
-        await once(command, "exit");
-        leftover = await leftBy(pidOf(command));
+  for (const [form, moved] of [
+    ["plain", {}],
+    ["moved", { moved: true }],
+  ] as const) {
+    it.skipIf(process.platform === "win32")(
+      `ends nothing the task's commands left running at a ${form} detach order`,
+      async () => {
+        const claude = await scriptedClaudeWorld();
+        const shellGroups = new ShellGroups();
+        const at = await placed({ claude, shellGroups });
+        const spec: PlacedSpec = {
+          ...at.spec,
+          binding: { backend: "claude" },
+          model: claude.model,
+        };
+        const work = new PlacedTasks(at.dataDir).folders(TASK).work;
+        let leftover: number | undefined;
+        try {
+          claude.answer({ text: "The suite ran." });
+          await at.order("inf:session:open", [{ orderId: "open:1", task: TASK, spec }]);
+          await at.order("inf:session:prompt", [
+            { orderId: "prompt:1", task: TASK, text: "Run the suite." },
+          ]);
+          await at.ended(1);
+          mkdirSync(work, { recursive: true });
+          const command = commandShell(work);
+          expect(await claimShellGroup(shellGroups, TASK, pidOf(command))).toBe(true);
+          await once(command, "exit");
+          leftover = await leftBy(pidOf(command));
 
-        expect(await at.order("inf:session:detach", [{ orderId: "detach:1", task: TASK }])).toEqual(
-          {
+          expect(
+            await at.order("inf:session:detach", [{ orderId: "detach:1", task: TASK, ...moved }]),
+          ).toEqual({
             ok: true,
             letGo: true,
-          },
-        );
-        expect(claude.released()).toBe(true);
-        expect(await leftIn(pidOf(command))).toEqual([leftover]);
-      } finally {
-        if (leftover !== undefined) killIfRunning(leftover);
-        if (!claude.released()) claude.endClient();
-      }
-    },
-    30_000,
-  );
+          });
+          expect(claude.released()).toBe(true);
+          expect(await leftIn(pidOf(command))).toEqual([leftover]);
+        } finally {
+          if (leftover !== undefined) killIfRunning(leftover);
+          if (!claude.released()) claude.endClient();
+        }
+      },
+      30_000,
+    );
+  }
 });

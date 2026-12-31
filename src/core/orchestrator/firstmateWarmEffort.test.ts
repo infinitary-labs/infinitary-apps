@@ -152,6 +152,7 @@ it("keeps the cache warm without renewing the effort window or raising report-on
     await agent.converse("What is still waiting on me?");
     await waitForTurn(7);
     if (opened?.spec.shape.turns !== "rolling") throw new Error("No rolling seat opened");
+    const { cwd } = opened.spec;
     const record = opened.spec.shape.record;
     const resume = opened.session.resume();
     if (!resume) throw new Error("The seat kept no conversation to resume");
@@ -161,6 +162,9 @@ it("keeps the cache warm without renewing the effort window or raising report-on
       piSeat: (next) =>
         factory.open({
           ...next,
+          // A restart keeps the home folder; each harness makes its own, and Claude
+          // refuses the thinking of a conversation whose instructions name another.
+          cwd,
           binding: { backend: "pi", runtime },
           shape: { turns: "rolling", record: { ...record, resume } },
         }),

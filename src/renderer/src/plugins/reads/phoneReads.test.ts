@@ -5,6 +5,7 @@ import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
 import type { PersonalStoreRequest } from "@shared/personal/storeRequest";
 import type { HostMessage } from "@shared/plugins/bridge";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { ComputerResourcesView } from "@shared/resources";
 import type { TaskBoard, TaskView } from "@shared/tasks";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -72,6 +73,47 @@ describe("the phone's quota read for a panel", () => {
           windows: [],
         },
       ],
+    });
+    stop();
+  });
+});
+
+/** Issue #1549: the phone hands a panel the same heavy-run projection a desktop window does. */
+describe("the phone's heavy-run read for a panel", () => {
+  it("hands the page no priority or program name", async () => {
+    const run = {
+      id: "3c2f1a90-6b4d-4e87-a1d5-92f0c7b8e614",
+      taskId: "a41f9c02",
+      demand: { cpu: 2, memoryBytes: 3_145_728_000 },
+      state: "running",
+      ahead: 0,
+      ageMs: 512_004,
+      runningMs: 498_120,
+    } as const;
+    const view: ComputerResourcesView = {
+      computers: [
+        {
+          computerId: null,
+          label: "studio",
+          reading: { status: "unknown", reason: "missing" },
+          load: {
+            status: "fresh",
+            runs: [{ ...run, priority: 1, quietMs: 60_000 }],
+            captureStops: [{ id: "c1", device: "camera", program: "ffmpeg", agoMs: 2_000 }],
+          },
+        },
+      ],
+    };
+    const reads = phoneReads(async () => view);
+    const seen: unknown[] = [];
+    const stop = reads.executor.subscribe(
+      "computers.runs",
+      {},
+      { onValue: (value) => seen.push(value), onError: () => {} },
+    );
+    await expect.poll(() => seen.length).toBe(1);
+    expect(seen[0]).toStrictEqual({
+      computers: [{ computerId: null, label: "studio", line: { status: "fresh", runs: [run] } }],
     });
     stop();
   });

@@ -55,6 +55,7 @@ describe("panelComputerRuns", () => {
     ahead: 0,
     reason: "capacity",
     free: { cpu: 0.89, memoryBytes: 0 },
+    diskFreeBytes: 4_294_967_296,
     ageMs: 140_291,
   } as const;
   const running = {
@@ -65,6 +66,7 @@ describe("panelComputerRuns", () => {
     ahead: 0,
     ageMs: 512_004,
     runningMs: 498_120,
+    container: true,
   } as const;
   const [first, second] = macBookResourcesView.computers;
   if (!first || !second) throw new Error("fixture");
@@ -75,7 +77,15 @@ describe("panelComputerRuns", () => {
         load: {
           status: "fresh",
           runs: [
-            { ...running, priority: 1, rebuild: true, quietMs: 60_000, processesLeft: 2 },
+            {
+              ...running,
+              priority: 1,
+              rebuild: true,
+              quietMs: 60_000,
+              processesLeft: 2,
+              overAsk: { processors: { times: 2, used: 1.8, overMs: 312_000 } },
+              fillsGraphics: { busyFraction: 0.97, runPart: 0.91, overMs: 64_000 },
+            },
             waiting,
           ],
           crew: {
@@ -93,6 +103,16 @@ describe("panelComputerRuns", () => {
             ],
           },
           captureStops: [{ id: "c1", device: "camera", program: "ffmpeg", agoMs: 2_000 }],
+          privacyWaits: [
+            {
+              id: "w1",
+              taskId: "a41f9c02",
+              question: "any",
+              program: "osascript",
+              state: "waiting",
+              agoMs: 3_000,
+            },
+          ],
         },
       },
       // A line last read with a run in it, since out of reach.

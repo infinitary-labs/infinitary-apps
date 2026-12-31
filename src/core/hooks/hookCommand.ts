@@ -50,10 +50,36 @@ function unquoted(word: string): string {
  * hook would read from its working copy, where the crewmate writes, unless
  * a kept copy runs in its place.
  */
-function fromProject(word: string, runs: boolean): boolean {
+function fromProject(word: string, runs: boolean, platform = hostPlatform()): boolean {
+  if (platform === "win32") return fromProjectOnWindows(inShWords(unquoted(word), platform), runs);
   const text = unquoted(word);
   if (/^(?:\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b|\.\.?\/)/.test(text)) return true;
   return runs && text.includes("/") && !isAbsolute(text) && !/^(?:~|\$)/.test(text);
+}
+
+/**
+ * `fromProject` for a line cmd.exe runs, whose paths take either slash and
+ * may start at a drive's own folder (`C:guard.cmd`). cmd.exe expands
+ * neither `~` nor `$NAME`, and leaves `%NAME%` as it is while this computer
+ * has no such variable, so a path under one of those that has no kept copy
+ * is read from the working copy, as any other relative path is. A path under
+ * a variable it has, such as `%USERPROFILE%\guard.cmd`, leads where that
+ * variable says.
+ */
+function fromProjectOnWindows(text: string, runs: boolean): boolean {
+  if (/^(?:\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b|\.\.?[\\/])/.test(text)) return true;
+  if (!runs || win32.isAbsolute(text)) return false;
+  const variable = /^%([^%:]+)(?::[^%]*)?%/.exec(text)?.[1];
+  const known = variable !== undefined && process.env[variable] !== undefined;
+  return text.includes("/") || (!known && /\\|^[A-Za-z]:/.test(text));
+}
+
+/** A word's text with the home and project folders named as sh names them, where cmd.exe has names of its own. */
+function inShWords(text: string, platform = hostPlatform()): string {
+  if (platform !== "win32") return text;
+  return text
+    .replace(/^~\\/, "~/")
+    .replace(/%(?:CLAUDE_PROJECT_DIR|CD)%(?=[\\/])/gi, () => "$CLAUDE_PROJECT_DIR");
 }
 
 /**
@@ -109,7 +135,7 @@ function* lineWords(command: string): Generator<{ word: string; index: number; r
 function wordPath(word: string, places: HookPlaces): string | undefined {
   const text = unquoted(word);
   const project = places.project;
-  const expanded = text
+  const expanded = inShWords(text)
     .replace(/^~(?=\/|$)/, places.home)
     .replace(/\$\{HOME\}|\$HOME\b/g, places.home)
     .replace(/\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b/g, project ?? "\u0000");
@@ -205,6 +231,22 @@ export function organizationCommandProblem(
     if (runs && !absolute(word)) return "not-absolute";
   }
   return any ? undefined : "not-absolute";
+}
+
+/**
+ * The first word of a hook's line that cmd.exe would read from the
+ * crewmate's working copy, its kept copies set aside. A line has one when it
+ * was kept on a Mac or Linux computer, where `\` parts no folders, or by a
+ * version that did not read the word as a path.
+ */
+export function windowsWorkingCopyWord(hook: {
+  parts: readonly HookPart[];
+  files: readonly { name: string }[];
+}): string | undefined {
+  const copy = (index: number) => win32.join("C:\\", hook.files[index]?.name ?? "");
+  for (const { word, runs } of lineWords(runLine(hook.parts, copy, "win32") ?? ""))
+    if (fromProject(word, runs, "win32")) return unquoted(word);
+  return undefined;
 }
 
 /** A path as one shell word, in single quotes. */

@@ -463,8 +463,8 @@ export function startHomeQuota(options: {
     ...(options.step ? { step: options.step } : {}),
   });
   // The captain's Try again on a spent allowance ends the vault's hold and
-  // the refused readings laid over its meter together, so the seat, the crew
-  // and the meter never read two answers. Every other way a hold ends keeps
+  // the refused readings laid over its meter together, so none of the seat, the
+  // crew and the meter still reads that refusal. Every other way a hold ends keeps
   // its own way with the readings: a reset ends them at their own reset, a
   // reading with more left ends them, credits serve past them, and another
   // login forgets them.

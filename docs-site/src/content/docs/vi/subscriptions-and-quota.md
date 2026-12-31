@@ -172,7 +172,9 @@ Các cài đặt của tài khoản nằm đầu tiên, mỗi cài đặt có m�
 - **Ưu tiên cho công việc thủy thủ đoàn** khiến thủy thủ đoàn dùng tài khoản này trước.
   Khi tài khoản này còn 10% hoặc ít hơn và một tài khoản khác của thủy thủ đoàn với cùng nhà cung cấp còn nhiều hơn, công việc mới của thủy thủ đoàn dùng tài khoản kia, và Hoạt động báo một lần.
   Một dấu ✱ đánh dấu tài khoản đó.
-- **Đang tạm dừng** dừng mọi công việc trên tài khoản này trong lúc công tắc của nó bật.
+- **Đang tạm dừng** không giao việc mới cho tài khoản này trong lúc công tắc của nó bật.
+  Thủy thủ đang làm việc trên tài khoản này dừng ở điểm an toàn kế tiếp và làm tiếp khi bạn tắt công tắc.
+  Thuyền phó của bạn trả lời nốt câu đang trả lời và không bắt đầu câu nào khác trên tài khoản này.
 - **Dùng cho** đặt những dự án nào được dùng tài khoản này: **Tất cả dự án**, mặc định, hoặc **Dự án đã chọn**, được đánh dấu trong một danh sách mở ra dưới hàng.
   Một tài khoản bị giới hạn cho biết số dự án, chẳng hạn **2 dự án**.
   Tìm theo tên hoặc mã của dự án, hoặc dùng **Chọn tất cả đang hiện**.
@@ -184,6 +186,8 @@ Khi không tài khoản nào được phép chạy một dự án, công việc 
 
 Khi bạn có từ hai tài khoản trở lên của nhà cung cấp mà thuyền phó đang dùng, Cài đặt cho phép bạn chọn tài khoản mà thuyền phó trả lời trên đó.
 Một nhãn **thuyền phó** đánh dấu tài khoản đó.
+Công việc của thủy thủ đoàn dùng tài khoản đó sau cùng.
+Công việc mới của thủy thủ đoàn chỉ dùng tài khoản đó khi không tài khoản nào khác của nhà cung cấp này làm được việc, hoặc trong lúc mọi tài khoản khác làm được đều còn 10% hoặc ít hơn và tài khoản đó còn hơn 15%.
 
 ## Mô hình mới {#new-models}
 
@@ -200,6 +204,10 @@ Với tài khoản Claude, hàng cho biết phiên bản Claude Code đã trả 
 Với mọi tài khoản, hàng nêu từng mô hình mới trên bảng Mô hình và vị trí của nó, hoặc cho biết không có mô hình mới.
 Một tài khoản đã đăng nhập trên một máy tính khác của bạn chạy công việc cũng có mục đó dưới tên máy tính đó, và việc kiểm tra chạy trên máy tính đó.
 Nếu Infinitary trên máy tính đó cũ hơn, mục này nhắc bạn cập nhật Infinitary ở đó trước.
+
+Khi bạn đã tự đổi mức của một mô hình trong **Mô hình**, mô hình trong mục **Không dùng** không bao giờ tự động được chọn.
+Khi không có mô hình nào ở các mức của bạn dùng được, vì tài khoản của chúng đang tạm dừng, đã ngắt kết nối hoặc đã đăng xuất, công việc của thủy thủ đoàn và các lượt rà soát sẽ chờ và nêu lý do cho đến khi có một mô hình trở lại, còn các câu hỏi quyết định của Infinitary chưa được trả lời.
+Mô hình bạn nêu tên cho một nhiệm vụ vẫn chạy.
 
 ## Tốc độ thủy thủ đoàn {#crew-speed}
 
@@ -257,6 +265,7 @@ Nếu lần kiểm tra lại cho thấy không có gì thay đổi, thẻ cũng 
 Một số nhà cung cấp có thể tiếp tục trả lời bằng tín dụng bạn thiết lập với họ.
 Với tài khoản Claude, Codex hoặc OpenCode Go, menu có **Tiếp tục dùng tín dụng**.
 Khi đó thủy thủ đoàn chỉ dùng tín dụng sau khi đã dùng hết mọi hạn mức có sẵn trong gói.
+Khi mục này tắt, thủy thủ trên tài khoản đã hết hạn mức dừng ở điểm an toàn kế tiếp thay vì dùng tín dụng.
 Infinitary không bao giờ mua tín dụng hay đặt giới hạn cho tín dụng; việc đó do trang của chính nhà cung cấp đảm nhận.
 OpenCode Go dùng số dư OpenCode của bạn, khi **Use balance** đang bật trên opencode.ai.
 OpenCode không cho biết nó có đang bật hay không, nên Infinitary biết qua câu trả lời: nếu đang tắt, hoặc số dư hay ngân sách của bạn đã hết, OpenCode từ chối và thủy thủ đoàn ngừng dùng tài khoản đó cho đến khi hạn mức đặt lại.
@@ -266,7 +275,7 @@ Sau khi thay đổi trên opencode.ai, nhấn **Làm mới** trong Cài đặt �
 
 ChatGPT có thể cấp cho một tài khoản Codex các lượt đặt lại đã lưu.
 Mỗi lượt nạp đầy một hạn mức trước khi hạn mức đó tự đặt lại.
-Hàng của tài khoản cho biết tài khoản có bao nhiêu lượt và dùng ở đâu, chẳng hạn “1 lượt đặt lại đã lưu · dùng trên chatgpt.com”.
+Hàng của tài khoản cho biết tài khoản có bao nhiêu lượt và dùng ở đâu, chẳng hạn “1 lượt đặt lại đã lưu dùng trên chatgpt.com”.
 
 Khi có thể dùng một lượt ngay, menu của tài khoản có **Dùng một lượt đặt lại đã lưu**.
 Thẻ báo một hạn mức đã hết cũng cho biết điều đó, với cùng nút đó và một liên kết đến trang sử dụng trên chatgpt.com.
@@ -313,8 +322,8 @@ Khi không **Cấu hình suy luận** nào phù hợp với một mô hình, hã
 Lưu giữ lại một cài đặt sau khi quan sát thấy suy luận của mô hình thay đổi và kiểm tra các mức mà cài đặt đó cung cấp, hoặc, với các mức máy chủ của bạn liệt kê, sau khi máy chủ chấp nhận chúng, như bên dưới. Lưu có thể gửi thêm tối đa bốn yêu cầu dò tìm ngắn cho mỗi mô hình; một máy chủ trả phí có thể tính tiền cho các yêu cầu này.
 Khi Lưu tìm thấy một cài đặt, dòng của mô hình ghi **Theo mức suy luận của bạn**, hoặc **Bật suy luận ở mọi mức** khi máy chủ chỉ có một công tắc.
 Khi danh sách mô hình của máy chủ nêu các mức suy luận của một mô hình, dòng của mô hình đó ghi **Máy chủ liệt kê** và các mức đó, và Lưu thử đúng các mức đó, kể cả **Rất cao** và **Tối đa**, mỗi mức hai yêu cầu ngắn. Khi đó mô hình chỉ cung cấp những mức được liệt kê mà máy chủ đã chấp nhận; một mức máy chủ đã từ chối được nêu trên dòng sau **Không được cung cấp: máy chủ từ chối**.
-Nếu không phản hồi nào cho thấy cài đặt làm thay đổi suy luận của mô hình, như trên một máy chủ ẩn suy luận, mô hình vẫn cung cấp những mức được liệt kê mà máy chủ đã chấp nhận, và dòng của nó ghi **Đã gửi mức · không hiển thị suy luận**.
-Chọn **Của riêng mô hình · không gửi gì** để bỏ qua việc dò tìm. Nếu bạn chọn mục này hoặc Lưu không tìm thấy gì, Infinitary không gửi cài đặt suy luận nào.
+Nếu không phản hồi nào cho thấy cài đặt làm thay đổi suy luận của mô hình, như trên một máy chủ ẩn suy luận, mô hình vẫn cung cấp những mức được liệt kê mà máy chủ đã chấp nhận, và dòng của nó ghi **Đã gửi mức, không hiển thị suy luận**.
+Chọn **Của riêng mô hình, không gửi gì** để bỏ qua việc dò tìm. Nếu bạn chọn mục này hoặc Lưu không tìm thấy gì, Infinitary không gửi cài đặt suy luận nào.
 Khi đó bảng **Mô hình** hiển thị suy luận của mô hình là **Mặc định của mô hình**: mô hình suy luận hay không là do máy chủ của nó quyết định.
 Nếu **Lưu** thấy mô hình vẫn suy luận, dòng của nó hiển thị **Tự suy luận**.
 Nếu máy chủ của bạn từ chối các cài đặt mà **Cấu hình suy luận** của một mô hình gửi nhưng vẫn phản hồi khi không có chúng, **Lưu** sẽ báo điều đó dưới phần suy luận của mô hình ấy và giữ nguyên cấu hình bạn đã chọn.

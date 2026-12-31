@@ -137,6 +137,20 @@ describe("the delivery enum says only where a change lands", () => {
     expect(repoPolicyPatchSchema.safeParse({ delivery: "live" }).success).toBe(false);
     expect(repoPolicyPatchSchema.safeParse({ delivery: "local-only" }).success).toBe(true);
   });
+
+  // INF-23525: "nothing is saved yet" until the person chooses how a name goes on, so a choice that
+  // names no batch branch is refused rather than answered as if it was saved.
+  it("refuses a way to save a batch branch name without the name", () => {
+    const alone = repoPolicyPatchSchema.safeParse({
+      batchBranchRules: "add-first",
+      delivery: "queue-pr",
+    });
+    expect(alone.error?.issues[0]?.message).toContain("pass batchBranch beside batchBranchRules");
+    for (const batchBranch of ["acme/batch-", null])
+      expect(
+        repoPolicyPatchSchema.safeParse({ batchBranch, batchBranchRules: "add-first" }).success,
+      ).toBe(true);
+  });
 });
 
 describe("repoConfiguredEvent / repoPolicyOutcome", () => {
@@ -232,6 +246,12 @@ describe("Runs on (docs/helper.md)", () => {
       "The personal workspace stays on this computer.",
     );
     expect(runsHereOnly({ kind: "project" })).toBe(null);
+  });
+
+  // INF-18980's goal, "Each provider's key is kept in Secrets": no other computer is given one.
+  it("keeps a project whose commands run in a cloud sandbox where its account's key is", () => {
+    expect(runsHereOnly({ kind: "project", runsIn: "cloud" })).toContain("in a cloud sandbox");
+    expect(runsHereOnly({ kind: "project", runsIn: "docker" })).toBe(null);
   });
 
   it("says where the next task starts and where a running one finishes", () => {

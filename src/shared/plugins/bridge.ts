@@ -1,20 +1,21 @@
 import { z } from "zod";
-import type { CardSectionKind } from "../cardSectionName";
 import {
   CARD_MAX_ANSWERS,
   CARD_WRITTEN_MAX,
   type CardAnswer,
   type CardQuestion,
   type CardQuestionsGap,
-  type CardWidth,
   cardAnswerSchema,
   cardQuestionsGapSchema,
-} from "../cards";
+} from "../cardAnswers";
+import { noteDrawnSchema } from "../cardNotes";
+import type { CardSectionKind } from "../cardSectionName";
+import type { CardWidth } from "../cardWidth";
 import type { MoveKey } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
-import { KNOWLEDGE_ID_EXACT } from "../knowledge";
+import { KNOWLEDGE_ID_EXACT } from "../knowledgeReadArgs";
 import { FRAME_LINK_HREF_MAX } from "../linkify";
-import type { OnScreenKind } from "../privateDetails";
+import type { OnScreenKind } from "../screenPatterns";
 import { TASK_KEY_EXACT } from "../taskKeys";
 import { type CapturePermissions, captureAskSchema } from "./capture";
 import { mediatedFetchRequestSchema } from "./fetch";
@@ -185,6 +186,9 @@ export type FramePrivacy = {
 /** The attribute a document born hiding personal details carries (`FrameDocumentParts.private`, `FRAME_PRIVATE_SCRIPT`). */
 export const FRAME_PRIVATE_ATTRIBUTE = "data-inf-private";
 
+/** The attribute of a document whose early camera and microphone calls wait for the host's word (`FrameDocumentParts.asksEarly`). */
+export const FRAME_ASKS_EARLY_ATTRIBUTE = "data-inf-asks-early";
+
 /**
  * Where a frame's document carries the words of the Copy button the bridge
  * draws on a block of text to take out (./frameCopyScript.ts), in its own
@@ -303,6 +307,8 @@ export const framePictureSchema = z.object({
    * nearest heading before it (INF-7148). Absent when the card names neither.
    */
   where: z.string().min(1).max(FRAME_PICTURE_WHERE_MAX).optional(),
+  /** What is around it as it stands now, on a card whose own script draws (`noteDrawnSchema`). */
+  drawn: noteDrawnSchema.optional().catch(undefined),
 });
 export type FramePicture = z.infer<typeof framePictureSchema>;
 
@@ -351,6 +357,12 @@ export const frameAnswersSchema = z.object({
   /** Named questions with a control the frame can step to. */
   steps: answerCount.optional(),
   answers: z.array(frameAnswerSchema).max(CARD_MAX_ANSWERS),
+  /**
+   * The preview settings among the answers that the page set itself - as it
+   * opened, from a draft, or with the captain having done nothing in it -
+   * by name. A draft never takes one as the captain's own (INF-21585).
+   */
+  pageSet: z.array(frameAnswerSchema.shape.name).max(CARD_MAX_ANSWERS).optional(),
 });
 /**
  * A reading of the form. The one a footer click asked for (`collect`) also
@@ -415,6 +427,11 @@ export const frameAnnotationTargetSchema = z.object({
     })
     .refine((s) => s.endPart !== undefined || s.end > s.start)
     .optional(),
+  /**
+   * What is around the pick as it stands now, on a card whose own script draws. One past its bounds
+   * is left out, so a page never costs the captain the note.
+   */
+  drawn: noteDrawnSchema.optional().catch(undefined),
 });
 export type FrameAnnotationTarget = z.infer<typeof frameAnnotationTargetSchema>;
 
@@ -428,6 +445,8 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     focus: z.boolean(),
     /** Picked by keys in visual mode: after Queue, focus goes back to the words, not Point at. */
     keys: z.boolean().optional(),
+    /** The words selected, when the app's own lines are among them: the note quotes only the card's. No note keeps these. */
+    selected: z.string().min(1).max(240).optional(),
   }),
   z.object({ fm: fmMarker, type: z.literal("point-exit"), document: z.string() }),
   /** Visual mode ended in the frame (docs/keyboard.md, "Selecting words by keys"). */
@@ -690,6 +709,13 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type FrameMessage = z.infer<typeof frameMessageSchema>;
 
+/** The words a report's pick was made by selecting, for Copy and Hide selected words; undefined for a part pressed. */
+export function selectedWords(
+  report: Extract<FrameMessage, { type: "annotate" }>,
+): string | undefined {
+  return report.selected ?? (report.target.span && report.target.excerpt);
+}
+
 /**
  * Why the host refused a request, in a closed vocabulary the template can
  * branch on. Messages are for people; codes are the contract.
@@ -735,6 +761,12 @@ export type FrameQuestioned =
   | { top: number; height: number }
   | { end: true }
   | Record<string, never>;
+
+/** An answer a body on screen takes: `cleared` when the captain pressed Clear on the picks brought over there. */
+export const filledAnswersSchema = z
+  .array(cardAnswerSchema.extend({ cleared: z.literal(true).optional() }))
+  .max(CARD_MAX_ANSWERS);
+export type FilledAnswer = z.infer<typeof filledAnswersSchema>[number];
 
 export type HostMessage =
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "annotate-selection"; document: string }
@@ -891,6 +923,8 @@ export type HostMessage =
     }
   /** The box the card's chrome holds over the document's top right, in CSS pixels. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "inset"; width: number; height: number }
+  /** The window cuts the card's body off: its fact strip takes one line (docs/card-authoring.md, "The fact strip"). */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "facts-cut"; cut: boolean }
   /**
    * A phone's Text Size reached a shown page (docs/ios.md, "Text size"): the factor its type tokens are the Mac's sizes
    * times, which only a phone's own rule reads. The Mac never sends it.
@@ -914,9 +948,10 @@ export type HostMessage =
   /**
    * Another window changed these answers of the card's draft (docs/card-authoring.md,
    * "Unsent picks follow you"): the bridge applies them by name to the body on screen,
-   * leaving the question that holds focus in a focused document as it is.
+   * leaving the question that holds focus in a focused document as it is, but for one the
+   * captain just cleared here (`cleared`).
    */
-  | { fm: typeof FRAME_BRIDGE_VERSION; type: "fill"; answers: CardAnswer[] }
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "fill"; answers: FilledAnswer[] }
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "collect"; seq: number; focusUnpicked?: boolean }
   /**
    * A step through the body's questions (docs/keyboard.md, "Moving between a
@@ -940,6 +975,7 @@ export type HostMessage =
    * `sound`: the host plays a sound clip in the card's strip, so the bridge draws its Listen button.
    * `addresses`: the document is a card's body, whose addresses written as words the bridge links (INF-7045).
    * `capture`: the host answers the web's camera and microphone calls (docs/live-prototype-security.md, "Camera and microphone").
+   * `captureSound`: sound a capturing card starts asks the host first (./frameCaptureScript.ts).
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;
@@ -950,6 +986,7 @@ export type HostMessage =
       sound?: true;
       addresses?: true;
       capture?: true;
+      captureSound?: true;
     }
   /**
    * What the document may use of the camera and microphone changed, or the

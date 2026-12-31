@@ -97,6 +97,14 @@ export const HOLDS = {
     restsOn: "consent",
     name: "the saved story",
   },
+  "other-branch": {
+    appliesWhen: ["publish", "merge"],
+    endedBy: ["crewmate"],
+    level: "soft",
+    restsOn: "consent",
+    // i18n-exempt: hold words served to the agents in their soft-hold sentence, not shown to a person
+    name: "the branch its work goes into",
+  },
   escalation: {
     appliesWhen: ["escalate"],
     endedBy: ["captain"],
@@ -136,6 +144,14 @@ export const HOLDS = {
     level: "soft",
     restsOn: "record",
     name: "the heavy-run line",
+  },
+  // i18n-exempt: hold words served to the agents in their soft-hold sentence, not shown to a person
+  "room-wait": {
+    appliesWhen: ["start"],
+    endedBy: ["outside"],
+    level: "soft",
+    restsOn: "record",
+    name: "the wait for a computer with room",
   },
   "cost-limit": {
     appliesWhen: ["run"],
@@ -461,7 +477,9 @@ const HOLD_SAID = {
   checks: "taskHoldChecks",
   proof: "taskHoldProof",
   story: "taskHoldStory",
+  "other-branch": "taskHoldOtherBranch",
   "load-line": "taskHoldLoadLine",
+  "room-wait": "taskHoldRoomWait",
   "cost-limit": "taskHoldCostLimit",
 } as const satisfies Record<OverridableHold, string>;
 const RETIRED_HOLD_SAID = "taskHoldRetired";

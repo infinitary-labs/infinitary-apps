@@ -5,9 +5,12 @@ import type { BrowserRuleValues } from "@shared/managedPolicy";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@shared/work";
 import type { CheckedOut, OwnEarlierAt, Unpushed } from "@shared/workCopies";
+import type { StayingCopy } from "../computers/copyClose";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
 import type { SaveThere } from "../orchestrator/crewUpdates";
+import type { StandingCutOff } from "../orchestrator/idleAccountHolds";
+import type { AccountStop } from "../quota/accountStops";
 import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type { ModelSession, SessionFactories } from "../session/session";
@@ -48,6 +51,20 @@ export class NotOpenThere extends Error {
     // i18n-exempt: an internal signal the turn catches; no person reads it.
     super(`Task ${taskId}'s conversation did not open there again, so its words wait.`);
     this.name = "NotOpenThere";
+  }
+}
+
+/**
+ * A steer asked of a computer that went out of reach before it answered: the
+ * order is kept and goes once that computer is back (`PlacedSession.reached`),
+ * so its words are on their way and must not be sent again. Its caller stops
+ * waiting here rather than until the computer wakes, which can be hours.
+ */
+export class KeptUntilBack extends Error {
+  constructor(taskId: string) {
+    // i18n-exempt: an internal signal the steer's caller catches; no person reads it.
+    super(`Task ${taskId}'s computer went out of reach, so its words go once it is back.`);
+    this.name = "KeptUntilBack";
   }
 }
 
@@ -107,9 +124,12 @@ export type PlacedHost = {
   /**
    * These tasks' computer is in reach and caught up: their lanes go on, a
    * waiting start may start, and a move to or off it that waited goes on.
-   * The list is empty when only such a move waited.
+   * The list is empty when only such a move waited, or when every task went
+   * ahead: with `ahead`, the computer's other tasks still catch up and only
+   * these lanes go on, since the look at waiting starts and moves reads every
+   * open task and is done once, at the call that follows.
    */
-  caughtUp(taskIds: readonly string[]): void;
+  caughtUp(taskIds: readonly string[], ahead?: boolean): void;
   /**
    * The task's conversation opened here, or its reopen there at a turn's
    * end settled: what waited on its lane for that open goes now, once its
@@ -204,6 +224,12 @@ export type PlacedHost = {
    * of reach"): the task's crewmate is told where, once.
    */
   awayCopyKept?(taskId: string): void;
+  /**
+   * A closed task's copy there stays, since its work could not be saved
+   * (`PlacedCopies.retire`): its record says so and the first mate is told,
+   * once (`TaskClosing.tellCopyStays`).
+   */
+  closedCopyStays?(taskId: string, copy: StayingCopy): void;
   /**
    * The close of a still-open task's conversation on a computer it left
    * did something there - ran its stops, ended programs, kept a job
@@ -625,7 +651,7 @@ export type CrewMachines = {
    * keyed (docs/helper.md, "Its own sign-ins"); undefined for none, and for
    * a key of this Mac's own.
    */
-  cutOffOf(account: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
+  cutOffOf(account: string): StandingCutOff | undefined;
   /**
    * The hold that computer last said stands on one model of an account
    * `accountOf` keyed (docs/quota.md, "A hold on one model"), until its
@@ -635,6 +661,13 @@ export type CrewMachines = {
     account: string,
     model: string,
   ): { since: number; resetsAt: number; limit?: string } | undefined;
+  /**
+   * Why that computer's own settings and reading let an account `accountOf`
+   * keyed take no crew turn, by the rule this Mac's own go by
+   * (`crewAccountStop`), as it last said them; undefined for none, and for
+   * a key of this Mac's own.
+   */
+  stopOf?(account: string, model?: string): AccountStop | undefined;
   /**
    * Whether that computer has said anything of its sign-ins since this Mac
    * started, so a cut-off on the account is known to stand or to be over;

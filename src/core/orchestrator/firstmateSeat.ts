@@ -4,9 +4,11 @@ import { isDeepStrictEqual } from "node:util";
 import { isAuthFailureMessage } from "@shared/authFailure";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
+import { FACT_GAP } from "@shared/factGap";
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
+import { gatewayWayText } from "@shared/gatewayRefusal";
 import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
-import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
@@ -191,7 +193,10 @@ export class FirstmateSeat {
     private readonly options: FirstmateAgentOptions,
     private readonly host: FirstmateSeatHost,
   ) {
-    this.opening = new SeatOpening(() => host.now());
+    this.opening = new SeatOpening(
+      () => host.now(),
+      () => host.openingMoved?.(),
+    );
     this.localSeat = options.localOrchestrator;
     this.refusals = new FirstmateRefusals(options, this);
     this.summaryPoint = new SeatSummaryPoint(options.settings);
@@ -1053,7 +1058,7 @@ export class FirstmateSeat {
           : "its previous account is no longer available.";
       // What the cut-off turn read was held for this account's reset or
       // sign-in; the sibling serves it now (INF-8296).
-      this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+      this.options.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
       return this.rebind(sibling.id, seatSiblingLine(sibling.label, why));
     }
     // No sibling has room: a saved reset may end the pause, when the account's
@@ -1123,10 +1128,12 @@ export class FirstmateSeat {
       providerId && flagship ? flagship.providerNameOf(providerId) : "its provider";
     const other = this.moveOption(accountId, providerId, pause);
     const access = flagship?.accessOf(accountId);
+    const gateway = pause.class === "signed_out" && flagship?.gatewayRefusal(accountId);
     const credits = pause.class === "no_headroom" ? flagship?.creditsOffer(accountId) : undefined;
     return {
       pause: pause.class,
       ...(access ? { access } : {}),
+      ...(gateway ? { gateway } : {}),
       body: this.pauseCardBody(accountId, pause, providerName, other?.providerName),
       ...(flagship?.labelOf(accountId) ? { accountId } : {}),
       providerName,
@@ -1216,6 +1223,8 @@ export class FirstmateSeat {
     if (moveTo) return `${said} Move your first mate to ${moveTo} in the meantime?`;
     if (pause.class === "refused") return `${said} Then choose Try ${providerName} again.`;
     if (pause.class === "signed_out") {
+      const gateway = flagship.gatewayRefusal(accountId);
+      if (gateway) return `${said} ${gatewayWayText(gateway)}`;
       const access = flagship.accessOf(accountId);
       return access
         ? `${said} ${CLAUDE_ACCESS_RENEW_WORDS[access]}`
@@ -1234,7 +1243,7 @@ export class FirstmateSeat {
     const resets = flagship?.savedResetsNow(accountId);
     if (!flagship || !resets) return "";
     const label = flagship.labelOf(accountId);
-    const account = label ? `${providerName} · ${label}` : providerName;
+    const account = label ? `${providerName}${FACT_GAP}${label}` : providerName;
     return ` ${savedResetsWords({ account, ...resets })}`;
   }
 
@@ -1279,7 +1288,7 @@ export class FirstmateSeat {
     if (!flagship || paused.accountId !== this.seatAccount()) return;
     this.options.supervisor.cards.hostCards.clearAuthDecisionCard(FIRSTMATE_SIGN_IN_CARD_ID);
     // What waited out the pause is due now, whatever its backoff said.
-    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.options.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
     const label = flagship.labelOf(paused.accountId) ?? "its account";
     flagship.record("serves-again", paused.accountId, [`${label}: no longer ${paused.class}`]);
     this.options.broadcastEvent({
@@ -1302,6 +1311,9 @@ export class FirstmateSeat {
     if (paused && (paused.accountId !== this.seatAccount() || !flagship.pause(paused.accountId))) {
       this.servesAgain();
     }
+    // An allowance reading can settle whose refusal stands while the kept
+    // message still backs off, so no drain comes to revise the open card.
+    this.showStandingCard("signed_out", { reviseOnly: true });
     const movedFrom = this.options.settings.getFirstmateMovedFrom();
     if (!movedFrom) return;
     if (!flagship.labelOf(movedFrom.accountId)) {
@@ -1414,7 +1426,7 @@ export class FirstmateSeat {
     } else flagship.tryAgain(accountId);
     if (this.paused?.accountId === accountId) this.paused = undefined;
     this.options.supervisor.cards.hostCards.withdrawFirstmatePauseCards("trying again");
-    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.options.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
     void this.host.drain();
   }
 
@@ -1487,16 +1499,18 @@ export class FirstmateSeat {
   }
 
   private showSpentAllowanceCard(): void {
-    const flagship = this.options.flagship;
+    this.showStandingCard("no_headroom", { reviseOnly: !this.recheckRaises });
+  }
+
+  /** The open pause card with today's words, while the seat still pauses for `kind`. */
+  private showStandingCard(kind: SeatPause["class"], options: { reviseOnly: boolean }): void {
     const paused = this.paused;
-    if (!flagship || paused?.class !== "no_headroom") return;
-    const pause = flagship.pause(paused.accountId);
-    if (pause?.class !== "no_headroom") return;
+    if (paused?.class !== kind) return;
+    const pause = this.options.flagship?.pause(paused.accountId);
+    if (pause?.class !== kind) return;
     this.options.supervisor.cards.hostCards.addFirstmatePauseCard(
       this.pauseCard(paused.accountId, pause),
-      {
-        reviseOnly: !this.recheckRaises,
-      },
+      options,
     );
   }
 
@@ -1592,7 +1606,7 @@ export class FirstmateSeat {
     this.options.settings.setFirstmateBinding(model, accountId ?? null);
     // Rows held for the account the seat leaves (a spent allowance's reset)
     // are due on the seat it goes to.
-    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.options.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
     // A running turn's end, or the turn an attach in flight is for, passes
     // admission next, which re-opens on this model.
     if (this.host.running() || this.creating || this.session?.isStreaming()) {

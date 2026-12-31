@@ -67,6 +67,7 @@ describe("the password store a reset clears", () => {
       root: "removed",
       "authority-head": "absent",
       "task-uses-head": "removed",
+      "project-uses-head": "removed",
       "post-quantum": "removed",
       "forge-sign-ins": "removed",
     });
@@ -77,6 +78,7 @@ describe("the password store a reset clears", () => {
       "root",
       "authority-head",
       "task-uses-head",
+      "project-uses-head",
       "post-quantum",
       "forge-sign-ins",
     ]);
@@ -89,6 +91,7 @@ describe("the password store a reset clears", () => {
           root: "removed",
           "authority-head": "unavailable",
           "task-uses-head": "absent",
+          "project-uses-head": "absent",
           "post-quantum": "absent",
           "forge-sign-ins": "absent",
         }).fake,
@@ -100,6 +103,7 @@ describe("the password store a reset clears", () => {
           root: new Error("denied"),
           "authority-head": "absent",
           "task-uses-head": "absent",
+          "project-uses-head": "absent",
           "post-quantum": "absent",
           "forge-sign-ins": "absent",
         }).fake,

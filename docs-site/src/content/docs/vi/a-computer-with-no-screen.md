@@ -50,6 +50,22 @@ sudo apt install ./infinitary-*.deb
 Trên Fedora, cài tệp .rpm theo cùng cách, bằng `sudo dnf install ./infinitary-*.rpm`.
 Gói cài đặt cũng cài git và Xvfb, những thứ Infinitary cần để chạy ở đó.
 
+Trên NixOS, cài từ cấu hình hệ thống của bạn.
+Sao chép liên kết của công thức Nix trên trang đó, rồi lưu công thức cạnh cấu hình của bạn:
+
+```sh
+sudo curl -L -o /etc/nixos/infinitary.nix <the link you copied>
+```
+
+Thêm gói vào cấu hình đó, rồi chạy `sudo nixos-rebuild switch`:
+
+```nix
+environment.systemPackages = [ (pkgs.callPackage ./infinitary.nix { }) ];
+```
+
+Công thức cũng mang theo git và Xvfb.
+Nếu cấu hình của bạn là một flake trong kho git, trước hết hãy chạy `git add` với công thức, vì Nix chỉ đọc những tệp git biết.
+
 Trên một hệ thống Linux x64 hoặc ARM64 khác, tải AppImage xuống và cho phép nó chạy bằng `chmod +x`.
 Nó cần cài sẵn git, Xvfb và FUSE 2, cùng các thư viện mà máy tính để bàn có còn máy chủ thường thiếu, chẳng hạn GTK 3.
 Ở bất cứ chỗ nào trang này ghi `infinitary`, hãy gõ đường dẫn của tệp AppImage thay vào.
@@ -72,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 Sau khi kết nối, bạn cũng có thể tìm thấy lệnh này trong **Cài đặt → Thiết bị** nếu máy tính vẫn cần quyền khởi động trước khi bạn đăng nhập.
-Chọn **Chạy qua SSH** để chạy từ cửa sổ của bạn bằng khóa SSH của chính bạn.
+Chọn **Chạy qua SSH** để chạy từ cửa sổ của bạn, đăng nhập bằng khóa SSH hoặc mật khẩu của tài khoản đó.
 
 Để kiểm tra Infinitary có đang chạy không, dùng `infinitary status`.
 
@@ -146,6 +162,9 @@ Bạn đăng nhập lại vào các gói đăng ký của mình ở đó, và [B
 
 Cài gói mới theo cùng cách như ở bước 1.
 Infinitary ở đó nhận ra phiên bản mới, dừng lại, và tự khởi động lại trên phiên bản đó.
+
+Trên NixOS, lưu công thức mới đè lên công thức cũ như ở bước 1 và chạy `sudo nixos-rebuild switch`.
+Sau đó chạy lại `infinitary start-at-boot`: cho đến lúc đó, phiên bản cũ vẫn chạy ở đó.
 
 Để cho phép cập nhật gói Ubuntu hoặc Fedora mà không cần mật khẩu, chọn **Chạy qua SSH** cạnh lệnh trên hàng cập nhật của máy tính chạy thuyền phó.
 Kiểm tra tài khoản, địa chỉ và lệnh, nhập mật khẩu quản trị viên rồi chọn **Chạy lệnh**.

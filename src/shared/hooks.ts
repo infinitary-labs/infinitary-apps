@@ -181,6 +181,12 @@ export const organizationHookRowSchema = z.object({
   notRun: z.enum(["event", "type"]).optional(),
   /** Why it stops every call it covers. */
   problem: organizationHookProblemSchema.optional(),
+  /**
+   * The hook asks for a shell Infinitary does not use; `problem` is then
+   * `args`, which a view that does not know this field shows. A field of
+   * its own, since a new member of that closed list would break those views.
+   */
+  problemField: z.literal("shell").optional(),
   /** Claude Code's `if` rule as the policy writes it, which Infinitary does not read. */
   if: z.string().max(HOOK_COMMAND_MAX).optional(),
 });

@@ -2,7 +2,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import type { CutOff, CutOffClass } from "@shared/authFailure";
 import type { Card, CardAnswer, CardThread, TurnImage } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
-import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import type { ClaudeAccessSource, GatewayRefusal } from "@shared/claudeAccess";
 import type { ComputerReach } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
@@ -62,6 +62,7 @@ import type { CheckWatcherHost } from "./checkWatch";
 import type { CrewmateSpec } from "./crewSession";
 import type { RunBatchFacts } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
+import type { AccountHeldNews } from "./idleAccountHolds";
 import type { AccountServeability } from "./idleLadder";
 import type { PersonalBriefFacts } from "./intentBrief";
 import type { BoundJob } from "./jobWakes";
@@ -178,6 +179,8 @@ export type FirstmateHooks = {
   askAgain?: (askId: string) => void;
   /** Watchdog pass over the Firstmate's own turn, on the shared tick (P4). */
   checkQuiet?: (now: number) => void;
+  /** The captain pressed Interrupt on the quiet card, which names its turn. */
+  interruptTurn?: (turnId: string) => void;
   /** A durable-inbox delivery poke for the firstmate lane, on the shared tick. */
   pokeInbox?: () => void;
   /** Whether a command run for this captain's message still runs, or its answer waits unread. */
@@ -268,6 +271,11 @@ export type AccountAttachment = {
    * subscription: one of this Mac's by its id, a computer's by its key there.
    */
   accessOf?(accountId: string): ClaudeAccessSource | undefined;
+  /**
+   * The refusal of an address Claude Code's settings name that keeps this
+   * Mac's accounts for the provider from serving, when one stands.
+   */
+  gatewayRefusal?(piProviderId: string): GatewayRefusal | undefined;
   /**
    * What a pick reads of the accounts on the computer the task runs on
    * (absent or null, this Mac), as one comparable string - each account,
@@ -522,6 +530,8 @@ export type CrewSupervisorOptions = {
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   workspace: WorkspaceService;
+  /** The default branch the project's host names now (`branchProjectMergesInto`); the folder's own reading without it. */
+  hostDefaultBranch?: import("./projectBranch").HostDefaultBranch;
   /**
    * This computer's git endpoint's list of the branches each task created
    * through it, which a move carries both ways (docs/forge.md, "Crew git
@@ -531,6 +541,7 @@ export type CrewSupervisorOptions = {
     import("../forge/gitEndpoint/gitEndpoint").GitEndpoint,
     "createdBy" | "carryCreated"
   >;
+  prepareReturnedFiles?: <T>(taskId: string, restore: () => Promise<T>) => Promise<T>;
   repos: RepoRegistry;
   /**
    * The account a project records on its host, as a wait for its sign-in
@@ -539,6 +550,13 @@ export type CrewSupervisorOptions = {
    * code host, a wait names the host alone.
    */
   forgeAccountOf?: (host: string, user: string) => { key?: string; login?: string };
+  /**
+   * Whether the sign-in on a computer (null: the first mate's) opens a
+   * project now, for a task held on the organization that stopped it
+   * (`AutomaticPlacement.projectReading`). Absent, as in tests with no code
+   * host, such a task waits.
+   */
+  projectReading?: import("../placed/automaticPlacement").AutomaticPlacement["projectReading"];
   /**
    * Every sign-in the app holds on a code host, as the project rule reads
    * them (`@shared/forgeAccounts`), which tells someone else's pull request
@@ -625,9 +643,10 @@ export type CrewSupervisorOptions = {
     seat: (accountKey: string) => boolean;
   };
   /**
-   * Whether each account serves, and the cut-off standing on it (the
-   * cut-off contract): a lane is held while a cut-off stands on its
-   * account, and the Firstmate hears the cut-off once and its end once.
+   * Whether each account serves, the cut-off standing on it, and what its
+   * own settings and reading stop (docs/quota.md, "An account that takes no
+   * turn"): either holds the account's lanes, and the Firstmate hears the
+   * hold once and its end once.
    * Absent = no account is ever held.
    */
   serveability?: AccountServeability;
@@ -650,6 +669,8 @@ export type CrewSupervisorOptions = {
    * held.
    */
   costLimits?: import("./costLimits").CostLimitFacts;
+  /** An account began to hold crew work that waits on it, once per hold (`AccountHolds`); absent, only the first mate hears. */
+  accountHeld?: (news: AccountHeldNews) => void;
   /** Records per-turn usage for burn tracking (D-18), per account. */
   recordUsage?: (input: {
     taskId: string;
@@ -942,6 +963,8 @@ export type CrewSupervisorOptions = {
   stackDisposition?: import("../batches/batches").Batches["stackDisposition"];
   /** A change's place in its project's batch line (`Batches.standing`); absent, none is read. */
   batchStanding?: import("../batches/batches").Batches["standing"];
+  /** What the Batches panel shows, for the crew's and first mate's `tasks` query (`readBatches`). */
+  readBatches?: import("../tasks/taskQuery").TaskQueryReach["batches"];
   /**
    * Extra work on the shared 60s tick. Credential-health is the fourth
    * rider (quiet watchdog, R1 gates, inbox ladder, then this): proactive
@@ -973,6 +996,8 @@ export type CrewSupervisorOptions = {
     /** The wake itself, run inside the store's own transaction. */
     effect?: () => void;
   }) => void;
+  /** Whether that record holds a report since then that left a program's part open (`heldPart`). */
+  heldPartSince?: (taskId: string, since: number) => boolean;
   /**
    * The personal workspace's live build loop (talk-to-personalize Step 4):
    * absent means a `personal-ui` spawn is refused as unavailable.
@@ -993,7 +1018,10 @@ export type CrewSupervisorOptions = {
     scheduled?: (machine: string) => boolean;
   };
   /** This computer's task containers; absent, a task whose commands run in one is refused here. */
-  environments?: Pick<import("../environments/taskEnvironments").TaskEnvironments, "open" | "fact">;
+  environments?: Pick<
+    import("../environments/taskEnvironments").TaskEnvironments,
+    "open" | "refusal"
+  >;
   /**
    * Resolves once everything the app saved before it is asked is on the disk
    * (`OnDisk`), which a crewmate's answers wait for; absent, none waits.
@@ -1030,7 +1058,13 @@ export type CrewSupervisorOptions = {
    */
   feedback?: { forTask: (taskId: string) => import("../feedback/feedbackCommand").TaskFeedback };
   /** Sharing a panel or runbook (docs/listing-share.md): every crewmate on this Mac with a task channel gets `infinitary-share-axi`. */
-  share?: { forTask: (taskId: string) => import("../listings/shareCommand").TaskShare };
+  share?: {
+    forTask: (taskId: string) => import("../listings/shareCommand").TaskShare;
+    /** Draws a copied panel from made-up answers; undefined where this computer opens no window. */
+    previewPanel?: (
+      taskId: string,
+    ) => NonNullable<import("../session/tools").CrewmateToolDelegate["onPreviewPanel"]> | undefined;
+  };
   /**
    * Each task's registered stops (docs/leftover-programs.md): every crewmate
    * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.
@@ -1060,6 +1094,8 @@ export type CrewSupervisorOptions = {
       connection: string | undefined,
       action: string,
     ) => IntegrationRule | undefined;
+    /** Every connection reference still kept (`IntegrationsService.standing`). */
+    standing?: { refs: () => ReadonlySet<string> };
   };
   /**
    * Metadata and exact requests, never values or authority; and a task's uses
@@ -1151,6 +1187,8 @@ export type CrewSupervisorOptions = {
    * it off, through the drafts' one writer (`CardDrafts.kept`).
    */
   keptCardDraft?: (cardId: string) => import("@shared/putOff").KeptCardDraft | undefined;
+  /** The drafts' one writer, for a card that ends while it holds what the captain has not sent (`EndedCards`). */
+  endedCardDrafts?: import("./cardDrafts").EndedDrafts;
   /**
    * A put-off card came back: what the captain left on it becomes the new
    * opening's draft, through the drafts' one writer (`CardDrafts.giveBack`).

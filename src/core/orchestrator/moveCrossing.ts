@@ -76,6 +76,10 @@ export type CrossingRow = {
   readonly where: StoreWhere;
 } & { readonly [P in MovePath]: Outcome };
 
+// i18n-exempt: an outcome for the build and its readers, never shown to a person
+const SECRET_PROJECT_CROSSES =
+  "the captain's yes names the task's project and no computer, so a run where the task lands needs no card (docs/secrets.md)";
+
 /**
  * What a move waits for, as the task's record says it ("Moves to Mac mini
  * once its crewmate's current turn ends"). Written out rather than built with
@@ -325,7 +329,10 @@ export const MOVE_CROSSING = {
   },
   stops: {
     store: "Registered stops",
-    where: { taskFolder: ["stops.json", "leftovers.json"], computerFolders: [".left-behind"] },
+    where: {
+      taskFolder: ["stops.json", "leftovers.json", "stops-left-with.json"],
+      computerFolders: [".left-behind"],
+    },
     computer: {
       ends: "the close of the old copy there runs them; what they could not stop may still run there, with no record a cleanup look finds, since the task's folder there is removed after that close, and the crewmate is told to name it in its report",
       told: "the stops you registered there, which ran when the task's conversation there closed",
@@ -335,7 +342,7 @@ export const MOVE_CROSSING = {
         "they stay in the task's folder on the first mate's computer and run at the task's close, but for those registered in a container, which run in it before the old copy's retire destroys it",
       told: "the stops you registered there, which run at your task's close",
       toldInContainer:
-        "the stops you registered there, which run at your task's close, or in your container there before it goes",
+        "the stops you registered there, which run at your task's close, or in your container or virtual machine there before it goes",
     },
     away: {
       ends: "the close of the kept copy runs them once that computer is back",
@@ -390,6 +397,13 @@ export const MOVE_CROSSING = {
     away: {
       crosses: "the new conversation's first turn serves the task's current list and policies",
     },
+  },
+  secretProjectYeses: {
+    store: "Secrets For this project",
+    where: { held: "the first mate's computer's project uses, each bound to a project" },
+    computer: { crosses: SECRET_PROJECT_CROSSES },
+    home: { crosses: SECRET_PROJECT_CROSSES },
+    away: { crosses: SECRET_PROJECT_CROSSES },
   },
   secretAllowances: {
     store: "Secrets Allow for this task",
@@ -576,6 +590,7 @@ export const NOT_ABOUT_A_STAY = {
   placement_wait: "a start's wait, read before the task starts",
   start_wait_since: "a start's wait, read before the task starts",
   start_at_approval: "a start's moment, read before the task starts",
+  start_after: "a start's moment, read before the task starts",
   needs_merge: "what the task waits on before it starts",
   side_effect: "a side-effect task acts where its parent's work ends, not where it ran",
   side_effect_moment: "a side-effect task acts where its parent's work ends, not where it ran",
@@ -665,4 +680,6 @@ export const NOT_A_TASK_STORE = {
   "home-arriving": "a moving first mate's own files, not a task's",
   downloads: "a folder inside a task's evidence, which crosses whole",
   standby: "a kept copy of the first mate's record, not a task's",
+  "first-mate-left":
+    "what a moved first mate's closes could not stop, kept for that computer's own cleanup look, since it runs there whichever computer the task is on",
 } as const satisfies Record<string, string>;

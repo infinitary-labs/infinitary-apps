@@ -7,6 +7,7 @@ import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import { CODEX_PROVIDER_ID } from "@shared/providers";
 import {
   KEYCHAIN_VALUE_FAILURE_THERE,
   learnsCredits,
@@ -49,6 +50,7 @@ import {
 } from "../quota/fetchQuota";
 import type { ProviderOutcome } from "../quota/outcome";
 import { claudeAccessOutcome } from "../quota/outcome";
+import { codexLoginHash } from "../quota/providers/codex";
 import {
   type PushedQuotaStore,
   pushedCredits,
@@ -428,7 +430,15 @@ export function ownAllowance(
       return undefined;
     }
     const dir = claudeFolderOf(vault, accountId, claude.configDir);
-    if (dir === undefined) return vault.resolveForQuota(accountId);
+    if (dir === undefined) {
+      const auth = await vault.resolveForQuota(accountId);
+      const login =
+        auth?.apiKey && vault.get(accountId)?.providerId === CODEX_PROVIDER_ID
+          ? codexLoginHash(auth.apiKey)
+          : undefined;
+      if (login) vault.noteCredentialRead(accountId, { login });
+      return auth;
+    }
     // Access set up for Claude Code serves no subscription allowance, and
     // its sign-in is not the store's: the store is not read.
     const access = await claude.access();
@@ -601,7 +611,7 @@ export function ownAllowance(
           write: (accountId, wait) => vault.setQuotaWait(accountId, wait),
         },
         onAccepted: (accountId, windows, plan) => {
-          vault.noteAccepted(accountId);
+          vault.noteAccepted(accountId, "reading");
           // A plan other than the last reading's can change what the account
           // is offered: its list is read now.
           if (plans.changed(accountId, plan)) void store.readAccount(accountId);
@@ -611,6 +621,7 @@ export function ownAllowance(
           // More usage credits than when a credits-only model was refused: it serves again.
           vault.modelHolds.noteCreditsLeft(accountId, room.creditsLeft);
         },
+        onRejected: (accountId) => vault.noteRejected(accountId),
         now,
       });
     },

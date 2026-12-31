@@ -42,7 +42,7 @@ import type { ShellCalls } from "../session/shellCalls";
 import { budgetCustomCompaction } from "./compactionBudget";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import type { PersistentState } from "./crewPersistent";
-import { withoutCompactedThinking } from "./customCompactedThinking";
+import { withoutStaleThinking } from "./customCompactedThinking";
 import { customPictureContext } from "./customPictureContext";
 import {
   cutShortTurn,
@@ -210,7 +210,7 @@ export class PiRollingSession implements ModelSession {
           await convert.call(
             agent,
             isCustomApiProvider(session.model?.provider ?? "")
-              ? withoutCompactedThinking(
+              ? withoutStaleThinking(
                   pictures(messages),
                   session.model,
                   session.thinkingLevel,
@@ -414,7 +414,11 @@ export class PiRollingSession implements ModelSession {
     // model keeps its own measure above.
     // With no history room a reply gets a token or none and every fold has
     // only its summary to shorten (#1509): end on the limit, sending nothing.
-    const roomFailure = { error: NO_HISTORY_ROOM_TEXT, contextOverflow: true } as const;
+    const roomFailure = {
+      error: NO_HISTORY_ROOM_TEXT,
+      contextOverflow: true,
+      windowTooSmall: true,
+    } as const;
     const fits = this.options.local
       ? true
       : roomless
@@ -635,7 +639,11 @@ export class PiRollingSession implements ModelSession {
    * conversation (`CrewTurns.endTurn`); a failed summary request goes to the
    * same retry as any other provider failure.
    */
-  private failUnsent(failure: { error: string; contextOverflow?: true }): void {
+  private failUnsent(failure: {
+    error: string;
+    contextOverflow?: true;
+    windowTooSmall?: true;
+  }): void {
     const taskId = this.options.owner;
     for (const listener of [...this.readListeners]) {
       listener({ type: "turn_failed", taskId, ...failure });

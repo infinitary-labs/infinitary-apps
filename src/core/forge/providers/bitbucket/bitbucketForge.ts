@@ -8,6 +8,7 @@ import type { PullReviewer } from "@shared/pullReview";
 import type { ForgeApi } from "../../api";
 import type { ForgeComment, ForgePullComment } from "../../forge";
 import {
+  allowanceResetOf,
   checkTimes,
   type Forge,
   ForgeAllowanceSpent,
@@ -18,6 +19,7 @@ import {
   type ForgeCheckState,
   type ForgeChecks,
   ForgeError,
+  type ForgeJob,
   type ForgeLocation,
   type ForgePull,
   type ForgePullOptions,
@@ -25,12 +27,14 @@ import {
   ForgeWriteError,
   isFullCommitId,
   isSignInForgeFailure,
+  isTransientForgeFailure,
   type MergeAnswer,
   SEND_DRAFT_OPERATION,
   unconfirmedMerge,
   type WhichChange,
   whichOf,
 } from "../../forge";
+import type { WorkflowJobList } from "../../workflows";
 import {
   BITBUCKET_PAGE_PARAM,
   bitbucketReleaseUpload,
@@ -192,6 +196,7 @@ export class BitbucketForge implements Forge {
       () => this.repositoryPath(),
       () =>
         `https://${this.host}/${encodeURIComponent(location.owner ?? "")}/${encodeURIComponent(location.name ?? "")}`,
+      () => this.defaultBranch(),
     );
     const project =
       location.owner && location.name ? { owner: location.owner, name: location.name } : null;
@@ -422,10 +427,56 @@ export class BitbucketForge implements Forge {
     for (let page = 0; link && page < 5; page++) {
       const read: { values?: StatusJson[]; next?: string } | null = await this.read(link);
       if (!Array.isArray(read?.values)) throw unreadableError(this.place, `the checks on ${head}`);
-      for (const status of read.values) items.push(await this.withQueue(statusCheck(status)));
+      for (const status of read.values)
+        items.push(await this.withQueue(this.inPipeline(statusCheck(status))));
       link = typeof read.next === "string" && read.next ? read.next : undefined;
     }
-    return { items, complete: link === undefined };
+    const complete = link === undefined;
+    // While a check runs nothing is decided, and its pipeline may still add or start steps.
+    if (!change.batch || items.some((item) => item.state === "pending")) return { items, complete };
+    const steps = await this.pipelineSteps(items);
+    return steps
+      ? { items, jobs: steps.jobs, complete: complete && steps.complete }
+      : { items, complete };
+  }
+
+  /**
+   * The steps of each of this repository's pipelines among finished `items`, by name: a
+   * pipeline's own status names its number and branch, so no two batches share one. A step that
+   * has not ended in a finished pipeline waits for a person to start it, so it did not run.
+   * Undefined where Bitbucket refuses a pipeline for good, such as a deleted one: its status
+   * still counts, as in `withQueue`.
+   */
+  private async pipelineSteps(
+    items: readonly ForgeCheck[],
+  ): Promise<{ jobs: ForgeJob[]; complete: boolean } | undefined> {
+    const runs = new Set(items.flatMap((item) => (item.run === undefined ? [] : [item.run])));
+    let read: WorkflowJobList[];
+    try {
+      read = await Promise.all([...runs].map((run) => this.workflows.jobs(run)));
+    } catch (caught) {
+      if (
+        isSignInForgeFailure(caught) ||
+        isTransientForgeFailure(caught) ||
+        allowanceResetOf(caught) !== undefined
+      )
+        throw caught;
+      return undefined;
+    }
+    return {
+      jobs: read.flatMap(({ jobs }) =>
+        jobs.map(({ name, conclusion }) => ({ name, state: stepState(conclusion) })),
+      ),
+      complete: read.every((list) => list.complete),
+    };
+  }
+
+  /** The check with the run it names, where its link is one of this repository's pipelines. */
+  private inPipeline(check: ForgeCheck): ForgeCheck {
+    const build = PIPELINE_RESULT.exec(check.link ?? "");
+    const own = `/${this.location.owner}/${this.location.name}/`.toLowerCase();
+    if (!build || !check.link?.toLowerCase().includes(own)) return check;
+    return { ...check, run: Number(build[1]) };
   }
 
   /**
@@ -435,13 +486,10 @@ export class BitbucketForge implements Forge {
    * A pipeline the app cannot read leaves the status running, as before.
    */
   private async withQueue(check: ForgeCheck): Promise<ForgeCheck> {
-    if (check.state !== "pending" || !check.link) return check;
-    const build = PIPELINE_RESULT.exec(check.link);
-    const own = `/${this.location.owner}/${this.location.name}/`.toLowerCase();
-    if (!build || !check.link.toLowerCase().includes(own)) return check;
+    if (check.state !== "pending" || check.run === undefined) return check;
     let waiting: { queuedAt?: number } | undefined;
     try {
-      waiting = await this.workflows.waiting(Number(build[1]));
+      waiting = await this.workflows.waiting(check.run);
     } catch (caught) {
       if (isSignInForgeFailure(caught)) throw caught;
       return check;
@@ -1137,6 +1185,21 @@ function statusState(state: string | undefined): ForgeCheckState {
       return "cancelled";
     default:
       return "pending";
+  }
+}
+
+/** A finished pipeline's step, by the conclusion `BitbucketWorkflows.jobs` reads. */
+function stepState(conclusion: string | null): ForgeCheckState {
+  switch (conclusion) {
+    case null:
+    case "skipped":
+      return "skipped";
+    case "success":
+    case "failure":
+    case "cancelled":
+      return conclusion;
+    default:
+      return "neutral";
   }
 }
 

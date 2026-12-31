@@ -159,6 +159,7 @@ async function serveBeat(
     ending: host.supervisor.askEnding,
     inbox: host.inbox,
     waits: host.supervisor.waits,
+    savedPlans: () => host.supervisor.cards.putOffs.savedTasks(),
     repos: { list: () => [] },
     capacity: { plans: () => [], computers: () => [] },
   };

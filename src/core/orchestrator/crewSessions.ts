@@ -19,13 +19,18 @@ import { savedRunsIn } from "@shared/runsIn";
 import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
-import { computerBehind, contractChange } from "../connection/contractChanges";
+import {
+  type ContractChangeName,
+  computerBehind,
+  contractChange,
+} from "../connection/contractChanges";
 import { containedOpen } from "../environments/containedOpen";
 import { containedFolders, crewmateSessionsDir } from "../paths";
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
 import { parseAccountKey } from "../placed/placedAccounts";
 import { PERSISTENT_REASONING, sameModel } from "../placed/placedSpecs";
 import { runbooksUnder, sessionPolicy } from "../policy/sessionPolicy";
+import { holdsRadarGuide } from "../prompts/crewGuides";
 import { crewRunbookText, crewServing } from "../runbooks/runbooks";
 import { compactionNow, SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import {
@@ -54,7 +59,7 @@ import { provisionTaskTemp } from "../tasks/taskTemp";
 import { withAppCommands } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { waitsForItsOpen } from "./crewFacts";
-import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
+import { type FoldToTell, foldRecoveryText, foldTold, heardFold, returnedFold } from "./crewFolds";
 import { CrewHandover } from "./crewHandover";
 import { crewHostedTools } from "./crewHostedTools";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
@@ -78,14 +83,21 @@ import { premiumWaitAt } from "./premiumHold";
 import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
+import { restartTold } from "./restartTold";
 import { restBuilder } from "./restingBuilder";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
+import { noteUnstagedRunbookSkills } from "./unstagedRunbookSkills";
 import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } from "./useOnHold";
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
+
+/** The one form of a story, which a computer before it refuses (`story-base-measured.md`). */
+const ONE_STORY_FORM = contractChange("story-base-measured");
+/** A computer that answers a builder's guides and leaves the app's source facts out when asked. */
+const BUILDER_TEXT = contractChange("builder-text");
 
 /** A Codex crewmate's `web_search`, added by the Pi factory of the computer it runs on (`codex-web-search.md`). */
 const CODEX_WEB_SEARCH = contractChange("codex-web-search");
@@ -219,12 +231,32 @@ export class CrewSessions {
     if (crewmate.machineId === LOCAL_MACHINE_ID) {
       provisionTaskTemp(join(this.core.options.paths.crewmatesDir, task.id));
     }
+    /** Whether the app of the computer it runs on has the change. */
+    const lists = (change: ContractChangeName) =>
+      crewmate.machineId === LOCAL_MACHINE_ID ||
+      this.core.options.machines?.listsChange?.(crewmate.machineId, change) === true;
+    const record = this.core.options.tasks.get(task.id);
+    const policies = crewmateProcedureFor(this.core.options.tasks.policiesOf(record));
+    const builder =
+      crewmate.guides !== undefined &&
+      lists(BUILDER_TEXT) &&
+      this.core.briefs.isBuilder(task.id, policies);
+    task.builderText = builder ? { radar: false } : undefined;
     const briefed = {
       ...crewmate,
+      ...(builder
+        ? {
+            guides: "builder" as const,
+            ...(this.core.briefs.ownProject(task.id) ? {} : { withoutSource: true as const }),
+          }
+        : {}),
       ...(this.core.options.source ? { source: await this.core.options.source() } : {}),
-      procedure: crewmateProcedureFor(
-        this.core.options.tasks.policiesOf(this.core.options.tasks.get(task.id)),
-      ),
+      procedure: {
+        ...policies,
+        ...(builder ? { builder: true as const } : {}),
+        ...(record?.shape?.program_part ? { programPart: true as const } : {}),
+        ...(lists(ONE_STORY_FORM) ? {} : { olderStory: true as const }),
+      },
       // Every crewmate is told the captain's computers and which one it runs on (INF-992).
       ...this.core.placement.computersFor(crewmate.machineId),
       // Its app reads here are answerable by the quiet check; there, that computer keeps its own.
@@ -236,10 +268,7 @@ export class CrewSessions {
       ...(crewmate.appCommandTool
         ? { appHome: (command: string) => this.core.toolHooks.appCommandHome(task.id, command) }
         : {}),
-      ...(crewmate.machineId === LOCAL_MACHINE_ID ||
-      this.core.options.machines?.listsChange?.(crewmate.machineId, CODEX_WEB_SEARCH)
-        ? {}
-        : { noAppSearch: true as const }),
+      ...(lists(CODEX_WEB_SEARCH) ? {} : { noAppSearch: true as const }),
       ...crewHostedTools(this.core.options, task.id, crewmate, binding),
     };
     const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
@@ -256,9 +285,9 @@ export class CrewSessions {
         crewServing(policy, this.core.options.computerPolicyOf?.(task.id)),
       );
       servedRunbooks = runbooksUnder(served.served, policy);
-      Object.assign(briefed, {
-        runbookText: crewRunbookText(served),
-      });
+      const runbookText = crewRunbookText(served);
+      Object.assign(briefed, { runbookText });
+      if (task.builderText) task.builderText = { radar: holdsRadarGuide(runbookText) };
       runbookSkills = served.skills;
       // The host's wakes follow what this conversation was told (docs/forge.md,
       // "Comments on a pull request"); a task never told of one keeps no fact.
@@ -269,16 +298,13 @@ export class CrewSessions {
         });
       // A card section is asked of a crewmate only where its prepare_change
       // can give it: a computer before the sections' change refuses the field.
-      const sectionAsks =
-        crewmate.machineId === LOCAL_MACHINE_ID ||
-        this.core.options.machines?.listsChange?.(crewmate.machineId, STORY_SECTIONS)
-          ? served.sectionAsks
-          : [];
+      const sectionAsks = lists(STORY_SECTIONS) ? served.sectionAsks : [];
       const told = this.core.options.tasks.get(task.id)?.delivery?.servedSectionAsks ?? [];
       if (JSON.stringify(told) !== JSON.stringify(sectionAsks))
         this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
           servedSectionAsks: sectionAsks,
         });
+      Object.assign(briefed, { procedure: { ...briefed.procedure, sectionAsks } });
     }
     const approvalMode = openUnderApproval(this.core, task, crewmate.machineId)?.mode;
     const served = approvalMode ? { ...briefed, approvalMode } : briefed;
@@ -340,6 +366,7 @@ export class CrewSessions {
     }
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     spec.projectFilesSkipped = (files) => noteSkippedProjectFiles(this.core, task.id, files);
+    spec.runbookSkillsUnstaged = (reason) => noteUnstagedRunbookSkills(this.core, task.id, reason);
     beforeOpen?.(spec.model);
     const session = await factory.open(await opening());
     if (spec.personalResources)
@@ -665,6 +692,18 @@ export class CrewSessions {
   }
 
   /**
+   * The prompt that told `told` came back unread: the next input tells that fold again, and the
+   * record holds it again when a request had cleared it, so a reopen tells it too.
+   */
+  returnFold(task: TaskRuntime, told: FoldToTell): void {
+    if (told.conversation !== task.session?.sessionId) return;
+    const cleared = task.fold === undefined;
+    task.fold = returnedFold(task.fold, told);
+    const token = cleared ? this.core.options.tasks.get(task.id)?.sessionFile : undefined;
+    if (token) this.core.options.tasks.turns.holdFold(task.id, token);
+  }
+
+  /**
    * Where the conversation `token` names is saved on the computer it runs
    * on, when that is known: on this Mac only once the file is there.
    */
@@ -703,7 +742,8 @@ export class CrewSessions {
 
   /**
    * `rows` as the turn composed now serves them: each restart's row with the
-   * task's list and policies read at this moment (`restartStanding`), so the
+   * task's list and policies (`restartStanding`), its goal and what it was
+   * told since its brief (`restartTold`) read at this moment, so the
    * conversation that replaced the earlier one reads them after its brief.
    * The copies are never written back.
    */
@@ -712,9 +752,15 @@ export class CrewSessions {
     rows: readonly Row[],
   ): Row[] {
     if (!rows.some((row) => row.facts?.kind === "conversation-restart")) return [...rows];
+    const { tasks, inbox } = this.core.options;
+    const record = tasks.get(taskId);
+    // No conversation has read these: a waiting one arrives by itself, and the
+    // first mate was woken to send one set aside again.
+    const unread = [...inbox.allFor(taskId), ...inbox.inFlight(taskId)];
     return rowsWithStanding(
       rows,
-      restartStanding(this.core.options.tasks, this.core.options.tasks.get(taskId)),
+      restartStanding(tasks, record),
+      restartTold(tasks, record, new Set(unread.map((row) => row.id))),
     );
   }
 
@@ -1239,6 +1285,11 @@ export class CrewSessions {
       task.turnedIn = session.sessionId;
       if (this.core.options.tasks.turns.untoldFold(record.id) === record.sessionFile)
         task.fold = { conversation: session.sessionId };
+      // A full conversation reopened as it was, after a relaunch or a
+      // release, is still full (outside issue #529). A move or a reroute may
+      // open it on a model whose window it fits, so those start unmarked.
+      if (!target && this.core.options.tasks.turns.conversationFull(record.id))
+        task.contextSpent = true;
     }
     this.endIfLetGo(task);
     this.acceptOpened(session);
@@ -1483,7 +1534,7 @@ export class CrewSessions {
       {
         ...this.facts(runtime),
         jobs: (runtime.clientJobs ?? 0) + (options.hasRunningJobs?.(runtime.id) === true ? 1 : 0),
-        waiting: options.inbox.deliverable(runtime.id, INBOX_ATTEMPT_MAX).length,
+        waiting: options.inbox.hasDeliverable(runtime.id, INBOX_ATTEMPT_MAX) ? 1 : 0,
       },
       true,
     );

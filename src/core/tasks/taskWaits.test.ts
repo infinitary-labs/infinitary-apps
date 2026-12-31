@@ -1,5 +1,7 @@
 import { inLanguage } from "@shared/i18n/current";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { recordAttentionWaits } from "@shared/taskWaits";
+import type { WorkPosture } from "@shared/workPosture";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
@@ -198,6 +200,27 @@ describe("approved desktop task wait projection", () => {
       });
       expect(parked.find((wait) => wait.kind === "backlog")?.label).toBe("Waiting for Start");
       expect(parked.every((wait) => wait.next === undefined)).toBe(true);
+      // The captain, 2026-12-29: a saved plan is reopened, so its tile names no Start.
+      const saved = (posture: WorkPosture, decision: boolean) =>
+        taskWaitsOf({
+          record: mustTask(tasks, "parked"),
+          holding: [],
+          since: {},
+          posture,
+          decision,
+          savedPlan: true,
+        });
+      // The save put the plan away, so no decision waits and its record draws no box.
+      const away = saved({ state: "idle", reason: "captain", putOff: "word" }, false);
+      expect(away.map((wait) => [wait.kind, wait.label])).toEqual([
+        ["backlog", "Saved until you reopen the plan"],
+      ]);
+      expect(recordAttentionWaits({ waits: away, savedPlan: true })).toEqual([]);
+      // Another card of the plan that is up still waits on the captain.
+      expect(saved({ state: "idle", reason: "captain" }, true).map((wait) => wait.kind)).toEqual([
+        "decision",
+        "backlog",
+      ]);
     } finally {
       db.close();
     }
@@ -518,7 +541,7 @@ it("names a crew stop on the backlog wait the board's tile shows", () => {
         .tasks.find((row) => row.id === id)
         ?.waits?.find((wait) => wait.kind === "backlog")?.label;
     expect(backlog("work")).toBe(
-      "Stopped by its crewmate · CONTRIBUTING.md says a release workflow change waits for a maintainer",
+      "Stopped by its crewmate: CONTRIBUTING.md says a release workflow change waits for a maintainer",
     );
     expect(backlog("plain")).toBe("Waiting for Start");
     // INF-18136: the label reads in the language the core speaks.

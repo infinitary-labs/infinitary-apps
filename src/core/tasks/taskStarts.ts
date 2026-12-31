@@ -1,7 +1,7 @@
-import type { DropTaskReview } from "@shared/cards";
 import { englishOf, type Said, said, saidLine } from "@shared/i18n/said";
 import type { TASK_CARD_VIA } from "@shared/provenance";
 import type { Reasoning } from "@shared/reasoning";
+import { isUnstartedWork } from "@shared/recordBarRule";
 import {
   DROP_BEFORE_START,
   DROP_WORDS,
@@ -11,6 +11,7 @@ import {
   sameDropReview,
 } from "@shared/recordDrop";
 import type { WorkShape } from "@shared/routingPolicy";
+import type { DropTaskReview } from "@shared/taskLifecycleOps";
 import {
   type BacklogStart,
   backlogActivitySaid,
@@ -25,16 +26,11 @@ import {
   queuePartsRefusal,
   queueStartedBacklogRefusal,
   queueStartedRefusal,
+  reopenedPlanSaid,
   startedOnActivity,
   UNQUEUED_ACTIVITY_SAID,
 } from "@shared/taskQueue";
-import {
-  CAPTAIN_PART_REF,
-  type CaptainPart,
-  type CrewStop,
-  crewStopSchema,
-  isUnstartedWork,
-} from "@shared/tasks";
+import { CAPTAIN_PART_REF, type CaptainPart, type CrewStop, crewStopSchema } from "@shared/tasks";
 import { START_GO_REF, type TaskEventActor } from "../storage/taskEventStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import {
@@ -373,6 +369,8 @@ export class TaskStarts {
       crashHeld?: boolean;
       /** What the first mate's start rested on, which its line names. */
       basis?: BacklogStart;
+      /** It is a plan the captain saved: its card comes back and nothing builds. */
+      savedPlan?: boolean;
     },
   ): boolean {
     const run = this.writer.write((): boolean => {
@@ -384,17 +382,20 @@ export class TaskStarts {
       const basis = input.actor !== "captain" ? input.basis : undefined;
       // A crash-held turn stays held (docs/inbox.md), so its line says so,
       // beside the basis a first mate's start rested on.
-      const line = basis
-        ? startedOnActivity(basis, input.crashHeld)
-        : saidLine(
-            input.crashHeld
-              ? said(
-                  actor === "captain"
-                    ? "taskRecordLeftBacklogHeldYou"
-                    : "taskRecordLeftBacklogHeldFirstmate",
-                )
-              : leftBacklogActivitySaid(actor),
-          );
+      const line =
+        input.savedPlan && !input.crashHeld
+          ? saidLine(reopenedPlanSaid(actor))
+          : basis
+            ? startedOnActivity(basis, input.crashHeld)
+            : saidLine(
+                input.crashHeld
+                  ? said(
+                      actor === "captain"
+                        ? "taskRecordLeftBacklogHeldYou"
+                        : "taskRecordLeftBacklogHeldFirstmate",
+                    )
+                  : leftBacklogActivitySaid(actor),
+              );
       this.writer.addEvent({
         taskId: id,
         at,
@@ -757,6 +758,15 @@ export class TaskStarts {
   /** When the go for the task's first start was written (`recordGo`), if one was. */
   goAt(id: string): number | undefined {
     return this.writer.startGoAt(id);
+  }
+
+  /**
+   * When the task's start was first tried since its last start began work (`dispatch`), or ever
+   * when none did. Each claim writes a go line (`claimForDispatch`), so a start tried again every
+   * minute without beginning anything leaves one a minute; only the first of them began the try.
+   */
+  firstTryAt(id: string, sinceBegan: number | undefined): number | undefined {
+    return this.writer.events.firstStartGoAfter(id, sinceBegan ?? Number.MIN_SAFE_INTEGER);
   }
 
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */

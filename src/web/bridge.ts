@@ -167,6 +167,7 @@ async function start(): Promise<void> {
   let linkBack = 0;
   let welcomes = 0;
   let controlOff = false;
+  let behind = false;
   const thisMac = () =>
     browserThisMac({
       browserId,
@@ -178,6 +179,7 @@ async function start(): Promise<void> {
       heardAt,
       caughtUp,
       linkBack,
+      behind,
       signIn: pages.waiting(),
     });
   const blocked = (url: string) => void showBlockedPage(url);
@@ -203,6 +205,7 @@ async function start(): Promise<void> {
       if (PAGE_PUSHES.has(channel as never)) return pages.heard(channel, payload, replayed);
       if (channel === "inf:browser:frame") return watches.show(payload);
       if (channel === "inf:call:live") return calls.heard(payload);
+      if (channel === "inf:call:now") calls.heardNow(payload);
       if (channel !== WINDOW_ASK_LIVE) {
         if (!replayedPointing(channel, payload, replayed)) push(channel, payload);
         return;
@@ -235,6 +238,10 @@ async function start(): Promise<void> {
       presence.connected();
       notifications.connected();
     },
+    onBehind: (now) => {
+      behind = now;
+      push("inf:devices:this-mac", thisMac());
+    },
     onDropped: () => calls.dropped(),
     onEnding: (ending) => {
       void Promise.allSettled([forgetKey(), notifications.end()]).then(() =>
@@ -249,6 +256,7 @@ async function start(): Promise<void> {
       controlOff = true;
       push("inf:devices:this-mac", thisMac());
     },
+    notSent: () => m.phoneCardsSwipeNotSentOutOfReach({ computer: thisMac().name }),
   });
   const notifications = new PageNotifications((channel, args) => link.invoke(channel, args));
   const presence = new PagePresence((here) => link.invoke("inf:window:someone-here", [here]));
@@ -293,8 +301,8 @@ async function start(): Promise<void> {
         if (here) return here.value;
         if (isBrowserWatchChannel(channel)) return watches.view(channel, args, thisWindow);
         if (channel === "inf:call:start")
-          return calls.start(() => link.invoke(channel, args), thisWindow);
-        return link.invoke(channel, args);
+          return calls.start(() => link.ask(channel, args), thisWindow);
+        return link.ask(channel, args);
       },
       on: (channel, handler) => {
         const set = handlers.get(channel) ?? new Set();

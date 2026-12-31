@@ -96,7 +96,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/#keep-a-copy-on-another-
 ### Browser der Crew {#crews-browser}
 
 Ein Browser, den ein Crewmitglied für seine eigene Aufgabe hat, getrennt von deinem eigenen Browser und seinen Anmeldungen.
-Du kannst ihm zusehen und die Steuerung übernehmen, und ein Kauf oder eine Buchung bleibt immer deine Sache.
+Du kannst ihm zusehen und die Kontrolle übernehmen, und ein Kauf oder eine Buchung bleibt immer deine Sache.
 Siehe [Der Browser der Crew](/de/the-crews-browser/).
 
 ### Crewmitglied {#crewmate}
@@ -207,6 +207,7 @@ Siehe [Wissen](/de/knowledge/#tell-your-first-mate-about-yourself).
 
 Eine Karte, die ein Crewmitglied bringt, bevor es etwas Größeres baut, und die nur die Entscheidungen fragt, die deine sind.
 **Freigeben und bauen** startet die Arbeit, und **Speichern und zurückstellen** hebt den Plan für später auf.
+Drück bei einem gespeicherten Plan auf **Plan wieder öffnen** oder bitte darum, und dieselbe Karte kommt zurück, auf der deine früheren Antworten schon gewählt sind.
 Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-plan-before-building).
 
 ### Private Websites {#private-sites}

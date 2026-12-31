@@ -581,6 +581,10 @@ export class CustomApiAccountOwner {
         home.refused.has(model.id) ||
         draft.failures.has(model.id) ||
         sentLine(draft.input.protocol, checked) !== sentLine(draft.input.protocol, model) ||
+        // The home's check may predate the 12-hour lifetime this snapshot asks
+        // for at Long, so this computer checks that request itself.
+        (draft.capabilities?.[model.id]?.longCacheTtl &&
+          (model.cacheRetention ?? customDefaultCacheRetention(draft.input.protocol)) === "long") ||
         this.proofMatches(draft, model.id)
       )
         continue;
@@ -1100,15 +1104,19 @@ export class CustomApiAccountOwner {
         context: stated.context || saved?.context || 0,
         output: stated.output || saved?.output || 0,
       };
-      const sameReasoning =
+      const retention = model.cacheRetention ?? customDefaultCacheRetention(input.protocol);
+      // A changed cache setting takes a fresh snapshot, so a line saved before
+      // `longCacheTtl` existed and switched to long asks for 12 hours; an
+      // unchanged one keeps the request it was checked with.
+      const keepSnapshot =
         saved &&
         saved.reasoningProfile === model.reasoningProfile &&
-        JSON.stringify(saved.statedReasoning) === JSON.stringify(model.statedReasoning);
+        JSON.stringify(saved.statedReasoning) === JSON.stringify(model.statedReasoning) &&
+        (saved.cacheRetention ?? customDefaultCacheRetention(input.protocol)) === retention;
       try {
-        const snapshot = sameReasoning
+        const snapshot = keepSnapshot
           ? live.stored.capabilities?.[model.id]
           : capabilitiesOf(input, model, catalog);
-        const retention = model.cacheRetention ?? customDefaultCacheRetention(input.protocol);
         if (!customCacheRetentions(input.protocol, snapshot).includes(retention))
           throw new CustomApiError("incompatible");
         if (snapshot) capabilities[model.id] = snapshot;

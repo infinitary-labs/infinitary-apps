@@ -361,6 +361,72 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
       expect(send).toHaveBeenCalledOnce();
     },
   );
+
+  it("shows a newer recording's words only once a waiting send has left the box", async () => {
+    let fileReady = () => {};
+    await record();
+    const sent = state().afterWords(
+      null,
+      () =>
+        new Promise<void>((resolve) => {
+          fileReady = resolve;
+        }),
+    );
+    say("Look at the check.");
+    await record();
+    listening.onWords(0, "Then the docs.");
+    expect(state()).toMatchObject({ inputText: "Look at the check. ", voiceWordsIn: false });
+
+    useShellStore.setState({ inputText: "", inputCaret: 0 });
+    fileReady();
+    await sent;
+    expect(state()).toMatchObject({ inputText: "Then the docs. ", voiceWordsIn: true });
+  });
+
+  // The review of the same change: a newer recording's words that came back first went out
+  // inside the message still waiting for its own.
+  describe("whose newer recording is transcribed first", () => {
+    let first: { listening: Listening; transcribed: typeof transcribed };
+    beforeEach(async () => {
+      await record();
+      state().submit();
+      first = { listening, transcribed };
+      await record();
+      listening.onWords(0, "Then the docs.");
+      expect(state()).toMatchObject({ inputText: "", voiceWordsIn: false });
+    });
+    const firstWordsComeIn = async () => {
+      first.listening.onWords(0, "Look at the check.");
+      first.transcribed.resolve();
+      await settle();
+    };
+
+    it("sends each message with its own words, in the order they were said", async () => {
+      state().submit();
+      transcribed.resolve();
+      await settle();
+      expect(send).not.toHaveBeenCalled();
+
+      await firstWordsComeIn();
+      expect(send.mock.calls).toEqual([["Look at the check."], ["Then the docs."]]);
+      expect(state()).toMatchObject({ inputText: "", transcribing: false });
+    });
+
+    it("never shows them after Esc", async () => {
+      state().abandonRecording();
+      await firstWordsComeIn();
+      expect(send).toHaveBeenCalledExactlyOnceWith("Look at the check.");
+      expect(state().inputText).toBe("");
+    });
+
+    it("lets a recording begun after dictation was turned off and on show its words", async () => {
+      state().applyDictation({ enabled: false, key: "AltRight" });
+      state().applyDictation({ enabled: true, key: "AltRight" });
+      await record();
+      listening.onWords(0, "Start over.");
+      expect(state().inputText).toBe("Start over. ");
+    });
+  });
 });
 
 // INF-5369's approved plan, piece 2: the dictation key writes into whichever
@@ -559,6 +625,23 @@ describe("a recording into the field that has focus", () => {
         );
       },
     );
+
+    it("lets a newer recording's words into the main message meanwhile", async () => {
+      const first = { listening, transcribed };
+      vi.stubGlobal("document", { activeElement: null });
+      state().startRecording();
+      await settle();
+      listening.onWords(0, "Then the docs.");
+      expect(state()).toMatchObject({
+        inputText: "Fix the build Then the docs. ",
+        replyDrafts: { ask: "Ship it " },
+      });
+
+      first.listening.onWords(1, "once checks pass.");
+      first.transcribed.resolve();
+      await settle();
+      expect(send.mock.calls.map(([, text]) => text)).toEqual(["Ship it once checks pass."]);
+    });
 
     it("sends nothing and keeps the draft when they cannot be transcribed", async () => {
       fail(new Error("whisper failed"));

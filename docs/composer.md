@@ -557,6 +557,7 @@ When any of the recording's words cannot be transcribed, nothing is sent and the
 A card's own choices never wait: they take the words the field holds.
 A field that leaves the page while its words come in keeps those it has, and hands the recording, the words still to come and its lines to the main message, so nothing said is lost.
 Once a reply or a line to a crewmate has been sent, the words it waits for go with it instead, whether or not its field is still on the page or a newer recording has begun.
+A newer recording's words into the same draft come in once that send has left, so each message goes out with its own words.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).

@@ -84,8 +84,9 @@ export type VoiceSlice = {
    * Runs a send from a draft with every word said into it: at once when none
    * are on their way there, and otherwise once the last are in, ending a
    * recording that still runs. A recording begun meanwhile neither stops the
-   * send nor joins it. When any word could not be transcribed nothing is
-   * sent, and the draft stays.
+   * send nor joins it: its words into the same draft wait until the send has
+   * left. When any word could not be transcribed nothing is sent, and the
+   * draft stays.
    */
   afterWords: (into: DictationPlace, send: () => unknown) => Promise<void>;
   /**
@@ -104,6 +105,25 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
   /** A send that waited is running, so whatever it sends through has its words already. */
   let waited = false;
   const awaited = (said: Dictation) => get().voiceSends.includes(said);
+  /** The recordings sends wait for, oldest first, each until its send has left the box. */
+  let leaving: readonly Dictation[] = [];
+  /** Words and ends of newer recordings into those boxes, in order. */
+  let behind: ReadonlyArray<{ said: Dictation; run: () => void }> = [];
+  /** Runs once every send of an earlier recording has left the box `said` writes into. */
+  const inTurn = (said: Dictation, run: () => void) => {
+    const own = leaving.indexOf(said);
+    const earlier = own < 0 ? leaving : leaving.slice(0, own);
+    if (earlier.some(({ field }) => sameBox(field, said.field)))
+      behind = [...behind, { said, run }];
+    else run();
+  };
+  const left = (said: Dictation) => {
+    const at = leaving.indexOf(said);
+    if (at >= 0) leaving = leaving.toSpliced(at, 1);
+    const waiting = behind;
+    behind = [];
+    for (const { said, run } of waiting) inTurn(said, run);
+  };
   const sayFailed = (error: unknown) =>
     set({ voiceNotice: { kind: "error", message: transcribeFailedWords(error) } });
   const failed = (said: Dictation, error: unknown) => {
@@ -118,6 +138,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     said.ended = voiceController
       .finish(held)
       .catch((error: unknown) => failed(said, error))
+      .then(() => new Promise<void>((resolve) => inTurn(said, resolve)))
       .then(() => {
         if (said === latest) set({ transcribing: false });
       });
@@ -139,6 +160,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     applyDictation: (dictation) => {
       if (!dictation.enabled) {
         latest = null;
+        leaving = [];
         set({
           recording: false,
           transcribing: false,
@@ -236,11 +258,12 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         if (access === "not-determined") set({ voiceNotice: { kind: "mic", line: "asking" } });
         try {
           await voiceController.start({
-            onWords: (piece, words) => {
-              if (!current() && !awaited(said)) return;
-              const voiceWordsIn = draft.put(piece, words);
-              if (current()) set({ voiceWordsIn });
-            },
+            onWords: (piece, words) =>
+              inTurn(said, () => {
+                if (!current() && !awaited(said)) return;
+                const voiceWordsIn = draft.put(piece, words);
+                if (current()) set({ voiceWordsIn });
+              }),
             onPieceFailed: (error) => failed(said, error),
             awaited: () => awaited(said),
             // The guard finishes the capture like a release, and says so.
@@ -279,27 +302,33 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       if (!get().recording) return;
       voiceController.abandon();
       set({ recording: false });
+      behind = behind.filter(({ said }) => said !== latest);
       latest?.draft.takeBack();
     },
     afterWords: async (into, send) => {
       const said = waited ? undefined : waitsFor(into);
       if (!said) return void (await send());
       set((s) => ({ voiceSends: [...s.voiceSends, said] }));
-      await lastWords(said);
-      const { voiceSends } = get();
-      // Turning dictation off drops the send with its words.
-      if (!voiceSends.includes(said)) return;
-      set({ voiceSends: voiceSends.toSpliced(voiceSends.indexOf(said), 1) });
-      // Said again: the line from the piece itself may be closed by now.
-      if (said.failure !== null) return sayFailed(said.failure);
-      waited = true;
-      let sent: unknown;
+      leaving = [...leaving, said];
       try {
-        sent = send();
+        await lastWords(said);
+        const { voiceSends } = get();
+        // Turning dictation off drops the send with its words.
+        if (!voiceSends.includes(said)) return;
+        set({ voiceSends: voiceSends.toSpliced(voiceSends.indexOf(said), 1) });
+        // Said again: the line from the piece itself may be closed by now.
+        if (said.failure !== null) return sayFailed(said.failure);
+        waited = true;
+        let sent: unknown;
+        try {
+          sent = send();
+        } finally {
+          waited = false;
+        }
+        await sent;
       } finally {
-        waited = false;
+        left(said);
       }
-      await sent;
     },
     dropVoiceField: (field) => {
       const { voiceField, voiceSends } = get();
@@ -315,6 +344,11 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       set({ voiceField: null, ...(latest && saved(latest) ? { transcribing: false } : {}) });
     },
   };
+}
+
+/** Two recordings write into one draft: the same field, or a field and a later one on its saved draft. */
+function sameBox(one: DictationField | null, other: DictationField | null): boolean {
+  return one === other || (one?.draft !== undefined && one.draft === other?.draft);
 }
 
 /** The main message as a draft for dictated words. */

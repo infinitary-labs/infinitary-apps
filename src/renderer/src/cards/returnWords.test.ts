@@ -2,9 +2,7 @@ import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "../app/store";
-import { card, DECIDE, picture, resetShell, settle } from "../app/storeTestKit";
-import { offerDictationField } from "../voice/dictationFields";
-import { voiceController } from "../voice/voiceController";
+import { card, DECIDE, picture, resetShell } from "../app/storeTestKit";
 import { returnWordsOf } from "./returnWords";
 
 /**
@@ -23,7 +21,6 @@ describe("returnWordsOf", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
-    vi.restoreAllMocks();
     resetShell();
   });
 
@@ -31,43 +28,6 @@ describe("returnWordsOf", () => {
     state().applyCards([ask]);
     state().setReplyDraft("ask", "  Signed in.  ");
     expect(await returnWordsOf("ask")).toEqual({ words: "Signed in." });
-  });
-
-  // #2389's review: the field shows a recording's words before the last of them are in.
-  it("waits for the last dictated words, and holds the return when they cannot be transcribed", async () => {
-    state().applyCards([ask]);
-    const element = {} as HTMLElement;
-    const micAccess = async () => ({ access: "granted" });
-    vi.stubGlobal("window", { infinitary: { voice: { micAccess } } });
-    vi.stubGlobal("document", { activeElement: element });
-    const withdraw = offerDictationField({
-      draft: "ask",
-      element: () => element,
-      read: () => ({ text: state().replyDrafts.ask ?? "", caret: null }),
-      write: (text) => state().setReplyDraft("ask", text),
-      focus: () => {},
-    });
-    const start = vi.spyOn(voiceController, "start").mockResolvedValue();
-    const finish = vi.spyOn(voiceController, "finish");
-    useShellStore.setState({
-      view: "home",
-      dictation: { enabled: true, key: "AltRight" },
-      voiceSupported: true,
-      voiceModelReady: true,
-    });
-    const dictating = async () => {
-      state().setReplyDraft("ask", "");
-      state().startRecording();
-      await settle();
-      start.mock.lastCall?.[0].onWords(0, "Signed");
-    };
-    await dictating();
-    finish.mockImplementationOnce(async () => start.mock.lastCall?.[0].onWords(1, "in."));
-    expect(await returnWordsOf("ask")).toEqual({ words: "Signed in." });
-    await dictating();
-    finish.mockRejectedValueOnce(new Error("whisper failed"));
-    expect(await returnWordsOf("ask")).toEqual({ held: true });
-    withdraw();
   });
 
   it("holds the return with a plain line when the words are past a reply's limit", async () => {

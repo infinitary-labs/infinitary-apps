@@ -3,10 +3,12 @@ import {
   accessSync,
   appendFileSync,
   chmodSync,
+  closeSync,
   constants,
-  existsSync,
+  fsyncSync,
   lstatSync,
   mkdirSync,
+  openSync,
   readFileSync,
   readlinkSync,
   rmSync,
@@ -19,6 +21,7 @@ import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
 import { INBOX_WORDS, type IntegrationDoorView } from "@shared/integrations";
 import { AXI_KEY_HEADER } from "../../axi/protocol";
+import { hostPlatformProfile } from "../../platform";
 import { AppendLog } from "../../storage/appendLog";
 import type { IntegrationBinding, IntegrationEventItem, IntegrationEventSpec } from "../binding";
 import { INFINITARY_COMMAND } from "../commandWords";
@@ -461,8 +464,7 @@ export class Inbox {
   private oldNameRan(cwd: string): void {
     if (!this.kept) return;
     this.folder();
-    const record = { at: this.now(), cwd: cwd.slice(0, 4096) };
-    writeFileSync(this.path("old-name.json"), `${JSON.stringify(record)}\n`, { mode: 0o600 });
+    this.writeJson("old-name.json", { at: this.now(), cwd: cwd.slice(0, 4096) });
     this.options.changed?.();
     this.lookOldName();
   }
@@ -476,10 +478,11 @@ export class Inbox {
       // The card did not go up: the folder stays unwarned, and the run still answers.
       return;
     }
-    const folders = [...this.warnedFolders(), run.cwd];
-    writeFileSync(this.path("old-name-warned.json"), `${JSON.stringify(folders)}\n`, {
-      mode: 0o600,
-    });
+    this.writeJson("old-name-warned.json", [...this.warnedFolders(), run.cwd]);
+  }
+
+  private writeJson(name: string, value: unknown): void {
+    writeFileSync(this.path(name), `${JSON.stringify(value)}\n`, { mode: 0o600 });
   }
 
   /** The folders a warning was raised for, kept with the inbox; Delete in Data removes them. */
@@ -565,7 +568,7 @@ export class Inbox {
     return seen;
   }
 
-  /** Sync request-id digests to disk before deleting the folder so an interrupted delete loses none. */
+  /** Sync request-id digests and parent directory entry to disk before deleting the folder. */
   private keepDeletedRequestIds(): void {
     const existing = this.deletedRequests();
     const added: DeletedRequestLine[] = [];
@@ -580,7 +583,27 @@ export class Inbox {
       added.push(entry);
     }
     if (!hasRequestIds) return;
-    this.deletedRequestsLog().append(added, true);
+    const log = this.deletedRequestsLog();
+    log.append(added, true);
+    this.syncDir(dirname(log.file));
+  }
+
+  private syncDir(dir: string): void {
+    const fd = openSync(dir, "r");
+    try {
+      fsyncSync(fd);
+    } catch (error) {
+      // Windows does not support fsync on directory handles (EPERM/EINVAL/EISDIR).
+      const code = (error as NodeJS.ErrnoException | undefined)?.code;
+      if (
+        hostPlatformProfile().windows &&
+        (code === "EPERM" || code === "EINVAL" || code === "EISDIR")
+      )
+        return;
+      throw error;
+    } finally {
+      closeSync(fd);
+    }
   }
 
   /** Only a genuinely missing file reads as absent; real I/O or permission errors propagate. */
@@ -640,7 +663,6 @@ export class Inbox {
   }
 
   private writable(dir: string): boolean {
-    if (!existsSync(dir)) return false;
     try {
       accessSync(dir, constants.W_OK);
       return true;

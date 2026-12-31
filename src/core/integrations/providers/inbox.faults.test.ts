@@ -7,12 +7,13 @@
  */
 import * as fs from "node:fs";
 import { appendFileSync, chmodSync, existsSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { Inbox } from "./inbox";
 
 const hooks = vi.hoisted(() => ({
+  realOpen: undefined as typeof fs.openSync | undefined,
   realChmod: undefined as typeof fs.chmodSync | undefined,
   realRead: undefined as typeof fs.readFileSync | undefined,
   realFsync: undefined as typeof fs.fsyncSync | undefined,
@@ -22,12 +23,14 @@ const hooks = vi.hoisted(() => ({
 // Observe real filesystem reads/syncs and inject chmod failures on isolated scratch files only.
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
+  hooks.realOpen = actual.openSync;
   hooks.realChmod = actual.chmodSync;
   hooks.realRead = actual.readFileSync;
   hooks.realFsync = actual.fsyncSync;
   hooks.realRm = actual.rmSync;
   return {
     ...actual,
+    openSync: vi.fn(actual.openSync),
     readFileSync: vi.fn(actual.readFileSync),
     chmodSync: vi.fn(actual.chmodSync),
     fsyncSync: vi.fn(actual.fsyncSync),
@@ -36,10 +39,12 @@ vi.mock("node:fs", async (load) => {
 });
 
 afterEach(() => {
+  if (hooks.realOpen) vi.mocked(fs.openSync).mockImplementation(hooks.realOpen);
   if (hooks.realChmod) vi.mocked(fs.chmodSync).mockImplementation(hooks.realChmod);
   if (hooks.realRead) vi.mocked(fs.readFileSync).mockImplementation(hooks.realRead);
   if (hooks.realFsync) vi.mocked(fs.fsyncSync).mockImplementation(hooks.realFsync);
   if (hooks.realRm) vi.mocked(fs.rmSync).mockImplementation(hooks.realRm);
+  vi.mocked(fs.openSync).mockClear();
   vi.mocked(fs.chmodSync).mockClear();
   vi.mocked(fs.readFileSync).mockClear();
   vi.mocked(fs.fsyncSync).mockClear();
@@ -148,16 +153,26 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
     );
   });
 
-  // Retained request-id digests must be synced to disk via AppendLog before rmSync deletes the
-  // active inbox folder, and a torn retained tail must stay isolated across deletes (#3219).
-  it("fsyncs retained request-id digests before deleting the inbox folder and isolates torn ledger tails", () => {
+  // Retained request-id digests and their parent directory entry must be synced to disk
+  // before rmSync deletes the active inbox folder, including on retries after fsync failures (#3219).
+  it("fsyncs retained request-id digests and parent directory before deleting the inbox folder and isolates torn ledger tails", () => {
     const { dir, ledgerPath, inbox, open } = makeInbox();
+    const ledgerDir = dirname(ledgerPath);
     const first = inbox.door.note({ text: "Sync before delete", requestId: "sync-req-1" });
     expect(first.recorded).toBe(true);
 
     const order: string[] = [];
+    const fdKinds = new Map<number, "file" | "dir">();
+    vi.mocked(fs.openSync).mockImplementation((file, flags, mode) => {
+      const fd = hooks.realOpen!(file, flags, mode);
+      if (String(file) === ledgerPath) fdKinds.set(fd, "file");
+      else if (String(file) === ledgerDir) fdKinds.set(fd, "dir");
+      return fd;
+    });
     vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
-      order.push("fsync");
+      const kind = fdKinds.get(fd);
+      if (kind === "dir") order.push("fsync-dir");
+      else order.push("fsync-file");
       return hooks.realFsync!(fd);
     });
     vi.mocked(fs.rmSync).mockImplementation((target, options) => {
@@ -166,7 +181,7 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
     });
 
     inbox.delete();
-    expect(order).toEqual(["fsync", "rm-dir"]);
+    expect(order).toEqual(["fsync-file", "fsync-dir", "rm-dir"]);
     expect(existsSync(dir)).toBe(false);
     expect(statSync(ledgerPath).mode & 0o777).toBe(0o600);
 
@@ -177,7 +192,7 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
     expect(second.recorded).toBe(true);
     order.length = 0;
     inbox.delete();
-    expect(order).toEqual(["fsync", "rm-dir"]);
+    expect(order).toEqual(["fsync-file", "fsync-dir", "rm-dir"]);
 
     const reopened = open();
     reopened.turnOn();
@@ -194,26 +209,35 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
       duplicate: true,
     });
 
-    // Retry resilience: if fsyncSync fails twice on delete, the next retry must still
-    // fsync the already-written digest before deleting the inbox folder.
+    // Retry resilience: if file or directory fsyncSync fails twice on delete, the next retry
+    // must still fsync both the already-written digest and parent directory before deleting.
     const third = reopened.door.note({ text: "Retry fsync", requestId: "sync-req-3" });
     expect(third.recorded).toBe(true);
     let fsyncFailures = 0;
     order.length = 0;
     vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
-      if (fsyncFailures < 2) {
+      const kind = fdKinds.get(fd);
+      if (kind === "dir" && fsyncFailures < 2) {
         fsyncFailures += 1;
-        order.push("fsync-fail");
-        throw Object.assign(new Error("EIO on fsync"), { code: "EIO" });
+        order.push("fsync-dir-fail");
+        throw Object.assign(new Error("EIO on dir fsync"), { code: "EIO" });
       }
-      order.push("fsync");
+      order.push(kind === "dir" ? "fsync-dir" : "fsync-file");
       return hooks.realFsync!(fd);
     });
     expect(() => reopened.delete()).toThrow("EIO");
     expect(() => reopened.delete()).toThrow("EIO");
     expect(existsSync(dir)).toBe(true);
     reopened.delete();
-    expect(order).toEqual(["fsync-fail", "fsync-fail", "fsync", "rm-dir"]);
+    expect(order).toEqual([
+      "fsync-file",
+      "fsync-dir-fail",
+      "fsync-file",
+      "fsync-dir-fail",
+      "fsync-file",
+      "fsync-dir",
+      "rm-dir",
+    ]);
     expect(existsSync(dir)).toBe(false);
 
     // Existing 0644 ledger must be tightened to 0600 before appending new digests,

@@ -3,7 +3,7 @@ import { MicRecorder } from "./micRecorder";
 import { microphone } from "./microphone";
 import type { PcmClip } from "./pcm.worker";
 import { BEHIND_CUTS, FIRST_WORDS_CUTS, type PauseCut } from "./recordingPieces";
-import { isLikelyHallucination, VOICE_SAMPLE_RATE } from "./voiceInput";
+import { isCourtesy, isLikelyHallucination, VOICE_SAMPLE_RATE } from "./voiceInput";
 import { transcribeAudio, warmUpWhisper } from "./whisperClient";
 
 /** Short holds are accidental; tap-to-toggle and explicit controls may finish sooner. */
@@ -28,6 +28,10 @@ class Recording {
   private unread = 0;
   private held = false;
   private abandoned = false;
+  /** A piece had more than a stock phrase, so somebody is talking. */
+  private spoken = false;
+  /** Courtesies read before that, which a noise alone could have made. */
+  private readonly unproven: Array<[piece: number, words: string]> = [];
 
   constructor(private readonly listening: Listening) {}
 
@@ -82,9 +86,13 @@ class Recording {
   private async read(clip: Promise<PcmClip>, index: number): Promise<void> {
     const { samples, silent } = await clip;
     if (this.abandoned || silent || this.accidental(samples)) return;
-    const text = await transcribeAudio(samples);
-    if (!this.abandoned && text && !isLikelyHallucination(text))
-      this.listening.onWords(index, text);
+    const words = await transcribeAudio(samples);
+    const stock = isLikelyHallucination(words);
+    if (this.abandoned || (stock && !isCourtesy(words))) return;
+    this.spoken ||= !stock;
+    this.unproven.push([index, words]);
+    if (!this.spoken) return;
+    for (const [piece, said] of this.unproven.splice(0)) this.listening.onWords(piece, said);
   }
 }
 

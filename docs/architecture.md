@@ -867,7 +867,16 @@ Persistence:
   which gives a slow card more room for a 120 s piece;
   no slow card has been measured against it.
   Past it the recognizer is ended as Dictation off ends it, so every pending request fails, the window says it could not transcribe, and the next press starts a fresh one (#1517, #1686).
-- **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
+- **Quality guards**:
+  RMS silence gate (0.006),
+  0.4 s minimum clip for holds (not toggled or explicitly accepted recordings),
+  stock-hallucination filter (a piece that is only a stock phrase is dropped,
+  except that an “Okay.”,
+  “Thank you.” or “Bye.” stays once its recording has other words;
+  letters of every script count,
+  so a transcript in another script is never read as empty),
+  warm-up inference,
+  capture-before-warm-up ordering.
 - **Graphics gate**:
   no graphics card or WebGPU where the model runs,
   or a card without `shader-f16` and no other card that has it → the voice affordance hides entirely (the captain's answer for Linux too).

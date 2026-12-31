@@ -89,6 +89,22 @@ export function isAudioSilent(samples: Float32Array, threshold = 0.006): boolean
 }
 
 /**
+ * The stock phrases below that people also say on their own. A recording is
+ * cut at its pauses, so one said between two of them is a whole piece: it
+ * counts as said once the recording has other words, and as noise until then.
+ */
+// i18n-exempt: not shown (transcripts compared, never shown)
+const COURTESIES = new Set([
+  "thank you",
+  "thanks",
+  "thank you very much",
+  "bye",
+  "bye bye",
+  "okay",
+  "ok",
+]);
+
+/**
  * Whisper hallucinates stock phrases on silence/noise. Drop the output only
  * when the entire transcript is one of these, so genuinely saying "thank
  * you" mid-sentence still goes through. Letters of every script count, so a
@@ -97,19 +113,13 @@ export function isAudioSilent(samples: Float32Array, threshold = 0.006): boolean
  */
 // i18n-exempt: not shown (transcripts compared, never shown)
 const STOCK_HALLUCINATIONS = new Set([
+  ...COURTESIES,
   "",
   "you",
-  "thank you",
-  "thanks",
-  "thank you very much",
   "thanks for watching",
   "thank you for watching",
   "please subscribe",
   "subscribe",
-  "bye",
-  "bye bye",
-  "okay",
-  "ok",
   "music",
   "applause",
   "blank audio",
@@ -117,12 +127,19 @@ const STOCK_HALLUCINATIONS = new Set([
 ]);
 
 export function isLikelyHallucination(text: string): boolean {
-  const normalized = text
+  return STOCK_HALLUCINATIONS.has(bareWords(text));
+}
+
+export function isCourtesy(text: string): boolean {
+  return COURTESIES.has(bareWords(text));
+}
+
+function bareWords(text: string): string {
+  return text
     .toLowerCase()
     .replace(/[^\p{L}\p{N} ]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return STOCK_HALLUCINATIONS.has(normalized);
 }
 
 const OPENING = /[\s([{]/;

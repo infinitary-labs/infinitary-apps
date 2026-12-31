@@ -169,6 +169,32 @@ describe("a recording in pieces", () => {
     expect(opened.onWords).toHaveBeenLastCalledWith(1, "right?");
   });
 
+  // #2389's review: at a cut on every breath, a short "Okay." is a piece of its own. The words
+  // are Whisper's own for recorded speech, and "you" is what it made of a can being opened.
+  it.each([
+    {
+      name: "keeps an okay and a thank you said beside other words, and no noise",
+      heard: ["Okay.", "The answer is no.", "you", "Thank you."],
+      kept: [
+        [0, "Okay."],
+        [1, "The answer is no."],
+        [3, "Thank you."],
+      ],
+    },
+    {
+      name: "drops them from a recording with no other words, where noise makes them too",
+      heard: ["Thank you.", ".", "Thank you."],
+      kept: [],
+    },
+  ])("$name", async ({ heard, kept }) => {
+    for (const words of heard) fixture.transcribe.mockResolvedValueOnce(words);
+    const opened = listening();
+    await voiceController.start(opened);
+    for (let piece = 1; piece < heard.length; piece++) cutOff(clipOf(5));
+    await release(true, TAP);
+    expect(opened.onWords.mock.calls).toEqual(kept);
+  });
+
   it("drops a piece still coming back when the recording is abandoned", async () => {
     const opened = listening();
     let done!: (text: string) => void;

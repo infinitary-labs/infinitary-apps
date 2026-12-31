@@ -1544,12 +1544,10 @@ export class AxiChannel {
     // Platform refusal: no graphical session.
     if (hostPlatform() !== "darwin")
       return { text: "Platform refusal: no graphical session.", refused: "platform" }; // i18n-exempt: served to a crewmate in English
-    // i18n-exempt: served to a crewmate in English
-    const browsers = new Set(["Safari", "Chrome", "Firefox", "Arc", "Brave", "Edge", "Opera"]);
+    const browsers = new Set(["Safari", "Chrome", "Firefox", "Arc", "Brave", "Edge", "Opera"]); // i18n-exempt: served to a crewmate in English
     if (browsers.has(app))
       return { text: "A website is refused; use infinitary-browser-axi.", refused: "website" }; // i18n-exempt: served to a crewmate in English
-    // i18n-exempt: served to a crewmate in English
-    const blocked = new Set(["loginwindow", "SystemUIServer"]);
+    const blocked = new Set(["loginwindow", "SystemUIServer"]); // i18n-exempt: served to a crewmate in English
     if (blocked.has(app)) return { text: "Quit, lock, or log out is refused.", refused: "refused" }; // i18n-exempt: served to a crewmate in English
     const op = message.op;
     if (op !== "computer.list" && op !== "computer.click" && op !== "computer.set-value") {

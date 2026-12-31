@@ -1262,9 +1262,10 @@ function standsForReady(
 }
 
 /**
- * A draft's reading with `onReady` on each check marking it ready starts: those of a workflow that
- * ran on the draft and starts again, those of a workflow nothing else starts, and a required one that has not
- * reported where a job ready starts may be it, which could otherwise never report before the press.
+ * A draft's reading with `onReady` on each check marking it ready starts: those of a workflow
+ * that ran on the draft and starts again, those of a workflow nothing else starts, and a required
+ * one that has not reported where a job ready starts may be it, which could otherwise never report
+ * before the press.
  */
 function withStartsOnReady(
   items: readonly ForgeCheck[],

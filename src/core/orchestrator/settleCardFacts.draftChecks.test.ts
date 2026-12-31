@@ -69,7 +69,7 @@ describe("a merge card's draft whose click starts checks", () => {
     const two = stripOf(["lint", "test"]);
     expect(two("checks")).toBe("Checks lint and test start once marked ready");
     expect(two("approval")).toBe(
-      "Approval your click marks it ready, then merges once its checks pass; your sign-in may merge without a review",
+      "Approval your click marks it ready, then merges once its checks pass, unless the project’s host still requires an approval",
     );
     expect(stripOf(["lint"])("checks")).toBe("Checks lint starts once marked ready");
     expect(stripOf(["lint", "test", "build", "docs"])("checks")).toBe(

@@ -22,7 +22,7 @@
   "settleApprovalDraftNoOne": "自動では誰にも依頼されません。返信でレビュー担当者を指定してください",
   "settleApprovalDraftNoOneWaits": "クリックでレビューに送ります。自動では誰にも依頼されず、誰かが承認したらマージします。返信でレビュー担当者を指定してください",
   "settleApprovalDraftSignInMaySkip": "クリックで準備完了にしてすぐにマージします。あなたのサインインはレビューなしでマージできます",
-  "settleApprovalDraftSignInMaySkipChecks": "クリックで準備完了にし、チェックに合格したらマージします。あなたのサインインはレビューなしでマージできます",
+  "settleApprovalDraftSignInMaySkipChecks": "クリックで準備完了にし、チェックに合格したらマージします。ただし、プロジェクトのホストがまだ承認を必須にしている場合を除きます",
   "settleApprovalDraftSwitchOff": "クリックで準備完了にしてからマージします。ただし、プロジェクトのホストがまだ承認を必須にしている場合を除きます",
   "settleApprovalDraftUnknown": "クリックでレビューに送り、承認されたらマージします",
   "settleApprovalLabel": "承認",

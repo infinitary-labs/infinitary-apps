@@ -2314,6 +2314,9 @@ and says the click marks it ready and merges it unless its host still requires a
 A sign-in the host lets merge without the review keeps "Merge the pull request", and its click marks the draft ready and merges without waiting for the review (the captain's answer to INF-8780).
 Checks that skip drafts leave the reading with no check that ran, so the card goes up then too (`pendingCiGate`).
 Whatever the sign-in, the merge waits for the checks ready starts ("Checks that start on ready"), and the strip names them.
+A merge that waited runs on the kept approval, which never uses the sign-in's right to skip a review:
+one the host requires then holds it on `review`,
+so the Approval state says it merges once its checks pass unless the project's host still requires an approval.
 
 The click marks the draft ready through the host's ready step (`Forge.markReady`) before anything else the merge checks (`ChangeMerge.sendForReview`): only the task's own draft, under the captain's kept approval, at most once per approval.
 The captain's approval, its newer words and the approved version are read once more in the host's last step before the request goes out, and a change there sends nothing.

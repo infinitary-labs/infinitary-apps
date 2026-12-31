@@ -1,6 +1,6 @@
 import { withAppParts } from "./appParts";
 import { REVISION_TARGETS_MAX } from "./cardBodyShape";
-import { cardNavigationParts, cardWordParts } from "./cardParts";
+import { cardMarkupParts } from "./cardParts";
 import { FRAME_LINK_HREF_MAX, splitCardBodyUrls } from "./linkify";
 import { withTradeoffCharts } from "./tradeoffChart";
 import { withWordings } from "./wordingMarks";
@@ -69,11 +69,13 @@ export function cardBodyMarkup(
 ): { html: string; marked: boolean } {
   const html = cardBodyHtml(body);
   if (html !== body) return { html, marked: false };
-  const parts = cardNavigationParts(body);
+  const { parts, blocks } = cardMarkupParts(body);
   const targets = parts.length <= REVISION_TARGETS_MAX ? parts.map((p) => p.start) : [];
   // Words in more blocks than this are still a note's, on the body itself.
-  const blocks = cardWordParts(body);
   const words = blocks.length <= REVISION_TARGETS_MAX ? blocks.map((p) => p.start) : [];
+  const markSet = new Set(marks);
+  const targetSet = new Set(targets);
+  const wordSet = new Set(words);
   const starts = [...new Set([...marks, ...targets, ...words])].sort((a, b) => b - a);
   let marked = html;
   const bars: number[] = [];
@@ -82,8 +84,8 @@ export function cardBodyMarkup(
     if (!tag) continue;
     const at = start + tag[0].length;
     const n = bars.length;
-    const changed = marks.includes(start);
-    marked = `${marked.slice(0, at)}${targets.includes(start) ? ` data-inf-target="${start}"` : words.includes(start) ? ` data-inf-words="${start}"` : ""}${changed ? ` data-inf-changed="${n}"` : ""}${marked.slice(at)}`;
+    const changed = markSet.has(start);
+    marked = `${marked.slice(0, at)}${targetSet.has(start) ? ` data-inf-target="${start}"` : wordSet.has(start) ? ` data-inf-words="${start}"` : ""}${changed ? ` data-inf-changed="${n}"` : ""}${marked.slice(at)}`;
     if (changed) bars.push(n);
   }
   if (bars.length === 0) return { html: drawnParts(marked), marked: false };

@@ -83,16 +83,12 @@ function attributeValue(name: string, value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
 
-/** A part's markup, normalized: what two versions of it are compared by. */
-function keyOf(node: Element, media?: ReadonlyMap<string, string>, includeScripts = false): string {
-  if (node.type === ElementType.Text) return (node.data ?? "").replace(/\s+/g, " ").trim();
-  if (!ELEMENT_TYPES.has(node.type)) return "";
-  const name = node.name?.toLowerCase() ?? "";
-  if (HOST_FRAGMENTS.some((attribute) => node.attribs?.[attribute] !== undefined)) return "";
-  if (!includeScripts && NON_COPY.has(name)) return "";
-  const question = node.attribs?.[PLACE_QUESTION];
-  if (question !== undefined) return `${PLACE_QUESTION}="${question}"`;
-  const attributes = Object.entries(node.attribs ?? {})
+function serializedAttributes(node: Element, media?: ReadonlyMap<string, string>): string {
+  const attribs = node.attribs;
+  if (!attribs) return "";
+  const entries = Object.entries(attribs);
+  if (entries.length === 0) return "";
+  return entries
     .map(
       ([key, value]) =>
         [key.toLowerCase(), media?.get(value) ?? attributeValue(key.toLowerCase(), value)] as const,
@@ -100,6 +96,18 @@ function keyOf(node: Element, media?: ReadonlyMap<string, string>, includeScript
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}="${value}"`)
     .join(" ");
+}
+
+/** A part's markup, normalized: what two versions of it are compared by. */
+function keyOf(node: Element, media?: ReadonlyMap<string, string>, includeScripts = false): string {
+  if (node.type === ElementType.Text) return (node.data ?? "").replace(/\s+/g, " ").trim();
+  if (!ELEMENT_TYPES.has(node.type)) return "";
+  const name = node.name?.toLowerCase() ?? "";
+  if (isHostFragment(node)) return "";
+  if (!includeScripts && NON_COPY.has(name)) return "";
+  const question = node.attribs?.[PLACE_QUESTION];
+  if (question !== undefined) return `${PLACE_QUESTION}="${question}"`;
+  const attributes = serializedAttributes(node, media);
   const keys = (node.children ?? [])
     .map((child) => keyOf(child as Element, media, includeScripts))
     .filter(Boolean);
@@ -115,24 +123,118 @@ function keyOf(node: Element, media?: ReadonlyMap<string, string>, includeScript
   return `<${name}${attributes ? ` ${attributes}` : ""}>${inner}</${name}>`;
 }
 
-export function cardParts(body: string, media?: ReadonlyMap<string, string>): CardPart[] {
-  const document = parseDocument(body, { decodeEntities: true, withStartIndices: true });
-  const parts: CardPart[] = [];
-  const walk = (nodes: Element[]): void => {
-    for (const node of nodes) {
-      if (!ELEMENT_TYPES.has(node.type)) continue;
-      const name = node.name?.toLowerCase() ?? "";
-      if (NON_COPY.has(name)) continue;
-      if (HOST_FRAGMENTS.some((attribute) => node.attribs?.[attribute] !== undefined)) continue;
-      if (isPart(node, name) && typeof node.startIndex === "number") {
-        parts.push({ start: node.startIndex, key: keyOf(node, media) });
-        continue;
-      }
-      walk((node.children ?? []) as Element[]);
+/** Same normalized key as `keyOf` with `includeScripts = false`, stopping once past `budget.remaining`. */
+function keyOfBounded(
+  node: Element,
+  media: ReadonlyMap<string, string> | undefined,
+  budget: { remaining: number },
+): string | undefined {
+  if (node.type === ElementType.Text) {
+    const text = (node.data ?? "").replace(/\s+/g, " ").trim();
+    budget.remaining -= text.length;
+    return budget.remaining < 0 ? undefined : text;
+  }
+  if (!ELEMENT_TYPES.has(node.type)) return "";
+  const name = node.name?.toLowerCase() ?? "";
+  if (isHostFragment(node)) return "";
+  if (NON_COPY.has(name)) return "";
+  const question = node.attribs?.[PLACE_QUESTION];
+  if (question !== undefined) {
+    const out = `${PLACE_QUESTION}="${question}"`;
+    budget.remaining -= out.length;
+    return budget.remaining < 0 ? undefined : out;
+  }
+  const attributes = serializedAttributes(node, media);
+  const open = `<${name}${attributes ? ` ${attributes}` : ""}>`;
+  const close = `</${name}>`;
+  budget.remaining -= open.length + close.length;
+  if (budget.remaining < 0) return undefined;
+  const keys: string[] = [];
+  for (const child of (node.children ?? []) as Element[]) {
+    const childKey = keyOfBounded(child, media, budget);
+    if (childKey === undefined) return undefined;
+    if (!childKey) continue;
+    if (keys.length > 0) {
+      budget.remaining -= 1;
+      if (budget.remaining < 0) return undefined;
     }
-  };
-  walk(document.children as unknown as Element[]);
-  return parts;
+    keys.push(childKey);
+  }
+  return `${open}${keys.join(" ")}${close}`;
+}
+
+const PARTS_CACHE_MAX = 32;
+const MEDIA_VARIANTS_MAX = 4;
+
+type CachedCardParts = {
+  cardParts?: CardPart[];
+  navParts?: NavigationPart[];
+  blocks?: NavigationPart[];
+  words?: string;
+};
+
+const partsCache = new Map<string, Map<string, CachedCardParts>>();
+
+function mediaSignature(media?: ReadonlyMap<string, string>): string {
+  if (!media || media.size === 0) return "";
+  if (media.size === 1) {
+    const first = media.entries().next().value;
+    return first ? `${first[0]}\0${first[1]}` : "";
+  }
+  return [...media.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, value]) => `${key}\0${value}`)
+    .join("\0");
+}
+
+function cachedEntry(body: string, media?: ReadonlyMap<string, string>): CachedCardParts {
+  let byMedia = partsCache.get(body);
+  if (byMedia) {
+    partsCache.delete(body);
+    partsCache.set(body, byMedia);
+  } else {
+    if (partsCache.size >= PARTS_CACHE_MAX) {
+      const oldest = partsCache.keys().next().value;
+      if (oldest !== undefined) partsCache.delete(oldest);
+    }
+    byMedia = new Map();
+    partsCache.set(body, byMedia);
+  }
+  const sig = mediaSignature(media);
+  let entry = byMedia.get(sig);
+  if (!entry) {
+    if (byMedia.size >= MEDIA_VARIANTS_MAX) {
+      const oldest = byMedia.keys().next().value;
+      if (oldest !== undefined) byMedia.delete(oldest);
+    }
+    entry = {};
+    byMedia.set(sig, entry);
+  }
+  return entry;
+}
+
+export function cardParts(body: string, media?: ReadonlyMap<string, string>): CardPart[] {
+  const entry = cachedEntry(body, media);
+  if (!entry.cardParts) {
+    const document = parseDocument(body, { decodeEntities: true, withStartIndices: true });
+    const parts: CardPart[] = [];
+    const walk = (nodes: Element[]): void => {
+      for (const node of nodes) {
+        if (!ELEMENT_TYPES.has(node.type)) continue;
+        const name = node.name?.toLowerCase() ?? "";
+        if (NON_COPY.has(name)) continue;
+        if (isHostFragment(node)) continue;
+        if (isPart(node, name) && typeof node.startIndex === "number") {
+          parts.push({ start: node.startIndex, key: keyOf(node, media) });
+          continue;
+        }
+        walk((node.children ?? []) as Element[]);
+      }
+    };
+    walk(document.children as unknown as Element[]);
+    entry.cardParts = parts;
+  }
+  return [...entry.cardParts];
 }
 
 /** Elements that sit in a line of words, so words in one belong to the block around it. */
@@ -196,7 +298,9 @@ export function cardNavigationParts(
   body: string,
   media?: ReadonlyMap<string, string>,
 ): NavigationPart[] {
-  return readParts(body, media).parts;
+  const entry = cachedEntry(body, media);
+  if (!entry.navParts) entry.navParts = readParts(body, media, { parts: true }).parts;
+  return [...entry.navParts];
 }
 
 /**
@@ -204,7 +308,26 @@ export function cardNavigationParts(
  * a note on selected words may sit in one, while Point at and revision navigation know only the parts.
  */
 export function cardWordParts(body: string): NavigationPart[] {
-  return readParts(body).blocks;
+  const entry = cachedEntry(body);
+  if (!entry.blocks) entry.blocks = readParts(body, undefined, { blocks: true }).blocks;
+  return [...entry.blocks];
+}
+
+/** Both navigation parts and word blocks from one parse, for `cardBodyMarkup` and `cardSize`. */
+export function cardMarkupParts(body: string): {
+  parts: NavigationPart[];
+  blocks: NavigationPart[];
+} {
+  const entry = cachedEntry(body);
+  if (!entry.navParts || !entry.blocks) {
+    const read = readParts(body, undefined, {
+      parts: !entry.navParts,
+      blocks: !entry.blocks,
+    });
+    if (!entry.navParts) entry.navParts = read.parts;
+    if (!entry.blocks) entry.blocks = read.blocks;
+  }
+  return { parts: [...entry.navParts], blocks: [...entry.blocks] };
 }
 
 /**
@@ -212,15 +335,31 @@ export function cardWordParts(body: string): NavigationPart[] {
  * so words selected anywhere in a card have one (docs/card-threads.md, "Pointing at a card").
  */
 export function cardNoteParts(body: string): NavigationPart[] {
-  const { parts, blocks, words } = readParts(body);
-  const key = `body:${words.replace(/\s+/g, " ").trim()}`.slice(0, NOTE_KEY_MAX);
-  return [...parts, ...blocks, { start: BODY_PART_START, key, heading: false }];
+  const entry = cachedEntry(body);
+  if (!entry.navParts || !entry.blocks || entry.words === undefined) {
+    const read = readParts(body, undefined, {
+      parts: !entry.navParts,
+      blocks: !entry.blocks,
+      words: entry.words === undefined,
+    });
+    if (!entry.navParts) entry.navParts = read.parts;
+    if (!entry.blocks) entry.blocks = read.blocks;
+    if (entry.words === undefined) entry.words = read.words;
+  }
+  const key = `body:${entry.words.replace(/\s+/g, " ").trim()}`.slice(0, NOTE_KEY_MAX);
+  return [...entry.navParts, ...entry.blocks, { start: BODY_PART_START, key, heading: false }];
 }
+
+type ReadPartsNeed = { parts?: boolean; blocks?: boolean; words?: boolean };
 
 function readParts(
   body: string,
-  media?: ReadonlyMap<string, string>,
+  media: ReadonlyMap<string, string> | undefined,
+  need: ReadPartsNeed,
 ): { parts: NavigationPart[]; blocks: NavigationPart[]; words: string } {
+  const wantParts = !!need.parts;
+  const wantBlocks = !!need.blocks;
+  const wantWords = !!need.words;
   const document = parseDocument(body, { decodeEntities: true, withStartIndices: true });
   const result: NavigationPart[] = [];
   const blocks: NavigationPart[] = [];
@@ -237,11 +376,7 @@ function readParts(
     for (const node of nodes) {
       if (!ELEMENT_TYPES.has(node.type)) continue;
       const name = node.name?.toLowerCase() ?? "";
-      if (
-        NON_COPY.has(name) ||
-        HOST_FRAGMENTS.some((attribute) => node.attribs?.[attribute] !== undefined)
-      )
-        continue;
+      if (NON_COPY.has(name) || isHostFragment(node)) continue;
       const start = node.startIndex;
       const level = /^h[1-6]$/.test(name) ? Number(name[1]) : 0;
       if (level && typeof start === "number") {
@@ -254,23 +389,25 @@ function readParts(
           ...(node.attribs?.id || ownerId ? { stableId: node.attribs?.id || ownerId } : {}),
         };
         headings.push({ level, area });
-        result.push({ start, key: keyOf(node, media), heading: true, area });
+        if (wantParts) result.push({ start, key: keyOf(node, media), heading: true, area });
       } else if (isPart(node, name) && typeof start === "number") {
-        result.push({
-          start,
-          key: keyOf(node, media),
-          heading: false,
-          ...(headings.at(-1) ? { area: headings.at(-1)!.area } : {}),
-        });
+        if (wantParts)
+          result.push({
+            start,
+            key: keyOf(node, media),
+            heading: false,
+            ...(headings.at(-1) ? { area: headings.at(-1)!.area } : {}),
+          });
       } else {
         if (
+          wantBlocks &&
           typeof start === "number" &&
           !INLINE_TAGS.has(name) &&
           !FIELD_TAGS.has(name) &&
           holdsWords(node)
         ) {
-          const key = keyOf(node, media);
-          if (key.length <= NOTE_KEY_MAX)
+          const key = keyOfBounded(node, media, { remaining: NOTE_KEY_MAX });
+          if (key !== undefined)
             blocks.push({
               start,
               key,
@@ -283,8 +420,8 @@ function readParts(
     }
   };
   const top = document.children as unknown as Element[];
-  walk(top);
-  return { parts: result, blocks, words: top.map(words).join(" ") };
+  if (wantParts || wantBlocks) walk(top);
+  return { parts: result, blocks, words: wantWords ? top.map(words).join(" ") : "" };
 }
 
 /** Multiset matching is shared with the visual bars: moves are not changes. */

@@ -31,6 +31,12 @@ export type RevisionPlace =
   | { kind: "area"; label: string; number: number | undefined; start: number }
   | { kind: "unnamed"; start: number };
 
+function sameMedia(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [key, value] of a) if (b.get(key) !== value) return false;
+  return true;
+}
+
 export function revisionPlaces(
   previous: Version,
   next: Version,
@@ -38,8 +44,10 @@ export function revisionPlaces(
   const identities = [...(previous.pictures ?? []), ...(next.pictures ?? [])].every(
     (p) => p.sha256,
   );
-  const before = parts(previous, identities);
-  const after = parts(next, identities);
+  const previousMedia = mediaOf(previous, identities);
+  const nextMedia = mediaOf(next, identities);
+  const before = cardNavigationParts(previous.body, previousMedia);
+  const after = cardNavigationParts(next.body, nextMedia);
   const { added } = unmatchedParts(
     before.filter((p) => !p.heading),
     after.filter((p) => !p.heading),
@@ -56,10 +64,13 @@ export function revisionPlaces(
   ).added;
   const places: RevisionPlace[] = [];
   if (previous.title !== next.title) places.push({ kind: "title" });
-  const bodyChanged =
-    normalizedCardMarkup(previous.body, mediaOf(previous, identities)) !==
-    normalizedCardMarkup(next.body, mediaOf(next, identities));
-  if (bodyChanged && isPlayableBody(next.body)) places.push({ kind: "preview" });
+  if (
+    isPlayableBody(next.body) &&
+    (previous.body !== next.body || !sameMedia(previousMedia, nextMedia)) &&
+    normalizedCardMarkup(previous.body, previousMedia) !==
+      normalizedCardMarkup(next.body, nextMedia)
+  )
+    places.push({ kind: "preview" });
   else if (
     (added.length > 0 || changedHeadings.length > 0) &&
     (before.length > REVISION_TARGETS_MAX ||

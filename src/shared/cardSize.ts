@@ -1,7 +1,7 @@
 import { parseDocument } from "htmlparser2";
 import { cardBodyMarkup } from "./cardBodyMarkup";
 import { type DomNode, ELEMENT_TYPES } from "./cardHeadings";
-import { cardNavigationParts } from "./cardParts";
+import { cardMarkupParts } from "./cardParts";
 import { servedNumber } from "./i18n/format";
 import { FRAME_TEMPLATE_MAX_BYTES } from "./plugins/frameDocument";
 
@@ -31,7 +31,7 @@ const NAMED_PARTS = 6;
  * marks its new parts. Characters, as the window's limit counts them.
  */
 export function cardWindowLength(body: string): number {
-  const starts = cardNavigationParts(body).map((part) => part.start);
+  const starts = cardMarkupParts(body).parts.map((part) => part.start);
   return cardBodyMarkup(body, starts).html.length;
 }
 

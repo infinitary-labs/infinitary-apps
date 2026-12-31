@@ -1970,7 +1970,10 @@ So the app works out what ready starts, and waits for it (`GitHubChecks.aroundRe
 - Until each such workflow has a new run, a pending row `<workflow> (not started)`, marked `awaited`, holds the reading, and so a kept merge waits on `checks` and goes by itself once they pass.
   Ten minutes after ready (`WORKFLOWS_WAIT_MS`) the row goes, since a workflow whose paths or branches leave the version out never starts.
   It stays where a run the draft had at ready skipped a check: nothing then stands in that check's place.
-  The one exception is a draft's run that GitHub registers only after ready: where ready's own run never comes, its skipped check passes once the ten minutes end, since an endless hold could block the merge for good.
+  The one exception is a draft's run that GitHub registers only after ready:
+  where ready's own run never comes,
+  its skipped check passes once the ten minutes end,
+  since an endless hold could block the merge for good.
 - A read that still says draft within a minute of ready (`READY_SETTLES_MS`) trails the request, so the version keeps waiting as a ready one.
 - A workflow that every push starts too, with no run on a draft that has another `pull_request` run, was left out by its paths or branches, and is not waited for while the version has no run of it.
   Once one appears, a single run with a skipped check may still be the draft's own, so ready's run is waited for.

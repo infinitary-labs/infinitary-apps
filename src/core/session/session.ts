@@ -748,7 +748,8 @@ export type ModelSession = {
    * detaches (`CrewSessions.letGoIdleClients`).
    */
   letGoIdle?(): Promise<boolean>;
-  dispose(): void;
+  /** `move`: its task goes on at once on another account or model, which a computer holding it is told. */
+  dispose(why?: "move"): void;
   /** Resolves once the backend's client is gone and its store is free. */
   closed(): Promise<void>;
 };

@@ -123,10 +123,11 @@ The host judges nothing: no dispatch rule reads a row's children.
   A live part filed or moved under a container the host closed opens it again; when a live part already waits on that container, the filing or move is refused as a circular wait and the container stays closed.
 - The basis section names the branch the basis task's working copy has checked out, or the kept ref its unlanded work was saved on, and quotes the thread under its card (`renderBasisSection`, `src/core/orchestrator/intentBrief.ts`) - a branch or kept ref only for a basis that delivers a change: a plan or reproduce step is an answer task whose scratch copy holds nothing of its answer, so the brief carries the answer itself - report, card, thread and the captain's choice.
 - The card goes as a file, never pasted into the brief: at the mint the host saves its body whole - script, style and picture paths included, never cut - to the new task's own `crewmates/<taskId>/source-cards/<key>.html` (`CrewBrief.withCardFile` in `crewBrief.ts`), and the section names that file beside the picture files.
-  The choice, the submitted answers and the thread stay words in the brief.
+  The choice, the submitted answers and the thread stay words in the brief; answers no going-on choice submitted come only as what the captain changed (`docs/card-evidence.md`).
   A discovered-from origin's card goes the same way; a card that cannot be saved rides in the brief whole.
 - The card the basis section carries is the one its own crewmate answered with,
-  never a merge decision while another card exists,
+  never a merge decision,
+  a browser hand-off or an ask to send a write (`asksSideStep`) while another card exists,
   and never a first mate or host card filed under the task (`CardStore.answersForTask`).
   An answer task stays open while another of its cards asks,
   so several of its cards can each have answered it:

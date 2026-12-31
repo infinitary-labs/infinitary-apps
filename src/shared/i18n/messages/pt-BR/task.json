@@ -286,6 +286,7 @@
   "taskStartAnywayMemory": "{computer} tem pouca memória livre. Iniciar esta tarefa pode deixar o computador lento.",
   "taskStartAnywayProcessor": "{computer} está ocupado com outro trabalho. Iniciar esta tarefa pode deixar o computador lento.",
   "taskStartAnywayWarning": "{computer} está com pouca memória. Iniciar esta tarefa pode deixar o computador lento.",
+  "taskStartWaitsBudget": "{task} espera o orçamento de {budget} de {provider} em {name}, que é renovado às {time}. Ela começa sozinha assim que ele for renovado, e {here} nunca a roda no lugar.",
   "taskStartWaitsTag": "Ainda não é possível iniciar {task}: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.",
   "taskStartWithFirstmate": "{task} já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.",
   "taskStatusAnswerReady": "Resposta pronta",
@@ -380,6 +381,7 @@
   "taskWaitBackgroundRunningSince": "Trabalho em segundo plano, em execução desde {time}",
   "taskWaitBackgroundWork": "Trabalho em segundo plano",
   "taskWaitBacklog": "Aguardando Iniciar",
+  "taskWaitBudget": "Orçamento de {budget} de {provider}",
   "taskWaitChainUntil": "Aguardando {on}. {end} aguarda até {time}",
   "taskWaitChainUpdate": "Aguardando {on}. {end} aguarda uma atualização do app",
   "taskWaitChainVia": "Aguardando {on}, que aguarda {end}",
@@ -405,5 +407,6 @@
   "taskWaitOnUntil": "Aguardando {on}, que aguarda até {time}",
   "taskWaitOnUpdate": "Aguardando {on}, que aguarda uma atualização do app",
   "taskWaitScheduledContinuation": "Continuação agendada",
-  "taskWaitScheduledStart": "Início agendado"
+  "taskWaitScheduledStart": "Início agendado",
+  "taskWaitsBudgetThere": "{task} espera o orçamento de {budget} de {provider} em {name}, que é renovado às {time}."
 }

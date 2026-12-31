@@ -13,7 +13,7 @@ import type { CardSectionKind } from "../cardSectionName";
 import type { CardWidth } from "../cardWidth";
 import type { MoveKey } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
-import { KNOWLEDGE_ID_EXACT } from "../knowledgeReadArgs";
+import { DIRECTION_ID_EXACT, KNOWLEDGE_ID_EXACT } from "../knowledgeReadArgs";
 import { FRAME_LINK_HREF_MAX } from "../linkify";
 import type { OnScreenKind } from "../screenPatterns";
 import { TASK_KEY_EXACT } from "../taskKeys";
@@ -379,9 +379,18 @@ export type FrameAnswers = z.infer<typeof frameAnswersSchema> & {
  * A knowledge entry a card body names, as the bridge links it: its id, the
  * words its reference is read by, and the mark its standing takes - `ok`
  * for a finding checked with evidence, `warn` for one to recheck or with
- * differing evidence, `none` for the rest.
+ * differing evidence, `none` for the rest. `direction` marks a standing
+ * direction (docs/knowledge.md, "Directions a card names"), with the revision
+ * the host line that writes it read: it takes no mark, and the pointer or the
+ * keyboard resting on it is told. Its words stay out of the document, which
+ * the card's author scripts and may not be allowed to read.
  */
-export type FrameEntryRef = { id: string; label: string; tone: "ok" | "warn" | "none" };
+export type FrameEntryRef = {
+  id: string;
+  label: string;
+  tone: "ok" | "warn" | "none";
+  direction?: { revision?: number };
+};
 
 /** What the pointer or the keyboard did on a linked task key (FI3-594). */
 export const FRAME_TASK_GESTURES = ["rest", "leave", "open"] as const;
@@ -403,6 +412,17 @@ export type FrameTaskPoint = {
   gesture: FrameTaskGesture;
   key: string;
   part: FrameTaskKeyPart;
+  box?: FrameBox;
+};
+
+/**
+ * A gesture on a linked knowledge reference, as the window hears it. Only a
+ * standing direction's `rest`, with its box, and `leave` are told.
+ */
+export type FrameEntryPoint = {
+  gesture: FrameTaskGesture;
+  id: string;
+  revision?: number;
   box?: FrameBox;
 };
 
@@ -689,12 +709,16 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     /** Where the key sits in the frame's viewport; only a `rest` carries it. */
     box: frameBoxSchema.optional(),
   }),
-  /** A click or Enter on a linked knowledge reference: open its entry. */
+  /** A gesture on a linked knowledge reference; a frame built before gestures sends none, read as `open`. */
   z.object({
     fm: fmMarker,
     type: z.literal("entry"),
     document: z.string(),
-    id: z.string().regex(KNOWLEDGE_ID_EXACT),
+    id: z.string().regex(KNOWLEDGE_ID_EXACT).or(z.string().regex(DIRECTION_ID_EXACT)),
+    gesture: z.enum(FRAME_TASK_GESTURES).optional(),
+    revision: z.number().int().positive().optional(),
+    /** Where the reference sits in the frame's viewport; only a `rest` carries it. */
+    box: frameBoxSchema.optional(),
   }),
   z.object({ fm: fmMarker, type: z.literal("pong"), seq: correlationId }),
   frameAnswersSchema.extend({

@@ -38,6 +38,8 @@ Uma conta do Claude adicionada antes disso continua usando o login do Claude do 
 Sua própria configuração do Claude Code, como suas instruções, skills e plugins, continua vindo da sua pasta do Claude Code.
 
 Quando uma conta do Claude esgota a cota, as tarefas nela passam sozinhas, entre um turno e outro, para a conta do Claude com mais cota sobrando que o projeto delas pode usar, e cada conversa continua lá.
+Uma tarefa que ainda executa um comando em segundo plano fica na conta até o comando terminar ou algo esperar pela tarefa, como uma mensagem sua; por isso, ela pode ficar um tempo em uma conta esgotada.
+Quando uma mudança interrompe um comando, a linha do tempo da tarefa o nomeia, e o tripulante fica sabendo onde está a saída.
 Seu imediato passa do mesmo jeito, só para uma conta em **Todos os projetos**, e Atividade avisa a cada vez; nada volta quando a primeira conta é redefinida.
 Quando você move seu imediato para outro provedor a partir de um cartão de pausa, um cartão oferece voltar assim que a conta original puder atender de novo; toque em **Ficar em** para manter o provedor atual e parar de receber a pergunta nas próximas recuperações.
 Se nenhuma conta que o projeto pode usar tiver cota, o trabalho espera a redefinição.
@@ -351,12 +353,15 @@ Defina-o no menu da conta com **Orçamento de gastos**, pelo botão **Orçamento
 Um dia começa à meia-noite, uma semana na segunda-feira e um mês no dia 1º, no horário do computador onde seu imediato mora.
 O Infinitary conta o que a conta gastou nesse período pelo preço de cada modelo, em qualquer um dos seus computadores, e sua tripulação pesa a conta como pesa a franquia de uma assinatura.
 Enquanto o gasto está abaixo de um ritmo uniforme até o fim do período, a tripulação usa mais a conta; quando passa à frente, a tripulação usa outras contas primeiro.
-Quando o orçamento acaba, a conta fica pausada até começar o próximo dia, semana ou mês.
+A resposta que esgota o orçamento para a conta: um tripulante que trabalha nela para no próximo ponto seguro, e o trabalho espera até começar o próximo dia, semana ou mês, ou até você aumentar ou remover o orçamento.
+Seu imediato termina a resposta que está dando; depois, um cartão diz qual é o orçamento e oferece aumentá-lo.
 Com duas ou mais contas do OpenRouter ou do Amazon Bedrock, dê um orçamento a cada uma: até que todas tenham um, todas são avaliadas como sem orçamento.
 Uma API personalizada precisa antes de um preço ou **Grátis** em cada modelo, e uma API personalizada cujos modelos são todos **Grátis** não tem o que contar.
 Quando respostas não tinham preço ou contagem de tokens, a linha diz que o valor é pelo menos o que mostra; sem nenhuma resposta com preço ainda, a conta é pesada como se não tivesse orçamento.
 Um leitor de franquia, quando definido, prevalece sobre um orçamento.
 O **Why this model** e o cartão de franquia esgotada citam o orçamento.
+Um limite que você define no próprio OpenRouter também funciona: quando ele acaba, o trabalho da sua tripulação nessa conta para e espera, e seu imediato avisa você.
+O trabalho continua assim que o limite é renovado ou você o aumenta no OpenRouter, sem entrar de novo.
 
 ### Conexões de um arquivo {#connections-from-a-file}
 

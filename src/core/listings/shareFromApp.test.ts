@@ -35,6 +35,7 @@ function world(enabled = true, linked?: LinkedShare) {
       tasks,
       intake: { commission: commission as never },
       linkedShare: () => linked,
+      cardTitle: (id) => (id === "clock-note" ? "The clock shows seconds" : undefined),
     });
   return { tasks, commission, press };
 }
@@ -58,6 +59,9 @@ describe("Share on a row in Settings", () => {
     const linked: LinkedShare = {
       listing: "octo-tokyo-clock",
       repository: "octo/clocks",
+      repositoryId: 7,
+      own: null,
+      shared: { commit: "a1", files: null },
       kept: [
         {
           at: 1,
@@ -67,13 +71,6 @@ describe("Share on a row in Settings", () => {
           changes: [{ words: "The clock shows my office hours.", at: 1 }],
         },
       ],
-      theirs: {
-        files: ["manifest.json"],
-        moreFiles: 3,
-        changes: [],
-        moreChanges: 0,
-        compare: "https://github.com/octo/clocks/compare/a1...b2",
-      },
     };
     const first = world(true, linked);
     await first.press();
@@ -82,7 +79,7 @@ describe("Share on a row in Settings", () => {
       "octo-tokyo-clock, from octo/clocks",
       `--item ${OWN.id}`,
       "The clock shows my office hours. (panel.tsx)",
-      "on GitHub that the captain's copy lacks, in manifest.json and 3 more. https://github.com/octo/clocks/compare/a1...b2 shows them whole.",
+      `infinitary-share-axi version --folder <a new folder of yours> --item ${OWN.id}`,
     ])
       expect(brief).toContain(words);
     const second = world(true, linked);
@@ -90,6 +87,21 @@ describe("Share on a row in Settings", () => {
     expect(JSON.stringify(second.commission.mock.calls[0]?.[0])).toContain(
       "infinitary-share-axi withdraw octo-tokyo-clock",
     );
+  });
+
+  // The chosen answer: "The card that shows your finished change also has Share new version."
+  it("says which card a press was on, and is still the item's one share task", async () => {
+    const { commission, press } = world();
+    const item = { kind: OWN.kind, id: OWN.id };
+    await press({ ...item, card: "clock-note" });
+    const words = () =>
+      commission.mock.calls.map(
+        ([ask]) => (ask as unknown as { intent: { userWords: string } }).intent.userWords,
+      );
+    expect(words()).toEqual([
+      'The captain pressed Share new version for the panel "Tokyo" on the card "The clock shows seconds" that shows its finished change.',
+    ]);
+    expect(await press(item)).toMatchObject({ taskId: "task-1", already: true });
   });
 
   it("answers a second press with the task still open, and starts another once it closed", async () => {

@@ -316,7 +316,10 @@ export type TaskServiceOptions = {
     ):
       | (PolicyRepo &
           Partial<
-            Pick<RepoView, "name" | "origin" | "kind" | "runsIn" | "batchBranch" | "batchNames">
+            Pick<
+              RepoView,
+              "name" | "origin" | "kind" | "runsIn" | "runsOn" | "batchBranch" | "batchNames"
+            >
           >)
       | undefined;
   };
@@ -1434,13 +1437,15 @@ export class TaskService {
   /**
    * Started work with no commits of its own starts again in another
    * repository of its project (`restartInRepository`), once the caller has
-   * stopped its crewmate and removed its empty working copy.
+   * stopped its crewmate and removed its empty working copy. What waited on
+   * the stay that ended is told.
    */
   restartInRepository(id: string, target: ProjectRepositoryRef, actor: TaskEventActor): void {
     const at = this.writer.now();
     this.writer.write(() => {
       restartInRepository(this.moves, this.writer.mustGet(id), target, actor, at);
     })();
+    this.placement.stayChanged(id);
   }
 
   /**

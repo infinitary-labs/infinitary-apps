@@ -166,7 +166,7 @@ Your crew never works in your project's folder directly.
 Each crewmate works in its own working copy of your project, on its own branch.
 Your files stay as they are until you merge a change.
 
-On the project's page in **Settings → Projects**, **Runs in** chooses where your crew runs its commands: **Working copy**, which is the default, a local container on **Docker**, **Podman** or **Apple container**, or a **Cloud sandbox**.
+On the project's page in **Settings → Projects**, **Runs in** chooses where your crew runs its commands: **Working copy**, which is the default, or a local container on **Docker**, **Podman** or **Apple container**.
 In a container, commands reach the network and the task's own copy and folders, not your computer's other files.
 Install the container app yourself and keep it running on each computer that runs the project's tasks, or those tasks do not start.
 Antigravity runs its commands on the computer itself, so it takes no tasks in such a project.
@@ -179,14 +179,26 @@ A task that has started stays where it is when you change this.
 A cloud sandbox runs your crew's commands on a provider's computers, through your own account there.
 Connect E2B, boat.dev or Agent37 once in **Settings → Integrations**, and any of your projects can use it (see [how to connect one](/integrations/#cloud-sandboxes)).
 
+To send all of a project's new tasks there, choose **Cloud sandbox** under **Runs on**, on the project's page in **Settings → Projects**.
+To send one task, tell your first mate before it starts, such as "run the docs fix in a cloud sandbox".
+When you approve a plan, the menu beside the button offers it too, under **Computer**.
+
 When you choose **Cloud sandbox** for a project, Infinitary names the providers its code would go to, which charge your account there while a sandbox runs.
 It sends nothing there before you press **Allow**, and a provider you connect later asks for its own yes.
+When one task is the first to go, a card asks instead.
+It says what the monthly limit is and about how many tasks that covers.
+**Allow** also covers the project's later tasks, and **Run on a computer** starts the task on a computer.
 A new task goes to the first of those providers, in your order, whose key works and whose monthly limit has room.
-A task that has started stays with its provider.
+A task that no provider can take waits, for example while the monthly limit is reached or the provider is paused, and never runs on a computer instead.
+Its details say why it waits, and later which provider runs it and what it has cost so far.
+A task that has started stays with its provider until you move it out.
+To do that, press **Move to a computer** on its record, or tell your first mate.
+Its files and commits come to the computer where your first mate lives, the sandbox is deleted once they arrive, and the same conversation goes on there.
+When a crewmate says that its sandbox lacks something the work needs, such as Xcode, a card asks whether to move the task.
 
 The API key stays in [Secrets](/secrets/) on the computer where your first mate lives, so that computer runs these tasks.
 It has to be a Mac or a Linux computer for now.
-Models whose own tools work only on the computer, such as Claude's, take no tasks there.
+Antigravity models cannot work there.
 
 ## Focus on one project
 
@@ -255,6 +267,7 @@ These buttons work the same in Infinitary's window on another computer that cont
 Its checks still running where the project lives are cancelled, except on Bitbucket Data Center, whose checks another service runs.
 **Try again** appears first on a held batch when a setting blocks the merge, no repair is working on it, or nothing is moving it (its repair stopped, no check runs and no fix is on its way), combining the batch again and running every check over.
 When nothing is moving a held batch, your first mate hears about it once and gets it moving: it nudges the repair, tries the batch again, or tells you what stops it.
+When an approved fix stops on its way into a held batch, because combining them failed or nothing moved for five minutes, your first mate and the repair hear about it once, with the reason.
 A batch waits for the checks its own pull request runs, even when each change's own branch ran none.
 When a batch waits two hours with no check started, your first mate hears about it once and offers a way out, such as turning off **Require pull request checks** for a project whose pull requests run no checks.
 Once a batch's checks pass, the **Batches** panel says **merging** instead of **checking**.
@@ -294,6 +307,7 @@ Anything that fails or needs you still comes as a card, and so does a note the c
 
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
+The merge then waits until Infinitary reads an approval, even where the project's host requires none, unless you click **Merge without an approval**.
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
 
 With this setting off, a task can still send its existing draft for review without approving a merge.

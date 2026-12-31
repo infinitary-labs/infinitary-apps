@@ -1,3 +1,4 @@
+import { budgetSheetItem } from "@shared/budget";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, type CardAction, FIRSTMATE_CARD_META } from "@shared/cards";
 import {
@@ -83,6 +84,13 @@ export type FirstmatePauseCard = {
   move?: { providerId: string; providerName: string };
   /** A spent allowance held on the seat's model alone: its account serves other models. */
   modelHeld?: boolean;
+  /**
+   * The person's own spending budget is what is spent (`SeatPause.budget`):
+   * the card offers to raise it or wait, never to try again.
+   */
+  budget?: boolean;
+  /** The spent allowance is a limit set at the provider (`CutOff.spendingLimit`). */
+  spendingLimit?: boolean;
   /** A spent allowance is being read again: no second recheck is offered. */
   checking?: boolean;
   /**
@@ -290,9 +298,13 @@ export function firstmatePauseCard(id: string, input: FirstmatePauseCard): HostC
         ? m.cardGatewayTitle()
         : input.pause === "signed_out" && input.access
           ? CLAUDE_ACCESS_PAUSE_TITLE
-          : input.modelHeld
-            ? m.cardModelCreditsTitle()
-            : firstmatePauseTitle(input.pause, input.providerName),
+          : input.budget
+            ? m.cardBudgetSpentTitle()
+            : input.modelHeld
+              ? m.cardModelCreditsTitle()
+              : input.spendingLimit
+                ? m.cardSpendingLimitTitle({ provider: input.providerName })
+                : firstmatePauseTitle(input.pause, input.providerName),
     meta: FIRSTMATE_CARD_META,
     body: input.body,
     actions: firstmatePauseActions(input),
@@ -316,7 +328,32 @@ function gatewaySignIn(gateway: GatewayRefusal, accountId: string): CardAction[]
     : [];
 }
 
+/** A spent budget's ways on: raise it on the account's budget sheet, move, or wait. */
+function budgetSpentActions(accountId: string, move: FirstmatePauseCard["move"]): CardAction[] {
+  return [
+    {
+      id: "raise-budget",
+      label: m.cardBudgetRaise(),
+      variant: "primary",
+      default: true,
+      effect: { kind: "open", target: "subscriptions", item: budgetSheetItem(accountId) },
+    },
+    ...(move
+      ? [
+          {
+            id: "move-flagship",
+            label: moveLabel(move.providerName),
+            variant: "secondary" as const,
+            effect: { kind: "host" as const, op: "move-flagship" as const, arg: move.providerId },
+          },
+        ]
+      : []),
+    { id: "wait", label: m.cardBudgetWait(), variant: "secondary" },
+  ];
+}
+
 function firstmatePauseActions(input: FirstmatePauseCard): CardAction[] {
+  if (input.budget && input.accountId) return budgetSpentActions(input.accountId, input.move);
   // A spent allowance is read again on the captain's word - after a switch
   // to another login elsewhere, say - and that is the card's default; a
   // move or Settings stays beside it.

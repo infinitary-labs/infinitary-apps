@@ -363,7 +363,8 @@ export const FRAME_BASE_STYLE = `
      ok for checked with evidence, warn for one to recheck or with differing evidence. */
   a[data-inf-entry] { cursor: pointer; border-radius: var(--radius-s); font-family: var(--font-mono); white-space: nowrap; }
   a[data-inf-entry]:hover { background: var(--bg-3); }
-  a[data-inf-entry]::before {
+  /* A standing direction has no standing to mark, so its id is a link and nothing more. */
+  a[data-inf-entry]:not([data-inf-direction])::before {
     content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 1px; margin-inline: 1px 4px;
     border-radius: 50%; background: var(--fg-3); vertical-align: middle;
   }
@@ -517,6 +518,8 @@ export const FRAME_BASE_STYLE = `
   .inf-plan-steps li > span { color: var(--fg-1); }
   /* A part's careful review tick, under its start and condition lines, and the planner's reason for recommending it. */
   .inf-plan-parts .inf-plan-careful { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
+  .inf-plan-parts .inf-plan-careful-rest { padding-inline-start: calc(13px + var(--space-2)); font-size: var(--text-xs); color: var(--fg-3); }
+  .inf-plan-parts .inf-plan-careful:has(:focus-visible) + .inf-plan-careful-rest { display: block; }
   .inf-plan-parts .inf-plan-careful-why { padding-inline-start: calc(13px + var(--space-2)); color: var(--fg-3); }
   .inf-fact-dot { vertical-align: -1px; margin-inline-end: var(--space-1); }
   /* The Critique line of a plan card saved before the Critique block: the body's last line. */

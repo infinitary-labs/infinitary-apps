@@ -73,7 +73,7 @@ See [Keyboard](/keyboard/#command-search).
 ### Computer that runs work
 
 Another computer you added that does your projects' work, with no window open there and with its own subscriptions.
-**Runs on**, in Settings → **Projects**, picks the computer for each project.
+**Runs on**, in Settings → **Projects**, picks the computer, or a cloud sandbox, for each project.
 See [Your other computers](/your-other-computers/#a-computer-that-runs-work).
 
 ### Computer where your first mate lives

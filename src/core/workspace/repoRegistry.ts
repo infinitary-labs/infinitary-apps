@@ -26,7 +26,7 @@ import {
   contributionOriginMatches,
   contributionRouteSchema,
 } from "@shared/contributions";
-import { forgeOf, type KnownForgeHost } from "@shared/forge";
+import { forgeOf, type KnownForgeHost, withoutSignIn } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import {
@@ -63,12 +63,14 @@ import {
   reviewGateRecordSchema,
   runsHereOnly,
 } from "@shared/repos";
+import { CLOUD } from "@shared/runsIn";
 import { workingBranchSchema } from "@shared/workingBranch";
 import { seatTool } from "../axi/appToolWords";
 import type { FolderComputers } from "../computers/folders";
 import type { FileRouter } from "../files/fileRouter";
 import { PERSONAL_WORKSPACE_NAME } from "../paths";
 import { folderLinkType } from "../platform";
+import { noteSave, refuseLateSave } from "../storage/changeTurns";
 import { CostLimitStore } from "../storage/costLimitStore";
 import type { AppDatabase } from "../storage/db";
 import { joinableProject, type ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -118,12 +120,21 @@ function exists(path: string): boolean {
   }
 }
 
+/**
+ * A folder's origin as its git settings hold it, less any sign-in written
+ * into it, which stays in the folder's own settings for its git. Rejects when
+ * the folder has none.
+ */
+async function folderOrigin(dir: string): Promise<string> {
+  return withoutSignIn(await git(dir, ["config", "--get", "remote.origin.url"]));
+}
+
 /** The remote a folder's own git repository names as origin; undefined inside another repository. */
 async function remoteOf(dir: string): Promise<string | undefined> {
   try {
     if (realPath(await git(dir, ["rev-parse", "--show-toplevel"])) !== realPath(dir))
       return undefined;
-    return (await git(dir, ["config", "--get", "remote.origin.url"])) || undefined;
+    return (await folderOrigin(dir)) || undefined;
   } catch {
     return undefined;
   }
@@ -679,7 +690,7 @@ export class RepoRegistry {
       return repoHostFrom(forgeOf(origin, this.options.knownHosts?.() ?? []));
     };
     if (spec.kind === "clone") {
-      const origin = spec.origin.trim();
+      const origin = withoutSignIn(spec.origin.trim());
       if (!origin) throw new Error("clone needs a remote URL in origin.");
       const existing = this.sameOrigin(origin);
       if (existing) return { existing };
@@ -728,7 +739,7 @@ export class RepoRegistry {
     const startsGit = !(await isGitRepo(abs));
     const origin = startsGit
       ? null
-      : await git(abs, ["config", "--get", "remote.origin.url"])
+      : await folderOrigin(abs)
           .then((url) => url || null)
           .catch(() => null);
     const existing = this.sameOrigin(origin);
@@ -811,11 +822,19 @@ export class RepoRegistry {
     return row ? this.savedView(row) : undefined;
   }
 
+  /** Call before git takes an address: a change past its time leaves a newer choice's there. */
+  refuseLateAddress(id: string): void {
+    for (const field of ["origin", "contributionDestination"])
+      refuseLateSave(this.db, `repo:${id}:${field}`);
+  }
+
   /** The registry is the only writer of verified host identities and contribution consent. */
   setContribution(id: string, route: ContributionRoute): RepoView {
     const repo = this.get(id);
     if (!repo) throw new Error("That project is no longer here.");
     const contribution = contributionRouteSchema.parse(route);
+    if (contribution.destination !== (repo.contribution?.destination ?? null))
+      noteSave(this.db, `repo:${id}:contributionDestination`);
     this.db
       .prepare("UPDATE repos SET contribution_json = ? WHERE id = ?")
       .run(JSON.stringify(contribution), id);
@@ -844,9 +863,11 @@ export class RepoRegistry {
     changes: Omit<RepoPolicyPatch, "batchBranch" | "batchBranchRules">,
   ): RepoView {
     const repo = this.checkConfigure(id, changes);
+    for (const field of Object.keys(changes)) noteSave(this.db, `repo:${id}:${field}`);
     const name = changes.name ?? repo.name;
     const path = changes.path === undefined ? repo.path : realpathSync(resolve(changes.path));
-    const origin = changes.origin === undefined ? repo.origin : changes.origin;
+    const origin =
+      changes.origin === undefined ? repo.origin : changes.origin && withoutSignIn(changes.origin);
     const where =
       changes.origin === undefined
         ? { kind: repo.host?.kind ?? "none", host: repo.host?.name ?? null }
@@ -960,7 +981,9 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET merge_notes = ? WHERE id = ?")
             .run(changes.mergeNotes ? 1 : 0, id);
-        if (changes.runsIn !== undefined)
+        // Cloud sandbox is a place Runs on names, so an ask for it from before that is kept there.
+        if (changes.runsIn === CLOUD) this.writeRunsOn(id, CLOUD);
+        else if (changes.runsIn !== undefined)
           this.db
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET runs_in = ? WHERE id = ?")
@@ -1003,9 +1026,7 @@ export class RepoRegistry {
     // A failed read is not proof that origin was removed.
     // Read the configured address, not an insteadOf transport rewrite.
     const remotes = await git(repo.path, ["remote"]);
-    return remotes.split("\n").includes("origin")
-      ? await git(repo.path, ["config", "--get", "remote.origin.url"])
-      : null;
+    return remotes.split("\n").includes("origin") ? await folderOrigin(repo.path) : null;
   }
 
   /** Check a patch without changing the registry, links, or git configuration. */
@@ -1101,15 +1122,10 @@ export class RepoRegistry {
         throw insideCheckoutRefusal();
     }
     if (changes.origin !== undefined) {
-      if (changes.origin?.includes("://")) {
-        const address = new URL(changes.origin);
-        if (address.password || (address.username && address.protocol !== "ssh:"))
-          throw new Error("Use a project address without sign-in material.");
-      }
+      if (changes.origin && withoutSignIn(changes.origin) !== changes.origin)
+        throw new Error("Use a project address without sign-in material.");
       const remotes = await git(path, ["remote"]);
-      const current = remotes.split("\n").includes("origin")
-        ? await git(path, ["config", "--get", "remote.origin.url"])
-        : null;
+      const current = remotes.split("\n").includes("origin") ? await folderOrigin(path) : null;
       if (current !== changes.origin)
         throw new Error(
           "Where the folder points changed. Check its current address and ask again.",
@@ -1140,11 +1156,20 @@ export class RepoRegistry {
     if (!repo) throw new Error(`Unknown repo_id "${id}".`);
     const here = runsHereOnly(repo);
     if (here && deviceId !== null) throw new Error(`${repo.name}: ${here}`);
-    this.db.prepare("UPDATE repos SET runs_on = ? WHERE id = ?").run(deviceId, id);
+    this.writeRunsOn(id, deviceId);
     this.projection?.delete(id);
     const next = this.get(id) as RepoView;
     for (const listener of [...this.runsOnListeners]) listener(next);
     return next;
+  }
+
+  /** The one write of a project's Runs on. A Cloud sandbox saved in Runs in would win over it, so it goes. */
+  private writeRunsOn(id: string, place: string | null): void {
+    noteSave(this.db, `repo:${id}:runsOn`);
+    this.db
+      // i18n-exempt: SQL, never shown
+      .prepare("UPDATE repos SET runs_on = ?, runs_in = NULLIF(runs_in, ?) WHERE id = ?")
+      .run(place, CLOUD, id);
   }
 
   /**
@@ -1455,7 +1480,10 @@ export class RepoRegistry {
     name: string | undefined,
     into: Into,
   ): Promise<RepoSetupResult> {
-    const origin = originRaw.trim();
+    // Git clones with the address as given, so the folder keeps a sign-in in
+    // it for its own git; everything the app keeps names the place without it.
+    const given = originRaw.trim();
+    const origin = withoutSignIn(given);
     if (!origin) throw new Error("clone needs a remote URL in origin.");
     const existing = this.db
       .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE origin = ? AND setup_kind = 'clone'`)
@@ -1487,7 +1515,7 @@ export class RepoRegistry {
     const repoName = this.uniqueName(name ?? nameFromOrigin(origin), parent);
     const target = join(parent, repoName);
     const cloned = await this.accounts.whileCloning(origin, into.account, () =>
-      cloneProject(origin, target, { bare: false, timeoutMs: CLONE_TIMEOUT_MS }),
+      cloneProject(given, target, { bare: false, timeoutMs: CLONE_TIMEOUT_MS }),
     );
     this.linkFromFleetRoot(parent, repoName);
     // An empty remote's answer here: seed it like init so task worktrees can branch.
@@ -1555,7 +1583,7 @@ export class RepoRegistry {
     const initializedGit = !(await isGitRepo(path));
     if (initializedGit) await git(path, ["init", "-b", "main"]);
     const firstCommit = await this.ensureInitialCommit(path);
-    const origin = await git(path, ["config", "--get", "remote.origin.url"])
+    const origin = await folderOrigin(path)
       .then((url) => url || null)
       .catch(() => null);
     const repoName = this.uniqueName(name ?? basename(path), undefined, left && realPath(left));

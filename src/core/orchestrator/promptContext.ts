@@ -13,10 +13,10 @@ import { crewmateFoldersNote, withRadarMoment } from "../prompts/crewGuides";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import { LOCAL_MACHINE_ID, type SessionCompaction } from "../session/session";
-import { INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { CrewCore } from "./crewCore";
 import { servesDirections } from "./crewDirections";
 import type { TaskRuntime } from "./crewRuntime";
+import { dueLaneRows } from "./laneSelection";
 import { persistentAskFor } from "./persistentAsk";
 import { PENDING_RESPONSES_END, PENDING_RESPONSES_OPENING } from "./reportWakes";
 import {
@@ -166,9 +166,9 @@ export function candidateFrameBytes(
   const task = core.tasks.get(taskId);
   const leading = core.sessions.withStandingNow(
     taskId,
-    core.options.inbox
-      .pending(taskId, core.now(), { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((other) => other.facts?.kind === "conversation-restart" && other.id !== id),
+    dueLaneRows(core.options.inbox, taskId, core.now()).filter(
+      (other) => other.facts?.kind === "conversation-restart" && other.id !== id,
+    ),
   );
   const report = core.options.tasks.turns.keptReport(taskId);
   const lane = core.facts.inBacklog(taskId) ? `${BACKLOG_STEER_LINE}\n\n${lines}` : lines;

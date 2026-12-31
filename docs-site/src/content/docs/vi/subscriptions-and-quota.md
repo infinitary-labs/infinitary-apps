@@ -38,6 +38,8 @@ Một tài khoản Claude được thêm trước thay đổi này vẫn dùng �
 Thiết lập Claude Code của riêng bạn, như hướng dẫn, kỹ năng và plugin, vẫn lấy từ thư mục Claude Code của bạn.
 
 Khi một tài khoản Claude hết hạn mức, các tác vụ trên tài khoản đó tự chuyển, giữa các lượt, sang tài khoản Claude còn nhiều hạn mức nhất mà dự án của chúng được phép dùng, và mỗi cuộc trò chuyện tiếp tục ở đó.
+Tác vụ còn đang chạy một lệnh ở chế độ nền sẽ ở lại tài khoản đó cho đến khi lệnh kết thúc hoặc có gì đó đang chờ tác vụ, chẳng hạn tin nhắn của bạn, nên nó có thể ở lại một tài khoản đã hết hạn mức một thời gian.
+Khi việc chuyển làm dừng một lệnh, dòng thời gian của tác vụ nêu tên lệnh đó và thủy thủ được biết kết quả của lệnh nằm ở đâu.
 Thuyền phó của bạn cũng chuyển như vậy, nhưng chỉ sang tài khoản được đặt **Tất cả dự án**, và Hoạt động ghi lại mỗi lần chuyển; không có gì chuyển ngược lại khi tài khoản đầu tiên được đặt lại.
 Khi bạn chuyển thuyền phó sang nhà cung cấp khác từ một thẻ tạm dừng, một thẻ sẽ đề nghị chuyển về khi tài khoản ban đầu có thể phục vụ trở lại; nhấn **Ở lại trên nhà cung cấp hiện tại** để giữ nhà cung cấp hiện tại, và những lần khôi phục sau sẽ không hỏi nữa.
 Nếu không tài khoản nào mà dự án được phép dùng còn hạn mức, công việc sẽ chờ đến lúc đặt lại.
@@ -351,12 +353,15 @@ OpenRouter, Amazon Bedrock và một API tùy chỉnh không có trình đọc h
 Một ngày bắt đầu lúc nửa đêm, một tuần vào thứ Hai và một tháng vào ngày 1, theo giờ của máy tính nơi thuyền phó của bạn sống.
 Infinitary tính số tiền tài khoản đã tiêu trong khoảng thời gian đó từ giá của từng mô hình, trên bất kỳ máy tính nào của bạn, và thủy thủ đoàn cân nhắc tài khoản đó giống như cân nhắc hạn mức của một gói đăng ký.
 Khi mức chi tiêu còn chậm hơn nhịp đều đến cuối kỳ, thủy thủ đoàn dùng tài khoản đó nhiều hơn; khi đã vượt nhịp, thủy thủ đoàn dùng các tài khoản khác trước.
-Khi ngân sách đã tiêu hết, tài khoản tạm dừng cho đến khi ngày, tuần hoặc tháng tiếp theo bắt đầu.
+Câu trả lời tiêu hết ngân sách sẽ dừng tài khoản: thủy thủ đang làm việc trên đó dừng ở điểm an toàn kế tiếp, và công việc chờ đến khi ngày, tuần hoặc tháng tiếp theo bắt đầu, hoặc đến khi bạn tăng hay xóa ngân sách.
+Thuyền phó của bạn hoàn thành câu trả lời đang viết; sau đó một thẻ nêu ngân sách và đề nghị tăng.
 Nếu có từ hai tài khoản OpenRouter hoặc Amazon Bedrock trở lên, hãy đặt ngân sách cho từng tài khoản: cho đến khi tài khoản nào cũng có ngân sách, tất cả đều được cân nhắc như khi không có ngân sách.
 Một API tùy chỉnh trước hết cần có giá hoặc **Miễn phí** trên mọi mô hình, và một API tùy chỉnh có toàn bộ mô hình **Miễn phí** thì không có gì để tính.
 Khi có câu trả lời không có giá hoặc không có số token, hàng sẽ ghi rằng số tiền ít nhất là con số đang hiển thị; khi chưa có câu trả lời nào có giá, tài khoản được cân nhắc như khi không có ngân sách.
 Nếu có trình đọc hạn mức, trình đọc hạn mức được ưu tiên hơn ngân sách.
 Mục **Vì sao chọn mô hình này** và thẻ báo hết hạn mức đều nêu tên ngân sách.
+Giới hạn bạn đặt ngay tại OpenRouter cũng có tác dụng: khi giới hạn đó hết, công việc của thủy thủ đoàn trên tài khoản ấy dừng lại và chờ, và thuyền phó báo cho bạn biết.
+Công việc tiếp tục khi giới hạn đặt lại hoặc khi bạn tăng giới hạn tại OpenRouter, không cần đăng nhập lại.
 
 ### Kết nối từ một tệp {#connections-from-a-file}
 

@@ -73,7 +73,7 @@ description: Infinitary 賦予特定意思的詞語，每一個用一兩句話�
 ### 執行工作的電腦（Computer that runs work） {#computer-that-runs-work}
 
 你加入的另一台電腦，負責你專案的工作，不需要在那裡打開視窗，並使用它自己的訂閱方案。
-設定 → **專案** 裡的 **執行於** 會為每個專案選擇電腦。
+設定 → **專案** 裡的 **執行於** 會為每個專案選擇電腦或雲端沙盒。
 請看 [你的其他電腦](/zh-hant/your-other-computers/#a-computer-that-runs-work)。
 
 ### 大副所在的電腦（Computer where your first mate lives） {#computer-where-your-first-mate-lives}

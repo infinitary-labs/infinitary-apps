@@ -191,6 +191,7 @@ export async function launchClaudeCrew(
     | "scenarios"
     | "prepareHome"
     | "claudeTurns"
+    | "entry"
     | "env"
   > & {
     /**
@@ -218,6 +219,7 @@ export async function launchClaudeCrew(
     claudeTurns: options.claudeTurns ?? true,
     userDataDir,
     ...(options.homeDir ? { homeDir: options.homeDir } : {}),
+    ...(options.entry ? { entry: options.entry } : {}),
     prepareHome: (homeDir) => {
       options.prepareHome?.(homeDir);
     },

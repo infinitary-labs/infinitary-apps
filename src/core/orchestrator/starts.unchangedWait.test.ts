@@ -1,5 +1,5 @@
 /**
- * A start that waits and looks again (`CrewStarts`), on the real supervisor,
+ * A start that waits and looks again (`QueuedStarts`), on the real supervisor,
  * router, placed-work scores and Automatic placement: the other computer, its
  * sign-in, the resource readings and the crewmate are stand-ins.
  *

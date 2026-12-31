@@ -159,7 +159,7 @@ describe("the limit on what Automatic reads from a computer", () => {
     try {
       const began = thread.now();
       const outcome = await answer(w.start(w.task("ledger", "Fix the ledger footer")), notHeld);
-      expect(waitOf(outcome)).toContain("This computer: did not say in time what it can run.");
+      expect(waitOf(outcome)).toContain("This computer: did not say in time what it can run");
       expect(waitOf(outcome)).not.toContain("unknown");
       expect(thread.now() - began).toBeLessThan(6_000);
     } finally {
@@ -171,7 +171,7 @@ describe("the limit on what Automatic reads from a computer", () => {
     const w = slowWorld(0, 0, () => Promise.reject(new Error("sysctl could not be read")));
     try {
       const outcome = await answer(w.start(w.task("ledger", "Fix the ledger footer")), notHeld);
-      expect(waitOf(outcome)).toContain("This computer: could not say what it can run.");
+      expect(waitOf(outcome)).toContain("This computer: could not say what it can run");
     } finally {
       w.dispose();
     }

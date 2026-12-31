@@ -88,6 +88,7 @@ class CardsBuildJourney : CardPagesJourney() {
         waitForBuildPicks("Starts at 9:30 PM and $model")
         pickBuildSetting("priority", "priority:high")
         menusOpenOnTheirRows()
+        onlyModelWaits(modelKey)
         waitForBuildPicks("Starts at 9:30 PM, $model, High priority and Merges on its own")
         eventually("Never happened: the line of picks leaving the approval whole on the card") {
             val card = CardNodes.bounds(instrumentation, "card-scroll")
@@ -127,7 +128,43 @@ class CardsBuildJourney : CardPagesJourney() {
         CardNodes.awaitSettled()
         picture("swipe-build-kept")
         chooseBuildSetting("merging", "merging:own")
+    }
+
+    /**
+     * The goal, "open at once on the rows they last had for that card and picked computer": while the computer still holds
+     * its answers, a computer picked now leaves only Model waiting, which offers no other computer's models. When that
+     * reading fails, Model says so and the other rows stand; the next opening lists the models.
+     */
+    private fun onlyModelWaits(modelKey: String) {
+        val row = By.res("build-menu-row-model")
+        val model = By.res("build-menu-model:$modelKey")
+        val page = By.res("build-menu-back")
+        pickBuildSetting("computer", "computer:mini")
+        openBuildMenu()
+        tap(row)
+        requireVisible(By.res("build-menu-model:reading"), "Model reading the picked computer's models")
+        requireAbsent(model, "Model offers no other computer's models")
+        CardNodes.awaitSettled()
+        picture("swipe-build-models-reading")
+        home("swipe-build-refuse")
+        requireVisible(By.res("build-menu-model:unread"), "Model saying its models could not be read")
+        requireAbsent(model, "A failed reading offers no other computer's models")
+        CardNodes.awaitSettled()
+        picture("swipe-build-models-unread")
+        back()
+        assertTrue("Back closes the menu", waitForGone(page))
+        openBuildMenu()
+        CardNodes.awaitSettled()
+        picture("swipe-build-refused-kept")
+        back()
+        assertTrue("Back closes the menu", waitForGone(row))
         home("swipe-build-release")
+        openBuildMenu()
+        tap(row)
+        requireVisible(model, "the picked computer's models once read")
+        back()
+        assertTrue("Back closes the menu", waitForGone(page))
+        pickBuildSetting("computer", "computer:usual")
     }
 
     /** Opens Critique's model menu, waits for its levels and closes it. */

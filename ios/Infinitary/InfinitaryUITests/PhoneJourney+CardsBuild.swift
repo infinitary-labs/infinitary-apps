@@ -90,6 +90,7 @@ extension PhoneJourney {
         waitForBuildPicks("Starts at 9:30 PM and \(plan.model)")
         pickBuildSetting("priority", "priority:high")
         try await verifyMenusOpenOnTheirRows()
+        try await verifyOnlyModelWaits(for: plan.modelKey)
         waitForBuildPicks("Starts at 9:30 PM, \(plan.model), High priority and Merges on its own")
         XCTAssertEqual(approve.label, words, "A pick must leave the button's words as they are")
         let kept = try await waitForBuildDraft(["model": plan.modelKey, "priority": "high", "merging": "own",
@@ -124,7 +125,39 @@ extension PhoneJourney {
         openBuildMenu(.chevron)
         picture("swipe-build-kept")
         chooseBuildSetting("merging", "merging:own")
+    }
+
+    /// The goal, "open at once on the rows they last had for that card and picked computer": while the computer still holds
+    /// its answers, a computer picked now leaves only Model waiting, which offers no other computer's models. When that
+    /// reading fails, Model says so and the other rows stand; the next opening lists the models.
+    private func verifyOnlyModelWaits(for modelKey: String) async throws {
+        let row = app.buttons["build-menu-row-model"].firstMatch
+        let model = app.buttons["build-menu-model:\(modelKey)"].firstMatch
+        let unread = app.buttons["build-menu-model:unread"].firstMatch
+        pickBuildSetting("computer", "computer:mini")
+        openBuildMenu(.chevron)
+        tapOnPhone(row)
+        let usual = app.buttons["build-menu-model:usual"].firstMatch
+        XCTAssertTrue(waitForPhonePress(usual, timeout: 10), "Model must open while its models are read: \(app.debugDescription)")
+        waitForSteadyTarget(usual)
+        XCTAssertFalse(model.exists, "Model must not offer another computer's models: \(app.debugDescription)")
+        picture("swipe-build-models-reading")
+        _ = try await home("swipe-build-refuse")
+        XCTAssertTrue(unread.waitForPresence(timeout: 10), "Model must say its models could not be read: \(app.debugDescription)")
+        waitForSteadyTarget(unread)
+        XCTAssertFalse(model.exists, "A failed reading must offer no other computer's models: \(app.debugDescription)")
+        picture("swipe-build-models-unread")
+        closeMenu(showing: unread)
+        openBuildMenu(.chevron)
+        picture("swipe-build-refused-kept")
+        closeMenu(showing: row)
         _ = try await home("swipe-build-release")
+        openBuildMenu(.chevron)
+        tapOnPhone(row)
+        XCTAssertTrue(model.waitForPresence(timeout: 10), "The picked computer's models must come in once read: \(app.debugDescription)")
+        waitForSteadyTarget(model)
+        closeMenu(showing: model)
+        pickBuildSetting("computer", "computer:usual")
     }
 
     /// Opens Critique's model menu, waits for its levels and closes it.

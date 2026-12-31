@@ -1200,6 +1200,7 @@ a start time,
 a priority and merging picked,
 and reads both plans' builds on the computer.
 Merging is picked, and Critique's menu opened, while the computer holds back its answers.
+A second computer is then picked, whose models Model waits for, says it could not read and lists at the next opening.
 
 ### The rows a card's menu keeps
 

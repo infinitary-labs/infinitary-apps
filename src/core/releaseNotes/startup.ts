@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Worker } from "node:worker_threads";
 import type { CardPicture } from "@shared/cards";
 import type { FirstRunRecord } from "@shared/firstRun";
 import {
@@ -16,7 +17,7 @@ import {
   renderNote,
   type ShownPicture,
 } from "./briefing";
-import { type Catalog, PACKAGED_PICTURES_DIR, verifyCatalog } from "./catalog";
+import { type Catalog, PACKAGED_PICTURES_DIR, verifyCatalog, verifyCatalogAsync } from "./catalog";
 import { listedEntries, type Selection, selectEntries } from "./select";
 import { starAskDue, withStarAskShown } from "./starAsk";
 
@@ -63,6 +64,197 @@ export function loadCatalog(resourcesDir: string, version: string): CatalogLoad 
   }
 }
 
+/**
+ * Reads and parses `release-notes.json` off the main thread, interning the
+ * ~1M repeated historical `entryIds` across `releases` into transferable
+ * `Uint32Array` buffers so `postMessage` deserialization stays ~1 ms instead
+ * of blocking the main thread for tens of milliseconds.
+ */
+// i18n-exempt: worker script evaluated off-thread by node:worker_threads
+const READ_CATALOG_WORKER = `(() => {
+const { readFileSync } = require("node:fs");
+const { parentPort, workerData } = require("node:worker_threads");
+try {
+  const value = JSON.parse(readFileSync(workerData.file, "utf8"));
+  if (
+    !value ||
+    typeof value !== "object" ||
+    Array.isArray(value) ||
+    value.schema !== 1 ||
+    !value.release ||
+    typeof value.release !== "object" ||
+    Array.isArray(value.release) ||
+    value.release.version !== workerData.version ||
+    typeof value.release.sourceCommit !== "string" ||
+    !Array.isArray(value.entries) ||
+    !Array.isArray(value.releases)
+  ) {
+    parentPort.postMessage({ kind: "unavailable" });
+    return;
+  }
+  let totalIds = 0;
+  for (let i = 0; i < value.releases.length; i += 1) {
+    const release = value.releases[i];
+    if (!release || typeof release !== "object" || Array.isArray(release) || !Array.isArray(release.entryIds)) {
+      parentPort.postMessage({ kind: "unavailable" });
+      return;
+    }
+    totalIds += release.entryIds.length;
+  }
+  const idMap = new Map();
+  const idTable = [];
+  const flat = new Uint32Array(totalIds);
+  const counts = new Uint32Array(value.releases.length);
+  const releases = new Array(value.releases.length);
+  let pos = 0;
+  for (let i = 0; i < value.releases.length; i += 1) {
+    const release = value.releases[i];
+    const ids = release.entryIds;
+    counts[i] = ids.length;
+    for (let j = 0; j < ids.length; j += 1) {
+      const id = ids[j];
+      if (typeof id !== "string") {
+        parentPort.postMessage({ kind: "unavailable" });
+        return;
+      }
+      let idx = idMap.get(id);
+      if (idx === undefined) {
+        idx = idTable.length;
+        idMap.set(id, idx);
+        idTable.push(id);
+      }
+      flat[pos++] = idx;
+    }
+    const { entryIds: _ids, ...rest } = release;
+    releases[i] = rest;
+  }
+  parentPort.postMessage(
+    {
+      kind: "packed",
+      schema: value.schema,
+      release: value.release,
+      entries: value.entries,
+      releases,
+      ...(value.pictures !== undefined ? { pictures: value.pictures } : {}),
+      idTable,
+      flat,
+      counts,
+    },
+    [flat.buffer, counts.buffer],
+  );
+} catch {
+  parentPort.postMessage({ kind: "unavailable" });
+}
+})();`;
+
+type PackedCatalogMessage =
+  | { kind: "unavailable" }
+  | {
+      kind: "packed";
+      schema: unknown;
+      release: { version: string; sourceCommit: string };
+      entries: unknown[];
+      releases: Record<string, unknown>[];
+      pictures?: unknown;
+      idTable: string[];
+      flat: Uint32Array;
+      counts: Uint32Array;
+    };
+
+function readPackedCatalogOffThread(file: string, version: string): Promise<PackedCatalogMessage> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (message: PackedCatalogMessage) => {
+      if (settled) return;
+      settled = true;
+      resolve(message);
+    };
+    let worker: Worker;
+    try {
+      worker = new Worker(READ_CATALOG_WORKER, { eval: true, workerData: { file, version } });
+    } catch {
+      finish({ kind: "unavailable" });
+      return;
+    }
+    worker.once("message", (message: PackedCatalogMessage) => {
+      void worker.terminate();
+      finish(message);
+    });
+    worker.once("error", () => {
+      void worker.terminate();
+      finish({ kind: "unavailable" });
+    });
+    worker.once("exit", () => {
+      finish({ kind: "unavailable" });
+    });
+  });
+}
+
+async function unpackReleases(
+  releases: Record<string, unknown>[],
+  idTable: string[],
+  flat: Uint32Array,
+  counts: Uint32Array,
+  sliceMs = 4,
+): Promise<Record<string, unknown>[]> {
+  let pos = 0;
+  let deadline = performance.now() + sliceMs;
+  for (let i = 0; i < releases.length; i += 1) {
+    const count = counts[i] ?? 0;
+    const entryIds = new Array<string>(count);
+    for (let j = 0; j < count; j += 1) entryIds[j] = idTable[flat[pos++] as number] as string;
+    const release = releases[i];
+    if (release) release.entryIds = entryIds;
+    if ((i + 1) % 16 === 0 && performance.now() >= deadline) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      deadline = performance.now() + sliceMs;
+    }
+  }
+  return releases;
+}
+
+/**
+ * Loads and verifies the catalog in `resourcesDir` off the synchronous startup
+ * path: file reading and `JSON.parse` run in a worker thread, and unpacking
+ * plus `verifyCatalogAsync` yield in short slices on the main thread.
+ */
+export async function loadCatalogAsync(
+  resourcesDir: string,
+  version: string,
+): Promise<CatalogLoad> {
+  const file = join(resourcesDir, "release-notes.json");
+  if (!existsSync(file)) return { kind: "unavailable" };
+  try {
+    const message = await readPackedCatalogOffThread(file, version);
+    if (message.kind !== "packed") return { kind: "unavailable" };
+    const releases = await unpackReleases(
+      message.releases,
+      message.idTable,
+      message.flat,
+      message.counts,
+    );
+    const catalog = {
+      schema: message.schema,
+      release: message.release,
+      entries: message.entries,
+      releases,
+      ...(message.pictures !== undefined ? { pictures: message.pictures } : {}),
+    };
+    if (
+      (await verifyCatalogAsync(catalog, { version, sourceCommit: message.release.sourceCommit }))
+        .length > 0
+    )
+      return { kind: "unavailable" };
+    return {
+      kind: "ok",
+      catalog: catalog as unknown as Catalog,
+      picturesDir: join(resourcesDir, PACKAGED_PICTURES_DIR),
+    };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
+
 export type ReleaseNotesOutcome =
   | LaunchOutcome
   | "delivered"
@@ -74,7 +266,7 @@ export type ReleaseNotesDeps = {
   settings: TrackingStore & { getFirstRun(): FirstRunRecord };
   /** Whether this card is still on the stack. */
   isOpen: (cardId: string) => boolean;
-  catalog: () => CatalogLoad;
+  catalog: () => CatalogLoad | Promise<CatalogLoad>;
   /**
    * `CardService.addRecordedFirstmateNote`, on top of the stack: commits the
    * note, its answer and whatever `record` writes together, then publishes.
@@ -109,9 +301,17 @@ function unrecorded(tracking: ReleaseTrackingRecord): boolean {
   );
 }
 
+type PlannedDecision =
+  | { kind: "record" }
+  | { kind: "unchanged" }
+  | { kind: "first-installation" }
+  | { kind: "history"; tracking: ReleaseTrackingRecord; known: ReleaseIdentity | null }
+  | { kind: "upgrade"; tracking: ReleaseTrackingRecord; known: ReleaseIdentity };
+
 export class ReleaseNotesService {
   private waiting = false;
   private running = false;
+  private inFlight: Promise<ReleaseNotesOutcome> | undefined;
 
   constructor(
     private readonly deps: ReleaseNotesDeps,
@@ -137,36 +337,99 @@ export class ReleaseNotesService {
     }
   }
 
+  /**
+   * Async counterpart to `reconcile` for startup: fast-path outcomes
+   * (`unchanged`, `downgraded`, `firstInstallation`, already delivered) finish
+   * without loading the catalog; only `upgrade` and `history` await `deps.catalog()`.
+   */
+  reconcileAsync(): Promise<ReleaseNotesOutcome> {
+    if (this.inFlight) return this.inFlight;
+    if (this.running) return Promise.resolve("waiting");
+    this.running = true;
+    const run = (async (): Promise<ReleaseNotesOutcome> => {
+      try {
+        return await this.decideAsync();
+      } catch (error) {
+        console.warn("[release-notes] this launch could not be reconciled:", error);
+        return "failed";
+      } finally {
+        this.running = false;
+        this.inFlight = undefined;
+      }
+    })();
+    this.inFlight = run;
+    return run;
+  }
+
   private record(): ReleaseNotesOutcome {
     this.waiting = false;
     return recordLaunch(this.deps.settings, this.identity, this.deps.now).outcome;
   }
 
-  private decide(): ReleaseNotesOutcome {
+  private planDecision(): PlannedDecision {
     const { version } = this.identity;
-    if (!parseSemver(version)) return this.record();
+    if (!parseSemver(version)) return { kind: "record" };
     const tracking = this.deps.settings.getReleaseTracking();
     const baseline = tracking.baseline;
     const known = baseline && parseSemver(baseline.version) ? baseline : null;
-    if (known?.version === version) {
-      this.waiting = false;
-      return "unchanged";
-    }
+    if (known?.version === version) return { kind: "unchanged" };
     // No known version: a first installation records it quietly after its
     // welcome; a legacy profile with no recorded history gets every
     // recorded change; anything else (a fresh profile's corrupt baseline)
     // invents no history.
     if (!known) {
-      if (baseline === null && tracking.profile === "fresh") return this.firstInstallation();
-      return unrecorded(tracking) ? this.history(tracking, null) : this.record();
+      if (baseline === null && tracking.profile === "fresh") return { kind: "first-installation" };
+      return unrecorded(tracking) ? { kind: "history", tracking, known: null } : { kind: "record" };
     }
     // A downgrade records the lower version with no note; a version already
     // delivered is never delivered again, open or closed.
     if ((compareSemver(version, known.version) ?? 0) < 0 || tracking.deliveries[version])
-      return this.record();
+      return { kind: "record" };
     // A baseline seeded silently from a version with no record.
-    if (unrecorded(tracking)) return this.history(tracking, known);
-    return this.upgrade(tracking, known, this.deps.catalog());
+    if (unrecorded(tracking)) return { kind: "history", tracking, known };
+    return { kind: "upgrade", tracking, known };
+  }
+
+  private decide(): ReleaseNotesOutcome {
+    const plan = this.planDecision();
+    switch (plan.kind) {
+      case "record":
+        return this.record();
+      case "unchanged":
+        this.waiting = false;
+        return "unchanged";
+      case "first-installation":
+        return this.firstInstallation();
+      case "history": {
+        const load = this.deps.catalog();
+        if (load instanceof Promise)
+          throw new Error("ReleaseNotesService.reconcile() received an async catalog loader");
+        return this.history(plan.tracking, plan.known, load);
+      }
+      case "upgrade": {
+        const load = this.deps.catalog();
+        if (load instanceof Promise)
+          throw new Error("ReleaseNotesService.reconcile() received an async catalog loader");
+        return this.upgrade(plan.tracking, plan.known, load);
+      }
+    }
+  }
+
+  private async decideAsync(): Promise<ReleaseNotesOutcome> {
+    const plan = this.planDecision();
+    switch (plan.kind) {
+      case "record":
+        return this.record();
+      case "unchanged":
+        this.waiting = false;
+        return "unchanged";
+      case "first-installation":
+        return this.firstInstallation();
+      case "history":
+        return this.history(plan.tracking, plan.known, await this.deps.catalog());
+      case "upgrade":
+        return this.upgrade(plan.tracking, plan.known, await this.deps.catalog());
+    }
   }
 
   private upgrade(
@@ -196,8 +459,8 @@ export class ReleaseNotesService {
   private history(
     tracking: ReleaseTrackingRecord,
     known: ReleaseIdentity | null,
+    load: CatalogLoad,
   ): ReleaseNotesOutcome {
-    const load = this.deps.catalog();
     const selection =
       load.kind === "ok"
         ? selectEntries({

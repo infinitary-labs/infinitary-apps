@@ -1583,7 +1583,7 @@ export async function createServices(
   onCardPlaced = (card) => firstLaunch.cardPlaced(card);
   onCaptainTurnAccepted = () => firstLaunch.captainTurnAccepted();
   eventSeam.attachFirstLaunch((taskId) => firstLaunch.crewmateStarted(taskId));
-  firstLaunch.begin();
+  const firstLaunchReady = firstLaunch.begin();
   const stopAccountIntervals = sweeps.startIntervals();
   const observe = startHomeObserve({
     host,
@@ -1610,6 +1610,7 @@ export async function createServices(
   // window opens, once both have run, and the start's held presentation pass
   // and board push wait from then.
   await recovered;
+  await firstLaunchReady;
   if (!options.paused) {
     await afterDueTimers();
     quota.start();

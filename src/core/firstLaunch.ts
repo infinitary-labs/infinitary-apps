@@ -18,7 +18,7 @@ import type { AccountVault } from "./pi/accountVault";
 import { keepPictureFile } from "./pi/cardImages";
 import type { PiAuthService } from "./pi/piAuth";
 import { releaseNotesView } from "./releaseNotes/shown";
-import { loadCatalog, ReleaseNotesService } from "./releaseNotes/startup";
+import { loadCatalogAsync, ReleaseNotesService } from "./releaseNotes/startup";
 import { bundledSource, recordLaunch } from "./releaseTracking";
 import type { HomeRouting } from "./routing/homeRouting";
 import type { SharingService } from "./sharing/sharingService";
@@ -36,7 +36,7 @@ import type { RepoRegistry } from "./workspace/repoRegistry";
 export type FirstLaunch = {
   firstRun: FirstRunService;
   /** This launch's first look, once the hooks below are wired. */
-  begin: () => void;
+  begin: () => Promise<void>;
   /** Accounts or models moved: the gate looks again, and a note waiting on the welcome. */
   reconcile: () => void;
   /** The stack changed: a note waiting on the welcome looks again. */
@@ -166,7 +166,7 @@ export function startFirstLaunch(options: {
         {
           settings,
           isOpen: (cardId) => supervisor.cards.has(cardId),
-          catalog: () => loadCatalog(notesDir, host.app.version),
+          catalog: () => loadCatalogAsync(notesDir, host.app.version),
           createNote: (note, record) => {
             supervisor.cards.addRecordedFirstmateNote(note, record, { onTop: true });
             // What's new can open it now: the window and the Help menu look again.
@@ -191,9 +191,9 @@ export function startFirstLaunch(options: {
         { version: host.app.version, source: bundledSource(notesDir, host.app.version) },
       )
     : null;
-  const reconcileReleaseNotes = () => {
+  const reconcileReleaseNotes = async (): Promise<void> => {
     if (releaseNotes) {
-      releaseNotes.reconcile();
+      await releaseNotes.reconcileAsync();
       return;
     }
     // A run from source on the person's own data names no release: the
@@ -211,18 +211,18 @@ export function startFirstLaunch(options: {
     begin: () => {
       firstRun.reconcile();
       firstRun.reconcileFirstCrewmateArrival([...supervisor.cards.values()]);
-      reconcileReleaseNotes();
+      return reconcileReleaseNotes();
     },
     reconcile: () => {
       firstRun.reconcile();
-      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcileAsync();
     },
     cardsChanged: () => {
-      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcileAsync();
     },
     captainTurnAccepted: () => {
       firstRun.noteCaptainTurn();
-      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcileAsync();
     },
     crewmateStarted: (taskId) => {
       firstRun.noteCrewmateStarted(taskId);

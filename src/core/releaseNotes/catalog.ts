@@ -407,6 +407,14 @@ export function parseManifest(
   value: unknown,
   where: string,
 ): { manifest: ReleaseManifest | null; problems: string[] } {
+  return parseManifestCore(value, where, true);
+}
+
+function parseManifestCore(
+  value: unknown,
+  where: string,
+  sortEntryIds: boolean,
+): { manifest: ReleaseManifest | null; problems: string[] } {
   const problems: string[] = [];
   if (!isRecord(value)) return { manifest: null, problems: [`${where}: expected an object`] };
   closed(
@@ -460,7 +468,7 @@ export function parseManifest(
       date: value.date as string,
       promotedFrom: value.promotedFrom as string | null,
       ...(picks !== undefined ? { highlights: [...(picks as string[])] } : {}),
-      entryIds: [...(ids as string[])].sort(),
+      entryIds: sortEntryIds ? [...(ids as string[])].sort() : (ids as string[]),
       ...(value.incomplete !== undefined ? { incomplete: value.incomplete as string } : {}),
     },
     problems,
@@ -946,11 +954,13 @@ export function buildCatalog(input: CatalogInput): { catalog: Catalog | null; pr
   };
 }
 
-/** What a packaged catalog must be before it ships: this exact version and source. */
-export function verifyCatalog(
+const VERIFY_ENTRY_SLICE = 128;
+const VERIFY_MANIFEST_SLICE = 16;
+
+function* verifyCatalogSteps(
   value: unknown,
   expected: { version: string; sourceCommit: string },
-): string[] {
+): Generator<void, string[]> {
   const problems: string[] = [];
   if (!isRecord(value) || value.schema !== 1) return ["the catalog is not schema 1"];
   const release = value.release;
@@ -963,11 +973,13 @@ export function verifyCatalog(
     );
   const entries: NoteEntry[] = [];
   if (!Array.isArray(value.entries)) problems.push("the catalog has no entries list");
-  else
-    value.entries.forEach((entry, index) => {
-      const parsed = parseEntry(entry, `entries[${index}]`, problems);
+  else {
+    for (let index = 0; index < value.entries.length; index += 1) {
+      const parsed = parseEntry(value.entries[index], `entries[${index}]`, problems);
       if (parsed) entries.push(parsed);
-    });
+      if ((index + 1) % VERIFY_ENTRY_SLICE === 0) yield;
+    }
+  }
   const ids = new Set<string>();
   for (const entry of entries) {
     if (ids.has(entry.id)) problems.push(`entry "${entry.id}" appears twice`);
@@ -976,16 +988,25 @@ export function verifyCatalog(
   const versions = new Set<string>();
   let target: ReleaseManifest | undefined;
   if (!Array.isArray(value.releases)) problems.push("the catalog has no releases list");
-  else
-    value.releases.forEach((item, index) => {
-      const { manifest, problems: found } = parseManifest(item, `releases[${index}]`);
+  else {
+    for (let index = 0; index < value.releases.length; index += 1) {
+      // Verification never relies on manifest.entryIds order; skipping the per-release
+      // sort avoids cloning and sorting ~1M historical ids on every startup check.
+      const { manifest, problems: found } = parseManifestCore(
+        value.releases[index],
+        `releases[${index}]`,
+        false,
+      );
       problems.push(...found);
-      if (!manifest) return;
-      if (versions.has(manifest.version))
-        problems.push(`release ${manifest.version} appears twice`);
-      versions.add(manifest.version);
-      if (manifest.version === expected.version) target = manifest;
-    });
+      if (manifest) {
+        if (versions.has(manifest.version))
+          problems.push(`release ${manifest.version} appears twice`);
+        versions.add(manifest.version);
+        if (manifest.version === expected.version) target = manifest;
+      }
+      if ((index + 1) % VERIFY_MANIFEST_SLICE === 0) yield;
+    }
+  }
   if (!target) problems.push(`the catalog has no manifest for ${expected.version}`);
   else {
     if (target.sourceCommit !== expected.sourceCommit)
@@ -998,6 +1019,38 @@ export function verifyCatalog(
   }
   problems.push(...catalogPictureProblems(value.pictures, entries));
   return problems;
+}
+
+/** What a packaged catalog must be before it ships: this exact version and source. */
+export function verifyCatalog(
+  value: unknown,
+  expected: { version: string; sourceCommit: string },
+): string[] {
+  const steps = verifyCatalogSteps(value, expected);
+  let next = steps.next();
+  while (!next.done) next = steps.next();
+  return next.value;
+}
+
+/**
+ * Same check as `verifyCatalog`, yielding to the event loop between short slices
+ * so verifying a large packaged catalog never freezes the main thread.
+ */
+export async function verifyCatalogAsync(
+  value: unknown,
+  expected: { version: string; sourceCommit: string },
+  sliceMs = 4,
+): Promise<string[]> {
+  const steps = verifyCatalogSteps(value, expected);
+  let deadline = performance.now() + sliceMs;
+  while (true) {
+    const next = steps.next();
+    if (next.done) return next.value;
+    if (performance.now() >= deadline) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      deadline = performance.now() + sliceMs;
+    }
+  }
 }
 
 function catalogPictureProblems(value: unknown, entries: NoteEntry[]): string[] {

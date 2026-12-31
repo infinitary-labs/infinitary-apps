@@ -130,4 +130,34 @@ describe("the bundled source", () => {
     expect(bundledSource(scratchDir("infinitary-bundled-none-"), "0.1.28")).toBeNull();
     expect(bundledSource(resources("not an object"), "0.1.28")).toBeNull();
   });
+
+  // INA-6: bundledSource must read launch version/sourceCommit from a bounded head
+  // without reading or parsing the full multi-megabyte release-notes.json catalog.
+  it("reads the release header from a bounded prefix of a large catalog without parsing its body", () => {
+    const dir = scratchDir("infinitary-bundled-large-");
+    mkdirSync(dir, { recursive: true });
+    const header = JSON.stringify({
+      schema: 1,
+      release: { version: "0.8.24-alpha.306", sourceCommit: SOURCE },
+    }).slice(0, -1);
+    // Append >8 KB of deliberately non-JSON tail so a full JSON.parse would throw.
+    const body = `${header},"entries":[${"x".repeat(8192)}`;
+    writeFileSync(join(dir, "release-notes.json"), body);
+    expect(bundledSource(dir, "0.8.24-alpha.306")).toBe(SOURCE);
+    expect(bundledSource(dir, "0.8.24-alpha.307")).toBeNull();
+  });
+
+  it("handles escaped strings before release and reordered keys in small catalogs", () => {
+    const reordered = resources({
+      entries: [{ title: 'quoted "release": {}' }],
+      release: { version: "0.1.28-alpha.3", sourceCommit: SOURCE },
+    });
+    expect(bundledSource(reordered, "0.1.28-alpha.3")).toBe(SOURCE);
+
+    const largeWithPrefix = scratchDir("infinitary-bundled-prefix-");
+    mkdirSync(largeWithPrefix, { recursive: true });
+    const prefix = `{"schema":1,"note":"has \\"release\\": {\\"version\\":\\"fake\\"}","release":{"version":"0.8.24-alpha.306","sourceCommit":"${SOURCE}"},"entries":[${"x".repeat(8192)}`;
+    writeFileSync(join(largeWithPrefix, "release-notes.json"), prefix);
+    expect(bundledSource(largeWithPrefix, "0.8.24-alpha.306")).toBe(SOURCE);
+  });
 });

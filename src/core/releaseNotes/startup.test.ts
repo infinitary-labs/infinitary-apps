@@ -9,7 +9,7 @@ import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { TaskService } from "../tasks/taskService";
-import { type CatalogLoad, loadCatalog, ReleaseNotesService } from "./startup";
+import { type CatalogLoad, loadCatalog, loadCatalogAsync, ReleaseNotesService } from "./startup";
 import { catalogFor, ENTRIES, RELEASES } from "./testCatalog";
 
 /**
@@ -592,5 +592,83 @@ describe("the bundled catalog", () => {
     expect(loadCatalog(write({ ...torn, entries: torn.entries.slice(1) }), "0.1.27").kind).toBe(
       "unavailable",
     );
+  });
+
+  // INA-6: full catalog loading and verification run off the synchronous startup path
+  // with the same validation rules as loadCatalog.
+  it("loads and verifies a consistent catalog off-thread, rejecting mismatches and torn data", async () => {
+    const dir = write(catalogFor("0.1.27"));
+    const loaded = await loadCatalogAsync(dir, "0.1.27");
+    expect(loaded.kind).toBe("ok");
+    if (loaded.kind === "ok") {
+      expect(loaded.catalog.release.version).toBe("0.1.27");
+      expect(loaded.catalog.entries.length).toBeGreaterThan(0);
+      expect(loaded.catalog.releases.length).toBeGreaterThan(0);
+    }
+    expect((await loadCatalogAsync(dir, "0.1.28-alpha.10")).kind).toBe("unavailable");
+    expect(
+      (await loadCatalogAsync(scratchDir("infinitary-release-notes-none-async-"), "0.1.27")).kind,
+    ).toBe("unavailable");
+    expect(
+      (
+        await loadCatalogAsync(
+          write({ schema: 1, unavailable: "A development build carries no release catalog." }),
+          "0.1.27",
+        )
+      ).kind,
+    ).toBe("unavailable");
+    expect((await loadCatalogAsync(write("{ not json"), "0.1.27")).kind).toBe("unavailable");
+    const torn = catalogFor("0.1.27");
+    expect(
+      (await loadCatalogAsync(write({ ...torn, entries: torn.entries.slice(1) }), "0.1.27")).kind,
+    ).toBe("unavailable");
+    expect(
+      (
+        await loadCatalogAsync(
+          write({
+            ...torn,
+            releases: torn.releases.map((r, i) => (i === 0 ? { ...r, entryIds: [123] } : r)),
+          }),
+          "0.1.27",
+        )
+      ).kind,
+    ).toBe("unavailable");
+  });
+
+  it("reconcileAsync skips catalog loading on unchanged launches and delivers once on upgrades", async () => {
+    const f = setup();
+    f.seed("0.1.25");
+    let catalogCalls = 0;
+    const asyncService = (version: string) =>
+      new ReleaseNotesService(
+        {
+          settings: f.settings,
+          isOpen: (id) => f.cards().has(id),
+          catalog: async () => {
+            catalogCalls += 1;
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            return { kind: "ok", catalog: catalogFor(version), picturesDir: f.picturesDir };
+          },
+          createNote: (note, record) => {
+            f.cards().addRecordedFirstmateNote(note, record, { onTop: true });
+          },
+          keepPicture: (file) => keepPictureFile(file, { dir: f.keptDir, taskId: "release-notes" }),
+          githubSignedIn: () => false,
+          now: f.now,
+        },
+        { version, source: null },
+      );
+
+    expect(await asyncService("0.1.25").reconcileAsync()).toBe("unchanged");
+    expect(catalogCalls).toBe(0);
+
+    const upgrade = asyncService("0.1.27");
+    const [first, second] = await Promise.all([upgrade.reconcileAsync(), upgrade.reconcileAsync()]);
+    expect(first).toBe("delivered");
+    expect(second).toBe("delivered");
+    expect(catalogCalls).toBe(1);
+    expect(f.releaseNotes()).toHaveLength(1);
+    expect(f.tracking().baseline?.version).toBe("0.1.27");
+    expect(f.tracking().deliveries["0.1.27"]?.coverage).toBe("complete");
   });
 });

@@ -151,7 +151,8 @@ export async function startGitHttpHost(
         ...cleanGitEnv(),
         GIT_PROJECT_ROOT: root,
         GIT_HTTP_EXPORT_ALL: "1",
-        PATH_INFO: url.pathname,
+        // CGI hands the script the path decoded, as git's own server does.
+        PATH_INFO: decodeURIComponent(url.pathname),
         QUERY_STRING: url.search.slice(1),
         REQUEST_METHOD: req.method ?? "GET",
         CONTENT_TYPE: req.headers["content-type"] ?? "",

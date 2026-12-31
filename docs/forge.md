@@ -850,7 +850,7 @@ read once per spawn from the project list,
 the clones under way and a computer's working copies,
 and never with userinfo other than the organization's name),
 since git matches letters as they are and an organization may be written with capitals.
-A project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
+On any other host a project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
 For an Azure DevOps host the endpoint also accepts the characters its names allow,
 plain or escaped (`Produção` as its UTF-8 escapes,
 `App (old)` with its parentheses),

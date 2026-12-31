@@ -35,7 +35,7 @@ describe("the endpoint's paths for Azure DevOps", () => {
     ).toBe(undefined);
   });
 
-  it("reads an accented name and a name with parentheses, and refuses an escaped separator or dot", () => {
+  it("reads an accented name and a name with parentheses, and refuses an escaped separator, dot, percent or control byte", () => {
     const refs = (path: string) =>
       routeOf("GET", `${path}/info/refs`, "?service=git-upload-pack", true);
     expect(refs("Produ%C3%A7%C3%A3o/_git/App%20(old)")).toEqual({
@@ -44,6 +44,9 @@ describe("the endpoint's paths for Azure DevOps", () => {
       service: "git-upload-pack",
     });
     expect(refs("Platform/_git/App (old)")).toBeUndefined();
+    for (const bad of ["%2F", "%2f", "%5C", "%2E", "%25", "%00", "%1F", "%7F"]) {
+      expect(refs(`Platform${bad}x/_git/api`), bad).toBeUndefined();
+    }
   });
 
   it("serves the host for a name's own characters and refuses an escape that names another path before the host sees it", async () => {

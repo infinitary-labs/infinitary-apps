@@ -18,6 +18,7 @@ import {
   seedAzureSignIn,
   startAzureStub,
 } from "./azureReposStub";
+import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -25,10 +26,17 @@ import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { reportLine, taskKey } from "./rails";
 import {
+  AZURE_CARD_BUTTON,
+  AZURE_CARD_MARKER,
+  AZURE_CARD_TITLE,
+  azureSignInCard,
+} from "./scenarios/azureSignInCard";
+import {
   CREW_GIT_ROUTE_MARKER,
   CREW_GIT_ROUTE_REPORT,
   crewGitRoute,
 } from "./scenarios/crewGitRoute";
+import { shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -133,68 +141,127 @@ test("signs in to an Azure DevOps organization with a personal access token", as
   }
 });
 
-test("a crewmate's git reaches an Azure Repos address only through the app, which sends the organization's key", async () => {
-  test.setTimeout(120_000);
-  const root = scratchDir("infinitary-azure-git-host-");
-  const bare = join(root, "Platform", "_git", "api");
-  const seed = join(root, "seed");
-  mkdirSync(join(root, "Platform", "_git"), { recursive: true });
-  execFileSync("git", ["init", "-q", "--initial-branch=main", seed], { env: cleanGitEnv() });
-  git(
-    seed,
-    "-c",
-    "user.name=Seed",
-    "-c",
-    "user.email=seed@localhost",
-    "commit",
-    "-q",
-    "--allow-empty",
-    "-m",
-    "seed",
-  );
-  execFileSync("git", ["clone", "-q", "--bare", seed, bare], { env: cleanGitEnv() });
-  const mainBefore = git(bare, "rev-parse", "main");
-  host = await startGitHttpHost((authorization) => {
-    const decoded = Buffer.from((authorization ?? "").replace(/^Basic /, ""), "base64").toString();
-    return decoded.endsWith(`:${AZURE_KEY}`);
-  });
-  host.setRoot(root);
+test("a card's sign-in for an organization with no sign-in on file opens Azure DevOps's key form", async () => {
   stub = await startAzureStub();
-  const userDataDir = scratchDir("infinitary-azure-git-");
-  seedAzureSignIn(userDataDir);
-  const out = join(scratchDir("infinitary-azure-git-out-"), "readings.txt");
-  const app = await launchApp({
+  const launched = await launchApp({
+    homeDir: scratchDir("fm-azure-home-"),
+    userDataDir: scratchDir("fm-azure-data-"),
     withMockProvider: true,
-    scenarios: [crewGitRoute(out, "https://contoso@dev.azure.com/contoso/Platform/_git/api")],
-    userDataDir,
-    env: { ...stub.env, INFINITARY_GIT_UPSTREAM_URL: host.origin },
+    scenarios: [azureSignInCard],
+    env: stub.env,
   });
+  const evidence = process.env.INFINITARY_AZURE_PICTURES;
   try {
-    const input = promptInput(app.page);
-    await expect(input).toBeEnabled({ timeout: 30_000 });
-    await input.fill(`${SPAWN_PROMPT_MARKER} ${CREW_GIT_ROUTE_MARKER}`);
-    await input.press("Enter");
-    const key = await taskKey(app.page, CREW_GIT_ROUTE_MARKER);
-    await expect(reportLine(app.page, key).filter({ hasText: CREW_GIT_ROUTE_REPORT })).toBeVisible({
-      timeout: 60_000,
-    });
+    const { page } = launched;
+    await resizeWindow(launched.app, page, { width: 1280, height: 800 });
+    await askFirstmate(page, AZURE_CARD_MARKER);
+    const card = shownCard(page, AZURE_CARD_TITLE);
+    await expect(card).toBeVisible({ timeout: 60_000 });
+    await page.getByRole("button", { name: AZURE_CARD_BUTTON, exact: true }).click();
+    const form = page.locator("[data-integrations] [data-forge-key-form]");
+    await expect(form.locator("[data-forge-key-scopes]")).toHaveText(
+      forgeKeyScopesText("azure", AZURE_HOST) ?? "",
+    );
+    // The form reads the organization as the card does, not as the sign-in's own name.
+    await expect(form.getByLabel(FORGE_SECTION_WORDS.address)).toHaveValue("dev.azure.com/contoso");
+    if (evidence) await regionShot(form, join(evidence, "card-key-form.png"));
+    await form.getByLabel(FORGE_SECTION_WORDS.key).fill(AZURE_KEY);
+    await pressKey(form.getByLabel(FORGE_SECTION_WORDS.key), "Enter");
+    await expect(form).toHaveCount(0);
+    await expect
+      .poll(() => page.evaluate(() => window.infinitary.forges.list()))
+      .toMatchObject({ signIns: [{ host: AZURE_HOST, login: AZURE_LOGIN, state: "ok" }] });
   } finally {
-    await app.close();
+    await launched.close();
   }
-  const readings = readFileSync(out, "utf8");
-  expect(readings).not.toContain(AZURE_KEY);
-  const routed = /== routed\n(.*)\n/.exec(readings)?.[1];
-  expect(routed).toMatch(
-    /^http:\/\/127\.0\.0\.1:\d+\/forge\/contoso\.visualstudio\.com\/Platform\/_git\/api$/,
-  );
-  expect(readings).toContain(`${mainBefore}\trefs/heads/main`);
-  expect(readings).toContain("* [new branch]      HEAD -> inf/journey-push");
-  expect(git(bare, "rev-parse", "main")).toBe(mainBefore);
-  expect(git(bare, "rev-parse", "--verify", "refs/heads/inf/journey-push")).toMatch(
-    /^[0-9a-f]{40}$/,
-  );
-  // The organization's host answered every request it did not refuse with the app's key.
-  const answered = host.seen.filter((exchange) => exchange.status !== 401);
-  expect(answered.length).toBeGreaterThan(0);
-  expect(answered.every((exchange) => exchange.url.startsWith("/Platform/_git/api/"))).toBe(true);
 });
+
+for (const [project, repo] of [
+  ["Platform", "api"],
+  ["Produção", "App (old)"],
+] as const) {
+  // A project or repository named with an accent or parentheses reaches the organization the same way
+  // (a maintainer's review of the pull request, item 3).
+  test(`a crewmate's git reaches an Azure Repos address only through the app, which sends the organization's key: ${project}/${repo}`, async () => {
+    test.setTimeout(120_000);
+    const root = scratchDir("infinitary-azure-git-host-");
+    const bare = join(root, project, "_git", repo);
+    const seed = join(root, "seed");
+    mkdirSync(join(root, project, "_git"), { recursive: true });
+    execFileSync("git", ["init", "-q", "--initial-branch=main", seed], { env: cleanGitEnv() });
+    git(
+      seed,
+      "-c",
+      "user.name=Seed",
+      "-c",
+      "user.email=seed@localhost",
+      "commit",
+      "-q",
+      "--allow-empty",
+      "-m",
+      "seed",
+    );
+    execFileSync("git", ["clone", "-q", "--bare", seed, bare], { env: cleanGitEnv() });
+    const mainBefore = git(bare, "rev-parse", "main");
+    host = await startGitHttpHost((authorization) => {
+      const decoded = Buffer.from(
+        (authorization ?? "").replace(/^Basic /, ""),
+        "base64",
+      ).toString();
+      return decoded.endsWith(`:${AZURE_KEY}`);
+    });
+    host.setRoot(root);
+    stub = await startAzureStub();
+    const userDataDir = scratchDir("infinitary-azure-git-");
+    seedAzureSignIn(userDataDir);
+    const out = join(scratchDir("infinitary-azure-git-out-"), "readings.txt");
+    const app = await launchApp({
+      withMockProvider: true,
+      scenarios: [
+        crewGitRoute(
+          out,
+          `https://contoso@dev.azure.com/contoso/${encodeURIComponent(project)}/_git/${encodeURIComponent(repo)}`,
+        ),
+      ],
+      userDataDir,
+      env: { ...stub.env, INFINITARY_GIT_UPSTREAM_URL: host.origin },
+    });
+    try {
+      const input = promptInput(app.page);
+      await expect(input).toBeEnabled({ timeout: 30_000 });
+      await input.fill(`${SPAWN_PROMPT_MARKER} ${CREW_GIT_ROUTE_MARKER}`);
+      await input.press("Enter");
+      const key = await taskKey(app.page, CREW_GIT_ROUTE_MARKER);
+      await expect(
+        reportLine(app.page, key).filter({ hasText: CREW_GIT_ROUTE_REPORT }),
+      ).toBeVisible({
+        timeout: 60_000,
+      });
+    } finally {
+      await app.close();
+    }
+    const readings = readFileSync(out, "utf8");
+    expect(readings).not.toContain(AZURE_KEY);
+    const routed = /== routed\n(.*)\n/.exec(readings)?.[1];
+    expect(routed).toMatch(
+      /^http:\/\/127\.0\.0\.1:\d+\/forge\/contoso\.visualstudio\.com\/[^/]+\/_git\/[^/]+$/,
+    );
+    expect(decodeURIComponent(routed ?? "")).toMatch(
+      new RegExp(`/${project}/_git/${repo.replace(/[()]/g, "\\$&")}$`),
+    );
+    expect(readings).toContain(`${mainBefore}\trefs/heads/main`);
+    expect(readings).toContain("* [new branch]      HEAD -> inf/journey-push");
+    expect(git(bare, "rev-parse", "main")).toBe(mainBefore);
+    expect(git(bare, "rev-parse", "--verify", "refs/heads/inf/journey-push")).toMatch(
+      /^[0-9a-f]{40}$/,
+    );
+    // The organization's host answered every request it did not refuse with the app's key.
+    const answered = host.seen.filter((exchange) => exchange.status !== 401);
+    expect(answered.length).toBeGreaterThan(0);
+    expect(
+      answered.every((exchange) =>
+        decodeURIComponent(exchange.url).startsWith(`/${project}/_git/${repo}/`),
+      ),
+    ).toBe(true);
+  });
+}

@@ -1,3 +1,4 @@
+import { azurePlace } from "@shared/azureRepos";
 import { hereAs } from "@shared/deviceNames";
 import { hostOfAddress, kindByName } from "@shared/forge";
 import { hostOfSignInKey } from "@shared/forgeAccounts";
@@ -372,7 +373,9 @@ export function KeyAside({
     cli: (host: string) => Promise<ForgeCliSignInResult>;
   };
 }) {
-  const [address, setAddress] = useState(form.host);
+  // An organization is read and typed as dev.azure.com/<org>, never as the sign-in's own name.
+  const named = form.server.kind === "azure" ? azurePlace(form.host) : form.host;
+  const [address, setAddress] = useState(named);
   const [key, setKey] = useState("");
   const [checking, setChecking] = useState(false);
   const [problem, setProblem] = useState("");
@@ -406,7 +409,7 @@ export function KeyAside({
     <form
       className="fm-connect-aside fm-forges-aside"
       data-forge-key-form={form.host || form.server.kind}
-      aria-label={m.settingsForgeSignInTo({ host: form.host || form.server.name })}
+      aria-label={m.settingsForgeSignInTo({ host: named || form.server.name })}
       onSubmit={(event) => void submit(event)}
     >
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>

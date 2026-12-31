@@ -30,7 +30,6 @@ vi.mock("node:os", async (original) => {
   });
   return { ...os, networkInterfaces, default: { ...os, networkInterfaces } };
 });
-// Every test computer can listen on ::1, so it plays the network address that stays open.
 vi.mock("./addresses", async (original) => {
   const addresses = await original<typeof import("./addresses")>();
   return {
@@ -108,9 +107,7 @@ it("listens on loopback beside an address it cannot listen on, and again once a 
   }
 });
 
-// The maintainer's review of the fix for issue 1357: a try leaves connected
-// devices alone, those handed over from built-in Tailscale too, and only an
-// address that closes takes its devices with it.
+// Issue 1357.
 it("keeps every device through the tries of a busy loopback, and cuts one whose address closes", async () => {
   shown.secondLoopback = true;
   let tries = 0;

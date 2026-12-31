@@ -17,7 +17,9 @@ import type { PairedDevices } from "./connectionTypes";
 // A window that came in at the browser door loses its connection only when one
 // of these listeners closes or remote access is refused, never to a try alone.
 // Bounded check: every order of three events from each start below, with and
-// without the local door. Only the system's own bind is stood in.
+// without the local door. The bind, pairing, the policy and the timers are stood
+// in. A window is a bare socket that sends no hello and ends on a close frame,
+// so this checks which connections are closed, not a live browser session.
 const LOOPBACK = "127.0.0.1";
 const WIFI = "192.168.1.20";
 const PORT = 47_623;
@@ -190,7 +192,6 @@ function home(busy: readonly string[], localDoor?: string) {
   return { connection, problems, happens, on: () => paired && allowed, flips: () => flips };
 }
 
-/** A paired browser's window handed over by the browser door, or null where the connection takes none. */
 function browserWindow(connection: ReturnType<typeof startConnection>) {
   const socket: Duplex = new Duplex({
     read() {},

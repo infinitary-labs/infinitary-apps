@@ -1388,8 +1388,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         };
         show();
         started.chosen = want.key;
-        // Once a listener closed, a device that came in on an address still listened
-        // on stays; one listened for elsewhere comes back where it is listened for now.
         if (held.size < had)
           for (const client of clients)
             if (!client.local && !cameThrough(client.wire.localAddress, change.keep))

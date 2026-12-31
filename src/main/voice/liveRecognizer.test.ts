@@ -191,6 +191,13 @@ describe("the live model's requests", () => {
     expect(load).toHaveBeenCalledOnce();
   });
 
+  it("loads the model again for the next recording when a load failed", async () => {
+    const load = vi.fn(async () => counting).mockRejectedValueOnce(new Error("out of memory"));
+    const listen = createListenHandler(load);
+    expect(await listen(request(1, 1600, 0))).toMatchObject({ type: "error" });
+    expect(await listen(request(2, 1600, 0))).toEqual(heard(2, "1600"));
+  });
+
   it("says a stream is lost rather than pass off its end as the whole of it", async () => {
     const listen = createListenHandler(async () => counting);
     // This process started again in the middle of a recording.

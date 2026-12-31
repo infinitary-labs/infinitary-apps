@@ -68,17 +68,17 @@ export type LiveRecognizer = () => LiveStream;
 export function createListenHandler(
   load: () => Promise<LiveRecognizer>,
 ): (request: ListenRequest) => Promise<RecognizerResponse> {
-  let model: Promise<LiveRecognizer> | null = null;
+  let model: LiveRecognizer | null = null;
   let stream: LiveStream | null = null;
   let heard = 0;
   let queue: Promise<unknown> = Promise.resolve();
 
   const listen = async ({ id, audio, from, last }: ListenRequest): Promise<RecognizerResponse> => {
     try {
-      model ??= load();
-      const open = await model;
+      // Kept only once it has loaded, so a failed load is tried again.
+      model ??= await load();
       if (from === 0) {
-        stream = open();
+        stream = model();
         heard = 0;
       }
       if (!stream || from !== heard) return { id, type: "heard", words: { none: "lost" } };

@@ -37,7 +37,6 @@ afterEach(() => {
 describe('the voice model\'s download (docs/composer.md, "Voice")', () => {
   let ensureModel: ReturnType<typeof vi.fn>;
   let finishDownload: { resolve: () => void; reject: (error: Error) => void };
-  /** What is on disk when the window asks. */
   const status = vi.fn(async () => ({ modelReady: false }));
 
   beforeEach(() => {

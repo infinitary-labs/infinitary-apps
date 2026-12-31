@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "concurrent-task-detail-freezes",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Opening several large task records at once no longer stalls the app",
+      "body": "When several large task records load at the same time, they now share one short work slice per turn and avoid unnecessary copies and duplicate card decoding, keeping the window responsive.",
+      "noPicture": "Fixes background main-thread pauses without changing how any screen looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

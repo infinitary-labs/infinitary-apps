@@ -423,7 +423,12 @@ A request the desktop app's own program answers is answered in the page (`answer
 What the first mate's computer takes from a window, such as notes on a card or files with a choice, the page reads from the welcome by the same function a computer that controls it does (`homeTakes`,
 `src/shared/homeTakes.ts`),
 so a browser offers it too.
-It leaves out what only the desktop program can carry out: resetting Infinitary, an administrator step, moving the first mate to another computer, dictation from a panel, and opening a panel's task files.
+It leaves out what only the desktop program can carry out:
+resetting Infinitary,
+an administrator step,
+moving the first mate to another computer,
+dictation from a panel,
+and opening a panel's task files.
 Each field it never says is named with its reason (`BROWSER_NEVER_SAYS`,
 `src/web/thisMac.ts`),
 and `src/web/thisMac.test.ts` fails when a computer's window has one the page neither says nor names.

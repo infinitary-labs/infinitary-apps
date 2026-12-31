@@ -159,9 +159,24 @@ best first,
 each with where the words matched (`match`),
 so a panel's Find reaches done and dropped work the board no longer lists,
 and the panel may open and point at what it found.
-`tasks.attachments` offers at most 50 recent files explicitly offered to the captain on task cards, newest first, with an opaque id, label, source task, offered time, availability and viewability; it never sends paths, digests or file bytes to the panel.
-Viewability is `viewable` for a recorded viewer kind within its size limit, `unsupported` for a recorded non-viewable kind or a PDF over 256 MiB, and `unknown` for an older file without a recorded kind; the viewer checks the actual bytes again.
-A panel that declares this read opens one with `attachments.open(id)` on the captain's click or key; the host rechecks the offered revision and kept copy, stages the entire file privately, verifies its size and digest, and shows a viewable copy in the app's viewer.
+`tasks.attachments` offers at most 50 recent files explicitly offered to the captain on task cards,
+newest first,
+with an opaque id,
+label,
+source task,
+offered time,
+availability and viewability;
+it never sends paths,
+digests or file bytes to the panel.
+Viewability is `viewable` for a recorded viewer kind within its size limit,
+`unsupported` for a recorded non-viewable kind or a PDF over 256 MiB,
+and `unknown` for an older file without a recorded kind;
+the viewer checks the actual bytes again.
+A panel that declares this read opens one with `attachments.open(id)` on the captain's click or key;
+the host rechecks the offered revision and kept copy,
+stages the entire file privately,
+verifies its size and digest,
+and shows a viewable copy in the app's viewer.
 An unavailable attachment cannot open, and unknown availability means its work computer is reachable but its kept copy has not yet been read.
 A file the viewer cannot draw opens a Save-only view with its name and size; Save copies it into Downloads with the usual quarantine mark where the platform supports it and never runs it.
 On iPhone, iPad and Android, panels can read the feed but cannot open its attachments yet; the captain chose a separate phone follow-up.

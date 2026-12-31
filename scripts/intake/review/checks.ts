@@ -73,6 +73,7 @@ const CHECK_TIMEOUT_MS = 6 * 60_000;
 const PACKAGES = /(^|\/)(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.pnpmfile\.[cm]?js)$/;
 /** The typecheck's own settings say where it writes compiled code, so a change to one could have it write a stranger's into the packages. */
 const TYPE_SETTINGS = /(^|\/)tsconfig[^/]*\.json$/;
+const OXC_SETTINGS = new Set([".oxlintrc.json", ".oxfmtrc.json", "tests/lint/project-rules.mjs"]);
 
 /** The start and end of what a check printed, without colors or the runner's own folder. */
 export function trimmed(said: string, folders: readonly string[]): string {
@@ -91,7 +92,9 @@ export function checksOf(check: string, { main, files }: { main: string; files: 
   );
   return [
     ...lints,
-    { name: "biome", command: ["node_modules/.bin/biome", "check", "--diagnostic-level=error", "--colors=off", "--no-errors-on-unmatched", "--files-ignore-unknown=true", "--", ...files] },
+    ...(/\bnode scripts\/oxc\.ts check\b/.test(check)
+      ? [{ name: "oxc", command: ["node", "scripts/oxc.ts", "review", ...files] }]
+      : []),
     { name: "size-headroom", command: ["node", "scripts/file-sizes.ts", "--headroom", "--base", main] },
     { name: "release-notes", command: ["node", "scripts/release-notes.ts", "change", "--base", main], needsCommits: true },
     { name: "typecheck", command: ["node", "scripts/typecheck.ts", "--noEmit"] },
@@ -182,6 +185,14 @@ async function checkIn(home: string, { tree: folder, head }: { tree: string; hea
   await lay(commit);
   const judge = async (each: Check): Promise<void> => {
     const { name } = each;
+    if (name === "oxc") {
+      // A native lint config can select executable plugins before Node's load guard sees them.
+      const settings = paths.filter((path) => OXC_SETTINGS.has(path));
+      if (settings.length > 0) {
+        found.notRun.push({ check: name, why: `the change edits ${settings.join(", ")}, and lint only uses main's settings and rules` });
+        return;
+      }
+    }
     if (name === "typecheck" && packages.length > 0) {
       found.notRun.push({ check: name, why: `the change edits ${packages.join(", ")}, and only main's packages are installed` });
       return;

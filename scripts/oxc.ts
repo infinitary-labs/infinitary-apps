@@ -119,6 +119,7 @@ async function run(
   files: string[],
   env: NodeJS.ProcessEnv,
   wholeTree: boolean,
+  review = false,
 ): Promise<number> {
   if (!["check", "fix", "lint", "format"].includes(mode))
     throw new Error(`Unknown Oxc mode: ${mode}`);
@@ -147,6 +148,10 @@ async function run(
           "--threads",
           String(Math.min(jobCores(), 4)),
           "--disable-nested-config",
+          "--config",
+          `.${tool}rc.json`,
+          // An outside change's ignore files cannot remove the paths main chose to check.
+          ...(review ? ["--no-ignore=vcs,cli"] : []),
           ...options,
           "--",
           ...paths,
@@ -166,17 +171,23 @@ async function run(
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [mode, ...paths] = process.argv.slice(2);
   if (!mode) throw new Error("An Oxc mode is required");
-  const runner = await openModuleRunner();
-  try {
-    const host = await runner.import<{ hostEnv: typeof hostEnv }>("/src/core/hostEnv.ts");
-    const env = host.hostEnv();
-    process.exitCode = await run(
-      mode,
-      paths.length ? paths : allFiles(env),
-      env,
-      paths.length === 0,
-    );
-  } finally {
-    await runner.close();
+  if (mode === "review") {
+    if (!process.env.INTAKE_LOAD_GUARD) throw new Error("An outside review must guard code loads");
+    // The review runner supplies an isolated environment and refuses to load Vite.
+    process.exitCode = paths.length ? await run("check", paths, process.env, false, true) : 0;
+  } else {
+    const runner = await openModuleRunner();
+    try {
+      const host = await runner.import<{ hostEnv: typeof hostEnv }>("/src/core/hostEnv.ts");
+      const env = host.hostEnv();
+      process.exitCode = await run(
+        mode,
+        paths.length ? paths : allFiles(env),
+        env,
+        paths.length === 0,
+      );
+    } finally {
+      await runner.close();
+    }
   }
 }

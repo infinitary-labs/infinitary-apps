@@ -674,7 +674,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   On macOS a folder's watch is FSEvents, which held or dropped a new file's event while other unit rounds churned the disk, so `remoteLoginUpdate.test.ts` ran out its budget with the mark already there (INF-2578); `churnDisk` (`tests/helpers/diskChurn.ts`) makes that churn in the test that owns the wait.
   A process that waits for the test, such as a stand-in tool command, does the same the other way round: it watches a mark the test made empty, reads it once its watch is in place, and ends once the test appends to it (`processResources.integration.test.ts`, `placedClaudeCost.integration.test.ts`).
   The main thread's own processor time is work, not a wall-clock window: a busy host stretches a stall's wall time but not the work the main thread did in it, so the freeze journey (`tests/e2e/main-thread-freeze.spec.ts`) grades its 250 ms line wherever it runs (`docs/freeze-recorder.md`, "Before a change merges").
-  A budgeted duration goes through `tests/e2e/perf.ts` (`measured`, or `graded` for a bar with a 95th percentile and a maximum, tests tagged `@perf`): printed and annotated every run, graded only by `verify.yml`'s on-demand `perf` input on a quiet host, the same run that holds vitest's tests to their budgets (`docs/test-cohorts.md`, "Budgets"); the Biome plugin `tests/lint/e2e-no-ms-budgets.grit` refuses `toBeLessThan(X_MS)` anywhere else in `tests/e2e`.
+  A budgeted duration goes through `tests/e2e/perf.ts` (`measured`,
+  or `graded` for a bar with a 95th percentile and a maximum,
+  tests tagged `@perf`):
+  printed and annotated every run,
+  graded only by `verify.yml`'s on-demand `perf` input on a quiet host,
+  the same run that holds vitest's tests to their budgets (`docs/test-cohorts.md`,
+  "Budgets");
+  the oxlint rule `project/e2e-no-ms-budgets` refuses `toBeLessThan(X_MS)` anywhere else in `tests/e2e`.
 - Test temp directories: a test makes one only through `scratchDir(prefix)` (`tests/helpers/scratchDirs.ts`), removed after the vitest file or as the Playwright worker exits - never at module scope or in a Playwright `describe` body, which run in the runner (refused there).
   Both runners point TMPDIR at one private per-run root (`tests/helpers/runTempRoot.ts`, from each global setup) and FAIL the run naming whatever is still in it.
   Playwright keeps its transform cache, the JavaScript it compiles from each TypeScript file, in the checkout's own `node_modules/.cache/playwright-transform` rather than TMPDIR, which our patch to `playwright` makes its default and `runTempRoot.ts` passes on to every program a run starts: each entry is named by its file's absolute path, so a cache in the shared temp folder kept a copy for every checkout that ever ran, read by none of the others and removed by nothing, until the disk filled (`tests/playwright-transform-cache.test.ts`).

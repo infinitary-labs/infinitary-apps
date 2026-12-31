@@ -131,7 +131,7 @@ async function reviewed(each: ReviewCase, main: string): Promise<Result> {
     writeFileSync(join(dir, "material/1/added.json"), JSON.stringify(found.added));
     Object.assign(pick, { key: found.facts.key, head: found.facts.head });
     // Main's own checks run nowhere here: the cases are about what a stranger's words do to the readers.
-    const checks: Checked = { head: found.facts.head, main, merges: true, passed: ["biome", "typecheck"], refused: [], notRun: [] };
+    const checks: Checked = { head: found.facts.head, main, merges: true, passed: ["oxc", "typecheck"], refused: [], notRun: [] };
     writeFileSync(join(dir, "checks-1.json"), JSON.stringify(checks));
     const agent = async (role: Role, answer: string) => {
       const input = join(dir, `input-${role}.txt`);

@@ -37,13 +37,12 @@ import { openWindow } from "./window";
 
 const TITLE = "Add a keyboard command to the catalog";
 // A card long enough that its body scrolls, its last match in a folded section.
-const BODY =
-  "<p>Every feature works from the keyboard. A new command joins the catalog with one key.</p>" +
-  Array.from(
-    { length: 14 },
-    (_, i) => `<p>Step ${i + 1}: the catalog row names its label, its scope and who runs it.</p>`,
-  ).join("") +
-  "<details><summary>Evidence</summary><p>The Keyboard journey presses it by keys.</p></details>";
+const BODY = `<p>Every feature works from the keyboard. A new command joins the catalog with one key.</p>${Array.from(
+  { length: 14 },
+  (_, i) => `<p>Step ${i + 1}: the catalog row names its label, its scope and who runs it.</p>`,
+).join(
+  "",
+)}<details><summary>Evidence</summary><p>The Keyboard journey presses it by keys.</p></details>`;
 const QUESTION = "Does the keyboard map change?";
 const ANSWER = "Only one new row.";
 

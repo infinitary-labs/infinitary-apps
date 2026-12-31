@@ -1530,25 +1530,17 @@ describe("turning a copy off while its full copy crosses", () => {
     return one.orders.length;
   }
 
-  it(
-    "a copy turned off at any order of its full copy, while the link takes it or after, is asked nothing more, and its drop comes after every order on its way",
-    {
-      timeout: 120_000,
-    },
-    async () => {
-      const orders = await copyStopped(null);
-      // The bound: every order a whole copy asks, its hello, lacks, packs, pieces and full parts.
-      expect(orders).toBeGreaterThan(8);
-      for (const handover of [false, true])
-        for (let stopAt = 1; stopAt <= orders; stopAt++) await copyStopped(stopAt, { handover });
-    },
-  );
+  it("drops after the last on-wire order at every stop", { timeout: 120_000 }, async () => {
+    const orders = await copyStopped(null);
+    // The bound: every order a whole copy asks, its hello, lacks, packs, pieces and full parts.
+    expect(orders).toBeGreaterThan(8);
+    for (const handover of [false, true])
+      for (let stopAt = 1; stopAt <= orders; stopAt++) await copyStopped(stopAt, { handover });
+  });
 
   it(
     "with another computer still named, a copy turned off at any order puts nothing back there and keeps no copy time",
-    {
-      timeout: 120_000,
-    },
+    { timeout: 120_000 },
     async () => {
       const orders = await copyStopped(null, { second: true });
       for (let stopAt = 1; stopAt <= orders; stopAt++) await copyStopped(stopAt, { second: true });
@@ -1557,9 +1549,7 @@ describe("turning a copy off while its full copy crosses", () => {
 
   it(
     "a copy turned off whose orders were lost with the link stays to drop, and goes once the computer is back",
-    {
-      timeout: 120_000,
-    },
+    { timeout: 120_000 },
     async () => {
       const orders = await copyStopped(null);
       for (let stopAt = 1; stopAt <= orders; stopAt++) await copyStopped(stopAt, { cut: true });

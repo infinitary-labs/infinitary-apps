@@ -33,9 +33,15 @@ The following code checks have no full replacement:
 
 ### Native-rule compatibility
 
-`project/semantic-elements` replaces Biome's JSX `useSemanticElements` rule. It checks static roles with a native counterpart and accepts intentional status, image and composite-widget roles that Biome leaves alone. The real CLI tests exercise both the expected diagnostics and the exceptions. The independent `no-redundant-roles` check still handles roles already supplied by native elements.
+`project/semantic-elements` replaces Biome's JSX `useSemanticElements` rule.
+It checks static roles with a native counterpart and accepts intentional status, image and composite-widget roles that Biome leaves alone.
+The real CLI tests exercise both the expected diagnostics and the exceptions.
+The independent `no-redundant-roles` check still handles roles already supplied by native elements.
 
-`no-autofocus` checks DOM elements, not component props; `no-empty-interface` permits one parent interface; `no-inner-declarations` permits block-scoped functions. The native JSX script-URL check stays enabled. General string literals and script URL props passed through `React.createElement` are not checked by it.
+`no-autofocus` checks DOM elements, not component props; `no-empty-interface` permits one parent interface; `no-inner-declarations` permits block-scoped functions.
+The native JSX script-URL check stays enabled.
+General string literals and script URL props passed through `React.createElement` are not checked by it.
+The arrow callback rule permits named functions so autofix does not remove names used in React component traces.
 
 The following Biome checks have no replacement with compatible behavior in the pinned Oxc version:
 

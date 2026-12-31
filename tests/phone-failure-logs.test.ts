@@ -210,7 +210,7 @@ describe("failed phone parts keep logs without whole-output strings (INF-1885)",
     );
     expect(notice).toContain("Error: EISDIR");
     const startup = readFileSync(join(evidence, "webcontent-startup.log"), "utf8");
-    expect(startup).toBe(options.webContent.report() + "\n");
+    expect(startup).toBe(`${options.webContent.report()}\n`);
     expect(reports.indexOf(notice!)).toBeLessThan(reports.indexOf(startup.trimEnd()));
     expect(reports.at(-1)).toBe("outer cleanup finished");
   });

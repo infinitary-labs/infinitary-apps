@@ -129,8 +129,9 @@ describe("main-thread file and utility waits", () => {
           key,
           scan(
             file,
-            'import { rmSync } from "node:fs";\n' +
-              "rmSync(file, { force: true });\n".repeat(count),
+            `import { rmSync } from "node:fs";\n${"rmSync(file, { force: true });\n".repeat(
+              count,
+            )}`,
           ).files,
         );
       return references.get(key) ?? [];

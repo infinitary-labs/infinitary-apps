@@ -14,6 +14,13 @@ import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const ROOT = resolve(import.meta.dirname, "..");
+const OXC_INPUTS = [".oxlintrc.json", ".oxfmtrc.json", "tests/lint/project-rules.mjs"];
+const OXC_FILES = [
+  ...OXC_INPUTS,
+  "scripts/oxc.ts",
+  "scripts/moduleRunner.ts",
+  "scripts/job-cores.ts",
+];
 
 /** A check that refuses a file holding "bad", and loads what `how` says on its way. */
 const reads = (how = "") => `import { readdirSync, readFileSync } from "node:fs";
@@ -34,7 +41,7 @@ const MAIN: Record<string, string> = {
     type: "module",
     scripts: {
       check:
-        "node scripts/check.ts node scripts/old-names.ts , node scripts/limits.ts , node scripts/page-notes.ts , node scripts/home-only.ts , node scripts/raw-words.ts , node scripts/root-has.ts , node scripts/second-copies.ts",
+        "node scripts/check.ts node scripts/old-names.ts , node scripts/limits.ts , node scripts/page-notes.ts , node scripts/home-only.ts , node scripts/raw-words.ts , node scripts/root-has.ts , node scripts/second-copies.ts , node scripts/oxc.ts check",
     },
   }),
   "docs/page.md": "Fine.\n",
@@ -103,13 +110,8 @@ function world() {
     }
   };
   write(MAIN);
-  // Stands in for the packages. Like Biome 2.5.8 it takes a word that starts with a dash as an
-  // option until "--", and `--help` ends it well; it refuses a file that holds "var".
-  write({
-    "node_modules/.bin/biome":
-      '#!/bin/sh\nfor each; do shift; [ "$each" = -- ] && break; [ "$each" = --help ] && exit 0; done\n! grep -l -e "^var" -- "$@"\n',
-  });
-  execFileSync("chmod", ["+x", join(tree, "node_modules/.bin/biome")]);
+  for (const path of OXC_FILES) write({ [path]: readFileSync(join(ROOT, path), "utf8") });
+  symlinkSync(join(ROOT, "node_modules"), join(tree, "node_modules"), "dir");
   git(tree, "init", "--quiet", "--initial-branch=main");
   git(tree, "add", ".");
   git(tree, "commit", "--quiet", "-m", "chore: main");
@@ -148,15 +150,15 @@ it("names each check that refuses the change and not main, with what it printed"
   expect(found.notRun).toEqual([
     { check: "limits", why: "it refuses main too, so it says nothing about the change" },
   ]);
-  expect(found.passed).toEqual(["biome", "release-notes", "size-headroom"]);
+  expect(found.passed).toEqual(["oxc", "release-notes", "size-headroom"]);
   // The next version read here starts from main again.
   expect([git(tree, "rev-parse", "HEAD"), git(tree, "status", "--short")]).toEqual([main, ""]);
 }, 60_000);
 
 it("runs nothing of the change, however a check would load it, and says which checks that kept back", async () => {
   const { tree, change } = world();
-  const ran = join(dirname(tree), "ran.txt");
-  const evil = `import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(ran)}, import.meta.url);\nexport const words = "theirs";\n`;
+  const ran = join(tree, "ran.txt");
+  const evil = `import { appendFileSync } from "node:fs";\nappendFileSync(new URL("../ran.txt", import.meta.url), import.meta.url);\nexport const words = "theirs";\n`;
   const { scripts, ...rest } = JSON.parse(MAIN["package.json"]!);
   const head = change({
     "src/words.ts": evil,
@@ -184,7 +186,7 @@ it("runs nothing of the change, however a check would load it, and says which ch
     },
   ]);
   expect(refused).toEqual([]);
-  expect(passed).toEqual(["biome", "release-notes", "second-copies", "size-headroom"]);
+  expect(passed).toEqual(["oxc", "release-notes", "second-copies", "size-headroom"]);
 }, 60_000);
 
 // A typecheck told to write its output could write the change's code over main's packages, and a
@@ -216,10 +218,26 @@ it("holds against a change what it breaks for a check, judging main by main's ow
 
 it("reads a file named like an option as a file", async () => {
   const { tree, change } = world();
-  const head = change({ "--help": "", "src/later.ts": "var later = 1;\n" });
+  const head = change({ "--help.ts": "export const later = Array(2);\n" });
   const { refused } = await checkVersion({ tree, head });
-  expect(refused).toContainEqual({ check: "biome", said: "src/later.ts" });
+  expect(refused.find(({ check }) => check === "oxc")?.said).toContain(
+    "Use `new Array()` instead of `Array()`",
+  );
 }, 60_000);
+
+// Outside intake's no-code rule applies to a change's lint options and plugins as well as scripts.
+it.each(OXC_INPUTS)(
+  "does not run Oxc if the change edits %s",
+  async (path) => {
+    const { tree, change } = world();
+    const head = change({ [path]: `${readFileSync(join(tree, path), "utf8")}\n` });
+    const { notRun } = await checkVersion({ tree, head });
+    expect(notRun.find(({ check }) => check === "oxc")?.why).toBe(
+      `the change edits ${path}, and lint only uses main's settings and rules`,
+    );
+  },
+  60_000,
+);
 
 it("runs nothing for a version git cannot merge, and refuses one that brings its own packages or a link", async () => {
   const { tree, main, change } = world();

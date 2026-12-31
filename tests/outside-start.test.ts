@@ -1490,7 +1490,7 @@ describe("staying until the work is done", () => {
   it("leaves the stop and the note of a run it started to GitHub's own events", async () => {
     const { world, pull } = passed();
     const { writes, woke, looksAgain } = await run(world, {
-      meanwhile: Array(2).fill(() => end(world, pull.head.sha, "success")),
+      meanwhile: new Array(2).fill(() => end(world, pull.head.sha, "success")),
     });
     expect(writes).toHaveLength(3);
     expect(looksAgain).toBe(false);

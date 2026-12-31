@@ -1,13 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "oxc",
-    "typescript",
-    "react",
-    "jsx-a11y",
-    "unicorn",
-    "jest"
-  ],
+  "plugins": ["oxc", "typescript", "react", "jsx-a11y", "unicorn", "jest"],
   "jsPlugins": [
     {
       "name": "project",
@@ -77,7 +70,7 @@
     "no-unneeded-ternary": "warn",
     "typescript/no-this-alias": "warn",
     "typescript/no-unnecessary-type-constraint": "warn",
-    "prefer-arrow-callback": "warn",
+    "prefer-arrow-callback": ["warn", { "allowNamedFunctions": true }],
     "unicorn/prefer-date-now": "warn",
     "unicorn/prefer-array-flat-map": "warn",
     "unicorn/prefer-array-index-of": "warn",
@@ -157,10 +150,7 @@
     "unicorn/prefer-node-protocol": "warn",
     "typescript/prefer-function-type": "warn",
     "prefer-template": "warn",
-    "no-cond-assign": [
-      "error",
-      "always"
-    ],
+    "no-cond-assign": ["error", "always"],
     "no-async-promise-executor": "error",
     "no-ex-assign": "warn",
     "no-class-assign": "error",
@@ -195,11 +185,7 @@
     "no-fallthrough": "error",
     "no-func-assign": "error",
     "no-global-assign": "error",
-    "no-restricted-globals": [
-      "warn",
-      "isFinite",
-      "isNaN"
-    ],
+    "no-restricted-globals": ["warn", "isFinite", "isNaN"],
     "no-import-assign": "error",
     "no-irregular-whitespace": "warn",
     "no-label-var": "error",
@@ -254,17 +240,11 @@
       {
         "patterns": [
           {
-            "group": [
-              "@earendil-works/pi-coding-agent",
-              "@earendil-works/pi-ai"
-            ],
+            "group": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-ai"],
             "message": "Pi APIs are reachable only through the adapter seam in src/core/pi/ (docs/architecture.md §17 cross-cutting rules)."
           },
           {
-            "group": [
-              "@anthropic-ai/claude-agent-sdk",
-              "@anthropic-ai/sdk"
-            ],
+            "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/sdk"],
             "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
           }
         ]
@@ -273,18 +253,14 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/**"
-      ],
+      "files": ["src/**"],
       "rules": {
         "project/platform-reader": "error",
         "project/folder-watch": "error"
       }
     },
     {
-      "files": [
-        "tests/e2e/**"
-      ],
+      "files": ["tests/e2e/**"],
       "rules": {
         "project/e2e-no-ms-budgets": "error",
         "project/e2e-structural-selectors": "error",
@@ -302,43 +278,26 @@
       }
     },
     {
-      "files": [
-        "src/core/**"
-      ],
+      "files": ["src/core/**"],
       "rules": {
         "project/restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "electron",
-                  "electron/*",
-                  "electron/**"
-                ],
+                "group": ["electron", "electron/*", "electron/**"],
                 "message": "src/core/ is the Electron-free application core (daemon study D1): it must run under any host. Reach the desktop shell through HostCapabilities (src/core/host.ts) instead."
               },
               {
-                "group": [
-                  "../main/**",
-                  "../../main/**",
-                  "../../../main/**",
-                  "../../../../main/**"
-                ],
+                "group": ["../main/**", "../../main/**", "../../../main/**", "../../../../main/**"],
                 "message": "src/core/ may not import the host tree (src/main/): the dependency runs host -> core, never back."
               },
               {
-                "group": [
-                  "@earendil-works/pi-coding-agent",
-                  "@earendil-works/pi-ai"
-                ],
+                "group": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-ai"],
                 "message": "Pi APIs are reachable only through the adapter seam in src/core/pi/ (docs/architecture.md §17 cross-cutting rules)."
               },
               {
-                "group": [
-                  "@anthropic-ai/claude-agent-sdk",
-                  "@anthropic-ai/sdk"
-                ],
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/sdk"],
                 "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
               },
               {
@@ -369,43 +328,26 @@
       }
     },
     {
-      "files": [
-        "src/core/decisions/**"
-      ],
+      "files": ["src/core/decisions/**"],
       "rules": {
         "project/restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "electron",
-                  "electron/*",
-                  "electron/**"
-                ],
+                "group": ["electron", "electron/*", "electron/**"],
                 "message": "src/core/ is the Electron-free application core (daemon study D1): it must run under any host. Reach the desktop shell through HostCapabilities (src/core/host.ts) instead."
               },
               {
-                "group": [
-                  "../main/**",
-                  "../../main/**",
-                  "../../../main/**",
-                  "../../../../main/**"
-                ],
+                "group": ["../main/**", "../../main/**", "../../../main/**", "../../../../main/**"],
                 "message": "src/core/ may not import the host tree (src/main/): the dependency runs host -> core, never back."
               },
               {
-                "group": [
-                  "@earendil-works/pi-coding-agent",
-                  "@earendil-works/pi-ai"
-                ],
+                "group": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-ai"],
                 "message": "Pi APIs are reachable only through the adapter seam in src/core/pi/ (docs/architecture.md §17 cross-cutting rules)."
               },
               {
-                "group": [
-                  "@anthropic-ai/claude-agent-sdk",
-                  "@anthropic-ai/sdk"
-                ],
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/sdk"],
                 "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
               },
               {
@@ -423,29 +365,18 @@
       }
     },
     {
-      "files": [
-        "src/core/pi/**"
-      ],
+      "files": ["src/core/pi/**"],
       "rules": {
         "project/restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "electron",
-                  "electron/*",
-                  "electron/**"
-                ],
+                "group": ["electron", "electron/*", "electron/**"],
                 "message": "src/core/ is the Electron-free application core (daemon study D1): it must run under any host. Reach the desktop shell through HostCapabilities (src/core/host.ts) instead."
               },
               {
-                "group": [
-                  "../main/**",
-                  "../../main/**",
-                  "../../../main/**",
-                  "../../../../main/**"
-                ],
+                "group": ["../main/**", "../../main/**", "../../../main/**", "../../../../main/**"],
                 "message": "src/core/ may not import the host tree (src/main/): the dependency runs host -> core, never back."
               },
               {
@@ -463,29 +394,18 @@
       }
     },
     {
-      "files": [
-        "src/core/claude/**"
-      ],
+      "files": ["src/core/claude/**"],
       "rules": {
         "project/restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "electron",
-                  "electron/*",
-                  "electron/**"
-                ],
+                "group": ["electron", "electron/*", "electron/**"],
                 "message": "src/core/ is the Electron-free application core (daemon study D1): it must run under any host. Reach the desktop shell through HostCapabilities (src/core/host.ts) instead."
               },
               {
-                "group": [
-                  "../main/**",
-                  "../../main/**",
-                  "../../../main/**",
-                  "../../../../main/**"
-                ],
+                "group": ["../main/**", "../../main/**", "../../../main/**", "../../../../main/**"],
                 "message": "src/core/ may not import the host tree (src/main/): the dependency runs host -> core, never back."
               },
               {
@@ -503,43 +423,26 @@
       }
     },
     {
-      "files": [
-        "src/core/forge/**"
-      ],
+      "files": ["src/core/forge/**"],
       "rules": {
         "project/restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "electron",
-                  "electron/*",
-                  "electron/**"
-                ],
+                "group": ["electron", "electron/*", "electron/**"],
                 "message": "src/core/ is the Electron-free application core (daemon study D1): it must run under any host. Reach the desktop shell through HostCapabilities (src/core/host.ts) instead."
               },
               {
-                "group": [
-                  "../main/**",
-                  "../../main/**",
-                  "../../../main/**",
-                  "../../../../main/**"
-                ],
+                "group": ["../main/**", "../../main/**", "../../../main/**", "../../../../main/**"],
                 "message": "src/core/ may not import the host tree (src/main/): the dependency runs host -> core, never back."
               },
               {
-                "group": [
-                  "@earendil-works/pi-coding-agent",
-                  "@earendil-works/pi-ai"
-                ],
+                "group": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-ai"],
                 "message": "Pi APIs are reachable only through the adapter seam in src/core/pi/ (docs/architecture.md §17 cross-cutting rules)."
               },
               {
-                "group": [
-                  "@anthropic-ai/claude-agent-sdk",
-                  "@anthropic-ai/sdk"
-                ],
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/sdk"],
                 "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
               },
               {

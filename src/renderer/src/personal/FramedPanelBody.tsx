@@ -243,7 +243,10 @@ function usePage(content: FramedPanelContent, card?: string) {
           }
         : {}),
       ...(personal && !draft
-        ? { openAttachment: (fileId: string) => showTaskAttachment(fileId, frame()) }
+        ? {
+            openAttachment: (fileId: string, frame: HTMLIFrameElement | null) =>
+              showTaskAttachment(fileId, frame),
+          }
         : {}),
       ...(own ? {} : { integrations: integrationsCall(id, draft) }),
       ...(onBody ? { onBody } : {}),

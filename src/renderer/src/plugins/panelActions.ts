@@ -73,7 +73,7 @@ export type FramePanelPage = {
    * with none, which keeps no file.
    */
   showFile?: (fileId: string, frame: HTMLIFrameElement | null) => Promise<boolean>;
-  openAttachment?: (fileId: string) => Promise<boolean>;
+  openAttachment?: (fileId: string, frame: HTMLIFrameElement | null) => Promise<boolean>;
   /**
    * Its calls on the captain's integrations (docs/integrations.md,
    * "Panels"); absent for one of the app's own, which reaches none.
@@ -173,7 +173,7 @@ export function framePanelActions(page: FramePanelPage): {
           .string()
           .regex(/^[a-f0-9]{32}$/)
           .parse(value);
-        return openAttachment(fileId);
+        return openAttachment(fileId, frame());
       }
       if (id === PANEL_INTEGRATIONS_ACTION && integrations) {
         return integrations(panelIntegrationsRequestSchema.parse(value));

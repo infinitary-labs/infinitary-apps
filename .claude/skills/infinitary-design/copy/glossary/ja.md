@@ -188,6 +188,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | merge | マージ | GitHub Japanese docs; 「マージ済み」 for the merged state. |
 | Merge anyway (a merge card's button on failed checks) | そのままマージ | |
 | merge queue (the host's own) | マージキュー | |
+| merge request (GitLab's pull request) | マージリクエスト | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own | 自動でマージ | Merge setting. |
 | message box | メッセージ欄 | 欄 is the standard word for a field. |
 | microphone | マイク | |

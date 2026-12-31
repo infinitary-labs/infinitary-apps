@@ -152,6 +152,21 @@ describe("comments on a pull request", () => {
     expect(h.wakes()).toHaveLength(1);
   });
 
+  // Review of the GitLab comment wake: GitLab moves a merge request's last-changed time at most once a minute.
+  it("reads a host whose last-changed time stands still at every pass, waking once per new note", async () => {
+    const h = fixture();
+    (h.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    h.state.comments = [TEAMMATE];
+    await h.delivery().comments.readTask("invite");
+    h.state.comments = [TEAMMATE, PASSERBY];
+    await h.delivery().comments.readTask("invite");
+    expect(h.reads).toHaveBeenCalledTimes(2);
+    expect(h.wakes().map((wake) => wake.comments.map((comment) => comment.id))).toEqual([
+      [2101],
+      [2102],
+    ]);
+  });
+
   it("wakes nobody for the crewmate's own replies, the app's story comment or a review with no words", async () => {
     const h = fixture();
     seedDelivery(h.tasks, "invite", { sentComments: [3001, 3002] });
@@ -290,5 +305,107 @@ describe("comments on a pull request", () => {
     // The batch's reading is kept on its changes: the next pass reads nothing new.
     await h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge });
     expect(h.reads).toHaveBeenCalledTimes(1);
+  });
+
+  // The maintainer on PR #3503: the person has to learn that some discussions were not read.
+  it("tells the crewmate once when a bound leaves discussions unread, and not for an author lookup", async () => {
+    const h = fixture();
+    (h.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    h.state.comments = Object.assign([TEAMMATE], {
+      leftOut: true as const,
+      incomplete: "merge request discussions run past 50 pages",
+    });
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/50 pages/);
+    expect(h.wakes()).toEqual([
+      {
+        kind: "pull-comments",
+        change: "#12",
+        unread: "merge request discussions run past 50 pages",
+        comments: [
+          {
+            id: 2101,
+            kind: "line",
+            author: "maria-dev",
+            relation: "can-write",
+            path: "src/invite.ts",
+            line: 42,
+          },
+        ],
+      },
+    ]);
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/50 pages/);
+    expect(h.wakes()).toHaveLength(1);
+    h.state.comments = Object.assign([], {
+      leftOut: true as const,
+      incomplete: "a merge request discussion is too large to read alone",
+    });
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/too large/);
+    expect(h.wakes()[1]?.unread).toBe("a merge request discussion is too large to read alone");
+    expect(h.wakes()[1]?.comments).toEqual([]);
+
+    const waiting = fixture();
+    (waiting.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    waiting.state.comments = Object.assign([], {
+      incomplete: "a note author's project access could not be read",
+    });
+    await expect(waiting.delivery().comments.readTask("invite")).rejects.toThrow(
+      /could not be read/,
+    );
+    expect(waiting.wakes()).toEqual([]);
+  });
+
+  it("tells one change of a batch once when discussions were left unread", async () => {
+    const h = fixture();
+    (h.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    for (const id of ["first", "second"]) {
+      seedTask(h.tasks, {
+        id,
+        title: `Change ${id}`,
+        status: "idle",
+        repoId: "project",
+        branch: `inf/${id}`,
+      });
+      seedDelivery(h.tasks, id, { servedWakes: [PULL_REQUEST_COMMENTS_WAKE] });
+    }
+    h.state.files = { c1: ["src/invite.ts"], c2: ["docs/invites.md"] };
+    h.state.pull = { ...h.state.pull, number: 40 };
+    h.state.comments = Object.assign([TEAMMATE], {
+      leftOut: true as const,
+      incomplete: "a merge request discussion is too large to read alone",
+    });
+    const member = (taskId: string, commit: string) => ({
+      taskId,
+      branch: `inf/${taskId}`,
+      head: commit,
+      title: taskId,
+      body: "",
+      at: 1,
+      commit,
+    });
+    const open = {
+      branch: "infinitary-batch/ab12",
+      head: "c2",
+      base: "b0",
+      number: 40,
+      members: [member("first", "c1"), member("second", "c2")],
+      since: 1,
+    };
+    const repo = { id: "project" } as never;
+    await expect(
+      h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge }),
+    ).rejects.toThrow(/too large/);
+    expect(h.wakes("first")[0]?.unread).toBe(
+      "a merge request discussion is too large to read alone",
+    );
+    expect(h.wakes("first")[0]?.comments).toHaveLength(1);
+    expect(h.wakes("second")).toEqual([]);
+    expect(h.tasks.get("second")?.delivery?.commentCursor?.unreadTold).toEqual([
+      "a merge request discussion is too large to read alone",
+    ]);
+    await expect(
+      h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge }),
+    ).rejects.toThrow(/too large/);
+    expect(h.wakes("first")).toHaveLength(1);
+    expect(h.wakes("second")).toEqual([]);
   });
 });

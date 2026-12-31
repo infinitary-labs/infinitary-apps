@@ -183,6 +183,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | merge | 合并 | |
 | Merge anyway (a merge card's button on failed checks) | 仍然合并 | |
 | merge queue (the host's own) | 合并队列 | |
+| merge request (GitLab's pull request) | 合并请求 | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merged locally | 本地合并 | |
 | Merges on its own / Asks first | 自动合并 / 先询问 | Used instead of autonomy. |
 | message box / main message | 消息框 / 主消息框 | |

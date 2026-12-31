@@ -76,6 +76,7 @@ export type {
   ForgeProject,
   ForgePull,
   ForgePullComment,
+  ForgePullComments,
   ForgePullOptions,
   ForgeReadiness,
   ForgeRuleset,

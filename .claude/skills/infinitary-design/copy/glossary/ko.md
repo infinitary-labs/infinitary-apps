@@ -179,6 +179,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | merge | 병합, 병합하다 | GitHub's Korean docs; "Cannot merge" is 병합할 수 없어요 |
 | Merge anyway (a merge card's button on failed checks) | 그래도 병합 | |
 | merge queue (the host's own) | 병합 대기열 | |
+| merge request (GitLab's pull request) | 머지 리퀘스트 | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own / Asks first | 알아서 병합 / 먼저 물어봄 | |
 | message box / main message | 메시지 상자 / 메인 메시지 칸 | |
 | microphone | 마이크 | |

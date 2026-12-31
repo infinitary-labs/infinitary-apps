@@ -5,8 +5,10 @@ import {
   type ForgeApi,
   type ForgeApiResponse,
   isRerunPath,
+  OversizedAnswer,
 } from "../forge";
 import { type ApiDialect, apiDialectAt } from "../forge/api";
+import { receiptOf } from "./gatewayAnswer";
 import type { GithubGatewayService, Target } from "./githubGateway";
 
 /** An accepted start or rerun whose run the watch could not take up. */
@@ -137,16 +139,23 @@ export class SentWrites {
     const kind = apiDialectAt(forge.kind, forge.host);
     const write = kind ? KIND_REST[kind].commentWrite : undefined;
     if (!write?.test((rest.split("?")[0] ?? "").replace(/\/+$/, ""))) return;
-    let id: unknown;
+    let ids: number[];
     try {
-      id = responseObject(response).id;
+      const answer = responseObject(response);
+      // A new GitLab discussion answers with the notes it opened.
+      const notes = Array.isArray(answer.notes) ? answer.notes : [];
+      ids = [answer.id, ...notes.map((note) => (note as { id?: unknown } | null)?.id)].filter(
+        (id): id is number => typeof id === "number",
+      );
     } catch {
       return;
     }
-    if (typeof id !== "number") return;
     const sent = this.options.tasks.get(taskId)?.delivery?.sentComments ?? [];
-    if (!sent.includes(id))
-      this.options.tasks.delivery.recordChangeEvidence(taskId, { sentComments: [...sent, id] });
+    const added = ids.filter((id) => !sent.includes(id));
+    if (added.length > 0)
+      this.options.tasks.delivery.recordChangeEvidence(taskId, {
+        sentComments: [...sent, ...added],
+      });
   }
 
   /** Watch only exact run identities from successful own-project writes, never guess by version. */
@@ -306,6 +315,10 @@ export const KIND_REST: Record<
     retryNamesRun: boolean;
     /** A write that sends a comment, a reply or a review on a change, kept so its own words never wake it. */
     commentWrite?: RegExp;
+    /** A read of one note on a change, whose words may be served cut when the answer passes the read limit. */
+    noteRead?: RegExp;
+    /** The write that resolves a discussion, answered with a receipt when its success passes the read limit. */
+    discussionResolve?: RegExp;
     numberedProject?: { path: RegExp; hint: string };
   }
 > = {
@@ -323,6 +336,10 @@ export const KIND_REST: Record<
     description: { path: /^merge_requests\/(\d+)$/, method: "PUT", fields: ["description"] },
     startsPipeline: "pipeline",
     retryNamesRun: true,
+    // A note, a new discussion or a reply in one; a discussion's own id is text, its notes' ids are numbers.
+    commentWrite: /^merge_requests\/\d+\/(?:notes|discussions(?:\/[^/]+\/notes)?)$/,
+    noteRead: /^merge_requests\/\d+\/(?:notes\/\d+|discussions\/[^/]+\/notes\/\d+)$/,
+    discussionResolve: /^merge_requests\/\d+\/discussions\/[^/]+$/,
     numberedProject: {
       path: /^\/projects\/\d+(?:\/|$)/,
       hint: "name it by its URL-encoded path instead",
@@ -383,6 +400,36 @@ export function startsAnyRun(forge: Forge, route: ApiRoute): boolean {
 
 function restOf(route: ApiRoute): string {
   return route.rest.split("/").map(decodeURIComponent).join("/");
+}
+
+/** GitLab's read of one merge request note: the only answer whose longest texts are served cut. */
+export function isNoteRead(forge: Forge, route: ApiRoute): boolean {
+  const kind = apiDialectAt(forge.kind, forge.host);
+  return !!kind && !!KIND_REST[kind].noteRead?.test(restOf(route).split("?")[0] ?? "");
+}
+
+/** GitLab's resolve of a merge request discussion: the only write answered with a receipt when its success is too long to read. */
+export function isDiscussionResolve(forge: Forge, route: ApiRoute): boolean {
+  const kind = apiDialectAt(forge.kind, forge.host);
+  return (
+    route.method === "PUT" &&
+    !!kind &&
+    !!KIND_REST[kind].discussionResolve?.test(
+      restOf(route).split("?")[0]?.replace(/\/+$/, "") ?? "",
+    )
+  );
+}
+
+/** An own-project GitLab resolve the host accepted with an answer past the read limit: the host acted, so a receipt. */
+export function resolveReceipt(
+  caught: unknown,
+  forge: Forge,
+  route: ApiRoute,
+): ForgeApiResponse | undefined {
+  if (!(caught instanceof OversizedAnswer) || !route.own || !isDiscussionResolve(forge, route))
+    return undefined;
+  const status = caught.status ?? caught.answer?.status;
+  return typeof status === "number" && status < 300 ? receiptOf(caught.answer, status) : undefined;
 }
 
 function isRunNumber(value: unknown): value is number {

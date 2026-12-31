@@ -186,6 +186,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | merge | fusionner, fusion | GitHub's French docs say "fusionner"; "Fusion impossible" for "Cannot merge". |
 | Merge anyway (a merge card's button on failed checks) | Fusionner quand même | |
 | merge queue (the host's own) | file de fusion | |
+| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own | Fusionne seul | "fusionne seul" in the feed. |
 | message box | zone de message | |
 | microphone | micro | Masculine; the short form, as people say it. |

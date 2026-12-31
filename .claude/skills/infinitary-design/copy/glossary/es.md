@@ -185,6 +185,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | merge | fusionar, fusión | GitHub's Spanish docs say "fusionar una solicitud de incorporación de cambios"; the noun is "fusión" ("Tu fusión queda pendiente"). |
 | Merge anyway (a merge card's button on failed checks) | Fusionar de todos modos | |
 | merge queue (the host's own) | cola de fusión | |
+| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own / Asks first | Fusiona por su cuenta / Pregunta antes | |
 | message box | cuadro de mensaje | |
 | microphone | micrófono | Masculine. |

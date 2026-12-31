@@ -190,6 +190,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | merge | gộp | "Gộp pull request", "Gộp nhánh", "Không thể gộp". |
 | Merge anyway (a merge card's button on failed checks) | Vẫn gộp | |
 | merge queue (the host's own) | hàng chờ gộp | |
+| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own | Tự động gộp | |
 | message box | ô tin nhắn | |
 | microphone | micro | |

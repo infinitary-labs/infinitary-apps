@@ -59,7 +59,9 @@ Sept restent désactivées jusqu’à ce que vous les activiez : **Demandes de 
   Activez-la pour choisir les demandes de tirage groupées pour un projet dans Réglages → **Projets**.
   Son panneau **Lots** peut démarrer, mettre en pause, reprendre et arrêter les lots d’un projet.
   Voir [Projets](/fr/projects/#how-changes-reach-your-project).
-- **Commentaires de demande de tirage** : un équipier répond aux commentaires sur sa demande de tirage jusqu’à sa fusion.
+- **Commentaires de demande de tirage** : un équipier répond aux commentaires sur sa demande de tirage, ou sur sa merge request GitLab, jusqu’à sa fusion.
+  Sur GitLab, il répond dans la discussion et la résout une fois la correction poussée.
+  Quand une lecture n’atteint pas chaque discussion, il vous le dit une fois, et pourquoi.
   Il fait seul les corrections claires, et vous soumet les moins claires sous forme de choix.
 - **Éléments de travail externes** : quand un travail répond à un ticket, une issue ou une demande gardée hors d’Infinitary, une tâche dédiée répond à cet élément et le ferme une fois le travail livré.
   Chaque réponse ou fermeture attend votre clic, sauf si vous l’avez autorisée.

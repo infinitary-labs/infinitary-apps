@@ -1,6 +1,4 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { createReadStream, lstatSync } from "node:fs";
-import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
 import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
@@ -34,7 +32,6 @@ import {
   type LocatedReleaseFile,
   OversizedAnswer,
   PLACED_RELEASE_FILE_REFUSAL,
-  type ReleaseUpload,
   releaseFileIn,
   smallerPage,
 } from "../forge";
@@ -49,7 +46,6 @@ import { ShareGitHub } from "../listings/shareGitHub";
 import { publishShare, ShareChanged } from "../listings/sharePublish";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 import { fitsWhole } from "../session/answerPages";
-import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import { isOwnRun } from "../tasks/ownRuns";
 import type { TaskService } from "../tasks/taskService";
@@ -85,10 +81,15 @@ import {
 } from "./keptWriteYes";
 import { routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
-import { KIND_REST, SentWrites, startsAnyRun, startsRun } from "./sentWrites";
-
-/** Thrown before a release file is sent, so an ask records it as nothing sent. */
-const FILE_CHANGED_BEFORE_SEND = "The file changed before it was sent.";
+import { sendReleaseFile } from "./releaseFileSend";
+import {
+  isNoteRead,
+  KIND_REST,
+  resolveReceipt,
+  SentWrites,
+  startsAnyRun,
+  startsRun,
+} from "./sentWrites";
 
 /**
  * The crewmate's two API tools over the app's own sign-in (`github_read`,
@@ -362,7 +363,8 @@ export class GithubGatewayService {
    * One read, and an answer past the JSON cap read again at the largest page
    * of it that fits (`smallerPage`), each try one of the task's
    * calls. Every try asks for fewer items than the last, so the tries
-   * end; an answer no smaller page would shrink is refused, saying why.
+   * end; an answer no smaller page would shrink is refused, saying why,
+   * except a GitLab note read that names its fields, which is cut and served.
    */
   read(
     taskId: string,
@@ -373,7 +375,7 @@ export class GithubGatewayService {
     if (this.isReader(taskId)) return this.readerRead(taskId, input, through);
     return this.answer(
       taskId,
-      ({ api }) => this.readOn(taskId, api, input, { kept: clicked }),
+      ({ api, forge }) => this.readOn(taskId, api, input, { kept: clicked, forge }),
       through,
     );
   }
@@ -383,7 +385,7 @@ export class GithubGatewayService {
     if (this.isReader(taskId)) return this.readerRead(taskId, input, undefined, "transient");
     return this.answer(
       taskId,
-      ({ api }) => this.readOn(taskId, api, input),
+      ({ api, forge }) => this.readOn(taskId, api, input, { forge }),
       undefined,
       "transient",
     );
@@ -514,7 +516,7 @@ export class GithubGatewayService {
     caller: string,
     api: ForgeApi,
     input: GithubReadInput,
-    { most, kept }: { most?: number; kept?: boolean } = {},
+    { most, kept, forge }: { most?: number; kept?: boolean; forge?: Forge } = {},
   ): Promise<string> {
     const route = api.route(input.method ?? "GET", input.path);
     if (route.write)
@@ -528,6 +530,8 @@ export class GithubGatewayService {
     let skip = 0;
     const pageParam = api.pageParam ?? "per_page";
     const bound = most ?? API_RESPONSE_MAX_BYTES;
+    const cutsNote =
+      !!fields && most === undefined && !!forge && route.own && isNoteRead(forge, route);
     // i18n-exempt: served to the crewmate as a tool answer
     const limit =
       most === undefined
@@ -546,10 +550,11 @@ export class GithubGatewayService {
             ];
       // The served answer, or what held it past its bound. The fields a read
       // names are kept before it is measured, so the bound holds what reaches
-      // the task, not the words it left out.
+      // the task, not the words it left out. Rendering can push a note read
+      // within the wire cap past it, so one that may be cut is always measured.
       const serve = (response: ForgeApiResponse, pastCap = false) => {
         const answer = rendered(response, api, paged, fields, path);
-        if (!pastCap && most === undefined) return answer.text;
+        if (!pastCap && most === undefined && !cutsNote) return answer.text;
         // The JSON cap counts bytes; a reader's bound counts characters.
         const size = most === undefined ? Buffer.byteLength(answer.text) : answer.text.length;
         if (size <= bound) return answer.text;
@@ -559,11 +564,10 @@ export class GithubGatewayService {
         );
       };
       let outcome: string | OversizedAnswer;
+      let heldResponse: ForgeApiResponse | null = null;
       try {
-        const response = fromPlace(
-          await this.send(caller, api, route.method, path, { kept }),
-          skip,
-        );
+        heldResponse = fromPlace(await this.send(caller, api, route.method, path, { kept }), skip);
+        const response = heldResponse;
         // A look is the host's own timed read: any forge refusing it for its
         // rate limit is a wait the rule keeps, never an answer to read.
         const limited =
@@ -577,10 +581,10 @@ export class GithubGatewayService {
         // A page from the asked place can fit once the items before it are
         // left out, so it is measured as served, like one that keeps fields.
         const fromAsked = heldFrom(caught, skip);
-        outcome =
-          (fields || skip > 0) && fromAsked.answer && fromAsked.answer.status < 300
-            ? serve(fromAsked.answer, true)
-            : fromAsked;
+        if ((fields || skip > 0) && fromAsked.answer && fromAsked.answer.status < 300) {
+          heldResponse = fromAsked.answer;
+          outcome = serve(fromAsked.answer, true);
+        } else outcome = fromAsked;
       }
       if (typeof outcome === "string") return outcome;
       const held = outcome;
@@ -591,11 +595,18 @@ export class GithubGatewayService {
       // A reader's answer, or one that keeps fields or leaves items out, is
       // measured as rendered, so a page can still miss by its estimate; each
       // try must ask for a smaller page, so the tries end.
-      if ("refused" in smaller || (served !== undefined && smaller.perPage >= served))
+      if ("refused" in smaller || (served !== undefined && smaller.perPage >= served)) {
+        // One object past the limit whose fields a read names is returned with its longest texts cut.
+        if (cutsNote && heldResponse && heldResponse.status < 300)
+          for (let cut = 200_000; cut >= 1000; cut = Math.floor(cut / 2)) {
+            const text = rendered(heldResponse, api, paged, fields, path, cut).text;
+            if (Buffer.byteLength(text) <= API_RESPONSE_MAX_BYTES) return text;
+          }
         throw new ForgeError(
           "refused",
           `${over} ${"refused" in smaller ? smaller.refused : "No smaller page fits."}${narrow}`,
         );
+      }
       path = api.route("GET", smaller.path).path;
       served = smaller.perPage;
       skip = smaller.skip;
@@ -667,13 +678,20 @@ export class GithubGatewayService {
             standing: input.standing,
           });
         const dispatched = await this.sentWrites.dispatchBaseline(taskId, target, route, parsed);
-        const response = await this.send(taskId, api, route.method, route.path, {
-          body,
-          validationEffect: input.validationEffect,
-          host: forge.host ?? GITHUB_HOST,
-          integrationCall: integrationAllowed,
-          kept: clicked || startsAnyRun(forge, route),
-        });
+        let response: ForgeApiResponse;
+        try {
+          response = await this.send(taskId, api, route.method, route.path, {
+            body,
+            validationEffect: input.validationEffect,
+            host: forge.host ?? GITHUB_HOST,
+            integrationCall: integrationAllowed,
+            kept: clicked || startsAnyRun(forge, route),
+          });
+        } catch (caught) {
+          const receipt = resolveReceipt(caught, forge, route);
+          if (!receipt) throw caught;
+          response = receipt;
+        }
         if (integrationAllowed && response.status >= 500)
           throw new IntegrationOutcomeUnknown(render(response, api));
         if (integrationAllowed && response.status >= 300)
@@ -715,7 +733,7 @@ export class GithubGatewayService {
     const answered = this.admit(taskId, api, route);
     let response: ForgeApiResponse;
     try {
-      response = await callsByTask(taskId, () => this.sendFile(api, route, located));
+      response = await callsByTask(taskId, () => sendReleaseFile(api, route, located));
     } finally {
       answered();
     }
@@ -903,14 +921,18 @@ export class GithubGatewayService {
     let response: ForgeApiResponse;
     try {
       response = located
-        ? await callsByTask(taskId, () => this.sendFile(target.api, route, located))
+        ? await callsByTask(taskId, () => sendReleaseFile(target.api, route, located))
         : await this.callBy(taskId, target.api, route, ask.body);
     } catch (caught) {
-      // beforeSend is set only when nothing was sent. A later refusal may already have reached the host.
-      const beforeSend = caught instanceof ForgeError && caught.beforeSend;
-      return isSignInForgeFailure(caught) || beforeSend
-        ? done({ kind: "refused", why: messageOf(caught) })
-        : done({ kind: "unknown", why: messageOf(caught) });
+      const receipt = resolveReceipt(caught, target.forge, route);
+      if (receipt) response = receipt;
+      else {
+        // beforeSend is set only when nothing was sent. A later refusal may already have reached the host.
+        const beforeSend = caught instanceof ForgeError && caught.beforeSend;
+        return isSignInForgeFailure(caught) || beforeSend
+          ? done({ kind: "refused", why: messageOf(caught) })
+          : done({ kind: "unknown", why: messageOf(caught) });
+      }
     } finally {
       answered();
     }
@@ -1547,53 +1569,6 @@ export class GithubGatewayService {
     return api.releaseUpload(rawPath, filename);
   }
 
-  /** A file replaced after it was checked is not sent. This runs before the request. */
-  private fileUnchanged(located: LocatedReleaseFile): void {
-    const stat = lstatSync(located.path, { throwIfNoEntry: false });
-    if (!stat || stat.isSymbolicLink() || !stat.isFile() || stat.size !== located.size) {
-      throw new ForgeError("refused", FILE_CHANGED_BEFORE_SEND, true);
-    }
-  }
-
-  /** Stream the file. The size is read again so a replaced file is not sent. */
-  private async sendFile(
-    api: ForgeApi,
-    route: ApiRoute,
-    located: LocatedReleaseFile,
-  ): Promise<ForgeApiResponse> {
-    if (!api.upload) throw new ForgeError("refused", "This host does not take a release file.");
-    this.fileUnchanged(located);
-    const source =
-      located.size === 0
-        ? Readable.from([])
-        : createReadStream(located.path, { start: 0, end: located.size - 1 });
-    // Bytes read for the upload are a crewmate request's progress at the
-    // home's limit, whichever host takes them.
-    const counted = progressCounter();
-    const file: ReleaseUpload = {
-      // pipeline carries a read error on to the upload.
-      stream: pipeline(
-        source,
-        new PassThrough({
-          transform(chunk, _encoding, done) {
-            counted();
-            done(null, chunk);
-          },
-        }),
-        () => undefined,
-      ),
-      size: located.size,
-      contentType: located.contentType,
-      filename: located.filename,
-    };
-    try {
-      return await api.upload(route, file);
-    } finally {
-      // The answer waits for the file itself to close, not only the stream it feeds.
-      await Promise.all([closed(file.stream), closed(source)]);
-    }
-  }
-
   private async send(
     taskId: string,
     api: ForgeApi,
@@ -1738,21 +1713,6 @@ export class GithubGatewayService {
       return `Cannot call ${place}: the request failed before ${place} answered.`;
     }
   }
-}
-
-/**
- * Destroy a release file's stream and wait until it has closed. A stream the
- * host refused before reading (a missing release, a refused sign-in) may still
- * have its open queued; the upload's answer is already decided, so a late open
- * error is dropped rather than left with no listener (INF-773, INF-777).
- */
-function closed(stream: Readable): Promise<void> {
-  stream.on("error", () => {});
-  if (stream.closed) return Promise.resolve();
-  return new Promise((resolve) => {
-    stream.once("close", () => resolve());
-    stream.destroy();
-  });
 }
 
 /** The one check let the write go at once, as a shipping task's write to its own project. */

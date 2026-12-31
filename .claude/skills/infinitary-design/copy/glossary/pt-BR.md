@@ -175,6 +175,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | merge | mesclar, mesclagem | GitHub's Portuguese docs say "mesclar uma solicitação de pull"; the noun is "mesclagem". |
 | Merge anyway (a merge card's button on failed checks) | Mesclar mesmo assim | |
 | merge queue (the host's own) | fila de mesclagem | |
+| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own / Asks first | Mescla por conta própria / Pergunta antes | |
 | message box / main message | caixa de mensagem / mensagem principal | |
 | microphone | microfone | Masculine. |

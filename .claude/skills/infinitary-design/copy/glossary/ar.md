@@ -194,6 +194,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Merge anyway (a merge card's button on failed checks) | الدمج على أي حال | |
 | merge card | بطاقة الدمج | |
 | merge queue (the host's own) | قائمة انتظار الدمج | |
+| merge request (GitLab's pull request) | طلب دمج | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own | يدمج تلقائيًا | |
 | message box | مربع الرسالة | |
 | microphone | ميكروفون | Masculine. |

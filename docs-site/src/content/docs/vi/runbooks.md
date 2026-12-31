@@ -59,7 +59,9 @@ Bảy quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật
   Bật quy trình này để chọn pull request theo lô cho một dự án trong Cài đặt → **Dự án**.
   Bảng **Lô** của nó có thể bắt đầu, tạm dừng, tiếp tục và dừng các lô của một dự án.
   Xem [Dự án](/vi/projects/#how-changes-reach-your-project).
-- **Bình luận pull request**: một thủy thủ trả lời các bình luận trên pull request của nó cho đến khi pull request được gộp.
+- **Bình luận pull request**: một thủy thủ trả lời các bình luận trên pull request của nó, hoặc merge request GitLab của nó, cho đến khi pull request được gộp.
+  Trên GitLab, nó trả lời trong cuộc thảo luận và đánh dấu đã giải quyết sau khi đẩy bản sửa.
+  Khi một lần đọc không tới được mọi cuộc thảo luận, nó nói với bạn một lần, và vì sao.
   Nó tự sửa những điểm rõ ràng, và đưa những điểm chưa rõ đến bạn dưới dạng một lựa chọn.
 - **Mục công việc bên ngoài**: khi công việc trả lời một vấn đề (issue), phiếu hoặc yêu cầu được lưu bên ngoài Infinitary, một tác vụ riêng sẽ trả lời mục đó và đóng nó lại khi công việc đã được phát hành.
   Mỗi lần trả lời hoặc đóng đều chờ bạn nhấn, trừ khi bạn đã cho phép.

@@ -104,6 +104,9 @@ struct MessageComposer: View {
 
     typealias Photo = PhonePhoto
     private var photoSizes: [Int] { photos.map(\.data.count) }
+    private var photosOff: Bool {
+        loading || !PhonePictureBudget.hasRoom(held: photoSizes, sets: session.homeTakesPictureSets) || session.messagesWhileReading
+    }
 
     /// The captain's full-screen cards: beside the pager's pill and not focused, the box is the narrow field of the bottom
     /// row, with the short placeholder, no photo glyph and no last turn; a tap focuses it where it stands, and focused it
@@ -146,21 +149,20 @@ struct MessageComposer: View {
                 (compact ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))) {
                 HStack(alignment: .bottom, spacing: 0) {
                     if !besideRest {
-                        Menu {
-                            Button { libraryOpen = true } label: { Label(PhoneMessages.phoneCardsChoosePhotos(), systemImage: "photo.on.rectangle") }.accessibilityIdentifier("choose-photos")
-                            if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                                Button { cameraOpen = true } label: { Label(PhoneMessages.phoneCardsTakePhoto(), systemImage: "camera") }
-                            }
-                        } label: {
+                        Menu { PhonePhotoMenuItems(libraryOpen: $libraryOpen, cameraOpen: $cameraOpen, keys: true) } label: {
                             // The glyph is about 22 points wide, centered in its 44: 5 + 11 puts it 16 in. The inset stays
                             // inside the button, so its frame starts where the box does, on the reading column.
                             Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(width: 44, height: 48)
                                 .padding(.leading, 5).contentShape(Rectangle())
-                        }.disabled(loading || !PhonePictureBudget.hasRoom(held: photoSizes, sets: session.homeTakesPictureSets) || session.messagesWhileReading)
+                        }.disabled(photosOff)
                             // The box's text color overrides the system's disabled look, so between versions the
                             // photo glyph dims itself: only words can go until Infinitary is updated.
                             .opacity(session.messagesWhileReading ? 0.35 : 1)
                             .accessibilityIdentifier("add-photos")
+                            // iOS runs no shortcut of a closed menu's items, so the box holds the same two for its keys.
+                            .background {
+                                if focused && !photosOff { PhonePhotoMenuItems(libraryOpen: $libraryOpen, cameraOpen: $cameraOpen, keys: true).hidden() }
+                            }
                     }
                     TextField(hint.flatMap { hints.contains($0) ? $0 : nil } ?? hints[0], text: $text, axis: .vertical)
                         // With a Pencil in hand the box reserves four lines, as Apple's own handwriting fields do.

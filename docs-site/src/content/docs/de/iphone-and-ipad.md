@@ -159,6 +159,7 @@ Im Protokoll einer Aufgabe nimmt auch das Feld am Fuß ihres Tabs **Crewmitglied
 Tipp auf ein Foto, das aufs Senden wartet, um es im Vollbild zu sehen und dort durch die übrigen zu blättern.
 **Aus der Nachricht entfernen** oder das Kreuz an der Ecke des Fotos nimmt ein Foto heraus.
 Mit einer Tastatur drückst du im Feld Tab, um zu den Fotos zu kommen, Return, um eines zu öffnen, und Esc, um es zu schließen.
+Im Feld öffnet ⌥⌘P deine Fotos und ⌥⌘T die Kamera.
 Deine letzten Nachrichten und die Antworten deines ersten Offiziers erscheinen über dem Feld.
 
 Drück auf das Telefonsymbol neben dem leeren Nachrichtenfeld, um deinen ersten Offizier anzurufen und laut mit ihm zu sprechen, mit dem Live-Sprachmodell, das auf deinem Computer gewählt ist ([Deinen ersten Offizier anrufen](/de/the-first-mate/#call-your-first-mate)).

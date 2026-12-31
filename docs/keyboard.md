@@ -550,6 +550,7 @@ The main process's own commands, the size keys, are never refused by the page.
   On Android the same keys take Ctrl or Meta, and Back closes the page (`docs/android/task-browser.md`).
 - Control-C in the message box on the iPhone and iPad, and Ctrl+C with nothing selected on Android, while your first mate's turn runs: it interrupts the turn (`docs/ios.md`, "Talk and tasks").
   A held key presses once, and with no turn the key goes to the field.
+- On the iPhone and iPad, ⌥⌘P in the message box is its photo menu's Choose photos and ⌥⌘T its Take photo, where the device has a camera (`docs/ios.md`, "Talk and tasks").
 - On the iPhone and iPad, Tab in the message box, a card's field or a task's steer box goes to its first photo waiting to be sent; Tab and the arrows move between them, Return or Space opens one full screen, and Escape closes it, or goes back to the field from the row (`docs/ios.md`, "Talk and tasks").
 - While Keyboard settings records a key every shell command refuses ("Settings is recording a key"), after the dictation key's pick.
 

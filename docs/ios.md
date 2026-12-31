@@ -1806,6 +1806,7 @@ and lights the button it waits on the person's yes for (`PhoneVoiceMoves.swift`,
 `docs/live-voice.md`,
 "From a phone").
 The message box's and a card's field's photo button opens a menu: Choose photos and, on a device with a camera, Take photo, whose picture joins the box as a chosen one does.
+In the focused message box ⌥⌘P does Choose photos and ⌥⌘T does Take photo, since iOS runs no shortcut of a closed menu's items.
 Choose photos uses the system library picker, converts selected images to orientation-correct JPEG thumbnails up to 2,048 pixels, and bounds each attachment and turn by the published limits.
 Each box opens the system picker itself (`photoLibrary`) and reads a chosen photo with `loadObject(ofClass:)` into a class of its own (`pickedPhotoBytes`), never through SwiftUI's PhotosPicker or the item provider's data and file loads: Photos' item provider watches those loads' progress and can remove its observer before adding it, which ends the app (INF-13217).
 A computer whose welcome lists `message-picture-sets` takes a whole set per message, so the message box, a card's field and a task's steer box let the picker hand over any number and keep each photo that still fits 25 MB together (`PhoneLimits.messagePictures`), saying so in the Mac's words when one does not; a computer without it takes four, as before (`PhonePictureBudget` in the kit, `addPickedPhotos`; `docs/composer.md`, "Paste and limits").
@@ -3372,7 +3373,17 @@ Native keyboard dictation exposes no listening signal: the phone never infers li
 A call with the first mate is the one thing that holds the listening pose: it lasts as long as the call, and the ember burns in it while the first mate's turn runs, as on the desktop (`PhoneCharacter.State.of`).
 Native hero pictures use the same crop in both themes from the simulator's full-resolution attachments; the desktop-only `heroShot` cannot capture a SwiftUI view.
 
-`talk-compose` chooses a project-owned picture from the disposable photo library, types a message, pastes a copied screenshot from the box's menu (INF-10513), opens a waiting photo by a tap at its own page, closes it with the photo kept, removes one from the viewer and one by its cross, opens one on the iPad by Tab and Return and closes it by Escape (`verifyWaitingPhotos`), and checks the real Mac’s captain actor, both pictures' bytes and last turn.
+`talk-compose` types a message,
+checks that the photo menu offers Take photo exactly where iOS reports a camera,
+chooses a project-owned picture from the disposable photo library with ⌥⌘P,
+opens and closes the camera with ⌥⌘T where there is one,
+pastes a copied screenshot from the box's menu (INF-10513),
+opens a waiting photo by a tap at its own page,
+closes it with the photo kept,
+removes one from the viewer and one by its cross,
+opens one on the iPad by Tab and Return and closes it by Escape (`verifyWaitingPhotos`),
+and checks the real Mac’s captain actor,
+both pictures' bytes and last turn.
 `talk-tasks` pulls the task search down, closes it, opens it again by Find a task's key, then searches and starts an on-request task, checks that the real Mac ran it, and interrupts its turn.
 Before that it pins the harbour task from its long press, checks that it lists under Pinned above every group and takes the `tasks-pinned` picture, then unpins it back under its state (INF-3127).
 It also presses the Start in the harbour task's long press, which sends the Mac's start with no ask, and pins and unpins a Done task from its long press, which keeps Open record.

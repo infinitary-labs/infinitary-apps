@@ -6,7 +6,11 @@
       "area": "devices",
       "title": "Take a photo from the message box on iPhone and iPad",
       "body": "The photo button in the message box now opens the same menu a card's reply has: Choose photos, and Take photo where your device has a camera. A photo you take waits in the box with your words until you send it.",
-      "noPicture": "The change is in the iPhone and iPad app, which the desktop app's note picture cannot show.",
+      "picture": {
+        "dark": "iphone-message-box-take-photo-dark.webp",
+        "light": "iphone-message-box-take-photo-light.webp",
+        "alt": "Infinitary on an iPhone, with the message box's photo menu open below a card and offering Take photo and Choose photos"
+      },
       "docsSite": [
         "iphone-and-ipad"
       ],

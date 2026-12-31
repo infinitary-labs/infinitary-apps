@@ -159,6 +159,7 @@ Trong hồ sơ của một tác vụ, ô ở cuối thẻ mục **Thủy thủ**
 Chạm vào một ảnh đang chờ gửi để xem ảnh toàn màn hình và lướt qua các ảnh khác tại đó.
 **Gỡ khỏi tin nhắn**, hoặc dấu X ở góc ảnh, sẽ bỏ ảnh ra.
 Với bàn phím, nhấn Tab trong ô để đến các ảnh, Return để mở một ảnh và Esc để đóng ảnh.
+Trong ô, ⌥⌘P mở ảnh của bạn và ⌥⌘T mở camera.
 Các tin nhắn gần nhất của bạn và câu trả lời của thuyền phó hiển thị phía trên ô.
 
 Nhấn biểu tượng điện thoại bên cạnh ô tin nhắn trống để gọi thuyền phó của bạn và nói chuyện thành tiếng, bằng mô hình giọng nói trực tiếp đã chọn trên máy tính của bạn ([Gọi thuyền phó của bạn](/vi/the-first-mate/#call-your-first-mate)).

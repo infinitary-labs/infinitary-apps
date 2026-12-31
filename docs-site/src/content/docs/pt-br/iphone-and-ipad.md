@@ -159,6 +159,7 @@ No registro de uma tarefa, a caixa no pé da aba **Tripulante** também leva fot
 Toque em uma foto que espera o envio para vê-la em tela cheia e passar pelas outras ali.
 **Remover da mensagem**, ou o X no canto da foto, tira uma foto.
 Com um teclado, pressione Tab na caixa para chegar às fotos, Return para abrir uma e Esc para fechá-la.
+Na caixa, ⌥⌘P abre suas fotos e ⌥⌘T abre a câmera.
 Suas últimas mensagens e as respostas do seu imediato aparecem acima da caixa.
 
 Pressione o ícone de telefone ao lado da caixa de mensagem vazia para ligar para seu imediato e falar em voz alta, no modelo de voz ao vivo escolhido no seu computador ([Ligar para o seu imediato](/pt-br/the-first-mate/#call-your-first-mate)).

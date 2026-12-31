@@ -266,7 +266,9 @@ The joined screen keeps the message box at the foot of Home, with the last capta
 The last turn is the Mac's Chat layout (`components/voice/VoiceInput.prompt.md`): the captain's words in a bubble on the right and each reply beside the first mate's mark on the left; a card round is one row with the card mark and the card's title beside the answer at the trailing edge, the row's first 24 pt kept for the first mate's mark (`docs/ios.md`, "Talk and tasks").
 The message field, Photos and Send sit inside the one capsule, Send at its right edge and dimmed until there is something to send.
 The native multiline field takes the keyboard’s dictation; there is no second microphone or speech engine.
-Photos opens the system library picker, and selected photos appear as removable thumbnail chips above the field.
+On the iPhone and iPad, Photos opens the same menu as a card's field: Choose photos, which opens the system library picker, and Take photo only where the device has a camera.
+On Android, Photos opens the system library picker at once.
+Each chosen or taken photo appears as a removable thumbnail chip above the field.
 Send submits words and photos once; a refusal keeps the draft and says why, and an unconfirmed send asks the person to check the Mac before sending again.
 Out of reach and a read-only connection retain the view but refuse every change, without sending it later; the one line under the message box says which.
 When the Mac still hears words while reading only (`messages-while-reading`, `docs/view.md` "Read only"), Send stays on for words alone, Photos is disabled and dimmed, and the line reads "Your first mate still hears your messages.

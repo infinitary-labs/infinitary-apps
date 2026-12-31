@@ -159,6 +159,7 @@ En el registro de una tarea, el cuadro al pie de su pestaña **Tripulante** tamb
 Toca una foto que espera a enviarse para verla a pantalla completa y recorrer ahí las demás.
 **Quitar del mensaje**, o la cruz en la esquina de la foto, saca una foto.
 Con un teclado, pulsa Tab en el cuadro para llegar a las fotos, Return para abrir una y Esc para cerrarla.
+En el cuadro, ⌥⌘P abre tus fotos y ⌥⌘T abre la cámara.
 Tus últimos mensajes y las respuestas de tu primer oficial se muestran encima del cuadro.
 
 Presiona el icono de teléfono junto al cuadro de mensaje vacío para llamar a tu primer oficial y hablar en voz alta, con el modelo de voz en vivo elegido en tu computadora ([Llamar a tu primer oficial](/es/the-first-mate/#call-your-first-mate)).

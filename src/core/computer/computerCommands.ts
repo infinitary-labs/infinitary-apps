@@ -25,6 +25,7 @@ function invalid(message: string, help: string[] = []): never {
 }
 
 function usage(command: string, spec: string): string[] {
+  // i18n-exempt: served to a crewmate in English
   return [`Usage: ${COMPUTER_COMMAND} ${spec}`, `Run \`${COMPUTER_COMMAND} ${command} --help\``];
 }
 
@@ -36,6 +37,7 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
       description: "List an allowed app's controls with stable refs.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         const app = args.positional.join(" ").trim();
+        if (!app) // i18n-exempt: served to a crewmate in English
         if (!app) invalid("list needs an app name", usage("list", "list <app>")); // i18n-exempt: served to a crewmate in English
         const reply = await conn.call("list", "computer.list", { app });
         if (reply.kind === "answer" && reply.answer.refused)
@@ -48,11 +50,13 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
       },
     },
     click: {
+      // i18n-exempt: served to a crewmate in English
       usage: "click @ref",
       // i18n-exempt: served to a crewmate in English
       description: "Click a control by its ref.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         if (args.positional.length !== 1)
+          // i18n-exempt: served to a crewmate in English
           invalid("click needs one ref", usage("click", "click @ref")); // i18n-exempt: served to a crewmate in English
         const ref = args.positional[0];
         const app = String(args.flags["--app"] ?? "");
@@ -63,13 +67,16 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
       },
     },
     "set-value": {
+      // i18n-exempt: served to a crewmate in English
       usage: "set-value @ref <value>",
       // i18n-exempt: served to a crewmate in English
       description: "Set a control's value by its ref and read it back as verified.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         if (args.positional.length < 2)
           invalid(
+            // i18n-exempt: served to a crewmate in English
             "set-value needs a ref and a value",
+            // i18n-exempt: served to a crewmate in English
             usage("set-value", "set-value @ref <value>"),
           ); // i18n-exempt: served to a crewmate in English
         const ref = args.positional[0];

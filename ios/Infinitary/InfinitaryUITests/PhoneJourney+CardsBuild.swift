@@ -45,8 +45,7 @@ extension PhoneJourney {
 
         openBuildMenu(.chevron)
         picture("swipe-build-menu")
-        tapOnPhone(app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)), steady: usual)
-        XCTAssertTrue(usual.waitForAbsence(timeout: 10), "A tap outside must close the menu: \(app.debugDescription)")
+        closeMenu(showing: usual)
         XCTAssertFalse(buildPicks.exists, "Closing the menu must pick nothing")
 
         pickBuildSetting("priority", "priority:high", picturing: "swipe-build-priority")
@@ -90,7 +89,7 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["build-start-set"].firstMatch)
         waitForBuildPicks("Starts at 9:30 PM and \(plan.model)")
         pickBuildSetting("priority", "priority:high")
-        pickBuildSetting("merging", "merging:own")
+        try await verifyMenusOpenOnTheirRows()
         waitForBuildPicks("Starts at 9:30 PM, \(plan.model), High priority and Merges on its own")
         XCTAssertEqual(approve.label, words, "A pick must leave the button's words as they are")
         let kept = try await waitForBuildDraft(["model": plan.modelKey, "priority": "high", "merging": "own",
@@ -113,6 +112,35 @@ extension PhoneJourney {
             XCTAssertEqual(Calendar.current.dateComponents([.hour, .minute], from: start), DateComponents(hour: 21, minute: 30))
         }
         XCTAssertTrue(cardHeading(plan.title).waitForAbsence(timeout: 10), app.debugDescription)
+    }
+
+    /// The ask, made of the computer's window: "why don't we cache it per card, so if i need to adjust several settings in a
+    /// row, i don't need to wait for the reload every single time?" (docs/ios.md, "The rows a card's menu keeps"). While the
+    /// computer answers no menu, Critique's opens again on its levels, and the approval's on its rows, where Merging is picked.
+    private func verifyMenusOpenOnTheirRows() async throws {
+        openCritiqueMenu()
+        _ = try await home("swipe-build-hold")
+        openCritiqueMenu(picturing: "swipe-critique-kept")
+        openBuildMenu(.chevron)
+        picture("swipe-build-kept")
+        chooseBuildSetting("merging", "merging:own")
+        _ = try await home("swipe-build-release")
+    }
+
+    /// Opens Critique's model menu, waits for its levels and closes it.
+    private func openCritiqueMenu(picturing name: String? = nil) {
+        let chevron = app.buttons["review-model-critique"].firstMatch
+        let level = app.buttons["review-model-level-high"].firstMatch
+        reveal(chevron)
+        tapOnPhone(chevron)
+        XCTAssertTrue(waitForPhonePress(level, timeout: 10), "Critique's menu must list the levels: \(app.debugDescription)")
+        if let name { picture(name) }
+        closeMenu(showing: level)
+    }
+
+    private func closeMenu(showing row: XCUIElement) {
+        tapOnPhone(app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)), steady: row)
+        XCTAssertTrue(row.waitForAbsence(timeout: 10), "A tap outside must close the menu: \(app.debugDescription)")
     }
 
     private struct BuildPlan { let title, model, modelKey: String }
@@ -150,6 +178,11 @@ extension PhoneJourney {
 
     private func pickBuildSetting(_ row: String, _ choice: String, opening: MenuOpening = .chevron, picturing name: String? = nil) {
         openBuildMenu(opening)
+        chooseBuildSetting(row, choice, picturing: name)
+    }
+
+    /// Picks from the open menu.
+    private func chooseBuildSetting(_ row: String, _ choice: String, picturing name: String? = nil) {
         tapOnPhone(app.buttons["build-menu-row-\(row)"].firstMatch)
         let pick = app.buttons["build-menu-\(choice)"].firstMatch
         XCTAssertTrue(waitForPhonePress(pick, timeout: 10), "The \(row) row must list its choices: \(app.debugDescription)")

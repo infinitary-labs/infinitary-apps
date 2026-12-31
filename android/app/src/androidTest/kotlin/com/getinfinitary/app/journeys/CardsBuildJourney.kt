@@ -87,7 +87,7 @@ class CardsBuildJourney : CardPagesJourney() {
         tap(By.res("build-start-set"))
         waitForBuildPicks("Starts at 9:30 PM and $model")
         pickBuildSetting("priority", "priority:high")
-        pickBuildSetting("merging", "merging:own")
+        menusOpenOnTheirRows()
         waitForBuildPicks("Starts at 9:30 PM, $model, High priority and Merges on its own")
         eventually("Never happened: the line of picks leaving the approval whole on the card") {
             val card = CardNodes.bounds(instrumentation, "card-scroll")
@@ -114,6 +114,34 @@ class CardsBuildJourney : CardPagesJourney() {
         }
     }
 
+    /**
+     * The ask, made of the computer's window: "why don't we cache it per card, so if i need to adjust several settings in a
+     * row, i don't need to wait for the reload every single time?" (docs/ios.md, "The rows a card's menu keeps"). While the
+     * computer answers no menu, Critique's opens again on its levels, and the approval's on its rows, where Merging is picked.
+     */
+    private fun menusOpenOnTheirRows() {
+        openCritiqueMenu()
+        home("swipe-build-hold")
+        openCritiqueMenu(picturing = "swipe-critique-kept")
+        openBuildMenu()
+        CardNodes.awaitSettled()
+        picture("swipe-build-kept")
+        chooseBuildSetting("merging", "merging:own")
+        home("swipe-build-release")
+    }
+
+    /** Opens Critique's model menu, waits for its levels and closes it. */
+    private fun openCritiqueMenu(picturing: String? = null) {
+        val chevron = By.res("review-model-critique")
+        val level = By.res("review-model-level-high")
+        reveal(chevron, "Critique's model menu chevron")
+        tap(chevron)
+        requireVisible(level, "Critique's levels")
+        picturing?.let { CardNodes.awaitSettled(); picture(it) }
+        back()
+        assertTrue("Back closes the menu", waitForGone(level))
+    }
+
     /** Puts a new plan of two builds up on the computer, and shows its card. */
     private fun showBuildPlan(): JSONObject {
         val plan = home("swipe-build-plan")
@@ -132,6 +160,11 @@ class CardsBuildJourney : CardPagesJourney() {
 
     private fun pickBuildSetting(row: String, choice: String, holding: Boolean = false, picturing: String? = null) {
         openBuildMenu(holding)
+        chooseBuildSetting(row, choice, picturing)
+    }
+
+    /** Picks from the open menu. */
+    private fun chooseBuildSetting(row: String, choice: String, picturing: String? = null) {
         tap(By.res("build-menu-row-$row"))
         requireVisible(By.res("build-menu-$choice"), "the choices of $row")
         picturing?.let { picture(it) }

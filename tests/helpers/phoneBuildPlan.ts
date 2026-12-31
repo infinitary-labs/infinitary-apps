@@ -100,6 +100,44 @@ export async function raiseBuildPlan(core: Core): Promise<{ title: string; build
   };
 }
 
+const menuHolds = new WeakMap<Core, () => void>();
+
+/** `POST swipe-build-hold`: from now on the computer reads each menu a phone asks for, and answers on `swipe-build-release`. */
+export function holdMenus(core: Core): { held: true } {
+  const { reviewModels, buildMenus } = core.services.supervisor.cardActions;
+  const readModels = reviewModels.read.bind(reviewModels);
+  const readBuilds = buildMenus.read.bind(buildMenus);
+  let answer = () => {};
+  const released = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  reviewModels.read = async (...asked) => {
+    const menu = await readModels(...asked);
+    await released;
+    return menu;
+  };
+  buildMenus.read = async (...asked) => {
+    const menu = await readBuilds(...asked);
+    await released;
+    return menu;
+  };
+  menuHolds.set(core, () => {
+    reviewModels.read = readModels;
+    buildMenus.read = readBuilds;
+    answer();
+  });
+  return { held: true };
+}
+
+/** `POST swipe-build-release`: every answer held goes out, and the next ones go as they are read. */
+export function releaseMenus(core: Core): { held: false } {
+  const release = menuHolds.get(core);
+  if (!release) throw new Error("Hold the menus first");
+  menuHolds.delete(core);
+  release();
+  return { held: false };
+}
+
 /** `GET swipe-build-state`: the plan's kept picks, the button pressed, and what the press filed. */
 export async function buildPlanState(core: Core): Promise<BuildPlanState> {
   const plan = plans.get(core);

@@ -6,6 +6,7 @@
  * or handled batches avoids full-file re-reads.
  */
 
+import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import { appendFileSync, chmodSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,6 +19,7 @@ import { Inbox } from "./inbox";
 const hooks = vi.hoisted(() => ({
   realOpen: undefined as typeof fs.openSync | undefined,
   realClose: undefined as typeof fs.closeSync | undefined,
+  realWrite: undefined as typeof fs.writeFileSync | undefined,
   realChmod: undefined as typeof fs.chmodSync | undefined,
   realRead: undefined as typeof fs.readFileSync | undefined,
   realFsync: undefined as typeof fs.fsyncSync | undefined,
@@ -29,6 +31,7 @@ vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
   hooks.realOpen = actual.openSync;
   hooks.realClose = actual.closeSync;
+  hooks.realWrite = actual.writeFileSync;
   hooks.realChmod = actual.chmodSync;
   hooks.realRead = actual.readFileSync;
   hooks.realFsync = actual.fsyncSync;
@@ -37,6 +40,7 @@ vi.mock("node:fs", async (load) => {
     ...actual,
     openSync: vi.fn(actual.openSync),
     closeSync: vi.fn(actual.closeSync),
+    writeFileSync: vi.fn(actual.writeFileSync),
     readFileSync: vi.fn(actual.readFileSync),
     chmodSync: vi.fn(actual.chmodSync),
     fsyncSync: vi.fn(actual.fsyncSync),
@@ -48,12 +52,14 @@ afterEach(() => {
   vi.restoreAllMocks();
   if (hooks.realOpen) vi.mocked(fs.openSync).mockImplementation(hooks.realOpen);
   if (hooks.realClose) vi.mocked(fs.closeSync).mockImplementation(hooks.realClose);
+  if (hooks.realWrite) vi.mocked(fs.writeFileSync).mockImplementation(hooks.realWrite);
   if (hooks.realChmod) vi.mocked(fs.chmodSync).mockImplementation(hooks.realChmod);
   if (hooks.realRead) vi.mocked(fs.readFileSync).mockImplementation(hooks.realRead);
   if (hooks.realFsync) vi.mocked(fs.fsyncSync).mockImplementation(hooks.realFsync);
   if (hooks.realRm) vi.mocked(fs.rmSync).mockImplementation(hooks.realRm);
   vi.mocked(fs.openSync).mockClear();
   vi.mocked(fs.closeSync).mockClear();
+  vi.mocked(fs.writeFileSync).mockClear();
   vi.mocked(fs.chmodSync).mockClear();
   vi.mocked(fs.readFileSync).mockClear();
   vi.mocked(fs.fsyncSync).mockClear();
@@ -507,5 +513,103 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
     });
     expect(afterDeleteDup.activeReads).toBe(0);
     expect(afterDeleteDup.ledgerReads).toBe(1);
+  });
+
+  // Ledger write EIO after open, non-Windows directory sync EPERM/EINVAL/EISDIR, and file-sync
+  // EPERM/EINVAL/EISDIR in both profiles must abort delete before rmSync with state intact (#3219).
+  it("aborts delete on ledger write EIO, non-Windows dir EPERM/EINVAL/EISDIR, and file-sync EPERM/EINVAL/EISDIR in both profiles", () => {
+    const verifyRetry = (
+      label: string,
+      setupFault: (fdKinds: Map<number, "file" | "dir">, ledgerPath: string) => void,
+    ) => {
+      const { dir, logPath, ledgerPath, inbox, open, wakes } = makeInbox();
+      const ledgerDir = dirname(ledgerPath);
+      const reqId = `mutant-${label}`;
+      const note = inbox.door.note({ text: `Body ${label}`, requestId: reqId });
+      expect(note.recorded).toBe(true);
+      const wakesAfterFirst = wakes();
+      const activeBefore = hooks.realRead!(logPath, "utf8");
+
+      const fdKinds = new Map<number, "file" | "dir">();
+      vi.mocked(fs.openSync).mockImplementation((file, flags, mode) => {
+        const fd = hooks.realOpen!(file, flags, mode);
+        if (String(file) === ledgerPath) fdKinds.set(fd, "file");
+        else if (String(file) === ledgerDir) fdKinds.set(fd, "dir");
+        return fd;
+      });
+      const rmSpy = vi.mocked(fs.rmSync);
+      rmSpy.mockClear();
+      setupFault(fdKinds, ledgerPath);
+
+      expect(() => inbox.delete(), label).toThrow();
+      expect(
+        rmSpy.mock.calls.some(([target]) => String(target) === dir),
+        label,
+      ).toBe(false);
+      expect(existsSync(dir), label).toBe(true);
+      expect(hooks.realRead!(logPath, "utf8"), label).toBe(activeBefore);
+
+      vi.mocked(fs.writeFileSync).mockImplementation(hooks.realWrite!);
+      vi.mocked(fs.fsyncSync).mockImplementation(hooks.realFsync!);
+      inbox.delete();
+      expect(existsSync(dir), label).toBe(false);
+
+      const sha = createHash("sha256").update(reqId).digest("hex");
+      const entries = hooks.realRead!(ledgerPath, "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line) as { sha256: string; id: string; at: number })
+        .filter((entry) => entry.sha256 === sha);
+      expect(entries, label).toHaveLength(1);
+
+      const reopened = open();
+      reopened.turnOn();
+      expect(reopened.door.note({ text: `Retry ${label}`, requestId: reqId }), label).toEqual({
+        event: note.event,
+        at: note.at,
+        recorded: false,
+        duplicate: true,
+        listening: 1,
+      });
+      expect(wakes(), label).toBe(wakesAfterFirst);
+    };
+
+    // 1. EIO on actual ledger write (writeFileSync on open fd), not fsyncSync.
+    verifyRetry("write-eio", (fdKinds) => {
+      vi.mocked(fs.writeFileSync).mockImplementation((fileOrFd, data, options) => {
+        if (typeof fileOrFd === "number" && fdKinds.get(fileOrFd) === "file") {
+          throw Object.assign(new Error("EIO on ledger write"), { code: "EIO" });
+        }
+        return hooks.realWrite!(fileOrFd, data, options);
+      });
+    });
+
+    // 2. Non-Windows directory fsync EPERM/EINVAL/EISDIR must abort before rmSync.
+    for (const code of ["EPERM", "EINVAL", "EISDIR"] as const) {
+      vi.spyOn(platform, "hostPlatformProfile").mockReturnValue(platformProfile("linux"));
+      verifyRetry(`linux-dir-${code}`, (fdKinds) => {
+        vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+          if (fdKinds.get(fd) === "dir")
+            throw Object.assign(new Error(`${code} on dir fsync`), { code });
+          return hooks.realFsync!(fd);
+        });
+      });
+      vi.restoreAllMocks();
+    }
+
+    // 3. File fsync EPERM/EINVAL/EISDIR in both non-Windows and Windows profiles must abort.
+    for (const targetOs of ["linux", "win32"] as const) {
+      for (const code of ["EPERM", "EINVAL", "EISDIR"] as const) {
+        vi.spyOn(platform, "hostPlatformProfile").mockReturnValue(platformProfile(targetOs));
+        verifyRetry(`${targetOs}-file-${code}`, (fdKinds) => {
+          vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+            if (fdKinds.get(fd) === "file")
+              throw Object.assign(new Error(`${code} on file fsync`), { code });
+            return hooks.realFsync!(fd);
+          });
+        });
+        vi.restoreAllMocks();
+      }
+    }
   });
 });

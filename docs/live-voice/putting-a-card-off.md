@@ -16,7 +16,8 @@ GPT-Live calls no press tool, so its card asks go to work and this rule is not i
 
 ## In the call replay
 
-Call 18 puts four cards off, each with a decline button whose words sound close, reads a card's choices aloud and then gives three real answers (`docs/live-voice.md`, "The call replay").
-A button pressed for the first two counts as `choiceNotAsked`.
+Calls 18 to 21 each open with one put-off on a card nothing has answered yet, and Call 22 with a card's choices only read aloud (`docs/live-voice.md`, "The call replay").
+Real answers to the same card follow and still press.
+A button pressed for the put-off or the read-aloud counts as `choiceNotAsked`.
 Moving on from a card already put aside, which hides the one it brought up, counts as `passedOver`.
-`--phone` holds the calls as a phone's, so the voice hears of no view switch; Call 8, which asks for one, belongs to a desktop run.
+`--phone` holds the calls as a phone's, where a view switch is refused, so Call 8, which asks for one, belongs to a desktop run.

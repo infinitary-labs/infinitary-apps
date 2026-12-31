@@ -400,7 +400,7 @@ test("a call's voice goes to a row by its handle, bringing the automation card t
       holderPlace: { place: "aside" },
     });
     expect(minimizedOf(userDataDir, row)).toBe(false);
-    await expect.poll(() => resultOf(voice, aside)).toBe(movedResult("cards.minimize", LAUNCH));
+    await expect.poll(() => resultOf(voice, aside)).toBe(putAsideResult(runTitle, LAUNCH));
   });
 
   await test.step("going to the row again brings its automation card forward and says it was aside", async () => {

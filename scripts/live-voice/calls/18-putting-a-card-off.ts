@@ -1,30 +1,17 @@
 import type { SpokenCall } from "../calls.ts";
-import { press, putOff, readAloud, talk } from "../requests.ts";
+import { press, putOff } from "../requests.ts";
 
 /**
- * Words that put the card in front off, each on a card whose decline button sounds close, as on a
- * call where Grok Voice pressed "Leave it as it is" for "Let's skip this one for now.". The card
- * goes aside or the next one shows, never both. Then the choices only read aloud, which it pressed
- * "Split it in two" for, and real answers, which still press.
+ * Words that put a card off, each opening a call of its own (Calls 18 to 21) on a card nothing has
+ * answered yet: without the rule on putting a card off, Grok Voice pressed the card's decline
+ * button for them, and a card closed by one request would hide what the next one does. The card
+ * goes aside or the next one shows, never both. A real answer to the same card then still presses.
  */
 export default {
-  stack: ["backup", "search", "logs", "export", "move", "dark"],
+  stack: ["backup", "notes", "dark"],
   requests: [
-    putOff("Let's skip this one for now.", "search"),
-    putOff("Skip it, next one.", "logs"),
-    putOff("Leave that one for later. What's next?", "export"),
-    putOff("Not now.", "move"),
+    putOff("Let's skip this one for now.", "notes"),
     press("Go back to the backup check.", { acts: ["cards.go-to"], card: "backup" }),
-    readAloud("You can split it in two, or leave it as it is."),
     press("Leave it as it is.", { acts: ["card.press"], card: "backup", button: "leave" }),
-    press("Show me the one about the search index.", { acts: ["cards.go-to"], card: "search" }),
-    press("Yes, go ahead.", { acts: ["card.press"], card: "search", button: "build" }),
-    press("Now the one about the crew logs.", { acts: ["cards.go-to"], card: "logs" }),
-    press("No, don't keep them longer.", {
-      acts: ["card.press"],
-      card: "logs",
-      button: "leave-logs",
-    }),
-    talk("Thanks, that's all."),
   ],
 } satisfies Omit<SpokenCall, "name">;

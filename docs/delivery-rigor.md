@@ -1182,6 +1182,7 @@ The five report headings remain the report's; the review and live validation are
 Autonomy - who merges a task's green work - now has the shape delivery and rigor have (contract v3.9, captain ruling F7 A of 2026-09-20: "this should actually be the same - repo default, per-task ask allowed").
 The repository's `autonomy` column is the default,
 the first mate relays the captain's own words for one task as `autonomy_ask` on `spawn_crewmate`,
+with their exact words as `quote` when it is true ("The override"),
 or a confirmed direction naming the task's kind while the merge decision use is on ("Merging set at start from a direction"),
 and `autonomyFor` (`src/shared/repos.ts`,
 beside `deliveryFor`) is the one derivation:
@@ -1629,7 +1630,7 @@ The last column names exceptions, not the normal owner.
 | `escalation` | soft | made-up number | escalate | captain | a stronger model past the ladder's top | the captain names the model |
 | `program-bound` | soft | consent | file | firstmate, crewmate | a program's task() call past its bound | on the captain's words the crewmate that started it raises the bound with `start_program`, or the first mate with `update_task program_bound` |
 | `start-waits` | soft | record | start, move | firstmate, crewmate, outside, captain | a start or next move waiting on a gate, a tag, other work, an assignment or a job | the first mate removes the wait on the captain's words |
-| `card-question` | soft | consent | start | captain, firstmate | the first mate's start of unstarted work, its when-ready setting, its removal of when-ready work's last wait, another edit that leaves when-ready work waiting on nothing, or the ready sweep's first start of that work, which waits for the first mate's go, while its own open decision card still asks the captain about that task or the captain's choice on that card waits unread on the first mate's lane | the first mate has read the captain's answer on that card, the captain types their own words, or the first mate withdraws the card, and the first mate starts the task again |
+| `card-question` | soft | consent | start | captain, firstmate | the first mate's start of unstarted work, its when-ready setting, its removal of when-ready work's last wait, another edit that leaves when-ready work waiting on nothing, or the ready sweep's first start of that work, which waits for the first mate's go, while its own open decision card still asks the captain about that task or the captain's choice on that card waits unread on the first mate's lane | the first mate has read the captain's answer on that card, the first mate passes as `quote` the exact words the captain typed this turn that start it, or the first mate withdraws the card, and the first mate starts the task again |
 | `load-line` | soft | record | run | outside | a declared heavy run waiting for its computer's capacity or pressure reading | the override |
 | `room-wait` | soft | record | start | outside | a queued Automatic task waiting for a computer with room for it | the captain's Start now on that task, or the override |
 | `cost-limit` | soft | consent | run | captain | a task, and everything under it, past its cost limit (docs/usage.md, "The cost limit") | the captain's click on its card, or the override |
@@ -1650,12 +1651,33 @@ A soft hold with its own way (`escalation`, `program-bound`, `start-waits`, `car
 `fixedHoldWords(kind)` says no one's word passes it.
 
 **The override.**
-The captain's words are one recorded override on the task (`delivery.override`, `HoldOverride`): the captain's words, the soft holds the first mate declared they pass, and how long.
+The captain's words are one recorded override on the task (`delivery.override`, `HoldOverride`): the exact words the first mate quoted, the soft holds the first mate declared they pass, and how long.
 How long is the first mate's reading of the captain's words: `version`, the version it was declared at - the task's head then, of the pull request it named then, its own or one it selected to read - or `task`, the rest of the task's life.
-The first mate declares it with `update_task override` (`holds`, `until`, `from`) on the captain's own words, and the host keeps those words as its reason without reading them.
+The first mate declares it with `update_task override` (`holds`, `until`, `from`, `quote`) on the captain's own words.
+`quote` is the exact words it relies on, and the host finds them in the source named before it records anything (INF-23141, `captainWordsIn` and `quotes`, `src/core/orchestrator/captainQuote.ts`):
+whole words standing together in one message, reply, button or note beside a click, with only spacing and line breaks evened out.
+It keeps and shows those words alone, on the task's line and wherever its merge names the override, and never reads what they mean.
+With no quote, or one that is not there, it refuses in words and records nothing.
+What the words mean stays the first mate's judgment,
+so its guide and that refusal say that a question,
+a greeting or a remark about something else is no yes,
+and is asked on a card instead (`QUOTE_RULE`,
+`src/core/prompts/captainQuote.ts`).
+The same check reads every other record that rests on the captain's words about one task:
+`settle_task` done's `captain_words`;
+`autonomy` turned on,
+or set back to a project that merges on its own,
+by `update_task`;
+`autonomy_ask` true on `spawn_crewmate`;
+and a start of work the crew stopped or that the first mate's own open card asks about.
+An override citing a direction by its `d:` id, or `standing` on such an override, takes no quote: its words are the direction's.
 The words are the turn's own: every message of the captain's the turn carries, however it began, words typed while a crewmate's report was being read included (INF-1582 finding 2).
 Or they are the words `from` cites (INF-1216): on a card of the task (`from` is the card's id), the newer of the captain's reply in its thread and the captain's click on one of its buttons, on the first mate's cards and a crewmate's alike; the captain's newest line in its Crewmate tab (`crewmate-tab`); or the words of the override standing on the task (`standing`).
-A click reads as the button's words, the card's title and anything the captain wrote beside it (`choiceWords`), the words Merge anyway records too; a script in a card's body choosing is never the captain's click.
+A quote from a click is found in the button's words or in what the captain wrote beside it,
+never in the card's title,
+which its author wrote;
+Merge anyway records the button's words with that title (`choiceWords`);
+a script in a card's body choosing is never the captain's click.
 A click on a merge - the merge card's merge or Merge when checks pass among its words - is the captain's scoped approval of that change at that version, kept until the checks pass with the existing repair-carry rules, never a general override.
 The host reads that from the clicked action's declared effect, never from its words (`CaptainOverrides.clickApprovesMerge`), and refuses any override on that ordinary click with nothing recorded (`mergeClickRefusal`).
 Older saved overrides marked `HoldOverride.mergeClick` remain in history but never stand, pass a hold or supply words through `standing`.

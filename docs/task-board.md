@@ -371,7 +371,13 @@ A stop beside a validation record applies as on any report, and the `backlog-new
 The host never infers a stop from a wait on the captain, and counts no rounds.
 The tile's status reads "Stopped by its crewmate" or "Stopped by its review" with the why, from `TaskView.backlogStop` (`TaskStarts.crewStopOf`); the record's Activity carries the stop's line, `crew_status` names who, why and until, and the next-move wake and card name the stop.
 The captain's Start takes it out at once.
-The first mate's `start_now` rests on the captain's words, this turn's or cited with `from`, or on `reason` naming what cleared, and its start line names that basis; a start with none is refused (the captain's answer "You, or the first mate citing your words or a cleared reason").
+The first mate's `start_now` rests on the captain's exact words,
+passed as `quote` from this turn or the source `from` names (`docs/delivery-rigor.md`,
+"The override"),
+or on `reason` naming what cleared,
+and its start line names that basis;
+a start with none is refused (the captain's answer "You,
+or the first mate citing your words or a cleared reason").
 
 A drag works as the Models board's does (`useTileDrag`): a press becomes a drag after 5 px, a ghost of the tile follows the pointer while the tile stays at 40%, Esc lets go and writes nothing, and the body scrolls while the pointer rests near one of its edges.
 While a tile is in the air, each lane that takes it is tinted, the one under the pointer has an accent hairline, and one that refuses has a warn hairline, with its reason on the live line.

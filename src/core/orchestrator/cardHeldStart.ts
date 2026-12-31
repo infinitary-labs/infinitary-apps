@@ -105,12 +105,13 @@ export function cardQuestionHolds(
  * which would let the ready sweep start it.
  * Only a start not yet made - queued work, or started work in the backlog -
  * waits, and only while its own open decision asks about it, or the
- * captain's choice on that decision has not reached the first mate yet, and
- * the turn carries no words the captain typed: a click on another card is
- * not their answer to this one (the captain's pick on INF-6121's review).
- * The first mate's read of the captain's choice on that card, their typed
- * words, their Start on the task, or the first mate's withdrawal of the card
- * each lift it; the first mate then starts it again.
+ * captain's choice on that decision has not reached the first mate yet: a
+ * click on another card is not their answer to this one (the captain's pick
+ * on INF-6121's review). The first mate's read of the captain's choice on
+ * that card, the words they typed this turn as the first mate quotes them
+ * (`cardQuestion`, `firstmateTaskTools.ts`), their Start on the task, or the
+ * first mate's withdrawal of the card each lift it; the first mate then
+ * starts it again.
  */
 export function cardHeldStartRefusal(
   record: TaskRecord,
@@ -119,14 +120,12 @@ export function cardHeldStartRefusal(
     tasks: Tasks;
     /** The captain's choices on the first mate's own cards it has not read yet. */
     unreadChoices: () => readonly ChoiceCard[];
-    /** The turn carries words the captain typed (`FirstmateTurn.typed`). */
-    captainWords: boolean;
     captainPressedStart: boolean;
     /** The edit held, when it is not start_now itself. */
     edit?: "when-ready" | "wait-removal" | "waits-ended";
   },
 ): string | undefined {
-  if (facts.captainWords || facts.captainPressedStart) return undefined;
+  if (facts.captainPressedStart) return undefined;
   const unstarted =
     (record.status === "open" && record.kind === "work") ||
     (record.status === "active" && record.backlogSince != null);
@@ -146,7 +145,7 @@ export function cardHeldStartRefusal(
   if (card)
     return withReaderDataReminder(
       // i18n-exempt: the first mate's tool answer, served only to a model
-      `${what}: your open card "${card.title}" (${card.id}) still asks the captain about ${handle}, and no words they typed arrived with this turn. Only if the card no longer applies, withdraw it with ${seatTool("close_card")}, saying why. ${hold}`,
+      `${what}: your open card "${card.title}" (${card.id}) still asks the captain about ${handle}. Only if the card no longer applies, withdraw it with ${seatTool("close_card")}, saying why. ${hold}`,
     );
   const answered = unreadChoiceAbout(record.id, facts.unreadChoices(), facts.tasks);
   if (!answered) return undefined;

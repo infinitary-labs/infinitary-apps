@@ -18,10 +18,14 @@ import { type Said, said, saidLine } from "@shared/i18n/said";
 import { type KnowledgeDirectionHeard, standsAsYes } from "@shared/knowledge";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { formatRefusalList } from "@shared/refusalList";
+import { cutText } from "@shared/textCut";
 import { appTool } from "../axi/appToolWords";
+import { evenSpacing } from "../knowledge/access";
+import { QUOTE_RULE } from "../prompts/captainQuote";
 import type { TaskRecord } from "../storage/taskRecords";
 import { allowedLineage, alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
+import { quotes } from "./captainQuote";
 import type { CardService } from "./cardService";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -31,16 +35,59 @@ import type { SettleOwners } from "./settleOwners";
 /** How an override refused on its words begins, so a caller that cites words for its own record can say it in its own. */
 export const OVERRIDE_REFUSED = "Override refused: nothing was recorded.";
 
+/** The captain's words a first mate tool rests on: a checked quote, or a direction's own text. */
+type CitedWords =
+  | { ok: true; words: string; mergeClick?: true; direction?: CitedDirection }
+  | { ok: false; text: string };
+
+/** Where a citation reads the captain's words, before the quote is found in them. */
+type WordsSource = Extract<CitedWords, { ok: true }> & {
+  /** Each message, reply, button's words or note beside a click, apart: a quote sits in one. */
+  said: readonly string[];
+};
+
 /**
- * The captain's own words a first mate tool cites (INF-1216): those of the
- * source the action names (`from` omitted or `turn`, read from the action's
- * authority, INF-11307); or the words on the task `cite` reads from a card,
- * the Crewmate tab or the standing override. A scheduled check carries none
- * of his words, so it cites none; `scheduledElse` says what such a check may
- * cite instead, where the tool takes one. The host checks only that the
- * words are his.
+ * The captain's own words a first mate tool rests on (INF-1216, INF-23141):
+ * the exact `quote` it passes, once found in the source the action names
+ * (`from` omitted or `turn`, read from the action's authority, INF-11307; or
+ * the words on the task `cite` reads from a card, the Crewmate tab or the
+ * standing override). Only the quote is kept, so the captain reads what
+ * counted as their yes. Words a direction's standing override carries need
+ * none: they are that direction's text. A scheduled check carries none of
+ * the captain's words, so it cites none; `scheduledElse` says what such a
+ * check may cite instead, where the tool takes one, and `lead` how the
+ * tool's own refusal begins. A tool that refuses a click on a merge whatever
+ * it quotes says so with `refusesMergeClick`, and gives that reason in place
+ * of one about the quote. The host checks only that the words are the
+ * captain's and never what they mean.
  */
 export function captainWordsIn(
+  turn: { canCreate: boolean; asked: readonly string[] },
+  named: {
+    from?: string;
+    quote?: string;
+    lead?: string;
+    scheduledElse?: string;
+    refusesMergeClick?: true;
+  },
+  cite: (from: string) => ReturnType<CaptainOverrides["citedCaptainWords"]>,
+): CitedWords {
+  const refused = (text: string): CitedWords => ({
+    ok: false,
+    text: named.lead ? text.replace(OVERRIDE_REFUSED, named.lead) : text,
+  });
+  const source = wordsSource(turn, named.from, cite, named.scheduledElse);
+  if (!source.ok) return refused(source.text);
+  const { said, ...cited } = source;
+  if (cited.direction || (cited.mergeClick && named.refusesMergeClick)) return cited;
+  const quote = evenSpacing(named.quote ?? "");
+  if (!quote) return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.missing}`);
+  if (!said.some((words) => quotes(words, quote)))
+    return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.notThere(quote)}`);
+  return { ...cited, words: quote };
+}
+
+function wordsSource(
   turn: { canCreate: boolean; asked: readonly string[] },
   from: string | undefined,
   cite: (from: string) => ReturnType<CaptainOverrides["citedCaptainWords"]>,
@@ -56,12 +103,20 @@ export function captainWordsIn(
   }
   const words = turn.asked.join("\n").trim();
   return words
-    ? { ok: true, words }
+    ? { ok: true, words, said: turn.asked }
     : {
         ok: false,
         text: `${OVERRIDE_REFUSED} Only the captain's own words declare one: this turn's, or their reply or click on a card of the task or line in its Crewmate tab, cited with from.`,
       };
 }
+
+/** Why a quote of the captain's words is refused, after `OVERRIDE_REFUSED`. */
+// i18n-exempt: refusals served to the first mate, never shown to a person
+const QUOTE_WHY = {
+  missing: `Pass quote: ${QUOTE_RULE}`,
+  notThere: (quote: string) =>
+    `The quote "${cutText(quote, 200)}" is not in the captain's words there: this turn's message, or with from their newest reply, click or line in the source it names. Pass quote: ${QUOTE_RULE}`,
+};
 
 /** A direction an override cites, at the revision cited (`HoldOverride.direction`). */
 type CitedDirection = NonNullable<HoldOverride["direction"]>;
@@ -211,6 +266,17 @@ function citesKeptWords(turn: { canCreate: boolean; asked: readonly string[] }):
   return turn.canCreate || turn.asked.length > 0;
 }
 
+/** The captain's newest words on a card or in a Crewmate tab, with where and when they gave them. */
+type WordsOnCard = {
+  words: string;
+  /** Each piece the captain gave, apart from anything an author wrote (`WordsSource.said`). */
+  said: readonly string[];
+  at: number;
+  line?: number;
+  mergeClick?: true;
+  actionId?: string;
+};
+
 /** What the captain's overrides reach of the supervisor beyond its options. */
 export type CaptainOverridesHost = {
   now(): number;
@@ -242,9 +308,9 @@ export class CaptainOverrides {
 
   /**
    * update_task override (docs/delivery-rigor.md, "The holds"): the
-   * captain's words, which the first mate heard in this turn, pass the soft
+   * captain's words, which the first mate quoted from their message, pass the soft
    * holds it declares, for this version or the task's life. The host keeps
-   * his words as the row's reason and never reads them; it checks only that
+   * the quote as the row's reason and never reads it; it checks only that
    * the task is live, since update_task has already refused a hold the
    * override cannot pass, in that hold's own words (`overrideRefusal`). One
    * override stands at a time: a new one replaces it. Naming a counted limit
@@ -647,9 +713,7 @@ export class CaptainOverrides {
     taskId: string,
     from: string,
     reach: { partOf?: boolean } = {},
-  ):
-    | { ok: true; words: string; mergeClick?: true; direction?: CitedDirection }
-    | { ok: false; text: string } {
+  ): WordsSource | { ok: false; text: string } {
     const record = this.options.tasks.get(taskId);
     if (!record) throw new Error(`Unknown task "${taskId}".`);
     const handle = record.key || record.id;
@@ -662,6 +726,7 @@ export class CaptainOverrides {
         return {
           ok: true,
           words: standing.words,
+          said: [standing.words],
           ...(standing.mergeClick ? { mergeClick: true as const } : {}),
           ...(standing.direction ? { direction: standing.direction } : {}),
         };
@@ -673,6 +738,7 @@ export class CaptainOverrides {
         ? {
             ok: true,
             words: inherited.override.words,
+            said: [inherited.override.words],
             ...(inherited.override.mergeClick ? { mergeClick: true as const } : {}),
             ...(inherited.override.direction ? { direction: inherited.override.direction } : {}),
           }
@@ -953,7 +1019,7 @@ export class CaptainOverrides {
     taskId: string,
     cited: string,
   ):
-    | { ok: true; words: string; at: number; line?: number; mergeClick?: true; actionId?: string }
+    | ({ ok: true } & WordsOnCard)
     | { ok: false; missing: "tab" | "card" }
     | { ok: false; missing: "elsewhere" | "silent"; card: string } {
     if (cited === CREWMATE_TAB_VIA) {
@@ -967,7 +1033,9 @@ export class CaptainOverrides {
         );
       const span = message?.data?.words as { from: number; to: number } | undefined;
       const words = message && span ? message.text.slice(span.from, span.to).trim() : "";
-      return message && words ? { ok: true, words, at: message.at } : { ok: false, missing: "tab" };
+      return message && words
+        ? { ok: true, words, said: [words], at: message.at }
+        : { ok: false, missing: "tab" };
     }
     const card = this.host.cards.get(cited) ?? this.host.cards.stored(cited);
     if (!card) return { ok: false, missing: "card" };
@@ -982,11 +1050,7 @@ export class CaptainOverrides {
    * body's own script choosing is never his click. A click on a merge says
    * so (`clickApprovesMerge`).
    */
-  private captainWordsOnCard(
-    card: Card,
-  ):
-    | { words: string; at: number; line?: number; mergeClick?: true; actionId?: string }
-    | undefined {
+  private captainWordsOnCard(card: Card): WordsOnCard | undefined {
     const reply = this.host.cards
       .messages(card.id)
       .findLast((message) => message.who === "captain");
@@ -1002,13 +1066,17 @@ export class CaptainOverrides {
             at: ending.at,
             ...(ending.actionId ? { actionId: ending.actionId } : {}),
             words: choiceWords(ending.label, past.title, anythingElseOf(past.answers)),
+            // The card's title is its author's, so no quote is found in it.
+            said: [ending.label, anythingElseOf(past.answers) ?? ""],
             ...(this.clickApprovesMerge(card, ending.actionId)
               ? { mergeClick: true as const }
               : {}),
           }
         : undefined;
     if (clicked && (!typed || !reply || clicked.at >= reply.at)) return clicked;
-    return typed && reply ? { words: typed, at: reply.at, line: reply.id } : undefined;
+    return typed && reply
+      ? { words: typed, said: [typed], at: reply.at, line: reply.id }
+      : undefined;
   }
 
   /**

@@ -125,6 +125,8 @@ export type TaskToolsDelegate = NamedWords & {
     policies?: TaskPolicyEdits;
     /** Where the person gave an explicit autonomy instruction for this task. */
     from?: string;
+    /** The person's exact words there, which the host finds in that source. */
+    quote?: string;
     /** The standing direction's id behind the model, runs_on and policy edits. */
     direction?: string;
     /** With autonomy on from `direction`: the numbered item of it that names this task's kind. */
@@ -226,9 +228,9 @@ export type TaskToolsDelegate = NamedWords & {
   }): string | Promise<string>;
   /**
    * Record the captain's override (docs/delivery-rigor.md, "The holds"):
-   * his words from this turn, or from the message `from` cites - his reply
-   * under a card of the task, or his line in its Crewmate tab - which the
-   * host keeps; refused without them, and in a scheduled check. `from` may
+   * the `quote` of his words from this turn, or from the message `from` cites - his
+   * reply under a card of the task, or his line in its Crewmate tab - which the
+   * host finds there and keeps; refused without it, and in a scheduled check. `from` may
    * instead cite a confirmed direction of the task's project or everywhere by its `d:` id,
    * on any turn, a scheduled check included (INF-7021).
    */
@@ -237,6 +239,7 @@ export type TaskToolsDelegate = NamedWords & {
     holds: OverridableHold[];
     until: "version" | "task";
     from?: string;
+    quote?: string;
   }): string;
   withdrawOverride(input: { task: string }): string;
   /** The captain takes back a yes the app recorded from their click on a card (INF-3170 piece 2). */
@@ -249,12 +252,24 @@ export type TaskToolsDelegate = NamedWords & {
   costLimit?(input: { task: string; limit: CostLimit | null }): string;
   /**
    * A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text.
-   * A task the crew stopped starts on the captain's words (`from`, or this
-   * turn's) or the reason its stop's wait cleared (INF-10347's plan, part crew-stop).
+   * A task the crew stopped starts on the captain's words (`quote`, from `from` or
+   * this turn) or the reason its stop's wait cleared (INF-10347's plan, part crew-stop).
    */
-  startNow(input: { task: string; from?: string; reason?: string }): Promise<string>;
+  startNow(input: {
+    task: string;
+    from?: string;
+    quote?: string;
+    reason?: string;
+  }): Promise<string>;
   startAgain(input: { task: string }): Promise<string>;
-  link(input: { from: string; to: string; type: TaskLinkType; remove?: boolean }): string;
+  link(input: {
+    from: string;
+    to: string;
+    type: TaskLinkType;
+    remove?: boolean;
+    /** The captain's typed words that start work your open card asks about. */
+    quote?: string;
+  }): string;
   /** One card as it stands, before a revision or an answer on it (docs/card-threads.md). */
   readCard?(cardId: string): string;
   query(input: TaskQueryInput):
@@ -715,6 +730,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             "With autonomy or start_now on a task its crew stopped: where the captain's words for this edit or start are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
         }),
       ),
+      quote: Type.Optional(
+        Type.String({
+          description:
+            "The captain's exact words behind autonomy, or a start their words allow; the app checks them.",
+        }),
+      ),
       // The description says how to drop a task (drop true with reason), and the
       // refusal says a drop needs its reason, so drop is served bare.
       drop: Type.Optional(Type.Boolean()),
@@ -796,6 +817,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             holds: Type.Array(stringEnum(HOLD_KINDS)),
             until: stringEnum(["version", "task"]),
             from: Type.Optional(Type.String()),
+            quote: Type.Optional(Type.String()),
           },
           {
             description: "Pass or withdraw soft holds on the captain’s words (delivery guide).",
@@ -985,6 +1007,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
                 holds: holds.filter(isOverridable),
                 until,
                 ...(from ? { from } : {}),
+                ...(params.override.quote ? { quote: params.override.quote } : {}),
               })
             : delegate.withdrawOverride({ task: params.task }),
         };
@@ -1030,6 +1053,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.autonomy !== undefined && params.from?.trim()
           ? { from: params.from.trim() }
           : {}),
+        ...(params.quote?.trim() ? { quote: params.quote } : {}),
         ...(Object.keys(policies).length ? { policies } : {}),
         ...(params.direction?.trim() ? { direction: params.direction.trim() } : {}),
         ...(params.direction_item?.trim() ? { directionItem: params.direction_item.trim() } : {}),
@@ -1091,7 +1115,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.verdict !== undefined ? { verdict: params.verdict } : {}),
       };
       const hasEdits = Object.keys(edits).some(
-        (key) => key !== "task" && key !== "direction" && key !== "directionItem",
+        (key) => !["task", "direction", "directionItem", "quote"].includes(key),
       );
       const markersRefused = params.markers ? markersRefusal(params.markers) : undefined;
       if (markersRefused) return { text: `Nothing changed. ${markersRefused}` };
@@ -1111,6 +1135,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         const started = await delegate.startNow({
           task: params.task,
           ...(params.from?.trim() ? { from: params.from.trim() } : {}),
+          ...(params.quote?.trim() ? { quote: params.quote } : {}),
           ...(params.reason?.trim() && !params.start_policy
             ? { reason: params.reason.trim() }
             : {}),
@@ -1138,6 +1163,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       to: Type.String(),
       type: stringEnum(["blocks", "related", "discovered-from", "replaced-by"]),
       remove: Type.Optional(Type.Boolean()),
+      quote: Type.Optional(Type.String({ description: "As update_task's quote." })),
     }),
     run: async (params) => {
       const text = delegate.link({
@@ -1145,6 +1171,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         to: params.to,
         type: params.type,
         ...(params.remove ? { remove: true } : {}),
+        ...(params.quote?.trim() ? { quote: params.quote } : {}),
       });
       return { text };
     },

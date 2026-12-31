@@ -5,7 +5,7 @@ import { shownToCaptain } from "@shared/cardPlace";
 import { type CardMutation, TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import { deviceUpdateCardOfOffer } from "@shared/deviceUpdateNudge";
 import type { HostReplyEmote } from "@shared/emotes";
-import { cardWordsMark, saidMark } from "@shared/i18n/said";
+import { cardWordsMark, said, saidMark } from "@shared/i18n/said";
 import { isSettingPress } from "@shared/settingPress";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { loadImages } from "../attachments";
@@ -273,8 +273,9 @@ export function buildFirstmateTools(
     escalationEligible: (taskId) => supervisor.escalationEligible(taskId),
     premiumCanServe: () => premiumCanServe(host.options),
     ...(host.options.markBatchRepair ? { markBatchRepair: host.options.markBatchRepair } : {}),
-    commission: async ({ direction, directionItem, leaveMergingToProject, ...given }) => {
+    commission: async ({ direction, directionItem, leaveMergingToProject, quote, ...given }) => {
       let input = given;
+      let mergingQuote: string | undefined;
       if (
         input.shape?.autonomy_ask === true &&
         direction &&
@@ -297,6 +298,14 @@ export function buildFirstmateTools(
             autonomy_direction: { ...cited.direction, ...(item ? { item } : {}) },
           },
         };
+      } else if (input.shape?.autonomy_ask === true && !direction) {
+        // Only this turn can hold the words: no card or tab is on a task not made yet.
+        const cited = captainWordsIn(host.authority(), { quote, lead: "Nothing spawned:" }, () => ({
+          ok: false,
+          text: OVERRIDE_REFUSED,
+        }));
+        if (!cited.ok) throw new Error(cited.text);
+        mergingQuote = cited.words;
       } else if (
         input.shape?.autonomy_ask !== undefined &&
         supervisor.mergeDirections?.enabled() &&
@@ -319,6 +328,12 @@ export function buildFirstmateTools(
       });
       // Attach first (P1): the ask that caused the spawn is about the new task.
       host.asks.attach(handle.taskId, "spawn_crewmate", true);
+      if (mergingQuote)
+        host.options.tasks.note(
+          handle.taskId,
+          said("recordNoteMergingOnYourWords", { words: mergingQuote }),
+          { news: true, actor: "firstmate" },
+        );
       const record = host.options.tasks.get(handle.taskId);
       if (record?.title) host.turn.replyFacts.app = startedReply(record.title);
       host.noteDelivery({
@@ -480,28 +495,30 @@ export function buildFirstmateTools(
       if (stepRefusal) return { text: stepRefusal.text };
       const clickRefused = clickRefusal(record, input.closingSentence);
       if (clickRefused) return { text: clickRefused };
-      // The captain's own words, checked as an override's are: this turn's,
-      // or the words on this task the first mate cites (INF-1216). His
+      // The captain's own words, checked as an override's are: quoted from this
+      // turn, or from the words on this task the first mate cites (INF-1216). His
       // click on a merge approves that merge, never a close.
       let captainWords: string | undefined;
       const from = input.captainWordsFrom?.trim();
       if (from) {
-        const said = captainWordsIn(host.authority(), from, (cited) =>
-          supervisor.overrides.citedCaptainWords(record.id, cited),
+        const cited = captainWordsIn(
+          host.authority(),
+          { from, quote: input.quote, lead: "Not closed:", refusesMergeClick: true },
+          (named) => supervisor.overrides.citedCaptainWords(record.id, named),
         );
-        if (!said.ok) return { text: said.text.replace(OVERRIDE_REFUSED, "Not closed:") };
-        if (said.mergeClick)
+        if (!cited.ok) return { text: cited.text };
+        if (cited.mergeClick)
           return {
             text: "Not closed: the words cited are the captain's click on a merge, which approves that merge and asks no close. Cite their words that ask the close, or close without captain_words.",
           };
         // A direction's words pass only the holds its override names, never
         // every hold a close's own words pass (INF-7021).
-        if (said.direction)
+        if (cited.direction)
           return {
             // i18n-exempt: a refusal served to the first mate, never shown to a person
-            text: `Not closed: the standing words are the captain's direction d:${said.direction.id}, which passes only the holds its override names and asks no close. Cite their own words that ask the close, or close without captain_words.`,
+            text: `Not closed: the standing words are the captain's direction d:${cited.direction.id}, which passes only the holds its override names and asks no close. Cite their own words that ask the close, or close without captain_words.`,
           };
-        captainWords = said.words;
+        captainWords = cited.words;
       }
       const close = () =>
         supervisor.settling.done.close(record.id, {
@@ -514,6 +531,12 @@ export function buildFirstmateTools(
         });
       const { ok, ...result } = await settled(record.id, input.closingSentence, close);
       if (ok) host.asks.attach(record.id, "settle_task");
+      if (ok && captainWords)
+        host.options.tasks.note(
+          record.id,
+          said("recordNoteClosedOnYourWords", { words: captainWords }),
+          { news: false, actor: "firstmate" },
+        );
       return result;
     },
   };

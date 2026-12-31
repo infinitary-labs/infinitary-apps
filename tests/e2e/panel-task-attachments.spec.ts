@@ -10,17 +10,19 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
+import { CardService } from "../../src/core/orchestrator/cardService";
 import { appPathsFor, crewmateCardPicturesDir } from "../../src/core/paths";
+import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { keepHandoverFiles } from "../../src/core/tasks/handoverFiles";
 import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import {
   cardFileNotSavedWords,
   cardFileSavedWords,
 } from "../../src/renderer/src/cards/cardFileWords";
 import { fileSizeWords } from "../../src/shared/attachments";
 import { cardFileId, cardFileStoredName, cardFileTask } from "../../src/shared/cardFiles";
-import { setup } from "../helpers/cardServiceHarness";
 import { scratchDir } from "../helpers/scratchDirs";
 import { shellJobsRunning } from "./browserScript";
 import { writeFilesCalls } from "./crewCards";
@@ -352,7 +354,7 @@ test("a personal panel opens an offered task report without receiving its privat
     const viewer = page.locator("[data-file-viewer]");
     await expect(viewer).toBeVisible();
     await expect(viewer.locator("[data-file-viewer-name]")).toHaveText(FILE);
-    await expect(viewer.locator("[data-file-viewer-meta]")).toContainText("1 / 3 · ");
+    await expect(viewer.locator("[data-file-viewer-meta]")).toHaveText(/^1 \/ 3\s+\d+%$/);
     await page.keyboard.press("Escape");
     await expect
       .poll(() =>
@@ -426,91 +428,106 @@ test("the panel receives only the newest fifty offered files and shows five", as
   );
   const db = openDatabase(userDataDir);
   let now = 1_700_000_000_000;
-  const { tasks, make } = setup(db, () => now);
-  const cards = make();
+  const tasks = new TaskService({ db, strict: true, now: () => now });
+  const cards = new CardService({
+    now: () => now,
+    tasks,
+    cardStore: new CardStore(db),
+    syncCaptainGate: () => {},
+    closeAnsweredTask: () => false,
+    settleFacts: () => undefined,
+    followupNotice: () => undefined,
+    broadcastCrewCounts: () => {},
+    broadcastEvent: () => {},
+    broadcastCards: () => {},
+    broadcastThread: () => {},
+  });
   const hash = createHash("sha256").update(report).digest("hex");
-  for (let n = 1; n <= 52; n++) {
-    now += 1_000;
-    const taskId = `service-report-${n}`;
-    const label = `service-report-${n}.pdf`;
-    seedTask(tasks, { id: taskId, title: `Service report ${n}`, status: "idle" });
-    const id = cardFileId(taskId, hash);
-    const directory = crewmateCardPicturesDir(appPathsFor(userDataDir), taskId);
-    mkdirSync(directory, { recursive: true });
-    const path = join(directory, cardFileStoredName(id));
-    writeFileSync(path, report);
-    if (n === 51) unlinkSync(path);
-    cards.emitCrewmateCard(
-      taskId,
+  try {
+    for (let n = 1; n <= 52; n++) {
+      now += 1_000;
+      const taskId = `service-report-${n}`;
+      const label = `service-report-${n}.pdf`;
+      seedTask(tasks, { id: taskId, title: `Service report ${n}`, status: "idle" });
+      const id = cardFileId(taskId, hash);
+      const directory = crewmateCardPicturesDir(appPathsFor(userDataDir), taskId);
+      mkdirSync(directory, { recursive: true });
+      const path = join(directory, cardFileStoredName(id));
+      writeFileSync(path, report);
+      if (n === 51) unlinkSync(path);
+      cards.emitCrewmateCard(
+        taskId,
+        {
+          title: `Service report ${n}`,
+          body: "<p>Report attached.</p>",
+          actions: [],
+          files: [
+            {
+              id,
+              name: label,
+              bytes: report.length,
+              sha256: hash,
+              path,
+              ...(n === 52 ? { computer: "disconnected-work-device" } : {}),
+            },
+          ],
+        },
+        "model",
+      );
+      cards.closeOut({ kind: "crewmate", taskId }, "report");
+    }
+    seedTask(tasks, { id: "hidden-report", title: "Hidden report", status: "idle" });
+    const hiddenId = cardFileId("hidden-report", hash);
+    const hiddenDir = crewmateCardPicturesDir(appPathsFor(userDataDir), "hidden-report");
+    mkdirSync(hiddenDir, { recursive: true });
+    const hiddenPath = join(hiddenDir, cardFileStoredName(hiddenId));
+    writeFileSync(hiddenPath, report);
+    const hiddenCard = cards.emitCrewmateCard(
+      "hidden-report",
       {
-        title: `Service report ${n}`,
-        body: "<p>Report attached.</p>",
+        title: "Hidden report",
+        body: "<p>Not offered.</p>",
         actions: [],
         files: [
           {
-            id,
-            name: label,
+            id: hiddenId,
+            name: "hidden-report.pdf",
             bytes: report.length,
             sha256: hash,
-            path,
-            ...(n === 52 ? { computer: "disconnected-work-device" } : {}),
+            path: hiddenPath,
           },
         ],
       },
       "model",
     );
-    cards.closeOut({ kind: "crewmate", taskId }, "report");
+    expect(cards.shown(hiddenCard)?.awaiting).toBe("close-out");
+    cards.closeOut({ kind: "crewmate", taskId: "hidden-report" }, "report");
+    cards.close(hiddenCard, { kind: "crewmate", taskId: "hidden-report" });
+    const handoverSource = join(
+      scratchDir("infinitary-e2e-handover-source-"),
+      "handover-only-report.pdf",
+    );
+    writeFileSync(handoverSource, report);
+    const handed = await keepHandoverFiles(
+      [handoverSource],
+      join(appPathsFor(userDataDir).crewmatesDir, "hidden-report", "handover-out"),
+    );
+    expect(handed).toHaveLength(1);
+    const handover = handed[0];
+    if (!handover) throw new Error("The handover file was not retained");
+    now += 1_000;
+    tasks.turns.recordReport("hidden-report", {
+      text: `The report is ready.\n\nFiles handed on, kept for steer_crewmate files_from hidden-report: ${handover.file} (${fileSizeWords(handover.size)}).`,
+    });
+    expect(
+      tasks
+        .timeline("hidden-report")
+        .some((event) => event.kind === "report" && event.text.includes(handover.file)),
+    ).toBe(true);
+  } finally {
+    cards.dispose();
+    db.close();
   }
-  seedTask(tasks, { id: "hidden-report", title: "Hidden report", status: "idle" });
-  const hiddenId = cardFileId("hidden-report", hash);
-  const hiddenDir = crewmateCardPicturesDir(appPathsFor(userDataDir), "hidden-report");
-  mkdirSync(hiddenDir, { recursive: true });
-  const hiddenPath = join(hiddenDir, cardFileStoredName(hiddenId));
-  writeFileSync(hiddenPath, report);
-  const hiddenCard = cards.emitCrewmateCard(
-    "hidden-report",
-    {
-      title: "Hidden report",
-      body: "<p>Not offered.</p>",
-      actions: [],
-      files: [
-        {
-          id: hiddenId,
-          name: "hidden-report.pdf",
-          bytes: report.length,
-          sha256: hash,
-          path: hiddenPath,
-        },
-      ],
-    },
-    "model",
-  );
-  expect(cards.shown(hiddenCard)?.awaiting).toBe("close-out");
-  cards.closeOut({ kind: "crewmate", taskId: "hidden-report" }, "report");
-  cards.close(hiddenCard, { kind: "crewmate", taskId: "hidden-report" });
-  const handoverSource = join(
-    scratchDir("infinitary-e2e-handover-source-"),
-    "handover-only-report.pdf",
-  );
-  writeFileSync(handoverSource, report);
-  const handed = await keepHandoverFiles(
-    [handoverSource],
-    join(appPathsFor(userDataDir).crewmatesDir, "hidden-report", "handover-out"),
-  );
-  expect(handed).toHaveLength(1);
-  const handover = handed[0];
-  if (!handover) throw new Error("The handover file was not retained");
-  now += 1_000;
-  tasks.turns.recordReport("hidden-report", {
-    text: `The report is ready.\n\nFiles handed on, kept for steer_crewmate files_from hidden-report: ${handover.file} (${fileSizeWords(handover.size)}).`,
-  });
-  expect(
-    tasks
-      .timeline("hidden-report")
-      .some((event) => event.kind === "report" && event.text.includes(handover.file)),
-  ).toBe(true);
-  cards.dispose();
-  db.close();
   const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
     const body = panelBody(launched.page, PANEL);

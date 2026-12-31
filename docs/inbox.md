@@ -193,6 +193,12 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A turn that threw still spends its attempt and is due one grace later.
   A typed cut-off pauses the seat instead of retrying (`docs/architecture.md` §16.8): the captain's live words are parked on the lane as theirs, nothing is attempted while it is paused, and the rows are due at once when it serves again or the captain chooses "Try again".
   Any other failed seat turn puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.
+  After a sign-in failure without a typed cut-off,
+  signing back in to the first mate's account makes only the rows that failed authentication on that session due now (`LaneHolds.retryNow`),
+  including a preflight that threw without counting a provider failure.
+  The sign-in must match the account a fresh session would use, including when the pin is cleared to Auto or the account was removed.
+  Checking that match does not change the pin.
+  A sign-in that finishes during a turn waits until idle, when the session reopens on that account's runtime; the failure count stays until a turn succeeds.
   A model its account keeps refusing stops that retry too ("The first mate stuck on a refused model" below).
 
 ## Stuck at its provider

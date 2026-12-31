@@ -10,7 +10,7 @@ import type { FirstmateAgentOptions } from "./firstmateAgentOptions";
 import type { FirstmateContext } from "./firstmateContext";
 import type { FirstmatePictures } from "./firstmatePictures";
 import type { FirstmateSeat } from "./firstmateSeat";
-import type { FirstmateTurn } from "./firstmateTurn";
+import type { FirstmateTurn, TurnEnd } from "./firstmateTurn";
 import {
   laneDue,
   mayWait,
@@ -126,9 +126,38 @@ export class FirstmateLane {
     this.startedAt = host.now();
   }
 
-  /** A turn of any kind ended: routine reports wait from here (`./routineWakes`). */
-  turnEnded(): void {
+  private readonly signInRows = new Set<number>();
+  private readonly signedIn = new Set<string>();
+
+  sessionReleased(): void {
+    this.signInRows.clear();
+    this.signedIn.clear();
+  }
+
+  accountSignedIn(accountId: string): void {
+    if (!this.host.running() && !this.signInRows.size) return;
+    this.signedIn.add(accountId);
+    void this.host.drain();
+  }
+
+  turnEnded(end?: TurnEnd, rows: { id: number }[] = [], parked: number[] = []): void {
     this.lastTurnEnd = this.host.now();
+    const auth = end?.failure?.reason === "sign_in" && !end.failure.cutOff;
+    for (const { id } of rows) {
+      if (auth) this.signInRows.add(id);
+      else this.signInRows.delete(id);
+    }
+    if (auth) for (const id of parked) this.signInRows.add(id);
+  }
+
+  private retryReconnected(): void {
+    const { seat, options } = this.host;
+    if (!this.signedIn.size || seat.session?.isStreaming() || seat.creating || seat.cutting) return;
+    const matches = this.signInRows.size && [...this.signedIn].some((id) => seat.matchesSignIn(id));
+    this.signedIn.clear();
+    if (matches && options.inbox.holds.retryNow(FIRSTMATE_RECIPIENT, [...this.signInRows])) {
+      seat.reopenForRetry();
+    }
   }
 
   /**
@@ -190,6 +219,7 @@ export class FirstmateLane {
    */
   async drainInbox(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
+    this.retryReconnected();
     const now = this.host.now();
     const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: -1 });
     if (rows.length === 0) return;

@@ -256,6 +256,7 @@ const isolatedUnit = [
   "src/core/models/catalogReaders.test.ts",
   "src/core/orchestrator/localOrchestrator.test.ts",
   // The multi-account seat fixture loads the Claude SDK, which writes a process environment variable.
+  "src/core/dispatcher/signInActions.test.ts",
   "src/core/orchestrator/firstmateCardAuthor.test.ts",
   "src/core/orchestrator/firstmateAgent.lateTurn.test.ts",
   // Importing the Claude SDK writes a process environment variable.

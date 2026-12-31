@@ -223,6 +223,7 @@ async function homeWorld(prefix: string) {
       settings,
       slots: { forgetProvider: () => {}, reconcile: () => {} },
       firstmate: {
+        onAccountSignedIn: () => {},
         disconnectAccount: async () => {},
         boundAccount: () => null,
         isBusy: () => false,

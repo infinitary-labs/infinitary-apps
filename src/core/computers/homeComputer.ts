@@ -44,8 +44,8 @@ export type HomeUpkeep = {
     setFirstmateAccount: (accountId: string | null) => void;
   };
   slots: { forgetProvider: (providerId: string) => void; reconcile: () => void };
-  /** These two end the conversations bound to a custom connection before its account goes. */
   firstmate: {
+    onAccountSignedIn: (accountId: string) => void;
     disconnectAccount: (accountId: string) => Promise<unknown>;
     boundAccount: () => string | null | undefined;
     isBusy: () => boolean;
@@ -223,6 +223,7 @@ async function addHere(
   const views = await options.vault.views();
   const added = views.find((view) => view.id === record.id);
   if (!added) throw new Error("The account was not registered.");
+  if (added.connected) options.upkeep.firstmate.onAccountSignedIn(added.id);
   options.upkeep.slots.reconcile();
   // Its own catalog, in the background: nothing waits on it.
   void options.upkeep.served.refresh(record.id);
@@ -247,6 +248,7 @@ async function signInHere(
   void options.upkeep.served.refresh(accountId);
   const view = (await options.vault.views()).find((entry) => entry.id === accountId);
   if (!view) throw new Error("The account is no longer registered.");
+  if (view.connected) options.upkeep.firstmate.onAccountSignedIn(view.id);
   void options.firstRun().reconcile();
   return view;
 }

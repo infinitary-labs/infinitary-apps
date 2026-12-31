@@ -92,6 +92,7 @@ export function startHomeFirstmate({
   secrets,
   sharing,
   auth,
+  providerViews,
   flagship,
   quota,
   antigravity,
@@ -160,6 +161,7 @@ export function startHomeFirstmate({
   secrets: Pick<SecretsSettings, "firstMateAsks">;
   sharing: Pick<SharingService, "record">;
   auth: Pick<PiAuthService, "modelRuntime">;
+  providerViews: CoreServices["providerViews"];
   flagship: Flagship;
   quota: Pick<QuotaService, "refresh" | "latestModels">;
   /** Its allowance, read only on the person's press (docs/quota.md). */
@@ -257,6 +259,7 @@ export function startHomeFirstmate({
           : { name: "main_agent_turn_end", data: { trigger: outcome.trigger } },
       ),
     modelRuntime: auth.modelRuntime,
+    providerViews,
     flagship,
     recheckAllowance: () => {
       homeQuota.recheckCredits();

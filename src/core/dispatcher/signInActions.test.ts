@@ -5,12 +5,25 @@ import type { ForgesView } from "@shared/forges";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { UNMANAGED } from "@shared/managedPolicy";
 import type { ComputerSignIns, DeviceSignInEvent } from "@shared/signIns";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import {
+  CLAUDE_MODEL,
+  CODEX_MODEL,
+  claudeLogin,
+  type FlagshipAccount,
+  runtimeKind,
+  setupWithFlagship,
+} from "../../../tests/helpers/firstmateFlagship";
+import { fakeClockEachTest, tick } from "../../../tests/helpers/firstmateHarness";
+import { grok } from "../../../tests/helpers/levelPool";
 import { computerPortOf } from "../computers/computers";
 import type { CoreServices } from "../coreServices";
 import { DeviceSignIns } from "../devices/deviceSignIns";
 import { createCoreDispatcher } from "../dispatcher";
 import { SignInHost } from "../helper/signIns";
+import { CardStore } from "../storage/cardStore";
+import { FIRSTMATE_RECIPIENT, INBOX_GRACE_MS } from "../storage/inboxStore";
+import { accountHandlers } from "./accountHandlers";
 import { signInActionHandlers } from "./signInActions";
 
 const MINI: DeviceView = { id: "mini", kind: "work", name: "Mac mini", pairedAt: 1 };
@@ -110,7 +123,11 @@ function makeDeviceSignIns(changes: string[], inReach = true, reportsVersion = t
   return { signIns, asked, events };
 }
 
-function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT]) {
+function makeServices(
+  deviceSignIns: DeviceSignIns,
+  homeAccounts: FlagshipAccount[] = [MINI_ACCOUNT],
+  world?: ReturnType<typeof setupWithFlagship>,
+) {
   const homeCalls: string[] = [];
   const vault = {
     customProfiles: () => {
@@ -150,7 +167,13 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
       homeCalls.push("home:custom:recheck");
       return CUSTOM_VIEW;
     },
+    get: (id: string) => homeAccounts.find((a) => a.id === id),
+    remove: async (id: string) => {
+      const index = homeAccounts.findIndex((a) => a.id === id);
+      if (index >= 0) homeAccounts.splice(index, 1);
+    },
     add: async () => {
+      if (!homeAccounts.some((a) => a.id === MINI_ACCOUNT.id)) homeAccounts.push(MINI_ACCOUNT);
       homeCalls.push("home:accounts:add");
       return { id: MINI_ACCOUNT.id };
     },
@@ -235,14 +258,15 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
             servedSpeed: () => undefined,
             noteServedSpeed: () => {},
           },
-          settings: {
+          settings: world?.settings ?? {
             getRoutingSettings: () => ({ pins: [] }) as never,
             setRoutingSettings: () => {},
             getFirstmateAccount: () => null,
             setFirstmateAccount: () => {},
           },
           slots: { forgetProvider: () => {}, reconcile: () => {} },
-          firstmate: {
+          firstmate: world?.agent ?? {
+            onAccountSignedIn: () => {},
             disconnectAccount: async () => {},
             boundAccount: () => null,
             isBusy: () => false,
@@ -271,6 +295,293 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
   } as unknown as CoreServices;
   return { services, homeCalls };
 }
+
+describe("first mate recovery after switching providers", () => {
+  fakeClockEachTest();
+  const limited = { ...MINI_ACCOUNT, id: "limited", useOn: ["project"] };
+  const authError = "401 Unauthorized: invalid token";
+
+  async function switched(account?: AccountView, model = CODEX_MODEL, available = true) {
+    const t = setupWithFlagship({
+      accounts: [claudeLogin(), limited, ...(account ? [account] : [])],
+      availableModels: [CLAUDE_MODEL, model],
+      providerViews: () => [{ id: model.provider, authTypes: available ? ["oauth"] : [] }],
+      claudeSeat: true,
+      seatsNameTheirModel: true,
+    });
+    t.settings.setFirstmateModel(CLAUDE_MODEL);
+    await t.agent.converse("hello");
+    t.sessions[0]?.emitTurnEnd("Hi");
+    t.sessions[0]?.resolveNextPrompt();
+    await tick();
+    await t.agent.applyModelSetting(model);
+    await tick();
+    const session = t.sessions[1];
+    if (!session) throw new Error(`The model switch did not open ${model.provider}`);
+    const { signIns } = makeDeviceSignIns([]);
+    onTestFinished(() => signIns.dispose());
+    const { services } = makeServices(signIns, t.accounts, t);
+    const handlers = signInActionHandlers(services, {
+      stoppable: (run) =>
+        run({
+          prompt: async () => "",
+          notify: () => {},
+          openExternal: async () => {},
+          signal: new AbortController().signal,
+        }),
+      reapplyCustomFile: () => {},
+    });
+    return {
+      ...t,
+      session,
+      services,
+      handlers,
+      rows: () => t.inbox.allFor(FIRSTMATE_RECIPIENT),
+      authCard: () => t.cards().find((card) => card.id === "card-fm-auth"),
+    };
+  }
+
+  it.each(["idle", "busy"])(
+    "does not restore detached Codex when Claude cannot bind: %s",
+    async (when) => {
+      const t = setupWithFlagship({
+        accounts: [MINI_ACCOUNT, { ...claudeLogin(), useOn: ["project"] }],
+        availableModels: [CODEX_MODEL, CLAUDE_MODEL],
+        providerViews: () => [{ id: CLAUDE_MODEL.provider, authTypes: ["oauth"] }],
+        claudeSeat: true,
+        seatsNameTheirModel: true,
+      });
+      t.settings.setFirstmateModel(CODEX_MODEL);
+      await t.agent.converse("What changed?");
+      expect(runtimeKind(t.specs[0])).toBe(`runtime-${MINI_ACCOUNT.id}`);
+      if (when === "busy") await t.agent.applyModelSetting(CLAUDE_MODEL);
+      t.sessions[0]?.emitTurnEnd("The build passed.");
+      t.sessions[0]?.resolveNextPrompt();
+      await tick();
+      if (when === "idle") await t.agent.applyModelSetting(CLAUDE_MODEL);
+      else await t.agent.converse("Which changes need review?");
+      await tick();
+      const card = t.cards().find((entry) => entry.id === "card-fm-auth");
+      expect(card?.body).toContain("Claude");
+      expect(card?.actions.map((action) => action.effect)).toEqual([
+        { kind: "open", target: "subscriptions", addAccount: CLAUDE_MODEL.provider },
+        { kind: "open", target: "subscriptions" },
+      ]);
+    },
+  );
+
+  it.each([CODEX_MODEL, grok])(
+    "offers direct sign-in to $provider and keeps settings without a bound account",
+    async (model) => {
+      const t = await switched(undefined, model);
+      await t.agent.converse("What needs my attention?");
+      t.session.emitTurnFailed(authError);
+      t.session.resolveNextPrompt();
+      await tick();
+      expect(t.authCard()?.actions).toMatchObject([
+        {
+          id: "sign-in",
+          default: true,
+          effect: { kind: "open", target: "subscriptions", addAccount: model.provider },
+        },
+        {
+          id: "open-settings",
+          variant: "secondary",
+          effect: { kind: "open", target: "subscriptions" },
+        },
+      ]);
+      expect(t.authCard()?.actions[1]?.effect).not.toHaveProperty("addAccount");
+    },
+  );
+
+  it("keeps only settings when the selected provider has no sign-in method", async () => {
+    const t = await switched(undefined, CODEX_MODEL, false);
+    await t.agent.converse("Show my open pull requests");
+    t.session.emitTurnFailed(authError);
+    t.session.resolveNextPrompt();
+    await tick();
+    expect(t.authCard()?.actions.map((action) => action.effect)).toEqual([
+      { kind: "open", target: "subscriptions" },
+    ]);
+  });
+
+  it.each(["sign-in", "add", "replace", "overlap"] as const)(
+    "delivers once on the matching account before the original deadline: %s",
+    async (action) => {
+      const previous = action === "replace" ? { ...MINI_ACCOUNT, id: "removed" } : MINI_ACCOUNT;
+      const t = await switched(action === "add" ? undefined : previous);
+      await t.agent.converse("Show my open pull requests");
+      t.session.emitTurnFailed(authError);
+      const signIn = () => t.handlers["inf:accounts:sign-in"](MINI_ACCOUNT.id);
+      if (action === "overlap") {
+        await signIn();
+        await tick();
+        expect(t.session.dispose).not.toHaveBeenCalled();
+        expect(t.sessions).toHaveLength(2);
+      }
+      t.session.resolveNextPrompt();
+      await tick();
+      const deadline = Date.now() + INBOX_GRACE_MS;
+      if (action !== "overlap") {
+        const held = t.rows()[0];
+        expect(held?.failures).toBe(1);
+        if (!held?.nextAttemptAt) throw new Error("Expected a delayed retry");
+        if (action === "sign-in") {
+          expect(t.authCard()?.actions[0]?.effect).toEqual({
+            kind: "host",
+            op: "restore-account",
+            arg: previous.id,
+          });
+          const cancelled = signInActionHandlers(t.services, {
+            stoppable: async () => {
+              throw new Error("Cancelled");
+            },
+            reapplyCustomFile: () => {},
+          });
+          await expect(cancelled["inf:accounts:sign-in"](previous.id)).rejects.toThrow("Cancelled");
+        }
+        if (action === "replace") {
+          expect(t.settings.getFirstmateAccount()).toBe(previous.id);
+          await accountHandlers(t.services)["inf:accounts:remove"](previous.id);
+          expect(t.settings.getFirstmateAccount()).toBeNull();
+          expect(t.accounts.some((a) => a.id === previous.id)).toBe(false);
+        }
+        await t.handlers["inf:accounts:sign-in"](limited.id);
+        await tick();
+        expect(t.sessions).toHaveLength(2);
+        expect(t.rows()[0]?.nextAttemptAt).toBe(held.nextAttemptAt);
+        if (action === "sign-in") await signIn();
+        else await t.handlers["inf:accounts:add"](CODEX_MODEL.provider, "oauth");
+        await tick();
+        expect(Date.now()).toBeLessThan(held.nextAttemptAt);
+      }
+      const retry = t.sessions[2];
+      expect(runtimeKind(t.specs[2])).toBe(`runtime-${MINI_ACCOUNT.id}`);
+      expect(retry?.prompts).toHaveLength(1);
+      expect(retry?.prompts[0]).toContain("Show my open pull requests");
+      retry?.emitTurnEnd("Done");
+      retry?.resolveNextPrompt();
+      await tick();
+      expect(t.rows()).toHaveLength(0);
+      expect(t.authCard()).toBeUndefined();
+      vi.setSystemTime(deadline);
+      t.agent.pokeInbox();
+      await tick();
+      expect(t.sessions).toHaveLength(3);
+      expect(retry?.prompts).toHaveLength(1);
+    },
+  );
+
+  it.each(["Auto", "pinned"])(
+    "retries only on the next binding with %s selected",
+    async (choice) => {
+      const t = await switched(MINI_ACCOUNT);
+      const sibling = { ...MINI_ACCOUNT, id: "personal", label: "Personal Codex" };
+      t.accounts.push(sibling);
+      t.setHeadroom(MINI_ACCOUNT.id, 10);
+      t.setHeadroom(sibling.id, 90);
+      await t.agent.converse("Summarize my open reviews");
+      t.session.emitTurnFailed(authError);
+      t.session.resolveNextPrompt();
+      await tick();
+      if (choice === "Auto") {
+        t.settings.setFirstmateAccount(null);
+        await t.agent.applyAccountSetting(MINI_ACCOUNT.id);
+      }
+      const waiting = t.rows();
+      const expected = choice === "Auto" ? sibling : MINI_ACCOUNT;
+      const other = choice === "Auto" ? MINI_ACCOUNT : sibling;
+      await t.handlers["inf:accounts:sign-in"](other.id);
+      await tick();
+      expect(t.sessions).toHaveLength(2);
+      expect(t.rows()).toEqual(waiting);
+      expect(t.settings.getFirstmateAccount()).toBe(choice === "Auto" ? null : MINI_ACCOUNT.id);
+      await t.handlers["inf:accounts:sign-in"](expected.id);
+      await tick();
+      expect(runtimeKind(t.specs[2])).toBe(`runtime-${expected.id}`);
+      expect(t.sessions[2]?.prompts).toHaveLength(1);
+      expect(t.sessions[2]?.prompts[0]).toContain("Summarize my open reviews");
+    },
+  );
+
+  it.each(["add", "replace"])(
+    "updates the open sign-in card after a failed retry: %s",
+    async (action) => {
+      const previous = { ...MINI_ACCOUNT, id: "removed" };
+      const t = await switched(action === "replace" ? previous : undefined);
+      await t.agent.converse("Review the latest build");
+      t.session.emitTurnFailed(authError);
+      t.session.resolveNextPrompt();
+      await tick();
+      const original = t.authCard();
+      if (!original) throw new Error("Expected a sign-in card");
+      if (action === "replace")
+        await accountHandlers(t.services)["inf:accounts:remove"](previous.id);
+      await t.handlers["inf:accounts:add"](CODEX_MODEL.provider, "oauth");
+      await tick();
+      const retry = t.sessions[2];
+      if (!retry) throw new Error("Expected a retry on the new account");
+      retry.emitTurnFailed(authError);
+      retry.resolveNextPrompt();
+      await tick();
+      expect(t.cards().filter((card) => card.id === original.id)).toHaveLength(1);
+      expect(t.authCard()?.createdAt).toBe(original.createdAt);
+      expect(t.authCard()?.actions[0]?.effect).toEqual({
+        kind: "host",
+        op: "restore-account",
+        arg: MINI_ACCOUNT.id,
+      });
+      expect(new CardStore(t.db).history(original.id)).toMatchObject([
+        { actions: original.actions },
+      ]);
+    },
+  );
+
+  it("keeps an unrelated provider outage on its own timer", async () => {
+    const t = await switched(MINI_ACCOUNT);
+    await t.agent.converse("Review my changes");
+    t.session.emitTurnFailed("Connection error.");
+    t.session.resolveNextPrompt();
+    await tick();
+    const held = t.rows();
+    expect(held[0]?.failures).toBe(1);
+    await t.handlers["inf:accounts:sign-in"](MINI_ACCOUNT.id);
+    await tick();
+    expect(t.sessions).toHaveLength(2);
+    expect(t.rows()).toEqual(held);
+  });
+
+  it("releases a thrown auth preflight without advancing a different failed row", async () => {
+    const t = await switched(MINI_ACCOUNT);
+    await t.agent.converse("Check the build");
+    t.session.emitTurnFailed("Connection error.");
+    t.session.resolveNextPrompt();
+    await tick();
+    const held = t.rows().find((row) => row.origin === "captain");
+    expect(held?.failures).toBe(1);
+    const id = t.inbox.enqueue(
+      FIRSTMATE_RECIPIENT,
+      "What is waiting for review?",
+      undefined,
+      "captain",
+    );
+    t.agent.pokeInbox();
+    await tick();
+    t.session.rejectNextPrompt("No API key found for openai-codex.\n\nUse /login to log in.");
+    await tick();
+    expect(t.rows().find((row) => row.id === id)).toMatchObject({
+      attempts: 1,
+      failures: 0,
+      deliveredAt: null,
+    });
+    await t.handlers["inf:accounts:sign-in"](MINI_ACCOUNT.id);
+    await tick();
+    expect(t.rows().find((row) => row.id === held?.id)).toEqual(held);
+    expect(t.sessions[2]?.prompts).toHaveLength(1);
+    expect(t.sessions[2]?.prompts[0]).toContain("What is waiting for review?");
+    expect(t.inbox.get(id)?.deliveredAt).toEqual(expect.any(Number));
+  });
+});
 
 describe("unified sign-in channels", () => {
   it("routes inf:accounts:*, inf:forges:* and custom actions to the home or target computer", async () => {

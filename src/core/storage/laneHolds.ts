@@ -238,18 +238,23 @@ export class LaneHolds {
    * yet (docs/inbox.md, "A computer that cannot reach the provider"): every
    * row still backing off is due now. Its failures stay, so the lane's own
    * turn that goes through still ends its outage and says so on its
-   * timeline. A lane stuck or held stays as it is.
+   * timeline. A lane stuck or held stays as it is. With specific rows, only
+   * their delay ends, even after a thrown preflight without a failure count.
    */
-  retryNow(recipient: string): void {
+  retryNow(recipient: string, rows?: readonly number[]): boolean {
+    if (rows?.length === 0) return false;
+    // i18n-exempt: SQL, never shown
+    const scope = rows ? `id IN (${placeholders(rows)})` : "failures > 0";
     const changed = this.db
       .prepare(
         // i18n-exempt: SQL, never shown
         `UPDATE inbox SET next_attempt_at = NULL
-         WHERE recipient = ? AND failures > 0 AND next_attempt_at IS NOT NULL
+         WHERE recipient = ? AND ${scope} AND next_attempt_at IS NOT NULL
            AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL`,
       )
-      .run(recipient).changes;
+      .run(recipient, ...(rows ?? [])).changes;
     if (changed > 0) this.changed();
+    return changed > 0;
   }
 
   /**

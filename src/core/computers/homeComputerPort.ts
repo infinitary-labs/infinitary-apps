@@ -1,6 +1,5 @@
 import type { OwnAccounts } from "../accounts/ownAccounts";
-import { providerViewsOf } from "../accounts/providerViews";
-import type { ClaudeAuthBackend } from "../claude/claudeAuth";
+import type { CoreServices } from "../coreServices";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { FileReach } from "../files/fileReach";
@@ -8,7 +7,6 @@ import type { FirstRunService } from "../firstRun";
 import type { ForgeSignIns } from "../forge/signIns";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
-import type { PiAuthService } from "../pi/piAuth";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { SaidPolicies } from "../policy/computerPolicies";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -28,8 +26,7 @@ import { homeFolders } from "./folders";
  */
 export function startHomeComputerPort({
   own,
-  auth,
-  claudeBackend,
+  providerViews,
   forgeSignIns,
   homeQuota,
   settings,
@@ -49,8 +46,7 @@ export function startHomeComputerPort({
   newModels,
 }: {
   own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "allowance" | "checkAccount">;
-  auth: PiAuthService;
-  claudeBackend: ClaudeAuthBackend;
+  providerViews: CoreServices["providerViews"];
   forgeSignIns: ForgeSignIns;
   homeQuota: HomeQuota;
   settings: SettingsStore;
@@ -73,7 +69,6 @@ export function startHomeComputerPort({
 }) {
   const { vault, served, antigravity } = own;
   const { quota } = homeQuota;
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
   const computerPort = computerPortOf(
     {
       providers: providerViews,
@@ -105,5 +100,5 @@ export function startHomeComputerPort({
       newModels,
     },
   );
-  return { providerViews, computerPort };
+  return { computerPort };
 }

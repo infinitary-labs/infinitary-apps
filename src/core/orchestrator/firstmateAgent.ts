@@ -343,7 +343,10 @@ export class FirstmateAgent {
       sequences: () => this.context.servedSequences(),
       ...this.context.conversationHost(() => this.disposed || this.running),
       onSessionEvent: (event) => this.sessionEvent(event),
-      sessionReleased: () => this.ownTurns.released(),
+      sessionReleased: () => {
+        this.lane.sessionReleased();
+        this.ownTurns.released();
+      },
       drain: () => this.drainInbox(),
     });
     this.decisions = new DecisionCapture(options.tasks);
@@ -1106,6 +1109,10 @@ export class FirstmateAgent {
     return this.seat.recheckAllowance(options);
   }
 
+  onAccountSignedIn(accountId: string): void {
+    this.lane.accountSignedIn(accountId);
+  }
+
   /** A sign-in or sign-out is about to rewrite an account's store (`FirstmateSeat.holdSeatFor`). */
   holdSeatFor(accountId: string): Promise<() => void> {
     return this.seat.holdSeatFor(accountId);
@@ -1523,6 +1530,7 @@ export class FirstmateAgent {
     // The captain's live words ride no row until here.
     const live = this.turn.liveCaptain;
     this.turn.liveCaptain = undefined;
+    let parked: number[] = [];
     if (failed) {
       // Retry drains the original words, never re-sends them. A thrown
       // turn's unread tail still uses redeliverUndeliveredSteers below.
@@ -1537,11 +1545,11 @@ export class FirstmateAgent {
         end.kind === "broke" && !pausing
           ? this.steers.accepted.filter((entry) => !entry.askId || !this.turn.read.has(entry.askId))
           : [];
-      const ids = words.map((entry) => this.steers.park(entry));
+      parked = words.map((entry) => this.steers.park(entry));
       if (!pausing) {
-        this.options.inbox.markDelivered(ids);
+        this.options.inbox.markDelivered(parked);
         this.options.inbox.holds.releaseAfterProviderFailure(
-          ids,
+          parked,
           cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
         );
       }
@@ -1642,7 +1650,7 @@ export class FirstmateAgent {
         : { trigger, failed: false },
     );
     this.running = false;
-    this.lane.turnEnded();
+    this.lane.turnEnded(end, inboxRows, parked);
     this.seat.refusals.turnEnded(session, end);
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();

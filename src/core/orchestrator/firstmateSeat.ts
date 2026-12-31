@@ -1517,6 +1517,16 @@ export class FirstmateSeat {
     );
   }
 
+  matchesSignIn(accountId: string): boolean {
+    const { flagship, settings } = this.options;
+    const provider = this.boundSeat?.provider;
+    if (!flagship || !provider || this.boundLocal || this.localSeat || this.choiceWaits())
+      return false;
+    if (settings.getFirstmateModel()?.provider !== provider || flagship.pause(accountId))
+      return false;
+    return flagship.resolveAccountId(provider, { preview: true }) === accountId;
+  }
+
   /**
    * A sign-in or sign-out is about to rewrite an account's store (W1 S9):
    * the seat stays off that account until the returned release, and a
@@ -1649,31 +1659,31 @@ export class FirstmateSeat {
     // so the card would ask the captain for nothing; the feed line tells the cut.
     if (commandWaitedOn(message) !== undefined) return;
     if (turnFailureReason(message, true, summaryRefused) === "sign_in") {
-      const account = this.seatAccount();
+      const account = this.session ? this.seatAccount() : this.attaching;
       const access = account ? this.options.flagship?.accessOf(account) : undefined;
+      const provider = this.signInProvider(account);
+      const addAccount =
+        account || !provider
+          ? undefined
+          : this.options
+              .providerViews?.()
+              .find((view) => view.id === provider && view.authTypes.length > 0)?.id;
       this.options.supervisor.cards.hostCards.addAuthDecisionCard(
         FIRSTMATE_SIGN_IN_CARD_ID,
         "firstmate",
-        this.signInCardBody(),
-        { ...(account ? { account } : {}), ...(access ? { access } : {}) },
+        this.signInCardBody(provider, account),
+        {
+          account,
+          access,
+          addAccount,
+        },
       );
       return;
     }
     this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message));
   }
 
-  /**
-   * The sign-in card's body, in product words from what the host knows - the
-   * seat's provider and connection - and never the failure's own text: Pi's
-   * adds its terminal sign-in instructions and paths into the app's files.
-   * The raw text stays on the turn's own records (its ask and decision
-   * rows). A crewmate's card says it the same way
-   * (`CrewServing.signInCardBody`): a custom connection is named, with the
-   * way to check it again, since a sign-in is not what it needs. With no
-   * provider to name, it lists the ones that can serve Firstmate.
-   */
-  private signInCardBody(): string {
-    const account = this.seatAccount();
+  private signInProvider(account?: string): string | undefined {
     const flagship = this.options.flagship;
     // The session's own provider while it knows one the app offers, else
     // the chosen model's - a Pi session whose custom connection has no
@@ -1688,11 +1698,16 @@ export class FirstmateSeat {
         ];
     // A provider whose catalog roles leave out the first mate, as
     // Antigravity's do, is never named: signing in again there cannot help.
-    const provider = candidates.find(
+    return candidates.find(
       (id) =>
         id !== undefined &&
         (isCustomApiProvider(id) || catalogEntry(id)?.roles.includes("firstmate") === true),
     );
+  }
+
+  /** Never quote Pi's error: it includes terminal instructions and private paths. */
+  private signInCardBody(provider: string | undefined, account: string | undefined): string {
+    const flagship = this.options.flagship;
     if (provider && isCustomApiProvider(provider)) {
       const label =
         account && flagship?.providerOf(account) === provider

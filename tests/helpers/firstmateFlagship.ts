@@ -80,6 +80,7 @@ export function runtimeKind(spec: SessionSpec | undefined): string | undefined {
  */
 export function setupWithFlagship(options: {
   accounts: FlagshipAccount[];
+  providerViews?: Parameters<typeof createTrackedAgent>[0]["providerViews"];
   availableModels?: { provider: string; id: string }[];
   /** The providers only a key set on the computer could ever have served; none unless a test names one. */
   onlyComputerKeyServed?: readonly string[];
@@ -235,6 +236,7 @@ export function setupWithFlagship(options: {
     settings,
     modelRuntime: { kind: "base" } as unknown as ModelRuntime,
     flagship,
+    ...(options.providerViews ? { providerViews: options.providerViews } : {}),
     ...(options.recheckAllowance ? { recheckAllowance: options.recheckAllowance } : {}),
     ...(options.savedResetsSpent ? { savedResetsSpent: options.savedResetsSpent } : {}),
     ...(options.scheduler ? { scheduler: options.scheduler } : {}),

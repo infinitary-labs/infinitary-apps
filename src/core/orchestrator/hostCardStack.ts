@@ -11,6 +11,7 @@ import {
   FIRSTMATE_PAUSE_CARD_IDS,
   FIRSTMATE_PICTURES_CARD_ID,
   FIRSTMATE_QUIET_CARD_ID,
+  FIRSTMATE_SIGN_IN_CARD_ID,
   type FirstmatePauseCard,
   firstmateFailureCard,
   firstmateMoveBackCard,
@@ -111,7 +112,8 @@ export class HostCardStack {
   /**
    * An app-raised auth decision card (`authDecisionCard`). One already up
    * stays as it is, unless `reviseOnly` puts new words and actions on it in
-   * place, which never raises a card the captain has answered.
+   * place, which never raises a card the captain has answered, or it is the
+   * first mate's own and its actions changed.
    */
   addAuthDecisionCard(
     id: string,
@@ -121,11 +123,18 @@ export class HostCardStack {
     { reviseOnly = false }: { reviseOnly?: boolean } = {},
   ): void {
     const previous = this.cards.get(id);
-    if (Boolean(previous) !== reviseOnly) return;
-    this.put({
-      ...authDecisionCard(id, meta, body, options),
-      createdAt: previous?.createdAt ?? this.host.now(),
-    });
+    if (reviseOnly ? !previous : previous && id !== FIRSTMATE_SIGN_IN_CARD_ID) return;
+    const next = authDecisionCard(id, meta, body, options);
+    if (
+      !reviseOnly &&
+      previous &&
+      JSON.stringify(previous.actions) === JSON.stringify(next.actions)
+    )
+      return;
+    this.put(
+      { ...next, createdAt: previous?.createdAt ?? this.host.now() },
+      { revise: !reviseOnly && previous !== undefined },
+    );
   }
 
   /**

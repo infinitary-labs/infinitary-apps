@@ -5,6 +5,7 @@ import type { FmEvent, FmUsage } from "@shared/events";
 import type { FirstmateTurnView } from "@shared/firstmateTurn";
 import type { ForgeSignInState } from "@shared/forges";
 import type { ModelSlotsView } from "@shared/modelSlots";
+import type { ProviderView } from "@shared/providers";
 import type { ModelsCatalogView, QuotaSnapshotView, Slot } from "@shared/quota";
 import type { CorrectionCaseRequest } from "../decisions/correctionCases";
 import type { StepRunner } from "../freeze/passSteps";
@@ -83,6 +84,7 @@ export type FirstmateAgentOptions = {
   captainThinking?: ThinkingLevel;
   runbooks?: Runbooks;
   modelRuntime: ModelRuntime;
+  providerViews?: () => Pick<ProviderView, "id" | "authTypes">[];
   /** The flagship account binding (broker phase 6); absent = base runtime. */
   flagship?: Flagship;
   /**

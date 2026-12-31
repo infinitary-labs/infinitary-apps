@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-retry-on-reconnect",
+      "kind": "fix",
+      "title": "Your first mate retries waiting messages when you sign back in",
+      "body": "If you switch models without a connected account, the card now offers Sign in when the app can connect to that provider. Once you reconnect, your first mate retries the messages that needed that account without waiting for the next scheduled attempt.",
+      "area": "firstmate",
+      "picture": {
+        "dark": "first-mate-retry-on-reconnect-dark.webp",
+        "light": "first-mate-retry-on-reconnect-light.webp",
+        "alt": "Your first mate asks you to sign in to Codex, with Sign in and Open settings side by side."
+      },
+      "noDocsSite": "The existing account setup steps stay the same; the sign-in card now leads directly to them.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

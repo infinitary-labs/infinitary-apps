@@ -3,8 +3,13 @@ import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLOUD } from "@shared/runsIn";
 import { describe, expect, it, vi } from "vitest";
-import { BOAT, cloudCrew } from "../../../tests/helpers/cloudCrew";
-import { fakeCrewTimersEachTest, tick, workComputer } from "../../../tests/helpers/crewHarness";
+import { BOAT, cloudCrew, crewInSandbox } from "../../../tests/helpers/cloudCrew";
+import {
+  endTurn,
+  fakeCrewTimersEachTest,
+  tick,
+  workComputer,
+} from "../../../tests/helpers/crewHarness";
 
 /**
  * A task whose Runs on names a cloud sandbox, from the approved plan that made
@@ -134,6 +139,23 @@ describe("a project's first task named for a cloud sandbox", () => {
     await start(h, "title");
     await vi.waitFor(() => expect(startedHere(h)).toEqual(["title"]));
     expect(sandbox("title")).toBeUndefined();
+  });
+
+  // "One that leaves its sandbox names none in the same update": a started task moved to this
+  // computer sits with this computer's crew, whatever its deleted sandbox's record still says.
+  it("names no provider from the update that moves a started task out of its sandbox", async () => {
+    const h = await crewInSandbox("panel", "task");
+    const seen: [string | null | undefined, unknown][] = [];
+    h.tasks.onChange(() => {
+      const record = h.tasks.get("panel");
+      if (record) seen.push([record.runsIn, h.supervisor.placement.taskSandbox(record)]);
+    });
+    await endTurn(h.crewmate, "panel");
+    await h.supervisor.moves.requestComputerMove("panel", RUNS_ON_THIS_MAC, "captain");
+    await vi.waitFor(() => expect(h.left).toContain("panel deleted"));
+    expect(seen).toContainEqual([CLOUD, { provider: "boat" }]);
+    expect(seen).toContainEqual([null, undefined]);
+    expect(seen.filter(([runsIn, sandbox]) => runsIn !== CLOUD && sandbox)).toEqual([]);
   });
 
   // The same words: only its parent put this part in the cloud, so without it its project decides.

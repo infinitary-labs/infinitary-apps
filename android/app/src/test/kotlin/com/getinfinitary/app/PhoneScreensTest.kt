@@ -920,6 +920,28 @@ class PhoneScreensTest : PhoneScreenFixture() {
     }
 
     /**
+     * Issue #889's review: Filter brought back before the board is read offers no row, so no press clears the saved
+     * focus on zero counts; the rows come with the first board.
+     */
+    @Test fun filterOffersNoRowBeforeTheBoardIsRead() {
+        val board = mutableStateOf<PhoneBoard?>(null)
+        val saved = mutableListOf<String?>()
+        val focus = ProjectFocus(board, mutableStateOf<String?>("p-web"), mutableStateOf(PhoneProjectFocus.LetThrough()),
+            newest = { board.value }, pick = { saved += it }, point = {})
+        val session = PhoneSession(mac, { StandInComputer() }, scope, "1.0.0")
+        compose.setContent { PhoneLook(dark = false) { FilterSheet(session, focus, frosted = false, fromKeys = false) {} } }
+        compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
+        compose.onNodeWithTag("filter-reading").assertIsDisplayed()
+        compose.onNodeWithTag("filter-all").assertDoesNotExist()
+
+        compose.runOnIdle { board.value = PhoneBoard.read(projectFocus["board"]!!) }
+        compose.onNodeWithTag("filter-reading").assertDoesNotExist()
+        compose.onNodeWithTag("filter-all").assertIsDisplayed()
+        compose.onNodeWithTag("filter-p-web").assertIsDisplayed()
+        assertEquals(listOf<String?>(), saved)
+    }
+
+    /**
      * Live proof: Escape closes the sheet on top (docs/android.md, "Keyboard") even right after it opens, while nothing
      * in it holds focus yet.
      */

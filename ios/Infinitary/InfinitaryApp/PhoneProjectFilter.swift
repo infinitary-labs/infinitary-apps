@@ -53,7 +53,11 @@ struct PhoneFilterSheet: View {
                     projects
                 }.padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
                     .onAppear(perform: hold)
-                    .onChange(of: session.boardRead) { hold() }
+                    .onChange(of: session.boardRead) {
+                        hold()
+                        // The rows arrive after the sheet took focus, which found none to give.
+                        if focusedRow == nil { focusedRow = session.projectFocus ?? Self.allRow }
+                    }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rows = $0 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
@@ -79,11 +83,16 @@ struct PhoneFilterSheet: View {
         let order = [Self.allRow] + pills.projects.map(\.id)
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             PhoneSectionLabel(PhoneMessages.phoneFilterProject())
-            PhoneList {
-                row(Self.allRow, title: PhoneMessages.shellProjectAll(), waiting: pills.waiting, working: pills.working,
-                    idle: pills.idle, order: order)
-                ForEach(pills.projects) { pill in
-                    row(pill.id, title: pill.name, waiting: pill.waiting, working: pill.working, idle: pill.idle, order: order)
+            // Before the first board no row is offered: All projects would read zero and a tap would clear the saved focus.
+            if opened == nil && !session.boardRead {
+                ProgressView().tint(PhoneTheme.secondary).frame(maxWidth: .infinity).accessibilityIdentifier("project-filter-reading")
+            } else {
+                PhoneList {
+                    row(Self.allRow, title: PhoneMessages.shellProjectAll(), waiting: pills.waiting, working: pills.working,
+                        idle: pills.idle, order: order)
+                    ForEach(pills.projects) { pill in
+                        row(pill.id, title: pill.name, waiting: pill.waiting, working: pill.working, idle: pill.idle, order: order)
+                    }
                 }
             }
         }

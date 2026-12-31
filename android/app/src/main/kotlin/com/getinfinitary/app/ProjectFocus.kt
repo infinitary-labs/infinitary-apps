@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -176,16 +177,21 @@ fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fr
         ) {
             Text(PhoneMessages.`phoneFilterTitle`(), style = PhoneFonts.title, color = palette.text)
             Text(PhoneMessages.`phoneFilterProject`(), style = PhoneFonts.callout, color = palette.secondary)
-            FilterChoice(PhoneMessages.`shellProjectAll`(), counts(pills.waiting, pills.working, pills.idle), focus.focus == null, "filter-all", checked) {
-                focus.choose(null); onClose()
-            }
-            for (pill in pills.projects) {
-                FilterChoice(pill.name, counts(pill.waiting, pill.working, pill.idle), focus.focus == pill.id, "filter-${pill.id}", checked, enabled = focus.pills.offers(pill.id)) {
-                    if (focus.choose(pill.id)) onClose()
+            // Before the first board no row is offered: All projects would read zero and a press would clear the saved focus.
+            if (!known) {
+                CircularProgressIndicator(color = palette.accent, modifier = Modifier.size(24.dp).testTag("filter-reading"), strokeWidth = 2.dp)
+            } else {
+                FilterChoice(PhoneMessages.`shellProjectAll`(), counts(pills.waiting, pills.working, pills.idle), focus.focus == null, "filter-all", checked) {
+                    focus.choose(null); onClose()
+                }
+                for (pill in pills.projects) {
+                    FilterChoice(pill.name, counts(pill.waiting, pill.working, pill.idle), focus.focus == pill.id, "filter-${pill.id}", checked, enabled = focus.pills.offers(pill.id)) {
+                        if (focus.choose(pill.id)) onClose()
+                    }
                 }
             }
         }
-        if (fromKeys) LaunchedEffect(checked) { runCatching { checked.requestFocus() } }
+        if (fromKeys) LaunchedEffect(checked, known) { if (known) runCatching { checked.requestFocus() } }
     }
 }
 

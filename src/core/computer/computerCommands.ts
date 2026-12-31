@@ -31,7 +31,7 @@ function usage(command: string, spec: string): string[] {
 export function computerCommands(): Record<string, AxiCommand<ComputerConnection>> {
   return {
     list: {
-// i18n-exempt: served to a crewmate in English
+      // i18n-exempt: served to a crewmate in English
       usage: "list <app>",
       description: "List an allowed app's controls with stable refs.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
@@ -49,7 +49,7 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
     },
     click: {
       usage: "click @ref",
-// i18n-exempt: served to a crewmate in English
+      // i18n-exempt: served to a crewmate in English
       description: "Click a control by its ref.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         if (args.positional.length !== 1)
@@ -64,7 +64,7 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
     },
     "set-value": {
       usage: "set-value @ref <value>",
-// i18n-exempt: served to a crewmate in English
+      // i18n-exempt: served to a crewmate in English
       description: "Set a control's value by its ref and read it back as verified.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         if (args.positional.length < 2)

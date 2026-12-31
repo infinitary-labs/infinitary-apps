@@ -77,14 +77,12 @@ export function panelComputerRuns(view: ComputerResourcesView): PanelComputerRun
 
 function panelRunLine(load: ComputerLoadReading | undefined): PanelHeavyRunLine {
   if (!load) return { status: "unknown" };
-  const scheduler = load.scheduler ? { scheduler: load.scheduler } : {};
-  if (load.status === "fresh")
-    return { status: "fresh", ...scheduler, runs: load.runs.map(panelRun) };
-  // The runs an unknown reading keeps are its last known ones, which may have ended.
+  // A stopped line still answers, so a fresh reading says it is stopped too.
   return {
-    status: "unknown",
-    ...scheduler,
+    status: load.status,
+    ...(load.scheduler ? { scheduler: load.scheduler } : {}),
     ...(load.stopped ? { stopped: { cause: load.stopped.cause, since: load.stopped.since } } : {}),
+    runs: load.runs.map(panelRun),
   };
 }
 

@@ -128,10 +128,21 @@ describe("panelComputerRuns", () => {
         },
       },
       { computerId: "c3", label: "laptop", reading: { status: "unknown", reason: "missing" } },
+      // A line that cannot save its runs still answers, and says so.
+      {
+        computerId: "c4",
+        label: "rack",
+        reading: { status: "unknown", reason: "missing" },
+        load: {
+          status: "fresh",
+          runs: [waiting],
+          stopped: { cause: "not-writable", since: 1_798_700_000_000 },
+        },
+      },
     ],
   });
 
-  it("gives each line's runs by the named fields alone, and no runs for a line it cannot read", () => {
+  it("gives each line's runs by the named fields alone, the last known ones for a line it cannot read", () => {
     expect(panelComputerRuns(view)).toStrictEqual({
       computers: [
         {
@@ -142,14 +153,27 @@ describe("panelComputerRuns", () => {
         {
           computerId: second.computerId,
           label: second.label,
-          line: { status: "unknown", scheduler: "off" },
+          line: { status: "unknown", scheduler: "off", runs: [waiting] },
         },
         {
           computerId: "c2",
           label: "studio",
-          line: { status: "unknown", stopped: { cause: "disk-full", since: 1_798_700_000_000 } },
+          line: {
+            status: "unknown",
+            stopped: { cause: "disk-full", since: 1_798_700_000_000 },
+            runs: [],
+          },
         },
         { computerId: "c3", label: "laptop", line: { status: "unknown" } },
+        {
+          computerId: "c4",
+          label: "rack",
+          line: {
+            status: "fresh",
+            stopped: { cause: "not-writable", since: 1_798_700_000_000 },
+            runs: [waiting],
+          },
+        },
       ],
     });
   });

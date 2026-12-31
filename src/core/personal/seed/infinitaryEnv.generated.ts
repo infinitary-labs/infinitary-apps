@@ -153,7 +153,10 @@ declare module "@infinitary/contracts" {
     taskId: string;
     state: "waiting" | "running";
     demand: { cpu: number; memoryBytes: number };
-    /** Runs ahead of it in this line; 0 while it runs. */
+    /**
+     * The waiting runs that start before this one; 0 for a running run.
+     * It can go up when a more urgent run joins.
+     */
     ahead: number;
     /** Why it waits, when the line said. */
     reason?: "line" | "capacity" | "pressure" | "unavailable";
@@ -173,14 +176,23 @@ declare module "@infinitary/contracts" {
         status: "fresh";
         /** The computer's System resource scheduler is off, so its line starts every run at once. */
         scheduler?: "off";
+        /** The line refuses every run because it could not save them, and since when on that computer's clock. */
+        stopped?: { cause: "disk-full" | "not-writable" | "unreadable" | "other"; since: number };
         runs: PanelHeavyRun[];
       }
     | {
-        /** Its line cannot be read now. Unknown never means no runs. */
+        /** Its line cannot be read now. */
         status: "unknown";
+        /** The computer's System resource scheduler is off, so its line starts every run at once. */
         scheduler?: "off";
         /** The line refuses every run because it could not save them, and since when on that computer's clock. */
         stopped?: { cause: "disk-full" | "not-writable" | "unreadable" | "other"; since: number };
+        /**
+         * The last known runs: they may have ended and their ages are as of that
+         * reading, so show them as old, never as current. Absent when there is no
+         * line reading, and neither that nor an empty list means there are none.
+         */
+        runs?: PanelHeavyRun[];
       };
 
   /** computers.runs: the heavy-run line of the home (null) and of each paired work computer. */
@@ -1225,40 +1237,40 @@ declare module "@infinitary/contracts" {
     : N extends "computers.runs"
       ? PanelComputerRuns
       : N extends "quota.snapshot"
-      ? PanelQuotaSnapshot
-      : N extends "tasks.board"
-        ? PanelTaskBoard
-        : N extends "tasks.detail"
-          ? PanelTaskDetail
-          : N extends "tasks.search"
-            ? PanelTaskSearch
-            : N extends "tasks.asks"
-              ? PanelTaskAsks
-              : N extends "forge.changes"
-                ? PanelForgeChanges
-                : N extends "automation.list"
-                  ? PanelAutomationRules
-                  : N extends "automation.kept"
-                    ? PanelKeptJobs
-                    : N extends "batches.list"
-                      ? PanelBatches
-                      : N extends "knowledge.collections"
-                        ? PanelKnowledgeCollections
-                        : N extends "knowledge.graph"
-                          ? PanelKnowledgeGraph
-                          : N extends "knowledge.concepts"
-                            ? PanelKnowledgeConcepts
-                            : N extends "knowledge.findings"
-                              ? PanelKnowledgeFindings
-                              : N extends "knowledge.entry"
-                                ? PanelKnowledgeEntryRead
-                                : N extends "knowledge.directions"
-                                  ? PanelKnowledgeDirections
-                                  : N extends "knowledge.direction"
-                                    ? PanelKnowledgeDirectionRead
-                                    : N extends "settings.current"
-                                      ? PanelSettings
-                                      : PanelFeedLine[];
+        ? PanelQuotaSnapshot
+        : N extends "tasks.board"
+          ? PanelTaskBoard
+          : N extends "tasks.detail"
+            ? PanelTaskDetail
+            : N extends "tasks.search"
+              ? PanelTaskSearch
+              : N extends "tasks.asks"
+                ? PanelTaskAsks
+                : N extends "forge.changes"
+                  ? PanelForgeChanges
+                  : N extends "automation.list"
+                    ? PanelAutomationRules
+                    : N extends "automation.kept"
+                      ? PanelKeptJobs
+                      : N extends "batches.list"
+                        ? PanelBatches
+                        : N extends "knowledge.collections"
+                          ? PanelKnowledgeCollections
+                          : N extends "knowledge.graph"
+                            ? PanelKnowledgeGraph
+                            : N extends "knowledge.concepts"
+                              ? PanelKnowledgeConcepts
+                              : N extends "knowledge.findings"
+                                ? PanelKnowledgeFindings
+                                : N extends "knowledge.entry"
+                                  ? PanelKnowledgeEntryRead
+                                  : N extends "knowledge.directions"
+                                    ? PanelKnowledgeDirections
+                                    : N extends "knowledge.direction"
+                                      ? PanelKnowledgeDirectionRead
+                                      : N extends "settings.current"
+                                        ? PanelSettings
+                                        : PanelFeedLine[];
 
   // --- the app's own record, through SQL -------------------------------------
 

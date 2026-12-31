@@ -337,24 +337,17 @@ test("the captain's words pass a soft hold once on the record, a fixed limit ref
     const reviewRows = (await detail(builder.id)).events.filter(
       (event) => event.kind === "review",
     ).length;
-    // Only the sentence that passes the hold is kept; without it, or with
-    // words the message does not hold, nothing is recorded (INF-23141).
+    // Only the sentence that passes the hold is kept (INF-23141); what a
+    // refused quote says is captainQuote.test.ts's to check.
     const message = `${REACH_STOP_WORDS}. The meter reads well now.`;
-    const declaring = (quote?: string) => ({
-      name: "update_task" as const,
-      args: {
-        task: builder.id,
-        override: {
-          holds: REACH_STOP_HOLDS,
-          until: "version" as const,
-          ...(quote ? { quote } : {}),
+    const stop = mockProvider.scriptFirstmateTurn(captainWords(message), [
+      {
+        name: "update_task",
+        args: {
+          task: builder.id,
+          override: { holds: REACH_STOP_HOLDS, until: "version", quote: REACH_STOP_WORDS },
         },
       },
-    });
-    const stop = mockProvider.scriptFirstmateTurn(captainWords(message), [
-      declaring(),
-      declaring("merge all of it"),
-      declaring(REACH_STOP_WORDS),
       {
         name: "steer_crewmate",
         args: { task_id: review.id, message: `${REACH_WITHDRAW_STEER} ${capCard.id}.` },
@@ -365,10 +358,6 @@ test("the captain's words pass a soft hold once on the record, a fixed limit ref
     await expect
       .poll(stop.outcome, { timeout: 30_000 })
       .toEqual(expect.objectContaining({ state: "closed" }));
-    const [bare, wrong, kept] = stop.outcome().results;
-    for (const refused of [bare, wrong])
-      expect(refused).toContain("Override refused: nothing was recorded.");
-    expect(kept).toContain("Recorded the captain's override");
     expect(stored(builder.id)?.override).toMatchObject({
       words: REACH_STOP_WORDS,
       holds: REACH_STOP_HOLDS,

@@ -84,7 +84,7 @@ test("whatever takes typing has a ref that fills it, before the captain holds th
           const onPage = async (): Promise<Round["filled"]> => {
             const documents = shown?.mainFrame.framesInSubtree ?? [];
             const each = documents.map((frame) => frame.executeJavaScript(input.readEditors));
-            return (await Promise.all(each)).flat();
+            return (await Promise.all(each as Promise<Round["filled"]>[])).flat();
           };
           const read = async () => (await crewmate.inspect({ full: true })).text;
           const found = await onPage();

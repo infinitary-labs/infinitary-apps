@@ -58,6 +58,7 @@ import {
   createCatalogDispatch,
 } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { customDecisionHandler } from "./dispatcher/customDecisionHandler";
 import { deviceReachHandlers } from "./dispatcher/deviceReachHandlers";
 import { deviceSwitchHandlers } from "./dispatcher/deviceSwitchHandlers";
 import { dictationHandlers } from "./dispatcher/dictationHandlers";
@@ -1398,12 +1399,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:settings:decisions:set": (decisions) => services.decisions.setSettings(decisions),
 
-    "inf:decisions:custom": async (action) => {
-      const removed = await services.customDecisions.act(action);
-      for (const provider of removed) services.decisions.removeProvider(provider);
-      emit("inf:models:changed", { ok: true });
-      return services.decisions.view();
-    },
+    "inf:decisions:custom": customDecisionHandler(services, emit),
 
     "inf:decisions:key:set": (id, key) => services.decisions.setKey(id, key),
 

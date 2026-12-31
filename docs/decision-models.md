@@ -692,14 +692,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ## Custom decision APIs
 
-Under **Settings → Intelligence → Decisions**, choose **Add custom decision API**.
-Name the connection, enter the System One base URL without `/systemone`, and add any request headers your server needs.
+In **Settings → Intelligence → Decisions**, choose **Add custom decision API** and enter a name, System One base URL (without `/systemone`), and headers.
 Enter the model ID, display name, and input and output prices in US dollars per million tokens, with `0` for a free direction.
-The app masks header values and does not return them in the Decisions view.
-See [saved custom decision connections](saved-data/custom-decision-connections.md) for what the computer keeps.
+The form masks header values, and the app does not send [saved header values](saved-data/custom-decision-connections.md) back to the window.
 
-You can also set the same details in the Connection file chosen under Intelligence.
-The separate `decisionProviders` section keeps these models out of chat accounts, the Models board, and **A specific model**.
+In the Connection file chosen under Intelligence, put these details under `decisionProviders`, alongside `providers` if you have chat connections.
+The decision entries stay out of chat accounts, the Models board, and **A specific model**.
 
 ```json
 {
@@ -709,25 +707,20 @@ The separate `decisionProviders` section keeps these models out of chat accounts
       "baseUrl": "http://127.0.0.1:9000/typesafe/v1",
       "api": "typesafe-system-one",
       "headers": { "x-project-id": "support-triage" },
-      "models": [
-        { "id": "decision-latest", "name": "Support triage", "cost": { "input": 2, "output": 5 } }
-      ]
+      "models": [{ "id": "decision-latest", "name": "Support triage", "cost": { "input": 2, "output": 5 } }]
     }
   }
 }
 ```
 
-If the file defines chat models too, keep its `providers` section alongside `decisionProviders`.
-File entries require approval in Decisions.
-Editing or removing an approved entry stops it from answering until the current entry is approved.
+Approve file entries in Decisions; removal withdraws the model, and a changed entry stops answering until approved again.
 The app does not run commands or expand environment variables from header values.
 Keep any file that contains credentials private.
 
 After saving or approving the connection, pick a model and accept the Decisions disclosure to send its test question.
 The same confidence floor and fallback apply as for other System One models.
 The app estimates the cost from the configured prices and the token counts the server reports.
-Every request uses the [guarded custom transport](custom-api.md#p1-guarded-transport).
-Custom decision connections do not support client certificates.
+Requests use the [guarded custom transport](custom-api.md#p1-guarded-transport) and do not support client certificates.
 
 ## Decision models from a provider
 

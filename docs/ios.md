@@ -2349,7 +2349,9 @@ The projects with something waiting or working come before the quiet ones,
 and the rows keep the order and counts they opened with until the sheet closes,
 so none moves under a finger; a project that goes meanwhile keeps its row, off, and so does the last one left (`docs/project-focus.md`,
 "Which projects get a pill").
-A phone that switches computers while the sheet is open starts it again, and holds the new computer's rows from its first board (`boardRead`), so the sheet never holds an empty list read before that board arrived.
+A phone that switches computers while the sheet is open starts it again,
+and holds the new computer's rows from its first board (`boardRead`),
+so the sheet never holds an empty list read before that board arrived.
 Shift-Command-P, Focus on a project, opens the sheet with keyboard focus on the checked row: the arrows move, Return or Space picks and Escape closes.
 Show all projects is a View menu command with no key, as on the Mac; holding Command on an iPad lists both.
 While a project is focused, a row under the top bar shows on every tab, under the reach line and across the sidebar and the stage: the project's pill with its counts, which opens the sheet; a 44-point ×, Show all projects; then "N waiting elsewhere" while tasks in other projects wait on the captain.

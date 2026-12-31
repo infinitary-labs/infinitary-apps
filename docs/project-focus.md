@@ -33,7 +33,9 @@ an open row,
 its +N menu,
 and an open Filter sheet on a phone keep the order and the counts they opened with until they close,
 so no pill moves under a press (`usePillsWhileOpen`).
-The one exception is an iPhone or iPad that switches computers while Filter is open: the sheet starts again and holds the new computer's rows from its first board (`docs/ios.md`, "The project filter").
+The one exception is an iPhone or iPad that switches computers while Filter is open:
+the sheet starts again and holds the new computer's rows from its first board (`docs/ios.md`,
+"The project filter").
 A project archived or removed while a list is open keeps its place there, dimmed, and cannot be picked.
 Once only one project is left, the open list stays until it is dismissed, with that project dimmed too.
 `offersProject` is the one rule for what can be picked and what a saved choice holds, and `projectFocus.pick` reads it at the press, since the board can change after the list was drawn.

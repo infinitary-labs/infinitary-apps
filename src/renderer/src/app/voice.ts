@@ -116,7 +116,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
   /** Runs once every send of an earlier recording has left the box `said` writes into. */
   const inTurn = (said: Dictation, run: () => void) => {
     const own = leaving.indexOf(said);
-    // An older recording has only corrections left, to words that stand already.
+    // An older recording writes only where its words already stand.
     if (own < 0 && said !== latest) return run();
     const earlier = own < 0 ? leaving : leaving.slice(0, own);
     if (earlier.some(({ field }) => sameBox(field, said.field)))
@@ -247,7 +247,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       }
       set((s) => ({
         voiceField,
-        // A newer recording replaces one still transcribing: its words are
+        // A newer recording replaces one still transcribing: with none in yet, its words are
         // dropped unless a send waits for them, and only the latest clears Transcribing.
         recording: true,
         voiceWordsIn: false,
@@ -265,7 +265,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       const current = () => said === latest;
       const show = (put: () => boolean) =>
         inTurn(said, () => {
-          // Whisper still corrects an earlier recording's words, and adds none.
+          // An earlier recording's words go on where they stand; with none standing, the rest are dropped.
           if (!current() && !awaited(said)) draft.close();
           const voiceWordsIn = put();
           if (current() && voiceWordsIn !== get().voiceWordsIn) set({ voiceWordsIn });
@@ -352,7 +352,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         }
         await sent;
       } finally {
-        // Whisper corrects nothing in what the box holds next.
+        // Read again now that the send has emptied the box, so nothing is corrected in what it holds next.
         said.draft.close();
         left(said);
       }

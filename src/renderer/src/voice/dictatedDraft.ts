@@ -75,7 +75,7 @@ export class DictatedDraft {
     return this.place !== null;
   }
 
-  /** The recording is over, or its words were sent: from now on they only change where they still stand. */
+  /** The recording is over, or its words were sent: later ones go in only where some still stand. */
   close(): void {
     this.follow();
     this.closed = true;

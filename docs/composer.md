@@ -544,7 +544,7 @@ A piece that cannot be transcribed keeps its live words; one without any says so
 A send that waits for that recording is then not made, whichever piece failed: the draft stays with the line under it, and the next send takes it as it stands.
 A recording guard ends a recording left on by mistake after 20 minutes, about the main message's 20,000 characters at 150 words a minute: the last piece's words still land, and a line under the field says it stopped, with Close.
 In tap mode the next press of the key is the stop the person meant, so it opens nothing and drops nothing; a hold that runs into the guard ends at its release, and the press after either starts talking again.
-A newer recording lets Whisper finish correcting the words the one before it put in, and drops words of its that had not come in yet, except those a send waits for (`voiceSends`).
+A newer recording leaves the words of the one before it to go on where they stand, and drops them where none is in yet, except those a send waits for (`voiceSends`).
 Abandoning a recording drops its pieces still coming back.
 Abandoning also takes the words already put in back out, except those the person has edited since.
 

@@ -263,13 +263,13 @@ async function languagePrompt(asr: Transcriber, audio: Float32Array): Promise<nu
  */
 function encodeOnce(asr: Transcriber): Transcriber {
   const session = asr.model.sessions.model;
-  const encode = session.run.bind(session);
+  const encode = session.run;
   let last: { features: Float32Array; encoded: Record<string, unknown> } | null = null;
   session.run = async (feeds, ...options) => {
     const features = feeds.input_features.data;
     const again = last?.features.every((value, i) => value === features[i]) ? last.encoded : null;
     last = null;
-    const encoded = again ?? (await encode(feeds, ...options));
+    const encoded = again ?? (await encode.call(session, feeds, ...options));
     if (!again) last = { features, encoded };
     // The library wraps the tensors it is handed in place, so each request gets its own record.
     return { ...encoded };

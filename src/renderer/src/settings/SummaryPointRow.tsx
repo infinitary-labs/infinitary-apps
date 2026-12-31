@@ -21,10 +21,12 @@ import { useSettingSave } from "./useSettingSave";
 export function SummaryPointRows() {
   const shared = useSettingSave(() => window.infinitary.settings.getSummaryPoint());
   const own = useSettingSave(() => window.infinitary.settings.getFirstmateSummaryPoint());
+  const { refresh: refreshShared } = shared;
+  const { refresh: refreshOwn } = own;
   useEffect(() => {
-    void shared.refresh();
-    void own.refresh();
-  }, [shared.refresh, own.refresh]);
+    void refreshShared();
+    void refreshOwn();
+  }, [refreshShared, refreshOwn]);
   const ownPoint = own.value?.point ?? "shared";
   return (
     <>

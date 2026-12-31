@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
+import { mkdir, rm } from "node:fs/promises";
+import { dirname } from "node:path";
 import { reportSummary } from "@shared/feed";
 import type { CopyState, ShareItem } from "@shared/listingShare";
 import { cutText } from "@shared/textCut";
 import { workingTree } from "../personal/liveWorkspace";
 import { git } from "../workspace/git";
 import type { CopyFiles } from "./copyStands";
-import { blobOf } from "./shareTree";
+import { blobBytes, blobOf } from "./shareTree";
 
 /**
  * The person's own copy of a shared item, read through the personal
@@ -59,6 +61,26 @@ export async function fileIn(
   return text !== undefined && isStamped(kind, path) ? withoutStamp(text) : text;
 }
 
+/** One file's own bytes in a kept tree, a panel's manifest without the app's stamp. */
+export async function bytesIn(
+  place: ItemPlace,
+  tree: string,
+  path: string,
+  scratchDir: string,
+): Promise<Buffer | undefined> {
+  if (isStamped(place.kind, path)) {
+    const text = await fileIn(place, tree, path);
+    return text === undefined ? undefined : Buffer.from(text);
+  }
+  const blob = await git(place.workspaceDir, [
+    "rev-parse",
+    "--verify",
+    "--quiet",
+    `${tree}:${path}`,
+  ]).catch(() => undefined);
+  return blob ? blobBytes(place.workspaceDir, blob, scratchDir) : undefined;
+}
+
 async function filesOf(place: ItemPlace, tree: string): Promise<CopyFiles> {
   const said = await git(place.workspaceDir, ["ls-tree", "-r", "-z", tree], { trim: false });
   const files: Record<string, string> = {};
@@ -96,6 +118,44 @@ export async function ownSaved(place: ItemPlace, scratchIndex: string): Promise<
   return state;
 }
 
+/**
+ * `now` with each of `files` as `was` has it, so what a version left behind
+ * still counts as changed since. The one tree holds both, as every state is.
+ */
+export async function ownBehind(
+  place: ItemPlace,
+  was: CopyState,
+  now: CopyState,
+  files: readonly string[],
+  scratchIndex: string,
+): Promise<CopyState> {
+  if (files.length === 0) return now;
+  const { workspaceDir } = place;
+  const env = { GIT_INDEX_FILE: scratchIndex };
+  const run = (...args: string[]) => git(workspaceDir, args, { env });
+  await mkdir(dirname(scratchIndex), { recursive: true });
+  try {
+    await run("read-tree", now.tree);
+    for (const path of files) {
+      const held = await run("--literal-pathspecs", "ls-tree", "-z", was.tree, "--", path);
+      const [, mode, blob] = /^(\d+) blob ([0-9a-f]+)\t/.exec(held) ?? [];
+      if (mode && blob)
+        await run("update-index", "--add", "--replace", "--cacheinfo", mode, blob, path);
+      else await run("update-index", "--force-remove", "--", path);
+    }
+    const tree = await run("write-tree");
+    await hold(workspaceDir, tree);
+    const behind = Object.fromEntries(files.map((path) => [path, levelAt(was, path)]));
+    return { commit: now.commit, tree, files: await filesOf(place, tree), behind };
+  } finally {
+    await rm(scratchIndex, { force: true });
+  }
+}
+
+/** The commit one file of a saved state was last level at. */
+const levelAt = ({ commit, behind }: CopyState, path: string) =>
+  behind && Object.hasOwn(behind, path) ? (behind[path] as string) : commit;
+
 /** The item as the workspace's history held it at `at`, or null when it had none yet. */
 export async function ownAt(place: ItemPlace, at: number): Promise<CopyState | null> {
   const { workspaceDir, path } = place;
@@ -117,6 +177,23 @@ export async function ownChanges(
   since: CopyState,
   files: readonly string[],
 ): Promise<OwnChange[]> {
+  const found = new Map<string, OwnChange>();
+  for (const commit of new Set(files.map((path) => levelAt(since, path)))) {
+    const level = files.filter((path) => levelAt(since, path) === commit);
+    for (const change of await changesSince(place, commit, level)) {
+      const known = found.get(change.commit);
+      if (known) known.files.push(...change.files);
+      else found.set(change.commit, change);
+    }
+  }
+  return [...found.values()].sort((a, b) => b.at - a.at);
+}
+
+async function changesSince(
+  place: ItemPlace,
+  since: string,
+  files: readonly string[],
+): Promise<OwnChange[]> {
   const { workspaceDir, path } = place;
   const said = await git(
     workspaceDir,
@@ -125,7 +202,7 @@ export async function ownChanges(
       "--format=%x01%H%x02%ct%x02%B%x02",
       "--name-only",
       "-z",
-      `${since.commit}..HEAD`,
+      `${since}..HEAD`,
       "--",
       `:(literal)${path}`,
     ],

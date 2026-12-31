@@ -13,6 +13,8 @@ import {
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
   ANDROID_SYSTEM,
+  BROWSER_ANY_DEVICE,
+  BROWSER_ANY_DEVICE_UNREAD,
   BROWSER_CALLER_UNREAD,
   BROWSER_DOOR_FIREWALL,
   BROWSER_DOOR_TAILNET,
@@ -253,6 +255,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),
     // The Tailscale device a browser is open from, which an older view's strict browsers list cannot read.
     ...(listsChange(hello.changes, BROWSER_DOOR_TAILNET) ? [] : [BROWSER_CALLER_UNREAD]),
+    // The switch for any device and the address it opens, which an older view's strict browsers list cannot read.
+    ...(listsChange(hello.changes, BROWSER_ANY_DEVICE) ? [] : [BROWSER_ANY_DEVICE_UNREAD]),
     // A phone's own Tailscale, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PHONE_TAILSCALE) ? [] : ["phoneTailscale"]),
     ...(listsChange(hello.changes, PACKAGE_KEPT_COPY) ? [] : ["keepsOwnCopy"]),

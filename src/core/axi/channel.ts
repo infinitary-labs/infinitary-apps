@@ -22,7 +22,6 @@ import { browserPolicyRefusal } from "../browser/browserPolicy";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { COMPUTER_COMMAND } from "../computer/commandWords";
-import { hostPlatform } from "../platform";
 import type { ComputerConnection } from "../computer/types";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";

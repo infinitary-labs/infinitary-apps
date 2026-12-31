@@ -6,6 +6,12 @@ import { parseSessionEntries } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { expect, it } from "vitest";
 import {
+  beginAnthropicStream,
+  finishAnthropicStream,
+  writeAnthropicText,
+  writeAnthropicToolUse,
+} from "../../../tests/helpers/anthropicDialect";
+import {
   customChatCall,
   customChatText,
   sendCustomStream,
@@ -35,7 +41,11 @@ function logs(heading: string, length: number): string {
   return (heading + line.repeat(Math.ceil(length / line.length))).slice(0, length);
 }
 
+type Protocol = "openai-completions" | "anthropic-messages";
+
 async function gateway(firstInput = 215_000) {
+  // The server's trouble while it lasts: every request, or the summary alone, ends with this status.
+  let trouble: { status: number; summaryOnly?: true } | undefined;
   const wire: { kind: string; cap: number; status: number; keptCheckpoint?: boolean }[] = [];
   const server = createServer(async (req, res) => {
     if (req.method === "GET") {
@@ -49,35 +59,70 @@ async function gateway(firstInput = 215_000) {
       messages: { role: string; content?: string }[];
       max_tokens: number;
     };
+    const inMessages = req.url?.endsWith("/messages") === true;
     const last = JSON.stringify(body.messages.at(-1)?.content);
     const kind = raw.includes("synthetic API connection check")
       ? "check"
       : raw.includes("context summarization assistant")
         ? "summary"
-        : last?.includes(checkpoint)
-          ? "checkpoint"
-          : last?.includes(toolPrompt)
-            ? "tool"
-            : raw.includes(incoming.trim())
-              ? "incoming"
-              : last?.includes(recent.trim())
-                ? "recent"
-                : "earlier";
+        : raw.includes("Reply with OK.")
+          ? "question"
+          : last?.includes(checkpoint)
+            ? "checkpoint"
+            : last?.includes(toolPrompt)
+              ? "tool"
+              : raw.includes(incoming.trim())
+                ? "incoming"
+                : last?.includes(recent.trim())
+                  ? "recent"
+                  : "earlier";
     const cap = body.max_tokens;
-    const rejected = cap === 1;
+    const status =
+      trouble && (kind === "summary" || !trouble.summaryOnly)
+        ? trouble.status
+        : cap === 1
+          ? 400
+          : 200;
     wire.push({
       kind,
       cap,
-      status: rejected ? 400 : 200,
+      status,
       ...(kind === "incoming" ? { keptCheckpoint: raw.includes(checkpoint) } : {}),
     });
-    if (rejected) {
-      res.writeHead(400, { "content-type": "application/json" });
+    const usage =
+      kind === "checkpoint" || kind === "tool"
+        ? reported
+        : {
+            input: kind === "earlier" ? firstInput : kind === "recent" ? 254_980 : 44_000,
+            output: 20,
+          };
+    const words =
+      kind === "summary"
+        ? "The earlier incident affected worker leases."
+        : kind === "incoming"
+          ? answer
+          : "Checklist ready.";
+    if (status !== 200) {
+      res.writeHead(status, { "content-type": "application/json" });
       res.end(
         JSON.stringify({
-          error: { message: "max_tokens value 1 is not supported" },
+          error: {
+            message:
+              status === 400 ? "max_tokens value 1 is not supported" : "The gateway is closed.",
+          },
         }),
       );
+    } else if (inMessages) {
+      beginAnthropicStream(res, usage.input, wire.length);
+      const call =
+        kind === "check" && !raw.includes('"tool_result"')
+          ? { name: "firstmate_echo", args: { text: "FIRSTMATE_CUSTOM_API_OK" } }
+          : kind === "tool"
+            ? { name: "worker_status", args: {} }
+            : undefined;
+      if (call) writeAnthropicToolUse(res, 0, { id: `toolu_${wire.length}`, ...call });
+      else writeAnthropicText(res, 0, kind === "check" ? "FIRSTMATE_CUSTOM_API_OK" : words);
+      finishAnthropicStream(res, call ? "tool_use" : "end_turn", usage.output);
     } else if (kind === "check") {
       sendCustomStream(
         res,
@@ -87,32 +132,15 @@ async function gateway(firstInput = 215_000) {
       );
     } else if (kind === "tool") {
       const call = customChatCall("worker_status", "{}", "status_call");
-      const usage = {
+      const counts = {
         choices: [],
-        usage: { prompt_tokens: reported.input, completion_tokens: reported.output },
+        usage: { prompt_tokens: usage.input, completion_tokens: usage.output },
       };
       sendCustomStream(
         res,
-        call.replace("data: [DONE]", `data: ${JSON.stringify(usage)}\n\ndata: [DONE]`),
+        call.replace("data: [DONE]", `data: ${JSON.stringify(counts)}\n\ndata: [DONE]`),
       );
-    } else {
-      sendCustomStream(
-        res,
-        customChatText(
-          kind === "summary"
-            ? "The earlier incident affected worker leases."
-            : kind === "incoming"
-              ? answer
-              : "Checklist ready.",
-          kind === "checkpoint"
-            ? reported
-            : {
-                input: kind === "earlier" ? firstInput : kind === "recent" ? 254_980 : 44_000,
-                output: 20,
-              },
-        ),
-      );
-    }
+    } else sendCustomStream(res, customChatText(words, usage));
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -120,6 +148,12 @@ async function gateway(firstInput = 215_000) {
   return {
     url: `http://127.0.0.1:${address.port}/v1`,
     wire,
+    fails: (status: number, summaryOnly?: true) => {
+      trouble = { status, ...(summaryOnly ? { summaryOnly } : {}) };
+    },
+    recovers: () => {
+      trouble = undefined;
+    },
     close: async () => {
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -132,11 +166,12 @@ async function openSession(
   checkWorker: () => Promise<void>,
   selectedLimits = limits,
   resume?: SessionResume,
+  protocol: Protocol = "openai-completions",
 ) {
   const world = vault();
   const factory = createPiSessionFactory({ agentDir: join(world.paths.userData, "agent") });
   const draft = world.vault.customPrepare({
-    ...input(url),
+    ...input(url, protocol),
     models: [{ id: model, ...selectedLimits }],
   });
   await world.vault.customCheck(draft.draftId ?? "", model);
@@ -351,6 +386,137 @@ it.each([
       );
     } finally {
       transport.close();
+      await lab.close();
+    }
+  },
+);
+
+// The maintainers' review of #3462: docs/inbox.md, "The honest retry", keeps a
+// conversation whose provider is down or refuses the account everything.
+const troubles = [
+  { status: 503, says: "The server could not complete the request." },
+  { status: 403, says: "The server refused access. Check the account's permission." },
+] as const;
+const protocols = ["openai-completions", "anthropic-messages"] as const;
+const modes = ["prompt", "steer"] as const;
+
+/** Fill a conversation to the reply floor, then send the long message once the server is in trouble. */
+async function sendInTrouble(
+  lab: Awaited<ReturnType<typeof gateway>>,
+  protocol: Protocol,
+  mode: (typeof modes)[number],
+  start: () => void,
+) {
+  const entered = deferred<void>();
+  const finish = deferred<void>();
+  const events: SessionEvent[] = [];
+  const session = await openSession(
+    lab.url,
+    async () => {
+      entered.resolve();
+      await finish.promise;
+    },
+    limits,
+    undefined,
+    protocol,
+  );
+  await session.prompt(logs(earlier, 850_000));
+  await session.prompt(logs(recent, 120_000));
+  if (mode === "prompt") await session.prompt(checkpoint);
+  session.subscribe((event) => events.push(event));
+  const trouble = () => {
+    lab.wire.length = 0;
+    start();
+  };
+  if (mode === "prompt") {
+    trouble();
+    await session.prompt(logs(incoming, 46_214));
+  } else {
+    const running = session.prompt(toolPrompt);
+    try {
+      await Promise.race([entered.promise, running]);
+      trouble();
+      await session.steer(logs(incoming, 46_214));
+    } finally {
+      finish.resolve();
+      await running;
+    }
+  }
+  return { session, events };
+}
+
+it.each(
+  troubles.flatMap((trouble) =>
+    protocols.flatMap((protocol) => modes.map((mode) => ({ ...trouble, protocol, mode }))),
+  ),
+)(
+  "keeps the conversation when a $protocol server answers everything with $status, for a $mode (#3462)",
+  async ({ status, says, protocol, mode }) => {
+    const lab = await gateway();
+    let session: Awaited<ReturnType<typeof openSession>> | undefined;
+    try {
+      const sent = await sendInTrouble(lab, protocol, mode, () => lab.fails(status));
+      session = sent.session;
+      const failed = sent.events.filter(({ type }) => type === "turn_failed");
+      const file = session.resume();
+      const during = lab.wire.splice(0);
+      lab.recovers();
+      sent.events.length = 0;
+      // A prompt goes again whole; a steer the conversation already holds is only pointed at.
+      await session.prompt(
+        mode === "prompt" ? logs(incoming, 46_214) : "Go on with the message above.",
+      );
+      const closed = sent.events.filter(
+        ({ type }) => type === "turn_closed" || type === "turn_failed",
+      );
+      console.info(
+        "CONTEXT_ROOM",
+        JSON.stringify({ status, protocol, mode, failed, during, after: lab.wire, closed }),
+      );
+      expect(failed).toEqual([
+        expect.objectContaining({ type: "turn_failed", error: expect.stringContaining(says) }),
+      ]);
+      expect(failed[0]).not.toHaveProperty("contextOverflow");
+      expect(session.resume()).toEqual(file);
+      expect(closed).toEqual([{ type: "turn_closed", text: answer }]);
+      expect([...during, ...lab.wire].filter(({ cap }) => cap === 1)).toEqual([]);
+    } finally {
+      if (session) {
+        session.dispose();
+        await session.closed();
+      }
+      await lab.close();
+    }
+  },
+);
+
+it.each(modes)(
+  "ends the conversation when the server refuses only its summary, for a %s (#3462)",
+  async (mode) => {
+    const lab = await gateway();
+    let session: Awaited<ReturnType<typeof openSession>> | undefined;
+    try {
+      const sent = await sendInTrouble(lab, "openai-completions", mode, () => lab.fails(403, true));
+      session = sent.session;
+      const failed = sent.events.filter(({ type }) => type === "turn_failed");
+      const during = lab.wire.splice(0).map(({ kind, status }) => [kind, status]);
+      await session.prompt(incoming);
+      console.info("CONTEXT_ROOM", JSON.stringify({ mode, failed, during, after: lab.wire }));
+      // One summary: its smaller first try, then its whole allowance (docs/custom-api.md).
+      expect(during).toEqual([
+        ["summary", 403],
+        ["summary", 403],
+        ["question", 200],
+      ]);
+      expect(failed).toEqual([
+        expect.objectContaining({ contextOverflow: true, summaryRefused: true }),
+      ]);
+      expect(lab.wire).toEqual([]);
+    } finally {
+      if (session) {
+        session.dispose();
+        await session.closed();
+      }
       await lab.close();
     }
   },

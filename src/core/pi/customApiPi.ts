@@ -12,20 +12,17 @@ import {
 import { streamSimple as streamMessages } from "@earendil-works/pi-ai/api/anthropic-messages";
 import { streamSimple as streamCompletions } from "@earendil-works/pi-ai/api/openai-completions";
 import { streamSimple as streamResponses } from "@earendil-works/pi-ai/api/openai-responses";
-import {
-  calculateContextTokens,
-  estimateContextTokens,
-} from "@earendil-works/pi-ai/utils/estimate";
+import { calculateContextTokens } from "@earendil-works/pi-ai/utils/estimate";
 import { customDefaultCacheRetention } from "@shared/customApi";
 import type { CustomReplyRule } from "@shared/customReplyRules";
 import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./customApiModels";
 import { CustomApiError } from "./customApiPolicy";
 import { type CustomGeneration, callRule, customPictures, usedCallIds } from "./customApiProtocol";
 import { CustomReplyRefusedError } from "./customApiReplyRefused";
+import { CustomReplyRoomError, refusesForReplyRoom } from "./customApiReplyRoom";
 import type { CustomApiTransport } from "./customApiTransport";
 import { assertUnofferedToolBound } from "./customApiUnofferedTool";
 import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
-import { MIN_UNTRIMMED_REPLY_ROOM } from "./summaryRoom";
 import {
   readReportedCounts,
   rememberReportedCounts,
@@ -94,12 +91,15 @@ export async function readCustomApiWithPi(
       // Steers skip the prompt's preflight. Refuse before fetch so a gateway's
       // generic 400 cannot hide the overflow from Pi's compactor.
       if (
-        operation !== "responses" &&
-        output >= MIN_UNTRIMMED_REPLY_ROOM &&
-        sentMax < MIN_UNTRIMMED_REPLY_ROOM &&
-        trimsRecoverableHistory(input)
+        refusesForReplyRoom({
+          protocol: input.protocol,
+          asked: output,
+          sent: sentMax,
+          messages: input.context.messages,
+          readsPictures: input.readsPictures === true,
+        })
       )
-        throw remember(new CustomApiError("context-limit"));
+        throw remember(new CustomReplyRoomError());
       // A gateway that takes the level in its own field gets it from the model's
       // per-level fields (docs/custom-api.md, "Request fields"). Pi merges the
       // chosen level's fields only when it sends that level (`options.reasoning`),
@@ -181,16 +181,6 @@ export async function readCustomApiWithPi(
     rememberCustomEffort(message, { provider: model.provider, model: model.id, level: sentEffort });
   for (const event of events) onEvent?.(event);
   return message;
-}
-
-function trimsRecoverableHistory(input: CustomGeneration): boolean {
-  const { messages } = input.context;
-  if (!messages.some((message) => message.role === "assistant")) return false;
-  // Pi's fixed picture estimate can exhaust the reply allowance even for a
-  // few small crops. Without a measured count, the server decides if these fit.
-  return (
-    customPictures(input).length === 0 || estimateContextTokens(messages).lastUsageIndex !== null
-  );
 }
 
 /**

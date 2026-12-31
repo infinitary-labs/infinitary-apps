@@ -535,7 +535,8 @@ A finished reply needs words, a tool call or reasoning: a reasoning model that e
 The one exception is the reply right after the turn's tool results: a model with nothing to add may end its turn there with no words, as a LiteLLM proxy in front of Vertex AI does now and then, and that reply is kept.
 If Pi trims a Chat Completions or Anthropic Messages reply allowance from at least 16 tokens to less than 16,
 the connection raises a context refusal without sending the request when there is earlier conversation to summarize.
-A first request, an allowance already below 16, and a picture request without measured usage do not get this refusal from the trim alone.
+A first request, an allowance already below 16, and a picture request without measured usage do not get this refusal from the trim alone (`refusesForReplyRoom`, `src/core/pi/customApiReplyRoom.ts`).
+The server never saw that request, so the refusal says nothing about the server: when the server fails the summary that would make room, the turn ends as the server's failure and the conversation stays (`docs/inbox.md`, "The honest retry").
 A reply cut off because the reply allowance was trimmed to fit the window is not kept: it becomes the same context refusal, so a retry that cannot recover shows the refusal instead of the cut text.
 A reply refused by one of these text and tool rules fails the turn by the rule's name (`CUSTOM_REPLY_RULES` in `src/shared/customReplyRules.ts`),
 which `turn_failed` carries as `replyRefused` beside words that say the rule or limit and quote nothing from the reply (`CustomReplyRefusedError`).
@@ -618,7 +619,8 @@ If that estimate puts a first message past the available room, there are no earl
 The connection reports the trimmed reply allowance as a context overflow Pi recognizes,
 so a rolling session compacts and retries the refused turn once instead of failing it,
 and the refused attempt never reaches the captain as a failed turn.
-Only a request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.
+A request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.
+A server that is down or refuses the account leaves no summary to retry with, so the turn shows the server's own failure, never the context limit.
 Pictures stay in every request until Pi's normal compaction removes their messages; a new read does not change earlier picture or text content.
 Pi sends them through its own Chat, Responses and Messages builders, and writes its capability omission note only for a text-only model.
 When compaction omits picture-bearing entries, the custom rolling session annotates the active compaction summary with an accurate loss notice: a text summary does not retain visual detail, and needed pictures must be reopened.

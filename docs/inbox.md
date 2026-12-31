@@ -130,6 +130,12 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   and one failing at the limit,
   refused by the provider or cut by the first mate's watched request bound lets that prompt be answered and ends the conversation as the context limit at the next one (`SummaryGuard.early`,
   `src/core/pi/summaryLimit.ts`).
+  A custom Chat Completions or Anthropic Messages connection refuses a request with no reply room itself (`refusesForReplyRoom`,
+  `src/core/pi/customApiReplyRoom.ts`),
+  so there such a prompt waits on its summary,
+  as does a message steered into a running turn,
+  which skips this check:
+  a summary the provider fails or refuses ends the turn by the same two rules as a prompt that does not fit (`PiRollingSession.providerFailure`).
   A model with no known window is not measured.
 - A turn that failed on the model's context limit,
   or on a summary its provider refuses (`contextOverflow`,

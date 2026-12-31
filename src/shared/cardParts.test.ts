@@ -15,22 +15,20 @@ vi.mock("htmlparser2", async (importOriginal) => {
   };
 });
 
-// INA-6 part fix-card-html-parsing: cut redundant synchronous card HTML parses
-// and bound container-block key serialization to NOTE_KEY_MAX.
-describe("cardParts parse avoidance, caching, and NOTE_KEY_MAX bounding (INA-6)", () => {
+describe("cardParts parse avoidance, caching, and NOTE_KEY_MAX bounding", () => {
   let cardBodyMarkup: typeof import("./cardBodyMarkup")["cardBodyMarkup"];
   let cardMarkupParts: typeof import("./cardParts")["cardMarkupParts"];
   let cardNavigationParts: typeof import("./cardParts")["cardNavigationParts"];
   let cardNoteParts: typeof import("./cardParts")["cardNoteParts"];
   let cardParts: typeof import("./cardParts")["cardParts"];
-  let cardWordParts: typeof import("./cardParts")["cardWordParts"];
   let cardWindowLength: typeof import("./cardSize")["cardWindowLength"];
 
   beforeAll(async () => {
     vi.resetModules();
     ({ cardBodyMarkup } = await import("./cardBodyMarkup"));
-    ({ cardMarkupParts, cardNavigationParts, cardNoteParts, cardParts, cardWordParts } =
-      await import("./cardParts"));
+    ({ cardMarkupParts, cardNavigationParts, cardNoteParts, cardParts } = await import(
+      "./cardParts"
+    ));
     ({ cardWindowLength } = await import("./cardSize"));
   });
 
@@ -47,15 +45,19 @@ describe("cardParts parse avoidance, caching, and NOTE_KEY_MAX bounding (INA-6)"
     expect(first.html).toContain('data-inf-target="');
     expect(first.html).toContain('data-inf-words="');
 
-    // A repeat markup call and cardWindowLength on the same body reuse cached parts.
+    // A repeat markup call on the same body reuses cached parts.
     parseCount.value = 0;
     const second = cardBodyMarkup(body);
     expect(second).toEqual(first);
     expect(parseCount.value).toBe(0);
 
-    const length = cardWindowLength(body);
-    expect(length).toBeGreaterThan(first.html.length);
-    expect(parseCount.value).toBe(0);
+    // cardWindowLength on a fresh body parses once for both starts and cardBodyMarkup.
+    const freshBody =
+      "<h2>Window size</h2><div class='row'>Fresh inline label<p>Measured once.</p></div>";
+    parseCount.value = 0;
+    const length = cardWindowLength(freshBody);
+    expect(length).toBeGreaterThan(freshBody.length);
+    expect(parseCount.value).toBe(1);
   });
 
   it("reuses cached parts on unchanged bodies without leaking mutations or mixing media digests", () => {
@@ -100,15 +102,14 @@ describe("cardParts parse avoidance, caching, and NOTE_KEY_MAX bounding (INA-6)"
     // <div> + text + </div> = 11 wrapper characters.
     const exactText = "a".repeat(NOTE_KEY_MAX - "<div></div>".length);
     const exactBody = `<div>${exactText}</div>`;
-    const exactBlocks = cardWordParts(exactBody);
+    const exactBlocks = cardMarkupParts(exactBody).blocks;
     expect(exactBlocks).toHaveLength(1);
     expect(exactBlocks[0]?.key.length).toBe(NOTE_KEY_MAX);
-    expect(cardMarkupParts(exactBody).blocks).toEqual(exactBlocks);
 
     // One character over NOTE_KEY_MAX excludes the outer container while keeping inner small blocks.
     const inner = "<div>Inner label</div>";
     const overBody = `<div>Outer lead ${"b".repeat(NOTE_KEY_MAX)}${inner}<p>Part copy</p></div>`;
-    const overBlocks = cardWordParts(overBody);
+    const overBlocks = cardMarkupParts(overBody).blocks;
     expect(overBlocks).toHaveLength(1);
     expect(overBlocks[0]?.start).toBe(overBody.indexOf(inner));
     expect(overBlocks[0]?.key).toBe("<div>Inner label</div>");

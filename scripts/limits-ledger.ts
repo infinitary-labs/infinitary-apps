@@ -9,13 +9,9 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
-  // Parsed card parts cache (`src/shared/cardParts.ts`): evicting an old body only re-parses it.
   "src/shared/cardParts.ts": {
     PARTS_CACHE_MAX: physical(
       "bounds in-memory parsed card bodies to 32 LRU entries; evicting an older body only re-parses it on the next read with identical output",
-    ),
-    MEDIA_VARIANTS_MAX: physical(
-      "bounds cached media-digest variants per card body to 4 entries; evicting an older variant only re-parses it on the next read with identical output",
     ),
   },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").

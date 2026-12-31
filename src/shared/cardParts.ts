@@ -99,18 +99,64 @@ function serializedAttributes(node: Element, media?: ReadonlyMap<string, string>
 }
 
 /** A part's markup, normalized: what two versions of it are compared by. */
-function keyOf(node: Element, media?: ReadonlyMap<string, string>, includeScripts = false): string {
-  if (node.type === ElementType.Text) return (node.data ?? "").replace(/\s+/g, " ").trim();
+function keyOf(
+  node: Element,
+  media?: ReadonlyMap<string, string>,
+  includeScripts?: boolean,
+): string;
+function keyOf(
+  node: Element,
+  media: ReadonlyMap<string, string> | undefined,
+  includeScripts: boolean,
+  budget: { remaining: number },
+): string | undefined;
+function keyOf(
+  node: Element,
+  media?: ReadonlyMap<string, string>,
+  includeScripts = false,
+  budget?: { remaining: number },
+): string | undefined {
+  if (node.type === ElementType.Text) {
+    const text = (node.data ?? "").replace(/\s+/g, " ").trim();
+    if (budget) {
+      budget.remaining -= text.length;
+      if (budget.remaining < 0) return undefined;
+    }
+    return text;
+  }
   if (!ELEMENT_TYPES.has(node.type)) return "";
   const name = node.name?.toLowerCase() ?? "";
   if (isHostFragment(node)) return "";
   if (!includeScripts && NON_COPY.has(name)) return "";
   const question = node.attribs?.[PLACE_QUESTION];
-  if (question !== undefined) return `${PLACE_QUESTION}="${question}"`;
+  if (question !== undefined) {
+    const out = `${PLACE_QUESTION}="${question}"`;
+    if (budget) {
+      budget.remaining -= out.length;
+      if (budget.remaining < 0) return undefined;
+    }
+    return out;
+  }
   const attributes = serializedAttributes(node, media);
-  const keys = (node.children ?? [])
-    .map((child) => keyOf(child as Element, media, includeScripts))
-    .filter(Boolean);
+  const open = `<${name}${attributes ? ` ${attributes}` : ""}>`;
+  const close = `</${name}>`;
+  if (budget) {
+    budget.remaining -= open.length + close.length;
+    if (budget.remaining < 0) return undefined;
+  }
+  const keys: string[] = [];
+  for (const child of (node.children ?? []) as Element[]) {
+    const childKey = budget
+      ? keyOf(child, media, includeScripts, budget)
+      : keyOf(child, media, includeScripts);
+    if (childKey === undefined) return undefined;
+    if (!childKey) continue;
+    if (budget && keys.length > 0) {
+      budget.remaining -= 1;
+      if (budget.remaining < 0) return undefined;
+    }
+    keys.push(childKey);
+  }
   // A preview's part moves do not change its copy; inline text keeps its order.
   if (
     includeScripts &&
@@ -119,52 +165,10 @@ function keyOf(node: Element, media?: ReadonlyMap<string, string>, includeScript
     )
   )
     keys.sort();
-  const inner = keys.join(" ");
-  return `<${name}${attributes ? ` ${attributes}` : ""}>${inner}</${name}>`;
-}
-
-/** Same normalized key as `keyOf` with `includeScripts = false`, stopping once past `budget.remaining`. */
-function keyOfBounded(
-  node: Element,
-  media: ReadonlyMap<string, string> | undefined,
-  budget: { remaining: number },
-): string | undefined {
-  if (node.type === ElementType.Text) {
-    const text = (node.data ?? "").replace(/\s+/g, " ").trim();
-    budget.remaining -= text.length;
-    return budget.remaining < 0 ? undefined : text;
-  }
-  if (!ELEMENT_TYPES.has(node.type)) return "";
-  const name = node.name?.toLowerCase() ?? "";
-  if (isHostFragment(node)) return "";
-  if (NON_COPY.has(name)) return "";
-  const question = node.attribs?.[PLACE_QUESTION];
-  if (question !== undefined) {
-    const out = `${PLACE_QUESTION}="${question}"`;
-    budget.remaining -= out.length;
-    return budget.remaining < 0 ? undefined : out;
-  }
-  const attributes = serializedAttributes(node, media);
-  const open = `<${name}${attributes ? ` ${attributes}` : ""}>`;
-  const close = `</${name}>`;
-  budget.remaining -= open.length + close.length;
-  if (budget.remaining < 0) return undefined;
-  const keys: string[] = [];
-  for (const child of (node.children ?? []) as Element[]) {
-    const childKey = keyOfBounded(child, media, budget);
-    if (childKey === undefined) return undefined;
-    if (!childKey) continue;
-    if (keys.length > 0) {
-      budget.remaining -= 1;
-      if (budget.remaining < 0) return undefined;
-    }
-    keys.push(childKey);
-  }
   return `${open}${keys.join(" ")}${close}`;
 }
 
 const PARTS_CACHE_MAX = 32;
-const MEDIA_VARIANTS_MAX = 4;
 
 type CachedCardParts = {
   cardParts?: CardPart[];
@@ -173,14 +177,10 @@ type CachedCardParts = {
   words?: string;
 };
 
-const partsCache = new Map<string, Map<string, CachedCardParts>>();
+const partsCache = new Map<string, CachedCardParts>();
 
 function mediaSignature(media?: ReadonlyMap<string, string>): string {
   if (!media || media.size === 0) return "";
-  if (media.size === 1) {
-    const first = media.entries().next().value;
-    return first ? `${first[0]}\0${first[1]}` : "";
-  }
   return [...media.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}\0${value}`)
@@ -188,28 +188,20 @@ function mediaSignature(media?: ReadonlyMap<string, string>): string {
 }
 
 function cachedEntry(body: string, media?: ReadonlyMap<string, string>): CachedCardParts {
-  let byMedia = partsCache.get(body);
-  if (byMedia) {
-    partsCache.delete(body);
-    partsCache.set(body, byMedia);
-  } else {
-    if (partsCache.size >= PARTS_CACHE_MAX) {
-      const oldest = partsCache.keys().next().value;
-      if (oldest !== undefined) partsCache.delete(oldest);
-    }
-    byMedia = new Map();
-    partsCache.set(body, byMedia);
-  }
   const sig = mediaSignature(media);
-  let entry = byMedia.get(sig);
-  if (!entry) {
-    if (byMedia.size >= MEDIA_VARIANTS_MAX) {
-      const oldest = byMedia.keys().next().value;
-      if (oldest !== undefined) byMedia.delete(oldest);
-    }
-    entry = {};
-    byMedia.set(sig, entry);
+  const key = sig ? `${sig}\0${body}` : body;
+  const existing = partsCache.get(key);
+  if (existing) {
+    partsCache.delete(key);
+    partsCache.set(key, existing);
+    return existing;
   }
+  if (partsCache.size >= PARTS_CACHE_MAX) {
+    const oldest = partsCache.keys().next().value;
+    if (oldest !== undefined) partsCache.delete(oldest);
+  }
+  const entry: CachedCardParts = {};
+  partsCache.set(key, entry);
   return entry;
 }
 
@@ -293,24 +285,32 @@ function isHostFragment(node: Element): boolean {
 export type CardArea = { start: number; label: string; path: string; stableId?: string };
 export type NavigationPart = CardPart & { heading: boolean; area?: CardArea };
 
+function fillEntry(
+  body: string,
+  media: ReadonlyMap<string, string> | undefined,
+  need: ReadPartsNeed,
+): CachedCardParts {
+  const entry = cachedEntry(body, media);
+  const missing: ReadPartsNeed = {
+    parts: !!need.parts && !entry.navParts,
+    blocks: !!need.blocks && !entry.blocks,
+    words: !!need.words && entry.words === undefined,
+  };
+  if (missing.parts || missing.blocks || missing.words) {
+    const read = readParts(body, media, missing);
+    if (missing.parts) entry.navParts = read.parts;
+    if (missing.blocks) entry.blocks = read.blocks;
+    if (missing.words) entry.words = read.words;
+  }
+  return entry;
+}
+
 /** The same normalized parts, extended with heading context for navigation alone. */
 export function cardNavigationParts(
   body: string,
   media?: ReadonlyMap<string, string>,
 ): NavigationPart[] {
-  const entry = cachedEntry(body, media);
-  if (!entry.navParts) entry.navParts = readParts(body, media, { parts: true }).parts;
-  return [...entry.navParts];
-}
-
-/**
- * The blocks outside every part that hold words of their own, such as a boxed row or a fold's title:
- * a note on selected words may sit in one, while Point at and revision navigation know only the parts.
- */
-export function cardWordParts(body: string): NavigationPart[] {
-  const entry = cachedEntry(body);
-  if (!entry.blocks) entry.blocks = readParts(body, undefined, { blocks: true }).blocks;
-  return [...entry.blocks];
+  return [...(fillEntry(body, media, { parts: true }).navParts ?? [])];
 }
 
 /** Both navigation parts and word blocks from one parse, for `cardBodyMarkup` and `cardSize`. */
@@ -318,16 +318,8 @@ export function cardMarkupParts(body: string): {
   parts: NavigationPart[];
   blocks: NavigationPart[];
 } {
-  const entry = cachedEntry(body);
-  if (!entry.navParts || !entry.blocks) {
-    const read = readParts(body, undefined, {
-      parts: !entry.navParts,
-      blocks: !entry.blocks,
-    });
-    if (!entry.navParts) entry.navParts = read.parts;
-    if (!entry.blocks) entry.blocks = read.blocks;
-  }
-  return { parts: [...entry.navParts], blocks: [...entry.blocks] };
+  const entry = fillEntry(body, undefined, { parts: true, blocks: true });
+  return { parts: [...(entry.navParts ?? [])], blocks: [...(entry.blocks ?? [])] };
 }
 
 /**
@@ -335,19 +327,13 @@ export function cardMarkupParts(body: string): {
  * so words selected anywhere in a card have one (docs/card-threads.md, "Pointing at a card").
  */
 export function cardNoteParts(body: string): NavigationPart[] {
-  const entry = cachedEntry(body);
-  if (!entry.navParts || !entry.blocks || entry.words === undefined) {
-    const read = readParts(body, undefined, {
-      parts: !entry.navParts,
-      blocks: !entry.blocks,
-      words: entry.words === undefined,
-    });
-    if (!entry.navParts) entry.navParts = read.parts;
-    if (!entry.blocks) entry.blocks = read.blocks;
-    if (entry.words === undefined) entry.words = read.words;
-  }
-  const key = `body:${entry.words.replace(/\s+/g, " ").trim()}`.slice(0, NOTE_KEY_MAX);
-  return [...entry.navParts, ...entry.blocks, { start: BODY_PART_START, key, heading: false }];
+  const entry = fillEntry(body, undefined, { parts: true, blocks: true, words: true });
+  const key = `body:${(entry.words ?? "").replace(/\s+/g, " ").trim()}`.slice(0, NOTE_KEY_MAX);
+  return [
+    ...(entry.navParts ?? []),
+    ...(entry.blocks ?? []),
+    { start: BODY_PART_START, key, heading: false },
+  ];
 }
 
 type ReadPartsNeed = { parts?: boolean; blocks?: boolean; words?: boolean };
@@ -406,8 +392,8 @@ function readParts(
           !FIELD_TAGS.has(name) &&
           holdsWords(node)
         ) {
-          const key = keyOfBounded(node, media, { remaining: NOTE_KEY_MAX });
-          if (key !== undefined)
+          const key = keyOf(node, undefined, false, { remaining: NOTE_KEY_MAX });
+          if (key !== undefined && key.length <= NOTE_KEY_MAX)
             blocks.push({
               start,
               key,

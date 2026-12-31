@@ -13,9 +13,7 @@ vi.mock("htmlparser2", async (importOriginal) => {
   };
 });
 
-// INA-6 part fix-card-html-parsing: guard normalizedCardMarkup behind isPlayableBody
-// and reuse parsed parts on unchanged bodies.
-describe("revisionPlaces parse avoidance (INA-6)", () => {
+describe("revisionPlaces parse avoidance", () => {
   let revisionPlaces: typeof import("./cardNavigation")["revisionPlaces"];
 
   beforeAll(async () => {

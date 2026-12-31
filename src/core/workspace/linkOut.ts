@@ -3,6 +3,10 @@ import { readdir, readlink, realpath } from "../plainFs";
 import { inside } from "./projectReads";
 
 const DEPENDENCIES = "node_modules";
+const AT_ONCE = 1000;
+
+/** A folder still to read, and whether it is a dependency folder or in one. */
+type Folder = { dir: string; dependencies: boolean };
 
 /**
  * Why the app ran no install through such a link. `installSaid` gives it a line
@@ -37,28 +41,41 @@ async function whereItLeads(path: string): Promise<string> {
  *
  * It reads the disk and not git's listing: git collapses an ignored folder
  * into one line, so a link further down never shows there.
+ *
+ * Files start no work, and folders and links are read `AT_ONCE` together: a
+ * test cache can hold over a million files, and in Electron one `Promise.all`
+ * over more than 2^20 entries holds the main thread for minutes. Not a few at
+ * a time either: each wait costs a turn of a main thread that may be busy.
  */
 export async function linkOutOf(copy: string): Promise<string | null> {
   const root = await realpath(copy);
   let found: string | null = null;
-  const walk = async (dir: string, dependencies: boolean): Promise<void> => {
-    const entries = await readdir(dir, { withFileTypes: true });
-    await Promise.all(
-      entries.map(async (entry) => {
-        if (found !== null) return;
-        const path = join(dir, entry.name);
+  let level: Folder[] = [{ dir: root, dependencies: false }];
+  while (level.length > 0 && found === null) {
+    const inner: Folder[] = [];
+    const links: string[] = [];
+    await inSlices(level, async ({ dir, dependencies }) => {
+      for (const entry of await readdir(dir, { withFileTypes: true })) {
         const within = dependencies || entry.name === DEPENDENCIES;
         // A Windows junction reads as a link here, never as a folder.
         if (entry.isSymbolicLink()) {
-          if (!within) return;
-          const end = await whereItLeads(path).catch(() => null);
-          if (end === null || !inside(root, end)) found ??= path;
+          if (within) links.push(join(dir, entry.name));
         } else if (entry.isDirectory() && entry.name !== ".git") {
-          await walk(path, within);
+          inner.push({ dir: join(dir, entry.name), dependencies: within });
         }
-      }),
-    );
-  };
-  await walk(root, false);
+      }
+    });
+    await inSlices(links, async (path) => {
+      if (found !== null) return;
+      const end = await whereItLeads(path).catch(() => null);
+      if (end === null || !inside(root, end)) found ??= path;
+    });
+    level = inner;
+  }
   return found;
+}
+
+async function inSlices<T>(items: readonly T[], run: (item: T) => Promise<void>): Promise<void> {
+  for (let start = 0; start < items.length; start += AT_ONCE)
+    await Promise.all(items.slice(start, start + AT_ONCE).map(run));
 }

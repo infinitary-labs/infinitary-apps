@@ -1,3 +1,4 @@
+import { createHook } from "node:async_hooks";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -46,6 +47,28 @@ function layout(): string {
   return top;
 }
 
+/** The most promises `run` had unsettled at any one time. */
+async function mostWaiting(run: () => Promise<unknown>): Promise<number> {
+  const waiting = new Set<number>();
+  let most = 0;
+  const hook = createHook({
+    init(id, type) {
+      if (type !== "PROMISE") return;
+      waiting.add(id);
+      most = Math.max(most, waiting.size);
+    },
+    promiseResolve(id) {
+      waiting.delete(id);
+    },
+  }).enable();
+  try {
+    await run();
+  } finally {
+    hook.disable();
+  }
+  return most;
+}
+
 describe("a link in a working copy's node_modules that leads outside the copy", () => {
   it("is found at every place, for every target, and no link that stays inside is", async () => {
     let cases = 0;
@@ -75,5 +98,28 @@ describe("a link in a working copy's node_modules that leads outside the copy", 
     const top = layout();
     symlinkSync("node_modules", join(top, "copy/node_modules"));
     expect(await linkOutOf(join(top, "copy"))).toContain("node_modules");
+  });
+
+  // Counted and not timed: the freeze itself needs Electron and over a million
+  // entries, but the waiting work behind it grows with a folder of any size.
+  it("is looked for in a large folder without work waiting for each entry", async () => {
+    const top = layout();
+    const cache = join(top, "copy/node_modules/.vitest-cache");
+    mkdirSync(cache, { recursive: true });
+    for (let n = 0; n < 4000; n += 1) {
+      writeFileSync(join(cache, `file-${n}`), "");
+      mkdirSync(join(cache, `folder-${n}`));
+      symlinkSync(join(top, "copy/packages/api"), join(cache, `link-${n}`));
+    }
+    let found: string | null = "not asked";
+    const most = await mostWaiting(async () => {
+      found = await linkOutOf(join(top, "copy"));
+    });
+    expect(found).toBeNull();
+    expect(most).toBeLessThan(20_000);
+
+    const out = join("folder-3999", "out");
+    symlinkSync(join(top, "person/node_modules"), join(cache, out));
+    expect(await linkOutOf(join(top, "copy"))).toContain(out);
   });
 });

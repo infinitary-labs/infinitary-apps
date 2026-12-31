@@ -314,6 +314,14 @@ Với thiết bị đầu tiên, hãy dùng máy tính điều khiển thuyền 
 
 Sau đó **Hoạt động** ghi tên máy tính đã xác nhận.
 
+Nếu không có máy tính nào xác nhận được danh tính của bạn, quản trị viên máy tính của thuyền phó có thể thiết lập điện thoại của bạn trong terminal ở đó, trên Linux hoặc máy Mac:
+
+1. Trên điện thoại, mở Cài đặt → **Điện thoại này** → **Quyền duyệt Bí mật** và bật **Duyệt việc dùng bí mật**. Điện thoại hiển thị một dòng cần chạy và một mã.
+2. Trong terminal trên máy tính của thuyền phó, chạy dòng đó, chẳng hạn `infinitary approve-phone`.
+3. Nếu terminal hiển thị cùng mã với điện thoại, hãy gõ `yes` và xác nhận với tư cách quản trị viên.
+
+Nếu `sudo` không hỏi mật khẩu của tài khoản đó, lệnh sẽ cho biết cách này bảo vệ kém hơn: một chương trình chạy bằng tài khoản đó cũng có thể xác nhận điện thoại.
+
 ## Khi Bí mật không thể mở {#when-secrets-cannot-open}
 
 Nếu Bí mật vẫn bị khóa khi thuyền phó khởi động trên Linux, một thẻ sẽ xuất hiện trong mỗi cửa sổ.

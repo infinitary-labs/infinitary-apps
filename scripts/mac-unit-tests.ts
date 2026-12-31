@@ -98,6 +98,8 @@ export const MAC_UNIT_FILES = [
   "src/core/runbooks/cleanupProcessReads.integration.test.ts",
   // A word's profile refused by a real macOS access list its mode does not show (chmod +a, ls -le).
   "src/main/personWord.integration.test.ts",
+  // macOS's own sudo and its /private/var/run, where an approving phone's statement goes.
+  "src/main/approvePhoneCommand.integration.test.ts",
   // The run guard's real lsof readings, including unlinked scratch and /private/tmp.
   "tests/run-temp-root.test.ts",
   // A local phone gate's place in the load line: the gate needs Xcode on a Mac.

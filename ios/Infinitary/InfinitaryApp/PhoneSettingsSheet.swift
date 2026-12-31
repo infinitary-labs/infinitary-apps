@@ -799,21 +799,38 @@ struct PhoneSettingsSheet: View {
                 approvalSwitch(secrets)
                 switch secrets.standing {
                 case .offered:
-                    Text(PhoneMessages.phoneSettingsApprovalConfirmOn(computer: session.mac.name))
-                        .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                    Text(secrets.key?.code ?? "").font(PhoneFont.title.monospacedDigit()).foregroundStyle(PhoneTheme.text)
-                        .accessibilityLabel(PhoneMessages.phoneSettingsApprovalCode(code: secrets.key?.code ?? "")).accessibilityIdentifier("approval-code")
-                    Text(PhoneMessages.phoneSettingsApprovalCodesDiffer()).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    if let terminal = secrets.approvals?.terminal {
+                        Text(PhoneMessages.phoneSettingsApprovalRunThere(computer: session.mac.name))
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                        Text(terminal.command).font(PhoneFont.data).foregroundStyle(PhoneTheme.text)
+                            .textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
+                            .accessibilityIdentifier("approval-command")
+                        Text(PhoneMessages.phoneSettingsApprovalSameCode())
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    } else {
+                        Text(PhoneMessages.phoneSettingsApprovalConfirmOn(computer: session.mac.name))
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    }
+                    Text(secrets.code).font(PhoneFont.title.monospacedDigit()).foregroundStyle(PhoneTheme.text)
+                        .accessibilityLabel(PhoneMessages.phoneSettingsApprovalCode(code: secrets.code)).accessibilityIdentifier("approval-code")
+                    if secrets.approvals?.terminal == nil {
+                        Text(PhoneMessages.phoneSettingsApprovalCodesDiffer()).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    }
                 case .enrolled:
                     Text(PhoneMessages.phoneSettingsApprovalEnrolled(confirmation: ApprovalKey.confirmation, device: device))
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-enrolled")
                     Text(PhoneMessages.phoneSettingsApprovalCode(code: secrets.key?.code ?? "")).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted)
-                    Text(PhoneMessages.phoneSettingsApprovalTurnOff(computer: session.mac.name)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    // No window on a computer that cannot confirm the person turns it off.
+                    if secrets.approvals?.terminal == nil {
+                        Text(PhoneMessages.phoneSettingsApprovalTurnOff(computer: session.mac.name)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    }
                 case .replaced:
                     Text(PhoneMessages.phoneSettingsApprovalReplaced(computer: session.mac.name, device: thisDevice))
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                 case .none, .unavailable, .damaged:
-                    Text(PhoneMessages.phoneSettingsApprovalOffer(computer: session.mac.name, confirmation: ApprovalKey.confirmation, device: thisDevice))
+                    Text(secrets.approvals?.terminal == nil
+                        ? PhoneMessages.phoneSettingsApprovalOffer(computer: session.mac.name, confirmation: ApprovalKey.confirmation, device: thisDevice)
+                        : PhoneMessages.phoneSettingsApprovalOfferTerminal(computer: session.mac.name, confirmation: ApprovalKey.confirmation, device: thisDevice))
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                 }
             }

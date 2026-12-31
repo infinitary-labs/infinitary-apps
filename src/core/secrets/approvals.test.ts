@@ -8,6 +8,7 @@ import {
   decisionMessage,
   type FreshAuthentication,
   LocalApprovals,
+  offerCode,
   RemoteApprovals,
   type RemoteDecision,
   rowsDecisionMessage,
@@ -415,6 +416,7 @@ describe("a decision the phone signed", () => {
     key: string;
     signature: string;
     code: string;
+    offer: { nonce: string; code: string };
   };
 
   it("is the exact message this home checks, and passes its verifier", () => {
@@ -435,6 +437,8 @@ describe("a decision the phone signed", () => {
 
   it("shows the same code on the phone and on this computer", () => {
     expect(approvalCode(fixture.key)).toBe(fixture.code);
+    // docs/secrets.md, "Confirming a phone in the terminal": there the code covers the offer's nonce.
+    expect(offerCode(fixture.key, fixture.offer.nonce)).toBe(fixture.offer.code);
   });
 });
 

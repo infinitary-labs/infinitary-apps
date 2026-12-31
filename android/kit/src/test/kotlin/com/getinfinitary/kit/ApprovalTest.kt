@@ -31,6 +31,8 @@ class ApprovalTest {
         assertEquals(fixture["message"].text, message)
         assertTrue(verifies(fixture["key"].text!!, message, fixture["signature"].text!!))
         assertEquals(fixture["code"].text, ApprovalKey.code(fixture["key"].text!!))
+        val offer = fixture["offer"]
+        assertEquals(offer["code"].text, ApprovalKey.code(fixture["key"].text!!, offer["nonce"].text!!))
     }
 
     @Test fun buildsTheRowsMessageTheHomeChecksAndOnlyInItsOrder() {

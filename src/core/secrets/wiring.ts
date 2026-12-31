@@ -22,7 +22,7 @@ import { recoverSeal } from "./recoverSeal";
 import type { SecretAnswerFacts, SecretUseConsent } from "./requesters";
 import type { EndedUseReceipt } from "./requests";
 import { homeSecretRunsDir } from "./runFolder";
-import { SecretsSettings } from "./settings";
+import { SecretsSettings, type SecretsSettingsOptions } from "./settings";
 
 /** A keyring that comes and goes adds one feed line this often, never one per stall. */
 const KEYRING_LINE_EVERY_MS = 60 * 60_000;
@@ -152,6 +152,10 @@ export function startSecrets(options: {
   approves?: (paired: string) => boolean;
   /** Whether a paired device is a computer that controls this first mate and sets up approving devices for it. */
   controller?: (device: string) => boolean;
+  /** What a phone confirmed in this computer's terminal needs (docs/secrets.md, "Confirming a phone in the terminal"). */
+  confirmingComputer?: SecretsSettingsOptions["confirmingComputer"];
+  approvingPhone?: SecretsSettingsOptions["approvingPhone"];
+  terminal?: SecretsSettingsOptions["terminal"];
   /** A paired device's name, for the feed line a change from its window adds. */
   computerName?: (device: string) => string | undefined;
   /** This computer's task browsers, for a key a page shows (`SecretBringsOptions.pageKeys`). */
@@ -269,6 +273,10 @@ export function startSecrets(options: {
     ...(options.approvingComputer ? { approvingComputer: options.approvingComputer } : {}),
     ...(options.approvingMac ? { approvingMac: options.approvingMac } : {}),
     ...(options.controller ? { controller: options.controller } : {}),
+    ...(options.confirmingComputer ? { confirmingComputer: options.confirmingComputer } : {}),
+    ...(options.approvingPhone ? { approvingPhone: options.approvingPhone } : {}),
+    ...(options.terminal ? { terminal: options.terminal } : {}),
+    approvedInTerminal: (device) => options.note?.(said("secretsTerminalApprover", { device })),
     ...(options.computerName ? { computerName: options.computerName } : {}),
     ...(options.homeName ? { homeName: options.homeName } : {}),
     changedElsewhere: (change) =>

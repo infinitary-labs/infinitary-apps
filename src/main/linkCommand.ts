@@ -31,6 +31,7 @@ import {
 import { NETWORK_KINDS, type RemotePolicy, someRemoteAllowed } from "@shared/remoteAccess";
 import { remotePolicyLine } from "@shared/remoteAccessWords";
 import { GET_APP_PAGE } from "@shared/sitePages";
+import type { z } from "zod";
 import { lockHolder } from "./runCommand";
 import { commandWords } from "./workCommand";
 
@@ -108,10 +109,26 @@ export async function askForLink(
   alive?: (pid: number) => boolean,
   platform: string = hostPlatform(),
 ): Promise<LinkAnswer> {
+  const path = `${LINK_COMMAND_PATH}?for=${asked}`;
+  const got = await askRunningApp(dataDir, path, linkCommandAnswerSchema, alive, platform);
+  if ("kind" in got) return got;
+  return "refused" in got.answer
+    ? { kind: "refused", reason: got.answer.refused }
+    : { kind: "link", ...got.answer };
+}
+
+/** Asks that app's door at `path`, or says why nothing here answers. */
+export async function askRunningApp<T>(
+  dataDir: string,
+  path: string,
+  schema: z.ZodType<T>,
+  alive?: (pid: number) => boolean,
+  platform: string = hostPlatform(),
+): Promise<{ answer: T } | { kind: NoDoor }> {
   const door = readDoor(join(dataDir, PHONE_DOOR_FOLDER));
   if (door) {
-    const answered = await askDoor(door, asked).catch(() => null);
-    if (answered) return answered;
+    const answer = await askDoor(door, path, schema).catch(() => null);
+    if (answer !== null) return { answer };
   }
   return { kind: noDoorAnswers(dataDir, alive, platform) };
 }
@@ -141,7 +158,7 @@ function readDoor(dir: string): Door | null {
   }
 }
 
-function askDoor(door: Door, asked: LinkCommandFor): Promise<LinkAnswer | null> {
+function askDoor<T>(door: Door, path: string, schema: z.ZodType<T>): Promise<T | null> {
   const [host, port] = door.address.split(":");
   return new Promise((resolve, reject) => {
     const sent = request(
@@ -149,7 +166,7 @@ function askDoor(door: Door, asked: LinkCommandFor): Promise<LinkAnswer | null> 
         host,
         port: Number(port),
         method: "POST",
-        path: `${LINK_COMMAND_PATH}?for=${asked}`,
+        path,
         headers: { [PHONE_DOOR_KEY_HEADER]: door.key },
         timeout: 30_000,
       },
@@ -161,18 +178,12 @@ function askDoor(door: Door, asked: LinkCommandFor): Promise<LinkAnswer | null> 
         });
         response.on("end", () => {
           if (response.statusCode !== 200 && response.statusCode !== 503) return resolve(null);
-          let parsed: ReturnType<typeof linkCommandAnswerSchema.safeParse>;
           try {
-            parsed = linkCommandAnswerSchema.safeParse(JSON.parse(body));
+            const parsed = schema.safeParse(JSON.parse(body));
+            resolve(parsed.success ? parsed.data : null);
           } catch {
-            return resolve(null);
+            resolve(null);
           }
-          if (!parsed.success) return resolve(null);
-          resolve(
-            "refused" in parsed.data
-              ? { kind: "refused", reason: parsed.data.refused }
-              : { kind: "link", ...parsed.data },
-          );
         });
         response.on("error", reject);
       },

@@ -76,7 +76,7 @@ extension PhoneCardPane {
             // as a window does.
             if let secrets, let keyed = secrets.keyBring(card: card.id),
                let note = secrets.allows(keyed) ? PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation)
-                   : PhoneSecrets.Choice.setUpFirst.notice(computer: session.mac.name, approvers: secrets.approvals?.approvers) {
+                   : secrets.notice(.setUpFirst, computer: session.mac.name) {
                 Text(note)
                     .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -134,7 +134,7 @@ extension PhoneCardPane {
                 if let keyed = secrets.keyBring(card: card.id) {
                     guard secrets.allows(keyed) else {
                         // With no device able to allow, the press still says why it sent nothing, as a window's Bring does.
-                        side.refused = PhoneSecrets.Choice.setUpFirst.notice(computer: session.mac.name, approvers: secrets.approvals?.approvers)
+                        side.refused = secrets.notice(.setUpFirst, computer: session.mac.name)
                             ?? PhoneMessages.phoneCardsApprovalTurnOn(computer: session.mac.name)
                         return
                     }

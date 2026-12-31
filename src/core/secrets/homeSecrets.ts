@@ -1,4 +1,9 @@
-import { approvesSecretUses, type DeviceView, isControllingComputer } from "@shared/devices";
+import {
+  approvesSecretUses,
+  type DeviceView,
+  isControllingComputer,
+  isPhone,
+} from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
 import type { HomeDevices } from "../devices/homeDevices";
@@ -8,12 +13,15 @@ import type { HostCapabilities } from "../host";
 import type { IntegrationsService } from "../integrations/service";
 import type { AppPaths } from "../paths";
 import type { PlacedSessions } from "../placed/placedSessions";
+import { hostPlatform } from "../platform";
 import type { ScheduleRecord } from "../storage/scheduleStore";
 import { macAppDownload } from "../update/appDownload";
 import type { RepoRegistry } from "../workspace/repoRegistry";
+import { statementDir } from "./administratorStatement";
 import type { PageKeys } from "./bringSource";
 import { appCommandFolders } from "./commandFolders";
 import { SIGNED_SECRET_REMOVALS } from "./fromAWindow";
+import { terminalCommand } from "./terminalCommand";
 import { hostSecretsInstall, startSecrets } from "./wiring";
 
 /** How much of an unnamed rule's prompt names it on a card. */
@@ -37,7 +45,7 @@ export function startHomeSecrets({
   emit,
   homeName,
   deviceById,
-  homeDevices: { work: workDevices, pairing: devices },
+  homeDevices: { work: workDevices, pairing: devices, attachPhoneApprovals },
   broadcastEvent,
   alwaysOff,
   pageKeys,
@@ -55,7 +63,7 @@ export function startHomeSecrets({
   emit: CoreEventSink;
   homeName: () => string;
   deviceById: (id: string) => DeviceView | undefined;
-  homeDevices: Pick<HomeDevices, "work" | "pairing">;
+  homeDevices: Pick<HomeDevices, "work" | "pairing" | "attachPhoneApprovals">;
   broadcastEvent: (event: FmEvent) => void;
   /** The home's own policy turns Always allowed off (`SecretsSettingsOptions.alwaysOff`). */
   alwaysOff: () => boolean;
@@ -68,6 +76,7 @@ export function startHomeSecrets({
     const device = deviceById(id);
     return !!device && isControllingComputer(device) && approvesSecretUses(device);
   };
+  const platform = hostPlatform();
   const { secrets, secretBrings } = startSecrets({
     host: host.secrets,
     install: hostSecretsInstall(host.app),
@@ -87,6 +96,19 @@ export function startHomeSecrets({
     homeName,
     computerName: (device) => deviceById(device)?.name,
     approvingComputer,
+    confirmingComputer: () => devices.list().find((device) => approvingComputer(device.id))?.name,
+    approvingPhone: (id) => {
+      const device = deviceById(id);
+      return !!device && isPhone(device) && approvesSecretUses(device);
+    },
+    ...(statementDir(platform)
+      ? {
+          terminal: {
+            command: () => terminalCommand(host.app),
+            user: { uid: process.getuid?.(), platform },
+          },
+        }
+      : {}),
     approvingMac: (id) =>
       workDevices.viewSupports(id, SIGNED_SECRET_REMOVALS) && approvingComputer(id),
     approves: (id) => {
@@ -104,6 +126,7 @@ export function startHomeSecrets({
         .map((rule) => rule.name?.trim() || rule.prompt.trim().slice(0, RULE_NAME_SHOWN)),
     note: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone: "info" }),
   });
+  attachPhoneApprovals(secrets.terminal);
   for (const place of integrations.keyHandOver.places()) secrets.registerPlace(place);
   workDevices.onViewDevice(() => emit("inf:secrets:changed", {}));
   return { secrets, secretBrings };

@@ -78,7 +78,17 @@ Such a click goes to a running copy that lives at the app's folder or runs the a
 So the packaged app has two executables of its own, both compiled from `scripts/mac-app-launcher.m` and put in place by `scripts/place-mac-app-launcher.mjs` in electron-builder's `afterPack` (`scripts/after-pack.mjs`): the main executable, `Contents/MacOS/<name>`, in place of Electron's, and beside it the background file, `Contents/MacOS/<name> Background`.
 Each starts Electron as Electron's own executable does, after one choice.
 Each records the macOS SDK that Electron's own executable records, since AppKit picks which of its behaviors a window gets by the SDK the main executable records, so the window keeps Electron's whichever Xcode packaged the app.
-A start whose first word is one a start with no window takes (`run`, `work`, `status`, `link`, `allow`, `start-at-boot` or `help`, as `src/main/index.ts` reads them) moves to the background file before Electron starts, as the same process with the same words, and tells macOS it lives at that file, so macOS lists it there and never at the app.
+A start whose first word is one a start with no window takes (`run`,
+`work`,
+`status`,
+`link`,
+`approve-phone`,
+`allow`,
+`start-at-boot` or `help`,
+as `src/main/index.ts` reads them) moves to the background file before Electron starts,
+as the same process with the same words,
+and tells macOS it lives at that file,
+so macOS lists it there and never at the app.
 A start with a window that reaches the background file moves to the main executable the same way.
 A command keeps its process number through the move, so its starter, `run.json`, `status` and Stop all reach it as before.
 
@@ -349,6 +359,13 @@ It does not ask that command's switch in Integrations, which is off on a new ser
 
 A refusal, or no running app, goes to the error output with exit 1, in `link`'s words; any other word exits 2 with the usage.
 `src/main/tailscaleCommand.ts` owns the command and its words.
+
+## Confirming a phone by command
+
+`<app> approve-phone` lets this computer's administrator confirm a phone that approves secret uses,
+where no computer can confirm the person ([`secrets.md`](secrets.md),
+"Confirming a phone in the terminal").
+It asks the running app at the phone door, as `link` does, needs a terminal to ask in, and exits 0 once the phone is saved, 1 when nothing was, and 2 for any other word.
 
 ## Control from another computer
 
@@ -1136,7 +1153,14 @@ and its log line;
 `src/main/runSettings.test.ts` holds the settings file's reading and each reason it refuses one; `src/core/hostEnv.test.ts` holds the search path a child gets from it with no shell asked, and `src/core/claude/claudeCli.test.ts` the locator's login-shell rung it skips.
 `tests/e2e/status-command.spec.ts` starts the built commands in the same isolated environment and reads status before, during and after a run, a second start, a signal, an update, a forced end and a saved-data refusal, plus invalid arguments and a corrupt record.
 `src/main/runStatus.test.ts` owns the pure output contract, private retained stop, legacy marker compatibility, unknown readings, a Keychain reading that arrives after the note or after the run ended, and the platform capability mapping.
-`tests/e2e/link-command.spec.ts` starts the built commands in the same isolated environment: with nothing running `link` says so and makes no data, a word it does not take exits 2, and beside a run a computer's link joins once, a phone's printed code holds its printed link and joins, and `--json` answers a new link; once the run stops it says so again.
+`tests/e2e/link-command.spec.ts` starts the built commands in the same isolated environment:
+with nothing running `link` says so and makes no data,
+a word it does not take exits 2,
+and beside a run a computer's link joins once,
+a phone's printed code holds its printed link and joins,
+`--json` answers a new link,
+and on Linux `approve-phone` answers in a terminal with no screen;
+once the run stops it says so again.
 `src/main/linkCommand.test.ts` holds the words after `link`, the readings with no answering door, the printed code read back module by module, and the output; `src/core/devices/phoneDoor.test.ts` holds the door's answer and refusals.
 `tests/e2e/tailscale-command.spec.ts` turns built-in Tailscale on by the command beside a run,
 with a stand-in for its helper:

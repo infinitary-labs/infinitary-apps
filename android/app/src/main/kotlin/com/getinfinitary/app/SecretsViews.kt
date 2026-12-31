@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.FACT_GAP
 import com.getinfinitary.kit.PhoneApprovals
@@ -77,8 +79,8 @@ internal fun ApprovalsSection(session: PhoneSession, secrets: PhoneSecrets) {
     val scope = rememberCoroutineScope()
     val mac by session.mac.collectAsState()
     // Each flow the standing reads, so a change to any redraws the section.
-    secrets.approvals.collectAsState().value
-    val key by secrets.key.collectAsState()
+    val terminal = secrets.approvals.collectAsState().value?.terminal
+    secrets.key.collectAsState().value
     secrets.damage.collectAsState().value
     val problem by secrets.problem.collectAsState()
     val busy by secrets.busy.collectAsState()
@@ -88,7 +90,7 @@ internal fun ApprovalsSection(session: PhoneSession, secrets: PhoneSecrets) {
     val device = PhoneMessages.`phoneSettingsThisPhone`()
     val thisDevice = PhoneMessages.`phoneSettingsThisPhoneInline`()
     val computer = mac.name
-    val code = key?.code.orEmpty()
+    val code = secrets.code
 
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2), modifier = Modifier.testTag("approvals")) {
         if (standing == PhoneSecrets.Standing.Damaged) {
@@ -119,20 +121,31 @@ internal fun ApprovalsSection(session: PhoneSession, secrets: PhoneSecrets) {
             }
             when (standing) {
                 PhoneSecrets.Standing.Offered -> {
-                    Note(PhoneMessages.`phoneSettingsApprovalConfirmOn`(`computer` = computer))
+                    if (terminal == null) Note(PhoneMessages.`phoneSettingsApprovalConfirmOn`(`computer` = computer))
+                    else {
+                        Note(PhoneMessages.`phoneSettingsApprovalRunThere`(`computer` = computer))
+                        SelectionContainer {
+                            Text(terminal.command, style = PhoneFonts.mono.copy(textDirection = TextDirection.Ltr), color = palette.text, modifier = Modifier.testTag("approval-command"))
+                        }
+                        Note(PhoneMessages.`phoneSettingsApprovalSameCode`())
+                    }
                     Text(
                         code, style = PhoneFonts.title, color = palette.text,
                         modifier = Modifier.semantics { contentDescription = PhoneMessages.`phoneSettingsApprovalCode`(`code` = code) }.testTag("approval-code"),
                     )
-                    Note(PhoneMessages.`phoneSettingsApprovalCodesDiffer`())
+                    if (terminal == null) Note(PhoneMessages.`phoneSettingsApprovalCodesDiffer`())
                 }
                 PhoneSecrets.Standing.Enrolled -> {
                     Note(PhoneMessages.`phoneSettingsApprovalEnrolled`(`confirmation` = secrets.confirmation, `device` = device), "approval-enrolled")
                     Text(PhoneMessages.`phoneSettingsApprovalCode`(`code` = code), style = PhoneFonts.mono, color = palette.muted)
-                    Note(PhoneMessages.`phoneSettingsApprovalTurnOff`(`computer` = computer))
+                    // No window on a computer that cannot confirm the person turns it off.
+                    if (terminal == null) Note(PhoneMessages.`phoneSettingsApprovalTurnOff`(`computer` = computer))
                 }
                 PhoneSecrets.Standing.Replaced -> Note(PhoneMessages.`phoneSettingsApprovalReplaced`(`computer` = computer, `device` = thisDevice))
-                else -> Note(PhoneMessages.`phoneSettingsApprovalOffer`(`computer` = computer, `confirmation` = secrets.confirmation, `device` = thisDevice))
+                else -> Note(
+                    if (terminal == null) PhoneMessages.`phoneSettingsApprovalOffer`(`computer` = computer, `confirmation` = secrets.confirmation, `device` = thisDevice)
+                    else PhoneMessages.`phoneSettingsApprovalOfferTerminal`(`computer` = computer, `confirmation` = secrets.confirmation, `device` = thisDevice),
+                )
             }
         }
         problem?.let { Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("approval-problem")) }
@@ -315,5 +328,5 @@ internal fun BringRows(bring: PhoneSecretBring, ticks: Set<String>, note: String
 internal fun bringNote(secrets: PhoneSecrets?, card: PhoneCard, computer: String): String? {
     val keyed = secrets?.keyBring(card.id) ?: return null
     return if (secrets.allows(keyed)) PhoneMessages.`phoneCardsApprovalAsks`(`confirmation` = secrets.confirmation)
-    else PhoneSecrets.Choice.SetUpFirst.notice(computer, secrets.approvals.value?.approvers)
+    else secrets.notice(PhoneSecrets.Choice.SetUpFirst, computer)
 }

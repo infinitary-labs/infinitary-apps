@@ -1,10 +1,13 @@
-import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { type ChildProcessWithoutNullStreams, spawn, spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import { claimLink } from "@core/devices/dial";
+import { APPROVE_PHONE } from "@core/secrets/terminalCommand";
+import { shellWord } from "@core/update/linuxInstall";
 import { expect, test } from "@playwright/test";
 import { PAIRING_LINK_TTL_MS, parsePairingLink } from "@shared/devices";
+import { terminalApproveUnavailable } from "@shared/i18n/messages.generated";
 import { phoneCodeModules } from "@shared/phoneCode";
 import electronPath from "electron";
 import { LINK_WORDS, linkOutput, terminalCode } from "../../src/main/linkCommand";
@@ -139,6 +142,18 @@ test("link prints a computer's link and a phone's code from a running command, e
   const forScript = String(json.link);
   expect(parsePairingLink(forScript).code).not.toBe(parsePairingLink(forComputer).code);
   expect(Date.parse(String(json.expiresAt))).toBeGreaterThan(Date.now());
+
+  // approve-phone waits for the app and the person in a terminal of its own, on a computer with no screen.
+  if (process.platform === "linux") {
+    const typed = [electronPath as unknown as string, builtAppDir(), APPROVE_PHONE];
+    const approve = spawnSync("script", ["-qec", typed.map(shellWord).join(" "), "/dev/null"], {
+      env,
+      encoding: "utf8",
+      timeout: 30_000,
+    });
+    expect(approve.stdout).toContain(terminalApproveUnavailable());
+    expect(approve.status).toBe(1);
+  }
 
   running.child.kill("SIGTERM");
   expect(await running.exited).toBe(0);

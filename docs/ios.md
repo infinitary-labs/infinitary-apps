@@ -1362,6 +1362,10 @@ It sits on the system's glass and opens at full height, since its sections do no
 Leave, or Forget while out of reach, is a small button in the hairline outline at the trailing edge of the computer's own row on Your computer; its alert says what leaving costs.
 While the computer's Secrets are set up and open, This phone's side shows Secrets approvals: the Approves secret uses switch, the code to compare with the computer's card, or that this device can allow uses, and Set up approvals again in place of the switch for a damaged record.
 It shows too while a Linux computer's keyring needs something ("A keyring's password").
+Where no computer can confirm the person,
+it shows them before Secrets there is set up too,
+with the line to run in that computer's terminal above the code in place of its card (`docs/secrets.md`,
+"Confirming a phone in the terminal").
 The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer,
 from the connection itself rather than a view's restart,
 which SwiftUI skips when several changes arrive in one frame:

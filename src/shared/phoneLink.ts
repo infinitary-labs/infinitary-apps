@@ -71,6 +71,40 @@ export const linkCommandAnswerSchema = z.union([
 ]);
 export type LinkCommandAnswer = z.infer<typeof linkCommandAnswerSchema>;
 
+/**
+ * `infinitary approve-phone` asks the same door (docs/secrets.md, "Confirming
+ * a phone in the terminal"): which phones wait, then, at the second path,
+ * whether the administrator's statement approved one.
+ */
+export const APPROVE_COMMAND_PATH = "/approve-phone";
+export const APPROVE_CONFIRM_PATH = "/approve-phone/confirm";
+
+export const approveCommandAnswerSchema = z.discriminatedUnion("state", [
+  z.strictObject({
+    state: z.literal("waiting"),
+    phones: z.array(
+      z.strictObject({
+        label: z.string(),
+        code: z.string(),
+        /** The one line the administrator's file must hold (`administratorStatement`). */
+        statement: z.string(),
+        expires: z.number(),
+      }),
+    ),
+  }),
+  /** This computer can confirm the person itself. */
+  z.strictObject({ state: z.literal("here") }),
+  /** A paired computer that controls it can. */
+  z.strictObject({ state: z.literal("computer"), computer: z.string() }),
+  /** Infinitary runs as root, so nothing tells an administrator from its own programs. */
+  z.strictObject({ state: z.literal("root") }),
+  /** Secrets cannot be opened here now. */
+  z.strictObject({ state: z.literal("unavailable") }),
+  z.strictObject({ state: z.literal("unsupported") }),
+]);
+export type ApproveCommandAnswer = z.infer<typeof approveCommandAnswerSchema>;
+export const approveConfirmAnswerSchema = z.strictObject({ saved: z.boolean() });
+
 /** The header the door's key travels in, as the one line of its key file. */
 export const PHONE_DOOR_KEY_HEADER = "x-infinitary-phone-key";
 

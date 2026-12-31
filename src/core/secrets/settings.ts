@@ -120,6 +120,7 @@ import {
 import { copiesOf } from "./secretGiveCopies";
 import { type SealHost, SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities } from "./settingsUseView";
+import { TerminalEnrollments, type TerminalHost } from "./terminalEnrollments";
 import { SecretUseOffers } from "./useOffers";
 import type { VaultEntry } from "./vault";
 
@@ -217,6 +218,13 @@ export type SecretsSettingsOptions = {
    * computer that only runs work.
    */
   controller?: (device: string) => boolean;
+  /** The name of a paired computer that controls this first mate and can confirm the person, if any. */
+  confirmingComputer?: () => string | undefined;
+  /** Whether a paired device is a phone or tablet that may approve secret uses. */
+  approvingPhone?: (paired: string) => boolean;
+  /** How an administrator confirms a phone in this computer's terminal (`TerminalEnrollments`); absent, no phone waits for one. */
+  terminal?: Pick<TerminalHost, "user" | "read"> & { command: () => Promise<string> };
+  approvedInTerminal?: (label: string) => void;
   /** A paired device's name, which a card naming where to confirm shows. */
   computerName?: (device: string) => string | undefined;
   now?: ProtectedSecretsOptions["now"];
@@ -240,7 +248,8 @@ export { newReference } from "./references";
  * Backup, restore, Start over and the copies' sealed values are `SecretsRecovery`'
  * (`settingsRecovery.ts`), a phone's or a Mac's approvals are `SecretRemoteDecisions`'
  * (`remoteDecisions.ts`), setting up an approving device, its code card and a controlling
- * computer's confirmation of it are `SecretEnrollments`' (`enrollments.ts`), and changes to the saved decisions and approving devices
+ * computer's confirmation of it are `SecretEnrollments`' (`enrollments.ts`), a phone's confirmed by an
+ * administrator in the terminal is `TerminalEnrollments`' (`terminalEnrollments.ts`), and changes to the saved decisions and approving devices
  * are `SecretAuthorityChanges`' (`authorityChanges.ts`).
  */
 export class SecretsSettings {
@@ -259,6 +268,8 @@ export class SecretsSettings {
   private readonly useOffers: SecretUseOffers;
   /** The switch on each paired device's row in Settings -> Devices, and the code cards it leads to. */
   private readonly enrollments: SecretEnrollments;
+  /** Approving phones this computer's administrator confirms in its terminal, which the phone door serves. */
+  readonly terminal: TerminalEnrollments;
   private viewEpoch = 0;
   private readonly asks: SecretAsks;
   private readonly appServices: SecretAppServices;
@@ -323,7 +334,19 @@ export class SecretsSettings {
       requesters: this.requesters,
     });
     this.appServices.registerBroker(this.gives.broker());
+    this.terminal = new TerminalEnrollments({
+      owner: async (initialize) => (await this.ready(initialize))?.protected,
+      confirmingComputer: () => this.options.confirmingComputer?.(),
+      approvingPhone: (paired) => this.options.approvingPhone?.(paired) === true,
+      user: this.options.terminal?.user ?? { uid: undefined, platform: "" },
+      ...(this.options.terminal ? { command: this.options.terminal.command } : {}),
+      ...(this.options.terminal?.read ? { read: this.options.terminal.read } : {}),
+      now: this.now,
+      changed: () => this.options.changed(),
+      approved: (label) => this.options.approvedInTerminal?.(label),
+    });
     this.enrollments = new SecretEnrollments({
+      terminal: this.terminal,
       owner: async () => (await this.ready())?.protected,
       offering: (group) => this.offers.offering(group),
       offer: (group, title, body, actions) => this.offers.offer(group, title, body, actions),
@@ -379,6 +402,7 @@ export class SecretsSettings {
         return offer?.group === group && offer.place === "card" && offer.kind === `allow-${kind}`;
       },
       enrollments: this.enrollments,
+      terminal: this.terminal,
       useCards: this.useOffers.cards,
       restartLock: () => this.lockedStart ?? undefined,
       ask: (owner, request) => this.useOffers.ask(owner, request),

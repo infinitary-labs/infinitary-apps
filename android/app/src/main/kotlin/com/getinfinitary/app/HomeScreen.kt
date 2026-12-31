@@ -769,7 +769,7 @@ internal fun CardPage(
                 val keyed = secrets.keyBring(card.id)
                 if (keyed != null) {
                     if (!secrets.allows(keyed)) {
-                        return@perform PhoneSecrets.Choice.SetUpFirst.notice(computer, secrets.approvals.value?.approvers)
+                        return@perform secrets.notice(PhoneSecrets.Choice.SetUpFirst, computer)
                             ?: PhoneMessages.`phoneCardsApprovalTurnOn`(`computer` = computer)
                     }
                     decision = secrets.bringDecision(keyed)

@@ -300,6 +300,49 @@ class SecretsApprovalsJourney : SecretsJourney() {
         assertEquals("remote", giveEnd.getString("approval"))
         assertEquals(enrolled, giveEnd.getString("device"))
         assertEquals("A give allowed on this phone asks for no confirmation on the computer", asked, state.getInt("confirmed"))
+
+        // docs/secrets.md, "Confirming a phone in the terminal": on a home no computer can confirm for, with nothing set up
+        // to approve there, a waiting use says to turn approvals on here. The page then shows the line to run on the home
+        // and a code; the real command shows the same code, and its administrator's yes lets this phone allow uses.
+        home("secrets-request")
+        assertEquals("Nothing approves there", 0, home("secrets-terminal").getInt("devices"))
+        showDrawnCard(title)
+        eventually("The card never said to turn approvals on here") {
+            wordsOf("approval-note") == "To allow here, turn on Approves secret uses in Settings."
+        }
+        picture("secrets-use-terminal")
+        openApprovals()
+        val there = requireVisible(By.res("approval-switch"), "Approves secret uses")
+        assertFalse("The switch is off once its approvals stopped", there.isChecked)
+        picture("secrets-settings-terminal")
+        there.tapWhenStill()
+        val line = requireVisible(By.res("approval-command"), "the line to run", 20_000).text
+        assertTrue(line, line.endsWith(" approve-phone"))
+        val terminalCode = requireVisible(By.res("approval-code"), "the approval code", 20_000).text
+        assertTrue("The code covers this offer, not only this phone's key", terminalCode != shown)
+        picture("secrets-settings-terminal-code")
+        val administered = home("secrets-terminal-confirm")
+        assertEquals("$administered", 0, administered.getInt("exit"))
+        assertEquals("The terminal shows the code this phone shows", terminalCode, administered.getString("code"))
+        assertEquals(1, administered.getJSONArray("devices").length())
+        requireVisible(By.res("approval-enrolled"), "the enrolled line", 20_000)
+        picture("secrets-settings-terminal-enrolled")
+        closeSettings()
+        // A direct read asked before the approving devices changed cannot run (docs/secrets.md, "Brokered uses and bounded
+        // reads"), so it is refused here and the task asks again.
+        showDrawnCard(title)
+        press("approval-deny", "Not now")
+        cardGone(title)
+        val stranded = home("secrets-request")
+        showDrawnCard(title)
+        waitUntilEnabled(allow, "Only this time")
+        press("approval-allow", "Only this time")
+        answerScreenLock()
+        cardGone(title, 30_000)
+        home("secrets-request-ended")
+        val strandedEnd = ended(secretsState(), stranded.getString("request"))
+        assertEquals("$strandedEnd", "completed", strandedEnd.getString("state"))
+        assertEquals("remote", strandedEnd.getString("approval"))
     }
 
     /** A choice the card passes on to the computer, by its answer: its tag names the answer and the use it decides. */
@@ -351,6 +394,13 @@ class SecretsApprovalsJourney : SecretsJourney() {
 
     /** Secrets approvals, this phone's own page under This phone (INF-14041), where Devices held them. */
     private fun openApprovals() {
+        // A lone card scrolled to its choices steps the top bar aside and draws no count to tap: a drag back brings it.
+        if (!exists(By.res("settings-button")) && !exists(By.res("card-head-count"))) {
+            val area = requireVisible(By.res("card-scroll"), "the lone card's scroller").visibleBounds
+            device.swipe(area.centerX(), area.top + area.height() / 3, area.centerX(), area.top + area.height() / 2, DRAG_STEPS)
+            CardNodes.awaitSettled()
+        }
+        chromeBack()
         tap(By.res("settings-button"))
         showThisPhoneSide()
         settingsReveal(By.res("settings-approvals"), "Settings' Secrets approvals row").tapWhenStill()
@@ -363,5 +413,10 @@ class SecretsApprovalsJourney : SecretsJourney() {
             waitForGone(By.res("settings-back"), 2_000)
         }
         if (!waitForGone(By.res("settings-sheet"))) fail("Settings stayed open\n${dump()}")
+    }
+
+    private companion object {
+        /** A drag slow enough to end without a fling. */
+        const val DRAG_STEPS = 40
     }
 }

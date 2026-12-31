@@ -647,6 +647,8 @@ export function helpWords(
     `  tailscale        ${m.tailscaleCommandHelp()}`,
     // i18n-exempt: the terminal command stays the same in every language
     `  allow [name]     ${m.localYesAllowHelp()}`,
+    // i18n-exempt: the command's own word; its line is in the catalog
+    `  approve-phone    ${m.terminalApproveHelp()}`,
     "  start-at-boot    Starts it with no window whenever this computer starts.",
     // i18n-exempt: the command's own word; its line is in the catalog
     `  reset            ${m.resetCommandHelp()}`,

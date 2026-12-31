@@ -25,6 +25,8 @@ import java.security.spec.ECGenParameterSpec
 import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 
+private const val NONCE = "KFwMRYtL2Fa7-VGgpvg3387GIZScH1QuUXhvz_kfBVA"
+
 /**
  * The phone's side of Secrets approvals (docs/secrets.md, "Remote decisions"; docs/android.md, "Secrets approvals"), as
  * the iPhone's `PhoneSecretsTests` holds it: a press decides only after the person confirmed it, a shared card's press
@@ -44,6 +46,9 @@ class PhoneSecretsTest {
         var asked: Boolean? = null
         /** The devices that can still approve, while this computer cannot confirm the person. */
         var approvers: List<String>? = null
+        /** While no computer can confirm the person: the line its administrator runs, and this phone's offer's nonce. */
+        var command: String? = null
+        var nonce: String? = null
         val decided = mutableListOf<JsonObject>()
         val offered = mutableListOf<String>()
         /** While set, each approvals read waits, whose answer it has already worked out, until the test ends it. */
@@ -62,14 +67,16 @@ class PhoneSecretsTest {
             val device = input["device"].text!!
             when (channel) {
                 PhoneRequest.`secretApprovals` -> {}
-                PhoneRequest.`secretEnroll` -> { offered += input["key"].text!!; enrolled = device to input["key"].text!! ; asked = null }
+                PhoneRequest.`secretEnroll` -> if (command != null) { offered += input["key"].text!!; nonce = NONCE } else { offered += input["key"].text!!; enrolled = device to input["key"].text!! ; asked = null }
                 else -> error("No answer for $channel")
             }
             val holds = enrolled?.takeIf { it.first == device }
             val answer = json(mapOf(
-                "availability" to "available", "home" to "c41a5779-70bc-400b-929d-19f4c4ed06ea",
+                "availability" to if (command == null) "available" else "uninitialized", "home" to "c41a5779-70bc-400b-929d-19f4c4ed06ea",
                 "device" to holds?.let { mapOf("label" to "Pixel", "generation" to 1, "key" to it.second) },
-                "offered" to false, "waiting" to waiting, "asked" to asked, "formats" to formats, "approvers" to approvers,
+                "offered" to (nonce != null), "approvers" to (command?.let { emptyList<String>() } ?: approvers),
+                "terminal" to command?.let { mapOf("command" to it) + (nonce?.let { mapOf("offer" to mapOf("nonce" to it, "expires" to 600_000L)) } ?: emptyMap()) },
+                "waiting" to waiting, "asked" to asked, "formats" to formats,
             ).filterValues { it != null })
             if (channel == PhoneRequest.`secretApprovals`) {
                 reads += 1
@@ -271,6 +278,23 @@ class PhoneSecretsTest {
         assertEquals(1, home.offered.size)
         assertEquals(PhoneSecrets.Standing.Enrolled, secrets.standing)
         assertEquals(ApprovalKey.code(home.offered.single()), secrets.key.value?.code)
+    }
+
+    /**
+     * docs/secrets.md, "Confirming a phone in the terminal": where no computer can confirm the person, this phone can be set
+     * up before Secrets there is, shows a code over the home's nonce, and says where to start.
+     */
+    @Test fun aComputerNoOtherConfirmsForSetsThisPhoneUpInItsTerminal() = runTest {
+        val home = Home().apply { command = "infinitary approve-phone" }
+        val secrets = PhoneSecrets(home, "Pixel", Keys(), backgroundScope)
+        secrets.read()
+        assertEquals(PhoneSecrets.Standing.None, secrets.standing)
+        assertEquals(PhoneMessages.`phoneCardsApprovalTurnOnHere`(), secrets.notice(PhoneSecrets.Choice.SetUpFirst, "build-server"))
+        secrets.setUp()
+        assertEquals(PhoneSecrets.Standing.Offered, secrets.standing)
+        val key = secrets.key.value!!
+        assertEquals(ApprovalKey.code(key.publicKey, NONCE), secrets.code)
+        assertTrue(secrets.code != key.code)
     }
 
     @Test fun onlyTheRequestedDecisionIsAccepted() {

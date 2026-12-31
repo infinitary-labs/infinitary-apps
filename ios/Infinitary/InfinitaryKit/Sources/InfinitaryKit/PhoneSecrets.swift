@@ -92,6 +92,16 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     public let formats: [String]?
     /// What a Linux computer's own secret store needs; nil where nothing is asked, and from an older computer.
     public let store: Store?
+    /// Where the computer cannot confirm the person and no other can for it, what its administrator runs there to
+    /// confirm this phone (docs/secrets.md, "Confirming a phone in the terminal"). Nil everywhere else.
+    public let terminal: Terminal?
+    public struct Terminal: Decodable, Sendable, Equatable {
+        /// The line to run there, as the computer writes it.
+        public let command: String
+        public let offer: Offer?
+        /// This phone's own waiting offer: the code covers the nonce the computer drew for it.
+        public struct Offer: Decodable, Sendable, Equatable { public let nonce: String; public let expires: Int64 }
+    }
 }
 
 /// This phone's side of Secrets approvals: its key, its enrollment on the home and its decisions. The home
@@ -142,9 +152,9 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
 
     public enum Standing: Equatable { case unavailable, none, damaged, offered, enrolled, replaced }
     /// Where this phone stands: enrolled only while the home holds this phone's own key, and nothing to set
-    /// up until Secrets on the computer is set up and open.
+    /// up until Secrets on the computer is set up and open, except where this phone's own offer sets it up.
     public var standing: Standing {
-        guard let approvals, approvals.availability == "available" else { return .unavailable }
+        guard let approvals, approvals.availability == "available" || approvals.terminal != nil else { return .unavailable }
         if key == nil, damage != nil { return .damaged }
         if approvals.offered { return .offered }
         guard let enrolled = approvals.device else { return .none }
@@ -175,6 +185,13 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         let drawn = answers.compactMap { $0["name"].text }.filter { $0.hasPrefix(PhoneDecision.rowField) }
         guard drawn.isEmpty || Set(drawn) == Set(waiting.map { PhoneDecision.rowField + $0.request }) else { return nil }
         return waiting.first
+    }
+
+    /// The digits to compare while this phone's offer waits, and its key's own once it approves.
+    public var code: String {
+        guard let key else { return "" }
+        guard standing == .offered, let nonce = approvals?.terminal?.offer?.nonce else { return key.code }
+        return ApprovalKey.code(of: key.publicKey, nonce: nonce) ?? ""
     }
 
     /// The use a press on this card answers. A card listing several uses answers its oldest row the press did not
@@ -243,7 +260,12 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     public func note(_ use: PhoneApprovals.Use?, computer: String) -> String? {
         guard let use else { return Choice.reading.notice(computer: computer) }
         if allows(use) { return PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation) }
-        return Choice.setUpFirst.notice(computer: computer, approvers: approvals?.approvers)
+        return notice(.setUpFirst, computer: computer)
+    }
+
+    /// What a press on a choice made elsewhere says, from what the computer last said of who can allow.
+    public func notice(_ choice: Choice, computer: String) -> String? {
+        choice.notice(computer: computer, approvers: approvals?.approvers, here: approvals?.terminal != nil)
     }
 
     /// What a press on one of a use card's own choices does here (docs/secrets.md, "Remote decisions").
@@ -268,13 +290,14 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         case reading
 
         /// What a press says instead of deciding, for a choice made elsewhere. `approvers` is the computer's list
-        /// while it cannot confirm the person (`PhoneApprovals.approvers`): then only those devices can allow.
-        public func notice(computer: String, approvers: [String]? = nil) -> String? {
+        /// while it cannot confirm the person (`PhoneApprovals.approvers`): then only those devices can allow, and
+        /// with none of them this phone can still be set up `here` where the computer's administrator confirms it.
+        public func notice(computer: String, approvers: [String]? = nil, here: Bool = false) -> String? {
             switch self {
             case .allow, .allowTask, .allowGive, .deny: return nil
             case .setUpFirst:
                 guard let approvers else { return PhoneMessages.phoneCardsApprovalTurnOn(computer: computer) }
-                return approvers.isEmpty ? nil
+                return approvers.isEmpty ? (here ? PhoneMessages.phoneCardsApprovalTurnOnHere() : nil)
                     : PhoneMessages.phoneCardsApprovalOnDevices(computer: computer, devices: PhoneFormats.list(approvers, or: true))
             case .onComputer:
                 return approvers == nil ? PhoneMessages.phoneCardsDoThisOn(computer: computer)
@@ -328,7 +351,7 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         case .deny:
             guard let named, !shares(card: card) else { return .asCard }
             return .decides(choice, named)
-        case .setUpFirst, .onComputer, .reading: return .says(choice.notice(computer: computer, approvers: approvals?.approvers))
+        case .setUpFirst, .onComputer, .reading: return .says(notice(choice, computer: computer))
         case .allow, .allowTask, .allowGive:
             guard let use = use(card: card, answers: answers) else { return .says(PhoneMessages.secretsRowsNoneTicked()) }
             return .decides(choice, use)

@@ -314,6 +314,14 @@ Pour le premier appareil, utilisez un ordinateur qui contrôle votre second et p
 
 **Activité** nomme ensuite l’ordinateur qui l’a confirmé.
 
+Si aucun ordinateur ne peut confirmer votre identité, un administrateur de l’ordinateur de votre second peut configurer votre téléphone dans un terminal sur cet ordinateur, sous Linux ou sur un Mac :
+
+1. Sur le téléphone, ouvrez Réglages → **Ce téléphone** → **Approbations des secrets** et activez **Approuve l’utilisation des secrets**. Il affiche une ligne à exécuter et un code.
+2. Dans un terminal sur l’ordinateur de votre second, exécutez cette ligne, par exemple `infinitary approve-phone`.
+3. Si le terminal affiche le même code que votre téléphone, tapez `yes` et confirmez en tant qu’administrateur.
+
+Si `sudo` ne demande aucun mot de passe à ce compte, la commande signale que cela protège moins : un programme exécuté sous ce compte pourrait aussi confirmer un téléphone.
+
 ## Quand Secrets ne peut pas s’ouvrir {#when-secrets-cannot-open}
 
 Si Secrets reste verrouillé au démarrage de votre second sous Linux, une carte apparaît dans chaque fenêtre.

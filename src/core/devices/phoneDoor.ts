@@ -6,6 +6,9 @@ import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import type { DeviceInvite } from "../../shared/devices";
 import {
+  APPROVE_COMMAND_PATH,
+  APPROVE_CONFIRM_PATH,
+  type ApproveCommandAnswer,
   LINK_COMMAND_PATH,
   type LinkCommandAnswer,
   linkCommandForSchema,
@@ -42,7 +45,10 @@ import {
  *
  * The same door, with the same key, answers this account's own `infinitary
  * link` (docs/run.md, "A link by command") at `LINK_COMMAND_PATH`: a link for
- * another computer or for a phone, and when it expires, as JSON.
+ * another computer or for a phone, and when it expires, as JSON. It answers
+ * `infinitary approve-phone` too (docs/secrets.md, "Confirming a phone in the
+ * terminal"), where its key is no permission: any program of this account
+ * reads it, and only an administrator's statement approves a phone.
  */
 
 const LOOPBACK = "127.0.0.1";
@@ -62,6 +68,8 @@ export type PhoneDoorOptions = {
    * added by its address does (`RemoteLoginOptions.listening`).
    */
   listening: () => Promise<void>;
+  /** The phones waiting to approve secret uses, and the check of the administrator's statement; none until Secrets opened. */
+  approvals?: () => PhoneApprovalsDoor | undefined;
 };
 
 /**
@@ -74,6 +82,27 @@ export async function sayDoorClosed(dir: string, closed: boolean): Promise<void>
   const file = join(dirname(dir), PHONE_DOOR_CLOSED);
   if (closed) await writeFile(file, `${process.pid}\n`, { mode: 0o600 });
   else await rm(file, { force: true });
+}
+
+export type PhoneApprovalsDoor = {
+  waiting: () => Promise<ApproveCommandAnswer>;
+  confirm: () => Promise<boolean>;
+};
+
+const PATHS: ReadonlySet<string | undefined> = new Set([
+  PHONE_DOOR_PATH,
+  LINK_COMMAND_PATH,
+  APPROVE_COMMAND_PATH,
+  APPROVE_CONFIRM_PATH,
+]);
+
+function answerJson(response: ServerResponse, status: number, answer: unknown): void {
+  response
+    .writeHead(status, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    })
+    .end(`${JSON.stringify(answer)}\n`);
 }
 
 function digestOf(key: string): Buffer {
@@ -150,7 +179,7 @@ export class PhoneDoor {
       return;
     }
     const [path, query] = (request.url ?? "").split("?");
-    if (path !== PHONE_DOOR_PATH && path !== LINK_COMMAND_PATH) {
+    if (!PATHS.has(path)) {
       refuse(404);
       return;
     }
@@ -170,6 +199,15 @@ export class PhoneDoor {
     request.resume();
     if (path === LINK_COMMAND_PATH) {
       await this.answerCommand(new URLSearchParams(query).get("for"), response);
+      return;
+    }
+    if (path === APPROVE_COMMAND_PATH || path === APPROVE_CONFIRM_PATH) {
+      const approvals = this.options.approvals?.();
+      const answer =
+        path === APPROVE_COMMAND_PATH
+          ? await (approvals?.waiting() ?? { state: "unavailable" as const })
+          : { saved: (await approvals?.confirm().catch(() => false)) === true };
+      answerJson(response, 200, answer);
       return;
     }
     let words: string;
@@ -216,11 +254,6 @@ export class PhoneDoor {
       status = 503;
       answer = { refused: error instanceof Error ? error.message : String(error) };
     }
-    response
-      .writeHead(status, {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "no-store",
-      })
-      .end(`${JSON.stringify(answer)}\n`);
+    answerJson(response, status, answer);
   }
 }

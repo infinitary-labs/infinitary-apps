@@ -314,6 +314,14 @@ Para el primer dispositivo, usa cualquier computadora que controle a tu primer o
 
 **Actividad** nombra luego la computadora que lo confirmó.
 
+Si ninguna computadora puede confirmar tu identidad, un administrador de la computadora de tu primer oficial puede configurar tu teléfono en una terminal allí, en Linux o en una Mac:
+
+1. En el teléfono, abre Configuración → **Este teléfono** → **Aprobaciones de Secretos** y activa **Aprueba usos de secretos**. Muestra una línea para ejecutar y un código.
+2. En una terminal de la computadora de tu primer oficial, ejecuta esa línea, por ejemplo `infinitary approve-phone`.
+3. Si la terminal muestra el mismo código que tu teléfono, escribe `yes` y confirma como administrador.
+
+Si `sudo` no le pide contraseña a esa cuenta, el comando dice que esto protege menos: un programa que se ejecute con esa cuenta también podría confirmar un teléfono.
+
 ## Cuando Secretos no puede abrirse {#when-secrets-cannot-open}
 
 Si Secretos sigue bloqueado cuando tu primer oficial se inicia en Linux, aparece una tarjeta en cada ventana.

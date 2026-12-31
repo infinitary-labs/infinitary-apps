@@ -45,7 +45,18 @@ class ApprovalKey(
          */
         fun code(publicKey: String): String? {
             val spki = runCatching { Base64.getDecoder().decode(publicKey) }.getOrNull() ?: return null
-            val digest = MessageDigest.getInstance("SHA-256").digest(spki)
+            return digits(spki)
+        }
+
+        /** The same digits over the key and then the nonce its home drew for this offer, in base64url: the home's `offerCode`. */
+        fun code(publicKey: String, nonce: String): String? {
+            val spki = runCatching { Base64.getDecoder().decode(publicKey) }.getOrNull() ?: return null
+            val drawn = runCatching { Base64.getUrlDecoder().decode(nonce) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+            return digits(spki + drawn)
+        }
+
+        private fun digits(bytes: ByteArray): String {
+            val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
             val value = ((digest[0].toLong() and 0xff) shl 24 or ((digest[1].toLong() and 0xff) shl 16) or
                 ((digest[2].toLong() and 0xff) shl 8) or (digest[3].toLong() and 0xff)) % 100_000_000
             val digits = "%08d".format(value)

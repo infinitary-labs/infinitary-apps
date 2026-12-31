@@ -19,6 +19,7 @@ import {
 } from "./fromAWindow";
 import type { ProtectedSecrets } from "./protected";
 import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
+import type { TerminalEnrollments } from "./terminalEnrollments";
 
 /** What setting up an approving device needs of Settings' controller (`SecretsSettings`). */
 export type EnrollHost = {
@@ -58,6 +59,8 @@ export type EnrollHost = {
   computerName: (device: string) => string | undefined;
   homeName: () => string | undefined;
   changedElsewhere?: (change: SecretChangeElsewhere) => void;
+  /** Takes the asking phone's key to be confirmed in this computer's terminal, where no computer can confirm. */
+  terminal: Pick<TerminalEnrollments, "offer">;
 };
 
 /**
@@ -196,6 +199,10 @@ export class SecretEnrollments {
     const key = input.key;
     if (paired && this.needs.heard(paired, input, this.asked.has(paired))) this.host.changed();
     if (key === undefined) return;
+    if (approvalKey(key) && (await this.host.terminal.offer({ ...input, key }))) {
+      if (paired) this.cancel(paired);
+      return;
+    }
     const owner = await this.host.owner().catch(() => undefined);
     if (!owner || (await owner.status()) !== "available" || !approvalKey(key)) return;
     const authority = owner.authority();

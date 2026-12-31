@@ -11,7 +11,10 @@ struct ApprovalTests {
         let home: String; let device: String; let generation: Int; let request: String
         let digest: String; let nonce: String; let expires: Int64
     }
-    private struct Fixture: Decodable { let fields: Fields; let message: String; let key: String; let signature: String; let code: String }
+    private struct Fixture: Decodable {
+        struct Offer: Decodable { let nonce: String; let code: String }
+        let fields: Fields; let message: String; let key: String; let signature: String; let code: String; let offer: Offer
+    }
     private func fixture() throws -> Fixture {
         let url = Bundle.module.url(forResource: "secrets", withExtension: "json", subdirectory: "Fixtures")!
         return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
@@ -33,6 +36,8 @@ struct ApprovalTests {
         let sample = try fixture()
         #expect(ApprovalKey.code(of: sample.key) == sample.code)
         #expect(ApprovalKey.code(of: "not base64") == nil)
+        #expect(ApprovalKey.code(of: sample.key, nonce: sample.offer.nonce) == sample.offer.code)
+        #expect(ApprovalKey.code(of: sample.key, nonce: "") == nil)
     }
 
     @Test func signsWithTheKeyItOffers() async throws {

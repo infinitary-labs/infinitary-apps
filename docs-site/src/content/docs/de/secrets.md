@@ -314,6 +314,14 @@ Nutze für das erste Gerät jeden Computer, der deinen ersten Offizier steuert u
 
 **Aktivität** nennt dann den Computer, der es bestätigt hat.
 
+Kann kein Computer deine Identität bestätigen, kann ein Administrator des Computers deines ersten Offiziers dein Telefon stattdessen dort in einem Terminal einrichten, unter Linux oder auf einem Mac:
+
+1. Öffne auf dem Telefon Einstellungen → **Dieses Telefon** → **Geheimnisfreigaben** und schalte **Gibt Geheimnisse frei** ein. Es zeigt eine Zeile zum Ausführen und einen Code.
+2. Führe diese Zeile in einem Terminal auf dem Computer deines ersten Offiziers aus, zum Beispiel `infinitary approve-phone`.
+3. Zeigt das Terminal denselben Code wie dein Telefon, gib `yes` ein und bestätige als Administrator.
+
+Fragt `sudo` dieses Konto nach keinem Passwort, sagt der Befehl, dass das weniger schützt: Ein Programm, das unter diesem Konto läuft, könnte dann auch ein Telefon bestätigen.
+
 ## Wenn Geheimnisse sich nicht öffnen lassen {#when-secrets-cannot-open}
 
 Sind die Geheimnisse beim Start deines ersten Offiziers unter Linux noch gesperrt, erscheint in jedem Fenster eine Karte.

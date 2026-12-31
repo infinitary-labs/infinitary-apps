@@ -31,6 +31,7 @@ import type { ProtectedSecrets } from "./protected";
 import { receiptView } from "./receiptView";
 import type { SecretRequests, UseReceipt } from "./requests";
 import { savedIdentities, withUse } from "./settingsUseView";
+import type { TerminalEnrollments } from "./terminalEnrollments";
 import { cardGroupOf, type UseCards } from "./useCards";
 
 /** How long a phone waits for a Linux store's reading before it is told how the store last stood. */
@@ -62,6 +63,8 @@ export type RemoteDecisionsHost = {
   offers: (group: string, pass: string, kind: RowsDecisionKind) => boolean;
   /** The switch on each paired device's row and the code cards it leads to. */
   enrollments: Pick<SecretEnrollments, "isAsked" | "confirmHere">;
+  /** A phone this computer's administrator confirms in its terminal. */
+  terminal: Pick<TerminalEnrollments, "shown">;
   /** Uses whose approval card is up. */
   useCards: UseCards;
   /** The restart lock's id, while Secrets waits locked since this computer started. */
@@ -203,6 +206,7 @@ export class SecretRemoteDecisions {
         ? await storeNeeds(this.host.options, owner.protected, availability)
         : undefined;
     const restart = this.host.restartLock();
+    const terminal = await this.host.terminal.shown(owner?.protected);
     return {
       availability,
       ...(store
@@ -212,7 +216,8 @@ export class SecretRemoteDecisions {
       device: enrolled
         ? { label: enrolled.label, generation: enrolled.generation, key: enrolled.publicKey }
         : null,
-      offered: this.host.offering(`enroll-${device}`),
+      offered: this.host.offering(`enroll-${device}`) || terminal?.offer !== undefined,
+      ...(terminal ? { terminal } : {}),
       asked: !!view && this.host.enrollments.isAsked(view),
       waiting,
       ...(owner && !(await owner.protected.canConfirm())

@@ -181936,6 +181936,32 @@
               ]
             }
           },
+          "terminal": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "offer": {
+                "type": "object",
+                "properties": {
+                  "nonce": {
+                    "type": "string"
+                  },
+                  "expires": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "nonce",
+                  "expires"
+                ]
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
           "confirmHere": {
             "type": "array",
             "items": {
@@ -182305,6 +182331,32 @@
                 "secrets"
               ]
             }
+          },
+          "terminal": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "offer": {
+                "type": "object",
+                "properties": {
+                  "nonce": {
+                    "type": "string"
+                  },
+                  "expires": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "nonce",
+                  "expires"
+                ]
+              }
+            },
+            "required": [
+              "command"
+            ]
           },
           "confirmHere": {
             "type": "array",

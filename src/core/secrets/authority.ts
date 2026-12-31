@@ -52,10 +52,13 @@ export type ApprovalDevice = {
   /**
    * The paired computer that controls the home whose system confirmed this
    * device's setting up (docs/secrets.md, "Setting up from a computer that controls it"); absent
-   * when the home confirmed it itself.
+   * when the home confirmed it itself, and `CONFIRMED_IN_TERMINAL` when an administrator there did.
    */
   confirmedOn?: string;
 };
+
+/** `confirmedOn` of a phone this computer's administrator confirmed in its terminal: no paired device's id. */
+export const CONFIRMED_IN_TERMINAL = "terminal";
 
 /**
  * One computer's lock the captain confirmed on that computer, which the

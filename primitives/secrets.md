@@ -148,6 +148,7 @@ An approving Mac or Windows PC signs each lasting choice under its own confirmat
 Phones keep the computer-only link for those choices.
 Any controlling computer can confirm the first device after a code comparison.
 Later remote enrollments require the requesting computer’s current approval signature unless the home cannot confirm the person and no enrolled Mac or Windows PC controls it; then a controlling Mac or Windows PC can confirm locally.
+With no computer that can, an administrator's statement that only root can write confirms one waiting phone (`TerminalEnrollments`, `readAdministratorStatement`).
 [Devices](../docs/devices.md)' pairing stays a separate identity ([`../docs/secrets.md`](../docs/secrets.md), "Remote decisions").
 
 ## Failure and recovery

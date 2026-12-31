@@ -74,6 +74,9 @@ try {
   // The phone draws a bring card's tick rows, so its hello lists the change and the home keeps Bring into Secrets on its copy.
   const secretsBringChange = "secrets-bring";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${secretsBringChange}.md`))) throw new Error(`No contract change ${secretsBringChange}`);
+  // The phone shows its offer's code and the line its home's administrator runs, so its hello lists the change.
+  const { APPROVER_BY_TERMINAL: approverByTerminalChange } = await runner.import<typeof import("../src/core/secrets/terminalEnrollments.ts")>(join(REPO_ROOT, "src/core/secrets/terminalEnrollments.ts"));
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${approverByTerminalChange}.md`))) throw new Error(`No contract change ${approverByTerminalChange}`);
   // A bring card's id leads with this, so its Don't bring and Read it, which hand nothing out, are pressed on the phone.
   const { bringCardId } = await runner.import<typeof import("../src/core/secrets/bringCard.ts")>(join(REPO_ROOT, "src/core/secrets/bringCard.ts"));
   const bringCardPrefix = bringCardId("task", "bring").replace(/task-bring$/, "");
@@ -381,6 +384,7 @@ public enum PhoneContract {
     public static let keyringFromPhone = ${JSON.stringify(keyringFromPhoneChange)}
     public static let secretAskCardPrefix = ${JSON.stringify(secretAskCardPrefix)}
     public static let secretsBring = ${JSON.stringify(secretsBringChange)}
+    public static let approverByTerminal = ${JSON.stringify(approverByTerminalChange)}
     public static let secretBringCardPrefix = ${JSON.stringify(bringCardPrefix)}
     public static let cardAnswerSkipped = ${JSON.stringify(answerSkippedChange)}
     public static let cardAnsweredByCrewmate = ${JSON.stringify(answeredByCrewmateChange)}
@@ -711,7 +715,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ktConst("maxFrameBytes", contract.connection.maxFrameBytes),
     ...Object.entries({
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
-      secretsAsk: secretsAskChange, keyringFromPhone: keyringFromPhoneChange, secretAskCardPrefix, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
+      secretsAsk: secretsAskChange, keyringFromPhone: keyringFromPhoneChange, secretAskCardPrefix, secretsBring: secretsBringChange, approverByTerminal: approverByTerminalChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
       cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, reviewModelMenu: reviewModelMenuChange, allowMenu: allowMenuChange, buildMenu: buildMenuChange, allowLinesHidden: ALLOW_LINES_HIDDEN, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,

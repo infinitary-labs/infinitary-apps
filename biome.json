@@ -1276,6 +1276,7 @@
         "!src/core/update/sourceUpdates.test.ts",
         "!src/main/appImageRestart.integration.test.ts",
         "!src/main/awakeHold.integration.test.ts",
+        "!src/main/approvePhoneCommand.integration.test.ts",
         "!src/main/awakeHold.windows.integration.test.ts",
         "!src/main/crashFile.windows.integration.test.ts",
         "!src/core/tasks/firstTag.integration.test.ts",

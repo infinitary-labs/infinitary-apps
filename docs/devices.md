@@ -1003,6 +1003,11 @@ The door answers one line, `infinitary-phone-link 1 link <link>`, from `DevicePa
 It answers a link only once the connection listens for it (`WorkDevices.settled`), as adding a computer by its address waits before it hands over its link: the phone tries the link the moment it has it, once on each address, and says the computer is out of reach when refused.
 With no door, Chromium's `SingletonLock` in a data folder tells a running Infinitary that is too old, with no door, from none open; a Linux home with no curl says so.
 The same door, with the same key, answers this account's own `infinitary link` at `/link?for=computer` or `?for=phone` (`LINK_COMMAND_PATH`): JSON with the link and when it expires, from `DevicePairing.invite({ kind: "mac" })`, or `phone: true` for a phone, or with 503 pairing's reason when it made none (`docs/run.md`, "A link by command").
+It answers `infinitary approve-phone` the same way,
+at `/approve-phone` with the phones waiting to approve secret uses and at `/approve-phone/confirm`,
+where the key is no permission:
+only a statement root wrote approves one (`docs/secrets.md`,
+"Confirming a phone in the terminal").
 It too answers a link only once the connection listens for it.
 The key command, the one a password signs in for, adds the phone's public key line to that account's `~/.ssh/authorized_keys` once, making the folder and file only that account may change.
 

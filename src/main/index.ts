@@ -5,6 +5,7 @@ import { hostPlatform } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
 import { computerTrustSettled, trustComputerRootsInBackground } from "../core/trustedRoots";
 import { appExecutable } from "./appExecutable";
+import { approvePhoneCommand } from "./approvePhoneCommand";
 import { keepFaultSignalsFatal } from "./faultSignals";
 import { preferHybridKeyExchange } from "./hybridKeyExchange";
 import { linkCommand, runLinkCommand } from "./linkCommand";
@@ -29,6 +30,8 @@ import { commandWords, workCommand } from "./workCommand";
  * it for a link, and start nothing (./runStatus.ts, ./linkCommand.ts);
  * `<app> tailscale` turns that app's built-in Tailscale on and off
  * (./tailscaleCommand.ts);
+ * `<app> approve-phone` lets this computer's administrator confirm a phone
+ * that approves secret uses (./approvePhoneCommand.ts);
  * `<app> allow [name]` answers a managed local approval in the running core;
  * `<app> chrome-relay <socket>` joins the person's own Chrome, which starts
  * it, to the running app (./host/ownChrome/chromeRelay.ts);
@@ -87,6 +90,8 @@ const reset =
   work || run || status || link || boot || help
     ? null
     : resetCommand(process.argv, Boolean(process.defaultApp));
+
+const approve = terminal ? approvePhoneCommand(process.argv, Boolean(process.defaultApp)) : null;
 
 /**
  * The data folder `run` opens in this account, chosen as it chooses it but
@@ -218,6 +223,18 @@ if (word) {
   // Awaited here through the whole sign-in: a finished module lets Chromium open a display, which a server has none of.
   const code = await runTailscaleCommand(tailscale, dataDir, ownCommandLine);
   process.exit(code);
+} else if (approve) {
+  // A phone's first approval of secret uses, confirmed by this computer's administrator
+  // (./approvePhoneCommand.ts). Asked, answered and ended before readiness, as link is, however
+  // long the person takes: once this module finished, Chromium would open a screen a server lacks.
+  if (hostPlatform() === "darwin") (await import("electron")).app.setActivationPolicy("prohibited");
+  const { runApprovePhone } = await import("./approvePhoneCommand");
+  try {
+    process.exit(await runApprovePhone(approve, await commandDataDir()));
+  } catch (error) {
+    await new Promise((done) => process.stderr.write(`${errorText(error)}\n`, done));
+    process.exit(1);
+  }
 } else if (reset) {
   // Reset Infinitary from a terminal (./reset/command.ts): no Dock icon or
   // window, and readiness awaited off this module's own top level.

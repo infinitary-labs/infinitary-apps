@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "first-phone-approves-from-the-terminal",
+      "kind": "feature",
+      "area": "devices",
+      "title": "Approve secret uses with only a phone",
+      "body": "When your first mate lives on a Linux server or a Mac that cannot confirm it’s you, and no other computer can, your phone can now be the one that allows the crew to use a secret. Turn on Approves secret uses on the phone, run the line it shows in a terminal on that computer, compare the code and confirm as an administrator. Where a computer can confirm it’s you, that computer still does.",
+      "noPicture": "What is new to see is one line of text and a code, on the phone’s Secrets approvals page and in the terminal.",
+      "docsSite": ["secrets"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

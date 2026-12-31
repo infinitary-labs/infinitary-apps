@@ -360,9 +360,23 @@ function verifyMessage(publicKey: string, message: string, signature: string): b
  * InfinitaryKit's Fixtures/secrets.json).
  */
 export function approvalCode(publicKey: string): string {
-  const digest = createHash("sha256").update(Buffer.from(publicKey, "base64")).digest();
+  return codeOf(Buffer.from(publicKey, "base64"));
+}
+
+function codeOf(bytes: Buffer): string {
+  const digest = createHash("sha256").update(bytes).digest();
   const digits = String(digest.readUInt32BE(0) % 100_000_000).padStart(8, "0");
   return `${digits.slice(0, 4)} ${digits.slice(4)}`;
+}
+
+/**
+ * What the captain compares for a phone confirmed in the terminal
+ * (docs/secrets.md, "Confirming a phone in the terminal"): the digits cover
+ * the offer's own nonce too, drawn once the key was in, so no key can be made
+ * to show another phone's code. The phone computes it the same way.
+ */
+export function offerCode(publicKey: string, nonce: string): string {
+  return codeOf(Buffer.concat([Buffer.from(publicKey, "base64"), Buffer.from(nonce, "base64url")]));
 }
 
 type Challenge = { nonce: string; digest: string; expires: number; used: boolean };

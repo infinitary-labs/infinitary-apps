@@ -684,6 +684,18 @@ const secretApprovalsShape = {
     )
     .optional(),
   /**
+   * While no computer can confirm the person, how the asking phone is
+   * confirmed instead (`approver-by-terminal.md`): the line to run in the
+   * home's own terminal and, once this phone offered its key, that offer's
+   * nonce, which its code covers. `offered` is then true too.
+   */
+  terminal: z
+    .strictObject({
+      command: z.string(),
+      offer: z.strictObject({ nonce: z.string(), expires: z.number() }).optional(),
+    })
+    .optional(),
+  /**
    * A challenge requires the asking computer's signature over the proposed
    * authority. Without one its program still needs fresh system confirmation.
    */

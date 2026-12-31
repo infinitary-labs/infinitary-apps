@@ -25,6 +25,10 @@ import Testing
         /// While the computer cannot confirm the person, the phones and Macs set up to allow there, as
         /// SecretsSettings.approvals lists them.
         var approvers: [String]?
+        /// While no computer can confirm the person, the line its administrator runs and this phone's offer, as
+        /// SecretsSettings.approvals says; Secrets there need not be set up yet.
+        var terminal: [String: Any]?
+        var availability = "available"
         /// The decision formats the computer reads beyond format 1, as SecretsSettings.approvals lists them.
         var formats: [String]?
         /// Each decision the phone sent, as SecretsSettings.decideRemotely receives it.
@@ -61,11 +65,12 @@ import Testing
             }
             let holds = enrolled.flatMap { $0.device == device ? $0 : nil }
             let answer: [String: Any] = [
-                "availability": "available", "home": "c41a5779-70bc-400b-929d-19f4c4ed06ea",
+                "availability": availability, "home": "c41a5779-70bc-400b-929d-19f4c4ed06ea",
                 "device": holds.map { ["label": "iPhone", "generation": 1, "key": $0.key] as [String: Any] } ?? NSNull(),
                 "offered": !offered.isEmpty, "waiting": waiting,
             ].merging(asked.map { ["asked": $0] } ?? [:]) { $1 }.merging(brings.map { ["brings": $0] } ?? [:]) { $1 }
                 .merging(approvers.map { ["approvers": $0] } ?? [:]) { $1 }.merging(formats.map { ["formats": $0] } ?? [:]) { $1 }
+                .merging(terminal.map { ["terminal": $0] } ?? [:]) { $1 }
             if channel == .secretApprovals { reads += 1 }
             if holdsReads, channel == .secretApprovals, await !withCheckedContinuation({ held.append($0) }) { throw PhoneError.refused("The list failed.") }
             if failsReads, channel == .secretApprovals { throw PhoneError.refused("The list failed.") }
@@ -651,6 +656,29 @@ import Testing
         home.approvers = nil
         await phone.read()
         #expect(phone.note(use, computer: "build-server") == PhoneMessages.phoneCardsApprovalTurnOn(computer: "build-server"))
+    }
+
+    /// docs/secrets.md, "Confirming a phone in the terminal": where no computer can confirm the person, this phone can be
+    /// set up before Secrets there is, shows the line to run and a code over the home's nonce, and says where to start.
+    @Test func aComputerNoOtherConfirmsForSetsThisPhoneUpInItsTerminal() async throws {
+        let home = Home()
+        home.availability = "uninitialized"
+        let phone = Self.secrets(home, ApprovalStorageTests.Keychain())
+        await phone.read()
+        #expect(phone.standing == .unavailable)
+        home.approvers = []
+        home.terminal = ["command": "infinitary approve-phone"]
+        await phone.read()
+        #expect(phone.standing == .none)
+        #expect(phone.notice(.setUpFirst, computer: "build-server") == PhoneMessages.phoneCardsApprovalTurnOnHere())
+
+        let nonce = "KFwMRYtL2Fa7-VGgpvg3387GIZScH1QuUXhvz_kfBVA"
+        home.onEnroll = { home.terminal = ["command": "infinitary approve-phone", "offer": ["nonce": nonce, "expires": 600_000]] }
+        await phone.setUp(label: "iPhone")
+        #expect(phone.standing == .offered)
+        let key = try #require(phone.key)
+        #expect(phone.code == ApprovalKey.code(of: key.publicKey, nonce: nonce))
+        #expect(phone.code != key.code)
     }
 
     /// INF-6221, from a user's report that a permission card offered Allow once, Always allow this and Don't allow on

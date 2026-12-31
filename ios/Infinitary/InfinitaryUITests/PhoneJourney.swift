@@ -1120,6 +1120,64 @@ import XCTest
         XCTAssertEqual(giveEnd["device"] as? String, enrolled)
         XCTAssertEqual(state["confirmed"] as? Int, asked, "A give allowed on this phone asks for no confirmation on the computer")
 
+        // docs/secrets.md, "Confirming a phone in the terminal": on a home no computer can confirm for, with nothing set up
+        // to approve there, a waiting use says to turn approvals on here. The page then shows the line to run on the home
+        // and a code; the real command shows the same code, and its administrator's yes lets this phone allow uses.
+        _ = try await home("secrets-request")
+        let alone = try await home("secrets-terminal")
+        XCTAssertEqual(alone["devices"] as? Int, 0, "Nothing approves there")
+        showCard(title)
+        let strandedNote = app.staticTexts["approval-note"]
+        XCTAssertTrue(strandedNote.waitForPresence(timeout: 20), app.debugDescription)
+        let turnOnHere = "To allow here, turn on Approves secret uses in Settings."
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", turnOnHere), object: strandedNote, timeout: 20), .completed, strandedNote.label)
+        picture("secrets-use-terminal")
+        openSettings()
+        XCTAssertTrue(setUp.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertEqual(setUp.value as? String, "0", "The switch is off once its approvals stopped")
+        waitForSteadyTarget(setUp)
+        try await appearances("secrets-settings-terminal", showing: setUp)
+        toggleOnPhone(setUp, repeatDiscarded: false)
+        let line = app.staticTexts["approval-command"]
+        XCTAssertTrue(line.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(line.label.hasSuffix(" approve-phone"), line.label)
+        XCTAssertTrue(code.waitForPresence(timeout: 10), app.debugDescription)
+        let terminalCode = code.label.replacingOccurrences(of: "Code ", with: "")
+        XCTAssertNotEqual(terminalCode, shown, "The code covers this offer, not only this phone's key")
+        try await appearances("secrets-settings-terminal-code", showing: code)
+        let administered = try await home("secrets-terminal-confirm")
+        XCTAssertEqual(administered["exit"] as? Int, 0, "\(administered)")
+        XCTAssertEqual(administered["code"] as? String, terminalCode, "The terminal shows the code this phone shows")
+        XCTAssertEqual((administered["devices"] as? [Any])?.count, 1)
+        XCTAssertTrue(app.staticTexts["approval-enrolled"].waitForPresence(timeout: 20), app.debugDescription)
+        try await appearances("secrets-settings-terminal-enrolled", showing: app.staticTexts["approval-enrolled"])
+        closeSettings()
+        // A direct read asked before the approving devices changed cannot run (docs/secrets.md, "Brokered uses and bounded
+        // reads"), so it is refused here and the task asks again.
+        showCard(title)
+        XCTAssertTrue(denyHere.waitForPresence(timeout: 20), app.debugDescription)
+        reveal(denyHere); tapOnPhone(denyHere, repeatDiscarded: false)
+        XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 20), app.debugDescription)
+        let stranded = try await home("secrets-request")
+        showCard(title)
+        XCTAssertTrue(allow.waitForPresence(timeout: 20), app.debugDescription)
+        waitUntilEnabled(allow)
+        reveal(allow); tapOnPhone(allow, repeatDiscarded: false)
+        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
+        if permitted.exists { tapOnPhone(permitted, repeatDiscarded: false) }
+        _ = try await home("face-in-view")
+        let strandedEnded = waitForPhonePredicate(NSPredicate { _, _ in
+            confirmationRefused() || !self.cardHeading(title).exists
+        }, object: nil, timeout: 30)
+        _ = try await home("face-away")
+        XCTAssertNil(confirmationProblem, "The phone did not confirm the use: \(confirmationProblem ?? "")")
+        XCTAssertEqual(strandedEnded, .completed, app.debugDescription)
+        _ = try await home("secrets-request-ended")
+        state = try await home("secrets-state", method: "GET")
+        let strandedEnd = try XCTUnwrap((state["history"] as? [[String: Any]])?.first { $0["request"] as? String == stranded["request"] as? String })
+        XCTAssertEqual(strandedEnd["state"] as? String, "completed", "\(strandedEnd)")
+        XCTAssertEqual(strandedEnd["approval"] as? String, "remote")
+
         // INF-4241 removed the damaged-record relaunch and the computer stopping approvals from this journey: the phone's
         // side is PhoneSecretsTests' and ApprovalStorageTests', and the damaged key ApprovalKeyTests', on the same rules.
     }

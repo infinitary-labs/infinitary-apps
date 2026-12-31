@@ -314,6 +314,14 @@ For your first approving device, use any computer that controls your first mate 
 
 **Activity** then names the computer that confirmed it.
 
+If no computer can confirm it’s you, an administrator of your first mate’s computer can set your phone up in a terminal there instead, on Linux or a Mac:
+
+1. On the phone, open Settings → **This phone** → **Secrets approvals** and turn on **Approves secret uses**. It shows a line to run and a code.
+2. In a terminal on your first mate’s computer, run that line, such as `infinitary approve-phone`.
+3. If the terminal shows the same code as your phone, type `yes` and confirm as an administrator.
+
+If `sudo` asks that account for no password, the command says this protects less: a program running as that account could confirm a phone too.
+
 ## When Secrets cannot open
 
 If Secrets is still locked when your first mate starts on Linux, a card appears in every window.

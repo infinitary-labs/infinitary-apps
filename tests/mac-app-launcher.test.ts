@@ -400,6 +400,7 @@ describe.skipIf(process.platform !== "darwin")("the app's own executables on a M
         { args: ["status"], word: "status", windowless: true },
         { args: ["link"], word: "link", windowless: true },
         { args: ["tailscale", "on"], word: "tailscale", windowless: true },
+        { args: ["approve-phone"], word: "approve-phone", windowless: true },
         { args: ["start-at-boot", "--off"], word: "start-at-boot", windowless: true },
         { args: ["help"], word: "help", windowless: true },
         { args: [], word: null, windowless: false },

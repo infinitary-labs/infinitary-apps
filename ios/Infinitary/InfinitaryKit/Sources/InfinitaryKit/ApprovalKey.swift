@@ -51,8 +51,20 @@ public struct ApprovalKey: Sendable, Equatable {
     /// The eight digits the captain compares with the home's card before it enrolls this key: SHA-256 of the
     /// SPKI, its first four bytes as one big-endian number, modulo 10^8 (the home's `approvalCode`).
     public static func code(of publicKey: String) -> String? {
-        guard let spki = Data(base64Encoded: publicKey) else { return nil }
-        let digest = Array(SHA256.hash(data: spki))
+        Data(base64Encoded: publicKey).map(digits)
+    }
+
+    /// The same digits over the key and then the nonce its home drew for this offer, in base64url: what an
+    /// administrator compares in the home's terminal (the home's `offerCode`).
+    static func code(of publicKey: String, nonce: String) -> String? {
+        let plain = nonce.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        let padded = plain + String(repeating: "=", count: (4 - plain.count % 4) % 4)
+        guard let spki = Data(base64Encoded: publicKey), let drawn = Data(base64Encoded: padded), !drawn.isEmpty else { return nil }
+        return digits(spki + drawn)
+    }
+
+    private static func digits(_ bytes: Data) -> String {
+        let digest = Array(SHA256.hash(data: bytes))
         let value = (UInt32(digest[0]) << 24 | UInt32(digest[1]) << 16 | UInt32(digest[2]) << 8 | UInt32(digest[3])) % 100_000_000
         let digits = String(format: "%08u", value)
         return "\(digits.prefix(4)) \(digits.suffix(4))"

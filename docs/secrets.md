@@ -1649,7 +1649,12 @@ Secrets stays on there, because its storage also keeps the app's own sign-ins, w
   and raise no card;
   asking again for one already waiting answers that it waits,
   since its card can still finish.
-- Settings -> Devices in this computer's own window turns off Approves secret uses with the same note, and Remove on a saved decision and Stop approvals are off too, because each saves under this computer's own confirmation; a phone's offered key raises no code card (`enroll`) unless an eligible controlling computer turned its switch on and takes the confirmation ("Setting up from a computer that controls it").
+- Settings -> Devices in this computer's own window turns off Approves secret uses with the same note,
+  and Remove on a saved decision and Stop approvals are off too,
+  because each saves under this computer's own confirmation;
+  a phone's offered key raises no code card (`enroll`) unless an eligible controlling computer turned its switch on and takes the confirmation ("Setting up from a computer that controls it");
+  where no such computer controls the first mate,
+  the key waits for an administrator in the terminal ("Confirming a phone in the terminal").
 - Settings -> Secrets -> Backup and restore turns off Save encrypted backup and Restore from backup with the same note,
   in this computer's own window and in a window on another computer that cannot sign the recovery itself (`secretsLocalRecoveryCannotConfirm`),
   and the controller answers both before any file chooser or system prompt (`SecretsRecovery.recoveryAction`),
@@ -1951,6 +1956,7 @@ If no enrolled Mac or Windows PC controls the first mate and the home cannot con
 An enrolled phone does not block that exception; an enrolled controlling computer being offline does.
 `SecretEnrollments` selects the confirmation for the switch, the key offer and the unsigned save; an older controlling program gets only the unsigned path while the home cannot confirm.
 A phone or a computer that only runs work never confirms setup.
+A phone with no such computer at all is confirmed in the first mate's own terminal ("Confirming a phone in the terminal").
 The asked device offers its key and the home raises a code card naming the confirming computer; on every other surface it offers only Not now.
 The home keeps the card's one-time pass for the window that turned the switch on (`SecretEnrollments`), and `inf:secrets:approvals` answers it to that window alone, as `confirmHere` with the card and the label of the device it sets up.
 That window's program (`MacApprover`, in its main process) adds Confirm and allow to the card there; a press asks that computer's own confirmation, naming the device and the first mate's computer, and only once the person confirms does it send the pass with `inf:secrets:enroll-confirm`.
@@ -2034,6 +2040,67 @@ It tells the home it needs Windows Hello, and the home's row for it says to set 
 A key Windows Hello lost, as after Windows Hello was reset, counts as none, so the PC offers a new one for the captain to confirm again.
 Windows Hello also signs Copy value ("Copying a value"); a move carries only a Mac's approval key ("Approving devices in a move").
 Linux windows do not approve: the Secret Service hands a key to any program running as the person.
+
+### Confirming a phone in the terminal
+
+Where the home cannot confirm the person and no paired computer that controls it can,
+an administrator of the home confirms a phone or tablet in its terminal,
+so a home with only a phone can still let the crew use a secret.
+Where a computer can confirm,
+that computer confirms and nothing here applies:
+the switch,
+the offer,
+the command and the save each ask again (`TerminalEnrollments`,
+`src/core/secrets/terminalEnrollments.ts`).
+
+The rule: no program the crew runs can make a device able to approve.
+Pairing, the door's key, a file the home's own user can write and a request from any view count for nothing; one statement root wrote, for the exact offer still waiting, saves one phone once.
+
+1. The phone's Approves secret uses switch offers its key as always.
+   The home keeps the offer in memory for ten minutes, one for each paired phone that approves uses and lists `approver-by-terminal`, and draws a random nonce for it after the key is in.
+   Eight offers wait at once and twenty codes are drawn in ten minutes, so a program cannot draw codes until two agree.
+   A home that kept no secret yet sets its storage up then.
+2. `inf:secrets:approvals` answers `terminal` to that phone: the line to run and, while its offer waits, the nonce.
+   The phone shows the line and eight digits of SHA-256 over its public key and the nonce (`offerCode`; `ApprovalKey.code` on both phones), which it works out itself.
+3. The person runs that line, `infinitary approve-phone` (`src/main/approvePhoneCommand.ts`), as the user the first mate runs as.
+   It asks the running app at the phone door for the waiting phones,
+   shows each one's name and code,
+   asks for the word `yes`,
+   and runs the system's own `sudo` with `-k`,
+   so a password typed a moment ago never stands in for this yes.
+   As root it runs a few lines of `sh`, never a program of Infinitary's.
+   They write one line,
+   `infinitary-approver/1` and the SHA-256 of the offer (home,
+   user id,
+   paired id,
+   device,
+   name,
+   key and nonce),
+   to `approve-<user id>` in `/run/infinitary`,
+   or `/private/var/run/infinitary` on a Mac.
+   A restart of the computer empties that folder.
+4. The home reads that file and nothing else (`readAdministratorStatement`):
+   every folder down to it must be root's own,
+   no link,
+   and not writable by the home's user,
+   and the file must be root's own plain file with one name that no one else can write.
+   A statement that names a waiting offer saves that phone with `confirmedOn: "terminal"`, spends the offer and adds one Activity line.
+
+Where that account is no administrator, the command prints the same lines for someone who is, and waits until the offer ends.
+Where `sudo` asks the account for no password, the command says before the `yes` that this protects less, since a program running as that user could then run `sudo` itself.
+The same holds for an account that reaches root another way, such as the `docker` group, and nothing here can tell.
+The person reads the code in their own shell,
+so a program that already changed that shell's files or the installed app could show another code;
+the code on the phone and the administrator's password are what remain.
+
+A home running as root has no such way, since its programs are root too, and neither has a home on Windows.
+Secrets refused to phones stay refused: a phone confirmed here signs what any approving phone signs.
+
+`src/core/secrets/terminalEnrollments.bounded.test.ts` runs every order of eleven events up to its bound on the real class,
+`administratorStatement.test.ts` holds the reader,
+and `src/main/approvePhoneCommand.integration.test.ts` runs the command against the system's own `sudo` on Linux and a Mac,
+beside a program of the same user that tries each way in.
+`testSecretsApprovals` and Android's `SecretsApprovalsJourney` end on such a home, with stand-ins for `sudo` and root's file.
 
 ## History
 

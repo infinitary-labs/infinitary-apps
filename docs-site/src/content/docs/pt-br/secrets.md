@@ -314,6 +314,14 @@ Para o primeiro dispositivo, use qualquer computador que controle seu imediato e
 
 **Atividade** então mostra o nome do computador que confirmou.
 
+Se nenhum computador puder confirmar sua identidade, um administrador do computador do seu imediato pode configurar seu celular em um terminal lá, no Linux ou em um Mac:
+
+1. No celular, abra Ajustes → **Este celular** → **Aprovações de Segredos** e ative **Aprova usos de segredos**. Ele mostra uma linha para executar e um código.
+2. Em um terminal no computador do seu imediato, execute essa linha, como `infinitary approve-phone`.
+3. Se o terminal mostrar o mesmo código que o seu celular, digite `yes` e confirme como administrador.
+
+Se o `sudo` não pedir senha a essa conta, o comando avisa que isso protege menos: um programa executado com essa conta também poderia confirmar um celular.
+
 ## Quando Segredos não abre {#when-secrets-cannot-open}
 
 Se Segredos continuar bloqueado quando seu imediato iniciar no Linux, um cartão aparecerá em cada janela.

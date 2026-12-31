@@ -17,16 +17,16 @@ it("lists the origin of each project and of each clone under way, and nothing fo
   });
   seedProject(db, { id: "repo-notes", name: "notes", path: "/projects/notes", origin: null });
   const registry = new RepoRegistry(db, scratchDir("infinitary-fleet-"));
-  expect(registry.origins()).toEqual(["https://dev.azure.com/Contoso/Platform/_git/api"]);
+  expect(registry.accounts.origins()).toEqual(["https://dev.azure.com/Contoso/Platform/_git/api"]);
 
   const origin = "https://dev.azure.com/Fabrikam/Web/_git/site";
   let during: string[] = [];
   // RepoRegistry.clone holds its clone's origin here until the row exists.
   await registry["accounts"].whileCloning(origin, undefined, async () => {
-    during = registry.origins();
+    during = registry.accounts.origins();
   });
   expect(during).toEqual(["https://dev.azure.com/Contoso/Platform/_git/api", origin]);
-  expect(registry.origins()).toEqual(["https://dev.azure.com/Contoso/Platform/_git/api"]);
+  expect(registry.accounts.origins()).toEqual(["https://dev.azure.com/Contoso/Platform/_git/api"]);
 });
 
 // Saved-data safety (issue 408 part 1, review finding R4): a build from before

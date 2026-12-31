@@ -75,6 +75,7 @@ declare module "@infinitary/contracts" {
     | "tasks.detail"
     | "tasks.search"
     | "tasks.asks"
+    | "tasks.attachments"
     | "feed.recent"
     | "forge.changes"
     | "automation.list"
@@ -805,6 +806,15 @@ declare module "@infinitary/contracts" {
     releases: Record<string, PanelReleaseFact>;
   };
 
+  export type PanelTaskAttachment = {
+    id: string;
+    label: string;
+    task: { id: string; key: string; title: string };
+    at: number;
+    availability: "available" | "unavailable" | "unknown";
+    viewability: "viewable" | "unsupported" | "unknown";
+  };
+
   // --- knowledge, in every build ----------------------------------------------
 
   /**
@@ -1186,6 +1196,8 @@ declare module "@infinitary/contracts" {
             ? PanelTaskSearch
             : N extends "tasks.asks"
               ? PanelTaskAsks
+            : N extends "tasks.attachments"
+              ? PanelTaskAttachment[]
               : N extends "forge.changes"
                 ? PanelForgeChanges
                 : N extends "automation.list"
@@ -1935,6 +1947,8 @@ declare module "@infinitary/contracts" {
     integrations: PanelIntegrations;
     /** Showing a file its \`server.ts\` kept in the app's own viewer, on the captain's press. */
     files: PanelShownFiles;
+    /** Opens a captain-facing task attachment by its opaque id on a genuine press. */
+    attachments?: { open: (id: string) => Promise<boolean> };
     /** The shell's theme; the design tokens already follow it. */
     theme: PanelTheme;
     /** The cards this panel puts up on the main card stack (emitCard). */

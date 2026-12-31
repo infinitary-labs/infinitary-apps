@@ -193,7 +193,7 @@ A `resize` also carries `line`, the width a card's facts strip takes on one line
 that moved the hash again.
 A panel's page is never held; this too moved the hash.
 The bridge keeps the element that last had focus in its document and a text field's caret; the host's `focus` message, sent right after the host gave the frame focus back, puts focus back there, in a panel's frame as in a card's.
-The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, a card body's `link`, `escape`), only from a frame that holds the window's focus (`whenFrameHeld`): it waits for the window's page to name the frame, then always asks where Chromium itself keeps focus (`frameHoldsFocus`), as a panel's gesture is read below.
+The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, a card body's `link`, `escape`), only from a frame that holds the window's focus (`whenFrameHeld`): it reads the page first and, when the page never names the frame, checks the focus held by the app or Chromium (`frameHoldsFocus`), as a panel's gesture is read below.
 That moved the hash again.
 A document's MARKUP can be refreshed in place (FI3-1093): the host's `markup` message carries it anew (`FrameMountSpec.markup`, pushed after every `ready` and on every change), and the bridge rewrites only what differs - an attribute, a text, an element that is not the one in its place - so every node the refresh leaves alone is the same node afterwards.
 Only a card's fact strip asks for it (`CardFactsFrame`): the host rewrites its facts every minute while the checks' running time grows, and a new document under a press on its pull request link ended that press in another document, so no click came.
@@ -911,7 +911,7 @@ An app panel, one a runbook ships with the app, holds the grant its own manifest
 The Batches panel is the first: it names `project-batch-control` and `project-batch-answer` (`docs/forge.md`, "Batch controls").
 A panel with the grant gets `PanelProps.settings.change(action, value)` (`panelSettings.ts`), whose value is the line's own value, as the first mate's `app_change` takes it.
 A change counts only while the captain's click or key is in the page: the panel's frame holds the window's focus, the same gate as a task move.
-The gate waits for the window's page to see the panel's frame, then always asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page can keep naming that card when the captain's click moves focus straight into the panel.
+The gate reads the window's page first and, when the page never names the panel's frame, checks the focus held by the app or Chromium (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page can keep naming that card when the captain's click moves focus straight into the panel.
 A change asked without it answers "Only your own click or key press in this panel changes a setting.
 Nothing was changed.", and nothing is written.
 Focus is the gate rather than a count of presses, because a frame's own script can send `pressed` itself, so while the captain's focus stays in the panel it may make more than one granted change.

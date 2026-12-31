@@ -1,5 +1,4 @@
-import * as childProcess from "node:child_process";
-import { execFileSync } from "node:child_process";
+import { ChildProcess, execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import {
   existsSync,
@@ -10,6 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { PassThrough } from "node:stream";
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
@@ -33,6 +33,11 @@ import {
   posixBash,
   stillRunning,
 } from "./jobManager";
+
+vi.mock("node:child_process", async (load) => {
+  const actual = await load<typeof import("node:child_process")>();
+  return { ...actual, spawn: vi.fn(actual.spawn) };
+});
 
 // A command JobManager runs below the UI carries the real utility clamp and
 // says so in its own environment, so the clamp test below can tell it apart
@@ -84,7 +89,8 @@ describe("JobManager (R2: the exit is the wake)", () => {
     const cwd = scratchDir("inherited-output-");
     const release = join(cwd, "release");
     const files: (string | undefined)[] = [];
-    const spawn = vi.spyOn(childProcess, "spawn");
+    const spawned = vi.mocked(spawn);
+    spawned.mockClear();
     const outcome = jobs.run({
       ownerId: "t1",
       cwd,
@@ -102,8 +108,8 @@ describe("JobManager (R2: the exit is the wake)", () => {
         exit 17`,
       jobEnded: ({ file }) => files.push(file),
     });
-    const child = spawn.mock.results.at(-1)?.value;
-    spawn.mockRestore();
+    const child = spawned.mock.results.at(-1)?.value;
+    if (!child) throw new Error("The shell did not start");
     const closed = once(child, "close");
     await outcome;
     try {
@@ -122,6 +128,24 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(readFileSync(files[0] ?? "", "utf8")).toBe(" ".repeat(65536 + 6 - 32768));
     expect(exits).toHaveLength(1);
     expect(files).toHaveLength(1);
+  });
+
+  it("keeps a delayed read after shell exit but discards output after completion", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { jobs, exits } = manager();
+    const stdout = new PassThrough();
+    const child = Object.assign(new ChildProcess(), { stdout });
+    vi.mocked(spawn).mockReturnValueOnce(child);
+    await jobs.run({ ownerId: "t1", command: "test", cwd: "/tmp", background: true });
+    stdout.write("before\n");
+    child.emit("exit", 17, null);
+    await turn();
+    stdout.write("pending\n");
+    await vi.runAllTimersAsync();
+    stdout.end("late\n");
+    child.emit("close", 17, null);
+    expect(exits).toHaveLength(1);
+    expect(exits[0]).toMatchObject({ exitCode: 17, tail: "before\npending" });
   });
 
   // INF-18981: the client's call of a command that runs inside an environment is a run here, and
@@ -1083,26 +1107,39 @@ describe.skipIf(process.platform === "win32")(
     it("finishes stopping the original group after its shell exits", async () => {
       const { jobs, exits } = manager();
       const cwd = scratchDir("infinitary-job-stop-");
-      const outcome = await jobs.run({
+      const spawned = vi.mocked(spawn);
+      spawned.mockClear();
+      const running = jobs.run({
         ownerId: "t1",
         cwd,
         command: `
-          (trap '' TERM; echo ready > ready; for ((i=0; i<200; i++)); do
+          (trap '' TERM; echo "$BASHPID" > ready; for ((i=0; i<200; i++)); do
             [[ -e release ]] && exit
             sleep 0.1
           done) &
           wait`,
         background: true,
       });
+      const child = spawned.mock.results.at(-1)?.value;
+      if (!child) throw new Error("The shell did not start");
+      const closed = once(child, "close");
+      const outcome = await running;
       if (outcome.kind !== "job") throw new Error("The shell did not become a job");
       try {
-        await vi.waitFor(() => expect(existsSync(join(cwd, "ready"))).toBe(true), 3000);
+        const writer = await vi.waitFor(() => {
+          const pid = Number(readFileSync(join(cwd, "ready"), "utf8"));
+          expect(pid).toBeGreaterThan(0);
+          return pid;
+        }, 3000);
         const stopped = jobs.stopOwned("t1", outcome.jobId);
         await vi.waitFor(() => expect(jobs.runningJobCount("t1")).toBe(0), 3000);
         expect(exits).toHaveLength(1);
-        expect(await stopped).toMatchObject({ signal: "KILL", left: [] });
+        const result = await stopped;
+        expect(result?.left).not.toContain(writer);
+        expect(result).toMatchObject({ signal: "KILL", left: [] });
       } finally {
         writeFileSync(join(cwd, "release"), "");
+        await closed;
       }
     }, 12_000);
 

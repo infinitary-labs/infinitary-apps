@@ -247,6 +247,17 @@ While the keyboard is open, a native Done button takes the Settings button's lea
 Its command belongs to the persistent navigation bar, not the keyboard's transient accessory view.
 Tasks uses the desktop's five groups, search, status/key/title/project rows and records with their actions at the foot.
 
+## A card in a phone's browser
+
+A paired browser on a phone draws a card as the native app does: one scroller holds the top line, the words, the footer and the replies, so a finger that starts anywhere on the card moves the words, and a sideways one still turns to the next card.
+The footer holds the checks, the reply row and the buttons, in that order.
+While it and the top line take more than a quarter of the stage's room it comes after the words with no line over it, and the replies follow it; otherwise it stays at the card's foot under a hairline, and the replies end the words.
+One line stays at the top while the words are read: the kind dot and label, the task key and the corner's buttons; the key shortens before the buttons do.
+The model chip, the risk dots and every other mark share one wrapping row over the title and scroll away with it.
+With the phone on its side and the footer after the words, that line scrolls away too.
+The words fade over 12 px under the line once they are scrolled.
+A reply being typed keeps 16 px clear of the keyboard, and neither typing nor the keyboard moves the footer to its other place.
+
 ## On the computer
 
 On the computer, + A phone opens the existing link panel in two steps, one code at a time (captain's pick on INF-7401's piece 6: "Two steps, one code at a time").

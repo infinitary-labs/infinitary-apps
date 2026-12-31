@@ -1,3 +1,5 @@
+import { coveredEdges } from "../design/cards/phoneCard";
+
 /**
  * The shown card read from the keyboard (docs/keyboard.md, "Cards and
  * frames"). F6 lands on the card whole, and from there the reading keys
@@ -10,13 +12,25 @@ export const READING_LINE_PX = 40;
 /** A page keeps a little of the last screen in view, as a browser's does. */
 const PAGE_KEPT = 0.875;
 
+/** Where a reading key takes a card's body from where it stands, or null for any other key. */
+export function bodyReadingTop(body: HTMLElement, key: string, shift: boolean): number | null {
+  const { above, below } = coveredEdges(body);
+  return readingScrollTop(key, shift, {
+    top: body.scrollTop,
+    height: body.clientHeight,
+    covered: above + below,
+    scrollHeight: body.scrollHeight,
+  });
+}
+
 /** Where a reading key takes a scroller of this size from `top`, or null for any other key. */
 export function readingScrollTop(
   key: string,
   shift: boolean,
-  box: { top: number; height: number; scrollHeight: number },
+  /** `covered` is how much of `height` its own top line and footer cover. */
+  box: { top: number; height: number; scrollHeight: number; covered?: number },
 ): number | null {
-  const page = Math.max(READING_LINE_PX, Math.round(box.height * PAGE_KEPT));
+  const page = Math.max(READING_LINE_PX, Math.round((box.height - (box.covered ?? 0)) * PAGE_KEPT));
   const end = Math.max(0, box.scrollHeight - box.height);
   const to = (next: number) => Math.min(end, Math.max(0, next));
   switch (key) {

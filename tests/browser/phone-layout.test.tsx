@@ -1,17 +1,27 @@
 import type { NotificationsHere } from "@shared/browserPush";
+import type { Card } from "@shared/cards";
 import type { ThisMac } from "@shared/devices";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
+import type { TaskBoard } from "@shared/tasks";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { afterNextFrame } from "./devicesTab";
 import { seededHome, subscribed } from "./freshHome";
 import { messageBox } from "./prompt";
-import { answerStack, shownEntry, stageAtRest } from "./stack";
+import {
+  answerStack,
+  bodyDrawn,
+  inCardBody,
+  inShown,
+  pickFromCardMenu,
+  shownEntry,
+  stageAtRest,
+} from "./stack";
 import { openWindow } from "./window";
 
 /**
@@ -20,6 +30,11 @@ import { openWindow } from "./window";
  * language, and the window keeps its desktop layout from 960 wide"
  * (docs/browser-door.md, "On a phone's screen"). One paired window through
  * its tabs, its cards, Settings by key, every language, and the two widths.
+ *
+ * Then a long merge card, from the approved plan on INF-24186, part
+ * "footer-follows-words": the footer comes after the words when it and the
+ * top line take more than a quarter of the stage, and otherwise stays at the
+ * card's foot, as in the iPhone app.
  */
 
 const PHONE = { width: 393, height: 852 };
@@ -43,6 +58,33 @@ const one = (selector: string): HTMLElement => {
 const tab = (name: string) => page.getByRole("tab", { name, exact: true });
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const cardTitle = () => shownEntry()?.querySelector("[data-card-title]")?.textContent;
+
+const MERGE = "fix(merge): read risk limits and review conditions together";
+const paragraph = (n: number) =>
+  `<p>Paragraph ${n}. A merge direction can hold two risk rules, so a change that meets either one goes on without asking, and one that meets neither still asks. The reading keeps each rule whole and names the one it used.</p>`;
+const WORDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(paragraph).join("");
+/** The phone's page, and the least room its words keep once the title is out of sight, px (INF-24186's plan). */
+const ROOMS = [
+  { width: 402, height: 690, words: 460 },
+  { width: 402, height: 620, words: 390 },
+  { width: 375, height: 553, words: 325 },
+];
+
+const rect = (selector: string) => inShown(selector).getBoundingClientRect();
+const scroller = () => inShown("[data-card-body]");
+
+/** The height in which the shown card's words can be read: its page's part of the card that nothing covers. */
+function wordsInSight(): number {
+  const card = rect("[data-card-body]");
+  const words = rect("[data-card-body] iframe");
+  const top = Math.max(card.top, words.top, rect("[data-card-head]").bottom);
+  return Math.min(card.bottom, words.bottom, rect("[data-card-foot]").top) - top;
+}
+
+async function scrolledTo(top: number): Promise<void> {
+  scroller().scrollTop = top;
+  await afterNextFrame();
+}
 
 /**
  * A finger across the shown card's title for `took` ms, in the touches a phone
@@ -69,14 +111,25 @@ function swipe(dx: number, took: number): void {
 }
 
 test("a phone's browser draws the iPhone app's screens, and the desktop layout from 960 wide", {
-  timeout: 90_000,
+  timeout: 120_000,
 }, async () => {
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "darwin");
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
-  const home = subscribed(await seededHome({ titles: TITLES }));
-  const bridge = fakeBridge(home);
-  answerStack(bridge, home);
+  const notes = subscribed(await seededHome({ titles: TITLES }));
+  const home = subscribed(
+    await seededHome({
+      titles: TITLES,
+      merge: {
+        title: MERGE,
+        body: WORDS,
+        replies: ["Does either rule pass a change?", "Yes, and the card names the rule it used."],
+      },
+    }),
+  );
+  const bridge = fakeBridge(notes);
+  answerStack(bridge, notes);
   bridge.answer("inf:devices:this-mac", PAIRED);
+  bridge.answer("inf:cards:seen", { ok: true });
   let notifies: NotificationsHere["state"] = "ask";
   bridge.answer("inf:browsers:notifications-here", () => ({ state: notifies }));
   bridge.answer("inf:browsers:notify-here", () => {
@@ -178,4 +231,125 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await expect.poll(cardTitle).toBe(TITLES[0]);
   await page.viewport(SMALLEST_WINDOW.width - 1, SMALLEST_WINDOW.height);
   await expect.element(tab(m.phoneTabHome())).toBeVisible();
+
+  // Section: the merge card arrives at a phone's size, its checks, risk, three buttons and two replies drawn.
+  await page.viewport(PHONE.width, PHONE.height);
+  const cards = home["inf:cards:list"] as Card[];
+  const threads = home["inf:cards:thread"];
+  if (!threads) throw new Error("The seeded home read no thread");
+  bridge.answer("inf:cards:thread", threads);
+  bridge.answer("inf:card-links:card", { shareable: false, closed: false });
+  const board = home["inf:tasks:board"] as TaskBoard;
+  bridge.push("inf:tasks", { ...board, seq: board.seq + 1 });
+  bridge.push("inf:cards", cards);
+  // The phone's pager goes round, so one step back is the last card.
+  await userEvent.click(tab(m.phoneTabHome()));
+  await expect.poll(() => one("[data-phone-pager]").textContent).toContain(`1/${cards.length}`);
+  await userEvent.click(button(m.uiCardStackPrevious()));
+  await expect.poll(cardTitle).toBe(MERGE);
+  await stageAtRest();
+  await bodyDrawn(MERGE);
+
+  // Section: at each size the words take the card under one top line, with the footer and then the replies after them.
+  for (const { width, height, words } of ROOMS) {
+    await page.viewport(width, height);
+    await stageAtRest();
+    await scrolledTo(0);
+    const card = rect("[data-response-card]");
+    expect(scroller().scrollWidth).toBe(scroller().clientWidth);
+    await scrolledTo(rect("[data-card-lead]").bottom - rect("[data-card-head]").bottom + 40);
+    expect(rect("[data-card-head]").top).toBeCloseTo(rect("[data-card-body]").top, 0);
+    const line = ["[data-card-key]", "[data-card-head] [data-card-leave]"].map(rect);
+    for (const part of line) {
+      expect(part.top).toBeGreaterThanOrEqual(rect("[data-card-head]").top);
+      expect(part.bottom).toBeLessThanOrEqual(rect("[data-card-head]").bottom);
+    }
+    expect(line[0]?.right).toBeLessThanOrEqual(line[1]?.left ?? 0);
+    expect(wordsInSight()).toBeGreaterThanOrEqual(words);
+
+    await scrolledTo(scroller().scrollHeight);
+    const parts = [
+      "[data-card-body] iframe",
+      "[data-card-facts]",
+      "[data-card-comment-row]",
+      "[data-card-actions]",
+      "[data-card-thread-below]",
+    ].map(rect);
+    for (const [index, part] of parts.slice(1).entries())
+      expect(part.top).toBeGreaterThanOrEqual((parts[index]?.bottom ?? 0) - 1);
+    // A scroll stops on a whole pixel.
+    expect(parts.at(-1)?.bottom).toBeLessThan(card.bottom + 1);
+  }
+
+  // Section: a reply being typed keeps its field in sight as a keyboard takes the page's foot, and leaves the footer in place.
+  await page.viewport(PHONE.width, PHONE.height);
+  await stageAtRest();
+  const field = inShown("[data-card-comment-row] textarea") as HTMLTextAreaElement;
+  await userEvent.click(field);
+  await userEvent.keyboard("Hold it until{Shift>}{Enter}{Enter}{/Shift}Friday");
+  await page.viewport(PHONE.width, PHONE.height - 336);
+  const fieldInSight = () => {
+    const at = field.getBoundingClientRect();
+    return (
+      at.top >= rect("[data-card-head]").bottom && at.bottom <= rect("[data-card-body]").bottom
+    );
+  };
+  await expect.poll(fieldInSight).toBe(true);
+  expect(document.activeElement).toBe(field);
+  expect(shownEntry()?.querySelector("[data-card-foot-follows]")).not.toBeNull();
+  field.blur();
+  await page.viewport(PHONE.width, PHONE.height);
+  await stageAtRest();
+
+  // Section: a revision leaves the captain where they read.
+  await scrolledTo(900);
+  const longer = cards.map((card) =>
+    card.title === MERGE
+      ? { ...card, body: card.body.replace("Paragraph 10.", "Paragraph 10, revised.") }
+      : card,
+  );
+  bridge.push("inf:cards", longer);
+  await expect
+    .poll(() => inCardBody(MERGE, () => document.body.innerText))
+    .toContain("Paragraph 10, revised.");
+  await afterNextFrame();
+  expect(scroller().scrollTop).toBe(900);
+
+  // Section: Space reads on by the room the top line leaves, so no line is passed unseen.
+  scroller().focus();
+  const room = rect("[data-card-body]").bottom - rect("[data-card-head]").bottom;
+  await userEvent.keyboard(" ");
+  await expect.poll(() => scroller().scrollTop).toBeGreaterThan(900);
+  await stageAtRest();
+  expect(scroller().scrollTop).toBeLessThanOrEqual(900 + room);
+
+  // Section: Find brings its match clear of the top line.
+  await scrolledTo(scroller().scrollHeight);
+  await pickFromCardMenu(m.uiCardFind());
+  const find = page.getByRole("textbox", { name: m.uiCardFindField(), exact: true });
+  await expect.element(find).toHaveFocus();
+  await userEvent.fill(find, "Paragraph 3");
+  await userEvent.keyboard("{Enter}");
+  const match = async () => {
+    const top = await inCardBody(
+      MERGE,
+      () => document.querySelectorAll("p")[2]?.getBoundingClientRect().top ?? 0,
+    );
+    return rect("[data-card-body] iframe").top + top;
+  };
+  await expect
+    .poll(async () => {
+      const top = await match();
+      return top >= rect("[data-card-head]").bottom && top < rect("[data-card-body]").bottom;
+    })
+    .toBe(true);
+  await userEvent.keyboard("{Escape}");
+
+  // Section: a note's short footer stays at the card's foot, wherever its words stand.
+  await userEvent.click(button(m.uiCardStackNext()));
+  await expect.poll(cardTitle).toBe(TITLES[0]);
+  await stageAtRest();
+  expect(shownEntry()?.querySelector("[data-card-foot-follows]")).toBeNull();
+  expect(rect("[data-card-foot]").bottom).toBeCloseTo(rect("[data-card-body]").bottom, 0);
+  expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

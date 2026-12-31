@@ -478,6 +478,26 @@ A window command for a part no phone page has does nothing there, and one for a 
 `src/renderer/src/phone/phoneCommands.ts`; `docs/keyboard.md`, "On a phone's screen").
 No key cap is drawn beside a control.
 
+A card reads as in the iPhone app (`docs/ios.md`, "Cards on the phone"; `src/renderer/src/design/cards/phoneCard.ts`).
+Its body is the one scroller of the whole card, its top line, footer and replies included, so a finger that starts anywhere on the card moves the words.
+The footer holds the checks, the reply box and the buttons, in that order.
+It comes after the words while it and the top line take more than a quarter of the stage's room (`footerFollows`,
+the iPhone's `PhoneCardPane.pinShare`),
+and otherwise stays at the card's foot;
+the replies stand after a footer that follows,
+and before one that stays.
+Only heights that moving the footer does not change decide its place, and typing a reply or the keyboard it raises never moves it.
+One top line stays while the words are read:
+the kind,
+the task key,
+which shortens before the buttons do,
+and the corner's buttons;
+every other mark opens the words beside the title and scrolls away with it.
+On a phone held on its side, by the screen's own orientation, the top line scrolls away too while the footer follows.
+A reply being typed stays in view over the keyboard.
+What the top line and a footer that stays cover is said on the scroller itself (`coveredEdges`), and find, the reading keys, revision links and the reading place all measure from there.
+The desktop layout keeps its head and footer outside the scroller.
+
 A finger turns the cards (`src/renderer/src/phone/swipes.ts`): past 35% of the card's width, or on a quick flick, the next or previous card comes, as the pager's arrows do.
 A card's body is a frame, which keeps its touches from the page, so a document a paired browser loads carries a small script that says a sideways drag to the window (`src/shared/browserSwipes.ts`).
 The policy admits it by its hash, and only the first channel it sends counts, so a body's own script gains no more than turning the card it is on.
@@ -492,7 +512,7 @@ Swipe to decide,
 a text size of its own,
 and approvals the app keeps in the phone's own keychain.
 
-`tests/browser/phone-layout.test.tsx` drives the layout at 393 × 852 and across 960,
+`tests/browser/phone-layout.test.tsx` drives the layout at 393 × 852 and across 960, and a long card's room at three phone sizes,
 and `tests/e2e/browser-door-phone.spec.ts` a real paired tab.
 
 ## Pages it would open

@@ -251,8 +251,9 @@ class SettingsPagesJourney : SettingsJourney() {
         fact("The arrows reach a rule's Pause and Enter presses it") {
             keyTo(By.res("automation-rule-$morning"), KeyEvent.KEYCODE_DPAD_DOWN)
             keyTo(By.res("automation-pause-$morning"), KeyEvent.KEYCODE_DPAD_RIGHT)
-            key(KeyEvent.KEYCODE_ENTER)
-            settingsReveal(By.res("automation-resume-$morning"), "Resume after Pause", 20_000)
+            whileHeld("inf:automation:state", press = { key(KeyEvent.KEYCODE_ENTER) }) {
+                settingsReveal(By.res("automation-resume-$morning"), "Resume at the tap on Pause")
+            }
             keeps("rules.morning.state", "paused")
         }
 

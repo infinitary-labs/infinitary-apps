@@ -158,8 +158,9 @@ extension PhoneJourney {
         waitForSteadyTarget(pauseAll)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
-        app.typeKey("\n", modifierFlags: [])
-        XCTAssertTrue(app.buttons["automation-resume-\(morning)"].waitForPresence(timeout: 20), app.debugDescription)
+        try await whileHeld("inf:automation:state", press: { app.typeKey("\n", modifierFlags: []) }, shows: {
+            XCTAssertTrue(app.buttons["automation-resume-\(morning)"].waitForPresence(timeout: 10), "Pause shows at the tap\n\(app.debugDescription)")
+        })
         try await settingsKeeps("rules.morning.state", "paused")
 
         // INF-20467's plan: the page shows a pressed pause or resume while the computer still holds it, and a refused one

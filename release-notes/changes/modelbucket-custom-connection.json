@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "modelbucket-custom-connection",
+      "reason": "Internal: the first mate's model list now names custom connection models placed in a level even when they have no allowance reader. Nothing a person sees in the app changes."
+    }
+  ]
+}

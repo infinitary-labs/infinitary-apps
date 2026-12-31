@@ -606,12 +606,11 @@ export class FirstmateContext {
    */
   private modelBucketLines(): string[] {
     const available = this.options.availableModels();
-    const availableKeys = new Set(available.map((model) => `${model.provider}/${model.id}`));
     const byBucket = new Map<Slot, string[]>();
     for (const model of this.options.quotaModels()?.models ?? []) {
       const piProvider = servedProviderOf(model.provider);
       const key = servedModelKey(model);
-      if (!availableKeys.has(key)) continue;
+      if (!available.some((m) => `${m.provider}/${m.id}` === key)) continue;
       const memberSlots = this.options.slotsOf?.({ provider: piProvider, id: model.id }) ?? [];
       if (memberSlots.length === 0) continue;
       const providerName = catalogEntry(piProvider)?.name ?? piProvider;
@@ -621,7 +620,26 @@ export class FirstmateContext {
         byBucket.set(slot, rows);
       }
     }
-    const off = this.offModelsLine();
+    const view = this.options.offeredModels?.();
+    const offeredByKey = new Map<string, { label: string; providerLabel: string }>();
+    for (const row of [...(view?.models ?? []), ...(view?.byName ?? [])])
+      offeredByKey.set(`${row.provider}/${row.id}`, { label: row.label, providerLabel: row.providerLabel });
+    const quotaKeys = new Set((this.options.quotaModels()?.models ?? []).map(servedModelKey));
+    for (const model of available) {
+      const key = `${model.provider}/${model.id}`;
+      if (quotaKeys.has(key)) continue;
+      const memberSlots = this.options.slotsOf?.(model) ?? [];
+      if (memberSlots.length === 0) continue;
+      const offered = offeredByKey.get(key);
+      const label = offered?.label ?? model.id;
+      const providerName = offered?.providerLabel ?? catalogEntry(model.provider)?.name ?? model.provider;
+      for (const slot of memberSlots) {
+        const rows = byBucket.get(slot) ?? [];
+        rows.push(`  - ${key} "${label}" (${providerName})`);
+        byBucket.set(slot, rows);
+      }
+    }
+  const off = this.offModelsLine();
     if (byBucket.size === 0)
       return ["- none placed; settings > models assigns a bucket", ...(off ? [off] : [])];
     const lines: string[] = [];

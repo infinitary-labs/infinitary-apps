@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "dsh-sessions-read",
+      "reason": "What the first mate is told: it can read the DeepSeek Harness sessions already shown on the orbit (app_state's crew.dshSessions read). No screen changes; the orbit's DSH sessions were already noted."
+    }
+  ]
+}

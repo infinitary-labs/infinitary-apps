@@ -173,7 +173,26 @@ and a long one an earlier line of the area shows gives that action's name (`SAME
 `action` answers one action whole,
 every word,
 its value schema and its current value.
-`app_state` with `area: "reads"` lists the named reads with their args, and with `read` it answers one of them on demand (`APP_READS` in `src/core/pi/appReads.ts`): what Settings shows beyond the lines' current values - usage, an automation's runs and next dates, kept jobs, the update, the computers' readings, one of the person's own ambient styles or color themes whole, the keyboard keys, copies and moves, a runbook's crew part (`docs/runbooks.md`, "Reading a runbook's crew part"), a guide the first mate reads when its moment comes (`firstmate.guide`, "Guides read when their moment comes"), and the offered models in no level, which the model list only counts (`docs/model-lists.md`, "What the first mate knows of models in no level").
+`app_state` with `area: "reads"` lists the named reads with their args,
+and with `read` it answers one of them on demand (`APP_READS` in `src/core/pi/appReads.ts`):
+what Settings shows beyond the lines' current values - usage,
+an automation's runs and next dates,
+kept jobs,
+the update,
+the computers' readings,
+one of the person's own ambient styles or color themes whole,
+the keyboard keys,
+copies and moves,
+a runbook's crew part (`docs/runbooks.md`,
+"Reading a runbook's crew part"),
+a guide the first mate reads when its moment comes (`firstmate.guide`,
+"Guides read when their moment comes"),
+the DeepSeek Harness sessions open on this computer (`crew.dshSessions`,
+the same list the orbit paints,
+`docs/dsh-client.md`),
+and the offered models in no level,
+which the model list only counts (`docs/model-lists.md`,
+"What the first mate knows of models in no level").
 A read the window's read catalog names runs through that entry's own request,
 and through its own args except where the first mate's read takes others,
 as `computers.resources` takes one `computer`;

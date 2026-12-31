@@ -54,6 +54,8 @@ on the providers its own profile serves.
   then only what was appended).
   Subagent sessions fold into their parent and are not listed.
 - The read is `inf:dsh:sessions` (`crew.dshSessions`, polled every 5 s, `src/shared/reads.ts`).
+  The first mate reads the same list through `app_state`'s `crew.dshSessions` read (`APP_READS`,
+  `src/core/pi/appReads.ts`), so it can answer which DSH sessions are open.
   The home orbit seats each open session as a crewmate of its own (`dsh:<session id>`):
   working while its turn runs,
   idle otherwise,

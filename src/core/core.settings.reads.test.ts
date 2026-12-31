@@ -1,9 +1,11 @@
-import { mkdirSync, rmSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { zstdCompressSync } from "node:zlib";
 import { ACTION_NAMES, ACTIONS } from "@shared/actions";
 import { SCHEDULE_DETAILS } from "@shared/automation";
 import { type KeymapSnapshot, keymapSnapshot } from "@shared/keymap";
 import { PANEL_SETTING_NAMES } from "@shared/panelSettingNames";
+import koffi from "koffi";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
@@ -425,4 +427,58 @@ describe("what the first mate and panels read of Settings, driven through the co
       await movable.dispose();
     }
   }, 60_000);
+
+  // The DeepSeek Harness sessions open on this computer, which the orbit paints:
+  // the first mate reads the same list the window's read asks for.
+  it("answers the first mate's DSH sessions read with the sessions open on this computer", async () => {
+    const home = scratchDir("infinitary-core-dsh-");
+    const dir = join(home, "sessions", "--home-someone-code--", "aaa");
+    mkdirSync(dir, { recursive: true });
+    const lock = join(dir, "session.lock");
+    writeFileSync(lock, "");
+    writeFileSync(
+      join(dir, "session.v4.jsonl.zstd"),
+      zstdCompressSync(
+        Buffer.from(
+          `${JSON.stringify({
+            type: "session",
+            version: 4,
+            id: "session-aaa",
+            createdAt: 1_700_000_000_000,
+            cwd: "/home/someone/code",
+          })}\n${JSON.stringify({
+            type: "session/title",
+            seq: 2,
+            time: 1_700_000_000_500,
+            data: { title: "Wireless ADB connection to tablet" },
+          })}\n`,
+        ),
+      ),
+    );
+    const held = openSync(lock, "r+");
+    const libc = koffi.load(process.platform === "darwin" ? "/usr/lib/libSystem.B.dylib" : "libc.so.6");
+    const flock = libc.func("int flock(int fd, int operation)") as (fd: number, op: number) => number;
+    if (flock(held, 2 | 4) !== 0) throw new Error("could not take the session lock");
+    const previous = process.env.DSH_HOME;
+    process.env.DSH_HOME = home;
+    try {
+      const state = createAppTools({
+        dispatch: core.dispatch,
+        actor: () => ({ kind: "firstmate", wake: "captain" }),
+      }).find((tool) => tool.name === "app_state");
+      if (!state) throw new Error("Missing app_state");
+      const listed = (await state.run({ area: "reads" })).text;
+      expect(listed).toMatch(/^- crew\.dshSessions: /m);
+      const read = JSON.parse((await state.run({ read: "crew.dshSessions" })).text);
+      expect(read.read).toBe("crew.dshSessions");
+      expect(read.value).toEqual(await core.dispatch("inf:dsh:sessions", []));
+      expect(read.value.map((session: { id: string }) => session.id)).toEqual(["session-aaa"]);
+      expect(read.value[0]).toMatchObject({ title: "Wireless ADB connection to tablet" });
+    } finally {
+      if (previous === undefined) delete process.env.DSH_HOME;
+      else process.env.DSH_HOME = previous;
+      flock(held, 8);
+      closeSync(held);
+    }
+  });
 });

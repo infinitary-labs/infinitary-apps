@@ -278,6 +278,7 @@ export const APP_READS = {
       ),
   },
   "update.status": fromCatalog("update.status"),
+  "crew.dshSessions": fromCatalog("crew.dshSessions"),
   "computers.resources": {
     // i18n-exempt: served to the first mate, a model, never shown
     about: `${readCatalog["computers.resources"].description} One line for each computer and each task on it; computer, a name or id, answers that one whole.`,

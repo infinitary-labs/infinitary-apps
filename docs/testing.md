@@ -736,7 +736,6 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `cleanupsSettled` in `src/core/workspace/git.ts` for the git cleanup the app leaves running after a fetch, a local merge or a personal workspace turn's commit,
   whose warning after the file's end fails the run).
   The placed integration fixture and the Ubuntu update browser trace share `stopPlacedWorld`, which stops the world before waiting for both, even if a stop failed.
-  A case on `setup`'s real workspace (`tests/helpers/crewHarness.ts`) waits for its cleanups as it ends.
   A computer that runs work in the placed tests stops only once it has answered the orders it was still answering, as its own process would end with them (`world` in `tests/helpers/placedWorld.ts`): a keep still running there wrote its answer into the computer's folder after the file had removed it.
   The leaked 300k-entry temp dir of 2026-09 made every mkdtemp cost seconds.
 - The command process a test forks: `bundleAxiProcess()` (`tests/helpers/axiProcessBundle.ts`) builds `src/core/axi/axiProcess.ts` with Vite.

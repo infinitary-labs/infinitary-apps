@@ -2448,6 +2448,14 @@ Its rows and words come from the same script as the pages above (`phoneCommunity
 - **Added** lists what the person added, with Update, Turn back on for one that was stopped, and Remove, which asks first.
 - **Mine** lists what the person made and how it is shared (`docs/listing-share.md`, "Mine"), with Share, Share new version and Take back.
   Each starts the same task as on the computer, whose card asks before anything is public.
+  A shared item says which copy is ahead,
+  opens What changed in the same words and offers Bring it in,
+  Bring together,
+  Keep to myself and Unlink as the desktop row does,
+  and a listing no item matches asks which item it belongs to (`docs/listing-share.md`,
+  "Linked copies").
+  One module words both (`copyWords.ts`), and the phone reads nothing from GitHub: the computer answers what it last read there, then reads again.
+  A task named under What changed opens its record, closing Settings, and a commit opens in the phone's browser.
   The side is read again as the board's work changes while it shows.
 
 A press that raises a card closes Settings on that card on Home, unless the person left the page first.
@@ -2468,6 +2476,9 @@ A picture is asked for as its tile comes into view, in the phone's theme alone, 
 A late answer never covers a newer one or an item opened since.
 
 A computer without `community-find` in its welcome is never asked for Find, nor one without `community-tabs` for Added and Mine; each side then says to update that computer in place of its rows.
+Without `linked-copies` Mine asks for the older reading and shows its rows alone,
+without `bring-shared-changes` neither bringing button shows,
+and without `new-version-keeps-github` Share new version waits where both copies changed.
 Without `community-item-pages` an item's page keeps what its row said and says to update that computer in place of what is in it, and without `listed-pictures` every panel shows its name.
 Out of reach the rows last read stay under a line that says why nothing can be changed,
 and a phone the computer lets only read shows them with every press off;

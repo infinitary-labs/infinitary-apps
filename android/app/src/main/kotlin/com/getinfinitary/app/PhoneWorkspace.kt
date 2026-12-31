@@ -883,6 +883,11 @@ fun PhoneWorkspace(
                     openCardOnHome(id, session, focus, scope)
                 }
             },
+            openTask = { id ->
+                sheet = PhoneSheet.None
+                settingsAt = null
+                tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id; sceneRecord = null
+            },
             onClose = { sheet = PhoneSheet.None; settingsAt = null },
         )
         PhoneSheet.Computer -> ComputerSheet(home, session, frosted, onClose = { sheet = PhoneSheet.None })

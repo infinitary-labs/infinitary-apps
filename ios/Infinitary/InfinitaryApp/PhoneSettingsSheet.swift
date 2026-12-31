@@ -167,7 +167,8 @@ struct PhoneSettingsSheet: View {
         if let section {
             if section == .community {
                 if let community = settings?.community, let page = community.page {
-                    PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() }, back: back)
+                    PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() },
+                                       openTask: { id in session.raisedTaskID = id; dismiss() }, back: back)
                 }
             } else if section.live == nil {
                 page { own(section) }

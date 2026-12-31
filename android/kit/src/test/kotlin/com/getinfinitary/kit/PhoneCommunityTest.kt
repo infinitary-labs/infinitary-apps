@@ -10,6 +10,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -31,12 +34,14 @@ class PhoneCommunityTest {
         )),
         PhoneRequest.`star`.raw to StandInComputer.json(mapOf("starred" to false)),
         PhoneRequest.`runbooks`.raw to none, PhoneRequest.`addedPanels`.raw to none, PhoneRequest.`listingsMine`.raw to none,
+        PhoneRequest.`listingsCopies`.raw to StandInComputer.json(mapOf("items" to emptyList<String>(), "unmatched" to emptyList<String>())),
     )
     private val pressed = mapOf(
         PhoneRequest.`listingAdd`.raw to StandInComputer.json(mapOf("state" to "asking", "cardId" to "card-add")),
         PhoneRequest.`addedUpdate`.raw to StandInComputer.json(mapOf("went" to "asking", "card" to "card-update")),
         PhoneRequest.`addedTurnOn`.raw to none, PhoneRequest.`runbookRemove`.raw to none, PhoneRequest.`addedPanelRemove`.raw to none,
         PhoneRequest.`share`.raw to StandInComputer.json(mapOf("started" to true, "taskId" to "task-1", "title" to "Share", "already" to false)),
+        PhoneRequest.`listingsLink`.raw to StandInComputer.json(mapOf("done" to true)),
     )
 
     private val ofItems = mapOf(
@@ -119,8 +124,19 @@ class PhoneCommunityTest {
             val sent = computer.invokes.filter { it["channel"].text.let { channel -> channel in pressed || channel in ofItems } }
             return sent.drop(counted).also { counted = sent.size }.map { frame ->
                 val named = (frame["args"] as JsonArray).first()
-                val words = named.text?.let(::listOf) ?: listOfNotNull(named["kind"].text, named["id"].text, named["ask"].text)
+                val words = named.text?.let(::listOf) ?: listOfNotNull(
+                    named["act"].text, named["listing"].text, named["kind"].text, named["id"].text, named["ask"].text,
+                )
                 "${frame["channel"].text} ${words.joinToString(" ")}"
+            }
+        }
+
+        /** How Mine was asked for in all: `mine`, or `copies` and whether GitHub was to be read. */
+        fun mineAsks() = computer.invokes.mapNotNull { frame ->
+            when (frame["channel"].text) {
+                PhoneRequest.`listingsMine`.raw -> "mine"
+                PhoneRequest.`listingsCopies`.raw -> "copies ${(frame["args"] as JsonArray).first().flag}"
+                else -> null
             }
         }
     }
@@ -151,6 +167,132 @@ class PhoneCommunityTest {
                 if (sent != (if (goes) listOf(pressed.sends) else emptyList<String>())) wrong += "$one, $pressed sent $sent"
                 if (card != pressed.card.takeIf { goes }) wrong += "$one, $pressed answered $card"
             }
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    private data class CopyCase(
+        val access: String, val inReach: Boolean, val keeps: Boolean, val links: Boolean, val brings: Boolean, val opened: Boolean,
+    )
+
+    private fun linked(kind: String, vararg change: Pair<String, JsonElement?>) =
+        PhoneCommunityPage.Press(kind, "item", "panel", "", "", change = JsonObject(change.associate { (key, value) -> key to (value ?: JsonNull) }))
+
+    /** The presses only a computer that knows shared copies takes, and what each sends. */
+    private val copyPresses = listOf(
+        PhoneCommunityPage.Press("bring", "item", "runbook", "", "") to "${PhoneRequest.`share`.raw} runbook item bring",
+        linked("keep", "act" to JsonPrimitive("keep"), "item" to StandInComputer.json(mapOf("kind" to "panel", "id" to "item")), "seen" to JsonPrimitive("seen")) to
+            "${PhoneRequest.`listingsLink`.raw} keep",
+        linked("match", "act" to JsonPrimitive("match"), "listing" to JsonPrimitive("listed"), "item" to JsonPrimitive("item")) to
+            "${PhoneRequest.`listingsLink`.raw} match listed",
+        linked("unlink", "act" to JsonPrimitive("match"), "listing" to JsonPrimitive("listed"), "item" to null) to
+            "${PhoneRequest.`listingsLink`.raw} match listed",
+    )
+
+    /**
+     * INF-21958's approved plan: "The first mate's computer answers everything; the phone reads nothing from GitHub itself",
+     * and "With an older first mate's computer, Mine reads as it does now".
+     *
+     * Formal verification, bounded check: each access the computer gives × in reach or out of reach × one that has Mine or is
+     * too old for it × one that says how copies stand or is too old to × one that brings GitHub's changes or is too old to ×
+     * Mine read before or not × each of the 4 presses, 256 cases, on the real session. The rule: a phone asks how copies
+     * stand, keeps a change, links a listing or brings a change only of a computer that lists it, in reach, and presses only
+     * with full access; of any other that has Mine it asks for the items alone.
+     */
+    @Test fun whatNeedsASharedCopyGoesOnlyToAComputerThatKnowsOne() {
+        val cases = listOf("full", "read").flatMap { access ->
+            both.flatMap { inReach -> both.flatMap { keeps -> both.flatMap { links -> both.flatMap { brings -> both.map { CopyCase(access, inReach, keeps, links, brings, it) } } } } }
+        }
+        assertEquals(256, cases.size * copyPresses.size)
+        val wrong = mutableListOf<String>()
+        for (one in cases) runTest {
+            val h = Harness(this)
+            h.reach(one.access, listOfNotNull(
+                PhoneContract.communityFind, PhoneContract.communityTabs.takeIf { one.keeps },
+                PhoneContract.linkedCopies.takeIf { one.links }, PhoneContract.bringShared.takeIf { one.brings },
+            ))
+            if (one.opened) h.answering { h.community.choose(PhoneCommunity.Side.Mine); h.community.choose(PhoneCommunity.Side.Find) }
+            val before = h.mineAsks().size
+            if (!one.inReach) h.lose()
+            h.answering { h.community.choose(PhoneCommunity.Side.Mine) }
+            val asks = if (!one.inReach || !one.keeps) emptyList() else if (one.links) listOf("copies false", "copies true") else listOf("mine")
+            if (h.mineAsks().drop(before) != asks) wrong += "$one opened Mine with ${h.mineAsks().drop(before)}"
+            for ((press, sends) in copyPresses) {
+                h.answering { h.community.press(press, "row") }
+                val goes = one.access == "full" && one.inReach && one.keeps && if (press.kind == "bring") one.brings else one.links
+                val sent = h.taken()
+                if (sent != (if (goes) listOf(sends) else emptyList<String>())) wrong += "$one, ${press.kind} sent $sent"
+            }
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    private enum class MineStep { Open, Read, Change, AnswerOldest, AnswerNewest }
+
+    /** Holds each ask for Mine until it is answered with the item's version as it stood when it was asked. */
+    private class HeldCopies : CommunityHome {
+        val held = mutableListOf<Pair<Int, CompletableDeferred<JsonElement>>>()
+        var version = 1
+        var newest = 0
+        override val canChange = true
+        override val name = "Test Mac mini"
+        override val linksCopies = true
+        override val bringsShared = true
+        override val versionKeepsGitHub = true
+        override fun reach(side: PhoneCommunity.Side) = if (side == PhoneCommunity.Side.Mine) PhoneCommunity.Reach.Ready else PhoneCommunity.Reach.Older
+        override val itemsReach = PhoneCommunity.Reach.Ready
+        override val picturesReach = PhoneCommunity.Reach.Ready
+        override val linksCopies = false
+        override val bringsShared = false
+        override val versionKeepsGitHub = false
+        override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean): JsonElement {
+            assertEquals(PhoneRequest.`listingsCopies`, channel)
+            newest = version
+            return CompletableDeferred<JsonElement>().also { held += version to it }.await()
+        }
+        fun answer(index: Int) {
+            val (version, asked) = held.removeAt(index)
+            asked.complete(StandInComputer.json(mapOf("items" to listOf(mapOf("kind" to "panel", "id" to "tides", "version" to "$version")), "unmatched" to emptyList<String>())))
+        }
+    }
+
+    /**
+     * Opening Mine draws what the computer last knew, then what it read on GitHub since.
+     *
+     * Formal verification, bounded check: every order of five steps among opening Mine, reading it again, something changing,
+     * and the computer answering the oldest or the newest ask it holds, 3,125 orders, each then answered to its end. The rule:
+     * Mine never goes back to an older answer, and ends on what the newest ask was answered.
+     */
+    @Test fun anAnswerFromBeforeNeverCoversANewerOneInMine() = runTest {
+        val steps = MineStep.entries
+        val wrong = mutableListOf<String>()
+        for (number in 0 until 3_125) {
+            val order = listOf(number / 625, number / 125 % 5, number / 25 % 5, number / 5 % 5, number % 5).map { steps[it] }
+            val home = HeldCopies()
+            // The page's summary stands in for its rows: the version it was handed.
+            val community = PhoneCommunity(home, script = { _, input ->
+                val shown = PhoneJson.format.parseToJsonElement(input)["mine"].list.firstOrNull()["version"].text ?: "0"
+                """{"summary":"$shown","sections":[]}"""
+            })
+            var shown = 0
+            fun settle(step: String) {
+                runCurrent()
+                val now = community.page.value?.summary?.toInt() ?: 0
+                if (now < shown) wrong += "$step in $order went from $shown back to $now"
+                shown = now
+            }
+            for (step in order) {
+                when (step) {
+                    MineStep.Open -> backgroundScope.launch { community.choose(PhoneCommunity.Side.Find); community.choose(PhoneCommunity.Side.Mine) }
+                    MineStep.Read -> backgroundScope.launch { community.read(fresh = false) }
+                    MineStep.Change -> home.version++
+                    MineStep.AnswerOldest -> if (home.held.isNotEmpty()) home.answer(0)
+                    MineStep.AnswerNewest -> if (home.held.isNotEmpty()) home.answer(home.held.lastIndex)
+                }
+                settle("$step")
+            }
+            while (home.held.isNotEmpty()) { home.answer(0); settle("the end") }
+            if (shown != home.newest) wrong += "$order ended on $shown, not ${home.newest}"
         }
         assertEquals(emptyList<String>(), wrong)
     }
@@ -199,6 +341,9 @@ class PhoneCommunityTest {
         override fun reach(side: PhoneCommunity.Side) = PhoneCommunity.Reach.Ready
         override val itemsReach = PhoneCommunity.Reach.Ready
         override val picturesReach = PhoneCommunity.Reach.Ready
+        override val linksCopies = false
+        override val bringsShared = false
+        override val versionKeepsGitHub = false
         override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean): JsonElement {
             if (channel == PhoneRequest.`listingsMine`) return StandInComputer.json(listOf(mine))
             assertEquals(PhoneRequest.`listingLook`, channel)
@@ -240,6 +385,9 @@ class PhoneCommunityTest {
         override fun reach(side: PhoneCommunity.Side) = PhoneCommunity.Reach.Ready
         override val itemsReach = PhoneCommunity.Reach.Ready
         override val picturesReach = PhoneCommunity.Reach.Ready
+        override val linksCopies = false
+        override val bringsShared = false
+        override val versionKeepsGitHub = false
         override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean): JsonElement {
             assertEquals(PhoneRequest.`listingLook`, channel)
             return CompletableDeferred<JsonElement>().also { held += Triple(++asked, args.first().text.orEmpty(), it) }.await()

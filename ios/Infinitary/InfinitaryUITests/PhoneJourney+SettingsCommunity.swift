@@ -8,7 +8,8 @@ extension PhoneJourney {
     /// adds Added and Mine on both apps: what was added, with Remove, and what the person made, with Share.
     /// Data: this part's computer reads a public list of 41 runbooks and panels from its own loopback address, one of
     /// them added at an older version, and the person made five runbooks, one in each standing the list gives a made
-    /// item (tests/helpers/phoneSettings.ts).
+    /// item (tests/helpers/phoneSettings.ts), and shared a panel and three runbooks whose two copies stand each way they
+    /// can, over a stand-in GitHub on this Mac (tests/helpers/phoneCopies.ts).
     /// Completion: each side shows what the computer holds, and each change asked here is the computer's own afterwards
     /// (`settings-state`).
     /// Resources: this part's own simulator and test home; no account, sign-in or signing material.
@@ -164,5 +165,61 @@ extension PhoneJourney {
         XCTAssertTrue(share.waitForAbsence(timeout: 10), app.debugDescription)
         try await settingsKeeps("shared.sharing.weekly-budget", "share")
         picture("settings-community-mine-sharing")
+        try await settingsCommunityCopies()
+    }
+
+    /// INF-21958's approved plan: Mine says which copy is ahead with the computer's lines and buttons, and each line opens
+    /// what changed in the words of the tasks and commits, never what is in a file.
+    private func settingsCommunityCopies() async throws {
+        let inside = "Only the file says this"
+        func item(_ id: String) -> XCUIElement { settingsPart("community-item-mine-\(id)") }
+        func press(_ id: String) {
+            let button = app.buttons[id]
+            settingsScroll(to: button)
+            waitForSteadyTarget(button)
+            tapOnPhone(button, repeatDiscarded: false)
+        }
+        let both = "runbook-reading-log", theirs = "runbook-packing-list", yours = "panel-tide-table"
+        settingsShows(item(both), "Both copies have changed since.")
+        press("community-changed-mine-\(both)")
+        let told = settingsPart("community-told-mine-\(both)")
+        for words in ["Your copy", "The reading log keeps the page each book was left at.", "The shared copy", "Sort the finished books by month"] {
+            settingsShows(told, words)
+        }
+        XCTAssertTrue(settingsPart("community-commit-theirs-0-mine-\(both)").exists, "The commit opens on GitHub\n\(app.debugDescription)")
+        try await appearances("settings-community-copies", showing: told)
+        press("community-changed-mine-\(both)")
+        XCTAssertTrue(told.waitForAbsence(timeout: 10), app.debugDescription)
+
+        settingsShows(item(theirs), "The shared copy has a change yours does not.")
+        XCTAssertFalse(app.buttons["community-share-mine-\(theirs)"].exists, "A new version would undo what GitHub holds")
+        press("community-changed-mine-\(theirs)")
+        settingsShows(settingsPart("community-told-mine-\(theirs)"), "Add a line for travel adapters")
+        XCTAssertFalse(app.debugDescription.contains(inside), "A file's own words show")
+        let bring = app.buttons["community-bring-mine-\(theirs)"]
+        press("community-bring-mine-\(theirs)")
+        XCTAssertTrue(bring.waitForAbsence(timeout: 20), app.debugDescription)
+        try await settingsKeeps("shared.bringing.packing-list", "true")
+        picture("settings-community-copies-bringing")
+
+        // Which item the listing is: a choice stands on its button and can be made again.
+        press("community-pick-unmatched-runbook-budget-tracker")
+        let none = app.buttons["None of these"].firstMatch
+        XCTAssertTrue(none.waitForPresence(timeout: 10), app.debugDescription)
+        picture("settings-community-copies-pick")
+        tapOnPhone(none, repeatDiscarded: false)
+        settingsShows(settingsPart("community-item-unmatched-runbook-budget-tracker"), "None of your runbooks")
+        try await settingsKeeps("shared.links.budget-tracker", "none")
+
+        settingsShows(item(yours), "Yours has changed since.")
+        press("community-changed-mine-\(yours)")
+        settingsShows(settingsPart("community-told-mine-\(yours)"), "The tide table shows the next low water first.")
+        try await appearances("settings-community-copies-panel", showing: settingsPart("community-told-mine-\(yours)"))
+        XCTAssertFalse(app.debugDescription.contains(inside), "A file's own words show")
+        // The task that made the change opens in place of Settings.
+        press("community-task-yours-0-mine-\(yours)")
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(settingsPart("task-record-title").waitForPresence(timeout: 20), app.debugDescription)
+        picture("settings-community-copies-task")
     }
 }

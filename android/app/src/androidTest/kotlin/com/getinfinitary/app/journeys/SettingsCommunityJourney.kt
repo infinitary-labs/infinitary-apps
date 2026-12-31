@@ -13,7 +13,8 @@ import org.junit.runner.RunWith
  *
  * Data: the test home reads a public list of 41 runbooks and panels from its own loopback address, one of them added at an
  * older version, and the person made five runbooks, one in each standing the list gives a made item
- * (`tests/helpers/phoneSettings.ts`).
+ * (`tests/helpers/phoneSettings.ts`), and shared a panel and three runbooks whose two copies stand each way they can, over
+ * a stand-in GitHub on the Mac (`tests/helpers/phoneCopies.ts`).
  * Completion: each side shows what the computer holds, and each change made here is the computer's own afterwards
  * (`settings-state`). Resources: this part's own emulator and test home; no account, sign-in or signing material.
  */
@@ -156,5 +157,62 @@ class SettingsCommunityJourney : SettingsJourney() {
         requireThat(waitForGone(share, 10_000), "Share stayed once its task was started")
         keeps("shared.sharing.weekly-budget", "share")
         still("settings-community-mine-sharing")
+        copies()
     }
+
+    /**
+     * INF-21958's approved plan: Mine says which copy is ahead with the computer's lines and buttons, and each line opens
+     * what changed in the words of the tasks and commits, never what is in a file.
+     */
+    private fun copies() {
+        val both = "mine-runbook-reading-log"
+        val theirs = "mine-runbook-packing-list"
+        val yours = "mine-panel-tide-table"
+        val told = By.res("community-told-$both")
+        pressWhenOn(By.res("community-changed-$both"))
+        fact("Both copies' changes open in the words of the turn and the commit that made them") {
+            requireWordsIn(By.res("community-item-$both"), "Both copies have changed since.", whole = false)
+            settingsReveal(By.res("community-commit-theirs-0-$both"), "the commit's way to GitHub")
+            for (words in listOf("Your copy", "The reading log keeps the page each book was left at.", "The shared copy", "Sort the finished books by month")) {
+                settingsReveal(By.text(words), words)
+            }
+            requireNoFileWords()
+        }
+        appearances("settings-community-copies", told, "what changed in both copies")
+        pressWhenOn(By.res("community-changed-$both"))
+        requireThat(waitForGone(told, 10_000), "What changed stayed open")
+
+        val bring = By.res("community-bring-$theirs")
+        settingsReveal(bring, "Bring it in")
+        fact("A change only GitHub holds can be brought in and not shared over") {
+            requireWordsIn(By.res("community-item-$theirs"), "The shared copy has a change yours does not.", whole = false)
+            requireThat(!exists(By.res("community-share-$theirs")), "A new version would undo what GitHub holds")
+        }
+        pressWhenOn(bring)
+        requireThat(waitForGone(bring, 20_000), "Bring it in stayed once its task was started")
+        keeps("shared.bringing.packing-list", "true")
+        still("settings-community-copies-bringing")
+
+        pressWhenOn(By.res("community-pick-unmatched-runbook-budget-tracker"))
+        requireVisible(By.res("community-pick-none"), "None of these", 10_000)
+        still("settings-community-copies-pick")
+        requireVisible(By.res("community-pick-none"), "None of these", 10_000).tapWhenStill()
+        requireWordsIn(By.res("community-item-unmatched-runbook-budget-tracker"), "None of your runbooks", whole = false)
+        keeps("shared.links.budget-tracker", "none")
+
+        pressWhenOn(By.res("community-changed-$yours"))
+        fact("The panel's change opens in the words of its task") {
+            settingsReveal(By.text("The tide table shows the next low water first."), "the task's words")
+            requireWordsIn(By.res("community-item-$yours"), "Yours has changed since.", whole = false)
+            requireNoFileWords()
+        }
+        appearances("settings-community-copies-panel", By.res("community-told-$yours"), "what changed in the panel")
+        pressWhenOn(By.res("community-task-yours-0-$yours"))
+        requireThat(waitForGone(By.res("settings-sheet"), 20_000), "Settings stayed over the task")
+        requireVisible(By.res("task-record"), "the task's record", 20_000)
+        still("settings-community-copies-task")
+    }
+
+    private fun requireNoFileWords() =
+        requireThat(!exists(By.textContains("Only the file says this")), "A file's own words show")
 }

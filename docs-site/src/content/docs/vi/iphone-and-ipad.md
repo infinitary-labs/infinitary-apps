@@ -201,6 +201,8 @@ Cài đặt của điện thoại có hai phía, chọn ở trên cùng.
 **Thuyền phó** chứa cài đặt của máy tính bạn: hàng của máy, rồi **Dự án**, **Trí tuệ**, **Quy trình**, **Sử dụng**, **Tự động hóa**, **Tích hợp** và **Cộng đồng**, bằng chính ngôn từ của máy tính.
 Trang của máy tính bạn còn cho biết điện thoại này làm được gì ở đó, hiển thị Infinitary trên máy tính đó và chứa **Tailscale trong ứng dụng này**.
 **Cộng đồng** có ba mặt: **Tìm** tìm các quy trình và bảng mọi người chia sẻ, **Đã thêm** cập nhật hoặc gỡ những gì bạn đã thêm, và **Của tôi** chia sẻ những gì bạn làm ra hoặc rút lại.
+Trong **Của tôi**, một mục đã chia sẻ cho biết bản nào đã thay đổi kể từ lần chia sẻ gần nhất: bản của bạn, bản trên GitHub hoặc cả hai.
+**Có gì thay đổi** kể lại bằng lời, còn **Đưa vào** hoặc **Gộp hai bản** giao việc cho một thuyền viên, người sẽ hỏi bạn trên một thẻ trước khi bản của bạn thay đổi.
 Trong **Tìm**, nhấn một mục để mở trang của nó, có những gì bên trong, hình của bảng, các phiên bản và **Báo cáo**.
 Thêm, chia sẻ và rút lại đều hỏi bạn trước trên một thẻ, cùng một thẻ như trên máy tính của bạn.
 **Điện thoại này** (**iPad này** trên iPad) chứa cài đặt của chính thiết bị: **Thông báo**, **Giao diện**, **Quyền duyệt Bí mật** và **Giới thiệu**, kèm phiên bản của ứng dụng và chính sách quyền riêng tư của chúng tôi.

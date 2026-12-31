@@ -30,6 +30,8 @@ import Observation
     public var showCardID: String?
     /// A card this phone just had the computer raise, for Home to show once it reaches the stack.
     public var raisedCardID: String?
+    /// A task Settings named and was put away for, whose record the workspace opens.
+    public var raisedTaskID: String?
     @ObservationIgnored private var threadRevisions: [String: Int] = [:]
     public private(set) var board: PhoneBoard? {
         // The board's first read, or a project losing its pill, can move the focus the conversation reads for, which
@@ -215,6 +217,11 @@ import Observation
     /// (`listed-pictures`); Community asks an older one for neither.
     public private(set) var homeShowsItems = false
     public private(set) var homeDrawsPictures = false
+    /// Whether the computer says how the person's items stand beside their shared copies (`linked-copies`), brings what
+    /// changed on GitHub into theirs (`bring-shared-changes`), and keeps it in a new version (`new-version-keeps-github`).
+    public private(set) var homeLinksCopies = false
+    public private(set) var homeBringsShared = false
+    public private(set) var homeVersionKeepsGitHub = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
     /// Worked out when the cards change (`settleHome`), not at each reading: one redraw of Home reads it many times.
@@ -666,7 +673,7 @@ import Observation
         held = nil; boardAwaitsRead = false; _ = moving.drain()
         asks.clear(); call.heardNow(nil)
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmate = PhoneFirstmateWords(); firstmateFolding = false
-        syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; threadRevisions = [:]; seenCards = []
+        syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; raisedTaskID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
         ledger.clear(); owedSightings = []; restorers = [:]; unanswered = [:]; changeNotice = nil; takenBack = [:]; refold()
         notified = [:]; awaited = []; primed = false; workRevision += 1
@@ -1311,6 +1318,9 @@ import Observation
             homeKeepsOwn = homeChanges.contains(PhoneContract.communityTabs)
             homeShowsItems = homeChanges.contains(PhoneContract.communityItemPages)
             homeDrawsPictures = homeChanges.contains(PhoneContract.listedPictures)
+            homeLinksCopies = homeChanges.contains(PhoneContract.linkedCopies)
+            homeBringsShared = homeChanges.contains(PhoneContract.bringShared)
+            homeVersionKeepsGitHub = homeChanges.contains(PhoneContract.versionKeepsGitHub)
             if !homeGroupsCrew { crewGrouping = nil }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)

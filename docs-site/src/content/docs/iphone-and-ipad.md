@@ -201,6 +201,8 @@ The phone's Settings has two sides, chosen at its top.
 **First mate** holds your computer's settings: its row, then **Projects**, **Intelligence**, **Runbooks**, **Usage**, **Automation**, **Integrations** and **Community**, in your computer's own words.
 Your computer's page also says what this phone can do there, shows Infinitary on that computer and holds **Tailscale in this app**.
 **Community** has three sides: **Find** searches the runbooks and panels people share, **Added** updates or removes the ones you added, and **Mine** shares what you made or takes it back.
+In **Mine**, a shared item says which copy changed since you last shared it: yours, the one on GitHub, or both.
+**What changed** tells it in words, and **Bring it in** or **Bring together** starts a crewmate that asks you on a card before your copy changes.
 Under **Find**, press an item to open its page, with what is in it, a panel's picture, its versions and **Report**.
 Adding, sharing and taking back each ask you on a card first, the same card as on your computer.
 **This phone** (**This iPad** on an iPad) holds the device's own: **Notifications**, **Appearance**, **Secrets approvals** and **About**, with the app's version and our privacy policy.

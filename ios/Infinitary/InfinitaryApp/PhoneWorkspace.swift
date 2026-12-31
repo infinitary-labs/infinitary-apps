@@ -786,6 +786,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             session.raisedCardID = nil
             messageContext.restoring = id
         }
+        .onChange(of: session.raisedTaskID) { _, id in
+            guard let id else { return }
+            session.raisedTaskID = nil
+            messageContext.pointTask = .init(id: id, record: true)
+        }
         .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
         .onChange(of: messageContext.homeCleared) { _, _ in closeSheets() }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.

@@ -348,6 +348,13 @@ class PhoneSession(
     /** Whether the computer answers a shared item's own page, and a shared panel's picture; Community asks an older one for neither. */
     var homeShowsItems = false; private set
     var homeDrawsPictures = false; private set
+    /**
+     * Whether the computer says how the person's items stand beside their shared copies (`linked-copies`), brings what
+     * changed on GitHub into theirs (`bring-shared-changes`), and keeps it in a new version (`new-version-keeps-github`).
+     */
+    var homeLinksCopies = false; private set
+    var homeBringsShared = false; private set
+    var homeVersionKeepsGitHub = false; private set
 
     /**
      * A sign-in page the computer would open for its view, heard live, and a sign-in there that stopped waiting, heard
@@ -996,6 +1003,9 @@ class PhoneSession(
         homeKeepsOwn = PhoneContract.communityTabs in changes
         homeShowsItems = PhoneContract.communityItemPages in changes
         homeDrawsPictures = PhoneContract.listedPictures in changes
+        homeLinksCopies = PhoneContract.linkedCopies in changes
+        homeBringsShared = PhoneContract.bringShared in changes
+        homeVersionKeepsGitHub = PhoneContract.versionKeepsGitHub in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         homeForgetsClient = PhoneGoogleWords.forgetClient in changes

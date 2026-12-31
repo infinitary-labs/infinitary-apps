@@ -200,6 +200,8 @@ Les Réglages du téléphone ont deux côtés, à choisir en haut.
 **Second** contient les réglages de votre ordinateur : sa ligne, puis **Projets**, **Intelligence**, **Procédures**, **Utilisation**, **Automatisation**, **Intégrations** et **Communauté**, avec les mots de votre ordinateur.
 La page de votre ordinateur dit aussi ce que ce téléphone peut y faire, affiche Infinitary sur cet ordinateur et contient **Tailscale dans cette app**.
 **Communauté** a trois volets : **Rechercher** trouve les procédures et panneaux que les gens partagent, **Ajoutés** met à jour ou retire ceux que vous avez ajoutés, et **De moi** partage ce que vous avez créé ou le retire.
+Sous **De moi**, un élément partagé dit quelle copie a changé depuis votre dernier partage : la vôtre, celle sur GitHub ou les deux.
+**Ce qui a changé** le raconte avec des mots, et **Intégrer** ou **Réunir les deux** lance un équipier qui vous demande votre accord sur une carte avant que votre copie change.
 Sous **Rechercher**, touchez un élément pour ouvrir sa page : ce qu’il contient, l’image d’un panneau, ses versions et **Signaler**.
 Ajouter, partager et retirer du partage vous demandent d’abord votre accord sur une carte, la même que sur votre ordinateur.
 **Ce téléphone** (**Cet iPad** sur un iPad) contient ceux de l’appareil lui-même : **Notifications**, **Apparence**, **Approbations des secrets** et **À propos**, avec la version de l’app et notre politique de confidentialité.

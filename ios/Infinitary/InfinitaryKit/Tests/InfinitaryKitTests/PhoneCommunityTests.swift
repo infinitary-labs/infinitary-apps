@@ -20,10 +20,14 @@ import Testing
         private let holdsLooks: Bool
         private let look: [String: String]
         private var mine: [[String: String]] = []
+        private var mineAsks: [String] = []
+        private var heldCopies: [(frame: Int, mine: [[String: String]])] = []
+        private let holdsCopies: Bool
 
-        init(access: String = "full", answers: [String], silent: Bool = false, holdsLooks: Bool = false,
+        init(access: String = "full", answers: [String], silent: Bool = false, holdsLooks: Bool = false, holdsCopies: Bool = false,
              look: [String: String] = ["state": "refused", "why": "withdrawn"]) {
             self.holdsLooks = holdsLooks
+            self.holdsCopies = holdsCopies
             self.look = look
             self.access = access; self.answers = answers; self.silent = silent
             socket = home.connect()
@@ -34,6 +38,17 @@ import Testing
 
         /// What it answers for the items the person made, from now on.
         func holds(mine rows: [[String: String]]) { lock.withLock { mine = rows } }
+
+        /// How Mine was asked for since that was last taken: `mine`, or `copies` and whether GitHub was to be read.
+        func takenMine() -> [String] { lock.withLock { defer { mineAsks = [] }; return mineAsks } }
+
+        /// The asks for the copies it holds, each with the items as they stood when it was asked.
+        var copiesHeld: Int { lock.withLock { heldCopies.count } }
+
+        func releaseCopies(at index: Int) throws {
+            let held = lock.withLock { heldCopies.remove(at: index) }
+            try say(["t": "result", "id": held.frame, "ok": true, "value": ["items": held.mine, "unmatched": [Any]()]])
+        }
 
         /// The looks it holds unanswered, the oldest first.
         var held: Int { lock.withLock { looks.count } }
@@ -68,6 +83,7 @@ import Testing
                 PhoneRequest.addedTurnOn.rawValue: [Any](),
                 PhoneRequest.runbookRemove.rawValue: [Any](),
                 PhoneRequest.addedPanelRemove.rawValue: [Any](),
+                PhoneRequest.listingsLink.rawValue: ["done": true],
                 PhoneRequest.share.rawValue: ["started": true, "taskId": "task-1", "title": "Share", "already": false],
             ]
         }
@@ -85,13 +101,21 @@ import Testing
                 lock.withLock { looks.append((frame["id"] as? Int ?? 0, id)) }
             } else if let said = Self.presses[channel] ?? asksOfItems[channel] {
                 let args = frame["args"] as? [Any] ?? []
-                let named = (args.first as? String) ?? (args.first as? [String: String]).map { item in
-                    ["kind", "id", "ask"].compactMap { item[$0] }.joined(separator: " ")
+                let named = (args.first as? String) ?? (args.first as? [String: Any]).map { item in
+                    ["act", "listing", "kind", "id", "ask"].compactMap { item[$0] as? String }.joined(separator: " ")
                 } ?? ""
                 lock.withLock { asked.append("\(channel) \(named)") }
                 try answer(said)
             } else if channel == PhoneRequest.listingsMine.rawValue {
-                try answer(lock.withLock { mine })
+                try answer(lock.withLock { mineAsks.append("mine"); return mine })
+            } else if channel == PhoneRequest.listingsCopies.rawValue {
+                let fresh = (frame["args"] as? [Any])?.first as? Bool ?? false
+                let items = lock.withLock {
+                    mineAsks.append("copies \(fresh)")
+                    if holdsCopies { heldCopies.append((frame["id"] as? Int ?? 0, mine)) }
+                    return mine
+                }
+                if !holdsCopies { try answer(["items": items, "unmatched": [Any]()]) }
             } else if let said = Self.reads[channel] {
                 try answer(said)
             } else {
@@ -143,7 +167,114 @@ import Testing
         (.mine, press(.takeBack, "runbook"), "\(PhoneRequest.share.rawValue) runbook item take-back", nil),
     ]
     private static func press(_ kind: Press.Kind, _ item: String) -> Press {
-        Press(kind: kind, id: "item", item: item, label: "", name: "", ask: nil)
+        Press(kind: kind, id: "item", item: item, label: "", name: "", ask: nil, change: nil)
+    }
+
+    private struct CopyCase: CustomStringConvertible {
+        let access: String, inReach: Bool, keeps: Bool, links: Bool, brings: Bool, opened: Bool
+        var description: String {
+            "access \(access), \(inReach ? "in reach" : "out of reach"), Mine \(keeps ? "answered" : "too new"), copies \(links ? "answered" : "too new"), bringing \(brings ? "answered" : "too new"), \(opened ? "read before" : "unread")"
+        }
+        static let all = (0..<64).map { index in
+            func bit(_ place: Int) -> Bool { index >> place & 1 == 0 }
+            return CopyCase(access: bit(0) ? "full" : "read", inReach: bit(1), keeps: bit(2), links: bit(3), brings: bit(4), opened: bit(5))
+        }
+    }
+
+    /// The presses only a computer that knows shared copies takes, and what each sends.
+    private static let copyPresses: [(press: Press, sends: String)] = [
+        (press(.bring, "runbook"), "\(PhoneRequest.share.rawValue) runbook item bring"),
+        (linked(.keep, ["act": .string("keep"), "item": .object(["kind": .string("panel"), "id": .string("item")]), "seen": .string("seen")]),
+         "\(PhoneRequest.listingsLink.rawValue) keep"),
+        (linked(.match, ["act": .string("match"), "listing": .string("listed"), "item": .string("item")]),
+         "\(PhoneRequest.listingsLink.rawValue) match listed"),
+        (linked(.unlink, ["act": .string("match"), "listing": .string("listed"), "item": .null]),
+         "\(PhoneRequest.listingsLink.rawValue) match listed"),
+    ]
+    private static func linked(_ kind: Press.Kind, _ change: [String: PhoneJSON]) -> Press {
+        Press(kind: kind, id: "item", item: "panel", label: "", name: "", ask: nil, change: .object(change))
+    }
+
+    /// INF-21958's approved plan: "The first mate's computer answers everything; the phone reads nothing from GitHub
+    /// itself", and "With an older first mate's computer, Mine reads as it does now".
+    /// Formal verification, bounded check: each access the computer gives × in reach or out of reach × one that has Mine or
+    /// is too old for it × one that says how copies stand or is too old to × one that brings GitHub's changes or is too old
+    /// to × Mine read before or not × each of the 4 presses, 256 cases, on the real session. The rule: a phone asks how
+    /// copies stand, keeps a change, links a listing or brings a change only of a computer that lists it, in reach, and
+    /// presses only with full access; of any other that has Mine it asks for the items alone.
+    @Test func whatNeedsASharedCopyGoesOnlyToAComputerThatKnowsOne() async throws {
+        #expect(CopyCase.all.count * Self.copyPresses.count == 256)
+        for one in CopyCase.all {
+            var computers: [Computer] = []
+            let answers = [PhoneContract.communityFind] + (one.keeps ? [PhoneContract.communityTabs] : [])
+                + (one.links ? [PhoneContract.linkedCopies] : []) + (one.brings ? [PhoneContract.bringShared] : [])
+            let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
+                                          phone: nil, sampleHome: nil, dialer: {
+                let computer = Computer(access: one.access, answers: answers, silent: !computers.isEmpty)
+                computers.append(computer)
+                return computer
+            })
+            let community = PhoneCommunity(session: session, script: nil)
+            session.start()
+            defer { session.stop() }
+            try await until("the first board, \(one)") { session.readsCurrent }
+            if one.opened {
+                await community.choose(.mine)
+                await community.choose(.find)
+                _ = computers[0].takenMine()
+            }
+            if !one.inReach {
+                computers[0].cancel(with: .goingAway, reason: nil)
+                try await until("out of reach, \(one)") { session.contact != "in-reach" }
+            }
+            await community.choose(.mine)
+            let asks = !one.inReach || !one.keeps ? [] : one.links ? ["copies false", "copies true"] : ["mine"]
+            #expect(computers.flatMap { $0.takenMine() } == asks, "Opening Mine, \(one)")
+            for (press, sends) in Self.copyPresses {
+                _ = await community.press(press, on: "row")
+                let goes = one.access == "full" && one.inReach && one.keeps && (press.kind == .bring ? one.brings : one.links)
+                #expect(computers.flatMap { $0.taken() } == (goes ? [sends] : []), "\(press.kind), \(one)")
+            }
+        }
+    }
+
+    /// Opening Mine draws what the computer last knew, then what it read on GitHub since; Android's `PhoneCommunityTest`
+    /// tries every order of these answers.
+    @Test func anAnswerFromBeforeNeverCoversANewerOneInMine() async throws {
+        func made(_ version: String) -> [[String: String]] { [["kind": "panel", "id": "tides", "name": "Tides", "stands": "shared", "version": version]] }
+        let computer = Computer(answers: [PhoneContract.communityFind, PhoneContract.communityTabs, PhoneContract.linkedCopies], holdsCopies: true)
+        let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
+                                      phone: nil, sampleHome: nil, dialer: { computer })
+        // The page's summary stands in for its rows: the versions it was handed.
+        let script = PhoneSettingsWords(script: """
+        var PhoneSettingsWords = { page: function (name, input) {
+          return JSON.stringify({ summary: (JSON.parse(input).mine || []).map(function (one) { return one.version }).join(), sections: [] })
+        } }
+        """)
+        let community = PhoneCommunity(session: session, script: try #require(script))
+        session.start()
+        defer { session.stop() }
+        try await until("the first board") { session.readsCurrent }
+        computer.holds(mine: made("1"))
+        let opening = Task { await community.choose(.mine) }
+        try await until("what the computer knew") { computer.copiesHeld == 1 }
+        try computer.releaseCopies(at: 0)
+        try await until("the ask of GitHub") { computer.copiesHeld == 1 && community.page?.summary == "1" }
+        // Something changes, and is read, while GitHub still answers of before.
+        computer.holds(mine: made("2"))
+        let reading = Task { await community.read(fresh: false) }
+        try await until("the later ask") { computer.copiesHeld == 2 }
+        try computer.releaseCopies(at: 1)
+        await reading.value
+        #expect(community.page?.summary == "2")
+        try computer.releaseCopies(at: 0)
+        try await until("an ask of what the computer kept from GitHub") { computer.copiesHeld == 1 }
+        #expect(community.page?.summary == "2", "The answer from before covered the newer one")
+        computer.holds(mine: made("3"))
+        try computer.releaseCopies(at: 0)
+        await opening.value
+        #expect(community.page?.summary == "2")
+        #expect(computer.takenMine() == ["copies false", "copies true", "copies false", "copies false"])
     }
 
     /// Formal verification, bounded check: each access the computer gives (full, read) × in reach or out of reach × a

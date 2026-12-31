@@ -509,6 +509,11 @@ extension PhoneJourney {
     /// What the computer holds at a dotted path of `settings-state`, waited for, since the page shows a press before the
     /// computer keeps it.
     func settingsKeeps(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+        try await settingsHolds(path, expected, file: file, line: line)
+    }
+
+    /// As `settingsKeeps`, for a change the computer finishes after the phone has shown its answer.
+    func settingsHolds(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
         let kept = try await readPhoneUntil(30, read: { try await settingsHeld(path) }, until: { $0 == expected })
         XCTAssertEqual(kept, expected, path, file: file, line: line)
     }

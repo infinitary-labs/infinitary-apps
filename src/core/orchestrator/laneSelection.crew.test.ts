@@ -190,12 +190,12 @@ describe("one delivery from an idle task's lane", () => {
   type Kind = "message" | "notice";
   const LAYOUTS: Record<string, (messages: number, notices: number) => Kind[]> = {
     "notices first": (messages, notices) => [
-      ...Array<Kind>(notices).fill("notice"),
-      ...Array<Kind>(messages).fill("message"),
+      ...new Array<Kind>(notices).fill("notice"),
+      ...new Array<Kind>(messages).fill("message"),
     ],
     "messages first": (messages, notices) => [
-      ...Array<Kind>(messages).fill("message"),
-      ...Array<Kind>(notices).fill("notice"),
+      ...new Array<Kind>(messages).fill("message"),
+      ...new Array<Kind>(notices).fill("notice"),
     ],
     "one of each in turn": (messages, notices) =>
       Array.from({ length: Math.max(messages, notices) }, (_, at): Kind[] => [
@@ -235,9 +235,9 @@ describe("one delivery from an idle task's lane", () => {
           check(`${messages} messages, ${notices} notices, ${layout}`, lay(messages, notices));
     for (let at = 0; at <= 51; at += 1)
       check(`one message after ${at} of 51 notices`, [
-        ...Array<Kind>(at).fill("notice"),
+        ...new Array<Kind>(at).fill("notice"),
         "message",
-        ...Array<Kind>(51 - at).fill("notice"),
+        ...new Array<Kind>(51 - at).fill("notice"),
       ]);
     expect(wrong).toEqual([]);
   });

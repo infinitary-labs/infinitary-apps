@@ -71,66 +71,70 @@ function takenInTurn(shape: number[][], versions: number[]): number | undefined 
   return nearest;
 }
 
-it(`measures a change from the version taking each in turn gives, in every history of ${BOUND} commits`, {
-  timeout: 60_000,
-}, async () => {
-  const shapes = histories();
-  const folder = scratchDir("infinitary-nearest-version-");
-  execFileSync("git", ["-C", folder, "init", "--quiet"]);
-  const mark = (shape: number, index: number) => shape * BOUND + index + 1;
-  // Each commit's own message keeps two roots from being one commit.
-  const stream = shapes.flatMap((shape, s) =>
-    shape.flatMap((parents, index) => {
-      const message = `history ${s} commit ${index}\n`;
-      return [
-        `commit refs/heads/h${s}c${index}`,
-        `mark :${mark(s, index)}`,
-        "committer Test <test@localhost> 1700000000 +0000",
-        `data ${Buffer.byteLength(message)}`,
-        message,
-        ...parents.map((parent, place) => `${place ? "merge" : "from"} :${mark(s, parent)}`),
-      ];
-    }),
-  );
-  const marks = join(folder, ".git", "marks");
-  execFileSync("git", ["-C", folder, "fast-import", "--quiet", `--export-marks=${marks}`], {
-    input: `${stream.join("\n")}\n`,
-  });
-  const commits = new Map(
-    readFileSync(marks, "utf8")
-      .trim()
-      .split("\n")
-      .map((line) => line.slice(1).split(" ") as [string, string])
-      .map(([at, commit]) => [Number(at), commit]),
-  );
-  const sha = (shape: number, index: number) => commits.get(mark(shape, index)) as string;
-  const unreadable = commitWithoutParent(folder, NOT_HERE);
+it(
+  `measures a change from the version taking each in turn gives, in every history of ${BOUND} commits`,
+  {
+    timeout: 60_000,
+  },
+  async () => {
+    const shapes = histories();
+    const folder = scratchDir("infinitary-nearest-version-");
+    execFileSync("git", ["-C", folder, "init", "--quiet"]);
+    const mark = (shape: number, index: number) => shape * BOUND + index + 1;
+    // Each commit's own message keeps two roots from being one commit.
+    const stream = shapes.flatMap((shape, s) =>
+      shape.flatMap((parents, index) => {
+        const message = `history ${s} commit ${index}\n`;
+        return [
+          `commit refs/heads/h${s}c${index}`,
+          `mark :${mark(s, index)}`,
+          "committer Test <test@localhost> 1700000000 +0000",
+          `data ${Buffer.byteLength(message)}`,
+          message,
+          ...parents.map((parent, place) => `${place ? "merge" : "from"} :${mark(s, parent)}`),
+        ];
+      }),
+    );
+    const marks = join(folder, ".git", "marks");
+    execFileSync("git", ["-C", folder, "fast-import", "--quiet", `--export-marks=${marks}`], {
+      input: `${stream.join("\n")}\n`,
+    });
+    const commits = new Map(
+      readFileSync(marks, "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => line.slice(1).split(" ") as [string, string])
+        .map(([at, commit]) => [Number(at), commit]),
+    );
+    const sha = (shape: number, index: number) => commits.get(mark(shape, index)) as string;
+    const unreadable = commitWithoutParent(folder, NOT_HERE);
 
-  const cases = shapes.flatMap((shape, s) =>
-    orders([...Array(CHANGE).keys()]).map((versions) => ({ shape, s, versions })),
-  );
-  expect(cases).toHaveLength(56 * 15);
-  const wrong: string[] = [];
-  const lane = async () => {
-    for (let each = cases.pop(); each; each = cases.pop()) {
-      const { shape, s, versions } = each;
-      const named = [...versions, versions[0] as number].map((version) => sha(s, version));
-      const expected = takenInTurn(shape, versions);
-      const besides =
-        versions.length === CHANGE ? [[NOT_HERE], [NOT_HERE, unreadable]] : [[NOT_HERE]];
-      for (const beside of besides) {
-        const found = await nearestAncestor(folder, sha(s, CHANGE), [
-          sha(s, CHANGE),
-          ...beside,
-          ...named,
-        ]);
-        if (found !== (expected === undefined ? undefined : sha(s, expected)))
-          wrong.push(
-            `history ${JSON.stringify(shape)}, versions ${JSON.stringify(versions)}, beside ${beside.length}`,
-          );
+    const cases = shapes.flatMap((shape, s) =>
+      orders([...new Array(CHANGE).keys()]).map((versions) => ({ shape, s, versions })),
+    );
+    expect(cases).toHaveLength(56 * 15);
+    const wrong: string[] = [];
+    const lane = async () => {
+      for (let each = cases.pop(); each; each = cases.pop()) {
+        const { shape, s, versions } = each;
+        const named = [...versions, versions[0] as number].map((version) => sha(s, version));
+        const expected = takenInTurn(shape, versions);
+        const besides =
+          versions.length === CHANGE ? [[NOT_HERE], [NOT_HERE, unreadable]] : [[NOT_HERE]];
+        for (const beside of besides) {
+          const found = await nearestAncestor(folder, sha(s, CHANGE), [
+            sha(s, CHANGE),
+            ...beside,
+            ...named,
+          ]);
+          if (found !== (expected === undefined ? undefined : sha(s, expected)))
+            wrong.push(
+              `history ${JSON.stringify(shape)}, versions ${JSON.stringify(versions)}, beside ${beside.length}`,
+            );
+        }
       }
-    }
-  };
-  await Promise.all(Array.from({ length: 8 }, lane));
-  expect(wrong).toEqual([]);
-});
+    };
+    await Promise.all(Array.from({ length: 8 }, lane));
+    expect(wrong).toEqual([]);
+  },
+);

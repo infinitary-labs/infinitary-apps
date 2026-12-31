@@ -127,11 +127,11 @@ async function signedInWorld(
     await hooks.at?.("keep");
     return keep(input);
   };
-  const use = keys.use.bind(keys);
+  const originalUse = keys.use.bind(keys);
   keys.use = async (input) => {
     const { op, server } = input.input as { op?: string; server?: string };
     if (op === "revoke") await hooks.at?.("forget");
-    const used = await use(input);
+    const used = await originalUse(input);
     if (op === "renew") await hooks.renewed?.(server === "mcp-notes" ? "earlier" : "new");
     return used;
   };

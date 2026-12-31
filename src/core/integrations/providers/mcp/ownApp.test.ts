@@ -254,14 +254,14 @@ describe("an MCP server that signs in only with the person's own app", () => {
       const world = await ownAppWorld({ secret: APP_SECRET, clientAuth: "client_secret_post" });
       await world.add({ clientId: APP_ID, clientSecret: APP_SECRET });
       const { keys } = world.secrets;
-      const use = keys.use.bind(keys);
+      const originalUse = keys.use.bind(keys);
       const [asked, answered] = [deferred<void>(), deferred<void>()];
       keys.use = async (input) => {
         if ((input.input as { op?: string }).op === "revoke") {
           asked.resolve();
           await answered.promise;
         }
-        return use(input);
+        return originalUse(input);
       };
       const running =
         ending === "removing the server"

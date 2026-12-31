@@ -77,7 +77,7 @@ test("a Claude crewmate's own file and command tools work at a cloud provider, a
     await test.step("nothing on the computer changed until the app fetched the commit", () => {
       // Before the write, the read, the edit, the commit and the report.
       expect(here.slice(0, 5)).toEqual(
-        Array(5).fill(`${[...new Set([".git", ...files])].sort()} ${base}`),
+        new Array(5).fill(`${[...new Set([".git", ...files])].sort()} ${base}`),
       );
     });
 

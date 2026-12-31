@@ -70,7 +70,7 @@ test("the prepared next card lies under the shown one, on a phone's page and in 
       .toBe(true);
     await stageAtRest();
     expect(onTopOfWords(), `on top of the words at ${size.width} wide`).toEqual(
-      Array(9).fill("shown"),
+      new Array(9).fill("shown"),
     );
   }
 });

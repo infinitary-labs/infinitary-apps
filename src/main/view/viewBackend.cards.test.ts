@@ -382,7 +382,9 @@ const NOT_CARRIED = "This card no longer carries that file.";
 /** A recording longer than one piece: the real one, over and over. */
 const FILM = (() => {
   const once = movingBoxBytes();
-  return Buffer.concat(Array(Math.ceil((1.2 * CARD_FILE_PIECE_BYTES) / once.length)).fill(once));
+  return Buffer.concat(
+    new Array(Math.ceil((1.2 * CARD_FILE_PIECE_BYTES) / once.length)).fill(once),
+  );
 })();
 const LAST_PIECE = CARD_FILE_PIECE_BYTES;
 

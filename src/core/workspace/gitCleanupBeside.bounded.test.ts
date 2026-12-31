@@ -232,6 +232,7 @@ async function lost(dir: string, held: Held): Promise<string[]> {
  * lasting one. One held before has listed the packs it is to replace.
  */
 let programs = "";
+// oxlint-disable-next-line jest/no-duplicate-hooks -- Keep the command-shim setup separate from the repository fixture.
 beforeAll(() => {
   programs = scratchDir("infinitary-cleanup-beside-git-");
   for (const name of readdirSync(PROGRAMS))

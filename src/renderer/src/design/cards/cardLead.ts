@@ -36,7 +36,7 @@ export function leadHeight(body: HTMLElement): number {
  */
 export function useTitleAway(leadRef: RefObject<HTMLElement | null>): boolean {
   const [away, setAway] = useState(false);
-  // Every render: the lead comes with the card's chrome, around a body already drawn.
+  // oxlint-disable-next-line react/exhaustive-deps -- Recheck the lead every render because card chrome can change around an existing body.
   useLayoutEffect(() => {
     const lead = leadRef.current;
     const body = lead?.parentElement;

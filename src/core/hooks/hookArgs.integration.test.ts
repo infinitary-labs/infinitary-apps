@@ -283,7 +283,7 @@ describe("a person's hook that cannot run as written", () => {
     );
     const hooks = person.open();
     await hooks.change({ kind: "enabled", enabled: true });
-    expect((await hooks.view()).rows.map(reason)).toEqual(Array(8).fill(undefined));
+    expect((await hooks.view()).rows.map(reason)).toEqual(new Array(8).fill(undefined));
   });
 });
 
@@ -338,7 +338,7 @@ describe("a person's hook whose shell is given code", () => {
     const hooks = person.open();
     await hooks.change({ kind: "enabled", enabled: true });
     expect((await hooks.view()).rows.map(reason)).toEqual(
-      Array(codes.length * 2 + options.length).fill("working-copy-file"),
+      new Array(codes.length * 2 + options.length).fill("working-copy-file"),
     );
   });
 
@@ -359,7 +359,7 @@ describe("a person's hook whose shell is given code", () => {
     const hooks = person.open();
     await hooks.change({ kind: "enabled", enabled: true });
     expect((await hooks.view()).rows.map(reason)).toEqual(
-      Array(codes.length * 2 + options.length).fill(undefined),
+      new Array(codes.length * 2 + options.length).fill(undefined),
     );
   });
 });

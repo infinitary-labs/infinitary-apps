@@ -50,7 +50,7 @@ async function nextStart(world: GoogleWorld) {
 function watch(world: GoogleWorld, at: (step: Step) => Promise<void> | undefined) {
   const keys = world.keys.keys;
   const forgetHidden = keys.forgetHidden.bind(keys);
-  const use = keys.use.bind(keys);
+  const originalUse = keys.use.bind(keys);
   keys.forgetHidden = async (ref) => {
     await at("before forget");
     const gone = await forgetHidden(ref);
@@ -59,9 +59,9 @@ function watch(world: GoogleWorld, at: (step: Step) => Promise<void> | undefined
   };
   keys.use = async (input) => {
     // A code exchange belongs to the new sign-in, not to the one that ends.
-    if ("exchange" in (input.input as object)) return use(input);
+    if ("exchange" in (input.input as object)) return originalUse(input);
     await at("before use");
-    const used = await use(input);
+    const used = await originalUse(input);
     await at("after use");
     return used;
   };
@@ -322,10 +322,10 @@ it("a renewal held as its connection is removed leaves no key it brought", async
   await world.restart();
   const keys = world.keys.keys;
   const [renewed, released] = [deferred<void>(), deferred<void>()];
-  const use = keys.use.bind(keys);
+  const originalUse = keys.use.bind(keys);
   keys.use = async (input) => {
-    keys.use = use;
-    await use(input);
+    keys.use = originalUse;
+    await originalUse(input);
     renewed.resolve();
     await released.promise;
     // Google may hand a new lasting key with a renewal.

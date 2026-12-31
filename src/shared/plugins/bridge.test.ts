@@ -234,7 +234,7 @@ describe("the demo message", () => {
 // could write any of those words, so a report past its bounds is left out and never costs the captain the pick.
 describe("what a page says is around a pick", () => {
   const around = { line: "The banner in the store now", settings: ["DEVICE: Phone"] };
-  const past = [{ line: "x".repeat(10_000) }, { settings: Array(500).fill("Phone") }, "all"];
+  const past = [{ line: "x".repeat(10_000) }, { settings: new Array(500).fill("Phone") }, "all"];
 
   it("rides a picked part within its bounds, and is left out past them", () => {
     const target = {

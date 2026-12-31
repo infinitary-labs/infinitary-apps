@@ -50,8 +50,8 @@ function causeWords(fault: PathFault): string {
     case "ENOSPC":
     case "EDQUOT":
     case "SQLITE_FULL":
-    // SQLite could not grow its shared memory beside the copy: measured on a volume the copy just fits.
     case "SQLITE_IOERR_SHMSIZE":
+      // SQLite could not grow its shared memory beside the copy: measured on a volume the copy just fits.
       return m.pathFaultFull();
     case "EROFS":
       return m.pathFaultReadOnly();
@@ -145,7 +145,7 @@ export async function keepTemporaryFolderUsable(options: {
     if (platform === "darwin") env.MAC_CHROMIUM_TMPDIR = tempDir;
     return { own: null, failure: null };
   }
-  const use = (folder: string) => {
+  const selectTemporaryFolder = (folder: string) => {
     if (platform === "win32") {
       env.TEMP = folder;
       env.TMP = folder;
@@ -163,12 +163,12 @@ export async function keepTemporaryFolderUsable(options: {
       // The try below finds the folder missing.
     }
     if (!(await folderFault(own, platform))) {
-      use(own);
+      selectTemporaryFolder(own);
       return { own, failure: null };
     }
   }
   if (platform !== "win32" && !(await folderFault("/tmp", platform))) {
-    use("/tmp");
+    selectTemporaryFolder("/tmp");
     return { own: null, failure: null };
   }
   return { own: null, failure };

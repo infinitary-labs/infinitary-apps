@@ -11,6 +11,7 @@
   "ignorePatterns": [
     ".claude/**",
     ".lavish/**",
+    "src/core/runbooks/parts/map.html",
     "src/core/runbooks/parts/map.js",
     "src/core/runbooks/parts/map.*.js",
     "tests/fixtures/clickable-rows/**",

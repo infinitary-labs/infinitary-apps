@@ -77,4 +77,23 @@ describe("a crewmate conversation's standing directions", () => {
 
     expect(served?.block).toBe(BLOCK);
   });
+
+  // The default branch's short builder text: its directions name the radar guide, which its
+  // shorter prompt leaves out, so sending rows one by one must not drop that from the whole copy.
+  it("names a short-text builder's radar guide in the whole copy", () => {
+    const core = {
+      options: {
+        tasks: { get: () => undefined },
+        knowledge: { directions: { standing: () => ROWS } },
+      },
+      facts: { foldsHeard: () => true },
+    } as unknown as CrewCore;
+    const session = { sessionId: "conversation-1", controlProfile: PI_CONTROL_PROFILE };
+    const task = { builderText: { radar: true }, session };
+
+    const served = directionsFor(core, "task-1", task as unknown as TaskRuntime);
+
+    expect(served?.block).toContain(BLOCK);
+    expect(served?.block).toContain("`infinitary-task-axi guide risk-radar`");
+  });
 });

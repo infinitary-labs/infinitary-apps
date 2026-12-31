@@ -411,7 +411,9 @@ describe("FirstmateAgent start held by its own open card", () => {
     const f = await cardUp();
     await f.agent.converse("The report reads well.\ngo ahead and start the key fix");
     expect(await startNow(f)).toContain(`Not started: your open card "${decision.title}"`);
-    expect(await startNow(f, "start it all")).toContain("is not in the captain's words there");
+    expect(await startNow(f, "start it all")).toContain(
+      "is not in the captain's words in this turn's messages",
+    );
     expect(await startNow(f)).not.toContain("Override refused");
     // Words recorded earlier on the task answer no question asked since.
     seedDelivery(f.tasks, f.task.id, {

@@ -3,12 +3,12 @@ import { formatUsd } from "@shared/costLimit";
 import type { CrewStopOwner } from "@shared/crewStopOwners";
 import { standingOverride } from "@shared/holds";
 import { type Said, said } from "@shared/i18n/said";
-import { effectiveTaskPolicies } from "@shared/taskPolicies";
+import { effectiveTaskPolicies, mergeAsksLess } from "@shared/taskPolicies";
 import type { BacklogStart } from "@shared/taskQueue";
 import type { CaptainGives } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
-import type { TaskToolsDelegate } from "../pi/taskTools";
+import { EDIT_CITES, type TaskToolsDelegate } from "../pi/taskTools";
 import {
   PRESS_ASKS_FIRST,
   START_DIRECTION_REFUSED,
@@ -82,6 +82,11 @@ const STOP_OWNER_WORDS: Record<Exclude<CrewStopOwner, "captain" | "firstmate">, 
 const AUTONOMY_ON_WAYS =
   "Enable autonomy only on the captain's explicit words for this task, quoted from this turn or a cited task message, or before it starts from a confirmed direction naming its kind with autonomy on.";
 
+const MERGE_OFFER_READS = `Not updated: the merge decision model applies standing directions at the merge offer. ${AUTONOMY_ON_WAYS}`;
+
+/** The id alone of a direction cited as `d:<id>`, or as `d:<id> item <n>` once its item is joined to it. */
+const citedDirectionId = (direction: string): string => direction.trim().split(/\s/, 1)[0] ?? "";
+
 /**
  * The graph tools' host side (P2). Each write attaches the turn's ask to
  * the task it acts on (attach first, D1); a graph refusal - a cycle, a
@@ -98,7 +103,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     unreadChoices: () => unreadFirstmateChoices(host.options.inbox),
     captainPressedStart: supervisor.hostOps.captainStartPending(taskId),
   });
-  type Quoted = { from?: string; quote?: string; refusesMergeClick?: true };
+  type Quoted = { from?: string; quote?: string; refusesMergeClick?: true; turnOnly?: true };
   const quotedOn = (record: TaskRecord, named: Quoted, lead: string) =>
     captainWordsIn(host.authority(), { ...named, lead }, (cite) =>
       supervisor.overrides.citedCaptainWords(record.id, cite, { partOf: true }),
@@ -117,16 +122,43 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     const refused = cardHeldStartRefusal(record, facts);
     if (!refused) return {};
     if (!host.authority().typed) return { refused };
-    const cited = quotedOn(record, { quote: named.quote }, "");
+    const cited = quotedOn(record, { quote: named.quote, turnOnly: true }, "");
     if (cited.ok) return { passed: cited.words };
     const unquoted = cited.text.trim();
     return { refused: cardHeldStartRefusal(record, { ...facts, unquoted }) ?? refused };
   };
-  /** Whether an autonomy edit lets the task merge its own work: on, or back to a project that does. */
-  const turnsMergingOn = (record: TaskRecord, autonomy: boolean | null): boolean =>
-    autonomy ??
-    (tasks.policiesOf(record)?.autonomy.value === false &&
-      !!(record.repoId && host.options.repos.get(record.repoId)?.autonomy));
+  /**
+   * The yes an autonomy edit rests on, judged where the task lands (`landed`,
+   * the record this edit just wrote, and `repoId`, the repository it goes
+   * to): the captain's quoted words, or a direction they confirmed that is
+   * served there. An edit that leaves the merge asking them as much as
+   * before needs none; one with neither is refused, which rolls it back.
+   */
+  const mergingYes = (
+    before: ReturnType<typeof tasks.policiesOf>,
+    landed: TaskRecord,
+    repoId: string | null,
+    input: Quoted & { direction?: string },
+  ): string | undefined => {
+    const after = effectiveTaskPolicies(
+      landed,
+      repoId ? host.options.repos.get(repoId) : undefined,
+    );
+    if (!mergeAsksLess(before, after, !!supervisor.mergeDirections?.enabled())) return undefined;
+    if (input.direction) {
+      const cited = supervisor.overrides.startDirection(
+        { taskId: landed.id, repoId: repoId ?? "", handle: landed.key || landed.id },
+        citedDirectionId(input.direction),
+        START_DIRECTION_REFUSED,
+      );
+      if (!cited.ok) throw new TaskGraphRefusal(cited.text);
+      return undefined;
+    }
+    const cited = quotedOn(landed, { ...input, refusesMergeClick: true }, "Not updated:");
+    if (!cited.ok) throw new TaskGraphRefusal(`${cited.text} ${AUTONOMY_ON_WAYS}`);
+    if (cited.direction || cited.mergeClick) throw new TaskGraphRefusal(MERGE_OFFER_READS);
+    return cited.words;
+  };
   /** The captain's quoted words on the task's line, for what no other line quotes them. */
   const quoteNoted = (taskId: string, line: Said): void =>
     tasks.note(taskId, line, { news: true, actor: "firstmate" });
@@ -313,7 +345,6 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         const text = await (async () => {
           const record = resolve(input.task);
           about = record.id;
-          let mergingQuote: string | undefined;
           const startSet =
             input.policies?.autonomy === true &&
             !!input.direction?.trim() &&
@@ -344,21 +375,10 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             };
           } else if (
             input.policies?.autonomy !== undefined &&
-            (supervisor.mergeDirections?.enabled() ||
-              (!input.direction && turnsMergingOn(record, input.policies.autonomy)))
-          ) {
-            // Turning it off only makes the app ask more, so it needs no quote.
-            const cited =
-              input.policies.autonomy === false || input.direction
-                ? undefined
-                : quotedOn(record, { ...input, refusesMergeClick: true }, "Not updated:");
-            if (cited && !cited.ok) throw new TaskGraphRefusal(`${cited.text} ${AUTONOMY_ON_WAYS}`);
-            if (cited?.ok) mergingQuote = cited.words;
-            if (input.direction || cited?.direction || cited?.mergeClick)
-              throw new TaskGraphRefusal(
-                `Not updated: the merge decision model applies standing directions at the merge offer. ${AUTONOMY_ON_WAYS}`,
-              );
-          }
+            input.direction &&
+            supervisor.mergeDirections?.enabled()
+          )
+            throw new TaskGraphRefusal(MERGE_OFFER_READS);
           // A task that combines others also waits for each listed task still
           // open or running (`mergeFromWaits`), as its filing does.
           const combining = mergeFromWaits(tasks, input.mergeFrom);
@@ -541,6 +561,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               : {}),
           };
           let priorityTold = false;
+          const mergedAs = tasks.policiesOf(record);
           const changes = tasks.atomic(
             () => {
               const waited = tasks.graph.waitingOn(record.id).length > 0;
@@ -605,6 +626,17 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 if ("refused" in held) throw new TaskGraphRefusal(held.refused);
                 startQuote ??= held.passed;
               }
+              const mergingQuote =
+                now && input.policies?.autonomy !== undefined
+                  ? mergingYes(
+                      mergedAs,
+                      now,
+                      toRepository === undefined
+                        ? now.repoId
+                        : tasks.repositoryInProject(record.id, toRepository).id,
+                      input,
+                    )
+                  : undefined;
               if (mergingQuote)
                 quoteNoted(
                   record.id,
@@ -707,9 +739,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           // where it runs, goes there.
           if (runsOn !== undefined || input.parent !== undefined || input.project !== undefined)
             supervisor.placement.runsOnChanged(record.id);
-          // Policy edits alone never dispatch a queued row.
+          // Policy edits alone, with what they rest on, never dispatch a queued row.
           const edited = Object.keys(input).filter(
-            (key) => key !== "task" && key !== "policies" && key !== "direction",
+            (key) => key !== "task" && key !== "policies" && !EDIT_CITES.has(key),
           );
           if (edited.length > 0) {
             // An edit its crewmate never hears still sparks to it: its task

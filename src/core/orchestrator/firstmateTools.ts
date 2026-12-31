@@ -94,6 +94,10 @@ import { takenBackOf, takenBackRefusalText } from "./takeBack";
 import { intoChecker } from "./taskInto";
 import { unheardDirectionNotice } from "./unheardDirection";
 
+// i18n-exempt: ends a refusal served to the first mate, never shown to a person
+const SPAWN_WITHOUT_WORDS =
+  "Without such words, pass direction with a confirmed direction naming this work's kind, or omit autonomy_ask and pass leave_merging_to_project true.";
+
 /**
  * The first mate's tools (docs/orchestrator-contract.md): cards, crew,
  * the task graph, schedules, knowledge, integrations, app actions and
@@ -276,11 +280,7 @@ export function buildFirstmateTools(
     commission: async ({ direction, directionItem, leaveMergingToProject, quote, ...given }) => {
       let input = given;
       let mergingQuote: string | undefined;
-      if (
-        input.shape?.autonomy_ask === true &&
-        direction &&
-        supervisor.mergeDirections?.enabled()
-      ) {
+      if (input.shape?.autonomy_ask === true && direction) {
         // INF-15301: a direction the captain confirmed may set merging by
         // itself as the work starts; its merge card is still read to hold.
         const parent = input.parent ? host.options.tasks.resolve(input.parent.trim()) : undefined;
@@ -291,20 +291,22 @@ export function buildFirstmateTools(
         );
         if (!cited.ok) throw new Error(cited.text);
         const item = directionItem?.trim();
-        input = {
-          ...input,
-          shape: {
-            ...input.shape,
-            autonomy_direction: { ...cited.direction, ...(item ? { item } : {}) },
-          },
-        };
+        if (supervisor.mergeDirections?.enabled())
+          input = {
+            ...input,
+            shape: {
+              ...input.shape,
+              autonomy_direction: { ...cited.direction, ...(item ? { item } : {}) },
+            },
+          };
       } else if (input.shape?.autonomy_ask === true && !direction) {
         // Only this turn can hold the words: no card or tab is on a task not made yet.
-        const cited = captainWordsIn(host.authority(), { quote, lead: "Nothing spawned:" }, () => ({
-          ok: false,
-          text: OVERRIDE_REFUSED,
-        }));
-        if (!cited.ok) throw new Error(cited.text);
+        const cited = captainWordsIn(
+          host.authority(),
+          { quote, lead: "Nothing spawned:", turnOnly: true },
+          () => ({ ok: false, text: OVERRIDE_REFUSED }),
+        );
+        if (!cited.ok) throw new Error(`${cited.text} ${SPAWN_WITHOUT_WORDS}`);
         mergingQuote = cited.words;
       } else if (
         input.shape?.autonomy_ask !== undefined &&

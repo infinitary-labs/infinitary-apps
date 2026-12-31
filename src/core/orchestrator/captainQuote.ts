@@ -1,3 +1,4 @@
+import { straightMarks } from "@shared/straightMarks";
 import { evenSpacing } from "../knowledge/access";
 
 const WORD = /[\p{L}\p{N}\p{M}]/u;
@@ -22,16 +23,19 @@ function cutsWord(before: string, after: string): boolean {
 }
 
 /**
- * Whether `quote` is words of `said`, one message or reply: the same
- * characters in the same order, whole words, spacing and line breaks evened
- * out and nothing else read (docs/delivery-rigor.md, "The holds").
+ * The words of `said`, one message or reply, that `quote` copies, as the
+ * captain wrote them, or undefined where it holds none: the same characters
+ * in the same order, whole words, with spacing and line breaks evened out,
+ * curly marks read as straight ones and nothing else read
+ * (docs/delivery-rigor.md, "The holds").
  */
-export function quotes(said: string, quote: string): boolean {
-  const words = evenSpacing(quote);
-  const source = evenSpacing(said);
-  if (!SAYS_SOMETHING.test(words)) return false;
+export function quoted(said: string, quote: string): string | undefined {
+  const words = straightMarks(evenSpacing(quote));
+  const written = evenSpacing(said);
+  const source = straightMarks(written);
+  if (!SAYS_SOMETHING.test(words)) return undefined;
   for (let at = source.indexOf(words); at !== -1; at = source.indexOf(words, at + 1))
     if (!cutsWord(source.slice(0, at), words) && !cutsWord(words, source.slice(at + words.length)))
-      return true;
-  return false;
+      return written.slice(at, at + words.length);
+  return undefined;
 }

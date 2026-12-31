@@ -1654,9 +1654,9 @@ A soft hold with its own way (`escalation`, `program-bound`, `start-waits`, `car
 The captain's words are one recorded override on the task (`delivery.override`, `HoldOverride`): the exact words the first mate quoted, the soft holds the first mate declared they pass, and how long.
 How long is the first mate's reading of the captain's words: `version`, the version it was declared at - the task's head then, of the pull request it named then, its own or one it selected to read - or `task`, the rest of the task's life.
 The first mate declares it with `update_task override` (`holds`, `until`, `from`, `quote`) on the captain's own words.
-`quote` is the exact words it relies on, and the host finds them in the source named before it records anything (INF-23141, `captainWordsIn` and `quotes`, `src/core/orchestrator/captainQuote.ts`):
-whole words standing together in one message, reply, button or note beside a click, with only spacing and line breaks evened out.
-It keeps and shows those words alone, on the task's line and wherever its merge names the override, and never reads what they mean.
+`quote` is the exact words it relies on, and the host finds them in the source named before it records anything (INF-23141, `captainWordsIn` and `quoted`, `src/core/orchestrator/captainQuote.ts`):
+whole words standing together in one message, reply, button or note beside a click, with only spacing and line breaks evened out and a curly quotation mark or apostrophe read as a straight one.
+It keeps and shows those words alone, with the captain's own marks, on the task's line and wherever its merge names the override, and never reads what they mean.
 With no quote, or one that is not there, it refuses in words and records nothing.
 What the words mean stays the first mate's judgment,
 so its guide and that refusal say that a question,
@@ -1665,12 +1665,15 @@ and is asked on a card instead (`QUOTE_RULE`,
 `src/core/prompts/captainQuote.ts`).
 The same check reads every other record that rests on the captain's words about one task:
 `settle_task` done's `captain_words`;
-`autonomy` turned on,
-or set back to a project that merges on its own,
-by `update_task`;
+`autonomy` by `update_task`,
+only when the edit leaves the merge asking the captain less than before where the task lands,
+a move in the same call included (`mergeAsksLess`, `src/shared/taskPolicies.ts`):
+from asking each time to merging on its own,
+or from what the merge question may still hold to nothing;
 `autonomy_ask` true on `spawn_crewmate`;
 and a start of work the crew stopped or that the first mate's own open card asks about.
 An override citing a direction by its `d:` id, or `standing` on such an override, takes no quote: its words are the direction's.
+A direction cited for either autonomy record is one the captain confirmed, whether or not the merge decision use is on (`startDirection`).
 The words are the turn's own: every message of the captain's the turn carries, however it began, words typed while a crewmate's report was being read included (INF-1582 finding 2).
 Or they are the words `from` cites (INF-1216): on a card of the task (`from` is the card's id), the newer of the captain's reply in its thread and the captain's click on one of its buttons, on the first mate's cards and a crewmate's alike; the captain's newest line in its Crewmate tab (`crewmate-tab`); or the words of the override standing on the task (`standing`).
 A quote from a click is found in the button's words or in what the captain wrote beside it,

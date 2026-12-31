@@ -13,7 +13,7 @@ import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { describe, expect, it } from "vitest";
 import { fakeClockEachTest, setup, tick, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import { seedTask } from "../tasks/seedTask";
-import { quotes } from "./captainQuote";
+import { quoted } from "./captainQuote";
 
 fakeClockEachTest();
 
@@ -100,6 +100,14 @@ describe("the words an override keeps", () => {
     expect(answer).toContain(why);
     expect(standing(h)).toBeUndefined();
     expect(lines(h)).toEqual(before);
+  });
+
+  // The review of this change (its finding on curly marks): a phone types ’ and “ ” where a model writes ' and ".
+  it("keeps the captain's own curly marks for a quote written with straight ones", async () => {
+    const { h, override } = await harbor();
+    await h.agent.converse("The gauge looks great. Don’t wait for the “slow” checks.");
+    await override({ quote: `Don't wait for the "slow" checks.` });
+    expect(standing(h)?.words).toBe("Don’t wait for the “slow” checks.");
   });
 
   it("tells the first mate that a question, a greeting or a remark about something else is no yes", async () => {
@@ -198,9 +206,38 @@ describe("the other records that rest on the captain's words", () => {
     const made = () => h.tasks.list().find((task) => task.title === "Fix the harbor gauge");
     expect(await spawn()).toContain("Nothing spawned:");
     expect(await spawn("Merge the gauge fix.")).toContain("Nothing spawned:");
+    // A new task has no card or tab to cite, so the refusal names only what passes.
+    for (const refused of [await spawn(), await spawn("Merge the gauge fix.")]) {
+      expect(refused).not.toContain("with from");
+      expect(refused).toContain("direction with a confirmed direction");
+      expect(refused).toContain("leave_merging_to_project true");
+    }
     expect(made()).toBeUndefined();
     await spawn(YES);
     expect(lines(h, made()?.id)).toContain(`How this task merges was set on your words: “${YES}”`);
+  });
+
+  it("says what passes when new work asks to merge itself on a turn with no words of the captain's", async () => {
+    const { h, repo, call } = await harbor();
+    const spawn = (more: Record<string, unknown>) =>
+      call("spawn_crewmate", {
+        title: "Fix the harbor gauge",
+        goal: "The gauge reads in meters.",
+        repo_id: repo,
+        ...more,
+      });
+    h.agent.notifyOp(
+      { facts: { kind: "scheduled", prompt: "check the harbor release", catchUp: false } },
+      "scheduled",
+    );
+    await tick();
+    const refused = await spawn({ shape: { kind: "fix", autonomy_ask: true } });
+    expect(refused).toContain("Nothing spawned:");
+    expect(refused).not.toContain("with from");
+    expect(refused).toContain("leave_merging_to_project true");
+    expect(h.tasks.list().map((task) => task.title)).not.toContain("Fix the harbor gauge");
+    await spawn({ shape: { kind: "fix" }, leave_merging_to_project: true });
+    expect(h.tasks.list().map((task) => task.title)).toContain("Fix the harbor gauge");
   });
 
   it("closes a task on the captain's words only with a quote, and keeps that alone", async () => {
@@ -208,7 +245,7 @@ describe("the other records that rest on the captain's words", () => {
     seedTask(h.tasks, {
       id: "t-part",
       title: "Check the gauge",
-      status: "open",
+      status: "queued",
       parentId: "t-release",
     });
     await h.agent.converse(TYPED);
@@ -237,7 +274,9 @@ describe("the other records that rest on the captain's words", () => {
  * The rule checked by machine: `quote` counts only when it is whole words
  * standing together, in order, in one message. The messages are every run
  * of up to four of these words, which hold each other's letters; the
- * expected answer is worked out on the words, never on the letters.
+ * expected answer is worked out on the words, never on the letters. A
+ * curly mark and a straight one are the same mark, and the words kept are
+ * the message's own.
  */
 describe("a quote is whole words of one message", () => {
   const WORDS = ["go", "ago", "don't", "don", "no"];
@@ -252,17 +291,24 @@ describe("a quote is whole words of one message", () => {
   };
   const holds = (message: readonly string[], quote: readonly string[]) =>
     message.some((_, at) => quote.every((word, i) => message[at + i] === word));
+  const curly = (words: readonly string[]) =>
+    words.map((word) => (word === "don't" ? "don\u2019t" : word));
 
   it("takes every run of up to three words exactly when the message holds it", () => {
     const wrong: string[] = [];
     for (const message of runs(4))
       for (const quote of runs(3))
-        for (const [between, end] of [
-          [" ", ""],
-          ["\n ", "."],
-        ] as const)
-          if (quotes(message.join(between) + end, quote.join(" ")) !== holds(message, quote))
-            wrong.push(`${message.join(" ")} | ${quote.join(" ")}`);
+        for (const [between, end, written, copied] of [
+          [" ", "", message, quote],
+          ["\n ", ".", message, quote],
+          [" ", "", curly(message), quote],
+          [" ", "", message, curly(quote)],
+        ] as const) {
+          const own = written === message ? quote : curly(quote);
+          const kept = quoted(written.join(between) + end, copied.join(" "));
+          if (kept !== (holds(message, quote) ? own.join(" ") : undefined))
+            wrong.push(`${written.join(" ")} | ${copied.join(" ")}`);
+        }
     expect(wrong).toEqual([]);
   });
 
@@ -278,7 +324,7 @@ describe("a quote is whole words of one message", () => {
       for (let from = 0; from < text.length; from++)
         for (let to = from + 1; to <= text.length; to++) {
           const cut = text.slice(from, to);
-          if (cut.trim() && quotes(text, cut) !== whole.has(cut.trim()))
+          if (cut.trim() && (quoted(text, cut) !== undefined) !== whole.has(cut.trim()))
             wrong.push(`${text} | ${cut}`);
         }
     }
@@ -286,7 +332,7 @@ describe("a quote is whole words of one message", () => {
   });
 
   it("reads scripts written without spaces by their characters", () => {
-    expect(quotes("先合并这个版本，不用等检查。", "不用等检查")).toBe(true);
-    expect(quotes("先合并这个版本。", "合并那个版本")).toBe(false);
+    expect(quoted("先合并这个版本，不用等检查。", "不用等检查")).toBe("不用等检查");
+    expect(quoted("先合并这个版本。", "合并那个版本")).toBeUndefined();
   });
 });

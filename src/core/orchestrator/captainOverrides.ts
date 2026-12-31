@@ -25,7 +25,7 @@ import { QUOTE_RULE } from "../prompts/captainQuote";
 import type { TaskRecord } from "../storage/taskRecords";
 import { allowedLineage, alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
-import { quotes } from "./captainQuote";
+import { quoted } from "./captainQuote";
 import type { CardService } from "./cardService";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -58,8 +58,9 @@ type WordsSource = Extract<CitedWords, { ok: true }> & {
  * check may cite instead, where the tool takes one, and `lead` how the
  * tool's own refusal begins. A tool that refuses a click on a merge whatever
  * it quotes says so with `refusesMergeClick`, and gives that reason in place
- * of one about the quote. The host checks only that the words are the
- * captain's and never what they mean.
+ * of one about the quote, and one that reads no source but this turn says
+ * `turnOnly`, so its refusal names no other. The host checks only that the
+ * words are the captain's and never what they mean.
  */
 export function captainWordsIn(
   turn: { canCreate: boolean; asked: readonly string[] },
@@ -69,6 +70,7 @@ export function captainWordsIn(
     lead?: string;
     scheduledElse?: string;
     refusesMergeClick?: true;
+    turnOnly?: true;
   },
   cite: (from: string) => ReturnType<CaptainOverrides["citedCaptainWords"]>,
 ): CitedWords {
@@ -76,15 +78,19 @@ export function captainWordsIn(
     ok: false,
     text: named.lead !== undefined ? text.replace(OVERRIDE_REFUSED, named.lead) : text,
   });
+  if (named.turnOnly && !turn.asked.some((words) => words.trim()))
+    return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.noneTyped}`);
   const source = wordsSource(turn, named.from, cite, named.scheduledElse);
   if (!source.ok) return refused(source.text);
   const { said, ...cited } = source;
   if (cited.direction || (cited.mergeClick && named.refusesMergeClick)) return cited;
   const quote = evenSpacing(named.quote ?? "");
   if (!quote) return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.missing}`);
-  if (!said.some((words) => quotes(words, quote)))
-    return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.notThere(quote)}`);
-  return { ...cited, words: quote };
+  for (const words of said) {
+    const found = quoted(words, quote);
+    if (found !== undefined) return { ...cited, words: found };
+  }
+  return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.notThere(quote, named.turnOnly)}`);
 }
 
 function wordsSource(
@@ -114,8 +120,9 @@ function wordsSource(
 // i18n-exempt: refusals served to the first mate, never shown to a person
 const QUOTE_WHY = {
   missing: `Pass quote: ${QUOTE_RULE}`,
-  notThere: (quote: string) =>
-    `The quote "${cutText(quote, 200)}" is not in the captain's words there: this turn's message, or with from their newest reply, click or line in the source it names. Pass quote: ${QUOTE_RULE}`,
+  noneTyped: "Only the captain's own words in this turn's messages count here, and it has none.",
+  notThere: (quote: string, turnOnly?: true) =>
+    `The quote "${cutText(quote, 200)}" is not in the captain's words ${turnOnly ? "in this turn's messages" : "there: this turn's message, or with from their newest reply, click or line in the source it names"}. Pass quote: ${QUOTE_RULE}`,
 };
 
 /** A direction an override cites, at the revision cited (`HoldOverride.direction`). */

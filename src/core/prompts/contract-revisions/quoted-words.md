@@ -12,7 +12,7 @@ What the first mate is now told:
 - The refusals of a missing quote and of one the source does not hold, which repeat the same rule.
 
 Homes: what counts as a quote is one sentence (`QUOTE_RULE`, `src/core/prompts/captainQuote.ts`), served by the `delivery` guide and by the refusals; each parameter says only which words it takes.
-The host compares text with text: it evens out spacing and refuses a quote that starts or ends inside a word, and whether the words are a yes stays the first mate's judgment.
+The host compares text with text: it evens out spacing, reads a curly mark as a straight one, keeps the words as the captain wrote them and refuses a quote that starts or ends inside a word, and whether the words are a yes stays the first mate's judgment.
 
 No sentence of the prompt or of a tool is removed or altered; four parameter descriptions are added.
 Sentences of the guide and of the refusals altered:
@@ -24,6 +24,10 @@ Sentences of the guide and of the refusals altered:
 | The soft hold's way out: "declare it with update_task override (from cites one not in this turn)" | kept, with "quote their exact words" added |
 | The refused start of work its crew stopped: "Start it on the captain's words (this turn's, or cited with from)" | kept, passed as `quote`; this turn's words no longer start it unquoted |
 | The refused autonomy edit: "only on the captain's explicit words for this task, from this turn or a cited task message" | kept, "quoted from" them |
+| The refused `autonomy_ask` on new work: only the captain's words, or a confirmed direction | kept; it names this turn's messages as the only source, then the confirmed direction or `leave_merging_to_project` as the other ways |
+
+An autonomy edit needs a quote only when it leaves the task's merge asking the captain less than before, judged where the task lands.
+A direction cited for merging is checked as confirmed whether or not the merge decision use is on.
 
 Cost: about 100 tokens on the first mate's fixed context, five `quote` parameters, four with a description; the guide's sentences, about 90 tokens, are read only with the guide.
 A crewmate is told nothing new.

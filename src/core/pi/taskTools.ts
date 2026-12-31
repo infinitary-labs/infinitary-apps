@@ -98,6 +98,15 @@ export { assembleTasksReads, type ParsedTasksQuery, parseTasksQueryText } from "
  * an unknown id or malformed input throws, the loud tool error.
  */
 
+/** What an `update_task` edit rests on, which is no edit of the task by itself. */
+export const EDIT_CITES: ReadonlySet<string> = new Set([
+  "direction",
+  "directionItem",
+  "from",
+  "quote",
+  "reason",
+]);
+
 export type TaskToolsDelegate = NamedWords & {
   plan(input: {
     title: string;
@@ -1114,9 +1123,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.found_on?.trim() ? { foundOn: params.found_on.trim() } : {}),
         ...(params.verdict !== undefined ? { verdict: params.verdict } : {}),
       };
-      const hasEdits = Object.keys(edits).some(
-        (key) => !["task", "direction", "directionItem", "quote"].includes(key),
-      );
+      const hasEdits = Object.keys(edits).some((key) => key !== "task" && !EDIT_CITES.has(key));
       const markersRefused = params.markers ? markersRefusal(params.markers) : undefined;
       if (markersRefused) return { text: `Nothing changed. ${markersRefused}` };
       const tagsAlone =

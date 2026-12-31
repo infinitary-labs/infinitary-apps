@@ -539,7 +539,10 @@ export function startHomeForges(options: {
       const forgeHost = where.host;
       const held = forgeHost ? forgeSignIns.accounts(forgeHost) : [];
       // Nothing is written while a host holds one account: the project uses it.
-      if (!forgeHost || held.length < 2 || !("owner" in where)) return { kind: "use" };
+      // A kind with no forge cannot tell which account opens the project, so
+      // the project uses the host's first account.
+      if (!forgeHost || held.length < 2 || !("owner" in where) || !changeRequestKind(where.kind))
+        return { kind: "use" };
       const fullName = `${where.owner}/${where.name}`;
       let unknown = false;
       const read = await Promise.all(

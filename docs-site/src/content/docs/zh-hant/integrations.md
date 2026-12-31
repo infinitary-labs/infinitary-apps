@@ -37,7 +37,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 你也可以請大副幫你連結。
 登入一定要由你自己完成，所以大副會給你一張卡片，用來開啟這個分頁。
 
-## GitHub、GitLab、GitHub Enterprise Bitbucket 和 Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
+## GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 你在專案所在處的登入保存在這裡。
 Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant/projects/#your-github-gitlab-or-bitbucket-sign-in)。

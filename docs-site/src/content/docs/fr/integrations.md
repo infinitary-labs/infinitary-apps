@@ -37,7 +37,7 @@ Les boutons sous chaque groupe et sous **Connexions** connectent quelque chose d
 Vous pouvez aussi demander à votre second de connecter quelque chose.
 Une connexion reste toujours à faire par vous, donc votre second vous apporte une carte qui ouvre cet onglet.
 
-## GitHub, GitLab, GitHub Enterprise Bitbucket et Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket et Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Votre connexion à l’endroit où vos projets sont hébergés est gardée ici.
 Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoir comment Infinitary l’utilise pour cloner un projet et proposer ses changements.

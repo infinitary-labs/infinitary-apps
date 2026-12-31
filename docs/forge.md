@@ -813,7 +813,11 @@ Integrations lists one Bitbucket row with its sign-in's health and account, and 
 
 ## Azure DevOps sign-in and projects
 
-Azure Repos signs in with a personal access token the person makes on their organization, so the sign-in is per organization, never per account.
+Azure Repos signs in with a personal access token the person makes on their organization.
+A second token for the same organization is kept beside the first like any host's second account,
+and a project there uses the host's first account,
+because Azure DevOps has no forge yet to tell which account opens it (`accountToAdd`,
+`src/core/forge/homeForges.ts`).
 Its kind is `azure` (`src/shared/azureRepos.ts`):
 `dev.azure.com/<org>` and `<org>.visualstudio.com` are one host,
 `<org>.visualstudio.com`,

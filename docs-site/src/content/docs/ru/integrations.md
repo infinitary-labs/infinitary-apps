@@ -37,7 +37,7 @@ description: Подключите GitHub, GitLab, Bitbucket, Google и серв�
 Можно также попросить старпома что-нибудь подключить.
 Вход всегда выполняете вы сами, поэтому старпом присылает вам карточку, которая открывает эту вкладку.
 
-## GitHub, GitLab, GitHub Enterprise Bitbucket и Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket и Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Здесь хранится ваш вход туда, где размещены ваши проекты.
 Как Infinitary использует его, чтобы клонировать проект и предлагать его изменения, рассказано в разделе [Проекты](/ru/projects/#your-github-gitlab-or-bitbucket-sign-in).

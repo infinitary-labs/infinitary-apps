@@ -37,7 +37,7 @@ Los botones debajo de cada grupo y debajo de **Conexiones** conectan algo nuevo,
 También puedes pedirle a tu primer oficial que conecte algo.
 Un inicio de sesión siempre te corresponde a ti, así que tu primer oficial te trae una tarjeta que abre esta pestaña.
 
-## GitHub, GitLab, GitHub Enterprise Bitbucket y Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket y Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Tu inicio de sesión en el sitio donde se alojan tus proyectos se guarda aquí.
 Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para ver cómo lo usa Infinitary para clonar un proyecto y ofrecer sus cambios.

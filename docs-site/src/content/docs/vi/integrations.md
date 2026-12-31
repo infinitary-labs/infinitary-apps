@@ -37,7 +37,7 @@ Các nút bên dưới mỗi nhóm và bên dưới **Kết nối** kết nối 
 Bạn cũng có thể nhờ thuyền phó kết nối một thứ gì đó.
 Việc đăng nhập luôn do bạn thực hiện, nên thuyền phó sẽ mang đến cho bạn một thẻ mở thẻ mục này.
 
-## GitHub, GitLab, GitHub Enterprise Bitbucket và Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket và Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Đăng nhập của bạn vào nơi lưu trữ các dự án được giữ ở đây.
 Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để biết Infinitary dùng nó thế nào để clone một dự án và đề xuất các thay đổi của dự án.

@@ -37,7 +37,7 @@ Die Schaltflächen unter jeder Gruppe und unter **Verbindungen** verbinden etwas
 Du kannst auch deinen ersten Offizier bitten, etwas zu verbinden.
 Eine Anmeldung machst immer du selbst, deshalb bringt dir dein erster Offizier eine Karte, die diesen Tab öffnet.
 
-## GitHub, GitLab, GitHub Enterprise Bitbucket und Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket und Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Deine Anmeldung dort, wo deine Projekte liegen, wird hier aufbewahrt.
 Unter [Projekte](/de/projects/#your-github-gitlab-or-bitbucket-sign-in) steht, wie Infinitary sie nutzt, um ein Projekt zu klonen und seine Änderungen anzubieten.

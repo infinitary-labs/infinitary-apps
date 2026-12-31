@@ -37,7 +37,7 @@ Os botões abaixo de cada grupo e abaixo de **Conexões** conectam algo novo, co
 Você também pode pedir ao seu imediato que conecte algo.
 Fazer login é sempre com você, então seu imediato traz um cartão que abre esta aba.
 
-## GitHub, GitLab, GitHub Enterprise Bitbucket e Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket e Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Seu login no lugar onde seus projetos ficam é guardado aqui.
 Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) como o Infinitary o usa para clonar um projeto e oferecer as alterações dele.

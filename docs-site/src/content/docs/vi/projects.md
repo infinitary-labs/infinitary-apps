@@ -166,11 +166,27 @@ Thủy thủ đoàn của bạn không bao giờ làm việc trực tiếp trong
 Mỗi thủy thủ làm việc trong bản sao làm việc riêng của dự án, trên nhánh riêng của mình.
 Các tệp của bạn giữ nguyên cho đến khi bạn gộp một thay đổi.
 
-Trên trang của dự án trong **Cài đặt → Dự án**, **Chạy trong** chọn nơi thủy thủ đoàn của bạn chạy các lệnh: **Bản sao làm việc**, là mặc định, hoặc một container cục bộ trên **Docker**, **Podman** hay **Apple container**.
+Trên trang của dự án trong **Cài đặt → Dự án**, **Chạy trong** chọn nơi thủy thủ đoàn của bạn chạy các lệnh: **Bản sao làm việc**, là mặc định, một container cục bộ trên **Docker**, **Podman** hay **Apple container**, hoặc một **Sandbox đám mây**.
 Trong container, lệnh truy cập được mạng cùng bản sao và thư mục riêng của tác vụ, không truy cập các tệp khác của máy tính của bạn.
 Hãy tự cài ứng dụng container và giữ nó chạy trên mỗi máy tính chạy tác vụ của dự án, nếu không các tác vụ đó sẽ không bắt đầu.
 Antigravity chạy các lệnh ngay trên máy tính, nên không nhận tác vụ trong dự án như vậy.
+Trên máy Mac có Apple silicon, danh sách còn có máy ảo Linux hoặc macOS trên **Tart**, ứng dụng bạn tự cài. Máy ảo macOS có sẵn Xcode.
+Máy ảo đầu tiên của mỗi máy tính tải hệ thống của nó, thường hàng chục gigabyte, và macOS cho một máy Mac chạy tối đa hai máy ảo macOS cùng lúc.
 Tác vụ đã bắt đầu vẫn ở nguyên chỗ khi bạn thay đổi mục này.
+
+### Sandbox đám mây {#cloud-sandboxes}
+
+Sandbox đám mây chạy các lệnh của thủy thủ đoàn trên máy tính của một nhà cung cấp, qua tài khoản của chính bạn ở đó.
+Kết nối E2B, boat.dev hoặc Agent37 một lần trong **Cài đặt → Tích hợp**, và dự án nào của bạn cũng dùng được (xem [cách kết nối](/vi/integrations/#cloud-sandboxes)).
+
+Khi bạn chọn **Sandbox đám mây** cho một dự án, Infinitary nêu tên các nhà cung cấp mà mã của dự án sẽ được gửi đến, và họ tính tiền vào tài khoản của bạn ở đó trong lúc sandbox chạy.
+Infinitary không gửi gì đến đó trước khi bạn nhấn **Cho phép**, và nhà cung cấp bạn kết nối sau này cần một lần cho phép riêng.
+Tác vụ mới đến nhà cung cấp đầu tiên trong số đó, theo thứ tự của bạn, có khóa dùng được và còn chỗ trong giới hạn hằng tháng.
+Tác vụ đã bắt đầu ở lại với nhà cung cấp của nó.
+
+Khóa API ở lại trong [Bí mật](/vi/secrets/) trên máy tính nơi thuyền phó của bạn sống, nên máy tính đó chạy các tác vụ này.
+Hiện tại, máy đó phải là máy Mac hoặc máy tính Linux.
+Những mô hình có công cụ riêng chỉ chạy trên máy tính, như của Claude, không nhận tác vụ ở đó.
 
 ## Tập trung vào một dự án {#focus-on-one-project}
 
@@ -228,6 +244,7 @@ Một dự án chỉ nằm trên máy tính nơi thuyền phó của bạn sốn
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến cho bạn một thẻ gộp.
 Nút của thẻ cho biết nó làm gì, chẳng hạn **Gộp pull request**, **Gộp nhánh** hoặc **Gộp trong lô tiếp theo**.
 Nếu các kiểm tra vẫn đang chạy, nút sẽ ghi **Gộp khi các kiểm tra đạt**, và Infinitary sẽ gộp khi chúng đạt.
+Trên GitHub, các lần chạy workflow được tính cho một pull request là những lần do chính nó khởi chạy và những lần do việc đẩy lên nhánh của nó khởi chạy; một lần chạy được khởi chạy bằng tay hoặc theo lịch không giữ việc gộp pull request lại, cũng không cho nó đi qua.
 
 Trên một dự án dùng pull request theo lô, bảng **Lô** cho phép bạn tự điều khiển các lô của dự án, và thuyền phó của bạn cũng làm như vậy khi bạn yêu cầu.
 **Bắt đầu ngay** bắt đầu lô đang chờ trước khi hết thời gian chờ giữa các lô.

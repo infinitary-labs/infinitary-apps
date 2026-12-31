@@ -21,10 +21,11 @@ export const BOUNDED_TABLES: Record<string, string> = {
   ask_thread_carries:
     "filled once by its migration with the messages open at the update to one thread per message; nothing adds a row after",
   card_drafts:
-    "rows only for open cards: its triggers delete a card's rows when the card is resolved or removed",
+    "rows only for cards in front of the captain: its triggers delete a card's rows when the card is resolved, closed after it ended there, or removed",
   task_search_queue:
     "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
   task_event_sets: "one row per timeline set TASK_EVENT_SETS defines (taskEventSets.ts)",
+  cloud_connections: "one row per account a person connected by hand, and Remove deletes it",
   card_links:
     "CardLinks.create refuses past the allowance's open links (CARD_LINK_ALLOWANCE), CardLinkStore.open deletes expired rows and End link deletes its row",
 };
@@ -152,6 +153,10 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       reason:
         "the usage totals' per-task cost order sorts matching daily aggregates before the page limit, one row per day, task and model (usageDays.ts)",
     },
+  "SELECT * FROM shared_copies ORDER BY listing_id": {
+    walks: ["SCAN shared_copies"],
+    reason: "one row per panel or runbook the person shared, read when Mine is drawn",
+  },
   "SELECT DISTINCT extension_id FROM plugin_kv ORDER BY extension_id": {
     walks: ["SCAN plugin_kv USING COVERING INDEX sqlite_autoindex_plugin_kv_1"],
     reason: "one row per key a personal panel saves, read when the panels' data is listed",
@@ -204,7 +209,7 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       reason:
         "the job rows a previous process left, read once at start; each row goes once its end is told (JobEnds.recover)",
     },
-  "SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired, d.created_at AS createdAt, d.updated_at AS updatedAt, h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision ORDER BY d.created_at, d.id":
+  "SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired, d.created_at AS createdAt, d.updated_at AS updatedAt, h.revision AS marked, h.heard AS heard, h.heard_at AS heardAt, u.task_id AS untilTask, u.task_key AS untilKey FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision ORDER BY d.created_at, d.id":
     {
       walks: ["SCAN d USING INDEX sqlite_autoindex_directions_1", "USE TEMP B-TREE FOR ORDER BY"],
       reason: "one row per standing direction the captain keeps",
@@ -306,7 +311,7 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     reason:
       "the fleet hygiene pass's tasks still holding a working copy; its partial index holds only those rows",
   },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos ORDER BY added_at":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos ORDER BY added_at":
     {
       walks: ["SCAN repos", "USE TEMP B-TREE FOR ORDER BY"],
       reason: "one row per project the captain adds",
@@ -339,17 +344,17 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     walks: ["SCAN repos"],
     reason: "one row per project the captain adds",
   },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE origin = ? AND kind = 'project'":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE origin = ? AND kind = 'project'":
     {
       walks: ["SCAN repos"],
       reason: "one row per project the captain adds",
     },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE name = ?":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE name = ?":
     {
       walks: ["SCAN repos"],
       reason: "one row per project the captain adds",
     },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE origin = ? AND setup_kind = 'clone'":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE origin = ? AND setup_kind = 'clone'":
     {
       walks: ["SCAN repos"],
       reason: "one row per project the captain adds",

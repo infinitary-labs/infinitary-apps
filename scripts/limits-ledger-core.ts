@@ -11,6 +11,15 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the helper cuts a caller that sent 512 bytes without ending its line, so a stranger's connection cannot fill its memory; the guard's own line never reaches it",
     ),
   },
+  // The approved plan for what an adviser concluded (docs/delivery-rigor.md,
+  // "Advising on review findings"): the reason is in view, at most 30 words. A
+  // critic's finding on a plan card keeps the same length.
+  "src/core/orchestrator/outcomeBlock.ts": {
+    REASON_WORDS_MAX: {
+      rests: "consent",
+      way: "an adviser's longer reason, or a critic's longer finding, shows its first sentence on the card, and the rest opens in the block's fold",
+    },
+  },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may
   // never answer (docs/macos-privacy.md, "A folder the first mate asks about").
   "src/core/workspace/heldReads.ts": {
@@ -140,6 +149,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an answer past 2 MiB is read as a failed request, which Settings shows as Google not answering; the person checks again later",
     ),
   },
+  "src/core/call/openAiVoiceKey.ts": {
+    MAX_REPLY_BYTES: physical(
+      "an answer past 2 MiB is read as OpenAI not answering, which refuses no key; the voices stay pickable and a call opens with the key",
+    ),
+  },
   // INF-11689's approved plan, part 1: a picture follows "up to 5 named reference pictures".
   "src/core/image/pictureFiles.ts": {
     MAX_REFERENCES: {
@@ -182,6 +196,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     ONSET_DIAGNOSIS_LIMIT: record("tell the first warning even if a volume stops returning diagnosis"),
     MAX_SAMPLE_GAP: record("a gap longer than ordinary fresh resource observations restarts the confirmed quiet stretch"),
   },
+  "src/core/placed/taskSpace.ts": {
+    TASK_SPACE_LIMIT_MS: physical("stop measuring tasks' folders on a slow disk; the tasks measured so far are named and the rest counted as unmeasured"),
+  },
   "src/core/placed/diskVolumes.ts": {
     VOLUME_PROVEN_LIMIT: physical("bound the threads blocked volumes can hold; one thread reads each volume"),
     DISCOVERY_TIME_LIMIT_MS: physical("stop waiting for a discovery that blocks; its answers so far count and the folder that blocked waits for the recheck"),
@@ -194,10 +211,10 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a batch over the collector's default 20 MiB request limit is refused; terminal usage accounting remains available",
     ),
   },
-  // The whole public list is held in memory and kept on disk; it is one static file GitHub serves.
-  "src/core/plugins/listingIndex.ts": {
-    INDEX_BYTES_CAP: physical(
-      "the read stops past 16 MiB, about forty thousand listings, and counts as out of reach; the last reading is kept, and a list that outgrows it moves to an index in parts",
+  // Each public file is held in memory and kept on disk whole; GitHub serves each as one static file.
+  "src/core/plugins/keptPublicFile.ts": {
+    FILE_BYTES_CAP: physical(
+      "the read stops past 16 MiB, about forty thousand listings, and counts as out of reach; the last reading is kept, and a file that outgrows it moves to one in parts",
     ),
   },
   "src/core/tailscale/tailscaleService.ts": {
@@ -470,6 +487,10 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     ANNOUNCED_HOMES_MAX: physical(
       "each name and address is a process; the rest go unheard this look, and the next try looks again",
     ),
+    // avahi-browse can wait forever on a home that quit (docs/devices.md, "Finding the home again").
+    RUN_LIMIT_MS: outside(
+      "a search ends in seconds, and one that never ended kept its computer from its home; the program is stopped, what it heard is dialed and the link tries again",
+    ),
   },
   "src/core/devices/publishedBuilds.ts": {
     MAX_BYTES: physical("file deleted; said as a download that stopped, bound not named"),
@@ -569,10 +590,14 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_PAGES: physical("listing says some were not read; a pasted link or workspace/name is looked up"),
   },
   "src/core/forge/providers/github/githubForge.ts": {
-    MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
     MAX_CHECK_PAGES: physical("one pending item stands for the rest; never reads green, no way past"),
-    MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
     MAX_PULL_FILE_PAGES: physical("GitHub lists no more; who the click asks reads unknown, never no one"),
+  },
+  "src/core/forge/providers/github/mergeRules.ts": {
+    MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
+  },
+  "src/core/forge/providers/github/projects.ts": {
+    MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
   },
   "src/core/forge/providers/gitlab/attachments.ts": {
     RESPONSE_LIMIT: physical("upload said uncertain; a deliberate retry after the orphan is checked"),
@@ -1103,6 +1128,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/workspace/worktreeSeeds.ts": {
     MAX_IDLE_AGE_MS: physical(
       "the kept checkout is retired; the next new copy of that project checks it out again",
+    ),
+  },
+  "src/core/listings/ownCopy.ts": {
+    CHANGE_WORDS_MAX: physical(
+      "a line of what changed keeps the first 240 characters of a task's headline or a commit's first line; the task or the commit the line opens holds the whole",
     ),
   },
   "src/core/listings/shareGitHub.ts": {

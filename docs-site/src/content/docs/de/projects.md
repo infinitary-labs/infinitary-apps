@@ -166,11 +166,27 @@ Deine Crew arbeitet nie direkt im Ordner deines Projekts.
 Jedes Crewmitglied arbeitet in seiner eigenen Arbeitskopie deines Projekts, auf seinem eigenen Branch.
 Deine Dateien bleiben unverändert, bis du eine Änderung zusammenführst.
 
-Auf der Seite des Projekts in **Einstellungen → Projekte** legt **Läuft in** fest, wo deine Crew ihre Befehle ausführt: **Arbeitskopie**, die Voreinstellung, oder ein lokaler Container mit **Docker**, **Podman** oder **Apple container**.
+Auf der Seite des Projekts in **Einstellungen → Projekte** legt **Läuft in** fest, wo deine Crew ihre Befehle ausführt: **Arbeitskopie**, die Voreinstellung, ein lokaler Container mit **Docker**, **Podman** oder **Apple container** oder eine **Cloud-Sandbox**.
 In einem Container erreichen Befehle das Netzwerk sowie die eigene Kopie und die Ordner der Aufgabe, nicht die anderen Dateien deines Computers.
 Installiere die Container-App selbst und lass sie auf jedem Computer laufen, der Aufgaben des Projekts ausführt, sonst starten diese Aufgaben nicht.
 Antigravity führt seine Befehle auf dem Computer selbst aus und übernimmt deshalb in einem solchen Projekt keine Aufgaben.
+Auf einem Mac mit Apple Chip bietet die Liste auch eine virtuelle Maschine mit Linux oder macOS auf **Tart** an, das du selbst installierst. Die mit macOS bringt Xcode mit.
+Die erste virtuelle Maschine eines Computers lädt ihr System, oft Dutzende Gigabyte, und macOS lässt auf einem Mac höchstens zwei virtuelle Maschinen mit macOS gleichzeitig laufen.
 Eine bereits gestartete Aufgabe bleibt, wo sie ist, wenn du das änderst.
+
+### Cloud-Sandboxes {#cloud-sandboxes}
+
+Eine Cloud-Sandbox führt die Befehle deiner Crew auf den Computern eines Anbieters aus, über dein eigenes Konto dort.
+Verbinde E2B, boat.dev oder Agent37 einmal in **Einstellungen → Integrationen**, und jedes deiner Projekte kann es nutzen (siehe [So verbindest du einen Anbieter](/de/integrations/#cloud-sandboxes)).
+
+Wenn du für ein Projekt **Cloud-Sandbox** wählst, nennt Infinitary die Anbieter, an die sein Code ginge und die dein Konto dort belasten, solange eine Sandbox läuft.
+Es sendet nichts dorthin, bevor du **Erlauben** drückst, und ein Anbieter, den du später verbindest, braucht seine eigene Zustimmung.
+Eine neue Aufgabe geht an den ersten dieser Anbieter in deiner Reihenfolge, dessen Schlüssel funktioniert und dessen Monatslimit noch Platz hat.
+Eine begonnene Aufgabe bleibt bei ihrem Anbieter.
+
+Der API-Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf dem Computer, auf dem dein erster Offizier lebt, deshalb führt dieser Computer diese Aufgaben aus.
+Er muss vorerst ein Mac oder ein Linux-Computer sein.
+Modelle, deren eigene Werkzeuge nur auf dem Computer funktionieren, wie die von Claude, übernehmen dort keine Aufgaben.
 
 ## Auf ein Projekt konzentrieren {#focus-on-one-project}
 
@@ -228,6 +244,7 @@ Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, 
 Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusammenführen.
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.
 Laufen die Überprüfungen noch, steht auf der Schaltfläche **Zusammenführen, sobald die Überprüfungen erfolgreich sind**, und Infinitary führt zusammen, sobald sie erfolgreich waren.
+Auf GitHub zählen für einen Pull Request die Workflow-Läufe, die er selbst gestartet hat, und die, die ein Push auf seinen eigenen Branch gestartet hat; ein von Hand oder nach Zeitplan gestarteter Lauf hält das Zusammenführen des Pull Requests weder auf noch gibt er es frei.
 
 Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel** seine Bündel von Hand steuern, und dein erster Offizier tut dasselbe, wenn du ihn darum bittest.
 **Jetzt starten** startet das wartende Bündel, bevor die Wartezeit zwischen Bündeln endet.

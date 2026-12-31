@@ -104,6 +104,8 @@ export type EmittedAction = {
   critique?: true;
   /** Advise on a reviewer's own Review finding card; the host's own, never declared. */
   advise?: true;
+  /** The approval of a plan that files builds; the host's own, never declared. */
+  builds?: true;
   /** A put-off choice ("Not until…"): the host keeps the card and raises it again then. */
   until?: PutOffUntil;
 };
@@ -250,7 +252,10 @@ export type EmittedCardInput = {
  * is told to declare no labels and its schema asks for none (FI3-249); the
  * host refuses any action it keeps that has no words.
  */
-export type DeclaredAction = Omit<EmittedAction, "label" | "care" | "critique" | "advise"> & {
+export type DeclaredAction = Omit<
+  EmittedAction,
+  "label" | "care" | "critique" | "advise" | "builds"
+> & {
   label?: string;
 };
 
@@ -608,6 +613,15 @@ export type CrewmateToolDelegate = {
   onPlacePanel?: (input: { id?: string }) => Promise<PanelPlaceResult>;
   onCapturePanel?: (input: { id: string }, signal?: AbortSignal) => Promise<PanelCaptureResult>;
   /**
+   * `capture_panel`'s other side, for a share (docs/listing-share.md, "A panel's pictures"): a copied
+   * panel drawn from made-up answers alone. Handed on this computer to a task with no project, and to one
+   * on the personal workspace.
+   */
+  onPreviewPanel?: (
+    input: { folder: string; samples: string },
+    signal?: AbortSignal,
+  ) => Promise<import("../listings/panelPreview").PanelPreviewResult>;
+  /**
    * The pair where the project lives (git integration PR 1.2), handed to a
    * crewmate whose task ships a change: offer the branch as a proposed
    * change, and read its checks, through the app's own sign-in.
@@ -792,7 +806,12 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   label: string;
   description: string;
   parameters: T;
-  /** Host-only field constraints must leave fields added by tool wrappers intact. */
+  /**
+   * Fields the argument check reads and the served schema leaves as it is: a
+   * host-only constraint on a served field, or a retired field that work begun
+   * before still sends, which no schema, help or template names. A constraint
+   * must leave fields added by tool wrappers intact.
+   */
   validationFields?: TObject["properties"];
   run: ToolRun;
   /**
@@ -947,6 +966,7 @@ export function crewmateTool<const N extends string, T extends TObject>(spec: {
   label: string;
   description: string;
   parameters: T;
+  validationFields?: TObject["properties"];
   bind: (
     delegate: CrewmateToolDelegate,
   ) => ((params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>) | undefined;

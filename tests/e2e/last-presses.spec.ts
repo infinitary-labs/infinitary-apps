@@ -854,14 +854,14 @@ test("only the row the pointer stops on has its card prepared, unseen and idle u
     await expandDock(page, "now");
     await stageAtRest(page);
     await atRest(page, nowRow(page, two.key(last)));
-    const rows = [];
+    const rows: { leg: string; x: number; y: number }[] = [];
     for (const leg of legs) {
       const box = await nowRow(page, two.key(leg)).boundingBox();
       if (!box) throw new Error("The row is not on screen");
       rows.push({ leg, x: box.x + box.width / 2, y: box.y + box.height / 2 });
     }
     rows.sort((a, b) => a.y - b.y);
-    const [top, foot] = [rows[0], rows.at(-1)] as [(typeof rows)[0], (typeof rows)[0]];
+    const [top, foot] = [rows[0], rows.at(-1)] as [(typeof rows)[number], (typeof rows)[number]];
 
     await test.step("a sweep over every row prepares no card", async () => {
       const built = await page.evaluateHandle(() => {
@@ -925,7 +925,7 @@ test("only the row the pointer stops on has its card prepared, unseen and idle u
         id,
       );
     await test.step("the row it stops on has its card prepared, unseen, unread and with no script run", async () => {
-      const at = rows.find((one) => one.leg === last) as (typeof rows)[0];
+      const at = rows.find((one) => one.leg === last) as (typeof rows)[number];
       await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
       await preparedCard(page, id);
       const heldPage = warmBody(page).locator("body");

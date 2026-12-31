@@ -32,6 +32,7 @@ import { captureFileName, writePicture } from "./evidenceFiles";
 import { hidePageKeys, pageKeyRule } from "./keyShapes";
 import {
   CLICKABLE,
+  EDITOR,
   HIDDEN_VALUE_WORDS,
   keysHidden,
   marksById,
@@ -281,7 +282,8 @@ export const DID_NAME_MAX = 40;
 /** A control in the captain's line: its name quoted, or its kind. */
 export function nameOf(entry: RefEntry): string {
   if (entry.name) return quoted(clip(entry.name, DID_NAME_MAX));
-  return `a ${entry.role === CLICKABLE ? "control" : entry.role || "control"}`;
+  if (entry.role === CLICKABLE) return "a control";
+  return `a ${entry.role === EDITOR ? "textbox" : entry.role || "control"}`;
 }
 
 /** The host an address names, lower case, for the guard's record of it. */

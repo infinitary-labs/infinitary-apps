@@ -61,6 +61,12 @@ class PhoneSceneRoster(
                 if (parent != null && parent in roots) live.getOrPut(parent) { HashSet() } += grouped?.second?.get(task.id) ?: computerID(task)
             }
             retained = retained + live
+            // A cloud sandbox provider's group goes with its last crewmate, so a program between stages whose groups have
+            // all gone draws with the first mate, as the desktop's.
+            val crewed = crew.map { grouped?.second?.get(it.id) ?: computerID(it) }.toSet()
+            retained = retained.mapValues { (_, at) ->
+                at.filter { !it.startsWith(PhoneCrewGroups.CLOUD_PREFIX) || it in crewed }.toSet().ifEmpty { setOf(PhoneCrewGroups.HOME) }
+            }
             // A project group the plan does not have now (its project is the middle, or its crew finished) draws nothing,
             // as the desktop lists only the plan's groups: a program remembered there is not drawn in a group of its own,
             // and is kept in memory for when the group comes back, as the desktop keeps where it last drew.

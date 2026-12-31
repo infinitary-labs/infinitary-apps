@@ -37,6 +37,13 @@ struct PhoneSceneRoster {
                 }
             }
             retained.merge(live) { _, now in now }
+            // A cloud sandbox provider's group goes with its last crewmate, so a program between stages whose groups have
+            // all gone draws with the first mate, as the desktop's.
+            let crewed = Set(crew.map { grouped?.groups[$0.id] ?? PhoneSceneRoster.computerID($0) })
+            retained = retained.mapValues { at -> Set<String> in
+                let kept = at.filter { !$0.hasPrefix(PhoneCrewGroups.cloudPrefix) || crewed.contains($0) }
+                return kept.isEmpty ? [PhoneCrewGroups.home] : kept
+            }
             // A project group the plan does not have now (its project is the middle, or its crew finished) draws nothing,
             // as the desktop lists only the plan's groups: a program remembered there is not drawn in a group of its own,
             // and is kept in memory for when the group comes back, as the desktop keeps where it last drew.

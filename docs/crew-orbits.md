@@ -282,6 +282,9 @@ and nobody else sits there.
   so a window or phone from before `sandbox` draws the crewmate with the first mate's own computer (`src/shared/contract-changes/task-sandbox.md`).
 - A stopped sandbox changes no light on the stage; the crewmate's summary says it.
   Its Project line reads "in a sandbox at E2B" after the project, then ", stopped" (`sandboxWords`), and a program's running parts say the same.
+- A program between stages keeps its ring in a provider's group while other crew hold it.
+  Once the group has gone, the ring draws with the first mate, and a program that closes folds there.
+  On the desktop a computer's group without crew gives up its ring the same way.
 
 `crewGroups.test.ts` checks over seeded rosters that a crewmate sits in a provider's group exactly when its task works there,
 and that by project or with No grouping its seat never depends on the sandbox once its project is named.
@@ -379,7 +382,7 @@ A home that sends no `program` draws no program on a newer view (`src/shared/con
 The mark is a small hollow ring with a seat of its own on the first orbit, the one a lone crewmate takes, so it never jumps when the second opens (INF-999, INF-1179): the first orbit's spacing counts each mark as an occupant beside its crewmates, so a program first draws at the widest gap, a newcomer enters at the widest gap among crew and marks, and every seat re-spaces evenly as programs come and go, each mark gliding on a spring to its new seat.
 With several work computers a program draws a copy of its mark in the group of each computer that runs its parts, each copy with the crewmates running there (INF-1037, the captain's choice A), so every crewmate stays where its work runs.
 Each copy's gem shows the whole program's share finished, read where the program's parts are all known.
-A computer's copy goes once its parts there finish; with none running anywhere, between stages, the marks stay where they were drawn, or one draws at home.
+A computer's copy goes once its parts there finish; with none running anywhere, between stages, the marks stay where they were drawn while those groups are on the stage, or one draws at home.
 Every copy is the same task: pointing at either opens its summary beside it, and the keyboard reaches one (`programMarks`, `markOf`).
 `constellation.test.ts` holds two marks of different tasks on the first orbit more than a glyph's width apart at boot, for a minute of frames, and through a newcomer and a new program; crew on the other planes cross it on screen by design.
 
@@ -401,7 +404,18 @@ A program first draws once one of its parts is underway, and keeps the planes wh
 Reduced motion paints one settled frame, the rings at their start and the gem still, and the pointer's slowdown and pause apply as to every crewmate.
 Every mark names its task (`marks.ts`, INF-999): the mark is pointed at, summarised and opened as a crewmate is, and has a button of its own (`data-crew-mark`) the keyboard reaches, so nothing painted is a mark without a name.
 A part's summary carries a Part of row naming its program's key, which opens the program's record.
-The mark's summary carries the program's parts (INF-1037, the captain: "Add a row such as '20 finished, 5 running, 0 waiting' when pointing at the ring" and "make the hover preview for a ring a bit richer than just the counts"): a Parts row with the count of each state (`programProgress`, `partsCountWords`), one bar with each state's share, and a Running row naming each running part by its key, which opens its record, with the computer it runs on as its Tasks row says it.
+The mark's summary carries the program's parts (INF-1037,
+the captain:
+"Add a row such as '20 finished,
+5 running,
+0 waiting' when pointing at the ring" and "make the hover preview for a ring a bit richer than just the counts"):
+a Parts row with the count of each state (`programProgress`,
+`partsCountWords`),
+one bar with each state's share,
+and a Running row naming each running part by its key,
+which opens its record,
+with the computer or cloud sandbox it runs in,
+as a crewmate's Project line says it.
 A dropped part counts in none.
 The near crew canvas publishes each program's ring count and gem share as `data-constellation` and the parts circling it as `data-constellation-crew`, compare-before-write.
 `constellation.test.ts` checks the program read from a board, the rings and their room between crewmates, the seats, the packets, the gem, the fold home, the settled frame and the summary's counts; `computers.test.ts` checks a mark on each of two computers with only its own crewmates and the whole program's gem, a mark kept between stages, and pointing at either copy; `tests/e2e/program-constellation.spec.ts` seeds a review program beside an umbrella task that draws none, reads its ring and gem off the painted stage, and reads a part's Part of row and the mark's own summary with its counts and running keys, and `tests/e2e/crew-board-delta.spec.ts` links two running parts through board deltas and reads the arrow between them.

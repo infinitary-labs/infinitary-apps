@@ -624,8 +624,9 @@ export class ComputerOrbits extends CrewOrbit {
    * A program draws a copy of its ring in the group of each computer that
    * runs its parts, each copy with the crewmates running there (INF-1037,
    * the captain's choice A), so every crewmate stays where its work runs.
-   * With none running, between stages, its rings stay where they were drawn,
-   * or one at home.
+   * With none running, between stages, its rings stay where they were drawn
+   * while those groups hold crew, or one at home: a computer or a cloud
+   * sandbox provider without crew has no seat on the stage.
    */
   override setPrograms(list: readonly Program[], now: number): void {
     this.programList = [...list];
@@ -634,18 +635,25 @@ export class ComputerOrbits extends CrewOrbit {
   private routePrograms(now: number): void {
     const byComputer = new Map<string, Program[]>();
     const placed = new Map<string, readonly string[]>();
+    const crewed = new Set(this.present().map((id) => this.groupOf(id)));
     for (const program of this.programList) {
       const running = program.parts.filter((part) => part.state === "live");
       const live = [...new Set(running.map((part) => this.groupOf(part.id)))];
-      const at = live.length > 0 ? live : (this.programAt.get(program.id) ?? [HOME_COMPUTER]);
-      placed.set(program.id, at);
+      const before = this.programAt.get(program.id);
+      const kept = (before ?? []).filter(
+        (group) => group === HOME_COMPUTER || group.startsWith(PROJECT_GROUP) || crewed.has(group),
+      );
+      const at = live.length > 0 ? live : kept.length > 0 ? kept : [HOME_COMPUTER];
+      const moved = before !== undefined && live.length === 0 && kept.length === 0;
+      // A closed program folds once, wherever its crew go after.
+      placed.set(program.id, program.state === "live" ? at : [HOME_COMPUTER]);
       for (const computer of at) {
         const parts = program.parts.filter(
           (part) => part.state !== "live" || this.groupOf(part.id) === computer,
         );
         const list = byComputer.get(computer) ?? [];
         // Each copy's gem counts the whole program's parts.
-        list.push({ ...program, parts, share: programShare(program) });
+        list.push({ ...program, parts, share: programShare(program), moved });
         byComputer.set(computer, list);
       }
     }
@@ -757,6 +765,8 @@ export class ComputerOrbits extends CrewOrbit {
     delete local.frozen;
     delete local.lastFrame;
     local.model.leave(id, mode, this.localTime(computer));
+    // Its group may have held only it, and a program's ring kept there between stages.
+    this.routePrograms(now);
   }
   override settleBootRoster(now: number): void {
     super.settleBootRoster(now);

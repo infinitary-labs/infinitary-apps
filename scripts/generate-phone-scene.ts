@@ -350,7 +350,8 @@ try {
    * the captain's answers - one project of the person's own with crew sits with the first mate, the built-in projects
    * always do, no grouping seats every crewmate in reach with the first mate, an away computer's crew stay in its frozen
    * group - for the phone's port to replay. `boards` are whole boards the desktop's stage grouped, in each grouping and
-   * with every set of cloud sandbox providers in use, for the phone's roster to read from its own rows.
+   * with every set of cloud sandbox providers in use, for the phone's roster to read from its own rows. `stages` is one
+   * program's boards in order, with the groups the desktop's stage draws its ring in after each.
    */
   function crewGroupReadings() {
     const projects = [
@@ -411,7 +412,36 @@ try {
         others: model.clusters().filter(({ id }) => id !== "home").map(({ id, name, reachable }) => ({ id, name, reachable })),
       };
     }));
-    return { projects, boards, rosters: rosters.map((roster) => {
+    // A program's parts by the provider each runs at, beside the first mate's own crew and another crewmate at E2B.
+    const steps: Array<{ name: string; crew: Array<{ id: string; provider: string | null }> }> = [
+      { name: "a part at E2B beside another crewmate", crew: [{ id: "part-1", provider: "e2b" }, { id: "other", provider: "e2b" }] },
+      { name: "between stages, the other crewmate still there", crew: [{ id: "other", provider: "e2b" }] },
+      { name: "between stages, E2B's group gone", crew: [] },
+      { name: "between stages, another crewmate at E2B again", crew: [{ id: "other", provider: "e2b" }] },
+      { name: "parts at E2B and boat.dev", crew: [{ id: "part-1", provider: "e2b" }, { id: "part-2", provider: "boat" }, { id: "other", provider: "boat" }] },
+      { name: "between stages, one of its two groups gone", crew: [{ id: "other", provider: "boat" }] },
+      { name: "between stages, no provider's group left", crew: [] },
+      { name: "a part at E2B again", crew: [{ id: "part-1", provider: "e2b" }] },
+    ];
+    const staged = new ComputerOrbits(0);
+    staged.configure([], "Mac");
+    staged.setPlacement("crew", null, null);
+    staged.spawn("crew", "working", 0, true, "high");
+    const stages = steps.map(({ name, crew }, i) => {
+      const now = i * 5000;
+      for (const id of staged.present()) if (id !== "crew" && !crew.some((cm) => cm.id === id)) staged.leave(id, "home", now);
+      for (const { id, provider } of crew) {
+        staged.setPlacement(id, null, provider);
+        if (!staged.present().includes(id)) staged.spawn(id, "working", now, true, "high");
+      }
+      staged.setPrograms([{ id: "program", state: "live", parts: ["part-1", "part-2"].map((id) => ({ id, state: crew.some((cm) => cm.id === id) ? "live" as const : "done" as const })) }], now);
+      const { programs } = staged.update(now, true);
+      const groups = staged.clusters();
+      const rings = programs.filter((program) => program.alpha > 0).map((program) =>
+        groups.find((group) => group.id !== "home" && Math.hypot(program.x - group.x, program.y - group.y) < group.radius + 1)?.id ?? "home");
+      return { name, crew, rings: rings.sort() };
+    });
+    return { projects, boards, stages, rosters: rosters.map((roster) => {
       const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
       const input = { grouping: roster.grouping, projects, projectOf, focus: roster.focus };
       const crew = roster.crew.map(at);

@@ -481,10 +481,12 @@ export class CrewOrbit {
       const had = this.programs.get(program.id);
       const parts = runningParts(program.parts);
       const share = programShare(program);
-      if (!had) {
-        if (program.state !== "live" || parts.length === 0) continue;
+      const opens = program.moved || (program.state === "live" && parts.length > 0);
+      // A copy on its way out opens anew when its ring comes back: a group off the stage never finished its fade.
+      if (!had || (had.leaving && opens)) {
+        if (!opens) continue;
         const rootSlot = this.openPlaneSlot(0);
-        this.programs.set(program.id, {
+        const opened: ProgramState = {
           id: program.id,
           parts,
           share,
@@ -494,9 +496,12 @@ export class CrewOrbit {
           leaveAt: 0,
           litAt: Number.NEGATIVE_INFINITY,
           packets: [],
-        });
+        };
+        this.programs.set(program.id, opened);
         changed = true;
         seats = true;
+        if (program.state !== "live")
+          endProgram(opened, program.state === "done" ? "home" : "away", now);
         continue;
       }
       if (had.leaving) continue;

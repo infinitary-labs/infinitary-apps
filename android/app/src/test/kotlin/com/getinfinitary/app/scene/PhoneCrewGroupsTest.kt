@@ -114,6 +114,33 @@ class PhoneCrewGroupsTest {
     }
 
     /**
+     * docs/crew-orbits.md, "Crew in cloud sandboxes": a program between stages keeps its ring in a provider's group while
+     * other crew hold it, and draws with the first mate once that group has gone. One program's boards in order, read
+     * beside the groups the desktop's own stage draws its ring in (generate-phone-scene.ts).
+     */
+    @Test
+    fun aProgramsRingStandsWhereTheDesktopDrawsItAsProvidersGroupsComeAndGo() {
+        val stages = SceneFixtures.readings("PhoneCrewGroups")["stages"].list
+        assertTrue(stages.isNotEmpty())
+        val cache = PhoneSceneRoster.Cache()
+        for ((index, stage) in stages.withIndex()) {
+            val crew = stage["crew"].list.map { member ->
+                val id = member["id"].text!!
+                task(id, "website", parent = if (id.startsWith("part-")) "program" else null).apply {
+                    member["provider"].text?.let { put("sandbox", mapOf("provider" to it)) }
+                }
+            }
+            val board = SceneBoards.board(
+                index + 1, listOf(task("program", "website", program = true), task("crew", "website")) + crew,
+                listOf(mapOf("id" to "website", "name" to "website", "repo" to mapOf("name" to "website", "kind" to "git"))),
+            )
+            val roster = cache.read(board, emptyList(), "Mac", true, 1, index + 1)
+            val rings = roster.computers.filter { c -> c.programs.any { it.id == "program" } }.map { it.id }
+            assertEquals(stage["name"].text, stage["rings"].list.map { it.text }, rings.sorted())
+        }
+    }
+
+    /**
      * docs/crew-orbits.md, "Grouping the crew", as the desktop lists only the plan's groups: a program between stages
      * keeps the group its parts last ran in, draws nothing while the focus makes that project the middle, and comes back to
      * the group at All projects, never drawn alone in a group the plan does not have.

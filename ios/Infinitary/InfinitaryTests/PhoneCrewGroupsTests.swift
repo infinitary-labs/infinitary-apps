@@ -186,6 +186,38 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertEqual(drawnAt(focus: nil), ["project:north"], "At All projects it goes back to north-pier's group alone")
     }
 
+    /// docs/crew-orbits.md, "Crew in cloud sandboxes": a program between stages keeps its ring in a provider's group while
+    /// other crew hold it, and draws with the first mate once that group has gone. One program's boards in order, read
+    /// beside the groups the desktop's own stage draws its ring in (scripts/generate-phone-scene.ts).
+    @MainActor func testAProgramsRingStandsWhereTheDesktopDrawsItAsProvidersGroupsComeAndGo() throws {
+        struct Member: Decodable { let id: String; let provider: String? }
+        struct Stage: Decodable { let name: String; let crew: [Member]; let rings: [String] }
+        struct Readings: Decodable { let stages: [Stage] }
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "PhoneCrewGroups.generated", withExtension: "json"))
+        let stages = try JSONDecoder().decode(Readings.self, from: Data(contentsOf: url)).stages
+        XCTAssertFalse(stages.isEmpty)
+        func task(_ id: String, provider: String? = nil, program: Bool = false) -> [String: Any] {
+            var task: [String: Any] = ["id": id, "key": id, "projectId": "website", "kind": "work", "title": id, "status": "active",
+                                       "createdAt": 0.0, "blockedBy": [String](), "activity": "running"]
+            if id.hasPrefix("part-") { task["parentId"] = "program" }
+            if let provider { task["sandbox"] = ["provider": provider] }
+            if program { task["program"] = true }
+            return task
+        }
+        let cache = PhoneSceneRoster.Cache()
+        for (index, stage) in stages.enumerated() {
+            let json: [String: Any] = [
+                "seq": index + 1, "links": [[String: Any]](),
+                "projects": [["id": "website", "name": "website", "repo": ["name": "website", "kind": "git"]]],
+                "tasks": [task("program", program: true), task("crew")] + stage.crew.map { task($0.id, provider: $0.provider) },
+            ]
+            let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+            let roster = cache.read(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1, revision: index + 1)
+            let rings = roster.computers.filter { $0.programs.contains { $0.id == "program" } }.map(\.id)
+            XCTAssertEqual(rings.sorted(), stage.rings, stage.name)
+        }
+    }
+
     /// docs/crew-orbits.md, "Grouping the crew", as the desktop lists only the plan's groups: a program between stages
     /// keeps the group its parts last ran in, draws nothing while the focus makes that project the middle, and comes
     /// back to the group at All projects, never drawn alone in a group the plan does not have.

@@ -265,7 +265,7 @@ One turn still closes its task: a review whose copy the app could not move to th
 A computer that runs work reads its own disk and sends the folder with the failure (`src/shared/contract-changes/missing-folder.md`).
 
 What git holds of the copy stays too, or the folder would be no repository once it is back.
-`git worktree prune` forgets every copy whose folder is not at its place, and the app runs it when another task of the project starts or closes, and in git's cleanup after a fetch.
+`git worktree prune` forgets every copy whose folder is not at its place, and the app runs it when another task of the project starts or closes, and in its own cleanup of the project, after a fetch, a local merge or a personal workspace turn's commit.
 Each of these locks the open tasks' away copies first,
 as `git worktree lock` does,
 and unlocks them as it ends (`holdingAwayCopies`,
@@ -751,7 +751,8 @@ A name that holds a link to a missing branch counts as taken too, though git lis
 A saved ref a person deletes comes back at the next launch while git still holds its commit.
 A save whose commit is gone, a project no longer here and a folder git cannot read are passed over, and each launch looks at them again.
 Git's cleanup deletes a commit no ref has named for two weeks, and a ref made midway through one may be left naming nothing, which fails every later cleanup there.
-So from before a launch's services start until the saves are named again, the app starts none of its own (`holdCleanups` in `src/core/workspace/git.ts`), and no git command it runs ever starts git's.
+So from before a launch's services start until the saves are named again, the app starts none of its own (`holdCleanups` in `src/core/workspace/git.ts`), and no git command it runs ever starts git's in the folder it runs in.
+A push to an origin that is itself a folder still starts git's there, after the settings of that folder.
 The repair passes over a project where a cleanup that anything else started is under way.
 A version before the kept lines of `docs/task-retention.md` ("What is bounded") could fold a long task's save note away, though its ref stayed.
 So each launch also looks for the ref of every closed task whose history was folded and names no save (`lostSaves`, `findLostSaves`).

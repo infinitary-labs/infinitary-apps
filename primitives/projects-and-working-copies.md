@@ -86,6 +86,8 @@ Git's own automatic cleanup (`git maintenance run --auto`) does delete by any pa
 beside a `git gc` or a full repack someone typed, it deleted the only copies of what branches name, whether that one was stopped or ran on and failed because of it (INF-24358).
 So the app turns it off for every git it runs (`startGit` in `src/core/workspace/git.ts`),
 whatever the project's own `maintenance.auto` says, which only the app's own cleanup reads.
+A push still starts it at the other end, where the settings of the repository that receives decide:
+in an origin that is a folder (`src/core/forge/providers/plainGit.ts`) and in a container's copy of the work (`src/core/workspace/insideCopy.ts`).
 Loose objects are packed over `gc.auto`,
 named by a branch or not,
 and packs merged over `gc.autoPackLimit`,
@@ -110,7 +112,7 @@ After a cleanup that fails, the next one there waits at least an hour, then twic
 A cleanup that fails first removes each lock on a ref or its history that a stopped git left, an empty file at least an hour old at `HEAD.lock` or under `refs/` or `logs/`, in the git folder or a working copy's own, and runs once more when it removed one; only a cleanup that still fails starts that wait (`removeLeftOverLocks` in `src/core/workspace/gitLeftOverLocks.ts`).
 A fetch that failed to write or prune a ref, which git says by exiting 1, removes the same locks and fetches once more when it removed one, so such a lock beside a branch the app fetches does not fail that fetch for good (`git` in `src/core/workspace/git.ts`).
 A batch's fetch writes no ref, so stopping it leaves no lock on one; the write after it removes the same old locks and writes once more (`fetchInto` in `src/core/batches/stackReplay.ts`).
-While a launch names kept work again, no command the app runs starts a cleanup, since one deletes a save no ref names; the project's next fetch or local merge does.
+While a launch names kept work again, no command the app runs starts a cleanup in the folder it runs in, since one deletes a save no ref names; the project's next fetch or local merge does.
 A repository whose `maintenance.auto` is off, and a fetch that passes `--no-auto-maintenance` as a hand-over's does, get no cleanup.
 The git a person or a crewmate runs in a shell of their own still starts Git's own cleanup: the app's setting reaches only the git it runs itself.
 A personal-workspace task has no worktree (its directory is the workspace), takes no rigor tier, refuses every settle mode, and closes as "built in place" when its report is committed.

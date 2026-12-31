@@ -32,10 +32,12 @@ const LONGEST_WAIT_MS = 24 * HOUR_MS;
  * and the empty lock left behind fails every later cleanup (INF-14069). Git
  * also starts a failed cleanup over at each fetch. After a commit or a merge
  * it starts the same one, which can delete the only copy of an object beside
- * another repack (`gitPacking.ts`). So no git the app runs starts it
- * (`startGit` in `git.ts`). Each fetch that ends well asks here instead, and
- * so do each local merge and each personal workspace turn's commit, since the
- * app may never fetch in those projects.
+ * another repack (`gitPacking.ts`). So no git the app runs starts it in the
+ * folder it runs in (`startGit` in `git.ts`); a push still does at its other
+ * end, when that is a folder or a container's copy, whose own settings git
+ * reads there. Each fetch that ends well asks here instead, and so do each
+ * local merge and each personal workspace turn's commit, since the app may
+ * never fetch in those projects.
  *
  * A project is named by its git folder, which all its working copies share.
  * A cleanup asked for while that project's last still runs, or too soon after
@@ -65,12 +67,8 @@ export class GitCleanups {
     };
   }
 
-  get held(): boolean {
-    return this.holds.size > 0;
-  }
-
   async ask(gitFolder: string): Promise<void> {
-    if (this.held) return;
+    if (this.holds.size > 0) return;
     const now = this.options.now ?? Date.now;
     const failed = this.failed.get(gitFolder);
     if (this.running.has(gitFolder) || (failed && now() < failed.nextAt)) return;

@@ -203,14 +203,7 @@ import Observation
                 ? try await session.request(.listingsCopies, args: [false], as: PhoneJSON.self)
                 : .object(["items": try await session.request(.listingsMine, as: PhoneJSON.self)])
             guard turn == askedMine else { return }
-            let open = Self.open(mine), stillOpen = Self.open(answer["items"])
-            drawMine(answer)
-            // A share task that closed may have changed the public list, which was last read before that.
-            if !open.subtracting(stillOpen).isEmpty {
-                build()
-                await look(fresh: true)
-                await readMine()
-            }
+            await drawMine(answer)
         } catch {
             if turn == askedMine, !Self.wentAway(error) { failed.insert(.mine) }
         }
@@ -223,14 +216,20 @@ import Observation
         let turn = askedMine
         guard let answer = try? await session.request(.listingsCopies, args: [true], as: PhoneJSON.self, waits: false) else { return }
         // The computer kept what this read of GitHub said, which an answer asked for since may have missed.
-        if turn == askedMine { askedMine += 1; drawMine(answer) } else { await readMine() }
+        if turn == askedMine { askedMine += 1; await drawMine(answer) } else { await readMine() }
         build()
     }
 
-    private func drawMine(_ answer: PhoneJSON) {
+    private func drawMine(_ answer: PhoneJSON) async {
+        let closed = Self.open(mine).subtracting(Self.open(answer["items"]))
         mine = answer["items"]
         unmatched = .array(answer["unmatched"].list)
         failed.remove(.mine)
+        // A share task that closed may have changed the public list, which was last read before that.
+        guard !closed.isEmpty else { return }
+        build()
+        await look(fresh: true)
+        await readMine()
     }
 
     /// The made items whose share task is open.

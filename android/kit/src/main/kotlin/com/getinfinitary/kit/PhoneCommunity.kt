@@ -263,14 +263,7 @@ class PhoneCommunity(
             val answer = if (home.linksCopies) home.ask(PhoneRequest.`listingsCopies`, listOf(JsonPrimitive(false)), true)
                 else PhoneJson.obj("items" to home.ask(PhoneRequest.`listingsMine`, emptyList(), true))
             if (turn != askedMine) return
-            val closed = open(mine) - open(answer["items"] ?: JsonNull)
             drawMine(answer)
-            // A share task that closed may have changed the public list, which was last read before that.
-            if (closed.isNotEmpty()) {
-                build()
-                look(fresh = true)
-                readMine()
-            }
         } catch (error: Exception) {
             if (!wentAway(error) && turn == askedMine) failed += Side.Mine
         }
@@ -294,10 +287,17 @@ class PhoneCommunity(
         build()
     }
 
-    private fun drawMine(answer: JsonElement) {
-        mine = answer["items"] ?: JsonNull
+    private suspend fun drawMine(answer: JsonElement) {
+        val items = answer["items"] ?: JsonNull
+        val closed = open(mine) - open(items)
+        mine = items
         unmatched = PhoneJson.list(answer["unmatched"].list)
         failed -= Side.Mine
+        // A share task that closed may have changed the public list, which was last read before that.
+        if (closed.isEmpty()) return
+        build()
+        look(fresh = true)
+        readMine()
     }
 
     /** The made items whose share task is open. */

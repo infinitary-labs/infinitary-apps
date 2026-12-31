@@ -39,7 +39,8 @@ import Testing
         /// What it answers for the items the person made, from now on.
         func holds(mine rows: [[String: String]]) { lock.withLock { mine = rows } }
 
-        /// How Mine was asked for since that was last taken: `mine`, or `copies` and whether GitHub was to be read.
+        /// How Mine was asked for since that was last taken: `mine`, or `copies` and whether GitHub was to be read, with
+        /// `list` for each time the public list was to be read again.
         func takenMine() -> [String] { lock.withLock { defer { mineAsks = [] }; return mineAsks } }
 
         /// The asks for the copies it holds, each with the items as they stood when it was asked.
@@ -117,6 +118,7 @@ import Testing
                 }
                 if !holdsCopies { try answer(["items": items, "unmatched": [Any]()]) }
             } else if let said = Self.reads[channel] {
+                if ((frame["args"] as? [Any])?.first as? [String: Any])?["read"] as? String == "newest" { lock.withLock { mineAsks.append("list") } }
                 try answer(said)
             } else {
                 try await socket.send(message)
@@ -245,12 +247,7 @@ import Testing
         let computer = Computer(answers: [PhoneContract.communityFind, PhoneContract.communityTabs, PhoneContract.linkedCopies], holdsCopies: true)
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
                                       phone: nil, sampleHome: nil, dialer: { computer })
-        // The page's summary stands in for its rows: the versions it was handed.
-        let script = PhoneSettingsWords(script: """
-        var PhoneSettingsWords = { page: function (name, input) {
-          return JSON.stringify({ summary: (JSON.parse(input).mine || []).map(function (one) { return one.version }).join(), sections: [] })
-        } }
-        """)
+        let script = Self.summing("(input.mine || []).map(function (one) { return one.version }).join()")
         let community = PhoneCommunity(session: session, script: try #require(script))
         session.start()
         defer { session.stop() }
@@ -275,6 +272,58 @@ import Testing
         await opening.value
         #expect(community.page?.summary == "2")
         #expect(computer.takenMine() == ["copies false", "copies true", "copies false", "copies false"])
+    }
+
+    /// INF-21958's approved plan has the phones say what the computer says: once a share task closed, its window reads the
+    /// public list again and Mine after it, whichever answer said so. Here the read of GitHub is the first to say it.
+    @Test func aShareThatClosedAsGitHubAnsweredHasTheListReadAgain() async throws {
+        func made(_ version: String, open: String? = nil) -> [[String: String]] {
+            [["kind": "panel", "id": "tides", "name": "Tides", "stands": "shared", "version": version].merging(open.map { ["open": $0] } ?? [:]) { $1 }]
+        }
+        let computer = Computer(answers: [PhoneContract.communityFind, PhoneContract.communityTabs, PhoneContract.linkedCopies], holdsCopies: true)
+        let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
+                                      phone: nil, sampleHome: nil, dialer: { computer })
+        let community = PhoneCommunity(session: session, script: try #require(Self.summing("(input.mine || []).map(function (one) { return one.version }).join()")))
+        session.start()
+        defer { session.stop() }
+        try await until("the first board") { session.readsCurrent }
+        computer.holds(mine: made("1", open: "share"))
+        let opening = Task { await community.choose(.mine) }
+        try await until("what the computer knew") { computer.copiesHeld == 1 }
+        computer.holds(mine: made("1"))
+        try computer.releaseCopies(at: 0)
+        try await until("the ask of GitHub") { computer.copiesHeld == 1 && community.page?.summary == "1" }
+        computer.holds(mine: made("2"))
+        try computer.releaseCopies(at: 0)
+        try await until("Mine after the list") { computer.copiesHeld == 1 }
+        try computer.releaseCopies(at: 0)
+        await opening.value
+        #expect(computer.takenMine() == ["copies false", "copies true", "list", "copies false"])
+        #expect(community.page?.summary == "2")
+    }
+
+    /// INF-21958's approved plan: a new version made by a computer from before versions kept GitHub's changes could undo
+    /// them, so the page is told which of the two later changes its computer lists.
+    @Test func thePageHearsWhatItsComputerCanDoWithASharedCopy() async throws {
+        for (brings, keeps) in [(false, false), (true, false), (false, true), (true, true)] {
+            let computer = Computer(answers: [PhoneContract.communityTabs, PhoneContract.linkedCopies]
+                + (brings ? [PhoneContract.bringShared] : []) + (keeps ? [PhoneContract.versionKeepsGitHub] : []))
+            let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
+                                          phone: nil, sampleHome: nil, dialer: { computer })
+            let community = PhoneCommunity(session: session, script: try #require(Self.summing("'brings ' + input.copies.brings + ', keeps ' + input.copies.keepsGitHub")))
+            session.start()
+            defer { session.stop() }
+            try await until("the first board") { session.readsCurrent }
+            await community.choose(.mine)
+            #expect(community.page?.summary == "brings \(brings), keeps \(keeps)")
+        }
+    }
+
+    /// A page whose summary stands in for its rows: what `reading` makes of the `input` it was handed.
+    private static func summing(_ reading: String) -> PhoneSettingsWords? {
+        PhoneSettingsWords(script: """
+        var PhoneSettingsWords = { page: function (name, text) { var input = JSON.parse(text); return JSON.stringify({ summary: \(reading), sections: [] }) } }
+        """)
     }
 
     /// Formal verification, bounded check: each access the computer gives (full, read) × in reach or out of reach × a

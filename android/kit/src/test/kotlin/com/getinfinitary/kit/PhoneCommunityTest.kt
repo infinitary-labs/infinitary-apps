@@ -74,7 +74,7 @@ class PhoneCommunityTest {
 
     @Before fun words() = EnglishWords.use()
 
-    private inner class Harness(val test: TestScope) {
+    private inner class Harness(val test: TestScope, script: PhoneSettingsScript? = null) {
         val computer = StandInComputer(reads + pressed + ofItems)
         private var dialed = false
         val session = PhoneSession(
@@ -87,7 +87,7 @@ class PhoneCommunityTest {
             random = { 1.0 },
             decoding = StandardTestDispatcher(test.testScheduler),
         )
-        val community = PhoneCommunity(session.communityHome, script = null)
+        val community = PhoneCommunity(session.communityHome, script)
         private var counted = 0
 
         fun reach(one: Case) = reach(one.access, listOfNotNull(
@@ -229,27 +229,80 @@ class PhoneCommunityTest {
 
     private enum class MineStep { Open, Read, Change, AnswerOldest, AnswerNewest }
 
-    /** Holds each ask for Mine until it is answered with the item's version as it stood when it was asked. */
-    private class HeldCopies : CommunityHome {
-        val held = mutableListOf<Pair<Int, CompletableDeferred<JsonElement>>>()
+    /** Holds each ask for Mine until it is answered with the item as it stood when it was asked; one given a `list` has Find. */
+    private class HeldCopies(private val list: JsonElement? = null) : CommunityHome {
+        val held = mutableListOf<Pair<JsonElement, CompletableDeferred<JsonElement>>>()
+        /** What was asked in order: `copies` and whether GitHub was to be read, and `list` for the public list read again. */
+        val asks = mutableListOf<String>()
         var version = 1
+        var open: String? = null
         var newest = 0
         override val canChange = true
         override val name = "Test Mac mini"
         override val linksCopies = true
         override val bringsShared = true
         override val versionKeepsGitHub = true
-        override fun reach(side: PhoneCommunity.Side) = if (side == PhoneCommunity.Side.Mine) PhoneCommunity.Reach.Ready else PhoneCommunity.Reach.Older
+        override fun reach(side: PhoneCommunity.Side) = if (side == PhoneCommunity.Side.Mine || side == PhoneCommunity.Side.Find && list != null) PhoneCommunity.Reach.Ready else PhoneCommunity.Reach.Older
         override val itemsReach = PhoneCommunity.Reach.Ready
         override val picturesReach = PhoneCommunity.Reach.Ready
         override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean): JsonElement {
+            if (list != null && channel == PhoneRequest.`listingFind`) {
+                if (args.first()["read"].text == "newest") asks += "list"
+                return list
+            }
             assertEquals(PhoneRequest.`listingsCopies`, channel)
+            asks += "copies ${args.first().flag}"
             newest = version
-            return CompletableDeferred<JsonElement>().also { held += version to it }.await()
+            val item = mapOf("kind" to "panel", "id" to "tides", "version" to "$version") + listOfNotNull(open?.let { "open" to it })
+            val answer = StandInComputer.json(mapOf("items" to listOf(item), "unmatched" to emptyList<String>()))
+            return CompletableDeferred<JsonElement>().also { held += answer to it }.await()
         }
         fun answer(index: Int) {
-            val (version, asked) = held.removeAt(index)
-            asked.complete(StandInComputer.json(mapOf("items" to listOf(mapOf("kind" to "panel", "id" to "tides", "version" to "$version")), "unmatched" to emptyList<String>())))
+            val (answer, asked) = held.removeAt(index)
+            asked.complete(answer)
+        }
+    }
+
+    /** A page whose summary stands in for its rows: what `reading` makes of the input it was handed. */
+    private fun summing(reading: (JsonElement) -> String) = PhoneSettingsScript { _, input ->
+        """{"summary":"${reading(PhoneJson.format.parseToJsonElement(input))}","sections":[]}"""
+    }
+    private val versionShown = summing { it["mine"].list.firstOrNull()["version"].text ?: "0" }
+
+    /**
+     * INF-21958's approved plan has the phones say what the computer says: once a share task closed, its window reads the
+     * public list again and Mine after it, whichever answer said so. Here the read of GitHub is the first to say it.
+     */
+    @Test fun aShareThatClosedAsGitHubAnsweredHasTheListReadAgain() = runTest {
+        val home = HeldCopies(list = reads.getValue(PhoneRequest.`listingFind`.raw)).apply { open = "share" }
+        val community = PhoneCommunity(home, versionShown)
+        backgroundScope.launch { community.choose(PhoneCommunity.Side.Mine) }
+        runCurrent()
+        home.open = null
+        home.answer(0)
+        runCurrent()
+        home.version = 2
+        home.answer(0)
+        runCurrent()
+        assertEquals(listOf("copies false", "copies true", "list", "copies false"), home.asks)
+        home.answer(0)
+        runCurrent()
+        assertEquals("2", community.page.value?.summary)
+    }
+
+    /**
+     * INF-21958's approved plan: a new version made by a computer from before versions kept GitHub's changes could undo them,
+     * so the page is told which of the two later changes its computer lists.
+     */
+    @Test fun thePageHearsWhatItsComputerCanDoWithASharedCopy() {
+        for (brings in both) for (keeps in both) runTest {
+            val h = Harness(this, summing { "brings ${it["copies"]["brings"].flag}, keeps ${it["copies"]["keepsGitHub"].flag}" })
+            h.reach("full", listOfNotNull(
+                PhoneContract.communityTabs, PhoneContract.linkedCopies,
+                PhoneContract.bringShared.takeIf { brings }, PhoneContract.versionKeepsGitHub.takeIf { keeps },
+            ))
+            h.answering { h.community.choose(PhoneCommunity.Side.Mine) }
+            assertEquals("brings $brings, keeps $keeps", h.community.page.value?.summary)
         }
     }
 
@@ -266,11 +319,7 @@ class PhoneCommunityTest {
         for (number in 0 until 3_125) {
             val order = listOf(number / 625, number / 125 % 5, number / 25 % 5, number / 5 % 5, number % 5).map { steps[it] }
             val home = HeldCopies()
-            // The page's summary stands in for its rows: the version it was handed.
-            val community = PhoneCommunity(home, script = { _, input ->
-                val shown = PhoneJson.format.parseToJsonElement(input)["mine"].list.firstOrNull()["version"].text ?: "0"
-                """{"summary":"$shown","sections":[]}"""
-            })
+            val community = PhoneCommunity(home, versionShown)
             var shown = 0
             fun settle(step: String) {
                 runCurrent()

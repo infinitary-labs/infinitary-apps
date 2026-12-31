@@ -605,6 +605,7 @@
   "settingsDecisionsDisclosureChoice": "Ваш выбор",
   "settingsDecisionsDisclosureCost": "Стоимость",
   "settingsDecisionsDisclosureShared": "Что передаётся",
+  "settingsDecisionsFullEndpointUrl": "Использовать полный URL конечной точки",
   "settingsDecisionsGivenAnswers": "Теперь на ваши решения отвечает {model} вместо текущего выбора.",
   "settingsDecisionsGoogleChoice": "Выключите любое применение в списке «Решения» или удалите {model}.",
   "settingsDecisionsGoogleCost": "Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается ${price} за миллион входных токенов. Если {model} не может ответить, отвечают ваши собственные модели.",

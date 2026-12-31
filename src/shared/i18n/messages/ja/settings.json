@@ -575,6 +575,7 @@
   "settingsDecisionsDisclosureChoice": "あなたの選択",
   "settingsDecisionsDisclosureCost": "費用",
   "settingsDecisionsDisclosureShared": "共有される内容",
+  "settingsDecisionsFullEndpointUrl": "エンドポイントの完全な URL を使う",
   "settingsDecisionsGivenAnswers": "今後は、現在の選択に代わって {model} が判断に応答します。",
   "settingsDecisionsGoogleChoice": "判断の一覧で用途をオフにするか、{model} を削除してください。",
   "settingsDecisionsGoogleCost": "無料枠のキーは無料で、Google が上限を設けています。課金設定のあるキーは入力100万トークンあたり ${price} です。{model} が答えられないときは、自分のモデルが代わりに答えます。",

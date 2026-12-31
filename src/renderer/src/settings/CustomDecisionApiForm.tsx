@@ -11,7 +11,7 @@ import { SettingError } from "./settingRows";
 
 const labels = {
   name: m.accountsCustomApiNameLabel,
-  baseUrl: m.accountsCustomApiAddressLabel,
+  address: m.accountsCustomApiAddressLabel,
   id: m.accountsCustomApiModelId,
   model: m.accountsCustomApiPriceName,
   input: m.accountsCustomApiPriceInput,
@@ -19,10 +19,12 @@ const labels = {
 };
 
 export function CustomDecisionApiForm({
+  allowFullUrl,
   save,
   close,
   error,
 }: {
+  allowFullUrl: boolean;
   save: (action: CustomDecisionAction) => Promise<boolean>;
   close: () => void;
   error?: string | null;
@@ -30,7 +32,7 @@ export function CustomDecisionApiForm({
   const fieldId = useId();
   const [fields, setFields] = useState({
     name: "",
-    baseUrl: "",
+    address: "",
     id: "",
     model: "",
     input: "",
@@ -41,10 +43,11 @@ export function CustomDecisionApiForm({
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const [approveHttp, setApproveHttp] = useState(false);
-  const http = /^http:/iu.test(fields.baseUrl.trim());
+  const [fullUrl, setFullUrl] = useState(false);
+  const http = /^http:/iu.test(fields.address.trim());
   const definition = customDecisionApiSchema.safeParse({
     name: fields.name,
-    baseUrl: fields.baseUrl,
+    ...(allowFullUrl && fullUrl ? { endpointUrl: fields.address } : { baseUrl: fields.address }),
     api: "typesafe-system-one",
     headers: Object.fromEntries(headers.map(({ name, value }) => [name, value])),
     models: [
@@ -74,11 +77,11 @@ export function CustomDecisionApiForm({
         id={`${fieldId}-${key}`}
         value={fields[key]}
         mono={key !== "name" && key !== "model"}
-        type={key === "baseUrl" ? "url" : key === "input" || key === "output" ? "number" : "text"}
+        type={key === "address" ? "url" : key === "input" || key === "output" ? "number" : "text"}
         {...(key === "input" || key === "output" ? { min: 0, step: "any" } : {})}
         onChange={(event) => {
           setFields({ ...fields, [key]: event.target.value });
-          if (key === "baseUrl") setApproveHttp(false);
+          if (key === "address") setApproveHttp(false);
         }}
         required
       />
@@ -108,7 +111,20 @@ export function CustomDecisionApiForm({
     >
       <div style={{ display: "grid", gap: "var(--space-2)", color: "var(--fg-2)" }}>
         {field("name")}
-        {field("baseUrl")}
+        {field("address")}
+        {allowFullUrl && (
+          <label style={{ display: "flex", alignItems: "start", gap: "var(--space-2)" }}>
+            <input
+              type="checkbox"
+              checked={fullUrl}
+              onChange={(event) => {
+                setFullUrl(event.target.checked);
+                setApproveHttp(false);
+              }}
+            />
+            {m.settingsDecisionsFullEndpointUrl()}
+          </label>
+        )}
         {http && (
           <label style={{ display: "flex", alignItems: "start", gap: "var(--space-2)" }}>
             <input

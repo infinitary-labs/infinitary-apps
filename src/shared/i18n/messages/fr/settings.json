@@ -595,6 +595,7 @@
   "settingsDecisionsDisclosureChoice": "Votre choix",
   "settingsDecisionsDisclosureCost": "Coût",
   "settingsDecisionsDisclosureShared": "Partagé",
+  "settingsDecisionsFullEndpointUrl": "Utiliser l’URL complète du point de terminaison",
   "settingsDecisionsGivenAnswers": "{model} répond désormais à vos décisions, à la place de votre choix actuel.",
   "settingsDecisionsGoogleChoice": "Désactivez n’importe quel usage dans la liste Décisions, ou retirez {model}.",
   "settingsDecisionsGoogleCost": "Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie ${price} par million de jetons en entrée. Si {model} ne peut pas répondre, vos propres modèles répondent à sa place.",

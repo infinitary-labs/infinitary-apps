@@ -10,9 +10,8 @@ const model = z.object({
   cost: z.object({ input: price, output: price }),
 });
 
-export const customDecisionApiSchema = z.object({
+const definition = z.object({
   name: z.string().trim().min(1).max(64),
-  baseUrl: z.string().trim().min(1).max(4096),
   api: z.literal("typesafe-system-one"),
   headers: z.record(z.string().min(1).max(128), z.string().min(1).max(8192)).optional(),
   models: z
@@ -22,7 +21,18 @@ export const customDecisionApiSchema = z.object({
     .refine((models) => new Set(models.map((entry) => entry.id)).size === models.length),
 });
 
+const url = z.string().trim().min(1).max(4096);
+export const customDecisionApiSchema = z.union([
+  definition.extend({ baseUrl: url, endpointUrl: z.never().optional() }),
+  definition.extend({ endpointUrl: url, baseUrl: z.never().optional() }),
+]);
 export type CustomDecisionApi = z.infer<typeof customDecisionApiSchema>;
+
+export function customDecisionAddress(definition: CustomDecisionApi) {
+  return definition.endpointUrl !== undefined
+    ? { url: definition.endpointUrl, kind: "system-one-endpoint" as const }
+    : { url: definition.baseUrl, kind: "base" as const };
+}
 
 export const isCustomDecisionProvider = (id: string) => id.startsWith("custom-decision-");
 

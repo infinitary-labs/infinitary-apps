@@ -585,6 +585,7 @@
   "settingsDecisionsDisclosureChoice": "Deine Wahl",
   "settingsDecisionsDisclosureCost": "Kosten",
   "settingsDecisionsDisclosureShared": "Geteilt",
+  "settingsDecisionsFullEndpointUrl": "Vollständige Endpunkt-URL verwenden",
   "settingsDecisionsGivenAnswers": "{model} beantwortet ab jetzt deine Entscheidungen, anstelle deiner aktuellen Wahl.",
   "settingsDecisionsGoogleChoice": "Schalte jede Verwendung in der Liste unter Entscheidungen aus oder entferne {model}.",
   "settingsDecisionsGoogleCost": "Ein Schlüssel im kostenlosen Kontingent kostet nichts, und Google begrenzt ihn. Ein abgerechneter Schlüssel zahlt ${price} pro Million Eingabe-Tokens. Wenn {model} nicht antworten kann, antworten stattdessen deine eigenen Modelle.",

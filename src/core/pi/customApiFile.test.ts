@@ -287,8 +287,7 @@ describe("a connection file in Pi's models.json format", () => {
   });
 });
 
-// Custom decision providers are separate from Pi's chat providers and take a base URL.
-it("reads a decision-only file and refuses a URL naming the operation", () => {
+it("reads only unambiguous, guarded addresses in a decision-only file", () => {
   const definition = {
     name: "Support decisions",
     baseUrl: "https://decisions.example.com/typesafe/v1",
@@ -296,17 +295,32 @@ it("reads a decision-only file and refuses a URL naming the operation", () => {
     headers: { "x-project-id": "1" },
     models: [{ id: "decision-latest", name: "Support triage", cost: { input: 2, output: 5 } }],
   };
+  const { baseUrl, ...fields } = definition;
+  const explicit = { ...fields, endpointUrl: `${baseUrl}/systemone/` };
   expect(
     readCustomApiFile(
       JSON.stringify({
         decisionProviders: {
           support: definition,
-          bad: { ...definition, baseUrl: `${definition.baseUrl}/systemone/` },
+          explicit,
+          ambiguous: { ...explicit, baseUrl },
+          missing: fields,
+          suffix: { ...definition, baseUrl: explicit.endpointUrl },
+          query: { ...explicit, endpointUrl: `${explicit.endpointUrl}?route=check` },
+          fragment: { ...explicit, endpointUrl: `${explicit.endpointUrl}#route` },
+          userInfo: { ...explicit, endpointUrl: "https://user@decisions.example.com/check" },
+          normalized: { ...explicit, endpointUrl: `${baseUrl}/a/../check` },
         },
       }),
     ),
   ).toEqual({
     connections: [],
-    decisionProviders: [{ name: "support", definition }, { name: "bad" }],
+    decisionProviders: [
+      { name: "support", definition },
+      { name: "explicit", definition: explicit },
+      ...["ambiguous", "missing", "suffix", "query", "fragment", "userInfo", "normalized"].map(
+        (name) => ({ name }),
+      ),
+    ],
   });
 });

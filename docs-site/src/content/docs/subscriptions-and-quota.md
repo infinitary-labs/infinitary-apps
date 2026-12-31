@@ -244,6 +244,7 @@ Settings → **Intelligence** → **Decisions** picks the model that answers Inf
 It lists every choice in the open: **Auto**, your cheapest placed model; **A specific model** from your placed models; **Jev** from TypeSafe and **Gemini Decision 1** from Google, each with your own key; and the decision models of **OpenRouter** and **OpenCode Go**, with how many each offers.
 Choose **Add custom decision API** to add a System One endpoint with your own address, headers, and input and output prices.
 You can also add it under `decisionProviders` in the Connection file and approve it in Decisions. Picking the model asks for consent before sending a test question.
+To use a full URL without appending `/systemone`, select **Use the full endpoint URL** or set `endpointUrl` instead of `baseUrl` in the Connection file.
 Custom decision models only appear in Decisions. They cannot run a first mate or crewmate session.
 A choice you can't use yet says what it needs, such as a key or a sign-in, and its button starts that step.
 When the choice you saved can't answer yet, the line at the top of the group says so and which model answers until then.

@@ -575,6 +575,7 @@
   "settingsDecisionsDisclosureChoice": "你的选择",
   "settingsDecisionsDisclosureCost": "费用",
   "settingsDecisionsDisclosureShared": "共享内容",
+  "settingsDecisionsFullEndpointUrl": "使用完整的端点 URL",
   "settingsDecisionsGivenAnswers": "从现在起由 {model} 回答你的决定，取代你当前的选择。",
   "settingsDecisionsGoogleChoice": "在决定列表中关闭任一用途，或移除 {model}。",
   "settingsDecisionsGoogleCost": "免费层级的密钥不收费，Google 设有上限。计费密钥按每百万输入 token ${price} 付费。如果 {model} 无法回答，由你自己的模型回答。",

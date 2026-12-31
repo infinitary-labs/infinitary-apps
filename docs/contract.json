@@ -101167,6 +101167,10 @@
               ]
             }
           },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -101935,6 +101939,10 @@
               ]
             }
           },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -102409,85 +102417,177 @@
                     "const": "add"
                   },
                   "definition": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "baseUrl": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 4096
-                      },
-                      "api": {
-                        "type": "string",
-                        "const": "typesafe-system-one"
-                      },
-                      "headers": {
+                    "anyOf": [
+                      {
                         "type": "object",
-                        "propertyNames": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 128
-                        },
-                        "additionalProperties": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 8192
-                        }
-                      },
-                      "models": {
-                        "minItems": 1,
-                        "maxItems": 256,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 256
-                            },
-                            "name": {
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "api": {
+                            "type": "string",
+                            "const": "typesafe-system-one"
+                          },
+                          "headers": {
+                            "type": "object",
+                            "propertyNames": {
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 128
                             },
-                            "cost": {
+                            "additionalProperties": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8192
+                            }
+                          },
+                          "models": {
+                            "minItems": 1,
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
                               "type": "object",
                               "properties": {
-                                "input": {
-                                  "type": "number",
-                                  "minimum": 0,
-                                  "maximum": 1000000
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
                                 },
-                                "output": {
-                                  "type": "number",
-                                  "minimum": 0,
-                                  "maximum": 1000000
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "cost": {
+                                  "type": "object",
+                                  "properties": {
+                                    "input": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    },
+                                    "output": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    }
+                                  },
+                                  "required": [
+                                    "input",
+                                    "output"
+                                  ]
                                 }
                               },
                               "required": [
-                                "input",
-                                "output"
+                                "id",
+                                "name",
+                                "cost"
                               ]
                             }
                           },
-                          "required": [
-                            "id",
-                            "name",
-                            "cost"
-                          ]
-                        }
+                          "baseUrl": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "endpointUrl": {
+                            "not": {}
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "api",
+                          "models",
+                          "baseUrl"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "api": {
+                            "type": "string",
+                            "const": "typesafe-system-one"
+                          },
+                          "headers": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "additionalProperties": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8192
+                            }
+                          },
+                          "models": {
+                            "minItems": 1,
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "cost": {
+                                  "type": "object",
+                                  "properties": {
+                                    "input": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    },
+                                    "output": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000
+                                    }
+                                  },
+                                  "required": [
+                                    "input",
+                                    "output"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "cost"
+                              ]
+                            }
+                          },
+                          "endpointUrl": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "baseUrl": {
+                            "not": {}
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "api",
+                          "models",
+                          "endpointUrl"
+                        ]
                       }
-                    },
-                    "required": [
-                      "name",
-                      "baseUrl",
-                      "api",
-                      "models"
                     ]
                   },
                   "unencryptedApproved": {
@@ -102712,6 +102812,10 @@
                 "state"
               ]
             }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
           },
           "stateVersion": {
             "type": "integer",
@@ -103361,6 +103465,10 @@
               ]
             }
           },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
+          },
           "stateVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -104004,6 +104112,10 @@
                 "state"
               ]
             }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
           },
           "stateVersion": {
             "type": "integer",
@@ -104668,6 +104780,10 @@
                 "state"
               ]
             }
+          },
+          "customDecisionEndpointUrls": {
+            "type": "boolean",
+            "const": true
           },
           "stateVersion": {
             "type": "integer",

@@ -14,6 +14,7 @@ import {
   assertCustomApiException,
   assertCustomHeaders,
   assertLiteralBearerKey,
+  type CustomApiAddressKind,
   type CustomApiDestination,
   CustomApiError,
   type CustomApiFailure,
@@ -114,8 +115,9 @@ export const lookupAll: CustomApiResolver = async (hostname) =>
 export async function readCustomApiDestination(
   baseUrl: string,
   resolve: CustomApiResolver = lookupAll,
+  kind: CustomApiAddressKind = "base",
 ): Promise<CustomApiDestination> {
-  const hostname = customApiHostname(baseUrl);
+  const hostname = customApiHostname(baseUrl, kind);
   let addresses: readonly string[];
   if (isIP(hostname)) addresses = [hostname];
   else {
@@ -125,7 +127,7 @@ export async function readCustomApiDestination(
       throw new CustomApiError("network");
     }
   }
-  return normalizeCustomApiBase(baseUrl, classifyCustomApiAddresses(addresses));
+  return normalizeCustomApiBase(baseUrl, classifyCustomApiAddresses(addresses), kind);
 }
 const OPENCODE_SESSION_HEADER = "x-opencode-session";
 function isOpenCodeAddress(hostname: string): boolean {
@@ -137,6 +139,7 @@ export type CustomApiTransportOptions = {
   /** The Anthropic Messages format authenticates with `x-api-key` and names its API version. */
   anthropic?: boolean;
   baseUrl: string;
+  addressKind?: CustomApiAddressKind;
   mode: CustomNetworkMode;
   /**
    * The person made an exception for this address: its answers may be reserved
@@ -196,7 +199,8 @@ export function createCustomApiTransport(
   options: CustomApiTransportOptions,
   resolve: CustomApiResolver = lookupAll,
 ): CustomApiTransport {
-  const destination = normalizeCustomApiBase(options.baseUrl, options.mode);
+  const destination = normalizeCustomApiBase(options.baseUrl, options.mode, options.addressKind);
+  const exactEndpoint = options.addressKind === "system-one-endpoint";
   const roots = [
     ...normalRoots,
     ...approvedCustomApiCertificates(options.certificates, destination.mode),
@@ -242,7 +246,8 @@ export function createCustomApiTransport(
     requestKey = key,
   ): Promise<Response> {
     if (closed) throw new CustomApiError("closed");
-    if (!Object.hasOwn(OPERATIONS, operation)) throw new CustomApiError("address");
+    if (!Object.hasOwn(OPERATIONS, operation) || (exactEndpoint && operation !== "systemone"))
+      throw new CustomApiError("address");
     const format = OPERATIONS[operation];
     const listing = format === "get-json";
     const contentType = format === "post-stream" ? "text/event-stream" : "application/json";
@@ -307,7 +312,9 @@ export function createCustomApiTransport(
         else assertCustomApiAddresses(addresses, destination.mode);
         const address = addresses[0];
         if (!address) throw new CustomApiError("destination");
-        const url = new URL(`${destination.baseUrl}/${operation}`);
+        const url = new URL(
+          exactEndpoint ? destination.baseUrl : `${destination.baseUrl}/${operation}`,
+        );
         const send = url.protocol === "https:" ? httpsRequest : httpRequest;
         req = send(
           url,

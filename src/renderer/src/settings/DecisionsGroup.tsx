@@ -888,6 +888,7 @@ export function DecisionsGroup({
           </Button>
           {addingCustom && (
             <CustomDecisionApiForm
+              allowFullUrl={decisions.customDecisionEndpointUrls === true}
               error={error}
               save={onCustomDecision}
               close={() => setAddingCustom(false)}

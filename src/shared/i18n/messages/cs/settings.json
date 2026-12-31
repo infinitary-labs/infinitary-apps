@@ -605,6 +605,7 @@
   "settingsDecisionsDisclosureChoice": "Vaše volba",
   "settingsDecisionsDisclosureCost": "Náklady",
   "settingsDecisionsDisclosureShared": "Sdíleno",
+  "settingsDecisionsFullEndpointUrl": "Použít úplnou adresu URL koncového bodu",
   "settingsDecisionsGivenAnswers": "Na rozhodnutí bude odteď odpovídat {model} místo vaší současné volby.",
   "settingsDecisionsGoogleChoice": "Vypněte kterékoli použití v seznamu Rozhodnutí, nebo odeberte model {model}.",
   "settingsDecisionsGoogleCost": "Klíč v bezplatné úrovni nic nestojí a Google u něj omezuje využití. Klíč s fakturací platí {price} $ za milion vstupních tokenů. Pokud model {model} nemůže odpovědět, odpovídají místo něj vaše vlastní modely.",

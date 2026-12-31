@@ -1104,6 +1104,7 @@ export const DECISION_LAST_USE = contractChange("decision-last-use");
 /** Every decision provider, ready or locked, with its model count (`decision-catalog.md`). */
 export const DECISION_CATALOG = contractChange("decision-catalog");
 export const CUSTOM_DECISIONS = contractChange("custom-decision-providers");
+export const CUSTOM_DECISION_ENDPOINT_URLS = contractChange("custom-decision-endpoint-urls");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:decisions:custom",
@@ -1122,6 +1123,10 @@ export function decisionsFor(
 ): unknown {
   if (!DECISIONS_CHANNELS.has(channel)) return value;
   let view = value as DecisionsView;
+  if (view.customDecisionEndpointUrls && !listsChange(changes, CUSTOM_DECISION_ENDPOINT_URLS)) {
+    const { customDecisionEndpointUrls: _endpointUrls, ...older } = view;
+    view = older;
+  }
   const pick = decisionProviderPick(view.settings.answerer);
   const customPick = pick && isCustomDecisionProvider(pick.provider);
   if ((view.customConnections || customPick) && !listsChange(changes, CUSTOM_DECISIONS)) {

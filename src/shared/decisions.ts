@@ -612,6 +612,7 @@ export type DecisionCatalogEntry = z.infer<typeof decisionCatalogEntrySchema>;
 export const decisionsViewSchema = z.strictObject({
   settings: decisionsSettingsSchema,
   customConnections: z.array(customDecisionConnectionSchema).optional(),
+  customDecisionEndpointUrls: z.literal(true).optional(),
   /**
    * The first approval screen's version, which an older view writes when it
    * turns Jev or OpenRouter on: it never approves a newer screen by echoing

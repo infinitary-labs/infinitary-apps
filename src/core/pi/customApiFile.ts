@@ -17,7 +17,11 @@ import {
   type CustomFileWarning,
   customFileDefinitionSchema,
 } from "@shared/customApiFile";
-import { type CustomDecisionApi, customDecisionApiSchema } from "@shared/customDecisionApi";
+import {
+  type CustomDecisionApi,
+  customDecisionAddress,
+  customDecisionApiSchema,
+} from "@shared/customDecisionApi";
 import { cutText } from "@shared/textCut";
 import { assertCustomHeaders, CustomApiError, customApiHostname } from "./customApiPolicy";
 
@@ -142,7 +146,8 @@ export function readCustomApiFile(text: string): Omit<CustomApiFileView, "path">
               headers.push([key, literal]);
             }
             try {
-              customApiHostname(model.data.baseUrl);
+              const { url, kind } = customDecisionAddress(model.data);
+              customApiHostname(url, kind);
               assertCustomHeaders(
                 headers.map(([name, value]) => ({ name, value })),
                 false,

@@ -605,6 +605,7 @@
   "settingsDecisionsDisclosureChoice": "Twój wybór",
   "settingsDecisionsDisclosureCost": "Koszt",
   "settingsDecisionsDisclosureShared": "Udostępniane",
+  "settingsDecisionsFullEndpointUrl": "Użyj pełnego adresu URL punktu końcowego",
   "settingsDecisionsGivenAnswers": "Od teraz na decyzje odpowiada {model} zamiast obecnego wyboru.",
   "settingsDecisionsGoogleChoice": "Wyłącz dowolne zastosowanie na liście „Decyzje” albo usuń model {model}.",
   "settingsDecisionsGoogleCost": "Klucz bezpłatny nic nie kosztuje, a Google ogranicza jego użycie. Klucz płatny kosztuje ${price} za milion tokenów wejściowych. Jeśli model {model} nie może odpowiedzieć, odpowiadają twoje własne modele.",

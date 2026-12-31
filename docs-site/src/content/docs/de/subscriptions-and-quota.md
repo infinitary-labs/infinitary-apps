@@ -244,6 +244,7 @@ Unter Einstellungen → **Intelligenz** → **Entscheidungen** wählst du das Mo
 Dort steht jede Wahl offen in der Liste: **Automatisch**, dein günstigstes eingeordnetes Modell; **Ein bestimmtes Modell** aus deinen eingeordneten Modellen; **Jev** von TypeSafe und **Gemini Decision 1** von Google, jeweils mit deinem eigenen Schlüssel; und die Entscheidungsmodelle von **OpenRouter** und **OpenCode Go**, mit der Zahl, die jeder anbietet.
 Wähle **Eigene Entscheidungs-API hinzufügen**, um einen System-One-Endpunkt mit eigener Adresse, Headern und Preisen für Eingabe und Ausgabe hinzuzufügen.
 Du kannst ihn auch unter `decisionProviders` in der Verbindungsdatei eintragen und unter Entscheidungen freigeben.
+Für eine vollständige URL ohne angehängtes `/systemone` wählst du **Vollständige Endpunkt-URL verwenden** oder setzt in der Verbindungsdatei `endpointUrl` statt `baseUrl`.
 Wenn du das Modell auswählst, fragt die App vor der Testfrage nach deiner Zustimmung.
 Eigene Entscheidungsmodelle erscheinen nur unter Entscheidungen und führen keine Arbeitssitzungen aus.
 Eine Wahl, die du noch nicht nutzen kannst, sagt, was ihr fehlt, etwa ein Schlüssel oder eine Anmeldung, und ihr Button startet diesen Schritt.

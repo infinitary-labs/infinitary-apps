@@ -25,7 +25,12 @@ for (const source of ["form", "file"] as const) {
       const bytes: Buffer[] = [];
       for await (const chunk of request) bytes.push(chunk);
       const body = JSON.parse(Buffer.concat(bytes).toString("utf8"));
-      calls.push({ path: request.url, header: request.headers["x-project-id"], body });
+      calls.push({
+        method: request.method,
+        path: request.url,
+        header: request.headers["x-project-id"],
+        body,
+      });
       if (throttle) {
         response.writeHead(429, { "content-type": "application/json" });
         response.end(JSON.stringify({ error: "Request limit reached" }));
@@ -51,7 +56,8 @@ for (const source of ["form", "file"] as const) {
     try {
       const address = server.address();
       if (!address || typeof address === "string") throw new Error("No loopback listener");
-      const baseUrl = `http://localhost:${address.port}/typesafe/v1`;
+      const endpointPath = source === "form" ? "/typesafe/v1/systemone" : "/decide/";
+      const endpointUrl = `http://localhost:${address.port}${endpointPath}`;
       const name = "Support decisions";
       const id = "decision-latest";
       const model = "Support triage";
@@ -59,7 +65,7 @@ for (const source of ["form", "file"] as const) {
         decisionProviders: {
           support: {
             name,
-            baseUrl,
+            endpointUrl,
             api: "typesafe-system-one",
             headers: { "x-project-id": "support-triage" },
             models: [{ id, name: model, cost: { input: 2, output: 5 } }],
@@ -131,8 +137,11 @@ for (const source of ["form", "file"] as const) {
           await pressKey(add, "Enter");
           const dialog = page.getByRole("dialog", { name: "Add custom decision API" });
           await dialog.getByLabel("Name", { exact: true }).fill(name);
-          await dialog.getByLabel("Address", { exact: true }).fill(baseUrl);
-          await dialog.getByRole("checkbox").check();
+          await dialog.getByLabel("Address", { exact: true }).fill(endpointUrl);
+          const http = dialog.getByRole("checkbox", { name: /^Send over unencrypted HTTP/u });
+          await http.check();
+          await dialog.getByRole("checkbox", { name: "Use the full endpoint URL" }).check();
+          await expect(http).not.toBeChecked();
           await dialog.getByRole("button", { name: "Add header" }).click();
           await dialog.getByRole("button", { name: "Add header" }).click();
           await dialog.getByRole("button", { name: "Remove header" }).last().click();
@@ -142,8 +151,11 @@ for (const source of ["form", "file"] as const) {
           await dialog.getByLabel("Display name").fill(model);
           await dialog.getByLabel("Input", { exact: true }).fill("2");
           await dialog.getByLabel("Output", { exact: true }).fill("5");
+          const save = dialog.getByRole("button", { name: "Save", exact: true });
+          await expect(save).toBeDisabled();
+          await http.check();
           await regionShot(dialog, info.outputPath("custom-decision-form.png"));
-          await dialog.getByRole("button", { name: "Save", exact: true }).click();
+          await save.click();
           await expect(dialog).toBeHidden();
         } else {
           const pending = decisions.locator('[data-custom-decision-state="pending"]');
@@ -152,7 +164,7 @@ for (const source of ["form", "file"] as const) {
           expect(calls).toEqual([]);
           await pending.getByRole("button", { name: "Approve", exact: true }).click();
           const approval = page.getByRole("dialog", { name: `Approve ${name}` });
-          await expect(approval).toContainText(baseUrl);
+          await expect(approval).toContainText(endpointUrl);
           await expect(approval).toContainText("x-project-id");
           await expect(approval).not.toContainText("support-triage");
           await approval.getByRole("checkbox").check();
@@ -192,7 +204,8 @@ for (const source of ["form", "file"] as const) {
         await expect(row.getByRole("radio")).toHaveAttribute("aria-checked", "true");
         expect(calls).toEqual([
           {
-            path: "/typesafe/v1/systemone",
+            method: "POST",
+            path: endpointPath,
             header: "support-triage",
             body: expect.objectContaining({
               model: id,

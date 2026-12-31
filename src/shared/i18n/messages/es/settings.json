@@ -595,6 +595,7 @@
   "settingsDecisionsDisclosureChoice": "Tu elección",
   "settingsDecisionsDisclosureCost": "Costo",
   "settingsDecisionsDisclosureShared": "Compartido",
+  "settingsDecisionsFullEndpointUrl": "Usar la URL completa del punto de conexión",
   "settingsDecisionsGivenAnswers": "{model} responde tus decisiones desde ahora, en lugar de tu elección actual.",
   "settingsDecisionsGoogleChoice": "Desactiva cualquier uso en la lista de Decisiones o quita {model}.",
   "settingsDecisionsGoogleCost": "Una clave del nivel gratuito no cuesta nada y Google la limita. Una clave con facturación paga ${price} por millón de tokens de entrada. Si {model} no puede responder, responden tus propios modelos.",

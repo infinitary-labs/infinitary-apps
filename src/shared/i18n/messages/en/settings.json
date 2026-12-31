@@ -585,6 +585,7 @@
   "settingsDecisionsDisclosureChoice": "Your choice",
   "settingsDecisionsDisclosureCost": "Cost",
   "settingsDecisionsDisclosureShared": "Shared",
+  "settingsDecisionsFullEndpointUrl": "Use the full endpoint URL",
   "settingsDecisionsGivenAnswers": "{model} answers your decisions from now on, in place of your current choice.",
   "settingsDecisionsGoogleChoice": "Turn off any use in the Decisions list, or remove {model}.",
   "settingsDecisionsGoogleCost": "A free-tier key costs nothing and Google caps it. A billed key pays ${price} per million input tokens. If {model} cannot answer, your own models answer instead.",

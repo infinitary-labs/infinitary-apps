@@ -575,6 +575,7 @@
   "settingsDecisionsDisclosureChoice": "Lựa chọn của bạn",
   "settingsDecisionsDisclosureCost": "Chi phí",
   "settingsDecisionsDisclosureShared": "Dữ liệu được chia sẻ",
+  "settingsDecisionsFullEndpointUrl": "Dùng URL đầy đủ của điểm cuối",
   "settingsDecisionsGivenAnswers": "Từ giờ {model} trả lời các quyết định của bạn, thay cho lựa chọn hiện tại.",
   "settingsDecisionsGoogleChoice": "Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ {model}.",
   "settingsDecisionsGoogleCost": "Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả ${price} cho mỗi triệu token đầu vào. Nếu {model} không thể trả lời, các mô hình của bạn sẽ trả lời thay.",

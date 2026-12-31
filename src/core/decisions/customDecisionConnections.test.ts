@@ -12,10 +12,10 @@ import { CustomDecisionConnections } from "./customDecisionConnections";
 import { DECISION_CHECK_QUESTIONS, DECISION_CHECK_STATE } from "./decisionCheck";
 
 // Accepted maintainer review: file-backed decisions send only while both the source and the exact definition match the approval, without saving a second copy of header values.
-it("holds an approved file connection across every source and definition match", async () => {
-  let sent = 0;
-  const server = createServer((_request, response) => {
-    sent++;
+it.each(["baseUrl", "endpointUrl"] as const)("scopes %s file approval", async (addressField) => {
+  const sent: (string | undefined)[] = [];
+  const server = createServer((request, response) => {
+    sent.push(request.url);
     response.writeHead(200, { "content-type": "application/json" });
     response.end(
       JSON.stringify({
@@ -39,13 +39,18 @@ it("holds an approved file connection across every source and definition match",
     const directory = scratchDir("decision-connection-");
     const owner = await CustomDecisionConnections.open(directory);
     const path = join("InfWorkflow", "models.json");
-    const definition = {
+    const at = (path: string) =>
+      addressField === "baseUrl"
+        ? { baseUrl: `http://127.0.0.1:${address.port}${path}` }
+        : { endpointUrl: `http://127.0.0.1:${address.port}${path}` };
+    const approvedPath = addressField === "baseUrl" ? "/typesafe/v1" : "/classify/";
+    const details = {
       name: "Support decisions",
-      baseUrl: `http://127.0.0.1:${address.port}/typesafe/v1`,
       api: "typesafe-system-one" as const,
       headers: { "x-project-id": "support-intake" },
       models: [{ id: "decision-latest", name: "Support triage", cost: { input: 2, output: 5 } }],
     };
+    const definition = { ...details, ...at(approvedPath) };
     const entry = { name: "support", definition };
     owner.applyFile(path, [entry]);
     const revision = owner.view()[0]?.revision;
@@ -66,14 +71,14 @@ it("holds an approved file connection across every source and definition match",
     const decision = reopened.model(provider, "decision-latest");
     if (!decision) throw new Error("No custom decision model");
     for (const samePath of [true, false]) {
-      for (const sameDefinition of [true, false]) {
+      for (const change of ["none", "header", "path"] as const) {
+        const current = {
+          ...details,
+          ...at(change === "path" ? "/different" : approvedPath),
+          ...(change === "header" && { headers: { "x-project-id": "review-triage" } }),
+        };
         reopened.applyFile(samePath ? path : join("Other", "models.json"), [
-          sameDefinition
-            ? entry
-            : {
-                ...entry,
-                definition: { ...definition, headers: { "x-project-id": "review-triage" } },
-              },
+          { ...entry, definition: current },
         ]);
         const result = await decision.decide(
           { purpose: "decision-check" },
@@ -81,7 +86,7 @@ it("holds an approved file connection across every source and definition match",
           DECISION_CHECK_QUESTIONS,
           new AbortController().signal,
         );
-        if (samePath && sameDefinition) {
+        if (samePath && change === "none") {
           expect(result.answers.check).toMatchObject({
             outcome: "answered",
             value: "color",
@@ -96,7 +101,7 @@ it("holds an approved file connection across every source and definition match",
         }
       }
     }
-    expect(sent).toBe(1);
+    expect(sent).toEqual([addressField === "baseUrl" ? "/typesafe/v1/systemone" : "/classify/"]);
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));

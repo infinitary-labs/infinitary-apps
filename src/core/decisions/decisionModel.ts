@@ -828,7 +828,7 @@ export class DecisionModels {
       }),
       ...(catalog ? { catalog } : {}),
       ...(this.options.customConnections
-        ? { customConnections: this.options.customConnections() }
+        ? { customConnections: this.options.customConnections(), customDecisionEndpointUrls: true }
         : {}),
       natives: DECISION_MODEL_CATALOG.map((row) => {
         const egress = settings.egress[row.id];

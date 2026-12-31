@@ -595,6 +595,7 @@
   "settingsDecisionsDisclosureChoice": "Sua escolha",
   "settingsDecisionsDisclosureCost": "Custo",
   "settingsDecisionsDisclosureShared": "Compartilhado",
+  "settingsDecisionsFullEndpointUrl": "Usar a URL completa do endpoint",
   "settingsDecisionsGivenAnswers": "{model} passa a responder às suas decisões, no lugar da sua escolha atual.",
   "settingsDecisionsGoogleChoice": "Desative qualquer uso na lista de Decisões ou remova {model}.",
   "settingsDecisionsGoogleCost": "Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga ${price} por milhão de tokens de entrada. Se {model} não puder responder, seus próprios modelos respondem no lugar.",

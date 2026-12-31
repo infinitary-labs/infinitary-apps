@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import {
   type CustomDecisionAction,
   type CustomDecisionApi,
+  customDecisionAddress,
   customDecisionApiSchema,
   type customDecisionConnectionSchema,
   isCustomDecisionProvider,
@@ -163,7 +164,7 @@ export class CustomDecisionConnections {
       ...ready.map(({ provider, definition }) => ({
         provider,
         name: definition.name,
-        baseUrl: definition.baseUrl,
+        baseUrl: customDecisionAddress(definition).url,
         state: "ready" as const,
       })),
       ...this.entries.flatMap<z.infer<typeof customDecisionConnectionSchema>>(
@@ -173,7 +174,7 @@ export class CustomDecisionConnections {
             ? [
                 {
                   name: definition.name,
-                  baseUrl: definition.baseUrl,
+                  baseUrl: customDecisionAddress(definition).url,
                   headerNames: Object.keys(definition.headers ?? {}),
                   revision,
                   state: "pending" as const,
@@ -216,9 +217,10 @@ export class CustomDecisionConnections {
       definition = row.definition;
     }
     assertCustomHeaders(headersOf(definition), false);
-    if (/^http:/iu.test(definition.baseUrl) && !action.unencryptedApproved)
+    const { url, kind } = customDecisionAddress(definition);
+    if (/^http:/iu.test(url) && !action.unencryptedApproved)
       throw new CustomApiError("destination");
-    const { mode } = await readCustomApiDestination(definition.baseUrl);
+    const { mode } = await readCustomApiDestination(url, undefined, kind);
     if (
       action.kind === "approve" &&
       (source?.path !== this.path || !this.entries.some((row) => row.revision === action.revision))
@@ -284,9 +286,11 @@ export class CustomDecisionConnections {
         const model = connection?.definition.models.find((row) => row.id === id);
         if (!connection || !model || signal.aborted) return undefined;
         const { definition, mode, headerRefs } = connection;
+        const { url, kind } = customDecisionAddress(definition);
         const send = async (headers: ReturnType<typeof headersOf>) => {
           const transport = createCustomApiTransport({
-            baseUrl: definition.baseUrl,
+            baseUrl: url,
+            addressKind: kind,
             mode,
             credential: { kind: "local-no-key" },
             headers,
@@ -299,7 +303,7 @@ export class CustomDecisionConnections {
                 provider,
                 type: "classifier",
                 api: definition.api,
-                baseUrl: definition.baseUrl,
+                baseUrl: url,
                 input: ["text"],
                 contextWindow: 0,
                 cost: { ...model.cost, cacheRead: 0, cacheWrite: 0 },
@@ -327,9 +331,16 @@ export class CustomDecisionConnections {
           facts: {
             broker: CUSTOM_DECISION_BROKER,
             label: definition.name,
-            destination: new URL(definition.baseUrl).origin,
+            destination: new URL(url).origin,
             operation: m.settingsDecisionsUseOperation({ model: model.name }),
-            inputDigest: sha256(canonical({ endpoint: definition.baseUrl, model: id, context })),
+            inputDigest: sha256(
+              canonical({
+                endpoint: url,
+                ...(definition.endpointUrl && { kind }),
+                model: id,
+                context,
+              }),
+            ),
             read: false,
             result: m.settingsDecisionsUseResult(),
             secrets: Object.fromEntries(

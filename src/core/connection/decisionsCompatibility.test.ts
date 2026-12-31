@@ -9,6 +9,7 @@ import {
 import { expect, it } from "vitest";
 import { z } from "zod";
 import {
+  CUSTOM_DECISION_ENDPOINT_URLS,
   CUSTOM_DECISIONS,
   DECISION_CHECKS,
   DECISION_GEMINI,
@@ -355,13 +356,16 @@ it("shows Auto for a custom decision pick on older views", () => {
     },
     providers: [native, { ...native, provider }],
     customConnections: [{ provider, name: "Support decisions", state: "ready" }],
+    customDecisionEndpointUrls: true,
   };
   const channel = "inf:settings:decisions";
   const older = decisionsFor(channel, view, [DECISION_PROVIDERS, DECISION_CHECKS]) as DecisionsView;
   expect(older.customConnections).toBeUndefined();
+  expect(older.customDecisionEndpointUrls).toBeUndefined();
   expect(older.providers).toEqual([native]);
   expect(older.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
-  expect(decisionsFor(channel, view, [DECISION_PROVIDERS, DECISION_CHECKS, CUSTOM_DECISIONS])).toBe(
-    view,
-  );
+  const baseOnly = [DECISION_PROVIDERS, DECISION_CHECKS, CUSTOM_DECISIONS];
+  const { customDecisionEndpointUrls: _endpointUrls, ...legacy } = view;
+  expect(decisionsFor(channel, view, baseOnly)).toEqual(legacy);
+  expect(decisionsFor(channel, view, [...baseOnly, CUSTOM_DECISION_ENDPOINT_URLS])).toBe(view);
 });

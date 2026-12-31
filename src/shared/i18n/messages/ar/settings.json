@@ -625,6 +625,7 @@
   "settingsDecisionsDisclosureChoice": "اختيارك",
   "settingsDecisionsDisclosureCost": "التكلفة",
   "settingsDecisionsDisclosureShared": "ما يُشارَك",
+  "settingsDecisionsFullEndpointUrl": "استخدم عنوان URL الكامل لنقطة النهاية",
   "settingsDecisionsGivenAnswers": "يجيب {model} عن قراراتك من الآن فصاعدًا، بدلًا من اختيارك الحالي.",
   "settingsDecisionsGoogleChoice": "أوقف أي استخدام في قائمة القرارات، أو أزل {model}.",
   "settingsDecisionsGoogleCost": "المفتاح المجاني لا يكلّف شيئًا وتضع Google حدًّا له. أما المفتاح المفوتر فيدفع ${price} لكل مليون رمز إدخال. إذا لم يستطع {model} الإجابة، تجيب نماذجك بدلًا منه.",

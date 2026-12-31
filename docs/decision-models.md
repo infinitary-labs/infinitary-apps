@@ -692,11 +692,15 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ## Custom decision APIs
 
-In **Settings → Intelligence → Decisions**, choose **Add custom decision API** and enter a name, System One base URL (without `/systemone`), and headers.
+In **Settings → Intelligence → Decisions**, choose **Add custom decision API** and enter a name, address, and headers.
+By default, enter a base URL such as `https://decisions.example.com/typesafe/v1`; Decisions appends `/systemone`.
+To paste a full URL such as `https://decisions.example.com/typesafe/v1/systemone`, select **Use the full endpoint URL**.
+Decisions sends the request to that URL without appending a path.
 Enter the model ID, display name, and input and output prices in US dollars per million tokens, with `0` for a free direction.
 The form masks header values, and the app does not send [saved header values](saved-data/custom-decision-connections.md) back to the window.
 
 In the Connection file chosen under Intelligence, put these details under `decisionProviders`, alongside `providers` if you have chat connections.
+Use either `baseUrl` for a base or `endpointUrl` for a full URL, not both.
 The decision entries stay out of chat accounts, the Models board, and **A specific model**.
 
 ```json
@@ -704,7 +708,7 @@ The decision entries stay out of chat accounts, the Models board, and **A specif
   "decisionProviders": {
     "support": {
       "name": "Support decisions",
-      "baseUrl": "http://127.0.0.1:9000/typesafe/v1",
+      "endpointUrl": "http://127.0.0.1:9000/typesafe/v1/systemone",
       "api": "typesafe-system-one",
       "headers": { "x-project-id": "support-triage" },
       "models": [{ "id": "decision-latest", "name": "Support triage", "cost": { "input": 2, "output": 5 } }]
@@ -714,6 +718,7 @@ The decision entries stay out of chat accounts, the Models board, and **A specif
 ```
 
 Approve file entries in Decisions; removal withdraws the model, and a changed entry stops answering until approved again.
+Both address modes require explicit permission for unencrypted HTTP and disallow credentials, query strings, and fragments in the URL.
 The app does not run commands or expand environment variables from header values.
 Keep any file that contains credentials private.
 

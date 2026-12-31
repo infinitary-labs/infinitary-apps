@@ -25,9 +25,8 @@ type BrowserAsks = {
 
 const NONE: BrowserAsks = { opening: false, working: false, refusal: null };
 
-/** A browser's state, and its page while it has one: what a refusal belongs to. */
-const shownBy = (fact: TaskBrowserFact): string =>
-  fact.state === "open" ? `open ${fact.url}` : fact.state;
+/** The address a browser is on, or its state while it has none: what a refusal belongs to. */
+const shownBy = (fact: TaskBrowserFact): string => (fact.state === "open" ? fact.url : fact.state);
 
 const useAsks = create<{ tasks: Readonly<Record<string, BrowserAsks>> }>(() => ({ tasks: {} }));
 

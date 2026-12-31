@@ -22,6 +22,7 @@ import { browserPolicyRefusal } from "../browser/browserPolicy";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { COMPUTER_COMMAND } from "../computer/commandWords";
+import { hostPlatform } from "../platform";
 import type { ComputerConnection } from "../computer/types";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
@@ -1542,7 +1543,7 @@ export class AxiChannel {
     const input = (message.input ?? {}) as Record<string, unknown>;
     const app = String(input.app ?? "");
     // Platform refusal: no graphical session.
-    if (process.platform !== "darwin")
+    if (hostPlatform() !== "darwin")
       return { text: "Platform refusal: no graphical session.", refused: "platform" }; // i18n-exempt: served to a crewmate in English
     // i18n-exempt: served to a crewmate in English
     const browsers = new Set(["Safari", "Chrome", "Firefox", "Arc", "Brave", "Edge", "Opera"]);

@@ -102,6 +102,8 @@ Một thủy thủ xây dựng nó từ chính các thành phần của ứng d�
 Có thể ai đó đã làm sẵn: hãy xem các bảng mà mọi người chia sẻ trong Cài đặt → **Cộng đồng**, hoặc nhờ thuyền phó tìm giúp bạn.
 Thẻ của một bảng như vậy nêu tài khoản GitHub của tác giả và những gì bảng đọc, và không có gì được thêm cho đến khi bạn nhấn **Thêm**.
 
+Để chia sẻ bảng do bạn tạo, hãy xem [mục “Chia sẻ” trong hướng dẫn về quy trình](/vi/runbooks/#the-built-in-runbooks).
+
 Sau khi thủy thủ đoàn của bạn đã hoàn thành ba tác vụ, một ô trống **Tạo bảng của riêng bạn** xuất hiện ở đầu thanh bên trái.
 Nhấp vào đó để bắt đầu lời yêu cầu trong ô tin nhắn.
 Nhấp vào **Ẩn** của nó để cất nó đi vĩnh viễn.

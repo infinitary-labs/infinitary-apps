@@ -47,7 +47,7 @@ describe("revisionPlaces parse avoidance", () => {
       },
     ]);
 
-    // A second revisionPlaces call on the same bodies (e.g. revisionLine after revisionLinks) does 0 parses.
+    // A second revisionPlaces call on the same bodies (e.g. revisionLinks after revisionLine) does 0 parses.
     parseCount.value = 0;
     expect(
       revisionPlaces(

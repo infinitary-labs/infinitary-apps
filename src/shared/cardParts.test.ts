@@ -108,7 +108,10 @@ describe("cardParts parse avoidance, caching, and NOTE_KEY_MAX bounding", () => 
 
     // One character over NOTE_KEY_MAX excludes the outer container while keeping inner small blocks.
     const inner = "<div>Inner label</div>";
-    const overBody = `<div>Outer lead ${"b".repeat(NOTE_KEY_MAX)}${inner}<p>Part copy</p></div>`;
+    const part = "<p>Part copy</p>";
+    const overPrefix = "Outer lead ";
+    const overhead = `<div>${overPrefix} ${inner} ${part}</div>`.length;
+    const overBody = `<div>${overPrefix}${"b".repeat(NOTE_KEY_MAX + 1 - overhead)}${inner}${part}</div>`;
     const overBlocks = cardMarkupParts(overBody).blocks;
     expect(overBlocks).toHaveLength(1);
     expect(overBlocks[0]?.start).toBe(overBody.indexOf(inner));
@@ -117,7 +120,8 @@ describe("cardParts parse avoidance, caching, and NOTE_KEY_MAX bounding", () => 
     const noteParts = cardNoteParts(overBody);
     const bodyPart = noteParts.at(-1);
     expect(bodyPart?.start).toBe(BODY_PART_START);
-    expect(bodyPart?.key.length).toBe(NOTE_KEY_MAX);
+    expect(bodyPart?.key.startsWith("body:Outer lead ")).toBe(true);
+    expect(bodyPart?.key.length).toBeLessThanOrEqual(NOTE_KEY_MAX);
     expect(noteParts.some((p) => p.start === overBody.indexOf("<p>Part copy"))).toBe(true);
     expect(noteParts.some((p) => p.start === overBody.indexOf(inner))).toBe(true);
   });

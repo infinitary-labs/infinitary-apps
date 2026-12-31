@@ -168,12 +168,13 @@ extension PhoneJourney {
     }
 
     /// Presses a control of Mine, above or below what shows.
-    private func pressInMine(_ id: String) {
-        let button = app.buttons[id]
-        settingsScroll(to: button)
-        if !button.isHittable { settingsUp(to: button) }
-        waitForSteadyTarget(button)
-        tapOnPhone(button, repeatDiscarded: false)
+    private func pressInMine(_ id: String) { pressInMine(app.buttons[id]) }
+
+    private func pressInMine(_ control: XCUIElement) {
+        settingsScroll(to: control)
+        if !control.isHittable { settingsUp(to: control) }
+        waitForSteadyTarget(control)
+        tapOnPhone(control, repeatDiscarded: false)
     }
 
     /// INF-21958's approved plan: a listing no item matches asks which one it is, and that choice can be made again, taken
@@ -245,7 +246,7 @@ extension PhoneJourney {
         try await appearances("settings-community-copies-panel", showing: settingsPart("community-told-mine-\(yours)"))
         XCTAssertFalse(app.debugDescription.contains(inside), "A file's own words show")
         // The task that made the change opens in place of Settings.
-        pressInMine("community-task-yours-0-mine-\(yours)")
+        pressInMine(app.links["community-task-yours-0-mine-\(yours)"])
         XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 20), app.debugDescription)
         XCTAssertTrue(settingsPart("task-record-title").waitForPresence(timeout: 20), app.debugDescription)
         picture("settings-community-copies-task")

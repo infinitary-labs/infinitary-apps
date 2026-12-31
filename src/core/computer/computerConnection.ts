@@ -41,6 +41,7 @@ export class MacComputerConnection implements ComputerConnection {
     }
     return {
       kind: "answer" as const,
+      // i18n-exempt: served to a crewmate in English
       answer: { text: "That is not a computer operation.", refused: "invalid" },
     };
   }

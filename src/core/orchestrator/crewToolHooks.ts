@@ -25,6 +25,7 @@ import type {
 } from "../forge";
 import { unstepped } from "../freeze/passSteps";
 import { hostEnv, withTaskGitKey } from "../hostEnv";
+import { MacComputerConnection } from "../computer/computerConnection";
 import { knowledgeBinding } from "../knowledge/knowledgeTools";
 import {
   crewmateCardBodiesDir,
@@ -551,9 +552,7 @@ export class CrewToolHooks {
     const taskShare = share?.forTask(task.id);
     // Mac computer driver (INA-7 part 1): only on a Mac with a graphical session.
     const taskComputer =
-      hostPlatform() === "darwin"
-        ? (this.core.options.computer?.forTask?.(task.id) ?? undefined)
-        : undefined;
+      hostPlatform() === "darwin" ? new MacComputerConnection() : undefined;
     if (
       !browserRoute &&
       !reach &&

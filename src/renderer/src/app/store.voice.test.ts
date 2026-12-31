@@ -310,6 +310,57 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
       voiceNotice: { kind: "error", message: TRANSCRIBE_FAILED },
     });
   });
+
+  // The maintainers' review of #3759: the last piece coming back let a message go without an
+  // earlier one's words, which docs/composer.md says are never left out of a send.
+  it("sends nothing when an earlier piece failed, though the last one came back", async () => {
+    await record();
+    listening.onWords(0, "Look at the check");
+    state().submit();
+    listening.onPieceFailed(new Error("whisper failed"));
+    state().dismissVoiceNotice();
+    listening.onWords(2, "on main.");
+    transcribed.resolve();
+    await settle();
+
+    expect(send).not.toHaveBeenCalled();
+    expect(state()).toMatchObject({
+      transcribing: false,
+      inputText: "Look at the check on main. ",
+      voiceNotice: { kind: "error", message: TRANSCRIBE_FAILED },
+    });
+
+    // The person has read the line, so their next send takes the draft as it stands.
+    state().submit();
+    await settle();
+    expect(send).toHaveBeenCalledExactlyOnceWith("Look at the check on main.");
+  });
+
+  // The maintainers' review of #3759: the newer recording used to cancel the send silently.
+  it.each(["runs on", "is abandoned"])(
+    "still sends a waiting message once, with all its words, when a newer recording %s",
+    async (end) => {
+      await record();
+      state().submit();
+      const first = { listening, transcribed };
+      await record();
+      if (end === "is abandoned") state().abandonRecording();
+      expect(holdsUnsentWords(state())).toBe(true);
+
+      first.listening.onWords(0, "Look at the check.");
+      first.transcribed.resolve();
+      await settle();
+
+      expect(send).toHaveBeenCalledExactlyOnceWith("Look at the check.");
+      expect(state()).toMatchObject({ inputText: "", recording: end === "runs on" });
+      if (end === "is abandoned") return;
+      state().acceptRecording();
+      say("Then the docs.");
+      await settle();
+      expect(state().inputText).toBe("Then the docs. ");
+      expect(send).toHaveBeenCalledOnce();
+    },
+  );
 });
 
 // INF-5369's approved plan, piece 2: the dictation key writes into whichever
@@ -397,6 +448,41 @@ describe("a recording into the field that has focus", () => {
     expect(state().focusRequest).toBeGreaterThan(2);
   });
 
+  // The same review: a note goes out as its card's reply, which a newer recording may write into.
+  it("sends a waiting note without ending a newer recording into its card's reply", async () => {
+    const send = vi.fn(async (cardId: string, _reply: unknown) => ({ cardId, messages: [] }));
+    vi.stubGlobal("window", {
+      infinitary: {
+        voice: { micAccess: async () => ({ access: "granted" }) },
+        cards: { reply: send },
+      },
+    });
+    state().startRecording();
+    await settle();
+    const first = listening;
+    void state().afterWords(state().voiceField, () => {
+      state().setReplyDraft("ask", `Note: ${reply.text}`);
+      return state().sendReply("ask");
+    });
+    const noted = transcribed;
+    withdraw();
+    withdraw = offerDictationField({
+      draft: "ask",
+      element: () => element as unknown as HTMLElement,
+      read: () => ({ text: state().replyDrafts.ask ?? "", caret: null }),
+      write: (text) => state().setReplyDraft("ask", text),
+      focus: () => {},
+    });
+    state().startRecording();
+    await settle();
+    first.onWords(0, "wider margins");
+    noted.resolve();
+    await settle();
+
+    expect(send.mock.calls.map(([, text]) => text)).toEqual(["Note: wider margins"]);
+    expect(state().recording).toBe(true);
+  });
+
   describe("a card's reply sent while its last words are still coming", () => {
     const send = vi.fn(async (cardId: string, _reply: unknown) => ({ cardId, messages: [] }));
     let fail: (error: Error) => void;
@@ -443,6 +529,36 @@ describe("a recording into the field that has focus", () => {
       expect(send.mock.calls.map(([, text]) => text)).toEqual(["Ship it once checks pass."]);
       expect(state()).toMatchObject({ transcribing: false, inputText: "Fix the build" });
     });
+
+    // The maintainers' review of #3759: a newer recording used to cancel the send silently.
+    it.each([
+      { name: "the same field", leaves: false },
+      { name: "the main message, the field gone", leaves: true },
+    ])(
+      "goes out once with all its words after a newer recording into $name",
+      async ({ leaves }) => {
+        const first = { listening, transcribed };
+        const field = state().voiceField;
+        if (field && leaves) {
+          state().dropVoiceField(field);
+          vi.stubGlobal("document", { activeElement: null });
+        }
+        state().startRecording();
+        await settle();
+        first.listening.onWords(1, "once checks pass.");
+        first.transcribed.resolve();
+        await settle();
+        expect(send.mock.calls.map(([, text]) => text)).toEqual(["Ship it once checks pass."]);
+
+        expect(state().recording).toBe(true);
+        listening.onWords(0, "Then the docs.");
+        expect(state()).toMatchObject(
+          leaves
+            ? { inputText: "Fix the build Then the docs. ", replyDrafts: {} }
+            : { inputText: "Fix the build", replyDrafts: { ask: "Then the docs. " } },
+        );
+      },
+    );
 
     it("sends nothing and keeps the draft when they cannot be transcribed", async () => {
       fail(new Error("whisper failed"));

@@ -17,7 +17,8 @@ import { openSize, openWindow } from "./window";
  * (outside issue #2389; docs/composer.md, "Where the words go"). The review
  * of that change found that a send right after the release left without the
  * last piece, which then landed in the emptied field, and that nothing held
- * these fields to their newest line.
+ * these fields to their newest line. The maintainers' review of #3759 found
+ * that a newer recording cancelled a send still waiting.
  */
 
 const LINE = "The English forwarded to the French baskets of flowers to greet the princess.";
@@ -103,9 +104,14 @@ test("a reply, a crewmate's box and a note's comment show the newest line, and a
     await userEvent.keyboard(send);
     await userEvent.keyboard(send);
     expect(sent(), selector).toEqual([]);
+    // Talking again before the send has gone neither stops it nor joins it.
+    box.focus();
+    useShellStore.getState().startRecording();
     listening?.onWords(12, LAST);
     lastIn();
     await expect.poll(sent, { message: selector }).toEqual([`${`${LINE} `.repeat(12)}${LAST}`]);
+    expect(useShellStore.getState().recording, selector).toBe(true);
+    useShellStore.getState().abandonRecording();
     root.unmount();
     host.remove();
   }

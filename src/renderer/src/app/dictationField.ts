@@ -3,6 +3,7 @@ import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { flushSync } from "react-dom";
 import { revealCaretSoon } from "../design/core/composerCaret";
 import { type DictationField, offerDictationField } from "../voice/dictationFields";
+import { wordsComing } from "./composer";
 import { isDictationKey } from "./dictationKey";
 import { useShellStore } from "./store";
 
@@ -67,7 +68,7 @@ export function useDictationField(
   }, [field]);
   const recording = useShellStore((s) => s.recording && s.voiceField === field);
   const dimmed = useShellStore((s) => s.recording && s.voiceField === field && !s.voiceWordsIn);
-  const transcribing = useShellStore((s) => s.transcribing && s.voiceField === field);
+  const transcribing = useShellStore((s) => wordsComing(s, field));
   return {
     field,
     recording,

@@ -43,7 +43,8 @@ describe("dictation off", () => {
 
   it("does not send a cancelled recording when off is followed immediately by on", async () => {
     const send = vi.fn();
-    vi.stubGlobal("window", { infinitary: { conversation: { send } } });
+    const micAccess = async () => ({ access: "granted" });
+    vi.stubGlobal("window", { infinitary: { voice: { micAccess }, conversation: { send } } });
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
     let resolve!: () => void;
     const pending = new Promise<void>((done) => {
@@ -52,10 +53,14 @@ describe("dictation off", () => {
     vi.spyOn(voiceController, "finish").mockReturnValueOnce(pending);
     useShellStore.setState({
       inputText: "keep",
-      recording: true,
+      view: "home",
+      voiceSupported: true,
+      voiceModelReady: true,
       dictation: { enabled: true, key: "AltRight" },
     });
+    useShellStore.getState().startRecording();
     useShellStore.getState().submit();
+    expect(useShellStore.getState().transcribing).toBe(true);
     useShellStore.getState().applyDictation({ enabled: false, key: "AltRight" });
     useShellStore.getState().applyDictation({ enabled: true, key: "AltRight" });
     resolve();

@@ -208,6 +208,28 @@ describe("a recording in pieces", () => {
     expect(opened.onWords).not.toHaveBeenCalled();
   });
 
+  // The maintainers' review of #3759: a newer recording dropped the words a waiting send needed.
+  it("keeps a replaced recording's words coming for as long as a send waits for them", async () => {
+    const done: Array<(text: string) => void> = [];
+    fixture.transcribe.mockImplementation(() => new Promise((ok) => done.push(ok)));
+    let awaited = true;
+    const opened = { ...listening(), awaited: () => awaited };
+    await voiceController.start(opened);
+    cutOff(clipOf(5));
+    const finished = release(false, TAP);
+    await flush();
+    await voiceController.start(listening());
+    voiceController.abandon();
+    done.shift()?.("first piece");
+    await flush();
+    expect(opened.onWords.mock.calls).toEqual([[0, "first piece"]]);
+
+    awaited = false;
+    done.shift()?.("last piece");
+    await finished;
+    expect(opened.onWords).toHaveBeenCalledOnce();
+  });
+
   it("says a piece failed and goes on to the next", async () => {
     const opened = listening();
     fixture.transcribe

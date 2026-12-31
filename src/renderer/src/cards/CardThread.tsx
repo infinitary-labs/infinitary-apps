@@ -36,7 +36,7 @@ import {
   useState,
 } from "react";
 import { ComposerNoticeView } from "../app/ComposerNotice";
-import { dictatingInto } from "../app/composer";
+import { wordsComing } from "../app/composer";
 import { useDictationField } from "../app/dictationField";
 import { useCommandKeys } from "../app/keyHints";
 import { pressInputOf } from "../app/pressInput";
@@ -259,9 +259,9 @@ export function ChatButton({
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const asking = useAsking(cardId);
-  const wordsComing = useShellStore((s) => s.transcribing && dictatingInto(s, cardId));
+  const dictated = useShellStore((s) => wordsComing(s, cardId));
   const something =
-    wordsComing ||
+    dictated ||
     length > 0 ||
     images.length > 0 ||
     pastes.length > 0 ||

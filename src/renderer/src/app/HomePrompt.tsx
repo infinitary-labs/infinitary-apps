@@ -18,7 +18,7 @@ import { CallNotice } from "./CallNotice";
 import { ComposerNotice } from "./ComposerNotice";
 import { ControlOffNotice } from "./ControlOffNotice";
 import { scrollShownCard } from "./cardStage";
-import { mainInputHeld, recordingIntoMain } from "./composer";
+import { mainInputHeld, recordingIntoMain, wordsComing } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { useGateUp } from "./FirstRunGate";
 import { focusTakenElsewhere } from "./focusRecovery";
@@ -184,7 +184,7 @@ export const HomePrompt = memo(function HomePrompt({
   const dictation = useShellStore((s) => s.dictation);
   const voiceSupported = useShellStore((s) => s.voiceSupported);
   // Another field's recording is drawn at that field (docs/composer.md, "Voice").
-  const transcribing = useShellStore((s) => s.transcribing && s.voiceField === null);
+  const transcribing = useShellStore((s) => wordsComing(s, null));
   const firstRun = useShellStore((s) => s.firstRun);
   const held = useShellStore(mainInputHeld);
   const gateUp = useGateUp();

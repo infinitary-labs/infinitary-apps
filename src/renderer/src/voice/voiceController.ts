@@ -15,6 +15,8 @@ export type Listening = {
   onWords: (piece: number, words: string) => void;
   /** A piece before the last could not be transcribed, and why; listening goes on. */
   onPieceFailed: (error: unknown) => void;
+  /** A send waits for the words, so abandoning them drops nothing while it does. */
+  awaited?: () => boolean;
   /** The recording guard ended capture; finish it like a release. */
   onLimit: () => void;
 };
@@ -43,7 +45,7 @@ class Recording {
   /** A piece is cut off, and listening goes on whatever comes of it. */
   piece(clip: Promise<PcmClip>): void {
     this.cutOff(clip, (error) => {
-      if (!this.abandoned) this.listening.onPieceFailed(error);
+      if (!this.dropped()) this.listening.onPieceFailed(error);
     });
   }
 
@@ -60,6 +62,10 @@ class Recording {
 
   abandon(): void {
     this.abandoned = true;
+  }
+
+  private dropped(): boolean {
+    return this.abandoned && !this.listening.awaited?.();
   }
 
   private cutOff(clip: Promise<PcmClip>, failed: (error: unknown) => void): Promise<void> {
@@ -85,10 +91,10 @@ class Recording {
 
   private async read(clip: Promise<PcmClip>, index: number): Promise<void> {
     const { samples, silent } = await clip;
-    if (this.abandoned || silent || this.accidental(samples)) return;
+    if (this.dropped() || silent || this.accidental(samples)) return;
     const words = await transcribeAudio(samples);
     const stock = isLikelyHallucination(words);
-    if (this.abandoned || (stock && !isCourtesy(words))) return;
+    if (this.dropped() || (stock && !isCourtesy(words))) return;
     this.spoken ||= !stock;
     this.unproven.push([index, words]);
     if (!this.spoken) return;
@@ -106,8 +112,6 @@ class Recording {
 class VoiceController {
   private recorder: MicRecorder | null = null;
   private recording: Recording | null = null;
-  /** The latest release's words, while they are still coming in. */
-  private finishing: Promise<void> | null = null;
   /** Lets this window's microphone go (./microphone). */
   private release: (() => void) | null = null;
   private levelRaf = 0;
@@ -116,11 +120,10 @@ class VoiceController {
   /** Opens the mic and begins capturing; writes live RMS to liveVoiceLevel. */
   async start(listening: Listening): Promise<void> {
     const token = ++this.sessionToken;
-    this.finishing = null;
     const release = microphone.claim("dictation");
     // i18n-exempt: not shown (the caller says why dictation did not start)
     if (!release) throw new Error("A call has the microphone");
-    // A newer recording drops the words an earlier one is still waiting for.
+    // A newer recording drops the words an earlier one still has coming, unless a send waits for them.
     this.recording?.abandon();
     const recording = new Recording(listening);
     this.recording = recording;
@@ -162,22 +165,19 @@ class VoiceController {
 
   /**
    * Ends the capture. Settles once every word is in, and fails when the
-   * last piece could not be transcribed. Asked again meanwhile, as a send
-   * right after the release does, it waits for the same words.
+   * last piece could not be transcribed.
    */
-  finish(held = false): Promise<void> {
+  async finish(held = false): Promise<void> {
     // A stop before getUserMedia resolves still cancels the pending start.
     this.sessionToken++;
     const { recorder, recording } = this;
-    if (recorder && recording) {
-      const clip = recorder.endCapture();
-      this.teardown();
-      this.finishing = recording.finish(clip, held);
-    }
-    return this.finishing ?? Promise.resolve();
+    if (!recorder || !recording) return;
+    const clip = recorder.endCapture();
+    this.teardown();
+    await recording.finish(clip, held);
   }
 
-  /** Drops the capture and every word of it still coming. */
+  /** Drops the capture and every word still coming that no send waits for. */
   abandon(): void {
     this.sessionToken++;
     this.recording?.abandon();

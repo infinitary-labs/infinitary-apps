@@ -20,7 +20,6 @@ import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake
 import type { ImageAttachment } from "../design";
 import { changesOff, changesOffWords, isView, messagesWhileReading } from "../devices/viewWords";
 import type { DictationField } from "../voice/dictationFields";
-import { voiceController } from "../voice/voiceController";
 import { messageProjectFilter } from "./projectFocus";
 import { isHeldEntry, shownEntry } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
@@ -228,21 +227,25 @@ export function recordingIntoMain(s: Pick<ShellState, "recording" | "voiceField"
   return s.recording && s.voiceField === null;
 }
 
+/** The main message (null), or a field, named as it is or by its saved draft. */
+export type DictationPlace = DictationField | string | null;
+
+export function goesTo(field: DictationField | null, into: DictationPlace): boolean {
+  return field === into || (into !== null && field?.draft === into);
+}
+
 /**
- * Words are being said into a draft, or their last are still on their way
- * there, so a send from it waits (`finishRecording`). `into` is null for the
- * main message, and otherwise the field or the saved draft it writes.
+ * The last words said into a draft are still on their way there, so a send
+ * from it waits for them (`afterWords`), whatever has been recorded since.
  */
-export function dictatingInto(
-  {
-    recording,
-    transcribing,
-    voiceField,
-  }: Pick<ShellState, "recording" | "transcribing" | "voiceField">,
-  into: DictationField | string | null,
+export function wordsComing(
+  s: Pick<ShellState, "transcribing" | "voiceField" | "voiceSends">,
+  into: DictationPlace,
 ): boolean {
-  if (!recording && !transcribing) return false;
-  return voiceField === into || (into !== null && voiceField?.draft === into);
+  return (
+    (s.transcribing && goesTo(s.voiceField, into)) ||
+    s.voiceSends.some(({ field }) => goesTo(field, into))
+  );
 }
 
 /**
@@ -294,35 +297,6 @@ export function takePictures(
 ) {
   // `reserved` are the pictures the message already carries besides the attached ones: a reply's marked pictures.
   return takeWithinBudget(held, items, sets, reserved);
-}
-
-/**
- * Ends the recording and waits for its last words. `then` runs once every
- * word is in its draft, while dictation is on and this recording is still
- * the current one; a failure says so under the input instead, and the
- * recording is never left pending.
- */
-export async function finishRecording(
-  set: ShellSet,
-  get: ShellGet,
-  held: boolean,
-  then: (current: () => boolean) => unknown,
-): Promise<void> {
-  const generation = get().voiceGeneration;
-  const current = () => generation === get().voiceGeneration;
-  set({ recording: false, transcribing: true });
-  await voiceController
-    .finish(held)
-    .then(() => (get().dictation?.enabled && current() ? then(current) : undefined))
-    .catch((error: unknown) => {
-      if (!get().dictation?.enabled || !current()) return;
-      set({
-        voiceNotice: { kind: "error", message: transcribeFailedWords(error) },
-      });
-    })
-    .finally(() => {
-      if (current()) set({ transcribing: false });
-    });
 }
 
 export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
@@ -646,11 +620,11 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
       };
       // The last piece is still being read for a moment after the release,
       // so a send in that moment waits for its words.
-      if (dictatingInto(get(), null)) {
-        void finishRecording(set, get, false, async (current) => {
+      if (recordingIntoMain(get()) || wordsComing(get(), null)) {
+        void get().afterWords(null, async () => {
           // A voice send still waits for every file to be ready.
           await whenPrepared(MAIN_FILES_KEY);
-          if (current()) return sendTurn(get().inputText);
+          return sendTurn(get().inputText);
         });
         return;
       }

@@ -867,6 +867,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
             (taskId: string, preview: { result: import("@core/routing/router").RouteResult }) =>
               routed(taskId, preview.result),
           ),
+          propose: (
+            taskId: string,
+            preview: { result: import("@core/routing/router").RouteResult },
+          ) => routed(taskId, preview.result),
+          claimed: () => {},
           // The builder's served provider (R9): the routed model's, as the
           // real router reads it off routing_decisions.
           servedProvider: () => extras.routedModel?.provider,

@@ -5,6 +5,7 @@ import {
   PANEL_DRAFT_ACTION,
   PANEL_OPEN_SETTINGS_ACTION,
   panelDraftSchema,
+  panelRestSchema,
 } from "@shared/plugins/panelActionIds";
 import { settingsShowSchema } from "@shared/settingsShow";
 import { useMemo } from "react";
@@ -17,7 +18,8 @@ import { type ShellState, useShellStore } from "../app/store";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
 import { useLitTaskId } from "./point/litTask";
-import { openTask } from "./point/openTask";
+import { openTask, putAsideCardOf } from "./point/openTask";
+import { pointedCard } from "./point/pointedCard";
 import { beginPointing, offersSettingsSection, settingsPlaceState } from "./point/settingsPlace";
 import { taskPeek } from "./point/taskPeek";
 import { boardOnScreen, feedOnScreen, searchedTask, searchedTaskByKey } from "./reads/appExecutor";
@@ -132,9 +134,11 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       const id = idOf("openTask", taskId);
       const task = listed(id);
       if (!task || !(await page.gate())) return false;
-      await openTask(
-        { taskId: id, ...(task.waitingCardId ? { cardId: task.waitingCardId } : {}) },
-        since,
+      await pointedCard.through(() =>
+        openTask(
+          { taskId: id, ...(task.waitingCardId ? { cardId: task.waitingCardId } : {}) },
+          since,
+        ),
       );
       return true;
     },
@@ -255,6 +259,13 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       return true;
     },
   };
+}
+
+/** A page's rest on a task the host presented (`PANEL_REST_ACTION`): its put-aside card is prepared. */
+export function restOnTask(value: unknown, page: Pick<PointPage, "reads" | "frame">): void {
+  const rest = panelRestSchema.parse(value);
+  const listed = rest !== null && listedFor(page.reads)(rest.taskId) !== undefined;
+  pointedCard.rest(page.frame(), listed ? putAsideCardOf(rest.taskId) : null, rest?.by);
 }
 
 /** Host chrome and a panel's checked pointing share the same recorded-line lookup. */

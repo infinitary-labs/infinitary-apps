@@ -16,23 +16,41 @@ import { TAKE_CONTROL_LABEL } from "../../src/shared/taskBrowser";
 import { seedGrokVoicePicked } from "../helpers/liveVoiceHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { shareService, shareViewer } from "../helpers/shareViewer";
-import { panelBody } from "./frames";
+import { panelBody, warmBody } from "./frames";
 import { seedRepo } from "./githubStub";
 import { launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { pressPointer, resizeWindow, slidePointer } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { openPanelStatus } from "./panelStatus";
 import { measured, PERF_TAG } from "./perf";
 import { seedPersonalWorkspace } from "./personalFixtures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { nowFrame, openRecord, pressRow, recordCard, taskFact } from "./rails";
+import {
+  atRest,
+  expandDock,
+  nowFrame,
+  nowRow,
+  openRecord,
+  pressRow,
+  recordCard,
+  taskFact,
+} from "./rails";
 import {
   TASK_BROWSER_READY_WORDS,
   TASK_BROWSER_WATCH_MARKER,
   taskBrowserJourneys,
 } from "./scenarios/taskBrowserJourneys";
-import { SHOWN_ENTRY, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
+import {
+  expectCardSeen,
+  pushCards,
+  SHOWN_ENTRY,
+  showCard,
+  shownCard,
+  shownCardFrame,
+  shownEntry,
+  stageAtRest,
+} from "./stack";
 import { browserView, clickOnPage } from "./taskBrowser";
 import {
   distantHome,
@@ -73,6 +91,9 @@ const SHARED = "Choose the survey's first harbour";
 const NOTE = "Start with the north basin";
 const PANEL = "phone-tally";
 const PANEL_SOURCE = join(process.cwd(), "tests", "fixtures", "phone-panels", PANEL);
+/** A page with a script of its own, which a prepared card holds back until it is shown. */
+const LEG_BODY =
+  '<p>Two buoys carry the same number.</p><script>document.body.dataset.ran = "yes"</script>';
 const legCard = (leg: string) => `Which buoy marks ${leg}?`;
 
 type Two = Awaited<ReturnType<typeof harbour>>;
@@ -80,11 +101,16 @@ type Two = Awaited<ReturnType<typeof harbour>>;
 /**
  * Each of `legs` is a task whose question was put aside at the first mate's
  * computer. `voice` signs that computer in to the voice stand-in's
- * subscription, which its crew would then work on too.
+ * subscription, which its crew would then work on too. `realPointer` has both
+ * windows take a pointer Chromium routes as a real mouse (`pressPointer`).
  */
 async function harbour(
   legs: readonly string[],
-  { link, voice: calls = false }: { link?: LinkSpeed; voice?: boolean } = {},
+  {
+    link,
+    voice: calls = false,
+    realPointer: gpuBenchmarking = false,
+  }: { link?: LinkSpeed; voice?: boolean; realPointer?: boolean } = {},
 ) {
   const userDataDir = scratchDir("infinitary-last-presses-");
   const { repoDir } = seedRepo(userDataDir);
@@ -124,7 +150,7 @@ async function harbour(
         title: legCard(leg),
         createdAt: Date.now() + index + 1,
         minimized: true,
-        body: "<p>Two buoys carry the same number.</p>",
+        body: LEG_BODY,
         actions: [{ id: "red", label: "The red one", default: true }],
       });
     });
@@ -141,8 +167,16 @@ async function harbour(
   };
   const servicesClose = () => Promise.all([share.close(), voice.stop()]);
   const two = await distantHome(
-    () => launchApp({ userDataDir, withMockProvider: true, scenarios: [taskBrowserJourneys], env }),
+    () =>
+      launchApp({
+        userDataDir,
+        withMockProvider: true,
+        scenarios: [taskBrowserJourneys],
+        env,
+        gpuBenchmarking,
+      }),
     link,
+    { gpuBenchmarking },
   ).catch(async (error: unknown) => {
     await servicesClose();
     throw error;
@@ -714,5 +748,212 @@ test("a task browser's buttons read as working within a tenth of a second on a d
   } finally {
     await two.close();
     site.close();
+  }
+});
+
+const anyPrepared = (page: Page) => page.locator('[data-card-layer] [data-stage-entry="warm"]');
+/** Returns once `id` is the one card the stage prepared, unseen, and its page has drawn. */
+async function preparedCard(page: Page, id: string): Promise<void> {
+  await expect(anyPrepared(page)).toHaveAttribute("data-stage-entry-id", id);
+  await expect(warmBody(page).owner()).toHaveCount(1);
+}
+/** Puts a leg's card aside again, and leaves the shared card on the stage or nothing on it. */
+async function backAside(two: Two, page: Page, leg: string, stage: "full" | "empty") {
+  await two.home.page.evaluate((id) => window.infinitary.cards.minimize(id, true), `card-${leg}`);
+  if (stage === "full") await expect(shownCard(page, SHARED)).toBeVisible();
+  else await expect(page.locator("[data-card-layer]")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        async (id) =>
+          (await window.infinitary.cards.list()).find((one) => one.id === id)?.minimized,
+        `card-${leg}`,
+      ),
+    )
+    .toBe(true);
+  await stageAtRest(page);
+}
+
+/**
+ * The approved plan for "separately plan how we can make that pause fast as
+ * well": the card of the row pointed at is prepared, and the press shows it
+ * within 100 ms, on the first mate's own computer and in a window that
+ * controls it, by mouse and by keyboard, over another card and on an empty
+ * stage. The pointer comes to rest first, as a person's does before a press.
+ */
+test("a put-aside card opens within a tenth of a second of the press on its row", {
+  tag: PERF_TAG,
+}, async () => {
+  test.setTimeout(600_000);
+  const legs = Array.from({ length: ROUNDS }, (_, index) => `leg-${index}`);
+  const two = await harbour(legs, { link: DISTANT, realPointer: true });
+  try {
+    await resizeWindow(two.home.app, two.home.page, { width: 1600, height: 900 });
+    for (const [where, page] of [
+      ["the first mate's window", two.home.page],
+      ["a controlling window", two.page],
+    ] as const) {
+      await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", false));
+      await threadsRead(page);
+      await expandDock(page, "now");
+      for (const stage of ["full", "empty"] as const) {
+        if (stage === "empty")
+          await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", true));
+        for (const hand of ["mouse", "keyboard"] as const) {
+          const times: number[] = [];
+          for (const leg of legs) {
+            const row = nowRow(page, two.key(leg));
+            const id = `card-${leg}`;
+            await backAside(two, page, leg, stage);
+            await atRest(page, row);
+            if (hand === "mouse") {
+              const box = await row.boundingBox();
+              if (!box) throw new Error("The row is not on screen");
+              const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+              await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
+            } else await focusOn(row, { focusVisible: true });
+            await preparedCard(page, id);
+            await timing(page)(
+              times,
+              `${hand}, ${stage} stage, in ${where}`,
+              { selector: shownId(id) },
+              () => (hand === "mouse" ? pressPointer(page, row) : pressKey(row, "Enter")),
+              nowFrame(page).locator(":root"),
+            );
+            await heldByCard(page, id);
+          }
+          for (const leg of legs) await backAside(two, page, leg, stage);
+          measured(
+            `put-aside card shown by ${hand} on ${stage === "full" ? "a full" : "an empty"} stage in ${where}`,
+            times,
+            PRESS_BUDGET_MS,
+          );
+        }
+      }
+    }
+  } finally {
+    await two.close();
+  }
+});
+
+/**
+ * "but what if i move my mouse quickly over a ton of rows? would this then
+ * load a ton of cards all at the same time?" A pointer that crosses the rows
+ * prepares none; the row it stops on has its one card prepared, which stays
+ * unseen, unread and idle until the press, and is redrawn when it is revised.
+ */
+test("only the row the pointer stops on has its card prepared, unseen and idle until the press", async () => {
+  test.setTimeout(240_000);
+  const legs = Array.from({ length: 10 }, (_, index) => `leg-${index}`);
+  const two = await harbour(legs, { realPointer: true });
+  const { page } = two.home;
+  const last = "leg-9";
+  try {
+    await resizeWindow(two.home.app, page, { width: 1600, height: 900 });
+    await threadsRead(page);
+    await expandDock(page, "now");
+    await stageAtRest(page);
+    await atRest(page, nowRow(page, two.key(last)));
+    const rows = [];
+    for (const leg of legs) {
+      const box = await nowRow(page, two.key(leg)).boundingBox();
+      if (!box) throw new Error("The row is not on screen");
+      rows.push({ leg, x: box.x + box.width / 2, y: box.y + box.height / 2 });
+    }
+    rows.sort((a, b) => a.y - b.y);
+    const [top, foot] = [rows[0], rows.at(-1)] as [(typeof rows)[0], (typeof rows)[0]];
+
+    await test.step("a sweep over every row prepares no card", async () => {
+      const built = await page.evaluateHandle(() => {
+        const ids = new Set<string>();
+        let most = 0;
+        const look = () => {
+          const warm = [...document.querySelectorAll<HTMLElement>('[data-stage-entry="warm"]')];
+          most = Math.max(most, warm.length);
+          for (const one of warm) ids.add(one.dataset.stageEntryId ?? "");
+        };
+        new MutationObserver(look).observe(document.body, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ["data-stage-entry"],
+        });
+        return { read: () => ({ ids: [...ids], most }) };
+      });
+      // A busy computer can hold the pointer still on a row for longer than a
+      // rest; the page says where it did.
+      const crossed = await nowFrame(page)
+        .locator("body")
+        .evaluateHandle((body) => {
+          const doc = body.ownerDocument;
+          const rested = new Set<string>();
+          const over = new Set<string>();
+          let row: string | null = null;
+          let since = 0;
+          const hear = (event: PointerEvent) => {
+            const now = performance.now();
+            if (row && now - since >= 45) rested.add(row);
+            row =
+              (event.target as Element).closest<HTMLElement>("[data-now-row]")?.dataset.nowRow ??
+              null;
+            since = now;
+            if (row) over.add(row);
+          };
+          doc.addEventListener("pointermove", hear, true);
+          return { read: () => ({ over: over.size, rested: [...rested] }) };
+        });
+      for (let pass = 0; pass < 6; pass++) {
+        const [from, to] = pass % 2 === 0 ? [top, foot] : [foot, top];
+        await slidePointer(page, from, to, legs.length * 2);
+      }
+      // Off the list at the end, so no row is left under a still pointer.
+      await slidePointer(page, top, { x: 800, y: 5 }, 1);
+      const { over, rested } = await crossed.evaluate((at) => at.read());
+      const { ids, most } = await built.evaluate((at) => at.read());
+      console.log(`[sweep] ${over} rows crossed, rested ${rested.length}, prepared ${ids.length}`);
+      expect(over).toBeGreaterThan(5);
+      expect(most).toBeLessThanOrEqual(1);
+      expect(ids.filter((id) => !rested.includes(id.replace("card-", "")))).toEqual([]);
+      await expect(anyPrepared(page)).toHaveCount(0);
+    });
+
+    const id = `card-${last}`;
+    const row = nowRow(page, two.key(last));
+    const read = () =>
+      page.evaluate(
+        async (id) => (await window.infinitary.cards.list()).find((one) => one.id === id),
+        id,
+      );
+    await test.step("the row it stops on has its card prepared, unseen, unread and with no script run", async () => {
+      const at = rows.find((one) => one.leg === last) as (typeof rows)[0];
+      await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
+      await preparedCard(page, id);
+      const heldPage = warmBody(page).locator("body");
+      await expect(heldPage).toContainText("Two buoys");
+      await expect(heldPage).not.toHaveAttribute("data-ran");
+      await expect(page.locator(`[data-stage-entry-id="${id}"]`)).toHaveAttribute("inert", "");
+      await expect(shownCard(page, SHARED)).toBeVisible();
+      expect(await read()).toMatchObject({ minimized: true, seen: false });
+    });
+
+    await test.step("a revision redraws the prepared card, still with no script run", async () => {
+      const cards = await page.evaluate(() => window.infinitary.cards.list());
+      const body = LEG_BODY.replace("Two buoys", "Three buoys");
+      await pushCards(
+        two.home.app,
+        cards.map((one) => (one.id === id ? { ...one, body } : one)),
+      );
+      await expect(warmBody(page).locator("body")).toContainText("Three buoys");
+      await expect(warmBody(page).locator("body")).not.toHaveAttribute("data-ran");
+    });
+
+    await test.step("the press shows it, runs its script and marks it seen", async () => {
+      await pressPointer(page, row);
+      await expect(page.locator(shownId(id))).toBeVisible();
+      await expect(shownCardFrame(page).locator("body")).toHaveAttribute("data-ran", "yes");
+      await expectCardSeen(page, legCard(last));
+    });
+  } finally {
+    await two.close();
   }
 });

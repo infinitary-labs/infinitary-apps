@@ -271,6 +271,24 @@ export function unpreparable(
 }
 
 /**
+ * The one entry the stage would prepare now: the put-aside card of the task
+ * the pointer or the keyboard rests on (`pointed`), since a press there comes
+ * sooner than a close, else the entry a close would bring up. The card on the
+ * stage already is no card to prepare. `waits` holds the successor back while
+ * this selection's own moves play; a card pointed at does not wait, as the
+ * press may come any moment.
+ */
+export function entryToPrepare(
+  pointed: StackEntry | undefined,
+  successor: StackEntry | undefined,
+  shownId: string | undefined,
+): { entry: StackEntry | undefined; waits: boolean } {
+  return pointed && pointed.id !== shownId
+    ? { entry: pointed, waits: false }
+    : { entry: successor, waits: true };
+}
+
+/**
  * A card's body cut from the host's fact strip, and the strip, when the card
  * takes its task's facts (`takesTaskFacts`): the stage draws the strip in a
  * frame of its own with the buttons in the card's foot, and the body frame

@@ -77,6 +77,8 @@ export function framePanelProps(
   config: PanelFrameConfig,
   bridge: FrameBridgeApi,
   warn: (...args: unknown[]) => void = (...args) => console.warn(...args),
+  /** Hears which task `peekTask` names (`followRowRest`). */
+  restOn: (taskId: string | null) => void = () => {},
 ): Omit<PanelProps, "theme" | "card" | "view" | "keys" | "rail"> {
   return {
     id: config.id,
@@ -101,7 +103,7 @@ export function framePanelProps(
     },
     cards: frameCards(bridge),
     asks: frameAsks(bridge),
-    point: framePoint(config, bridge, warn),
+    point: framePoint(config, bridge, warn, restOn),
     integrations: frameIntegrations(bridge, warn),
     ...(config.moves ? { tasks: frameTasks(bridge) } : {}),
     ...(config.settings ? { settings: frameSettings(bridge) } : {}),
@@ -161,6 +163,7 @@ function framePoint(
   config: PanelFrameConfig,
   bridge: FrameBridgeApi,
   warn: (...args: unknown[]) => void,
+  restOn: (taskId: string | null) => void,
 ): PanelPoint {
   const reads = config.reads.includes("tasks.board");
   const need = (call: string) => {
@@ -189,6 +192,8 @@ function framePoint(
       bridge
         .action("point.peekTask", peek)
         .catch((error: unknown) => warn("point.peekTask:", error));
+      // A key's project part opens nothing of its task's.
+      restOn(peek && peek.part !== "project" ? peek.taskId : null);
     },
     showCard: async (cardId) => {
       need("showCard");

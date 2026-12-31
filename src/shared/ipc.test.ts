@@ -560,6 +560,7 @@ describe("ipc contract", () => {
       "inf:accounts:custom:save",
       "inf:accounts:keep-going",
       "inf:accounts:list",
+      "inf:accounts:personal-source",
       "inf:accounts:pin",
       "inf:accounts:remove",
       "inf:accounts:rename",

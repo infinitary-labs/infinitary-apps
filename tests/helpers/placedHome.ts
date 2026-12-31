@@ -282,7 +282,12 @@ export function startPlacedHome(options: {
    * them (docs/personal-resources.md), with the switch on, and `plugins` as
    * the setting of which Claude Code plugins are on there; absent, none is sent.
    */
-  personal?: { home: string; plugins?: () => Promise<EnabledClaudePlugins | undefined> };
+  personal?: {
+    home: string;
+    plugins?: () => Promise<EnabledClaudePlugins | undefined>;
+    /** The Claude Code folder a home account reads from (`AccountRecord.personalSource`), asked of any account id. */
+    sourceOf?: (accountId: string) => string | undefined;
+  };
   /**
    * The crew's pictures, as `createServices` composes them (docs/image-generation.md):
    * the Image generation switches in this Mac's settings, and each computer's
@@ -626,6 +631,7 @@ export function startPlacedHome(options: {
     ...(leftovers ? { leftovers } : {}),
     ...(options.scheduleRequestLimit ? { scheduleRequestLimit: options.scheduleRequestLimit } : {}),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
+    ...(options.personal?.sourceOf ? { personalSourceOf: options.personal.sourceOf } : {}),
     summaryPoint: () => settings.getSummaryPoint(),
     ...(homePersonalSet
       ? { personalVersion: async () => (await homePersonalSet.current()).version }

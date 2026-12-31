@@ -371,7 +371,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
   };
 
-  const accounts = accountHandlers(services);
+  const accounts = accountHandlers(services, emit);
   const signInActions = signInActionHandlers(services, {
     stoppable,
     reapplyCustomFile: () => options.customApiFile?.reapply(),

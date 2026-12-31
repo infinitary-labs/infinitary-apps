@@ -111,6 +111,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:accounts:keep-going": SAVED_VIEW,
   "inf:accounts:budget": SAVED_VIEW,
   "inf:accounts:use-on": SAVED_VIEW,
+  "inf:accounts:personal-source": CHECKED_FIRST,
   "inf:accounts:use-saved-resets": SAVED_VIEW,
   "inf:accounts:pin": SAVED_VIEW,
   "inf:accounts:try-again": SAVED_VIEW,

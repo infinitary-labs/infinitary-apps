@@ -1225,6 +1225,10 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             ? invoke("inf:accounts:use-on", accountId, projects, deviceId)
             : invoke("inf:accounts:use-on", accountId, projects),
         ),
+      setPersonalSource: (accountId, folder) =>
+        readableRequest("inf:accounts:personal-source", () =>
+          invoke("inf:accounts:personal-source", accountId, folder),
+        ),
       setUseSavedResets: (accountId, on, options) =>
         readableRequest("inf:accounts:use-saved-resets", () =>
           options

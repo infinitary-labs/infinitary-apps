@@ -1464,6 +1464,28 @@ export class SettingsStore {
   }
 
   /**
+   * The newest version of the set read from a folder an account chose
+   * (`sourceKey`), as `getPersonalVersion` keeps the home's own: absent
+   * before the first read, and on a store written before accounts chose one.
+   */
+  getPersonalSourceVersion(key: string): { version: string; since: number } | undefined {
+    const parsed = z
+      .record(z.string(), personalSeenSchema)
+      .safeParse(this.get("personal-source-versions"));
+    return parsed.success ? parsed.data[key] : undefined;
+  }
+
+  setPersonalSourceVersion(key: string, seen: { version: string; since: number }): void {
+    const parsed = z
+      .record(z.string(), personalSeenSchema)
+      .safeParse(this.get("personal-source-versions"));
+    this.set("personal-source-versions", {
+      ...(parsed.success ? parsed.data : {}),
+      [key]: personalSeenSchema.parse(seen),
+    });
+  }
+
+  /**
    * The app's own cost limit (docs/usage.md, "The cost limit"): the limit a
    * task follows when neither it nor its project sets one, $50 until the
    * captain changes it.

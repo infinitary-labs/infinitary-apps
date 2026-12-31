@@ -3,8 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ResolvedSettings, ResolveSettingsOptions } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
-import { loginPathCapture } from "../hostEnv";
+import { loginPathCapture, withProcessEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { neverReadTarget } from "../session/personalFolder";
 import { refusePolicyEscape } from "./claudeCrewShell";
 import { type ClaudeModePolicy, claudeModePolicy } from "./claudePermissionMode";
 import { claudeConfigFile, defaultClaudeConfigDir } from "./claudeQuota";
@@ -110,15 +111,50 @@ export type ClaudeAccessRead = {
 export const CLAUDE_DIRECT_ROUTE = "direct";
 
 /** The settings reader's shape; production is the client library's own. */
-export type ResolveClaudeSettings = (options: ResolveSettingsOptions) => Promise<ResolvedSettings>;
+export type ResolveClaudeSettings = (
+  options: ResolveSettingsOptions & {
+    /** A Claude Code folder to read as the client does with CLAUDE_CONFIG_DIR naming it; absent is this process's own. */
+    configDir?: string;
+  },
+) => Promise<ResolvedSettings>;
+
+let settingsReads: Promise<unknown> = Promise.resolve();
 
 /**
  * The client library's own reader, loaded when first asked for: loading the
  * library sets a process-wide environment variable, which a module that
  * only imports the Claude sign-in must not do.
  */
-export const resolveSettings: ResolveClaudeSettings = async (options) =>
-  (await import("@anthropic-ai/claude-agent-sdk")).resolveSettings(options);
+export const resolveSettings: ResolveClaudeSettings = ({ configDir, ...options }) => {
+  const read = async () => {
+    const reader = (await import("@anthropic-ai/claude-agent-sdk")).resolveSettings;
+    if (configDir === undefined) return reader(options);
+    // The folder's own copy of the organization's server-managed policy, which
+    // the library reads only when handed it, as the client of that account applies it.
+    const serverManagedSettings =
+      options.serverManagedSettings ?? (await readServerManagedCache(configDir));
+    // The library follows a link in the folder wherever it leads, so a
+    // settings file that leads to a login or a conversation is never handed to it.
+    const settingSources = neverReadTarget(join(configDir, "settings.json"), configDir)
+      ? (options.settingSources ?? ["user", "project", "local"]).filter(
+          (source) => source !== "user",
+        )
+      : options.settingSources;
+    // The library takes the folder from this process's environment alone, so
+    // a read of another folder holds the variable for its whole length.
+    return withProcessEnv("CLAUDE_CONFIG_DIR", configDir, () =>
+      reader({
+        ...options,
+        ...(settingSources ? { settingSources } : {}),
+        ...(serverManagedSettings ? { serverManagedSettings } : {}),
+      }),
+    );
+  };
+  // One read at a time, so none reads while another holds the variable.
+  const next = settingsReads.then(read, read);
+  settingsReads = next.catch(() => undefined);
+  return next;
+};
 
 /** The development fixture stands in only for the server-managed policy payload. */
 export function resolvePlacedClaudePolicyFixture(path: string): ResolveClaudeSettings {
@@ -146,9 +182,10 @@ type ServerManagedSettings = NonNullable<ResolveSettingsOptions["serverManagedSe
 async function readServerManagedCache(
   configDir: string,
 ): Promise<ServerManagedSettings | undefined> {
-  const text = await readFile(join(configDir, "remote-settings.json"), "utf8").catch(
-    () => undefined,
-  );
+  const file = join(configDir, "remote-settings.json");
+  // A link that leads to a login or a conversation is no policy and is never opened.
+  if (neverReadTarget(file, configDir)) return undefined;
+  const text = await readFile(file, "utf8").catch(() => undefined);
   if (text === undefined) return undefined;
   try {
     const parsed: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));

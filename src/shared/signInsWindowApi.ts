@@ -37,6 +37,7 @@ import type {
   IntegrationSignInTarget,
   IntegrationsView,
 } from "./integrations";
+import type { PersonalSourceResult } from "./personalSource";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type { SavedResetResult, UseSavedResetOptions } from "./savedResets";
 
@@ -150,6 +151,12 @@ export type SignInsApi = {
       projects: string[] | null,
       deviceId?: string,
     ) => Promise<{ ok: true }>;
+    /**
+     * Where a Claude account on this Mac reads its personal instructions,
+     * skills and plugins: a Claude Code folder by its full path, or null for
+     * Home. A folder that fails its checks leaves the account as it was.
+     */
+    setPersonalSource: (accountId: string, folder: string | null) => Promise<PersonalSourceResult>;
     /**
      * Uses one of a Codex account's saved resets through the Codex CLI
      * (docs/codex-client.md); with `signIn`, Codex may sign in first.

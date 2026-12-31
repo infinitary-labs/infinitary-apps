@@ -114,6 +114,17 @@ export function recordWords(home?: string): RecordWords {
         computer: "{computer}",
       }),
       recordPersonalNone: m.recordPersonalNone({ computer: "{computer}" }),
+      recordPersonalVersionFolder: m.recordPersonalVersionFolder({
+        version: "{version}",
+        when: "{when}",
+        computer: "{computer}",
+        source: "{source}",
+      }),
+      recordPersonalNoneFolder: m.recordPersonalNoneFolder({
+        version: "{version}",
+        computer: "{computer}",
+        source: "{source}",
+      }),
       // The computer where the first mate lives, as a version it read there
       // names it: this computer, or by its name from a view of it.
       recordPersonalHome: home ?? m.placeThisComputer(),

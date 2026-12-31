@@ -24,6 +24,90 @@ The placed open order carries only the optional `personalResources` boolean; the
 Personal instructions enter model prompts and session records like project instructions; existing placed-session record copies still return to the home.
 A home with no files serves no personal file or skills.
 
+## A folder for an account
+
+Each Claude account on the home chooses where its crewmates take the person's own instructions,
+skills and plugins from,
+under Global instructions and skills in Settings → Intelligence:
+Home (no `personalSource` on the account record,
+the reading above) or a Claude Code folder such as `~/.claude-work`.
+The `account-personal-source` action and the `inf:accounts:personal-source` request make the choice; the action is asked, and a Home choice clears the field.
+The choice checks the folder:
+absolute,
+existing,
+a folder,
+listable,
+holding at least `CLAUDE.md`,
+`skills` or `plugins`,
+and not an account's own folder in Infinitary (`.claude-infinitary-*`),
+which keeps its login and conversations alone and is never a source.
+A refused choice leaves the account as it was and says why;
+a link is saved as the real folder it leads to (`src/core/pi/accountPersonalSource.ts`,
+`checkPersonalSource` in `src/core/session/personalFolder.ts`).
+Only Claude accounts choose; Codex and the other providers stay on Home.
+Settings shows the choice as one explanation for all accounts,
+which says that only the first mate's computer's Claude accounts choose a folder,
+by its full path on that computer (a window of another computer names it),
+and that work on other computers reads Home,
+and one row per account with its current source and a Change button that opens the folder field (Escape closes it).
+
+With a folder the shared reader (`personalResources(home, excluded, source, folder)`) reads only the folder:
+
+- `<folder>/CLAUDE.md` with the files it imports as Claude Code loads them:
+  `@path` after a line start or a space,
+  outside code fences and spans,
+  relative to the importing file,
+  `~/` for the running user's home,
+  five levels deep,
+  a file once,
+  at most 128 KiB a file and for the whole text.
+  An import may name any file Claude Code reads, so a file in `~/.claude` enters only when the folder's `CLAUDE.md` imports it.
+- `<folder>/skills`, one level of folders, and the plugins of `<folder>/plugins`.
+  Which plugins are on is `enabledPlugins`,
+  read through the client library's settings reader pointed at that folder (`CLAUDE_CONFIG_DIR`,
+  set for the one read under a queue and hidden from every child process meanwhile (`withProcessEnv` in `src/core/hostEnv.ts`),
+  `resolveSettings` in `src/core/claude/claudeAccess.ts`),
+  with the folder's own copy of the organization's policy (`remote-settings.json`) handed to the reader,
+  so the folder's own settings and the organization's tier decide,
+  a managed disable over a plugin the folder turns on,
+  never `~/.claude`'s.
+- Never `~/AGENTS.md`, `~/.agents/skills`, `~/.codex` or `~/.claude`, except an import; never hooks, which stay the home's (`~/.claude/settings.json`) for every account.
+
+`.credentials.json`,
+`.claude.json`,
+`history.jsonl`,
+`projects/` and `sessions/` of a source folder are never read,
+listed,
+copied or linked,
+whatever an import,
+a link or a plugin names:
+every read,
+listing,
+copy and link checks the target a path leads to, links followed (`neverReadTarget`),
+so a link under another name,
+a skill's nested file,
+an install record,
+a plugin's manifest,
+the folder's `settings.json` or `remote-settings.json`,
+or a plugin rooted at the folder reaches none of them (a settings file that leads to one is not asked of the client library, a policy file is no policy),
+and a folder's skills are staged as copies of the files so listed (`stageFolderSkills`);
+each file is read again through a handle on the regular file its links lead to at the moment it is read or copied (`readPluginFile`, `ownFile`),
+so a link put there after the listing copies nothing;
+a skill folder that holds the source folder is left out.
+The set keeps one version per source (`personal-source-versions` in SettingsStore, `HomePersonalSources`), so Home and each folder count on their own.
+A conversation reads the set of the account it is bound to,
+and a different account is a new conversation;
+changing the account's folder,
+or a file in it,
+changes the set's digest and renews the next conversation like a change to Home's files (`personalResourcesChanged`);
+the digest names the source too, so two folders holding the same files still renew one another.
+The history note and the Info tab name the folder read, by its own name, beside the version, an empty set's too.
+A task on another computer binds that computer's own accounts,
+so a home account's folder is read only by conversations the home runs,
+and nothing of it travels or is kept on another computer;
+the first mate and one-shot calls still read no personal resources.
+On Windows the `~/` of an import is the profile folder, as above.
+
 ## Claude Code plugins
 
 The reader also serves the skills of the Claude Code plugins the person turned on (`src/core/claude/claudePlugins.ts`).

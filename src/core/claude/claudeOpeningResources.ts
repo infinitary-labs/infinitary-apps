@@ -100,10 +100,12 @@ export class ClaudeOpeningResources {
   async currentPersonal(): Promise<PersonalResourceDigests | undefined> {
     if (!this.spec.personalResources) return undefined;
     const { names, partial } = await projectSkillNames(this.spec);
+    const folder = this.spec.personalSource?.();
     const { digests } = personalResources(
       claudePersonalHome(this.spec, this.env),
       names,
-      await personalPluginSource(this.spec),
+      await personalPluginSource(this.spec, folder),
+      folder,
     );
     return digestsFrom(digests, partial);
   }

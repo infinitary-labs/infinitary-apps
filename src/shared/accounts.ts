@@ -64,6 +64,12 @@ export const accountViewSchema = z.object({
    * serve, by id. Absent is All projects.
    */
   useOn: useOnSchema.optional(),
+  /**
+   * The Claude Code folder this Claude account reads its personal
+   * instructions, skills and plugins from, as a path on its computer
+   * (docs/personal-resources.md). Absent is Home, and on an older side.
+   */
+  personalSource: z.string().optional(),
   createdAt: z.number(),
   lastConnectedAt: z.number().optional(),
   /**

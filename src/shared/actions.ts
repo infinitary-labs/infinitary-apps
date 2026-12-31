@@ -1370,6 +1370,31 @@ const actionLines = {
     done: (v) =>
       `account ${v.accountId} used on ${v.projects === null ? "all projects" : (v.projects as string[]).join(", ")}`,
   },
+  "account-personal-source": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:accounts:personal-source",
+    current: "inf:accounts:list",
+    value: z.strictObject({
+      accountId: z.string().min(1),
+      folder: z.string().trim().min(1).max(4096).nullable(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Set where a Claude account on this Mac reads its personal instructions, skills and plugins: a Claude Code folder by its full path on this Mac, the first mate's computer, or null for Home, the default. A folder is checked first: it must exist, be readable and hold CLAUDE.md, skills or plugins, and an account's own folder in Infinitary is refused. Only a folder's CLAUDE.md with its @ imports, skills and plugins are read, never its login or conversations. A change opens a new conversation for that account's work at its next turn. Accounts of other computers and of other providers stay on Home.",
+    toRequest: (v, _current, expandHome) => [
+      v.accountId,
+      v.folder === null ? null : expandHome(v.folder as string),
+    ],
+    readValue: (c) => ({
+      accounts: (c as AccountView[]).map((a) => ({
+        id: a.id,
+        personalSource: a.personalSource ?? null,
+      })),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) =>
+      `account ${v.accountId} reads personal files from ${v.folder === null ? "Home" : v.folder}`,
+  },
   "account-keep-going": {
     area: "intelligence",
     tier: "own-words",

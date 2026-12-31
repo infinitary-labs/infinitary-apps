@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, posix, sep } from "node:path";
+import { neverReadTarget, realPath } from "../session/personalFolder";
 import { skillFolders } from "../session/projectResources";
 import { type ResolveClaudeSettings, resolveSettings } from "./claudeAccess";
 
@@ -20,6 +21,8 @@ export type ClaudePlugin = {
   name: string;
   root: string;
   skills: { name: string; dir: string }[];
+  /** The folder an account chose as its source, when the plugin was found there: its login and conversations stay out of the plugin's files. */
+  sourceFolder?: string;
 };
 
 /** Where the personal set keeps each plugin it carries, by its id, whatever version the home has. */
@@ -72,9 +75,14 @@ const namesSkillsDir = (list: MarketplaceList) =>
  */
 export async function readEnabledClaudePlugins(
   resolve: ResolveClaudeSettings = resolveSettings,
+  /** A Claude Code folder whose settings are read in place of `~/.claude`'s. */
+  configDir?: string,
 ): Promise<EnabledClaudePlugins | undefined> {
   try {
-    const resolved = await resolve({ settingSources: ["user"] });
+    const resolved = await resolve({
+      settingSources: ["user"],
+      ...(configDir !== undefined ? { configDir } : {}),
+    });
     const tier = (source: string) =>
       Object.assign(
         {},
@@ -129,16 +137,25 @@ const isFile = (path: string) => {
  */
 export function insidePlugin(root: string, path: string): boolean {
   try {
-    const real = realpathSync(root);
-    const at = realpathSync(path);
+    const real = realPath(root);
+    const at = realPath(path);
     return at === real || at.startsWith(real + sep);
   } catch {
     return false;
   }
 }
 
-const manifestOf = (root: string) =>
-  insidePlugin(root, join(root, PLUGIN_MANIFEST)) ? json(join(root, PLUGIN_MANIFEST)) : undefined;
+/**
+ * A plugin's manifest, unless a link leads it outside the plugin or, for a
+ * plugin of a chosen `folder`, to a login or a conversation of that folder: a
+ * plugin rooted under the folder's own projects or sessions would otherwise
+ * pass a check made against the plugin root.
+ */
+const manifestOf = (root: string, folder?: string) =>
+  insidePlugin(root, join(root, PLUGIN_MANIFEST)) &&
+  (folder === undefined || !neverReadTarget(join(root, PLUGIN_MANIFEST), folder))
+    ? json(join(root, PLUGIN_MANIFEST))
+    : undefined;
 
 const ownSkill = (root: string, dir: string) =>
   insidePlugin(root, dir) && insidePlugin(root, join(dir, "SKILL.md"));
@@ -161,9 +178,12 @@ export function carriedPluginEntries(root: string): string[] {
 export function claudePluginAt(
   id: string,
   root: string,
+  /** The folder an account reads from, when the plugin belongs to one. */
+  folder?: string,
 ): (ClaudePlugin & { defaultEnabled: boolean }) | undefined {
   if (!safePluginName(id)) return undefined;
-  const manifest = manifestOf(root) ?? {};
+  if (folder !== undefined && neverReadTarget(root, folder)) return undefined;
+  const manifest = manifestOf(root, folder) ?? {};
   const named = typeof manifest.name === "string" ? manifest.name : "";
   const name = safePluginName(named) ? named : (id.split("@")[0] ?? id);
   const declared = typeof manifest.skills === "string" ? [manifest.skills] : manifest.skills;
@@ -210,11 +230,16 @@ function turnedOn(value: unknown, byDefault: boolean): boolean {
 export function turnedOnClaudePlugins(
   home: string,
   setting: EnabledClaudePlugins | undefined,
+  /** The folder an account reads its personal files from, in place of `~/.claude`. */
+  folder?: string,
 ): ClaudePlugin[] {
   if (!setting) return [];
+  const claudeDir = folder ?? join(home, ".claude");
   const on = setting.plugins;
   const out: ClaudePlugin[] = [];
-  const record = json(join(home, ".claude", "plugins", "installed_plugins.json"));
+  const recordPath = join(claudeDir, "plugins", "installed_plugins.json");
+  const record =
+    folder !== undefined && neverReadTarget(recordPath, folder) ? undefined : json(recordPath);
   const installs =
     record?.version === 2 && record.plugins && typeof record.plugins === "object"
       ? (record.plugins as Record<string, unknown>)
@@ -228,25 +253,30 @@ export function turnedOnClaudePlugins(
         )
       : undefined;
     if (!user) continue;
-    const plugin = claudePluginAt(id, user.installPath);
+    const plugin = claudePluginAt(id, user.installPath, folder);
     if (plugin && turnedOn(on[id], plugin.defaultEnabled)) out.push(strip(plugin));
   }
-  const saved = join(home, ".claude", "skills");
+  const saved = join(claudeDir, "skills");
   let names: string[] = [];
   try {
     if (setting.skillsDir) names = readdirSync(saved).sort();
   } catch {}
-  for (const folder of names) {
-    const root = join(saved, folder);
-    if (folder.startsWith(".") || isFile(join(root, "SKILL.md"))) continue;
+  for (const entry of names) {
+    const root = join(saved, entry);
+    if (entry.startsWith(".") || isFile(join(root, "SKILL.md"))) continue;
     if (!isFile(join(root, PLUGIN_MANIFEST)) || !insidePlugin(root, join(root, PLUGIN_MANIFEST)))
       continue;
-    const named = manifestOf(root)?.name;
-    const plugin = claudePluginAt(`${typeof named === "string" ? named : folder}@skills-dir`, root);
+    const named = manifestOf(root, folder)?.name;
+    const plugin = claudePluginAt(
+      `${typeof named === "string" ? named : entry}@skills-dir`,
+      root,
+      folder,
+    );
     if (plugin && turnedOn(on[plugin.id], true)) out.push(strip(plugin));
   }
   // By id: where two plugins hold one skill name, the earlier id's wins.
-  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return folder === undefined ? out : out.map((plugin) => ({ ...plugin, sourceFolder: folder }));
 }
 
 /** The plugins a kept set carries: every one, since the home sends only those turned on. */

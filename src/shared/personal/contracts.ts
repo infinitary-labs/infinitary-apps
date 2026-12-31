@@ -1098,6 +1098,7 @@ export type PanelChangeSetting =
   | "account-pause"
   | "account-prefer"
   | "account-use-on"
+  | "account-personal-source"
   | "account-rename"
   | "ambient-away"
   | "ambient-music"

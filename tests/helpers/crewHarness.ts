@@ -505,6 +505,8 @@ export type SetupExtras = {
     enabled: () => boolean;
     version: () => import("@shared/personalSet").PersonalVersion;
   };
+  /** The Claude Code folder each of the home's own accounts reads its personal files from (`AccountRecord.personalSource`). */
+  personalSourceOf?: CrewSupervisorOptions["personalSourceOf"];
   /** The home's Settings choice of where conversations summarize (INF-6693). */
   summaryPoint?: CrewSupervisorOptions["summaryPoint"];
   /** Where the captain's input comes from (docs/devices.md, "Where the captain is"). */
@@ -889,6 +891,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
             (extras.personal as NonNullable<typeof extras.personal>).version(),
         }
       : {}),
+    ...(extras.personalSourceOf ? { personalSourceOf: extras.personalSourceOf } : {}),
     ...(extras.summaryPoint ? { summaryPoint: extras.summaryPoint } : {}),
     ...(extras.takesNoWorkUntilUpdated
       ? { takesNoWorkUntilUpdated: extras.takesNoWorkUntilUpdated }

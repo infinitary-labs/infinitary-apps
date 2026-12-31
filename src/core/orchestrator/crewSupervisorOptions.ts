@@ -515,7 +515,16 @@ export type CrewSupervisorOptions = {
    * The version of the home's personal set a conversation on this Mac reads
    * (docs/personal-resources.md): its timeline names it, and the Info tab.
    */
-  personalVersion?: (plugins?: boolean) => Promise<import("@shared/personalSet").PersonalVersion>;
+  personalVersion?: (
+    plugins?: boolean,
+    folder?: string,
+  ) => Promise<import("@shared/personalSet").PersonalVersion>;
+  /**
+   * The Claude Code folder a Claude account reads its personal instructions,
+   * skills and plugins from in place of the home's own (`AccountRecord.personalSource`);
+   * absent is Home.
+   */
+  personalSourceOf?: (accountId: string) => string | undefined;
   source?: import("../selfSource/resolve").SelfSourceReader;
   runbooks?: Runbooks;
   /**

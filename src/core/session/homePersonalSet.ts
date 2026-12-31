@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { type EnabledClaudePlugins, readEnabledClaudePlugins } from "../claude/claudePlugins";
+import { sourceKey } from "./personalFolder";
 import {
   extraWithinBudget,
   type PersonalDigests,
@@ -38,6 +39,12 @@ export class HomePersonalSet {
       };
       now: () => number;
       home?: string;
+      /**
+       * A Claude Code folder an account reads its personal files from in
+       * place of this user's home (`personalFolder.ts`): its own set, with
+       * its own versions, carrying no hook copies.
+       */
+      folder?: string;
       /** Reads which Claude Code plugins are on (`claudePlugins.ts`); none without it. */
       plugins?: () => Promise<EnabledClaudePlugins | undefined>;
       /**
@@ -52,10 +59,12 @@ export class HomePersonalSet {
 
   /** The set is sent: the personal resources or Hooks is on. */
   enabled(): boolean {
+    if (this.options.folder !== undefined) return this.options.enabled();
     return this.options.enabled() || this.options.hooks?.enabled() === true;
   }
 
   private hookFiles(hooks: boolean): PersonalFile[] {
+    if (this.options.folder !== undefined) return [];
     return hooks && this.options.hooks?.enabled() ? this.options.hooks.files() : [];
   }
 
@@ -65,7 +74,7 @@ export class HomePersonalSet {
     extra: readonly PersonalFile[],
   ): { version: string; files: number; left: string[] } {
     if (this.options.enabled())
-      return personalSetVersion(this.home(), this.digests, enabled, extra);
+      return personalSetVersion(this.home(), this.digests, enabled, extra, this.options.folder);
     const fit = extraWithinBudget(extra);
     return { version: personalFingerprint(fit.files), files: fit.files.length, left: fit.left };
   }
@@ -74,7 +83,8 @@ export class HomePersonalSet {
     enabled: EnabledClaudePlugins | undefined,
     extra: readonly PersonalFile[],
   ): { files: PersonalFile[]; left: string[] } {
-    if (this.options.enabled()) return personalSetFiles(this.home(), enabled, extra);
+    if (this.options.enabled())
+      return personalSetFiles(this.home(), enabled, extra, this.options.folder);
     const fit = extraWithinBudget(extra);
     return { files: fit.files, left: fit.left };
   }
@@ -169,4 +179,50 @@ export function homePersonalSetOver(
     log: (line) => console.warn(`[personal] ${line}`),
     ...options,
   });
+}
+
+/**
+ * The sets of the folders accounts read their personal files from, one
+ * `HomePersonalSet` for each folder, each keeping its own newest version
+ * (`personal-source-versions` in SettingsStore, by `sourceKey`).
+ */
+export class HomePersonalSources {
+  private readonly sets = new Map<string, HomePersonalSet>();
+
+  constructor(
+    private readonly options: {
+      enabled: () => boolean;
+      saved: {
+        get: (key: string) => { version: string; since: number } | undefined;
+        set: (key: string, seen: { version: string; since: number }) => void;
+      };
+      now: () => number;
+      home?: string;
+      plugins?: (folder: string) => Promise<EnabledClaudePlugins | undefined>;
+      log?: (line: string) => void;
+    },
+  ) {}
+
+  /** The folder's set, made on first ask. */
+  of(folder: string): HomePersonalSet {
+    let set = this.sets.get(folder);
+    if (!set) {
+      const key = sourceKey(folder);
+      set = new HomePersonalSet({
+        enabled: this.options.enabled,
+        saved: {
+          get: () => this.options.saved.get(key),
+          set: (seen) => this.options.saved.set(key, seen),
+        },
+        now: this.options.now,
+        folder,
+        plugins: () =>
+          this.options.plugins?.(folder) ?? readEnabledClaudePlugins(undefined, folder),
+        ...(this.options.home !== undefined ? { home: this.options.home } : {}),
+        ...(this.options.log ? { log: this.options.log } : {}),
+      });
+      this.sets.set(folder, set);
+    }
+    return set;
+  }
 }

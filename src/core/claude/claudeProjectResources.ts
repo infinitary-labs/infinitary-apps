@@ -18,7 +18,7 @@ import {
   skippedProjectFilesText,
 } from "../session/projectResources";
 import type { SessionSpec } from "../session/session";
-import { stagePluginTrees } from "../session/stagedPlugins";
+import { stageFolderSkills, stagePluginTrees } from "../session/stagedPlugins";
 import {
   CLAUDE_TOOLS_PLUGIN,
   CLAUDE_TOOLS_PLUGIN_DIR,
@@ -237,6 +237,7 @@ export async function claudeProjectResources(
     | "cwd"
     | "personalResources"
     | "personalRoot"
+    | "personalSource"
     | "runbookSkills"
     | "runbookSkillsUnstaged"
     | "noClaudePluginSkills"
@@ -263,16 +264,27 @@ export async function claudeProjectResources(
     note(`the working copy's skills were not staged: ${String(error)}`);
   }
   const names = new Set(skills.map((skill) => skill.name));
+  const folder = spec.personalSource?.();
   const personal = spec.personalResources
-    ? personalResources(home, names, await personalPluginSource(spec))
+    ? personalResources(home, names, await personalPluginSource(spec, folder), folder)
     : undefined;
   if (personal) {
     project.personalInstructions = personal.instructions
       ? personalInstructionsText(personal.instructions)
       : PERSONAL_RESOURCE_RULES;
     try {
+      // A folder's skills are copied: a link inside one could lead the client to the folder's login.
+      const own =
+        folder === undefined
+          ? personal.skills
+          : await stageFolderSkills(
+              personal.skills,
+              folder,
+              join(staged, "personal-skill-files"),
+              note,
+            );
       project.personalSkillsPlugin = await stageClaudeSkills(
-        personal.skills,
+        own,
         join(staged, "personal-skills"),
         "personal",
       );

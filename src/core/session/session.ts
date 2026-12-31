@@ -363,6 +363,14 @@ export type SessionSpec = {
    */
   personalRoot?: string;
   /**
+   * The Claude Code folder this conversation's account reads its personal
+   * instructions, skills and plugins from in place of this user's home
+   * (docs/personal-resources.md, "A folder for an account"), asked at each
+   * attach and renewal check so a changed choice counts at the next one.
+   * Absent, or answering undefined, is Home.
+   */
+  personalSource?: () => string | undefined;
+  /**
    * An administrator's policy turned off the skills of the person's Claude
    * Code plugins (`disableClaudePluginSkills`, docs/managed-policy.md): the
    * personal reader serves none, from the home's setting or a kept set.

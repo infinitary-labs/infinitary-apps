@@ -54,6 +54,7 @@ import {
   integrationsViewSchema,
 } from "../integrations";
 import { slotSchema } from "../modelSlots";
+import { personalSourceResultSchema } from "../personalSource";
 import { providerViewSchema } from "../providers";
 import { savedResetResultSchema, useSavedResetOptionsSchema } from "../savedResets";
 import { SIGN_IN_ADDRESS_MAX } from "../signInAddress";
@@ -341,6 +342,17 @@ export const signInChannels = {
     reach: "views",
     request: z.tuple([z.string(), useOnSchema.nullable(), DEVICE]),
     response: okSchema,
+  },
+  // Where a Claude account on this Mac reads its personal instructions,
+  // skills and plugins (docs/personal-resources.md, "A folder for an
+  // account"): a Claude Code folder by its full path, or null for Home. A
+  // folder that fails its checks leaves the account as it was and says why.
+  "inf:accounts:personal-source": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), z.string().min(1).max(4096).nullable()]),
+    response: personalSourceResultSchema,
   },
   // The first mate's offers to have a crewmate write an account's allowance
   // reader (docs/quota.md, "Offering a reader"), by account id, kept at the

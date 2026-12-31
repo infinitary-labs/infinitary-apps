@@ -310,6 +310,7 @@ export class AccountVault {
       ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
       ...(this.budget(account.id) ? { budget: this.budget(account.id) } : {}),
       ...(account.useOn ? { useOn: [...account.useOn] } : {}),
+      ...(account.personalSource ? { personalSource: account.personalSource } : {}),
       createdAt: account.createdAt,
       ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
       ...(status ? accountViewStatusFields(status) : {}),
@@ -1413,6 +1414,11 @@ export class AccountVault {
     const useOn = savedUseOn(projects);
     if (useOn) account.useOn = useOn;
     else delete account.useOn;
+    this.saveRegistry();
+  }
+
+  setPersonalSource(accountId: string, folder?: string): void {
+    this.requireRegistryAccount(accountId).personalSource = folder;
     this.saveRegistry();
   }
 

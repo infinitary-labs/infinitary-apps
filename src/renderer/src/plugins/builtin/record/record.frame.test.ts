@@ -1,4 +1,8 @@
-import { placeThisComputer, recordPersonalNone } from "@shared/i18n/messages.generated";
+import {
+  placeThisComputer,
+  recordPersonalNone,
+  recordPersonalNoneFolder,
+} from "@shared/i18n/messages.generated";
 import type { RecordFact } from "@shared/recordFacts";
 import type { TaskActivityRow, TaskDetail, TaskEventView } from "@shared/tasks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -874,6 +878,25 @@ describe("compact task record frame", () => {
     expect(frame.fact("personal")?.text()).toBe(recordPersonalNone({ computer: "Mac mini" }));
     frame.push(task());
     expect(frame.fact("personal")).toBeUndefined();
+  });
+
+  it("names the folder a conversation read its personal files from, with a version or none", () => {
+    const frame = mount();
+    const version = "c0ffee".repeat(10).concat("abcd");
+    const read = { since: now, computer: "Mac mini", source: ".claude-work" };
+    frame.push(task({ personal: { ...read, version, files: 4 } }));
+    const words = frame.fact("personal")?.text() ?? "";
+    expect(words).toContain(".claude-work");
+    expect(words).toContain(version.slice(0, 12));
+    frame.push(task({ personal: { ...read, version, files: 0 } }));
+    expect(frame.fact("personal")?.text()).toBe(
+      recordPersonalNoneFolder({
+        computer: "Mac mini",
+        source: ".claude-work",
+        version: version.slice(0, 12),
+      }),
+    );
+    expect(frame.fact("personal")?.text()).toContain(`version ${version.slice(0, 12)}`);
   });
 
   it("words the computer where the first mate lives in the window's language, and by its name from a view", () => {

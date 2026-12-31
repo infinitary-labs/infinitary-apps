@@ -3,7 +3,11 @@ import { join } from "node:path";
 import type { SavedHooks } from "@shared/hooks";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import { hostEnv } from "../hostEnv";
-import { type HomePersonalSet, homePersonalSetOver } from "../session/homePersonalSet";
+import {
+  type HomePersonalSet,
+  HomePersonalSources,
+  homePersonalSetOver,
+} from "../session/homePersonalSet";
 import { HomeHooks } from "./homeHooks";
 
 /**
@@ -18,12 +22,18 @@ export function openHomeHooks(
     getPersonalResourcesEnabled(): boolean;
     getPersonalVersion(): { version: string; since: number } | undefined;
     setPersonalVersion(seen: { version: string; since: number }): void;
+    getPersonalSourceVersion(key: string): { version: string; since: number } | undefined;
+    setPersonalSourceVersion(key: string, seen: { version: string; since: number }): void;
   },
   userData: string,
   repos: { list(): readonly { id: string; name: string; path: string }[] },
   now: () => number,
   policy: { current(): ManagedPolicy },
-): { homeHooks: HomeHooks; homePersonalSet: HomePersonalSet } {
+): {
+  homeHooks: HomeHooks;
+  homePersonalSet: HomePersonalSet;
+  homePersonalSources: HomePersonalSources;
+} {
   const homeHooks = new HomeHooks({
     saved: { get: () => settings.getHooks(), set: (hooks) => settings.setHooks(hooks) },
     copies: join(userData, "hooks", "files"),
@@ -38,5 +48,14 @@ export function openHomeHooks(
   });
   // A hook turned on or off is a new set: computers that run work are sent its copies.
   homeHooks.onChange(() => void homePersonalSet.current().catch(() => {}));
-  return { homeHooks, homePersonalSet };
+  const homePersonalSources = new HomePersonalSources({
+    enabled: () => settings.getPersonalResourcesEnabled(),
+    saved: {
+      get: (key) => settings.getPersonalSourceVersion(key),
+      set: (key, seen) => settings.setPersonalSourceVersion(key, seen),
+    },
+    now,
+    log: (line) => console.warn(`[personal] ${line}`),
+  });
+  return { homeHooks, homePersonalSet, homePersonalSources };
 }

@@ -65,6 +65,13 @@ export type AccountRecord = {
    */
   useOn?: string[];
   /**
+   * Where a Claude account's personal instructions, skills and plugins are
+   * read from (docs/personal-resources.md, "A folder for an account"): a
+   * Claude Code folder such as `~/.claude-work`, as its absolute path on
+   * this computer. Absent is Home, as on a row written before it existed.
+   */
+  personalSource?: string;
+  /**
    * The captain tried a spent allowance anyway (`tryPastSpent`): the
    * account goes by its provider's answers, not its allowance reading,
    * until the provider refuses it again or the store names another login.

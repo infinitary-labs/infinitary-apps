@@ -13,14 +13,24 @@ export const personalVersionSchema = z.object({
 export type PersonalVersion = z.infer<typeof personalVersionSchema>;
 
 /**
+ * The name of the folder an account read its personal files from instead of
+ * Home (docs/personal-resources.md, "A folder for an account"): the folder's
+ * own name, never its path. Absent is Home.
+ */
+const personalSourceName = z.string().min(1).max(256).optional();
+
+/**
  * The version a task's newest conversation read, and the computer it read
  * it on: `home` for the computer where the first mate lives, which each
  * window words in its own language and names from a view (docs/i18n.md,
  * "Saved facts"), or another computer by its name.
  */
 export const personalReadSchema = z.union([
-  personalVersionSchema.extend({ home: z.literal(true) }),
-  personalVersionSchema.extend({ computer: z.string().min(1).max(256) }),
+  personalVersionSchema.extend({ home: z.literal(true), source: personalSourceName }),
+  personalVersionSchema.extend({
+    computer: z.string().min(1).max(256),
+    source: personalSourceName,
+  }),
 ]);
 export type PersonalRead = z.infer<typeof personalReadSchema>;
 

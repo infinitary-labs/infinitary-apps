@@ -3,6 +3,7 @@ import { mkdir, open, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import type { ClaudePlugin } from "../claude/claudePlugins";
 import {
+  folderSkillFiles,
   PERSONAL_SET_BUDGET_BYTES,
   PLUGIN_FILE_OPEN,
   pluginFiles,
@@ -38,7 +39,7 @@ export async function stagePluginTrees(
       if (!files) throw new Error(`it holds more than ${PERSONAL_SET_BUDGET_BYTES} bytes`);
       await mkdir(into, { recursive: true });
       for (const file of files) {
-        const { data, mode } = await ownFile(plugin.root, file.abs, file.size);
+        const { data, mode } = await ownFile(plugin.root, file.abs, file.size, plugin.sourceFolder);
         const at = join(into, ...file.path.split("/"));
         await mkdir(dirname(at), { recursive: true });
         await writeFile(at, data, { mode: mode & 0o777 });
@@ -59,17 +60,60 @@ export async function stagePluginTrees(
   return staged;
 }
 
+/**
+ * Each skill of an account's source folder as its own copy under `dir`, made
+ * of the files `folderSkillFiles` lists and nothing a link leads to a login
+ * or a conversation, so the client, which follows links inside a skill, is
+ * never given a path to one. Each is copied from the regular file its links
+ * lead to, as `ownFile` reads it. Answers the skills with their copies'
+ * folders; one that cannot be copied is left out, with a `note`.
+ */
+export async function stageFolderSkills(
+  skills: readonly { name: string; dir: string }[],
+  folder: string,
+  dir: string,
+  note: (line: string) => void,
+): Promise<{ name: string; dir: string }[]> {
+  await rm(dir, { recursive: true, force: true });
+  const staged: { name: string; dir: string }[] = [];
+  for (const skill of skills) {
+    const into = join(dir, skill.name);
+    try {
+      const files = folderSkillFiles(skill.dir, folder);
+      if (!files) throw new Error(`it holds more than ${PERSONAL_SET_BUDGET_BYTES} bytes`);
+      for (const file of files) {
+        // Read through the checked handle, so a link put there since the
+        // listing copies nothing: the skill is not staged then.
+        const { data, mode } = await ownFile(undefined, file.abs, file.size, folder);
+        const at = join(into, ...file.path.split("/"));
+        await mkdir(dirname(at), { recursive: true });
+        await writeFile(at, data, { mode: mode & 0o777 });
+      }
+    } catch (error) {
+      await rm(into, { recursive: true, force: true });
+      // i18n-exempt: a line in the session's own log, for a developer.
+      note(
+        `the skill ${skill.name} was not staged: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      continue;
+    }
+    staged.push({ name: skill.name, dir: into });
+  }
+  return staged;
+}
+
 /** `readPluginFile`, without holding the host while the file is read. */
 export async function ownFile(
-  root: string,
+  root: string | undefined,
   path: string,
   size: number,
+  folder?: string,
 ): Promise<{ data: Buffer; mode: number }> {
-  const own = pluginFileTarget(root, path);
+  const own = pluginFileTarget(root, path, folder);
   const handle = await open(own, PLUGIN_FILE_OPEN);
   try {
     const opened = await handle.stat();
-    stillPluginFile(root, path, own, opened, size);
+    stillPluginFile(root, path, own, opened, size, folder);
     // One byte past the listing tells a file that grew while it was read.
     const data = Buffer.alloc(size + 1);
     let read = 0;

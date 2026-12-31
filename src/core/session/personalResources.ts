@@ -10,6 +10,13 @@ import {
   turnedOnClaudePlugins,
 } from "../claude/claudePlugins";
 import { INFINITARY_COMMAND } from "../integrations/commandWords";
+import {
+  folderInstructions,
+  folderSkillsDir,
+  holdsFolder,
+  neverReadTarget,
+  sourceKey,
+} from "./personalFolder";
 import { type ProjectInstructions, skillFolders } from "./projectResources";
 import type { SessionSpec } from "./session";
 
@@ -24,7 +31,12 @@ export const PERSONAL_FILE_BYTES = 128 * 1024;
  * person's skill of the same name out, were read only in part: the digest
  * would then say the skills changed when only the read did.
  */
-export type PersonalResourceDigests = { instructions: string | null; skills: string | null };
+export type PersonalResourceDigests = {
+  instructions: string | null;
+  skills: string | null;
+  /** The folder a set was read from; absent for Home, so a Home digest stays what it was. */
+  source?: string;
+};
 export type PersonalResources = {
   instructions?: ProjectInstructions;
   skills: { name: string; dir: string }[];
@@ -52,11 +64,13 @@ export type PersonalPluginSource =
  */
 export async function personalPluginSource(
   spec: Pick<SessionSpec, "personalRoot" | "noClaudePluginSkills">,
+  /** The account's personal folder, whose own settings say which plugins are on. */
+  folder?: string,
 ): Promise<PersonalPluginSource> {
   if (spec.noClaudePluginSkills) return { none: true };
   return spec.personalRoot !== undefined
     ? { kept: true }
-    : { enabled: await readEnabledClaudePlugins() };
+    : { enabled: await readEnabledClaudePlugins(undefined, folder) };
 }
 
 /** The digests of a set worked out from `partial` project skill names. */
@@ -73,12 +87,14 @@ export function personalResourcesChanged(
   now: PersonalResourceDigests | undefined,
 ): boolean {
   if (!before || !now) return before !== now;
+  // Two folders holding the same files are still two sources.
+  if ((before.source ?? null) !== (now.source ?? null)) return true;
   if (before.instructions !== now.instructions) return true;
   return before.skills !== null && now.skills !== null && before.skills !== now.skills;
 }
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
-function read(path: string): string | undefined {
+function readFile(path: string): string | undefined {
   try {
     const stat = statSync(path);
     if (!stat.isFile() || stat.size > PERSONAL_FILE_BYTES) return undefined;
@@ -89,29 +105,44 @@ function read(path: string): string | undefined {
 }
 
 /**
- * Read only this running user's home. Of settings, only which Claude Code
- * plugins are on; never hooks, MCP configuration or any other plugin part.
+ * Read only this running user's home, or, with `folder`, only that Claude
+ * Code folder an account chose (`personalFolder.ts`): its `CLAUDE.md` with
+ * the files it imports, its `skills` and its `plugins`, never `home`'s own
+ * files. Of settings, only which Claude Code plugins are on; never hooks,
+ * MCP configuration or any other plugin part.
  */
 export function personalResources(
   home: string = homedir(),
   excluded: ReadonlySet<string> = new Set(),
   // Unknown is never on: a caller that read no setting serves no plugin.
   source: PersonalPluginSource = { enabled: undefined },
+  folder?: string,
 ): PersonalResources {
   let instructions: ProjectInstructions | undefined;
-  for (const name of PERSONAL_INSTRUCTION_FILES) {
-    const path = join(home, name);
-    const content = read(path);
-    if (content === undefined) continue;
-    instructions = { path, content };
-    break;
-  }
-  const folders = skillFolders([join(home, ".agents", "skills"), join(home, ".claude", "skills")]);
+  // A source's link may lead to a login or a conversation: those targets are never read.
+  const read = (path: string) =>
+    folder !== undefined && neverReadTarget(path, folder) ? undefined : readFile(path);
+  if (folder !== undefined)
+    instructions = folderInstructions(folder, home, read, PERSONAL_FILE_BYTES);
+  else
+    for (const name of PERSONAL_INSTRUCTION_FILES) {
+      const path = join(home, name);
+      const content = read(path);
+      if (content === undefined) continue;
+      instructions = { path, content };
+      break;
+    }
+  const folders = skillFolders(
+    folder !== undefined
+      ? [folderSkillsDir(folder)]
+      : [join(home, ".agents", "skills"), join(home, ".claude", "skills")],
+  );
   const skills = folders
     // The skill `infinitary-axi setup` writes is the person's own: it points
     // their agents at a command that reads Infinitary as them, so it stays in
     // their folder and is never handed to a crewmate.
     .filter((skill) => skill.name !== INFINITARY_COMMAND && !excluded.has(skill.name))
+    .filter((skill) => folder === undefined || !holdsFolder(skill.dir, folder))
     .slice(0, 256)
     .flatMap((skill) => {
       const content = read(join(skill.dir, "SKILL.md"));
@@ -125,7 +156,7 @@ export function personalResources(
       ? []
       : "kept" in source
         ? keptClaudePlugins(home)
-        : turnedOnClaudePlugins(home, source.enabled)
+        : turnedOnClaudePlugins(home, source.enabled, folder)
   ).flatMap((plugin) => {
     const own = plugin.skills.flatMap((skill) => {
       if (taken.has(skill.name)) return [];
@@ -151,6 +182,7 @@ export function personalResources(
       skills: plugin.skills.map(({ name, dir }) => ({ name, dir })),
     })),
     digests: {
+      ...(folder !== undefined ? { source: sourceKey(folder) } : {}),
       instructions: instructions ? sha(instructions.content) : null,
       skills: sha(
         JSON.stringify(

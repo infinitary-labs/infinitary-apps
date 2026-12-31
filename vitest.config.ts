@@ -85,6 +85,9 @@ const isolatedUnit = [
   // Holds a read, or changes a file just after its check, by autospying
   // node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/session/projectResources.test.ts",
+  // Refuses every folder listing by mocking node:fs/promises, which a shared worker may already
+  // hold through personalFolder.ts's other importers and would otherwise keep for later files.
+  "src/core/session/personalFolder.unreadable.test.ts",
   // Autospies node:fs, whose spies stay on Node's own fs objects for the rest
   // of a shared worker and leave its read streams unopened (tests/helpers/pureProject.ts).
   "src/core/integrations/savedOutsideData.test.ts",

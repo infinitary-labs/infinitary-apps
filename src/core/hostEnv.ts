@@ -705,6 +705,33 @@ export const REPOSITORY_GIT_VARIABLES = [
   "GIT_WORK_TREE",
 ] as const;
 
+/** Variables this process holds changed for one call's length, by name, with what a child is to see instead. */
+const temporaryEnv = new Map<string, string | undefined>();
+
+/**
+ * Runs `run` with the variable `name` set to `value` in this process, for a
+ * library that reads its folder from the environment alone. A child started
+ * meanwhile through `hostEnv` sees what the variable held before, never
+ * `value`, so a folder chosen for one read never reaches another's process.
+ * Calls with one name must not overlap; the caller queues them.
+ */
+export async function withProcessEnv<T>(
+  name: string,
+  value: string,
+  run: () => Promise<T>,
+): Promise<T> {
+  const before = process.env[name];
+  temporaryEnv.set(name, before);
+  process.env[name] = value;
+  try {
+    return await run();
+  } finally {
+    temporaryEnv.delete(name);
+    if (before === undefined) delete process.env[name];
+    else process.env[name] = before;
+  }
+}
+
 /**
  * The process environment with the git environment and `extra` laid over
  * it, and the host search path. Every spawn site in the core builds its
@@ -720,6 +747,9 @@ export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   // must not keep them: JobManager sets them again through `extra` for the
   // shells it starts.
   const inherited = { ...process.env };
+  for (const [name, before] of temporaryEnv)
+    if (before === undefined) delete inherited[name];
+    else inherited[name] = before;
   delete inherited[SHELL_CAP_ENV];
   delete inherited[SHELL_STARTED_ENV];
   delete inherited[SHELL_ID_ENV];

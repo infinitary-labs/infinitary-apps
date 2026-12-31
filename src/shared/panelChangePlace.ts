@@ -50,6 +50,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "account-pause": "shared",
   "account-prefer": "shared",
   "account-use-on": "shared",
+  "account-personal-source": "shared",
   "projects-folder": "shared",
   "custom-connection-file": "shared",
   "project-batch-answer": "shared",

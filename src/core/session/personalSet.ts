@@ -20,6 +20,7 @@ import {
   PLUGIN_MANIFEST,
   PLUGIN_SET_ROOT,
 } from "../claude/claudePlugins";
+import { FOLDER_NEVER_SENT, folderSkillsDir, neverReadTarget } from "./personalFolder";
 import { personalResources } from "./personalResources";
 
 /**
@@ -38,6 +39,10 @@ export type { PersonalVersion } from "@shared/personalSet";
  * the base64 it rides in and the order around it still fit.
  */
 export const PERSONAL_SET_BUDGET_BYTES = CONNECTION_MAX_FRAME_BYTES / 2;
+
+/** Where a folder source's set holds its instruction file and skills, as a home's `.claude` does. */
+const FOLDER_SET_INSTRUCTIONS = ".claude/CLAUDE.md";
+const FOLDER_SET_SKILLS = ".claude/skills/";
 
 /** A skill's own git folder is how it was fetched, not what it says. */
 const NEVER_SENT: ReadonlySet<string> = new Set([".git"]);
@@ -72,6 +77,8 @@ type Listed = {
   stamp: string;
   size: number;
   within?: string;
+  /** The account's source folder a file of it came from, which its read checks again. */
+  folder?: string;
 };
 
 /**
@@ -91,6 +98,7 @@ function list(
   skip: ReadonlySet<string> = NEVER_SENT,
   prefix = "",
   within?: string,
+  folder?: string,
 ): number | undefined {
   let real: string;
   try {
@@ -112,6 +120,8 @@ function list(
     if (skip.has(name)) continue;
     const path = join(dir, name);
     if (within !== undefined && !insidePlugin(within, path)) continue;
+    // A link under any name that leads to a login or a conversation is left out, a folder of them whole.
+    if (folder !== undefined && neverReadTarget(path, folder)) continue;
     let stat: ReturnType<typeof statSync>;
     try {
       stat = statSync(path);
@@ -119,7 +129,7 @@ function list(
       continue;
     }
     if (stat.isDirectory()) {
-      const inside = list(path, base, out, budget - bytes, seen, skip, prefix, within);
+      const inside = list(path, base, out, budget - bytes, seen, skip, prefix, within, folder);
       if (inside === undefined) return undefined;
       bytes += inside;
     } else if (stat.isFile()) {
@@ -132,6 +142,7 @@ function list(
         stamp: `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.mode}`,
         size: stat.size,
         ...(within !== undefined ? { within } : {}),
+        ...(folder !== undefined ? { folder } : {}),
       });
     }
   }
@@ -147,7 +158,7 @@ function list(
  * crewmate (`carriedPluginEntries`). Undefined past `budget`.
  */
 function listPlugin(
-  plugin: { id: string; root: string },
+  plugin: { id: string; root: string; sourceFolder?: string },
   out: Listed[],
   budget: number,
   prefix = `${PLUGIN_SET_ROOT}/${plugin.id}/`,
@@ -159,6 +170,7 @@ function listPlugin(
   for (const entry of own) {
     const path = join(plugin.root, entry);
     if (!insidePlugin(plugin.root, path)) continue;
+    if (plugin.sourceFolder !== undefined && neverReadTarget(path, plugin.sourceFolder)) continue;
     let stat: ReturnType<typeof statSync>;
     try {
       stat = statSync(path);
@@ -175,6 +187,7 @@ function listPlugin(
         NEVER_SENT_FROM_PLUGINS,
         prefix,
         plugin.root,
+        plugin.sourceFolder,
       );
       if (inside === undefined) return undefined;
       bytes += inside;
@@ -188,11 +201,36 @@ function listPlugin(
         stamp: `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.mode}`,
         size: stat.size,
         within: plugin.root,
+        ...(plugin.sourceFolder !== undefined ? { folder: plugin.sourceFolder } : {}),
       });
     }
   }
   out.push(...listed);
   return bytes;
+}
+
+/**
+ * The files of a skill folder in an account's source folder, by their paths
+ * inside it, leaving out whatever a link leads to a login or a conversation
+ * (`neverReadTarget`). Undefined for a skill larger than the whole set may be.
+ */
+export function folderSkillFiles(
+  skillDir: string,
+  folder: string,
+): { path: string; abs: string; size: number }[] | undefined {
+  const out: Listed[] = [];
+  const size = list(
+    skillDir,
+    skillDir,
+    out,
+    PERSONAL_SET_BUDGET_BYTES,
+    new Set(),
+    new Set([...NEVER_SENT, ...FOLDER_NEVER_SENT]),
+    "",
+    undefined,
+    folder,
+  );
+  return size === undefined ? undefined : out.map(({ path, abs, size }) => ({ path, abs, size }));
 }
 
 /**
@@ -204,6 +242,7 @@ function listPlugin(
 export function pluginFiles(plugin: {
   id: string;
   root: string;
+  sourceFolder?: string;
 }): { path: string; abs: string; size: number }[] | undefined {
   const out: Listed[] = [];
   if (listPlugin(plugin, out, PERSONAL_SET_BUDGET_BYTES, "") === undefined) return undefined;
@@ -213,10 +252,17 @@ export function pluginFiles(plugin: {
 /** How a plugin's file is opened: read alone, never through a last link. */
 export const PLUGIN_FILE_OPEN = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
 
-/** Where a plugin file's links lead, once that is checked to be inside the plugin `root`. */
-export function pluginFileTarget(root: string, path: string): string {
+/**
+ * Where a file's links lead, once that is checked to be inside the plugin
+ * `root` (a skill of an account's source folder has none) and not a login or
+ * a conversation of that source `folder`.
+ */
+export function pluginFileTarget(root: string | undefined, path: string, folder?: string): string {
   const own = realpathSync(path);
-  if (!insidePlugin(root, own)) throw new Error(`${path} leads outside the plugin`);
+  if (root !== undefined && !insidePlugin(root, own))
+    throw new Error(`${path} leads outside the plugin`);
+  if (folder !== undefined && neverReadTarget(own, folder))
+    throw new Error(`${path} leads to a login or a conversation`);
   return own;
 }
 
@@ -226,11 +272,12 @@ export function pluginFileTarget(root: string, path: string): string {
  * still its own and inside the plugin.
  */
 export function stillPluginFile(
-  root: string,
+  root: string | undefined,
   path: string,
   own: string,
   opened: Stats,
   size: number,
+  folder?: string,
 ): void {
   const named = statSync(own);
   if (
@@ -239,7 +286,8 @@ export function stillPluginFile(
     opened.ino !== named.ino ||
     opened.dev !== named.dev ||
     realpathSync(own) !== own ||
-    !insidePlugin(root, own)
+    (root !== undefined && !insidePlugin(root, own)) ||
+    (folder !== undefined && neverReadTarget(own, folder))
   )
     throw new Error(`${path} changed while it was read`);
 }
@@ -252,15 +300,16 @@ export function stillPluginFile(
  * past it since is refused, so the set's budget holds.
  */
 export function readPluginFile(
-  root: string,
+  root: string | undefined,
   path: string,
   size: number,
+  folder?: string,
 ): { data: Buffer; mode: number } {
-  const own = pluginFileTarget(root, path);
+  const own = pluginFileTarget(root, path, folder);
   const handle = openSync(own, PLUGIN_FILE_OPEN);
   try {
     const opened = fstatSync(handle);
-    stillPluginFile(root, path, own, opened, size);
+    stillPluginFile(root, path, own, opened, size, folder);
     // One byte past the listing tells a file that grew while it was read.
     const data = Buffer.alloc(size + 1);
     let read = 0;
@@ -278,10 +327,14 @@ export function withinListing(path: string, data: Buffer, read: number, size: nu
   return data.subarray(0, read);
 }
 
-/** A listed file's bytes: a plugin's through its checked read, anything else as it is. */
+/**
+ * A listed file's bytes: a plugin's, or any file of an account's source
+ * folder, through the checked read, so a link put there after the listing
+ * is never followed; anything else as it is.
+ */
 const readListed = (file: Listed): Buffer =>
-  file.within !== undefined
-    ? readPluginFile(file.within, file.abs, file.size).data
+  file.within !== undefined || file.folder !== undefined
+    ? readPluginFile(file.within, file.abs, file.size, file.folder).data
     : readFileSync(file.abs);
 
 /**
@@ -296,24 +349,44 @@ function listSet(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
   extraBytes = 0,
+  folder?: string,
 ): {
   instructions: PersonalFile | undefined;
   listed: Listed[];
   left: string[];
 } {
-  const read = personalResources(home, new Set(), { enabled });
+  const read = personalResources(home, new Set(), { enabled }, folder);
   let bytes = extraBytes;
   let instructions: PersonalFile | undefined;
   if (read.instructions) {
     const data = Buffer.from(read.instructions.content, "utf8");
-    instructions = { path: posix(relative(home, read.instructions.path)), data, exec: false };
+    // A folder's set holds its instructions, imports inlined, where the reader of a kept set looks for Claude's own file.
+    const path =
+      folder !== undefined
+        ? FOLDER_SET_INSTRUCTIONS
+        : posix(relative(home, read.instructions.path));
+    instructions = { path, data, exec: false };
     bytes += data.length;
   }
   const listed: Listed[] = [];
   const left: string[] = [];
   for (const skill of read.skills) {
     const own: Listed[] = [];
-    const size = list(skill.dir, home, own, PERSONAL_SET_BUDGET_BYTES - bytes);
+    // A folder's skills sit beside its CLAUDE.md and travel under the set's Claude skill folder.
+    const size =
+      folder !== undefined
+        ? list(
+            skill.dir,
+            folderSkillsDir(folder),
+            own,
+            PERSONAL_SET_BUDGET_BYTES - bytes,
+            new Set(),
+            new Set([...NEVER_SENT, ...FOLDER_NEVER_SENT]),
+            FOLDER_SET_SKILLS,
+            undefined,
+            folder,
+          )
+        : list(skill.dir, home, own, PERSONAL_SET_BUDGET_BYTES - bytes);
     if (size === undefined) {
       left.push(skill.name);
       continue;
@@ -370,9 +443,10 @@ export function personalSetVersion(
   digests: PersonalDigests,
   enabled: EnabledClaudePlugins | undefined,
   extra: readonly PersonalFile[] = [],
+  folder?: string,
 ): { version: string; files: number; left: string[] } {
   const fit = extraWithinBudget(extra);
-  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes);
+  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes, folder);
   const left = [...fit.left, ...skills];
   const entries: [string, string, boolean][] = fit.files.map((file) => [
     file.path,
@@ -410,12 +484,13 @@ export function personalSetFiles(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
   extra: readonly PersonalFile[] = [],
+  folder?: string,
 ): {
   files: PersonalFile[];
   left: string[];
 } {
   const fit = extraWithinBudget(extra);
-  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes);
+  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes, folder);
   const left = [...fit.left, ...skills];
   const files: PersonalFile[] = [...fit.files, ...(instructions ? [instructions] : [])];
   for (const file of listed) {

@@ -2,8 +2,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { installClaudePlugin, pluginSettings } from "../../../tests/helpers/claudePluginHome";
-import { api, model, placedWorldHooks, world } from "../../../tests/helpers/placedWorld";
+import { api, model, placedWorldHooks, stops, world } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import {
+  scriptedClaudeCleanup,
+  scriptedClaudeWorld,
+} from "../../../tests/helpers/scriptedClaudeContract";
 import { readEnabledClaudePlugins } from "../claude/claudePlugins";
 import {
   personalFingerprint,
@@ -88,6 +92,41 @@ describe("the home's personal set on a computer that runs work", () => {
     await at.inReach();
     expect(sends()).toBe(2);
     expect(kept()).toBe(home_());
+  });
+
+  // The approved placement of an account's folder (docs/personal-resources.md, "A folder for an
+  // account"): a computer that runs work binds its own accounts, so a folder a home account chose
+  // never travels there, and its Claude conversations read the home's set kept on that computer.
+  it("keeps a home account's folder off a computer that runs Claude work, whatever account is asked", async () => {
+    const own = scratchDir("infinitary-personal-computer-");
+    vi.stubEnv("HOME", own);
+    const home = scratchDir("infinitary-personal-home-");
+    put(join(home, "AGENTS.md"), "The home's rule.\n");
+    const folder = join(home, ".claude-work");
+    put(join(folder, "CLAUDE.md"), "The folder's rule.\n");
+    put(
+      join(folder, "skills", "folder-rivets", "SKILL.md"),
+      "---\nname: folder-rivets\ndescription: Folder.\n---\nBody.\n",
+    );
+
+    const claude = await scriptedClaudeWorld();
+    stops.push(scriptedClaudeCleanup);
+    const at = await world(undefined, { claude, personal: { home, sourceOf: () => folder } });
+    const sends = () => at.ordered.filter((channel) => channel === "inf:session:personal").length;
+    await expect.poll(sends).toBe(1);
+    const kept = join(at.dataDir, "personal", "current");
+    expect(personalFingerprintOf(kept)).toBe(
+      personalFingerprint(personalSetFiles(home, undefined).files),
+    );
+
+    claude.answer({ text: "Done." });
+    await at.start("t-one");
+    await expect.poll(() => claude.served().length).toBeGreaterThan(0);
+    const system = claude.served().at(-1)?.system ?? "";
+    expect(system).toContain("The home's rule.");
+    for (const absent of ["The folder's rule.", "folder-rivets"])
+      expect(system, absent).not.toContain(absent);
+    expect(sends()).toBe(1);
   });
 
   // The captain's feature request: the skills of turned-on Claude Code

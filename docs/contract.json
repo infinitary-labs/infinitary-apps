@@ -37348,6 +37348,9 @@
                               "maxLength": 128
                             }
                           },
+                          "personalSource": {
+                            "type": "string"
+                          },
                           "createdAt": {
                             "type": "number"
                           },
@@ -75596,6 +75599,9 @@
                 "maxLength": 128
               }
             },
+            "personalSource": {
+              "type": "string"
+            },
             "createdAt": {
               "type": "number"
             },
@@ -75875,6 +75881,9 @@
                   "minLength": 1,
                   "maxLength": 128
                 }
+              },
+              "personalSource": {
+                "type": "string"
               },
               "createdAt": {
                 "type": "number"
@@ -76160,6 +76169,9 @@
                   "minLength": 1,
                   "maxLength": 128
                 }
+              },
+              "personalSource": {
+                "type": "string"
               },
               "createdAt": {
                 "type": "number"
@@ -76767,6 +76779,75 @@
         },
         "required": [
           "ok"
+        ]
+      }
+    },
+    "inf:accounts:personal-source": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "why": {
+                "type": "string",
+                "enum": [
+                  "not-absolute",
+                  "missing",
+                  "not-a-folder",
+                  "unreadable",
+                  "nothing-to-read",
+                  "login-folder",
+                  "not-claude"
+                ]
+              }
+            },
+            "required": [
+              "ok",
+              "why"
+            ]
+          }
         ]
       }
     },
@@ -128127,6 +128208,11 @@
                   "home": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 },
                 "required": [
@@ -128152,6 +128238,11 @@
                     "maximum": 9007199254740991
                   },
                   "computer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "source": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 256
@@ -194363,6 +194454,7 @@
                       "account-pause",
                       "account-prefer",
                       "account-use-on",
+                      "account-personal-source",
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
@@ -195080,6 +195172,7 @@
                       "account-pause",
                       "account-prefer",
                       "account-use-on",
+                      "account-personal-source",
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
@@ -196013,6 +196106,7 @@
                       "account-pause",
                       "account-prefer",
                       "account-use-on",
+                      "account-personal-source",
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
@@ -218957,6 +219051,9 @@
                         "maxLength": 128
                       }
                     },
+                    "personalSource": {
+                      "type": "string"
+                    },
                     "createdAt": {
                       "type": "number"
                     },
@@ -234824,6 +234921,7 @@
                       "account-pause",
                       "account-prefer",
                       "account-use-on",
+                      "account-personal-source",
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
@@ -235541,6 +235639,7 @@
                       "account-pause",
                       "account-prefer",
                       "account-use-on",
+                      "account-personal-source",
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
@@ -236334,6 +236433,7 @@
                       "account-pause",
                       "account-prefer",
                       "account-use-on",
+                      "account-personal-source",
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
@@ -244607,6 +244707,9 @@
                               "maxLength": 128
                             }
                           },
+                          "personalSource": {
+                            "type": "string"
+                          },
                           "createdAt": {
                             "type": "number"
                           },
@@ -247856,6 +247959,9 @@
                               "minLength": 1,
                               "maxLength": 128
                             }
+                          },
+                          "personalSource": {
+                            "type": "string"
                           },
                           "createdAt": {
                             "type": "number"
@@ -254638,6 +254744,9 @@
                       "minLength": 1,
                       "maxLength": 128
                     }
+                  },
+                  "personalSource": {
+                    "type": "string"
                   },
                   "createdAt": {
                     "type": "number"

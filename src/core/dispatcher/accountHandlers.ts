@@ -3,6 +3,8 @@ import { isOneActiveProvider } from "@shared/providers";
 import { clientSetup } from "../accounts/clientSetup";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import type { CoreServices } from "../coreServices";
+import type { CoreEventSink } from "../events";
+import { chooseAccountSource } from "../pi/accountPersonalSource";
 import { accountKeyOn } from "../placed/placedAccounts";
 
 type AccountHandlers = {
@@ -16,6 +18,7 @@ type AccountHandlers = {
     | "inf:accounts:set-enabled"
     | "inf:accounts:keep-going"
     | "inf:accounts:use-on"
+    | "inf:accounts:personal-source"
     | "inf:accounts:pin"
     | "inf:accounts:allowance-reader"
     | "inf:accounts:allowance-reader-check"
@@ -68,7 +71,10 @@ export function changeThere(channel: string, args: readonly unknown[]): string |
  * "Its own sign-ins"), each through the computer port. The core dispatcher
  * validates requests and authority before these calls.
  */
-export function accountHandlers(services: CoreServices): AccountHandlers {
+export function accountHandlers(
+  services: CoreServices,
+  emit: CoreEventSink = () => undefined,
+): AccountHandlers {
   const at = (deviceId: string | undefined) => services.computerPort.at(deviceId ?? null).signIns;
   const setupClients = clientSetup(services);
   return {
@@ -109,6 +115,11 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
     "inf:accounts:use-on": async (accountId, projects, deviceId) => {
       await at(deviceId).set({ kind: "use-on", accountId, projects });
       return { ok: true as const };
+    },
+    "inf:accounts:personal-source": async (accountId, folder) => {
+      const result = await chooseAccountSource(services.vault, accountId, folder);
+      if (result.ok) emit("inf:models:changed", { ok: true });
+      return result;
     },
     "inf:accounts:allowance-reader-offers": () => services.settings.allowanceReaderOffers(),
     "inf:spent-starts": () => services.supervisor.starts.spent.cardsUp(),

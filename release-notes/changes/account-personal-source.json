@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "account-personal-source",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Each Claude account can read its instructions and skills from its own Claude Code folder",
+      "body": "Under Global instructions and skills in Settings, each Claude account on this computer now picks where its crewmates take your own instructions, skills and plugins from: Home, as before, or a Claude Code folder such as the one you keep for a second account. With a folder, crewmates read only its CLAUDE.md with the files it imports, its skills and its plugins, and never its sign-in, history or conversations. A conversation keeps the choice of its account, and changing the folder gives the next conversation the new set.",
+      "noPicture": "The choice is one row per Claude account under an existing switch in Settings; no hero picture pair is kept for it.",
+      "noDocsSite": "No docs site page covers where a Claude account takes personal instructions and skills from.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

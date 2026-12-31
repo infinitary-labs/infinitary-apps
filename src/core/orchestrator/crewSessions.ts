@@ -340,6 +340,13 @@ export class CrewSessions {
     // outside it would be offered and then refused.
     const optedIn = this.core.options.personalResourcesEnabled?.() === true;
     spec.personalResources = !spec.fenced && !policy.disablePersonalResources && optedIn;
+    // Only the home's own Claude accounts name a folder: a computer that runs work binds
+    // its own accounts, whose ids the home's vault does not hold.
+    const personalSourceOf = this.core.options.personalSourceOf;
+    if (spec.personalResources && personalSourceOf && binding.backend === "claude") {
+      const { accountId } = binding;
+      spec.personalSource = () => personalSourceOf(accountId);
+    }
     if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) {
@@ -372,7 +379,13 @@ export class CrewSessions {
     beforeOpen?.(spec.model);
     const session = await factory.open(await opening());
     if (spec.personalResources)
-      await notePersonalRead(this.core, task.id, crewmate.machineId, !spec.noClaudePluginSkills);
+      await notePersonalRead(
+        this.core,
+        task.id,
+        crewmate.machineId,
+        !spec.noClaudePluginSkills,
+        spec.personalSource?.(),
+      );
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
     // no transcript for it, an Antigravity program that could not reopen it,

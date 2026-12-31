@@ -21,12 +21,20 @@ import type { ResolveClaudeSettings } from "../../src/core/claude/claudeAccess";
  */
 export function installClaudePlugin(
   home: string,
-  options: { name: string; marketplace?: string; version?: string; skillText?: string },
+  options: {
+    name: string;
+    marketplace?: string;
+    version?: string;
+    skillText?: string;
+    /** Claude Code's folder holding `plugins/`; `~/.claude` of `home` unless an account's own source folder. */
+    folder?: string;
+  },
 ): { id: string; root: string } {
   const marketplace = options.marketplace ?? "claude-plugins-official";
   const version = options.version ?? "1.0.0";
   const id = `${options.name}@${marketplace}`;
-  const root = join(home, ".claude", "plugins", "cache", marketplace, options.name, version);
+  const claudeDir = options.folder ?? join(home, ".claude");
+  const root = join(claudeDir, "plugins", "cache", marketplace, options.name, version);
   const put = (path: string, text: string) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -50,7 +58,7 @@ export function installClaudePlugin(
   put("workflows/scan.js", "export default {};\n");
   put(".mcp.json", JSON.stringify({ mcpServers: { scanner: { command: "scanner" } } }));
   put("node_modules/left-pad/index.js", "module.exports = 1;\n");
-  const record = join(home, ".claude", "plugins", "installed_plugins.json");
+  const record = join(claudeDir, "plugins", "installed_plugins.json");
   let plugins: Record<string, unknown> = {};
   try {
     plugins = JSON.parse(readFileSync(record, "utf8")).plugins;

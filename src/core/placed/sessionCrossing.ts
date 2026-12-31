@@ -124,6 +124,10 @@ export const PLACED_SPEC_FIELDS = {
     stays: "owns",
     why: "each computer reads its own kept copy of the home's personal set (docs/personal-resources.md)",
   },
+  personalSource: {
+    stays: "owns",
+    why: "a folder on the home chosen for one of the home's own Claude accounts; a computer that runs work binds its own accounts, which read Home's set kept there (docs/personal-resources.md, \"A folder for an account\")",
+  },
   noClaudePluginSkills: { carries: ["noClaudePluginSkills", "personalResources"] },
   noRepositorySkills: { carries: ["noRepositorySkills"] },
   projectFilesSkipped: {

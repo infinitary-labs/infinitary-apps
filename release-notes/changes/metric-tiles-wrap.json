@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "metric-tiles-wrap",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Captions under numbers on new cards no longer run into each other",
+      "body": "When a new card shows a row of numbers, a long caption now wraps under its number, and a narrower card holds fewer numbers per row instead of shrinking the words. Cards already written stay as they were.",
+      "noPicture": "No picture is attached: this contribution keeps its screenshots private, and the pull request gives the measured difference in words.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

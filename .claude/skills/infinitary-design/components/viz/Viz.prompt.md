@@ -60,6 +60,7 @@ Labels in `--fg-1` or `--fg-2`, secondary text in `--fg-3`.
 A micro label above a group is sentence case at 12.5 in `--fg-3`.
 
 Text does not wrap in SVG: keep labels short, cut a long one with an ellipsis to its column, or wrap it yourself across two `<text>` lines.
+A row of number tiles is HTML, not a drawing: `<div class="inf-metrics">` of `inf-panel` tiles, each a `<strong>` number and a caption, wraps its captions and drops columns in a narrow card.
 Where real flowing text belongs inside the drawing, `<foreignObject>` renders it.
 
 ## Weight

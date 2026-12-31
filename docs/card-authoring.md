@@ -1075,7 +1075,18 @@ The same picture elements move into the pair, so the viewer's order and a note's
 
 ### Style
 
-Prefer the design system, so a card looks like the app: design-token CSS variables (`--fg-1`, `--accent`, `--line-2`, `--font-mono`, ...) and the helper classes `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, `inf-panel`.
+Prefer the design system,
+so a card looks like the app:
+design-token CSS variables (`--fg-1`,
+`--accent`,
+`--line-2`,
+`--font-mono`,
+...) and the helper classes `inf-mono`,
+`inf-muted`,
+`inf-row`,
+`inf-grid`,
+`inf-panel`,
+`inf-metrics`.
 This is a preference, not a filter.
 A preview or a drawing of a project's screens takes that project's own look, read from its source: its colors, type, spacing and controls, which for Infinitary's own screens is this design system.
 It may bring its own `<style>` sheet, its own classes, ordinary CSS lengths and colors, and `data-*` hooks its script reads, and it restyles every element it draws, since the frame stylesheet dresses whatever it leaves bare.
@@ -1319,7 +1330,9 @@ Available hooks:
   The card frame never scrolls sideways: a code line wraps, and a table wider than the card scrolls sideways inside its own box, which a trackpad, its scroll bar, the arrow keys once Tab reaches it, or a drag on a phone moves (`CARD_TABLE_STYLE`, `src/renderer/src/cards/prototypeSrcdoc.ts`).
   A table directly in the body, or up to five boxes deep in it through folded sections, lists, panels, sections, figures and other boxes with no class but `inf-panel`, `inf-muted` or `inf-mono` and no style of their own, scrolls so; one in a table cell or any other box (a flex row or a grid may size it by its content), one with a style of its own, and one in a preview keep a table's own layout and are cut off at the card's edge when wider.
   A `<blockquote>` draws a hairline at its start, as the task record draws the captain's words; the class `inf-lit` lights one quote with the accent, and a `<span class="inf-quote-k">` inside it is its micro label.
-- Classes: `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, and `inf-panel`.
+- Classes: `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, `inf-panel`, and `inf-metrics`.
+- Number tiles are HTML, not a drawing, so their captions wrap: a `<div class="inf-metrics">` of `<div class="inf-panel">` tiles, each a `<strong>` number and a `<div>` caption.
+  The tiles take as many columns as the card's width holds, at least 140px each, and their type keeps its size.
 - Inline `style` attributes and a body's own `<style>` sheet both apply; the body's rules come after the design system's, so they win.
 
 ### Raising actions

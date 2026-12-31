@@ -13,11 +13,13 @@ type Pointed = { cardId: string; frame: HTMLIFrameElement; by: NonNullable<Panel
 let pointed: Pointed | null = null;
 /** What a press under way was pointed at: the press lets go of its row before the card is shown. */
 let pressed: Pointed | null = null;
+/** What was rested on while that press was under way, prepared once it is done. */
+let next: Pointed | null = null;
 const listeners = new Set<() => void>();
 
-function set(next: Pointed | null): void {
-  if (pointed === next) return;
-  pointed = next;
+function set(to: Pointed | null): void {
+  if (pointed === to) return;
+  pointed = to;
   for (const listener of listeners) listener();
 }
 
@@ -29,7 +31,7 @@ export const pointedCard = {
     };
   },
   get: (): string | null => pointed?.cardId ?? null,
-  at: (): Pointed | null => pointed,
+  at: (): Pointed | null => next ?? pointed,
   /** `frame`'s page rests on a task whose put-aside card is `cardId`, or on none with one. */
   rest(
     frame: HTMLIFrameElement | null,
@@ -37,12 +39,16 @@ export const pointedCard = {
     by: Pointed["by"] = "pointer",
   ): void {
     if (cardId === null || frame === null) {
-      if (pointed?.frame === frame) pointedCard.letGo();
+      if (pointedCard.at()?.frame === frame) pointedCard.letGo();
       return;
     }
-    set({ cardId, frame, by });
+    const at = { cardId, frame, by };
+    // A new press goes ahead of the one under way; a mere rest waits for it.
+    next = pressed !== null && pointed === pressed && by !== "press" ? at : null;
+    if (next === null) set(at);
   },
   letGo(): void {
+    next = null;
     if (pressed === null || pointed !== pressed) set(null);
   },
   /** Keeps the card a press was made on until `open` has shown it, then lets it go. */
@@ -53,7 +59,10 @@ export const pointedCard = {
       return await open();
     } finally {
       if (pressed === mine) pressed = null;
-      if (pointed === mine) set(null);
+      if (pointed === mine) {
+        set(next);
+        next = null;
+      }
     }
   },
 };

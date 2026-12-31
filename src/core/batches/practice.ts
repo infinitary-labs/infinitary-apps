@@ -643,7 +643,6 @@ export class BatchPractice {
     await take(() => {
       if (state.named || !this.host.stillAt(repo)) return;
       const record = this.host.record(repo.id);
-      const now = this.host.options.now();
       const known = recordedVersions(record);
       const kept = tip?.members.length
         ? tipVersion(record, { onto: tip.onto, head: tipHead(tip), members: membersOf(tip) })
@@ -656,9 +655,9 @@ export class BatchPractice {
         showing = { head: shown, members: membersAt(shown) };
       let next = record;
       if (kept && !known.some(({ head }) => head === kept.head))
-        next = withShownVersion(next, kept, now);
+        next = withShownVersion(next, kept, this.host.options.now());
       if (next.shownVersions?.find((version) => version.shown)?.head !== showing?.head)
-        next = withShownVersion(next, showing, now);
+        next = withShownVersion(next, showing, this.host.options.now());
       if (next !== record) this.host.save(repo.id, next);
       state.named = true;
     });

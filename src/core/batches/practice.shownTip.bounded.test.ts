@@ -13,8 +13,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts/batch-shown-versions.md): each test runs every case of its
-// route on real git against a bare host.
+// Integration budget (docs/test-cohorts/batch-shown-versions.md): each test runs one
+// outcome on one route, in every case, on real git against a bare host.
 vi.setConfig({ testTimeout: 60_000 });
 
 // Intent: a bug being fixed: a batch's commit for one change also held the work of other waiting
@@ -62,15 +62,11 @@ function read(at: Host, formed: Combined | undefined) {
 }
 
 /** What the changes beside the one approved did after it was built on the version. */
-const SINCE = {
-  "while they wait": ["stayed", "left", "moved", "all left"],
+const SINCE = [
+  ...["stayed", "left", "moved", "all left"],
   // A project merges a batch as commits of its own, and its work moves on from there.
-  "once a batch at that version merged whole": [
-    "merged",
-    "merged, then dropped",
-    "merged, then edited",
-  ],
-} as const;
+  ...["merged", "merged, then dropped", "merged, then edited"],
+];
 const FIXED = {
   merged: 'export const fix = "fix";',
   "merged, then dropped": undefined,
@@ -144,68 +140,64 @@ const isMerged = (since: string): since is Merged => since in FIXED;
 
 describe("a change built on a version of the waiting batch goes in alone, or is left out with a reason", () => {
   for (const [route, build] of Object.entries(ROUTES))
-    for (const [when, outcomes] of Object.entries(SINCE))
-      it(`built on ${route}, ${when}`, async () => {
+    for (const since of SINCE)
+      it(`built on ${route}, whose changes since: ${since}`, async () => {
         // A restart changes nothing of what a version only named says.
-        for (const since of outcomes)
-          for (const says of SAYS)
-            for (const restarted of says === "its name" ? [false] : [false, true]) {
-              const named = `${since}, the record says ${says}${restarted ? ", after a restart" : ""}`;
-              const at = host();
-              let home = practiceAt(at, { line: [page(at, "legend", 100), page(at, "fix", 300)] });
-              const on = await build(at, home);
-              const split = page(at, "split", 900, on);
-              if (isMerged(since)) merges(at, home, on, since);
-              else if (since !== "stayed")
-                home.set({
-                  line: without(home.record().line, "fix").filter(() => since !== "all left"),
-                });
-              if (says === "its name")
-                home.set({
-                  shownVersions: home.record().shownVersions?.map((version) => ({
-                    ...version,
-                    members: [],
-                  })),
-                });
-              if (restarted) home = practiceAt(at, home.record());
-              if (since === "moved") await home.joins(page(at, "fix", 800, undefined, "fix again"));
-              await home.joins(split);
-              // The merge card counts from the version the combine reads the change from.
-              if (isMerged(since))
-                expect(
-                  changeCountFrom(home.record(), "task-split", split.head).bases,
-                  named,
-                ).toContain(on);
-              const formed = await home.form();
-              const { commit, others, tree, left } = read(at, formed);
-              if (isMerged(since)) {
-                expect(commit, `${named}: ${JSON.stringify(left)}`).toEqual(["src/split.ts"]);
-                const fix = tree?.includes("src/fix.ts")
-                  ? run(at.home, "show", `${formed?.head}:src/fix.ts`)
-                  : undefined;
-                expect(fix, named).toBe(FIXED[since]);
-              } else if (says === "its name") {
-                expect(commit, named).toBeUndefined();
-                // With nothing else in line no batch forms, and the panel's reading says why.
-                if (since !== "all left" || others?.length)
-                  expect(left, named).toContainEqual([
-                    "task-split",
-                    LEFT_OUT_WORDS.unknownWork(on),
-                  ]);
-                expect(
-                  home.snapshot()?.entries.find(({ taskId }) => taskId === "task-split")?.state,
-                  named,
-                ).not.toBe("fits");
-              } else {
-                expect(commit, named).toEqual(["src/split.ts"]);
-                for (const name of ["legend", "fix", "later", "gone"])
-                  expect(tree?.includes(`src/${name}.ts`), `${named}: ${name}`).toBe(
-                    others?.includes(`task-${name}`),
-                  );
-                if (since === "left" || since === "all left")
-                  expect(others, named).not.toContain("task-fix");
-              }
+        for (const says of SAYS)
+          for (const restarted of says === "its name" ? [false] : [false, true]) {
+            const named = `${since}, the record says ${says}${restarted ? ", after a restart" : ""}`;
+            const at = host();
+            let home = practiceAt(at, { line: [page(at, "legend", 100), page(at, "fix", 300)] });
+            const on = await build(at, home);
+            const split = page(at, "split", 900, on);
+            if (isMerged(since)) merges(at, home, on, since);
+            else if (since !== "stayed")
+              home.set({
+                line: without(home.record().line, "fix").filter(() => since !== "all left"),
+              });
+            if (says === "its name")
+              home.set({
+                shownVersions: home.record().shownVersions?.map((version) => ({
+                  ...version,
+                  members: [],
+                })),
+              });
+            if (restarted) home = practiceAt(at, home.record());
+            if (since === "moved") await home.joins(page(at, "fix", 800, undefined, "fix again"));
+            await home.joins(split);
+            // The merge card counts from the version the combine reads the change from.
+            if (isMerged(since))
+              expect(
+                changeCountFrom(home.record(), "task-split", split.head).bases,
+                named,
+              ).toContain(on);
+            const formed = await home.form();
+            const { commit, others, tree, left } = read(at, formed);
+            if (isMerged(since)) {
+              expect(commit, `${named}: ${JSON.stringify(left)}`).toEqual(["src/split.ts"]);
+              const fix = tree?.includes("src/fix.ts")
+                ? run(at.home, "show", `${formed?.head}:src/fix.ts`)
+                : undefined;
+              expect(fix, named).toBe(FIXED[since]);
+            } else if (says === "its name") {
+              expect(commit, named).toBeUndefined();
+              // With nothing else in line no batch forms, and the panel's reading says why.
+              if (since !== "all left" || others?.length)
+                expect(left, named).toContainEqual(["task-split", LEFT_OUT_WORDS.unknownWork(on)]);
+              expect(
+                home.snapshot()?.entries.find(({ taskId }) => taskId === "task-split")?.state,
+                named,
+              ).not.toBe("fits");
+            } else {
+              expect(commit, named).toEqual(["src/split.ts"]);
+              for (const name of ["legend", "fix", "later", "gone"])
+                expect(tree?.includes(`src/${name}.ts`), `${named}: ${name}`).toBe(
+                  others?.includes(`task-${name}`),
+                );
+              if (since === "left" || since === "all left")
+                expect(others, named).not.toContain("task-fix");
             }
+          }
       });
 });
 
@@ -292,7 +284,7 @@ describe("the version the clone shows", () => {
 });
 
 describe("a version the record only names, beside one that accounts for it", () => {
-  it("brings no work back with a newer version whose changes all stand", async () => {
+  it("brings no work back with a newer version whose changes all stand or merged", async () => {
     const at = host();
     const home = practiceAt(at, { line: [page(at, "legend", 100)] });
     await home.run();
@@ -310,6 +302,9 @@ describe("a version the record only names, beside one that accounts for it", () 
       );
     expect(await beyond([said, { head: under, members: [] }])).toBeUndefined();
     expect(await beyond([{ head: under, members: [] }])).toMatchObject({ head: under });
+    // The project's record of a batch that merged whole may only name its version.
+    const merged: BatchBranchVersion = { head: newer, members: [], landed: true };
+    expect(await beyond([merged, { head: under, members: [] }])).toBeUndefined();
   });
 
   it("still leaves a change out where it is the newer of the two", async () => {

@@ -787,7 +787,6 @@ export async function phoneSettingsState(core: Core, rules: Record<string, strin
   const shared = await core.dispatch("inf:settings:listings:get", [false]);
   const made = await core.dispatch("inf:settings:listings:mine", []);
   return {
-    ...(await phoneCopiesState(core)),
     rules: Object.fromEntries(
       Object.entries(rules).map(([name, id]) => [
         name,
@@ -819,6 +818,7 @@ export async function phoneSettingsState(core: Core, rules: Record<string, strin
       ),
     ),
     shared: {
+      ...(await phoneCopiesState(core)),
       added: Object.fromEntries(
         Object.values(PHONE_SHARED).map((id) => [id, shared.added?.includes(id) ?? false]),
       ),

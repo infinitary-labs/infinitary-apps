@@ -35,8 +35,9 @@ vi.setConfig({ testTimeout: 60_000 });
 // git read every object the host ever sent, for up to half an hour, so the
 // request behind it was given up after five minutes. The rule: a brought
 // branch is taken only when every commit, folder and file it adds is here or
-// was promised by the host, it is refused with nothing moved otherwise, and a
-// bundle a computer made is taken without reading the project's other history.
+// was promised by the host, it is refused with nothing moved otherwise, a later
+// branch built on what a refused one left here is refused too, and a bundle a
+// computer made is taken without reading the project's other history.
 
 /** What a brought commit leaves in the one file: the host's older text, the host's newest, or a text of its own. */
 const TEXTS = ["the host's older", "the host's newest", "its own"] as const;
@@ -48,6 +49,9 @@ const body = (text: string) =>
 const UNRELATED = 200;
 const TO = "refs/infinitary/received/here";
 const WORK = "refs/heads/work";
+/** A later branch, one commit on top of it. */
+const NEXT = "refs/heads/next";
+const TO_NEXT = "refs/infinitary/received/next";
 
 let root: string;
 let host: string;
@@ -211,6 +215,14 @@ describe("a branch brought from another computer into a folder that lacks the ho
     await each(cases, async ({ texts, known }, at) => {
       const { dir, here, away, have, tip } = await sides(`lacking-${at}`, texts, known);
       const objects = await ids(away, tip, "--not", have);
+      const next = await git(away, [
+        ...["-c", "user.name=B", "-c", "user.email=b@example.com"],
+        ...["commit-tree", `${tip}^{tree}`, "-p", tip, "-m", "built on it"],
+      ]);
+      await git(away, ["update-ref", NEXT, next]);
+      const later = join(dir, "later.bundle");
+      const { bundle: laterSent } = await bundleRef(away, NEXT, [tip], later);
+      if (!laterSent) throw new Error("expected a later bundle");
       for (const lost of objects) {
         const file = join(dir, `${lost}.bundle`);
         const pack = join(dir, lost);
@@ -228,13 +240,21 @@ describe("a branch brought from another computer into a folder that lacks the ho
         const copy = join(dir, `home-${lost}`);
         cpSync(here, copy, { recursive: true });
         const sent = { size: (await stat(file)).size, sha256: await sha256Of(file) };
-        const taken = await takeBundle(copy, file, sent, WORK, TO, tip).then(
-          () => true,
-          () => false,
-        );
+        const take = (...bundle: Parameters<typeof takeBundle>) =>
+          takeBundle(...bundle).then(
+            () => true,
+            () => false,
+          );
+        const taken = await take(copy, file, sent, WORK, TO, tip);
         const said = `${texts.join(", ")}, ${known} brought before, without ${objects.indexOf(lost)}`;
         if (taken !== promised.has(lost)) wrong.push(`${said}: ${taken ? "taken" : "refused"}`);
         if ((await commitOf(copy, TO)) !== (taken ? tip : null)) wrong.push(`${said}: moved`);
+        // The refused bundle's objects stay here, so the commit a later one leaves out is found,
+        // and what it lacks is in nothing that later bundle adds.
+        const built = await take(copy, later, laterSent, NEXT, TO_NEXT, next);
+        if (built !== promised.has(lost)) wrong.push(`${said}, built on: ${built}`);
+        if ((await commitOf(copy, TO_NEXT)) !== (built ? next : null))
+          wrong.push(`${said}, built on: moved`);
         dropped++;
       }
     });

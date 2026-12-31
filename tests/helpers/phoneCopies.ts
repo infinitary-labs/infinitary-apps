@@ -46,7 +46,9 @@ export const PHONE_COPY_INSIDE = "Only the file says this";
 const guide = (name: string, more = "") =>
   `Keep the ${name.toLowerCase()} up to date.\n${more && `${more}\n${PHONE_COPY_INSIDE}.\n`}`;
 
-function filesOf({ kind, id, name, version }: (typeof PHONE_COPIES)[keyof typeof PHONE_COPIES]) {
+type SharedItem = (typeof PHONE_COPIES)[keyof typeof PHONE_COPIES];
+
+function filesOf({ kind, id, name, version }: SharedItem): Record<string, string> {
   if (kind === "panel")
     return {
       "manifest.json": `${JSON.stringify({ title: name, placement: { x: "left", y: "bottom" } }, null, 2)}\n`,

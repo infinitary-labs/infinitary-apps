@@ -374,7 +374,8 @@ function classifierInput(
       : undefined;
   return {
     taskId,
-    title,
+    // A title an import filed is the tracker's own words: the classifier reads it as data.
+    title: servedTaskTitle({ id: taskId, title }, options.tasks.graph, "line"),
     goal: intent.goal,
     userWords: intent.userWords,
     // The branch the classifier picks within: the read-only declaration,
@@ -395,7 +396,7 @@ function classifierInput(
       ? {
           basis: {
             key: basis.key,
-            title: basis.title,
+            title: servedTaskTitle(basis, options.tasks.graph, "line"),
             outcomeHead: basis.outcomeSummary ?? basis.outcome ?? "",
           },
         }

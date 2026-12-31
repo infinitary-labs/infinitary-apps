@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "tracker-import-core",
+      "reason": "Internal groundwork: the read-only traversal, preview and filing plan for importing a tracker selection with its upstream blockers. Nothing a person can reach changes yet."
+    }
+  ]
+}

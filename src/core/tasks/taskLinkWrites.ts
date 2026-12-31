@@ -199,7 +199,7 @@ export class TaskLinkWrites {
   /**
    * A replaced-by link carries the live waits with the work (INF-1826): each
    * live task waiting on `fromId` now waits on `toId`, and each wait of
-   * `fromId`'s own on live work becomes `toId`'s, keeping its merge mark and
+   * `fromId`'s own on live work becomes `toId`'s, keeping its writer, merge mark and
    * when it began. A link between the two ends and the host's own delivery
    * machinery (a review) stay where they are, and so does a wait whose move
    * would close a cycle. Baseline waits on a delivery record are not links
@@ -213,7 +213,7 @@ export class TaskLinkWrites {
     if (from && TaskService.isDeliveryChild(from)) return;
     if (to && TaskService.isDeliveryChild(to)) return;
     const move = (link: TaskLink, next: { fromId: string; toId: string }) =>
-      this.moveWait(link, next, toId, actor, at);
+      this.moveWait(link, next, toId, actor, at, link.actor);
     for (const link of this.writer.links.listFrom(fromId, "blocks")) {
       const waiter = this.writer.store.get(link.toId);
       if (!moves(waiter) || TaskService.isClosed(waiter)) continue;
@@ -254,9 +254,18 @@ export class TaskLinkWrites {
     movedTo: string,
     actor: TaskEventActor,
     at: number,
+    writer: TaskEventActor = actor,
   ): boolean {
     try {
-      this.insertLink(next.fromId, next.toId, "blocks", actor, at, link.holdsMerge, link.createdAt);
+      this.insertLink(
+        next.fromId,
+        next.toId,
+        "blocks",
+        writer,
+        at,
+        link.holdsMerge,
+        link.createdAt,
+      );
     } catch (caught) {
       if (caught instanceof TaskGraphRefusal) return false;
       throw caught;

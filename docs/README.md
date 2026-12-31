@@ -101,6 +101,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `task-record.md`: the task as a record and the wire protocol over it.
 - `task-tags.md`: a project's tags, the tags a task carries and who set each.
 - `task-graph.md`: parents, links and the ready query.
+- `tracker-import.md`: importing a tracker selection with its upstream blockers, preview first.
 - `task-retention.md`: compaction, export and the session footprint.
 - `reset.md`: Reset Infinitary, which takes this computer's Infinitary back to how it was just installed.
 - `card-authoring.md`: the card body contract between agents and the card surface.

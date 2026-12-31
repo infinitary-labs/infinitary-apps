@@ -61,6 +61,7 @@ import { unstepped } from "../freeze/passSteps";
 import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ProjectFilter } from "./projectFilter";
+import { markImportedTitles } from "./readerData";
 import { replyLine, replyWords } from "./replyLine";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
@@ -880,7 +881,12 @@ export class FirstmateAgent {
    * was queued.
    */
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): number | null {
-    const id = this.options.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref);
+    const id = this.options.inbox.enqueueWake(
+      FIRSTMATE_RECIPIENT,
+      this.withMarkedTitles(wake),
+      origin,
+      ref,
+    );
     if (id === null) return null;
     void this.drainInbox();
     return id;
@@ -897,8 +903,14 @@ export class FirstmateAgent {
     return undefined;
   }
 
+  /** Every notice names tasks by title; an imported task's title is the tracker's words (readerData). */
+  private withMarkedTitles(wake: TypedWake): TypedWake {
+    const tasks = this.options.tasks;
+    return markImportedTitles(wake, tasks.graph, (key) => tasks.resolve(key)?.id);
+  }
+
   private notifyCaptainChoice(wake: TypedWake, ref?: string): void {
-    this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, wake, ref, "captain");
+    this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, this.withMarkedTitles(wake), ref, "captain");
     void this.drainInbox();
   }
 

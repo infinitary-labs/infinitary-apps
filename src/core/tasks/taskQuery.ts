@@ -436,7 +436,7 @@ export function builtOnRows(tasks: TaskService, id: string): TaskQueryBuiltOn[] 
     return {
       key: record.key || record.id,
       task_id: record.id,
-      title: record.title,
+      title: servedTaskTitle(record, tasks.graph, "answer"),
       status: statusText(record),
       ...(record.closedReason ? { closed_reason: record.closedReason } : {}),
       ...(record.outcomeSummary ? { outcome_summary: record.outcomeSummary } : {}),

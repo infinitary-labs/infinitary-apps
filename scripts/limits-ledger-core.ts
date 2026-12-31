@@ -3,6 +3,16 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A tracker import walks upstream links that a hosted tracker may extend without end
+  // (docs/tracker-import.md, "Reading").
+  "src/core/trackerImport/traverse.ts": {
+    DEFAULT_MAX_ISSUES: physical(
+      "a walk that reaches the limit marks each issue it left unread incomplete in the preview and holds the work behind it; the captain proceeds anyway, or narrows the selection and imports again",
+    ),
+    MAX_PAGES_PER_READ: physical(
+      "a list a tracker keeps paging past the limit ends as an incomplete branch the preview names; a tracker that repeats a cursor ends the same way",
+    ),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

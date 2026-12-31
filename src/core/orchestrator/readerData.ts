@@ -139,10 +139,50 @@ export function servedTaskTitle(
   return form === "answer" ? readerSavedAnswer(key, task.title) : readerSavedLine(key, task.title);
 }
 
-export type TitleGraph = { titleOrigins(id: string): readonly Origin[] };
+export type TitleGraph = {
+  titleOrigins(id: string): readonly Origin[];
+  /** An import filed the task: its title is the tracker's words. */
+  importedTitle?(id: string): boolean;
+};
+
+/**
+ * A copy of a wake's facts with every imported task's title served as the tracker's words, wherever
+ * the facts name that task: `{ id, title }`, `{ key, title }` or `{ task, title }` (a key, or an id where no key reads) in any depth. The two queues that
+ * carry a typed wake to a model (`FirstmateAgent.notifyOp`, `CrewSteer.steerInternal`) each call it
+ * once, as the facts are built, so no title is served twice; a title is never judged marked from its
+ * own text, which the tracker writes. Marks inside the words are broken by the fence.
+ */
+export function markImportedTitles<T>(
+  value: T,
+  graph: TitleGraph,
+  idOfKey: (key: string) => string | undefined,
+): T {
+  if (Array.isArray(value)) return value.map((v) => markImportedTitles(v, graph, idOfKey)) as T;
+  if (typeof value !== "object" || value === null) return value;
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return value;
+  const record = value as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [name, inner] of Object.entries(record))
+    out[name] = markImportedTitles(inner, graph, idOfKey);
+  const title = record.title;
+  if (typeof title === "string") {
+    const id =
+      typeof record.id === "string"
+        ? record.id
+        : typeof record.key === "string"
+          ? idOfKey(record.key)
+          : typeof record.task === "string"
+            ? (idOfKey(record.task) ?? record.task)
+            : undefined;
+    if (id && graph.importedTitle?.(id)) out.title = servedTaskTitle({ id, title }, graph, "line");
+  }
+  return out as T;
+}
 
 /** Whether an unsafe data reader wrote a task's title (`TaskGraph.titleOrigins`). */
 export function readerWroteTitle(taskId: string, graph: TitleGraph): boolean {
+  if (graph.importedTitle?.(taskId)) return true;
   return graph.titleOrigins(taskId).some((origin) => origin.shape?.unsafe_data_reader === true);
 }
 

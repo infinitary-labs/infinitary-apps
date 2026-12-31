@@ -1,5 +1,6 @@
 import { englishOf } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
+import { fencedSpans } from "@shared/outsideData";
 import { describe, expect, it, vi } from "vitest";
 import { BatchHostForge, commitId, standInGit } from "../../../tests/helpers/batchHost";
 import {
@@ -1702,6 +1703,33 @@ describe("an approval that ends while its change waits, wired to the task record
     expect(notices(at, EXPORT.id).firstmate).toMatchObject([
       { kind: "approval-left-line", lane: "firstmate", place: "left-out", head: EXPORT.head },
     ]);
+  });
+
+  // Intent: the captain's choice on #3375, "Mark imported titles in the remaining notices before
+  // shipping": the notice that crosses to a crewmate's lane, rendered as the crewmate reads it,
+  // names an imported change ahead by its title only inside the outside-data fence.
+  it("serves an imported change's title fenced in the rendered batch-clash-merged notice", async () => {
+    const at = home(clashAhead);
+    await rebuiltAfterClash(at);
+    at.tasks.replaceMarkers(PARSER.id, ["ti:imported", "tr:work"], "host");
+    await stop(removing(at), EXPORT.id);
+    await at.pass();
+    seedDelivery(at.tasks, LEGEND.id, {
+      mergeAuthorization: approvalOf(LEGEND, { status: "superseded", reason: "a new card" }),
+    });
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "success" }], "clean");
+    await at.pass();
+    await at.pass();
+    const wake = notices(at, EXPORT.id).crewmate.find(
+      (facts) => facts.kind === "batch-clash-merged",
+    );
+    const ahead = (wake as unknown as { ahead: { title: string } }).ahead;
+    expect(fencedSpans(ahead.title).map((span) => span.label)).toEqual(["reader-data"]);
+    expect(fencedSpans(ahead.title)[0]?.words.trim()).toBe(at.tasks.get(PARSER.id)?.title);
+    const rendered = renderWake({ facts: wake } as never);
+    expect(rendered).toContain(ahead.title);
+    expect(rendered.replace(ahead.title, "")).not.toContain(at.tasks.get(PARSER.id)?.title);
   });
 
   it("wakes a left-out change once, with no approval, when its standing rebuild's batch merges with the change ahead", async () => {

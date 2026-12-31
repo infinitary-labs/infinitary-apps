@@ -50,6 +50,7 @@ import type { CardAuthorLane } from "./namedTaskWakes";
 import { HANDOVER_UPDATE_REFUSED, handOverFiles, handOverMore } from "./pictureHandover";
 import { markNoticesRead } from "./priorityNotice";
 import { foldersBlock } from "./promptContext";
+import { markImportedTitles } from "./readerData";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
@@ -709,6 +710,11 @@ export class CrewSteer {
     onHeld?: (inboxId: number) => void,
     attachedFiles?: readonly MessageFile[],
   ): Promise<SteerDelivery> {
+    // A typed wake names tasks by title; an imported task's title is the tracker's words (readerData).
+    if (typeof body !== "string") {
+      const tasks = this.core.options.tasks;
+      body = markImportedTitles(body, tasks.graph, (key) => tasks.resolve(key)?.id);
+    }
     // Behind a hand-over still crossing, every steer is recorded now and read after it.
     const holds = held || this.handingOver(taskId);
     const { riding, more } = ridingAndMore(attachments ?? []);

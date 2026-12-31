@@ -101,6 +101,21 @@ export class TaskMarkerStore {
     return this.present;
   }
 
+  /** The ids of tasks carrying a marker that starts with `prefix`. */
+  withPrefix(prefix: string): string[] {
+    if (!this.exists()) return [];
+    return (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT DISTINCT task_id FROM task_markers WHERE marker >= ? AND marker < ?",
+      ).all(
+        prefix,
+        `${prefix.slice(0, -1)}${String.fromCharCode(prefix.charCodeAt(prefix.length - 1) + 1)}`,
+      ) as Pick<Row, "task_id">[]
+    ).map((row) => row.task_id);
+  }
+
   /** A task's own markers, in code point order. */
   of(taskId: string): string[] {
     if (!this.exists()) return [];

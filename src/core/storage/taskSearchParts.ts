@@ -2,6 +2,7 @@ import { cardActionSchema, cardAnswersSchema } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
 import { withoutFences } from "@shared/outsideData";
 import { READER_DATA_LABEL } from "../orchestrator/readerData";
+import { TRACKER_DATA_LABEL } from "../trackerImport/model";
 import {
   ACTION_OBSERVATIONS,
   closingAction,
@@ -72,8 +73,12 @@ export type TaskSearchPartWords = TaskSearchPartKey & {
 export const TASK_SEARCH_PART_MAX_CHARS = 50_000;
 
 function plain(text: string): { words: string; marked: boolean } {
-  const marked = text.includes(`[[${READER_DATA_LABEL} fence=`);
-  return { words: marked ? withoutFences(text, READER_DATA_LABEL) : text, marked };
+  const labels = [READER_DATA_LABEL, TRACKER_DATA_LABEL];
+  const marked = labels.some((label) => text.includes(`[[${label} fence=`));
+  return {
+    words: marked ? labels.reduce((words, label) => withoutFences(words, label), text) : text,
+    marked,
+  };
 }
 
 /** `plain`, then cut to the part's bound at the last space before it. */

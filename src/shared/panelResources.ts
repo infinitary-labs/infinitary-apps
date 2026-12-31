@@ -77,7 +77,6 @@ export function panelComputerRuns(view: ComputerResourcesView): PanelComputerRun
 
 function panelRunLine(load: ComputerLoadReading | undefined): PanelHeavyRunLine {
   if (!load) return { status: "unknown" };
-  // A stopped line still answers, so a fresh reading says it is stopped too.
   return {
     status: load.status,
     ...(load.scheduler ? { scheduler: load.scheduler } : {}),

@@ -176,8 +176,6 @@ declare module "@infinitary/contracts" {
         status: "fresh";
         /** The computer's System resource scheduler is off, so its line starts every run at once. */
         scheduler?: "off";
-        /** The line refuses every run because it could not save them, and since when on that computer's clock. */
-        stopped?: { cause: "disk-full" | "not-writable" | "unreadable" | "other"; since: number };
         runs: PanelHeavyRun[];
       }
     | {

@@ -123,22 +123,11 @@ describe("panelComputerRuns", () => {
         reading: { status: "unknown", reason: "out-of-reach" },
         load: {
           status: "unknown",
-          runs: [],
+          runs: [waiting],
           stopped: { cause: "disk-full", since: 1_798_700_000_000 },
         },
       },
       { computerId: "c3", label: "laptop", reading: { status: "unknown", reason: "missing" } },
-      // A line that cannot save its runs still answers, and says so.
-      {
-        computerId: "c4",
-        label: "rack",
-        reading: { status: "unknown", reason: "missing" },
-        load: {
-          status: "fresh",
-          runs: [waiting],
-          stopped: { cause: "not-writable", since: 1_798_700_000_000 },
-        },
-      },
     ],
   });
 
@@ -161,19 +150,10 @@ describe("panelComputerRuns", () => {
           line: {
             status: "unknown",
             stopped: { cause: "disk-full", since: 1_798_700_000_000 },
-            runs: [],
-          },
-        },
-        { computerId: "c3", label: "laptop", line: { status: "unknown" } },
-        {
-          computerId: "c4",
-          label: "rack",
-          line: {
-            status: "fresh",
-            stopped: { cause: "not-writable", since: 1_798_700_000_000 },
             runs: [waiting],
           },
         },
+        { computerId: "c3", label: "laptop", line: { status: "unknown" } },
       ],
     });
   });

@@ -131,7 +131,7 @@ describe("sealed vault", () => {
     }
     expect((await vault.recoveryEntries())?.map((entry) => entry.ref)).toEqual(refs);
 
-    writeFileSync(join(dir, "values", readdirSync(join(dir, "values"))[70]), "{}");
+    writeFileSync(join(dir, "values", readdirSync(join(dir, "values"))[70]!), "{}");
     const left = (await vault.list()).map((entry) => entry.ref);
     expect(left).toHaveLength(149);
     expect(left).toEqual(refs.filter((ref) => left.includes(ref)));

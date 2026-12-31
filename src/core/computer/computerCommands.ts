@@ -14,6 +14,8 @@ type ComputerConnection = {
   ) => Promise<ChannelReply<{ text?: string; data?: Record<string, unknown>; refused?: string }>>;
 };
 
+// i18n-exempt: served to a crewmate in English
+// i18n-exempt: served to a crewmate in English
 const NO_RULES: readonly string[] = [];
 const DESCRIPTION =
   "This task's computer driver: list an allowed app's controls with stable refs, click by ref, set a value by ref, and read a value back. Actions stay in the background."; // i18n-exempt: served to a crewmate in English
@@ -29,27 +31,29 @@ function usage(command: string, spec: string): string[] {
 export function computerCommands(): Record<string, AxiCommand<ComputerConnection>> {
   return {
     list: {
+// i18n-exempt: served to a crewmate in English
       usage: "list <app>",
-      description: "List an allowed app's controls with stable refs.",
+      description: "List an allowed app's controls with stable refs.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         const app = args.positional.join(" ").trim();
-        if (!app) invalid("list needs an app name", usage("list", "list <app>"));
+        if (!app) invalid("list needs an app name", usage("list", "list <app>")); // i18n-exempt: served to a crewmate in English
         const reply = await conn.call("list", "computer.list", { app });
         if (reply.kind === "answer" && reply.answer.refused)
           throw new AxiError(reply.answer.text ?? "Refused.", "REFUSED");
         const data = reply.kind === "answer" ? (reply.answer.data ?? {}) : {};
         return encode({
           ...data,
-          help: ["Click with `click @ref`, set a value with `set-value @ref <value>`", ...NO_RULES],
+          help: ["Click with `click @ref`, set a value with `set-value @ref <value>`", ...NO_RULES], // i18n-exempt: served to a crewmate in English
         });
       },
     },
     click: {
       usage: "click @ref",
-      description: "Click a control by its ref.",
+// i18n-exempt: served to a crewmate in English
+      description: "Click a control by its ref.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         if (args.positional.length !== 1)
-          invalid("click needs one ref", usage("click", "click @ref"));
+          invalid("click needs one ref", usage("click", "click @ref")); // i18n-exempt: served to a crewmate in English
         const ref = args.positional[0];
         const app = String(args.flags["--app"] ?? "");
         const reply = await conn.call("click", "computer.click", { ref, app });
@@ -60,13 +64,14 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
     },
     "set-value": {
       usage: "set-value @ref <value>",
-      description: "Set a control's value by its ref and read it back as verified.",
+// i18n-exempt: served to a crewmate in English
+      description: "Set a control's value by its ref and read it back as verified.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         if (args.positional.length < 2)
           invalid(
             "set-value needs a ref and a value",
             usage("set-value", "set-value @ref <value>"),
-          );
+          ); // i18n-exempt: served to a crewmate in English
         const ref = args.positional[0];
         const value = args.positional.slice(1).join(" ");
         const app = String(args.flags["--app"] ?? "");
@@ -89,7 +94,7 @@ export function computerAxi(
     description: DESCRIPTION,
     version,
     commands: computerCommands(),
-    bare: "an allowed app's controls with stable refs",
+    bare: "an allowed app's controls with stable refs", // i18n-exempt: served to a crewmate in English
     home: async (conn) => encode({ command: COMPUTER_COMMAND, purpose: DESCRIPTION }),
     connect,
   };

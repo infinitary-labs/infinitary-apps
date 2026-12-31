@@ -135,6 +135,9 @@ beforeAll(() => {
     ["gc.autoPackLimit", "1"],
     ["gc.autoDetach", "false"],
     ["maintenance.strategy", "gc"],
+    // A local merge's commit takes the project's own name, and a hosted runner has none.
+    ["user.name", "Test"],
+    ["user.email", "test@localhost"],
   ] as const)
     byHand(dir, ["config", name, value]);
 

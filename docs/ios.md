@@ -2461,10 +2461,8 @@ Its rows and words come from the same script as the pages above (`phoneCommunity
 A press that raises a card closes Settings on that card on Home, unless the person left the page first.
 A task named under a change closes Settings too,
 and its record opens once the sheet is away;
-a task the board no longer lists,
-closed more than a week ago,
-is read from the computer first (`PhoneTasks.swift`,
-`readRecord`).
+a task the board no longer lists, closed more than a week ago, is read from the computer first (`PhoneTasks.swift`, `unlistedRecord`).
+That read belongs to the tap: naming another task, opening a record or a card, and leaving Tasks each drop it.
 A press the computer refuses says why on its row, and on the item's page.
 
 A shared item opens on its own page over the side it was opened from, which Back names and returns to with its words and place kept (`PhoneCommunityItemPage.swift`, `phoneCommunityItem.ts`).

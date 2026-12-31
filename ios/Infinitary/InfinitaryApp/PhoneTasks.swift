@@ -239,13 +239,24 @@ struct PhoneTasks: View {
                   initial: true) { _, _ in
             guard takesPoints, !pushAsking, let point = messageContext.pointTask, let board = session.board else { return }
             guard let task = board.tasks.first(where: { $0.id == point.id }) else {
-                if board.closedLeftOut != nil { session.readClosedRows(); return }
-                messageContext.pointTask = nil
-                if point.record { readRecord(point.id) }
+                if board.closedLeftOut != nil { session.readClosedRows() } else if !point.record { messageContext.pointTask = nil }
                 return
             }
             messageContext.pointTask = nil
             if point.record { openRecord(task) } else { open(task) }
+        }
+        // The point stays until its read answers, so whatever drops or replaces it ends the read with it.
+        .task(id: unlistedRecord) {
+            guard let id = unlistedRecord else { return }
+            problem = nil
+            let read: Result<PhoneTask, any Error>
+            do { read = .success(try await session.readDetail(id)) } catch { read = .failure(error) }
+            guard !Task.isCancelled, unlistedRecord == id else { return }
+            messageContext.pointTask = nil
+            switch read {
+            case .success(let task): openRecord(task)
+            case .failure(let error): problem = error.localizedDescription
+            }
         }
         // The Mac's ask on the tile: its sentence, Cancel, which writes nothing, and the move's own button.
         .alert(asking?.sentence ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
@@ -490,18 +501,13 @@ struct PhoneTasks: View {
         }
     }
 
-    /// Opens the record of a task no board lists, such as one that closed more than a week ago.
-    private func readRecord(_ id: String) {
-        problem = nil
-        let before = selected?.id
-        Task {
-            do {
-                let task = try await session.readDetail(id)
-                // Another record opened, or another task was named, while this one was read.
-                guard selected?.id == before, messageContext.pointTask == nil else { return }
-                openRecord(task)
-            } catch { problem = error.localizedDescription }
-        }
+    /// The task whose record was asked for and no board lists, such as one that closed more than a week ago. Nil while the
+    /// list is off screen or the one-time notification ask is up, so no record opens then.
+    private var unlistedRecord: String? {
+        guard shown, takesPoints, !pushAsking, let point = messageContext.pointTask, point.record,
+              let board = session.board, board.closedLeftOut == nil,
+              !board.tasks.contains(where: { $0.id == point.id }) else { return nil }
+        return point.id
     }
 
     private func openRecord(_ task: PhoneTask) { messageContext.taskID = task.id; selected = task }

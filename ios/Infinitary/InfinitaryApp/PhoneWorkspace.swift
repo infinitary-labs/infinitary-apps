@@ -25,15 +25,15 @@ extension EnvironmentValues {
     var card: Card?
     var cardsVisible = true
     var crewBrowsing = false
-    var taskID: String?
+    var taskID: String? { didSet { if taskID != nil { pointTask = nil } } }
     /// INF-1517: a card a Tasks row brought back, shown on Home once the computer's stack holds it again.
-    var restoring: String?
+    var restoring: String? { didSet { if restoring != nil { pointTask = nil } } }
     /// INF-1524: a task key pressed on a card, for Tasks to open its record.
-    var openTask: String?
+    var openTask: String? { didSet { if openTask != nil { pointTask = nil } } }
     /// A task's browser over the whole app, which a card's press or strip opened.
     var browser: PhoneBrowserOpening?
     /// INF-2935: a closed card a task record's Cards row read again, for Home to show as a past card.
-    var pastCard: String?
+    var pastCard: String? { didSet { if pastCard != nil { pointTask = nil } } }
     /// The record a past card was opened from by its Builds on row, which hiding that card opens again.
     private var pastFrom: (card: String, task: String)?
     func showPast(_ id: String, from task: String? = nil) {
@@ -59,6 +59,7 @@ extension EnvironmentValues {
     private(set) var homeCleared = HomeCleared()
     func clearHome(forCard: Bool = false) {
         homeCleared = HomeCleared(times: homeCleared.times + 1, forCard: forCard)
+        pointTask = nil
         if forCard { openTask = nil; taskID = nil }
     }
 
@@ -92,10 +93,11 @@ extension EnvironmentValues {
     }
     /// INF-3830 piece 3: a task a panel pointed at from the captain's own tap, for Tasks to open as a row's tap opens
     /// it, or straight to its record.
+    /// It can wait on the computer, so a record or card opened meanwhile, and leaving Tasks, each drop it.
     struct PointTask: Equatable { let id: String; let record: Bool }
     var pointTask: PointTask?
     /// INF-3830 piece 3: a card Home brings forward, the computer's or one of a panel's own (`PhonePanelsModel`).
-    var showOnHome: String?
+    var showOnHome: String? { didSet { if showOnHome != nil { pointTask = nil } } }
     /// INF-1208's direction C: Tasks shows a record in the panel's place, so the sidebar's picker makes way for its back.
     var recordInPlace = false
     /// The captain's Maximize card: a side panel shares the window with Home, so the shown card offers its size control.
@@ -746,6 +748,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.
         .onChange(of: shown == .panels || (wideBar && !panelsFolded && !maximized && rail == .panels), initial: true) { _, visible in panels.visible = visible }
         .onChange(of: scenePhase == .active, initial: true) { _, active in panels.active = active }
+        .onChange(of: shown == .tasks || (wideBar && !panelsFolded && !maximized && rail == .tasks)) { _, visible in
+            if !visible { messageContext.pointTask = nil }
+        }
         .onChange(of: panels.available) { _, available in
             guard !available else { return }
             if selection == .panels { selection = .home }
@@ -815,7 +820,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             }
         }
         // INF-4794: a card push's tap opens its card on Home, as the pill's tap does.
-        .onChange(of: session.pushOpens) { _, _ in selection = .home }
+        .onChange(of: session.pushOpens) { _, _ in selection = .home; messageContext.pointTask = nil }
         .onChange(of: messageContext.pastCard) { _, id in
             guard let id else { return }
             messageContext.pastCard = nil
@@ -1049,7 +1054,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     /// change taken back says why on its place's own line instead (`ReadOnlySession.takenBack`), until the pill shows it upright.
     /// INF-1524, the captain's pick: on Home a new card is counted beside the pager instead, so only a reply's pill shows there.
     private func noticed(_ content: some View, home: Bool = false) -> some View {
-        content.modifier(PhoneNoticed(session: session, messageContext: messageContext, home: home) { selection = .home })
+        content.modifier(PhoneNoticed(session: session, messageContext: messageContext, home: home) { selection = .home; messageContext.pointTask = nil })
     }
 
     private var activity: some View {

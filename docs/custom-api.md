@@ -536,7 +536,11 @@ The one exception is the reply right after the turn's tool results: a model with
 If Pi trims a Chat Completions or Anthropic Messages reply allowance from at least 16 tokens to less than 16,
 the connection raises a context refusal without sending the request when there is earlier conversation to summarize.
 A first request, an allowance already below 16, and a picture request without measured usage do not get this refusal from the trim alone (`refusesForReplyRoom`, `src/core/pi/customApiReplyRoom.ts`).
-The server never saw that request, so the refusal says nothing about the server: when the server fails the summary that would make room, the turn ends as the server's failure and the conversation stays (`docs/inbox.md`, "The honest retry").
+The server never saw that request,
+so the refusal says nothing about the server:
+when the server fails the summary that would make room,
+the turn ends as the server's failure and the conversation stays (`docs/inbox.md`,
+"The honest retry").
 A reply cut off because the reply allowance was trimmed to fit the window is not kept: it becomes the same context refusal, so a retry that cannot recover shows the refusal instead of the cut text.
 A reply refused by one of these text and tool rules fails the turn by the rule's name (`CUSTOM_REPLY_RULES` in `src/shared/customReplyRules.ts`),
 which `turn_failed` carries as `replyRefused` beside words that say the rule or limit and quote nothing from the reply (`CustomReplyRefusedError`).
@@ -613,7 +617,9 @@ price steps written in the file are not read (`docs/firstmate-runaway-hardening.
 "Conversation length").
 The rolling Pi session uses a character estimate to check whether the prompt fits (`docs/inbox.md`, "The honest retry").
 When the latest reported count and the estimated incoming message leave less than 16 tokens above Pi's safety margin, a prompt that otherwise fits can also prompt a summary first.
-Usage reported before the latest summary or context edit does not count.
+Usage reported before the latest summary does not count.
+Usage from before a context edit counts only where Pi would still trim the request by it,
+since the connection would then refuse that request.
 The character estimate is not a provider tokenizer and can undercount text the server has not yet measured.
 If that estimate puts a first message past the available room, there are no earlier turns to summarize, so the turn fails as a context limit without sending a request.
 The connection reports the trimmed reply allowance as a context overflow Pi recognizes,

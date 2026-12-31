@@ -634,6 +634,7 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
   const time = timing(page);
   try {
     await threadsRead(page);
+    await expandDock(page, "now");
     for (const round of rounds) {
       const leg = `leg-${round}`;
       // The keyboard reaches the row before it presses it, which prepares its card.

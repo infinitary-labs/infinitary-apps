@@ -17,9 +17,11 @@ import { GitHubChecks } from "./checkReads";
 // that issue's reproduction's "What a fix must hold", written before the code):
 // 1. Once a draft is marked ready, by the app or where the project lives, its version does not
 //    read passed until each workflow ready starts has a run the draft did not have, and that run
-//    passed. A check skipped on the draft never stands for it. A restart changes nothing.
-// 2. The wait counts ten minutes from the ready request, for a workflow no check of which was
-//    skipped on the draft; a project where nothing starts on ready waits for nothing.
+//    passed, or rule 2 lets the workflow go. A restart changes nothing.
+// 2. The wait for a run ends ten minutes after the ready request, except where a run the draft had
+//    by then skipped a check: that check never stands for ready's. One a draft's run skipped does
+//    pass after the ten minutes where that run registered only after ready and ready's never came.
+//    A project where nothing starts on ready waits for nothing.
 //    One its own paths leave out, seen by the draft's other runs, is waited for only once the
 //    version has a run of it, since a draft's run can register after ready.
 // 3. On the draft, a workflow only ready starts holds nothing, and the checks still to come are

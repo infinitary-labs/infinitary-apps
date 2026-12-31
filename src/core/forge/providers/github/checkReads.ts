@@ -383,7 +383,9 @@ export class GitHubChecks {
       (start) =>
         !standsForReady(start, scoped, drafts, checks) &&
         // Past the wait nothing tells a workflow whose paths leave the version out from one still
-        // to come, but a check it skipped on the draft never passes in its place.
+        // to come, but a check skipped in a run the draft had at ready never passes in its place.
+        // A draft's run that registered only after ready has no such mark, so its skipped check
+        // passes once the wait ends without ready's run: an endless hold could block a merge for good.
         (mayStillRegister(at, Date.now()) || start.skipped),
     );
     return {

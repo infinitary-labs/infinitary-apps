@@ -87,6 +87,20 @@ export type DeliveryFacts =
     }
   | {
       /**
+       * A repair its crewmate declared ended after the home had stopped
+       * waiting for it (`RequestsToTheirEnd`): the crewmate's one steer.
+       */
+      kind: "repair-ended-late";
+      /** The heads as declared. */
+      from: string;
+      to: string;
+      /** What the call would have answered: recorded, or refused with the reason. */
+      answer?: string;
+      /** What stopped it when it gave no answer. */
+      stopped?: string;
+    }
+  | {
+      /**
        * The independent assessment of a repair its crewmate declared unknown
        * ended the task's kept merge approval (FI3-663): the crewmate's
        * one steer, to put up a new completion card.
@@ -1145,6 +1159,17 @@ function renderRepairAssessed(facts: Extract<WakeFacts, { kind: "repair-assessed
   return `${REPAIR_ASSESSED_OPENING} at ${facts.head} ${ASSESSED_FINDING[facts.verdict].replace("%s", approver)}, so ${next}. Drive the checks green on the change as it is now and put up a new merge card${facts.verdict === "changed-work" ? ` that says what changed from ${changed}` : ""}; do not declare the repair again.${facts.excerpt ? `\n\nThe assessment's report:\n${facts.excerpt}` : ""}`;
 }
 
+/** How a repair declaration ended once nobody waited for its answer, in the crewmate's words. */
+function renderRepairEndedLate(facts: Extract<WakeFacts, { kind: "repair-ended-late" }>): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  const declared = `The repair you declared from ${facts.from} to ${facts.to} has ended, after your ${appTool("check_change")} call stopped waiting`;
+  return facts.answer === undefined
+    ? // i18n-exempt: served to the crewmate, never shown to a person
+      `${declared}, without an answer: ${(facts.stopped ?? "it stopped").replace(/\.$/, "")}. Read your task with ${appTool("tasks")} to see whether the repair is recorded, and declare it again only if it is not. If it ends this way twice, report it as a blocker.`
+    : // i18n-exempt: served to the crewmate, never shown to a person
+      `${declared}. Its answer:\n\n${facts.answer}`;
+}
+
 /** A passing run's one steer on the branch work goes into, in the crewmate's words (INF-833 Fix 4). */
 function renderMainCheckPassed(facts: Extract<WakeFacts, { kind: "main-check-passed" }>): string {
   return `The own run of ${facts.check} on the branch work goes into passed at ${facts.sha.slice(0, 7)}. Bring your change up to date and read the checks again.`;
@@ -1712,6 +1737,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
       ? `Your change at ${facts.head} is approved and waits in line for this project's next batch of approved changes.${facts.behind ? ` Right now ${behindNotePlain(facts.behind)}, so the line holds your change until that task's change is back in line or that task closes.` : ""} The app merges it with that batch once the batch's checks pass, so this wait is not a stall and nothing is needed from you for it: do not put up another merge card or ask the captain to merge again. If the batch leaves your change out, sends it back, or fails its checks with your change alone in it, you are woken with what to do. Finish any other remaining work, then end your turn.`
       : `The project's host took your change at ${facts.head} into the merge queue of its branch. It merges it once the queue's checks pass, and the task closes then, so this wait is not a stall and nothing is needed from you for it: do not put up another merge card or ask the captain to merge again. If the host removes it from the queue without merging it, you are woken with what to do. Finish any other remaining work, then end your turn.`,
   "repair-assessed": (facts) => renderRepairAssessed(facts),
+  "repair-ended-late": (facts) => renderRepairEndedLate(facts),
 };
 
 /** Protected-use start and completion, metadata only; neither receipt grants further authority. */

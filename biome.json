@@ -929,6 +929,7 @@
         "!src/core/workspace/projectFilesHeads.integration.test.ts",
         "!src/core/workspace/projectFilesHeads.bounded.test.ts",
         "!src/core/workspace/tagReader.integration.test.ts",
+        "!src/core/workspace/bundles.bounded.test.ts",
         "!src/core/workspace/savedWorkRefs.bounded.test.ts",
         "!src/core/workspace/commitName.test.ts",
         "!src/core/workspace/commitNameSlowGit.integration.test.ts",

@@ -46,8 +46,10 @@ import {
 import { followCompletions } from "../session/followCompletions";
 import { withMissingFolder } from "../session/missingFolder";
 import {
+  type LateEnd,
   type LimitedRequest,
   RequestLimit,
+  RequestsToTheirEnd,
   throwIfGivenUp,
   untilLimit,
 } from "../session/requestLimit";
@@ -61,6 +63,7 @@ import {
   type TaskQueryReach,
   type TaskQueryResult,
 } from "../tasks/taskQuery";
+import { TaskService } from "../tasks/taskService";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
 import { withCopyReadings } from "../workspace/copyReadings";
@@ -69,7 +72,7 @@ import { declareRunCheck } from "./checkRepair";
 import { servedConversationRounds } from "./conversationWindowRead";
 import type { CrewCore } from "./crewCore";
 import { CrewmatePrograms } from "./crewmatePrograms";
-import type { TaskRuntime } from "./crewRuntime";
+import { SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { hearServedFacts } from "./crewServedFacts";
 import type { CrewmateSpec } from "./crewSession";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
@@ -183,6 +186,7 @@ export class CrewToolHooks {
   private readonly programs: CrewmatePrograms;
   /** The home's limit on each request a crewmate's own tool asks (INF-7527 part B). */
   readonly requests: RequestLimit;
+  private readonly repairs = new RequestsToTheirEnd<string>();
 
   constructor(private readonly core: CrewCore) {
     this.programs = new CrewmatePrograms(core);
@@ -250,6 +254,27 @@ export class CrewToolHooks {
       },
       "agent",
     );
+  }
+
+  /** Tells the crewmate how the repair it declared ended, once no call of its waits for that. */
+  private repairEndedLate(
+    taskId: string,
+    { fromHead, toHead }: NonNullable<CheckChangeInput["conflictRepair"]>,
+    end: LateEnd<string>,
+  ): void {
+    const record = this.core.options.tasks.get(taskId);
+    if (!record || TaskService.isClosed(record)) return;
+    const ended =
+      "value" in end
+        ? { answer: end.value }
+        : { stopped: end.error instanceof Error ? end.error.message : String(end.error) };
+    void this.core.steer
+      .steerInternal(
+        taskId,
+        { facts: { kind: "repair-ended-late", from: fromHead, to: toHead, ...ended } },
+        SUPERVISOR_STEER,
+      )
+      .catch((caught: unknown) => console.warn("[crew] repair's end not delivered:", caught));
   }
 
   /** The task's folders on the computer that runs work it runs on; undefined when it runs here. */
@@ -975,14 +1000,22 @@ export class CrewToolHooks {
                   },
                 }
               : {}),
-            onCheckChange: async (input?: CheckChangeInput) => {
-              const read = await checkChange(task.id, input);
-              // A declaration that ended the approval in front with a hold
-              // ends the task's other approvals now, not at the next run
-              // (INF-2746); one that ended it without a hold lets the next go.
-              if (input?.captainGuidance || input?.conflictRepair)
-                this.core.settling.approvals.promoteQueued(task.id);
-              return read;
+            onCheckChange: (input?: CheckChangeInput) => {
+              const check = async () => {
+                const read = await checkChange(task.id, input);
+                // A declaration that ended the approval in front with a hold
+                // ends the task's other approvals now, not at the next run
+                // (INF-2746); one that ended it without a hold lets the next go.
+                if (input?.captainGuidance || input?.conflictRepair)
+                  this.core.settling.approvals.promoteQueued(task.id);
+                return read;
+              };
+              const repair = input?.conflictRepair;
+              return repair
+                ? this.repairs.run(`${task.id} ${JSON.stringify(input)}`, check, (end) =>
+                    this.repairEndedLate(task.id, repair, end),
+                  )
+                : check();
             },
           }
         : {}),

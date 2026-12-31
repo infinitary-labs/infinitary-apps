@@ -30,13 +30,7 @@ import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import {
-  asAView,
-  askedFromAView,
-  askingView,
-  askingViewActor,
-  askingViewLists,
-} from "./askedFromAView";
+import { asAView, askedFromAView, askingViewLists } from "./askedFromAView";
 import { seatTool } from "./axi/appToolWords";
 import { batchesViewOf } from "./batches/viewSources";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
@@ -79,6 +73,7 @@ import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { starHandlers } from "./dispatcher/starHandlers";
+import { taskAttachmentHandlers } from "./dispatcher/taskAttachmentHandlers";
 import type { CoreEventSink } from "./events";
 import { blockedProjectError, SignInRequiredError, signInRefusal } from "./forge";
 import {
@@ -1140,9 +1135,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:crew:counts": () => services.supervisor.facts.crewCounts(),
 
-    "inf:tasks:attachments": () => services.taskAttachments.feed(),
-    "inf:tasks:attachment-check": (id) => services.taskAttachments.check(id),
-    "inf:tasks:attachment-piece": (id, offset) => services.taskAttachments.piece(id, offset),
+    ...taskAttachmentHandlers(services),
     "inf:tasks:board": (read) => services.taskProtocol.boardRead(read),
 
     "inf:tasks:detail": async (taskId, read) =>

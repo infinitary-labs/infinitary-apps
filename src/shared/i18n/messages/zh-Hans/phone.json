@@ -329,7 +329,7 @@
   "phonePanelWebCannotAsk": "在这部手机上，面板不能请求这个。",
   "phonePanelWebCannotDo": "在这部手机上，面板无法执行此操作。",
   "phonePanelWebTooLarge": "这个面板太大了。",
-  "phonePromptCamera": "Infinitary 会扫描你在电脑上“设备”中打开的二维码，让这台手机加入它，也会拍摄你添加到回复中的照片。你在卡片上按下“允许”后，这张卡片在打开期间会使用摄像头。",
+  "phonePromptCamera": "Infinitary 会扫描你在电脑上“设备”中打开的二维码，让这台手机加入它，也会拍摄你添加到消息或回复中的照片。你在卡片上按下“允许”后，这张卡片在打开期间会使用摄像头。",
   "phonePromptFaceId": "每次使用你允许从这台设备使用的机密之前，Infinitary 都会请求面容 ID。",
   "phonePromptLocalNetwork": "Infinitary 会在你的网络上找到你的电脑并读取它的卡片和动态；当你通过地址加入时，还会在这里列出接受 SSH 登录的电脑。",
   "phonePromptMicrophone": "与你的大副通话期间，Infinitary 会把你说的话发送到你的电脑，再发送到你选择的实时语音模型。你在卡片上按下“允许”后，这张卡片在打开期间会使用麦克风。",

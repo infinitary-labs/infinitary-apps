@@ -299,7 +299,7 @@ struct PhonePhotoObservation {
             XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue)).firstMatch
         focusForPhoneTyping(box, in: app)
     }
-    XCTAssertTrue(waitForPhonePress(photos)); tapOnPhone(photos)
+    openPhonePhotoLibrary(from: photos, app: app)
     choosePhoneLibraryPhoto(app: app)
     // INF-662 piece 2: with other simulators beside this one, Photos has taken just over 10 seconds
     // to hand the picked photo's bytes over; the chip appears once they have loaded.
@@ -365,13 +365,7 @@ extension PhoneJourney {
 /// INF-5608 piece 2: a library photo added to a card's field, through its photo menu's Choose photos; its chip appears
 /// once Photos handed the bytes over, as the message box's does.
 @MainActor func addPhoneCardPhoto(app: XCUIApplication) {
-    let menu = app.buttons["reply-photos"]
-    XCTAssertTrue(waitForPhonePress(menu), app.debugDescription); tapOnPhone(menu)
-    guard let item = [app.buttons["choose-photos"], app.menuItems["choose-photos"]].first(where: { $0.waitForPresence(timeout: 5) }) else {
-        XCTFail("The card's photo menu offers no Choose photos\n\(app.debugDescription)")
-        return
-    }
-    tapOnPhone(item)
+    openPhonePhotoLibrary(from: app.buttons["reply-photos"], app: app)
     choosePhoneLibraryPhoto(app: app)
     XCTAssertTrue(app.buttons["reply-photo-chip"].waitForPresence(timeout: 30), app.debugDescription)
 }
@@ -383,6 +377,16 @@ extension PhoneJourney {
     XCTAssertTrue(waitForPhonePress(photos), app.debugDescription); tapOnPhone(photos)
     choosePhoneLibraryPhoto(app: app)
     XCTAssertTrue(app.buttons["steer-photo-chip"].waitForPresence(timeout: 30), app.debugDescription)
+}
+
+/// Opens the library from the photo menu the message box and a card's field share, through its Choose photos.
+@MainActor func openPhonePhotoLibrary(from menu: XCUIElement, app: XCUIApplication) {
+    XCTAssertTrue(waitForPhonePress(menu), app.debugDescription); tapOnPhone(menu)
+    guard let item = [app.buttons["choose-photos"], app.menuItems["choose-photos"]].first(where: { $0.waitForPresence(timeout: 5) }) else {
+        XCTFail("The photo menu offers no Choose photos\n\(app.debugDescription)")
+        return
+    }
+    tapOnPhone(item)
 }
 
 /// Chooses the library's first photo in the open picker and adds it.

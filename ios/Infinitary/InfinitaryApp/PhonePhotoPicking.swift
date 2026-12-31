@@ -81,7 +81,7 @@ private struct PhonePhotoLibrary: UIViewControllerRepresentable {
     }
 }
 
-/// Pictures pasted into a box, weighed as picked photos are.
+/// Pictures pasted into a box or taken with the camera, weighed as picked photos are.
 @MainActor func addPastedPhotos(_ pictures: [Data], to photos: Binding<[PhonePhoto]>, sets: Bool,
                                 failed: String) async -> String? {
     await addPhotos(pictures.map { bytes in { bytes } }, to: photos, sets: sets, failed: failed)

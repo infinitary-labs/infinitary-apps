@@ -152,7 +152,7 @@ Elle revient aussi quand la fenêtre s’élargit suffisamment.
 ## Parler à votre second {#talk-to-your-first-mate}
 
 La zone de message se trouve au bas de **Accueil**.
-Tapez, ou utilisez la dictée de votre clavier, et joignez des photos de votre photothèque.
+Tapez, ou utilisez la dictée de votre clavier, et joignez des photos : le bouton des photos propose **Choisir des photos** et, si votre appareil a une caméra, **Prendre une photo**.
 Un message prend des photos jusqu’à 25 Mo au total ; depuis un ordinateur doté d’une version plus ancienne d’Infinitary, il en prend quatre.
 Dans la fiche d’une tâche, la zone au pied de son onglet **Équipier** prend aussi des photos, et les envoie même sans rien taper.
 Touchez une photo en attente d’envoi pour la voir en plein écran et y parcourir les autres.

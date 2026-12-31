@@ -153,7 +153,7 @@ Ela também volta quando a janela fica larga o suficiente.
 ## Falar com seu imediato {#talk-to-your-first-mate}
 
 A caixa de mensagem fica no pé de **Início**.
-Digite, ou use o ditado do próprio teclado, e anexe fotos da sua biblioteca.
+Digite, ou use o ditado do próprio teclado, e anexe fotos: o botão de fotos oferece **Escolher fotos** e, se o seu aparelho tiver câmera, **Tirar foto**.
 Uma mensagem leva fotos de até 25 MB no total; de um computador com uma versão mais antiga do Infinitary, leva quatro.
 No registro de uma tarefa, a caixa no pé da aba **Tripulante** também leva fotos e as envia mesmo sem nada digitado.
 Toque em uma foto que espera o envio para vê-la em tela cheia e passar pelas outras ali.

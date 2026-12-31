@@ -329,7 +329,7 @@
   "phonePanelWebCannotAsk": "Bảng không thể hỏi điều đó trên điện thoại này.",
   "phonePanelWebCannotDo": "Bảng không thể thực hiện việc đó trên điện thoại này.",
   "phonePanelWebTooLarge": "Bảng này quá lớn.",
-  "phonePromptCamera": "Infinitary quét mã bạn mở trong mục Thiết bị trên máy tính để điện thoại này tham gia, và chụp ảnh bạn thêm vào phản hồi. Sau khi bạn nhấn Cho phép trên một thẻ, thẻ đó dùng camera khi đang mở.",
+  "phonePromptCamera": "Infinitary quét mã bạn mở trong mục Thiết bị trên máy tính để điện thoại này tham gia, và chụp ảnh bạn thêm vào tin nhắn hoặc phản hồi. Sau khi bạn nhấn Cho phép trên một thẻ, thẻ đó dùng camera khi đang mở.",
   "phonePromptFaceId": "Infinitary yêu cầu Face ID trước mỗi lần bạn cho phép dùng bí mật từ thiết bị này.",
   "phonePromptLocalNetwork": "Infinitary tìm máy tính của bạn để đọc các thẻ và Hoạt động trên mạng, đồng thời liệt kê các máy tính chấp nhận đăng nhập qua SSH khi bạn tham gia bằng địa chỉ.",
   "phonePromptMicrophone": "Trong cuộc gọi với thuyền phó, Infinitary gửi những gì bạn nói đến máy tính của bạn, rồi đến mô hình giọng nói trực tiếp bạn đã chọn. Sau khi bạn nhấn Cho phép trên một thẻ, thẻ đó dùng micro khi đang mở.",

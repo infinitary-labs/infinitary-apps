@@ -1805,7 +1805,8 @@ and lights the button it waits on the person's yes for (`PhoneVoiceMoves.swift`,
 `PhoneCardFoot.swift`;
 `docs/live-voice.md`,
 "From a phone").
-Photos uses the system library picker, converts selected images to orientation-correct JPEG thumbnails up to 2,048 pixels, and bounds each attachment and turn by the published limits.
+The message box's and a card's field's photo button opens a menu: Choose photos and, on a device with a camera, Take photo, whose picture joins the box as a chosen one does.
+Choose photos uses the system library picker, converts selected images to orientation-correct JPEG thumbnails up to 2,048 pixels, and bounds each attachment and turn by the published limits.
 Each box opens the system picker itself (`photoLibrary`) and reads a chosen photo with `loadObject(ofClass:)` into a class of its own (`pickedPhotoBytes`), never through SwiftUI's PhotosPicker or the item provider's data and file loads: Photos' item provider watches those loads' progress and can remove its observer before adding it, which ends the app (INF-13217).
 A computer whose welcome lists `message-picture-sets` takes a whole set per message, so the message box, a card's field and a task's steer box let the picker hand over any number and keep each photo that still fits 25 MB together (`PhoneLimits.messagePictures`), saying so in the Mac's words when one does not; a computer without it takes four, as before (`PhonePictureBudget` in the kit, `addPickedPhotos`; `docs/composer.md`, "Paste and limits").
 A picture copied in another app, such as a screenshot, pastes into the message box, a card's field or a task's steer box through the field's own Paste or Command-V, and joins its photos as the picker's do (`pastesPhotos`, `addPastedPhotos`).

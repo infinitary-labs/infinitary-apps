@@ -9,6 +9,7 @@ struct MessageComposer: View {
     @State private var photos: [Photo] = []
     @State private var selection: [NSItemProvider] = []
     @State private var libraryOpen = false
+    @State private var cameraOpen = false
     @State private var look = PhonePhotoLook()
     @State private var loading = false
     @State private var problem: String?
@@ -145,7 +146,12 @@ struct MessageComposer: View {
                 (compact ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))) {
                 HStack(alignment: .bottom, spacing: 0) {
                     if !besideRest {
-                        Button { libraryOpen = true } label: {
+                        Menu {
+                            Button { libraryOpen = true } label: { Label(PhoneMessages.phoneCardsChoosePhotos(), systemImage: "photo.on.rectangle") }.accessibilityIdentifier("choose-photos")
+                            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                                Button { cameraOpen = true } label: { Label(PhoneMessages.phoneCardsTakePhoto(), systemImage: "camera") }
+                            }
+                        } label: {
                             // The glyph is about 22 points wide, centered in its 44: 5 + 11 puts it 16 in. The inset stays
                             // inside the button, so its frame starts where the box does, on the reading column.
                             Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(width: 44, height: 48)
@@ -167,7 +173,7 @@ struct MessageComposer: View {
                         .accessibilityIdentifier("message-box")
                         .simultaneousGesture(TapGesture().onEnded { messageContext.replyTucked = false })
                         // A copied picture goes in as the Photos button's do, and not while only words can go.
-                        .pastesPhotos(when: !session.messagesWhileReading) { pictures in Task { await pastePhotos(pictures) } }
+                        .pastesPhotos(when: !session.messagesWhileReading) { pictures in Task { await addPhotoData(pictures) } }
                         .tabReachesPhotos(photos, $look) { focused = false }
                         .interruptsFirstmate(session)
                     if let interruptible { PhoneInterruptButton(session: session, stopping: interruptible.isStopping) }
@@ -231,6 +237,11 @@ struct MessageComposer: View {
                 selection = $0
             }
             .task(id: selection) { await loadPhotos() }
+            .fullScreenCover(isPresented: $cameraOpen) {
+                PhoneCamera { image in
+                    Task { await addPhotoData([image.jpegData(compressionQuality: 0.95) ?? Data()]) }
+                }.ignoresSafeArea()
+            }
             .waitingPhotoViewer($photos, $look, session: session) { focused = true }
             .onChange(of: focused) { _, focused in
                 messageContext.composerFocused = focused
@@ -645,7 +656,7 @@ struct MessageComposer: View {
                                              failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
     }
 
-    private func pastePhotos(_ pictures: [Data]) async {
+    private func addPhotoData(_ pictures: [Data]) async {
         problem = nil
         if let words = await addPastedPhotos(pictures, to: $photos, sets: session.homeTakesPictureSets,
                                              failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }

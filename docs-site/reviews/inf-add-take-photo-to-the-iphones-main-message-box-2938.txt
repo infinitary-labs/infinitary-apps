@@ -1,0 +1,11 @@
+reviewed ar/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed de/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed es/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed fr/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed ja/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed ko/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed pt-br/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed ru/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed vi/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed zh-hans/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e
+reviewed zh-hant/iphone-and-ipad.md #talk-to-your-first-mate read=784e2c3e54491cc9 lines=14c4e89f,74b4249e

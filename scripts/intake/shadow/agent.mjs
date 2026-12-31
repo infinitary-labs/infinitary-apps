@@ -46,7 +46,7 @@ export const ROLES = {
     sections: ["Which bugs the crew takes", "The send task", "What is odd"],
   },
   reviewer: {
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: ["Read", "Glob", "Grep"],
     answer: "review",
     // A change of 2,100 lines is read whole beside the files of main it touches.
@@ -58,16 +58,16 @@ export const ROLES = {
   ...Object.fromEntries(
     ["states", "callers", "rules"].map((role) => [
       role,
-      { model: "claude-opus-5-5", tools: ["Read", "Glob", "Grep"], answer: "look", timeoutMs: 40 * 60_000, effort: "high", prompts: ["look", role], sections: [] },
+      { model: "claude-opus-5-6", tools: ["Read", "Glob", "Grep"], answer: "look", timeoutMs: 40 * 60_000, effort: "high", prompts: ["look", role], sections: ["What earns a yes and what goes back"] },
     ]),
   ),
   confirmer: {
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: ["Read", "Glob", "Grep"],
     answer: "second",
     effort: "high",
     timeoutMs: 40 * 60_000,
-    sections: ["Which pull requests reach the review", "What is odd"],
+    sections: ["Which pull requests reach the review", "What earns a yes and what goes back", "What is odd"],
   },
   // Its run is streamed, the one form in which Claude Code says how much of the plan is left.
   closer: {

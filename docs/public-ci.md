@@ -480,6 +480,10 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   "Reviewed on GitHub").
   While that is so it starts by hand alone, never on a pull request event, and every job checks out `main` alone: a list with no model writes the change as text from git.
   A job with no key lays the change over `main` as data and runs `main`'s own checks there, loading none of it as code (`scripts/intake/review/load-guard.mjs`).
+  Another job with no key runs what the reviewer asks to try on `main`'s own code,
+  as an account with no network, no rights and none of this machine's folders (`scripts/intake/review/try-fence.sh`).
+  That machine gets the tries alone, never the change,
+  and a script on the reviewer's machine refuses a try that holds a line the change adds.
   Five readers run Claude Code with file reads inside that checkout,
   or a trial's folder of `main` as it was,
   and no shell,

@@ -6,10 +6,18 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { asItStood, openAt, owedThen, readVersions } from "../scripts/intake/review/trial";
+import type { Objects } from "../scripts/intake/basics";
+import { MOST_RELATED, relatedText, relatedTo } from "../scripts/intake/review/related";
+import {
+  asItStood,
+  openAt,
+  othersAt,
+  owedThen,
+  readVersions,
+} from "../scripts/intake/review/trial";
 import type { GitHubReader } from "../scripts/intake/shadow/github.mjs";
 import { HEAD } from "./helpers/outsideReview";
-import { AUTHOR, MAINTAINER } from "./helpers/turnWorld";
+import { AUTHOR, CREWMATE_LINE, MAINTAINER } from "./helpers/turnWorld";
 
 const MOMENT = Date.parse("2026-12-20T15:00:00Z");
 /** GitHub's time `minutes` after the moment, before it when negative. */
@@ -237,10 +245,181 @@ describe("a trial over past versions", () => {
       const happened = acts.filter((_, index) => chosen & (1 << index));
       for (const [, act] of happened) act(now.state);
       const got = await seen(now);
-      // The other pull requests' titles are GitHub's newest, the one word a trial cannot date cheaply.
-      got.open = got.open.map((each) => ({ ...each, title: untouched.open[0]!.title }));
+      // The other pull requests' titles are GitHub's newest, the one word a trial cannot date cheaply,
+      // and `othersAt` takes each one's version then from its version now, as the next test shows.
+      const { title, head } = untouched.open[0]!;
+      got.open = got.open.map((each) => ({ ...each, title, head }));
       if (JSON.stringify(got) !== JSON.stringify(untouched))
         expect(got, happened.map(([name]) => name).join(", ")).toEqual(untouched);
+    }
+  }, 60_000);
+
+  // Another pull request for the same issue, whose words, answers and code a reader may open.
+  it("shows another pull request as it stood, whatever happened to it since, in every combination", async () => {
+    const [THEN, MIDDLE, SINCE] = ["d", "e", "f"].map((letter) => letter.repeat(40)) as [
+      string,
+      string,
+      string,
+    ];
+    const DATES = { [THEN]: -50, [MIDDLE]: 2, [SINCE]: 12 };
+    /** Git's answers for a branch of three commits, two of them pushed since. */
+    const objects = {
+      read: async (command: string, ...args: string[]) => {
+        if (command === "rev-list" && args[0] === "-1") {
+          const [, before] = /^--before=(.*)$/.exec(args[1]!) ?? [];
+          const upTo = [THEN, MIDDLE, SINCE].slice(0, [THEN, MIDDLE, SINCE].indexOf(args[2]!) + 1);
+          return (
+            upTo.filter((sha) => MOMENT + DATES[sha]! * 60_000 <= Date.parse(before!)).at(-1) ?? ""
+          );
+        }
+        if (command === "rev-list") return "3";
+        if (command === "merge-base") return "a".repeat(40);
+        if (args.includes("diff"))
+          return `@@ -1 +1 @@\n-export const WAIT = 60;\n+export const WAIT = ${args.find((arg) => arg in DATES)};\n`;
+        return "";
+      },
+      changes: async (_: string, head: string) => [
+        { path: "src/core/reader.ts", mode: "100644", oid: `1${head.slice(1)}`, status: "M" },
+      ],
+      files: async () => [{ path: "src/core/reader.ts", mode: "100644", oid: "2".repeat(40) }],
+      fetch: async () => undefined,
+      blobs: async (oids: string[]) => new Map(oids.map((oid) => [oid, Buffer.from("text\n")])),
+    } as unknown as Objects;
+    /** GitHub's event on an issue that a pull request names. */
+    const naming = (number: number, minutes: number) => {
+      const repository = { full_name: "infinitary-labs/infinitary-apps" };
+      const source = { issue: { number, pull_request: {}, repository } };
+      return { event: "cross-referenced", created_at: at(minutes), source } as Event;
+    };
+    /** One closed before the moment, which shares no code: the first to go when newer ones crowd in. */
+    const closed = { state: "closed", created_at: at(-80), closed_at: at(-70) };
+    const start = () => {
+      const { state } = world();
+      const other = {
+        pull: {
+          number: 60,
+          node_id: "P60",
+          user: AUTHOR,
+          title: "fix: end an idle reader",
+          body: "Closes #40 too",
+          state: "open",
+          merged_at: null as string | null,
+          created_at: at(-60),
+          closed_at: null as string | null,
+          head: { sha: THEN },
+        },
+        comments: [
+          state.comment(
+            601,
+            -30,
+            MAINTAINER,
+            `${CREWMATE_LINE}\n\nThe order of lines stays as it is.`,
+          ),
+        ],
+        events: [] as Event[],
+        /** What names issue 40. */
+        named: [naming(60, -60), naming(55, -80)],
+        listed: [60],
+      };
+      return { state, other };
+    };
+    type Other = ReturnType<typeof start>;
+    const SINCE_THEN: Record<string, (now: Other) => void> = {
+      "a push": ({ other }) => {
+        other.pull.head.sha = MIDDLE;
+      },
+      "a later push": ({ other }) => {
+        other.pull.head.sha = SINCE;
+      },
+      "the crew's answer": ({ state, other }) =>
+        void other.comments.push(
+          state.comment(602, 3, MAINTAINER, `${CREWMATE_LINE}\n\nMerged, thank you.`),
+        ),
+      "an answer's edit": ({ state, other }) =>
+        edit(state, other.comments[0]!, `${CREWMATE_LINE}\n\nTake the new order.`),
+      "its description's edit": ({ state, other }) => edit(state, other.pull, "Replaced by #50"),
+      "a new title": ({ other }) => {
+        other.events.push({
+          event: "renamed",
+          created_at: at(6),
+          rename: { from: other.pull.title, to: "fix: done in #50" },
+        });
+        other.pull.title = "fix: done in #50";
+      },
+      "its merge": ({ other }) => {
+        Object.assign(other.pull, { state: "closed", merged_at: at(20), closed_at: at(20) });
+        other.events.push({ event: "closed", created_at: at(20) });
+      },
+      // As many as a reading gets, so that one alone would push the older one out.
+      "new pull requests for the same issue": ({ other }) => {
+        for (let number = 70; number < 70 + MOST_RELATED; number++) {
+          other.listed.push(number);
+          other.named.push(naming(number, 4));
+        }
+      },
+    };
+    const files = async ({ state, other }: Other) => {
+      const paths: Record<string, unknown> = {
+        "/{repo}/pulls/60": other.pull,
+        "/{repo}/issues/60/comments?per_page=100": other.comments,
+        "/{repo}/issues/60/timeline?per_page=100": other.events,
+        "/{repo}/issues/40/timeline?per_page=100": other.named,
+        [`/{repo}/collaborators/${MAINTAINER.login}/permission`]: { permission: "admin" },
+      };
+      const since = { state: "open", created_at: at(4), closed_at: null, head: { sha: SINCE } };
+      for (const number of [55, ...other.listed.filter((each) => each !== 60)]) {
+        const dates = number === 55 ? { ...closed, head: { sha: THEN } } : since;
+        const text = { number, node_id: `P${number}`, title: `fix: ${number}`, body: "" };
+        paths[`/{repo}/pulls/${number}`] = { ...other.pull, merged_at: null, ...text, ...dates };
+        paths[`/{repo}/issues/${number}/comments?per_page=100`] = [];
+        paths[`/{repo}/issues/${number}/timeline?per_page=100`] =
+          number === 55 ? [{ event: "closed", created_at: closed.closed_at }] : [];
+      }
+      const read = async (path: string) => {
+        if (paths[path]) return structuredClone(paths[path]) as never;
+        throw Object.assign(new Error(path), { status: 404 });
+      };
+      const gh = { calls: 0, read, readAll: read } as GitHubReader;
+      const edits = async (id: string) => state.edits[id] ?? [];
+      const open = openAt(
+        other.listed.map((number) =>
+          number === 60 ? other.pull : { ...other.pull, number, created_at: at(4) },
+        ),
+        MOMENT,
+      );
+      const related = await relatedTo({
+        gh: asItStood(gh, edits, version),
+        objects,
+        main: "a".repeat(40),
+        project: "infinitary-labs/infinitary-apps",
+        number: 50,
+        // A reply can hold a number that no pull request had yet.
+        named: [70],
+        issues: [40],
+        paths: ["src/core/reader.ts"],
+        others: othersAt({ gh, edits, objects, open, at: MOMENT }),
+        crewmateLine: CREWMATE_LINE,
+      });
+      return related.map((each) => relatedText(each, "f00d")).join("\n");
+    };
+    const untouched = await files(start());
+    for (const held of [
+      "Pull request #60, open.",
+      "Pull request #55, closed.",
+      "it names #40 too",
+      "it changes 1 of the same code files",
+      "fix: end an idle reader",
+      "Closes #40 too",
+      "The order of lines stays as it is.",
+      `+1| export const WAIT = ${THEN};`,
+    ])
+      expect(untouched).toContain(held);
+    const acts = Object.entries(SINCE_THEN);
+    for (let chosen = 1; chosen < 2 ** acts.length; chosen++) {
+      const now = start();
+      const happened = acts.filter((_, index) => chosen & (1 << index));
+      for (const [, act] of happened) act(now);
+      expect(await files(now), happened.map(([name]) => name).join(", ")).toBe(untouched);
     }
   }, 60_000);
 

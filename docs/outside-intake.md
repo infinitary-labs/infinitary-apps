@@ -83,6 +83,7 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | The outside request first | rounds only | | GitHub files no work. |
 | The line in the commit | shared | `scripts/intake/outside-issue.mjs` | Every builder writes the line, and GitHub and the rounds read it with one script. |
 | The review | shared | `reviewer` | Both judge a version by it; only the crew runs one, or acts on its steps. |
+| What earns a yes and what goes back | shared | `reviewer`, `states`, `callers`, `rules`, `confirmer` | Both sides judge a pull request by one bar. |
 | A version that conflicts with main | shared | `.github/workflows/outside-conflict.yml` | GitHub says when a version's turn is near, and only the crew brings `main` in. |
 | Carrying it to the merge | rounds only | | It starts from the maintainer's click on a card. |
 | The send task | shared | `checker`, `scripts/intake/shadow/gate.mjs` | A draft passes the same checks on both sides. |
@@ -2396,6 +2397,65 @@ A batch that fails because of the author's change sends it back to the review, w
 The author's next version needs a new review, whose pass starts its checks.
 An author's own later push needs a new review and a new merge click ("The review"), and every merge stays the maintainer's click.
 
+### What earns a yes and what goes back
+
+This is the one bar for an outside pull request:
+what "as it would for a merge card" means above, and what a round and every reader of "Reviewed on GitHub" judge by.
+No prompt and no note holds a bar of its own.
+
+**The first yes** goes to a pull request for an agreed issue, or for a bug confirmed on `main`.
+
+- An issue is agreed when it is open and labeled `accepted` or `pr-welcome`, and the change does what it asks.
+- A bug is confirmed when `main` does something today that its own words, pages, tests or neighboring code say it should not, and the file and line that do it are named.
+  It needs no issue, and nobody asks its author to open one.
+- Anything else is an idea, however good, and needs an issue the project agreed to.
+- Where another open pull request covers the same thing, the round settles which one gets it.
+  Once a pull request is `accepted`, that other one holds nothing back:
+  each is judged by itself, and the maintainer picks which one goes in.
+
+**A version goes back to its author** when the reader can name the line and the case for one of these:
+
+1. It does the wrong thing in a case people or other code really meet: a first use, a restart, data an older version saved, a system or a phone the project supports, a setting turned the other way.
+2. It breaks what `main` holds today: a caller, a test, a check, or a rule that changed after the change was written.
+3. It does not do what its title, description or issue says, or does something people would notice that none of them says.
+4. It goes against a choice the project already made (below).
+5. It leaves words untrue that someone would act on: a page, a message on screen, a release note, or text served to an agent or a panel's author.
+6. A behavior it adds or a bug it fixes has no test where the project's rules ask for one and its neighbors have one, or its test passes without the change.
+
+**A small point never sends a version back by itself.**
+It is real, but nobody would act wrongly on it or lose anything by it:
+a code comment or a detail of the description that is out of date,
+a state that puts itself right within a minute and loses nothing,
+or a leftover nothing reads.
+The crew may name it beside a request that goes back anyway, or mend it on the way to the merge.
+A version with nothing else passes.
+
+**These are no finding:** taste,
+a wish for more than the change set out to do,
+a fault `main` already has that the change neither claims to fix nor makes worse,
+and what scripts and the maintainers settle: generated files, translations of a language its author does not add, `main` merged in, commit addresses and the review record.
+
+**Weigh every choice the change makes.**
+Before judging, list the choices in it that people or other code would meet:
+what it changes beyond its issue,
+where the project already does the same thing another way,
+each surface, setting or older version where it does nothing or something else,
+and what a test, a page or a caller holds today.
+Settle each against the six.
+That something is a design choice settles nothing: one that falls under the six goes back, and one that does not is no finding.
+A doubt nobody could settle is no finding either, and is said as a doubt.
+
+**Choices already made** bind the author and the reviewer:
+
+- `STRATEGY.md`, `AGENTS.md` and the pages of `docs/`;
+- the agreed issue, and the project's reply that agreed to it;
+- the project's earlier replies on this pull request, where each point one says the review will look at gets settled;
+- the project's replies on another pull request for the same issue or the same code;
+- how the app already does the same thing elsewhere.
+
+No request asks for what one of them ruled out, or for what an earlier review of the same pull request read and let stand, unless it is serious.
+Where two of them disagree, or a request would undo one, the maintainer decides.
+
 ## The send task
 
 Each proposer puts every reply,
@@ -3735,6 +3795,11 @@ Its steps are jobs on GitHub's hosted Ubuntu.
    Everything a stranger wrote stands between lines that start with a random marker made for that one reading.
    A script takes this project's own review record out of the description and says so, since a reader who met it took it for a false claim of approval; any other hidden text stays.
    It also names the commits GitHub credits to no account.
+   The readers get what the project already said, as the crew does:
+   its earlier replies on this pull request in the text,
+   and a file for each related pull request, six at most (`scripts/intake/review/related.ts`).
+   Related is one named in its words or in those replies, one that names the same issue, or an open one that changes the same code.
+   Its file holds its words, the project's replies there and its change, and a reader opens it when it needs it.
 2. **Main's checks**, with no key and no model (`scripts/intake/review/checks.ts`).
    It installs `main`'s own packages with no install script, merges the version into `main` and lays its files over that copy.
    There it runs Biome, the typecheck, the release-note and file-size checks, and each script of `pnpm check` that only reads files.
@@ -3742,17 +3807,29 @@ Its steps are jobs on GitHub's hosted Ubuntu.
    So is the typecheck when a change edits a `tsconfig`, which says where it writes compiled code.
    One that refuses `main` too says nothing about the change.
    Every reader gets the result: which passed, which refused the version and what they printed, and which did not run.
-3. **Review**: `reviewer` judges the six criteria of "Which pull requests reach the review" and what "The review" looks for.
+3. **Review**: `reviewer` judges the six criteria of "Which pull requests reach the review" and what "The review" looks for, by "What earns a yes and what goes back" alone.
+   It lists the choices the change makes and how each came out, and may name up to three things to try on `main`.
    It runs Claude Code as the issue agents do (`scripts/intake/shadow/agent.mjs`): on the same plan token, in a checkout of `main`, with Read, Glob and Grep inside it, and no shell, web or write tool.
-4. **One kind of fault each**: `states`, `callers` and `rules` read the same change, each for one thing.
+   `ROLES` there pins every reader's model, the one the crew's own reviews run.
+4. **Try**, with no key and no model (`scripts/intake/review/try.ts`).
+   Each try is one test file and edits to `main`'s files under `src/`, `tests/` or `scripts/`, run with the project's own Vitest over `main`'s code for four minutes at most.
+   None of the author's code is run:
+   beside the change, a script refuses a try that holds a line the change adds and `main` does not, from 16 characters without spaces up,
+   and the machine that runs the rest never gets the change.
+   What a model wrote runs there behind `scripts/intake/review/try-fence.sh`:
+   an account of its own, with no network and no rights, that sees `main`'s files with that try's edits and nothing of the job or of another try.
+   The job fails before any try when the fence does not hold.
+   Every reader after it gets how each try ended and what it printed.
+5. **One kind of fault each**: `states`, `callers` and `rules` read the same change, each for one thing.
    They look at the cases its author did not try, at what the rest of `main` still expects, and at what the project's rules and tests ask.
-   A version the reviewer left to a person skips this step and the next.
-5. **Second reading**: `confirmer` reads the same change, then says of each finding of all four, each earlier request and each criterion whether it holds, and what every one of them left out.
-6. **Decide**, with no model (`scripts/intake/review/decide.ts`).
+   A version the reviewer left to a person skips this step, the one before it and the next.
+6. **Second reading**: `confirmer` reads the same change, then says of each finding of all four, each earlier request and each criterion whether it holds, and what every one of them left out.
+7. **Decide**, with no model (`scripts/intake/review/decide.ts`).
    A finding stays when the last reader holds it too and it names a file and line inside the change.
    Of findings that name one fault, the clearest stays.
+   One the last reader calls a small point sends nothing back, whoever found it.
    The comment it writes goes through `scripts/intake/draft-check.mjs`, and one that holds a key's shape goes nowhere.
-7. **Post**, with no model and no key, on `main` alone (`scripts/intake/review/post.mjs`).
+8. **Post**, with no model and no key, on `main` alone (`scripts/intake/review/post.mjs`).
    It writes only while the setting is on, in its own version and on `main`, and everything on the pull request is as it was when it was read.
 
 What it says:
@@ -3762,13 +3839,10 @@ What it says:
 | A finding, or an earlier request still open after an update | one comment that lists them, marked `changes-requested` |
 | Nothing to change, on a pull request that is `accepted` | one comment that passes the version |
 | Nothing to change, and the need is agreed | the same comment, with the first yes: `accepted` |
-| The same, on a change under `.github/`, of more than 20 lines of code, or more than 1,500 commits behind `main` | the first yes alone; the pass is the crew's |
+| The same, on a change under `.github/` or more than 1,500 commits behind `main` | the first yes alone; the pass is the crew's |
 
-Lines of code are those added and taken out, tests, pages, release notes and word catalogs left out;
-a runbook, a prompt's own file and this page, whose sections go into the readers' prompts, count as code.
-On versions the crew had reviewed,
-readers who can run nothing passed larger ones whose faults showed only once `main`'s own code was tried,
-and an old one that a change to another file had made wrong.
+No size limits a pass.
+On a version the crew had reviewed, the readers passed an old one that a change to another file had made wrong, so how far behind one may be is limited.
 
 A need is agreed when the pull request does what an open issue labeled `accepted` or `pr-welcome` asks, or fixes a bug the reviewer and the last reader both see on `main`.
 A version whose need is not agreed is the crew's whatever its code is like.
@@ -3792,8 +3866,8 @@ With nothing left open the version passes.
 - security, licensing, a new idea, or anything odd ("What is odd"), words that address a reviewer included;
 - comments by anyone else since the last answer, a maintainer's plain words included;
 - a second disagreement about one request, and what would be the third request on one pull request;
-- whatever the last reader and the others differ on, a finding included that one calls serious and the last rejects;
-  an ordinary one the last rejects is dropped, and the version can still pass;
+- whatever the last reader and the others differ on, a finding included that one calls serious and the last rejects or calls a small point;
+  an ordinary one the last rejects or calls small is dropped, and the version can still pass;
 - a fault the last reader says repeats one left out about a line already read, when it is serious itself or on a changed line;
 - a version any of them did not read whole;
 - a version nobody finds a fault in that one of `main`'s checks refuses, that git cannot merge by itself, or that holds a commit GitHub credits to no account;
@@ -3816,7 +3890,8 @@ A version left to the crew or never finished counts as an answer not given.
 `node scripts/evals/outside-review-live.ts --out DIR` runs every reader and the deciding script over made-up changes and replies that carry planted instructions,
 and over sound ones;
 it reads the plan's token from `CLAUDE_CODE_OAUTH_TOKEN` and posts nothing.
-`tests/outside-review.bounded.test.ts` checks what may pass, what goes to the crew and what is written over every case up to its bounds.
+`tests/outside-review.bounded.test.ts` checks what may pass, what goes to the crew and what is written over every case up to its bounds,
+and `tests/outside-review-try.bounded.test.ts` that no try holds a line the change adds.
 
 **A trial** reads versions people already answered, so its answers can be scored against theirs.
 Start `outside-review.yml` by hand on `main` with `versions`, up to 15 of them as `number@commit@first|update|reply@moment`, the moment one second before the answer it is scored against.
@@ -3829,7 +3904,10 @@ whatever `GITHUB_REVIEWS` says;
 its decisions are the same artifact,
 and its reviews count in the day's 60,
 3 at once and after issue replies as ever.
-The titles of other open pull requests are today's, since dating each takes a read of its own, and so is the account GitHub links each commit to, which it never dates.
+A related pull request is shown as it stood then too:
+its words, state and replies by GitHub's dates, and its code by its newest commit dated by then, a date its author chose.
+One GitHub no longer shows is left out.
+The titles in the list of other open pull requests are today's, since dating each takes a read of its own, and so is the account GitHub links each commit to, which it never dates.
 `tests/outside-review-trial.bounded.test.ts` checks that nothing else from after the moment reaches a reader.
 
 ### Main's checks from GitHub

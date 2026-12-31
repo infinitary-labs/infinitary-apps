@@ -2,8 +2,9 @@
  * Past versions of outside pull requests as they stood at a moment, for a trial of GitHub's review
  * against answers people already gave (docs/outside-intake.md, "Reviewed on GitHub", "A trial"). What
  * was said, labeled, closed or merged after the moment would show the reader the answer, so
- * every read here leaves it out or refuses the version. Two things are today's: the titles of the other
- * open pull requests (`openAt`), and the account GitHub links each commit to. It decides nothing and writes nothing.
+ * every read here leaves it out or refuses the version. Two things are today's: the titles in the list of the
+ * other open pull requests (`openAt`), and the account GitHub links each commit to. Another pull request's
+ * code is its newest commit dated by then, and its author chose that date. It decides nothing and writes nothing.
  */
 
 import { ACCEPTED } from "../../intake-labels.mjs";
@@ -11,6 +12,7 @@ import type { Objects } from "../basics.ts";
 import { apiHeaders, type GitHubReader } from "../shadow/github.mjs";
 import type { TurnItem } from "../turn-facts.mjs";
 import type { Kind, Owed } from "./queue.ts";
+import { fetchVersions, type OpenPull, type Others } from "./related.ts";
 
 /** The most past versions one run reads: about an hour and a half at three at once. */
 export const TRIAL_AT_ONCE = 15;
@@ -31,7 +33,8 @@ export function readVersions(text: string): Version[] {
     });
 }
 
-type Event = { event: string; created_at?: string; label?: { name: string }; rename?: { from: string }; dismissed_review?: { review_id: number; state: string } };
+type Named = { number: number; pull_request?: object; repository?: { full_name: string } };
+type Event = { event: string; created_at?: string; label?: { name: string }; rename?: { from: string }; dismissed_review?: { review_id: number; state: string }; source?: { issue?: Named } };
 type Dated = { id: number; node_id: string; body?: string | null; created_at?: string; updated_at?: string };
 type Review = Omit<Dated, "created_at" | "updated_at"> & { submitted_at?: string | null; state?: string };
 type Line = Dated & { pull_request_review_id?: number | null };
@@ -102,8 +105,10 @@ export function asItStood(gh: GitHubReader, edits: Edits, { number, head, at }: 
       if (/^\/\{repo\}\/collaborators\/[^/]+\/permission$/.test(path) || /^\/\{repo\}\/commits\/[0-9a-f]{40}$/.test(path)) return gh.read(path);
       if (path === `/{repo}/pulls/${number}`) {
         const pull = await gh.read(path);
+        if (Date.parse(pull.created_at) > at) throw missing(path);
+        const then = stoodAt(await events(String(number)), pull, at);
         // Named one by one: GitHub's other fields say what the pull request is now.
-        return { number, user: pull.user, title: stoodAt(await events(String(number)), pull, at).title, body: (await wordsAt(edits, pull, at)).body, head: { sha: head } };
+        return { number, user: pull.user, title: then.title, body: (await wordsAt(edits, pull, at)).body, head: { sha: head }, state: then.open ? "open" : "closed", merged_at: isThen(pull.merged_at) ? pull.merged_at : null };
       }
       const [, item] = /^\/\{repo\}\/issues\/(\d+)$/.exec(path) ?? [];
       if (!item) throw new Error(`A trial does not read ${path}`);
@@ -114,6 +119,14 @@ export function asItStood(gh: GitHubReader, edits: Edits, { number, head, at }: 
     },
     async readAll(path) {
       if (path === paths.reviews) return reviewsThen();
+      const [, item] = /^\/\{repo\}\/issues\/(\d+)\/timeline\?per_page=100$/.exec(path) ?? [];
+      // Which pull requests named an issue by then, and nothing of what they say today.
+      if (item)
+        return (await events(item)).flatMap(({ event, created_at, source }) =>
+          event === "cross-referenced" && isThen(created_at) && source?.issue
+            ? [{ event, created_at, source: { issue: { number: source.issue.number, ...(source.issue.pull_request ? { pull_request: {} } : {}), repository: { full_name: source.issue.repository?.full_name } } } }]
+            : [],
+        );
       if (path !== paths.comments && path !== paths.lines) throw new Error(`A trial does not read ${path}`);
       // A line comment keeps the time it was drafted, and nobody else sees it until its review is submitted.
       const unseen = new Set(path === paths.lines ? ((await gh.readAll(paths.reviews)) as Review[]).filter((each) => !isThen(each.submitted_at)).map((each) => each.id) : []);
@@ -136,9 +149,31 @@ export async function mainAt(objects: Objects, at: number): Promise<string> {
   return found;
 }
 
-/** The other pull requests open at `at`, from every pull request's own dates. */
-export const openAt = (pulls: readonly { number: number; title: string; created_at: string; closed_at: string | null }[], at: number) =>
-  pulls.filter((each) => Date.parse(each.created_at) <= at && (each.closed_at === null || Date.parse(each.closed_at) > at)).map(({ number, title }) => ({ number, title }));
+/** The other pull requests open at `at`, from every pull request's own dates, each with its version of today. */
+export const openAt = (pulls: readonly { number: number; title: string; created_at: string; closed_at: string | null; head: { sha: string } }[], at: number): OpenPull[] =>
+  pulls.filter((each) => Date.parse(each.created_at) <= at && (each.closed_at === null || Date.parse(each.closed_at) > at)).map(({ number, title, head }) => ({ number, title, head: head.sha }));
+
+/** The other pull requests as they stood at `at`: their words by GitHub's dates, their code by git's. */
+export function othersAt({ gh, edits, objects, open, at }: { gh: GitHubReader; edits: Edits; objects: Objects; open: readonly OpenPull[]; at: number }): Others {
+  const version = async (head: string) => {
+    try {
+      return (await objects.read("rev-list", "-1", `--before=${new Date(at).toISOString()}`, head)).trim() || null;
+    } catch {
+      return null;
+    }
+  };
+  return {
+    open,
+    version,
+    async pull(number) {
+      const path = `/{repo}/pulls/${number}`;
+      const { head } = await gh.read(path);
+      await fetchVersions(objects, [head.sha]);
+      const then = asItStood(gh, edits, { number, head: (await version(head.sha)) ?? "", kind: "first", at });
+      return { pull: await then.read(path), gh: then };
+    },
+  };
+}
 
 /** What the list would have said of the version, with nothing a posting step could take for the pull request's state now. */
 export async function owedThen(gh: GitHubReader, { number, head, kind, at }: Version): Promise<{ item: TurnItem; owed: Owed }> {

@@ -1,12 +1,12 @@
 /**
  * The steps of GitHub's review around its readers, with no model (docs/outside-intake.md,
  * "Reviewed on GitHub"): `input` makes one reader's message from the change's text, what main's
- * checks said and the answers before it, and `decide` turns every answer into decisions and keeps
+ * checks said, what its code did when tried and the answers before it, and `decide` turns every answer into decisions and keeps
  * what was read.
  *
  *   node scripts/intake/review/gate.ts input --role reviewer|states|callers|rules|confirmer --index <n> --material <folder> --answers <folder> --out <file>
  *   node scripts/intake/review/gate.ts decide --list <file> --material <folder> --answers <folder> --out <folder>
- *     `answers` holds what the jobs before kept: checks-<n>.json, review-<n>.json, look-<role>-<n>.json, second-<n>.json and usage-<role>-<n>.json.
+ *     `answers` holds what the jobs before kept: checks-<n>.json, review-<n>.json, tried-<n>.json, look-<role>-<n>.json, second-<n>.json and usage-<role>-<n>.json.
  */
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,8 +15,9 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import type { Checked } from "./checks.ts";
 import { allFindings, type Decision, decide, readReviewAnswer } from "./decide.ts";
-import { checksText, type Facts, secondText } from "./material.ts";
+import { checksText, type Facts, secondText, triedText } from "./material.ts";
 import { keepRead, type Read } from "./queue.ts";
+import type { Tried } from "./try.ts";
 
 /** The readers that each look for one kind of fault, by their roles in scripts/intake/shadow/agent.mjs. */
 export const LOOKS = ["states", "callers", "rules"] as const;
@@ -41,9 +42,10 @@ export function inputFor(role: string, { index, material, answers }: { index: nu
   if (role === "reviewer") return text;
   const review = json(join(answers, `review-${index}.json`));
   if (!needsMore(review)) return null;
-  if (role !== "confirmer") return text;
+  const seen = `${text}\n\n${triedText(json(join(answers, `tried-${index}.json`)) as Tried[] | null)}`;
+  if (role !== "confirmer") return seen;
   const findings = allFindings(review, looksOf(answers, index));
-  return findings && secondText(text, { ...(review as { review: object }).review, findings: findings.map((finding, at) => ({ index: at, ...finding })) });
+  return findings && secondText(seen, { ...(review as { review: object }).review, findings: findings.map((finding, at) => ({ index: at, ...finding })) });
 }
 
 /** Whether the plan's limit stopped any reader, so the version was not tried. */

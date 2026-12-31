@@ -149,6 +149,10 @@ it("gives a trial's readers main and the change as they were, though main holds 
   git(filed, "init", "-qb", "main");
   git(filed, "remote", "add", "origin", repo);
   const before = commit(filed, 60);
+  // Another author's version of the same file, which the crew answers only after the moment.
+  git(filed, "switch", "-qc", "other");
+  const otherHead = commit(filed, 30);
+  git(filed, "switch", "-q", "main");
   git(pushed, "switch", "-qc", "change");
   const head = commit(pushed, 15);
   git(answered, "switch", "-q", "main");
@@ -173,13 +177,28 @@ it("gives a trial's readers main and the change as they were, though main holds 
     closed_at: answered,
     head: { sha: head },
   };
+  const other = {
+    ...pull,
+    number: 51,
+    node_id: "P51",
+    title: "fix: wait half as long",
+    created_at: filed,
+    closed_at: null,
+    state: "open",
+    head: { sha: otherHead },
+  };
   const world: Record<string, unknown> = {
+    "/{repo}/pulls/51": other,
+    "/{repo}/issues/51/comments?per_page=100": [
+      comment(3, AUTHOR, filed, "This one halves the wait."),
+      comment(4, MAINTAINER, answered, "Closed for the other one."),
+    ],
     [`/{repo}/commits/${head}`]: {
       author: AUTHOR,
       commit: { author: { email: "octo@octo-contributor.dev" } },
     },
     "/{repo}/pulls/50": pull,
-    "/{repo}/pulls?state=all&per_page=100": [pull],
+    "/{repo}/pulls?state=all&per_page=100": [pull, other],
     "/{repo}/issues/50/comments?per_page=100": [
       comment(1, AUTHOR, pushed, "Ready for a look."),
       comment(2, MAINTAINER, answered, "Merged, thank you."),
@@ -219,12 +238,21 @@ it("gives a trial's readers main and the change as they were, though main holds 
     false,
   );
 
+  // The other pull request as it stood then, for the readers to open.
+  expect(readdirSync(join(temp, "material/1/related"))).toEqual(["51.txt"]);
+  const related = readFileSync(join(temp, "material/1/related/51.txt"), "utf8");
+  expect(related).toContain("+1| export const WAIT = 30;");
+  expect(related).not.toContain("Closed for the other one.");
+
   // Each reader job as GitHub starts it for that pick: its matrix, its environment and its own steps,
   // with the agent's command answered by a stand-in that says which folder it was given.
-  const reader = (id: string, versions: string, pick: object) => {
+  const reader = (id: string, versions: string, pick: object, material: string) => {
     const runner = scratchDir("outside-review-trial-runner-");
     writeFileSync(join(runner, "node"), '#!/bin/sh\nprintf "%s\\n" "$@" > "$RUNNER_TEMP/given"\n');
     chmodSync(join(runner, "node"), 0o755);
+    // The list job's files as an artifact brings them, which keeps no empty folder.
+    if (existsSync(join(material, "1/related")))
+      cpSync(material, join(runner, "list/material"), { recursive: true });
     const job = jobs[id];
     const contexts = {
       matrix: { pick },
@@ -268,16 +296,17 @@ it("gives a trial's readers main and the change as they were, though main holds 
     const [pick] = workflowValue(String(jobs[id]?.strategy?.matrix.pick), {
       needs: { list: { outputs: { picks: printed } } },
     }) as [{ index: number; number: number }];
-    const started = reader(id, named, pick);
+    const started = reader(id, named, pick, join(temp, "material"));
     expect(started.refused, id).toBeUndefined();
     const then = started.opens ?? "";
-    expect(readdirSync(then), id).toEqual(["reader.ts"]);
+    expect(readdirSync(then).toSorted(), id).toEqual([".outside-review", "reader.ts"]);
+    expect(readdirSync(join(then, ".outside-review/related")), id).toEqual(["51.txt"]);
     expect(readFileSync(join(then, "reader.ts"), "utf8"), id).toBe("export const WAIT = 60;\n");
     // A pick that lost its commit must not fall back to today's main, which holds the answer.
     const lost = { index: pick.index, number: pick.number };
-    expect(reader(id, named, lost).refused, id).toContain("names no commit of main");
-    // Any other run's reader opens the checkout.
-    expect(reader(id, "", lost).opens, id).toBe(repo);
+    expect(reader(id, named, lost, "").refused, id).toContain("names no commit of main");
+    // Any other run's reader opens the checkout, here for a version with no related pull request.
+    expect(reader(id, "", lost, "").opens, id).toBe(repo);
   }
 });
 

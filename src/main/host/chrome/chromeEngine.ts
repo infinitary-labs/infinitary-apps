@@ -21,6 +21,7 @@ import { AskGrants, type ComputerClipboard, cookieUrl, type OwnClipboard } from 
 import { CdpPipe } from "./cdpPipe";
 import { chromeArguments, windowless } from "./chromeArguments";
 import { type ChromeDock, createChromeDock } from "./chromeDock";
+import type { WatchFront } from "./chromeFront";
 import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
 import { ComputerCalls } from "./computerCalls";
@@ -302,6 +303,12 @@ export type ChromeEngineOptions = {
    * only while its app is hidden. A Dock click shows the app again.
    */
   hideApp?: (pid: number) => Promise<void>;
+  /**
+   * On a Mac, watch the app in front, which a page that opens would take the
+   * person's typing from (docs/task-browser.md, "The person's own browser on
+   * a Mac").
+   */
+  watchFront?: WatchFront;
 };
 
 /**
@@ -590,6 +597,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         log: options.log,
         ownBrowser: options.ownBrowser,
         hideApp: options.hideApp,
+        watchFront: options.watchFront,
       }),
     };
     if (windowless(options.platform)) {

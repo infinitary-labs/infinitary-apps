@@ -11,6 +11,8 @@ export const MAC_UNIT_FILES = [
   "src/main/host/darwinFreshAuthentication.test.ts",
   // Native NSPasteboard writes for Copy value, on uniquely named pasteboards only.
   "src/main/host/darwinSecretClipboard.test.ts",
+  // AppKit's own answer for the app in front, and asks for this process, which is no app.
+  "src/main/host/darwinFront.integration.test.ts",
   "src/main/host/darwinKeychain.scratch.test.ts",
   "src/main/host/darwinSecretCustody.scratch.test.ts",
   "src/main/host/claudeKeychainAccess.integration.test.ts",

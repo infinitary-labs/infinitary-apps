@@ -1976,6 +1976,7 @@ It uses its installed browser identity and does not suppress its automation indi
 - A page another page opened shares its opener's context, so the opener's sign-ins reach it.
   Chrome holds it at its start until the core lets it in; a page the core refuses runs with every request it makes held, and closes.
   Chrome opens such a page as a tab in its opener's window, or in a window of its own when the site asks for a size, and shows that window while it opens; the host minimizes the window again.
+  On a Mac the front goes back to the app the person is in ("The person's own browser on a Mac").
   The host sends every command that prepares a page without waiting for its answer, then lets the page run: Chrome answers some only once the page runs, as for a page a form opens with its answer.
 - The page commands both engines share - the outline,
   input at a point,
@@ -2040,6 +2041,32 @@ On a Mac, the installed engine's Chrome or Edge is the person's own app run from
   The question is never drawn ("A page's dialog"), so this is only for one that gets past that.
   A Dock click in that time puts the window back and opens nothing either.
   No other dialog of a page brings its window out, so a Dock click just after one still opens the person's own browser.
+- Chrome comes to the front by itself when a page of its opens another,
+  and takes what the person types in the app they are in:
+  at once for a page that gets a window of its own,
+  such as a sign-in window a site opens with a size,
+  a link followed with Shift held or a picture-in-picture page,
+  and about half a second later,
+  once the window is out of the Dock,
+  for one that opens as a tab in its opener's window.
+  Neither Chrome nor macOS has a way to refuse it;
+  macOS turns only the second kind down,
+  while the person types without a pause and until that Chrome was in front once.
+  So the engine hears from macOS which app comes to the front (`createFrontWatch`, `src/main/host/chrome/chromeFront.ts`),
+  and when it is a task browser's Chrome with a page opening, until 1.5 s after the page settles, or with a leave question just told,
+  it brings the app the person had there back at once.
+  It asks AppKit (`src/main/host/darwinFront.ts`), with no permission from the person:
+  from its own process when the app itself was in front,
+  and for any other app through macOS's `osascript`,
+  since macOS refuses that to an app in the background.
+  That program starts with the first task browser and waits for each ask, since starting it takes longer than the time between two keys.
+  Chrome is in front for some 2 to 20 ms, and a key pressed just then goes to it.
+  A passkey's window the host brings out keeps the front while a page opens too, from the ask until 1.5 s after (`SHOWING_MS`).
+  A click that brings Chrome to the front just after a page opened is given back like the rest,
+  and a Dock click then still opens the person's own copy.
+  At any other time Chrome keeps a front it comes to:
+  with its windows in the Dock, nothing else a page does takes it,
+  whether it focuses, moves or closes a window, raises an alert, goes to another address or opens one in the same window again.
 - With Stage Manager on,
   macOS answers a minimize and leaves a window that came out in its side strip,
   reading `normal`,

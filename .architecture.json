@@ -244,7 +244,7 @@
     {
       "from": "main",
       "to": "the system",
-      "why": "keeps secrets, notifies, starts at login and keeps a working computer from idle sleep, opens Screen Sharing and chooses files for a held browser"
+      "why": "keeps secrets, notifies, starts at login and keeps a working computer from idle sleep, opens Screen Sharing, keeps the person's app in front while a task browser's page opens and chooses files for a held browser"
     },
     {
       "from": "main",

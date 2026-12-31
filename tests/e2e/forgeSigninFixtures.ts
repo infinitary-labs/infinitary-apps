@@ -63,8 +63,10 @@ export type ArrangeOptions = {
   keptHere?: boolean;
   /** The host the app's git endpoint reaches for every host (`INFINITARY_GIT_UPSTREAM_URL`). */
   gitUpstream?: string;
-  /** meterlab's origin as the app's git endpoint address shows it in a task's shell (issue 3342). */
+  /** Saves meterlab with the app's git endpoint address as its origin. */
   endpointOrigin?: boolean;
+  /** With `endpointOrigin`, meterlab's row is as an earlier run stamped it: a plain Git host at 127.0.0.1. */
+  staleStamp?: boolean;
 };
 
 export async function arrangeSignin(
@@ -76,6 +78,7 @@ export async function arrangeSignin(
     claude = false,
     gitUpstream,
     endpointOrigin = false,
+    staleStamp = false,
   }: ArrangeOptions,
   scenarios: readonly Scenario[],
 ): Promise<ArrangedSignin> {
@@ -129,6 +132,10 @@ export async function arrangeSignin(
       addedAt: 3,
     });
   }
+  if (staleStamp)
+    db.prepare(
+      "UPDATE repos SET forge_kind = 'git', forge_host = '127.0.0.1' WHERE id = 'repo-meterlab'",
+    ).run();
   db.close();
   if (signedIn) seedGitHubSignIn(userDataDir);
 

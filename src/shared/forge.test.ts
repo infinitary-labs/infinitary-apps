@@ -41,8 +41,7 @@ describe("forgeOf", () => {
     const github = { kind: "github", host: "github.com", owner: "o", name: "r" };
     for (const origin of [
       "http://127.0.0.1:51234/forge/github.com/o/r.git",
-      "http://localhost:51234/forge/github.com/o/r",
-      "http://[::1]:51234/forge/github.com/o/r.git",
+      "http://127.0.0.1:1/forge/github.com/o/r",
     ]) {
       expect(forgeOf(origin), origin).toEqual(github);
     }
@@ -55,6 +54,13 @@ describe("forgeOf", () => {
   });
 
   it("keeps a loopback git server that is not the app's endpoint a plain git host", () => {
+    for (const origin of [
+      "http://127.0.0.1/forge/github.com/o/r.git",
+      "http://localhost:51234/forge/github.com/o/r.git",
+      "https://127.0.0.1:51234/forge/github.com/o/r.git",
+    ]) {
+      expect(forgeOf(origin), origin).toMatchObject({ kind: "git", host: expect.any(String) });
+    }
     expect(forgeOf("http://127.0.0.1:3000/team/r.git")).toEqual({
       kind: "git",
       host: "127.0.0.1",

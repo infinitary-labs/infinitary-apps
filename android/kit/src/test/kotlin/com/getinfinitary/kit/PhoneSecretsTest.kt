@@ -320,8 +320,8 @@ class PhoneSecretsTest {
     }
 
     /**
-     * docs/secrets.md: a bring's press goes with an Allow "read from the computer's answer now", so it waits for a list
-     * asked for after it, though four reads for changes are out and answer first.
+     * docs/secrets.md, "A list that comes late": a press on Bring into Secrets waits for the list it asked for, though
+     * four reads for changes are out and answer first.
      */
     @Test fun aPressThatReadsTheListWaitsForOneAskedAfterIt() = runTest {
         val home = Home().apply { holdsReads = true }

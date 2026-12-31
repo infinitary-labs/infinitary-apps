@@ -1838,6 +1838,7 @@ A phone knows a use's card from the card itself (`PhoneSecrets.asksUse`), so the
 - Not now works at once: it goes as the card's own choice, which refuses every row the card lists and needs neither the list nor a signature.
 - Each Secrets change starts a read of its own, up to four at once; a change past those is read once one of them ends.
   An answer is shown unless one asked for later already came, so changes that come faster than the computer answers cannot keep a list from landing.
+- A press on Bring into Secrets asks for a list of its own, however many reads are out, and goes on once that list lands or fails.
 - A failed read keeps the last list, whose uses the home still checks one by one as they are decided.
   The phone reads again after 2 seconds, then 4, up to a minute, while the newest read failed or a use card in reach has no use in the list.
 - The read never counts as a computer that stopped answering (`request`'s `waits`, `docs/ios.md`), so a busy home's list may take minutes and still land.

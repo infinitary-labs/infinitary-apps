@@ -7296,6 +7296,10 @@
                       "told": {
                         "type": "boolean",
                         "const": true
+                      },
+                      "shown": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -11355,6 +11359,10 @@
                           }
                         },
                         "told": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "shown": {
                           "type": "boolean",
                           "const": true
                         }
@@ -15848,6 +15856,10 @@
                     "told": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "shown": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -19861,6 +19873,10 @@
                       }
                     },
                     "told": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "shown": {
                       "type": "boolean",
                       "const": true
                     }
@@ -37142,6 +37158,10 @@
                       }
                     },
                     "told": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "shown": {
                       "type": "boolean",
                       "const": true
                     }

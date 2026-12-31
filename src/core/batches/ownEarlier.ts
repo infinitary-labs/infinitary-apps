@@ -33,6 +33,8 @@ export async function ownWork(input: {
   version: string;
   /** The changes that version is known to have carried, in commit order. */
   members: BatchRebuild["members"];
+  /** Every change of that version merged, this one's earlier version too, so nothing of it is hidden. */
+  landed?: boolean;
   /** Whether the change's own earlier version at `head` is ahead in the batch or merged. */
   stands: (head: string) => boolean;
   /** Where the difference starts: `version`, or an approved version built on it. */
@@ -42,6 +44,7 @@ export async function ownWork(input: {
   tip: string;
   regenerates?: boolean;
 }): Promise<OwnWork | null> {
+  if (input.landed) return { from: input.from, theirs: input.theirs, earlier: [], kept: [] };
   const places = input.members.flatMap((member, place) =>
     member.taskId === input.taskId && !input.stands(member.head) ? [place] : [],
   );

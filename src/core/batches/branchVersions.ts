@@ -8,7 +8,10 @@ export function carriedBy(open: OpenBatch): BatchRebuild["members"] {
 
 /** A version of the open batch's branch and the changes, by task and version, it carried. */
 export type BatchBranchVersion = NonNullable<OpenBatch["earlier"]>[number] & {
-  /** A version of an ended batch whose every change merged: the default branch holds its work. */
+  /**
+   * A version of an ended batch whose every change merged. The default branch holds its work as
+   * commits of its own, so a change built on it is still read from it, whatever its changes are.
+   */
   landed?: true;
 };
 
@@ -182,14 +185,22 @@ export function withBatchVersions(
  */
 export const SHOWN_VERSIONS_READ = 20;
 
-/** `record` naming a version of the waiting batch, before anything shows it to a crewmate. */
+/**
+ * `record` naming the version of the waiting batch the clone is about to show, before it does; none
+ * where it shows no waiting change. The one shown until now keeps its name from `now` on.
+ */
 export function withShownVersion(
   record: BatchRecord,
-  { head, members }: BatchBranchVersion,
+  version: BatchBranchVersion | undefined,
   now: number,
 ): BatchRecord {
-  const others = (record.shownVersions ?? []).filter((version) => version.head !== head);
-  return { ...record, shownVersions: [...others, { head, at: now, members }] };
+  type Shown = NonNullable<BatchRecord["shownVersions"]>[number];
+  const shownVersions = (record.shownVersions ?? []).flatMap(({ shown, ...each }): Shown[] =>
+    each.head === version?.head ? [] : [shown ? { ...each, at: now } : each],
+  );
+  if (version)
+    shownVersions.push({ head: version.head, at: now, members: version.members, shown: true });
+  return { ...record, shownVersions };
 }
 
 /**
@@ -225,23 +236,22 @@ function keptShownVersions(previous: BatchRecord, next: BatchRecord, now: number
     .filter((version) => !elsewhere.has(version.head))
     .map((version): Shown => ({ ...version, at: now, told: true }));
   const byHead = new Map<string, Shown>();
-  for (const version of [
-    ...(previous.shownVersions ?? []),
-    ...(next.shownVersions ?? []),
-    ...untold,
-  ]) {
+  for (const version of [...(previous.shownVersions ?? []), ...(next.shownVersions ?? [])]) {
     const was = byHead.get(version.head);
-    const more = was && version.members.length > was.members.length;
-    if (!was || version.at > was.at || (version.at === was.at && more))
-      byHead.set(
-        version.head,
-        version.members.length || !was ? version : { ...was, at: version.at },
-      );
+    const [newer, older] = was && was.at > version.at ? [was, version] : [version, was];
+    byHead.set(version.head, {
+      ...newer,
+      members: newer.members.length || !older ? newer.members : older.members,
+      ...(older?.told ? { told: true } : {}),
+    });
   }
+  for (const version of untold)
+    byHead.set(version.head, { ...byHead.get(version.head), ...version });
   const read = { tips: SHOWN_VERSIONS_READ, told: SHOWN_VERSIONS_READ };
   const shownVersions = [...byHead.values()]
-    .filter((version) => now - version.at <= ENDED_VERSIONS_KEPT_MS)
-    .sort((a, b) => a.at - b.at)
+    // The one shown stays however long it stands: a crewmate may build on it today.
+    .filter((version) => version.shown || now - version.at <= ENDED_VERSIONS_KEPT_MS)
+    .sort((a, b) => Number(!!a.shown) - Number(!!b.shown) || a.at - b.at)
     .reverse()
     .map((version) => {
       const left = read[version.told ? "told" : "tips"]--;
@@ -362,7 +372,8 @@ export function endedBuiltOnVersions(record: BatchRecord, taskId: string): strin
  * (`BatchRecord.shownVersions`). One whose changes the record cannot say is
  * among them with none, so a change built on it is left out rather than
  * carried with work nobody can name (`ownWork`, `./ownEarlier`); one of an
- * ended batch that merged whole says so (`landed`).
+ * ended batch that merged whole says so (`landed`), beside its changes where
+ * the record still names them.
  */
 export function recordedVersions(record: BatchRecord): BatchBranchVersion[] {
   const first = new Map<string, BatchBranchVersion>();
@@ -370,13 +381,18 @@ export function recordedVersions(record: BatchRecord): BatchBranchVersion[] {
     ...(record.heldCarried ?? []),
     ...openBatchVersions(record),
     ...toldVersions(record),
-    ...(record.endedVersions ?? [])
-      .filter((version) => version.tasks.length === 0)
-      .map(({ head }) => ({ head, members: [], landed: true as const })),
     ...(record.shownVersions ?? []).map(({ head, members }) => ({ head, members })),
-    ...endedWithDepartures(record).map((head) => ({ head, members: [] })),
+    ...(record.endedVersions ?? []).map(({ head }) => ({ head, members: [] })),
   ])
     if (!first.has(version.head)) first.set(version.head, version);
+  for (const { head, tasks } of record.endedVersions ?? [])
+    if (tasks.length === 0)
+      first.set(head, {
+        ...first.get(head),
+        head,
+        members: first.get(head)?.members ?? [],
+        landed: true,
+      });
   return [...first.values()];
 }
 
@@ -403,7 +419,8 @@ function endedWithDepartures(record: BatchRecord): string[] {
 function withHeldCarried(previous: BatchRecord, next: BatchRecord): BatchRecord {
   // Either record may only name a version whose changes the other still says.
   const known = [...recordedVersions(previous), ...recordedVersions(next)]
-    .filter((version) => !version.landed)
+    .filter((version) => !version.landed || version.members.length > 0)
+    .map(({ head, members }) => ({ head, members }))
     .sort((a, b) => Number(b.members.length > 0) - Number(a.members.length > 0));
   const named = new Set([
     ...heldVersions(next),

@@ -3513,8 +3513,12 @@ so the work of a change whose approval ended never comes back with another chang
 A version whose changes the record cannot say leaves the change built on it out with its reason (`LEFT_OUT_WORDS.unknownWork`),
 unless the branch holds it only under a newer one the record can say,
 which carried all it did,
-or under a version of an ended batch whose every change merged,
-whose work the default branch holds.
+or under a version of an ended batch whose every change merged.
+A change built on such a merged version is carried as its own difference from it (`BatchBranchVersion.landed`),
+whether or not the record still names its changes:
+the default branch holds their work as commits of its own,
+so what it dropped or edited since neither comes back with the change nor makes it clash.
+The merge card counts the change from there too.
 A change built on another task's approved version is read from the nearest version its branch holds that this task's version does not,
 and without one from that task's version;
 one that a verified replay carries from that task's earlier version is always read from there.
@@ -3559,7 +3563,8 @@ and a moved file git no longer reads as the same one,
 as when the change rewrote most of it or the file is only a few lines long.
 A practice that finds any of these tells the same reason,
 whatever version it names to rebuild on.
-The record names an ended batch's versions for 14 days ("A held batch");
+The record names an ended batch's versions for 14 days ("A held batch"),
+and one of the waiting batch for 14 days once another took its place;
 a change approved later on one of them is carried whole.
 While the batch stays open,
 a version waiting behind it whose batch version carried a change that left the batch,
@@ -3886,8 +3891,10 @@ those of the version it stands on first (`tipVersion`,
 `withShownVersion`),
 and only then does `keepTip` move the ref.
 The commits of a tip still being made are kept under `refs/infinitary/practice/writing` meanwhile.
-The record names each for 14 days,
-and says the changes of the newest 20 (`SHOWN_VERSIONS_READ`);
+The record names the tip the clone shows for as long as it shows it,
+however long nothing else is approved,
+and each earlier one for 14 days after another took its place.
+It says the changes of the newest 20 (`SHOWN_VERSIONS_READ`);
 an older one is only named,
 so a change built on it is left out with its reason instead of carrying another change's work.
 A version a crewmate was told joins them once its task closed,

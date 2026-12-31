@@ -1495,12 +1495,13 @@ export function batchBaseCarries(
     ...(fixes.length ? heldVersions(record) : []),
   ];
   if (carriedFrom.includes(on)) return [];
+  // The change's own mark first: the record may only name that version by now. One with no changes
+  // is one whose work nobody can name, never one with none.
   const members = [
-    ...recordedVersions(record),
     ...own.flatMap((entry) => (entry.onBatch ? [entry.onBatch] : [])),
-  ].find(({ head }) => head === on)?.members;
-  // A version recorded with no changes is one whose work nobody can name, never one with none.
-  return members?.length ? members.filter((member) => member.taskId !== taskId) : undefined;
+    ...recordedVersions(record),
+  ].find((version) => version.head === on && version.members.length > 0)?.members;
+  return members ? members.filter((member) => member.taskId !== taskId) : undefined;
 }
 
 /** The pending or already verified batch boundaries for the count at an offered version. */

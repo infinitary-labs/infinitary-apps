@@ -23,6 +23,15 @@ const LEGEND = { taskId: "task-legend", head: sha(0xa1) };
 const FIX = { taskId: "task-fix", head: sha(0xa2) };
 const shows = (record: BatchRecord, head: string, at: number, members = [LEGEND, FIX]) =>
   withBatchVersions(record, withShownVersion(record, { head, members }, at), at);
+const told = (on: string): NonNullable<BatchRecord["rebuilds"]>[number] => ({
+  taskId: "task-neighbour",
+  head: sha(0xb2),
+  on,
+  branch: "refs/heads/infinitary/practice/1",
+  members: [LEGEND, FIX],
+  at: 1,
+  practice: true,
+});
 const said = (record: BatchRecord, head: string) =>
   recordedVersions(record).find((version) => version.head === head)?.members;
 
@@ -34,11 +43,26 @@ describe("the waiting batch's versions the record names", () => {
     for (let tip = 2; tip <= 21; tip++) expect(said(record, sha(tip))).toEqual([LEGEND, FIX]);
   });
 
-  it("stay for fourteen days after each showed", () => {
-    const record = shows(EMPTY_BATCH_RECORD, sha(1), 0);
-    const kept = withBatchVersions(record, record, 14 * DAY);
-    expect(said(kept, sha(1))).toEqual([LEGEND, FIX]);
-    expect(withBatchVersions(kept, kept, 14 * DAY + 1).shownVersions).toBeUndefined();
+  it("stay while shown, and for fourteen days once another took their place", () => {
+    const long = 60 * DAY;
+    const first = shows(EMPTY_BATCH_RECORD, sha(1), 0);
+    const still = withBatchVersions(first, first, long);
+    expect(said(still, sha(1))).toEqual([LEGEND, FIX]);
+    const replaced = shows(still, sha(2), long);
+    const at = (now: number) => said(withBatchVersions(replaced, replaced, now), sha(1));
+    expect(at(long + 14 * DAY)).toEqual([LEGEND, FIX]);
+    expect(at(long + 14 * DAY + 1)).toBeUndefined();
+    // None waits any more: the last one shown runs out as well.
+    const none = withBatchVersions(replaced, withShownVersion(replaced, undefined, long), long);
+    expect(withBatchVersions(none, none, long + 14 * DAY + 1).shownVersions).toBeUndefined();
+  });
+
+  it("stay while shown though the task told of it closed", () => {
+    const rebuilds = [told(sha(1))];
+    const shown = { ...shows(EMPTY_BATCH_RECORD, sha(1), 0), rebuilds };
+    const { rebuilds: _closed, ...closed } = shown;
+    const record = withBatchVersions(shown, closed, 1);
+    expect(said(withBatchVersions(record, record, 60 * DAY), sha(1))).toEqual([LEGEND, FIX]);
   });
 
   it("stay when a step that began before one showed saves the record it read", () => {
@@ -49,26 +73,12 @@ describe("the waiting batch's versions the record names", () => {
   });
 
   it("include one a crewmate was told once its task closed, whatever tips showed since", () => {
-    const told: BatchRecord = {
+    const before: BatchRecord = {
       ...EMPTY_BATCH_RECORD,
-      rebuilds: [
-        {
-          taskId: "task-neighbour",
-          head: sha(0xb2),
-          on: sha(2),
-          branch: "refs/heads/infinitary/practice/1",
-          members: [LEGEND, FIX],
-          at: 1,
-          practice: true,
-          earlier: [{ on: sha(1), members: [LEGEND] }],
-        },
-      ],
+      rebuilds: [{ ...told(sha(2)), earlier: [{ on: sha(1), members: [LEGEND] }] }],
     };
-    let record = withBatchVersions(
-      told,
-      pruned(told, () => false),
-      1,
-    );
+    const closed = pruned(before, () => false);
+    let record = withBatchVersions(before, closed, 1);
     expect(record.rebuilds ?? []).toEqual([]);
     for (let tip = 1; tip <= 21; tip++) record = shows(record, sha(0x100 + tip), 1 + tip);
     expect(said(record, sha(1))).toEqual([LEGEND]);

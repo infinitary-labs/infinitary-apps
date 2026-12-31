@@ -643,14 +643,22 @@ export class BatchPractice {
     await take(() => {
       if (state.named || !this.host.stillAt(repo)) return;
       const record = this.host.record(repo.id);
-      const known = new Set(recordedVersions(record).map((version) => version.head));
-      const name = (named: BatchRecord, version: BatchBranchVersion) =>
-        known.has(version.head) ? named : withShownVersion(named, version, this.host.options.now());
+      const now = this.host.options.now();
+      const known = recordedVersions(record);
       const kept = tip?.members.length
-        ? { onto: tip.onto, head: tipHead(tip), members: membersOf(tip) }
+        ? tipVersion(record, { onto: tip.onto, head: tipHead(tip), members: membersOf(tip) })
         : undefined;
-      let next = kept ? name(record, tipVersion(record, kept)) : record;
-      if (shown && shown !== (tip && tipHead(tip))) next = name(next, { head: shown, members: [] });
+      const membersAt = (at: string) => known.find(({ head }) => head === at)?.members ?? [];
+      let showing: BatchBranchVersion | undefined;
+      if (shown && shown === kept?.head) showing = kept;
+      // A tip with no change on it shows the version beneath, which is none of the waiting batch's.
+      else if (shown && !(tip && shown === tipHead(tip)))
+        showing = { head: shown, members: membersAt(shown) };
+      let next = record;
+      if (kept && !known.some(({ head }) => head === kept.head))
+        next = withShownVersion(next, kept, now);
+      if (next.shownVersions?.find((version) => version.shown)?.head !== showing?.head)
+        next = withShownVersion(next, showing, now);
       if (next !== record) this.host.save(repo.id, next);
       state.named = true;
     });
@@ -1529,15 +1537,14 @@ export class BatchPractice {
       if (!now.stands || now.plan.line.length !== plan.line.length) return false;
       const record = this.host.record(repo.id);
       const moved = state.kept !== tip;
-      const shows = moved && tip.members.length > 0;
-      const version = { onto: tip.onto, head: tipHead(tip), members: membersOf(tip) };
+      const version = tip.members.length
+        ? tipVersion(record, { onto: tip.onto, head: tipHead(tip), members: membersOf(tip) })
+        : undefined;
       this.saveShown(
         repo,
         this.show(repo, now.plan, ground, state),
-        worked || shows,
-        shows
-          ? withShownVersion(record, tipVersion(record, version), this.host.options.now())
-          : record,
+        worked || moved,
+        moved ? withShownVersion(record, version, this.host.options.now()) : record,
       );
       named = moved;
       // A stack's disposition waits while the batch is stale; an early run decides nothing.

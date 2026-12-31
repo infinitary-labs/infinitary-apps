@@ -15,11 +15,13 @@ What it was tried as is compared as text,
 so a build that reads more of a change tries it once more.
 A build from before the tip never reads these refs.
 
-A project's `repos.batch_json` names each version `refs/infinitary/practice/head` showed for 14 days (`BatchRecord.shownVersions`),
+A project's `repos.batch_json` names each version `refs/infinitary/practice/head` showed (`BatchRecord.shownVersions`):
+the one it shows now, marked `shown`, for as long as it does,
+and each earlier one for 14 days after another took its place,
 with the changes it carried for the newest 20 tips and none for an older one,
-and the same for as many versions a crewmate was told whose task closed since.
+and the same for as many versions a crewmate was told, for 14 days after its task closed.
 `Batches.save` is its one writer,
-and a project whose record holds nothing else keeps its `batch_json` until the last of them is 14 days old and the record is saved again.
+and a project whose record holds nothing else keeps its `batch_json` until the last of them ran out and the record is saved again.
 Deleting the refs deletes none of these names,
 which a change already built on such a version still needs.
 A record saved by an earlier build has none:

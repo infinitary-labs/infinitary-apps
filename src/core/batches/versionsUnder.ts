@@ -37,18 +37,19 @@ async function versionsBeyond(
       ])
     ).split("\n");
   const under = (await past()).flatMap((commit) => named.get(commit) ?? []);
-  const found = under.filter((version) => !version.landed);
-  const said = under.filter((version) => version.landed || version.members.length > 0);
-  if (!said.length || said.length === under.length) return found;
+  const says = (version: BatchBranchVersion) => version.landed || version.members.length > 0;
+  const said = under.filter(says);
+  if (!said.length || said.length === under.length) return under;
   const beyondSaid = new Set(await past(...said.map((version) => version.head)));
-  return found.filter((version) => version.members.length > 0 || beyondSaid.has(version.head));
+  return under.filter((version) => says(version) || beyondSaid.has(version.head));
 }
 
 /**
  * Where a change no mark covers is read from. `on`: the nearest version its
  * branch holds that carried another change, or whose changes the record
- * cannot say; carried whole, the change would bring back the work of every
- * change that left since. Without one, its parent stays the start where there
+ * cannot say, or whose every change merged (`landed`). Carried whole, the
+ * change would bring back the work of every change that left since, and what
+ * the default branch dropped of a merged one. Without one, its parent stays the start where there
  * is one, and `own` is the version under it that carried this change's own
  * earlier version, whose files the parent holds and a difference read from it
  * leaves out (`ownWork`). A parent since replaced by a newer version
@@ -62,7 +63,8 @@ export async function readFrom(
   const { taskId, parent } = reading;
   const beyond = await versionsBeyond(reading, parent?.head);
   const on = beyond.find(
-    ({ members }) => members.length === 0 || members.some((member) => member.taskId !== taskId),
+    ({ landed, members }) =>
+      landed || members.length === 0 || members.some((member) => member.taskId !== taskId),
   );
   if (on && !replaced) return { on };
   if (!parent) return {};
@@ -93,13 +95,14 @@ export async function departedBeyond(
   const besideParent = parent && beyond.length ? await versionsBeyond(reading, parent.head) : [];
   return beyond.find(
     (version) =>
-      version.members.length === 0 ||
-      version.members.some(
-        (carried) =>
-          carried.taskId !== reading.taskId &&
-          (carried.taskId !== parent?.taskId || besideParent.includes(version)) &&
-          !reading.stands(carried) &&
-          !at.has(`${carried.taskId} ${carried.head}`),
-      ),
+      !version.landed &&
+      (version.members.length === 0 ||
+        version.members.some(
+          (carried) =>
+            carried.taskId !== reading.taskId &&
+            (carried.taskId !== parent?.taskId || besideParent.includes(version)) &&
+            !reading.stands(carried) &&
+            !at.has(`${carried.taskId} ${carried.head}`),
+        )),
   );
 }

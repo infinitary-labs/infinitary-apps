@@ -399,20 +399,21 @@ test("a share switch and a removed note are drawn before the link carries them, 
 
     await test.step("a switch the first mate's computer refuses goes back with the reason", async () => {
       await openShare(page);
-      await decisionSwitch(page).click();
-      await expect.poll(() => homeLink(two)).toBe(false);
+      await expect(decisionSwitch(page)).toBeChecked();
       await two.home.page.evaluate(async () => {
         const { link: open } = await window.infinitary.cardLinks.card("shared");
         if (open) await window.infinitary.cardLinks.end(open.id);
       });
       link.hold("to the home");
       await decisionSwitch(page).click();
-      await expect(decisionSwitch(page)).toBeChecked();
+      await expect(decisionSwitch(page)).not.toBeChecked();
       link.release();
       await expect(
         sharePanel(page).getByRole("alert").filter({ hasText: m.cardShareRefusedGone() }),
       ).toBeVisible();
-      await expect(decisionSwitch(page)).not.toBeChecked();
+      // The panel reads the link again as it says why; the link keeps its order, so this read is answered after that.
+      await page.evaluate(() => window.infinitary.cardLinks.card("shared"));
+      await expect(decisionSwitch(page)).toBeChecked();
     });
   } finally {
     await two.close();

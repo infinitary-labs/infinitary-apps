@@ -118,7 +118,9 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
     sayElsewhere,
   );
   const decision = useSettingSave(
-    async () => (await window.infinitary.cardLinks.card(cardId)).link?.showDecision ?? false,
+    // A link that ended is no longer read there; the panel still draws it, so a refused press goes back to its value.
+    async () =>
+      ((await window.infinitary.cardLinks.card(cardId)).link ?? link)?.showDecision ?? false,
     m.cardShareRecoveryHint(),
     sayElsewhere,
   );

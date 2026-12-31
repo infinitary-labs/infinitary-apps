@@ -19,6 +19,7 @@ import type { ActionActor } from "@shared/actions";
 import type { Card, PastCard } from "@shared/cards";
 import type { KnowledgeDirectionChange, KnowledgeDirectionRow } from "@shared/knowledge";
 import { expect, it } from "vitest";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { heardFromActor } from "../dispatcher/catalogDispatch";
 import type { DirectionBy } from "../knowledge/directions";
 import { KnowledgeService } from "../knowledge/knowledgeService";
@@ -359,6 +360,7 @@ async function search(home: Home, taken: readonly string[]): Promise<void> {
         throw new Error(`${path.join(", then ")}: ${(error as Error).message}`, { cause: error });
       }
       await search(home, path);
+      await freeSpentMemory();
     });
 }
 

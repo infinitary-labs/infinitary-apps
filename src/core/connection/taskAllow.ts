@@ -1,7 +1,7 @@
 import { hasSince16, speaksSince } from "@shared/contractFeatures";
 import { isPhoneSystem } from "@shared/devices";
-<<<<<<< HEAD
-import { FORGE_CARD_ID_PREFIX, GITEA_SIGN_IN_GUARD } from "@shared/forges";
+import { GITEA_SIGN_IN_GUARD } from "@shared/forgeKinds";
+import { FORGE_CARD_ID_PREFIX } from "@shared/forges";
 import {
   ALLOW_CLOUD_OP,
   CLOUD_TO_COMPUTER_OP,
@@ -9,11 +9,6 @@ import {
   KEEP_SANDBOX_OP,
   LEAVE_SANDBOX_OP,
 } from "@shared/hostOps";
-=======
-import { GITEA_SIGN_IN_GUARD } from "@shared/forgeKinds";
-import { FORGE_CARD_ID_PREFIX } from "@shared/forges";
-import { INTERRUPT_FIRSTMATE_OP } from "@shared/hostOps";
->>>>>>> cfe19b8f68 (fix(forge): address Gitea sign-in review findings)
 import { said, saidMark } from "@shared/i18n/said";
 import { SECRET_BRING_ELSEWHERE_HIDDEN, SECRET_BRING_ELSEWHERE_SHOWN } from "@shared/secretBring";
 import {

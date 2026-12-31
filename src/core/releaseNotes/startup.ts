@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
 import type { CardPicture } from "@shared/cards";
@@ -17,7 +17,7 @@ import {
   renderNote,
   type ShownPicture,
 } from "./briefing";
-import { type Catalog, PACKAGED_PICTURES_DIR, verifyCatalog, verifyCatalogAsync } from "./catalog";
+import { type Catalog, PACKAGED_PICTURES_DIR, verifyCatalogAsync } from "./catalog";
 import { listedEntries, type Selection, selectEntries } from "./select";
 import { starAskDue, withStarAskShown } from "./starAsk";
 
@@ -43,32 +43,10 @@ export type CatalogLoad =
   | { kind: "unavailable" };
 
 /**
- * The catalog in `resourcesDir`, for exactly the running version. Missing,
- * unreadable, placeholder or inconsistent data is unavailable.
- */
-export function loadCatalog(resourcesDir: string, version: string): CatalogLoad {
-  try {
-    const value = JSON.parse(readFileSync(join(resourcesDir, "release-notes.json"), "utf8")) as {
-      release?: { sourceCommit?: unknown };
-    };
-    const sourceCommit = value.release?.sourceCommit;
-    if (typeof sourceCommit !== "string") return { kind: "unavailable" };
-    if (verifyCatalog(value, { version, sourceCommit }).length > 0) return { kind: "unavailable" };
-    return {
-      kind: "ok",
-      catalog: value as unknown as Catalog,
-      picturesDir: join(resourcesDir, PACKAGED_PICTURES_DIR),
-    };
-  } catch {
-    return { kind: "unavailable" };
-  }
-}
-
-/**
- * Reads and parses `release-notes.json` off the main thread, interning the
- * ~1M repeated historical `entryIds` across `releases` into transferable
- * `Uint32Array` buffers so `postMessage` deserialization stays ~1 ms instead
- * of blocking the main thread for tens of milliseconds.
+ * Reads and parses `release-notes.json` off the main thread, interning
+ * repeated historical `entryIds` across `releases` into transferable
+ * `Uint32Array` buffers so `postMessage` deserialization does not block the
+ * main thread.
  */
 // i18n-exempt: worker script evaluated off-thread by node:worker_threads
 const READ_CATALOG_WORKER = `(() => {
@@ -214,16 +192,14 @@ async function unpackReleases(
 }
 
 /**
- * Loads and verifies the catalog in `resourcesDir` off the synchronous startup
- * path: file reading and `JSON.parse` run in a worker thread, and unpacking
- * plus `verifyCatalogAsync` yield in short slices on the main thread.
+ * The catalog in `resourcesDir`, for exactly the running version, loaded and
+ * verified off the synchronous startup path: file reading and `JSON.parse` run
+ * in a worker thread, and unpacking plus `verifyCatalogAsync` yield in short
+ * slices on the main thread. Missing, unreadable, placeholder or inconsistent
+ * data is unavailable.
  */
-export async function loadCatalogAsync(
-  resourcesDir: string,
-  version: string,
-): Promise<CatalogLoad> {
+export async function loadCatalog(resourcesDir: string, version: string): Promise<CatalogLoad> {
   const file = join(resourcesDir, "release-notes.json");
-  if (!existsSync(file)) return { kind: "unavailable" };
   try {
     const message = await readPackedCatalogOffThread(file, version);
     if (message.kind !== "packed") return { kind: "unavailable" };
@@ -310,12 +286,14 @@ type PlannedDecision =
 
 export class ReleaseNotesService {
   private waiting = false;
-  private running = false;
-  private inFlight: Promise<ReleaseNotesOutcome> | undefined;
+  private catalogLoad: Promise<CatalogLoad> | undefined;
 
   constructor(
     private readonly deps: ReleaseNotesDeps,
-    private readonly identity: { version: string; source: string | null },
+    private readonly identity: {
+      version: string;
+      source: string | null | (() => Promise<string | null>);
+    },
   ) {}
 
   /** A first installation's record is waiting, so setup and card changes are worth a look. */
@@ -324,46 +302,37 @@ export class ReleaseNotesService {
   }
 
   /** Never throws: a failed commit rolls back whole, and the next launch retries. */
-  reconcile(): ReleaseNotesOutcome {
-    if (this.running) return "waiting";
-    this.running = true;
+  async reconcile(): Promise<ReleaseNotesOutcome> {
     try {
-      return this.decide();
+      return await this.decide();
     } catch (error) {
       console.warn("[release-notes] this launch could not be reconciled:", error);
       return "failed";
-    } finally {
-      this.running = false;
     }
   }
 
-  /**
-   * Async counterpart to `reconcile` for startup: fast-path outcomes
-   * (`unchanged`, `downgraded`, `firstInstallation`, already delivered) finish
-   * without loading the catalog; only `upgrade` and `history` await `deps.catalog()`.
-   */
-  reconcileAsync(): Promise<ReleaseNotesOutcome> {
-    if (this.inFlight) return this.inFlight;
-    if (this.running) return Promise.resolve("waiting");
-    this.running = true;
-    const run = (async (): Promise<ReleaseNotesOutcome> => {
-      try {
-        return await this.decideAsync();
-      } catch (error) {
-        console.warn("[release-notes] this launch could not be reconciled:", error);
-        return "failed";
-      } finally {
-        this.running = false;
-        this.inFlight = undefined;
-      }
-    })();
-    this.inFlight = run;
-    return run;
+  private async resolveSource(): Promise<string | null> {
+    const { source } = this.identity;
+    return typeof source === "function" ? await source() : source;
   }
 
-  private record(): ReleaseNotesOutcome {
+  private async loadCatalogOnce(): Promise<CatalogLoad> {
+    if (!this.catalogLoad) {
+      const pending = Promise.resolve(this.deps.catalog()).finally(() => {
+        if (this.catalogLoad === pending) this.catalogLoad = undefined;
+      });
+      this.catalogLoad = pending;
+    }
+    return this.catalogLoad;
+  }
+
+  private record(source: string | null): ReleaseNotesOutcome {
     this.waiting = false;
-    return recordLaunch(this.deps.settings, this.identity, this.deps.now).outcome;
+    return recordLaunch(
+      this.deps.settings,
+      { version: this.identity.version, source },
+      this.deps.now,
+    ).outcome;
   }
 
   private planDecision(): PlannedDecision {
@@ -390,45 +359,44 @@ export class ReleaseNotesService {
     return { kind: "upgrade", tracking, known };
   }
 
-  private decide(): ReleaseNotesOutcome {
+  private async decide(): Promise<ReleaseNotesOutcome> {
     const plan = this.planDecision();
     switch (plan.kind) {
-      case "record":
-        return this.record();
       case "unchanged":
         this.waiting = false;
         return "unchanged";
       case "first-installation":
         return this.firstInstallation();
-      case "history": {
-        const load = this.deps.catalog();
-        if (load instanceof Promise)
-          throw new Error("ReleaseNotesService.reconcile() received an async catalog loader");
-        return this.history(plan.tracking, plan.known, load);
+      case "record": {
+        if (!parseSemver(this.identity.version)) return this.record(null);
+        const source = await this.resolveSource();
+        const fresh = this.planDecision();
+        if (fresh.kind === "unchanged") {
+          this.waiting = false;
+          return "unchanged";
+        }
+        return this.record(source);
       }
-      case "upgrade": {
-        const load = this.deps.catalog();
-        if (load instanceof Promise)
-          throw new Error("ReleaseNotesService.reconcile() received an async catalog loader");
-        return this.upgrade(plan.tracking, plan.known, load);
-      }
-    }
-  }
-
-  private async decideAsync(): Promise<ReleaseNotesOutcome> {
-    const plan = this.planDecision();
-    switch (plan.kind) {
-      case "record":
-        return this.record();
-      case "unchanged":
-        this.waiting = false;
-        return "unchanged";
-      case "first-installation":
-        return this.firstInstallation();
       case "history":
-        return this.history(plan.tracking, plan.known, await this.deps.catalog());
-      case "upgrade":
-        return this.upgrade(plan.tracking, plan.known, await this.deps.catalog());
+      case "upgrade": {
+        const [load, source] = await Promise.all([this.loadCatalogOnce(), this.resolveSource()]);
+        // Re-read tracking after awaiting so concurrent updates (such as StarRead
+        // saving a star answer) are preserved and a second look never double-delivers.
+        const fresh = this.planDecision();
+        switch (fresh.kind) {
+          case "unchanged":
+            this.waiting = false;
+            return "unchanged";
+          case "first-installation":
+            return this.firstInstallation(source);
+          case "record":
+            return this.record(source);
+          case "history":
+            return this.history(fresh.tracking, fresh.known, load, source);
+          case "upgrade":
+            return this.upgrade(fresh.tracking, fresh.known, load, source);
+        }
+      }
     }
   }
 
@@ -436,6 +404,7 @@ export class ReleaseNotesService {
     tracking: ReleaseTrackingRecord,
     known: ReleaseIdentity,
     load: CatalogLoad,
+    source: string | null,
   ): ReleaseNotesOutcome {
     const { version } = this.identity;
     this.waiting = false;
@@ -447,7 +416,7 @@ export class ReleaseNotesService {
       unresolved: tracking.unresolved,
       mode: "upgrade",
     });
-    return this.deliver(tracking, known, selection, "upgrade", load);
+    return this.deliver(tracking, known, selection, "upgrade", load, source);
   }
 
   /**
@@ -460,6 +429,7 @@ export class ReleaseNotesService {
     tracking: ReleaseTrackingRecord,
     known: ReleaseIdentity | null,
     load: CatalogLoad,
+    source: string | null,
   ): ReleaseNotesOutcome {
     const selection =
       load.kind === "ok"
@@ -473,9 +443,9 @@ export class ReleaseNotesService {
           })
         : null;
     if (!selection || selection.coverage === "unavailable" || listedEntries(selection).length === 0)
-      return known ? this.upgrade(tracking, known, load) : this.record();
+      return known ? this.upgrade(tracking, known, load, source) : this.record(source);
     this.waiting = false;
-    return this.deliver(tracking, known, selection, "history", load);
+    return this.deliver(tracking, known, selection, "history", load, source);
   }
 
   /**
@@ -486,7 +456,7 @@ export class ReleaseNotesService {
    * as the baseline the next upgrade's note measures from; until then nothing
    * is written, so a restart still finds a fresh profile.
    */
-  private firstInstallation(): ReleaseNotesOutcome {
+  private async firstInstallation(resolvedSource?: string | null): Promise<ReleaseNotesOutcome> {
     const { welcomeState, welcomeCardId, greetingState, firstTurnAt } =
       this.deps.settings.getFirstRun();
     const settled =
@@ -500,7 +470,13 @@ export class ReleaseNotesService {
       this.waiting = true;
       return "waiting";
     }
-    return this.record();
+    const source = resolvedSource === undefined ? await this.resolveSource() : resolvedSource;
+    const fresh = this.planDecision();
+    if (fresh.kind === "unchanged") {
+      this.waiting = false;
+      return "unchanged";
+    }
+    return this.record(source);
   }
 
   /**
@@ -539,8 +515,9 @@ export class ReleaseNotesService {
     selection: Selection,
     mode: "upgrade" | "history",
     load: CatalogLoad,
+    source: string | null,
   ): ReleaseNotesOutcome {
-    const { version, source } = this.identity;
+    const { version } = this.identity;
     const { shown, pictures } = this.heroPictures(selection, load);
     const now = this.deps.now();
     const starAsk = starAskDue({

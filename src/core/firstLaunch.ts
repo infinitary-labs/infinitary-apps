@@ -18,7 +18,7 @@ import type { AccountVault } from "./pi/accountVault";
 import { keepPictureFile } from "./pi/cardImages";
 import type { PiAuthService } from "./pi/piAuth";
 import { releaseNotesView } from "./releaseNotes/shown";
-import { loadCatalogAsync, ReleaseNotesService } from "./releaseNotes/startup";
+import { loadCatalog, ReleaseNotesService } from "./releaseNotes/startup";
 import { bundledSource, recordLaunch } from "./releaseTracking";
 import type { HomeRouting } from "./routing/homeRouting";
 import type { SharingService } from "./sharing/sharingService";
@@ -166,7 +166,7 @@ export function startFirstLaunch(options: {
         {
           settings,
           isOpen: (cardId) => supervisor.cards.has(cardId),
-          catalog: () => loadCatalogAsync(notesDir, host.app.version),
+          catalog: () => loadCatalog(notesDir, host.app.version),
           createNote: (note, record) => {
             supervisor.cards.addRecordedFirstmateNote(note, record, { onTop: true });
             // What's new can open it now: the window and the Help menu look again.
@@ -188,12 +188,12 @@ export function startFirstLaunch(options: {
           githubSignedIn: () => new ForgeSignInStore(paths.forgesDir).present(GITHUB_COM),
           now,
         },
-        { version: host.app.version, source: bundledSource(notesDir, host.app.version) },
+        { version: host.app.version, source: () => bundledSource(notesDir, host.app.version) },
       )
     : null;
   const reconcileReleaseNotes = async (): Promise<void> => {
     if (releaseNotes) {
-      await releaseNotes.reconcileAsync();
+      await releaseNotes.reconcile();
       return;
     }
     // A run from source on the person's own data names no release: the
@@ -215,14 +215,14 @@ export function startFirstLaunch(options: {
     },
     reconcile: () => {
       firstRun.reconcile();
-      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcileAsync();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcile();
     },
     cardsChanged: () => {
-      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcileAsync();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcile();
     },
     captainTurnAccepted: () => {
       firstRun.noteCaptainTurn();
-      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcileAsync();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcile();
     },
     crewmateStarted: (taskId) => {
       firstRun.noteCrewmateStarted(taskId);

@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "updates",
       "title": "Opening Infinitary no longer freezes while reading release notes",
-      "body": "Starting the app parsed the full packaged release-notes catalog synchronously on the main thread just to read the build header, and parsed it a second time on upgrade launches. The app now reads the build header from a bounded prefix and loads and verifies the full catalog off the main thread only when an upgrade note is needed.",
+      "body": "Infinitary could stop responding for a moment as it opened, and for longer on the first start after an update. Opening the app now stays responsive.",
       "noPicture": "The fix removes a startup freeze; the startup What's New note looks the same.",
       "provenance": { "origin": "change" }
     }

@@ -1607,10 +1607,9 @@ export async function createServices(
   // the start above, and the quota's first reading on the turn after it: the
   // gate sweep and cards a reading moves made the first of those stretches
   // too long on a slow processor (INF-15995). The services return, and the
-  // window opens, once both have run, and the start's held presentation pass
-  // and board push wait from then.
-  await recovered;
-  await firstLaunchReady;
+  // window opens, once recovery, the startup note and quota have run, and the
+  // start's held presentation pass and board push wait from then.
+  await Promise.all([recovered, firstLaunchReady]);
   if (!options.paused) {
     await afterDueTimers();
     quota.start();

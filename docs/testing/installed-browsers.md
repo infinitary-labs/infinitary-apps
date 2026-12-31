@@ -40,6 +40,7 @@ which stops it before anything starts.
 A refused Vitest file skips every case and prints `Skipped, not passed:` with why and where it runs; Vitest counts it as skipped.
 On a check machine a refusal fails the file instead, since a check that skipped it there would read as having run it.
 `pnpm test:phone` with the browser part, a journey asked for Chrome and the release card's drawing stop with the same words.
+A phone gate that names no part holds the browser part too, so it stops there: name the other parts with `--part`.
 
 `pnpm test:repeats` runs none of these files on such a computer.
 It names each edited one as owed to the check machine that runs it, again once the local rounds pass, and each unedited one as the merge batch's.

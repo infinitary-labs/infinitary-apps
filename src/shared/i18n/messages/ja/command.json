@@ -114,6 +114,8 @@
   "commandCardsView": "カードのスタックとリストを切り替える",
   "commandCardsViewWords": "リスト, 受信トレイ, スタック, 表示, 行",
   "commandCommandsSearch": "コマンドを検索",
+  "commandComputer": "Drive Mac apps",
+  "commandComputerWords": "computer, app, mac, control, drive, accessibility",
   "commandComputersNext": "次の作業コンピューター",
   "commandComputersPrevious": "前の作業コンピューター",
   "commandCrewBrowse": "乗組員を閲覧",

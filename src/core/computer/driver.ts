@@ -60,7 +60,11 @@ export type TreeNode = { ref: string; role: string; title: string; label: string
 
 export interface ComputerDriver {
   list(app: string): Promise<{ ok: boolean; app?: string; controls?: TreeNode[]; reason?: string }>;
-  setValue(app: string, ref: string, value: string): Promise<{ ok: boolean; verified: boolean; reason?: string }>;
+  setValue(
+    app: string,
+    ref: string,
+    value: string,
+  ): Promise<{ ok: boolean; verified: boolean; reason?: string }>;
   click(app: string, ref: string): Promise<{ ok: boolean; reason?: string }>;
 }
 
@@ -70,12 +74,31 @@ export class MacComputerDriver implements ComputerDriver {
     return JSON.parse(stdout);
   }
   async setValue(app: string, ref: string, value: string) {
-    const { stdout } = await exec(OSCRIPT, ["-l", "JavaScript", "-e", SET, "--app", app, "--ref", ref, "--value", value]);
+    const { stdout } = await exec(OSCRIPT, [
+      "-l",
+      "JavaScript",
+      "-e",
+      SET,
+      "--app",
+      app,
+      "--ref",
+      ref,
+      "--value",
+      value,
+    ]);
     return JSON.parse(stdout);
   }
   async click(app: string, ref: string) {
-    const { stdout } = await exec(OSCRIPT, ["-l", "JavaScript", "-e", CLICK, "--app", app, "--ref", ref]);
+    const { stdout } = await exec(OSCRIPT, [
+      "-l",
+      "JavaScript",
+      "-e",
+      CLICK,
+      "--app",
+      app,
+      "--ref",
+      ref,
+    ]);
     return JSON.parse(stdout);
   }
 }
-

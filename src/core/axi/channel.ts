@@ -19,9 +19,9 @@ import { LOAD_COMMAND } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
-import { COMPUTER_COMMAND } from "../computer/commandWords";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import { COMPUTER_COMMAND } from "../computer/commandWords";
 import type { ComputerConnection } from "../computer/types";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
@@ -910,8 +910,8 @@ export class AxiChannel {
                       : tool === COMPUTER_COMMAND
                         ? this.computer(grant, message)
                         : isAppToolCommand(tool)
-                        ? this.appTool(grant, tool, message)
-                        : this.operate(grant, message, command.cwd)
+                          ? this.appTool(grant, tool, message)
+                          : this.operate(grant, message, command.cwd)
     ).then(async (answer) => {
       // An app tool's own answer waited already (`onceOnDisk`), and a refused
       // command saved nothing. Any other waits, a read too: nothing here says
@@ -1536,10 +1536,7 @@ export class AxiChannel {
     return answerAppToolOp(grant.tools, commandName, message.op, message.input);
   }
 
-  private async computer(
-    grant: Grant,
-    message: AxiCallMessage,
-  ): Promise<IntegrationChannelAnswer> {
+  private async computer(grant: Grant, message: AxiCallMessage): Promise<IntegrationChannelAnswer> {
     const computer = grant.tools.computer;
     if (!computer) return { text: "This task has no computer command.", refused: "refused" };
     const op = message.op;
@@ -1547,7 +1544,11 @@ export class AxiChannel {
       return { text: "That is not a computer operation.", refused: "invalid" };
     }
     try {
-      const reply = await computer.call(message.command, op as "computer.list" | "computer.click" | "computer.set-value", (message.input ?? {}) as Record<string, unknown>);
+      const reply = await computer.call(
+        message.command,
+        op as "computer.list" | "computer.click" | "computer.set-value",
+        (message.input ?? {}) as Record<string, unknown>,
+      );
       if (reply.kind === "answer") return reply.answer;
       return { text: `The computer is still working on ${reply.command}.`, refused: "refused" };
     } catch (error) {

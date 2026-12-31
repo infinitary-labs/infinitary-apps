@@ -114,6 +114,8 @@
   "commandCardsView": "Switch between the card stack and the card list",
   "commandCardsViewWords": "list, inbox, stack, view, rows",
   "commandCommandsSearch": "Search commands",
+  "commandComputer": "Drive Mac apps",
+  "commandComputerWords": "computer, app, mac, control, drive, accessibility",
   "commandComputersNext": "Next work computers",
   "commandComputersPrevious": "Previous work computers",
   "commandCrewBrowse": "Browse crew",

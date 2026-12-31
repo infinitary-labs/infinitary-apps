@@ -528,6 +528,26 @@ describe("GitHubForge", () => {
       expect(read.review).toEqual({ state: "none", approvalCommits: [earlier] });
     });
 
+    // #3334 adds a warning, not another way to satisfy a project's review rule.
+    it("keeps public approval commits separate from approvals that count for a project rule", async () => {
+      const earlier = "6808758448a4e4342ae267bf86c25cc354e4fb0a";
+      const { forge } = await answering(
+        "clean",
+        decided({
+          headRefOid: PULL.head.sha,
+          reviewDecision: null,
+          latestOpinionatedReviews: {
+            pageInfo: { hasNextPage: false },
+            nodes: [{ state: "APPROVED", author: { login: "carol" }, commit: { oid: earlier } }],
+          },
+          counted: { nodes: [] },
+        }),
+      );
+      const read = await forge.pull(PULL.number, { approvals: true, approvalCommits: true });
+      expect(read.approvals).toEqual({ by: [], changesBy: [] });
+      expect(read.review).toEqual({ state: "none", approvalCommits: [earlier] });
+    });
+
     // The review of #3455 distinguishes a refused read from a successful read with no approvals.
     it("returns a clean pull without a review fact when GitHub refuses the display-only read", async () => {
       const { forge, seen } = await answering("clean", () => ({

@@ -25,17 +25,19 @@ export function reviewAnswer(
           counted,
           latestOpinionatedReviews: {
             pageInfo: { hasNextPage: false },
-            nodes: !review?.approvals ? counted.nodes : [
-              ...(review?.changesBy ?? []).map((login) => ({
-                state: "CHANGES_REQUESTED",
-                author: { login },
-              })),
-              ...(review?.approvals ?? []).map(({ login, oid }) => ({
-                state: "APPROVED",
-                author: { login },
-                ...(query.includes("commit { oid }") ? { commit: oid ? { oid } : null } : {}),
-              })),
-            ],
+            nodes: !review?.approvals
+              ? counted.nodes
+              : [
+                  ...(review?.changesBy ?? []).map((login) => ({
+                    state: "CHANGES_REQUESTED",
+                    author: { login },
+                  })),
+                  ...(review?.approvals ?? []).map(({ login, oid }) => ({
+                    state: "APPROVED",
+                    author: { login },
+                    ...(query.includes("commit { oid }") ? { commit: oid ? { oid } : null } : {}),
+                  })),
+                ],
           },
         },
       },

@@ -758,7 +758,11 @@ export class GitHubForge implements Forge {
   }
 
   /** The pull request's review fact and who approved it (`./reviews.ts`). */
-  private review(number: number, head: string, displayOnly: boolean): Promise<ReviewReading | undefined> {
+  private review(
+    number: number,
+    head: string,
+    displayOnly: boolean,
+  ): Promise<ReviewReading | undefined> {
     const variables = { owner: this.owner(), name: this.location.name as string, number };
     const url = githubGraphqlUrl(this.base);
     const body = { query: REVIEW_QUERY, variables };
@@ -844,7 +848,9 @@ export class GitHubForge implements Forge {
       call,
       () => this.readPull(number, options),
       // An empty advisory read leaves no fact to reuse on a later quiet refresh.
-      (pull) => keepsPull(pull) && (!options?.approvalCommits || pull.readiness !== "clean" || !!pull.review),
+      (pull) =>
+        keepsPull(pull) &&
+        (!options?.approvalCommits || pull.readiness !== "clean" || !!pull.review),
     );
   }
 
@@ -861,7 +867,10 @@ export class GitHubForge implements Forge {
     // A draft's review is read too, with who marking it ready would ask
     // (docs/forge.md, "A project whose merges need a review").
     const displayOnly =
-      readiness === "clean" && options?.approvalCommits === true && !options.approvals && !options.recipients;
+      readiness === "clean" &&
+      options?.approvalCommits === true &&
+      !options.approvals &&
+      !options.recipients;
     const answered =
       open &&
       (options?.recipients ||

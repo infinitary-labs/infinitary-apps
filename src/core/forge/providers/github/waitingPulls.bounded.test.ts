@@ -164,6 +164,52 @@ const KINDS = Object.keys(world().changes);
 const PASSES = 5;
 
 describe("the passes over a waiting pull request", () => {
+  // The review of #3455: after a refusal, the unchanged pull can still give new approval evidence.
+  it("retries the approval read on the next quiet pass without crossing the plain read", async () => {
+    const { forge, control, pull, changes } = world();
+    pull.mergeState = "clean";
+    changes["checks passed"]?.();
+    const earlier = "6808758448a4e4342ae267bf86c25cc354e4fb0a";
+    let refuses = true;
+    control.refuse = (_method, path, body) => {
+      if (path !== "/graphql" || !body.includes("query Review(")) return undefined;
+      if (refuses) return Response.json({ message: "Bad gateway" }, { status: 502 });
+      return Response.json({
+        data: {
+          repository: {
+            pullRequest: {
+              headRefOid: HEAD,
+              reviewDecision: null,
+              latestOpinionatedReviews: {
+                pageInfo: { hasNextPage: false },
+                nodes: [
+                  { state: "APPROVED", author: { login: "carol" }, commit: { oid: earlier } },
+                ],
+              },
+            },
+          },
+        },
+      });
+    };
+    const pass = async () => {
+      const kept = (await forge.waitingPulls([PULL])).get(PULL);
+      const result = await callsByWaitingPulls(async () => {
+        const plain = await forge.pull(PULL);
+        const advisory = await forge.pull(PULL, { approvalCommits: true });
+        return { plain: plain.review, advisory: advisory.review };
+      }, kept);
+      vi.setSystemTime(Date.now() + PASS_MS);
+      return result;
+    };
+    expect(await pass()).toEqual({ plain: undefined, advisory: undefined });
+    expect(await pass()).toEqual({ plain: undefined, advisory: undefined });
+    refuses = false;
+    expect(await pass()).toEqual({
+      plain: undefined,
+      advisory: { state: "none", approvalCommits: [earlier] },
+    });
+  });
+
   it.each(KINDS)(
     "say what GitHub says then, with %s before any of five passes and any second change",
     async (first) => {

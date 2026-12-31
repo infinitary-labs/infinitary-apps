@@ -339,7 +339,9 @@ export class ChangeChecks {
           waitsOnlyForRuns(checks.items) ||
           !this.checksPending(record, { change, forge, ...project }, checks))
           ? await inTurn(
-              this.context.readPull(taskId, forge, change.number, { approvalCommits: true }).catch(() => undefined),
+              this.context
+                .readPull(taskId, forge, change.number, { approvalCommits: true })
+                .catch(() => undefined),
             )
           : undefined;
       this.assertCheckTarget(record, change);

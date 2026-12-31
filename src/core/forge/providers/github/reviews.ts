@@ -141,8 +141,8 @@ export function approvalsOfAnswer(
 export type ReviewReading = { review: PullReview; approvals?: PullApprovals };
 
 /**
- * The review fact and approvals one asking of `REVIEW_QUERY` gives; an asking
- * that fails, but for a refused sign-in, is unknown, never none.
+ * A failed advisory read leaves the same-version display evidence intact.
+ * A failed review read is unknown, except that a refused sign-in still surfaces.
  */
 export async function readReview(
   ask: () => Promise<unknown>,

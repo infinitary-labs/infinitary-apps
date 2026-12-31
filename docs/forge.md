@@ -2372,10 +2372,12 @@ whatever the host requires").
 
 Every reading of the task's own pull request keeps the fact on its delivery (`delivery.pullReview`, `observePullReview`, `src/core/orchestrator/pullReviews.ts`), keyed by number and version: the check watch's read, `check_change`, the quiet comments read and every merge read.
 A pull request the task opened as a draft remains its own for later review reads after its task branch is renamed; selecting another request does not transfer ownership.
-A clean reading drops the review hold; otherwise, a reading with no review fact keeps the last one.
+A clean advisory read does not keep a host review hold.
+A project's own review rule still reads its counted approvals.
 A clean reading that does not ask for approval commits, or cannot read them because the request fails, keeps the last ones for the same pull request at the same head.
 A new head or a successful read with no verifiable approval commits clears them.
-GitHub checks for the merge card also read approvals on clean pull requests.
+A whole check read of a clean GitHub pull request adds one GraphQL request for the advisory unless it already reads approvals or reviewers.
+The quiet refresh can reuse a successful read ("Asking which waiting pull requests changed").
 The card warns when all reported approvals cover earlier commits and the full list is known for the offered version.
 The warning does not block merges or change the button.
 At green, the merge card's button reads "Merge once approved" while the kept fact for the offered version is required or a changes request; pending or failed checks keep their own words first.
@@ -5743,6 +5745,7 @@ so where a version has such suites a second request reads their checks,
   GitHub works out whether a pull request may merge a moment after its checks end, so the first look at a mark reads whole and keeps nothing, and the second reads whole and keeps its answers.
   A merge state GitHub is still working out is no news.
 - **What is never kept**: a reading with a check pending or missing, a merge state not worked out, a draft, or a closed or merged pull request.
+  A failed approval-only read is also not kept, so the next refresh can retry it even if the mark is unchanged.
 - **Read whole every time**:
   one GitHub leaves out of its answer or cuts short (over 50 check suites, or over 50 checks in another app's suite),
   every one in a request it refuses, for its rate limit too,

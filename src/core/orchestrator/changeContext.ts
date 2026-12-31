@@ -568,11 +568,13 @@ export class ChangeContext {
     taskId: string,
     forge: Forge,
     prNumber: number,
-    options?: ForgePullOptions,
+    options?: Pick<ForgePullOptions, "approvalCommits">,
   ): Promise<ForgePull> {
     if (!forge.pull) return this.pullOf(forge, prNumber);
-    if (!this.needsProjectReview(taskId, prNumber)) return forge.pull(prNumber, options);
-    return projectReviewed(await forge.pull(prNumber, { ...options, approvals: true }));
+    if (this.needsProjectReview(taskId, prNumber)) {
+      return projectReviewed(await forge.pull(prNumber, { ...options, approvals: true }));
+    }
+    return options ? forge.pull(prNumber, options) : forge.pull(prNumber);
   }
 
   /** Whether the project's own rule asks for an approval on this pull request, whatever its host requires. */

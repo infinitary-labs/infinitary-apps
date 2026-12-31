@@ -210,7 +210,7 @@ const whole = (at: ReviewBriefFacts) =>
 function namedEntries(text: string | undefined): Map<string, unknown | null> {
   const named = new Map<string, unknown | null>();
   for (const line of text?.split("\n") ?? []) {
-    const gone = /^- (.+): no longer in the record$/.exec(line);
+    const gone = /^- (.+): no longer part of this assignment$/.exec(line);
     if (gone?.[1]) {
       named.set(gone[1], null);
       continue;
@@ -245,6 +245,15 @@ describe("renderReviewHandoff", () => {
     expect(text).not.toContain("newest review");
     expect(text).not.toContain(checklist[0]);
     expect(text).not.toContain(before.builderReport);
+  });
+
+  it("names proof left out of the new assignment without claiming it was deleted", () => {
+    const priorRun = { ...run("old-failure", "inconclusive"), verdict: "no-go" as const };
+    const before = facts({ validation: record({ runs: [priorRun] }) });
+    const next = facts({ headSha: NEXT, validation: record({ runs: [] }) });
+    const text = handoff(readOf(before), next);
+    expect(text).toContain("- run old-failure: no longer part of this assignment");
+    expect([...namedEntries(text)]).toContainEqual(["run old-failure", null]);
   });
 
   it("stays under an eighth of the whole assignment the recorded handoff re-served", () => {

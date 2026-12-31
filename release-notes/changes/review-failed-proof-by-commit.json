@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "review-failed-proof-by-commit",
+      "kind": "fix",
+      "title": "Review a fix without losing the earlier validation failure",
+      "body": "A code review can pass and request fresh live validation even when an earlier version failed. The earlier failure stays in the task history.",
+      "area": "tasks",
+      "noPicture": "The change corrects the review handoff and uses the existing task history and review views.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

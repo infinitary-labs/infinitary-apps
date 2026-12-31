@@ -1,8 +1,9 @@
 import { decideValidation, recordValidation } from "../../src/core/tasks/liveValidation";
-import type {
-  KeptValidationInput,
-  LiveValidation,
-  ValidationScenario,
+import {
+  type KeptValidationInput,
+  type LiveValidation,
+  type ValidationScenario,
+  validationAssignment,
 } from "../../src/shared/liveValidation";
 
 // The keyboard check INF-125's accepted plan drew, recorded at `head`:
@@ -81,13 +82,16 @@ export const review = (
   state: LiveValidation,
   version = head,
   overrides: Partial<Extract<KeptValidationInput, { kind: "review" }>> = {},
-) =>
-  recordValidation(
+) => {
+  // The host's own assignment: it leaves out a failed run from another commit.
+  const assignment = validationAssignment(state, version);
+  const judged = state.runs.find((item) => item.revision === assignment.revision);
+  return recordValidation(
     state,
     {
       kind: "review",
       head: version,
-      revision: state.runs.at(-1)?.revision ?? 0,
+      revision: assignment.revision,
       code: "clear",
       coverage: "complete",
       coverageReason: "The scenarios cover the captain's requested result.",
@@ -95,22 +99,13 @@ export const review = (
         .filter((p) => p.request.kind === "effect")
         .map((p) => p.request.id),
       omitted: [],
-      verdict: state.runs.at(-1)?.verdict ?? "inconclusive",
+      verdict: judged?.verdict ?? "inconclusive",
       reason: "Read the complete change and the kept proof.",
       ...overrides,
     },
-    {
-      ...ctx,
-      head: version,
-      reviewer: "reviewer",
-      assignment: {
-        head: version,
-        revision: state.runs.at(-1)?.revision ?? 0,
-        scenarioRevision: state.scenarioRevision,
-        effects: state.permissions.map((p) => p.request.id),
-      },
-    },
+    { ...ctx, head: version, reviewer: "reviewer", assignment },
   );
+};
 export function askGap(state: LiveValidation, id = "no-device") {
   return recordValidation(
     state,

@@ -19,7 +19,7 @@ import { shareService, shareViewer } from "../helpers/shareViewer";
 import { panelBody, warmBody } from "./frames";
 import { seedRepo } from "./githubStub";
 import { launchApp } from "./launch";
-import { pressPointer, resizeWindow, slidePointer } from "./layout";
+import { pressPointer, resizeWindow, slidePointer, stirPointer } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { openPanelStatus } from "./panelStatus";
 import { measured, PERF_TAG } from "./perf";
@@ -982,12 +982,13 @@ test("only the row the pointer stops on has its card prepared, unseen and idle u
 });
 
 /**
- * The same sweep by scrolling: the pointer stays where it is and the list
- * goes by under it, slowly enough that each row is there longer than a rest.
+ * The same sweep by scrolling: the list goes by under a hand resting on
+ * the mouse, slowly enough that each row is there longer than a rest. A panel's
+ * page hears where the pointer is only as the pointer stirs, so it does.
  */
-test("a list scrolled under a still pointer prepares no card until it stops, then only the one there", async () => {
+test("a list scrolled under the pointer prepares no card until it stops, then only the one there", async () => {
   test.setTimeout(240_000);
-  const legs = Array.from({ length: 24 }, (_, index) => `leg-${index}`);
+  const legs = Array.from({ length: 36 }, (_, index) => `leg-${index}`);
   const two = await harbour(legs, { realPointer: true });
   const { page } = two.home;
   try {
@@ -1017,12 +1018,14 @@ test("a list scrolled under a still pointer prepares no card until it stops, the
       });
     const built = await watchPrepared(page);
     await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
-    const { pauses, ids, most, far } = await list.evaluate(async (body, built) => {
+    await expect(anyPrepared(page)).toHaveCount(1);
+    let scrolling = true;
+    const scrolled = list.evaluate(async (body, built) => {
       const before = built.read().ids.length;
       const far = body.scrollHeight - body.clientHeight;
       let pauses = 0;
       let last = performance.now();
-      for (const step of [3, -3, 3])
+      for (const step of [3, -3])
         for (let gone = 0; gone < far; gone += Math.abs(step)) {
           await new Promise(requestAnimationFrame);
           body.scrollTop += step;
@@ -1034,6 +1037,12 @@ test("a list scrolled under a still pointer prepares no card until it stops, the
       const { ids, most } = built.read();
       return { pauses, ids: ids.slice(before), most, far };
     }, built);
+    const done = () => {
+      scrolling = false;
+    };
+    scrolled.then(done, done);
+    while (scrolling) await stirPointer(page, at, 80);
+    const { pauses, ids, most, far } = await scrolled;
     const over = await crossed.evaluate((at) => at.read());
     console.log(
       `[scroll] ${far} px, ${over.length} rows crossed, ${pauses} pauses, prepared ${ids.length}`,

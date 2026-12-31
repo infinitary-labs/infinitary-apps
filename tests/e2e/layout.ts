@@ -274,7 +274,9 @@ export async function resizeWindow(
 /** A point in the window, px. */
 export type Point = { x: number; y: number };
 
-type PointerAction = { name: "pointerMove" | "pointerDown" | "pointerUp"; button?: 0 } & Point;
+type PointerAction =
+  | ({ name: "pointerMove" | "pointerDown" | "pointerUp"; button?: 0 } & Point)
+  | { name: "pause"; duration: number };
 
 /**
  * Plays `actions` with Chromium's own synthetic mouse
@@ -321,6 +323,18 @@ export async function slidePointer(
       x: Math.round(from.x + ((to.x - from.x) * (index + 1)) / steps),
       y: Math.round(from.y + ((to.y - from.y) * (index + 1)) / steps),
     })),
+  );
+}
+
+/** A hand resting on the mouse at `at`: the pointer stirs by a pixel, still for `everyMs` between. */
+export async function stirPointer(page: Page, at: Point, everyMs: number): Promise<void> {
+  const [x, y] = [Math.round(at.x), Math.round(at.y)];
+  await playPointer(
+    page,
+    [x + 1, x].flatMap((to) => [
+      { name: "pointerMove" as const, x: to, y },
+      { name: "pause" as const, duration: everyMs },
+    ]),
   );
 }
 

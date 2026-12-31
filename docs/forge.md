@@ -3523,6 +3523,14 @@ the change is then read from that version and the commit it took in joined,
 the default branch's side kept where the two clash (`landedWork`,
 `src/core/batches/ownEarlier.ts`).
 The merge card counts the change from there too (`stackedBase`).
+A version counts as merged once every change it carried merged at its version there,
+whichever batch took each:
+an earlier tip of the waiting batch merges through a newer one.
+The record keeps those changes' receipts for as long as it names the version with them (`pruned`,
+`src/core/batches/line.ts`).
+A version with a change still waiting,
+or one the record only names,
+is no such version.
 A change built on another task's approved version is read from the nearest version its branch holds that this task's version does not,
 and without one from that task's version;
 one that a verified replay carries from that task's earlier version is always read from there.

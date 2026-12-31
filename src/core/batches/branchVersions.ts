@@ -9,7 +9,8 @@ export function carriedBy(open: OpenBatch): BatchRebuild["members"] {
 /** A version of the open batch's branch and the changes, by task and version, it carried. */
 export type BatchBranchVersion = NonNullable<OpenBatch["earlier"]>[number] & {
   /**
-   * A version of an ended batch whose every change merged. The default branch holds its work as
+   * A version whose every change merged, with an ended batch at that version or, as with an
+   * earlier version of the waiting batch, through later ones. The default branch holds its work as
    * commits of its own, so a change built on it is still read from it, whatever its changes are.
    */
   landed?: true;
@@ -373,9 +374,10 @@ export function endedBuiltOnVersions(record: BatchRecord, taskId: string): strin
  * ended batches, and every tip of the waiting batch the clone showed
  * (`BatchRecord.shownVersions`). One whose changes the record cannot say is
  * among them with none, so a change built on it is left out rather than
- * carried with work nobody can name (`ownWork`, `./ownEarlier`); one of an
- * ended batch that merged whole says so (`landed`), beside its changes where
- * the record still names them.
+ * carried with work nobody can name (`ownWork`, `./ownEarlier`); one whose
+ * every change merged at its version there says so (`landed`), beside its
+ * changes where the record still names them. The receipts that says it from
+ * outlive their tasks (`pruned`, `./line`).
  */
 export function recordedVersions(record: BatchRecord): BatchBranchVersion[] {
   const first = new Map<string, BatchBranchVersion>();
@@ -387,15 +389,15 @@ export function recordedVersions(record: BatchRecord): BatchBranchVersion[] {
     ...(record.endedVersions ?? []).map(({ head }) => ({ head, members: [] })),
   ])
     if (!first.has(version.head)) first.set(version.head, version);
-  for (const { head, tasks } of record.endedVersions ?? [])
-    if (tasks.length === 0)
-      first.set(head, {
-        ...first.get(head),
-        head,
-        members: first.get(head)?.members ?? [],
-        landed: true,
-      });
-  return [...first.values()];
+  const endedWhole = new Set(
+    (record.endedVersions ?? []).flatMap(({ head, tasks }) => (tasks.length ? [] : [head])),
+  );
+  return [...first.values()].map((version) =>
+    endedWhole.has(version.head) ||
+    (version.members.length > 0 && version.members.every((member) => mergedAt(record, member)))
+      ? { ...version, landed: true }
+      : version,
+  );
 }
 
 /**

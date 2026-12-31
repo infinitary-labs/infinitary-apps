@@ -1,0 +1,80 @@
+import { encode } from "@toon-format/toon";
+import { AxiError } from "axi-sdk-js";
+import { COMPUTER_COMMAND } from "./commandWords";
+import type { AxiArguments, AxiCommand, TaskAxiCli } from "../axi/cli";
+import type { ChannelReply } from "../axi/protocol";
+
+export const COMPUTER_COMMANDS_LIST = ["list", "click", "set-value", "read"] as const;
+
+type ComputerConnection = {
+  call: (command: string, op: string, input: Record<string, unknown>) => Promise<ChannelReply<{ text?: string; data?: Record<string, unknown>; refused?: string }>>;
+};
+
+const NO_RULES: readonly string[] = [];
+const DESCRIPTION = "This task's computer driver: list an allowed app's controls with stable refs, click by ref, set a value by ref, and read a value back. Actions stay in the background.";
+
+function invalid(message: string, help: string[] = []): never {
+  throw new AxiError(message, "VALIDATION_ERROR", help);
+}
+
+function usage(command: string, spec: string): string[] {
+  return [`Usage: ${COMPUTER_COMMAND} ${spec}`, `Run \`${COMPUTER_COMMAND} ${command} --help\``];
+}
+
+export function computerCommands(): Record<string, AxiCommand<ComputerConnection>> {
+  return {
+    list: {
+      usage: "list <app>",
+      description: "List an allowed app's controls with stable refs.",
+      run: async (args, conn) => {
+        const app = args.positional.join(" ").trim();
+        if (!app) invalid("list needs an app name", usage("list", "list <app>"));
+        const reply = await conn.call("list", "computer.list", { app });
+        if (reply.kind === "answer" && reply.answer.refused) throw new AxiError(reply.answer.text ?? "Refused.", "REFUSED");
+        const data = reply.kind === "answer" ? (reply.answer.data ?? {}) : {};
+        return encode({ ...data, help: ["Click with `click @ref`, set a value with `set-value @ref <value>`", ...NO_RULES] });
+      },
+    },
+    click: {
+      usage: "click @ref",
+      description: "Click a control by its ref.",
+      run: async (args, conn) => {
+        if (args.positional.length !== 1) invalid("click needs one ref", usage("click", "click @ref"));
+        const ref = args.positional[0];
+        const app = String(args.flags["--app"] ?? "");
+        const reply = await conn.call("click", "computer.click", { ref, app });
+        if (reply.kind === "answer" && reply.answer.refused) throw new AxiError(reply.answer.text ?? "Refused.", "REFUSED");
+        return encode({ ok: true, ref });
+      },
+    },
+    "set-value": {
+      usage: "set-value @ref <value>",
+      description: "Set a control's value by its ref and read it back as verified.",
+      run: async (args, conn) => {
+        if (args.positional.length < 2) invalid("set-value needs a ref and a value", usage("set-value", "set-value @ref <value>"));
+        const ref = args.positional[0];
+        const value = args.positional.slice(1).join(" ");
+        const app = String(args.flags["--app"] ?? "");
+        const reply = await conn.call("set-value", "computer.set-value", { ref, value, app });
+        if (reply.kind === "answer" && reply.answer.refused) throw new AxiError(reply.answer.text ?? "Refused.", "REFUSED");
+        const data = reply.kind === "answer" ? (reply.answer.data ?? {}) : {};
+        return encode({ ...data, ref, value });
+      },
+    },
+  };
+}
+
+export function computerAxi(
+  version: string,
+  connect: () => Promise<ComputerConnection>,
+): TaskAxiCli<ComputerConnection> {
+  return {
+    name: COMPUTER_COMMAND,
+    description: DESCRIPTION,
+    version,
+    commands: computerCommands(),
+    bare: "an allowed app's controls with stable refs",
+    home: async (conn) => encode({ command: COMPUTER_COMMAND, purpose: DESCRIPTION }),
+    connect,
+  };
+}

@@ -19,8 +19,10 @@ import { LOAD_COMMAND } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
+import { COMPUTER_COMMAND } from "../computer/commandWords";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import type { ComputerConnection } from "../computer/types";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
 import { getWorkDisplay } from "../helper/workDisplay";
@@ -162,6 +164,7 @@ export type { TaskShell } from "../session/session";
  */
 export type TaskTools = {
   browser?: CrewmateBrowser;
+  computer?: ComputerConnection;
   integrations?: TaskIntegrations;
   files?: TaskFiles;
   secrets?: SecretsCommand;
@@ -695,6 +698,7 @@ export class AxiChannel {
       return;
     }
     const has =
+      (tool === COMPUTER_COMMAND && grant.tools.computer !== undefined) ||
       (tool === BROWSER_COMMAND && grant.tools.browser !== undefined) ||
       (tool === INTEGRATIONS_COMMAND && grant.tools.integrations !== undefined) ||
       (tool === SECRETS_COMMAND &&
@@ -903,7 +907,9 @@ export class AxiChannel {
                     ? this.feedback(grant, message, command.cwd)
                     : tool === SHARE_COMMAND
                       ? this.share(grant, message)
-                      : isAppToolCommand(tool)
+                      : tool === COMPUTER_COMMAND
+                        ? this.computer(grant, message)
+                        : isAppToolCommand(tool)
                         ? this.appTool(grant, tool, message)
                         : this.operate(grant, message, command.cwd)
     ).then(async (answer) => {
@@ -1528,6 +1534,28 @@ export class AxiChannel {
     message: AxiCallMessage,
   ): Promise<AppToolAnswer> {
     return answerAppToolOp(grant.tools, commandName, message.op, message.input);
+  }
+
+  private async computer(
+    grant: Grant,
+    message: AxiCallMessage,
+  ): Promise<IntegrationChannelAnswer> {
+    const computer = grant.tools.computer;
+    if (!computer) return { text: "This task has no computer command.", refused: "refused" };
+    const op = message.op;
+    if (op !== "computer.list" && op !== "computer.click" && op !== "computer.set-value") {
+      return { text: "That is not a computer operation.", refused: "invalid" };
+    }
+    try {
+      const reply = await computer.call(message.command, op as "computer.list" | "computer.click" | "computer.set-value", (message.input ?? {}) as Record<string, unknown>);
+      if (reply.kind === "answer") return reply.answer;
+      return { text: `The computer is still working on ${reply.command}.`, refused: "refused" };
+    } catch (error) {
+      return {
+        text: `The computer could not do that: ${error instanceof Error ? error.message : String(error)}.`,
+        refused: "refused",
+      };
+    }
   }
 
   /** The browser's own operation, never its picture's bytes. */

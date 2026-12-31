@@ -549,6 +549,8 @@ export class CrewToolHooks {
     const taskFeedback = feedback?.forTask(task.id);
     // And can share a panel or runbook of the captain's (docs/listing-share.md).
     const taskShare = share?.forTask(task.id);
+    // Mac computer driver (INA-7 part 1): only on a Mac with a graphical session.
+    const taskComputer = hostPlatform() === "darwin" ? (this.core.options.computer?.forTask?.(task.id) ?? undefined) : undefined;
     if (
       !browserRoute &&
       !reach &&
@@ -578,6 +580,7 @@ export class CrewToolHooks {
         ...(taskStops ? { stops: taskStops } : {}),
         ...(taskFeedback ? { feedback: taskFeedback } : {}),
         ...(taskShare ? { share: taskShare } : {}),
+        ...(taskComputer ? { computer: taskComputer } : {}),
       }),
     };
   }

@@ -60,6 +60,7 @@ const TOOLS: Record<
   (version: string, connect: () => Promise<Connection>, cwd: string) => TaskAxiCli<Connection>
 > = {
   "infinitary-browser-axi": browserAxi as never,
+  "infinitary-computer-axi": computerAxi as never,
   "infinitary-integrations-axi": integrationsAxi as never,
   "infinitary-secrets-axi": secretsAxi as never,
   [INFINITARY_COMMAND]: captainAxi as never,

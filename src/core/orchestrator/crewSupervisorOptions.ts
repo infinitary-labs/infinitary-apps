@@ -18,6 +18,7 @@ import type {
   TaskBrowserRequest,
 } from "@shared/taskBrowser";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import type { ComputerConnection } from "../computer/types";
 import type { ComputerCopiesSide } from "../computers/copies";
 import type { TaskFiles } from "../files/taskFiles";
 import type {
@@ -1059,6 +1060,7 @@ export type CrewSupervisorOptions = {
       taskId: string,
       tools: {
         browser?: CrewmateBrowser;
+        computer?: ComputerConnection;
         integrations?: TaskIntegrations;
         secrets?: SecretsCommand;
         load?: import("../placed/loadLine").TaskLoad;
@@ -1098,6 +1100,10 @@ export type CrewSupervisorOptions = {
    * crewmate reads them through `infinitary-files-axi`, the home answering
    * each list and copy. Absent, no crewmate has the command.
    */
+  computer?: {
+    forTask: (taskId: string) => ComputerConnection;
+  };
+
   files?: { forTask: (taskId: string) => TaskFiles };
   /**
    * Integrations (docs/integrations.md): a crewmate on this Mac reaches them

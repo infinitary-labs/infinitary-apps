@@ -638,13 +638,14 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
     for (const round of rounds) {
       const leg = `leg-${round}`;
       // The keyboard reaches the row before it presses it, which prepares its card.
-      await focusOn(nowRow(page, key(leg)), { focusVisible: true });
+      const row = nowRow(page, key(leg));
+      await focusOn(row, { focusVisible: true });
       await preparedCard(page, `card-${leg}`);
       await time(
         atPress,
         "Tasks row of a card put aside",
         { selector: shownId(`card-${leg}`) },
-        () => pressRow(page, key(leg)),
+        () => pressKey(row, "Enter"),
         nowFrame(page).locator(":root"),
       );
       await heldByCard(page, `card-${leg}`);
@@ -826,6 +827,8 @@ test("a put-aside card opens within a tenth of a second of the press on its row"
               nowFrame(page).locator(":root"),
             );
             await heldByCard(page, id);
+            // The window shows the card before the link has carried its press.
+            await expect.poll(() => asideAtHome(two, id)).toBe(false);
             await backAside(two, page, leg, stage);
           }
           measured(

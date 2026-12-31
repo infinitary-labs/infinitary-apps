@@ -60,6 +60,11 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
       send(null);
     });
   };
+  const sweepEnded = () => {
+    if (!repeating) return;
+    repeating = false;
+    if (byKeyboard && named !== null && named !== told) settle();
+  };
   return {
     /** The panel named the task it is on, or none. */
     name(taskId: string | null) {
@@ -80,13 +85,11 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
     },
     keyDown(repeat: boolean) {
       byKeyboard = true;
-      repeating = repeat;
+      if (repeat) repeating = true;
+      // A new key ends the sweep where it is: Enter opens the task it stopped on.
+      else sweepEnded();
     },
-    keyUp() {
-      if (!repeating) return;
-      repeating = false;
-      if (byKeyboard && named !== null && named !== told) settle();
-    },
+    keyUp: sweepEnded,
     pressed() {
       byKeyboard = false;
       tell("press", under ?? named);

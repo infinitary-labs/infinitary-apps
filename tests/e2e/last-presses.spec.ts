@@ -636,6 +636,9 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
     await threadsRead(page);
     for (const round of rounds) {
       const leg = `leg-${round}`;
+      // The keyboard reaches the row before it presses it, which prepares its card.
+      await focusOn(nowRow(page, key(leg)), { focusVisible: true });
+      await preparedCard(page, `card-${leg}`);
       await time(
         atPress,
         "Tasks row of a card put aside",
@@ -751,7 +754,8 @@ test("a task browser's buttons read as working within a tenth of a second on a d
   }
 });
 
-const anyPrepared = (page: Page) => page.locator('[data-card-layer] [data-stage-entry="warm"]');
+// Not by the card layer's own mark, which it carries only while a card is shown.
+const anyPrepared = (page: Page) => page.locator('[data-stage-entry="warm"]');
 /** Returns once `id` is the one card the stage prepared, unseen, and its page has drawn. */
 async function preparedCard(page: Page, id: string): Promise<void> {
   await expect(anyPrepared(page)).toHaveAttribute("data-stage-entry-id", id);

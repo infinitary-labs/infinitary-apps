@@ -130,6 +130,21 @@ class PhoneBuildMenuTest {
     }
 
     /**
+     * The goal: the phones' menu has "the same rows, values, words and picks" as the computer's, which words Cloud sandbox
+     * in the language of the window it is read in. Here a computer in Japanese sends it, and the draft keeps that name.
+     */
+    @Test fun cloudSandboxReadsInThePhonesLanguage() {
+        val sent = "クラウドサンドボックス"
+        val answer = json(mapOf("ok" to true, "models" to emptyList<Any>(), "merging" to false,
+            "computers" to listOf(mapOf("id" to "mini", "name" to "Mac mini"), mapOf("id" to "cloud", "name" to sent))))
+        val picks = PhoneBuildPicks.changed(null, "approve", Change.Computer("cloud", sent))
+        assertEquals(listOf("Cloud sandbox"), picks?.words)
+        val computer = rows(answer, picks).first()
+        assertEquals("Cloud sandbox", computer.value)
+        assertEquals(listOf("Automatic", "Mac mini", "Cloud sandbox"), computer.choices.map { it.title })
+    }
+
+    /**
      * Formal verification, bounded check (the approved Start row, whose time each system's own picker sets): the time the
      * picker opens at and hands back is the clock reading it was given, for every minute of the day.
      */

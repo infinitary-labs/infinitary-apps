@@ -71,7 +71,7 @@ data class PhoneBuildPicks private constructor(
             priority?.let(PhoneBuildMenu::lineWords), merging?.let(PhoneBuildMenu::words),
         )
 
-    internal val computerShown: String? get() = computer?.let { computerName ?: it }
+    internal val computerShown: String? get() = computer?.let { PhoneBuildMenu.computerWords(it, computerName) }
     internal val modelShown: String? get() = model?.let { modelName ?: it }
     internal val startShown: String? get() = start?.let { PhoneFormats.clockReading(it.time) ?: it.time }
 
@@ -163,7 +163,7 @@ object PhoneBuildMenu {
         if (!answer["ok"].flag) return Listing.Unread(PhoneMessages.`buildMenuNone`())
         val computers = answer["computers"].list.mapNotNull { listed ->
             val id = listed["id"].text ?: return@mapNotNull null
-            val name = listed["name"].text ?: id
+            val name = computerWords(id, listed["name"].text)
             Choice("computer:$id", name, chosen = picks?.computer == id, does = Does.Picks(PhoneBuildPicks.Change.Computer(id, name)))
         }
         val models = answer["models"].list.mapNotNull { listed ->
@@ -196,6 +196,12 @@ object PhoneBuildMenu {
 
     private fun row(id: String, title: String, usually: String, value: String?, back: PhoneBuildPicks.Change, choices: List<Choice>) =
         Row(id, title, value ?: usually, value != null, listOf(Choice("$id:usual", usually, chosen = value == null, does = Does.Picks(back))) + choices)
+
+    /**
+     * A place the Computer row lists, in the phone's language where the app itself names it: the computer sends Cloud
+     * sandbox (`CLOUD`, src/shared/runsIn.ts) in its own language, and a draft keeps the name another screen wrote.
+     */
+    internal fun computerWords(id: String, name: String?): String = if (id == "cloud") PhoneMessages.`recordRunsOnCloud`() else name ?: id
 
     private fun words(priority: PhoneBuildPicks.Priority): String = when (priority) {
         PhoneBuildPicks.Priority.Urgent -> PhoneMessages.`uiTaskPriorityUrgent`()

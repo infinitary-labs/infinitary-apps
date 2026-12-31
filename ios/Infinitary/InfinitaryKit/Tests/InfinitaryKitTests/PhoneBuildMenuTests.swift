@@ -116,6 +116,19 @@ struct PhoneBuildMenuTests {
             == .unread("This button offers no settings now"))
     }
 
+    /// The goal: the phones' menu has "the same rows, values, words and picks" as the computer's, which words Cloud sandbox in
+    /// the language of the window it is read in. Here a computer in Japanese sends it, and the draft keeps that name.
+    @Test func cloudSandboxReadsInThePhonesLanguage() throws {
+        let sent = "クラウドサンドボックス"
+        let answer: PhoneJSON = .object(["ok": .bool(true), "models": .array([]), "merging": .bool(false), "computers": .array([
+            .object(["id": .string("mini"), "name": .string("Mac mini")]), .object(["id": .string("cloud"), "name": .string(sent)])])])
+        let picks = PhoneBuildPicks.changed(nil, actionID: "approve", .computer(id: "cloud", name: sent))
+        #expect(picks?.words == ["Cloud sandbox"])
+        let computer = try #require(rows(answer, picks).first)
+        #expect(computer.value == "Cloud sandbox")
+        #expect(computer.choices.map(\.title) == ["Automatic", "Mac mini", "Cloud sandbox"])
+    }
+
     /// Formal verification, bounded check (the approved Start row, whose time each system's own picker sets): the time the
     /// picker opens at and hands back is the clock reading it was given, for every minute of the day.
     @Test func everyClockReadingComesBackFromThePickersDate() throws {

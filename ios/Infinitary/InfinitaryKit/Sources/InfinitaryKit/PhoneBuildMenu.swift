@@ -92,7 +92,7 @@ public struct PhoneBuildPicks: Hashable, Sendable {
          priority.map(PhoneBuildMenu.lineWords), merging.map(PhoneBuildMenu.words)].compactMap { $0 }
     }
 
-    var computerShown: String? { computer.map { computerName ?? $0 } }
+    var computerShown: String? { computer.map { PhoneBuildMenu.computerWords($0, computerName) } }
     var modelShown: String? { model.map { modelName ?? $0 } }
     var startShown: String? { start.map { PhoneFormats.clockReading($0.time) ?? $0.time } }
 }
@@ -158,7 +158,7 @@ public enum PhoneBuildMenu {
         guard answer["ok"].flag else { return .unread(PhoneMessages.buildMenuNone()) }
         let computers = answer["computers"].list.compactMap { listed -> Choice? in
             guard let id = listed["id"].text else { return nil }
-            let name = listed["name"].text ?? id
+            let name = PhoneBuildMenu.computerWords(id, listed["name"].text)
             return Choice(id: "computer:\(id)", title: name, chosen: picks?.computer == id, does: .picks(.computer(id: id, name: name)))
         }
         let models = answer["models"].list.compactMap { listed -> Choice? in
@@ -197,6 +197,12 @@ public enum PhoneBuildMenu {
                             _ choices: [Choice]) -> Row {
         Row(id: id, title: title, value: value ?? usually, picked: value != nil,
             choices: [Choice(id: "\(id):usual", title: usually, chosen: value == nil, does: .picks(back))] + choices)
+    }
+
+    /// A place the Computer row lists, in the phone's language where the app itself names it: the computer sends Cloud sandbox
+    /// (`CLOUD`, src/shared/runsIn.ts) in its own language, and a draft keeps the name another screen wrote.
+    static func computerWords(_ id: String, _ name: String?) -> String {
+        id == "cloud" ? PhoneMessages.recordRunsOnCloud() : name ?? id
     }
 
     private static func words(_ priority: PhoneBuildPicks.Priority) -> String {

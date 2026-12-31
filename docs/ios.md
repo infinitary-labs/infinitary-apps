@@ -1151,6 +1151,7 @@ with an older computer it is a plain button and approves with the usual settings
   The rows keep that order when the menu opens above its button, where UIKit would turn them upside down.
 - The rows are read from the computer (`inf:cards:build-menu`) each time the menu opens, naming the computer picked, since a model's room is that computer's.
   `PhoneBuildMenu` in the kit keeps, words and sends the picks.
+  It words Cloud sandbox in the phone's language, whatever name the computer sent or the draft kept.
 - A start time is picked on the system's own wheel in a sheet, which Set keeps and Cancel leaves alone.
   The computer reads the clock time in the phone's time zone.
 - A pick starts nothing and never changes the button's words: the picks stand in one line above the buttons (`card-build-picks`) until Usual settings clears them.

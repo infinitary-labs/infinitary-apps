@@ -1,13 +1,10 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { createReadStream, lstatSync } from "node:fs";
-import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
 import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
 import { servedNumber } from "@shared/i18n/format";
 import { INTEGRATION_KIND_NAMES, type IntegrationApprovalChoice } from "@shared/integrations";
-import type { ShareAskFacts } from "@shared/listingShare";
-import { shareCall } from "@shared/listingShare";
+import { BROUGHT_IN, type BringFacts, type ShareAskFacts, shareCall } from "@shared/listingShare";
 import type { ValidationForgeWrite } from "@shared/liveValidation";
 import { fencedAnswer } from "@shared/outsideData";
 import type {
@@ -35,7 +32,6 @@ import {
   type LocatedReleaseFile,
   OversizedAnswer,
   PLACED_RELEASE_FILE_REFUSAL,
-  type ReleaseUpload,
   releaseFileIn,
   smallerPage,
 } from "../forge";
@@ -50,17 +46,18 @@ import { ShareGitHub } from "../listings/shareGitHub";
 import { publishShare, ShareChanged } from "../listings/sharePublish";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 import { fitsWhole } from "../session/answerPages";
-import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import { isOwnRun } from "../tasks/ownRuns";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import {
+  type AnswersField,
   type ApiCover,
   coverReviewed,
   type KeepReason,
   MODE_WORDS,
   modeKeepOf,
+  shapeFacts,
   standingYes,
 } from "../yeses/outsideYeses";
 import { render, rendered } from "./gatewayAnswer";
@@ -84,6 +81,7 @@ import {
 } from "./keptWriteYes";
 import { routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
+import { sendReleaseFile } from "./releaseFileSend";
 import {
   isNoteRead,
   KIND_REST,
@@ -92,9 +90,6 @@ import {
   startsAnyRun,
   startsRun,
 } from "./sentWrites";
-
-/** Thrown before a release file is sent, so an ask records it as nothing sent. */
-const FILE_CHANGED_BEFORE_SEND = "The file changed before it was sent.";
 
 /**
  * The crewmate's two API tools over the app's own sign-in (`github_read`,
@@ -738,7 +733,7 @@ export class GithubGatewayService {
     const answered = this.admit(taskId, api, route);
     let response: ForgeApiResponse;
     try {
-      response = await callsByTask(taskId, () => this.sendFile(api, route, located));
+      response = await callsByTask(taskId, () => sendReleaseFile(api, route, located));
     } finally {
       answered();
     }
@@ -926,7 +921,7 @@ export class GithubGatewayService {
     let response: ForgeApiResponse;
     try {
       response = located
-        ? await callsByTask(taskId, () => this.sendFile(target.api, route, located))
+        ? await callsByTask(taskId, () => sendReleaseFile(target.api, route, located))
         : await this.callBy(taskId, target.api, route, ask.body);
     } catch (caught) {
       const receipt = resolveReceipt(caught, target.forge, route);
@@ -959,13 +954,14 @@ export class GithubGatewayService {
    * sign-in, so a call through another account asks too, unless it only
    * starts a run. A path that keeps a placeholder in a project's name is
    * answered with its refusal, since a click on its card could only be
-   * refused too.
+   * refused too. A write that tool would send at once but for the task being
+   * told to change nothing answers so, and asks.
    */
   async ownCall(
     taskId: string,
     input: { method?: string; path: string; body?: string },
     through: "account" | { host: string },
-  ): Promise<string | undefined> {
+  ): Promise<string | AnswersField | undefined> {
     if (
       this.isReader(taskId) ||
       !holdsGithubPair(this.options.tasks.get(taskId), this.options.repos)
@@ -992,7 +988,11 @@ export class GithubGatewayService {
           body === undefined ? undefined : JSON.parse(body),
         );
         const write = { method: route.method, path, body } as GithubWriteInput;
-        if (!isOwnProject(await this.cover(taskId, route, target, write, false))) return undefined;
+        const covered = await this.cover(taskId, route, target, write, false);
+        if (!isOwnProject(covered))
+          return "onlyAnswers" in covered && covered.onlyAnswers
+            ? { onlyAnswers: true }
+            : undefined;
       }
       return ownCallWords(route, body !== undefined);
     } catch (error) {
@@ -1149,8 +1149,7 @@ export class GithubGatewayService {
         taskId,
         reader: this.isReader(taskId),
         mode: keptWrites?.mode(taskId) ?? "full",
-        answers: record?.shape?.deliverable === "answer",
-        sideEffect: record?.shape?.side_effect === true,
+        ...shapeFacts(record?.shape),
         project: Boolean(record?.repoId),
       },
       () =>
@@ -1218,7 +1217,7 @@ export class GithubGatewayService {
       return askThrough(this.keptWrites, this.options.tasks, taskId, route, covered, call).then(
         (answer) => `${answer}${passed}`,
       );
-    const kept = this.keepAsk(taskId, target, route, covered.keep, call);
+    const kept = this.keepAsk(taskId, target, route, covered, call);
     const modeLine =
       mode && covered.passedNothing === undefined ? `\n${MODE_WORDS.keep(mode)}` : "";
     return `${kept}${modeLine}${passed}`;
@@ -1304,10 +1303,20 @@ export class GithubGatewayService {
     return ask.id;
   }
 
+  /** Hears a share GitHub took, to keep both copies' states (`SharedCopies.sent`). */
+  shareSent?: (share: ShareAskFacts, at: number) => void;
+
+  /** Brings GitHub's changes into the captain's own copy, once however often it runs (`SharedCopies.bringIn`). */
+  bringIn?: (bring: BringFacts, published?: string) => Promise<void>;
+
   /** Shares being published now, so one is never run twice at once. */
   private readonly publishing = new Set<string>();
 
-  /** Every step of a share the captain's click took, by the app's own reads and writes (`publishShare`). */
+  /**
+   * Every step of a share the captain's click took, by the app's own reads
+   * and writes: what it brings into their own copy first (`bringIn`), then
+   * what it publishes (`publishShare`).
+   */
   private async sendShare(
     ask: ForgeWriteAsk,
     share: ShareAskFacts,
@@ -1318,25 +1327,57 @@ export class GithubGatewayService {
     if (choice !== "once") return done({ kind: "refused", why: "the captain did not send it" });
     this.publishing.add(ask.id);
     let github: ShareGitHub | undefined;
+    let brought = false;
+    const bring = async () => {
+      if (!share.bring) return;
+      if (!this.bringIn) throw new Error("this computer keeps no copy to bring changes into");
+      await this.bringIn(share.bring, share.listing.versions.at(-1)?.commit);
+      brought = true;
+    };
     try {
+      if (share.change === "bring") {
+        await bring();
+        return done({ kind: "answered", status: 200, requestId: null }, BROUGHT_IN);
+      }
       const target = this.accountTarget(ask.signIn ?? ask.host);
       if (!sameAskTarget(ask, target, this.accountOf(target)))
         // i18n-exempt: served to the crewmate as a write-answered outcome
         throw new ShareChanged("the GitHub account changed since it was asked");
       github = new ShareGitHub(target.api);
+      await bring();
       const pull = await publishShare(share, {
         github,
         at: ask.at,
         sleep: this.options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
       });
+      this.shareSent?.(share, ask.at);
       return done({ kind: "answered", status: 201, requestId: null }, JSON.stringify(pull));
     } catch (caught) {
       const why = messageOf(caught);
+      const changed = caught instanceof ShareChanged;
+      // Their own copy moved, so nothing went out; what an earlier try of this click wrote stays in it.
+      if (share.bring && changed && !brought)
+        return done({
+          kind: "refused",
+          why:
+            ask.outcome?.kind === "unknown"
+              ? // i18n-exempt: served to the crewmate as the share command's answer
+                `${why}. The first try stopped partway, so some of the captain's own files may already hold GitHub's changes.`
+              : why,
+        });
+      // A step that only failed goes on under the same yes.
+      if (share.bring && !changed) return done({ kind: "unknown", why });
+      if (brought && ask.outcome?.kind !== "unknown" && !github?.wrote)
+        return done({
+          kind: "refused",
+          // i18n-exempt: served to the crewmate as the share command's answer
+          why: `${why}. The captain's own copy holds GitHub's changes now, but no new version was shared. Start a new version for that.`,
+        });
       if (ask.outcome?.kind !== "unknown")
         return done({ kind: github?.wrote ? "unknown" : "refused", why });
       // Going on with a share that stopped: part of it may already be public,
       // so it stays stopped until it ends, unless what changed needs a new card.
-      return caught instanceof ShareChanged
+      return changed
         ? done({
             kind: "refused",
             // i18n-exempt: served to the crewmate as the share command's answer
@@ -1348,17 +1389,34 @@ export class GithubGatewayService {
     }
   }
 
-  /** The task's newest share, and whether it runs now, stopped partway, or was never sent. */
+  /**
+   * The task's newest share, by when it was drafted or clicked, whichever came
+   * last, and whether it runs now, stopped partway, or was never sent.
+   */
   shareOf(taskId: string): { ask: ForgeWriteAsk; stopped: boolean; running: boolean } | undefined {
-    const ask = this.options.tasks
-      .get(taskId)
-      ?.delivery?.writeAsks?.filter((one): one is ForgeWriteAsk => "share" in one && !!one.share)
-      .sort((a, b) => a.at - b.at)
+    const last = ({ at, sentAt }: ForgeWriteAsk) => Math.max(at, sentAt ?? at);
+    const ask = this.sharesOf(taskId)
+      .sort((a, b) => last(a) - last(b))
       .at(-1);
     if (!ask) return undefined;
     const running = this.publishing.has(ask.id);
     const open = ask.outcome === undefined || ask.outcome.kind === "unknown";
     return { ask, running, stopped: ask.sentAt !== undefined && open && !running };
+  }
+
+  private sharesOf(taskId: string): ForgeWriteAsk[] {
+    const asks = this.options.tasks.get(taskId)?.delivery?.writeAsks ?? [];
+    return asks.filter((one): one is ForgeWriteAsk => "share" in one && !!one.share);
+  }
+
+  /** What the task last kept to bring into the captain's own copy, while no click took it. */
+  bringOf(taskId: string): { ask: string; bring: BringFacts } | undefined {
+    const kept = this.sharesOf(taskId)
+      .filter(({ share }) => share?.change === "bring")
+      .sort((a, b) => a.at - b.at)
+      .at(-1);
+    const bring = kept?.share?.bring;
+    return kept && bring && kept.sentAt === undefined ? { ask: kept.id, bring } : undefined;
   }
 
   /**
@@ -1404,11 +1462,14 @@ export class GithubGatewayService {
     taskId: string,
     target: Target,
     route: ApiRoute,
-    keep: KeepReason,
+    { keep, onlyAnswers }: { keep: KeepReason } & AnswersField,
     call: { body?: string; file?: string; validationEffect?: string; replaces?: string },
   ): string {
     const { why } = keep;
-    const ask = this.askOf(target, route, call);
+    const ask: ForgeWriteAsk = {
+      ...this.askOf(target, route, call),
+      ...(onlyAnswers ? { onlyAnswers } : {}),
+    };
     if (call.replaces !== undefined) {
       const old = this.options.tasks
         .get(taskId)
@@ -1506,53 +1567,6 @@ export class GithubGatewayService {
       );
     }
     return api.releaseUpload(rawPath, filename);
-  }
-
-  /** A file replaced after it was checked is not sent. This runs before the request. */
-  private fileUnchanged(located: LocatedReleaseFile): void {
-    const stat = lstatSync(located.path, { throwIfNoEntry: false });
-    if (!stat || stat.isSymbolicLink() || !stat.isFile() || stat.size !== located.size) {
-      throw new ForgeError("refused", FILE_CHANGED_BEFORE_SEND, true);
-    }
-  }
-
-  /** Stream the file. The size is read again so a replaced file is not sent. */
-  private async sendFile(
-    api: ForgeApi,
-    route: ApiRoute,
-    located: LocatedReleaseFile,
-  ): Promise<ForgeApiResponse> {
-    if (!api.upload) throw new ForgeError("refused", "This host does not take a release file.");
-    this.fileUnchanged(located);
-    const source =
-      located.size === 0
-        ? Readable.from([])
-        : createReadStream(located.path, { start: 0, end: located.size - 1 });
-    // Bytes read for the upload are a crewmate request's progress at the
-    // home's limit, whichever host takes them.
-    const counted = progressCounter();
-    const file: ReleaseUpload = {
-      // pipeline carries a read error on to the upload.
-      stream: pipeline(
-        source,
-        new PassThrough({
-          transform(chunk, _encoding, done) {
-            counted();
-            done(null, chunk);
-          },
-        }),
-        () => undefined,
-      ),
-      size: located.size,
-      contentType: located.contentType,
-      filename: located.filename,
-    };
-    try {
-      return await api.upload(route, file);
-    } finally {
-      // The answer waits for the file itself to close, not only the stream it feeds.
-      await Promise.all([closed(file.stream), closed(source)]);
-    }
   }
 
   private async send(
@@ -1699,21 +1713,6 @@ export class GithubGatewayService {
       return `Cannot call ${place}: the request failed before ${place} answered.`;
     }
   }
-}
-
-/**
- * Destroy a release file's stream and wait until it has closed. A stream the
- * host refused before reading (a missing release, a refused sign-in) may still
- * have its open queued; the upload's answer is already decided, so a late open
- * error is dropped rather than left with no listener (INF-773, INF-777).
- */
-function closed(stream: Readable): Promise<void> {
-  stream.on("error", () => {});
-  if (stream.closed) return Promise.resolve();
-  return new Promise((resolve) => {
-    stream.once("close", () => resolve());
-    stream.destroy();
-  });
 }
 
 /** The one check let the write go at once, as a shipping task's write to its own project. */

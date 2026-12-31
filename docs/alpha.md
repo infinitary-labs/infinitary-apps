@@ -451,7 +451,13 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The gate starts the app in a process group of its own; afterwards it asks the app to quit and waits for it, stops outright whatever of that group, or whatever names the profile, is still running, reaps the app, and removes the profile only once nothing can write into it.
   Every launch runs the workflow's own copy of the gate and its probe: the signing job puts them in place of the source's once the app is packaged, and the publication job and the old-cask check before they launch anything, so a stable promoting an older alpha launches through the current gate while its app stays the alpha's.
 - **The Windows check in every release.**
-  The `windows` job calls `windows.yml` at the release's version on its one source commit, for both channels, a stable promotion included: it builds the unsigned Windows installer and the zip of the same app, checks the zip unpacks and answers `work version`, and installs and runs the installer on a fresh Windows 11 virtual machine (`docs/windows.md`, "The checks").
+  The `windows` job calls `windows.yml` at the release's version on its one source commit,
+  for both channels,
+  a stable promotion included:
+  it builds the unsigned Windows installer and the zip of the same app,
+  checks the zip unpacks and answers `work version`,
+  and installs and runs the installer on fresh hosted Windows machines (`docs/windows.md`,
+  "The checks").
   The upload and publication wait for it to succeed, so a failed Windows check holds an alpha or a stable.
   The upload job checks its own copy of the `windows-installer` artifact against the windows job's `sums` output and uploads the installer and the zip beside the Mac zip to the record and Cloudflare, never a tap; the publication job fetches both back from the record and Cloudflare before the builds file names them (`docs/windows.md`, "Published on every release").
 - **Linux in every release.**

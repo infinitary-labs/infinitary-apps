@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { holdCopy } from "../../../tests/helpers/copyInUse";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -148,6 +149,27 @@ describe("a started task moves to another repository of its project", () => {
     });
     expect(existsSync(late)).toBe(true);
     expect(tasks.get(taskId)).toMatchObject({ repoId: appRepo.id, worktreeDir: first.worktreeDir });
+  });
+
+  // #3565: a copy in use stays whole, and the answer names the program rather than a save that failed.
+  it("says a program is using its working copy when that keeps it, and moves once it is free", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { supervisor, tasks, taskId, first, appRepo } = await startedInAppRepository();
+    const free = await holdCopy(first.worktreeDir);
+
+    const outcome = await supervisor.repositoryMoves.move(taskId, "harbor-relay", "firstmate");
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome.text).toContain(
+      "a program is using its working copy, so nothing in it was deleted",
+    );
+    expect(tasks.get(taskId)).toMatchObject({ repoId: appRepo.id, worktreeDir: first.worktreeDir });
+    expect(existsSync(join(first.worktreeDir, ".git"))).toBe(true);
+
+    await free();
+    expect(
+      await supervisor.repositoryMoves.move(taskId, "harbor-relay", "firstmate"),
+    ).toMatchObject({ ok: true });
   });
 
   it("answers a repository its project does not hold as a refusal and leaves the task where it is", async () => {

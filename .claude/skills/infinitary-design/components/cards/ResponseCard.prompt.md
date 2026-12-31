@@ -107,6 +107,9 @@ A fifth choice has no key.
 Notes, past cards and buttons inside the body show none.
 The drawn key is hidden from assistive technology; the button names it in `aria-keyshortcuts`.
 Hints follow the installed keys and this computer's key words.
+Each choice of a crewmate's or the first mate's card carries one line on what follows its press, in the button's tooltip on rest and focus with its key (`Button.prompt.md`, `note`): its author's, or the app's where the app carries the press out.
+The line is at most 20 words and says what starts, what stays as it is, what waits and what brings it back; it is never drawn in the body.
+A reason the button is off, that a merge closes the task, or the Settings place a press opens takes the tooltip instead; a merge's own button and the app's own cards have no such line.
 Critique on a ready plan card, Advise on a Review finding card and Review carefully on a merge card are split buttons with a model menu (`Button.prompt.md`, "A split button"): the words half is the footer choice and keeps its key, and the chevron is a Tab stop after it.
 A pick reads in the button, "Critique with" and the model's name in `--accent`; the button keeps its words whole, so a long name moves the footer to another row rather than splitting a word.
 Yeses that differ only in reach are one such button (`primitives/cards-and-consent.md`, "One Allow button with a menu"): it sits last, at ⌘1, and one end-aligned line in `--text-sm` `--fg-2` on its own row above the buttons says what the named yes covers and when it ends.
@@ -416,6 +419,21 @@ A task record supplies its host header and lifecycle footer to the same surface 
 A card whose own code asks for the camera or microphone gets one row under its head, above its title, that stays while the body is read on and scrolls away only in a card too short for both (`capture`), with Allow and Not now, then Stop while it runs: `../voice/VoiceInput.prompt.md`, "A card's camera and microphone".
 No other card has the row, and it takes no room before the card asks.
 
+## A new version to share
+
+A crewmate's note about a finished change to a panel or runbook the person shared offers to share it as a new version.
+It is host chrome between the body and the buttons, under any attachment and files, one row for each such item, `--space-2` apart.
+
+- The line says what changed and since when: "Tokyo has changed since you shared version 1.0.0."
+  It uses `--font-ui` `--text-xs` `--fg-3`, takes the row's free width and wraps rather than cuts.
+- Share new version is a small secondary Button at the row's end, never the filled one: Got it stays the note's one primary.
+  Its accessible name adds the item's name, since two rows may stand together.
+- Once a share is open the button goes and the line reads "A new version of Tokyo is being shared.
+  A card asks you before anything is public."
+- A refused press keeps the button and puts the reason in the line, in `--fg-1`.
+
+The iPhone and iPad draw the row the same way while both fit, else the button under the line at the trailing edge; Android always draws it under the line.
+
 ## Task keys in a body (FI3-594)
 
 A task key a body writes as text - `FI3-572` in a sentence, in `inf-mono`, or in the "Filed while working on this" rows - is a link to that task, with no markup from the author, by the core rule (`../core/TaskKey`): which words link, its two parts, how a key reads in words, the keyboard, closing and the click.
@@ -442,6 +460,27 @@ Which findings an answer relies on is the author's call: the app links what the 
 - **Click.**
   A click or Enter brings the Knowledge browser to the front with its inspector on that entry at its current revision and the keyboard on the inspector's section (`../knowledge/KnowledgeBrowser`); Hide returns to the card.
   It is navigation, never a card action: it records no use, checks nothing, sends nothing to the author, and works on a past card too.
+
+## Standing directions in a body
+
+A standing direction is named by its id - `d:release-review`, in the author's words and in the host's merge lines - and never quoted: the id is a link, with no markup from the author.
+
+- **How it reads.**
+  The id as written, in mono, as a link in `--accent` with the body's underline, as a task key reads.
+  No dot, no short name and no native title.
+- **Rest.**
+  The pointer or the keyboard resting on it opens a summary in the window, where a task key's sits: outside the card and level with the link, or by the link's line where neither side has room.
+  It is the crew summary's panel, 360px at most, and never takes the pointer.
+- **What the summary says.**
+  A head in `--text-xs` and `--fg-3` after the id: the project, Everywhere or First mate only; Instruction or Advice; the revision; then Retired, and Revised since this card when the line that names it read an earlier revision, whose words it shows.
+  Under it the direction's whole words in `--fg-1` at 12.5px, with their own line breaks.
+  Only past the room the window leaves do they end in an ellipsis, with a line saying the rest is in Knowledge.
+  The foot says that a click or Enter opens it in Knowledge.
+- **Click.**
+  A click or Enter brings the Knowledge browser forward on Directions with that direction in the inspector; Hide returns to the card.
+  It is navigation, on a past card too: it records and changes nothing.
+- **Keyboard.**
+  A Tab stop with the focus ring; Escape lets the summary go and keeps the card.
 
 ## Pull request numbers in a body (FI3-1307)
 

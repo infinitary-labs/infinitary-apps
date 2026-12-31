@@ -1,4 +1,5 @@
 import type { CutOffClass } from "@shared/authFailure";
+import { type AccountBudget, budgetPeriod } from "@shared/budget";
 import {
   CLAUDE_ACCESS_PAUSED_SENTENCE,
   type ClaudeAccessSource,
@@ -35,6 +36,7 @@ import { SessionBinder } from "../session/binding";
 import type { AccountDecisionInput } from "../storage/decisionStore";
 import {
   allowanceSpentWords,
+  budgetSpentSentence,
   modelCreditsSpentWords,
   type SeatBinding,
   type SeatPause,
@@ -94,9 +96,15 @@ export type FlagshipVaultView = {
   /** The projects the account may serve; undefined is All projects (`AccountVault.limitedToSync`). */
   limitedToSync?(accountId: string): readonly string[] | undefined;
   /** The typed cut-off standing on the account (`AccountVault.noteCutOff`). */
-  cutOff(
-    accountId: string,
-  ): { class: CutOffClass; resetsAt?: number; gateway?: GatewayRefusal } | undefined;
+  cutOff(accountId: string):
+    | {
+        class: CutOffClass;
+        resetsAt?: number;
+        gateway?: GatewayRefusal;
+        budget?: AccountBudget;
+        spendingLimit?: true;
+      }
+    | undefined;
   /** A spent allowance held on one model of the account (`AccountVault.modelHolds`). */
   modelHolds?: { held(accountId: string, model: string): { resetsAt: number } | undefined };
   /** The captain's "Try again" on a refusal; answers whether one stood. */
@@ -407,6 +415,8 @@ export class Flagship {
       return {
         class: "no_headroom",
         ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
+        ...(cutOff.budget ? { budget: cutOff.budget } : {}),
+        ...(cutOff.spendingLimit ? { spendingLimit: true as const } : {}),
       };
     }
     // A credits-only model refused on its own: the account serves its
@@ -417,7 +427,14 @@ export class Flagship {
         ? vault.modelHolds?.held(accountId, model.id)
         : undefined;
     if (model && held) return { class: "no_headroom", resetsAt: held.resetsAt, model: model.id };
-    return stop ? { class: "no_headroom" } : undefined;
+    if (!stop) return undefined;
+    return stop.budget
+      ? {
+          class: "no_headroom",
+          budget: stop.budget,
+          ...(stop.resetsAt !== undefined ? { resetsAt: stop.resetsAt } : {}),
+        }
+      : { class: "no_headroom" };
   }
 
   /** Whether a credits-only model's spent allowance holds `model` on the account. */
@@ -468,12 +485,20 @@ export class Flagship {
         return access ? CLAUDE_ACCESS_PAUSED_SENTENCE[access] : signedOutSentence(label);
       }
       case "no_headroom": {
+        const held =
+          pause.resetsAt !== undefined ? formatResetDate(pause.resetsAt, Date.now()) : undefined;
+        if (pause.spendingLimit)
+          return `${m.cardSpendingLimitSpent({ account: label, provider })}${held ? ` (${held})` : ""}.`;
         if (pause.model) {
-          const reset =
-            pause.resetsAt !== undefined ? formatResetDate(pause.resetsAt, Date.now()) : undefined;
           const name = claudeModelName(pause.model) ?? pause.model;
-          return `${modelCreditsSpentWords(name, label)}${reset ? ` (${reset})` : ""}.`;
+          return `${modelCreditsSpentWords(name, label)}${held ? ` (${held})` : ""}.`;
         }
+        if (pause.budget)
+          return budgetSpentSentence(
+            label === provider ? label : `${provider} · ${label}`,
+            pause.budget,
+            pause.resetsAt ?? budgetPeriod(pause.budget.period, Date.now()).end,
+          );
         const reset = this.resetText(accountId);
         return `${allowanceSpentWords(label)}${reset ? ` (${reset})` : ""}.`;
       }

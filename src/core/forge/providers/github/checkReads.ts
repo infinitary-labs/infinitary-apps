@@ -923,6 +923,22 @@ export class GitHubChecks {
   }
 
   /**
+   * What a base branch asks of the checks of the pull requests into it, as
+   * `requiredNames` and `unreported` use it: it changes a reading while the
+   * pull request and its checks stay as they were.
+   */
+  async asksOf(base: string): Promise<unknown> {
+    const rules = await readBranchCheckRules(this.options.repoPath, base, this.options.pages);
+    return [rules, (await this.protectionOf(base)) ?? null];
+  }
+
+  private protectionOf(base: string) {
+    return this.known<{ protection?: { required_status_checks?: { contexts?: string[] } } }>(
+      `branches/${base.split("/").map(encodeURIComponent).join("/")}`,
+    ).then((branch) => branch && (branch.protection?.required_status_checks?.contexts ?? []));
+  }
+
+  /**
    * The checks the branch a pull request goes into requires, by name, from its
    * rule sets and its branch protection, or undefined where GitHub does not
    * say. The branch itself names what its protection requires to anyone who
@@ -939,12 +955,10 @@ export class GitHubChecks {
       change.base ??
       (await this.known<{ base?: { ref?: string } }>(`pulls/${change.number}`))?.base?.ref;
     if (!base) return undefined;
-    const branch = await this.known<{
-      protection?: { required_status_checks?: { contexts?: string[] } };
-    }>(`branches/${base.split("/").map(encodeURIComponent).join("/")}`);
-    if (!branch) return undefined;
+    const protection = await this.protectionOf(base);
+    if (!protection) return undefined;
     const { required } = await rulesOf(base);
-    return [...required, ...(branch.protection?.required_status_checks?.contexts ?? [])];
+    return [...required, ...protection];
   }
 
   /** One read of the repository's, or undefined where GitHub knows no such thing or refuses it. */

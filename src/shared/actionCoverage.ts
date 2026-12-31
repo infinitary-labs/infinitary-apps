@@ -420,6 +420,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's press after the notice that this computer's Tailscale name appears in public certificate logs",
   ],
+  "inf:browsers:any-device": [
+    "consent",
+    "The captain's own switch beside the words that strangers can then reach this computer's page",
+  ],
   "inf:browsers:frame-mount": [
     "window",
     "A paired browser's own window drawing a card or panel; nothing is set",
@@ -694,6 +698,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:work:silent": [
     "other-computer",
     "A computer's own server woken or restarted by its guard, told to its home; no one asks it in the app",
+  ],
+  "inf:work:memory-stopped": [
+    "other-computer",
+    "A program a computer's guard stopped, told to its home; no one asks it in the app",
   ],
   "inf:work:policy": [
     "other-computer",

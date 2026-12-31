@@ -181,6 +181,9 @@ const isolatedUnit = [
   "tests/classifier-clock.test.ts",
   "src/core/secrets/journalDeletion.test.ts",
   "src/core/axi/cli.test.ts",
+  // Reads as each system in turn by mocking ../platform, which a shared worker
+  // may already hold through another file's import.
+  "src/core/axi/loadCommands.test.ts",
   "src/core/axi/browserCommands.test.ts",
   "src/core/accounts/claudeAccounts.test.ts",
   // Each reads settings through the Claude SDK's own reader, and importing
@@ -257,8 +260,9 @@ const isolatedUnit = [
   // Both mock the allowance HTTP client (`src/core/quota/http`).
   "src/core/orchestrator/firstmateSpentAttempt.test.ts",
   "src/core/quota/homeQuota.test.ts",
-  // It imports customApiAccountsFixture.ts (see the customApi files below).
+  // Both import customApiAccountsFixture.ts (see the customApi files below).
   "src/core/quota/homeQuota.budget.integration.test.ts",
+  "src/core/quota/budgetHold.bounded.test.ts",
   // It counts card bodies read through a module mock of the card words reader (INF-3909).
   "src/core/tasks/taskTimeline.test.ts",
   "src/core/pi/accountVault.test.ts",
@@ -293,6 +297,7 @@ const isolatedUnit = [
   "src/core/pi/customApiUsageFacts.test.ts",
   "src/core/pi/customApiCompactedThinking.test.ts",
   "src/core/pi/customApiPolicy.test.ts",
+  "src/core/pi/openRouterRefusal.test.ts",
   "src/core/pi/customApiProtocol.test.ts",
   "src/core/pi/customApiTransport.pin.test.ts",
   "src/core/pi/customApiTransport.test.ts",
@@ -322,6 +327,8 @@ const isolatedUnit = [
   // worker may already hold unmocked through app code that imports it.
   "src/main/installedCopy.test.ts",
   "src/main/voice/voiceHelper.test.ts",
+  // Runs the voice helper's entry, which reads its process's arguments and port and replaces fetch.
+  "src/main/voice/voiceHelperEntry.test.ts",
   "src/main/voice/voiceProtocol.test.ts",
   // Its electron mock must reach windows.ts, which a shared worker may already
   // hold unmocked, with no BrowserWindow, through another file's import, such

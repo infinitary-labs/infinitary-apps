@@ -56,6 +56,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 
 - `orchestrator-contract.md`: the first mate's served prompt and tools, contract revisions and what served text may name.
 - `firstmate-runaway-hardening.md`: the first mate flagship model and the guards on its turns.
+- `change-lines.md`: the order setting changes run in, and what happens to one that gets no answer.
 - `task-capture.md`: every captain ask lands in a task, and answer delivery.
 - `report-sort.md`: the whose-turn rule, sorting a crewmate's report from typed state and the idle ladder.
 - `inbox.md`: the durable inbox every steer and wake rides.

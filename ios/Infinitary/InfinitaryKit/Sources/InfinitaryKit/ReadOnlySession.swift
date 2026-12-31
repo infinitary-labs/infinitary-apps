@@ -328,6 +328,8 @@ import Observation
     public var onSignInEnded: ((String) -> Void)?
     /// The computer takes a sign-in's return from this phone (`sign-in-return`), said in its welcome or folded into major 16.
     public private(set) var homeTakesSignInReturn = false
+    /// The computer removes a client file kept before its account signs in.
+    public private(set) var homeForgetsClient = false
     /// INF-4794: the computer takes this phone's push registration (`phone-push`), said in its welcome.
     public private(set) var homeTakesPushes = false
     /// The computer takes a report of a model's words (`output-report`; docs/sharing.md, "A report of a model's words").
@@ -1271,6 +1273,7 @@ import Observation
             homeTakesUsage = homeMajor >= PhoneContract.phoneDiagnosticsSince
                 || homeChanges.contains(PhoneDiagnosticEvent.change)
             homeTakesSignInReturn = folded || homeChanges.contains(PhoneGoogleWords.signInReturn)
+            homeForgetsClient = homeChanges.contains(PhoneGoogleWords.forgetClient)
             asks.welcomed(homeChanges)
             homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)

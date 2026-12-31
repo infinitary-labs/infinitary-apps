@@ -223,7 +223,20 @@ Never drop the table or rewrite its rows to recover from a capture problem.
 - `tests/e2e/card-evidence.spec.ts` - the stale-offer journey through the app and the real export command, every question shape the bridge defines, and no draft kept on a close or a quit.
 
 Author-directed replies also commit their bounded named answers in the existing `message_ref` observation.
-Basis handoffs read the newest captain-submitted answers from action or message observations; legacy resolution-only answers remain readable.
+A brief that hands over an earlier task's card (`answeredCardFacts`,
+`src/core/orchestrator/workShape.ts`) heads its answers as submitted only when the captain pressed a choice that goes on with the work,
+or the app took one under Decision cards;
+that form comes whole,
+kept proposals included.
+A reply,
+and a choice that declines,
+puts off or discards (`goesOnWithWork`),
+sends the same form,
+so the brief lists only the answers the captain changed or wrote,
+as context,
+and leaves out the defaults nobody touched,
+in the thread's lines too.
+Legacy resolution-only answers remain readable.
 Draft control changes alone create no submission.
 
 ## Evidence shared with a future pull or merge request

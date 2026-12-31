@@ -28,7 +28,7 @@ Trang này làm cùng việc thiết lập đó bằng tay, với các lệnh.
 - **Một tài khoản thông thường ở đó, không phải root.**
   Đăng nhập vào tài khoản đó qua SSH cho từng bước bên dưới.
 - **Một mạng mà cả hai máy tính cùng ở trên.**
-  Infinitary không bao giờ mở một máy tính ra internet, nên hãy đặt cả hai máy tính trên cùng một mạng riêng, chẳng hạn Tailscale, trừ khi chúng dùng chung một mạng cục bộ.
+  Các máy tính khác của bạn không thể kết nối tới máy này qua internet, nên hãy đặt cả hai máy tính trên cùng một mạng riêng, chẳng hạn Tailscale, trừ khi chúng dùng chung một mạng cục bộ.
 - **Infinitary trên máy tính kia của bạn, chưa được thiết lập.**
   Bạn tham gia thuyền phó từ lần mở đầu tiên của nó.
   Nếu bạn đã thiết lập một thuyền phó ở đó, xem [Nếu máy tính kia của bạn đã có thuyền phó](#if-your-other-computer-already-has-a-first-mate).

@@ -388,6 +388,7 @@ export function useCardPresentation(
     if (!present) return;
     const shell = ref.current;
     if (!shell) return;
+    const presented = state.current;
     const observer = new ResizeObserver(() => {
       scheduleRef.current();
     });
@@ -416,7 +417,7 @@ export function useCardPresentation(
       observer.disconnect();
       watch.current = () => {};
       watched.current = [];
-      state.current.animation?.cancel();
+      presented.animation?.cancel();
       motion.removeEventListener("change", reduced);
       window.removeEventListener("resize", resize);
       window.removeEventListener("blur", blur);

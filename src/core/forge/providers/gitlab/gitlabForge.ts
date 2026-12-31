@@ -32,7 +32,7 @@ import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
 import { GITLAB_READ_MAX_BYTES, GitLabClient, type GitLabOptions } from "./client";
 import { GitLabContributions } from "./contributions";
 import { GitLabProjects } from "./projects";
-import { gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
+import { gitlabApprovals, gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
 import { GitLabWorkflows, MERGE_REQUEST_REF } from "./workflows";
 
 /**
@@ -670,12 +670,18 @@ export class GitLabForge implements Forge {
       mergedSha !== undefined && mergedSha === head ? fastForwardStart(request) : undefined;
     const readiness = readinessOf(request);
     const open = request.state === "opened" || request.state === "locked";
-    // Only a merge request GitLab does not read clean may be held by a review.
+    const part = (name: "reviewers" | "approvals") =>
+      this.read(`${this.mergeRequestPath(number)}/${name}`);
+    const given = open && options?.approvals ? await gitlabApprovals(part) : undefined;
+    // A merge request GitLab reads clean is held by no review, unless the
+    // approvals read above say its rules still ask for one.
+    const status =
+      given && given.left > 0 && request.detailed_merge_status !== "requested_changes"
+        ? "not_approved"
+        : request.detailed_merge_status;
     const read =
-      open && readiness !== "clean"
-        ? await gitlabReview(request.detailed_merge_status, request.reviewers, (part) =>
-            this.read(`${this.mergeRequestPath(number)}/${part}`),
-          )
+      open && (readiness !== "clean" || status === "not_approved")
+        ? await gitlabReview(status, request.reviewers, part)
         : undefined;
     // A draft's eligible approvers: who its rules let approve once it is
     // ready, which GitLab requests from no one (docs/forge.md, "A project
@@ -720,6 +726,7 @@ export class GitLabForge implements Forge {
       ...withAuthor(pullAuthor(request.author?.id, request.author?.username)),
       readiness,
       ...(review ? { review } : {}),
+      ...(given ? { approvals: given.approvals } : {}),
       mergeable: null,
       mergeableState: request.detailed_merge_status ?? request.merge_status,
     };

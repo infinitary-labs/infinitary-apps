@@ -31,6 +31,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Always allow (secrets approval button) | 始终允许 | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | “始终允许” | Quoted mid-sentence; the status line writes it bare. |
 | Always use | 始终使用 | The setting that sends all crew work to one model; quoted as “始终使用” in sentences. |
+| any device (who the web address's switch lets in to the page) | 任何设备 | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外观 | |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 审批模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
@@ -202,6 +203,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Notifications (the phone's Settings row) | 通知 | Under This phone. |
 | Observe | 观测 | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 按需 / 困难 / 普通 / 简单, 难度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | 一次性代码 | |
 | Only this time (secrets approval button) | 仅此一次 | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | 排序 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 无法联系 | Used instead of offline or disconnected. |
@@ -285,6 +287,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
 | skills (an agent's) | 技能 | |
+| spending limit (one the person set at the provider itself, such as OpenRouter) | 支出上限 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | 压缩合并 | GitHub's Chinese docs. |
 | Stable, Alpha (the update channels) | 稳定版、Alpha 版 | Quoted in a sentence: “稳定版”渠道. |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |

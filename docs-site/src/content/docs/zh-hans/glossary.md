@@ -73,7 +73,7 @@ description: Infinitary 中带有特定含义的词，每个词用一两句话�
 ### 运行工作的电脑（Computer that runs work） {#computer-that-runs-work}
 
 你添加的另一台电脑，它负责做你的项目的工作，那里不需要打开任何窗口，并使用它自己的订阅。
-设置 → **项目** 中的“**运行于**”为每个项目选择电脑。
+设置 → **项目** 中的“**运行于**”为每个项目选择电脑或云沙盒。
 请参阅[你的其他电脑](/zh-hans/your-other-computers/#a-computer-that-runs-work)。
 
 ### 大副所在的电脑（Computer where your first mate lives） {#computer-where-your-first-mate-lives}

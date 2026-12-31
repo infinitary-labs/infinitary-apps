@@ -252,6 +252,7 @@
   "taskStartAnywayMemory": "{computer}에 남은 메모리가 적어요. 이 작업을 시작하면 느려질 수 있어요.",
   "taskStartAnywayProcessor": "{computer}이(가) 다른 일로 바빠요. 이 작업을 시작하면 느려질 수 있어요.",
   "taskStartAnywayWarning": "{computer}의 메모리가 부족해요. 이 작업을 시작하면 느려질 수 있어요.",
+  "taskStartWaitsBudget": "{task}은(는) {name}의 {provider} 예산({budget})을 기다려요. 예산은 {time}에 초기화돼요. 초기화되면 알아서 시작하고, 대신 {here}에서 실행되지는 않아요.",
   "taskStartWaitsTag": "{task}은(는) 아직 시작할 수 없어요. 기다리는 병합된 일을 프로젝트의 태그 하나가 모두 담게 되면 시작해요.",
   "taskStartWithFirstmate": "{task}은(는) 이미 일등항해사가 맡고 있어요. 자기 도구로 일하므로 크루가 시작하지 않아요.",
   "taskStatusAnswerReady": "답변 준비됨",
@@ -342,6 +343,7 @@
   "taskWaitBackgroundRunningSince": "백그라운드 작업, {time}부터 실행 중",
   "taskWaitBackgroundWork": "백그라운드 작업",
   "taskWaitBacklog": "시작 대기 중",
+  "taskWaitBudget": "{provider} 예산({budget})",
   "taskWaitChainUntil": "{on} 기다리는 중. {end}은(는) {time}까지 대기",
   "taskWaitChainUpdate": "{on} 기다리는 중. {end}은(는) 앱 업데이트 대기",
   "taskWaitChainVia": "{on} 기다리는 중, 그 작업은 {end} 대기",
@@ -367,5 +369,6 @@
   "taskWaitOnUntil": "{on} 기다리는 중. {time}까지 대기",
   "taskWaitOnUpdate": "{on} 기다리는 중. 앱 업데이트 대기",
   "taskWaitScheduledContinuation": "예약된 이어하기",
-  "taskWaitScheduledStart": "예약된 시작"
+  "taskWaitScheduledStart": "예약된 시작",
+  "taskWaitsBudgetThere": "{task}은(는) {name}의 {provider} 예산({budget})을 기다려요. 예산은 {time}에 초기화돼요."
 }

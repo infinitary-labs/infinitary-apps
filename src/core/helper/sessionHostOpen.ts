@@ -78,7 +78,8 @@ type OpenHost = {
   stateOf(held: Held): PlacedState;
   record(held: Held, event: SessionEvent | PlacedEvent): void;
   recordJobs(held: Held, snapshot: boolean): void;
-  releaseConversation(held: Held): Promise<void>;
+  /** `moved`: the task moves to another account or model here. */
+  releaseConversation(held: Held, moved?: boolean): Promise<void>;
   tellWorking(): void;
 };
 
@@ -168,7 +169,8 @@ export class SessionHostOpen {
         return this.host.stateOf(held);
       }
       if (reattach) return undefined;
-      await this.host.releaseConversation(held);
+      // The move's own detach may not have come: the open says it as well.
+      await this.host.releaseConversation(held, this.modelOrAccountMoved(held, spec));
     } else if (reattach) return undefined;
     // Set while a conversation that began may still be held here.
     let lingering = false;
@@ -518,6 +520,22 @@ export class SessionHostOpen {
     return state as PlacedState;
   }
 
+  /** `spec` names another model or account than the held conversation runs on. */
+  private modelOrAccountMoved(held: Held, spec: PlacedSpec): boolean {
+    const key = (model: { provider: string; id: string } | undefined) =>
+      model ? `${model.provider}/${model.id}` : "";
+    // The model the held conversation runs, as it says - one that says none
+    // runs no model asked - when a model is asked; and the account it is
+    // bound to, or none.
+    const running = spec.model ? held.session?.modelRef() : held.spec?.model;
+    return (
+      key(running) !== key(spec.model) ||
+      (this.options.accounts !== undefined &&
+        spec.binding.accountId !== undefined &&
+        spec.binding.accountId !== held.account)
+    );
+  }
+
   /**
    * Whether this open names tools or instructions the held conversation was
    * not opened with, a model it does not run, or an account of this computer's other
@@ -534,18 +552,8 @@ export class SessionHostOpen {
   ): boolean {
     const opened = held.opened;
     if (!opened) return false;
-    const key = (model: { provider: string; id: string } | undefined) =>
-      model ? `${model.provider}/${model.id}` : "";
-    // The model the held conversation runs, as it says - one that says none
-    // runs no model asked - when a model is asked; and the account it is
-    // bound to, or none.
-    const running = spec.model ? held.session?.modelRef() : held.spec?.model;
     return (
-      (withModel &&
-        (key(running) !== key(spec.model) ||
-          (this.options.accounts !== undefined &&
-            spec.binding.accountId !== undefined &&
-            spec.binding.accountId !== held.account))) ||
+      (withModel && this.modelOrAccountMoved(held, spec)) ||
       !sameNames(opened.tools, spec.tools) ||
       opened.instructions !== spec.instructions ||
       opened.sourceContext !== sourceFacts ||

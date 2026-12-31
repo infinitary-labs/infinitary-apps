@@ -1,3 +1,4 @@
+import type { OpenRouterRefusal } from "@shared/authFailure";
 import type {
   DecisionAnswer,
   DecisionCaller,
@@ -33,6 +34,12 @@ export class ProviderDecisionModel implements DecisionModel {
           selectAccount: (taskId: string) => string | undefined | Promise<string | undefined>;
           runtimeFor: (accountId: string) => Promise<ModelRuntime>;
           onUnauthorized?: (accountId: string) => Promise<unknown>;
+          /** Names a 402 or 403 by its body, where the provider documents one (`ProviderSpendingLimits.refused`). */
+          onRefused?: (
+            accountId: string,
+            status: number,
+            body: string | undefined,
+          ) => Promise<OpenRouterRefusal | undefined>;
           baseUrl?: string;
         }
       | {
@@ -145,8 +152,16 @@ export class ProviderDecisionModel implements DecisionModel {
       if (result.stopReason !== "stop") {
         // A reply past the limit is refused unread whatever its status, as
         // Jev's is, so it is never a verdict on the credential.
-        if (status === 401 && !oversized && accountId && options.connect !== "custom")
-          void options.onUnauthorized?.(accountId).catch(() => {});
+        const account =
+          options.connect !== "custom" && accountId ? { ...options, accountId } : undefined;
+        const refusal =
+          (status === 402 || status === 403) && !oversized
+            ? await account
+                ?.onRefused?.(account.accountId, status, call.refused)
+                .catch(() => undefined)
+            : undefined;
+        if ((status === 401 && !oversized) || refusal?.kind === "sign_in")
+          void account?.onUnauthorized?.(account.accountId).catch(() => {});
         // `refused`: a 4xx about the request itself, such as a model that
         // answers yes/no alone; 401, 402, 403 and 429 are about the account,
         // and 408 is OpenRouter's request timeout, never a verdict on the model.
@@ -154,9 +169,9 @@ export class ProviderDecisionModel implements DecisionModel {
           ? stopReason()
           : oversized
             ? "oversized"
-            : status === 401
+            : status === 401 || refusal?.kind === "sign_in"
               ? "unauthorized"
-              : status === 402
+              : status === 402 || refusal?.kind === "spending_limit"
                 ? "no-credit"
                 : status === 429
                   ? "rate-limited"

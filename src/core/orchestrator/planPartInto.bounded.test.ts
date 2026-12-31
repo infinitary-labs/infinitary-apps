@@ -189,9 +189,19 @@ describe("a plan part's branch", () => {
 <label><input type="radio" name="readings" value="yes"> Yes</label>
 <label><input type="radio" name="readings" value="no" data-inf-recommended> No</label></fieldset>`,
       actions: [
-        { id: "abandon", label: "Abandon", declines: true },
+        {
+          id: "abandon",
+          label: "Abandon",
+          follows: "Its author takes it from here.",
+          declines: true,
+        },
         { id: "defer", label: "Save and defer", until: { kind: "word", backlog: true } },
-        { id: "build", label: "Approve and build", default: true },
+        {
+          id: "build",
+          label: "Approve and build",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
       ],
       parts: [
         { ...GUARD, repo: "meter", into: "release" },

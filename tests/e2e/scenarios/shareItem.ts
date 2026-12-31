@@ -14,8 +14,9 @@ import { calledTool, providerToolCalls, sinceLastUser } from "../providerRequest
  * drawn from the answers it makes up, drafts it, and puts what the app
  * answered on a card - the kept share, the reason it was stopped, or the
  * sign-in it lacks. After the click it follows the listing until it is live.
- * A new version whose draft holds a line the captain keeps to themself takes
- * the line the refusal names out and drafts once more.
+ * A new version starts from the files the share command writes. Where both
+ * sides changed one place it takes the captain's side, and says so in words
+ * once the draft refuses to pass that over in silence.
  * One started by Take back in Community asks to take the listing back, and
  * finishes once it is.
  */
@@ -52,12 +53,20 @@ const PANELS: Record<string, { line: string; samples: unknown; meantPublic?: str
 const LICENSE = "MIT License\n\nCopyright (c) 2026 octo\n";
 export const cardTitles = {
   ask: (name: string) => `Share ${name} publicly?`,
+  next: (name: string, version: string) => `Share ${name} ${version}`,
   blocked: (name: string) => `${name} is not ready to share`,
   signIn: (name: string) => `Sign in to GitHub to share ${name}`,
   live: (name: string) => `${name} is live`,
   takeBack: (name: string) => `Take ${name} back?`,
 };
 
+/** What it says a new version brings, to people and on its card. */
+export const VERSION_WORDS = {
+  note: "The clock repaints more often, so it is never far behind.",
+  changed: "The clock repaints every ten seconds instead of every thirty.",
+  clash:
+    "You made the clock repaint every ten seconds, and someone every sixty. This version keeps your ten.",
+};
 const call = (scripted: ScriptedCall): ScenarioAnswer => ({ calls: [scripted] });
 const bash = (command: string) => call({ name: "bash", args: { command } });
 const report = (text: string, more: Record<string, unknown> = {}) =>
@@ -106,7 +115,7 @@ const share =
     if (said.length < answers.length) return { text: "" };
     // An answer past the shell's limit is kept for the task's next share command, which reads it.
     const late = (one: string) =>
-      /running: (?:draft|list|status|withdraw)|is still running, so this/.test(one);
+      /running: (?:draft|list|status|version|withdraw)|is still running, so this/.test(one);
     if (late(said.at(-1) ?? "")) return bash(`${SHARE_COMMAND} status`);
     // A panel's copy is drawn before it is drafted, which the steps below do not count.
     const results = said.filter((one) => !late(one));
@@ -157,13 +166,55 @@ const share =
     }
     const id = folder?.split("/").at(-1) ?? "";
     const panel = kind === "panel" ? PANELS[id] : undefined;
-    const version = body.includes("It is already shared as") ? "1.1.0" : "1.0.0";
+    const notNow = { id: "not-now", label: "Not now", declines: true };
+    if (!back && body.includes("It is already shared as")) {
+      const started = results[0];
+      if (started === undefined)
+        return bash(`${SHARE_COMMAND} version --folder "$PWD/next" --item ${id}`);
+      const files = /^folder: "?([^"\\\n]+)/m.exec(started)?.[1];
+      const version = /^\s+adds: "?([\d.]+)/m.exec(started)?.[1];
+      if (!files || !version) throw new Error(`No version was started: ${started}`);
+      const clash = /^\s*panel\.tsx,[^,]+,"?([^"\\\n]+)/m.exec(started)?.[1];
+      const draft = `${SHARE_COMMAND} draft --folder '${files}' --item ${id} --note "${VERSION_WORDS.note}" --changed "${VERSION_WORDS.changed}"`;
+      const edit = `const f=process.argv[1],fs=require("fs"),j=JSON.parse(fs.readFileSync(f));j.version="${version}";fs.writeFileSync(f,JSON.stringify(j,null,2)+"\\n")`;
+      if (results.length === 1)
+        return bash(
+          [
+            `node -e '${edit}' '${files}/manifest.json'`,
+            // From before to own is only what is new, so the line the captain keeps stays out.
+            ...(clash
+              ? [
+                  `git merge-file -p --theirs '${clash}/github' '${clash}/before' '${clash}/own' > '${files}/panel.tsx'`,
+                ]
+              : []),
+            draft,
+          ].join(" && "),
+        );
+      if (results.length === 2 && last.includes("another in the same place"))
+        return bash(`${draft} --settles "panel.tsx=${VERSION_WORDS.clash}"`);
+      if (last.includes("Card shown")) return report("A card waits for the captain.");
+      const ask = /ask: (wa[0-9a-f]+)/.exec(last)?.[1];
+      if (!ask) {
+        if (providerToolCalls(body).at(-1)?.name === "report")
+          return { text: "The card waits for the captain." };
+        throw new Error(`${name} ${version} was not drafted: ${last}`);
+      }
+      return call({
+        name: "emit_card",
+        args: {
+          id: "share-review",
+          title: cardTitles.next(name, version),
+          body: `<p>People get a clock that keeps up better. Reply to change the number or the note.</p>`,
+          actions: [{ id: "publish", effect: { kind: "request_write", ask } }, notNow],
+        },
+      });
+    }
     const draft = `${SHARE_COMMAND} draft --folder "$PWD/${id}" --name "${name}" --description "${panel?.line ?? "Keeps a reading list beside your work."}" --license MIT${panel?.meantPublic ? ` --public ${panel.meantPublic}` : ""}`;
     if (results.length === 0) {
       if (back || !folder) return bash(`${SHARE_COMMAND} withdraw ${listed}`);
       const manifest = kind === "panel" ? "manifest.json" : "runbook.json";
       const license = kind === "panel" ? "LICENSE" : "LICENSE.txt";
-      const edit = `const f=process.argv[1],fs=require("fs"),j=JSON.parse(fs.readFileSync(f));${kind === "panel" ? 'j.name="octo";' : ""}j.version="${version}";fs.writeFileSync(f,JSON.stringify(j,null,2)+"\\n")`;
+      const edit = `const f=process.argv[1],fs=require("fs"),j=JSON.parse(fs.readFileSync(f));${kind === "panel" ? 'j.name="octo";' : ""}j.version="1.0.0";fs.writeFileSync(f,JSON.stringify(j,null,2)+"\\n")`;
       if (copy) return bash(draft);
       return bash(
         [
@@ -179,22 +230,10 @@ const share =
         ].join(" && "),
       );
     }
-    const kept = /Take these lines out of your copy: ([\w.]+): \\*"([^"\\]+)/.exec(
-      results[0] ?? "",
-    );
-    if (kept) {
-      const [, file, line] = kept;
-      results.shift();
-      if (results.length === 0)
-        return bash(
-          `grep -vF '${line}' './${id}/${file}' > kept-out && mv kept-out './${id}/${file}' && ${draft}`,
-        );
-    }
     if (results.length > 2) return { text: "The card waits for the captain." };
     if (results.length === 2) return report("A card waits for the captain.");
     const ask = /ask: (wa[0-9a-f]+)/.exec(last)?.[1];
     const why = (/- ([^\n]+)/.exec(last)?.[1] ?? last).replace(/["”]+$/, "");
-    const notNow = { id: "not-now", label: "Not now", declines: true };
     if (ask)
       return call({
         name: "emit_card",

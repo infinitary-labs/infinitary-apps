@@ -869,13 +869,18 @@ function cardFrameSpec(
     ...(props.knowledge
       ? {
           entryRefs: props.knowledge.refs,
-          onEntry: (id) => {
+          onEntry: (point) => {
             const knowledge = props.knowledge;
             if (!knowledge) return;
+            const run = () =>
+              knowledgeReferenceGesture(point, {
+                frame: frameRef.current,
+                links: knowledge,
+                admitted: admitted(),
+              });
             // Opening the browser takes the stage: only the captain's own click or Enter.
-            fromCaptain(() =>
-              knowledgeReferenceGesture(id, { links: knowledge, admitted: admitted() }),
-            );
+            if (point.gesture === "open") fromCaptain(run);
+            else run();
           },
         }
       : {}),
@@ -996,6 +1001,7 @@ function useBodyReveal(
   useLayoutEffect(() => {
     const revision = props.revision;
     if (!revision) return;
+    const body = revision.body;
     const reveal: RevealBody = async (offer, start, keyboard) => {
       const frame = frameRef.current;
       const admitted = () =>
@@ -1020,9 +1026,9 @@ function useBodyReveal(
         return false;
       return revealInCard(frame, box.top, false, admitted);
     };
-    revision.body.current = reveal;
+    body.current = reveal;
     return () => {
-      if (revision.body.current === reveal) revision.body.current = null;
+      if (body.current === reveal) body.current = null;
     };
   }, [props.revision, controllerRef, frameRef]);
 }
@@ -1170,6 +1176,7 @@ function SrcdocCardBody(props: SrcdocProps) {
         privateSites,
       ),
       ...(markup !== undefined ? { markup } : {}),
+      superseded: !props.inPlace && shown !== srcdoc,
     },
     theme,
     shown,

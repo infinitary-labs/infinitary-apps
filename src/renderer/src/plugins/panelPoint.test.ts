@@ -41,7 +41,8 @@ vi.mock("./point/openTask", () => ({
 
 const { panelPoint, panelViewKey, panelViewOf, restOnTask } = await import("./panelPoint");
 const { pointedCard } = await import("./point/pointedCard");
-const { watchRest } = await import("../app/stage/atRest");
+const { PREPARED_ACTIVITY, realClock, watchRest } = await import("../app/stage/atRest");
+const { PANEL_LET_GO_MS } = await import("./panelLetGo");
 const { panelPeekBox, taskPeek } = await import("./point/taskPeek");
 const { pluginHost } = await import("./host");
 
@@ -98,14 +99,18 @@ describe("point", () => {
     }
   });
 
-  it("counts a page's rest on a task as the window being touched only when a hand made it", () => {
+  it("wakes the stage's prepared card, and no hidden panel, only for a rest a hand made", () => {
     vi.useFakeTimers();
     const window = new EventTarget();
     vi.stubGlobal("window", window);
     const seen: boolean[] = [];
-    const stop = watchRest(window, 60_000, (resting) => seen.push(resting));
+    const panels: boolean[] = [];
+    const stops = [
+      watchRest(window, 60_000, (at) => seen.push(at), realClock, PREPARED_ACTIVITY),
+      watchRest(window, PANEL_LET_GO_MS, (at) => panels.push(at)),
+    ];
     onTestFinished(() => {
-      stop();
+      for (const stop of stops) stop();
       pointedCard.letGo();
       vi.unstubAllGlobals();
       vi.useRealTimers();
@@ -118,6 +123,7 @@ describe("point", () => {
     expect(seen).toEqual([true]);
     restOnTask({ taskId: "t-waits", by: "pointer", byHand: true }, rested);
     expect(seen).toEqual([true, false]);
+    expect(panels).toEqual([true]);
   });
 
   it("opens a task's record, its waiting card or not, only from the captain's click or key", async () => {

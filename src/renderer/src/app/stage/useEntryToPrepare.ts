@@ -4,7 +4,7 @@ import type { Unprepared } from "../../cards/stageMarks";
 import { usePointedCard } from "../../plugins/point/pointedCard";
 import type { StackEntry } from "../stack";
 import { useShellStore } from "../store";
-import { useAtRest } from "./atRest";
+import { PREPARED_ACTIVITY, PREPARED_REST_MS, useAtRest } from "./atRest";
 import {
   type EntryView,
   entryToPrepare,
@@ -51,7 +51,7 @@ export function useEntryToPrepare(
   const threadsLoaded = useShellStore((s) => s.threadsLoaded);
   const loadThread = useShellStore((s) => s.loadThread);
   const windowShown = useWindowShown();
-  const resting = useAtRest();
+  const resting = useAtRest(PREPARED_REST_MS, PREPARED_ACTIVITY);
   const pointedId = usePointedCard();
   const { entry: next, waits } = entryToPrepare(
     pointedId === null ? undefined : cards.find((one) => one.id === pointedId),

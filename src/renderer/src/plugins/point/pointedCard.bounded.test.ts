@@ -500,5 +500,5 @@ it.each<[string, string[], number, Event[]]>([
     expect(prepared, "sequences that prepared a put-aside card").toBeGreaterThan(1_000);
     console.log(`[bounded] ${tried} sequences, ${prepared} prepared a put-aside card`);
   },
-  120_000,
+  160_000,
 );

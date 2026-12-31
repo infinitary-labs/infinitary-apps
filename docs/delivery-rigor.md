@@ -1667,10 +1667,17 @@ The same check reads every other record that rests on the captain's words about 
 `settle_task` done's `captain_words`;
 `autonomy` by `update_task`,
 only when the edit leaves the merge asking the captain less than before where the task lands,
-a move in the same call included (`mergeAsksLess`, `src/shared/taskPolicies.ts`):
-from asking each time to merging on its own,
-or from what the merge question may still hold to nothing;
-`autonomy_ask` true on `spawn_crewmate`;
+a move in the same call included (`mergeAsksLess`, `src/shared/taskPolicies.ts`).
+From most asking to least, a merge waits for their click each time;
+may be approved by the merge question on a direction they confirmed,
+as under a project that asks first while the merge decision use is on;
+runs on its own unless that question or its start direction holds it;
+or asks nothing.
+A task's own ask-first is always the first of these,
+so taking it back to the project's setting can need a quote even where the project asks first.
+A started task's move can still be refused after the edit is saved,
+so its edit is judged in both repositories.
+It also reads `autonomy_ask` true on `spawn_crewmate`;
 and a start of work the crew stopped or that the first mate's own open card asks about.
 An override citing a direction by its `d:` id, or `standing` on such an override, takes no quote: its words are the direction's.
 A direction cited for either autonomy record is one the captain confirmed, whether or not the merge decision use is on (`startDirection`).

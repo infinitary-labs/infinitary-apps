@@ -128,30 +128,38 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     return { refused: cardHeldStartRefusal(record, { ...facts, unquoted }) ?? refused };
   };
   /**
-   * The yes an autonomy edit rests on, judged where the task lands (`landed`,
-   * the record this edit just wrote, and `repoId`, the repository it goes
-   * to): the captain's quoted words, or a direction they confirmed that is
-   * served there. An edit that leaves the merge asking them as much as
-   * before needs none; one with neither is refused, which rolls it back.
+   * The yes an autonomy edit rests on, judged on the record this edit just
+   * wrote (`landed`) in each repository it may end up in (`repoIds`): a
+   * started task's move runs after the edit is saved and can be refused, so
+   * it may stay where it is. The yes is the captain's quoted words, or a
+   * direction they confirmed that is served there. An edit that leaves the
+   * merge asking them as much as before needs none; one with neither is
+   * refused, which rolls it back.
    */
   const mergingYes = (
     before: ReturnType<typeof tasks.policiesOf>,
     landed: TaskRecord,
-    repoId: string | null,
+    repoIds: readonly (string | null)[],
     input: Quoted & { direction?: string },
   ): string | undefined => {
-    const after = effectiveTaskPolicies(
-      landed,
-      repoId ? host.options.repos.get(repoId) : undefined,
+    const useOn = !!supervisor.mergeDirections?.enabled();
+    const asksLess = repoIds.filter((repoId) =>
+      mergeAsksLess(
+        before,
+        effectiveTaskPolicies(landed, repoId ? host.options.repos.get(repoId) : undefined),
+        useOn,
+      ),
     );
-    if (!mergeAsksLess(before, after, !!supervisor.mergeDirections?.enabled())) return undefined;
+    if (asksLess.length === 0) return undefined;
     if (input.direction) {
-      const cited = supervisor.overrides.startDirection(
-        { taskId: landed.id, repoId: repoId ?? "", handle: landed.key || landed.id },
-        citedDirectionId(input.direction),
-        START_DIRECTION_REFUSED,
-      );
-      if (!cited.ok) throw new TaskGraphRefusal(cited.text);
+      for (const repoId of asksLess) {
+        const cited = supervisor.overrides.startDirection(
+          { taskId: landed.id, repoId: repoId ?? "", handle: landed.key || landed.id },
+          citedDirectionId(input.direction),
+          START_DIRECTION_REFUSED,
+        );
+        if (!cited.ok) throw new TaskGraphRefusal(cited.text);
+      }
       return undefined;
     }
     const cited = quotedOn(landed, { ...input, refusesMergeClick: true }, "Not updated:");
@@ -632,8 +640,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                       mergedAs,
                       now,
                       toRepository === undefined
-                        ? now.repoId
-                        : tasks.repositoryInProject(record.id, toRepository).id,
+                        ? [now.repoId]
+                        : [now.repoId, tasks.repositoryInProject(record.id, toRepository).id],
                       input,
                     )
                   : undefined;

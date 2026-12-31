@@ -105,21 +105,22 @@ export function startSetDirection(
 
 /**
  * Whether a task's merge asks the captain less under `after` than under
- * `before`, so an edit between them needs their yes: it asks each time, or
- * asks only what the merge question or its start direction still holds, or
- * asks nothing.
+ * `before`, so an edit between them needs their yes. From most asking to
+ * least: it waits for their click each time, as a task's own ask-first
+ * always does; the merge question may approve it on a direction of theirs;
+ * it merges on its own unless that question or its start direction holds
+ * it; it asks nothing.
  */
 export function mergeAsksLess(
   before: Pick<EffectiveTaskPolicies, "autonomy"> | null | undefined,
   after: Pick<EffectiveTaskPolicies, "autonomy"> | null | undefined,
   mergeUseOn: boolean,
 ): boolean {
-  const freedom = (policies: typeof before): number =>
-    !policies?.autonomy.value
-      ? 0
-      : mergeQuestionDecides(policies, mergeUseOn) || startSetDirection(policies, mergeUseOn)
-        ? 1
-        : 2;
+  const freedom = (policies: typeof before): number => {
+    const read = mergeQuestionDecides(policies, mergeUseOn);
+    if (!policies?.autonomy.value) return read ? 1 : 0;
+    return read || startSetDirection(policies, mergeUseOn) ? 2 : 3;
+  };
   return freedom(after) > freedom(before);
 }
 

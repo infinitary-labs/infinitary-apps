@@ -36,9 +36,16 @@ const LANDS = ["stays", ...KINDS] as const;
 const RESTS = ["nothing", "quote", "confirmed", "unconfirmed"] as const;
 type Kind = (typeof KINDS)[number];
 
-/** How freely a task merges, by its own setting and its project's: 0 asks each time, 1 while the merge question may still hold it, 2 asks nothing. */
-const freedom = (own: boolean | undefined, project: Kind, useOn: boolean): number =>
-  own === undefined ? (project === "asks" ? 0 : useOn ? 1 : 2) : own ? 2 : 0;
+/**
+ * How freely a task merges, by its own setting and its project's: 0 waits for
+ * the captain's click each time, 1 merges on a direction they confirmed, 2 on
+ * its own while the merge question may still hold it, 3 asks nothing.
+ */
+const freedom = (own: boolean | undefined, project: Kind, useOn: boolean): number => {
+  if (own !== undefined) return own ? 3 : 0;
+  if (project === "merges") return useOn ? 2 : 3;
+  return useOn ? 1 : 0;
+};
 
 async function harbor(useOn: boolean) {
   const db = freshDatabase();
@@ -171,6 +178,45 @@ it("asks for the words when started work goes back to its project's setting and 
   });
   expect(answer).toContain("Not updated:");
   expect(h.tasks.get("t-started")?.repoId).toBe(from.asks.repo);
+});
+
+// A started task's move runs after its edits are saved, and can be refused.
+it("asks for the words when the task would merge on its own in the repository a refused move leaves it in", async () => {
+  const { h, from, update } = await harbor(false);
+  const { repo: relay } = await h.repos.setup({
+    kind: "init",
+    name: "harbor-relay",
+    project: from.merges.key,
+  });
+  h.repos.configure(relay.id, { autonomy: false });
+  seedTask(h.tasks, {
+    id: "t-started",
+    title: "Send the tide warning",
+    status: "idle",
+    repoId: from.merges.repo,
+    sessionFile: "/tmp/t-started.jsonl",
+    shape: { kind: "fix", autonomy_ask: false },
+  });
+  // An open part keeps a started task in its repository.
+  seedTask(h.tasks, {
+    id: "t-part",
+    title: "Word the tide warning",
+    status: "queued",
+    startPolicy: "on-request",
+    repoId: from.merges.repo,
+    parentId: "t-started",
+  });
+  const move = { task: "t-started", autonomy: "project", repository: "harbor-relay" };
+  const now = () => {
+    const task = h.tasks.get("t-started");
+    return [task?.repoId, h.tasks.policiesOf(task)?.autonomy.value];
+  };
+  expect(await update(move)).toContain("Not updated:");
+  expect(now()).toEqual([from.merges.repo, false]);
+  expect(await update({ ...move, direction: "d:d-unconfirmed" })).toContain("Not updated:");
+  expect(now()).toEqual([from.merges.repo, false]);
+  expect(await update({ ...move, quote: YES })).toContain("has an open part");
+  expect(now()).toEqual([from.merges.repo, true]);
 });
 
 // update_task's served words: policy edits never start or restart work.

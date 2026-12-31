@@ -26,7 +26,8 @@ Sentences of the guide and of the refusals altered:
 | The refused autonomy edit: "only on the captain's explicit words for this task, from this turn or a cited task message" | kept, "quoted from" them |
 | The refused `autonomy_ask` on new work: only the captain's words, or a confirmed direction | kept; it names this turn's messages as the only source, then the confirmed direction or `leave_merging_to_project` as the other ways |
 
-An autonomy edit needs a quote only when it leaves the task's merge asking the captain less than before, judged where the task lands.
+An autonomy edit needs a quote only when it leaves the task's merge asking the captain less than before, judged where the task lands, and for a started task's move also where a refused move leaves it.
+A task's own ask-first asks more than a project that asks first while the merge decision use is on, since a confirmed direction may approve a merge there.
 A direction cited for merging is checked as confirmed whether or not the merge decision use is on.
 
 Cost: about 100 tokens on the first mate's fixed context, five `quote` parameters, four with a description; the guide's sentences, about 90 tokens, are read only with the guide.

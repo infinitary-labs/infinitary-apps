@@ -38,9 +38,11 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
       description: "List an allowed app's controls with stable refs.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         const app = args.positional.join(" ").trim();
-        if (!app) // i18n-exempt: served to a crewmate in English
-        // i18n-exempt: served to a crewmate in English
-        if (!app) invalid("list needs an app name", usage("list", "list <app>")); // i18n-exempt: served to a crewmate in English
+        if (!app)
+          if (!app)
+            // i18n-exempt: served to a crewmate in English
+            // i18n-exempt: served to a crewmate in English
+            invalid("list needs an app name", usage("list", "list <app>")); // i18n-exempt: served to a crewmate in English
         const reply = await conn.call("list", "computer.list", { app });
         if (reply.kind === "answer" && reply.answer.refused)
           throw new AxiError(reply.answer.text ?? "Refused.", "REFUSED");

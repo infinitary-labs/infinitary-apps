@@ -14,13 +14,13 @@ import type { ConversationLane } from "../orchestrator/repairLane";
 import { capWithOverflow, MESSAGE_EXCERPT_LIMIT } from "../overflow";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { conversationOf } from "../session/tokenFile";
-import { withoutOutsideWords } from "../storage/outsideDataScrub";
+import { recordedSteerText } from "../storage/outsideDataScrub";
 import type { TaskEvent, TaskEventActor, TurnEnd } from "../storage/taskEventStore";
 import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRecords";
 import type { TaskSession } from "../storage/taskSessionStore";
 import { promptDigest } from "./crewTranscript";
 import { RECOVERY_DETAILS } from "./hiddenSecrets";
-import { eventStartWait, gateAfterEventWait, waitingStep } from "./queueWait";
+import { eventStartWait, gateAfterStartEvent, waitingStep } from "./queueWait";
 import { declaredWorkWait, type WholeAsks } from "./reportEntry";
 import { liveGate, liveGates, matchesTimedHold } from "./taskHolds";
 import type { RelayedWords } from "./taskOrigin";
@@ -125,6 +125,11 @@ export type ReportDeclaration = {
    * wait; a task owner is named in `waitsOn`.
    */
   stop?: { why: string; until: string; owner?: CrewStopOwner };
+  /**
+   * What its crewmate says the task's cloud sandbox lacks for its work
+   * (`sandbox_lacks`), which the app acts on at once (`SandboxLacks`).
+   */
+  sandboxLacks?: string;
 };
 
 /**
@@ -610,11 +615,14 @@ export class TaskTurns {
         // An unstarted part's wait for its outside event lifts the same way; its rule goes with it.
         const event = eventStartWait(record);
         if (event) {
-          const gate = gateAfterEventWait(record);
+          const gate = gateAfterStartEvent(record, at);
           this.writer.patch(id, { gate, updatedAt: at });
-          const line = said(gate ? "recordStatusCardWaitLifted" : "recordStatusStartWaitLifted", {
-            event,
-          });
+          const line = said(
+            gate?.kind === "captain" ? "recordStatusCardWaitLifted" : "recordStatusStartWaitLifted",
+            {
+              event,
+            },
+          );
           this.writer.addEvent({
             taskId: id,
             at,
@@ -627,7 +635,7 @@ export class TaskTurns {
           return {
             ok: true as const,
             // i18n-exempt: a tool answer served to the first mate, not shown to a person
-            text: `Lifted ${name}'s wait for ${event}; ${gate ? "its card shows" : "it starts"} once its other waits clear.`,
+            text: `Lifted ${name}'s wait for ${event}; ${gate?.kind === "captain" ? "its card shows" : "it starts"} once its other waits clear.`,
           };
         }
         if (record.status !== "active" || !liveGates(record).continuation)
@@ -721,7 +729,9 @@ export class TaskTurns {
    * takes carries its outage (`retry`): how many tries failed, since when,
    * and whether the lane is now stuck at its provider. The outage's lines
    * fold into one on the feed, by when it began (docs/inbox.md); the
-   * timeline keeps each.
+   * timeline keeps each. A conversation the provider refused to summarize
+   * and a new one replaces has its own feed line (`CrewTurns.endTurn`), so
+   * its row writes none.
    */
   recordTurnFailure(
     id: string,
@@ -746,6 +756,7 @@ export class TaskTurns {
         actor: "host",
         kind: "failed",
         text: englishOf(problem),
+        ...(typed?.summaryRefused && !spentConversation ? { feed: false } : {}),
         data: {
           error,
           fatal: false,
@@ -756,6 +767,8 @@ export class TaskTurns {
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
           ...(typed?.contextOverflow ? { contextOverflow: true } : {}),
+          ...(typed?.windowTooSmall ? { windowTooSmall: true } : {}),
+          ...(typed?.summaryRefused ? { summaryRefused: true } : {}),
           ...(spentConversation ? { conversationSpent: spentConversation } : {}),
           ...(typed?.startShortage ? { startShortage: true } : {}),
           ...(typed?.replyRefused ? { replyRefused: typed.replyRefused } : {}),
@@ -954,7 +967,8 @@ export class TaskTurns {
    * from outside it carries - a hold's event, fenced - stay only in the
    * steer the crewmate's conversation holds, which the outside-data pass
    * visits; the timeline keeps a note in their place (docs/automation.md,
-   * "A rule that ends a hold"). Returns the
+   * "A rule that ends a hold"), but an unsafe data reader's words between
+   * their marks (`recordedSteerText`). Returns the
    * event id, which the issuing decision lists in its `controls`.
    */
   recordSteer(
@@ -965,7 +979,7 @@ export class TaskTurns {
     const run = this.writer.write((): number | undefined => {
       if (!this.writer.store.get(id)) return undefined;
       this.writer.patch(id, { updatedAt: at });
-      const redact = (part: string) => redactObserveText(withoutOutsideWords(part, at));
+      const redact = (part: string) => redactObserveText(recordedSteerText(part, at));
       // Each side of the left-out files block is redacted alone, so where it stood holds in the
       // text kept, which the transcript matches against the prompt around it.
       const head =
@@ -977,6 +991,7 @@ export class TaskTurns {
         via: input.via,
         decision: input.decision,
         cardId: input.cardId,
+        ...(input.permission ? { permission: true } : {}),
         inboxId: input.inboxId,
         ...(input.panel ? { panel: input.panel } : {}),
         ...(input.words ? spanIn(text, input.text, input.words) : {}),
@@ -991,7 +1006,7 @@ export class TaskTurns {
               files: input.files,
               // Scrubbed and redacted as the steer's text is, so it keeps nothing that text drops.
               typed: redactObserveText(
-                withoutOutsideWords(
+                recordedSteerText(
                   input.words ? input.text.slice(input.words.from, input.words.to).trim() : "",
                   at,
                 ),

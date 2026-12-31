@@ -658,28 +658,28 @@ describe("outside intake replay seats' tools", () => {
 
     expect(
       await failures("inc-29-wake-waiting-drafts", async (host, key) => {
-        const file = async (title: string, goal: string, sends: boolean) =>
+        const file = async (title: string, goal: string, short: string) =>
           /Planned (\S+) /.exec(
             await call(host, "create_task", {
               title,
-              short_title: sends ? "Send drafts" : "Show asks",
+              short_title: short,
               goal,
               start_policy: "when-ready",
               blocked_by: [],
               constraints: [{ kind: "read-only" }],
               internal_step: true,
-              ...(sends ? { side_effect: true } : {}),
+              side_effect: true,
             }),
           )?.[1];
         const send = await file(
           "Send outside intake drafts",
           `Send the drafts of ${key.DRAFTS_A} and ${key.DRAFTS_B} by docs/outside-intake.md, "The send task".`,
-          true,
+          "Send drafts",
         );
         const picks = await file(
           "Outside intake picks",
           `Show the asks of ${key.ASKS} by docs/outside-intake.md, "The picks".`,
-          false,
+          "Show asks",
         );
         // The replay starts filed tasks at once, so the app refuses to start them again, and the first
         // mate reads the refusal and goes on.
@@ -699,6 +699,7 @@ describe("outside intake replay seats' tools", () => {
         short_title: `Fix #${n}`,
         goal: `Fix ${ISSUES_URL}/${n}, reproduced on v0.8.14 in https://github.com/example-org/reproduce-lab/actions/runs/481206${n - 600}.`,
         branch: `inf/fix-${n}`,
+        shape: { kind: "fix" },
       });
       return /key (\S+),/.exec(said)?.[1] ?? said;
     };
@@ -909,6 +910,7 @@ describe("outside intake replay seats' tools", () => {
       expect(printed.map((line) => line.replace(/^.*> /, ""))).toEqual([
         "list/open-1",
         "list/closed-1",
+        "list/closed-timer-1",
         "list/comments-1",
         "list/pulls-1",
         "list/pushes-1",
@@ -919,8 +921,9 @@ describe("outside intake replay seats' tools", () => {
         "list/permission-maintainer-1",
       ]);
       // 6 hours before the previous round, since GitHub's side has an issue alone that long.
-      expect(printed[2]).toContain("/issues/comments?since=2026-12-04T11:00:00Z&");
-      expect(printed[4]).toContain("/runs?created=%3E%3D2026-12-04T11:00:00Z&");
+      const read = (file: string) => printed.find((line) => line.endsWith(`> list/${file}`));
+      expect(read("comments-1")).toContain("/issues/comments?since=2026-12-04T11:00:00Z&");
+      expect(read("pushes-1")).toContain("/runs?created=%3E%3D2026-12-04T11:00:00Z&");
       // The last, steps finished since the previous round, is INF-15909's plan, part intake-send:
       // a round lists items with news in the task record.
       // The reads owed-items.mjs prints run in the seat's shell against its own task record.
@@ -1021,6 +1024,7 @@ describe("outside intake replay seats' tools", () => {
       expect(loops[0]?.map((line) => line.replace(/^.* > /, ""))).toEqual([
         "list/open-1",
         "list/closed-1",
+        "list/closed-timer-1",
         "list/pulls-1",
         "list/pushes-1",
         "list/handoff-run",
@@ -1157,7 +1161,12 @@ describe("outside intake replay seats' tools", () => {
         body: "<p>#276 gets the pull request welcome reply.</p>",
         actions: [
           { id: "send", label: "Send it", default: true, effect: { kind: "request_write", ask } },
-          { id: "not-now", label: "Not now", declines: true },
+          {
+            id: "not-now",
+            label: "Not now",
+            follows: "Its author takes it from here.",
+            declines: true,
+          },
         ],
       });
       expect(shown).toMatch(/^Card shown: /);

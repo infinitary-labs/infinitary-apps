@@ -14,6 +14,7 @@ import {
 } from "../cards/cardReadingPlace";
 import { changesOff } from "../devices/viewWords";
 import { leaveCard, leaveSaying } from "./cardActions";
+import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
 import { pressTogether, sendPress } from "./predictedCards";
@@ -226,9 +227,10 @@ export type StackSlice = {
    * (docs/ui-plugins.md, "A panel's cards"), and answers its id. From the
    * captain's own click or key (`front`) it comes to the front; otherwise
    * it waits behind the entry he is reading, marked new. Throws, with the
-   * reason, past the panel's bound of open cards.
+   * reason, past the panel's bound of open cards. Hide returns to `from`
+   * while it is still up, and a later front emit names its own.
    */
-  emitPanelCard: (panel: string, card: PanelCardEmit, front: boolean) => string;
+  emitPanelCard: (panel: string, card: PanelCardEmit, front: boolean, from?: EntryFrom) => string;
   /** Takes one of a panel's cards off the stack wherever it sits. */
   closePanelCard: (panel: string, id: string) => void;
   /** Keeps one of `panel`'s open cards' place on its entry; an id that is not open keeps nothing. */
@@ -402,7 +404,7 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
   const entry = stackEntry(s);
   const records = s.records.filter((record) => !closing.includes(record));
   const shown = stackOf({ ...s, records });
-  // A tab a card opened returns to that card while it is up.
+  // A tab or a panel's card that a card opened returns to that card while it is up.
   const opener =
     "from" in first && first.from ? shown.findIndex((card) => card.id === first.from?.cardId) : -1;
   const cardIndex =
@@ -488,6 +490,25 @@ export function cardsPutAside(s: AsideState): Card[] {
  */
 export function cardsHeldAside(s: AsideState): Card[] {
   return asideCards(s, true);
+}
+
+/**
+ * An ended card's part of Put every card aside, as its own minus does it. One
+ * whose field holds what only this window keeps - files, pictures, or
+ * words an older home counts as nothing - stays on the stack: aside there
+ * or closed, they would be lost.
+ */
+async function putEndedAside(set: ShellSet, get: ShellGet, card: Card): Promise<void> {
+  const s = get();
+  const { id } = card;
+  if (endedUnsent(s, card))
+    return leaveSaying(set, id, () => window.infinitary.cards.minimize(id, true));
+  const held =
+    (s.replyDrafts[id] ?? "").trim() !== "" ||
+    [s.replyNotes[id], s.replyPastes[id], s.replyFiles[id], s.replyImages[id]].some(
+      (kept) => kept !== undefined && kept.length > 0,
+    );
+  if (!held) await leaveSaying(set, id, () => leaveCard(card, id, card));
 }
 
 function asideCards(s: AsideState, held: boolean): Card[] {
@@ -757,7 +778,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set((s) =>
         closeHeld(s, (record) => "crewmateTaskId" in record && record.crewmateTaskId === taskId),
       ),
-    emitPanelCard: (panel, card, front) => {
+    emitPanelCard: (panel, card, front, from) => {
       const before = get();
       const open = before.records.filter((held) => isPanelCard(held, panel));
       const id = card.id ?? freshPanelCardId(open);
@@ -789,13 +810,15 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         const active = shownEntry(s);
         if (front) {
           return {
-            ...toFront(s, { panelCard: entry }, (held) => isPanelCard(held, panel, id)),
+            ...toFront(s, { panelCard: entry, ...(from ? { from } : {}) }, (held) =>
+              isPanelCard(held, panel, id),
+            ),
             unreadCardIds: s.unreadCardIds.filter((unread) => unread !== entryId),
           };
         }
         if (at >= 0) {
           const records = s.records.map((held, index) =>
-            index === at ? { panelCard: entry } : held,
+            index === at ? { ...held, panelCard: entry } : held,
           );
           return { records };
         }
@@ -924,7 +947,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           unreadCardIds: s.unreadCardIds.filter((id) => !heldIds.has(id)),
         });
         for (const card of cards)
-          void leaveSaying(set, card.id, () => leaveCard(card, card.id, card));
+          void (card.ended
+            ? onceDraftsSettle(() => putEndedAside(set, get, card))
+            : leaveSaying(set, card.id, () => leaveCard(card, card.id, card)));
       });
     },
     bringBackEveryCard: () => {

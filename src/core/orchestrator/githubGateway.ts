@@ -56,11 +56,13 @@ import { isOwnRun } from "../tasks/ownRuns";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import {
+  type AnswersField,
   type ApiCover,
   coverReviewed,
   type KeepReason,
   MODE_WORDS,
   modeKeepOf,
+  shapeFacts,
   standingYes,
 } from "../yeses/outsideYeses";
 import { render, rendered } from "./gatewayAnswer";
@@ -213,6 +215,8 @@ export type WriteAskSent = {
    * "A reader's offer rows").
    */
   pick?: { offer: string; choice?: string };
+  /** The app took the ask off its card before anyone chose (`IntegrationAsks.withdrawReplaced`). */
+  withdrawn?: true;
 };
 
 export class GithubGatewayService {
@@ -784,10 +788,12 @@ export class GithubGatewayService {
    * exactly what was kept, through the sign-in it was asked through. A call
    * that may have reached the host without an answer is unknown, and like
    * every taken ask it is never sent again. The click's call takes nothing
-   * of the task's share (`HostCallShare.admit`).
+   * of the task's share (`HostCallShare.admit`). It is taken as a press of
+   * its own (`WriteAsk.untold`), so a stop before its crewmate hears is told
+   * at the next start.
    */
   sendAsk(taskId: string, askId: string): Promise<WriteAskSent> {
-    return this.sendTaken(taskId, this.options.tasks.delivery.takeWriteAsk(taskId, askId));
+    return this.sendTaken(taskId, this.options.tasks.delivery.takeWriteAsk(taskId, askId, askId));
   }
 
   /**
@@ -927,13 +933,14 @@ export class GithubGatewayService {
    * sign-in, so a call through another account asks too, unless it only
    * starts a run. A path that keeps a placeholder in a project's name is
    * answered with its refusal, since a click on its card could only be
-   * refused too.
+   * refused too. A write that tool would send at once but for the task being
+   * told to change nothing answers so, and asks.
    */
   async ownCall(
     taskId: string,
     input: { method?: string; path: string; body?: string },
     through: "account" | { host: string },
-  ): Promise<string | undefined> {
+  ): Promise<string | AnswersField | undefined> {
     if (
       this.isReader(taskId) ||
       !holdsGithubPair(this.options.tasks.get(taskId), this.options.repos)
@@ -960,7 +967,11 @@ export class GithubGatewayService {
           body === undefined ? undefined : JSON.parse(body),
         );
         const write = { method: route.method, path, body } as GithubWriteInput;
-        if (!isOwnProject(await this.cover(taskId, route, target, write, false))) return undefined;
+        const covered = await this.cover(taskId, route, target, write, false);
+        if (!isOwnProject(covered))
+          return "onlyAnswers" in covered && covered.onlyAnswers
+            ? { onlyAnswers: true }
+            : undefined;
       }
       return ownCallWords(route, body !== undefined);
     } catch (error) {
@@ -1117,8 +1128,7 @@ export class GithubGatewayService {
         taskId,
         reader: this.isReader(taskId),
         mode: keptWrites?.mode(taskId) ?? "full",
-        answers: record?.shape?.deliverable === "answer",
-        sideEffect: record?.shape?.side_effect === true,
+        ...shapeFacts(record?.shape),
         project: Boolean(record?.repoId),
       },
       () =>
@@ -1186,7 +1196,7 @@ export class GithubGatewayService {
       return askThrough(this.keptWrites, this.options.tasks, taskId, route, covered, call).then(
         (answer) => `${answer}${passed}`,
       );
-    const kept = this.keepAsk(taskId, target, route, covered.keep, call);
+    const kept = this.keepAsk(taskId, target, route, covered, call);
     const modeLine =
       mode && covered.passedNothing === undefined ? `\n${MODE_WORDS.keep(mode)}` : "";
     return `${kept}${modeLine}${passed}`;
@@ -1272,6 +1282,9 @@ export class GithubGatewayService {
     return ask.id;
   }
 
+  /** Hears a share GitHub took, to keep both copies' states (`SharedCopies.sent`). */
+  shareSent?: (share: ShareAskFacts, at: number) => void;
+
   /** Shares being published now, so one is never run twice at once. */
   private readonly publishing = new Set<string>();
 
@@ -1297,6 +1310,7 @@ export class GithubGatewayService {
         at: ask.at,
         sleep: this.options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
       });
+      this.shareSent?.(share, ask.at);
       return done({ kind: "answered", status: 201, requestId: null }, JSON.stringify(pull));
     } catch (caught) {
       const why = messageOf(caught);
@@ -1372,11 +1386,14 @@ export class GithubGatewayService {
     taskId: string,
     target: Target,
     route: ApiRoute,
-    keep: KeepReason,
+    { keep, onlyAnswers }: { keep: KeepReason } & AnswersField,
     call: { body?: string; file?: string; validationEffect?: string; replaces?: string },
   ): string {
     const { why } = keep;
-    const ask = this.askOf(target, route, call);
+    const ask: ForgeWriteAsk = {
+      ...this.askOf(target, route, call),
+      ...(onlyAnswers ? { onlyAnswers } : {}),
+    };
     if (call.replaces !== undefined) {
       const old = this.options.tasks
         .get(taskId)

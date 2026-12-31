@@ -15,7 +15,6 @@ import type { CiWatch, TaskRecord } from "../storage/taskRecords";
 import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
 import { onlyStillRunning, toldRunningAt } from "./checksToldRunning";
-import { conflictWakeOnce, conflictWakeWasSent, keptRepairDeclaration } from "./deliveryWakes";
 import {
   type CoveredFailure,
   coveredNextStep,
@@ -24,6 +23,7 @@ import {
   waitsOnRulesAt,
 } from "./mergeAuthorization";
 import { offerHead } from "./mergeIssuerWords";
+import { conflictWakeOnce, conflictWakeWasSent, keptRepairDeclaration } from "./mergeRepairWake";
 import type { ReadingTurns } from "./readingTurns";
 import type { TypedWake, WakeFacts } from "./wakes";
 import { ROUND_REST_MS } from "./watchGate";

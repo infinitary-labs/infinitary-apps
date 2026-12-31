@@ -11,7 +11,6 @@ import { TaskService } from "../tasks/taskService";
 import { approvalReview } from "./batchMembership";
 import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
-import { conflictWakeOnce, conflictWakeWasSent } from "./deliveryWakes";
 import type { KeptApproval } from "./keptApproval";
 import {
   candidateHead,
@@ -23,6 +22,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import { approvalOwner, askedHead, offerHead } from "./mergeIssuerWords";
+import { conflictWakeOnce, conflictWakeWasSent } from "./mergeRepairWake";
 import { retryAfter, wakesFirstmate } from "./mergeWaits";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";

@@ -35,7 +35,7 @@
   "devicesAdminDone": "El comando se ejecutó correctamente.",
   "devicesAdminFailed": "El comando falló. Revísalo antes de volver a intentarlo.",
   "devicesAdminHostKey": "Puede que otro ordenador esté respondiendo en esa dirección: su clave de host SSH no es la que tiene tu primer oficial. No se le envió nada.",
-  "devicesAdminKeyOnly": "Ese ordenador no permitió que este PC iniciara sesión con una clave SSH. Autoriza la clave SSH de este PC para esa cuenta.",
+  "devicesAdminKeyOnly": "Ese ordenador no permitió que esta PC iniciara sesión con una clave SSH. Autoriza la clave SSH de esta PC para esa cuenta.",
   "devicesAdminNoPasswords": "Ese ordenador no permitió que este iniciara sesión con una clave SSH y allí no basta con la contraseña para iniciar sesión. Autoriza la clave SSH de este ordenador para esa cuenta.",
   "devicesAdminPassword": "Contraseña de administrador",
   "devicesAdminPrivacy": "Esta contraseña se envía por SSH solo al inicio de sesión de ese ordenador y a sudo. Déjala en blanco si ninguno la necesita.",

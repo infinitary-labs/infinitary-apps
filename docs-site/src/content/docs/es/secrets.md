@@ -115,7 +115,7 @@ Luego elige:
   Cuando el programa se ejecuta en otra computadora que ejecuta trabajo, cubre solo las ejecuciones de esa tarea en esa computadora, y la línea junto al botón nombra la computadora.
 - **Permitir para este proyecto** lo da a esta ejecución, y deja que cualquier programa de cualquier tarea de ese proyecto vuelva a usar los mismos secretos, en cualquiera de tus computadoras.
   Sirve para un secreto que pide cada tarea nueva de un proyecto, y dura hasta que tú lo termines ([Permitido para un proyecto](#allowed-for-a-project)).
-  Se ofrece para una tarea de un proyecto, en Infinitary en la computadora donde vive tu primer oficial o en un Mac o PC con Windows que aprueba usos de secretos.
+  Se ofrece para una tarea de un proyecto, en Infinitary en la computadora donde vive tu primer oficial o en una Mac o PC con Windows que aprueba usos de secretos.
 - **Permitir siempre** lo da a esta ejecución y pone cada secreto de la tarjeta en [Siempre permitida](#always-allowed): cualquier tarea de cualquier proyecto, hasta que lo desactives en Configuración.
   Solo se ofrece en Infinitary en la computadora donde vive tu primer oficial.
 - **Ahora no** lo rechaza, y la próxima ejecución vuelve a preguntar.

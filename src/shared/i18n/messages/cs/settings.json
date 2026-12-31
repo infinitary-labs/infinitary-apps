@@ -1245,7 +1245,7 @@
   "settingsForgeKeyDataCenterScopes": "Dejte tokenu oprávnění Project read a Repository write.",
   "settingsForgeKeyGiteaScopes": "Nastavte u tokenu tato oprávnění: {scopes}.",
   "settingsForgeKeyNotDataCenter": "Server {host} neodpověděl tak, jak odpovídá Bitbucket Data Center 8.19 nebo novější. Zkontrolujte adresu.",
-  "settingsForgeKeyNotGitea": "Server {host} neodpověděl tak, jak odpovídá Gitea 1.26 nebo novější. Zkontrolujte adresu.",
+  "settingsForgeKeyNotGitea": "Server {host} neodpověděl tak, jak odpovídá Gitea 1.25 nebo novější. Zkontrolujte adresu.",
   "settingsForgeMakeKey": "Vytvořit klíč na {host}",
   "settingsForgeNewCode": "Získat nový kód",
   "settingsForgeNotSignedIn": "nepřihlášeno na {host}",

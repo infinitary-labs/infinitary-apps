@@ -50,7 +50,7 @@ Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant
 - **Bitbucket**：在你的 Atlassian 帳號產生一個 API token，貼到這裡，用於 bitbucket.org。
   如果是你自己的 Bitbucket Data Center 伺服器（8.19 或更新版本），你要輸入它的位址，並貼上你在上面產生的 HTTP 存取權杖，權杖要有 Project read 和 Repository write 權限。
   Data Center 這一列也提供同樣的讀取和寫入動作，使用伺服器自己的路徑，**在此任務中允許** 只涵蓋一個儲存庫。
-- **Gitea**：如果是你自己的 Gitea 伺服器（1.26 或更新版本，不支援 Forgejo），輸入它的位址並貼上你在上面產生的存取權杖，權限設為 user: Read 和 repository: Read and Write。
+- **Gitea**：如果是你自己的 Gitea 伺服器（1.25 或更新版本，不支援 Forgejo），輸入它的位址並貼上你在上面產生的存取權杖，權限設為 user: Read 和 repository: Read and Write。
   Gitea 這一列目前還沒有整合動作。
 
 GitHub、GitLab 和 Bitbucket 的每一列都有兩個動作：一個用來讀取，一個用來變更內容，例如 **在 GitHub 上變更內容**。

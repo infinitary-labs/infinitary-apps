@@ -1223,7 +1223,7 @@
   "settingsForgeKeyDataCenterScopes": "Dê ao token as permissões Project read e Repository write.",
   "settingsForgeKeyGiteaScopes": "Defina estas permissões no token: {scopes}.",
   "settingsForgeKeyNotDataCenter": "{host} não respondeu como o Bitbucket Data Center 8.19 ou mais recente. Confira o endereço.",
-  "settingsForgeKeyNotGitea": "{host} não respondeu como o Gitea 1.26 ou mais recente. Confira o endereço.",
+  "settingsForgeKeyNotGitea": "{host} não respondeu como o Gitea 1.25 ou mais recente. Confira o endereço.",
   "settingsForgeMakeKey": "Criar uma chave no {host}",
   "settingsForgeNewCode": "Obter um novo código",
   "settingsForgeNotSignedIn": "sem login no {host}",

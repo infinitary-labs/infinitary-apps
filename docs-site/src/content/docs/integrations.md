@@ -50,7 +50,7 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
   For your own Bitbucket Data Center server, version 8.19 or newer, you enter its address and paste an HTTP access token you make on it, with Project read and Repository write permissions.
   A Data Center row offers the same read and write actions, on the server's own paths, and **Allow for this task** covers one repository.
-- **Gitea**: for your own Gitea server, version 1.26 or newer (Forgejo is not supported), you enter its address and paste an access token you make on it with user: Read and repository: Read and Write permissions.
+- **Gitea**: for your own Gitea server, version 1.25 or newer (Forgejo is not supported), you enter its address and paste an access token you make on it with user: Read and repository: Read and Write permissions.
   A Gitea row has no integration actions yet.
 
 Each GitHub, GitLab and Bitbucket row has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.

@@ -50,7 +50,7 @@ Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안�
 - **Bitbucket**: Atlassian 계정에서 API 토큰을 만들어 bitbucket.org용으로 여기에 붙여 넣어요.
   선장님의 Bitbucket Data Center 서버(버전 8.19 이상)는 그 주소를 입력하고, 그 서버에서 만든 HTTP 액세스 토큰을 Project read 및 Repository write 권한과 함께 붙여 넣어요.
   Data Center 줄에도 같은 읽기와 쓰기 동작이 있고, 서버 자체의 경로를 써요. **이 작업에 허용**은 저장소 하나에 적용돼요.
-- **Gitea**: 선장님의 Gitea 서버(버전 1.26 이상, Forgejo는 지원하지 않음)는 주소를 입력하고 user: Read 및 repository: Read and Write 권한으로 만든 액세스 토큰을 붙여 넣어요.
+- **Gitea**: 선장님의 Gitea 서버(버전 1.25 이상, Forgejo는 지원하지 않음)는 주소를 입력하고 user: Read 및 repository: Read and Write 권한으로 만든 액세스 토큰을 붙여 넣어요.
   Gitea 줄에는 아직 연동 동작이 없어요.
 
 GitHub, GitLab, Bitbucket 줄마다 동작이 두 개 있어요: 읽는 동작 하나와, **GitHub에서 무언가 변경**처럼 무언가를 바꾸는 동작 하나예요.

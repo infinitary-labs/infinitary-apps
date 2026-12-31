@@ -78,7 +78,7 @@ const pmap = (m: Record<string, () => Response>, asked?: string[]) => projs(srv(
 
 describe("signing in to Gitea with an access token", () => {
   it("keeps a valid key, stores id/login/gitUser, and records the host", async () => {
-    const { service, sign, read } = signIns(srv({ "/version": ver("28.4.0"), "/user": usr }));
+    const { service, sign, read } = signIns(srv({ "/version": ver("1.25.5"), "/user": usr }));
     expect(await sign()).toEqual({ ok: true, host: H });
     const want = {
       token: KEY,
@@ -92,7 +92,7 @@ describe("signing in to Gitea with an access token", () => {
   });
 
   it("refuses Forgejo, older Gitea, empty or trailing-junk versions, echo logins, 401, unreachable and bad addresses", async () => {
-    for (const v of ["11.0.3+gitea-1.22.0", "1.25.5", "", "28 beta of something else"]) {
+    for (const v of ["11.0.3+gitea-1.22.0", "1.24.7", "", "28 beta of something else"]) {
       const { sign, read } = signIns(srv({ "/version": ver(v), "/user": usr }));
       expect(await sign(), v).toEqual({ ok: false, problem: "not-server", host: H });
       expect(read()).toBeUndefined();
@@ -129,10 +129,10 @@ describe("signing in to Gitea with an access token", () => {
   });
 
   it("checks release ordering and honors API override only unpackaged", () => {
-    for (const ok of ["1.26.0", "1.27.1", "28.4.0", "1.27.0-dev-12-gabc"])
-      expect(giteaVersionAtLeast(ok, [1, 26])).toBe(true);
-    for (const bad of ["1.25.9", "not a number", "28 beta", "1.26"])
-      expect(giteaVersionAtLeast(bad, [1, 26])).toBe(false);
+    for (const ok of ["1.25.0", "1.27.1", "28.4.0", "1.27.0-dev-12-gabc"])
+      expect(giteaVersionAtLeast(ok, [1, 25])).toBe(true);
+    for (const bad of ["1.24.9", "not a number", "28 beta", "1.25"])
+      expect(giteaVersionAtLeast(bad, [1, 25])).toBe(false);
     const env = { INFINITARY_GITEA_API_URL: "http://127.0.0.1:3300/api/v1/" };
     expect(giteaApiBaseFor(H, { packaged: true, env })).toBe(API);
     expect(giteaApiBaseFor(H, { packaged: false, env })).toBe("http://127.0.0.1:3300/api/v1");

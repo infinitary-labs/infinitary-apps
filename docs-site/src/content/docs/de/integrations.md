@@ -50,7 +50,7 @@ Unter [Projekte](/de/projects/#your-github-gitlab-or-bitbucket-sign-in) steht, w
 - **Bitbucket**: Du erstellst in deinem Atlassian-Konto ein API-Token und fügst es hier ein, für bitbucket.org.
   Für deinen eigenen Bitbucket-Data-Center-Server ab Version 8.19 gibst du seine Adresse ein und fügst ein HTTP-Zugriffstoken ein, das du dort erstellst, mit den Berechtigungen Project read und Repository write.
   Eine Data-Center-Zeile bietet dieselben Lese- und Schreibaktionen, auf den eigenen Pfaden des Servers, und **Für diese Aufgabe erlauben** gilt für ein Repository.
-- **Gitea**: Für deinen eigenen Gitea-Server ab Version 1.26 (Forgejo wird nicht unterstützt) gibst du seine Adresse ein und fügst ein Zugriffstoken ein, das du dort mit den Berechtigungen user: Read und repository: Read and Write erstellst.
+- **Gitea**: Für deinen eigenen Gitea-Server ab Version 1.25 (Forgejo wird nicht unterstützt) gibst du seine Adresse ein und fügst ein Zugriffstoken ein, das du dort mit den Berechtigungen user: Read und repository: Read and Write erstellst.
   Eine Gitea-Zeile hat noch keine Integrationsaktionen.
 
 Jede GitHub-, GitLab- und Bitbucket-Zeile hat zwei Aktionen: eine, die liest, und eine, die etwas ändert, etwa **Etwas auf GitHub ändern**.

@@ -50,7 +50,7 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 - **Bitbucket**: تُنشئ رمز API في حسابك على Atlassian وتلصقه هنا، لـ bitbucket.org.
   ولخادم Bitbucket Data Center الخاص بك، بالإصدار 8.19 أو أحدث، تُدخل عنوانه وتلصق رمز وصول HTTP تُنشئه عليه، بصلاحيتي Project read وRepository write.
   يقدّم صف Data Center إجراءَي القراءة والكتابة نفسيهما، على مسارات الخادم نفسه، ويشمل **السماح لهذه المهمة** مستودعًا واحدًا.
-- **Gitea**: لخادم Gitea الخاص بك، بالإصدار 1.26 أو أحدث (Forgejo غير مدعوم)، تُدخل عنوانه وتلصق رمز وصول تُنشئه عليه بصلاحيتي user: Read وrepository: Read and Write.
+- **Gitea**: لخادم Gitea الخاص بك، بالإصدار 1.25 أو أحدث (Forgejo غير مدعوم)، تُدخل عنوانه وتلصق رمز وصول تُنشئه عليه بصلاحيتي user: Read وrepository: Read and Write.
   لا يقدّم صف Gitea إجراءات تكامل بعد.
 
 لكل صف من GitHub وGitLab وBitbucket إجراءان: واحد يقرأ، وآخر يغيّر شيئًا، مثل **تغيير شيء على GitHub**.

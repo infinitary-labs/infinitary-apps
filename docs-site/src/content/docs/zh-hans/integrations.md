@@ -50,7 +50,7 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
 - **Bitbucket**：你在 Atlassian 账户中生成一个 API 令牌并粘贴到这里，用于 bitbucket.org。
   对于你自己的 Bitbucket Data Center 服务器（8.19 或更新版本），你输入它的地址，并粘贴你在上面生成的 HTTP 访问令牌，令牌需要 Project read 和 Repository write 权限。
   Data Center 这一行也提供同样的读取和写入操作，使用服务器自己的路径，“**在此任务中允许**”只覆盖一个仓库。
-- **Gitea**：对于你自己的 Gitea 服务器（1.26 或更新版本，不支持 Forgejo），输入它的地址并粘贴你在上面生成的访问令牌，权限设为 user: Read 和 repository: Read and Write。
+- **Gitea**：对于你自己的 Gitea 服务器（1.25 或更新版本，不支持 Forgejo），输入它的地址并粘贴你在上面生成的访问令牌，权限设为 user: Read 和 repository: Read and Write。
   Gitea 这一行目前还没有集成操作。
 
 GitHub、GitLab 和 Bitbucket 的每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。

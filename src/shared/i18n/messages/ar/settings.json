@@ -1289,7 +1289,7 @@
   "settingsForgeKeyDataCenterScopes": "امنح الرمز صلاحيتي Project read وRepository write.",
   "settingsForgeKeyGiteaScopes": "اضبط هذه الصلاحيات للرمز: {scopes}.",
   "settingsForgeKeyNotDataCenter": "لم يستجب {host} كما يستجيب Bitbucket Data Center 8.19 أو أحدث. تحقّق من العنوان.",
-  "settingsForgeKeyNotGitea": "لم يستجب {host} كما يستجيب Gitea 1.26 أو أحدث. تحقّق من العنوان.",
+  "settingsForgeKeyNotGitea": "لم يستجب {host} كما يستجيب Gitea 1.25 أو أحدث. تحقّق من العنوان.",
   "settingsForgeMakeKey": "إنشاء مفتاح على {host}",
   "settingsForgeNewCode": "الحصول على رمز جديد",
   "settingsForgeNotSignedIn": "غير مسجّل الدخول إلى {host}",

@@ -50,7 +50,7 @@ Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para
 - **Bitbucket**: creas un token de API en tu cuenta de Atlassian y lo pegas aquí, para bitbucket.org.
   Para tu propio servidor de Bitbucket Data Center, versión 8.19 o posterior, escribes su dirección y pegas un token de acceso HTTP que creas en él, con los permisos Project read y Repository write.
   Una fila de Data Center ofrece las mismas acciones de lectura y escritura, en las rutas propias del servidor, y **Permitir para esta tarea** abarca un repositorio.
-- **Gitea**: para tu propio servidor de Gitea, versión 1.26 o posterior (Forgejo no es compatible), escribes su dirección y pegas un token de acceso creado en él con permisos user: Read y repository: Read and Write.
+- **Gitea**: para tu propio servidor de Gitea, versión 1.25 o posterior (Forgejo no es compatible), escribes su dirección y pegas un token de acceso creado en él con permisos user: Read y repository: Read and Write.
   Una fila de Gitea todavía no tiene acciones de integración.
 
 Cada fila de GitHub, GitLab y Bitbucket tiene dos acciones: una que lee y otra que cambia algo, como **Cambiar algo en GitHub**.

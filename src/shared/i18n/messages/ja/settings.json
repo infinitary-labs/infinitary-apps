@@ -1179,7 +1179,7 @@
   "settingsForgeKeyDataCenterScopes": "トークンに Project read と Repository write の権限を付与します。",
   "settingsForgeKeyGiteaScopes": "トークンに次の権限を設定してください: {scopes}。",
   "settingsForgeKeyNotDataCenter": "{host} は Bitbucket Data Center 8.19 以降として応答しませんでした。アドレスを確認してください。",
-  "settingsForgeKeyNotGitea": "{host} は Gitea 1.26 以降として応答しませんでした。アドレスを確認してください。",
+  "settingsForgeKeyNotGitea": "{host} は Gitea 1.25 以降として応答しませんでした。アドレスを確認してください。",
   "settingsForgeMakeKey": "{host} でキーを作成",
   "settingsForgeNewCode": "新しいコードを取得",
   "settingsForgeNotSignedIn": "{host} にサインインしていません",

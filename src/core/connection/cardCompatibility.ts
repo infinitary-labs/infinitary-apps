@@ -112,6 +112,10 @@ export const COMPUTER_TAILNET = contractChange("computer-tailnet");
 export const BROWSER_DOOR_TAILNET = contractChange("browser-door-tailnet");
 /** What `unreadLook` names for a view without `browser-door-tailnet`, apart from a device's own caller. */
 export const BROWSER_CALLER_UNREAD = "browserTailscaleCaller";
+/** Whether any device may open the web address, and that address, on the browsers list (`browser-any-device.md`). */
+export const BROWSER_ANY_DEVICE = contractChange("browser-any-device");
+/** What `unreadLook` names for a view without `browser-any-device`. */
+export const BROWSER_ANY_DEVICE_UNREAD = "browserAnyDevice";
 /** Addresses a window gave its home, and Remove on one (`home-added-addresses.md`). */
 export const HOME_ADDED_ADDRESSES = contractChange("home-added-addresses");
 /** A Linux home's firewall at the browser door's port, beside where devices find it (`browser-door-firewall.md`). */
@@ -524,11 +528,17 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   )
     return (value as { grouping?: unknown }).grouping === "none" ? { grouping: "computer" } : value;
   if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
-  if (browsersRead(channel, unread) && "browsers" in value && Array.isArray(value.browsers))
-    return {
-      ...value,
-      browsers: value.browsers.map((browser) => without(browser, ["tailscaleCaller"])),
-    };
+  if (browsersRead(channel, unread) && "browsers" in value && Array.isArray(value.browsers)) {
+    const read = unread.includes(BROWSER_ANY_DEVICE_UNREAD)
+      ? without(value, ["anyDevice", "address"])
+      : value;
+    return unread.includes(BROWSER_CALLER_UNREAD)
+      ? {
+          ...(read as object),
+          browsers: value.browsers.map((browser) => without(browser, ["tailscaleCaller"])),
+        }
+      : read;
+  }
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
     // An update's question for the address carries the line by hand, and a
@@ -646,9 +656,12 @@ function withNarrowedKind(device: unknown): unknown {
   };
 }
 
-/** The browsers list's answer or push, for a view that cannot read the device a browser is open from. */
+/** The browsers list's answer or push, holding a field the view cannot read. */
 function browsersRead(channel: string, unread: readonly string[]): boolean {
-  return channel.startsWith("inf:browsers") && unread.includes(BROWSER_CALLER_UNREAD);
+  return (
+    channel.startsWith("inf:browsers") &&
+    (unread.includes(BROWSER_CALLER_UNREAD) || unread.includes(BROWSER_ANY_DEVICE_UNREAD))
+  );
 }
 
 /** A device list's answer or push, or a device's, holding a field or a system word the view cannot read. */

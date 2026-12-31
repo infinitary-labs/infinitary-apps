@@ -155,7 +155,7 @@ test("each shared item says which copy is ahead, and tells what changed in words
         "Keep to myself: computers",
       ],
     ],
-    // A version made from the person's copy would undo what the shared one gained.
+    // Nothing of the person's is new, so there is no version to make.
     [
       "clock",
       "Shared as version 1.0.0. The shared copy has a change yours does not.",
@@ -164,7 +164,7 @@ test("each shared item says which copy is ahead, and tells what changed in words
     [
       "notes",
       "Shared as version 1.0.0. Both copies have changed since.",
-      ["notes", "Take notes back", "What changed in notes"],
+      ["notes", "Share a new version of notes", "Take notes back", "What changed in notes"],
     ],
   ] as const) {
     const row = await mineRow(id);
@@ -277,10 +277,10 @@ test("a shared copy that could not be read says why, and a proposed change links
     expect(line(row), id).toBe(stands);
     expect(row.querySelector("[data-copy-read]")?.textContent, id).toContain(why);
   }
-  // A version from a copy the shared one is ahead of would undo that change.
+  // A version starts from the shared copy, so a change there holds none back.
   const share = (id: string) => `Share a new version of ${id}`;
   expect(names(await mineRow("own-unread"))).toContain(share("own-unread"));
-  expect(names(await mineRow("own-unread-ahead"))).not.toContain(share("own-unread-ahead"));
+  expect(names(await mineRow("own-unread-ahead"))).toContain(share("own-unread-ahead"));
   // A read that worked before says how old it is.
   expect((await mineRow("offline")).textContent).toContain("Last read: ");
   expect((await mineRow("reading")).textContent).not.toContain("Last read: ");
@@ -408,4 +408,15 @@ test("a first mate's computer from before linked copies still lists what the per
   await userEvent.click(page.getByRole("tab", { name: "Mine", exact: true }));
   await expect.poll(async () => line(await mineRow("computers"))).toBe("Shared as version 1.0.0.");
   expect(copies()).toHaveLength(asked);
+
+  // One that links copies, but whose new versions start from the person's own, could undo the shared one's change.
+  const items = [shared("notes", { stands: "both", yours: YOURS, theirs: THEIRS })];
+  bridge.answer("inf:settings:listings:copies", () => ({ items, unmatched: [] }));
+  const offers = async () => names(await mineRow("notes")).includes("Share a new version of notes");
+  bridge.push("inf:devices:this-mac", { ...view, linksCopies: true });
+  await userEvent.click(page.getByRole("tab", { name: "Find", exact: true }));
+  await userEvent.click(page.getByRole("tab", { name: "Mine", exact: true }));
+  await expect.poll(offers).toBe(false);
+  bridge.push("inf:devices:this-mac", { ...view, linksCopies: true, versionsKeepGitHub: true });
+  await expect.poll(offers).toBe(true);
 });

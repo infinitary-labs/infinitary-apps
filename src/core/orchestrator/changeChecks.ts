@@ -325,6 +325,17 @@ export class ChangeChecks {
           (refresh && !handoff.attempt)) &&
         !!origin &&
         atPublishedHead(this.context, record, change, origin);
+      // Failed checks only need the advisory if a merge card for this version can show it.
+      const approvalCommits =
+        !checks.items.some((check) => isRedCheckState(check.state)) ||
+        record.delivery?.completionOffers?.some(
+          (offer) =>
+            !offer.retired &&
+            !offer.sendRound &&
+            (offer.prNumber ?? offer.shownFor) === change.number &&
+            offer.headSha === change.headSha &&
+            this.options.mergeOfferOpen?.(offer.cardId, offer.offerId),
+        );
       // A reading where no check started reads the pull request too on the
       // same paced reads as the draft: a conflict there is why none will
       // start (#1757), so the watch wakes for it rather than waiting out its
@@ -340,7 +351,12 @@ export class ChangeChecks {
           !this.checksPending(record, { change, forge, ...project }, checks))
           ? await inTurn(
               this.context
-                .readPull(taskId, forge, change.number, { approvalCommits: true })
+                .readPull(
+                  taskId,
+                  forge,
+                  change.number,
+                  approvalCommits ? { approvalCommits: true } : undefined,
+                )
                 .catch(() => undefined),
             )
           : undefined;

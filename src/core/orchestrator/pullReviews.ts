@@ -125,13 +125,14 @@ function ownPull(tasks: TaskService, taskId: string, number: number): boolean {
  * Keep the review fact a reading of the task's own pull request carries on
  * its delivery (docs/forge.md, "A review the host requires"): the merge
  * card's words, its Approval state and a kept merge's review wait read it.
- * A pull request its host reads clean is held by no review, so the fact
- * goes, while a read that did not ask for approval commits keeps them at
- * the same head; a read with an unknown review at the
- * version already kept, keeps the last, with a draft's fresh list of who
- * its readying would reach. A reading that changes nothing
- * writes nothing, and so does a reading of another pull request the task
- * reviews.
+ * A clean read with no new review hold drops the host's hold, but a
+ * project can require approval even when the host reads the pull clean.
+ * A clean read that could not read approval commits or did not ask for
+ * them keeps them only at the same head. A pull request that does not
+ * read clean keeps its last fact if the host gives none or an unknown
+ * review at the same head, with a fresh list of who a draft would reach
+ * if the host gives one. A reading that changes nothing writes nothing,
+ * and neither does a reading of another pull request the task reviews.
  *
  * A changes request the task did not hold before, while no runbook reads
  * the pull request's comments for its crewmate, tells the captain once that

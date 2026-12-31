@@ -86,6 +86,7 @@ export function watchWorld(
     onWake?: () => Promise<void>;
     /** What a kept merge does once the refresh reads its pull request clean. */
     onKept?: (forge: Forge) => Promise<void>;
+    mergeOfferOpen?: (cardId: string, offerId: string) => boolean;
   } = {},
 ) {
   const pulls = options.pulls ?? options.waiting;
@@ -189,6 +190,7 @@ export function watchWorld(
       head: async () => "",
     }),
     validateRange: async () => {},
+    ...(options.mergeOfferOpen ? { mergeOfferOpen: options.mergeOfferOpen } : {}),
     now: () => now,
     proofDir: (taskId) => join(home, "proof", taskId),
   });

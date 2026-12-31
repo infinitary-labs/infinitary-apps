@@ -2357,9 +2357,8 @@ Evidence: `repairLane.bounded.test.ts` (every sequence of up to 8 rests, let-gos
 A pull request the host holds for a person's review says so in a typed fact read with it (`ForgePull.review`, `src/shared/pullReview.ts`; INF-8759, from a person's report that merge cards offered "Merge the pull request" while a code owner's approval was still required).
 Its state is `required` (an approval the rules ask for has not come), `changes-requested`, `approved`, `none` (no review holds it) or `unknown` (the host did not say); unknown never reads as none.
 It names who the review waits on - people and teams, each marked when the host asked them as a code owner - and who asked for changes.
-Each host is read in its own terms, and only for an open pull request the host does not read clean.
-The crew's review draft in a project whose merges need a review is the exception:
-who approved it is read whatever the host reads ("A project whose merges need a review",
+Each host is read in its own terms for an open pull request the host may hold for review.
+The crew's review draft in a project whose merges need a review also reads who approved it, whatever the host reads ("A project whose merges need a review",
 "The approval is read,
 whatever the host requires").
 
@@ -2372,11 +2371,13 @@ whatever the host requires").
 
 Every reading of the task's own pull request keeps the fact on its delivery (`delivery.pullReview`, `observePullReview`, `src/core/orchestrator/pullReviews.ts`), keyed by number and version: the check watch's read, `check_change`, the quiet comments read and every merge read.
 A pull request the task opened as a draft remains its own for later review reads after its task branch is renamed; selecting another request does not transfer ownership.
-A clean advisory read does not keep a host review hold.
-A project's own review rule still reads its counted approvals.
+A clean reading without a new review hold drops the last host review hold.
+A project's own review rule can still hold a clean pull request, based on its counted approvals.
+When the pull request does not read clean and the host gives no new review fact, the last fact stays on record.
 A clean reading that does not ask for approval commits, or cannot read them because the request fails, keeps the last ones for the same pull request at the same head.
-A new head or a successful read with no verifiable approval commits clears them.
-A whole check read of a clean GitHub pull request adds one GraphQL request for the advisory unless it already reads approvals or reviewers.
+A new head does not show the saved commits, and a successful read with no verifiable approval commits clears them.
+A whole check read of a clean GitHub pull request can add one GraphQL request for the advisory unless it already reads approvals or reviewers.
+The background watch skips this extra read when checks have failed and no open merge offer for the version can show it.
 The quiet refresh can reuse a successful read ("Asking which waiting pull requests changed").
 The card warns when all reported approvals cover earlier commits and the full list is known for the offered version.
 The warning does not block merges or change the button.

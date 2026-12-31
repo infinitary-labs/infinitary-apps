@@ -10,8 +10,7 @@ import type { Forge } from "../forge/forge";
  * five minutes, many in one request, and only those that changed are read
  * whole. The real check watcher, round, check reader, count of calls and
  * GitHub client over a stand-in GitHub; which changes a question notices is
- * `waitingPulls.bounded.test.ts`'s. #3334's advisory adds one GraphQL review
- * read per whole clean pull request, and none when the round can reuse it.
+ * `waitingPulls.bounded.test.ts`'s.
  */
 
 beforeEach(() => {
@@ -45,6 +44,29 @@ it("asks about 45 unchanged pull requests in two requests, and records each read
     expect(w.tasks.get(id)?.delivery).toMatchObject({ ci: "red", ciAt: START + 10 * MINUTE });
 });
 
+// #3334: a failed check does not need an extra review read unless an open offer can show the advisory.
+it("reads review evidence for a failing pull request only while its exact offer is open", async () => {
+  const cardId = "card-w0000000-reviewed-change";
+  const offerId = "offer-reviewed-change";
+  let openOffer = offerId;
+  const w = watchWorld(2, {
+    waiting: true,
+    mergeOfferOpen: (card, offer) => card === cardId && offer === openOffer,
+  });
+  const [id] = w.taskIds as [string];
+  const [run] = w.runs as [WatchedRunFixture];
+  seedDelivery(w.tasks, id, {
+    completionOffers: [{ cardId, offerId, shownFor: FIRST_PULL, headSha: run.head, at: START }],
+  });
+  const reviewed = (made: Awaited<ReturnType<World["tick"]>>) =>
+    made
+      .filter(({ path, body }) => path === "/graphql" && body.includes("query Review("))
+      .map(({ body }) => JSON.parse(body).variables);
+  expect(reviewed(await w.tick(0))).toEqual([{ owner: OWNER, name: PROJECT, number: FIRST_PULL }]);
+  openOffer = "offer-replacement";
+  expect(reviewed(await w.tick(5))).toEqual([]);
+});
+
 it("tells of a merge and of passed checks on the pass that follows them, reading only those whole", async () => {
   const w = await settled(4);
   const [, passed, merged] = w.taskIds as [string, string, string];
@@ -64,19 +86,15 @@ it("tells of a merge and of passed checks on the pass that follows them, reading
 });
 
 it("names the refresh's calls in the hour's line of the calls log", async () => {
-  const pullCount = 3;
-  const w = watchWorld(pullCount, { waiting: true });
+  const w = watchWorld(3, { waiting: true });
   w.control.limits = {
     rest: new HourlyLimit(15_000, Date.now, "core"),
     graphql: new HourlyLimit(10_000, Date.now, "graphql"),
     points: () => 1,
   };
   let rest = 0;
-  const minutes = [0, 5, 10, 15];
-  for (const minute of minutes)
+  for (const minute of [0, 5, 10, 15])
     rest += (await w.tick(minute)).filter(({ counted }) => counted).length;
-  // One batched question per pass, plus one review per pull on each of the two whole reads.
-  const graphql = minutes.length + 2 * pullCount;
   await w.tick(75);
   expect(rest).toBeGreaterThan(0);
   expect(w.callsLog.toSorted()).toEqual([
@@ -84,7 +102,7 @@ it("names the refresh's calls in the hour's line of the calls log", async () => 
       `core: highest ${rest} of 15000 in the hour; watches 0, waiting pull requests ${rest}, batch line 0, other app work 0, tasks 0,`,
     ),
     expect.stringContaining(
-      `graphql: highest ${graphql} of 10000 in the hour; watches 0, waiting pull requests ${graphql}, batch line 0, other app work 0, tasks 0,`,
+      "graphql: highest 4 of 10000 in the hour; watches 0, waiting pull requests 4, batch line 0, other app work 0, tasks 0,",
     ),
   ]);
 });
@@ -95,9 +113,7 @@ it("reads whole after a crewmate's turn, whose push the last question cannot kno
   w.tasks.turns.endIdle(id);
   w.tasks.turns.markIdle(id, { at: START + 5 * MINUTE + 1 });
   const made = await w.tick(6);
-  expect(
-    made.filter(({ path }) => path === "/graphql").map(({ body }) => JSON.parse(body).variables),
-  ).toEqual([{ owner: OWNER, name: PROJECT, number: FIRST_PULL }]);
+  expect(made.filter(({ path }) => path === "/graphql")).toEqual([]);
   expect(wholeReads(made)).toContain(`/repos/${OWNER}/${PROJECT}/pulls/${FIRST_PULL}`);
 });
 
@@ -150,12 +166,7 @@ it("reads each pull request whole on a host that cannot say which changed", asyn
   (w.forge as Forge).waitingPulls = undefined as never;
   for (const minute of [0, 5]) await w.tick(minute);
   const made = await w.tick(10);
-  expect(
-    made
-      .filter(({ path }) => path === "/graphql")
-      .map(({ body }) => (JSON.parse(body).variables as { number: number }).number)
-      .sort((a, b) => a - b),
-  ).toEqual(w.runs.map(({ pull }) => pull));
+  expect(made.filter(({ path }) => path === "/graphql")).toEqual([]);
   for (const { pull } of w.runs)
     expect(wholeReads(made)).toContain(`/repos/${OWNER}/${PROJECT}/pulls/${pull}`);
 });

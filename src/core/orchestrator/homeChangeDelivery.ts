@@ -175,6 +175,7 @@ export function startHomeChangeDelivery({
     presentations,
     prepareContribution,
     checksRecorded: (taskId) => later.supervisor().settleFacts.countAhead(taskId),
+    mergeOfferOpen: (cardId, offerId) => later.supervisor().cards.get(cardId)?.offerId === offerId,
     forgeAccounts,
     theirStories,
     // The forge seam (git integration PR 1.1): GitHub is the REST forge with

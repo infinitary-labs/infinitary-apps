@@ -95,6 +95,7 @@ export type ChangeDeliveryOptions = {
    * so what a merge card shows of that version can be read before the card.
    */
   checksRecorded?: (taskId: string) => void;
+  mergeOfferOpen?: (cardId: string, offerId: string) => boolean;
   tasks: TaskService;
   repos: RepoRegistry;
   /**

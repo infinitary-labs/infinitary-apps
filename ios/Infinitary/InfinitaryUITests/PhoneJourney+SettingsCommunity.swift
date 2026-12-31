@@ -95,10 +95,11 @@ extension PhoneJourney {
         try await settingsHolds("shared.added.evening-recap", "true")
     }
 
-    /// Scrolls up until the element's middle is clear of the sheet's title bar. An edge that shows past the bar already reads
-    /// hittable, and a tap there lands on the bar: on the iPad, Add was pressed so and nothing came (phone run 52967479997).
+    /// Scrolls up until the element's middle is clear of the sheet's title bar. An element behind the bar can still read
+    /// hittable from a corner, and a tap there lands on the bar: on the iPad, Add was pressed so and nothing came (phone
+    /// run 52967479997).
     func settingsUp(to element: XCUIElement) {
-        let bar = app.buttons["close-phone-settings"]
+        let bar = app.navigationBars.containing(.button, identifier: "close-phone-settings").firstMatch
         for _ in 0..<12 where !(element.exists && element.isHittable && element.frame.midY > bar.frame.maxY) { app.swipeDown(velocity: .slow) }
         waitForSteadyTarget(element)
     }

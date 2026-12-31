@@ -1,9 +1,10 @@
-import type { PlacementFacts } from "@shared/placement";
+import { PLACEMENT_FACTS_SINCE, type PlacementFacts } from "@shared/placement";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { facts, opus, world } from "../../../tests/helpers/automaticPlacementWorld";
+import { facts, macMini, opus, world } from "../../../tests/helpers/automaticPlacementWorld";
 import { heldThread, seeded, unevenTurn } from "../../../tests/helpers/heldThread";
 import { preparePolicyOnlyRoute } from "../../../tests/helpers/policyOnlyRouting";
 import type { RoutePreview, Router } from "../routing/router";
+import type { WorkDevices } from "./workDevices";
 
 // Outside issues #2467 and #2707. The rule: what Automatic read from a computer decides a start
 // whatever time that start stood in the shared line, whatever time the optional read of placed work
@@ -172,6 +173,62 @@ describe("the limit on what Automatic reads from a computer", () => {
     try {
       const outcome = await answer(w.start(w.task("ledger", "Fix the ledger footer")), notHeld);
       expect(waitOf(outcome)).toContain("This computer: could not say what it can run");
+    } finally {
+      w.dispose();
+    }
+  });
+
+  it("names this computer in the reader's own words for a start already given it", async () => {
+    let fails = false;
+    const w = slowWorld(0, 0, async () => {
+      if (fails) throw new Error("sysctl could not be read");
+      return facts;
+    });
+    try {
+      const task = w.task("ledger", "Fix the ledger footer");
+      expect(await answer(w.start(task), notHeld)).toMatchObject({ computerId: null, routed: {} });
+      await thread.freely(3_000);
+      fails = true;
+      const outcome = await answer(w.start(w.tasks.get(task.id) ?? task), notHeld);
+      expect(waitOf(outcome)).toContain("This computer: could not say what it can run");
+      const said = JSON.stringify(outcome);
+      expect(said).toContain('"placeReasonFailedHere"');
+      expect(said).not.toContain('"computer":"This computer"');
+    } finally {
+      w.dispose();
+    }
+  });
+
+  it("names a connection made anew during a read, not what an earlier read of that computer met", async () => {
+    let reconnect: (device: { deviceId: string }) => void = () => {};
+    let during = () => {};
+    const w = world(thread.now, {
+      // Only the Mac mini could take it.
+      localFacts: async () => ({ ...facts, chip: "x64" }),
+      devices: () => [macMini],
+      work: {
+        onWorkDevice: (listener: typeof reconnect) => {
+          reconnect = listener;
+          return () => {};
+        },
+        inReach: () => true,
+        version: () => ({ contract: PLACEMENT_FACTS_SINCE }),
+        ask: async () => {
+          during();
+          throw new Error("The link closed.");
+        },
+      } as unknown as WorkDevices,
+    });
+    try {
+      const task = w.task("ledger", "Fix the ledger footer");
+      expect(waitOf(await answer(w.start(task), notHeld))).toContain(
+        "Mac mini: could not say what it can run",
+      );
+      await thread.freely(3_000);
+      during = () => reconnect({ deviceId: macMini.id });
+      const again = waitOf(await answer(w.start(task), notHeld));
+      expect(again).toContain("Mac mini: its connection was made anew while it was asked");
+      expect(again).not.toContain("could not say");
     } finally {
       w.dispose();
     }

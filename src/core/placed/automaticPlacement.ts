@@ -109,7 +109,16 @@ type Facts = {
   generation: number;
 };
 type TaskFacts = Omit<Facts, "poolFor"> & { pool?: ReturnType<typeof actualComputerPool> };
-type Read = { result: Promise<Facts | null>; startedFree: number };
+/** An ask that brought nothing, and why: each ask's own, never what another ask of that computer met. */
+type Unread = { unread: PlacementUnread; generation: number };
+/** Null when the computer was never asked: it is out of reach, or its version answers no such ask. */
+type Answer<T> = T | Unread | null;
+type Read = { result: Promise<Answer<Facts>>; startedFree: number };
+
+/** What an ask read, or null when it brought nothing. */
+function readIn<T extends object>(answer: Answer<T>): T | null {
+  return answer && !("unread" in answer) ? answer : null;
+}
 
 /** The shortest processor window that may leave a computer short of processors for a start. */
 const DECIDING_SAMPLE_MS = 1_000;
@@ -207,8 +216,6 @@ export class AutomaticPlacement {
    * placement chooses among the others for that task while this run lasts.
    */
   private readonly notNow = new Map<string, Set<string>>();
-  /** Why each computer's last read of its facts brought none, this one under "": a wait names it. */
-  private readonly unread = new Map<string, PlacementUnread>();
   /** Each computer's physical identity as it last answered it, this one under "". */
   private readonly physicalIds = new Map<string, string>();
   /**
@@ -329,7 +336,6 @@ export class AutomaticPlacement {
     this.moveAnswers.clear();
     this.notNow.clear();
     this.physicalIds.clear();
-    this.unread.clear();
     this.defaultStarts.clear();
   }
 
@@ -438,7 +444,7 @@ export class AutomaticPlacement {
     if (existing && existing.reservation !== "ended") {
       // Reconcile the SAME preparation. Saved readings are never scheduling inputs.
       const id = existing.snapshot.computerId;
-      const facts = await this.factsFor(
+      const answer = await this.factsFor(
         record.id,
         id,
         repo.path,
@@ -446,14 +452,16 @@ export class AutomaticPlacement {
         repo.origin ? withoutSignIn(repo.origin) : undefined,
         repo.forgeAccount,
       );
+      const facts = readIn(answer);
       const unreadThere = (inLine: number) => {
-        const unread = this.unreadOf(id, facts, inLine);
+        const unread = this.unreadOf(id, answer, inLine);
         return (
           unread && {
             wait: placementWait(
               [
                 {
                   name: existing.snapshot.computerName,
+                  ...(id === null ? { here: true as const } : {}),
                   rejections: ["platform-unknown"],
                   unread,
                   capacity: null,
@@ -585,7 +593,7 @@ export class AutomaticPlacement {
         })),
     ];
     const origin = repo.origin ? withoutSignIn(repo.origin) : undefined;
-    const [facts] = await Promise.all([
+    const [answers] = await Promise.all([
       Promise.all(
         computers.map((computer) =>
           computer.inReach
@@ -602,6 +610,7 @@ export class AutomaticPlacement {
       ),
       this.identifyAtWork(computers, repo.path),
     ]);
+    const facts = answers.map(readIn);
     if (existing) {
       const bound =
         facts[
@@ -681,7 +690,7 @@ export class AutomaticPlacement {
       this.reconcile();
       let candidates: PlacementCandidate[] = computers.map((computer, index) => {
         const read = facts[index];
-        const unread = this.unreadOf(computer.computerId, read, inLine);
+        const unread = this.unreadOf(computer.computerId, answers[index] ?? null, inLine);
         const valid =
           read &&
           !unread &&
@@ -824,7 +833,7 @@ export class AutomaticPlacement {
           )?.reading ?? { status: "unknown", reason: "missing" };
           const read = facts[index];
           if (!read || !this.recent(read, inLine)) {
-            const unread = this.unreadOf(candidate.computerId, read, inLine);
+            const unread = this.unreadOf(candidate.computerId, answers[index] ?? null, inLine);
             if (unread) candidate.unread = unread;
             candidate.physicalComputerId = null;
             candidate.projectAccess = "unknown";
@@ -1367,10 +1376,10 @@ export class AutomaticPlacement {
   private async factsFor(
     taskId: string,
     ...asked: Parameters<AutomaticPlacement["facts"]>
-  ): Promise<TaskFacts | null> {
-    const read = await this.facts(...asked);
-    if (!read) return null;
-    const { poolFor, ...facts } = read;
+  ): Promise<Answer<TaskFacts>> {
+    const answer = await this.facts(...asked);
+    if (!answer || "unread" in answer) return answer;
+    const { poolFor, ...facts } = answer;
     return { ...facts, ...(poolFor ? { pool: poolFor(taskId) } : {}) };
   }
 
@@ -1386,7 +1395,7 @@ export class AutomaticPlacement {
   ): Promise<ProjectReading> {
     if (computerId)
       return projectReadingOf(
-        (await this.facts(computerId, tmpdir(), [], withoutSignIn(origin), account))?.facts,
+        readIn(await this.facts(computerId, tmpdir(), [], withoutSignIn(origin), account))?.facts,
       );
     const ask = { ...(account ? { account } : {}), fresh: true };
     return (await this.options.projectReading?.(origin, ask)) ?? { reads: "unknown" };
@@ -1398,7 +1407,7 @@ export class AutomaticPlacement {
     tools: string[],
     origin?: string,
     account?: string,
-  ): Promise<Facts | null> {
+  ): Promise<Answer<Facts>> {
     if (id && !speaksSince(this.options.work.version(id)?.contract ?? "", PLACEMENT_FACTS_SINCE))
       return Promise.resolve(null);
     // This computer's sign-ins are part of its read: a project's access read
@@ -1468,8 +1477,8 @@ export class AutomaticPlacement {
           generation,
         }));
     // Keep the ask single-flight even when it times out. A reconnect invalidates it.
-    let done!: (value: Facts | null) => void;
-    const result = new Promise<Facts | null>((resolve) => {
+    let done!: (value: Facts | Unread) => void;
+    const result = new Promise<Facts | Unread>((resolve) => {
       done = resolve;
     });
     // At the limit this computer's read answers with what it has, a check
@@ -1477,10 +1486,7 @@ export class AutomaticPlacement {
     // reader that does not answer then, and another computer's ask, read
     // nothing. Only this thread's free time counts: an answer that arrived
     // while it was held is still waiting to be read.
-    const without = (why: PlacementUnread) => {
-      if (generation === (this.generations.get(id ?? "") ?? 0)) this.unread.set(id ?? "", why);
-      done(null);
-    };
+    const without = (unread: PlacementUnread) => done({ unread, generation });
     const lift = limitOnFreeTime(RESOURCE_READ_TIMEOUT_MS, () => {
       ending.abort();
       setTimeout(() => without("unanswered"), 0).unref();
@@ -1528,12 +1534,14 @@ export class AutomaticPlacement {
     });
     const there = computerId === null ? null : name;
     const origin = repo?.origin ? withoutSignIn(repo.origin) : undefined;
-    const read = await this.facts(
-      computerId,
-      repo?.path ?? tmpdir(),
-      requirements.tools,
-      origin,
-      repo?.forgeAccount,
+    const read = readIn(
+      await this.facts(
+        computerId,
+        repo?.path ?? tmpdir(),
+        requirements.tools,
+        origin,
+        repo?.forgeAccount,
+      ),
     );
     if (!read) {
       // Only a computer connected on a version that never answers these
@@ -1666,20 +1674,18 @@ export class AutomaticPlacement {
   /** Why a computer in reach has no facts to decide by, or undefined: it has some, or never answers these. */
   private unreadOf(
     id: string | null,
-    read: TaskFacts | null | undefined,
+    answer: Answer<TaskFacts>,
     inLine: number,
   ): PlacementUnread | undefined {
     if (id && !this.options.work.inReach(id)) return undefined;
-    const generation = this.generations.get(id ?? "") ?? 0;
-    if (read)
-      return read.generation !== generation
+    // Not asked, and in reach now: a version that answers no such ask, or one that came back since.
+    if (!answer)
+      return speaksSince(this.options.work.version(id ?? "")?.contract ?? "", PLACEMENT_FACTS_SINCE)
         ? "reconnected"
-        : this.recent(read, inLine)
-          ? undefined
-          : "old";
-    if (id && !speaksSince(this.options.work.version(id)?.contract ?? "", PLACEMENT_FACTS_SINCE))
-      return undefined;
-    return this.unread.get(id ?? "") ?? (id ? "reconnected" : "failed");
+        : undefined;
+    if (answer.generation !== (this.generations.get(id ?? "") ?? 0)) return "reconnected";
+    if ("unread" in answer) return answer.unread;
+    return this.recent(answer, inLine) ? undefined : "old";
   }
 
   private now(): number {

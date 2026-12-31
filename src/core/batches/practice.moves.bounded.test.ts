@@ -91,6 +91,7 @@ vi.mock("./recommitted", async (importOriginal) => {
 vi.mock("./tip", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./tip")>()),
   keptTip: async () => undefined,
+  shownTip: async () => undefined,
   keepTip: async (_repoDir: string, tip: WaitingTip) => {
     steps.kept = tip;
   },

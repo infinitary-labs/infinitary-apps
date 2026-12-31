@@ -19,10 +19,6 @@
  * (`installSshHostName`), so every reading of an address in that process agrees
  * on the host, and the window, which installs none, reads the host as written.
  *
- * The app's own git endpoint address in a task's shell
- * (`http://127.0.0.1:<port>/forge/<host>/<path>`, the `insteadOf` rewrite of
- * `hostEnv.ts`) lives on the forge host it names, not on loopback.
- *
  * Total: any string parses to a kind, and nothing here reads git, the
  * network, a sign-in or the SSH config itself.
  */

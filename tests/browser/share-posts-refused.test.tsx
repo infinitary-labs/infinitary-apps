@@ -21,11 +21,7 @@ const REFUSED = "The switch could not be saved.";
 const AT_ONCE = { timeout: 1_500 };
 const pictureOf = (choices: ShareChoices) => `picture under ${choices.name ?? "no name"}`;
 
-/**
- * The Share panel over a home that holds a press of the posts switch until the test answers it, and its first
- * picture of a named link until the test draws it.
- */
-async function openShare() {
+test("a refused posts switch lets a Create link pressed meanwhile go on at once, with the preview of the name as it stands", async () => {
   const home = subscribed(await seededHome({ title: TITLE, path: PATH }));
   const bridge = fakeBridge(home);
   bridge.answer("inf:card-links:card", { shareable: true, closed: false });
@@ -39,6 +35,7 @@ async function openShare() {
     const answer = await built(cardId, null, { ...look, style: "" });
     return answer.ok && choices ? { ...answer, preview: { ...answer.preview, choices } } : answer;
   });
+  // The home draws the first picture of a named link only once the test says so.
   const drawn = deferred<void>();
   bridge.answer("inf:card-links:post", async (_cardId, choices) => {
     if (choices.name) await drawn.promise;
@@ -51,49 +48,39 @@ async function openShare() {
       picture: "",
     };
   });
-  const answer = deferred<{ ok: true }>();
-  bridge.answer("inf:card-links:post-switch", () => answer.promise);
+  let press = deferred<{ ok: true }>();
+  bridge.answer("inf:card-links:post-switch", () => press.promise);
   bridge.answer("inf:card-links:create", { ok: false, refusal: "unreachable" });
+  /** The picture each Create link sent. */
+  const sent = () => bridge.requests("inf:card-links:create").map(([, , look]) => look.post);
+  const asks = () => bridge.requests("inf:card-links:post").length;
+
   await openSize();
   await openWindow(bridge);
   await stageAtRest();
   await pickFromCardMenu(m.cardShareOpen());
   const dialog = page.getByRole("dialog", { name: m.cardShareTitle(), exact: true });
   const posts = dialog.getByRole("switch", { name: m.cardSharePosts() });
+  const create = dialog.getByRole("button", { name: m.cardShareCreate() });
   await expect.element(posts).toBeChecked();
-  return {
-    dialog,
-    posts,
-    create: dialog.getByRole("button", { name: m.cardShareCreate() }),
-    draw: () => drawn.resolve(),
-    refuse: () => answer.reject(new Error(REFUSED)),
-    asks: () => bridge.requests("inf:card-links:post").length,
-    /** The picture each Create link sent. */
-    sent: () => bridge.requests("inf:card-links:create").map(([, , look]) => look.post),
-  };
-}
 
-test("a refused posts switch lets a Create link pressed meanwhile go on at once, with its preview", async () => {
-  const { dialog, posts, create, refuse, sent } = await openShare();
   await posts.click();
   await expect.element(posts).not.toBeChecked();
   await create.click();
   expect(sent()).toEqual([]);
-  refuse();
+  press.reject(new Error(REFUSED));
   await expect.poll(sent, AT_ONCE).toEqual(["picture under no name"]);
   await expect.element(posts).toBeChecked();
   await expect.element(dialog.getByRole("alert").getByText(REFUSED)).toBeVisible();
-});
 
-test("a refused posts switch asks again for the picture of a name typed just before it", async () => {
-  const { dialog, posts, create, draw, refuse, asks, sent } = await openShare();
+  // A name typed just before the press: its picture comes while the switch is out, so it is asked for again.
+  press = deferred<{ ok: true }>();
   const before = asks();
   await dialog.getByRole("textbox", { name: m.cardShareName() }).fill("Ana");
   await posts.click();
   await create.click();
-  // The picture asked for before the press comes while the switch is out, so it says nothing of either.
   await expect.poll(asks).toBeGreaterThan(before);
-  draw();
-  refuse();
-  await expect.poll(sent, AT_ONCE).toEqual(["picture under Ana"]);
+  drawn.resolve();
+  press.reject(new Error(REFUSED));
+  await expect.poll(sent, AT_ONCE).toEqual(["picture under no name", "picture under Ana"]);
 });

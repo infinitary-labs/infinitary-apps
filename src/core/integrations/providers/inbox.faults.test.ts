@@ -5,15 +5,19 @@
  * digests fsync before the active inbox folder is deleted, and appending notes
  * or handled batches avoids full-file re-reads.
  */
+
 import * as fs from "node:fs";
 import { appendFileSync, chmodSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { platformProfile } from "@shared/platform";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import * as platform from "../../platform";
 import { Inbox } from "./inbox";
 
 const hooks = vi.hoisted(() => ({
   realOpen: undefined as typeof fs.openSync | undefined,
+  realClose: undefined as typeof fs.closeSync | undefined,
   realChmod: undefined as typeof fs.chmodSync | undefined,
   realRead: undefined as typeof fs.readFileSync | undefined,
   realFsync: undefined as typeof fs.fsyncSync | undefined,
@@ -24,6 +28,7 @@ const hooks = vi.hoisted(() => ({
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
   hooks.realOpen = actual.openSync;
+  hooks.realClose = actual.closeSync;
   hooks.realChmod = actual.chmodSync;
   hooks.realRead = actual.readFileSync;
   hooks.realFsync = actual.fsyncSync;
@@ -31,6 +36,7 @@ vi.mock("node:fs", async (load) => {
   return {
     ...actual,
     openSync: vi.fn(actual.openSync),
+    closeSync: vi.fn(actual.closeSync),
     readFileSync: vi.fn(actual.readFileSync),
     chmodSync: vi.fn(actual.chmodSync),
     fsyncSync: vi.fn(actual.fsyncSync),
@@ -39,12 +45,15 @@ vi.mock("node:fs", async (load) => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   if (hooks.realOpen) vi.mocked(fs.openSync).mockImplementation(hooks.realOpen);
+  if (hooks.realClose) vi.mocked(fs.closeSync).mockImplementation(hooks.realClose);
   if (hooks.realChmod) vi.mocked(fs.chmodSync).mockImplementation(hooks.realChmod);
   if (hooks.realRead) vi.mocked(fs.readFileSync).mockImplementation(hooks.realRead);
   if (hooks.realFsync) vi.mocked(fs.fsyncSync).mockImplementation(hooks.realFsync);
   if (hooks.realRm) vi.mocked(fs.rmSync).mockImplementation(hooks.realRm);
   vi.mocked(fs.openSync).mockClear();
+  vi.mocked(fs.closeSync).mockClear();
   vi.mocked(fs.chmodSync).mockClear();
   vi.mocked(fs.readFileSync).mockClear();
   vi.mocked(fs.fsyncSync).mockClear();
@@ -156,10 +165,11 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
   // Retained request-id digests and their parent directory entry must be synced to disk
   // before rmSync deletes the active inbox folder, including on retries after fsync failures (#3219).
   it("fsyncs retained request-id digests and parent directory before deleting the inbox folder and isolates torn ledger tails", () => {
-    const { dir, ledgerPath, inbox, open } = makeInbox();
+    const { dir, ledgerPath, inbox, open, wakes } = makeInbox();
     const ledgerDir = dirname(ledgerPath);
     const first = inbox.door.note({ text: "Sync before delete", requestId: "sync-req-1" });
     expect(first.recorded).toBe(true);
+    expect(wakes()).toBe(1);
 
     const order: string[] = [];
     const fdKinds = new Map<number, "file" | "dir">();
@@ -209,18 +219,22 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
       duplicate: true,
     });
 
-    // Retry resilience: if file or directory fsyncSync fails twice on delete, the next retry
-    // must still fsync both the already-written digest and parent directory before deleting.
-    const third = reopened.door.note({ text: "Retry fsync", requestId: "sync-req-3" });
-    expect(third.recorded).toBe(true);
-    let fsyncFailures = 0;
+    // Separate file-fsync EIO twice: state stays intact, 3rd attempt syncs both and deletes,
+    // and restart returns identical event/at without waking.
+    const fileFailNote = reopened.door.note({
+      text: "Retry file fsync",
+      requestId: "sync-req-file",
+    });
+    expect(fileFailNote.recorded).toBe(true);
+    const wakesBeforeFileRetry = wakes();
+    let fileFsyncFailures = 0;
     order.length = 0;
     vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
       const kind = fdKinds.get(fd);
-      if (kind === "dir" && fsyncFailures < 2) {
-        fsyncFailures += 1;
-        order.push("fsync-dir-fail");
-        throw Object.assign(new Error("EIO on dir fsync"), { code: "EIO" });
+      if (kind === "file" && fileFsyncFailures < 2) {
+        fileFsyncFailures += 1;
+        order.push("fsync-file-fail");
+        throw Object.assign(new Error("EIO on file fsync"), { code: "EIO" });
       }
       order.push(kind === "dir" ? "fsync-dir" : "fsync-file");
       return hooks.realFsync!(fd);
@@ -228,7 +242,51 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
     expect(() => reopened.delete()).toThrow("EIO");
     expect(() => reopened.delete()).toThrow("EIO");
     expect(existsSync(dir)).toBe(true);
+    expect(reopened.kept).toBe(true);
     reopened.delete();
+    expect(order).toEqual([
+      "fsync-file-fail",
+      "fsync-file-fail",
+      "fsync-file",
+      "fsync-dir",
+      "rm-dir",
+    ]);
+    expect(existsSync(dir)).toBe(false);
+    const afterFileRetry = open();
+    afterFileRetry.turnOn();
+    expect(
+      afterFileRetry.door.note({ text: "Dup file retry", requestId: "sync-req-file" }),
+    ).toEqual({
+      event: fileFailNote.event,
+      at: fileFailNote.at,
+      recorded: false,
+      duplicate: true,
+      listening: 1,
+    });
+    expect(wakes()).toBe(wakesBeforeFileRetry);
+
+    // Separate dir-fsync EIO twice: state stays intact, 3rd attempt syncs both and deletes,
+    // and restart returns identical event/at without waking.
+    const third = afterFileRetry.door.note({ text: "Retry dir fsync", requestId: "sync-req-3" });
+    expect(third.recorded).toBe(true);
+    const wakesBeforeDirRetry = wakes();
+    let dirFsyncFailures = 0;
+    order.length = 0;
+    vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+      const kind = fdKinds.get(fd);
+      if (kind === "dir" && dirFsyncFailures < 2) {
+        dirFsyncFailures += 1;
+        order.push("fsync-dir-fail");
+        throw Object.assign(new Error("EIO on dir fsync"), { code: "EIO" });
+      }
+      order.push(kind === "dir" ? "fsync-dir" : "fsync-file");
+      return hooks.realFsync!(fd);
+    });
+    expect(() => afterFileRetry.delete()).toThrow("EIO");
+    expect(() => afterFileRetry.delete()).toThrow("EIO");
+    expect(existsSync(dir)).toBe(true);
+    expect(afterFileRetry.kept).toBe(true);
+    afterFileRetry.delete();
     expect(order).toEqual([
       "fsync-file",
       "fsync-dir-fail",
@@ -238,6 +296,85 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
       "fsync-dir",
       "rm-dir",
     ]);
+    expect(existsSync(dir)).toBe(false);
+    const afterDirRetry = open();
+    afterDirRetry.turnOn();
+    expect(afterDirRetry.door.note({ text: "Dup dir retry", requestId: "sync-req-3" })).toEqual({
+      event: third.event,
+      at: third.at,
+      recorded: false,
+      duplicate: true,
+      listening: 1,
+    });
+    expect(wakes()).toBe(wakesBeforeDirRetry);
+
+    // Open/close errors on parent directory must abort before rmSync.
+    vi.mocked(fs.fsyncSync).mockImplementation(hooks.realFsync!);
+    const openCloseNote = afterDirRetry.door.note({
+      text: "Open/close fault",
+      requestId: "sync-req-open-close",
+    });
+    expect(openCloseNote.recorded).toBe(true);
+    vi.mocked(fs.openSync).mockImplementationOnce((file, flags, mode) =>
+      hooks.realOpen!(file, flags, mode),
+    );
+    vi.mocked(fs.openSync).mockImplementation((file, flags, mode) => {
+      if (String(file) === ledgerDir)
+        throw Object.assign(new Error("EIO on dir open"), { code: "EIO" });
+      const fd = hooks.realOpen!(file, flags, mode);
+      if (String(file) === ledgerPath) fdKinds.set(fd, "file");
+      return fd;
+    });
+    expect(() => afterDirRetry.delete()).toThrow("EIO on dir open");
+    expect(existsSync(dir)).toBe(true);
+
+    vi.mocked(fs.openSync).mockImplementation((file, flags, mode) => {
+      const fd = hooks.realOpen!(file, flags, mode);
+      if (String(file) === ledgerPath) fdKinds.set(fd, "file");
+      else if (String(file) === ledgerDir) fdKinds.set(fd, "dir");
+      return fd;
+    });
+    vi.mocked(fs.closeSync).mockImplementation((fd) => {
+      const kind = fdKinds.get(fd);
+      hooks.realClose!(fd);
+      if (kind === "dir") throw Object.assign(new Error("EIO on dir close"), { code: "EIO" });
+    });
+    expect(() => afterDirRetry.delete()).toThrow("EIO on dir close");
+    expect(existsSync(dir)).toBe(true);
+    vi.mocked(fs.closeSync).mockImplementation(hooks.realClose!);
+
+    // Windows platform boundary: EPERM/EINVAL/EISDIR on directory fsyncSync are tolerated
+    // while EIO and open/close errors still abort before removing the inbox folder.
+    vi.spyOn(platform, "hostPlatformProfile").mockReturnValue(platformProfile("win32"));
+    for (const code of ["EPERM", "EINVAL", "EISDIR"] as const) {
+      const winInbox = open();
+      winInbox.turnOn();
+      expect(
+        winInbox.door.note({ text: `Win ${code}`, requestId: `sync-win-${code}` }).recorded,
+      ).toBe(true);
+      vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+        if (fdKinds.get(fd) === "dir")
+          throw Object.assign(new Error(`${code} on win dir fsync`), { code });
+        return hooks.realFsync!(fd);
+      });
+      winInbox.delete();
+      expect(existsSync(dir)).toBe(false);
+    }
+    const winEioInbox = open();
+    winEioInbox.turnOn();
+    expect(winEioInbox.door.note({ text: "Win EIO", requestId: "sync-win-eio" }).recorded).toBe(
+      true,
+    );
+    vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+      if (fdKinds.get(fd) === "dir")
+        throw Object.assign(new Error("EIO on win dir fsync"), { code: "EIO" });
+      return hooks.realFsync!(fd);
+    });
+    expect(() => winEioInbox.delete()).toThrow("EIO on win dir fsync");
+    expect(existsSync(dir)).toBe(true);
+    vi.mocked(fs.fsyncSync).mockImplementation(hooks.realFsync!);
+    vi.restoreAllMocks();
+    winEioInbox.delete();
     expect(existsSync(dir)).toBe(false);
 
     // Existing 0644 ledger must be tightened to 0600 before appending new digests,

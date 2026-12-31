@@ -1,7 +1,14 @@
 # Deleted inbox request IDs
 
 When the person runs **Delete Infinitary Inbox notes** (`Inbox.delete` in `src/core/integrations/providers/inbox.ts`),
-Infinitary appends and syncs to disk (`fsync` on the file via `AppendLog` in `src/core/storage/appendLog.ts` and on its parent directory) one JSON line per event in `events.jsonl` that carried a `request_id` to `userData/integrations/inbox-request-ids.jsonl` (mode 0600) before removing `userData/integrations/inbox/`.
+Infinitary appends and syncs to disk (`fsync` on the file via `AppendLog` in `src/core/storage/appendLog.ts` and,
+on POSIX,
+on its parent directory) one JSON line per event in `events.jsonl` that carried a `request_id` to `userData/integrations/inbox-request-ids.jsonl` (mode 0600) before removing `userData/integrations/inbox/`.
+On Windows,
+`fsync` on an open directory handle is not supported (`EPERM`,
+`EINVAL` and `EISDIR` on directory `fsync` are ignored while `open`,
+`close` and `EIO` still abort before removal),
+and `0600` is a POSIX file mode rather than a Windows ACL guarantee.
 Each line holds `{ "sha256": "<hex>", "id": "<event id>", "at": <epoch ms> }` and never stores note text, `source` or the plaintext `request_id`.
 A line already recorded by `sha256` is not appended again,
 and a malformed or truncated line (from an interrupted write) is ignored while a later append to either `events.jsonl` or `inbox-request-ids.jsonl` inserts a newline first if the file did not end with one.

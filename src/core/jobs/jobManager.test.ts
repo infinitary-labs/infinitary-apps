@@ -1127,7 +1127,8 @@ describe.skipIf(process.platform === "win32")(
       if (outcome.kind !== "job") throw new Error("The shell did not become a job");
       try {
         const writer = await vi.waitFor(() => {
-          const pid = Number(readFileSync(join(cwd, "ready"), "utf8"));
+          expect(existsSync(join(cwd, "ready"))).toBe(true);
+          const pid = Number(readFileSync(join(cwd, "writer"), "utf8"));
           expect(pid).toBeGreaterThan(0);
           return pid;
         }, 3000);

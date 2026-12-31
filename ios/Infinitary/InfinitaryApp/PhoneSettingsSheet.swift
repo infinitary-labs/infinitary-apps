@@ -18,6 +18,8 @@ struct PhoneSettingsSheet: View {
     let leave: (ReadOnlySession) -> Void
     let forget: (String) -> Void
     let add: (PhoneAddWay) -> Void
+    /// Opens a task's record once this sheet is away.
+    let openTask: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(PhoneSecrets.self) private var secrets: PhoneSecrets?
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
@@ -168,7 +170,7 @@ struct PhoneSettingsSheet: View {
             if section == .community {
                 if let community = settings?.community, let page = community.page {
                     PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() },
-                                       openTask: { id in session.raisedTaskID = id; dismiss() }, back: back)
+                                       openTask: { id in openTask(id); dismiss() }, back: back)
                 }
             } else if section.live == nil {
                 page { own(section) }

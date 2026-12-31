@@ -239,7 +239,9 @@ struct PhoneTasks: View {
                   initial: true) { _, _ in
             guard takesPoints, !pushAsking, let point = messageContext.pointTask, let board = session.board else { return }
             guard let task = board.tasks.first(where: { $0.id == point.id }) else {
-                if board.closedLeftOut != nil { session.readClosedRows() } else { messageContext.pointTask = nil }
+                if board.closedLeftOut != nil { session.readClosedRows(); return }
+                messageContext.pointTask = nil
+                if point.record { readRecord(point.id) }
                 return
             }
             messageContext.pointTask = nil
@@ -485,6 +487,20 @@ struct PhoneTasks: View {
         case .card(let card): messageContext.restoring = card
         case .showCard: showCard(task)
         case .record: openRecord(task)
+        }
+    }
+
+    /// Opens the record of a task no board lists, such as one that closed more than a week ago.
+    private func readRecord(_ id: String) {
+        problem = nil
+        let before = selected?.id
+        Task {
+            do {
+                let task = try await session.readDetail(id)
+                // Another record opened, or another task was named, while this one was read.
+                guard selected?.id == before, messageContext.pointTask == nil else { return }
+                openRecord(task)
+            } catch { problem = error.localizedDescription }
         }
     }
 

@@ -144,6 +144,7 @@ export class SessionHostOpen {
     held.hooks = spec.hooks;
     if (held.opening) await held.opening;
     held.project = spec.binding.project;
+    held.projectAccount = spec.binding.projectAccount;
     const excluded = await heldAccountLeavesOut(this.options.accounts, held);
     const moved = () => excluded || this.contractMoved(held, spec, sourceFacts, !reattach);
     if (held.session) {

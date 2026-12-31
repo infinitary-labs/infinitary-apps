@@ -357,6 +357,30 @@ const actionLines = {
     }),
     done: (v) => `Renamed project ${v.was as string} to ${v.name as string}`,
   },
+  // The one account a project's work runs on (`project-account.md`).
+  "project-account": {
+    area: "projects",
+    tier: "asked",
+    change: "inf:projects:account",
+    current: "inf:projects:list",
+    value: z.strictObject({
+      projectId: z.string().min(1),
+      account: z.string().min(1).max(256).nullable(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Fix the one account a project's work runs on when asked (projectId from the current projects); null is any account its Use on allows, the default. Only an account whose Use on includes the project is taken: pass this Mac's account by its id, a computer's as accountId@deviceId (device-sign-in's state lists its accounts by id). Work for a fixed account that is paused, signed out or out of allowance waits for it and never moves to another.",
+    toRequest: (v) => [v.projectId, v.account],
+    readValue: (c) => ({
+      projects: (c as ProjectView[])
+        .filter((project) => !project.archived)
+        .map(({ id, key, name, account }) => ({ id, key, name, account: account ?? null })),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) =>
+      v.account === null
+        ? `Project ${v.id as string} may use any account its Use on allows`
+        : `Project ${v.id as string} uses only ${v.account as string}`,
+  },
   ...tagLines,
   // Where a project's next task starts (docs/helper.md, "Runs on"): asked,
   // like the project's other settings. A task already started finishes

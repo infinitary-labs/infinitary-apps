@@ -34,6 +34,7 @@ const OWN_BRANCH: readonly ActionName[] = [
   "panel",
   "panel-collapse",
   "private-site-allow",
+  "project-account",
   "project-batch-answer",
   "project-file-apply",
   "project-move",

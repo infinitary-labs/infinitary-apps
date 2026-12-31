@@ -2,7 +2,7 @@ import { appendFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
+import { servesProjectWork, UseOnLeftOut } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf } from "@shared/i18n/said";
@@ -80,6 +80,13 @@ export function noSignInHere(provider: string | undefined): string {
  */
 export const CLAUDE_LOGIN_HERE = "claude";
 
+/** The fixed account a binding names, as the shared rule reads a project seat. */
+function seatAccountOf(binding: { projectAccount?: string | undefined }): {
+  account?: string;
+} {
+  return binding.projectAccount !== undefined ? { account: binding.projectAccount } : {};
+}
+
 /**
  * The binding a home described, with this computer's own sign-ins and never
  * the home's (docs/helper.md, "Its own sign-ins"): the account of this
@@ -102,7 +109,10 @@ export async function bindHere(
   // alike. A home that sends no project reads no limit.
   const allowed = (accountId: string) =>
     binding.project === undefined ||
-    usedOn(accounts?.vault.limitedToSync(accountId), binding.project);
+    servesProjectWork(
+      { key: accountId, useOn: accounts?.vault.limitedToSync(accountId) },
+      { id: binding.project, ...seatAccountOf(binding) },
+    );
   const vault = accounts?.vault;
   if (binding.backend === "antigravity") {
     const signedIn = ({ id, enabled }: { id: string; enabled: boolean }) =>
@@ -140,7 +150,7 @@ export async function bindHere(
   const picked = async () => {
     const id =
       vault && provider
-        ? await pickHere(vault, accounts, provider, model, binding.project)
+        ? await pickHere(vault, accounts, provider, model, binding.project, binding.projectAccount)
         : undefined;
     return id && serving(id) ? id : undefined;
   };
@@ -150,6 +160,9 @@ export async function bindHere(
     (pinned && serving(pinned) ? pinned : undefined) ??
     (provider ? vault?.list(provider).find((account) => serving(account.id))?.id : undefined);
   if (!own && provider && vault?.list(provider).some((account) => serves(account.id)))
+    throw new UseOnLeftOut();
+  // The login with no account is another login than the one a project fixed.
+  if (!own && binding.project !== undefined && binding.projectAccount !== undefined)
     throw new UseOnLeftOut();
   if (binding.backend === "claude")
     return { backend: "claude", accountId: own ?? CLAUDE_LOGIN_HERE };
@@ -172,6 +185,7 @@ async function pickHere(
   provider: string,
   model: { provider: string; id: string } | undefined,
   project: string | null | undefined,
+  projectAccount: string | undefined,
 ): Promise<string | undefined> {
   const pool: AccountPool =
     project === undefined
@@ -188,6 +202,7 @@ async function pickHere(
   const selector = new AccountSelector({
     pool,
     projectOf: () => project ?? null,
+    projectAccount: () => projectAccount,
     quota: { latest: () => accounts?.allowance?.() ?? undefined },
     accountModels: () => vault.availableModelsByAccount(),
     // The first mate never runs on a computer that runs work.
@@ -216,9 +231,15 @@ export function ownAccounts(
       binding.backend === "claude" && binding.accountId === CLAUDE_LOGIN_HERE
         ? undefined
         : binding.accountId,
-    allows: async (accountId, project) => {
+    allows: async (accountId, project, projectAccount) => {
       const loaded = await accounts();
-      return !loaded || usedOn(loaded.vault.limitedToSync(accountId), project);
+      return (
+        !loaded ||
+        servesProjectWork(
+          { key: accountId, useOn: loaded.vault.limitedToSync(accountId) },
+          { id: project, ...(projectAccount !== undefined ? { account: projectAccount } : {}) },
+        )
+      );
     },
     noteCutOff: recordedWhenLoaded(accounts, log),
   };

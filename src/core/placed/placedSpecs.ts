@@ -263,6 +263,8 @@ export type OpenThere = {
   readonly roster: { readonly browsers: boolean };
   /** The task's project, which that computer's own accounts' Use on reads; null for none. */
   readonly project: string | null;
+  /** The one account there its project fixed, by its id there; empty when it is on another computer. */
+  readonly projectAccount?: string | undefined;
   /** The task's key, which that computer's audit events and errors carry; none where the task has none. */
   readonly taskKey?: string | undefined;
   readonly takes: OpenTakes;
@@ -285,7 +287,16 @@ export function placedProviderSearch(
  * asked for what it cannot serve.
  */
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
-  const { deviceId, resume, speed: supportsSpeed, roster, takes, project, taskKey } = there;
+  const {
+    deviceId,
+    resume,
+    speed: supportsSpeed,
+    roster,
+    takes,
+    project,
+    projectAccount,
+    taskKey,
+  } = there;
   const compaction = compactionNow(spec.compaction);
   // An older computer opens with no approval and is refused every message
   // until it may run one (`placedOpens`' order for inf:session:prompt): a
@@ -312,6 +323,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       ...(spec.binding.accountId ? { accountId: spec.binding.accountId } : {}),
       ...(spec.model?.provider ? { provider: spec.model.provider } : {}),
       project,
+      ...(projectAccount !== undefined ? { projectAccount } : {}),
     },
     ...(spec.model ? { model: spec.model } : {}),
     ...(spec.speed && supportsSpeed ? { speed: true } : {}),
@@ -601,6 +613,9 @@ export function routedSpec(
       ...(routed.accountId ? { accountId: routed.accountId } : {}),
       provider: routed.model.provider,
       ...(opened.binding.project !== undefined ? { project: opened.binding.project } : {}),
+      ...(opened.binding.projectAccount !== undefined
+        ? { projectAccount: opened.binding.projectAccount }
+        : {}),
     },
     model: routed.model,
     thinking: routed.thinking,

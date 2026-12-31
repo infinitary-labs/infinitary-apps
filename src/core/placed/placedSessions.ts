@@ -157,6 +157,8 @@ export type PlacedSessionsOptions = {
    */
   onDisk?: () => Promise<void>;
   tasks: TaskService;
+  /** The account a project fixed, by its key (`project-account.md`); none where it fixed none. */
+  projectFixedAccount?: (projectId: string) => string | undefined;
   paths: AppPaths;
   devices: WorkDevices;
   /**

@@ -46,6 +46,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:repos:configure": SAVED_VIEW,
   "inf:repos:remove": SAVED_VIEW,
   "inf:devices:runs-on": SAVED_VIEW,
+  "inf:projects:account": SAVED_VIEW,
   "inf:projects:rename": SAVED_VIEW,
   "inf:projects:tags": SAVED_VIEW,
   "inf:repos:setup": CHECKED_FIRST,

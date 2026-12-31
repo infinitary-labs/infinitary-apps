@@ -7,8 +7,11 @@ export type OwnAccounts = {
   of(binding: SessionBinding): string | undefined;
   /** Records a typed cut-off on that account, in this computer's own store. */
   noteCutOff(accountId: string, cutOff: CutOff): void;
-  /** Whether that account's Use on here allows `project`, null for work tied to none. */
-  allows?(accountId: string, project: string | null): Promise<boolean>;
+  /**
+   * Whether that account serves `project`'s work here (`servesProjectWork`),
+   * null for work tied to none, given the account the project fixed here.
+   */
+  allows?(accountId: string, project: string | null, projectAccount?: string): Promise<boolean>;
 };
 
 /** What a turn here says when `heldAccountLeavesOut` stops it (`PlacedEvent` turn_ended `leftOut`). */
@@ -23,8 +26,14 @@ export const LEFT_OUT_HERE = "This account's Use on here leaves the task's proje
  */
 export async function heldAccountLeavesOut(
   accounts: OwnAccounts | undefined,
-  held: { account: string | undefined; project?: string | null },
+  held: {
+    account: string | undefined;
+    project?: string | null;
+    projectAccount?: string | undefined;
+  },
 ): Promise<boolean> {
   if (held.project === undefined || !held.account || !accounts?.allows) return false;
-  return !(await accounts.allows(held.account, held.project));
+  return !(await (held.projectAccount !== undefined
+    ? accounts.allows(held.account, held.project, held.projectAccount)
+    : accounts.allows(held.account, held.project)));
 }

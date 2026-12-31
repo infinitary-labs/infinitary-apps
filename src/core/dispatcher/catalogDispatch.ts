@@ -483,7 +483,7 @@ export function createCatalogDispatch({
         trail(name, { repo, ...(description ? { description } : {}) }, actor);
       } else if (name === "project-file-apply") {
         trail(name, { repo: result }, actor);
-      } else if (name === "project-name" || name === "project-move") {
+      } else if (name === "project-name" || name === "project-move" || name === "project-account") {
         trail(name, result as Record<string, unknown>, actor);
       } else if (name === "project-batch-answer") {
         // An answer names what was asked, which the held batches read back no longer show.

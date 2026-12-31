@@ -55,7 +55,9 @@ export function conversationImages(
     factories: { pi?: SessionFactory | undefined };
     bind: (binding: PlacedSpec["binding"], model?: PlacedSpec["model"]) => Promise<SessionBinding>;
   },
-  spec: Pick<PlacedSpec, "tools" | "model"> & { binding: Pick<PlacedSpec["binding"], "project"> },
+  spec: Pick<PlacedSpec, "tools" | "model"> & {
+    binding: Pick<PlacedSpec["binding"], "project" | "projectAccount">;
+  },
   input: {
     ask: AskHome;
     log: (line: string) => void;
@@ -110,6 +112,9 @@ export function conversationImages(
             provider: account.row === "grok" ? GROK_PROVIDER_ID : CODEX_PROVIDER_ID,
             accountId: account.id,
             ...(spec.binding.project !== undefined ? { project: spec.binding.project } : {}),
+            ...(spec.binding.projectAccount !== undefined
+              ? { projectAccount: spec.binding.projectAccount }
+              : {}),
           }),
         open: host.factories.pi?.open,
         ...(here.grokUrl ? { grokUrl: here.grokUrl } : {}),

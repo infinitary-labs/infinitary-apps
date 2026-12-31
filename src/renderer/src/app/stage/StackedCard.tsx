@@ -1328,7 +1328,7 @@ export function StackedCard({
 async function addPickedFolder(cardId: string): Promise<void> {
   useShellStore.setState((s) => ({ cardActionErrors: withoutKey(s.cardActionErrors, cardId) }));
   const pick = await pickProjectFolder();
-  if (pick.kind === "cancelled") return;
+  if (pick.kind === "cancelled" || pick.kind === "asked") return;
   if (pick.kind === "refused") {
     sayFolderAdded(cardId, null);
     useShellStore.setState((s) => ({

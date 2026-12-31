@@ -5,8 +5,14 @@ import { servedProviderOf } from "@shared/quota";
 import type { RunsIn } from "@shared/runsIn";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
-import { AccountSelectors, SelectionMarks, withheldModelsOf } from "../computers/accountChoice";
+import {
+  AccountSelectors,
+  type AccountSelectorsOptions,
+  SelectionMarks,
+  withheldModelsOf,
+} from "../computers/accountChoice";
 import { ownAccountFacts } from "../computers/accountFacts";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { ServedModels } from "../models/servedModels";
 import type { ServedStartersReader } from "../models/servedStarters";
@@ -57,6 +63,20 @@ export type HomeRouting = {
   attachComputerSignIns: (signIns: Pick<DeviceSignIns, "view" | "lastSaid">) => void;
 };
 
+const PROJECT_ACCOUNT = contractChange("project-account");
+
+/** What the selectors read of a project's fixed account: the project's own, and whether a computer's work service reads it. */
+export function projectAccountReads(
+  repos: { projectAccount(project: string): string | undefined },
+  workDevices: () => { version(deviceId: string): { changes?: readonly string[] } | undefined },
+): Pick<AccountSelectorsOptions, "projectAccount" | "takesProjectAccount"> {
+  return {
+    projectAccount: (project) => repos.projectAccount(project),
+    takesProjectAccount: (deviceId) =>
+      listsChange(workDevices().version(deviceId)?.changes, PROJECT_ACCOUNT),
+  };
+}
+
 export function startHomeRouting(options: {
   /** The account owner's served starter list reader (`createOwnAccounts`). */
   servedStarters: ServedStartersReader;
@@ -70,6 +90,10 @@ export function startHomeRouting(options: {
   ledger: DecisionStore;
   /** The task record each task's project is read from, for Use on (`taskProjects`). */
   tasks: ProjectTasks;
+  /** The account a project fixed, by its key (`AccountSelectorsOptions.projectAccount`). */
+  projectAccount?: AccountSelectorsOptions["projectAccount"];
+  accountName?: AccountSelectorsOptions["accountName"];
+  takesProjectAccount?: AccountSelectorsOptions["takesProjectAccount"];
   contained: (taskId: string) => RunsIn;
   /**
    * The read projection every computer's selector runs a resume's or a
@@ -243,6 +267,9 @@ export function startHomeRouting(options: {
     home: () => homeFacts,
     said: (deviceId) => computerSignIns.lastSaid?.(deviceId) ?? null,
     projectOf,
+    ...(options.projectAccount ? { projectAccount: options.projectAccount } : {}),
+    ...(options.accountName ? { accountName: options.accountName } : {}),
+    ...(options.takesProjectAccount ? { takesProjectAccount: options.takesProjectAccount } : {}),
     decisions: ledger,
     marks: new SelectionMarks(ticker.now, (key) => ledger.lastAccountPick(key)),
     placedWork,

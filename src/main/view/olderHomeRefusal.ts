@@ -11,6 +11,7 @@ import { crewmateFilesUnheard, crewmateLineTooLong } from "./crewmateTabFiles";
 
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
+const PROJECT_ACCOUNT = contractChange("project-account");
 /** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
 const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** A home that carries a work computer's sign-in with another account there (`computer-sign-in-another.md`). */
@@ -85,6 +86,8 @@ export function refusedForOlderHome(
     throw new Error(
       `Update Infinitary on ${HOME.the} before changing a project's name or tags here.`,
     );
+  if (channel === "inf:projects:account" && !listsChange(homeChanges, PROJECT_ACCOUNT))
+    throw new Error(`Update Infinitary on ${HOME.the} before choosing a project's account here.`);
   // An older home's request schema stops at the older length, and would refuse the return unnamed.
   if (
     channel === "inf:integrations:sign-in-return" &&

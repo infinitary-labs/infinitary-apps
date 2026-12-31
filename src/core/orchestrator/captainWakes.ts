@@ -224,6 +224,8 @@ export type CaptainFacts =
       work?: string;
       /** Why it could not be added, or which setting could not be saved. */
       reason?: string;
+      /** The account the captain confirmed was refused after the save: its work waits for their choice. */
+      accountPending?: true;
     }
   | {
       /**
@@ -688,12 +690,16 @@ export const BROWSER_GONE_OPENING = "The captain chose to open your browser from
 /** What the Firstmate hears when the captain's setup-card confirmation could not add the project. */
 export const SETUP_CARD_FAILED_WORDS = "it could not be added";
 
+// i18n-exempt: wake served to the first mate, not shown to a person
+const ACCOUNT_PENDING_WORDS =
+  "Its account is not the one the captain chose, so start no work on it until they choose its account under Account on the project's page.";
+
 function renderProjectSetupRow(row: ProjectSetupRowOutcome): string {
   // i18n-exempt: wake served to the first mate, not shown to a person
   switch (row.outcome) {
     case "added":
       // i18n-exempt: wake served to the first mate, not shown to a person
-      return `- ${row.name}: added (repo_id ${row.repoId}): ${row.settings}.${row.reason ? ` ${row.reason}` : ""}`;
+      return `- ${row.name}: added (repo_id ${row.repoId}): ${row.settings}.${row.reason ? ` ${row.reason}` : ""}${row.accountPending ? ` ${ACCOUNT_PENDING_WORDS}` : ""}`;
     case "already":
       // i18n-exempt: wake served to the first mate, not shown to a person
       return `- ${row.name}: already on the list (repo_id ${row.repoId}), so nothing changed.`;
@@ -723,7 +729,7 @@ function renderProjectSetup(facts: Extract<WakeFacts, { kind: "project-setup" }>
   const work = facts.work ? ` The card said you start this once it is added: ${facts.work}` : "";
   switch (facts.outcome) {
     case "added":
-      return `[fm-op] the captain added ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) on its setup card${facts.settings ? `: ${facts.settings}` : ""}.${facts.reason ? ` ${facts.reason}` : ""}${work ? `${work}. Start it now.` : ""}`;
+      return `[fm-op] the captain added ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) on its setup card${facts.settings ? `: ${facts.settings}` : ""}.${facts.reason ? ` ${facts.reason}` : ""}${facts.accountPending ? ` ${ACCOUNT_PENDING_WORDS}` : ""}${work ? `${work}. Start it now.` : ""}`;
     case "already":
       return `[fm-op] ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) was already on the captain's list when they confirmed its setup card, so nothing changed.${work ? `${work}. Start it now.` : ""}`;
     case "not-now":

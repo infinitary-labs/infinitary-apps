@@ -829,6 +829,12 @@ export const projectViewSchema = z.object({
   repos: z.array(projectRepoViewSchema).optional(),
   archived: z.boolean(),
   /**
+   * The one account the project's work runs on, by its key as Use on names
+   * accounts (`ProjectSeat.account`; docs/subscriptions-tab.md, "A project's
+   * Account"). Absent is Any account its Use on allows, and on an older home.
+   */
+  account: z.string().min(1).max(256).optional(),
+  /**
    * The project's own tags, alphabetical (docs/task-tags.md). Absent while
    * it has none, and on an older home.
    */

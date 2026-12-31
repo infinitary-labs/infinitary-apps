@@ -110,7 +110,7 @@ import { claudeLoginFoldersOf } from "./quota/homeQuota";
 import { startHomeQuotaReadings } from "./quota/homeQuotaReadings";
 import { RecordReader } from "./recordReads/recordReader";
 import { restClock } from "./restClock";
-import { startHomeRouting } from "./routing/homeRouting";
+import { projectAccountReads, startHomeRouting } from "./routing/homeRouting";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { startHomeRunbooks } from "./runbooks/homeRunbooks";
 import { startHomeSecrets } from "./secrets/homeSecrets";
@@ -506,6 +506,7 @@ async function buildServices(
     ticker,
     say: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line) }),
     computerName: (deviceId) => devices.list().find((each) => each.id === deviceId)?.name,
+    ...projectAccountReads(repos, () => workDevices),
   });
   const { availableModels, slots, router } = homeRouting;
   const homeFactories = startHomeSessionFactories({
@@ -1122,7 +1123,6 @@ async function buildServices(
   holdUpdates = presentation.holdUpdates;
   scheduleWorkPresentation = presentation.scheduleWorkPresentation;
   crewCountsPass = presentation.crewCountsPass;
-
   settleRestoredCards({ supervisor, notifier, runNote, homeName, integrationInbox });
   const { pluginInstaller, listings, removePanel, removeRunbook, added } = await startHomePlugins({
     pluginRecords,

@@ -126,6 +126,86 @@ describe("binding Claude work on a computer that runs work", () => {
   });
 });
 
+// docs/subscriptions-tab.md, "A project's Account": a project that fixed one
+// account binds only that account on a computer that holds it, and binds
+// nothing when the account is not there, never another account.
+describe("binding work of a project that fixed one account on a computer that runs work", () => {
+  it("binds the fixed account though another there ranks first", async () => {
+    const { ids, accounts } = await here([90, 20]);
+    const binding = await bindHere(
+      { backend: "claude", project: "infinitary", projectAccount: ids[1] as string },
+      accounts,
+      OPUS,
+    );
+    expect(binding).toEqual({ backend: "claude", accountId: ids[1] });
+  });
+
+  it("binds the fixed account even when the home named another one there", async () => {
+    const { ids, accounts } = await here([90, 20]);
+    const binding = await bindHere(
+      {
+        backend: "claude",
+        accountId: ids[0] as string,
+        project: "infinitary",
+        projectAccount: ids[1] as string,
+      },
+      accounts,
+      OPUS,
+    );
+    expect(binding).toEqual({ backend: "claude", accountId: ids[1] });
+  });
+
+  it("refuses with the Use on wait when the fixed account lives elsewhere, never on an account here", async () => {
+    const { accounts } = await here([90, 20]);
+    await expect(
+      bindHere({ backend: "claude", project: "infinitary", projectAccount: "" }, accounts, OPUS),
+    ).rejects.toBeInstanceOf(UseOnLeftOut);
+  });
+
+  it("refuses when the fixed account is paused there and no other account is, never on the login with no account", async () => {
+    const { ids, accounts } = await here([90]);
+    accounts.vault.setEnabled(ids[0] as string, false);
+    await expect(
+      bindHere(
+        { backend: "claude", project: "infinitary", projectAccount: ids[0] as string },
+        accounts,
+        OPUS,
+      ),
+    ).rejects.toBeInstanceOf(UseOnLeftOut);
+  });
+
+  it("refuses when the fixed account was removed there and no other account is", async () => {
+    const { ids, accounts } = await here([90]);
+    await accounts.vault.remove(ids[0] as string);
+    await expect(
+      bindHere(
+        { backend: "claude", project: "infinitary", projectAccount: ids[0] as string },
+        accounts,
+        OPUS,
+      ),
+    ).rejects.toBeInstanceOf(UseOnLeftOut);
+  });
+
+  it("still binds the login with no account for a project that fixed none, on a computer with no account", async () => {
+    const { accounts } = await here([]);
+    await expect(
+      bindHere({ backend: "claude", project: "infinitary" }, accounts, OPUS),
+    ).resolves.toEqual({ backend: "claude", accountId: CLAUDE_LOGIN_HERE });
+  });
+
+  it("refuses when the fixed account's own Use on leaves the project out", async () => {
+    const { ids, accounts } = await here([90, 20]);
+    accounts.vault.setUseOn(ids[1] as string, ["acme-api"]);
+    await expect(
+      bindHere(
+        { backend: "claude", project: "infinitary", projectAccount: ids[1] as string },
+        accounts,
+        OPUS,
+      ),
+    ).rejects.toBeInstanceOf(UseOnLeftOut);
+  });
+});
+
 /** This computer's vault with its one Antigravity account, signed in, on the given Use on. */
 async function antigravityHere(useOn: readonly string[] | null) {
   const vault = AccountVault.create(

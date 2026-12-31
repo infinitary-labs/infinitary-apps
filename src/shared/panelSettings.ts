@@ -77,6 +77,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "project-remove": { unreadable: "names" },
   "project-settings": { unreadable: "names" },
   "project-move": { unreadable: "names" },
+  "project-account": { unreadable: "names" },
   "project-name": { unreadable: "names" },
   "project-tags": { unreadable: "names" },
   "project-tag-check": { unreadable: "act" },

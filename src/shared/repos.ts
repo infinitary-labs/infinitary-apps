@@ -65,6 +65,8 @@ export const repoSetupSpecSchema = z.discriminatedUnion("kind", [
     forgeAccount: z.string().min(1).max(100).optional(),
     /** The account the person chose under Account, used only when several could serve the project. */
     accountChoice: z.string().min(1).max(100).optional(),
+    /** The account the new project's work runs on, confirmed on the setup card (`projectAccount` of an adopted folder). */
+    projectAccount: z.string().min(1).max(256).nullable().optional(),
   }),
   z.strictObject({
     kind: z.literal("init"),
@@ -80,6 +82,13 @@ export const repoSetupSpecSchema = z.discriminatedUnion("kind", [
     project: projectJoinSchema.optional(),
     /** The account the person chose under Account, used only when several could serve the project. */
     accountChoice: z.string().min(1).max(100).optional(),
+    /**
+     * The account the new project's work runs on, by its key as Use on names
+     * accounts, or null for any account its Use on allows, as the person
+     * confirmed it before the project was saved (`projectAccountOfferSchema`).
+     * A folder inside a project that fixed an account is added only with it.
+     */
+    projectAccount: z.string().min(1).max(256).nullable().optional(),
     /**
      * The device id of the computer that runs work the folder is on: the
      * home copies it into the projects folder and the folder there stays as
@@ -760,6 +769,11 @@ export const repoSetupResultSchema = z.object({
   firstCommitNotSigned: z.object({ unanswered: z.boolean() }).optional(),
   accountAccessFailed: projectAccountChoicesSchema.optional(),
   /**
+   * Why the account the person confirmed for the new project was not taken
+   * once it was saved; absent when it was, or none was confirmed.
+   */
+  accountNote: z.string().optional(),
+  /**
    * The folder a removed project left in the projects folder, linked where it
    * is instead of cloning a second copy (docs/fleet.md, "Adding a removed
    * project back").
@@ -769,6 +783,20 @@ export const repoSetupResultSchema = z.object({
   copiedFrom: z.object({ computer: z.string(), folder: z.string() }).optional(),
 });
 export type RepoSetupResult = z.infer<typeof repoSetupResultSchema>;
+
+/**
+ * What the person is asked before a folder inside a project that fixed an
+ * account becomes a project of its own: the account that project fixed,
+ * named, and whether it can serve the new project, with the accounts that
+ * can. Read without writing anything; the answer goes back as the setup's
+ * `projectAccount`.
+ */
+export const projectAccountOfferSchema = z.object({
+  proposed: z.object({ key: z.string(), name: z.string(), serves: z.boolean() }),
+  /** The enabled accounts whose Use on lets the new project in, including the proposed one when it serves. */
+  accounts: z.array(z.object({ key: z.string(), name: z.string() })),
+});
+export type ProjectAccountOffer = z.infer<typeof projectAccountOfferSchema>;
 
 /**
  * A folder dropped on the main message box (docs/composer.md, "Files"): the
@@ -798,6 +826,8 @@ export type RepoSetupCheck =
       project?: { key: string; name: string };
       /** The folder a removed project left, which the setup links where it is. */
       leftFolder?: string;
+      /** The question a folder inside a project that fixed an account asks before it is added (`projectAccountOfferSchema`). */
+      accountOffer?: ProjectAccountOffer;
       /**
        * The computer that runs work the folder is on, by name, and the folder
        * as it resolved it there: the setup copies it into the projects folder.

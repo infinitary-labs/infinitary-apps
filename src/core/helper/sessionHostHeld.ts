@@ -54,6 +54,7 @@ export type Held = OutboxTask & {
   /** The account of this computer's own the open conversation is bound to, if it is one. */
   account: string | undefined;
   project?: string | null; // Its newest open's, kept on a reattach (`heldAccountLeavesOut`).
+  projectAccount?: string | undefined; // The account that project fixed there, kept with it.
   /** The session the open conversation started over from, until a turn of it finishes (`PlacedState.renewal`). */
   renewal: SessionRenewal | undefined;
   /** The renewal a conversation let go of for the home to open again carries into that open (`holdReopen`). */

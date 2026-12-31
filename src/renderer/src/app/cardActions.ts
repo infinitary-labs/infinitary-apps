@@ -608,7 +608,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         }
         if (folderButton) {
           const pick = await pickProjectFolder();
-          if (pick.kind === "cancelled") {
+          if (pick.kind === "cancelled" || pick.kind === "asked") {
             if (held) restoreHeld(cardId, held);
             return;
           }

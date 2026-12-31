@@ -174,6 +174,20 @@ export type AccountSelectorsOptions = {
   said: (deviceId: string) => AccountFacts | null;
   /** The project a task is in (`AccountSelectorOptions.projectOf`), the same on every computer. */
   projectOf: (taskId: string) => string | null;
+  /**
+   * The account a project fixed, by its key (`AccountSelectorOptions.projectAccount`);
+   * absent, no project fixes one.
+   */
+  projectAccount?: (project: string) => string | undefined;
+  /** The name of an account by its key, for the words a fixed account leaves another out with. */
+  accountName?: (key: string) => string | undefined;
+  /**
+   * Whether a computer that runs work lists the `project-account` change, so
+   * that it binds only the account a project fixed. One that does not serves
+   * no project that fixed an account, since it would bind any account its
+   * Use on allows.
+   */
+  takesProjectAccount?: (deviceId: string) => boolean;
   decisions: AccountSelectorOptions["decisions"];
   marks: SelectionMarks;
   /** The work running on each account, from the home's record, for every computer's picks. */
@@ -232,6 +246,13 @@ export class AccountSelectors {
     return selector;
   }
 
+  /** The account a project fixed as a selector reads it; an unreachable one where the computer cannot bind it. */
+  private fixedAccount(deviceId: string | null, project: string): string | undefined {
+    const account = this.options.projectAccount?.(project);
+    if (account === undefined || deviceId === null) return account;
+    return this.options.takesProjectAccount?.(deviceId) === true ? account : "";
+  }
+
   /**
    * A selector for a computer over facts other than its last ones, such
    * as what an Automatic placement just asked of it.
@@ -258,6 +279,10 @@ export class AccountSelectors {
       decisions: this.options.decisions,
       ...(onCrewPick ? { onCrewPick: (pick: CrewPick) => onCrewPick(deviceId, pick) } : {}),
       projectOf: this.options.projectOf,
+      ...(this.options.projectAccount
+        ? { projectAccount: (project: string) => this.fixedAccount(deviceId, project) }
+        : {}),
+      ...(this.options.accountName ? { accountName: this.options.accountName } : {}),
       now: this.options.now,
       ...(deviceId !== null
         ? {

@@ -59,6 +59,8 @@ export function besideWebSearch(
   caller: WebSearchCaller,
   /** The task's project, for this computer's accounts' Use on; null for none. */
   project: string | null | undefined,
+  /** The account that project fixed here, by its id on this computer (`project-account.md`). */
+  projectAccount?: string,
 ): (input: { query: string }, signal?: AbortSignal) => Promise<string> {
   return async (input, signal) => {
     let models: HomeSearchChoice["models"] = {};
@@ -110,6 +112,7 @@ export function besideWebSearch(
               provider: WEB_SEARCH_PLAN_PROVIDERS[row],
               ...(asking.own === row && asking.accountId ? { accountId: asking.accountId } : {}),
               ...(project !== undefined ? { project } : {}),
+              ...(projectAccount !== undefined ? { projectAccount } : {}),
             });
             return binding.accountId === options.claudeLoginHere ? undefined : binding;
           },
@@ -157,6 +160,7 @@ export function conversationWebSearch(input: {
   binding: SessionBinding;
   model: PlacedSpec["model"];
   project: string | null | undefined;
+  projectAccount?: string | undefined;
   providerSearch: PlacedSpec["providerSearch"];
 }): {
   onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string>;
@@ -193,6 +197,7 @@ export function conversationWebSearch(input: {
           ...(input.model ? { model: input.model } : {}),
         },
         input.project,
+        input.projectAccount,
       )
     : undefined;
   // The routed `web_search` serves it instead, or the home's list says before

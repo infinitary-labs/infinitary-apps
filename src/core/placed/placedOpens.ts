@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { accountOnComputer } from "@shared/accountKeys";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { awayWord } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
@@ -73,6 +74,7 @@ import { type Device, heldSession, type Placed, trackPlacedReopen, turnThere } f
  */
 
 const BROWSER_POLICY = contractChange("task-browser-policy");
+const PROJECT_ACCOUNT = contractChange("project-account");
 const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 /** The idle form of the detach order (`idle-let-go.md`). */
 const IDLE_LET_GO = contractChange("idle-let-go");
@@ -104,10 +106,29 @@ export class PlacedOpens {
   constructor(
     private readonly options: Pick<
       PlacedSessionsOptions,
-      "tasks" | "devices" | "profiles" | "reachOf" | "now" | "browsers"
+      "tasks" | "devices" | "profiles" | "reachOf" | "now" | "browsers" | "projectFixedAccount"
     >,
     private readonly reach: OpensReach,
   ) {}
+
+  /**
+   * The account a project fixed, as that computer names it: its id there, or
+   * empty when the account lives elsewhere, so nothing there may bind. None
+   * for a project without one. A computer that does not list `project-account`
+   * cannot keep the restriction, so the open is refused there and the home
+   * waits or places the work again, never on an unrestricted open.
+   */
+  private fixedAccountThere(deviceId: string, project: string | undefined): string | undefined {
+    const fixed = project ? this.options.projectFixedAccount?.(project) : undefined;
+    if (fixed === undefined) return undefined;
+    if (!this.reach.listsChange(deviceId, PROJECT_ACCOUNT))
+      throw new ComputerBehindError(
+        `${this.reach.nameOf(deviceId)} must be updated before it can run work of a project that fixed an account.`,
+        deviceId,
+        PROJECT_ACCOUNT,
+      );
+    return accountOnComputer(fixed, deviceId);
+  }
 
   async open(
     deviceId: string,
@@ -175,6 +196,10 @@ export class PlacedOpens {
       roster: device.roster,
       takes: this.reach.takes,
       project: this.options.tasks.get(spec.owner)?.projectId ?? null,
+      projectAccount: this.fixedAccountThere(
+        deviceId,
+        this.options.tasks.get(spec.owner)?.projectId,
+      ),
       taskKey: this.options.tasks.get(spec.owner)?.key,
     });
     // The home's set reaches it before a conversation that reads it opens (a failed send keeps it).

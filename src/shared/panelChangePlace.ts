@@ -21,6 +21,7 @@ export type PanelChangePlace = "shared" | "window" | "home";
 const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "project-settings": "shared",
   "project-move": "shared",
+  "project-account": "shared",
   "project-name": "shared",
   "project-runs-on": "shared",
   "device-hours": "shared",

@@ -40,6 +40,11 @@ import {
   shellPreferencesSchema,
 } from "../preferences";
 import { projectPanelViewSchema } from "../projectPanels";
+import {
+  projectAccountChoicesSchema,
+  projectAccountOfferSchema,
+  repoSetupSpecSchema,
+} from "../repos";
 import { runbookViewSchema } from "../runbooks";
 import { settingsShowSchema } from "../settingsShow";
 import { copiesViewSchema, copyChangeAnswerSchema, copyChangeRequestSchema } from "../sharedCopies";
@@ -107,6 +112,31 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1), z.string().trim().min(1)]),
     response: z.object({ id: z.string(), name: z.string(), was: z.string() }),
+  },
+  // The one account a project's work runs on, or null for any its Use on
+  // allows (`project-account.md`): the project page's Account row and the
+  // first mate's `project-account` line. A refusal throws its words.
+  "inf:projects:account": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), z.string().min(1).max(256).nullable()]),
+    response: z.object({
+      id: z.string(),
+      account: z.string().nullable(),
+      was: z.string().nullable(),
+    }),
+  },
+  // What a folder inside a project that fixed an account asks before it is
+  // added (`project-account.md`): that account and the ones the new project
+  // may fix instead, or null when it asks nothing. Writes nothing; the answer
+  // goes back as `projectAccount` on `inf:repos:setup`.
+  "inf:projects:account-offer": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([repoSetupSpecSchema, projectAccountChoicesSchema.optional()]),
+    response: projectAccountOfferSchema.nullable(),
   },
   // A project's own tags (docs/task-tags.md, `project-tags.md`): add one,
   // edit its name or description, or remove it from every task. Settings

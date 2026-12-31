@@ -1,5 +1,6 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type { CoreServices } from "../coreServices";
+import { accountOfferFor, setProjectAccount } from "./projectAccount";
 import { renameProject } from "./projectRename";
 
 type ProjectHandlers = {
@@ -12,11 +13,21 @@ type ProjectHandlers = {
 export function projectHandlers(
   services: Pick<
     CoreServices,
-    "taskProtocol" | "repos" | "tasks" | "tagging" | "firstmate" | "captainPlaces"
+    | "taskProtocol"
+    | "repos"
+    | "tasks"
+    | "tagging"
+    | "firstmate"
+    | "captainPlaces"
+    | "vault"
+    | "deviceSignIns"
   >,
 ): ProjectHandlers {
   return {
     "inf:projects:list": () => services.taskProtocol.projectsRead(),
+    "inf:projects:account": (projectId, account) => setProjectAccount(services, projectId, account),
+    "inf:projects:account-offer": async (spec, allowing) =>
+      (await accountOfferFor(services, spec, allowing)) ?? null,
     "inf:projects:rename": (projectId, name) => renameProject(services, projectId, name),
     "inf:projects:tags": (change) => services.tasks.changeProjectTags(change),
     // Automatic tagging starts after the record opens; until then no check has counts.

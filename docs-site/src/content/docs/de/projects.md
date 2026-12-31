@@ -336,9 +336,13 @@ Unter [Projektdateien](/de/project-files/) findest du jede Einstellung, ein Beis
 
 ## Die Konten eines Projekts {#the-accounts-a-project-uses}
 
-Sobald ein Konto mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Konten**: die Konten, auf denen seine Arbeit laufen darf, auf dem Computer, auf dem dein erster Offizier lebt, und auf deinen anderen Computern.
-Um das zu ändern, öffne das Menü des Kontos in **Einstellungen → Intelligenz** und wähle **Verwenden für**; siehe [Wählen, welches Konto was tut](/de/subscriptions-and-quota/#choose-which-account-does-what).
-Darf kein Konto das Projekt ausführen, wartet seine Arbeit, bis eines es darf.
+Die Seite eines Projekts in **Einstellungen → Projekte** hat die Einstellung **Konto**: **Jedes Konto, das sein „Verwenden für“ erlaubt**, die Voreinstellung, oder **Nur** ein Konto.
+Ihre Liste enthält nur Konten, deren **Verwenden für** das Projekt einschließt.
+Ist ein Konto gewählt, läuft die Arbeit des Projekts auf diesem Konto und auf keinem anderen, gleich bei welchem Anbieter; dein erster Offizier und Projekte ohne gewähltes Konto bleiben unberührt.
+Ist das gewählte Konto pausiert, abgemeldet, ohne Kontingent oder entfernt, wartet die Arbeit des Projekts, nennt das Konto, auf das sie wartet, und wechselt nie auf ein anderes.
+Ein Konto ohne Kontingent macht mit seinem Reset weiter, oder mit Guthaben, wenn **Mit Guthaben weitermachen** dafür schon eingeschaltet ist.
+Ein Repository, das dem Projekt hinzugefügt wird, nutzt dasselbe Konto, und ein neues Projekt in einem Ordner darin fragt, welches Konto es nutzt, bevor es gespeichert wird, wobei dieses Konto vorausgewählt ist und du es behalten oder ändern kannst.
+Um ein Konto stattdessen auf einige Projekte zu beschränken, öffne das Menü des Kontos in **Einstellungen → Intelligenz** und wähle **Verwenden für**; siehe [Wählen, welches Konto was tut](/de/subscriptions-and-quota/#choose-which-account-does-what).
 
 ## Ein Projekt entfernen {#remove-a-project}
 

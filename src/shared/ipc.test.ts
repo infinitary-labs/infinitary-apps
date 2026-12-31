@@ -849,6 +849,8 @@ describe("ipc contract", () => {
       "inf:plugins:settings:change",
       "inf:plugins:update",
       "inf:policy:get",
+      "inf:projects:account",
+      "inf:projects:account-offer",
       "inf:projects:list",
       "inf:projects:rename",
       "inf:projects:suggest-tags",

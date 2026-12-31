@@ -1,4 +1,4 @@
-import { usedOn } from "@shared/accountUseOn";
+import { type ProjectSeat, servesProjectWork } from "@shared/accountUseOn";
 import { parseAccountKey } from "./placedAccounts";
 
 /** An account as its Use on is read wherever it is: its provider, whether it is on, its Use on. */
@@ -20,16 +20,19 @@ export function accountLimits(options: {
     machine === null ? options.home() : (options.there(machine) ?? []);
   return {
     /**
-     * Whether the account allows `project`: one of this Mac's by its id, or a
-     * computer's by its key (`accountKey`). An account its computer no
-     * longer lists allows nothing, the home's own as a computer's.
+     * Whether the account serves a project's work (`servesProjectWork`), the
+     * project given by its id or as the seat that also names its fixed account: one of
+     * this Mac's by its id, or a computer's by its key (`accountKey`). An
+     * account its computer no longer lists serves nothing, the home's own as
+     * a computer's.
      */
-    allows(account: string, project: string | null): boolean {
+    allows(account: string, project: ProjectSeat | string | null): boolean {
+      const seat = typeof project === "object" && project !== null ? project : { id: project };
       const key = parseAccountKey(account);
       const row = rowsOn(key?.deviceId ?? null).find(
         (entry) => entry.id === (key?.accountId ?? account),
       );
-      return row !== undefined && usedOn(row.useOn, project);
+      return row !== undefined && servesProjectWork({ key: account, useOn: row.useOn }, seat);
     },
   };
 }

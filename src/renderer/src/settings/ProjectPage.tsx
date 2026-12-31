@@ -260,7 +260,10 @@ export function ProjectPage({
                   />
                 )}
                 <ProjectTags projectId={project.id} projectName={project.name} />
-                <ProjectAccounts projectId={project.id} />
+                <ProjectAccounts
+                  projectId={project.id}
+                  {...(project.account ? { account: project.account } : {})}
+                />
                 <ProjectIntegrations projectId={project.id} />
               </>
             )

@@ -569,6 +569,7 @@ function projectView(
     repo: repos[0] ?? null,
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
+    ...(project.account ? { account: project.account } : {}),
     ...tagsOf(tags),
     counts,
   };

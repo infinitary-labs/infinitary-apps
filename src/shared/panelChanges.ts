@@ -35,6 +35,7 @@ export const PANEL_CHANGES = {
   "project-remove": ["destructive", "Takes a project off the list and ends its planned work"],
   "project-settings": true,
   "project-move": true,
+  "project-account": true,
   "project-name": true,
   "project-tags": [
     "destructive",

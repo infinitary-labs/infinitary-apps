@@ -37,6 +37,11 @@ export type ProjectRecord = {
   archivedAt: number | null;
   /** The project a move combined this removed one into (INF-5005), when one did. */
   combinedInto?: string | null;
+  /**
+   * The one account the project's work runs on, by its key as Use on names
+   * accounts (`ProjectSeat.account`); absent is Any account its Use on allows.
+   */
+  account?: string;
 };
 
 type Row = {
@@ -49,6 +54,7 @@ type Row = {
   created_at: number;
   archived_at: number | null;
   combined_into?: string | null;
+  account?: string | null;
 };
 
 function fromRow(row: Row): ProjectRecord {
@@ -62,6 +68,7 @@ function fromRow(row: Row): ProjectRecord {
     createdAt: row.created_at,
     archivedAt: row.archived_at,
     ...(row.combined_into ? { combinedInto: row.combined_into } : {}),
+    ...(row.account ? { account: row.account } : {}),
   };
 }
 
@@ -183,6 +190,24 @@ export class ProjectStore {
   get(id: string): ProjectRecord | undefined {
     const row = this.db.prepare("SELECT * FROM projects WHERE id = ?").get(id) as Row | undefined;
     return row ? fromRow(row) : undefined;
+  }
+
+  /** The account the project fixed (`ProjectRecord.account`), or undefined for none. */
+  account(id: string): string | undefined {
+    return this.get(id)?.account;
+  }
+
+  /**
+   * Fixes the project's account by its key, or takes it back with null. The
+   * only writer of the column. Returns false for a project that does not
+   * exist or is Scratch, which has no account to fix.
+   */
+  setAccount(id: string, account: string | null): boolean {
+    const project = this.get(id);
+    if (!project || project.kind === "scratch") return false;
+    // i18n-exempt: SQL.
+    this.db.prepare("UPDATE projects SET account = ? WHERE id = ?").run(account, id);
+    return true;
   }
 
   byKey(key: string): ProjectRecord | undefined {

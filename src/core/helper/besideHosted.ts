@@ -22,7 +22,7 @@ export function conversationHostedTools(
     "webSearch" | "images" | "videos" | "mediaProbe" | "factories" | "bind"
   >,
   spec: Pick<PlacedSpec, "tools" | "model" | "providerSearch"> & {
-    binding: Pick<PlacedSpec["binding"], "project">;
+    binding: Pick<PlacedSpec["binding"], "project" | "projectAccount">;
   },
   input: {
     ask: (channel: WorkInvokeChannel, args: Record<string, unknown>) => Promise<unknown>;
@@ -43,6 +43,7 @@ export function conversationHostedTools(
     binding: input.binding,
     model: spec.model,
     project: spec.binding.project,
+    projectAccount: spec.binding.projectAccount,
     providerSearch: spec.providerSearch,
   });
   const pictures = conversationImages(host, spec, input);

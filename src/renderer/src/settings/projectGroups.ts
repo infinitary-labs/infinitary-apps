@@ -2,7 +2,7 @@ import type { RepoView } from "@shared/repos";
 import type { ProjectView } from "@shared/tasks";
 
 /** A project as Settings → Projects names it: its id, task key and name. */
-export type GroupProject = Pick<ProjectView, "id" | "key" | "name">;
+export type GroupProject = Pick<ProjectView, "id" | "key" | "name" | "account">;
 
 /**
  * The Settings item that opens a project of several repositories on its
@@ -18,6 +18,15 @@ export const WHOLE_PROJECT_ITEM = "whole:";
 export type ProjectEntry =
   | { kind: "one"; repo: RepoView; project: GroupProject | null }
   | { kind: "several"; project: GroupProject; repos: RepoView[] };
+
+function groupProject(project: ProjectView): GroupProject {
+  return {
+    id: project.id,
+    key: project.key,
+    name: project.name,
+    ...(project.account ? { account: project.account } : {}),
+  };
+}
 
 export function namesOf(project: ProjectView): string[] {
   if (project.repos) return project.repos.map((repo) => repo.name);
@@ -49,7 +58,7 @@ export function projectEntries(
       entries.push({
         kind: "one",
         repo,
-        project: project ? { id: project.id, key: project.key, name: project.name } : null,
+        project: project ? groupProject(project) : null,
       });
       continue;
     }
@@ -60,7 +69,7 @@ export function projectEntries(
     }
     const entry = {
       kind: "several" as const,
-      project: { id: project.id, key: project.key, name: project.name },
+      project: groupProject(project),
       repos: [repo],
     };
     groups.set(project.id, entry);

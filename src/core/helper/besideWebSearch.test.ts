@@ -70,6 +70,8 @@ function computer(options: {
   accounts: Record<string, { id: string; enabled: boolean }[]>;
   /** The home's answer to a search with an added service. */
   service?: (service: SearchService, query: string) => ServiceSearchOutcome | Error;
+  /** The account the task's project fixed on this computer, by its id here. */
+  projectAccount?: string;
 }) {
   const asked: string[] = [];
   const services: { service: SearchService; query: string }[] = [];
@@ -143,6 +145,7 @@ function computer(options: {
       },
       caller,
       "infinitary",
+      options.projectAccount,
     );
   return { search, asked, bound, opened, booked, fetched, services };
 }
@@ -176,6 +179,21 @@ describe("a web search runs beside the crewmate, on its computer's own accounts"
       },
     ]);
     expect(there.fetched).toEqual([]);
+  });
+
+  it("binds the account its project fixed there for the search", async () => {
+    const pinned = computer({
+      choice: {},
+      accounts: { "openai-codex": [{ id: "acct-there", enabled: true }] },
+      projectAccount: "acct-there",
+    });
+    await pinned.search({
+      taskId: "task-1",
+      own: "codex",
+      accountId: "acct-there",
+      model: CODEX_MODEL,
+    })({ query: "electron showInactive" });
+    expect(pinned.bound.map((binding) => binding.projectAccount)).toEqual(["acct-there"]);
   });
 
   it("skips a plan row with no account there and runs Claude on that computer's account with the home's model", async () => {

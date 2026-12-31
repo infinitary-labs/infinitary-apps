@@ -1,7 +1,15 @@
 import type { CrewApproval } from "@shared/approvalMode";
 import type { FmEvent } from "@shared/events";
 import { said } from "@shared/i18n/said";
-import { MODEL_WAIT, type PlacementWait, placementUseOnWait } from "@shared/placement";
+import {
+  MODEL_WAIT,
+  type PlacementWait,
+  placementPinnedGoneWait,
+  placementPinnedLeftOutWait,
+  placementPinnedWait,
+  placementUseOnWait,
+} from "@shared/placement";
+import { accountOnKey } from "../placed/accountKeys";
 import { parseAccountKey } from "../placed/placedAccounts";
 import type { RouteResult } from "../routing/router";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -19,12 +27,32 @@ import type { TaskRuntime } from "./crewRuntime";
  */
 export function limitWaitFor(
   core: Pick<CrewCore, "options">,
-  record: Pick<TaskRecord, "repoId" | "projectId">,
+  record: Pick<TaskRecord, "id" | "repoId" | "projectId">,
   routed: Pick<RouteResult, "useOnOnly"> | undefined,
 ): PlacementWait | undefined {
   if (!routed?.useOnOnly) return undefined;
   const project = projectName(core, record);
-  return project ? placementUseOnWait(project) : undefined;
+  return project ? waitForUseOn(core, record, project) : undefined;
+}
+
+/**
+ * The wait a project that fixed one account says: it names that account, or
+ * says it was removed, or that its Use on leaves the project out, and never
+ * offers another. A project that fixed none says the Use on wait.
+ */
+function waitForUseOn(
+  core: Pick<CrewCore, "options">,
+  record: Pick<TaskRecord, "id" | "repoId">,
+  project: string,
+): PlacementWait {
+  const pin = record.repoId ? core.options.repos.projectOf(record.repoId)?.account : undefined;
+  if (pin === undefined) return placementUseOnWait(project);
+  const { deviceId, accountId } = accountOnKey(pin);
+  const label = core.options.accounts?.labelOf(accountId, deviceId);
+  if (label === undefined) return placementPinnedGoneWait(project);
+  return core.options.accounts?.allowsTask?.(pin, record.id) === false
+    ? placementPinnedLeftOutWait(project, label)
+    : placementPinnedWait(project, label);
 }
 
 function projectName(
@@ -139,10 +167,10 @@ export function accountLeftOut(
 /** The wait a reopen says when `boundLeftOut`: the Use on wait naming its project, or the model wait. */
 export function boundLeftOutWait(
   core: Pick<CrewCore, "options">,
-  record: Pick<TaskRecord, "repoId" | "projectId">,
+  record: Pick<TaskRecord, "id" | "repoId" | "projectId">,
 ): PlacementWait {
   const project = projectName(core, record);
-  return project ? placementUseOnWait(project) : MODEL_WAIT;
+  return project ? waitForUseOn(core, record, project) : MODEL_WAIT;
 }
 
 /** The feed line a conversation that lets go for `boundLeftOut` says once, naming its wait. */

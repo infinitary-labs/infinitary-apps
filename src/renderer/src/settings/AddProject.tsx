@@ -4,7 +4,12 @@ import { forgeOf } from "@shared/forge";
 import type { ForgeProject, ForgesView } from "@shared/forges";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
+import type {
+  ProjectAccountOffer,
+  ProjectAccountRef,
+  RepoSetupSpec,
+  RepoView,
+} from "@shared/repos";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useCommandKeys } from "../app/keyHints";
@@ -13,6 +18,7 @@ import { Button, Input } from "../design";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import { AccountChoice, choosableAccounts } from "./AccountChoice";
+import { AddProjectAccountAsk } from "./AddProjectAccountAsk";
 import { AddressLink } from "./AddressLink";
 import {
   ADD_PROJECT_WORDS,
@@ -27,6 +33,7 @@ import { startFirstmateMove } from "./firstmateMove";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { type ProjectAccountChoice, ProjectAccountChoices } from "./ProjectAccountChoices";
 import type { GroupProject } from "./projectGroups";
+import { useFocusAfter } from "./UsageConnectionRow";
 
 /** The add row's mode that takes a folder's path on the first mate's computer. */
 const FOLDER_MODE = "folder";
@@ -102,6 +109,13 @@ export function AddProject({
   const [complete, setComplete] = useState(true);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  // A folder inside a project that fixed an account waits here for the person's choice of account before it is saved.
+  const [asking, setAsking] = useState<{
+    spec: Extract<RepoSetupSpec, { kind: "adopt" }>;
+    key: string;
+    offer: ProjectAccountOffer;
+  } | null>(null);
+  const focusAfter = useFocusAfter(() => document.body, [asking]);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(notice ?? null);
   const [folder, setFolder] = useState("");
@@ -231,6 +245,7 @@ export function AddProject({
   }, [host, signedIn, listed]);
   const chooseMode = (next: string | null) => {
     setMode(next);
+    setAsking(null);
     setAccountKey(null);
     setError(null);
     setStatus(null);
@@ -244,10 +259,24 @@ export function AddProject({
     setError(null);
     setStatus(null);
     try {
-      const result = await window.infinitary.repos.setup(
-        into ? { ...spec, project: into.key } : taskKey ? { ...spec, key: taskKey } : spec,
-        offersChoices ? accountChoices.map(({ account }) => account) : undefined,
-      );
+      const asked = into
+        ? { ...spec, project: into.key }
+        : taskKey
+          ? { ...spec, key: taskKey }
+          : spec;
+      const allowing = offersChoices ? accountChoices.map(({ account }) => account) : undefined;
+      if (asked.kind === "adopt" && asked.projectAccount === undefined) {
+        // A lookup that fails asks nothing here: the core refuses, naming the question, any folder that needs it.
+        const offer = await window.infinitary.projects
+          .accountOffer(asked, allowing)
+          .catch(() => null);
+        if (offer) {
+          setAsking({ spec: asked, key, offer });
+          return;
+        }
+      }
+      setAsking(null);
+      const result = await window.infinitary.repos.setup(asked, allowing);
       const said =
         into && result.created
           ? m.settingsAddRepositoryAdded({ name: result.repo.name, project: into.name })
@@ -280,12 +309,13 @@ export function AddProject({
             accounts: formatList(failures),
           })
         : said;
-      onAdded(result.repo, notice, !!into);
+      const told = result.accountNote ? `${notice} ${result.accountNote}` : notice;
+      onAdded(result.repo, told, !!into);
       if (result.created) {
         setTaskKey("");
         setAccountChoices([]);
       }
-      setStatus(notice);
+      setStatus(told);
     } catch (caught) {
       if (spec.kind === "clone" && key === "link") setRefusedLink(spec.origin);
       setError(caught instanceof Error ? caught.message : String(caught));
@@ -395,6 +425,7 @@ export function AddProject({
             size="sm"
             style={{ borderRadius: "var(--radius-pill)" }}
             disabled={!!busy}
+            data-add-project-folder=""
             {...(folderForm ? { "aria-expanded": mode === FOLDER_MODE } : {})}
             onClick={() =>
               folderForm
@@ -763,6 +794,18 @@ export function AddProject({
             </Button>
           )}
         </div>
+      )}
+      {asking && (
+        <AddProjectAccountAsk
+          key={asking.spec.path}
+          offer={asking.offer}
+          busy={!!busy}
+          onAnswer={(projectAccount) => void add({ ...asking.spec, projectAccount }, asking.key)}
+          onClose={() => {
+            setAsking(null);
+            focusAfter("[data-add-project-folder]");
+          }}
+        />
       )}
       <div
         role="status"

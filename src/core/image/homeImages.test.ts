@@ -385,6 +385,40 @@ describe("a picture on a computer that runs work", () => {
     }
   });
 
+  it("asks for its picture account under the task's project and the account that project fixed there", async () => {
+    const { host, input } = there({ choice: {} });
+    const asking: PlacedSpec["binding"][] = [];
+    const binding = async (pin: Record<string, string>) => {
+      asking.length = 0;
+      const generate = conversationImages(
+        {
+          ...host,
+          bind: async (asked: PlacedSpec["binding"]) => {
+            asking.push(asked);
+            throw new Error("the stand-in binds no session");
+          },
+        },
+        { ...spec(["generate_image"]), binding: pin },
+        input,
+      );
+      await generate?.({ prompt: "A fox", path: "fox.png" });
+      return asking;
+    };
+    expect(await binding({ project: "proj-p", projectAccount: "acct-there" })).toEqual([
+      {
+        backend: "pi",
+        provider: "openai-codex",
+        accountId: "acct-codex",
+        project: "proj-p",
+        projectAccount: "acct-there",
+      },
+    ]);
+    // A project that fixed none binds as before.
+    expect(await binding({ project: "proj-q" })).toEqual([
+      { backend: "pi", provider: "openai-codex", accountId: "acct-codex", project: "proj-q" },
+    ]);
+  });
+
   it("reads a Grok switch an older home leaves out as off", async () => {
     const { host, input, bound } = there({ choice: { codex: true } });
     const grokHere = {

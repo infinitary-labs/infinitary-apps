@@ -238,13 +238,91 @@ A review routes as a task of its builder's project before its own row is filed (
 A computer's own account is saved from home only once that computer's rows read the new Use on back (`DeviceSignIns.setUseOn`).
 The first mate's own account stays the captain's pick, whatever its Use on; its seat never moves by itself onto an account on Selected projects (`Flagship.sibling`).
 
-A project's page shows an Accounts row,
-in its Whole project tab when it holds several repositories,
-once any account here or on a computer is limited,
-listing read only the enabled accounts that may serve it (`settings/ProjectAccounts.tsx`);
-the setting itself changes only from the account.
-The first mate changes it with the asked `account-use-on` action (`docs/helper.md`).
+The accounts a project may run on are named on its page by its Account row ("A project's Account", below).
+The first mate changes an account's Use on with the asked `account-use-on` action (`docs/helper.md`).
 `accountPolicy.test.ts`, `accountRouter.test.ts`, `accountChoice.test.ts` and `placedAccounts.useOn.test.ts` own the rule; `useOn.bounded.test.ts` checks it across every combination of a few accounts.
+
+## A project's Account
+
+A project's page shows an Account row (`settings/ProjectAccounts.tsx`), in its Whole project tab when it holds several repositories.
+Its menu holds "Any account its Use on allows",
+the value of every project saved before the setting existed,
+and "Only" each enabled account,
+this Mac's and each computer's,
+whose Use on includes the project (`offeredForProject`);
+it is a native select,
+so its keys are the select's own.
+A project with a single account to choose from and none fixed shows no row.
+A paused fixed account stays named in the row, since the menu's candidates are the only list that leaves paused accounts out;
+a removed one is called removed only once the place it lived on has reported its accounts without it,
+and until then the row says nothing of removal and names it "the account chosen for this project", never its key (`projectAccountRow`).
+The first mate sets it with the asked `project-account` action (`docs/helper.md`).
+Only an account whose Use on includes the project is taken: the refusal names the ones that do, and nothing is saved (`setProjectAccount`).
+The choice is the project's,
+saved as the account's key as Use on names accounts (`ProjectStore.setAccount`;
+`docs/saved-data/project-account.md`),
+so every repository the project holds,
+and every one added to it later,
+reads the same account.
+It never changes an account's saved Use on or any account itself.
+
+One rule reads it everywhere (`servesProjectWork` in `src/shared/accountUseOn.ts`): an account serves a project's work when its Use on includes the project and the project fixed no other account.
+With an account fixed, the selector that follows Use on keeps only that account, for every provider: no other account and no other provider works on that project.
+The router,
+the policy and the selector,
+a run-out move,
+a reopened conversation,
+a computer's binding,
+a picture or a video and the words on the project page all call it;
+the first mate's seat and work tied to no project never do,
+and a project that fixed none behaves as before.
+A computer is told the project's account on its order,
+as that computer names it,
+or empty when the account lives elsewhere,
+so no account there serves it;
+a computer that does not list `project-account` is never given such a project's work,
+and its open is refused as behind rather than made with no restriction (`fixedAccountThere`).
+A computer whose fixed account is gone binds nothing for that work, never the login with no account (`bindHere`).
+
+When the fixed account cannot run work, the project's work waits and never moves to another account.
+A paused account waits with a line naming it;
+a signed-out or refused one waits with its access card;
+one with no allowance left waits until its reset,
+and runs on credits only when Keep going is already on for it;
+a removed one waits with a line saying so,
+and the page asks for another (`placementPinnedWait`,
+`placementPinnedGoneWait`,
+`placementPinnedLeftOutWait`,
+chosen in `waitForUseOn`).
+
+A folder added as a project of its own inside a project that fixed an account asks which account the new project uses before anything is saved.
+The nearest enclosing project is read by real paths (`RepoRegistry.proposedAccountFor`),
+and its account is preselected when the new project's Use on can take it;
+where it cannot,
+the question says so and offers the accounts that can,
+or any account its Use on allows.
+Add project asks inline with a select,
+Add and Close (Escape closes it);
+the setup card,
+which a dropped folder,
+the first mate's proposal and the greeting's folder starter raise,
+carries the same question and its Account row above its settings fold, on a card that carries work and on each row of a batch card,
+and its Start or Add project is the confirmation.
+A card that offers a fresh clone beside the folder carries the account on the clone too (`requireProjectAccount` holds it to an account the new project may fix).
+Add project's question starts on each folder's own proposal, and Escape closes only the question and returns the keyboard to Add folder.
+`inf:projects:account-offer` reads the question (`accountOfferFor`) without writing anything.
+The answer goes back as the setup's `projectAccount`: an account key, or null for any account its Use on allows.
+`inf:repos:setup` refuses a folder of this kind with no answer, or one the new project's Use on would refuse, naming what passes, and creates nothing (`requireProjectAccount`).
+Only accounts on All projects are offered,
+and those the person is allowing to take the new project in the same Add project;
+an account with a list of projects cannot name a project that does not exist yet,
+so it is chosen on the new project's page.
+The account is fixed once the project is saved, and the setup result's `accountNote` says why when it could not be:
+Add project shows it,
+and the setup card tells the first mate the account is pending, so no work starts on the project until the person chooses its account on its page.
+A folder that joins a project, one already on the list and one whose enclosing project fixed no account ask nothing.
+A phone's Projects page says "Account: only" the account, or why the work waits, in the project's notes (`projectAccountNote`); it draws no control of its own.
+`accountUseOn.test.ts` owns the rule; `accountRouter.projectAccount.test.ts`, `conversations.bindHere.test.ts` and `useOnHold.pinned.test.ts` own what each reader does with it.
 
 ## A key sign-in
 

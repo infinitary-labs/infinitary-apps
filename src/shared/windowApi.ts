@@ -167,6 +167,7 @@ import type {
 } from "./remoteLogin";
 import type {
   FolderOffer,
+  ProjectAccountOffer,
   ProjectAccountRef,
   ProjectsFolderView,
   RepoMoveResult,
@@ -1124,6 +1125,16 @@ export type FirstmateApi = SignInsApi & {
     list: () => Promise<ProjectView[]>;
     /** Name a project of several repositories; one of one is named with its repository. */
     rename: (projectId: string, name: string) => Promise<{ id: string; name: string }>;
+    /** Fix the one account the project's work runs on, or null for any its Use on allows (`project-account.md`). */
+    account: (
+      projectId: string,
+      account: string | null,
+    ) => Promise<{ id: string; account: string | null; was: string | null }>;
+    /** What a folder inside a project that fixed an account asks before it is added, or null when it asks nothing (`project-account.md`). */
+    accountOffer: (
+      spec: RepoSetupSpec,
+      allowing?: ProjectAccountRef[],
+    ) => Promise<ProjectAccountOffer | null>;
     /** Add, edit or remove one of a project's tags (docs/task-tags.md). */
     tags: (change: ProjectTagChange) => Promise<ProjectTagChangeResult>;
     /** Each project's Check existing tasks, or the one named, counted for these tags. */

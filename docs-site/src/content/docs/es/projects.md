@@ -336,9 +336,13 @@ Consulta [Archivos del proyecto](/es/project-files/) para ver cada ajuste, un ej
 
 ## Las cuentas de un proyecto {#the-accounts-a-project-uses}
 
-En cuanto una cuenta se limita con **Usar en**, la página de un proyecto en **Configuración → Proyectos** muestra una línea **Cuentas**: las cuentas en las que puede ejecutarse su trabajo, en la computadora donde vive tu primer oficial y en tus otras computadoras.
-Para cambiarlo, abre el menú de la cuenta en **Configuración → Inteligencia** y elige **Usar en**; consulta [Elegir qué hace cada cuenta](/es/subscriptions-and-quota/#choose-which-account-does-what).
-Si ninguna cuenta puede ejecutar el proyecto, su trabajo espera hasta que alguna pueda.
+La página de un proyecto en **Configuración → Proyectos** tiene el ajuste **Cuenta**: **Cualquier cuenta que permita su «Usar en»**, el valor por defecto, o **Solo** una cuenta.
+Su lista incluye solo las cuentas cuyo **Usar en** incluye el proyecto.
+Con una cuenta elegida, el trabajo del proyecto se ejecuta en esa cuenta y en ninguna otra, sea cual sea el proveedor; tu primer oficial y los proyectos sin cuenta elegida no se ven afectados.
+Si la cuenta elegida está en pausa, sin sesión, sin cupo o eliminada, el trabajo del proyecto espera y dice por qué cuenta espera, y nunca pasa a otra.
+Una cuenta sin cupo continúa en su restablecimiento, o con créditos si **Seguir con créditos** ya está activado para ella.
+Un repositorio añadido al proyecto usa la misma cuenta, y un proyecto nuevo en una carpeta dentro de él pregunta qué cuenta usa antes de guardarse, con esta cuenta seleccionada para que la mantengas o la cambies.
+Para limitar una cuenta a algunos proyectos en su lugar, abre el menú de la cuenta en **Configuración → Inteligencia** y elige **Usar en**; consulta [Elegir qué hace cada cuenta](/es/subscriptions-and-quota/#choose-which-account-does-what).
 
 ## Quitar un proyecto {#remove-a-project}
 

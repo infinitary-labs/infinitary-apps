@@ -276,6 +276,13 @@ export const placedSpecSchema = z.object({
      * older home sends none, and the computer then reads no limit.
      */
     project: z.string().min(1).max(128).nullable().optional(),
+    /**
+     * The one account of that computer the project's work may run on
+     * (`project-account.md`), by its id there; empty when the project's
+     * account is not on that computer, which then binds none. An older home
+     * sends none.
+     */
+    projectAccount: z.string().max(256).optional(),
   }),
   model: modelRefSchema.optional(),
   thinking: z.object({

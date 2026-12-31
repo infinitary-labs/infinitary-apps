@@ -336,9 +336,13 @@ Veja [Arquivos do projeto](/pt-br/project-files/) para cada ajuste, um exemplo e
 
 ## As contas de um projeto {#the-accounts-a-project-uses}
 
-Assim que uma conta é limitada com **Usar em**, a página de um projeto em **Ajustes → Projetos** mostra uma linha **Contas**: as contas em que o trabalho dele pode rodar, no computador onde seu imediato mora e nos seus outros computadores.
-Para mudar, abra o menu da conta em **Ajustes → Inteligência** e escolha **Usar em**; veja [Escolher o que cada conta faz](/pt-br/subscriptions-and-quota/#choose-which-account-does-what).
-Se nenhuma conta puder rodar o projeto, o trabalho dele espera até que alguma possa.
+A página de um projeto em **Ajustes → Projetos** tem o ajuste **Conta**: **Qualquer conta que o “Usar em” permita**, o padrão, ou **Somente** uma conta.
+Sua lista traz só as contas cujo **Usar em** inclui o projeto.
+Com uma conta escolhida, o trabalho do projeto roda nessa conta e em nenhuma outra, seja qual for o provedor; seu imediato e os projetos sem conta escolhida não mudam.
+Se a conta escolhida estiver pausada, desconectada, sem cota ou removida, o trabalho do projeto espera e diz por qual conta espera, e nunca passa para outra.
+Uma conta sem cota continua no reset dela, ou nos créditos se **Continuar com créditos** já estiver ativado para ela.
+Um repositório adicionado ao projeto usa a mesma conta, e um projeto novo numa pasta dentro dele pergunta qual conta usa antes de ser salvo, com esta conta selecionada para você manter ou mudar.
+Para limitar uma conta a alguns projetos, abra o menu da conta em **Ajustes → Inteligência** e escolha **Usar em**; veja [Escolher o que cada conta faz](/pt-br/subscriptions-and-quota/#choose-which-account-does-what).
 
 ## Remover um projeto {#remove-a-project}
 

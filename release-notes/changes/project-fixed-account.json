@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "project-fixed-account",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Fix one account to a project",
+      "body": "A project's page in Settings has an Account setting: keep Any account its Use on allows, or choose Only one account. With one chosen, the project's work runs on that account and no other, of any subscription. If that account is paused, signed out, out of allowance or removed, the work waits and says which account it waits for instead of moving to another. A repository you add to the project uses the same account, and a new project in a folder inside it asks which account it uses, with the project's account selected, before it is saved.",
+      "noPicture": "The change is one new row on the project page, which shows only with two or more accounts signed in; a crew build has none to photograph it with.",
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

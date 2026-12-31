@@ -1,4 +1,4 @@
-import { usedOn } from "@shared/accountUseOn";
+import { leftOutOf, type ProjectSeat, servesProjectWork } from "@shared/accountUseOn";
 import { isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { CREW_NEAR_FLOOR_PERCENT, compareRunOutRoom } from "@shared/quotaSignals";
@@ -24,7 +24,8 @@ import type { CrewPick } from "./preferredSwitches";
  * turn is never re-bound.
  *
  * Every pick reads the task's project first: an account whose Use on leaves
- * it out is never a candidate (`usedOn`), whatever else would rank it.
+ * it out, or that the project does not fix when it fixed one, is never a
+ * candidate (`servesProjectWork`), whatever else would rank it.
  */
 
 /**
@@ -99,6 +100,15 @@ export type AccountSelectorOptions = {
    * projects serves.
    */
   projectOf?: (taskId: string) => string | null;
+  /**
+   * The account a project fixed, by its key as this selector's accounts are
+   * named in the record (`recordAs`; this Mac's own by its id); undefined
+   * for a project that fixed none, which any account its Use on allows
+   * serves (`ProjectSeat`). Absent, no project fixes one.
+   */
+  projectAccount?: (project: string) => string | undefined;
+  /** The name of an account by its key, for the reason a fixed account leaves another out; absent, the pool's own labels. */
+  accountName?: (key: string) => string | undefined;
   /**
    * How the decision row names the computer and its accounts, for a
    * computer that runs work: its id, and each account by its key at the
@@ -422,9 +432,31 @@ export class AccountSelector {
     return !on(all) || on(all.filter((account) => this.allows(account.id, project)));
   }
 
-  /** Whether the account's Use on allows `project` (`usedOn`). */
+  /**
+   * Whether the account may run `project`'s work: its Use on allows the
+   * project and the project fixed no other account (`servesProjectWork`).
+   */
   allows(accountId: string, project: string | null): boolean {
-    return usedOn(this.options.pool.limitedToSync?.(accountId), project);
+    return servesProjectWork(this.seatAccount(accountId), this.seatOf(project));
+  }
+
+  /** The project as the shared rule reads it: its id and the account it fixed, if any. */
+  seatOf(project: string | null): ProjectSeat {
+    const account = project === null ? undefined : this.options.projectAccount?.(project);
+    return { id: project, ...(account !== undefined ? { account } : {}) };
+  }
+
+  /** The account as the shared rule reads it: its key and Use on. */
+  private seatAccount(accountId: string): { key: string; useOn: readonly string[] | undefined } {
+    return {
+      key: this.options.recordAs?.key(accountId) ?? accountId,
+      useOn: this.options.pool.limitedToSync?.(accountId),
+    };
+  }
+
+  private fixedOf(project: string | null): { projectAccount?: string } {
+    const { account } = this.seatOf(project);
+    return account !== undefined ? { projectAccount: account } : {};
   }
 
   /** The project a task is in, or null for work tied to no project. */
@@ -463,6 +495,7 @@ export class AccountSelector {
         ...(flagship ? { protect: { accountId: flagship } } : {}),
         ...(crew ? { bands: true } : {}),
         project,
+        ...this.fixedOf(project),
       }),
       pool: candidates,
       project,
@@ -499,6 +532,7 @@ export class AccountSelector {
       candidates,
       ...(flagship ? { protect: { accountId: flagship } } : {}),
       project,
+      ...this.fixedOf(project),
       // Only for the switch card's offer to the captain, never for binding.
       accountMode: "spread",
     }).accountId;
@@ -668,15 +702,32 @@ export class AccountSelector {
     return this.options.pool.list().find((account) => account.id === accountId)?.providerId;
   }
 
-  /** The accounts of the provider whose Use on leaves out `project`, for the record. */
+  /** The accounts of the provider the project's Use on or fixed account leaves out, for the record. */
   private leftOutReasons(piProviderId: string, project: string | null): string[] {
-    return this.options.pool
-      .list(piProviderId)
-      .filter((account) => account.enabled && !this.allows(account.id, project))
-      .map(
-        // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
-        (account) => `skipped ${account.label}: its Use on leaves out this project`,
-      );
+    const seat = this.seatOf(project);
+    return this.options.pool.list(piProviderId).flatMap((account) => {
+      const why = account.enabled ? leftOutOf(this.seatAccount(account.id), seat) : undefined;
+      if (why === undefined) return [];
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      return [`skipped ${account.label}: ${this.leftOutWords(why, seat)}`];
+    });
+  }
+
+  private leftOutWords(why: "fixed" | "use-on", seat: ProjectSeat): string {
+    // i18n-exempt: the same record's reason.
+    return why === "use-on"
+      ? "its Use on leaves out this project"
+      : `this project uses only ${this.fixedName(seat)}`;
+  }
+
+  /** The name of the account a project fixed, from this pool or the home's words for it. */
+  private fixedName(seat: ProjectSeat): string {
+    const key = seat.account;
+    if (key === undefined) return "";
+    const own = this.options.pool
+      .list()
+      .find((account) => (this.options.recordAs?.key(account.id) ?? account.id) === key);
+    return own?.label ?? this.options.accountName?.(key) ?? key;
   }
 
   /**
@@ -771,6 +822,7 @@ export class AccountSelector {
         (heldModel === "spent" && this.holdsModel(account.id, model));
       return {
         ...(useOn ? { useOn } : {}),
+        key: this.options.recordAs?.key(account.id) ?? account.id,
         accountId: account.id,
         label: account.label,
         enabled: account.enabled,

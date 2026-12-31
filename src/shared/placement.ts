@@ -397,6 +397,22 @@ export function placementUseOnWait(project: string): PlacementWait {
   return waitSaid("model", saidPart("placeUseOnWait", { project }));
 }
 /**
+ * A task whose project fixed one account (`project-account.md`) that cannot
+ * run its work now, whether paused, signed out or with no allowance left:
+ * it waits for that account and never moves to another.
+ */
+export function placementPinnedWait(project: string, account: string): PlacementWait {
+  return waitSaid("model", saidPart("placePinnedWait", { project, account }));
+}
+/** The same wait when the project's account was removed. */
+export function placementPinnedGoneWait(project: string): PlacementWait {
+  return waitSaid("model", saidPart("placePinnedGone", { project }));
+}
+/** The same wait when the account's Use on no longer includes the project. */
+export function placementPinnedLeftOutWait(project: string, account: string): PlacementWait {
+  return waitSaid("model", saidPart("placePinnedLeftOut", { project, account }));
+}
+/**
  * A task whose person set the levels themselves while no model in them is
  * available where it could run (docs/routing.md, "The fallback"): it waits
  * for one, and no model Not in use takes it.

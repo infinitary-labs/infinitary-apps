@@ -159,7 +159,14 @@ When the replacement chosen left its level while its account was picked, the tas
 The new routing row, the record's model and account, and one timeline and feed line naming the model that left and the one the task uses now commit in one transaction only once the conversation opened on the new model (`RoutedAgain.commit`), on this Mac and on a computer that runs work alike, the line saved as a fact any language words.
 The commit reads routing again first, with what the accounts where it opened serve now - a computer that runs work is asked again for its sign-ins, and one that does not answer confirms nothing - and with the levels, pins and standing-in defaults as they are then: when the levels took the old model back meanwhile, or the replacement left them, the open is discarded and the task routes again, keeping the old model or taking the one routing picks now.
 A conversation that opened on another model, or bound to an account that does not serve the model now - on a computer that runs work, the account that computer says it bound, which must list it there with its own allowance there not spent, never one this Mac guessed, and never none - takes no words: it is let go, that model on that account is passed over (the whole model only when no account was asked for it), and the task routes among the rest, another account there that serves the model first, waiting only when none is left.
-When none is left because Use on alone keeps the models there from the task's project (`RouteResult.useOnOnly`; docs/subscriptions-tab.md, "Use on"), that wait says once the Use on wait naming the project and where to allow an account (`limitWaitFor`), on this Mac and on a computer that runs work alike; otherwise it says the model wait.
+When none is left because Use on alone keeps the models there from the task's project (`RouteResult.useOnOnly`;
+docs/subscriptions-tab.md,
+"Use on"),
+that wait says once the Use on wait naming the project and where to allow an account (`limitWaitFor`),
+on this Mac and on a computer that runs work alike;
+a project that fixed one account says instead that it waits for that account and never moves to another (`docs/subscriptions-tab.md`,
+"A project's Account");
+otherwise it says the model wait.
 There, each model is ranked on the account that would serve it now, and the open binds that same account.
 That is its pin, unless the pin is nearly spent and another crew account there has more.
 Otherwise it is another account that lists the model.

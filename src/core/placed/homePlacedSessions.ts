@@ -52,7 +52,7 @@ export function startHomePlacedSessions({
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
   sessionFactories: SessionFactories;
-  repos: Pick<RepoRegistry, "get" | "list">;
+  repos: Pick<RepoRegistry, "get" | "list" | "projectAccount">;
   workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
   folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
   quotaCatalogModels: NonNullable<PlacedSessionsOptions["catalogModels"]>;
@@ -96,6 +96,7 @@ export function startHomePlacedSessions({
     knowsComputers: () => devices.knowsComputers(),
     devicePlace: (deviceId) => devices.placeOf(deviceId),
     projectName: (repoId) => repos.get(repoId)?.name,
+    projectFixedAccount: (projectId) => repos.projectAccount(projectId),
     // A placed task's branch and kept work come into its project's own
     // repository here, or this Mac's local workspace for a task with none.
     homeRepo: async (repoId) =>

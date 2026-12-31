@@ -81,7 +81,7 @@ import {
   saysNotActive,
 } from "./oneActiveGroup";
 import { communityPage } from "./phoneCommunityPage";
-import { projectAccountNames } from "./projectAccountsWords";
+import { projectAccountNames, projectAccountNote } from "./projectAccountsWords";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import { projectEntries } from "./projectGroups";
 import {
@@ -1029,9 +1029,13 @@ export function projectsPage(input: {
           ]),
         });
   const projectOf = new Map<string, string>();
+  const fixedOf = new Map<string, string>();
   for (const entry of entries)
     for (const repo of entry.kind === "one" ? [entry.repo] : entry.repos)
-      if (entry.project) projectOf.set(repo.id, entry.project.id);
+      if (entry.project) {
+        projectOf.set(repo.id, entry.project.id);
+        if (entry.project.account) fixedOf.set(repo.id, entry.project.account);
+      }
   const ordered = entries.flatMap((entry) => (entry.kind === "one" ? [entry.repo] : entry.repos));
   const projects = ordered.map((repo): PhoneProject => {
     const group = groupOf.get(repo.id);
@@ -1043,8 +1047,19 @@ export function projectsPage(input: {
     // A rigor the repository's own settings.json sets changes only in that file, as on the computer.
     // The project's Accounts row, read only, as the computer shows it once any account is limited.
     const projectId = projectOf.get(repo.id);
-    const accounts =
+    const fixed = fixedOf.get(repo.id);
+    const accountNote =
       personal || !projectId
+        ? undefined
+        : projectAccountNote(
+            input.accounts ?? [],
+            devices ?? [],
+            projectId,
+            fixed,
+            input.accounts !== undefined,
+          );
+    const accounts =
+      personal || !projectId || fixed !== undefined
         ? undefined
         : projectAccountNames(input.accounts ?? [], devices ?? [], projectId);
     const rigorFromFile =
@@ -1127,6 +1142,7 @@ export function projectsPage(input: {
       notes: personal
         ? []
         : [
+            ...(accountNote ? [accountNote] : []),
             ...(accounts
               ? [
                   {

@@ -190,6 +190,37 @@ it("names the task's project on the spec a computer opens, and keeps it when the
   expect(routed.binding).toEqual({ backend: "pi", provider: "zai", project: "proj-acme" });
 });
 
+// A project that fixed an account (`project-account.md`): the spec a computer opens names that
+// account as the computer reads it, empty when it lives elsewhere, and a routed spec keeps it.
+it("names the project's fixed account on the spec a computer opens and keeps it when routed again", () => {
+  const held = {
+    binding: { backend: "pi", runtime: {} },
+    model: STARTER,
+    thinking: { level: "medium" },
+    instructions: { base: "Fix the footer." },
+    tools: [{ name: "report" }],
+    shape: { turns: "rolling", record: {} },
+  } as unknown as HeldSpec;
+  const there = (projectAccount?: string) => ({
+    deviceId: "mac",
+    resume: undefined,
+    speed: false,
+    roster: { browsers: false },
+    takes: { listsChange: () => false } as unknown as OpenTakes,
+    project: "proj-acme",
+    ...(projectAccount !== undefined ? { projectAccount } : {}),
+  });
+  const pinned = askedSpec("pi", held, there("acct_b"));
+  expect(pinned.binding.projectAccount).toBe("acct_b");
+  expect(askedSpec("pi", held, there("")).binding.projectAccount).toBe("");
+  expect(askedSpec("pi", held, there()).binding.projectAccount).toBeUndefined();
+  const routed = routedSpec(pinned, {
+    model: { provider: "zai", id: "glm-5.3" },
+    thinking: { level: "medium" },
+  });
+  expect(routed.binding.projectAccount).toBe("acct_b");
+});
+
 // The captain's answer on the audit stream's review: a computer that runs
 // work gets each task's key with its open, so its own audit records and
 // errors carry it (docs/audit-stream.md).

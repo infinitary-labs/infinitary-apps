@@ -39,7 +39,7 @@ export function StageGreeting() {
       setBusy(true);
       void pickProjectFolder()
         .then((pick) => {
-          if (pick.kind === "cancelled") return;
+          if (pick.kind === "cancelled" || pick.kind === "asked") return;
           if (pick.kind === "refused") {
             setError(pick.text);
             return;

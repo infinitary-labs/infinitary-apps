@@ -73,6 +73,7 @@ import {
   pairedBrowserHandlers,
 } from "./dispatcher/pairedBrowserHandlers";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
+import { settleProjectAccounts } from "./dispatcher/projectAccount";
 import { saveFollowingFolder } from "./dispatcher/projectFolder";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
@@ -504,7 +505,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:setup": async (spec, accounts) => {
       try {
-        const result = await setupWithAccount(services, spec);
+        const result = await setupWithAccount(services, spec, accounts);
         if (result.repo.kind === "personal")
           throw new Error("Your personal workspace is already managed and cannot be added here.");
         if (result.firstCommitNotSigned)
@@ -525,23 +526,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           result.created && !spec.project
             ? services.repos.projectOf(result.repo.id)?.id
             : undefined;
-        const accountAccessFailed = [];
-        if (projectId && accounts)
-          for (const account of accounts) {
-            try {
-              await services.computerPort.at(account.deviceId ?? null).signIns.set({
-                kind: "allow-new-project",
-                accountId: account.accountId,
-                projectId,
-              });
-            } catch {
-              accountAccessFailed.push(account);
-            }
-          }
         return {
           ...result,
           repo: services.repos.get(result.repo.id) ?? result.repo,
-          ...(accountAccessFailed.length ? { accountAccessFailed } : {}),
+          ...(await settleProjectAccounts(services, projectId, spec, accounts)),
         };
       } catch (caught) {
         // A refused task key is checked before any clone, so it is never a sign-in.

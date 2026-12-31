@@ -1,8 +1,9 @@
 import { forgeOf } from "@shared/forge";
 import { accountWaitTarget } from "@shared/forgeAccounts";
 import * as m from "@shared/i18n/messages.generated";
-import type { RepoPolicyPatch, RepoSetupSpec, RepoView } from "@shared/repos";
+import type { ProjectAccountRef, RepoPolicyPatch, RepoSetupSpec, RepoView } from "@shared/repos";
 import type { CoreServices } from "../coreServices";
+import { requireProjectAccount } from "../dispatcher/projectAccount";
 import { blockedProjectError, SignInRequiredError, signInRefusal } from "./signInRefusal";
 
 type AccountServices = Pick<CoreServices, "forgeAccountToAdd" | "forges">;
@@ -78,9 +79,14 @@ export async function adoptingAccount(
  * once added.
  */
 export async function setupWithAccount(
-  services: Pick<CoreServices, "forgeAccountToAdd" | "forges" | "repos">,
+  services: Pick<
+    CoreServices,
+    "forgeAccountToAdd" | "forges" | "repos" | "tasks" | "vault" | "deviceSignIns"
+  >,
   spec: RepoSetupSpec,
+  allowing: readonly ProjectAccountRef[] = [],
 ) {
+  await requireProjectAccount(services, spec, allowing);
   const adopting = await adoptingAccount(services, spec);
   const result = await services.repos.setup(await withForgeAccount(services, spec));
   if (adopting && result.created && !result.repo.forgeAccount)

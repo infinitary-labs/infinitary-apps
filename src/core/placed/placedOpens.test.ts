@@ -4,6 +4,7 @@ import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { DeviceOutOfReachError } from "../connection/connection";
+import { ComputerBehindError } from "../connection/contractChanges";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { seatSessionSpec } from "../orchestrator/seat";
 import { appPathsFor } from "../paths";
@@ -143,5 +144,62 @@ describe("crew speed on a computer from before Grok's", () => {
       },
     ]);
     expect(await openAt(MODEL)).toEqual([]);
+  });
+});
+
+// docs/subscriptions-tab.md, "A project's Account": work of a project that
+// fixed an account never opens unrestricted on a computer that cannot keep
+// the restriction; the open is refused as behind, so the home waits there.
+describe("work of a project that fixed an account on a computer from before that setting", () => {
+  async function openFor(project: { fixed?: string; listed: boolean }) {
+    const paths = appPathsFor("/nowhere/infinitary-placed-opens");
+    const spec = crewmateSessionSpec(
+      paths,
+      { taskId: "t-fixed", machineId: THERE, cwd: "/there/t-fixed", model: MODEL },
+      fakeBinding(),
+    );
+    const listsChange = (_device: string, change: string) =>
+      change === SERVES_APP_COMMANDS || (project.listed && change === "project-account");
+    const opens = new PlacedOpens(
+      {
+        tasks: { get: () => ({ projectId: "infinitary" }) },
+        devices: {
+          inReach: () => true,
+          takesCurrentWork: () => true,
+          version: () => ({ contract: "5.9" }),
+        },
+        profiles: { pi: PI_CONTROL_PROFILE },
+        now: () => Date.now(),
+        projectFixedAccount: () => project.fixed,
+      } as unknown as ConstructorParameters<typeof PlacedOpens>[0],
+      {
+        device: () => ({ roster: {} }),
+        nameOf: () => "Work computer",
+        listsChange,
+        takes: { listsChange },
+        load: () => {
+          throw new Error("reached the computer");
+        },
+      } as unknown as ConstructorParameters<typeof PlacedOpens>[1],
+    );
+    return opens.open(THERE, "pi", PI_CONTROL_PROFILE, spec).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+  }
+
+  it("refuses the open as behind, asking that computer nothing", async () => {
+    const error = await openFor({ fixed: "acct_b", listed: false });
+    expect(error).toBeInstanceOf(ComputerBehindError);
+    expect((error as Error).message).toBe(
+      "Work computer must be updated before it can run work of a project that fixed an account.",
+    );
+  });
+
+  it("opens on a computer that lists the setting, and for a project that fixed nothing anywhere", async () => {
+    expect(await openFor({ fixed: "acct_b", listed: true })).toEqual(
+      new Error("reached the computer"),
+    );
+    expect(await openFor({ listed: false })).toEqual(new Error("reached the computer"));
   });
 });

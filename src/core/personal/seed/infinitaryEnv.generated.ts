@@ -1695,6 +1695,7 @@ declare module "@infinitary/contracts" {
     | "project-batch-answer"
     | "project-batch-control"
     | "project-move"
+    | "project-account"
     | "project-name"
     | "project-runs-on"
     | "project-settings"

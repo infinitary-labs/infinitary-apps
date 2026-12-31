@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useDeviceSignIns } from "./useDeviceSignIns";
 
 export function useProjectAccountRows() {
-  const [own, setOwn] = useState<AccountView[]>([]);
+  const [own, setOwn] = useState<AccountView[]>();
   const computers = useDeviceSignIns();
   useEffect(() => {
     let live = true;
@@ -21,5 +21,5 @@ export function useProjectAccountRows() {
       off();
     };
   }, []);
-  return { own, computers };
+  return { own: own ?? [], ownLoaded: own !== undefined, computers };
 }

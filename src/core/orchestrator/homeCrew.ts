@@ -504,8 +504,10 @@ export function startHomeCrew({
           .filter((account) => account.enabled)
           .map((account) => vault.cutOff(account.id)?.gateway)
           .find((refusal) => refusal !== undefined),
-      allowsTask: (accountId, taskId) =>
-        limits.allows(accountId, selectors.at(null).projectOf(taskId)),
+      allowsTask: (accountId, taskId) => {
+        const home = selectors.at(null);
+        return limits.allows(accountId, home.seatOf(home.projectOf(taskId)));
+      },
       activateOneActive: (toAccountKey, fromAccountKey) =>
         activateOneActiveAndMoveTasks({
           toAccountKey,

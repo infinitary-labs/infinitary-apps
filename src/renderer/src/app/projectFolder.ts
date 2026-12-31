@@ -14,6 +14,8 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
  */
 export type FolderPick =
   | { kind: "cancelled" }
+  /** The folder is inside a project that fixed an account: its setup card went up to ask which account the new project uses. */
+  | { kind: "asked" }
   | { kind: "added"; result: RepoSetupResult }
   | { kind: "refused"; text: string };
 
@@ -29,7 +31,15 @@ export async function pickProjectFolder(): Promise<FolderPick> {
   }
   if (!path) return { kind: "cancelled" };
   try {
-    return { kind: "added", result: await window.infinitary.repos.setup({ kind: "adopt", path }) };
+    const spec = { kind: "adopt" as const, path };
+    // Nothing is saved before the person chose the account: the setup card asks, and its Add project saves.
+    // A lookup that fails asks nothing here, since the core refuses any folder that needs the choice.
+    const asks = await window.infinitary.projects.accountOffer(spec).catch(() => null);
+    if (asks) {
+      await window.infinitary.repos.offerFolder(path);
+      return { kind: "asked" };
+    }
+    return { kind: "added", result: await window.infinitary.repos.setup(spec) };
   } catch (caught) {
     return { kind: "refused", text: caught instanceof Error ? caught.message : String(caught) };
   }

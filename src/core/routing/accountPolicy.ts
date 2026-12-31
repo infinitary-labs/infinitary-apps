@@ -1,4 +1,4 @@
-import { usedOn } from "@shared/accountUseOn";
+import { leftOutOf } from "@shared/accountUseOn";
 import { type AccountMode, accountModeForProvider } from "@shared/providers";
 import {
   allowanceSpent,
@@ -84,6 +84,8 @@ export type AccountCandidate = {
   charge?: ChargeFact;
   /** Use on (`src/shared/accountUseOn.ts`): the projects it may serve; absent is All projects. */
   useOn?: readonly string[];
+  /** Its key as a project fixes an account (`ProjectSeat.account`): this Mac's by its id, a computer's by `accountKey`. */
+  key?: string;
 };
 
 export type AccountSelectionInput = {
@@ -103,6 +105,8 @@ export type AccountSelectionInput = {
    * which only an account on All projects serves (`usedOn`).
    */
   project?: string | null;
+  /** The account the project fixed (`ProjectSeat.account`); absent, any account its Use on allows. */
+  projectAccount?: string;
   /**
    * Override the provider's catalog account mode. Absent, read from
    * `accountModeForProvider(providerId)`. Only the switch card's
@@ -123,12 +127,28 @@ export type AccountSelectionDecision = {
   passedOverPin?: string;
 };
 
-/** An account whose Use on leaves out the work's project, which nothing may pick. */
+/**
+ * Why nothing may pick the account for the work's project, or undefined
+ * when it may: the project fixed another account, or its own Use on leaves
+ * the project out (`leftOutOf`). A candidate with no key reads as one no
+ * project fixed.
+ */
 export function leftOut(
-  candidate: Pick<AccountCandidate, "useOn">,
-  project?: string | null,
-): boolean {
-  return !usedOn(candidate.useOn, project ?? null);
+  candidate: Pick<AccountCandidate, "useOn" | "key" | "accountId">,
+  input: Pick<AccountSelectionInput, "project" | "projectAccount">,
+): "fixed" | "use-on" | undefined {
+  return leftOutOf(
+    { key: candidate.key ?? candidate.accountId, useOn: candidate.useOn },
+    { id: input.project ?? null, account: input.projectAccount },
+  );
+}
+
+/** The record's reason for an account left out of the work's project. */
+function leftOutReason(label: string, why: "fixed" | "use-on"): string {
+  // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+  return why === "fixed"
+    ? `skipped ${label}: this project uses another account`
+    : `skipped ${label}: its Use on leaves out this project`;
 }
 
 /** Headroom within this many points counts as a tie for tiebreak purposes. */
@@ -178,7 +198,7 @@ function statusOf(
   if (candidate.connected === false) return "skipped: needs sign in";
   if (candidate.withheld) return `skipped: withheld (${candidate.withheld})`;
   // i18n-exempt: a record word the decision is searched by, never shown as is.
-  if (leftOut(candidate, input.project)) return "skipped: not used on this project";
+  if (leftOut(candidate, input)) return "skipped: not used on this project";
   if (isExhausted(candidate)) return "skipped: exhausted";
   if (candidate.accountId === input.protect?.accountId)
     return "skipped: reserved for the first mate";
@@ -218,9 +238,9 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
       reasons.push(`skipped ${active.label}: withheld (${active.withheld})`);
       return { reasons };
     }
-    if (leftOut(active, input.project)) {
-      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
-      reasons.push(`skipped ${active.label}: its Use on leaves out this project`);
+    const activeOut = leftOut(active, input);
+    if (activeOut) {
+      reasons.push(leftOutReason(active.label, activeOut));
       return { reasons };
     }
     if (isExhausted(active)) {
@@ -246,9 +266,9 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
       reasons.push(`skipped ${candidate.label}: withheld (${candidate.withheld})`);
       continue;
     }
-    if (leftOut(candidate, input.project)) {
-      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
-      reasons.push(`skipped ${candidate.label}: its Use on leaves out this project`);
+    const out = leftOut(candidate, input);
+    if (out) {
+      reasons.push(leftOutReason(candidate.label, out));
       continue;
     }
     eligible.push(candidate);

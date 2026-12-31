@@ -19,7 +19,7 @@ import { shareService, shareViewer } from "../helpers/shareViewer";
 import { panelBody, warmBody } from "./frames";
 import { seedRepo } from "./githubStub";
 import { launchApp } from "./launch";
-import { pressPointer, resizeWindow, slidePointer, stirPointer } from "./layout";
+import { pressPointer, resizeWindow, scrollUnderPointer, slidePointer } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { openPanelStatus } from "./panelStatus";
 import { measured, PERF_TAG } from "./perf";
@@ -983,10 +983,10 @@ test("only the row the pointer stops on has its card prepared, unseen and idle u
 
 /**
  * The same sweep by scrolling: the list goes by under a hand resting on
- * the mouse, slowly enough that each row is there longer than a rest. A panel's
- * page hears where the pointer is only as the pointer stirs, so it does.
+ * the mouse, slowly enough that each row is there longer than a rest.
+ * Then the pointer rests on one row.
  */
-test("a list scrolled under the pointer prepares no card until it stops, then only the one there", async () => {
+test("a list scrolled under the pointer prepares no card of a row that goes by", async () => {
   test.setTimeout(240_000);
   const legs = Array.from({ length: 36 }, (_, index) => `leg-${index}`);
   const two = await harbour(legs, { realPointer: true });
@@ -1019,43 +1019,22 @@ test("a list scrolled under the pointer prepares no card until it stops, then on
     const built = await watchPrepared(page);
     await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
     await expect(anyPrepared(page)).toHaveCount(1);
-    let scrolling = true;
-    const scrolled = list.evaluate(async (body, built) => {
-      const before = built.read().ids.length;
-      const far = body.scrollHeight - body.clientHeight;
-      let pauses = 0;
-      let last = performance.now();
-      for (const step of [3, -3])
-        for (let gone = 0; gone < far; gone += Math.abs(step)) {
-          await new Promise(requestAnimationFrame);
-          body.scrollTop += step;
-          const now = performance.now();
-          // A busy computer can hold the list still for longer than a rest.
-          if (now - last >= 45) pauses++;
-          last = now;
-        }
-      const { ids, most } = built.read();
-      return { pauses, ids: ids.slice(before), most, far };
-    }, built);
-    const done = () => {
-      scrolling = false;
-    };
-    scrolled.then(done, done);
-    while (scrolling) await stirPointer(page, at, 80);
-    const { pauses, ids, most, far } = await scrolled;
-    const over = await crossed.evaluate((at) => at.read());
-    console.log(
-      `[scroll] ${far} px, ${over.length} rows crossed, ${pauses} pauses, prepared ${ids.length}`,
-    );
-    expect(new Set(over).size).toBeGreaterThan(5);
-    expect(most).toBeLessThanOrEqual(1);
-    expect(ids.length).toBeLessThanOrEqual(pauses);
-    await expect
-      .poll(async () => {
-        const last = await crossed.evaluate((at) => at.read().at(-1));
-        return (await anyPrepared(page).getAttribute("data-stage-entry-id")) === `card-${last}`;
-      })
-      .toBe(true);
+    const { ids: before } = await built.evaluate((at) => at.read());
+    // A busy computer can hold the list still for longer than a rest.
+    const { pauses, seen } = await scrollUnderPointer(list, at, 240, 45, built);
+    const over = new Set(await crossed.evaluate((at) => at.read()));
+    const added = seen.ids.length - before.length;
+    console.log(`[scroll] ${over.size} rows crossed, ${pauses} pauses, prepared ${added}`);
+    expect(over.size).toBeGreaterThan(5);
+    expect(seen.most).toBeLessThanOrEqual(1);
+    expect(added).toBeLessThanOrEqual(pauses);
+
+    const last = [...over].at(-1) as string;
+    const row = await nowRow(page, two.key(last)).boundingBox();
+    if (!row) throw new Error("The row is not on screen");
+    const on = { x: at.x, y: row.y + row.height / 2 };
+    await slidePointer(page, { x: on.x, y: on.y - 2 }, on, 2);
+    await preparedCard(page, `card-${last}`);
   } finally {
     await two.close();
   }

@@ -1,4 +1,10 @@
-import { type ElectronApplication, expect, type Locator, type Page } from "@playwright/test";
+import {
+  type ElectronApplication,
+  expect,
+  type JSHandle,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { nextFrame } from "./crew";
 import { readInMain } from "./mainProcess";
 
@@ -274,9 +280,7 @@ export async function resizeWindow(
 /** A point in the window, px. */
 export type Point = { x: number; y: number };
 
-type PointerAction =
-  | ({ name: "pointerMove" | "pointerDown" | "pointerUp"; button?: 0 } & Point)
-  | { name: "pause"; duration: number };
+type PointerAction = { name: "pointerMove" | "pointerDown" | "pointerUp"; button?: 0 } & Point;
 
 /**
  * Plays `actions` with Chromium's own synthetic mouse
@@ -326,16 +330,45 @@ export async function slidePointer(
   );
 }
 
-/** A hand resting on the mouse at `at`: the pointer stirs by a pixel, still for `everyMs` between. */
-export async function stirPointer(page: Page, at: Point, everyMs: number): Promise<void> {
-  const [x, y] = [Math.round(at.x), Math.round(at.y)];
-  await playPointer(
-    page,
-    [x + 1, x].flatMap((to) => [
-      { name: "pointerMove" as const, x: to, y },
-      { name: "pause" as const, duration: everyMs },
-    ]),
-  );
+/**
+ * Scrolls `list` by `px`, a pixel a frame, under a hand resting on the mouse
+ * at `at`: the pointer stirs by a pixel every tenth of a second, as a page in
+ * the list hears where the pointer is only then. A faster scroll loses some of
+ * those moves on their way to the page. Answers what `seen` reads as the
+ * scroll ends, and how often a busy computer held the list still for `pause` ms.
+ */
+export async function scrollUnderPointer<T>(
+  list: Locator,
+  at: Point,
+  px: number,
+  pause: number,
+  seen: JSHandle<{ read: () => T }>,
+): Promise<{ pauses: number; seen: T }> {
+  return list.evaluate(
+    async (body, { x, y, px, pause, seen }) => {
+      const bench = (
+        window as unknown as {
+          chrome: { gpuBenchmarking: { pointerActionSequence: (actions: unknown) => boolean } };
+        }
+      ).chrome.gpuBenchmarking;
+      let pauses = 0;
+      let last = performance.now();
+      let stirred = last;
+      for (let gone = 0; gone < px; gone++) {
+        await new Promise(requestAnimationFrame);
+        body.scrollTop += 1;
+        const now = performance.now();
+        if (now - last >= pause) pauses++;
+        last = now;
+        if (now - stirred < 100) continue;
+        stirred = now;
+        const move = { name: "pointerMove", x: x + (gone % 2), y };
+        bench.pointerActionSequence([{ source: "mouse", actions: [move] }]);
+      }
+      return { pauses, seen: seen.read() };
+    },
+    { x: Math.round(at.x), y: Math.round(at.y), px, pause, seen },
+  ) as Promise<{ pauses: number; seen: T }>;
 }
 
 /**

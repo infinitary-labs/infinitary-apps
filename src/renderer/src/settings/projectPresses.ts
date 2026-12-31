@@ -53,6 +53,7 @@ function patched(repo: RepoView, patch: RepoPolicyPatch, at: number): RepoView {
     delivery: patch.delivery ?? repo.delivery,
     autonomy: patch.autonomy ?? repo.autonomy,
     decisionCards: patch.decisionCards ?? repo.decisionCards,
+    leaveMerges: patch.leaveMerges ?? repo.leaveMerges,
     mergeNotes: patch.mergeNotes ?? repo.mergeNotes,
   };
   if (patch.scope !== undefined) next.scope = patch.scope;

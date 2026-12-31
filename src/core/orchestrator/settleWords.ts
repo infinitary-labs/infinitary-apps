@@ -409,6 +409,35 @@ export function contributionStatusLine(record: TaskRecord): string {
   return `${MERGE_LINE_OPEN}<strong>${words}</strong>${link}${credit}</p>`;
 }
 
+/**
+ * A finished change on a project that leaves merges to the person: its
+ * status waits at Ready for review with the change link, says when the
+ * person merged it where the project lives, or when they closed its pull
+ * request without merging. A local merge or branch with no pull request
+ * names the branch at its version instead.
+ */
+export function leaveMergesStatusLine(record: TaskRecord): string {
+  const merged = record.delivery?.ci === "merged" || record.closedReason === "merged";
+  const closed =
+    !merged && record.delivery?.prNumber !== undefined && record.delivery?.ci === "no-pr";
+  const words = saidMark(
+    said(merged ? "leaveMergesMerged" : closed ? "leaveMergesClosed" : "leaveMergesReady"),
+    "strong",
+  );
+  const url = record.delivery?.prUrl;
+  const number = record.delivery?.prNumber;
+  const branch = record.branch;
+  const head = record.delivery?.headSha;
+  // i18n-exempt: HTML in the card's status line; its words come from said()
+  const link =
+    url && /^https:\/\//.test(url) && number !== undefined
+      ? ` · <a class="inf-mono" href="${escapeCardText(url)}">${escapeCardText(changeName(record, number))}</a>`
+      : branch
+        ? ` · <span class="inf-mono">${escapeCardText(head ? `${branch} @ ${head.slice(0, 7)}` : branch)}</span>`
+        : "";
+  return `${MERGE_LINE_OPEN}${words}${link}</p>`;
+}
+
 export function withMergeLine(body: string, line: string): string {
   return hasMergeLine(body) ? body.replace(MERGE_LINE, () => line) : `${line}${body}`;
 }

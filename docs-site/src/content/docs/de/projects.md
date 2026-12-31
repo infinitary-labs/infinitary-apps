@@ -327,6 +327,11 @@ Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit
 Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein Kommentar mit einer Zeile, die sagt, dass ein Infinitary-Crewmitglied ihn geschrieben hat.
 Ändere die Zeile und drücke **Speichern**, oder schalte den Schalter aus, um sie wegzulassen.
 
+**Zusammenführen mir überlassen** stoppt Merge-Karten und Zusammenführungen für das Projekt.
+Solange es aktiv ist, bietet Infinitary keine Merge-Karte an, nimmt jede bereits angebotene Merge-Karte zurück und beendet jede Zusammenführung, die es selbst ausführen würde.
+Fertige Arbeit bleibt bei **Bereit zum Review** in einer Notiz mit ihrem Änderungslink stehen, und du führst die Änderung dort zusammen, wo das Projekt liegt, oder lokal.
+Diese Einstellung kann nicht mit **Gebündelten Pull Requests** aktiv sein, weil ein Stapel sich in Infinitary selbst zusammenführt.
+
 ## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
 
 Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen** und seinen **Arbeitsbranch** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen, damit alle, die daran arbeiten, sie teilen.

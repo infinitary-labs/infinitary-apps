@@ -8,7 +8,7 @@ import { englishOf, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { hostedPresentation } from "@shared/presentationDestination";
-import { opensPullRequest } from "@shared/repos";
+import { leavesMerges, opensPullRequest } from "@shared/repos";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { ForgePull } from "../forge";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
@@ -35,6 +35,7 @@ import {
 } from "./mergeAuthorization";
 import type { MergeIssuer } from "./mergeIssuerWords";
 import { type GateHold, type LastLookRefusal, reasonOf } from "./mergeOutcome";
+import { mergeTargetRepoId } from "./mergeTarget";
 import { openPullsOf } from "./openPulls";
 import { asksAbout, openReviewQuestions } from "./reviewCard";
 import { ownPullNumbers } from "./reviewCopy";
@@ -672,10 +673,11 @@ export class SettleService {
    * The local twin of `reconcileExternalMerge` (#1074): a local-only task
    * whose branch is already in the branch its merge lands in, merged there
    * by hand. Its open merge card that closes the task, offered at the head
-   * now in, declares that close, as a pull request's card does; with
-   * nothing else open on the task it closes as landed, as a press of that
-   * card would have. Otherwise nothing closes: the card's press still lands
-   * it, and a later pass reads it again. It reads the project's folder here,
+   * now in, declares that close, as a pull request's card does; on a project
+   * that leaves merges to the person its ready note's completion offer does.
+   * With nothing else open on the task it closes as landed, as a press of
+   * that card would have. Otherwise nothing closes: the card's press still
+   * lands it, and a later pass reads it again. It reads the project's folder here,
    * where a task on a computer that runs work has its branch once it came
    * home, so it holds for every computer.
    */
@@ -684,7 +686,13 @@ export class SettleService {
     // cards are held in memory, so one that closes nothing ends the look
     // before the task's record and delivery are read.
     const open = this.host.cards.openMergeAction(taskId, { review: undefined });
-    if (open?.after !== "close") return false;
+    const mergeCardId = open?.after === "close" ? open.cardId : undefined;
+    const cards = [...this.host.cards.values()].filter(
+      (card) => card.taskId === taskId && card.author === "crewmate",
+    );
+    const noteOpen =
+      !mergeCardId && cards.some((card) => isStoryNote(card) && card.actions.length === 0);
+    if (!mergeCardId && !noteOpen) return false;
     const record = this.host.tasks.get(taskId);
     if (
       !record?.repoDir ||
@@ -696,9 +704,29 @@ export class SettleService {
     )
       return false;
     const { repoDir, branch } = record;
-    const offered = record.delivery?.completionOffers?.find(
-      (offer) => offer.cardId === open.cardId,
-    );
+    const targetRepoId = mergeTargetRepoId(record);
+    const leaving = leavesMerges(targetRepoId ? this.host.repos.get(targetRepoId) : undefined);
+    const noteCardId =
+      !mergeCardId && leaving
+        ? cards.find(
+            (card) =>
+              isStoryNote(card) &&
+              record.delivery?.completionOffers?.some(
+                (offer) =>
+                  offer.cardId === card.id &&
+                  offer.presentationRevision !== undefined &&
+                  offer.continues !== true,
+              ),
+          )?.id
+        : undefined;
+    const closingCardId = mergeCardId ?? noteCardId;
+    if (!closingCardId) return false;
+    const closingCard = this.host.cards.get(closingCardId);
+    const offered = closingCard?.offerId
+      ? record.delivery?.completionOffers?.find(
+          (offer) => offer.cardId === closingCardId && offer.offerId === closingCard.offerId,
+        )
+      : undefined;
     const head = await this.host.workspace
       .landedHead({ taskId, branch, repoDir })
       .catch(() => undefined);
@@ -707,11 +735,20 @@ export class SettleService {
     try {
       await this.closing.readAhead(taskId);
       const current = this.host.tasks.get(taskId);
+      const stillOpen = mergeCardId
+        ? this.host.cards.openMergeAction(taskId, { review: undefined })?.cardId === mergeCardId
+        : [...this.host.cards.values()].some(
+            (card) =>
+              card.id === closingCardId &&
+              card.taskId === taskId &&
+              card.author === "crewmate" &&
+              isStoryNote(card),
+          );
       if (
         !current ||
         TaskService.isClosed(current) ||
         current.branch !== branch ||
-        this.host.cards.openMergeAction(taskId, { review: undefined })?.cardId !== open.cardId ||
+        !stillOpen ||
         this.closeWaits(current, "land")
       )
         return false;
@@ -763,16 +800,17 @@ export class SettleService {
   /**
    * What declared that this pull request's merge closes the task, at the
    * version that merged (INF-2744): the task's open merge card for it, whose
-   * own declaration is the one writer of that fact, or the captain's kept
-   * approval, which a merge card the app approved on its own reads through.
-   * Undefined when nothing declared it.
+   * own declaration is the one writer of that fact, a contribution or Leave
+   * merges to me note's completion offer, or the captain's kept approval,
+   * which a merge card the app approved on its own reads through. Undefined
+   * when nothing declared it.
    */
   private closeDeclaredBy(record: TaskRecord, pull: ForgePull): "card" | MergeIssuer | undefined {
+    const repo = record.repoId ? this.host.repos.get(record.repoId) : undefined;
+    const targetRepoId = mergeTargetRepoId(record);
+    const targetRepo = targetRepoId ? this.host.repos.get(targetRepoId) : undefined;
     if (
-      taskContributesUpstream(
-        record,
-        record.repoId ? this.host.repos.get(record.repoId) : undefined,
-      ) &&
+      (taskContributesUpstream(record, repo) || leavesMerges(targetRepo)) &&
       record.delivery?.completionOffers?.some(
         (offer) =>
           offer.prNumber === pull.number &&

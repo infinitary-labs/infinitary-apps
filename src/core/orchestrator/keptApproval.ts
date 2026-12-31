@@ -4,7 +4,7 @@ import { failedBatch } from "@shared/checkSnapshot";
 import { hasChangeRequests } from "@shared/forge";
 import { englishOf, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
-import { deliveryForRecord, opensPullRequest, ownsBatches } from "@shared/repos";
+import { deliveryForRecord, leavesMerges, opensPullRequest, ownsBatches } from "@shared/repos";
 import { forgeLocationOf } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import { answerAsks } from "../storage/decisionStore";
@@ -36,6 +36,7 @@ import {
   taskPull,
 } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
+import { mergeTargetRepoId } from "./mergeTarget";
 import { retryAfter } from "./mergeWaits";
 import { publicationRepo } from "./publicationRepo";
 import { carryReplaced } from "./replacedApprovals";
@@ -608,6 +609,13 @@ export class KeptApproval {
       : undefined;
     // The review's own project: another managed one when the task opened it there (INF-2510).
     const reviewRepo = review?.repoId ? this.host.repos.get(review.repoId) : repo;
+    // The project the merge happens in: a named review's project, else the
+    // selected target's, else the task's own.
+    const mergeRepoId = mergeTargetRepoId(record, reviewId);
+    const mergeRepo = mergeRepoId ? this.host.repos.get(mergeRepoId) : undefined;
+    // A project that leaves every merge to the person cannot be approved by
+    // a card click either: the setting was turned on after the offer stood.
+    if (leavesMerges(mergeRepo)) return undefined;
     const location = reviewRepo ? forgeLocationOf(publicationRepo(record, reviewRepo)) : undefined;
     // A request review is a typed, head-bound offer. Rule-skipping clicks remain one-shot.
     if (

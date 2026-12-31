@@ -316,6 +316,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The mint stamps `WorkShape.autonomy` as provenance the quiet way rigor is stamped, while every decision derives the effective value live; `SettleFacts.strip`, `crew_status` and the context crew lines carry it per task.
   Removal refuses while tasks are on the repo (naming them by key) and never deletes repo data.
   Setup and removal are shared with Settings; Settings → Projects can set delivery, autonomy, standing rigor and Require pull request checks (`docs/forge.md`, "A project with no checks") on each project's own page, on the same row `app_change project-settings` writes (`inf:repos:configure`) and still follows `repo_setup`/`repo_configured`/`repo_unregistered`.
+  Settings → Projects also offers Leave merges to me,
+  stored as `RepoView.leaveMerges`:
+  while it is on the project offers no merge card and merges nothing,
+  and its row is off with its reason beside Batched pull requests.
   The autonomy row reads "Ask before merging" (`AUTONOMY_SWITCH_NAME`); its right-anchored switch is on and says "Asks first" when autonomy is false, and off and says "Merges on its own" when autonomy is true (`AUTONOMY_WORDS` in `src/shared/vocabulary.ts`).
   Its click writes the inverse flag; the locked personal workspace reads "Merges on its own" without a switch.
   A project's line in the Settings list says "merges on its own" when the stored flag is on and nothing when it asks first, the default (`projectRowWords` in `src/renderer/src/settings/projectsWords.ts`), and the feed uses the same words in lowercase mid-sentence.

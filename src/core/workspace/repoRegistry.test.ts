@@ -16,7 +16,12 @@ import { join } from "node:path";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
 import { installSshHostName, sshAliasOf } from "@shared/forge";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
-import { BATCH_HOST_REFUSAL, BATCHES_OFF_REFUSAL, NO_CHECKS_REFUSAL } from "@shared/repos";
+import {
+  BATCH_HOST_REFUSAL,
+  BATCHES_OFF_REFUSAL,
+  LEAVE_MERGES_BATCH_REFUSAL,
+  NO_CHECKS_REFUSAL,
+} from "@shared/repos";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -533,6 +538,54 @@ describe("RepoRegistry's record that a project's merges need a review", () => {
     off.registry.configure("meter", { reviewGate: false });
     off.registry.recordReviewGate("meter", { at: 2_000, from: "rules" });
     expect(off.reload()?.reviewGate).toMatchObject({ state: "off", from: "person" });
+  });
+});
+
+// Issue 2666: a per-project switch that leaves every merge to the person.
+describe("RepoRegistry's Leave merges to me", () => {
+  const project = (delivery: "direct-pr" | "queue-pr" = "direct-pr") => {
+    const fleet = scratchDir("infinitary-fleet-");
+    const db = openInMemoryDatabase();
+    seedProject(db, {
+      id: "meter",
+      name: "meter",
+      path: join(fleet, "meter"),
+      origin: "https://github.com/o/meter.git",
+      delivery,
+    });
+    const registry = new RepoRegistry(db, fleet, { batchesOffered: () => true });
+    const reload = () =>
+      new RepoRegistry(db, scratchDir("infinitary-reloaded-fleet-")).get("meter");
+    return { registry, reload };
+  };
+
+  it("keeps the setting, reloads it, and restores merging when it is turned off", () => {
+    const { registry, reload } = project();
+    expect(reload()?.leaveMerges).toBeUndefined();
+    expect(registry.configure("meter", { leaveMerges: true }).leaveMerges).toBe(true);
+    expect(reload()?.leaveMerges).toBe(true);
+    expect(registry.configure("meter", { leaveMerges: false }).leaveMerges).toBeUndefined();
+    expect(reload()?.leaveMerges).toBeUndefined();
+  });
+
+  it("refuses it beside Batched pull requests, whichever side is set last", () => {
+    const batched = project("queue-pr");
+    expect(() => batched.registry.configure("meter", { leaveMerges: true })).toThrow(
+      LEAVE_MERGES_BATCH_REFUSAL,
+    );
+    expect(batched.reload()?.leaveMerges).toBeUndefined();
+    const direct = project();
+    direct.registry.configure("meter", { leaveMerges: true });
+    expect(() => direct.registry.configure("meter", { delivery: "queue-pr" })).toThrow(
+      LEAVE_MERGES_BATCH_REFUSAL,
+    );
+    expect(direct.registry.get("meter")).toMatchObject({
+      delivery: "direct-pr",
+      leaveMerges: true,
+    });
+    // Turning it off lets the project choose batched pull requests again.
+    direct.registry.configure("meter", { leaveMerges: false });
+    expect(direct.registry.configure("meter", { delivery: "queue-pr" }).delivery).toBe("queue-pr");
   });
 });
 

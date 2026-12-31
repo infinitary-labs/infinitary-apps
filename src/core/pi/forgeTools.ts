@@ -269,6 +269,7 @@ export function showMergeCardToolDescription(): string {
     "The app prepares, publishes and opens the PR, stopping at the first missing commit, push, review, proof, passing checks or closed waits. Accepted proof refreshes it; unchanged words add no revision.",
     "The answer names actions, missing item and owner; act or end your turn, then call again.",
     "The app builds the saved-story card and merge action (give no body, risk, required actions or actions). Reuse id to revise an open card; after the captain answers, the app uses a new id.",
+    "On a project set to Leave merges to me, the card is a note with no actions and its change link, ready for review; never offer a merge there.",
     `Use ${appTool("prepare_change")}, ${appTool("open_change")} and ${appTool("emit_card")} only for surrounding text, uncertain writes, another project, a stacked change, an upstream contribution or a fork review.`,
   ].join(" ");
 }

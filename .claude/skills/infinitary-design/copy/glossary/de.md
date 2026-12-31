@@ -168,6 +168,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Recherche, Nachschlagen, Nachstellen, Umsetzung, Korrektur, Wartung, Review, Betrieb, Unklar | The singular of Usage's kinds; step label „1 Art“. |
 | Knowledge (panel) | Wissen | "Wissen öffnen" |
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
+| Leave merges to me (project switch) | Zusammenführen mir überlassen | The project switch that stops merge cards and every merge; its row reads Zusammenführen mir überlassen in Settings → Projects. |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |
 | license (a shared runbook's or panel's) | Lizenz | |
 | link (a shared card's web link) | Link | Masculine: "der Link". |

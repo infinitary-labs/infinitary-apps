@@ -652,6 +652,24 @@ describe("merging a batch of several", () => {
     expect(home.record().ways).toEqual({ squash: true, rebase: true, merge: false });
   });
 
+  // Issue 2666: a project that leaves merges to the person never merges its
+  // batch (a valid project cannot be both, so the reading stands in for a row
+  // written by an older build or hand-edited data).
+  it("holds and sends no merge where the project leaves merges to the person", async () => {
+    const home = await batchOfTwo();
+    const realGet = home.repos.get.bind(home.repos);
+    const mocked = vi.spyOn(home.repos, "get").mockImplementation((id) => {
+      const current = realGet(id);
+      return current && id === REPO ? { ...current, leaveMerges: true } : current;
+    });
+    home.host.report([passed("build")]);
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.host.merges).toEqual([]);
+    expect(home.open().hold).toMatchObject({ reason: "merge-way", checks: [] });
+    mocked.mockRestore();
+  });
+
   it("waits while the batch's checks run or the host has not said it may merge", async () => {
     const home = await batchOfTwo();
     home.host.report([passed("build"), running("unit-tests")]);

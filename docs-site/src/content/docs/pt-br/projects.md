@@ -327,6 +327,11 @@ No GitHub, uma mudança **Cuidadoso** termina a descrição com um registro de r
 Quando um tripulante revisa a solicitação de pull de outra pessoa, o comentário que ele publica começa com uma linha dizendo que um tripulante do Infinitary o escreveu.
 Mude a linha e pressione **Salvar**, ou desligue a chave para deixá-la de fora.
 
+**Deixar mesclagens comigo** para cartões de mesclagem e mesclagens do projeto.
+Enquanto está ativo, o Infinitary não oferece cartão de mesclagem, retira qualquer cartão de mesclagem já oferecido e encerra qualquer mesclagem que faria sozinho.
+O trabalho concluído para em **Pronto para revisão** em uma nota com seu link de alteração, e você mescla a alteração onde o projeto fica, ou localmente.
+Este ajuste não pode ficar ativo com **Solicitações de pull em lote**, porque um lote se mescla sozinho no Infinitary.
+
 ## Ajustes a partir dos arquivos de um projeto {#settings-from-a-projects-files}
 
 Um repositório pode definir seu próprio **Escopo**, **Cuidado**, **Exigir verificações nas solicitações de pull** e **Branch de trabalho** em `.infinitary/settings.json` no seu branch padrão, para que todos que trabalham nele os compartilhem.

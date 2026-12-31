@@ -12,7 +12,13 @@ import {
   type LocalPresentationDestination,
   type PresentationDestination,
 } from "@shared/presentationDestination";
-import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
+import {
+  deliveryForRecord,
+  leavesMerges,
+  opensPullRequest,
+  type RepoView,
+  reviewGateOn,
+} from "@shared/repos";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
@@ -1089,6 +1095,7 @@ export class ChangePublication {
         own &&
         (!existing || unansweredOpening) &&
         !prerequisite &&
+        !leavesMerges(located.repo) &&
         !contributesUpstream(current.delivery?.contribution) &&
         hasChangeRequests(forge.kind) &&
         (await this.reviewGated(current, located.repo, forge, base));

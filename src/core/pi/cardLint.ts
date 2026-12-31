@@ -20,6 +20,7 @@ import {
 } from "@shared/cardQuestions";
 import { ANYTHING_ELSE_ANSWER, type CardAnswer } from "@shared/cards";
 import { hasHook } from "@shared/codeNames";
+import { LEAVE_MERGES_REFUSAL } from "@shared/repos";
 import { asksSecondRead } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import { tradeoffProblem } from "@shared/tradeoffChart";
@@ -960,6 +961,12 @@ export type CardLintContext = {
    * boundary cannot see the turn, so no card answers a message.
    */
   readTypedMessage?: () => boolean;
+  /**
+   * Whether the project a merge effect would merge in leaves merges to the
+   * person: a named review's project, else the selected target's, else the
+   * task's own. Absent = the boundary cannot see project settings.
+   */
+  leavesMerges?: (taskId: string, reviewId?: string) => boolean;
 };
 
 /**
@@ -1114,6 +1121,18 @@ export function lintFirstmateCard(card: EmittedCard, context: CardLintContext): 
   // a card that omits it would render a button that cannot settle anything.
   const settleRefusal = settleNeedsTaskRefusal(card);
   if (settleRefusal) return settleRefusal;
+
+  // A project that leaves every merge to the person offers no merge card from
+  // its first mate either.
+  const mergeEffects = card.actions
+    .map((action) => mergeEffectOf(action))
+    .filter((effect): effect is NonNullable<typeof effect> => effect !== undefined);
+  if (
+    card.taskId &&
+    mergeEffects.some((effect) => context.leavesMerges?.(card.taskId as string, effect.review))
+  ) {
+    return LEAVE_MERGES_REFUSAL;
+  }
 
   // The merge decision belongs to the crewmate that did the work (v3.6).
   if (

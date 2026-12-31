@@ -164,6 +164,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Knowledge (the panel) | Conocimiento | The panel's name: "Abrir Conocimiento". |
 | land, ship (never said) | fusionar | |
 | Leave (a device) | Salir | "{name} salió." |
+| Leave merges to me (project switch) | Deja las fusiones en mis manos | The project switch that stops merge cards and every merge; its row reads Deja las fusiones en mis manos in Settings → Projects. |
 | level (a model's slot) | nivel | "slot" is never said: "Niveles de modelos", "tu modelo más barato con nivel asignado". |
 | license (a shared runbook's or panel's) | Licencia | |
 | link (a shared card's web link) | enlace | |

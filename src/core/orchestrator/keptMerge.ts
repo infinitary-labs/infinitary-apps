@@ -251,36 +251,60 @@ export class KeptMerge {
         decision: authorization.direction?.row,
       });
       if (held) {
-        // An update that changed the question holds a setting's merge on what its answer never
-        // weighed, so it is asked again at this version before anything ends.
-        const review = authorization.review?.id;
-        const asked = await this.host.askMergeAgain?.(record, review, authorization.approvedHead);
-        if (asked) {
-          const kept = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
-          if (kept?.id !== authorization.id || kept.generation !== authorization.generation)
-            return true;
-          this.locks.retryWhenFree(taskId);
-          return false;
+        if (held.refused === "leave-merges") {
+          // i18n-exempt: approval-end note served to the first mate and crewmates
+          this.approvals.endAuthorization(
+            taskId,
+            "revoked",
+            "this project leaves merges to the person",
+          );
+        } else {
+          // An update that changed the question holds a setting's merge on what its answer never
+          // weighed, so it is asked again at this version before anything ends.
+          const review = authorization.review?.id;
+          const asked = await this.host.askMergeAgain?.(record, review, authorization.approvedHead);
+          if (asked) {
+            const kept = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
+            if (kept?.id !== authorization.id || kept.generation !== authorization.generation)
+              return true;
+            this.locks.retryWhenFree(taskId);
+            return false;
+          }
+          const now = this.host.mergeDecision?.(
+            record,
+            authorization.review?.id,
+            authorization.approvedHead,
+          );
+          const asks = now && now !== "checking" && answerAsks(now) ? now : undefined;
+          const { start } = asks ?? {};
+          const named = asks?.direction ?? (start?.hold === "unpermitted" ? start : undefined);
+          this.approvals.endAuthorization(
+            taskId,
+            "revoked",
+            named
+              ? saidPart("mergeDirectionHolds", { id: `d:${named.id}` })
+              : saidPart("recordNoteMergeWhyNotOwnMerge"),
+            { directionRevision: named?.revision },
+          );
         }
-        const now = this.host.mergeDecision?.(
-          record,
-          authorization.review?.id,
-          authorization.approvedHead,
-        );
-        const asks = now && now !== "checking" && answerAsks(now) ? now : undefined;
-        const { start } = asks ?? {};
-        const named = asks?.direction ?? (start?.hold === "unpermitted" ? start : undefined);
-        this.approvals.endAuthorization(
-          taskId,
-          "revoked",
-          named
-            ? saidPart("mergeDirectionHolds", { id: `d:${named.id}` })
-            : saidPart("recordNoteMergeWhyNotOwnMerge"),
-          { directionRevision: named?.revision },
-        );
         this.reportEnded(taskId, title);
         return true;
       }
+    }
+    if (
+      this.settle.mergeRefusal(record, "merge-pr", "captain", undefined, {
+        review: authorization.review?.id,
+        head: authorization.approvedHead,
+      })?.refused === "leave-merges"
+    ) {
+      // i18n-exempt: approval-end note served to the first mate and crewmates
+      this.approvals.endAuthorization(
+        taskId,
+        "revoked",
+        "this project leaves merges to the person",
+      );
+      this.reportEnded(taskId, title);
+      return true;
     }
     const checked = this.approvals.preflight(this.host.tasks.get(taskId) ?? record, authorization);
     if (checked && "ended" in checked) {

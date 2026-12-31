@@ -117,6 +117,12 @@ export type CardServiceHost = {
   critiqueHold?(card: Card, closeOut: boolean): boolean;
   /** A card its Critique or Advise press sent away reached the stage: the send-away ends (`endCritiqueAway`, `endAdviceAway`). */
   critiqueBack?(card: Card): void;
+  /**
+   * Whether a first mate card's merge effect lands in a project that leaves
+   * merges to the person: by the named review's project, else the selected
+   * target's, else the task's own. Absent = the host cannot see projects.
+   */
+  leavesMergesForMerge?(taskId: string, reviewId?: string): boolean;
   /** Read the task's change now if the read after its crewmate's turn is still owed (INF-6241). */
   readAfterTurn?(taskId: string): void;
   /**

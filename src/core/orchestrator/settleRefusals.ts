@@ -3,7 +3,7 @@ import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
-import { opensPullRequest } from "@shared/repos";
+import { leavesMerges, opensPullRequest } from "@shared/repos";
 import { MERGE_WORDS, mergeWordsFor } from "@shared/vocabulary";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { signInRefusal } from "../forge";
@@ -19,6 +19,7 @@ import {
   standingApprovals,
 } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
+import { mergeTargetRepoId } from "./mergeTarget";
 import type { OpenMergeAction, SettleServiceHost } from "./settleHost";
 import { unlandedWorkText } from "./settleWords";
 import { hasMerge, mergesInOwnBatch } from "./workShape";
@@ -207,6 +208,23 @@ export function mergeGate(
   asksFirst?: string,
   scope?: { review?: string; head?: string; decision?: number | null },
 ): SettleRefusal | undefined {
+  const mergingRepoId = mergeTargetRepoId(record, scope?.review);
+  const mergingRepo = mergingRepoId ? host.repos.get(mergingRepoId) : undefined;
+  if (leavesMerges(mergingRepo)) {
+    const task = { id: record.id, key: record.key || record.id, title: record.title };
+    // i18n-exempt: refusal words served to the first mate and crewmates
+    const place = mergingRepo?.name ?? "This project";
+    // i18n-exempt: refusal words served to the first mate and crewmates
+    const where = mode === "merge-pr" ? "where the project lives" : "yourself";
+    // i18n-exempt: refusal words served to the first mate and crewmates
+    return {
+      refused: "leave-merges",
+      task,
+      tasks: [],
+      ways: [],
+      text: `${place} leaves merges to the person, so Infinitary offers no merge card and merges nothing here. Merge the change ${where}.`,
+    };
+  }
   if (actor === "captain") return undefined;
   const handoff = !scope?.review && mergeHandoff(record.delivery);
   if (handoff) {

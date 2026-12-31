@@ -330,6 +330,18 @@ export const NO_CHECKS_REFUSAL =
 export const BATCHES_OFF_REFUSAL =
   "Batched pull requests is off. Turn it on in Settings, under Runbooks, to choose it for a project.";
 
+// i18n-exempt: refusal words served to the first mate and crewmates
+export const LEAVE_MERGES_BATCH_REFUSAL =
+  "Leave merges to me cannot be on with Batched pull requests, because batched pull requests merges its batch from Infinitary. Choose Pull requests or Local merge first.";
+
+// i18n-exempt: refusal words served to the first mate and crewmates
+export const LEAVE_MERGES_REFUSAL =
+  "This project leaves merges to the person: Infinitary offers no merge card and merges nothing in it.";
+
+// i18n-exempt: refusal words served to the first mate and crewmates
+export const LEAVE_MERGES_NOTE_RULE =
+  "This project leaves merges to the person. Show its published presentation as a note with no actions; never offer a merge.";
+
 /**
  * The deliveries a project may choose where it lives: a project kept only on
  * this Mac lands locally; one with a host also opens pull requests; and one
@@ -351,13 +363,19 @@ export function deliveryChoices(
 
 /** The deliveries Settings offers a project, as its home says whether batches are offered. */
 export function projectDeliveryChoices(
-  repo: Pick<RepoView, "origin" | "host" | "delivery" | "batchesOffered">,
+  repo: Pick<RepoView, "origin" | "host" | "delivery" | "batchesOffered" | "leaveMerges">,
 ): RepoDelivery[] {
-  return deliveryChoices(
+  const choices = deliveryChoices(
     repo.origin ? repo.host : undefined,
     repo.batchesOffered ?? true,
     repo.delivery,
   );
+  return leavesMerges(repo) ? choices.filter((choice) => choice !== "queue-pr") : choices;
+}
+
+/** Whether a project leaves every merge and merge card to the person (Settings → Projects' Leave merges to me). */
+export function leavesMerges(repo: Pick<RepoView, "leaveMerges"> | null | undefined): boolean {
+  return repo?.leaveMerges === true;
 }
 
 /** A parsed origin (`forgeOf`) as a project's host, or null when it lives only on this Mac. */
@@ -441,6 +459,12 @@ export const repoPolicyPatchSchema = z
      */
     reviewGate: z.boolean().optional(),
     /**
+     * Settings → Projects' Leave merges to me: true stops every merge card
+     * and merge in the project, leaving finished work at ready for review
+     * with its change link; false restores ordinary merge cards and merges.
+     */
+    leaveMerges: z.boolean().optional(),
+    /**
      * Settings → Projects' Working branch: the branch new work starts from,
      * is brought up to date with, and is offered onto. Null clears it, and
      * an empty setting keeps the host's default branch.
@@ -460,7 +484,7 @@ export const repoPolicyPatchSchema = z
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     // i18n-exempt: a tool answer served to the first mate
     message:
-      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch (with batchBranchRules), contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch (with batchBranchRules), contributorDisclosure, reviewGate, leaveMerges, workingBranch, forgeAccount, or several",
   })
   .refine((patch) => patch.batchBranchRules === undefined || patch.batchBranch !== undefined, {
     // i18n-exempt: a tool answer served to the first mate
@@ -653,6 +677,11 @@ export const repoViewSchema = z.object({
    * found (`reviewGateRecordSchema`); absent while nothing says so.
    */
   reviewGate: reviewGateRecordSchema.optional(),
+  /**
+   * Whether the project leaves every merge to the person (Leave merges to
+   * me); absent on older homes and while off.
+   */
+  leaveMerges: z.boolean().optional(),
   /**
    * The branch new work starts from, is brought up to date with, and is
    * offered onto; absent, the host's default branch.

@@ -165,6 +165,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Knowledge (the panel) | 知識 | The panel's name. |
 | land, ship (never said) | 合併 | Never 落地 or 上線. |
 | Leave (a device) | 退出 | As in {name} 已退出. |
+| Leave merges to me (project switch) | 合併由我來 | The project switch that stops merge cards and every merge; its row reads 合併由我來 in Settings → Projects. |
 | level (a model's level; also "slot") | 等級 | The Models board's On demand / Hard / Normal / Simple; "slot" and "slotted model" say the same thing. |
 | license (a shared runbook's or panel's) | 授權條款 | |
 | link (to add a device) | 連結 | The one-time link that adds a computer or phone. |

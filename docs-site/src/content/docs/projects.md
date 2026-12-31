@@ -327,6 +327,11 @@ On GitHub, a **Careful** change ends it with a review record, hidden from the pa
 When a crewmate reviews someone else's pull request, the comment it posts opens with a line saying an Infinitary crewmate wrote it.
 Change the line and press **Save**, or turn the switch off to leave it out.
 
+**Leave merges to me** stops merge cards and merges for the project.
+While it is on, Infinitary offers no merge card, takes down any merge card it already offered, and ends any merge it would run by itself.
+Finished work stops at **Ready for review** in a note with its change link, and you merge the change where the project lives, or locally.
+This setting cannot be on with **Batched pull requests**, because a batch merges itself in Infinitary.
+
 ## Settings from a project's files
 
 A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch, so everyone who works on it shares them.

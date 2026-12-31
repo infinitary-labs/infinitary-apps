@@ -327,6 +327,11 @@ Sur GitHub, un changement **Minutieux** la termine par une fiche de revue, masqu
 Quand un équipier relit la demande de tirage d’une autre personne, le commentaire qu’il publie commence par une ligne qui dit qu’un équipier d’Infinitary l’a écrit.
 Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteur pour ne pas l’ajouter.
 
+**Me laisser les fusions** arrête les cartes de fusion et les fusions pour le projet.
+Tant qu’il est actif, Infinitary ne propose aucune carte de fusion, retire toute carte de fusion déjà proposée et met fin à toute fusion qu’il ferait lui-même.
+Le travail terminé s’arrête à **Prêt pour la revue** dans une note avec son lien de modification, et vous fusionnez la modification là où le projet est hébergé, ou localement.
+Ce réglage ne peut pas être actif avec les **Demandes de tirage groupées**, car un lot se fusionne lui-même dans Infinitary.
+
 ## Réglages depuis les fichiers d’un projet {#settings-from-a-projects-files}
 
 Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les vérifications des demandes de tirage** et sa **Branche de travail** dans `.infinitary/settings.json` sur sa branche par défaut, pour que tous ceux qui y travaillent les partagent.

@@ -172,6 +172,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Knowledge (panel) | المعرفة | "فتح المعرفة" for Open Knowledge. |
 | land, ship (never said) | دمج | |
 | Leave (a device) | مغادرة | "غادر {name}." in the feed. |
+| Leave merges to me (project switch) | اترك الدمج لي | The project switch that stops merge cards and every merge; its row reads اترك الدمج لي in Settings → Projects. |
 | level (premium / high / medium / low) | مستوى | Plural "مستويات"; "model slots" is "مستويات النماذج", never a word for slot. |
 | license (a shared runbook's or panel's) | الترخيص | |
 | link (a shared card's web link) | رابط | |

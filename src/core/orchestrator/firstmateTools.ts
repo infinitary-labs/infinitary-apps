@@ -83,6 +83,7 @@ import { withoutEmoteMarks } from "./emoteMarks";
 import { lineNamesRefusal, linkLineRelated, linkRelated } from "./firstmateLine";
 import { premiumCanServe } from "./firstmateModelPick";
 import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
+import { leavesMergesForTask } from "./leaveMergesProject";
 import { keepInLine, type LineKeepDirection } from "./lineKeep";
 import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import { openWorkHost, readOpenWork } from "./openWork";
@@ -733,6 +734,7 @@ export function buildFirstmateTools(
         // lock 3): a settle merge card is refused while its task's own
         // crewmate has yet to emit its merge card.
         crewmateOwesCompletion: (taskId) => supervisor.crewmateCards.crewmateOwesCompletion(taskId),
+        leavesMerges: (taskId, reviewId) => leavesMergesForTask(supervisor, taskId, reviewId),
         readTypedMessage: () => typed,
       });
       cardOwner =

@@ -96,6 +96,22 @@ export const PROJECT_POLICY_WORDS = {
       ? m.settingsProjectsReviewGatePull({ date, task: record.task })
       : undefined;
   },
+  /** The Leave merges to me row's name and its switch's (docs/forge.md, "A project that leaves merges to the person"). */
+  get leaveMergesTitle() {
+    return m.settingsProjectsLeaveMerges();
+  },
+  /**
+   * What the Leave merges to me row says under its name: on, that no merge
+   * card is offered and every merge waits for the person; off, that the
+   * crew offers merge cards as Ask before merging says; batched pull
+   * requests cannot sit beside it.
+   */
+  leaveMerges: (on: boolean, batched: boolean) =>
+    batched
+      ? m.settingsProjectsLeaveMergesBatched()
+      : on
+        ? m.settingsProjectsLeaveMergesOn()
+        : m.settingsProjectsLeaveMergesOff(),
   /** The Disclose AI assistance row's name and its switch's (docs/forge.md, "Disclosing AI assistance"). */
   get disclosureTitle() {
     return m.settingsProjectsDisclosure();
@@ -376,6 +392,9 @@ export const PROJECT_ROW_WORDS = {
   get noChecks() {
     return m.settingsProjectsRowNoChecks();
   },
+  get leavesMerges() {
+    return m.settingsProjectsRowLeavesMerges();
+  },
 } as const;
 
 export function inProjectsFolder(path: string, folder: string): boolean {
@@ -404,6 +423,7 @@ export function projectRowWords(
     | "origin"
     | "host"
     | "decisionCards"
+    | "leaveMerges"
   >,
   folder: string | null,
   runsWhere: string | null,
@@ -412,7 +432,8 @@ export function projectRowWords(
   const words: string[] = [];
   if (folder !== null && !inProjectsFolder(repo.path, folder)) words.push(PROJECT_ROW_WORDS.linked);
   if (repo.delivery === "local-only") words.push(PROJECT_ROW_WORDS.localMerge);
-  if (repo.autonomy) words.push(PROJECT_ROW_WORDS.mergesOnItsOwn);
+  if (repo.leaveMerges) words.push(PROJECT_ROW_WORDS.leavesMerges);
+  else if (repo.autonomy) words.push(PROJECT_ROW_WORDS.mergesOnItsOwn);
   if (repo.rigor === "quick") words.push(PROJECT_ROW_WORDS.quick);
   if (repo.rigor === "reviewed") words.push(PROJECT_ROW_WORDS.careful);
   if (repo.decisionCards === "recommend") words.push(PROJECT_ROW_WORDS.recommends);

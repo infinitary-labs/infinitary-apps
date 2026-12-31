@@ -183,6 +183,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | План, Исследование, Справка, Воспроизведение, Реализация, Исправление, Обслуживание, Ревью, Операция, Неясно | The singular of Usage's kinds; step label «1 Вид». |
 | Knowledge (panel) | Знания | "Открыть Знания" |
 | Leave (a device) | Покинуть | A line says what happened without a past-tense gender: "{name} больше нет среди ваших устройств". |
+| Leave merges to me (project switch) | Слияния оставьте мне | The project switch that stops merge cards and every merge; its row reads Слияния оставьте мне in Settings → Projects. |
 | let go (an update given up) | прервано | "Обновление прервано", "обновление прервётся". |
 | level (premium / high / medium / low) | уровень | Settings → Models places; "model slots" is "уровни моделей", never "слоты". |
 | license (a shared runbook's or panel's) | Лицензия | |

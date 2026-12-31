@@ -243,6 +243,16 @@ export class BatchMerges {
     // Every save below spreads `open`, so the waits for words stay off it once no member is
     // held; only waitForWords, which reads them from `record`, writes them back.
     const { waits, ...open } = followed.open as OpenBatch;
+    if (repo.leaveMerges) {
+      const held = hold(followed, {
+        at: this.host.options.now(),
+        head: open.head,
+        reason: "merge-way",
+        checks: [],
+      });
+      if (held.fresh) this.host.save(repo.id, held.record);
+      return held.record;
+    }
     const ways = await this.ways(repo, forge);
     // The read keeps the allowed merges on the saved record; this pass's copy carries them too.
     let record = ways ? { ...followed, ways } : followed;

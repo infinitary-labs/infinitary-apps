@@ -1,0 +1,5 @@
+{
+  "leaveMergesClosed": "Закрыто без слияния",
+  "leaveMergesMerged": "Слито там, где размещён проект",
+  "leaveMergesReady": "Готово к ревью"
+}

@@ -133,7 +133,13 @@ export type SettleWay = { label: string } & (
  *   keeping the project on this Mac (`src/core/forge/signInRefusal.ts`).
  */
 export type SettleRefusal = {
-  refused: "children-open" | "waits-on" | "unlanded-work" | "autonomy-off" | "not-signed-in";
+  refused:
+    | "children-open"
+    | "waits-on"
+    | "unlanded-work"
+    | "autonomy-off"
+    | "leave-merges"
+    | "not-signed-in";
   task: SettleTaskRef;
   /** The other tasks the refusal names (open children, live blockers). */
   tasks: SettleTaskRef[];

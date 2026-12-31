@@ -327,6 +327,11 @@ En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión, ocul
 Cuando un tripulante revisa la solicitud de incorporación de cambios de otra persona, el comentario que publica empieza con una línea que dice que lo escribió un tripulante de Infinitary.
 Cambia la línea y pulsa **Guardar**, o desactiva el interruptor para no incluirla.
 
+**Deja las fusiones en mis manos** detiene las tarjetas de fusión y las fusiones del proyecto.
+Mientras está activo, Infinitary no ofrece tarjeta de fusión, retira cualquier tarjeta de fusión que ya hubiera ofrecido y finaliza cualquier fusión que haría por sí mismo.
+El trabajo terminado se queda en **Listo para revisión** en una nota con su enlace de cambio, y tú fusionas el cambio donde se aloja el proyecto o localmente.
+Este ajuste no puede estar activo con **Solicitudes de incorporación de cambios por lotes**, porque un lote se fusiona solo en Infinitary.
+
 ## Ajustes desde los archivos de un proyecto {#settings-from-a-projects-files}
 
 Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comprobaciones en las solicitudes de incorporación de cambios** y **Rama de trabajo** en `.infinitary/settings.json` de su rama predeterminada, para que todos los que trabajan en él los compartan.

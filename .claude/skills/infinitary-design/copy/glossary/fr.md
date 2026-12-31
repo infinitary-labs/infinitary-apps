@@ -165,6 +165,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Knowledge (the panel) | Connaissances | The panel's name: "Ouvrir Connaissances". |
 | land, ship (never said) | fusionner | |
 | Leave (a device) | Quitter | |
+| Leave merges to me (project switch) | Me laisser les fusions | The project switch that stops merge cards and every merge; its row reads Me laisser les fusions in Settings → Projects. |
 | level (a model's slot) | niveau | "slot" is never said: "Niveaux des modèles", "en {level}". |
 | license (a shared runbook's or panel's) | Licence | |
 | link (a shared card's web link) | lien | |

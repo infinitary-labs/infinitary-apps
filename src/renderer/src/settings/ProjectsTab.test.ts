@@ -51,6 +51,27 @@ describe("project settings chosen as the tab closes", () => {
     ]);
   });
 
+  it("shows Leave merges to me on the press before the save answers", async () => {
+    let markStarted: () => void = () => {};
+    let finishSave: () => void = () => {};
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    const pending = new Promise<void>((resolve) => {
+      finishSave = resolve;
+    });
+    const { writer, patch } = openTab(() => {
+      markStarted();
+      return pending;
+    });
+    await writer.refresh();
+    const made = patch("r2", { leaveMerges: true });
+    expect(writer.state.value?.repos.find((one) => one.id === "r2")?.leaveMerges).toBe(true);
+    await started;
+    finishSave();
+    await made;
+  });
+
   it("throw nothing when one is refused", async () => {
     const { writer, close, patch } = openTab(async () => {
       throw new Error("could not change repository policy");

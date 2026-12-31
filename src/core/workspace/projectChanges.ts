@@ -445,6 +445,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     placementRequirements: "Computer requirements",
     requireChecks: "Require pull request checks",
     reviewGate: m.settingsProjectsReviewGate(),
+    leaveMerges: m.settingsProjectsLeaveMerges(),
     batchGap: BATCH_GAP_WORDS.title,
     batchBranch: m.settingsProjectsBatchBranch(),
     batchBranchRules: m.settingsProjectsBatchBranchRules(),
@@ -462,7 +463,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
           ? previous.mergeNotes !== false
           : key === "contributionDestination"
             ? previous.contribution?.destination
-            : previous[key as keyof typeof previous];
+            : key === "leaveMerges"
+              ? previous.leaveMerges === true
+              : previous[key as keyof typeof previous];
   const words = (key: string, value: unknown): string => {
     if (key === "costLimit") {
       const limit = value as CostLimit | null | undefined;
@@ -481,7 +484,12 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
       if (!target) return m.settingsProjectsContributionNotChosen();
       return `${value === "fork" ? CONTRIBUTION_WORDS.fork : CONTRIBUTION_WORDS.upstream} (${target.fullName})`;
     }
-    if (key === "requireChecks" || key === "reviewGate" || key === "mergeNotes")
+    if (
+      key === "requireChecks" ||
+      key === "reviewGate" ||
+      key === "mergeNotes" ||
+      key === "leaveMerges"
+    )
       return value ? "On" : "Off";
     if (key === "runsIn") return runsInLabel(value as string | null | undefined);
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);

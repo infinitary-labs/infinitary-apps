@@ -170,6 +170,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Knowledge (the panel) | Kiến thức | The panel's name: "Mở Kiến thức". |
 | land, ship (never said) | gộp | |
 | Leave (a device) | Rời khỏi | |
+| Leave merges to me (project switch) | Để tôi tự gộp | The project switch that stops merge cards and every merge; its row reads Để tôi tự gộp in Settings → Projects. |
 | level (a model's slot) | mức | "slot" is never said: "Mức mô hình", "ở mức {level}". |
 | license (a shared runbook's or panel's) | Giấy phép | |
 | link (a shared card's web link) | liên kết | |

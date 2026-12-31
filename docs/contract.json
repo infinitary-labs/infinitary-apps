@@ -8155,6 +8155,9 @@
                 "from"
               ]
             },
+            "leaveMerges": {
+              "type": "boolean"
+            },
             "workingBranch": {
               "type": "string",
               "minLength": 1,
@@ -11958,6 +11961,9 @@
                   "from"
                 ]
               },
+              "leaveMerges": {
+                "type": "boolean"
+              },
               "workingBranch": {
                 "type": "string",
                 "minLength": 1,
@@ -12643,6 +12649,9 @@
                 ]
               },
               "reviewGate": {
+                "type": "boolean"
+              },
+              "leaveMerges": {
                 "type": "boolean"
               },
               "workingBranch": {
@@ -16188,6 +16197,9 @@
               "at",
               "from"
             ]
+          },
+          "leaveMerges": {
+            "type": "boolean"
           },
           "workingBranch": {
             "type": "string",
@@ -19945,6 +19957,9 @@
               "at",
               "from"
             ]
+          },
+          "leaveMerges": {
+            "type": "boolean"
           },
           "workingBranch": {
             "type": "string",
@@ -36956,6 +36971,9 @@
               "at",
               "from"
             ]
+          },
+          "leaveMerges": {
+            "type": "boolean"
           },
           "workingBranch": {
             "type": "string",

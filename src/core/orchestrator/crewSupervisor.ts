@@ -57,6 +57,7 @@ import { InPlaceWork } from "./inPlaceWork";
 import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { boundJob, crewJob } from "./jobWakes";
+import { applyLeaveMerges, leavesMergesForTask, type RepoView } from "./leaveMergesProject";
 import { LiveTaskNotices } from "./liveTaskNotices";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
@@ -200,7 +201,7 @@ export class CrewSupervisor {
   readonly jobEnds: JobEnds;
   /** The app is quitting: a turn that settles now is not the crew's to act on. */
   private disposed = false;
-  private readonly now: () => number;
+  readonly now: () => number;
   private hooks: FirstmateHooks = { notifyOp: () => {}, retryConverse: () => {} };
   /** The account a started task is bound to on its computer. */
   boundAccount(taskId: string): string | undefined {
@@ -208,7 +209,7 @@ export class CrewSupervisor {
   }
 
   /** The idle ladder and the holds: the witnesses, the gate, the caps and the ready sweep. */
-  private readonly ladder: IdleLadder;
+  readonly ladder: IdleLadder;
   /** Each task's posture, and the wait facts read from the same snapshot. */
   readonly postures: WorkPostures;
   /** A started task's hold that an event ends sooner, through a one-run Automation rule (INF-5145). */
@@ -231,7 +232,7 @@ export class CrewSupervisor {
   /** A rule's notes as a file: bound once the Scheduler exists, which is built after the crew. */
   private ruleNotes: RuleNotes | undefined;
 
-  constructor(private readonly options: CrewSupervisorOptions) {
+  constructor(readonly options: CrewSupervisorOptions) {
     this.mergeDirections = options.mergeDecision
       ? new MergeDirections(options, {
           ...options.mergeDecision,
@@ -465,6 +466,7 @@ export class CrewSupervisor {
       mergeWithoutApproval: (card) => this.cardActions.merges.mergeWithoutApproval(card),
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
+      leavesMergesForMerge: (taskId, reviewId) => leavesMergesForTask(this, taskId, reviewId),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
       closesUnshown: (card) => this.storyNotes.closesUnshown(card),
       reworkHold: (card, waitedAt) =>
@@ -1403,6 +1405,8 @@ export class CrewSupervisor {
   private bypassesSupervision(taskId: string): boolean {
     return this.options.tasks.get(taskId)?.shape?.kind === "review";
   }
+
+  leaveMergesProject = (repo: RepoView): void => applyLeaveMerges(this, repo);
 
   policiesChanged(
     taskId: string,

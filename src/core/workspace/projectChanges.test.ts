@@ -240,6 +240,35 @@ describe("the app's exact-change card", () => {
     expect(current.contribution?.destination).toBe("fork");
   });
 
+  // Issue 2666: the first mate can turn a project's Leave merges to me on or
+  // off, and its card words the change from the project's setting.
+  it("words Leave merges to me from the project's setting and the change", async () => {
+    const row = async (project: RepoView, leaveMerges: boolean) => {
+      const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+      const changes = new ProjectChanges({
+        repos: { get: () => project, checkDetails: async () => {} } as unknown as RepoRegistry,
+        devices: () => [],
+        raiseCard: (card) => raised.push(card),
+        tell: () => {},
+      });
+      changes.bindDispatch((async (channel: string) => {
+        if (channel === "inf:repos:list") return [project];
+        throw new Error(`No ${channel} here.`);
+      }) as CoreDispatch);
+      await changes.request(
+        "project-settings",
+        { repoId: project.id, changes: { leaveMerges } },
+        { kind: "firstmate", wake: "other" },
+      );
+      const cells = raised[0]?.body.match(
+        /<tr><th>Leave merges to me<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/,
+      );
+      return cells?.slice(1);
+    };
+    expect(await row(WEBSITE, true)).toEqual(["Off", "On"]);
+    expect(await row({ ...WEBSITE, leaveMerges: true }, false)).toEqual(["On", "Off"]);
+  });
+
   it("offers a primary Apply change as the default and a ghost Not now", async () => {
     const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
     const changes = new ProjectChanges({

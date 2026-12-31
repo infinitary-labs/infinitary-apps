@@ -1553,6 +1553,22 @@ describe("the crew's pull request in a project whose merges need a review", () =
     expect(tasks.get("ab12cd34")?.delivery?.reviewDraft).toEqual({ number: 42, draft: true });
   });
 
+  it("opens ready when Leave merges to me is on beside the review rule or gate", async () => {
+    const ruled = await opening(true);
+    ruled.repos.configure(ruled.repoId, { leaveMerges: true });
+    await ruled.open();
+    expect(ruled.forge.drafts).toEqual([false]);
+    expect(ruled.forge.ruleReads).toEqual([]);
+    expect(ruled.tasks.get("ab12cd34")?.delivery?.reviewDraft).toBeUndefined();
+
+    const kept = await opening(false);
+    kept.repos.configure(kept.repoId, { reviewGate: true, leaveMerges: true });
+    await kept.open();
+    expect(kept.forge.drafts).toEqual([false]);
+    expect(kept.repos.get(kept.repoId)?.reviewGate).toMatchObject({ state: "on" });
+    expect(kept.tasks.get("ab12cd34")?.delivery?.reviewDraft).toBeUndefined();
+  });
+
   it("opens it ready when the rules ask for none, the read fails, or the person turned it off", async () => {
     const none = await opening(false);
     await none.open();

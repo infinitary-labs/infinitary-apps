@@ -18,6 +18,7 @@ import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
 import {
   hostTakesBatches,
+  leavesMerges,
   ownsBatches,
   projectDeliveryChoices,
   type RepoMoveResult,
@@ -797,6 +798,26 @@ function RepositorySettings({
               checked={reviewGateOn(repo)}
               aria-label={PROJECT_POLICY_WORDS.reviewGateTitle}
               onChange={(reviewGate) => onPatch({ reviewGate })}
+            />
+          }
+        />
+      )}
+      {!personal && (
+        <PolicyRow
+          title={PROJECT_POLICY_WORDS.leaveMergesTitle}
+          note={PROJECT_POLICY_WORDS.leaveMerges(leavesMerges(repo), repo.delivery === "queue-pr")}
+          wrapsBesideControl
+          control={
+            <Switch
+              checked={leavesMerges(repo)}
+              aria-label={PROJECT_POLICY_WORDS.leaveMergesTitle}
+              off={repo.delivery === "queue-pr"}
+              note={
+                repo.delivery === "queue-pr"
+                  ? PROJECT_POLICY_WORDS.leaveMerges(true, true)
+                  : undefined
+              }
+              onChange={(leaveMerges) => onPatch({ leaveMerges })}
             />
           }
         />

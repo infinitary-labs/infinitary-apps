@@ -16,7 +16,13 @@ import {
   samePresentationDestination,
 } from "@shared/presentationDestination";
 import { type PullReview, reviewHolds, reviewWho } from "@shared/pullReview";
-import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
+import {
+  deliveryForRecord,
+  LEAVE_MERGES_REFUSAL,
+  leavesMerges,
+  opensPullRequest,
+  type RepoView,
+} from "@shared/repos";
 import { branchWorkGoesInto, resolvedWorkBranch } from "@shared/workingBranch";
 import { appTool, inSeatCommands } from "../axi/appToolWords";
 import {
@@ -257,6 +263,9 @@ export class ChangeMerge {
    */
   async merge(taskId: string, guard?: MergeGuard, boundary?: MergeBoundary): Promise<PrOutcome> {
     const record = this.options.tasks.get(taskId);
+    const repoId = record?.delivery?.checkTarget?.repoId ?? record?.repoId;
+    if (leavesMerges(repoId ? this.options.repos.get(repoId) : undefined))
+      return { ok: false, text: LEAVE_MERGES_REFUSAL };
     if (
       taskContributesUpstream(
         record,

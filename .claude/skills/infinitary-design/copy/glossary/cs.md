@@ -192,6 +192,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Knowledge (panel) | Znalosti | "Otevřít Znalosti" |
 | lane (task board) | sloupec | |
 | Leave (a device) | Opustit | "{name} opustil vaše zařízení." |
+| Leave merges to me (project switch) | Sloučení nechat na mně | The project switch that stops merge cards and every merge; its row reads Sloučení nechat na mně in Settings → Projects. |
 | let go (an update that waited too long) | odložit | "Aktualizace byla odložena". |
 | level (premium / high / medium / low) | úroveň | Settings → Models places; "model slots" is "úrovně modelů", never sloty. |
 | license (a shared runbook's or panel's) | Licence | |

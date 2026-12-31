@@ -90,6 +90,7 @@ A rule belongs to the project of the repository whose file declares it, so a fil
 Tags,
 delivery,
 Ask before merging,
+Leave merges to me,
 Show a note when work merges on its own,
 Decision cards,
 the cost limit,

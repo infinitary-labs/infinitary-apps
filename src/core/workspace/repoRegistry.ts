@@ -93,32 +93,18 @@ import {
 } from "./repoFileSettings";
 import {
   cleanName,
+  exists,
   insideCheckoutRefusal,
+  isRealFolder,
   nameFromOrigin,
+  realPath,
   sameOrInside,
   sameProject,
 } from "./repoFolders";
 import { forgetProjectServers, hostOf, hostRows, projectServers } from "./repoHosts";
+import { leaveMergesBatchRefusal, writeLeaveMerges } from "./repoLeaveMerges";
 import { fromRow, ROW_COLUMNS, type Row, saveNewRepo } from "./repoRows";
 import { applyRepositoryMove, planRepositoryMove, type RepositoryMove } from "./repositoryMove";
-
-/** A folder itself, never a link to one: a fleet-root index link is not a project's folder. */
-function isRealFolder(path: string): boolean {
-  try {
-    return lstatSync(path).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-function exists(path: string): boolean {
-  try {
-    lstatSync(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * A folder's origin as its git settings hold it, less any sign-in written
@@ -137,14 +123,6 @@ async function remoteOf(dir: string): Promise<string | undefined> {
     return (await folderOrigin(dir)) || undefined;
   } catch {
     return undefined;
-  }
-}
-
-function realPath(path: string): string {
-  try {
-    return realpathSync(path);
-  } catch {
-    return resolve(path);
   }
 }
 
@@ -962,6 +940,7 @@ export class RepoRegistry {
             at: Date.now(),
             from: "person",
           });
+        writeLeaveMerges(this.db, id, changes);
         if (changes.batchGap !== undefined)
           this.db
             .prepare("UPDATE repos SET batch_gap_minutes = ? WHERE id = ?")
@@ -1085,6 +1064,8 @@ export class RepoRegistry {
     // Only a newly chosen batch needs the runbook on: a batched project's other settings still change.
     if (changes.delivery === "queue-pr" && repo.delivery !== "queue-pr" && !this.batchesOffered())
       throw new Error(BATCHES_OFF_REFUSAL);
+    const leaveRefusal = leaveMergesBatchRefusal(repo, changes);
+    if (leaveRefusal) throw new Error(leaveRefusal);
     // Only a project that reads pull request checks, as this patch leaves
     // it, may record that it runs none: a local merge reads no checks.
     if (

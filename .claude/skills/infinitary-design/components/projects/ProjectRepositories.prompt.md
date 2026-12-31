@@ -8,7 +8,7 @@ A project of several names itself, then, quietly, its task key in mono and how m
 The Whole project tab holds the project's Name: an Input and a small secondary Save, with an info mark saying "Your project keeps its key HBL and its history.
 Each repository keeps its own name."
 It names the project alone; renaming a repository never renames a project of several.
-One tab per repository comes first, along the panel's top edge, and holds that repository's settings: Where changes go, Ask before merging, Rigor, Cost limit, Runs on, its Details, Move and Remove.
+One tab per repository comes first, along the panel's top edge, and holds that repository's settings: Where changes go, Leave merges to me, Ask before merging, Rigor, Cost limit, Runs on, its Details, Move and Remove.
 Those settings stay with each repository, so one repository can take Careful while another takes Default.
 In a project of several, the repository's own Name sits in its Details.
 

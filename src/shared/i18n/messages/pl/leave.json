@@ -1,0 +1,5 @@
+{
+  "leaveMergesClosed": "Zamknięte bez scalenia",
+  "leaveMergesMerged": "Scalone tam, gdzie znajduje się projekt",
+  "leaveMergesReady": "Gotowe do recenzji"
+}

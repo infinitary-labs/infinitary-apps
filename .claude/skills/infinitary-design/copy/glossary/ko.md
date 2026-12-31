@@ -161,6 +161,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Knowledge (panel) | 지식 | "Open Knowledge" is 지식 열기 |
 | land, ship | (not used) | 병합 instead |
 | Leave (a device) | 나가기 | "{name} left." is {name} 컴퓨터가 나갔어요. |
+| Leave merges to me (project switch) | 병합은 내가 하기 | The project switch that stops merge cards and every merge; its row reads 병합은 내가 하기 in Settings → Projects. |
 | level (premium / high / medium / low) | 수준 | Settings → Models places; "Reset model slots" is 모델 수준 재설정, never 슬롯 |
 | license (a shared runbook's or panel's) | 라이선스 | |
 | link (a shared card's web link) | 링크 | |

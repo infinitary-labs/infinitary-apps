@@ -1,6 +1,7 @@
 import type { CardPlace } from "@shared/cardPlace";
 import { type Card, isStoryNote } from "@shared/cards";
 import { currentCheckStatus } from "@shared/checkSnapshot";
+import { leavesMerges } from "@shared/repos";
 import { currentChange, currentReceipt, mergingClose } from "../storage/changeProjection";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { closeLineOf } from "../tasks/taskCloses";
@@ -9,11 +10,13 @@ import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { HeldMergeFact } from "./heldMergeWake";
 import { candidateHead, standingApprovals, standingAuthorization } from "./mergeAuthorization";
+import { mergeTargetRepoId } from "./mergeTarget";
 import { endedByNewWork } from "./replacedApprovals";
 import { storyNoteMergeReceipt } from "./settleCardFacts";
 import {
   contributionStatusLine,
   hasMergeLine,
+  leaveMergesStatusLine,
   mergedWithoutClick,
   receiptMergedLine,
 } from "./settleWords";
@@ -89,6 +92,11 @@ export class StoryNoteReads {
     if (!card.taskId || !isStoryNote(card)) return false;
     const record = this.host.options.tasks.get(card.taskId);
     if (!record || TaskService.isClosed(record)) return false;
+    const targetId = mergeTargetRepoId(record);
+    const targetRepo = targetId ? this.host.options.repos.get(targetId) : undefined;
+    // A project that leaves merges to the person holds no story note for a
+    // merge: there is no merge card, and the note stays in the stack.
+    if (leavesMerges(targetRepo)) return false;
     if (
       taskContributesUpstream(
         record,
@@ -97,9 +105,11 @@ export class StoryNoteReads {
     )
       return false;
     const approvals = standingApprovals(record.delivery);
+    // Removing the merge button makes a new offer in the same card
+    // lifecycle. The approval still belongs to that card, including on a
+    // quick task with no published story.
     for (const ended of endedByNewWork(record.delivery?.mergeAuthorization))
       if (this.host.mayApproveAgain(record, ended)) approvals.push(ended);
-    // Removing the merge button makes a new offer in the same card lifecycle. The approval still belongs to that card, including on a quick task with no published story.
     const directed =
       record.pendingSettle?.direction?.cardId === card.id ||
       approvals.some(
@@ -125,16 +135,17 @@ export class StoryNoteReads {
   mergedLineOf(card: Card): string | undefined {
     if (!card.taskId || !isStoryNote(card) || !hasMergeLine(card.body)) return undefined;
     const record = this.host.options.tasks.get(card.taskId);
+    const repo = record?.repoId ? this.host.options.repos.get(record.repoId) : undefined;
+    const targetId = mergeTargetRepoId(record);
+    const targetRepo = targetId ? this.host.options.repos.get(targetId) : undefined;
     if (
-      taskContributesUpstream(
-        record,
-        record?.repoId ? this.host.options.repos.get(record.repoId) : undefined,
-      ) &&
+      taskContributesUpstream(record, repo) &&
       (record?.delivery?.ci === "merged" ||
         record?.delivery?.contributionState?.state === "merged" ||
         record?.delivery?.contributionState?.state === "closed")
     )
       return contributionStatusLine(record);
+    if (leavesMerges(targetRepo) && record) return leaveMergesStatusLine(record);
     const merge = record ? storyNoteMergeReceipt(record, card) : undefined;
     if (!record || merge?.at == null) return undefined;
     return receiptMergedLine(

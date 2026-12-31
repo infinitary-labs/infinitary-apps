@@ -21,7 +21,12 @@ import { checksLeftOut, runWithCarried, type ValidationScenario } from "@shared/
 import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
-import { opensPullRequest, type RepoDelivery } from "@shared/repos";
+import {
+  LEAVE_MERGES_NOTE_RULE,
+  leavesMerges,
+  opensPullRequest,
+  type RepoDelivery,
+} from "@shared/repos";
 import type { RiskAssessment } from "@shared/risk";
 import {
   failedChecksMergeWords,
@@ -94,6 +99,7 @@ import {
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
 import { mergeAnswerLine, SupersededMergeOffer } from "./mergeDirections";
+import { mergeTargetRepoId } from "./mergeTarget";
 import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
@@ -101,7 +107,11 @@ import { skipRulesStrip, writeAskStrip } from "./requestStrips";
 import { keepFindingShown, withReviewAdvice } from "./reviewAdvices";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
-import { contributionStatusLine, directionRevisionMark } from "./settleWords";
+import {
+  contributionStatusLine,
+  directionRevisionMark,
+  leaveMergesStatusLine,
+} from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
 import { stepsMomentUnsaidWake } from "./startWakes";
 import { checkPlanBranches } from "./taskInto";
@@ -342,6 +352,66 @@ export class CrewmateCards {
       this.recordCardRefusal(task, { title, ...cardRefusalOf(refused) });
       return stop("checks", refused.message, "crewmate");
     };
+    // A project that leaves every merge to the person gets the finished
+    // change as a note with its change link and no merge action: no card
+    // here can merge, and the person merges where the project lives.
+    if (this.leaveMergesOn(task.id)) {
+      let stableId: string;
+      try {
+        stableId = parseStableCardId(request.id) ?? "";
+        if (!stableId) throw new Error("Give the change note an id, such as ready-for-review.");
+      } catch (caught) {
+        return stop("card", caught instanceof Error ? caught.message : String(caught), "crewmate");
+      }
+      // The note waits on the same checks and task waits as a merge card.
+      const waiting = this.options.tasks.graph.blockerRefusal(task.id);
+      if (waiting) {
+        try {
+          const reading = await pendingCiGate(
+            this.checksDeps,
+            task.id,
+            stableId,
+            { kind: "merge", after: "close" },
+            { forNote: true },
+          );
+          // i18n-exempt: a checks stop served to the crewmate
+          if (reading === "running")
+            return stop("checks", "The pull request's checks are still running.", "checks");
+        } catch (caught) {
+          if (caught instanceof CardRefusedError && caught.reason === "checks")
+            return checksStop(caught, walk.ready.title);
+          throw caught;
+        }
+        return stop("waits", waiting.text, "first-mate");
+      }
+      try {
+        const shown = await this.crewmateCardWrite(task, {
+          title: walk.ready.title,
+          body: "",
+          presentationRevision: walk.ready.revision,
+          selectedRequest: walk.ready.selectedRequest,
+          actions: [],
+          id: ownCardId(task.id, stableId),
+          ...(request.reply?.trim() ? { reply: request.reply.trim() } : {}),
+          ...(request.reply?.trim() && request.interim === true ? { interim: true } : {}),
+          ...(request.answersMessage !== undefined
+            ? { answersMessage: request.answersMessage }
+            : {}),
+          ...(request.sinceSeen?.trim() ? { sinceSeen: request.sinceSeen.trim() } : {}),
+        });
+        const said = ownCardShown(shown);
+        // i18n-exempt: answer words served to the crewmate
+        return mergeCardShown(
+          walk,
+          `This project leaves merges to the person, so Infinitary offers no merge card and merges nothing here. Showed the finished change as a note with no actions from story revision ${walk.ready.revision}${said ? ` (${said})` : ""}.`,
+        );
+      } catch (caught) {
+        if (caught instanceof CardRefusedError && caught.reason === "checks")
+          return checksStop(caught, walk.ready.title);
+        this.recordCardRefusal(task, { title: walk.ready.title, ...cardRefusalOf(caught) });
+        return stop("card", caught instanceof Error ? caught.message : String(caught), "crewmate");
+      }
+    }
     // A version the captain's approval already covers takes no new card
     // (INF-4018): the answer says so, and nothing is recorded as refused.
     const covered = this.coveredMergeRefusal(task.id, undefined, walk.ready.head);
@@ -519,6 +589,9 @@ export class CrewmateCards {
   redrawBehind(task: TaskRuntime, card: Card, behind: MergeBehind, failed: () => void): boolean {
     // The task's own show_merge_card is writing this card: it brings it current.
     if (this.showing.has(task.id)) return true;
+    // A project that leaves merges to the person gets no merge card to redraw;
+    // turning the setting on takes any open merge card down.
+    if (this.leaveMergesOn(task.id)) return true;
     const record = this.options.tasks.get(task.id);
     const ledger = this.options.tasks.delivery.changePresentation(task.id);
     const newest = ledger?.revisions.at(-1);
@@ -616,6 +689,11 @@ export class CrewmateCards {
     drawnShare?: string,
     branches?: PlanBranches,
   ): string | Promise<string> {
+    const readyNote =
+      presentationChecked !== undefined &&
+      (input.actions ?? []).length === 0 &&
+      !this.contributing(task.id) &&
+      this.leaveMergesOn(task.id);
     const share = drawnShare === undefined ? this.shareAsked(task.id, input.actions) : undefined;
     if (share)
       // Its files are read off the card's own turn, then the card comes back here with them drawn.
@@ -641,14 +719,18 @@ export class CrewmateCards {
       // The story is shown on the merge card of the task's own change, with
       // autonomy on or off: the app decides who clicks it (INF-2744).
       const contributing = this.contributing(task.id);
-      const offer = contributing
-        ? input.actions.length === 0
-        : input.actions.length === 1 && mergesOwn(input.actions);
+      const leaving = this.leaveMergesOn(task.id, mergeOf(input.actions)?.review);
+      const offer =
+        contributing || leaving
+          ? input.actions.length === 0
+          : input.actions.length === 1 && mergesOwn(input.actions);
       if (!this.options.completionPresentation || !offer)
         throw new Error(
           contributing
             ? `${CONTRIBUTION_MERGE_REFUSAL} Show the published presentation as a note with no actions.`
-            : "A saved-story card is only the merge card of this task's current change: one merge action and the story.",
+            : leaving
+              ? LEAVE_MERGES_NOTE_RULE
+              : "A saved-story card is only the merge card of this task's current change: one merge action and the story.",
         );
       const { selectedRequest } = input;
       const completion =
@@ -689,9 +771,10 @@ export class CrewmateCards {
           // A part built on another part's approved version offers only a
           // version holding that part's newest approved version, as its
           // batch carries it (docs/task-graph.md, "Following the part under it").
-          const behind = contributing
-            ? undefined
-            : await followBase(this.options.tasks, task.id, head, this.options.repos);
+          const behind =
+            contributing || leaving
+              ? undefined
+              : await followBase(this.options.tasks, task.id, head, this.options.repos);
           if (behind) throw new Error(`Card refused: ${behind}.`);
           const { presentationRevision: _revision, selectedRequest: _selected, ...rest } = input;
           return await this.addCrewmateCard(
@@ -703,7 +786,9 @@ export class CrewmateCards {
                 ? {
                     body: `${record ? contributionStatusLine(record) : ""}${story.body}`,
                   }
-                : {}),
+                : leaving && record
+                  ? { body: `${leaveMergesStatusLine(record)}${story.body}` }
+                  : {}),
             },
             undefined,
             {
@@ -890,11 +975,11 @@ export class CrewmateCards {
     // instead: only Firstmate can clear the wait, so the card would be a
     // button that cannot work. (Open children stay a click-time decision:
     // the captain can override that one.)
-    if (mergeOf(input.actions)?.after === "close") {
+    if (mergeOf(input.actions)?.after === "close" || readyNote) {
       const waiting = this.options.tasks.graph.blockerRefusal(task.id);
       if (waiting) {
         throw new Error(
-          `Card refused: this task still waits on open work, so the merge would be refused. ${waiting.text} Report that wait with report instead; the first mate clears the wait and tells you when to emit the merge card. ${softHoldWords("waits", "crewmate")}`,
+          `Card refused: this task still waits on open work, so ${readyNote ? "no ready note can go up yet" : "the merge would be refused"}. ${waiting.text} Report that wait with report instead; the first mate clears the wait and tells you when to ${readyNote ? "show the ready note" : "emit the merge card"}. ${softHoldWords("waits", "crewmate")}`,
         );
       }
     }
@@ -1172,7 +1257,11 @@ export class CrewmateCards {
             },
           );
       }
-      if (this.contributing(task.id) && presentationChecked && input.actions.length === 0)
+      if (
+        (this.contributing(task.id) || this.leaveMergesOn(task.id)) &&
+        presentationChecked &&
+        input.actions.length === 0
+      )
         this.merges.recordCompletionOffer(task.id, id, checked, presentationChecked, false, true);
       if (declaredMerge) {
         this.options.tasks.delivery.clearCardRefusal(task.id);
@@ -1247,7 +1336,14 @@ export class CrewmateCards {
         : "";
       return `${id}${revisionNotice(this.host.cards.revisionChanges(id))}${since}${leftOut}${stepsWords}`;
     };
-    const gate = pendingCiGate(this.checksDeps, task.id, card.id, mergeOf(card.actions));
+    const gate = pendingCiGate(
+      this.checksDeps,
+      task.id,
+      card.id,
+      mergeOf(card.actions) ??
+        (readyNote ? { kind: "merge" as const, after: "close" as const } : undefined),
+      readyNote ? { forNote: true } : undefined,
+    );
     const advisory =
       card.actions?.length &&
       !declaredMerge &&
@@ -1438,6 +1534,11 @@ export class CrewmateCards {
     );
   }
 
+  private leaveMergesOn(taskId: string, reviewId?: string): boolean {
+    const repoId = mergeTargetRepoId(this.options.tasks.get(taskId), reviewId);
+    return leavesMerges(repoId ? this.options.repos.get(repoId) : undefined);
+  }
+
   private withCompletionActions(taskId: string, input: DeclaredCardInput): EmittedCardInput {
     const actions = input.actions ?? [];
     if (actions.some((action) => requestWriteEffectOf(action))) {
@@ -1474,6 +1575,7 @@ export class CrewmateCards {
       throw new Error(
         "This contribution waits for the project's maintainers. Show its published presentation as a note with no actions; never offer a merge or mark their queue.",
       );
+    if (this.leaveMergesOn(taskId, declaredMerge.review)) throw new Error(LEAVE_MERGES_NOTE_RULE);
     // Only the merge card's own buttons are the host's (INF-2744): the
     // merge, Discard beside a merge that closes the task and drops its own
     // working copy, Not now beside any other, and Review carefully below

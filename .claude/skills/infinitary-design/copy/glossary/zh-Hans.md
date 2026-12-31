@@ -165,6 +165,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | 计划、调研、查询、复现、实现、修复、维护、审查、运维、不明确 | Usage's kinds; step label “1 类型”. |
 | Knowledge (the panel) | 知识 | The panel's name. |
 | Leave (a device) | 离开 | |
+| Leave merges to me (project switch) | 合并由我来 | The project switch that stops merge cards and every merge; its row reads 合并由我来 in Settings → Projects. |
 | level (a model's level; also "slot") | 级别 | The Models board's On demand / Hard / Normal / Simple; "slot" and "slotted model" say the same thing. |
 | license (a shared runbook's or panel's) | 许可证 | |
 | link (to add a device) | 链接 | The one-time link that adds a computer or phone. |

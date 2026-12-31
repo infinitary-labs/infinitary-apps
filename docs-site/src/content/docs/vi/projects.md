@@ -327,6 +327,11 @@ Trên GitHub, một thay đổi **Cẩn thận** kết thúc phần mô tả b�
 Khi một thủy thủ rà soát pull request của người khác, bình luận nó đăng sẽ mở đầu bằng một dòng cho biết một thủy thủ của Infinitary đã viết bình luận đó.
 Hãy sửa dòng đó và nhấn **Lưu**, hoặc tắt công tắc để bỏ dòng đó đi.
 
+**Để tôi tự gộp** dừng thẻ gộp và việc gộp cho dự án.
+Khi bật, Infinitary không đưa ra thẻ gộp, gỡ mọi thẻ gộp đã đưa ra và kết thúc mọi lần gộp mà nó tự thực hiện.
+Công việc hoàn tất dừng ở **Sẵn sàng rà soát** trong một ghi chú kèm liên kết thay đổi, và bạn tự gộp thay đổi tại nơi lưu trữ dự án hoặc cục bộ.
+Không thể bật cài đặt này cùng **Pull request theo lô**, vì một lô tự gộp trong Infinitary.
+
 ## Cài đặt từ các tệp của dự án {#settings-from-a-projects-files}
 
 Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng**, **Yêu cầu các kiểm tra pull request** và **Nhánh làm việc** trong `.infinitary/settings.json` trên nhánh mặc định của nó, để mọi người làm việc trên đó cùng dùng chung.

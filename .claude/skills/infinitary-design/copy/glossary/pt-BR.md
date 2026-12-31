@@ -157,6 +157,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plano, Pesquisa, Consulta, Reprodução, Implementação, Correção, Manutenção, Revisão, Operação, Indefinido | The singular of Usage's kinds; step label “1 Tipo”. |
 | Knowledge (the panel) | Conhecimento | The panel's name: "Abrir Conhecimento", "o Conhecimento". |
 | land, ship (avoided) | mesclar | |
+| Leave merges to me (project switch) | Deixar mesclagens comigo | The project switch that stops merge cards and every merge; its row reads Deixar mesclagens comigo in Settings → Projects. |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |
 | license (a shared runbook's or panel's) | Licença | |
 | link (a shared card's web link) | link | |

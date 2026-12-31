@@ -51,7 +51,7 @@ import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
 import { automationHandlers } from "./dispatcher/automationHandlers";
-import { batchNameFiles, saveWithBatchName } from "./dispatcher/batchNameSave";
+import { batchNameFiles } from "./dispatcher/batchNameSave";
 import { browserHandlers, NO_TASK_BROWSERS } from "./dispatcher/browserHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import {
@@ -73,19 +73,15 @@ import {
   pairedBrowserHandlers,
 } from "./dispatcher/pairedBrowserHandlers";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
-import { saveFollowingFolder } from "./dispatcher/projectFolder";
 import { projectHandlers } from "./dispatcher/projectHandlers";
+import { saveProjectSettings } from "./dispatcher/projectSave";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { starHandlers } from "./dispatcher/starHandlers";
 import type { CoreEventSink } from "./events";
 import { blockedProjectError, SignInRequiredError, signInRefusal } from "./forge";
-import {
-  configureWithAccount,
-  setupWithAccount,
-  withMovedAccount,
-} from "./forge/projectAccountChoice";
+import { setupWithAccount, withMovedAccount } from "./forge/projectAccountChoice";
 import { homeMoveHandlers } from "./homeMove/handlers";
 import type { OutgoingHomeMove } from "./homeMove/outgoing";
 import { setAsideHandlers } from "./homeMove/setAsideHome";
@@ -619,11 +615,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return await saveWithBatchName(services, repoId, changes, (rest) =>
-          saveFollowingFolder(services, repoId, rest, () =>
-            configureWithAccount(services, before, repoId, rest),
-          ),
-        );
+        return await saveProjectSettings(services, repoId, changes, before);
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
         services.broadcastEvent({

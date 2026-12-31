@@ -16,6 +16,7 @@ import {
 import { readyPresentation } from "@shared/changePresentation";
 import { mergeActionsOf, withoutHeldMark } from "@shared/mergeHeld";
 import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
+import { LEAVE_MERGES_REFUSAL } from "@shared/repos";
 import { isPublishedView } from "@shared/sql";
 import { appTool, seatTool } from "../axi/appToolWords";
 import { parseStableCardId, resolveFirstmateCardId } from "../pi/cardTool";
@@ -167,6 +168,17 @@ export class CardEmits {
    * as [fm-op] messages through `CardActions.act`.
    */
   addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite, writer?: WritingModel): string {
+    if (
+      input.taskId &&
+      input.actions.some((action) => {
+        const merge = mergeEffectOf(action);
+        return (
+          merge !== undefined &&
+          this.host.leavesMergesForMerge?.(input.taskId as string, merge.review) === true
+        );
+      })
+    )
+      throw new Error(LEAVE_MERGES_REFUSAL);
     return this.upsertEmitted(
       input,
       {

@@ -199,6 +199,7 @@ export const DESKTOP_SUITES = [
   "large-fleet.spec.ts",
   "latency.check.spec.ts",
   "leave-beside-run.spec.ts",
+  "leave-merges.spec.ts",
   "link-command.spec.ts",
   "linux-automatic-startup.spec.ts",
   "linux-password-free.spec.ts",

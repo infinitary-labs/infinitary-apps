@@ -115,6 +115,10 @@ describe("a project's delivery choices", () => {
       "local-only",
       "direct-pr",
     ]);
+    expect(projectDeliveryChoices({ ...project, leaveMerges: true })).toEqual([
+      "local-only",
+      "direct-pr",
+    ]);
   });
 
   it("treats the queue as a pull request everywhere a pull request is asked", () => {

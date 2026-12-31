@@ -178,6 +178,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Badanie, Wyszukanie, Odtworzenie, Budowa, Poprawka, Utrzymanie, Recenzja, Operacja, Niejasne | The singular of Usage's kinds; step label „1 Rodzaj”. |
 | Knowledge (panel) | Wiedza | "Otwórz Wiedzę" |
 | Leave (a device) | Opuść | A line says what happened without a past-tense gender: "{name} nie ma już wśród twoich urządzeń". |
+| Leave merges to me (project switch) | Scalania zostaw mi | The project switch that stops merge cards and every merge; its row reads Scalania zostaw mi in Settings → Projects. |
 | let go (an update given up) | przerwano | "Aktualizację przerwano", "aktualizacja zostanie przerwana". |
 | level (premium / high / medium / low) | poziom | Settings → Models places; "model slots" is "poziomy modeli", never "sloty". |
 | license (a shared runbook's or panel's) | Licencja | |

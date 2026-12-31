@@ -2295,6 +2295,41 @@ a reviewer the captain names in a reply,
 and the reviewer's approval to one merge of the approved version;
 `tests/e2e/request-merge.spec.ts` learns the record from the first pull request held for a review and merges an administrator's draft at once.
 
+
+### A project that leaves merges to the person
+
+A project can leave every merge to the person (issue 2666):
+Settings → Projects' Leave merges to me switch stores `RepoView.leaveMerges` (`src/shared/repos.ts`) and refuses to be on beside Batched pull requests,
+since a batch merges itself in Infinitary.
+While it is on,
+`mergeGate` (`src/core/orchestrator/settleRefusals.ts`) refuses every merge actor - the captain's click,
+the first mate and the app - with the `leave-merges` refusal and no way out,
+and `ChangeMerge` and `MergeReviews` refuse any direct merge or review merge.
+`show_merge_card` and a saved-story card in that project show the finished change as a note with no actions:
+its status line reads Ready for review with the change link (`leaveMergesStatusLine`,
+`src/core/orchestrator/settleWords.ts`),
+and `withCompletionActions` refuses any merge action.
+Turning the switch on ends every kept merge approval in that project and takes down every open merge card there,
+whichever author wrote it (`applyLeaveMerges`, `src/core/orchestrator/leaveMergesProject.ts`),
+steering a crewmate whose card came down or whose kept approval ended to show the change as a ready note,
+and the wake says that a pull request already in the host's own merge queue may still merge there;
+`lintFirstmateCard` and `CardEmits.addFirstmateCard` also refuse a first mate card carrying a merge effect.
+Card, approval, gate and story-note checks resolve the project the merge happens in through the selected target (`checkTarget.repoId`) and a named review's `repoId`.
+The ready note waits on the same checks and task waits as a merge card,
+and pending or failed checks refuse it in its own words, asking for no merge card;
+a contribution's note is not held by them, since a contribution never merges in Infinitary.
+The ready note keeps a completion offer at the version it showed,
+so when the person merges its pull request where the project lives,
+or the host's own merge queue merges it after the switch turns on,
+`SettleService.reconcileExternalMerge` closes the task,
+and a local branch merged by hand closes it through `SettleService.reconcileLocalLand`.
+A story note in that project is never held for a merge,
+and its status line reads Merged where the project lives once merged,
+Closed without merging when the person closes its pull request without merging,
+and Ready for review while it waits.
+When the project's merges also need a review (`reviewGate`), its pull request opens ready rather than as a draft, since this setting leaves no merge click to mark a draft ready.
+Turning the switch on ends the kept approval in Infinitary only: a pull request already in the host's own merge queue may still merge there, and the task closes when it does.
+
 ### Sending an existing draft without approving its merge
 
 A task may publish its change into an existing draft, or someone may return its published pull request to draft.
@@ -4783,7 +4818,15 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   An automatic close records the closed state synchronously before awaiting idle runtime shutdown, so new guidance cannot be accepted and then purged during that wait.
   This monitor survives a plain-reply “I'll merge the PR” choice without interpreting the button's words; it follows the task's recorded pull request, not unrelated pull requests reviewed by that task.
   A missing, unreadable or closed-but-unmerged pull request never closes the task, and its named read continues on later ticks.
-  A local-only task's branch merged outside the app, such as by a person's own `git merge`, is read on the tick's `local-lands` rider (`CrewWatch.readLocalLands`, `SettleService.reconcileLocalLand`): once the branch's head is in the branch its work lands into (`landingBranch`) and is the version its open `after: close` merge card was shown for, the task closes done/landed under the same idle and close checks, writing nothing; a merge card pressed for a branch already in lands it the same way.
+  A local-only task's branch merged outside the app,
+  such as by a person's own `git merge`,
+  is read on the tick's `local-lands` rider (`CrewWatch.readLocalLands`,
+  `SettleService.reconcileLocalLand`):
+  once the branch's head is in the branch its work lands into (`landingBranch`),
+  and is the version its open `after: close` merge card or its open Leave merges to me ready note with a completion offer was shown for,
+  the task closes done/landed under the same idle and close checks,
+  writing nothing;
+  a merge card pressed for a branch already in lands it the same way.
   A named pull request needs only the project's saved host identity, not a reachable working copy or local project folder.
   A working copy on an unreachable computer remains recorded as present until `PlacedSessions` and `PlacedCopies` save its unmerged work and retire it on reconnection; the task itself is already done.
   It skips a task idle behind another task, the work posture the Tasks dot shows as blocked by another task (`CheckWatcherHost.idleBehindOtherWork`): the host does not read that task's checks while it waits, and its crewmate reads them itself on resuming.

@@ -275,6 +275,21 @@ export function withoutSignIn(origin: string): string {
   }
 }
 
+/**
+ * The app's git endpoint address, `http://127.0.0.1:<port>/forge/<host>/<path>`,
+ * which a task's shell shows in place of the forge address by the `insteadOf`
+ * rewrite (`hostEnv.ts`); it names the forge host it stands for, never a
+ * plain git host on loopback.
+ */
+function routedThroughEndpoint(url: URL): { host: string; path: string; ssh: boolean } | undefined {
+  if (url.protocol !== "http:" || !LOOPBACK.has(url.hostname)) return undefined;
+  const routed = /^\/forge\/([^/]+)\/(.+)$/.exec(url.pathname);
+  if (!routed) return undefined;
+  return { host: routed[1] as string, path: decodeURIComponent(routed[2] as string), ssh: false };
+}
+
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
 function locate(raw: string): { host: string; path: string; ssh: boolean } | undefined {
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
     let url: URL;
@@ -284,6 +299,8 @@ function locate(raw: string): { host: string; path: string; ssh: boolean } | und
       return undefined;
     }
     if (url.protocol === "file:" || !url.hostname) return undefined;
+    const routed = routedThroughEndpoint(url);
+    if (routed) return routed;
     return {
       host: url.hostname,
       path: decodeURIComponent(url.pathname),

@@ -559,8 +559,8 @@ describe("CardStore", () => {
     expect(store.answersForTask("task-3")).toEqual([]);
   });
 
-  // Intent: INA-6 part fix-task-detail-bursts — forTaskParts passes each decoded
-  // closed card row into pastForAgent so fromRow (Zod safeParse) runs once per card.
+  // forTaskParts passes each already-decoded closed card row into
+  // pastForAgentFromRow so fromRow (Zod safeParse) runs once per card.
   it("decodes each closed card row once in forTaskParts while preserving closed-card fields", () => {
     const store = new CardStore(openInMemoryDatabase());
     store.upsert({ ...card, id: "closed-1", title: "First choice", createdAt: 1000 });

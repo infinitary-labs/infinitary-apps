@@ -1,4 +1,4 @@
-import { setImmediate as scheduleImmediate, setTimeout as scheduleTimer } from "node:timers";
+import { TurnStarts } from "./turnStarts";
 
 /**
  * Work that may rest between its parts, so a long answer never holds the
@@ -20,67 +20,19 @@ const MOMENT_READS = 3;
 
 export type TurnOptions = {
   sliceMs?: number;
-  /** Runs what comes next on a later turn of the main thread; shares the macrotask turn queue by default. */
+  /** Runs what comes next on a later turn of the main thread; shares the turn queue by default. */
   nextTurn?: (run: () => void) => unknown;
   /** Runs one turn's parts, such as inside a timed step (docs/freeze-recorder.md). */
   turn?: <R>(run: () => R) => R;
 };
 
-type QueuedTurn = {
-  sliceMs: number;
-  step: (turnStart: number) => boolean;
-};
-
-// One shared queue and turn clock across all default `inTurns` calls so N
-// concurrent readers share one macrotask turn budget and yield through a timer,
-// letting due timers and heartbeats run instead of draining every reader in one
-// `processImmediate` batch.
-const sharedQueue: QueuedTurn[] = [];
-let flushScheduled = false;
-let turnStartedAt: number | undefined;
-let resetScheduled = false;
-
-function scheduleTurnReset(): void {
-  if (resetScheduled) return;
-  resetScheduled = true;
-  const handle = scheduleImmediate(() => {
-    resetScheduled = false;
-    turnStartedAt = undefined;
-  });
-  handle.unref?.();
-}
-
-function currentTurnStart(now: number): number {
-  if (turnStartedAt === undefined || now < turnStartedAt) {
-    turnStartedAt = now;
-    scheduleTurnReset();
-  }
-  return turnStartedAt;
-}
-
-function scheduleFlush(): void {
-  if (flushScheduled) return;
-  flushScheduled = true;
-  scheduleTimer(flushSharedQueue, 0);
-}
-
-function flushSharedQueue(): void {
-  flushScheduled = false;
-  const start = performance.now();
-  turnStartedAt = start;
-  scheduleTurnReset();
-  let ranAny = false;
-  while (sharedQueue.length > 0) {
-    const next = sharedQueue[0]!;
-    if (ranAny && performance.now() - start >= next.sliceMs) break;
-    sharedQueue.shift();
-    ranAny = true;
-    const done = next.step(start);
-    if (!done) sharedQueue.push(next);
-    if (performance.now() - start >= next.sliceMs) break;
-  }
-  if (sharedQueue.length > 0) scheduleFlush();
-}
+// One shared TurnStarts across all default `inTurns` calls so concurrent readers
+// share one `TURN_SLICE_MS` budget per event-loop turn instead of each draining
+// its own slice in the same turn.
+const sharedTurns = new TurnStarts({
+  sliceMs: TURN_SLICE_MS,
+  now: () => performance.now(),
+});
 
 /** Every part now, on this turn. */
 export function atOnce<T>(parts: Parts<T>): T {
@@ -95,48 +47,18 @@ export async function inTurns<T>(
   parts: Parts<T>,
   { sliceMs = TURN_SLICE_MS, nextTurn, turn = (run) => run() }: TurnOptions = {},
 ): Promise<T> {
-  if (nextTurn) {
-    const slice = (): IteratorResult<void, T> => {
+  const runSlice = (): IteratorResult<void, T> =>
+    turn(() => {
       const since = performance.now();
       let part = parts.next();
       while (!part.done && performance.now() - since < sliceMs) part = parts.next();
       return part;
-    };
-    for (;;) {
-      const part = turn(slice);
-      if (part.done) return part.value;
-      await new Promise<void>((resolve) => nextTurn(resolve));
-    }
+    });
+  for (;;) {
+    const part = nextTurn ? runSlice() : await sharedTurns.start(async () => runSlice());
+    if (part.done) return part.value;
+    if (nextTurn) await new Promise<void>((resolve) => nextTurn(resolve));
   }
-  return new Promise<T>((resolve, reject) => {
-    const job: QueuedTurn = {
-      sliceMs,
-      step: (turnStart) => {
-        try {
-          const part = turn(() => {
-            let next = parts.next();
-            while (!next.done && performance.now() - turnStart < sliceMs) next = parts.next();
-            return next;
-          });
-          if (!part.done) return false;
-          resolve(part.value);
-          return true;
-        } catch (error) {
-          reject(error);
-          return true;
-        }
-      },
-    };
-    if (sharedQueue.length === 0 && !flushScheduled) {
-      const now = performance.now();
-      const start = currentTurnStart(now);
-      if (now - start < sliceMs) {
-        if (job.step(start)) return;
-      }
-    }
-    sharedQueue.push(job);
-    scheduleFlush();
-  });
 }
 
 /**

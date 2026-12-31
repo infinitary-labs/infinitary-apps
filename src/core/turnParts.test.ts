@@ -1,81 +1,110 @@
-import { describe, expect, it } from "vitest";
-import { inTurns, type Parts } from "./turnParts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { inTurns, type Parts, TURN_SLICE_MS } from "./turnParts";
 
-// Intent: INA-6 part fix-task-detail-bursts — concurrent `inTurns` callers share
-// one macrotask turn budget and yield through a timer so due timers (such as the
-// 10 ms heartbeat) are never starved by N concurrent readers draining back-to-back.
+// Concurrent `inTurns` readers share one `TURN_SLICE_MS` budget per event-loop
+// turn so a burst never drains every reader's slice before giving the turn back.
 
-function* busySteps(id: number, steps: number, busyMsPerStep: number): Parts<string> {
+function* stepped(
+  id: number,
+  steps: number,
+  advanceClock: (ms: number) => void,
+  msPerStep: number,
+): Parts<string> {
   for (let i = 0; i < steps; i += 1) {
-    const end = performance.now() + busyMsPerStep;
-    while (performance.now() < end) {
-      // Hold CPU to exercise time-sliced yielding across concurrent generators.
-    }
+    advanceClock(msPerStep);
     yield;
   }
   return `done-${id}`;
 }
 
-describe("inTurns", () => {
-  it("shares one macrotask turn budget across concurrent readers so timers run between slices", async () => {
-    let timerTicks = 0;
-    const heartbeat = setInterval(() => {
-      timerTicks += 1;
-    }, 10);
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
-    let maxTurnWorkMs = 0;
-    let currentTurnId = 0;
-    let currentTurnWorkMs = 0;
-    let turnResetScheduled = false;
-    const trackTurn = <R>(run: () => R): R => {
-      if (!turnResetScheduled) {
-        turnResetScheduled = true;
-        setImmediate(() => {
-          turnResetScheduled = false;
-          if (currentTurnWorkMs > maxTurnWorkMs) maxTurnWorkMs = currentTurnWorkMs;
-          currentTurnWorkMs = 0;
-          currentTurnId += 1;
+describe("inTurns", () => {
+  it("shares one turn budget across concurrent readers and lets a due timer run between slices", async () => {
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const advance = (ms: number) => {
+      clock += ms;
+    };
+
+    const order: string[] = [];
+    const turnWork: number[] = [];
+    let workInTurn = 0;
+    let startedAfterBudget = 0;
+    let flushQueued = false;
+
+    const observeTurn = <R>(run: () => R): R => {
+      if (!flushQueued) {
+        flushQueued = true;
+        queueMicrotask(() => {
+          flushQueued = false;
+          turnWork.push(workInTurn);
+          workInTurn = 0;
         });
       }
-      const start = performance.now();
+      if (workInTurn >= TURN_SLICE_MS) startedAfterBudget += 1;
+      const before = clock;
+      order.push("slice");
       try {
         return run();
       } finally {
-        currentTurnWorkMs += performance.now() - start;
+        workInTurn += clock - before;
       }
     };
 
-    try {
-      // 5 concurrent generators x 10 steps x 2 ms = ~100 ms total CPU.
-      // With a shared 8 ms timer-yielded turn budget, timers must fire during the
-      // burst and no single turn should drain all 5 generators' slices together.
-      const results = await Promise.all(
-        Array.from({ length: 5 }, (_, idx) =>
-          inTurns(busySteps(idx, 10, 2), { sliceMs: 8, turn: trackTurn }),
-        ),
-      );
-      expect(results).toEqual(["done-0", "done-1", "done-2", "done-3", "done-4"]);
-      expect(timerTicks).toBeGreaterThanOrEqual(3);
-      expect(currentTurnId).toBeGreaterThanOrEqual(4);
-      expect(maxTurnWorkMs).toBeLessThan(35);
-    } finally {
-      clearInterval(heartbeat);
-    }
+    // Each step advances the hand-driven clock by 5 ms, so two steps spend
+    // 10 ms (> TURN_SLICE_MS = 8 ms) and exhaust the shared turn budget.
+    const stepMs = Math.ceil(TURN_SLICE_MS / 2) + 1;
+    let timerDone!: () => void;
+    const timerSettled = new Promise<void>((resolve) => {
+      timerDone = resolve;
+    });
+    setTimeout(() => {
+      order.push("timer");
+      timerDone();
+    }, 0);
+
+    const results = await Promise.all(
+      Array.from({ length: 5 }, (_, idx) =>
+        inTurns(stepped(idx, 4, advance, stepMs), { turn: observeTurn }),
+      ),
+    );
+    await timerSettled;
+
+    expect(results).toEqual(["done-0", "done-1", "done-2", "done-3", "done-4"]);
+    expect(startedAfterBudget).toBe(0);
+    expect(Math.max(...turnWork)).toBe(stepMs * 2);
+    expect(turnWork.length).toBeGreaterThanOrEqual(10);
+    const timerAt = order.indexOf("timer");
+    const lastSliceAt = order.lastIndexOf("slice");
+    expect(timerAt).toBeGreaterThan(0);
+    expect(timerAt).toBeLessThan(lastSliceAt);
   });
 
   it("isolates a throwing generator from concurrent peers in the shared queue", async () => {
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const advance = (ms: number) => {
+      clock += ms;
+    };
+    const stepMs = TURN_SLICE_MS + 1;
+
     function* failing(): Parts<string> {
+      advance(stepMs);
       yield;
       throw new Error("boom");
     }
 
     const [ok1, failed, ok2] = await Promise.allSettled([
-      inTurns(busySteps(1, 3, 4), { sliceMs: 4 }),
-      inTurns(failing(), { sliceMs: 4 }),
-      inTurns(busySteps(2, 3, 4), { sliceMs: 4 }),
+      inTurns(stepped(1, 3, advance, stepMs)),
+      inTurns(failing()),
+      inTurns(stepped(2, 3, advance, stepMs)),
     ]);
     expect(ok1).toEqual({ status: "fulfilled", value: "done-1" });
     expect(failed.status).toBe("rejected");
+    if (failed.status === "rejected") expect((failed.reason as Error).message).toBe("boom");
     expect(ok2).toEqual({ status: "fulfilled", value: "done-2" });
   });
 

@@ -85,8 +85,8 @@ describe("panelNamed", () => {
     for (const [value, named] of CASES) expect(panelNamed(value, NAMES)).toEqual(named);
   });
 
-  // Intent: INA-6 part fix-task-detail-bursts — copy-on-write avoids cloning
-  // unchanged subtrees, and panelNamedParts yields over large payloads for inTurns.
+  // Copy-on-write avoids cloning unchanged subtrees, and panelNamedParts yields
+  // over large payloads so callers can share the main thread via inTurns.
   it("reuses unchanged objects and arrays copy-on-write and clones only changed paths", () => {
     const untouched = { id: "u1", tags: ["plain", "jsam@example.com"] };
     const clean = { events: [untouched, { id: "u2", text: "Started" }] };

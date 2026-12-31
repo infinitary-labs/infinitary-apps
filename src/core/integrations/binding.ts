@@ -647,8 +647,9 @@ export type IntegrationBinding = {
   keyField?: IntegrationKeyField;
   /**
    * Forget the connection's sign-in, and tell the place to forget it where it
-   * can. An `IntegrationRefusal` keeps the row and says why; any other failure
-   * leaves it forgotten here.
+   * can. An `IntegrationRefusal`, or any failure on a `localRemove` binding,
+   * keeps the row; any other failure on a remote binding leaves it forgotten
+   * here.
    */
   remove: (id: string) => void | Promise<void>;
   /**

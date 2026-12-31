@@ -228,7 +228,43 @@ extension PhoneCardPane {
         do { if channel != .reply { CharacterCues.pressed(card.id) }; try await session.change(kind, channel, args, restore: restore); return true } catch { return false }
     }
 
+    /// The version typed in stands while a newer one waits, until the typing has stopped for a moment: the caret moving
+    /// from one box to the next is not a stop, and the body reads its last letters within it.
+    func followTyping(_ types: Bool) {
+        typingEnds?.cancel()
+        typingEnds = nil
+        let typed = session.cardDrafts.typed
+        if types { typed.types(in: card); return }
+        typingEnds = Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            typingEnds = nil
+            typed.stops(card.id)
+        }
+    }
+
+    /// The face's word that a newer version waits, pressed: the keyboard goes down and that version comes up.
+    func showUpdate() {
+        keepComment()
+        replyFocus = nil; noteFocus = false
+        dismissPhoneKeyboard()
+        session.cardDrafts.typed.stops(card.id)
+    }
+
+    /// Whether a press on this pane may go. One made while a newer version of the card waits shows that version instead,
+    /// its face up, and says so; what was typed stays on the card.
+    func takesPress() -> Bool {
+        guard !session.takesPress(on: card) else { return true }
+        keepComment()
+        turned = false
+        return false
+    }
+
+    /// The new version is another pane, without this one's note editor, so a comment being written there is queued.
+    private func keepComment() { if pick?.comment.isEmpty == false { queueNote(send: false) } }
+
     func perform(_ operation: @escaping @MainActor () async throws -> Void) {
+        guard takesPress() else { return }
         let activeHost = host
         guard activeHost.beginChange() else { return }
         problem = nil
@@ -444,6 +480,7 @@ extension PhoneCardPane {
 
     /// Snapshots the request for a thrown choice or menu pick, surfacing any validation error on the card.
     func prepareSwipeSend(_ target: PhoneSwipeThrowTarget) async -> PhoneSwipePreparedSend? {
+        guard takesPress() else { return nil }
         do {
             return try await buildSwipeRequest(target)
         } catch {

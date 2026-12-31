@@ -142,6 +142,8 @@ struct PhoneCardPane: View {
     @State var pick: PhoneNotePick?
     /// The note editor's comment holds the focus, which counts as the card's own text box (INF-3468).
     @FocusState var noteFocus: Bool
+    /// Lets a waiting revision come up a moment after the typing stops (`followTyping`).
+    @State var typingEnds: Task<Void, Never>?
     /// The note editor's height, and where it sits in the pane while it takes the pinned foot of a card on an iPhone on
     /// its side.
     @State var noteEditorHeight: CGFloat = 0
@@ -243,7 +245,14 @@ struct PhoneCardPane: View {
     /// What the face draws; a revision that changes it gives the card another one.
     var offer: String { card.faceID }
     /// INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
-    var updatedBehind: Bool { showsBack && side.faceOffer != nil && side.faceOffer != offer }
+    var updatedBehind: Bool { showsBack && (updateWaits || side.faceOffer != nil && side.faceOffer != offer) }
+    /// A newer version waits for the typing on this card to stop (`PhoneTypedCard`).
+    var updateWaits: Bool { shown && session.cardDrafts.typed.waiting && session.cardDrafts.typed.standing?.id == card.id }
+    /// A text box of the card is typed in: its reply on either side, also while a turn carries the caret across, the note
+    /// being written, or a box in its body. Never an ask's masked fields: raised again, its card carries new passes.
+    var typesHere: Bool {
+        shown && !card.isPast && (replyFocus != nil || pendingFocus != nil || noteFocus || pick?.comment.isEmpty == false || host.typesInBox)
+    }
     var reachable: Bool { session.contact == "in-reach" }
     var replyWords: String { reply.trimmingCharacters(in: .whitespacesAndNewlines) }
     /// INF-5448's plan, the captain's Approve and build ("Dim in place and take no press until you stop typing"): the reply
@@ -405,6 +414,7 @@ struct PhoneCardPane: View {
         .onChange(of: shown && host.typing, initial: shown) { was, typing in
             if shown || was { messageContext.bodyTyping = typing }
         }
+        .onChange(of: typesHere, initial: true) { was, types in if types || was { followTyping(types) } }
         // Another screen's words wait while this card's field is typed in, so they never move the caret.
         .onChange(of: replyFocus != nil) { _, typing in if !card.isPast { session.cardDrafts.typing(card.id, typing) } }
         .onChange(of: shown) { _, shown in connectHost(); if !shown { replyFocus = nil; pointAt = false; pick = nil } }
@@ -413,6 +423,7 @@ struct PhoneCardPane: View {
             if shown && (replyFocus != nil || noteFocus || host.typing) { messageContext.replyFocused = false }
             if shown && host.typing { messageContext.bodyTyping = false }
             if replyFocus != nil && !card.isPast { session.cardDrafts.typing(card.id, false) }
+            if typesHere || typingEnds != nil { typingEnds?.cancel(); session.cardDrafts.typed.stops(card.id) }
         }
         // INF-3460: a body the row kept loaded beside the shown card has drawn already, so a card opened from the count's
         // menu shows drawn and its first drawing never comes to mark it read.

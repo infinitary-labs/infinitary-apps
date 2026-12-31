@@ -83,6 +83,50 @@ class CardsReviseJourney : Journey() {
                 .firstOrNull { it.optString("title") == title }?.optBoolean("minimized") == true
         }
         picture("5-after-thread-minus")
+        typesThroughARevision()
+    }
+
+    /**
+     * A revision that lands while the person types in a card's own text box waits for the typing to stop
+     * (docs/android/typing-through-a-revision.md), as the iPhone's part checks.
+     *
+     * Data: a decision with a text box in its body, revised under its id halfway through the words typed there.
+     * Completion: the keyboard stays up and every letter lands on the version typed in, whose bar says `updated`; a choice
+     * pressed there leaves the card open on the computer, shows the revised body and keeps the words; pressed again, it
+     * goes.
+     */
+    private fun typesThroughARevision() {
+        val fixture = home("typed-card")
+        val title = fixture.getString("title")
+        val choice = By.text(fixture.getString("choice"))
+        cardTitle(title)
+        seeText(fixture.getString("first"))
+        val box = By.clazz("android.widget.EditText").hasAncestor(By.clazz("android.webkit.WebView"))
+        fun words() = runCatching { device.findObject(box)?.text }.getOrNull()
+        fun type(words: String, reads: String) {
+            device.executeShellCommand("input text ${words.replace(" ", "%s")}")
+            eventually("The box never read \"$reads\"") { words() == reads }
+        }
+        reveal(box, "the body's text box").tapWhenStill()
+        eventually("The box never took the keyboard") { imeUp() }
+        type("Bring the ", "Bring the ")
+        val revised = By.text(home("typed-card-revise").getString("revised"))
+        val updated = By.res("card-update-waits")
+        requireVisible(updated, "the bar's word that the card was updated", REVISION_MS)
+        type("tide chart", "Bring the tide chart")
+        picture("6-typed-through-the-revision")
+        assertTrue("The revision closed the keyboard\n${dump()}", imeUp())
+        assertFalse("The revision showed while the person typed\n${dump()}", exists(revised))
+        requireVisible(choice, "the choice over the keyboard").tapWhenStill()
+        reveal(revised, "the revision after the refused press", REVISION_MS)
+        assertFalse("The card still says it waits to be updated\n${dump()}", exists(updated))
+        eventually("The revision lost the words typed on the earlier version") { words() == "Bring the tide chart" }
+        picture("7-revision-after-the-press")
+        val cards = home("card-state", method = "GET").getJSONArray("cards")
+        assertTrue("A choice pressed on a version that had changed was taken",
+            (0 until cards.length()).any { cards.getJSONObject(it).optString("title") == title })
+        reveal(choice, "the choice on the revision").tapWhenStill()
+        if (!waitForGone(By.res("card-title").text(title))) throw AssertionError("The choice pressed on the revision never went\n${dump()}")
     }
 
     /**

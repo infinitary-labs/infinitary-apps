@@ -63,6 +63,7 @@ import type { MergeReceipt } from "../storage/decisionStore";
 import type { CardRefusal, CompletionOffer, TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { recordValidation as checkValidationTransition } from "../tasks/liveValidation";
+import type { PlanBranches } from "../tasks/planChain";
 import { TaskService } from "../tasks/taskService";
 import { followBase } from "./baseFollow";
 import { CardBrowserActions } from "./cardBrowserActions";
@@ -92,7 +93,7 @@ import {
   mergeHold,
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
-import { mergeAnswerWords, SupersededMergeOffer } from "./mergeDirections";
+import { mergeAnswerLine, SupersededMergeOffer } from "./mergeDirections";
 import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
@@ -100,11 +101,13 @@ import { skipRulesStrip, writeAskStrip } from "./requestStrips";
 import { keepFindingShown, withReviewAdvice } from "./reviewAdvices";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
-import { contributionStatusLine } from "./settleWords";
+import { contributionStatusLine, directionRevisionMark } from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
 import { stepsMomentUnsaidWake } from "./startWakes";
+import { checkPlanBranches } from "./taskInto";
 import {
   leftOutNotice,
+  refuseDroppedRequest,
   refuseValidationBinding,
   stackAsks,
   type ValidationBinding,
@@ -611,12 +614,13 @@ export class CrewmateCards {
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
     drawnShare?: string,
+    branches?: PlanBranches,
   ): string | Promise<string> {
     const share = drawnShare === undefined ? this.shareAsked(task.id, input.actions) : undefined;
     if (share)
       // Its files are read off the card's own turn, then the card comes back here with them drawn.
       return shareStrip(share).then((drawn) =>
-        this.addCrewmateCard(task, input, checkedHead, presentationChecked, drawn),
+        this.addCrewmateCard(task, input, checkedHead, presentationChecked, drawn, branches),
       );
     reviewYesRefusal(input, this.options.tasks.get(task.id));
     const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
@@ -756,6 +760,7 @@ export class CrewmateCards {
       );
     }
     const before = this.options.tasks.get(task.id);
+    refuseDroppedRequest(before, input.id ? crewmateCardId(task.id, input.id) : undefined, input);
     const reviewedMerge = before?.delivery?.reviewVerdict === "pass" && mergesOwn(input.actions);
     if (!checkedHead && (input.validationDecision || reviewedMerge)) {
       // INF-994: a validation question is kept at every rigor level, and a
@@ -810,7 +815,7 @@ export class CrewmateCards {
           );
         }
         this.options.tasks.delivery.recordChangeEvidence(task.id, { validationHead: head });
-        return this.addCrewmateCard(task, input, head, presentationChecked, drawnShare);
+        return this.addCrewmateCard(task, input, head, presentationChecked, drawnShare, branches);
       });
     }
     // The task's holds speak before the card's shape: a card the task
@@ -862,6 +867,21 @@ export class CrewmateCards {
       stepsAtMerge,
       !this.takesChange(task.id, STEP_MOMENT),
     );
+    const namesBranch = input.planParts?.some((part) => part.into);
+    if (namesBranch && !branches)
+      // Read where each project lives off the card's own turn, then the card comes back here with them.
+      return checkPlanBranches(this.options, task.id, input.planParts ?? []).then((checked) => {
+        if ("refused" in checked)
+          throw new CardRefusedError(`Card refused: ${checked.refused}`, "shape", checked.refused);
+        return this.addCrewmateCard(
+          task,
+          input,
+          checkedHead,
+          presentationChecked,
+          drawnShare,
+          checked,
+        );
+      });
     checkStepsNow(input.requiredActions ?? [], input.stepsNow ?? [], {
       merges: stepsAtMerge,
       parts: input.planParts ?? [],
@@ -1014,6 +1034,7 @@ export class CrewmateCards {
       { ...input, body: shown.body },
       merges,
       this.isAnswerTask(task.id),
+      branches,
     );
     const card =
       strip || summary || body !== shown.body
@@ -1072,26 +1093,28 @@ export class CrewmateCards {
         (decision.start
           ? decision.start.hold !== undefined
           : !decision.choice.startsWith("merge:") && decision.choice !== "unsure")
-          ? mergeAnswerWords(decision)
+          ? mergeAnswerLine(decision)
           : undefined;
       // The card is itself the asking, so what the change is comes first and
       // why it asks last, muted.
       const withReason = reason
         ? {
             ...card,
-            body: `${card.body}${saidMark(reason, "p", 'class="inf-muted" style="margin-top: var(--space-4)"')}`,
+            body: `${card.body}${saidMark(reason.words, "p", `class="inf-muted" style="margin-top: var(--space-4)"${directionRevisionMark(reason.revision)}`)}`,
           }
         : card;
+      const cardId = input.id ? crewmateCardId(task.id, input.id) : undefined;
       const id = this.host.cards.emitCrewmateCard(
         task.id,
         withReviewAdvice(
           this.options.tasks,
           task.id,
-          input.id ? crewmateCardId(task.id, input.id) : undefined,
+          cardId,
           input,
           withPlanCritique(
             this.options.tasks,
             task.id,
+            cardId,
             input,
             risk ? { ...withReason, risk } : withReason,
           ),
@@ -1289,6 +1312,16 @@ export class CrewmateCards {
   /** The cards the app merges from itself once a task merges on its own (`CrewmateCardMerges`). */
   mergeOpenCards(taskId: string): void {
     this.merges.mergeOpenCards(taskId);
+  }
+
+  /** An approval the app gave itself ended before its merge (`CrewmateCardMerges.giveBack`). */
+  giveBack(...args: Parameters<CrewmateCardMerges["giveBack"]>): void {
+    this.merges.giveBack(...args);
+  }
+
+  /** A policy edit turned merging on its own off (`CrewmateCardMerges.giveBackAfterPolicy`). */
+  giveBackAfterPolicy(...args: Parameters<CrewmateCardMerges["giveBackAfterPolicy"]>): void {
+    this.merges.giveBackAfterPolicy(...args);
   }
 
   /**

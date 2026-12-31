@@ -1,29 +1,35 @@
 import type { AddedItem } from "@shared/addedItems";
 import { addedStateLine } from "@shared/addedItemWords";
-import { fileSizeWords } from "@shared/attachments";
-import { formatLanguageDate, formatList, formatNumber } from "@shared/i18n/format";
+import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { said, wordSaid, wordSentence } from "@shared/i18n/said";
 import {
   type ListedAbout,
   type ListedLook,
   type ListedRow,
   listedFilesPage,
 } from "@shared/listings";
-import { isPanelChange, panelChangeLabel } from "@shared/panelChanges";
 import { listingReportPage } from "@shared/releaseTracking";
 import { runbookName } from "@shared/runbookWords";
-import { readsSaid } from "@shared/vocabulary";
+import type { LinkedItem, SharedCopy } from "@shared/sharedCopies";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { focusWithRing } from "../design/focus";
-import { isView } from "../devices/viewWords";
+import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import { AddressLink, openPage } from "./AddressLink";
 import { Chevron } from "./Chevron";
 import { LINE } from "./CommunityLists";
+import { CopyStory, copyLine } from "./CopyStory";
 import { refusalWords } from "./communityWords";
 import { crewReachWords } from "./crewReachWords";
+import {
+  MORE_SHOWN,
+  otherFilesLine,
+  reachFacts,
+  runsLine,
+  VERSIONS_SHOWN,
+  versionLine,
+} from "./itemWords";
 import { ListedSide, useListedStands } from "./ListedStands";
 import { PanelPicture } from "./PanelPicture";
 import { FileButtons, useFileReader } from "./RunbookFiles";
@@ -45,10 +51,6 @@ export type OpenedItem = Pick<ListedRow, "id" | "kind" | "name"> & {
 };
 
 type Runbook = Extract<ListedLook, { state: "runbook" }>;
-
-/** How many past versions, and how many of the author's other items, show before a press asks for all. */
-const VERSIONS_SHOWN = 4;
-const MORE_SHOWN = 6;
 
 /** A ghost button under a group: its padding and border hang toward the start, so its words line up with the group. */
 const UNDER_GROUP = { marginTop: ROW_GAP, marginInlineStart: -13 };
@@ -105,6 +107,7 @@ export function CommunityItem({
   const about = look?.about;
   const gone = shown?.state === "refused" && ["withdrawn", "unlisted"].includes(shown.why);
   const author = row?.author ?? item.author;
+  const own = community.mine?.find((one) => one.kind === kind && one.listing === id);
   const again = () => {
     // Try again goes as it is pressed, so its focus needs another place.
     if (back.current) focusWithRing(back.current);
@@ -156,6 +159,7 @@ export function CommunityItem({
       {row?.kind === "panel" && !gone && (
         <PanelPicture row={row} reading={community.find.readings + tries} whole />
       )}
+      {own?.copy && <OwnCopy item={own} copy={own.copy} community={community} />}
       <div
         className="fm-item-part"
         data-shared-details={shown?.state ?? "reading"}
@@ -192,6 +196,42 @@ export function CommunityItem({
   );
 }
 
+/** How the person's own item stands beside this shared copy of it. */
+function OwnCopy({
+  item,
+  copy,
+  community,
+}: {
+  item: LinkedItem;
+  copy: SharedCopy;
+  community: Community;
+}) {
+  const thisMac = useShellStore((s) => s.thisMac);
+  const line = useRef<HTMLParagraphElement>(null);
+  return (
+    <div className="fm-item-part" data-own-copy="">
+      <SectionLabel>{m.communityCopyYoursSide()}</SectionLabel>
+      <div className="fm-item-own" data-setting-row="">
+        <p ref={line} tabIndex={-1}>
+          {copyLine(item)}
+        </p>
+        <CopyStory
+          item={item}
+          copy={copy}
+          off={isView(thisMac) && changesOff(thisMac) ? changesOffWords(thisMac) : undefined}
+          kept={async () => {
+            await community.readMine();
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body && line.current)
+                focusWithRing(line.current);
+            });
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 const standing = ({ added, blocked, mine, update }: ListedRow) => ({
   added,
   blocked,
@@ -218,7 +258,7 @@ function RunbookInside({ name, look }: { name: string; look: Runbook }) {
     return { text: found?.text ?? "", size: found?.size ?? 0 };
   };
   const reader = useFileReader(name, read);
-  const others = files.filter((file) => file.text === undefined);
+  const others = otherFilesLine(files);
   const panels = inside?.panels ?? [];
   const here = isView(thisMac) ? thisMac.name : m.placeThisComputer();
   return (
@@ -292,24 +332,14 @@ function RunbookInside({ name, look }: { name: string; look: Runbook }) {
                   read={read}
                 />
               </Edge>
-              {others.length > 0 && (
-                <p style={{ ...LINE, marginTop: "var(--space-2)" }}>
-                  {m.communityOtherFiles({
-                    files: formatList(
-                      others.map((file) => `${file.name} (${fileSizeWords(file.size)})`),
-                    ),
-                  })}
-                </p>
-              )}
+              {others && <p style={{ ...LINE, marginTop: "var(--space-2)" }}>{others}</p>}
             </div>
           )}
         </Fact>
       </dl>
       {reader.shown}
       <p data-inside-runs="" style={LINE}>
-        {panels.length > 0
-          ? m.cardConsentRunbookPanels({ count: panels.length, here })
-          : m.cardConsentGuidanceOnly()}
+        {runsLine(panels.length, here)}
       </p>
     </>
   );
@@ -322,53 +352,20 @@ function Edge({ children }: { children: ReactNode }) {
 
 /** What a panel reaches, in the words its consent card uses. */
 function Reach({ reach }: { reach: Extract<ListedLook, { state: "panel" }>["reach"] }) {
-  const reads = readsSaid(reach.reads, reach.views);
-  const changes = reach.actions.filter(isPanelChange);
-  return (
-    <>
-      <Fact label={m.cardConsentReads()} mark="reads">
-        {(reads && wordSentence([reads])) ?? m.cardConsentNothingOfYours()}
-      </Fact>
-      <Fact label={m.cardConsentUses()} mark="uses">
-        {reach.integrations.length === 0
-          ? m.communityNothing()
-          : reach.integrations.map((use) => (
-              <p key={use.integration}>
-                <bdi>{use.integration}</bdi>:{" "}
-                {formatList([...(use.actions ?? []), ...(use.events ?? [])])}.{" "}
-                {m.cardConsentUsesWhy({ why: use.why })}
-              </p>
-            ))}
-      </Fact>
-      {reach.moves && (
-        <Fact label={m.cardConsentMoves()} mark="moves">
-          {m.cardConsentMovesValue()}
-        </Fact>
+  return reachFacts(reach).map(({ id, term, lines }) => (
+    <Fact key={id} label={term} mark={id}>
+      {lines.map(({ name, text }) =>
+        name === undefined ? (
+          text
+        ) : (
+          <p key={name}>
+            <bdi>{name}</bdi>: {text}
+          </p>
+        ),
       )}
-      {(changes.length > 0 || !reach.moves) && (
-        <Fact label={m.cardConsentChanges()} mark="changes">
-          {changes.length === 0
-            ? m.communityNothing()
-            : formatList(changes.map((name) => wordSaid(said(panelChangeLabel(name))) ?? name))}
-        </Fact>
-      )}
-      <Fact label={m.cardConsentKeeps()} mark="keeps">
-        {reach.storageBytes === null
-          ? m.cardConsentKeepsLittle()
-          : m.cardConsentKeepsUpTo({ size: fileSizeWords(reach.storageBytes) })}
-      </Fact>
-    </>
-  );
+    </Fact>
+  ));
 }
-
-/** A listed day is a date alone, so no time zone may move it. */
-const dayWords = (day: string) =>
-  formatLanguageDate(new Date(`${day}T00:00:00Z`), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
 
 function About({ row, about }: { row: ListedRow; about: ListedAbout | undefined }) {
   const [all, setAll] = useState(false);
@@ -400,10 +397,12 @@ function About({ row, about }: { row: ListedRow; about: ListedAbout | undefined 
                   ref={at === VERSIONS_SHOWN ? last : undefined}
                   tabIndex={at === VERSIONS_SHOWN ? -1 : undefined}
                 >
-                  {m.communityVersionShared({
-                    version: one.version,
-                    day: dayWords(one.listedOn),
-                  })}
+                  {versionLine(one)}
+                  {one.note ? (
+                    <span className="fm-item-version-note" data-shared-version-note="">
+                      {one.note}
+                    </span>
+                  ) : null}
                 </p>
               ))}
           {!all && versions.length > VERSIONS_SHOWN && (

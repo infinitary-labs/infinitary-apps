@@ -11,7 +11,7 @@ import { whoseTurn } from "../whose-turn.mjs";
 
 /** The most reviews one Pacific day starts, a second look at the same pull request included; about $4 of the plan each. */
 export const REVIEWS_PER_DAY = 60;
-/** The most that run at once. One run of the workflow starts no more, and only one run goes at a time. */
+/** The most that run at once, since only one run of the workflow goes at a time. A run on the timer starts no more in all. */
 export const AT_ONCE = 3;
 /** How long a version goes without a push before it is read, so an author still pushing is read once. */
 export const SETTLED_AFTER = 30 * 60_000;
@@ -48,6 +48,7 @@ export function whyNot({ item, lacks, read, now }: { item: TurnItem; lacks: Find
   if (!pull.requiredPass) return "a required check has not passed";
   if (pull.passed || pull.passedByGitHub) return "a review passed this version";
   if (pull.approved) return "a maintainer approved this version";
+  if (pull.givenBack) return "a review gave this version back to the maintainers";
   if (whoseTurn(facts, now).turn !== "us") return "it is its author's turn";
   if (!lacks || lacks.head !== item.head) return "its missing basics are not read yet";
   if (Object.keys(lacks.missing).length > 0) return "it lacks a basic";
@@ -85,8 +86,8 @@ export function leftOut({ items, findings, read, now }: { items: readonly TurnIt
     .toSorted((a, b) => a.number - b.number);
 }
 
-/** How many reviews may start now, `used` being those the day already started. */
-export const roomFor = (used: number) => Math.max(0, Math.min(AT_ONCE, REVIEWS_PER_DAY - Math.ceil(used)));
+/** How many reviews one run may start, `used` being those the day already started and `most` the run's own limit. */
+export const roomFor = (used: number, most = AT_ONCE) => Math.max(0, Math.min(most, REVIEWS_PER_DAY - Math.ceil(used)));
 
 /** The kept record after a run: what it started and what became of it, without pull requests that closed. */
 export function keepRead(read: Read, { started, finished, open }: { started: readonly { number: number; key: string }[]; finished: ReadonlySet<number>; open: ReadonlySet<number> }): Read {

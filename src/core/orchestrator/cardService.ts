@@ -10,6 +10,7 @@ import {
 } from "@shared/cardLeave";
 import type { CardPlace, CardPlaces } from "@shared/cardPlace";
 import {
+  asksSideStep,
   type Card,
   type CardAnswer,
   type CardChanges,
@@ -36,6 +37,7 @@ import { type CardSearchInput, type CardSearchRow, searchCards } from "../storag
 import type { AgentPastCard, CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
 import { endingAnswers } from "./answerTaskResponse";
+import { asksPermission, planCardOf } from "./automaticChoice";
 import { CardBroadcast } from "./cardBroadcast";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
@@ -56,6 +58,7 @@ import {
   type ThreadActivity,
   type ThreadOwed,
 } from "./cardThreads";
+import { CarriedPicks } from "./carriedPicks";
 import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { cardsEndedWith, putOffsEndedWith } from "./endedWithTask";
@@ -63,16 +66,17 @@ import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
 import {
   type AnswerClose,
-  type CardStillAsking,
   cardHoldingAnswer,
   cardKeepingOpen,
+  type StillAsking,
 } from "./keepsOpen";
 import type { AskingCards } from "./lostQuestions";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
-import { asksAbout, reviewedTaskOf } from "./reviewCard";
+import { asksAbout, outlivesReview, reviewedTaskOf } from "./reviewCard";
 import { isRunCard, RunCards } from "./runCards";
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
+import { hasMergeLine } from "./settleWords";
 import { StackOrder } from "./stackRanks";
 
 /**
@@ -143,6 +147,7 @@ export class CardService {
   private readonly stage = new CardStage();
   /** A held merge card's recheck is queued for after the current record change. */
   private heldRecheck: ReturnType<typeof setImmediate> | undefined;
+  private disposed = false;
   private readonly evidence: CardEvidence;
   readonly threads: CardThreads;
   private readonly emits: CardEmits;
@@ -158,6 +163,7 @@ export class CardService {
   private readonly push: CardBroadcast;
   private readonly lines: CardThreadLines;
   private readonly unsubscribeTasks: () => void;
+  private readonly unsubscribeMessages: (() => void) | undefined;
 
   constructor(private readonly host: CardServiceHost) {
     this.hostCards = new HostCardStack(
@@ -182,7 +188,13 @@ export class CardService {
       placed: (card) => this.placed(card),
       scheduleBroadcast: () => this.scheduleBroadcast(),
     });
-    this.releases = new CardRelease(host, this.cards, this.stage, this.evidence, {
+    const carried = new CarriedPicks(
+      { values: () => this.ended.values() },
+      host.endedDrafts,
+      ({ id, lifecycleId }) =>
+        lifecycleId !== undefined && host.cardStore.lastSeenOffer(id, lifecycleId) !== undefined,
+    );
+    this.releases = new CardRelease(host, this.cards, this.stage, this.evidence, carried, {
       thread: (id) => this.thread(id),
       scheduleBroadcast: () => this.scheduleBroadcast(),
       flushBroadcast: () => this.flushBroadcast(),
@@ -257,6 +269,7 @@ export class CardService {
       cards: this.cards,
       stage: this.stage,
       evidence: this.evidence,
+      carried,
       shown: (id) => this.shown(id),
       snapshot: () => this.snapshot(),
       addMessage: (...args) => this.addMessage(...args),
@@ -322,6 +335,7 @@ export class CardService {
       this.refreshSettleFacts(taskIds);
       this.recheckAfterChange();
     });
+    this.unsubscribeMessages = host.newerMessages?.onChange(() => this.recheckAnswerNotes());
     if (this.cards.size > 0 || this.ended.size > 0) this.scheduleBroadcast();
   }
 
@@ -345,9 +359,15 @@ export class CardService {
     });
   }
 
+  /** The answer notes something held when the lanes last moved (`recheckAnswerNotes`). */
+  private heldNotes = "";
+
   dispose(): void {
+    this.disposed = true;
     this.unsubscribeTasks();
+    this.unsubscribeMessages?.();
     this.order.dispose();
+    this.factsRefresh.stop();
     this.push.dispose();
     if (this.heldRecheck) clearImmediate(this.heldRecheck);
     this.heldRecheck = undefined;
@@ -360,7 +380,14 @@ export class CardService {
    * from the task change seam, so it writes no task itself.
    */
   refreshSettleFacts(taskIds?: readonly string[]): void {
+    // A fact read from git can land after the app closed its database.
+    if (this.disposed) return;
     this.factsRefresh.refresh(taskIds);
+  }
+
+  /** The same for every open card, over turns `turn` runs one by one (`CardFactsRefresh`). */
+  refreshSettleFactsInTurns(turn: <R>(run: () => R) => R): Promise<void> {
+    return this.factsRefresh.refreshInTurns(turn);
   }
 
   /**
@@ -453,12 +480,15 @@ export class CardService {
   }
 
   /**
-   * What a basis answered, never a merge decision: each card that answered an
-   * answer task, and any other task's newest answered card alone.
+   * What a basis answered, never a permission its crewmate asked, and a merge
+   * decision or a side step's ask only when it is all there is: each card that
+   * answered an answer task, and any other task's newest answered card alone.
    */
   answersForTask(taskId: string): Card[] {
     const record = this.host.tasks.get(taskId);
-    if (record?.shape?.deliverable !== "answer") return this.host.cardStore.answersForTask(taskId);
+    const permission = (card: Card) => asksPermission(record?.delivery, card);
+    if (record?.shape?.deliverable !== "answer")
+      return this.host.cardStore.answersForTask(taskId, undefined, undefined, permission);
     return this.host.cardStore.answersForTask(
       taskId,
       (card, ending) =>
@@ -466,9 +496,19 @@ export class CardService {
           card,
           { how: ending.how, ...(ending.how === "chose" ? { action: ending.choice } : {}) },
           ending.by,
+          record.delivery,
         ),
-      record.delivery?.requiredActionOffer?.cardId,
+      planCardOf(record.delivery),
+      permission,
     );
+  }
+
+  /** Every card a task's crewmate showed about its work, newest first: no permission or side step it asked for. */
+  crewmateCards(taskId: string): Card[] {
+    const delivery = this.host.tasks.get(taskId)?.delivery;
+    return this.host.cardStore
+      .crewmateCards(taskId)
+      .filter((card) => !asksPermission(delivery, card) && !asksSideStep(card));
   }
 
   /** When the captain was last offered the card as it stands: when it ended, else its newest offer, else its creation. */
@@ -478,6 +518,16 @@ export class CardService {
       (card.offerId ? this.host.cardStore.offer(card.id, card.offerId)?.at : undefined) ??
       card.createdAt
     );
+  }
+
+  /**
+   * When a card as it stands became the answer it is: when its author wrote
+   * it, never when the app drew it again. Its ending and the app's merge line
+   * are outcomes the app adds itself, so a card with either counts from when
+   * that was shown.
+   */
+  answerSince(card: Card): number {
+    return card.ended || hasMergeLine(card.body) ? this.shownAt(card) : this.writtenAt(card);
   }
 
   /** A task's cards the captain saw, passing over lifecycles their author withdrew. */
@@ -1262,21 +1312,61 @@ export class CardService {
     );
   }
 
-  /** The card an answer task would stay open for once `answered` is answered (`cardHoldingAnswer`). */
-  holdingAnswer(taskId: string, answered: string): CardStillAsking | undefined {
-    return cardHoldingAnswer(this.cards.values(), taskId, this.host.tasks, answered);
+  /**
+   * What an answer task would stay open for once `answered`, as the captain
+   * reads it, is answered: another card (`cardHoldingAnswer`), else a newer
+   * message (`messageHoldingAnswer`). The one reader of it, for the close and
+   * for what a button says it does.
+   */
+  holdingAnswer(taskId: string, answered: Card): StillAsking | undefined {
+    const card = cardHoldingAnswer(this.cards.values(), taskId, this.host.tasks, answered.id);
+    if (card) return card;
+    const message = this.host.newerMessages?.holding(taskId, {
+      id: answered.id,
+      written: this.writtenAt(answered),
+    });
+    return message && { message };
+  }
+
+  /**
+   * When its author wrote the version of a card given: the app's own card at
+   * its newest offer, another's from before the capture at its creation.
+   */
+  private writtenAt(card: Card): number {
+    if (card.author === "host") return this.shownAt(card);
+    const { id, lifecycleId, offerId, createdAt } = card;
+    return (
+      (lifecycleId && offerId
+        ? this.host.cardStore.writtenAt(id, lifecycleId, offerId)
+        : undefined) ?? createdAt
+    );
+  }
+
+  /**
+   * A task's lane or requests moved: the stack is drawn again when an answer
+   * note's Done closes its task no longer, or closes it again.
+   */
+  private recheckAnswerNotes(): void {
+    const held = [...this.cards.values()]
+      .filter((card) => card.author === "crewmate" && card.answering && card.actions.length === 0)
+      .filter((card) => card.taskId && this.holdingAnswer(card.taskId, card))
+      .map((card) => card.id)
+      .join(" ");
+    if (held === this.heldNotes) return;
+    this.heldNotes = held;
+    this.scheduleBroadcast();
   }
 
   /**
    * Whether Done on `card` closes its task: it is the task's saved answer and
-   * no other card holds the task. Read before the press, which takes the card
+   * nothing else holds the task. Read before the press, which takes the card
    * off the stack.
    */
   doneClosesTask(card: Card): boolean {
     return (
       card.taskId !== undefined &&
       this.answerNoteForTask(card.taskId)?.id === card.id &&
-      this.holdingAnswer(card.taskId, card.id) === undefined
+      this.holdingAnswer(card.taskId, card) === undefined
     );
   }
 
@@ -1414,11 +1504,9 @@ export class CardService {
   retireTaskCards(taskId: string, reason: string, options: { keepNotes?: boolean } = {}): void {
     const ended = cardsEndedWith(this.host.tasks, taskId, () => this.snapshot());
     for (const [cardId, card] of [...this.cards]) {
-      // A reviewer's question outlives its review's close: it is the
-      // builder's to answer, and leaves when the builder does (INF-4338).
-      const asks = reviewedTaskOf(card, this.host.tasks);
-      if (card.taskId !== taskId && asks !== taskId) continue;
-      if (card.taskId === taskId && asks && options.keepNotes) continue;
+      const { tasks } = this.host;
+      if (card.taskId !== taskId && reviewedTaskOf(card, tasks) !== taskId) continue;
+      if (card.taskId === taskId && options.keepNotes && outlivesReview(card, tasks)) continue;
       const crewNote = card.author !== "host" || card.answeredBy === "crewmate";
       if (options.keepNotes && crewNote && card.actions.length === 0) {
         // A crewmate's note, or the app's note of its automatic choice, outlives
@@ -1436,6 +1524,12 @@ export class CardService {
       if (kept) this.ended.hold(cardId, kept);
     }
     this.releases.writerLeft(taskId);
+  }
+
+  /** Whether the card asks a permission its own crewmate goes on from (`asksPermission`). */
+  asksOwnPermission(card: Card): boolean {
+    const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
+    return asksPermission(record?.delivery, card);
   }
 
   /** Every card whose thread moved since `since`, newest first (`CardThreads`). */

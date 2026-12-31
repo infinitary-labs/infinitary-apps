@@ -40,6 +40,12 @@ export function offersKinds(found: ListedFound | undefined, { kind }: Question):
   return most > LISTED_EACH_ROWS || kind !== undefined;
 }
 
+/** The orders Find offers: none for a list with nothing to put in order, nor from a home older than orders. */
+export function offeredOrders(found: ListedFound | undefined): readonly ListedOrder[] {
+  if (!found?.orders || Math.max(found.shared.runbook, found.shared.panel) < 2) return [];
+  return found.orders;
+}
+
 /** The order the drawn rows are in; `best` is the best match for the words typed. */
 type DrawnOrder = ListedOrder | "best";
 
@@ -170,15 +176,33 @@ export function communityLinks(starred: boolean): CommunityLink[] {
   ];
 }
 
-/** How an item the person made stands in the public list, or what its open share task does. */
-export function mineStandsLine({ open, stands, version = "" }: MineItem): string {
+/** What the list still holds of an item the person made, taken back or not. */
+const LISTED: ReadonlySet<MineItem["stands"]> = new Set([
+  "shared",
+  "taken-back",
+  "harmful",
+  "gone",
+]);
+
+/** The page an item the person made opens, under the name the list holds it by. */
+export const minePage = ({ id, kind, name, listing, stands }: MineItem) =>
+  LISTED.has(stands) ? { id: listing ?? id, kind, name } : undefined;
+
+/**
+ * How an item the person made stands in the public list, and once it is shared
+ * how many times it was added, or what its open share task does.
+ */
+export function mineStandsLine({ open, stands, version = "", adds }: MineItem): string {
   if (open === "share") return m.communityMineSharing();
   if (open === "take-back") return m.communityMineTakingBack();
   switch (stands) {
     case "unshared":
       return m.communityMineNotShared();
     case "shared":
-      return m.communityMineShared({ version });
+      if (!adds) return m.communityMineShared({ version });
+      return adds.total === 0
+        ? m.communityMineSharedFew({ version })
+        : m.communityMineSharedAdds({ version, count: adds.total });
     case "taken-back":
       return m.communityMineTakenBack();
     case "harmful":

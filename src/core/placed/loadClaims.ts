@@ -19,6 +19,8 @@ import { WaitAnswers } from "./waitAnswers";
 const ADOPTER_PID = 1;
 export const CALLER_GONE = "The run's caller has ended, so the run left the line; nothing started.";
 // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+const NOT_RUNNING = "The run's process is not running; nothing started.";
+// i18n-exempt: a refusal the crewmate's command reads, served to a model in English
 export const MOVING_KEEPS_PLACE =
   "It keeps its place in line until the move ends, and you will be woken then.";
 /** What a run that leaves for its task's move prints through its wrapper; the crewmate reads it. */
@@ -34,7 +36,7 @@ const MOVING_WHY = "its task is moving to another computer";
 const CLOSED_WHY = "its task closed or is closing";
 const MIB = 1024 ** 2;
 
-export function processorRefusal(cpu: number, limit: number): string {
+function processorRefusal(cpu: number, limit: number): string {
   // i18n-exempt: the crewmate's command serves this refusal to a model in English
   return `This run declares ${cpu} processors, more than the ${round(limit)} processors this computer gives one run beside others. Declare at most ${Math.floor(limit * 100) / 100} processors; nothing started.`;
 }
@@ -113,6 +115,7 @@ export type LoadClaimHost = {
   snapshot: () => LoadSnapshot;
   runOf: (id: string) => LoadRun;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
+  groupExists: (group: number) => boolean;
   most: () => number | undefined;
   empty: () => LoadDemand | undefined;
   /** Whether this computer's System resource scheduler is on (`LoadLine` option `scheduler`). */
@@ -242,7 +245,9 @@ export class LoadClaims {
     this.host.check();
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
-    const row = rows?.find((row) => row.pid === input.pid);
+    // An ask held here outlives a killed wrapper, which stays listed as exited until its
+    // parent reaps it: joining again for it would spend the place its run just kept.
+    const row = rows?.find((row) => row.pid === input.pid && !row.exited);
     if (!row) {
       // The move may have been asked during the read; a claim not yet told to start leaves.
       if (rows === null && !input.parent) this.refuseLeaving(taskId, input.pid);
@@ -273,7 +278,7 @@ export class LoadClaims {
         this.host.journal({ event: "unread", taskId, demand });
         return { answer: { state: "waiting", ahead: 0, reason: "unavailable" }, verified: false };
       }
-      throw new Error("The run's process is not running; nothing started.");
+      throw new Error(NOT_RUNNING);
     }
     if (input.parent) {
       const parent = this.host
@@ -325,6 +330,9 @@ export class LoadClaims {
       );
     const gone = this.host.left.get(`${row.pid}:${row.started}`);
     if (gone) throw new Error(gone);
+    // The table may be seconds old (`rowsFor`), so it still lists a wrapper the line has just
+    // seen end: a new hold for it would spend the place its ended run keeps.
+    if (!existing && !this.host.groupExists(row.pid)) throw new Error(NOT_RUNNING);
     const byPid = new Map(rows?.map((row) => [row.pid, row]));
     // Only a leader with no parent the system can name takes the caller the wrapper names.
     const named =
@@ -462,6 +470,31 @@ export class LoadClaims {
     if (granted) return;
     this.leaveForStays();
     throw new Error(words);
+  }
+
+  /** Refuses each waiting run over `limit` whose claim joined with no fresh reading to check it against. */
+  refuseUnchecked(limit: number, overridden: (taskId: string) => boolean): void {
+    const refused: Held[] = [];
+    for (const held of this.host.held()) {
+      if (
+        held.state !== "waiting" ||
+        !held.checkProcessors ||
+        held.container ||
+        held.demand.cpu <= limit ||
+        overridden(held.taskId)
+      )
+        continue;
+      refused.push(held);
+      this.host.left.set(`${held.pid}:${held.started}`, processorRefusal(held.demand.cpu, limit));
+    }
+    if (refused.length)
+      this.host.commit(
+        this.host.held().filter((held) => !refused.includes(held)),
+        // i18n-exempt: a journal line for reading later, never shown in the window
+        "it declares more processors than this computer gives one run beside others",
+        false,
+        "refused",
+      );
   }
 
   /** Takes every moving or closing task's runs that no wrapper was told to start out of the line. */

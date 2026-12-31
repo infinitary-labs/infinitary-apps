@@ -16,7 +16,7 @@ type ComputerConnection = {
 
 const NO_RULES: readonly string[] = [];
 const DESCRIPTION =
-  "This task's computer driver: list an allowed app's controls with stable refs, click by ref, set a value by ref, and read a value back. Actions stay in the background.";
+  "This task's computer driver: list an allowed app's controls with stable refs, click by ref, set a value by ref, and read a value back. Actions stay in the background."; // i18n-exempt: served to a crewmate in English
 
 function invalid(message: string, help: string[] = []): never {
   throw new AxiError(message, "VALIDATION_ERROR", help);

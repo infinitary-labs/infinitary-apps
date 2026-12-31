@@ -1538,10 +1538,10 @@ export class AxiChannel {
 
   private async computer(grant: Grant, message: AxiCallMessage): Promise<IntegrationChannelAnswer> {
     const computer = grant.tools.computer;
-    if (!computer) return { text: "This task has no computer command.", refused: "refused" };
+    if (!computer) return { text: "This task has no computer command.", refused: "refused" }; // i18n-exempt: served to a crewmate in English
     const op = message.op;
     if (op !== "computer.list" && op !== "computer.click" && op !== "computer.set-value") {
-      return { text: "That is not a computer operation.", refused: "invalid" };
+      return { text: "That is not a computer operation.", refused: "invalid" }; // i18n-exempt: served to a crewmate in English
     }
     try {
       const reply = await computer.call(
@@ -1550,10 +1550,10 @@ export class AxiChannel {
         (message.input ?? {}) as Record<string, unknown>,
       );
       if (reply.kind === "answer") return reply.answer;
-      return { text: `The computer is still working on ${reply.command}.`, refused: "refused" };
+      return { text: `The computer is still working on ${reply.command}.`, refused: "refused" }; // i18n-exempt: served to a crewmate in English
     } catch (error) {
       return {
-        text: `The computer could not do that: ${error instanceof Error ? error.message : String(error)}.`,
+        text: `The computer could not do that: ${error instanceof Error ? error.message : String(error)}.`, // i18n-exempt: served to a crewmate in English
         refused: "refused",
       };
     }

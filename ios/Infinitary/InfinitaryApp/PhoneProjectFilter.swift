@@ -52,7 +52,8 @@ struct PhoneFilterSheet: View {
                 VStack(alignment: .leading, spacing: PhoneTheme.space5) {
                     projects
                 }.padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
-                    .onAppear { if opened == nil { opened = session.projectPills } }
+                    .onAppear(perform: hold)
+                    .onChange(of: session.boardRead) { hold() }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rows = $0 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
@@ -113,6 +114,10 @@ struct PhoneFilterSheet: View {
         .onPlainKey(.downArrow) { focusedRow = step(order, from: id, by: 1) }
         .onPlainKey(.upArrow) { focusedRow = step(order, from: id, by: -1) }
     }
+
+    /// A sheet started again for another computer can open before that computer's board arrives, so the rows are held
+    /// from the first board on, as on Android.
+    private func hold() { if opened == nil, session.boardRead { opened = session.projectPills } }
 
     private func offered(_ id: String) -> Bool { id == Self.allRow || session.projectPills.offers(id) }
 

@@ -33,6 +33,7 @@ an open row,
 its +N menu,
 and an open Filter sheet on a phone keep the order and the counts they opened with until they close,
 so no pill moves under a press (`usePillsWhileOpen`).
+The one exception is an iPhone or iPad that switches computers while Filter is open: the sheet starts again and holds the new computer's rows from its first board (`docs/ios.md`, "The project filter").
 A project archived or removed while a list is open keeps its place there, dimmed, and cannot be picked.
 Once only one project is left, the open list stays until it is dismissed, with that project dimmed too.
 `offersProject` is the one rule for what can be picked and what a saved choice holds, and `projectFocus.pick` reads it at the press, since the board can change after the list was drawn.
@@ -117,7 +118,8 @@ The first mate says so in a few words when the filter decided something the capt
 
 The iPhone, iPad and Android phone keep a focus of their own, picked from the top bar's Filter button (INF-2820's plan, piece 2; `docs/ios.md`, "The project filter").
 `PhoneProjectFocus` ports `projectPillsOf`, `pillShown`, `heldFocus`, `waitingElsewhere`, `linesInFocus` and `holdsBack`, and `PhoneProjectFocusTests` replays the desktop's own readings of one board, which `scripts/generate-phone-scene.ts` records.
-Its Filter sheet lists the projects in the desktop's order, and keeps that order and the counts until it closes, on Android too.
+Its Filter sheet lists the projects in the desktop's order, and keeps that order and the counts until it closes, on Android too;
+on an iPhone or iPad that switches computers meanwhile, it starts again from the new computer's first board.
 The focus is saved on the phone for each kept computer and never written to the computer, so a Mac window's focus and the phone's are apart.
 It narrows the phone's Tasks,
 its tag row and Activity,

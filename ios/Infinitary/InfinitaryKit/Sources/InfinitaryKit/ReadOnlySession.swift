@@ -62,6 +62,8 @@ import Observation
     public var conversationFocus: String? { board == nil ? nil : projectFocus }
     /// The projects the Filter sheet offers; none before the board is read.
     public var projectPills: PhoneProjectFocus.Pills { homeReadings.projectPills }
+    /// Whether the board has been read; it changes far less often than the board, so a reader is not redrawn at each push.
+    public var boardRead: Bool { homeReadings.boardRead }
     /// Whether the bar offers Filter, apart from the pills' counts, which change far more often.
     public var projectFilterShown: Bool { homeReadings.projectFilterShown }
     /// What the widget shows of this computer (`PhoneGlance.of`), stamped with no time or colors; nil before the board

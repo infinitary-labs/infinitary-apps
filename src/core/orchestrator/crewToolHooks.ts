@@ -212,7 +212,8 @@ export class CrewToolHooks {
    * Every hook behind one of the app's own tools answers within the home's
    * limit, on this Mac and for a computer that runs work alike, since both
    * reach the home through these hooks. A late answer of the work behind a
-   * limited request changes nothing the crewmate heard.
+   * limited request changes nothing the crewmate heard, except a declared
+   * repair's, which reaches it as a message (`repairEndedLate`).
    */
   private limited<H extends Omit<CrewmateSpec, "taskId" | "machineId" | "cwd">>(
     taskId: string,

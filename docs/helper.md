@@ -1370,7 +1370,8 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   so a repeat of the same call reads it and a new call runs afresh;
   a late end of the work behind it changes nothing the crewmate heard,
   unless it is a declared repair (`docs/helper/repair-ends-late.md`).
-  At the limit the request's signal aborts, and the GitHub fetches inside it that join it (`requestSignal`, `requestAbort`) stop; a `show_merge_card` whose card is not yet written writes none.
+  At the limit the request's signal aborts, and the GitHub fetches inside it that join it (`requestSignal`, `requestAbort`) stop, while a declared repair's go on with its work for up to an hour (`docs/helper/repair-ends-late.md`);
+  a `show_merge_card` whose card is not yet written writes none.
   Work that holds a mark until it settles, such as `show_merge_card`'s hold on the app's redraws of that task's merge card (`CrewmateCards.whileShowing`), lets the mark go at the limit (`untilLimit`).
   The timeline notes each request answered this way with the step it stopped at; the quiet note, its wakes and the crew status name the step a request the home still works on is at; and the same tool reaching the limit twice in a row on one task, with no answer of its own between, wakes the first mate once (`request-limit`).
   A write to a project's batch record asked inside a request reads that request through `currentRequest` and, while it waits its turn, names what it waits behind as the step (`BatchTurns`, `src/core/batches/turns.ts`), so the limit counts from there.

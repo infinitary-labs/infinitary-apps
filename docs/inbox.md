@@ -150,6 +150,17 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A typed cut-off pauses the seat instead of retrying (`docs/architecture.md` §16.8): the captain's live words are parked on the lane as theirs, nothing is attempted while it is paused, and the rows are due at once when it serves again or the captain chooses "Try again".
   Any other failed seat turn puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.
   A model its account keeps refusing stops that retry too ("The first mate stuck on a refused model" below).
+- The first mate has one failure card,
+  written once at a turn's end (`showTurnFailureCard` in `firstmateTurn.ts`,
+  `HostCardStack.putFailureCard`,
+  kinds in `failureCardPolicy.ts`),
+  or when keeping the turn's records throws:
+  an identical card adds no revision,
+  remaining time is left out only when comparing two cards and shows as it came,
+  each failure kind on one model and account rewrites at most once per ten minutes,
+  and a kind that escalates (stuck,
+  sign-in,
+  a runaway stop) or a recovery writes at once.
 
 ## Stuck at its provider
 
@@ -217,7 +228,7 @@ A plan can leave out a model its account lists, so the first mate's own model, t
   and no wake or passing time starts another try.
   A wake that arrives meanwhile joins the kept rows (`FirstmateLane.drainInbox`).
 - Its failure card says so (`firstmateRefusedCard`) and offers "Move to <model>" beside Retry:
-  the app's pick among the other models of the same account that the account has neither refused nor holds (`FirstmateRefusals.raiseCard`).
+  the app's pick among the other models of the same account that the account has neither refused nor holds (`FirstmateRefusals.raiseStuckCard`).
   With none left it offers Open settings beside Retry.
   Where the app itself refused what the model sent, the card names the rule in place of the provider's words,
   and with no other model it says that Retry asks the same one once more, since the model is there to answer.

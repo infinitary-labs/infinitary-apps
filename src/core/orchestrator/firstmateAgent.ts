@@ -49,6 +49,8 @@ import {
   type FirstmateTurn,
   keptTurn,
   type LateTurn,
+  raiseEndFailureCard,
+  showTurnFailureCard,
   spentConversationWords,
   type TurnEnd,
   turnFailureReason,
@@ -198,6 +200,7 @@ export class FirstmateAgent {
   private readonly turn: FirstmateTurn = {
     failed: false,
     contextOverflow: false,
+    failureCardShown: false,
     delivered: false,
     replyFacts: {},
     pendingReads: [],
@@ -446,7 +449,6 @@ export class FirstmateAgent {
       decisions: this.decisions,
       quiet: this.quiet,
       running: () => this.running,
-      contextRecoveryAttempted: () => this.contextRecoveryAttempted,
       servedSources: () => this.lane.servedSources,
       appSteer: (input, first) => this.steers.appSteer(input, first),
       steerRead: (sha) => this.ownTurns.steerRead(sha),
@@ -1419,9 +1421,10 @@ export class FirstmateAgent {
     // What a stopped turn's session says of its stop is no failure.
     if (this.turn.interrupted) return;
     this.turn.error = message;
+    this.turn.rawError = message;
     this.turn.failureKind ??= turnFailureReason(message, false);
     this.seat.noteRunaway(message);
-    this.seat.raiseSessionFailureCard(message);
+    // Failed turns write their one card at the turn's end (`closeTurn`).
   }
 
   private endTurn(
@@ -1436,16 +1439,13 @@ export class FirstmateAgent {
       if (this.disposed) this.running = false;
       else {
         const run = this.turn.interrupted;
+        const ended = run ? undefined : endedTurn(this.turn, threw, this.contextRecoveryAttempted);
         try {
           if (run) this.stop.close(session, run, inboxRows);
-          else
-            this.closeTurn(
-              session,
-              endedTurn(this.turn, threw, this.contextRecoveryAttempted),
-              inboxRows,
-            );
+          else if (ended) this.closeTurn(session, ended, inboxRows);
         } catch (caught) {
           console.warn("[firstmate] a turn's records could not be kept at its end:", caught);
+          raiseEndFailureCard(this.seat, this.turn, ended);
           this.stop.freeTurn(threw || this.turn.failed || run !== undefined, inboxRows);
         }
       }
@@ -1640,7 +1640,9 @@ export class FirstmateAgent {
     );
     this.running = false;
     this.lane.turnEnded();
-    this.seat.refusals.turnEnded(session, end);
+    const refusedStuck = this.seat.refusals.turnEnded(session, end);
+    showTurnFailureCard(this.seat, end, { stuck: refusedStuck });
+    this.turn.failureCardShown = true;
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

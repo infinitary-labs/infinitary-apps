@@ -6,6 +6,7 @@ import { said, saidLine } from "@shared/i18n/said";
 import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { TurnOrigin } from "./askCapture";
+import type { FailureCardFacts } from "./failureCardPolicy";
 import type { InterruptedRun } from "./firstmateInterrupt";
 import type { ReplyFacts } from "./replyLine";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
@@ -29,6 +30,10 @@ export type FirstmateTurn = {
   replyRefused?: ReplyRefused;
   /** The running turn's failure text, for the ask it files. */
   error?: string;
+  /** The provider's own failure words before the model name is put in front, for the failure card's kind. */
+  rawError?: string;
+  /** Whether this turn's end already wrote its failure card before bookkeeping threw. */
+  failureCardShown: boolean;
   /** The coarse kind of this turn's first failure, for Diagnostics; never its text. */
   failureKind?: TurnFailureReason;
   /** The closing assistant text of the running turn: its reply line, a card-thread answer, a fallback question's answer. */
@@ -81,6 +86,8 @@ export function beginTurn(turn: FirstmateTurn): void {
     contextOverflow: false,
     replyRefused: undefined,
     error: undefined,
+    rawError: undefined,
+    failureCardShown: false,
     failureKind: undefined,
     closingText: undefined,
     delivered: false,
@@ -133,6 +140,7 @@ export type TurnEnd =
       failure: {
         reason: TurnFailureReason;
         error: string | undefined;
+        rawError: string | undefined;
         cutOff: CutOff | undefined;
         /** Absent when something else explains the failure, such as a cut-off or a full conversation. */
         refusal: FirstmateTurn["refusal"];
@@ -141,6 +149,53 @@ export type TurnEnd =
         recoverContext: boolean;
       };
     };
+
+/** Where the turn-end failure card writer reaches the refusal card and session failure card. */
+export type TurnFailureCardHost = {
+  refusals: { raiseStuckCard(error: string, replyRefused: ReplyRefused | undefined): void };
+  raiseSessionFailureCard(message: string, facts?: FailureCardFacts): void;
+};
+
+/**
+ * The one writer of the failure card at a turn's end: a pausing cut-off or
+ * the conversation's first recovery writes none; a stuck lane shows the
+ * refused card, else the session failure card.
+ */
+export function showTurnFailureCard(
+  host: TurnFailureCardHost,
+  end: TurnEnd,
+  options: { stuck: boolean },
+): void {
+  if (end.kind === "clean") return;
+  const failure = end.failure;
+  if (failure.pausing || failure.recoverContext) return;
+  if (options.stuck) {
+    host.refusals.raiseStuckCard(failure.error ?? "", failure.replyRefused);
+    return;
+  }
+  host.raiseSessionFailureCard(failure.error ?? "", {
+    error: failure.rawError ?? failure.error ?? "",
+    reason: failure.reason,
+    ...(failure.cutOff ? { cutOff: failure.cutOff } : {}),
+    ...(failure.replyRefused ? { replyRefused: failure.replyRefused } : {}),
+    ...(failure.refusal ? { refusal: failure.refusal } : {}),
+  });
+}
+
+/** Raises the failure card after turn-end bookkeeping threw, unless this turn already showed it. */
+export function raiseEndFailureCard(
+  seat: TurnFailureCardHost,
+  turn: Pick<FirstmateTurn, "failureCardShown">,
+  ended: TurnEnd | undefined,
+): void {
+  if (!ended || turn.failureCardShown) return;
+  try {
+    showTurnFailureCard(seat, ended, { stuck: false });
+    turn.failureCardShown = true;
+  } catch (cardCaught) {
+    console.warn("[firstmate] the failure card could not be raised at the turn's end:", cardCaught);
+  }
+}
 
 /**
  * Whether the turn failed on its conversation, which every later turn in it
@@ -175,8 +230,9 @@ export function endedTurn(
   return {
     kind: threw ? "broke" : "failed",
     failure: {
-      reason: turn.failureKind ?? turnFailureReason(turn.error, turn.failed),
+      reason: turn.failureKind ?? turnFailureReason(turn.rawError ?? turn.error, turn.failed),
       error: turn.error,
+      rawError: turn.rawError,
       cutOff: turn.cutOff,
       refusal:
         threw || turn.cutOff || turn.contextOverflow || recoverContext ? undefined : turn.refusal,

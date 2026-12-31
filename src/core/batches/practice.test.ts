@@ -1,5 +1,5 @@
-import { chmodSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
 import {
   type BatchChange,
   type BatchRebuild,
@@ -10,6 +10,7 @@ import type { RepoView } from "@shared/repos";
 import { describe, expect, it, vi } from "vitest";
 import {
   AT,
+  answersInTurn,
   change,
   type Host,
   host,
@@ -1009,6 +1010,28 @@ describe("a practice combine of the changes waiting in line", () => {
 
     await home.run();
     expect(home.record().practiced).toBeUndefined();
+  });
+
+  it("asks again right after the next try when the push of the version to rebuild on is lost", async () => {
+    const at = host();
+    const line = [
+      report(at, "task-first", "'date', 'total', 'tax'", 1_000),
+      report(at, "task-second", "'date', 'total', 'fee'", 2_000),
+      change(at, {
+        taskId: "task-title",
+        title: "fix(report): fix report title",
+        files: { "src/title.ts": "export const title = 'Report';\n" },
+        approvedAt: 3_000,
+      }),
+    ];
+    const lost = join(dirname(at.bare), "lost");
+    answersInTurn(at, `[ "$1" = receive-pack ] && mkdir "${lost}" 2>/dev/null`, "exit 1");
+    const home = practiceAt(at, { line });
+
+    await home.run();
+    expect(existsSync(lost)).toBe(true);
+    expect(home.told.map(({ taskId }) => taskId)).toEqual(["task-second"]);
+    expect(home.published()).toEqual([home.told[0]?.told.branch]);
   });
 
   // Intent: INF-9159 submitted held_rehearsal=pinned choice: rehearse waiting changes (including

@@ -41,6 +41,7 @@ import {
 } from "./line";
 import { freeOf, goesBehind, waitingOn, without } from "./lineBehind";
 import { OwnEdits } from "./ownEdits";
+import { unanswered } from "./pushing";
 import { tellStackMain } from "./rebuild";
 import { trialStands } from "./repairSet";
 import { forgetAhead } from "./sentAhead";
@@ -519,7 +520,7 @@ export class BatchPractice {
       verdicts: new Map(),
       tried: new Map(
         (this.host.record(repo.id).checked?.entries ?? [])
-          .filter((entry) => TRIED_STATES.includes(entry.state))
+          .filter((entry) => TRIED_STATES.some((state) => state === entry.state))
           .map(({ taskId, head }) => [taskId, head]),
       ),
       early: new Map(),
@@ -624,7 +625,8 @@ export class BatchPractice {
       edits.set(regenerates, own);
       return own;
     };
-    // Not told though owed, since the record moved: asked again after the next try, or by the next run.
+    // Not told though owed, since the record moved or the push of its version was lost: asked
+    // again after the next try, or by the next run.
     const later = new Set<string>();
     let ground: Ground | undefined;
     let worked = false;
@@ -1271,11 +1273,12 @@ export class BatchPractice {
         head: target,
         ...(repo.origin ? { remote: repo.origin } : {}),
       }).then(
-        () => true,
-        () => false,
+        () => "sent" as const,
+        (caught: unknown) => (unanswered(caught) ? "lost" : "refused"),
       );
+      if (pushed === "lost") return "later";
       // A host that refuses such a ref tells nothing: the change is left out as the batch forms.
-      if (!pushed) return settle("unpublished");
+      if (pushed === "refused") return settle("unpublished");
     }
     await nextTurn();
     return this.turn(repo, () => {

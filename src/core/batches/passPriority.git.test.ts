@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { METER_ORIGIN, REPO, setup } from "../../../tests/helpers/batchesHarness";
 import { AT, change, type Host, host, run, write } from "../../../tests/helpers/combineHost";
 import { practiceAt } from "../../../tests/helpers/practiceAt";
-import { type CombineInput, combine, pushAhead, pushBatch } from "./combine";
+import { type CombineInput, combine, pushAhead, pushBatch, pushRef } from "./combine";
 
 // Intent: the ask this file came with. On a busy Mac a fetch of a real pass ran below the UI and
 // was held back past its 30-second limit with a second of work done, so the pass lost its work.
@@ -158,7 +158,7 @@ it("reads a missing branch's listing at the priority of the combine that asks", 
   }
 });
 
-it("pushes a batch at the usual priority, and what is sent ahead of one below the UI", async () => {
+it("pushes a batch and a version to rebuild on at the usual priority, and what is sent ahead below the UI", async () => {
   const at = host();
   const head = run(at.home, "rev-parse", "HEAD");
   started.length = 0;
@@ -166,6 +166,9 @@ it("pushes a batch at the usual priority, and what is sent ahead of one below th
   expect(belowUi(REMOTE)).toEqual([true]);
   started.length = 0;
   await pushBatch({ repoDir: at.home, branch: "infinitary-batch/one", head, expected: null });
+  expect(belowUi(REMOTE)).toEqual([false]);
+  started.length = 0;
+  await pushRef({ repoDir: at.home, ref: "refs/infinitary/practice/told", head });
   expect(belowUi(REMOTE)).toEqual([false]);
   expect(run(at.bare, "rev-parse", "infinitary-batch/one")).toBe(head);
 });

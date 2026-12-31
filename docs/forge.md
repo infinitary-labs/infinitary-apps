@@ -3441,6 +3441,7 @@ the captain's choice:
 a host's push triggers watch branches and tags alone,
 so it starts no check run on any project and shows in no branch list.
 The crewmate fetches it by that ref; a host that refuses the push tells nothing, and the change is left out as the batch forms.
+A push the host never answered, as one the time limit cut, is asked again after the next try or by the next run.
 The record keeps each published ref (`BatchRecord.practiced`), and a pass deletes it with a push once no told rebuild names it, a ref already gone counting as deleted, so a task that closes or is told again leaves none behind.
 Every clashing change is told as soon as its own try ends,
 before any other change is tried (`BatchPractice.bringUp`),
@@ -3481,6 +3482,7 @@ a stacked pull request approved before the change whose branch it is stacked on 
 and read as waiting for that change while it is skipped,
 a stacked pull request whose branch is an open task's with no change in line read as waiting for that task,
 a host that refuses the practice ref,
+a push of that ref that was lost asked again after the next try,
 a version rebuilt on a practice version whose open batch drops a change,
 told nothing while it still fits behind the change ahead and told once,
 on a version that carries that change and with no batch reason,
@@ -4756,7 +4758,8 @@ A fetch or a branch listing of a combine cut at the limit is tried once more bef
 
 On a Mac the app runs its git below the UI (`atUtilityQos`, `src/core/utilityQos.ts`),
 where a busy Mac can hold a fetch back past that limit with a second of work done.
-So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`).
+So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`),
+and so does the push of a version a crewmate is asked to rebuild on (`pushRef`).
 A practice run's stay below the UI (`CombineInput.belowUi`),
 except while a batch that came due waits for its tries,
 since a fetch held back then holds that batch back,

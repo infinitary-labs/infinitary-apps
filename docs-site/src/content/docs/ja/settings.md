@@ -34,7 +34,7 @@ description: 設定の各セクションに何があるかを説明します。�
 | **ランブック** | 一等航海士が作業の種類ごとに従うガイド（自分で作ったものも含む） | [ランブック](/ja/runbooks/) |
 | **使用量** | 一等航海士と乗組員がどれだけ使ったか | [使用量](/ja/subscriptions-and-quota/#usage) |
 | **自動化** | スケジュールに沿って、または何かが起きたときに実行されるプロンプトと、実行し続けるジョブ | [自動化](/ja/automation/) |
-| **連携** | GitHub、GitLab、Bitbucket へのサインイン、Google など接続したサービス、それぞれが確認なしにできること | [連携](/ja/integrations/) |
+| **連携** | GitHub、GitLab、Bitbucket、Gitea へのサインイン、Google など接続したサービス、それぞれが確認なしにできること | [連携](/ja/integrations/) |
 | **シークレット** | 乗組員が使うものの決して見ることのない値と、タスクのブラウザでサインインしたサイト | [シークレット](/ja/secrets/) |
 | **デバイス** | ほかのコンピューターやスマートフォンと、それらが一等航海士がいるコンピューターを見つける方法 | [ほかのコンピューター](/ja/your-other-computers/)、[iPhone と iPad](/ja/iphone-and-ipad/) |
 | **コミュニティ** | みんなが共有しているランブックとパネル、GitHub、Discord、X にあるプロジェクト | [下記](#community) |

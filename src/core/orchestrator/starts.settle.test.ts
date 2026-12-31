@@ -122,30 +122,22 @@ describe("a start that began no crewmate", () => {
 
   it("raises the Gitea sign-in card for a held start whose project lives on a Gitea server", async () => {
     const ctx = setup(fakeCrewmate());
-    vi.spyOn(ctx.repos, "list").mockReturnValue([
-      { host: { kind: "gitea", name: "gitea.example.com" } },
-    ] as unknown as ReturnType<typeof ctx.repos.list>);
+    const H = "gitea.example.com";
+    const list = [{ host: { kind: "gitea", name: H } }] as unknown as ReturnType<
+      typeof ctx.repos.list
+    >;
+    vi.spyOn(ctx.repos, "list").mockReturnValue(list);
     const { taskId } = await ctx.supervisor.intake.commission({
       title: "Queued",
       intent: intentOf("update the project"),
       startAfter: { at: Date.now() - 1 },
     });
-    vi.mocked(ctx.workspace.createTaskWorktree).mockRejectedValueOnce(
-      new ForgeAuthRequiredError(
-        "could not read Username",
-        "gitea.example.com",
-        "gitea.example.com",
-      ),
-    );
+    const err = new ForgeAuthRequiredError("could not read Username", H, H);
+    vi.mocked(ctx.workspace.createTaskWorktree).mockRejectedValueOnce(err);
     await ctx.supervisor.starts.dispatchQueuedTask(taskId);
-    const id = forgeSignInCardId("gitea.example.com");
-    await vi.waitFor(() => expect(ctx.cards().find((c) => c.id === id)).toBeDefined());
-    expect(
-      ctx
-        .cards()
-        .find((c) => c.id === id)
-        ?.actions.map((a) => a.id),
-    ).toEqual(["sign-in-gitea-waiting"]);
+    const card = () => ctx.cards().find((c) => c.id === forgeSignInCardId(H));
+    await vi.waitFor(() => expect(card()).toBeDefined());
+    expect(card()?.actions.map((a) => a.id)).toEqual(["sign-in-gitea-waiting"]);
   });
 
   // A review starts on a record born active (INF-3060); its sign-in refusal holds it the same way.

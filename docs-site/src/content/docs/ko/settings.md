@@ -34,7 +34,7 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 | **런북** | 직접 만든 것을 포함해, 일등항해사가 일의 종류마다 따르는 안내 | [런북](/ko/runbooks/) |
 | **사용량** | 일등항해사와 선원들이 얼마나 썼는지 | [사용량](/ko/subscriptions-and-quota/#usage) |
 | **자동화** | 정해진 일정에, 또는 무언가 일어날 때 실행되는 메시지와 계속 실행되는 일 | [자동화](/ko/automation/) |
-| **연동** | GitHub, GitLab, Bitbucket 로그인, Google 같은 연결한 서비스, 각각이 묻지 않고 할 수 있는 일 | [연동](/ko/integrations/) |
+| **연동** | GitHub, GitLab, Bitbucket, Gitea 로그인, Google 같은 연결한 서비스, 각각이 묻지 않고 할 수 있는 일 | [연동](/ko/integrations/) |
 | **비밀 정보** | 선원들이 쓰지만 절대 보지 않는 값과, 작업의 브라우저에서 로그인한 사이트 | [비밀 정보](/ko/secrets/) |
 | **기기** | 다른 컴퓨터와 휴대폰, 그리고 그 기기들이 일등항해사가 있는 컴퓨터를 찾는 방법 | [다른 컴퓨터](/ko/your-other-computers/), [iPhone과 iPad](/ko/iphone-and-ipad/) |
 | **커뮤니티** | 사람들이 공유하는 런북과 패널, GitHub, Discord, X에 있는 프로젝트 | [아래](#community) |

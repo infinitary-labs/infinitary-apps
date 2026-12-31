@@ -19,7 +19,7 @@ const GHE = { kind: "github" as const, name: "GitHub Enterprise" };
 const MCP = { kind: "mcp" as const, name: "Custom API" };
 const STRIPPED = [[], [], ["sign-in"], ["sign-in-gitea"]];
 const KEPT = [["sign-in-gitea"], ["sign-in-gitea-waiting"], ["sign-in"], ["sign-in-gitea"]];
-const GH_ONLY = { signIns: [GH], hosts: [GH], servers: ["github"] };
+const GH_ONLY = [[GH], [GH], ["github"]];
 
 const repo = (id: string, name: string, kind: "gitea" | "github", host: string): RepoView => ({
   id,
@@ -44,11 +44,8 @@ const row = (id: string, kind: "github" | "gitea" | "mcp", name: string) => ({
   actions: [],
 });
 const projects = [repo("r1", "field-notes", "gitea", H), repo("r2", "meter", "github", GH)];
-const giteaRow = row("gitea-gitea-example-com-1a2b", "gitea", H);
-const snapshot = {
-  integrations: [row("github", "github", "GitHub"), giteaRow],
-  addable: [GT, MCP],
-};
+const rows = [row("github", "github", "GitHub"), row("gitea-gitea-example-com-1a2b", "gitea", H)];
+const snapshot = { integrations: rows, addable: [GT, MCP] };
 const panel = { rows: [{ kind: "gitea", note: "mine" }], host: { kind: "gitea" } };
 const gt = { host: H, name: H, login: "synth-owner", state: "needs_reauth", since: 2, server: GT };
 const gh = { host: GH, name: "GitHub", login: "octo", state: "ok", projects: 1, since: 1 };
@@ -61,9 +58,8 @@ const forges = { signIns: [gh, { ...gt, projects: 1 }], hosts, servers, flow: nu
 const devForges = { signIns: [{ ...gt, state: "ok" }], hosts, servers };
 // Device is named like a channel to verify projection keys on frame.channel, not payload text.
 const devSignIns = { providers: [], accounts: [], quota: null, forges: devForges };
-const computers = [
-  { deviceId: "d1", name: "inf:forges", onThisMac: false, reach: "in-reach", signIns: devSignIns },
-];
+const dev = { deviceId: "d1", name: "inf:forges", onThisMac: false, reach: "in-reach" };
+const computers = [{ ...dev, signIns: devSignIns }];
 
 const oldKind = integrationKindSchema.exclude(["gitea"]);
 const oldHostKind = repoHostSchema.unwrap().shape.kind.exclude(["gitea"]);
@@ -71,49 +67,33 @@ const oldHost = z.object({ kind: oldHostKind, name: z.string().nullable() });
 const kindArr = z.array(z.object({ kind: oldKind }).loose());
 const oldSnap = z.object({ integrations: kindArr, addable: kindArr }).loose();
 const str = (k: "host" | "kind") => z.array(z.object({ [k]: z.string() }).loose());
-const oldForges = z
-  .object({ signIns: str("host"), hosts: str("host"), servers: str("kind") })
-  .loose();
+const fShape = { signIns: str("host"), hosts: str("host"), servers: str("kind") };
+const oldForges = z.object(fShape).loose();
 const oldDevs = z.array(z.object({ signIns: z.object({ forges: oldForges }).loose() }).loose());
 const shapes = (raw: unknown) => {
   const v = oldForges.parse(raw);
-  const f = (xs: Record<string, string>[], k: string) => xs.map((x) => x[k]);
-  return {
-    signIns: f(v.signIns, "host"),
-    hosts: f(v.hosts, "host"),
-    servers: f(v.servers, "kind"),
-  };
+  return [v.signIns.map((x) => x.host), v.hosts.map((x) => x.host), v.servers.map((x) => x.kind)];
 };
 const mkCard = (
   id: string,
   host: string,
   kind: "gitea" | "github",
-  reauth?: boolean,
-  author?: "crewmate",
+  extra: { reauth?: boolean; author?: "crewmate" } = {},
 ) => {
-  const base = forgeSignInCard(id, host, "host", 0, {
-    kind,
-    ...(reauth === false ? { reauth } : {}),
-  });
+  const { author, ...opts } = extra;
+  const base = forgeSignInCard(id, host, "host", 0, { kind, ...opts });
   return cardSchema.parse({ ...base, ...(author ? { author } : {}), createdAt: 1 });
 };
 const cards = [
   mkCard(`card-forge-${H}`, H, "gitea"),
-  mkCard("card-forge-gitea.wait.example", "gitea.wait.example", "gitea", false),
+  mkCard("card-forge-gitea.wait.example", "gitea.wait.example", "gitea", { reauth: false }),
   mkCard(`card-forge-${GH}`, GH, "github"),
   // Agent cards with the same action id are not host cards and stay whole.
-  mkCard("card-forge-other.example.com", H, "gitea", undefined, "crewmate"),
+  mkCard("card-forge-other.example.com", H, "gitea", { author: "crewmate" }),
 ];
 const ids = (list: unknown) => (list as typeof cards).map((c) => c.actions.map((a) => a.id));
 const shown = (body: string) => /<p data-gitea-sign-in-elsewhere>.*?<\/p>/s.exec(body)?.[0];
-const snapCounts = (raw: unknown) => [
-  oldSnap.parse(raw).integrations.length,
-  oldSnap.parse(raw).addable.length,
-];
-const addedView = {
-  ...snapshot,
-  integrations: [...snapshot.integrations, row("custom-notes", "mcp", "Notes")],
-};
+const addedView = { ...snapshot, integrations: [...rows, row("custom-notes", "mcp", "Notes")] };
 const ANSWERS: Record<string, unknown> = {
   "inf:repos:list": projects,
   "inf:repos:setup": { repo: projects[0], created: true },
@@ -136,7 +116,8 @@ async function expectOlderPushes(c: Client, intCh: string) {
   expect(rCards[0]?.body).toContain("<p data-gitea-sign-in-elsewhere><span");
   expect(rCards[0]?.body).toContain(SAYS);
   const rInt = await push(c, "inf:integrations");
-  expect([rInt.channel, ...snapCounts(rInt.payload)]).toEqual([intCh, 1, 1]);
+  const p = oldSnap.parse(rInt.payload);
+  expect([rInt.channel, p.integrations.length, p.addable.length]).toEqual([intCh, 1, 1]);
   expect(shapes((await push(c, "inf:forges")).payload)).toEqual(GH_ONLY);
   const rDevs = oldDevs.parse((await push(c, "inf:devices:sign-ins")).payload)[0]?.signIns.forges;
   expect([rDevs?.signIns, rDevs?.servers]).toEqual([[], [GHE]]);
@@ -176,23 +157,21 @@ it("projects repos, integrations, settings sign-ins, cards, live pushes and repl
   const idArgs: [string, null, string] = [GH, null, "0".repeat(64)];
   expect(shapes(await older.invoke("inf:forges:commit-identity", idArgs))).toEqual(GH_ONLY);
   const devs = oldDevs.parse(await older.invoke("inf:devices:sign-ins", []));
-  expect(shapes(devs[0]?.signIns.forges)).toEqual({ ...GH_ONLY, signIns: [] });
+  expect(shapes(devs[0]?.signIns.forges)).toEqual([[], [GH], ["github"]]);
 
   const oldCards = (await older.invoke("inf:cards:list", [])) as typeof cards;
   expect(ids(oldCards)).toEqual(STRIPPED);
   expect(shown(oldCards[0]?.body ?? "")).toContain(SAYS);
   expect(shown(oldCards[1]?.body ?? "")).toContain(SAYS);
-  expect(shown(oldCards[2]?.body ?? "")).toBeUndefined();
-  expect([oldCards[2], oldCards[3]]).toEqual([cards[2], cards[3]]);
+  expect([shown(oldCards[2]?.body ?? ""), oldCards[2], oldCards[3]]).toEqual([
+    undefined,
+    cards[2],
+    cards[3],
+  ]);
 
-  const currentCh = [
-    "inf:repos:list",
-    "inf:integrations:list",
-    "inf:forges:list",
-    "inf:devices:sign-ins",
-    "inf:cards:list",
-  ] as const;
-  for (const ch of currentCh) expect(await current.invoke(ch, [])).toEqual(ANSWERS[ch]);
+  const curA = ["inf:repos:list", "inf:integrations:list", "inf:forges:list"] as const;
+  const curB = ["inf:devices:sign-ins", "inf:cards:list"] as const;
+  for (const ch of [...curA, ...curB]) expect(await current.invoke(ch, [])).toEqual(ANSWERS[ch]);
   const curCards = (await current.invoke("inf:cards:list", [])) as typeof cards;
   expect(curCards[0]?.body).toContain("<p data-gitea-sign-in-elsewhere hidden>");
 
@@ -203,12 +182,8 @@ it("projects repos, integrations, settings sign-ins, cards, live pushes and repl
   at.events.emit("inf:devices:sign-ins", computers as never);
   await expectOlderPushes(older, "inf:integrations");
   await expectOlderPushes(olderFm, "fm:integrations");
-  for (const [ch, want] of [
-    ["inf:cards", cards],
-    ["inf:integrations", snapshot],
-    ["inf:forges", forges],
-  ] as const)
-    expect((await push(current, ch)).payload).toEqual(want);
+  for (const ch of ["inf:cards", "inf:integrations", "inf:forges"] as const)
+    expect((await push(current, ch)).payload).toEqual(ANSWERS[`${ch}:list`]);
   for (const c of [older, olderFm, current]) await c.close();
 
   for (const spellings of [undefined, null]) {

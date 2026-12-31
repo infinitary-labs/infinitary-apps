@@ -534,54 +534,34 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     const world = await joined({ gitHelper: HELPER });
     world.signIns.read();
     const forgesOf = () => world.group()?.signIns?.forges;
-    await expect
-      .poll(() => forgesOf()?.servers)
-      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA]);
+    const allServers = [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA];
+    await expect.poll(() => forgesOf()?.servers).toEqual(allServers);
     const helpers = () => hostEnv().GIT_CONFIG_PARAMETERS ?? "";
     expect(helpers()).not.toContain(H);
 
-    const badKey = {
+    const bad = {
       kind: "gitea" as const,
       address: H,
       key: "0123456789abcdef0123456789abcdef01234567",
     };
-    expect(await world.signIns.forgeWithKey(world.deviceId, badKey)).toEqual({
-      ok: false,
-      problem: "refused",
-      host: H,
-    });
+    const refused = { ok: false, problem: "refused", host: H };
+    expect(await world.signIns.forgeWithKey(world.deviceId, bad)).toEqual(refused);
     expect(existsSync(join(world.dataDir, "forges", H))).toBe(false);
-    const good = {
-      kind: "gitea" as const,
-      address: `https://${H}/synth-owner/field-notes`,
-      key: GITEA_KEY,
-    };
+    const addr = `https://${H}/synth-owner/field-notes`;
+    const good = { kind: "gitea" as const, address: addr, key: GITEA_KEY };
     expect(await world.signIns.forgeWithKey(world.deviceId, good)).toEqual({ ok: true, host: H });
-    const row = expect.objectContaining({
-      host: H,
-      name: H,
-      login: "synth-owner",
-      state: "ok",
-      server: GITEA,
-    });
-    await expect.poll(() => forgesOf()?.signIns).toEqual([row]);
+    const row = { host: H, name: H, login: "synth-owner", state: "ok", server: GITEA };
+    await expect.poll(() => forgesOf()?.signIns).toEqual([expect.objectContaining(row)]);
     const forges = join(world.dataDir, "forges");
-    expect(new ForgeSignInStore(forges).read(H)).toMatchObject({
-      token: GITEA_KEY,
-      kind: "gitea",
-      user: "1",
-      gitUser: "synth-owner",
-    });
+    const want = { token: GITEA_KEY, kind: "gitea", user: "1", gitUser: "synth-owner" };
+    expect(new ForgeSignInStore(forges).read(H)).toMatchObject(want);
     expect(statSync(join(forges, H, "sign-in.json")).mode & 0o777).toBe(0o600);
     await expect.poll(() => routedThrough(H)).toBe(true);
     expect(helpers()).toContain(`'credential.https://${H}.helper='`);
-    expect(servers.asked).toContainEqual({
-      url: `https://${H}/api/v1/user`,
-      auth: `token ${GITEA_KEY}`,
-    });
-    expect(JSON.stringify([world.emitted, world.events, world.signIns.view()])).not.toContain(
-      GITEA_KEY,
-    );
+    const asked = { url: `https://${H}/api/v1/user`, auth: `token ${GITEA_KEY}` };
+    expect(servers.asked).toContainEqual(asked);
+    const wire = JSON.stringify([world.emitted, world.events, world.signIns.view()]);
+    expect(wire).not.toContain(GITEA_KEY);
     expect(savedText(world.homeDir).filter(({ text }) => text.includes(GITEA_KEY))).toEqual([]);
 
     await world.signIns.signOutForge(world.deviceId, H);

@@ -317,37 +317,33 @@ describe("health, through the five rules", () => {
 
   // A slow read of the old key must not write its account over a key saved since.
   it("drops a reading of a key that was replaced while it was read", async () => {
-    const started = Promise.withResolvers<void>();
-    const gate = Promise.withResolvers<ForgeWhoAmI>();
-    const { signIns, store } = signedIn(() => {
-      started.resolve();
-      return gate.promise;
+    let onStart!: () => void;
+    let onGate!: (v: ForgeWhoAmI) => void;
+    const started = new Promise<void>((r) => {
+      onStart = r;
+    });
+    const gate = new Promise<ForgeWhoAmI>((r) => {
+      onGate = r;
+    });
+    const { signIns, store } = signedIn(async () => {
+      onStart();
+      return gate;
     });
     const reading = signIns.checkHealth();
-    await started.promise;
-    store.write("github.com", {
-      token: "gho_new",
-      scopes: [],
-      login: "newer",
-      createdAt: 2,
-      gitUser: "newer",
-    });
-    gate.resolve({ state: "ok", login: "older", gitUser: "older" });
+    await started;
+    const newer = { token: "gho_new", scopes: [], login: "newer", createdAt: 2, gitUser: "newer" };
+    store.write("github.com", newer);
+    onGate({ state: "ok", login: "older", gitUser: "older" });
     await reading;
-    const saved = store.read("github.com");
-    expect(saved).toMatchObject({ token: "gho_new", login: "newer", gitUser: "newer" });
+    const want = { token: "gho_new", login: "newer", gitUser: "newer" };
+    expect(store.read("github.com")).toMatchObject(want);
   });
 
   it("keeps the git user with the account when a read finds the account renamed", async () => {
-    const next = { state: "ok" as const, login: "renamed", gitUser: "renamed" };
+    const next: ForgeWhoAmI = { state: "ok", login: "renamed", gitUser: "renamed" };
     const { signIns, store } = signedIn(async () => next);
-    store.write("github.com", {
-      token: "gho_x",
-      scopes: [],
-      login: "octo",
-      createdAt: 1,
-      gitUser: "octo",
-    });
+    const old = { token: "gho_x", scopes: [], login: "octo", createdAt: 1, gitUser: "octo" };
+    store.write("github.com", old);
     await signIns.checkHealth();
     expect(store.read("github.com")).toMatchObject({ login: "renamed", gitUser: "renamed" });
   });

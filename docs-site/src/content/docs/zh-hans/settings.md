@@ -34,7 +34,7 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 | **操作手册** | 大副在各类工作中遵循的指南，包括你自己的 | [操作手册](/zh-hans/runbooks/) |
 | **用量** | 大副和船员已经用了多少 | [用量](/zh-hans/subscriptions-and-quota/#usage) |
 | **自动化** | 按计划或在某件事发生时运行的提示，以及持续运行的任务 | [自动化](/zh-hans/automation/) |
-| **集成** | 你的 GitHub、GitLab 和 Bitbucket 登录、你连接的 Google 等服务，以及每项服务无需询问你就可以做什么 | [集成](/zh-hans/integrations/) |
+| **集成** | 你的 GitHub、GitLab、Bitbucket 和 Gitea 登录、你连接的 Google 等服务，以及每项服务无需询问你就可以做什么 | [集成](/zh-hans/integrations/) |
 | **机密** | 船员使用但从不会看到的值，以及你在任务浏览器中登录过的网站 | [机密](/zh-hans/secrets/) |
 | **设备** | 你的其他电脑和手机，以及它们如何找到大副所在的电脑 | [你的其他电脑](/zh-hans/your-other-computers/)、[iPhone 和 iPad](/zh-hans/iphone-and-ipad/) |
 | **社区** | 大家共享的操作手册和面板，以及项目在 GitHub、Discord 和 X 上的页面 | [下文](#community) |

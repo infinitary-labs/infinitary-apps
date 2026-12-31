@@ -34,7 +34,7 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 | **作業手冊** | 大副針對各種工作遵循的指引，包括你自己的 | [作業手冊](/zh-hant/runbooks/) |
 | **用量** | 大副和船員用了多少 | [用量](/zh-hant/subscriptions-and-quota/#usage) |
 | **自動化** | 依排程或在某件事發生時執行的提示，以及持續執行的工作 | [自動化](/zh-hant/automation/) |
-| **整合** | 你的 GitHub、GitLab 和 Bitbucket 登入、你連接的服務（例如 Google），以及每一項不必問你就能做什麼 | [整合](/zh-hant/integrations/) |
+| **整合** | 你的 GitHub、GitLab、Bitbucket 和 Gitea 登入、你連接的服務（例如 Google），以及每一項不必問你就能做什麼 | [整合](/zh-hant/integrations/) |
 | **機密** | 船員會使用但永遠看不到的值，以及你在任務的瀏覽器裡登入過的網站 | [機密](/zh-hant/secrets/) |
 | **裝置** | 你的其他電腦和手機，以及它們怎麼找到大副所在的電腦 | [你的其他電腦](/zh-hant/your-other-computers/)、[iPhone 和 iPad](/zh-hant/iphone-and-ipad/) |
 | **社群** | 大家共享的作業手冊和面板，以及專案在 GitHub、Discord 和 X 上的頁面 | [見下方](#community) |

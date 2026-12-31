@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
+import { API_RESPONSE_MAX_BYTES } from "../../api";
 import { ForgeError } from "../../forge";
 import { ForgeSignInStore, ForgeSignIns } from "../../signIns";
 import { GiteaClient, giteaApiBaseFor } from "./client";
@@ -11,31 +12,31 @@ const H = "gitea.example.com";
 const API = `https://${H}/api/v1`;
 const KEY = "5b7bda7201152fa6b6d08dc6b6b900121cc1c863";
 const LIST = "/user/repos?sort=updated&order=desc";
-const P1 = `${LIST}&page=1&limit=50`;
-const P2 = `${LIST}&page=2&limit=50`;
-const FIELD = "synth-owner/field-notes";
-const row = (fullName: string, updatedAt: string, isPrivate = false) => ({
+const P1 = `${LIST}&page=1&limit=25`;
+const P2 = `${LIST}&page=2&limit=25`;
+const F = "synth-owner/field-notes";
+const T0 = "2026-12-01T22:19:21Z";
+const row = (n: string, updated_at = T0, priv = false) => ({
   id: 1,
-  full_name: fullName,
-  private: isPrivate,
-  clone_url: `https://${H}/${fullName}.git`,
-  html_url: `https://${H}/${fullName}`,
-  updated_at: updatedAt,
+  full_name: n,
+  private: priv,
+  clone_url: `https://${H}/${n}.git`,
+  html_url: `https://${H}/${n}`,
+  updated_at,
 });
 const all = [
-  row(FIELD, "2026-12-01T22:19:21Z"),
+  row(F),
   row("synth-org/org-repo", "2026-12-01T22:19:26Z"),
   row("synth-owner/secret-notes", "2026-12-01T22:19:24Z", true),
 ];
-const ver = (v: string) => () => Response.json({ version: v });
+const ver = (version: string) => () => Response.json({ version });
 const usr = () => Response.json({ id: 1, login: "synth-owner", type: "User" });
 const pct = (s: string) => s.replace(/./g, (c) => `%${c.charCodeAt(0).toString(16)}`);
 const page = (rows: unknown[], total = String(rows.length)) =>
   new Response(JSON.stringify(rows), { headers: { "X-Total-Count": total } });
-const mockFetch = (fn: () => Promise<Response> | Response) => vi.fn<typeof fetch>(async () => fn());
-const failJson = (status: number, body: unknown) =>
-  mockFetch(() => Response.json(body, { status }));
-const rejects = (p: Promise<unknown>, failure: string, msg?: string) =>
+const mf = (fn: () => Promise<Response> | Response) => vi.fn<typeof fetch>(async () => fn());
+const fail = (status: number, body: unknown) => mf(() => Response.json(body, { status }));
+const rej = (p: Promise<unknown>, failure: string, msg?: string) =>
   expect(p).rejects.toMatchObject(
     msg ? { failure, message: expect.stringContaining(msg) } : { failure },
   );
@@ -54,27 +55,26 @@ function srv(answers: Record<string, () => Response>, asked: string[] = []) {
 function signIns(fetcher: typeof fetch) {
   const root = scratchDir("fm-gitea-sign-ins-");
   const servers = [createGiteaServer({ apiBaseFor: () => API, fetch: fetcher })];
-  const store = new ForgeSignInStore(root);
-  const service = new ForgeSignIns({
-    store,
+  const opts = {
+    store: new ForgeSignInStore(root),
     providers: [],
     servers,
     projectsOn: () => 0,
     push: () => {},
-  });
+  };
+  const service = new ForgeSignIns(opts);
   const sign = (address = H) => service.signInWithKey({ kind: "gitea", address, key: KEY });
   return { service, sign, read: () => new ForgeSignInStore(root).read(H) };
 }
 
-const projectsOf = (fetcher: typeof fetch, onSignInRejected?: () => void) =>
+const projs = (fetcher: typeof fetch, onSignInRejected?: () => void) =>
   new GiteaProjects(H, {
     token: async () => KEY,
     apiBaseUrl: API,
     fetch: fetcher,
     ...(onSignInRejected ? { onSignInRejected } : {}),
   });
-const projectsMap = (map: Record<string, () => Response>, asked?: string[]) =>
-  projectsOf(srv(map, asked));
+const pmap = (m: Record<string, () => Response>, asked?: string[]) => projs(srv(m, asked));
 
 describe("signing in to Gitea with an access token", () => {
   it("keeps a valid key, stores id/login/gitUser, and records the host", async () => {
@@ -92,45 +92,39 @@ describe("signing in to Gitea with an access token", () => {
   });
 
   it("refuses Forgejo, older Gitea, empty or trailing-junk versions, echo logins, 401, unreachable and bad addresses", async () => {
-    for (const number of ["11.0.3+gitea-1.22.0", "1.25.5", "", "28 beta of something else"]) {
-      const { sign, read } = signIns(srv({ "/version": ver(number), "/user": usr }));
-      expect(await sign(), number).toEqual({ ok: false, problem: "not-server", host: H });
+    for (const v of ["11.0.3+gitea-1.22.0", "1.25.5", "", "28 beta of something else"]) {
+      const { sign, read } = signIns(srv({ "/version": ver(v), "/user": usr }));
+      expect(await sign(), v).toEqual({ ok: false, problem: "not-server", host: H });
       expect(read()).toBeUndefined();
     }
-    const echo = signIns(
-      srv({
-        "/version": ver("28.4.0"),
-        "/user": () => Response.json({ id: 1, login: KEY, type: "User" }),
-      }),
-    );
-    expect(await echo.sign()).toMatchObject({ ok: false });
-    expect(echo.read()).toBeUndefined();
+    const echoU = () => Response.json({ id: 1, login: KEY, type: "User" });
+    const echo = signIns(srv({ "/version": ver("28.4.0"), "/user": echoU }));
+    expect([await echo.sign(), echo.read()]).toEqual([
+      expect.objectContaining({ ok: false }),
+      undefined,
+    ]);
 
-    const refused = signIns(failJson(401, { message: "token is required" }));
-    expect(await refused.sign()).toEqual({ ok: false, problem: "refused", host: H });
-    expect(refused.read()).toBeUndefined();
+    const refused = signIns(fail(401, { message: "token is required" }));
+    expect([await refused.sign(), refused.read()]).toEqual([
+      { ok: false, problem: "refused", host: H },
+      undefined,
+    ]);
 
-    const down = signIns(
-      mockFetch(() => {
-        throw new TypeError("fetch failed");
-      }),
-    );
+    const down = signIns(mf(() => Promise.reject(new TypeError("fetch failed"))));
     expect(await down.sign()).toEqual({ ok: false, problem: "unreachable", host: H });
 
-    const badAddrs = [
-      `http://${H}`,
-      `https://${H}:8443`,
-      `https://${H}:443`,
-      `https://synth-owner@${H}`,
-      `www.${H}`,
-      `git@${H}:${FIELD}.git`,
-    ];
-    for (const address of badAddrs) {
+    const bad =
+      `http://${H}|https://${H}:8443|https://${H}:443|https://u@${H}|www.${H}|git@${H}:${F}.git`.split(
+        "|",
+      );
+    for (const address of bad) {
       const fetcher = srv({ "/version": ver("28.4.0"), "/user": usr });
       const { sign, read } = signIns(fetcher);
-      expect(await sign(address), address).toEqual({ ok: false, problem: "address", host: null });
+      expect([await sign(address), read()], address).toEqual([
+        { ok: false, problem: "address", host: null },
+        undefined,
+      ]);
       expect(fetcher).not.toHaveBeenCalled();
-      expect(read()).toBeUndefined();
     }
   });
 
@@ -147,52 +141,63 @@ describe("signing in to Gitea with an access token", () => {
 });
 
 describe("Gitea projects", () => {
-  it("lists across X-Total-Count pages and marks listings cut at page budget incomplete", async () => {
+  it("lists across X-Total-Count pages, fits dense fork pages under 256 KiB, and marks listings cut at page budget incomplete", async () => {
     const asked: string[] = [];
-    const answers = { [P1]: () => page(all.slice(0, 2), "3"), [P2]: () => page(all.slice(2), "3") };
-    const full = await projectsMap(answers, asked).listProjectsPaged();
-    expect(full.complete).toBe(true);
-    expect(full.projects[0]).toEqual({
-      fullName: FIELD,
-      cloneUrl: `https://${H}/${FIELD}.git`,
-      url: `https://${H}/${FIELD}`,
-      updatedAt: "2026-12-01T22:19:21Z",
+    const ans = { [P1]: () => page(all.slice(0, 2), "3"), [P2]: () => page(all.slice(2), "3") };
+    const full = await pmap(ans, asked).listProjectsPaged();
+    const first = {
+      fullName: F,
+      cloneUrl: `https://${H}/${F}.git`,
+      url: `https://${H}/${F}`,
+      updatedAt: T0,
       private: false,
-    });
+    };
+    expect([full.complete, full.projects[0], asked]).toEqual([true, first, [P1, P2]]);
     expect(full.projects.slice(1)).toEqual([
       expect.objectContaining({ fullName: "synth-org/org-repo" }),
       expect.objectContaining({ fullName: "synth-owner/secret-notes", private: true }),
     ]);
-    expect(asked).toEqual([P1, P2]);
 
-    const ten = Array.from({ length: 10 }, (_, i) => [
-      `${LIST}&page=${i + 1}&limit=50`,
+    const twenty = Array.from({ length: 20 }, (_, i) => [
+      `${LIST}&page=${i + 1}&limit=25`,
       () => page([all[0]], "999"),
     ]);
-    const capped = srv(Object.fromEntries(ten));
-    const cut = await projectsOf(capped).listProjectsPaged();
-    expect([cut.complete, cut.projects.length]).toEqual([false, 10]);
-    expect(capped).toHaveBeenCalledTimes(10);
+    const capped = srv(Object.fromEntries(twenty));
+    const cut = await projs(capped).listProjectsPaged();
+    expect([cut.complete, cut.projects.length]).toEqual([false, 20]);
+    expect(capped).toHaveBeenCalledTimes(20);
+
+    // Gitea sends each fork's whole parent (~5.3 KiB/row); 50 exceed 256 KiB while 25 fit per page.
+    const mkFork = (i: number) => ({
+      ...row(`synth-owner/fork-${i}`),
+      fork: true,
+      description: "a".repeat(2_400),
+      parent: { ...row(`upstream/repo-${i}`), description: "b".repeat(2_400) },
+    });
+    const forks = Array.from({ length: 50 }, (_, i) => mkFork(i));
+    const half = forks.slice(0, 25);
+    expect(Buffer.byteLength(JSON.stringify(forks))).toBeGreaterThan(API_RESPONSE_MAX_BYTES);
+    expect(Buffer.byteLength(JSON.stringify(half))).toBeLessThan(API_RESPONSE_MAX_BYTES);
+    const fPages = { [P1]: () => page(half, "50"), [P2]: () => page(forks.slice(25), "50") };
+    const paged = await pmap(fPages).listProjectsPaged();
+    expect([paged.complete, paged.projects.length]).toEqual([true, 50]);
+    await rej(pmap({ [P1]: () => page(forks, "50") }).listProjects(), "refused", "too large");
   });
 
   it("replaces off-host and alternate-port links and redacts reflected keys in refusals", async () => {
     const rows = [
-      {
-        ...all[0],
-        clone_url: `https://elsewhere.example.net/${FIELD}.git`,
-        html_url: `http://insecure.example.net/${FIELD}`,
-      },
-      { ...all[0], clone_url: `https://${H}:9443/${FIELD}.git` },
+      { ...all[0], clone_url: `https://elsewhere.net/${F}.git`, html_url: `http://x.net/${F}` },
+      { ...all[0], clone_url: `https://${H}:9443/${F}.git` },
     ];
-    const listed = await projectsMap({ [P1]: () => page(rows) }).listProjects();
-    expect(listed[0]).toMatchObject({
-      cloneUrl: `https://${H}/${FIELD}.git`,
-      url: `https://${H}/${FIELD}`,
-    });
-    expect(listed[1]?.cloneUrl).toBe(`https://${H}/${FIELD}.git`);
+    const listed = await pmap({ [P1]: () => page(rows) }).listProjects();
+    const want = { cloneUrl: `https://${H}/${F}.git`, url: `https://${H}/${F}` };
+    expect([listed[0], listed[1]?.cloneUrl]).toEqual([
+      expect.objectContaining(want),
+      want.cloneUrl,
+    ]);
 
-    const errOf = async (message: string) =>
-      (await projectsOf(failJson(500, { message }))
+    const errOf = async (m: string): Promise<ForgeError> =>
+      (await projs(fail(500, { message: m }))
         .listProjects()
         .catch((c: unknown) => c)) as ForgeError;
     const plain = await errOf(`bad request: Authorization: token ${KEY}`);
@@ -209,7 +214,7 @@ describe("Gitea projects", () => {
   });
 
   it("refuses listings and lookups carrying the key in any encoding, while ignoring unreturned fields and judging the sent key", async () => {
-    const leaky = { ...all[0], html_url: `https://${H}/${FIELD}?t=${KEY}` };
+    const leaky = { ...all[0], html_url: `https://${H}/${F}?t=${KEY}` };
     const headers = { "content-type": "application/json", "x-total-count": "1" };
     const spells = [
       (s: string) => s,
@@ -218,81 +223,63 @@ describe("Gitea projects", () => {
     ];
     for (const spell of spells) {
       const ans = (body: unknown) => new Response(spell(JSON.stringify(body)), { headers });
-      const p = projectsMap({ [P1]: () => ans([leaky]), [`/repos/${FIELD}`]: () => ans(leaky) });
-      await rejects(p.listProjects(), "refused");
-      await rejects(p.findProject(FIELD), "refused");
+      const p = pmap({ [P1]: () => ans([leaky]), [`/repos/${F}`]: () => ans(leaky) });
+      await rej(p.listProjects(), "refused");
+      await rej(p.findProject(F), "refused");
     }
 
-    const safe = {
-      ...all[0],
-      description: `notes ${KEY}`,
-      html_url: `https://other.example.com/x?t=${KEY}`,
-    };
-    expect((await projectsMap({ [P1]: () => page([safe]) }).listProjects())[0]).toMatchObject({
-      url: `https://${H}/${FIELD}`,
-    });
+    const other = `https://other.example/x?t=${KEY}`;
+    const safe = { ...all[0], description: `notes ${KEY}`, html_url: other };
+    const ok = await pmap({ [P1]: () => page([safe]) }).listProjects();
+    expect(ok[0]).toMatchObject({ url: `https://${H}/${F}` });
 
-    const bad = { ...all[0], html_url: `https://${H}/${FIELD}?a=%E0${pct(KEY)}` };
-    await rejects(projectsMap({ [P1]: () => page([bad]) }).listProjects(), "refused");
+    const bad = { ...all[0], html_url: `https://${H}/${F}?a=%E0${pct(KEY)}` };
+    await rej(pmap({ [P1]: () => page([bad]) }).listProjects(), "refused");
 
     let kept = KEY;
-    const rotated = new GiteaProjects(H, {
-      token: async () => kept,
-      apiBaseUrl: API,
-      fetch: mockFetch(() => {
-        kept = "a1f2e3d4c5b6a7980716253443526170899aabbc";
-        return page([{ ...all[0], clone_url: `https://${H}/${FIELD}.git?t=${KEY}` }]);
-      }),
+    const rotateFetch = mf(() => {
+      kept = "a1f2e3d4c5b6a7980716253443526170899aabbc";
+      return page([{ ...all[0], clone_url: `https://${H}/${F}.git?t=${KEY}` }]);
     });
-    await rejects(rotated.listProjects(), "refused");
+    const rOpts = { token: async () => kept, apiBaseUrl: API, fetch: rotateFetch };
+    await rej(new GiteaProjects(H, rOpts).listProjects(), "refused");
   });
 
   it("finds by owner/name, rejects nulls/lists/oversized/wrong shapes, and notifies on 401", async () => {
-    const found = projectsMap({ [`/repos/${FIELD}`]: () => Response.json(all[0]) });
-    expect(await found.findProject(FIELD)).toMatchObject({ fullName: FIELD });
-    for (const missing of ["synth-owner/secret-notes", "synth-owner", "a/b/c"])
-      expect(await found.findProject(missing)).toBeNull();
+    const found = pmap({ [`/repos/${F}`]: () => Response.json(all[0]) });
+    expect(await found.findProject(F)).toMatchObject({ fullName: F });
+    for (const m of ["synth-owner/secret-notes", "synth-owner", "a/b/c"])
+      expect(await found.findProject(m)).toBeNull();
 
-    const bad = projectsMap({
+    const bad = pmap({
       [P1]: () => page([null]),
-      [`/repos/${FIELD}`]: () => Response.json(null),
+      [`/repos/${F}`]: () => Response.json(null),
       "/repos/synth-owner/list": () => Response.json([all[0], all[1]]),
       "/repos/synth-owner/empty": () => Response.json([]),
     });
-    for (const fn of [
-      () => bad.listProjects(),
-      () => bad.findProject(FIELD),
-      () => bad.findProject("synth-owner/list"),
-      () => bad.findProject("synth-owner/empty"),
-    ])
-      await rejects(fn(), "transient");
+    await rej(bad.listProjects(), "transient");
+    for (const name of [F, "synth-owner/list", "synth-owner/empty"])
+      await rej(bad.findProject(name), "transient");
 
     const rejected = vi.fn();
-    await rejects(
-      projectsOf(failJson(401, { message: "token is required" }), rejected).listProjects(),
-      "sign-in",
-    );
+    const unauth = projs(fail(401, { message: "token is required" }), rejected);
+    await rej(unauth.listProjects(), "sign-in");
     expect(rejected).toHaveBeenCalledTimes(1);
 
     const get = (f: typeof fetch) =>
       new GiteaClient(H, { token: async () => KEY, apiBaseUrl: API, fetch: f }).get("/user");
-    const bigH = mockFetch(
-      () => new Response("{}", { headers: { "content-length": String(64 * 1024 * 1024) } }),
-    );
-    const bigB = mockFetch(() => new Response(JSON.stringify({ version: "x".repeat(300 * 1024) })));
-    for (const f of [bigH, bigB]) await rejects(get(f), "refused", "too large");
+    const bigHdr = { headers: { "content-length": String(64 * 1024 * 1024) } };
+    const bigH = mf(() => new Response("{}", bigHdr));
+    const bigB = mf(() => new Response(JSON.stringify({ version: "x".repeat(300 * 1024) })));
+    for (const f of [bigH, bigB]) await rej(get(f), "refused", "too large");
 
     const echo = { full_name: `synth-owner/${KEY}` };
-    const wrong = projectsMap({
+    const wrong = pmap({
       [P1]: () => Response.json(echo),
-      [`/repos/${FIELD}`]: () => Response.json([echo]),
+      [`/repos/${F}`]: () => Response.json([echo]),
     });
-    const objList = projectsMap({ [P1]: () => Response.json({ message: "no" }) });
-    for (const fn of [
-      () => objList.listProjects(),
-      () => wrong.listProjects(),
-      () => wrong.findProject(FIELD),
-    ])
-      await rejects(fn(), "transient", "answer could not be read");
+    const objList = pmap({ [P1]: () => Response.json({ message: "no" }) });
+    for (const p of [objList.listProjects(), wrong.listProjects(), wrong.findProject(F)])
+      await rej(p, "transient", "answer could not be read");
   });
 });

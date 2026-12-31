@@ -4,7 +4,7 @@ import type { ForgeServer, ForgeWhoAmI } from "../../signIns";
 import { GiteaClient } from "./client";
 
 /** Oldest supported Gitea (`docs/forge.md`, "Gitea"); Gitea 28+ numbers past 1.26. */
-export const GITEA_OLDEST = [1, 26] as const;
+const GITEA_OLDEST = [1, 26] as const;
 
 export function createGiteaServer(options: {
   apiBaseFor: (host: string) => string;

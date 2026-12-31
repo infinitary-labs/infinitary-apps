@@ -34,7 +34,7 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 | **Quy trình** | Hướng dẫn thuyền phó làm theo cho từng loại công việc, kể cả của riêng bạn | [Quy trình](/vi/runbooks/) |
 | **Sử dụng** | Thuyền phó và thủy thủ đoàn của bạn đã dùng bao nhiêu | [Sử dụng](/vi/subscriptions-and-quota/#usage) |
 | **Tự động hóa** | Các yêu cầu chạy theo lịch hoặc khi có sự kiện xảy ra, và các công việc được giữ chạy | [Tự động hóa](/vi/automation/) |
-| **Tích hợp** | Đăng nhập GitHub, GitLab và Bitbucket của bạn, các dịch vụ bạn kết nối như Google, và những gì mỗi thứ được làm mà không cần hỏi bạn | [Tích hợp](/vi/integrations/) |
+| **Tích hợp** | Đăng nhập GitHub, GitLab, Bitbucket và Gitea của bạn, các dịch vụ bạn kết nối như Google, và những gì mỗi thứ được làm mà không cần hỏi bạn | [Tích hợp](/vi/integrations/) |
 | **Bí mật** | Các giá trị thủy thủ đoàn dùng nhưng không bao giờ nhìn thấy, và các trang bạn đã đăng nhập trong trình duyệt của một tác vụ | [Bí mật](/vi/secrets/) |
 | **Thiết bị** | Các máy tính và điện thoại khác của bạn, và cách chúng tìm thấy máy tính nơi thuyền phó của bạn sống | [Các máy tính khác của bạn](/vi/your-other-computers/), [iPhone và iPad](/vi/iphone-and-ipad/) |
 | **Cộng đồng** | Quy trình và bảng mà mọi người chia sẻ, cùng dự án trên GitHub, Discord và X | [Bên dưới](#community) |

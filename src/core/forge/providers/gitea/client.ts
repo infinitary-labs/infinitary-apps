@@ -20,10 +20,15 @@ export type GiteaOptions = {
   fetch?: typeof fetch;
   onSignInRejected?: () => void;
 };
-export type Leaving<T, V> = (row: T) => { view: V; shown: string[] };
-export type GiteaAnswer = { status: number; body: unknown; views: unknown[]; total: number | null };
+type Leaving<T, V> = (row: T) => { view: V; shown: string[] };
+type GiteaAnswer = { status: number; body: unknown; views: unknown[]; total: number | null };
 
 const REQUEST_TIMEOUT_MS = 30_000;
+const STATUS_FAILURE: Record<number, ForgeFailure> = {
+  401: "sign-in",
+  403: "permission",
+  404: "not-found",
+};
 
 export class GiteaClient {
   private readonly fetcher: typeof fetch;
@@ -45,12 +50,7 @@ export class GiteaClient {
   }
 
   /** Pages via `page`/`limit`, stopping at `X-Total-Count` or an empty page (Gitea may cap page sizes). */
-  async list<V>(
-    path: string,
-    pages: number,
-    limit: number,
-    leaving: Leaving<unknown, V>,
-  ): Promise<{ values: V[]; complete: boolean }> {
+  async list<V>(path: string, pages: number, limit: number, leaving: Leaving<unknown, V>) {
     const values: V[] = [];
     const join = path.includes("?") ? "&" : "?";
     for (let page = 1; page <= pages; page++) {
@@ -76,11 +76,8 @@ export class GiteaClient {
       // i18n-exempt: HTTP headers, not words
       const headers = { Authorization: `token ${token}`, Accept: "application/json" };
       const url = `${this.options.apiBaseUrl}${path}`;
-      response = await fetchWithin(this.fetcher, REQUEST_TIMEOUT_MS, this.place, url, {
-        method: "GET",
-        headers,
-        redirect: "error",
-      });
+      const init = { method: "GET", headers, redirect: "error" as const };
+      response = await fetchWithin(this.fetcher, REQUEST_TIMEOUT_MS, this.place, url, init);
     } catch (caught) {
       if (caught instanceof ForgeError) throw caught;
       const msg = caught instanceof Error ? caught.message : String(caught);
@@ -91,7 +88,9 @@ export class GiteaClient {
       // i18n-exempt: names the request in an error served to the crewmate
       const raw = `${this.place} answered ${response.status} to GET ${path.split("?")[0]}${said ? `: ${said}` : ""}`;
       const what = raw.replaceAll(token, "[removed]");
-      const failure = giteaFailureOf(response.status);
+      const failure =
+        STATUS_FAILURE[response.status] ??
+        (response.status === 429 || response.status >= 500 ? "transient" : "refused");
       if (failure === "sign-in") this.options.onSignInRejected?.();
       const wait = Number(response.headers.get("retry-after"));
       if (response.status === 429 && Number.isFinite(wait) && wait > 0)
@@ -145,7 +144,7 @@ export class GiteaClient {
 }
 
 /** Whether text holds `token` as typed or percent-encoded, up to two decode rounds deep. */
-export function carriesKey(text: string, token: string): boolean {
+function carriesKey(text: string, token: string): boolean {
   if (!token) return false;
   let seen = text;
   for (let round = 0; round < 3; round++) {
@@ -158,12 +157,4 @@ export function carriesKey(text: string, token: string): boolean {
     seen = next;
   }
   return false;
-}
-
-export function giteaFailureOf(status: number): ForgeFailure {
-  if (status === 401) return "sign-in";
-  if (status === 403) return "permission";
-  if (status === 404) return "not-found";
-  if (status === 429 || status >= 500) return "transient";
-  return "refused";
 }

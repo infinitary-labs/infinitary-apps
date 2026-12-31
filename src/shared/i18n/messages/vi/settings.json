@@ -1177,7 +1177,7 @@
   "settingsForgeDeviceRole": "clone và đẩy lên",
   "settingsForgeGithubCliTooOld": "GitHub CLI cũ hơn {version}, phiên bản đầu tiên có thể đăng nhập bằng một trong nhiều tài khoản. Hãy cập nhật GitHub CLI rồi thử lại.",
   "settingsForgeKeyDataCenterScopes": "Cấp cho mã thông báo quyền đọc Dự án và quyền ghi Kho lưu trữ.",
-  "settingsForgeKeyGiteaScopes": "Đánh dấu các quyền này trên mã thông báo: {scopes}.",
+  "settingsForgeKeyGiteaScopes": "Đặt các quyền này trên mã thông báo: {scopes}.",
   "settingsForgeKeyNotDataCenter": "{host} không phản hồi như Bitbucket Data Center 8.19 trở lên. Hãy kiểm tra lại địa chỉ.",
   "settingsForgeKeyNotGitea": "{host} không phản hồi như Gitea 1.26 trở lên. Hãy kiểm tra lại địa chỉ.",
   "settingsForgeMakeKey": "Tạo khóa trên {host}",

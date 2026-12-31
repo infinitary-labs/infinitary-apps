@@ -12,21 +12,19 @@ export const GITEA_STUB_LOGIN = "synth-owner";
 export const GITEA_STUB_HOST = "gitea.example.com";
 export const GITEA_STUB_PROJECT = "synth-owner/field-notes";
 
-const REPOS = [
-  { id: 1, full_name: GITEA_STUB_PROJECT, updated_at: "2026-12-01T22:19:21Z", private: false },
-  { id: 3, full_name: "synth-org/org-repo", updated_at: "2026-12-01T22:19:26Z", private: false },
-  {
-    id: 2,
-    full_name: "synth-owner/secret-notes",
-    updated_at: "2026-12-01T22:19:24Z",
-    private: true,
-  },
-];
-const repoRow = (row: (typeof REPOS)[number]) => ({
-  ...row,
-  clone_url: `https://${GITEA_STUB_HOST}/${row.full_name}.git`,
-  html_url: `https://${GITEA_STUB_HOST}/${row.full_name}`,
+const r = (id: number, full_name: string, updated_at: string, priv = false) => ({
+  id,
+  full_name,
+  updated_at,
+  private: priv,
+  clone_url: `https://${GITEA_STUB_HOST}/${full_name}.git`,
+  html_url: `https://${GITEA_STUB_HOST}/${full_name}`,
 });
+const REPOS = [
+  r(1, GITEA_STUB_PROJECT, "2026-12-01T22:19:21Z"),
+  r(3, "synth-org/org-repo", "2026-12-01T22:19:26Z"),
+  r(2, "synth-owner/secret-notes", "2026-12-01T22:19:24Z", true),
+];
 
 export async function startGiteaStub(options: { version?: string; pageSize?: number } = {}) {
   const version = options.version ?? "28.4.0";
@@ -48,12 +46,12 @@ export async function startGiteaStub(options: { version?: string; pageSize?: num
     if (path === "/user") return send(200, { id: 1, login: GITEA_STUB_LOGIN, type: "User" });
     if (path === "/user/repos") {
       const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
-      const rows = REPOS.slice((page - 1) * pageSize, page * pageSize).map(repoRow);
+      const rows = REPOS.slice((page - 1) * pageSize, page * pageSize);
       return send(200, rows, { "x-total-count": String(REPOS.length) });
     }
     const one = /^\/repos\/([^/]+)\/([^/]+)$/.exec(path);
     const found = REPOS.find((row) => row.full_name === `${one?.[1]}/${one?.[2]}`);
-    return found ? send(200, repoRow(found)) : send(404, { message: "not found" });
+    return found ? send(200, found) : send(404, { message: "not found" });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
@@ -64,9 +62,9 @@ export async function startGiteaStub(options: { version?: string; pageSize?: num
       acceptedKey = GITEA_STUB_NEW_KEY;
     },
     close: () =>
-      new Promise<void>((r) => {
+      new Promise<void>((done) => {
         server.closeAllConnections();
-        server.close(() => r());
+        server.close(() => done());
       }),
   };
 }

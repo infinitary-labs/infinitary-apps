@@ -717,14 +717,14 @@ describe("a task that runs on a computer that runs work", () => {
     routeFixtureClone(address, project.origin);
     home.repos.stampKnownHosts([{ host: H, kind: "gitea" }]);
     home.repos.setRunsOn(repo.id, at.deviceId);
-    const task = {
+    const t = {
       id: "t-gitea",
       title: "field notes",
       prompt: "Fix the footer.",
       status: "queued" as const,
       repoId: repo.id,
     };
-    seedTask(home.tasks, task);
+    seedTask(home.tasks, t);
     await home.supervisor.starts.dispatchQueuedTask("t-gitea");
     const gate = { kind: "captain", ref: deviceForgeGateRef(H, at.deviceId) };
     expect(home.tasks.get("t-gitea")).toMatchObject({
@@ -740,14 +740,15 @@ describe("a task that runs on a computer that runs work", () => {
       .toMatchObject({ actions: [expect.objectContaining({ id: "sign-in-gitea", effect })] });
 
     model([{ text: "Done." }]);
-    forges.signIns.push({
+    const ok = {
       host: H,
       name: H,
       login: "synth-owner",
-      state: "ok",
+      state: "ok" as const,
       since: 1,
       server: GITEA,
-    });
+    };
+    forges.signIns.push(ok);
     await home.signIns.refresh(at.deviceId);
     await expect.poll(() => home.tasks.get("t-gitea")?.status).toBe("active");
     await expect.poll(() => home.cards().some((c) => c.id === cardId)).toBe(false);

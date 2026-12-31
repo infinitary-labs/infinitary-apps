@@ -92,7 +92,7 @@ const clients: Record<string, (url: string, fetcher: typeof fetch) => () => Prom
   },
   Gitea: (url, fetcher) => {
     const client = new GiteaClient("gitea.example.com", { token, fetch: fetcher, apiBaseUrl: url });
-    return () => client.request("/user/repos?page=1&limit=50");
+    return () => client.request("/user/repos?page=1&limit=25");
   },
 };
 

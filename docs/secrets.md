@@ -10,7 +10,7 @@ These consumers are migrated so far ("App services"); every other consumer in th
 
 - the Google integration's sign-in
 - the keys and sign-ins of MCP servers a person adds in Integrations
-- the sign-ins where projects live: GitHub, GitLab and Bitbucket
+- the sign-ins where projects live: GitHub, GitLab, Bitbucket and Gitea
 - the headers of the reporting connection
 - the keys of the search services a person adds to Web search
 - the keys a person gives native decision models

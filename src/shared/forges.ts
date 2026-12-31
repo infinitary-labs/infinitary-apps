@@ -1,12 +1,6 @@
 import { z } from "zod";
 import { HERE } from "./deviceNames";
-import {
-  CHANGE_REQUEST_HOSTS,
-  GITEA_SIGN_IN_GUARD,
-  type SignInKind,
-  serverFactsAt,
-  signInHost,
-} from "./forgeKinds";
+import { CHANGE_REQUEST_HOSTS, type SignInKind, serverFactsAt, signInHost } from "./forgeKinds";
 import * as m from "./i18n/messages.generated.ts";
 
 /**
@@ -443,14 +437,14 @@ export function forgeKeyPlace(kind: string, host: string): string {
   return new URL(forgeKeyPage(kind, host)).host;
 }
 
+const KEY_SCOPES_TEXT = { settingsForgeKeyGiteaScopes: m.settingsForgeKeyGiteaScopes } as const;
+const NOT_SERVER_TEXT = { settingsForgeKeyNotGitea: m.settingsForgeKeyNotGitea } as const;
+
 /**
  * The key form's line naming the scopes a kind's key needs, where its key
  * page cannot tick them (Bitbucket's API token); null where it can. A
  * Bitbucket Data Center address names its HTTP access token's permissions.
  */
-const KEY_SCOPES_TEXT = { settingsForgeKeyGiteaScopes: m.settingsForgeKeyGiteaScopes } as const;
-const NOT_SERVER_TEXT = { settingsForgeKeyNotGitea: m.settingsForgeKeyNotGitea } as const;
-
 export function forgeKeyScopesText(kind: string, host: string | null = null): string | null {
   if (host && serverFactsAt(kind, host)) return m.settingsForgeKeyDataCenterScopes();
   const hostFacts = signInHost(kind);
@@ -504,12 +498,6 @@ export function notSignedInText(name: string, host: string): string {
 
 /** A host card for a sign-in where projects live, by its id (`forgeSignInCardId`). */
 export const FORGE_CARD_ID_PREFIX = "card-forge-";
-
-/**
- * The Gitea sign-in card guard read from `forgeKinds.ts` so one table owns
- * the button ids and hidden fallback line (`taskAllow.ts`, `hostCards.ts`).
- */
-export { GITEA_SIGN_IN_GUARD };
 
 /**
  * The one host card for a sign-in where projects live: a singleton per host

@@ -2,7 +2,7 @@ import type { ForgeProject } from "@shared/forges";
 import { ForgeError } from "../../forge";
 import { GiteaClient, type GiteaOptions } from "./client";
 
-export type GiteaRepository = {
+type GiteaRepository = {
   full_name?: unknown;
   clone_url?: unknown;
   html_url?: unknown;
@@ -10,7 +10,7 @@ export type GiteaRepository = {
   private?: unknown;
 };
 
-const MAX_REPOSITORY_PAGES = 10;
+const MAX_REPOSITORY_PAGES = 20;
 
 /** Gitea project listing and exact `owner/name` lookup (`docs/forge.md`, "Gitea"). */
 export class GiteaProjects {
@@ -29,7 +29,7 @@ export class GiteaProjects {
 
   async listProjectsPaged(): Promise<{ projects: ForgeProject[]; complete: boolean }> {
     const path = "/user/repos?sort=updated&order=desc";
-    const listed = await this.client.list(path, MAX_REPOSITORY_PAGES, 50, this.checked);
+    const listed = await this.client.list(path, MAX_REPOSITORY_PAGES, 25, this.checked);
     return { projects: listed.values, complete: listed.complete };
   }
 

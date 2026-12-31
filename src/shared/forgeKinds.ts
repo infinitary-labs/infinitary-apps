@@ -268,7 +268,8 @@ const GITEA_SIGN_IN_HOST: SignInHost = {
   exactHostAddress: true,
   addressExample: "gitea.example.com",
   keyPage: (host) => `https://${host}/user/settings/applications`,
-  keyScopes: ["read:user", "read:repository", "write:repository"],
+  // i18n-exempt: Gitea's own token page permission labels
+  keyScopes: ["user: Read", "repository: Read and Write"],
   keyScopesMessage: "settingsForgeKeyGiteaScopes",
   notServerMessage: "settingsForgeKeyNotGitea",
   signInCardGuard: GITEA_SIGN_IN_GUARD,

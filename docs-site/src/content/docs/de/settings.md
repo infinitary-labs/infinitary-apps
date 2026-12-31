@@ -34,7 +34,7 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | **Leitfäden** | Anleitung, der dein erster Offizier bei bestimmten Arten von Arbeit folgt, auch deine eigene | [Leitfäden](/de/runbooks/) |
 | **Nutzung** | Wie viel dein erster Offizier und deine Crew genutzt haben | [Nutzung](/de/subscriptions-and-quota/#usage) |
 | **Automatisierung** | Nachrichten, die nach Zeitplan oder bei einem Ereignis laufen, und Jobs, die laufen bleiben | [Automatisierung](/de/automation/) |
-| **Integrationen** | Deine Anmeldungen bei GitHub, GitLab und Bitbucket, Dienste, die du verbindest, etwa Google, und was jeder ohne Rückfrage darf | [Integrationen](/de/integrations/) |
+| **Integrationen** | Deine Anmeldungen bei GitHub, GitLab, Bitbucket und Gitea, Dienste, die du verbindest, etwa Google, und was jeder ohne Rückfrage darf | [Integrationen](/de/integrations/) |
 | **Geheimnisse** | Werte, die deine Crew nutzt, aber nie sieht, und die Websites, bei denen du dich im Browser einer Aufgabe angemeldet hast | [Geheimnisse](/de/secrets/) |
 | **Geräte** | Deine anderen Computer und Telefone und wie sie den Computer finden, auf dem dein erster Offizier lebt | [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
 | **Community** | Leitfäden und Panels, die andere teilen, und das Projekt auf GitHub, Discord und X | [Unten](#community) |

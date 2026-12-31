@@ -1243,7 +1243,7 @@
   "settingsForgeDeviceRole": "клонирует и отправляет",
   "settingsForgeGithubCliTooOld": "GitHub CLI старше версии {version}, первой, которая умеет входить в один из нескольких аккаунтов. Обновите GitHub CLI и попробуйте снова.",
   "settingsForgeKeyDataCenterScopes": "Дайте токену права «Project read» и «Repository write».",
-  "settingsForgeKeyGiteaScopes": "Отметьте для токена эти права: {scopes}.",
+  "settingsForgeKeyGiteaScopes": "Задайте для токена эти права: {scopes}.",
   "settingsForgeKeyNotDataCenter": "Сервер {host} ответил не так, как Bitbucket Data Center 8.19 или новее. Проверьте адрес.",
   "settingsForgeKeyNotGitea": "Сервер {host} ответил не так, как Gitea 1.26 или новее. Проверьте адрес.",
   "settingsForgeMakeKey": "Создать ключ на {host}",

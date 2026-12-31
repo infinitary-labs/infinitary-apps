@@ -301,6 +301,10 @@ It measures a card as laid out, never as drawn:
 the last frames of an arrival draw it under half a pixel short,
 and a card sized by them would rest with a scrollbar and nothing to scroll (`tests/browser/card-settles-whole.test.tsx`).
 Initial thread history resolves before a body is born, so a card/pair is not born at a provisional width.
+A card the home lists with no thread (`Card.hasThread`,
+`src/shared/contract-changes/card-has-thread.md`) has that history already,
+so its body is born at once while the read of its thread is still out (`loadThread`);
+a card listed with one, and every card of an older home, waits for the read (`tests/browser/card-draws-with-no-thread.test.tsx`).
 Stage widths and folded rails resolve without easing; widths never tween.
 The shell stays at the previous height, bounded by current chrome and the stage envelope, until the shown entry is ready, then eases height only over the shared 360ms with the glide (`--ease-out`) and a fixed centre.
 An entry revealed by expiry follows the held shell again while its body is pending, rather than keeping its unseen natural layout, so later body growth cannot move a control during a pointer press.

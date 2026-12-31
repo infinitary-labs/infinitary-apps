@@ -24,6 +24,7 @@ import {
   CARD_ASKED_REPLIED,
   CARD_ENDED_BY_APP,
   CARD_FILE_KIND,
+  CARD_HAS_THREAD,
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
   CARD_VIEW,
@@ -184,6 +185,8 @@ export function cardReadsFor(hello: ViewHello): CardReads {
     askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
     // An older desktop reads a card strictly; a phone ignores the mark.
     appNote: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_APP_NOTE),
+    // An older desktop reads a card strictly; a phone ignores the field.
+    hasThread: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_HAS_THREAD),
   };
 }
 

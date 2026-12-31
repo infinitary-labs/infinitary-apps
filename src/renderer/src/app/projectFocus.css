@@ -39,7 +39,7 @@
     color var(--dur-fast);
 }
 
-.fm-pf-pill:not([aria-disabled="true"]):hover {
+.fm-pf-pill:where(:not([aria-disabled="true"])):hover {
   background: var(--bg-3);
 }
 
@@ -180,7 +180,7 @@
   text-align: start;
 }
 
-.fm-pf-item:not([aria-disabled="true"]):hover {
+.fm-pf-item:where(:not([aria-disabled="true"])):hover {
   background: var(--bg-3);
 }
 

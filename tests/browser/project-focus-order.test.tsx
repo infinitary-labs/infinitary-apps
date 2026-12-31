@@ -43,6 +43,16 @@ test("an open row keeps every pill still while the board changes, and the next o
   await openRow();
   expect(order().slice(0, 5)).toEqual(["all", "TID", "DOC", "HAR", "LIG"]);
 
+  // The maintainer's review of this change: the chosen pill keeps its accent
+  // fill under the pointer, as it does on main.
+  const chosen = document.querySelector<HTMLElement>('[data-project-focus-option="HAR"]')!;
+  expect(chosen.getAttribute("aria-checked")).toBe("true");
+  const fill = getComputedStyle(chosen).backgroundColor;
+  await userEvent.hover(part('[data-project-focus-option="HAR"]'));
+  getComputedStyle(chosen).backgroundColor;
+  await Promise.all(chosen.getAnimations().map((animation) => animation.finished));
+  expect(getComputedStyle(chosen).backgroundColor).toBe(fill);
+
   const inRow = () =>
     [...document.querySelectorAll("[data-project-focus-row] [data-project-focus-option]")]
       .map((pill) => pill.ariaLabel)

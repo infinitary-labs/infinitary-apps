@@ -35,7 +35,9 @@ async function draftOnGitHub(
   /** What GitHub reads once the pull request is ready; a hold on it reads blocked. */
   owed?: PullReview,
 ) {
-  const at: { ready?: number } = {};
+  const at: { ready?: number; returned?: boolean } = {};
+  const readiness = () =>
+    at.ready === undefined || at.returned ? "draft" : owed ? "blocked" : "clean";
   const startsOnReady = types.includes("ready_for_review");
   const runs = () => {
     const after = at.ready === undefined ? -1 : Date.now() - at.ready;
@@ -108,12 +110,12 @@ async function draftOnGitHub(
   const h = await approved({
     forgeFor: (_repo, own) =>
       Object.assign(own, {
-        readiness: at.ready === undefined ? "draft" : owed ? "blocked" : "clean",
+        readiness: readiness(),
         checks: async (change: Parameters<typeof forge.checks>[0]) =>
           forge.checks({ ...change, draft: at.ready === undefined }),
         markReady: async (...[change, beforeSend]: Parameters<typeof forge.markReady>) => {
           const ready = await forge.markReady({ ...change, branch: BRANCH }, beforeSend);
-          own.readiness = owed ? "blocked" : "clean";
+          own.readiness = readiness();
           own.review = owed;
           return ready;
         },
@@ -139,7 +141,11 @@ async function draftOnGitHub(
     await h.supervisor.settling.kept.runMergeAuthorization(h.taskId);
     await tick();
   };
-  return { ...h, click, rerun };
+  /** A person takes the ready pull request back to a draft, or marks it ready again. */
+  const setDraft = (returned: boolean) => {
+    at.returned = returned;
+  };
+  return { ...h, click, rerun, setDraft };
 }
 
 describe("a click that marks the draft ready (#3747)", () => {
@@ -222,6 +228,20 @@ describe("a click by a sign-in that may merge without the required review", () =
     await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("checks"));
     await h.rerun(APPEARS + TAKES);
     await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+    await h.supervisor.disposeAll();
+  });
+
+  it("waits for the reviewer once a person took it back to a draft and it was marked ready again", async () => {
+    const h = await offered("success", true, true);
+    await h.click();
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("checks"));
+    h.setDraft(true);
+    await h.rerun(3 * 60_000);
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("draft"));
+    h.setDraft(false);
+    await h.rerun(6 * 60_000);
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("review"));
+    expect(h.forge.merges).toEqual([]);
     await h.supervisor.disposeAll();
   });
 

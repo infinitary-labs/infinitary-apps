@@ -1,6 +1,6 @@
 import { formatList } from "@shared/i18n/format";
 import { type Said, said } from "@shared/i18n/said";
-import { type KeptPullReview, reviewerHandle } from "@shared/pullReview";
+import { type KeptPullReview, reviewerHandle, reviewWho } from "@shared/pullReview";
 import type { TaskDelivery } from "../storage/taskRecords";
 
 /** What Send for review only does with an existing draft, as the Approval state says it. */
@@ -18,7 +18,8 @@ export function draftOnlyWords(review: NonNullable<TaskDelivery["draftHandoff"]>
  * asked, so the captain may name someone; or, when the host could
  * not say, only that it sends it. A sign-in the host lets merge past the
  * review merges at once without waiting for it, or once the checks marking it
- * ready starts pass, and the words say which. With the project's switch off
+ * ready starts pass, and the words say which; a merge that waits never passes
+ * a changes request, so one already there is named instead. With the project's switch off
  * since the draft was opened, only the host's own rules can still hold it.
  */
 export function draftApprovalWords(
@@ -26,12 +27,13 @@ export function draftApprovalWords(
   gateOn: boolean,
   own: Pick<TaskDelivery, "checks"> | undefined,
 ): Said {
-  if (review?.signInMaySkip)
-    return said(
-      own?.checks?.items.some((item) => item.onReady)
-        ? "settleApprovalDraftSignInMaySkipChecks"
-        : "settleApprovalDraftSignInMaySkip",
-    );
+  if (review?.signInMaySkip) {
+    if (!own?.checks?.items.some((item) => item.onReady))
+      return said("settleApprovalDraftSignInMaySkip");
+    if (review.state !== "changes-requested") return said("settleApprovalDraftSignInMaySkipChecks");
+    const who = reviewWho(review);
+    return who ? said("settleApprovalChangesBy", { who }) : said("settleApprovalChanges");
+  }
   if (!gateOn) return said("settleApprovalDraftSwitchOff");
   if (review?.projectRule && review.state === "approved")
     return said("settleApprovalDraftApproved");

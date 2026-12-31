@@ -2313,6 +2313,7 @@ A draft someone already approved says so and keeps "Merge the pull request";
 one opened before the switch was turned off keeps those words too,
 and says the click marks it ready and merges it unless its host still requires an approval.
 A sign-in the host lets merge without the review keeps "Merge the pull request", and its click marks the draft ready and merges without waiting for the review (the captain's answer to INF-8780).
+A changes request already on a draft whose click starts checks is named instead, since the waiting merge never passes it.
 Checks that skip drafts leave the reading with no check that ran, so the card goes up then too (`pendingCiGate`).
 Whatever the sign-in, the merge waits for the checks ready starts ("Checks that start on ready"), and the strip names them.
 Once they pass, the click that marked the draft ready carries through past an approval the host still requires (the captain's answer on INF-24593; `clickPassesReview`):
@@ -2323,7 +2324,8 @@ and only while that last read says an approval is what is missing and the sign-i
 A changes request,
 a review the host cannot state,
 a version repaired since,
-a draft marked ready by someone else and the words **Send for review** all wait on `review` as before.
+a draft marked ready by someone else,
+one a person took back to a draft after the click, whoever marks it ready again (`sent.returned`), and the words **Send for review** all wait on `review` as before.
 GitHub reads every rule that holds a pull request as one `blocked`,
 so such a merge passes the branch's other rules too,
 as an administrator's click at once does.

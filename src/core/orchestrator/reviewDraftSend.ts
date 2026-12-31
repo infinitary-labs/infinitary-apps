@@ -93,8 +93,9 @@ export async function sendForReview(
  * captain's click past an approval the host requires (docs/forge.md, "A
  * project whose merges need a review"): the click said to merge without one,
  * and that same click marked this draft ready at the version merging now. A
- * version repaired since, or a draft someone else marked ready, waits for
- * the review as every kept approval does.
+ * version repaired since, a draft someone else marked ready, or one returned
+ * to a draft since, whoever marked it ready again, waits for the review as
+ * every kept approval does.
  */
 export function clickPassesReview(
   draft: ReviewDraft | undefined,
@@ -105,7 +106,8 @@ export function clickPassesReview(
     guard?.withoutApproval === true &&
     guard.approval !== undefined &&
     draft?.sent?.approval === guard.approval &&
-    draft.sent.head === head
+    draft.sent.head === head &&
+    !draft.sent.returned
   );
 }
 

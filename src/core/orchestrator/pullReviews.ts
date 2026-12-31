@@ -9,6 +9,7 @@ import {
   reviewWho,
 } from "@shared/pullReview";
 import type { ForgePull } from "../forge";
+import { READY_SETTLES_MS } from "../forge/awaitedWorkflows";
 import type { TaskService } from "../tasks/taskService";
 
 function sameReview(a: KeptPullReview | undefined, b: KeptPullReview | undefined): boolean {
@@ -168,7 +169,7 @@ export function observePullReview(
       : open && pull.readiness === "clean"
         ? undefined
         : refreshed;
-  observeReviewDraft(tasks, taskId, pull);
+  observeReviewDraft(tasks, taskId, pull, at);
   if (sameReview(before, next)) return;
   tasks.delivery.recordChangeEvidence(taskId, { pullReview: next });
   if (next?.state !== "changes-requested" || commentsWatched) return;
@@ -192,14 +193,22 @@ export function observePullReview(
 /**
  * Keep whether the crew's review draft is still a draft, as its host read it
  * just now (docs/forge.md, "A project whose merges need a review"): a person
- * may mark it ready, or return it to a draft, where the project lives.
+ * may mark it ready, or return it to a draft, where the project lives. A
+ * return after the click's own send stays on that send, except in its first
+ * minute, when a read may only trail the ready request.
  */
-function observeReviewDraft(tasks: TaskService, taskId: string, pull: ForgePull): void {
+function observeReviewDraft(tasks: TaskService, taskId: string, pull: ForgePull, at: number): void {
   const kept = tasks.get(taskId)?.delivery?.reviewDraft;
   if (!kept || kept.number !== pull.number) return;
   const draft = pull.state === "open" && !pull.merged && pull.readiness === "draft";
-  if (kept.draft === draft) return;
-  tasks.delivery.recordChangeEvidence(taskId, { reviewDraft: { ...kept, draft } });
+  const sent =
+    draft && kept.sent && !kept.sent.returned && at - kept.sent.at >= READY_SETTLES_MS
+      ? { ...kept.sent, returned: true as const }
+      : kept.sent;
+  if (kept.draft === draft && kept.sent === sent) return;
+  tasks.delivery.recordChangeEvidence(taskId, {
+    reviewDraft: { ...kept, draft, ...(sent ? { sent } : {}) },
+  });
 }
 
 /** The kept review of the task's pull request `number` at `head` while it holds the merge. */

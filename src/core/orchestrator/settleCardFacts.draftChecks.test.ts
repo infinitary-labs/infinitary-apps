@@ -1,3 +1,4 @@
+import type { PullReview } from "@shared/pullReview";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
@@ -10,7 +11,7 @@ const NOW = Date.parse("2026-12-30T18:00:00Z");
 const HEAD = "8dfa51b3d36a02be894955b0a33b802474155655";
 
 /** What the merge card's strip says of a draft whose click starts `names`, `label` having run. */
-function stripOf(names: string[]) {
+function stripOf(names: string[], review: PullReview = { state: "required" }) {
   const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => NOW });
   seedTask(tasks, {
     id: "t1",
@@ -26,7 +27,7 @@ function stripOf(names: string[]) {
     ciAt: NOW,
     reviewDraft: { number: 42, draft: true },
     pullReview: {
-      state: "required",
+      ...review,
       asks: [{ name: "alice" }],
       signInMaySkip: true,
       number: 42,
@@ -75,5 +76,14 @@ describe("a merge card's draft whose click starts checks", () => {
     expect(stripOf(["lint", "test", "build", "docs"])("checks")).toBe(
       "Checks 4 start once marked ready",
     );
+  });
+
+  it("names a changes request already there, which the waiting merge never passes", () => {
+    const by = (changesBy?: PullReview["changesBy"]) =>
+      stripOf(["lint"], { state: "changes-requested", ...(changesBy ? { changesBy } : {}) })(
+        "approval",
+      );
+    expect(by([{ name: "bob" }])).toBe("Approval changes requested by @bob");
+    expect(by()).toBe("Approval changes requested");
   });
 });

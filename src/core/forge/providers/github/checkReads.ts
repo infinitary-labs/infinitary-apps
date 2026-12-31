@@ -1,6 +1,11 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import { checkSnapshotSummary, noCheckRan } from "@shared/checkSnapshot";
-import { awaitingWorkflows, type HostWorkflow, mayStillRegister } from "../../awaitedWorkflows";
+import {
+  awaitingWorkflows,
+  type HostWorkflow,
+  mayStillRegister,
+  READY_SETTLES_MS,
+} from "../../awaitedWorkflows";
 import type { DraftRun, DraftRuns, ReadyWorkflow } from "../../draftRuns";
 import {
   allowanceResetOf,
@@ -102,13 +107,6 @@ const REPLACED_BY_NEWER_RUN = "Canceling since a higher priority waiting request
  * decides this check: past it the check counts as cancelled.
  */
 export const REPLACED_RUN_WAIT_MS = 10 * 60_000;
-
-/**
- * How long a version just marked ready may still read as a draft before that counts as a person
- * returning it to one: GitHub's reads can trail its writes, and a run ready started must not be
- * kept as one of the draft's.
- */
-const READY_SETTLES_MS = 60_000;
 
 type RunRepository = { id?: number; full_name?: string };
 

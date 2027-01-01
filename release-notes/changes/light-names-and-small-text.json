@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "light-names-and-small-text",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crew names and small gray text are easier to read in Light",
+      "body": "A crewmate's name no longer fades as it circles to the back, and the small gray text, such as the message box hint and \"now\", is darker in the Light theme.",
+      "provenance": {
+        "origin": "change"
+      },
+      "picture": {
+        "dark": "light-names-and-small-text-dark.webp",
+        "light": "light-names-and-small-text-light.webp",
+        "alt": "Crewmates circling the first mate, each name drawn at full strength"
+      }
+    }
+  ],
+  "exclusions": []
+}

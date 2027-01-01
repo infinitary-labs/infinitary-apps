@@ -24,7 +24,7 @@ export const COLOR_TOKENS: readonly ColorToken[] = [
   { name: "--line-2", dark: "rgba(150, 180, 255, 0.24)", light: "rgba(30, 50, 90, 0.26)" },
   { name: "--fg-1", dark: "#e9eef8", light: "#151b2b" },
   { name: "--fg-2", dark: "#98a4bd", light: "#4d5a75" },
-  { name: "--fg-3", dark: "#7a86a0", light: "#6c7891" },
+  { name: "--fg-3", dark: "#7a86a0", light: "#5f6a83" },
   { name: "--accent", dark: "#7fdcff", light: "#0e8fd0" },
   { name: "--accent-strong", dark: "#38aae6", light: "#0a72a8" },
   { name: "--accent-hover", dark: "#38aae6", light: "#0c80bc" },

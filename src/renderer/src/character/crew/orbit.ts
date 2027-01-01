@@ -1380,6 +1380,7 @@ export class CrewOrbit {
       const flash = settled ? 0 : clamp01(1 - (now - c.flashAt) / FLASH_MS);
       const flicker = settled ? 0 : flickerEnvelope(now - c.flickerAt) * c.flickerBoost;
       if (c.phase !== "leaving") occupied.add(c.plane);
+      const depthFade = 0.78 + 0.22 * depth + (-0.1 + 0.1 * depth) * mix;
       crewFrames.push({
         id: c.id,
         status: c.status,
@@ -1397,7 +1398,8 @@ export class CrewOrbit {
             (1 - this.fleet.glyphShare(c.plane, galaxy)) * web),
         ...this.fleet.crewFrame(c.plane, galaxy),
         ...this.web.crewFrame(c.id),
-        alpha: alpha * (0.78 + 0.22 * depth + (-0.1 + 0.1 * depth) * mix),
+        alpha: alpha * depthFade,
+        depthFade,
         unfold,
         spark,
         trail,

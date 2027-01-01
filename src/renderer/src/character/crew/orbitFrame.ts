@@ -43,6 +43,8 @@ export type CrewmateFrame = {
   /** Glyph size in px, depth and crowding applied. */
   size: number;
   alpha: number;
+  /** The part of `alpha` that dims a crewmate toward the back, which its name does not take. */
+  depthFade: number;
   /** 0 = a point, 1 = the whole solid. */
   unfold: number;
   /** 0..1 brightness of the travelling spark while spawning. */

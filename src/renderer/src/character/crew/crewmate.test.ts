@@ -168,6 +168,7 @@ const settled: CrewmateFrame = {
   depth: 1,
   size: 30,
   alpha: 1,
+  depthFade: 1,
   unfold: 1,
   spark: 0,
   trail: [],

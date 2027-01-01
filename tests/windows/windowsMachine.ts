@@ -137,7 +137,20 @@ export function workRunProcesses(): { readonly pid: number; readonly parent: str
     .map(({ pid, parent }) => ({ pid, parent }));
 }
 
-/** The run's task in this person's Task Scheduler, as Task Scheduler reads it; null for none. */
+/**
+ * `$tasks`, Task Scheduler's top folder, where the app's tasks and the
+ * checks' own are. It reads or deletes one task by its name alone:
+ * Get-ScheduledTask and Unregister-ScheduledTask read every task to find
+ * one, and answer not found for a task that is there when a program deletes
+ * another meanwhile.
+ */
+export const TASK_FOLDER = `
+    $ErrorActionPreference = 'Stop'
+    $service = New-Object -ComObject Schedule.Service
+    $service.Connect()
+    $tasks = $service.GetFolder('\\')`;
+
+/** The run's task in this person's Task Scheduler, as Task Scheduler reads it. */
 export type RunTask = {
   readonly state: string;
   /** What the task's last run ended with, as Task Scheduler records it. */
@@ -148,22 +161,34 @@ export type RunTask = {
   readonly logonType: string;
   /** Each sign-in trigger, on or off, one word each: Windows PowerShell 5.1 mangles a list in JSON. */
   readonly signInTriggers: string;
+  /** How often a trigger starts it again, one word for each that does. */
+  readonly repeats: string;
 };
 
+/** The task of that name; null only when Task Scheduler answers that it has none, so a read that fails throws. */
 export function runTask(name: string): RunTask | null {
   return ps<RunTask | null>(
-    `
-    $task = Get-ScheduledTask -TaskPath '\\' -TaskName $env:RUN_TASK -ErrorAction SilentlyContinue
-    if (-not $task) { $null } else {
+    `${TASK_FOLDER}
+    try {
+      $task = $tasks.GetTask($env:RUN_TASK)
+      $set = $task.Definition
+      $action = $set.Actions.Item(1)
       [pscustomobject]@{
-        state = [string]$task.State
-        lastResult = [string]($task | Get-ScheduledTaskInfo).LastTaskResult
-        execute = [string]$task.Actions[0].Execute
-        arguments = [string]$task.Actions[0].Arguments
-        userId = [string]$task.Principal.UserId
-        logonType = [string]$task.Principal.LogonType
-        signInTriggers = @($task.Triggers | Where-Object { $_.CimClass.CimClassName -eq 'MSFT_TaskLogonTrigger' } | ForEach-Object { if ($_.Enabled) { 'on' } else { 'off' } }) -join ' '
+        state = ('Unknown', 'Disabled', 'Queued', 'Ready', 'Running')[[int]$task.State]
+        lastResult = [string]([long]$task.LastTaskResult -band 4294967295)
+        execute = [string]$action.Path
+        arguments = [string]$action.Arguments
+        userId = [string]$set.Principal.UserId
+        logonType = ('None', 'Password', 'S4U', 'Interactive', 'Group', 'ServiceAccount', 'InteractiveOrPassword')[[int]$set.Principal.LogonType]
+        # TASK_TRIGGER_LOGON
+        signInTriggers = @($set.Triggers | Where-Object { $_.Type -eq 9 } | ForEach-Object { if ($_.Enabled) { 'on' } else { 'off' } }) -join ' '
+        repeats = @($set.Triggers | ForEach-Object { $_.Repetition.Interval } | Where-Object { $_ }) -join ' '
       }
+    } catch {
+      $e = $_.Exception
+      while ($e -and $e.HResult -ne -2147024894) { $e = $e.InnerException }
+      if (-not $e) { throw }
+      $null
     }`,
     { RUN_TASK: name },
   );

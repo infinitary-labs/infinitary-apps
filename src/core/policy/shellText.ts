@@ -219,8 +219,8 @@ function inFolder(each: Expansion): boolean {
   return each.kind === "other" || /^(?:TMPDIR|PWD)$/.test(each.name ?? "");
 }
 
-/** A flag whose value the app opens or writes, rather than keeps. */
-const PATH_FLAG = /^--(?:[a-z-]+-file|files?|out)$/;
+/** A flag whose value the app opens, writes or finds a file by, rather than keeps as words. */
+const PATH_FLAG = /^--(?:[a-z-]+-file|files?|folder|samples|test-path|browser-page|out)$/;
 /** A flag that names an address, a time or a number, where no sentence goes. */
 const VALUE_FLAG = /^--(?:path|since|limit|offset|[a-z-]*id|[a-z-]*minutes|at)$/;
 /** A flag that takes JSON: a whole value one command prints is never a sentence. */

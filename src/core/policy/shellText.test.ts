@@ -55,6 +55,8 @@ describe("text a POSIX shell would change", () => {
     [`read -r T <<< "Set $KEY first."; ${NOTE} "$T"`, "$T"],
     [`while read -r t; do ${NOTE} "$t"; done <<EOF\nSet $KEY first.\nEOF`, "$t"],
     [`printf -v T '%s' "Set $KEY first."; ${NOTE} "$T"`, "$T"],
+    [`infinitary-share-axi draft --folder "$PWD/clock" --note "Costs $5.00."`, "$5.00"],
+    [`infinitary-share-axi draft --folder "$PWD/clock" --description "Reads $HOME."`, "$HOME"],
     [`infinitary-secrets-axi inject --reason "Costs $5.00." -- "$HOME/run"`, "$5.00"],
     [`infinitary-secrets-axi inject --reason 'the crews' \`make\` plan isn't ready' -- run`, "'"],
     [`infinitary-stops-axi add --label "Costs $5.00." "kill $PID"`, "$5.00"],
@@ -100,6 +102,13 @@ describe("text a POSIX shell would change", () => {
     `infinitary-task-axi report --text-file "$HOME/report.md" --summary 'Done.'`,
     `. ./lib.sh; infinitary-forge-axi read --path "$R/actions/runs?per_page=5" --fields id`,
     `infinitary-task-axi followup --input "@$DIR/one.json"`,
+    `infinitary-share-axi check --folder "$PWD/shared/clock"`,
+    `infinitary-share-axi version --folder "$TMPDIR/clock" --item clock`,
+    `infinitary-share-axi draft --folder="$HOME/my panels/clock" --note 'Costs $5.00.'`,
+    `infinitary-share-axi bring --folder "$(pwd)/clock"`,
+    `infinitary-panel-axi capture --folder "$PWD/clock" --samples "$PWD/samples.json"`,
+    `infinitary-task-axi followup --title 'Fix it' --test-failure --test-path "$DIR/a.test.ts"`,
+    `infinitary-card-axi emit --title 'See it' --browser-page "$DIR/page.html"`,
     `infinitary-change-axi check --diagnosis-json "$(jq -c . d.json)"`,
     `infinitary-load-axi run --processors 1 --memory-mib 500 -- sh -c "echo $HOME"`,
     `echo "Costs $5.00"; git commit -m "Costs $5.00"`,
@@ -150,6 +159,7 @@ describe("text PowerShell would change", () => {
     `function Say($text) { ${NOTE} "$text" }; Say 'Costs $5.00.'`,
     `infinitary-task-axi report --text "$(Get-Content -Raw report.md)"`,
     `infinitary-task-axi report --text-file "$env:TEMP\\report.md"`,
+    `infinitary-share-axi check --folder "$env:TEMP\\clock"`,
   ])("finds none in %s", (line) => {
     expect(found(line, "powershell")).toBeUndefined();
   });

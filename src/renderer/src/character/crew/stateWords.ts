@@ -35,7 +35,7 @@ export const CREW_STATE_WORD = {
   /** The fade in is the design system's --dur-med; the fade out its --dur-slow. */
   fadeInMs: 360,
   fadeOutMs: 700,
-  /** Its top edge sits this far under the solid's edge, px. */
+  /** Its top edge sits this far under the solid's edge, or its ring's, px. */
   gapPx: 4,
   /** A gap between two reads longer than this is a stall (a hidden window), not time seen. */
   stallMs: 1500,

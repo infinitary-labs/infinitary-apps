@@ -602,8 +602,8 @@ export async function startApp(
   // so the window never opens beside an owned run with no starter, nor keeps a starter for none.
   // The same reading decides whether a grant waiting keeps the starter (`keepsStarterBesideGrant`).
   const holding = commandHolding(dataDir);
-  // A command holds the folder that is not known to be the noted run, as where Windows cannot read
-  // its birth: it may be a window's lock beside a stale note. The window keeps its starter, opens
+  // A command holds the folder that is not known to be the noted run, as where its birth cannot
+  // be read: it may be a window's lock beside a stale note. The window keeps its starter, opens
   // beside nothing yet and asks whoever holds the lock to answer (`lockHolderKind`), starting again
   // once a run is known to hold it.
   const unknownHolder = holding.running && !holding.known;

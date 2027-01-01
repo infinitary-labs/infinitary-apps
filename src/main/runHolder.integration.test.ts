@@ -1,8 +1,9 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { lutimesSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { lutimesSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, uptime } from "node:os";
 import { join } from "node:path";
 import { LOCK_HOLDER_FILE, ownBirth, posixBirthOf } from "@core/helper/runHolder";
+import { RUN_STOP_FOR_FILE } from "@core/helper/windowsTask";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { askForLink } from "./linkCommand";
@@ -141,5 +142,20 @@ describe.skipIf(process.platform === "win32")("whose number a run's record and l
       window: { running: false, owned: null, known: false },
       status: false,
     });
+  });
+
+  it("gets Stop's request and no signal where its birth cannot be read", async () => {
+    const dataDir = scratchDir("infinitary-run-holder-");
+    const holder = program();
+    const run = { pid: holder.pid, startedAt: "2026-10-25T17:00:00.000Z" };
+    writeFileSync(
+      join(dataDir, RUN_MARKER),
+      JSON.stringify({ ...run, agent: true, birth: posixBirthOf(holder.pid) }),
+    );
+    symlinkSync(`${hostname()}-${holder.pid}`, join(dataDir, "SingletonLock"));
+    expect(stopRunningCommand(dataDir, () => null)).toBe(true);
+    expect(JSON.parse(readFileSync(join(dataDir, RUN_STOP_FOR_FILE), "utf8"))).toMatchObject(run);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect([holder.exitCode, holder.signalCode]).toEqual([null, null]);
   });
 });

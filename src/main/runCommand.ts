@@ -368,9 +368,9 @@ function writeRunRecord(path: string, value: RunMarker | RunStop): void {
  * and on Linux), holds that lock. The window asks before it asks for the lock
  * itself, since a process refused the lock never becomes ready to show why; a
  * note a crash left names a process that is gone or holds nothing. Only a run
- * known to be the noted one counts (`commandHolding`'s `known`): on Windows a
- * note whose run's birth cannot be read while the lock is held may be a
- * window's lock beside a stale note, so it answers no.
+ * known to be the noted one counts (`commandHolding`'s `known`): a note whose
+ * run's birth cannot be read while the lock is held may be a window's lock
+ * beside a stale note, so it answers no.
  */
 export function runningByCommand(dataDir: string, alive: RunAlive = runIdentity): boolean {
   const holding = commandHolding(dataDir, alive);
@@ -862,12 +862,13 @@ export function ownedRun(dataDir: string, alive: RunAlive = runIdentity): OwnedR
  * no command runs here. The request naming the run goes before the signal: a
  * signal with no request is another program's, which the run comes back from
  * (docs/run.md, "A stop nobody asked for"), so where it cannot be written
- * nothing is signalled and this throws the words Settings shows.
+ * nothing is signalled and this throws the words Settings shows. On a Mac or
+ * Linux a run not known to be the noted one gets the request and no signal.
  */
 export function stopRunningCommand(
   dataDir: string,
   alive: RunAlive = runIdentity,
-  signal: (pid: number, only?: OwnedRun) => void = (pid, only) => {
+  signal: (pid: number, only?: OwnedRun, known?: boolean) => void = (pid, only, known) => {
     // A stop for one run alone is asked through its folder, by its process
     // and start, and only that run reads it as its own: a signal goes to a
     // process number, which another program may have taken by the time it
@@ -878,6 +879,8 @@ export function stopRunningCommand(
         throw new Error("The stop could not be asked.");
       return;
     }
+    // Not known to be the noted run, so not signalled: only that run reads the request.
+    if (!known) return;
     process.kill(pid, "SIGTERM");
   },
   /** Stops only this run: another the folder's note names now is left running. */
@@ -897,7 +900,7 @@ export function stopRunningCommand(
   )
     throw new Error(m.settingsCommandStopUnwritten());
   try {
-    signal(marker.pid, only);
+    signal(marker.pid, only, holding.known);
     return true;
   } catch {
     return false;

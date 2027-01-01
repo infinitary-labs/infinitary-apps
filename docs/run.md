@@ -310,7 +310,12 @@ With no link it exits 1 and says why on its error output:
 | This account's Infinitary controls a first mate on another computer (`docs/view.md`) | "Infinitary here controls your first mate on another computer." and "Make the link on that computer instead." |
 | Pairing made no link, as when the saved device list is unreadable | "Infinitary here could not make a link: " and pairing's reason |
 
-An app holds the folder when Chromium's lock there is held: on a Mac or Linux the lock names its process, which must be alive, and on Windows it is a file that names none, read as held while the app keeps it open (`lockHolder`, `src/main/runCommand.ts`).
+An app holds the folder when Chromium's lock there is held:
+on a Mac or Linux the lock names its process,
+which must still run ("Whose number it is" below),
+and on Windows it is a file that names none,
+read as held while the app keeps it open (`lockHolder`,
+`src/main/runCommand.ts`).
 The link reaches this command's output alone: the door writes it to no log, and the command is this account's, as the door's key is.
 `src/main/linkCommand.ts` owns the command and its words.
 
@@ -457,12 +462,14 @@ the window's startup,
 `link`,
 `start-at-boot`,
 a launch the lock refused,
+`reset`,
 Stop,
 Restart it and Start it here.
 
 - **By its birth, wherever one is kept.**
   A run keeps its process's birth in `run.json` (`birth`), and the run or window that takes the lock keeps it in `lock-holder.json` beside the lock, whose link has room for a number alone.
   No later program shares a birth, and setting the clock does not change one, so a live run never reads as old.
+  Where the birth of the program under the number cannot be read, Stop leaves its request for the run to read and signals nothing on a Mac or Linux.
   On Linux the birth counts from the computer's start, so it names that start too.
 - **By its age otherwise.**
   A record or lock with no birth,
@@ -472,7 +479,7 @@ Restart it and Start it here.
   which a clock set forward can misread until that run ends.
   Windows reads no age here: its lock is held by a live process or free, and only a run the person started keeps no birth.
 
-`src/main/runHolder.integration.test.ts` runs every case of both, on real processes, through each of these readers but the last two and `start-at-boot`.
+`src/main/runHolder.integration.test.ts` runs every case of both, on real processes, through each of these readers but the last two, `reset` and `start-at-boot`.
 
 One rule splits the work between the two programs (INF-3660's plan and the captain's answers on it): the first mate keeps the settings, the records and the crew, and only this computer's window touches the desktop.
 The first mate stores each setting once and tells the window, the window applies it to its own program, and the command's program applies nothing to a window (`BesideWindow`, `src/main/besideWindow.ts`; `startCore`'s `startedByCommand`, `src/core/index.ts`).
@@ -685,7 +692,13 @@ While the first mate is out of reach the window reads the command's own records 
   and a job the service manager would not stop is said in the window's log while the window goes on as this computer's first mate.
   Where the agent's job started its run again before that window took the folder, or takes it just after, the window opens beside that run as its own, with its starter, and neither starts nor stops it: one reading of the run's note decides both that a run holds the folder and that it is the agent's own, and whether a grant waiting keeps the starter (`keepsStarterBesideGrant`).
   A run notes that it holds the folder in the same step as it takes the app's single-instance lock, clearing its temporary folder only after, so a window refused that lock starts again beside the run once the note is there, and starts again on its own once the lock is let go, as by a run that ended before it noted anything (`lockHolderKind`).
-  On Windows, whose lock names no holder, a note that keeps the run's birth is read by it, so a run that ended without taking its note away, its number taken since, is no command holding the folder and never the agent's; a note from an earlier version keeps no birth and is read by its number alone.
+  A note is read by the run's birth where it keeps one,
+  so a run that ended without taking its note away,
+  its number taken since,
+  is no command holding the folder and never the agent's;
+  a note from an earlier version is read by its number and,
+  on a Mac or Linux,
+  its age ("Whose number it is" above).
   Every window launch on the folder's own lock that opens beside no run, never a folder move's throwaway one, asks whoever holds the lock to answer as Start it here does (below), since a run may hold the lock before it notes itself, and ignores a second launch.
   A note whose run's birth cannot be read while the lock is held may be a window's lock beside a stale note, so a launch takes the holder for neither: it keeps its starter, opens beside nothing yet, and starts again beside the run once the run is known to hold the folder, as the agent's own where its birth then reads so.
   It quits only where a window holds the lock, which it knows from that window's answer or from what the holder runs as: the launch asks the holder to answer with a word of its own (`windowAnswers`), a window writes `window-answer-<word>` in the data folder only once one of its windows a person uses is there, restoring it where it was minimized, a refusal page shown in place of the main window included, never counting a window the app draws a panel's picture in or holds hidden, opening one again on a Mac whose app outlived its last main window, and a run never does; a write that fails is tried again once a second without bringing the window forward again.
@@ -759,7 +772,7 @@ While the first mate is out of reach the window reads the command's own records 
   The run's number cannot pass to another program while it leads a process group with a member alive, and the helper is one, so the signal reaches only the run; the helper does nothing unless the run leads its own group, as a service manager starts one, ends when the run ends and closes the pipe, and the window itself signals no process.
   On Windows the starter does it, only through a handle to the program whose birth Windows keeps as the one the run wrote in its record (`wakeRun`), so a later program under its number is never touched, and a run that wrote none is left as it is.
   Either way the starter asks for a wake only for a committed stop or one with a whole wake interval of its time left, so a stop past its time never lets a held run go on.
-  On Windows the starter also tells the run gone by that birth, never by its number alone, so a program that took the number since does not keep the stop waiting (`windowsRunHolds`).
+  The starter also tells the run gone by the birth its record keeps, never by its number alone, so a program that took the number since does not keep the stop waiting (`runIdentity`).
   Where the run still runs when the wait is over and has not committed to the stop, the starter takes the stop back by moving its file aside, pending or claimed; where that move wins, or the run declined the stop, the stop never acts and the run is reported as still running (`withdrawn`): a program that took the number since, or a run whose whole process stayed held.
   A stop none of whose files is there any more past its time, as where `run-force/` was removed and made again, is not known to be withdrawn: the run may have committed it just before, and ends on it once it goes on, so the starter waits until the run is gone and calls it gone, and nothing is woken for it once its file is gone.
   A stop the starter once saw committed stays committed, its file there or not: the run is waited for until it is gone and called ended.

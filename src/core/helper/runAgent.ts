@@ -648,8 +648,8 @@ function pipesOf(value: unknown): RunPipes | undefined {
  * a program that took its number and a run its job started again both keep
  * going, and nothing is asked of the service manager. Untouched for any
  * other run, a run already gone at the press included - a number another
- * program holds by then, as its birth shows on Windows and its pipe on a Mac
- * or Linux - and where the stop could not be asked; otherwise as
+ * program holds by then, as its birth shows, and its pipe on a Mac or
+ * Linux - and where the stop could not be asked; otherwise as
  * `endRunByForce` answers (`AgentRunEnd`).
  */
 async function endAgentRun(context: RunAgentContext, run: RunInstance): Promise<AgentRunEnd> {

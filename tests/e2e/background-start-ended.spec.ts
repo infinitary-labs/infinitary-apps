@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, readlinkSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { LOCK_HOLDER_FILE } from "../../src/core/helper/runHolder";
 import { HOST_CARD_PRIORITY } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
@@ -186,6 +187,13 @@ test("the first mate starts over a record and lock a power loss left, and Stop s
     await expect(shownCard(page, CARD_TITLE)).toBeVisible({ timeout: 90_000 });
     await expect(page.locator("[data-command-stopped]")).toHaveCount(0);
     expect(manager.runs(LABEL)).toHaveLength(1);
+    // The new run keeps its birth in both, so it never reads as old once the clock is set.
+    const [run] = manager.runs(LABEL);
+    for (const file of [RUN_MARKER, LOCK_HOLDER_FILE])
+      expect(JSON.parse(readFileSync(join(userDataDir, file), "utf8")), file).toMatchObject({
+        pid: run,
+        birth: expect.stringMatching(/^(mac|linux):./),
+      });
 
     await runFromSearch(opened.app, page, "settings.open");
     await expect(settingsSection(page, "general")).toBeVisible();

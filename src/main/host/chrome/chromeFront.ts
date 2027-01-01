@@ -27,10 +27,11 @@ const JUST_BEFORE_MS = 250;
  * in, and as it gets there, some 0.4 s after Chrome took the front, gives it
  * to Chrome again. An app given the front within about 25 ms of that stays
  * off screen, active on a Space macOS no longer goes back to. So a Chrome in
- * front again this long after it first was keeps it for `SLIDE_ENDS_MS`.
+ * front again this long after any time it took the front, for this page or for
+ * another that opened close to it, keeps it for `SLIDE_ENDS_MS`.
  */
 const SLIDES_MS = { from: 250, to: 1_000 };
-export const SLIDE_ENDS_MS = 40;
+const SLIDE_ENDS_MS = 40;
 
 export type FrontWatch = {
   /** Look now, as a page starts to open: Chrome may be in front for it already. */
@@ -49,11 +50,11 @@ export function createFrontWatch(mac: MacFront): WatchFront {
   const watched = new Map<number, () => boolean>();
   /** The app the person has in front: the last one there that did not take it by itself. */
   let theirs: number | undefined;
-  /** The one before it, and when it changed, in ms since the epoch. */
+  /** The one before it, passing over a browser that only just came, and when it changed, in ms since the epoch. */
   let before: number | undefined;
   let changedAt = 0;
-  /** When Chrome first took the front for the page opening now, in ms since the epoch. */
-  let tookAt = 0;
+  /** Each time a Chrome came to the front in the last second, in ms since the epoch. */
+  let taken: number[] = [];
   /** The wait for macOS's slide to end. */
   let slide: ReturnType<typeof setTimeout> | undefined;
   let stopHearing: (() => void) | undefined;
@@ -61,25 +62,28 @@ export function createFrontWatch(mac: MacFront): WatchFront {
   const look = (slid = false): void => {
     const pid = mac.pid();
     if (pid === undefined) return;
-    if (!watched.get(pid)?.()) {
+    const now = Date.now();
+    const takes = watched.get(pid);
+    /** Theirs only since a moment, maybe for a page the host had not heard of yet. */
+    const justCame =
+      theirs !== undefined && now - changedAt < JUST_BEFORE_MS ? watched.get(theirs) : undefined;
+    const slides =
+      !slid && taken.some((at) => now - at > SLIDES_MS.from && now - at < SLIDES_MS.to);
+    if (takes) taken = [...taken.filter((at) => now - at < SLIDES_MS.to), now];
+    if (!takes?.()) {
       if (pid === theirs) return;
-      before = theirs;
+      if (!justCame) before = theirs;
       theirs = pid;
-      changedAt = Date.now();
+      changedAt = now;
       return;
     }
-    if (pid === theirs && Date.now() - changedAt < JUST_BEFORE_MS) theirs = before;
-    if (theirs === undefined || theirs === pid || slide) return;
-    const since = Date.now() - tookAt;
-    if (!slid && since > SLIDES_MS.from && since < SLIDES_MS.to) {
-      slide = setTimeout(() => {
-        slide = undefined;
-        tookAt = 0;
-        look(true);
-      }, SLIDE_ENDS_MS);
+    if (justCame?.()) theirs = before;
+    if (theirs === undefined || theirs === pid) return;
+    clearTimeout(slide);
+    if (slides) {
+      slide = setTimeout(() => look(true), SLIDE_ENDS_MS);
       return;
     }
-    if (!slid && since >= SLIDES_MS.to) tookAt = Date.now();
     mac.bring(theirs);
   };
 
@@ -93,7 +97,6 @@ export function createFrontWatch(mac: MacFront): WatchFront {
         watched.delete(pid);
         if (watched.size > 0) return;
         clearTimeout(slide);
-        slide = undefined;
         stopHearing?.();
         stopHearing = undefined;
         theirs = undefined;

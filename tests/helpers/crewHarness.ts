@@ -5,7 +5,7 @@
  * Each test file that drives a supervisor imports what it needs from here.
  */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { KnowledgeService } from "@core/knowledge/knowledgeService";
@@ -103,9 +103,25 @@ export type FakeCrewmate = FakeSession & {
   promptOrders: (string | undefined)[];
   finishPrompt: () => void;
   failPrompt: (message: string | Error) => void;
+  /** The folder it was opened in (`crewSessions`), shared by the copies a case spreads of it. */
+  opened: { cwd?: string };
   steer: Mock<ModelSession["steer"]>;
   dispose: Mock<ModelSession["dispose"]>;
 };
+
+const madeFolders = new Set<string>();
+
+/**
+ * Makes the folder a task's client runs in, which the stand-in workspace names and never makes: a
+ * failure is read as its folder's when none is there (`missingFolder`). Made only as a client fails,
+ * since real git started in a folder that stands outlasts `tick()`; and once, so a folder a case
+ * moved away stays away.
+ */
+export function makeTaskFolder(cwd: string | undefined): void {
+  if (!cwd || madeFolders.has(cwd)) return;
+  madeFolders.add(cwd);
+  mkdirSync(cwd, { recursive: true });
+}
 
 /**
  * A crewmate on a backend that cannot take guidance mid-turn: its
@@ -149,7 +165,8 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
   const servedPrompts: string[] = [];
   const promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[] = [];
   const promptOrders: (string | undefined)[] = [];
-  const { prompt, steer, dispose } = session;
+  const { prompt, steer, dispose, emit } = session;
+  const opened: FakeCrewmate["opened"] = {};
   return Object.assign(session, {
     promptCalls,
     servedPrompts,
@@ -166,7 +183,15 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
       session.aborts.push(failure);
     },
     finishPrompt: () => session.settle(),
-    failPrompt: (message: string | Error) => session.rejectPrompt(message),
+    opened,
+    emit: (event: Parameters<typeof emit>[0]) => {
+      if (event.type === "turn_failed") makeTaskFolder(opened.cwd);
+      emit(event);
+    },
+    failPrompt: (message: string | Error) => {
+      makeTaskFolder(opened.cwd);
+      session.rejectPrompt(message);
+    },
     steer: vi.fn(steer),
     dispose: vi.fn(dispose),
   });
@@ -233,10 +258,20 @@ export function reopensRecorded(): {
  */
 export function crewSessions(
   paths: AppPaths,
-  open: (spec: SessionSpec) => Promise<ModelSession>,
+  opens: (spec: SessionSpec) => Promise<ModelSession>,
   specs: CrewmateSpec[] = [],
   alsoServes: readonly ("claude" | "antigravity")[] = [],
 ): Pick<CrewSupervisorOptions, "sessions" | "bind" | "sessionSpec"> {
+  const open = async (spec: SessionSpec): Promise<ModelSession> => {
+    try {
+      const session = await opens(spec);
+      if ("opened" in session) (session as FakeCrewmate).opened.cwd = spec.cwd;
+      return session;
+    } catch (caught) {
+      makeTaskFolder(spec.cwd);
+      throw caught;
+    }
+  };
   const others = Object.fromEntries(
     alsoServes.map((backend) => [backend, { backend, controlProfile: PI_CONTROL_PROFILE, open }]),
   );
@@ -386,7 +421,8 @@ export type SetupExtras = {
    * computers that run work on the list (docs/helper.md,
    * "Automatic starts"); nothing asks those computers anything here.
    */
-  automatic?: Pick<AutomaticPlacement, "choose"> & Partial<Pick<AutomaticPlacement, "startRan">>;
+  automatic?: Pick<AutomaticPlacement, "choose"> &
+    Partial<Pick<AutomaticPlacement, "startRan" | "moveRefusal">>;
   /** What a project's host answers this computer's sign-in, for a task held on an organization. */
   projectReading?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["projectReading"];
   /** This computer's key and login for an account a project records. */
@@ -721,6 +757,14 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           ),
       })
     : undefined;
+  if (realWorkspace) {
+    // A first turn starts within a `tick()` here, and fake time never waits for the real git that
+    // reads a copy's hooks; that reading is copyHooks.integration.test.ts's.
+    const install = realWorkspace.installDependencies.bind(realWorkspace);
+    vi.spyOn(realWorkspace, "installDependencies").mockImplementation(async (cwd) =>
+      existsSync(join(cwd, "pnpm-lock.yaml")) ? install(cwd) : { outcome: "skipped" },
+    );
+  }
   const specs: CrewmateSpec[] = [];
   const sessionSpecs: SessionSpec[] = [];
   const open = vi.fn(async (spec: SessionSpec): Promise<ModelSession> => {
@@ -991,6 +1035,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    unsentCardWords: (cardId) => cardDrafts.unsentWords(cardId),
     endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
@@ -1007,6 +1052,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   };
   supervisor.setFirstmateHooks(hooks);
   return {
+    hostDefaultBranch,
     supervisor,
     events,
     ops,

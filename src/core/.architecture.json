@@ -315,7 +315,7 @@
     {
       "name": "listings",
       "path": "src/core/listings",
-      "about": "Shares a person's own panel or runbook with everyone: draws a panel's pictures from made-up answers, checks the item, keeps it for the click, publishes it, says which of the two copies changed since, offers a new version on the card of the work that changed it, and starts one from the shared copy as it is now",
+      "about": "Shares a person's own panel or runbook with everyone: draws a panel's pictures from made-up answers, checks the item, keeps it for the click, publishes it, says which of the two copies changed since, offers a new version on the card of the work that changed it, starts one from the shared copy as it is now, and brings the shared one's changes into the person's own on their yes",
       "group": "Panels and plugins"
     },
     {
@@ -483,7 +483,7 @@
     {
       "name": "worker environments",
       "path": "worker-environments",
-      "about": "The draft standard, its container, Tart and cloud drivers and its check kit"
+      "about": "The draft standard, its container, Tart, cloud and Windows drivers and its check kit"
     },
     {
       "name": "cloud sandbox providers",
@@ -555,6 +555,11 @@
       "from": "workspace",
       "to": "axi",
       "why": "names the first mate's tools in a project refusal"
+    },
+    {
+      "from": "workspace",
+      "to": "helper",
+      "why": "tells whether a cleanup's lock was left by a process that is gone"
     },
     {
       "from": "computers",
@@ -1364,7 +1369,7 @@
     {
       "from": "placed",
       "to": "workspace",
-      "why": "copies working copies in git bundles, and reads what each folder alone holds on a Mac disk"
+      "why": "copies working copies in git bundles, reads what each folder alone holds on a Mac disk, and which kinds of app a project holds"
     },
     {
       "from": "plugins",
@@ -2489,7 +2494,7 @@
     {
       "from": "homeMove",
       "to": "placed",
-      "why": "ends git a stopped app left copying, and lists or removes what moves set aside"
+      "why": "ends git a stopped app left copying, lists or removes what moves set aside, and tells a task's move that waits for an answer from one refused"
     },
     {
       "from": "dispatcher",
@@ -2499,7 +2504,7 @@
     {
       "from": "helper",
       "to": "homeMove",
-      "why": "answers the move's orders, starts the first mate, takes the sign-ins a first mate that moved away left, and checks, lists or removes the folders moves set aside there"
+      "why": "answers the move's orders, starts the first mate, sets aside the record and takes the sign-ins a first mate that moved away left, and checks, lists or removes the folders moves set aside there"
     },
     {
       "from": "main",
@@ -3398,13 +3403,18 @@
     },
     {
       "from": "listings",
+      "to": "runbooks",
+      "why": "lists the person's own runbooks, and reads one as it becomes before anything is brought in"
+    },
+    {
+      "from": "listings",
       "to": "personal",
-      "why": "lists the person's own panels and reads a copied panel's compiled files"
+      "why": "lists the person's own panels, reads a copied panel's compiled files, and writes and commits what the person brings into their own"
     },
     {
       "from": "listings",
       "to": "workspace",
-      "why": "keeps the shared files in a commit, pushes it with git, reads what changed in the person's own copy and merges it into the shared one"
+      "why": "keeps the shared files in a commit, pushes it with git, reads what changed in each copy and merges it into the other"
     },
     {
       "from": "listings",
@@ -3574,7 +3584,7 @@
     {
       "from": "environments",
       "to": "storage",
-      "why": "keeps each account at a provider with its limit and the projects allowed there, and what each machine costs"
+      "why": "keeps each account at a provider with its limit and the projects allowed there, what each machine costs, and which directions Automatic may not ask about again"
     },
     {
       "from": "pi",
@@ -3604,7 +3614,7 @@
     {
       "from": "placed",
       "to": "environments",
-      "why": "asks a computer which container runtimes are ready"
+      "why": "asks a computer which container runtimes are ready, and whether a cloud sandbox could take a task that is about to start"
     }
   ],
   "machines": [
@@ -4893,6 +4903,18 @@
           "from": "both changed",
           "to": "in step",
           "why": "a new version that keeps both goes live",
+          "by": "listings"
+        },
+        {
+          "from": "shared copy changed",
+          "to": "in step",
+          "why": "the person brings the shared copy's changes into their own",
+          "by": "listings"
+        },
+        {
+          "from": "both changed",
+          "to": "yours changed",
+          "why": "the person brings the shared copy's changes into their own and shares nothing",
           "by": "listings"
         }
       ]

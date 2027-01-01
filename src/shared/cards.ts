@@ -743,6 +743,13 @@ export const cardSchema = z.strictObject({
    */
   appNote: z.literal(true).optional(),
   /**
+   * Whether the card's thread held a line when this stack was composed, told
+   * only in the stack the views draw (`EndedCards.stack`) and never kept. A
+   * window draws a card with none before it has read its thread
+   * (docs/renderer.md); absent, as from an older home, says nothing.
+   */
+  hasThread: z.boolean().optional(),
+  /**
    * Who answers a reply under a card whose author cannot (`cards.answered_by`,
    * read through `cardAnswerer`): "crewmate" on the app's own card for a
    * crewmate's ask (a secret to keep or use, secrets to move in, an
@@ -1043,6 +1050,12 @@ export const cardMutationSchema = z.object({
    * its words alone (`card-mutation-left-out.md`).
    */
   leftOut: z.array(z.string()).optional(),
+  /**
+   * What the writer is told of the captain's unsent words its revision has
+   * no field for, naming the fields and never the words
+   * (`card-mutation-dropped-words.md`).
+   */
+  droppedWords: z.string().optional(),
   display: z.enum(["available", "held"]),
   responseId: z.string().optional(),
   refusal: z.string().optional(),

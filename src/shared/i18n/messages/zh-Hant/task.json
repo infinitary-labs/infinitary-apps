@@ -108,6 +108,7 @@
   "taskFilesNone": "這個任務的卡片還沒有檔案、圖片、錄影或聲音片段。",
   "taskFilesOpenPicture": "開啟圖片：{alt}",
   "taskFilesPlayRecording": "播放錄影：{caption}",
+  "taskFolderGone": "{task} 無法繼續：你的大副所在的電腦上沒有它的資料夾。沒有傳送或啟動任何內容。要重新做這項工作，請放棄任務，然後按「重新開始」。",
   "taskGroupBacklog": "待辦清單",
   "taskGroupLanded": "完成，7 天",
   "taskGroupPutOffByYou": "你已延後",

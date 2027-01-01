@@ -71,6 +71,8 @@ const isolatedUnit = [
   "src/core/userBin.keptLookup.test.ts",
   "src/core/forge/signInStore.test.ts",
   "src/core/standby/wal.test.ts",
+  // Its watch and full-disk mocks must reach StandbyStream, which other files load unmocked.
+  "src/core/standby/letGo.bounded.test.ts",
   // Names the files a read opens on and off the main thread by autospying node:fs
   // and node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/tasks/crewTranscript.readAhead.test.ts",
@@ -148,6 +150,9 @@ const isolatedUnit = [
   "src/main/view/adminSteps.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
+  // Stands in for Windows refusing to move an open file by mocking node:fs, which
+  // a shared worker may already hold through record.ts's other importers.
+  "src/core/homeMove/leaveRecord.bounded.test.ts",
   // Holds a probe's time limit by mocking node:timers, which a shared worker may
   // already hold unmocked through diskVolumes.ts's other importers.
   "src/core/placed/diskVolumes.test.ts",
@@ -235,6 +240,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
   "src/core/helper/sessionHostPolicy.test.ts",
+  "src/core/helper/sessionHostMissingFolder.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
   "src/core/helper/sessionHostSkippedFiles.test.ts",
   "src/core/helper/sessionHostUnexpectedEnd.test.ts",

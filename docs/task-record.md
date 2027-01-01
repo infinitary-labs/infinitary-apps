@@ -294,6 +294,20 @@ The host then files one task under the project, "Bring the folder up to date", a
 Its shape carries the facts as `in_place`, a host stamp: the crewmate's working directory is the folder itself, with no working copy and no branch, and the task ships nothing, so it has no delivery, rigor or autonomy, no delivery tools and no merge card, and it runs on this Mac whatever the project's Runs on says.
 Its brief is filled from those facts at each start (`renderFolderRepairBrief`), how the fetch or git status failed among them: the crewmate judges whether the folder is safe to bring up to date, may set edits aside on a backup branch or a stash, and asks the captain on a card before it discards or overwrites anything, moves the folder off its default branch, pushes or opens a pull request.
 A later refusal on the same project while that task is open or active updates its facts, notes it, and tells its crewmate, with how its fetch or git status failed; it files nothing new.
+A refusal for uncommitted edits, another branch or no branch also names what holds the folder back in `in_place.blocker`, where it can be read (#3276).
+That is a digest of the checked-out branch, or the checked-out commit on no branch, the branch work goes into and that branch's local version (`ManagedCheckout.blockerOf`).
+It also covers each edited file's state, staged version, size, write time and change time.
+It keeps no contents.
+A cancelled or discarded repair holds for its digest while it is the project's latest closed one.
+A later merge with that digest files nothing and gives that repair the newer facts, and so does an app start that finds origin moved on.
+An app start keeps the version and the task of the last merge on it.
+A repair that failed does not hold for its digest, so the next merge files another, or an app start once origin has moved on.
+The merged task's note then says the folder was not brought up to date and names no repair.
+A new edit, another branch or, on no branch, another commit changes the digest, so the next merge files a repair.
+Edits inside another repository in the folder cannot be seen, so while git status lists one the folder gets no digest, and each merge files a repair unless one is open or active.
+Start again on a dropped repair with a digest keeps its `in_place` facts, so the new task works in the folder.
+It is refused while another folder repair stands for the project, naming that one, so two never work in the folder at once.
+A repair with no digest starts again as ordinary work.
 Once a minute the host reads each such folder without changing it (`WorkspaceService.folderCurrent`), and a task whose folder is clean, on its default branch and at or past the merged version closes as finished with a line saying so, unless its crewmate is mid-turn or one of its cards is up (`InPlaceWork.closeCurrentFolders`).
 That pass goes over every live task, and it reads the project only of work in place.
 A refusal for `no-origin` or `no-default-branch` read no default branch, so the minute's read takes it from the folder's own `origin/HEAD`, as the next merge's update does (INF-583).
@@ -319,7 +333,9 @@ A project with no address has nothing to clone from and no origin to be level wi
 At each app start, the computer that keeps the record reads every project with an address once, in the background (`InPlaceWork.checkFoldersAtStart`, `WorkspaceService.refreshAtStart`).
 A missing folder is left for the work that next needs it; a folder on another branch or on none is left alone without a fetch; one that cannot be read, git status included, or is level with or ahead of origin's default branch, is left as it is.
 A clean folder behind on its default branch is fast-forwarded, as after a merge, with one Activity line.
-One behind with edits or commits of its own gets the repair, with `noticed: "app-start"`, unless the captain dropped the project's latest repair while origin's default branch stood where it stands now; once that moves on, the next start files it again.
+One behind with edits or commits of its own gets the repair, with `noticed: "app-start"`.
+It gets none while origin's default branch stands where it stood when the project's latest dropped repair closed, whether cancelled, discarded or failed.
+Once that moves on, the next start files it again, unless that repair was cancelled for edits with the same digest, as after a merge.
 
 A pull request an abandoned task could not close gets the same kind of task (INF-549's sibling).
 When a discarded, cancelled or superseded task's pull request is refused its close (`TaskClosing.closeOpenPullRequest`), the host files one task under the project, "Close the pull request", with `in_place.pull` naming the pull request, its link and branch, the abandoned task, and what the host answered (`InPlaceWork.filePullRepair`); one stands per pull request.

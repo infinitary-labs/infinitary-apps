@@ -55,7 +55,7 @@ function seedCards(userDataDir: string, taskId: string): void {
     id: taskId,
     title: "Reproduce a slow record",
     status: "idle",
-    // The queue would try to start it, and a start no model can take deletes its cards.
+    // Otherwise the app's queue would try to start it.
     startPolicy: "on-request",
   });
   for (let c = 0; c < 4; c++) {

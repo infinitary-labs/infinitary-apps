@@ -19,7 +19,7 @@ The name says what the piece does in lowercase words joined by hyphens, such as 
 ## What waits
 
 - Starting the app and its everyday work wait for none of it.
-- A quit waits for what the start itself began, the group `startWork` in `src/core/services.ts`, and only inside the limit every quit step has (`withinQuit`).
+- A quit waits for what the start itself began, the group `startWork` in `src/core/services.ts`, for at most `QUIT_SEND_MS` (`withinQuit`).
   The reads of each project's folder and address are `background` pieces of their own, which the quit does not wait for.
 - `tests/helpers/bootedCore.ts`, the crew harness and the first mate harness wait for every piece (`tests/helpers/backgroundEnds.ts`).
   The booted core's `startCore` waits before it hands the core over, and all three wait when a case ends.
@@ -30,7 +30,15 @@ A test that boots the core imports `startCore` from `tests/helpers/bootedCore.ts
 
 ## A new start
 
-`node scripts/background-starts.ts`, part of `pnpm check` and `pnpm check:quick`, refuses a change that adds a bare `void call()` or a promise chain nobody takes to `src/core`.
+`node scripts/background-starts.ts`,
+part of `pnpm check` and `pnpm check:quick`,
+refuses a change that adds to `src/core` a bare `void call()`,
+a promise chain nobody takes,
+or a plain `call();` of a function that its own file shows to answer a promise.
+That is one declared `async` or typed to return a `Promise`, a method of the same class included.
+It reads each file alone, so it does not see a plain call of a function from another file or of another object's method, nor a promise a callback hands to a caller that drops it.
 The starts from before the owner are its list, read from the base's code, so the list only shrinks: `--list` prints what is left by file.
+Each is matched by what it calls, and a function without a name by its own code.
+So a new start can still take the place of one that went when it makes the same call, or when both start a function without a name in the same file.
 Moving one is a plain move with no change in behavior: the same call, in the same place, started through the owner.
 Name work that never ends with `runsWithTheApp`, since a harness would wait for it until its limit.

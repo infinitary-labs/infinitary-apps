@@ -91,9 +91,7 @@ function seedRecord(dir: string): void {
 // tasks and a new row through the same statements so reuse never returns an
 // old result or binding.
 it("prepares no statement on a repeated task-detail read or ready sweep", async () => {
-  overlapsBackgroundWork(
-    "it reads the ready tasks before the queue tries them: a start no model can take deletes their cards",
-  );
+  overlapsBackgroundWork("it reads the ready tasks before the app's queue tries to start them");
   vi.stubEnv("PI_OFFLINE", "1");
   userDataDir = scratchDir("core-repeat-reads-");
   seedRecord(userDataDir);

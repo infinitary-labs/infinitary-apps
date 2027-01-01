@@ -14,20 +14,20 @@ import { startCore as startCoreNow } from "./index";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { QUIT_SEND_MS } from "./usageReport/usageConnection";
 
-/** The one piece held back, by the function that does it. */
+/** The piece held back, by the function that does it, or every one. */
 const hold = vi.hoisted(() => ({
   piece: "",
   until: Promise.resolve() as Promise<unknown>,
   begun: [] as string[],
 }));
 
-/** `module` with each of `names` waiting, when it is the one held, before it does its work. */
+/** `module` with each of `names` waiting, when it is held, before it does its work. */
 const held = vi.hoisted(() => {
   const waiting =
     <Args extends unknown[], Answer>(name: string, run: (...args: Args) => Promise<Answer>) =>
     async (...args: Args): Promise<Answer> => {
       hold.begun.push(name);
-      if (hold.piece === name) await hold.until;
+      if (hold.piece === name || hold.piece === "every") await hold.until;
       return run(...args);
     };
   return {
@@ -131,8 +131,10 @@ it.each(NINE)("the quit and the harness wait for %s", { timeout: 30_000 }, async
   expect(ended.sort()).toEqual(["harness", "quit"]);
 });
 
-it("a quit ends inside its limit though a piece never ends", { timeout: 30_000 }, async () => {
-  overlapsBackgroundWork("the held piece never ends");
+it("a quit ends inside its limit though none of the nine ever ends", {
+  timeout: 30_000,
+}, async () => {
+  overlapsBackgroundWork("the held pieces never end");
   vi.stubEnv("PI_OFFLINE", "1");
   const quit = async (): Promise<number> => {
     const core = await startCoreNow(fakeHost(scratchDir("infinitary-start-work-")).host);
@@ -143,7 +145,7 @@ it("a quit ends inside its limit though a piece never ends", { timeout: 30_000 }
   };
   holdBack("none");
   const free = await quit();
-  holdBack("removeLeftStores");
+  holdBack("every");
   const never = await quit();
   expect(never).toBeGreaterThanOrEqual(QUIT_SEND_MS - 50);
   // A time over a limit says something of the app only on a quiet computer.

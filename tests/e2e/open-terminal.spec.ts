@@ -518,17 +518,28 @@ test("a computer whose policy asks for a yes opens none without it, and shows no
       // The first key that computer refuses tells the window.
       await typeInto(keyboard(page), "echo past-a-$((1))-yes");
       await page.keyboard.press("Enter");
-      await expect(shown(page)).toHaveAttribute("data-terminal-state", "lost");
+      await expect(shown(page)).toHaveAttribute("data-terminal-state", "refused");
+      await expect(shown(page).locator("[data-terminal-words]")).toHaveText(
+        m.localYesWaitingOn({ computer: await computerName() }),
+      );
       const [terminal] = await listed(page);
       const reads = await page.evaluate(
-        (run) =>
-          window.infinitary.terminal.read({ run, after: 0, waitMs: 0, cols: 80, rows: 16 }).then(
-            () => "read",
-            () => "refused",
-          ),
+        (run) => window.infinitary.terminal.read({ run, after: 0, waitMs: 0, cols: 80, rows: 16 }),
         terminal?.run ?? "",
       );
-      expect(reads).toBe("refused");
+      expect(reads).toEqual({
+        state: "refused",
+        words: m.localYesWaitingOn({ computer: await computerName() }),
+      });
+      await expect(screen(page)).not.toContainText("past-a");
+    });
+
+    await test.step("a further yes there brings it back", async () => {
+      const ask = readLocalYes(dataDir)?.asks.find(({ kind }) => kind === "terminal");
+      await askDoor(dataDir, { verb: "answer", ask: ask?.id, answer: "allow" });
+      await expect(shown(page)).toHaveAttribute("data-terminal-state", "open");
+      await run(page, "echo back-a-$((1))-yes");
+      await expect(screen(page)).toContainText("back-a-1-yes");
       await expect(screen(page)).not.toContainText("past-a");
     });
   } finally {

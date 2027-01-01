@@ -22,7 +22,13 @@ import {
   type TerminalProjectAsk,
 } from "@shared/personTerminals";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
-import type { TerminalChunk, TerminalRead, TerminalResize, TerminalTyped } from "@shared/terminals";
+import type {
+  TerminalAnswer,
+  TerminalKeys,
+  TerminalRead,
+  TerminalResize,
+  TerminalTyped,
+} from "@shared/terminals";
 import { askingView } from "../askedFromAView";
 import { listsChange } from "../connection/contractChanges";
 import { OPEN_TERMINAL } from "../connection/openTerminalCompatibility";
@@ -200,10 +206,7 @@ export class HomeTerminals {
           ? await this.options.own.open(ask)
           : ((await this.order(computer, PERSON_TERMINAL_OPEN_ORDER, ask)) as PersonTerminalOpened);
     } catch (caught) {
-      const yes = localYesRefusalOf(caught);
-      if (!yes) throw caught;
-      const words = yes.refusal.state === "waiting" ? m.localYesWaitingOn : m.localYesRefusedOn;
-      return { opened: false, words: words({ computer: yes.refusal.computer }) };
+      return { opened: false, words: missingYesWords(caught) };
     }
     if (!answer.opened) return { opened: false, words: refusalWords(answer.why, name) };
     const project = answer.terminal.home
@@ -341,16 +344,20 @@ export class HomeTerminals {
     return answer;
   }
 
-  read(ask: TerminalRead): Promise<TerminalChunk> {
-    return this.gated(ask.run, () => this.options.routes.read(ask));
+  read(ask: TerminalRead): Promise<TerminalAnswer> {
+    return this.gated(ask.run, () =>
+      this.options.routes
+        .read(ask)
+        .catch((caught) => ({ state: "refused", words: missingYesWords(caught) })),
+    );
   }
 
-  type(ask: TerminalTyped): Promise<{ ok: boolean }> {
-    return this.gated(ask.run, () => this.options.routes.type(ask));
+  type(ask: TerminalTyped): Promise<TerminalKeys> {
+    return this.gated(ask.run, () => this.options.routes.type(ask).catch(notTaken));
   }
 
-  resize(ask: TerminalResize): Promise<{ ok: boolean }> {
-    return this.gated(ask.run, () => this.options.routes.resize(ask));
+  resize(ask: TerminalResize): Promise<TerminalKeys> {
+    return this.gated(ask.run, () => this.options.routes.resize(ask).catch(notTaken));
   }
 
   isOn(computer: string | null): boolean {
@@ -393,6 +400,18 @@ export class HomeTerminals {
     this.options.own.dispose();
     this.options.routes.dispose();
   }
+}
+
+/** What is missing where a computer waits for its person's yes; anything else is thrown on. */
+function missingYesWords(caught: unknown): string {
+  const yes = localYesRefusalOf(caught);
+  if (!yes) throw caught;
+  const words = yes.refusal.state === "waiting" ? m.localYesWaitingOn : m.localYesRefusedOn;
+  return words({ computer: yes.refusal.computer });
+}
+
+function notTaken(caught: unknown): TerminalKeys {
+  return { ok: false, refused: missingYesWords(caught) };
 }
 
 function closedWords(closed: "switch" | "policy" | "older", computer: string): string {

@@ -182,20 +182,35 @@ async function bring(): Promise<void> {
     : read);
 }
 
+let presses = 0;
+/** Counts a press; the answer says whether it is still the last one once what it waited for came. */
+function press(): () => boolean {
+  const mine = ++presses;
+  return () => mine === presses;
+}
+
 /** Open terminal: the last one comes back; with none, the places. */
 export async function openTerminals(): Promise<void> {
+  const stands = press();
   set({ picking: false, refusal: null, focus: true });
   await bring();
+  if (!stands()) return;
   const s = get();
   const open = tabbedTerminals(s);
   const last = open.find(({ run }) => run === s.chosen) ?? open.at(-1);
   // The card put up the places if the list it had before this read was empty.
   if (last) set({ chosen: last.run, picking: false });
-  else await pickPlace();
+  else if (terminalsShown()) await putUpPlaces();
 }
 
-/** New terminal: the places it can open on, `lit` first. */
-export async function pickPlace(lit: string | null = null): Promise<void> {
+/** New terminal: the places it can open on. */
+export async function pickPlace(): Promise<void> {
+  press();
+  await putUpPlaces();
+}
+
+/** The list of places, `lit` first. */
+export async function putUpPlaces(lit: string | null = null): Promise<void> {
   set({ picking: true, lit, refusal: null, focus: true });
   void readPlaces();
   await bring();
@@ -203,35 +218,48 @@ export async function pickPlace(lit: string | null = null): Promise<void> {
 
 /** Back from the places to the terminal behind them. */
 export function leavePlaces(): void {
+  press();
   set({ picking: false, refusal: null, focus: true });
 }
 
 export function chooseTerminal(run: string): void {
+  press();
   set({ chosen: run, picking: false, refusal: null, ending: null });
 }
 
-/** Where a computer's terminal goes: the one last opened there, or its home folder. */
+/**
+ * Where a computer's terminal goes: the one last opened there, or its home
+ * folder. Until that one is up no terminal is, so what the person types
+ * meanwhile reaches no other computer.
+ */
 export async function openTerminalOn(computer: string): Promise<void> {
-  set({ picking: false, refusal: null, focus: true });
+  // One press already has a shell coming.
+  if (get().starting) return bring();
+  const stands = press();
+  set({ picking: true, lit: computer, refusal: null, focus: false });
+  void readPlaces();
   await bring();
+  if (!stands()) return;
   const there = tabbedTerminals(get()).filter((each) => each.computer === computer);
   const last = there.find(({ run }) => run === get().chosen) ?? there.at(-1);
-  if (last) set({ chosen: last.run, picking: false });
+  if (last) set({ chosen: last.run, picking: false, focus: true });
   else await startTerminal(computer);
 }
 
 /** The first mate points at a computer: its terminal if one is open, or its place, and starts nothing. */
 export async function showTerminal(computer: string | undefined): Promise<void> {
   if (!computer) return openTerminals();
+  const stands = press();
   await readPlaces();
   const place = get().places?.find((each) =>
     computer === "this" ? each.here : each.computer === computer,
   );
   const id = place?.computer ?? computer;
   await bring();
+  if (!stands()) return;
   const last = tabbedTerminals(get()).findLast((each) => each.computer === id);
   if (last) set({ chosen: last.run, picking: false, refusal: null, focus: true });
-  else await pickPlace(id);
+  else await putUpPlaces(id);
 }
 
 /** Opens a shell, once per press: an ask the link dropped is asked again under the same name. */
@@ -239,9 +267,10 @@ export async function startTerminal(computer: string, folder?: string): Promise<
   if (get().starting) return;
   const { thisMac } = useShellStore.getState();
   if (computer !== TERMINAL_OWN_ID && isView(thisMac) && changesOff(thisMac)) {
-    set({ picking: true, refusal: changesOffWords(thisMac) });
+    set({ picking: true, refusal: changesOffWords(thisMac), focus: true });
     return;
   }
+  const stands = press();
   set({ starting: true, refusal: null });
   const ask = {
     run: crypto.randomUUID(),
@@ -254,21 +283,20 @@ export async function startTerminal(computer: string, folder?: string): Promise<
       .open(ask)
       .catch(() => window.infinitary.terminal.open(ask));
     if (!answer.opened) {
-      set({ picking: true, refusal: answer.words });
+      set({ picking: true, refusal: answer.words, focus: true });
       return;
     }
     const { terminal } = answer;
     const others = (get().terminals ?? []).filter(({ run }) => run !== terminal.run);
     set({
       terminals: [...others, terminal],
-      chosen: terminal.run,
-      picking: false,
-      focus: true,
+      // A press since, such as on another tab, keeps the keyboard where it went.
+      ...(stands() ? { chosen: terminal.run, picking: false, focus: true } : {}),
       uncovered: [...get().uncovered, terminal.run],
     });
     void readTerminals();
   } catch (error) {
-    set({ picking: true, refusal: (error as Error).message });
+    set({ picking: true, refusal: (error as Error).message, focus: true });
   } finally {
     set({ starting: false });
   }
@@ -289,7 +317,7 @@ export async function endTerminal(sure = false): Promise<void> {
     set({ ending: null });
     settle((get().terminals ?? []).filter((each) => each.run !== run));
     await readTerminals();
-    if (tabbedTerminals(get()).length === 0) await pickPlace();
+    if (tabbedTerminals(get()).length === 0) await putUpPlaces();
   } catch (error) {
     set({ ending: null, refusal: (error as Error).message });
   }
@@ -304,14 +332,14 @@ function dropGone(run: string): void {
   const before = get().terminals ?? [];
   set({ gone });
   settle(before.filter((each) => each.run !== run));
-  if (tabbedTerminals(get()).length === 0) void pickPlace();
+  if (tabbedTerminals(get()).length === 0) void putUpPlaces();
 }
 
 /** The shell ended on its own: its tab goes, and with the last one the places come back. */
 export async function terminalEnded(run: string): Promise<void> {
   settle((get().terminals ?? []).filter((each) => each.run !== run));
   await readTerminals();
-  if (tabbedTerminals(get()).length === 0) await pickPlace();
+  if (tabbedTerminals(get()).length === 0) await putUpPlaces();
 }
 
 /** Its service went away: what it last showed stays until the person ends its tab. */

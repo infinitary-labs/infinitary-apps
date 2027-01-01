@@ -19,6 +19,7 @@ import {
   keepTerminal,
   lendDrawnTerminal,
   pickPlace,
+  putUpPlaces,
   sendSelection,
   shownTerminal,
   tabbedTerminals,
@@ -75,7 +76,7 @@ export function TerminalsCard({ theme, onDrawn }: { theme: Theme; onDrawn: () =>
   }, [ready, onDrawn]);
   const missing = state.terminals !== null && !shown && !state.picking && !state.starting;
   useEffect(() => {
-    if (missing) void pickPlace();
+    if (missing) void putUpPlaces();
   }, [missing]);
 
   return (
@@ -237,7 +238,9 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
                   second: "2-digit",
                 }),
               })
-            : refusal;
+            : state.kind === "refused"
+              ? state.words
+              : refusal;
   const slow = facts.delayMs !== undefined && facts.delayMs >= SLOW_KEYS_MS ? facts.delayMs : null;
 
   return (
@@ -255,7 +258,7 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
           minHeight: 0,
           padding: "var(--space-2) 0 var(--space-2) var(--space-3)",
           background: "var(--bg-0)",
-          opacity: lost || gone ? 0.6 : 1,
+          opacity: lost || gone || state.kind === "refused" ? 0.6 : 1,
         }}
       >
         {!closed && (

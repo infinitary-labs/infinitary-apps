@@ -9,12 +9,12 @@ import {
   terminalShowSchema,
 } from "../personTerminals";
 import {
-  terminalChunkSchema,
+  terminalAnswerSchema,
+  terminalKeysSchema,
   terminalReadSchema,
   terminalResizeSchema,
   terminalStepStartedSchema,
   terminalStepStartSchema,
-  terminalTookSchema,
   terminalTypeSchema,
 } from "../terminals";
 import { type ChannelDeclaration, okSchema } from "./common";
@@ -38,21 +38,21 @@ export const terminalChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([terminalReadSchema]),
-    response: terminalChunkSchema,
+    response: terminalAnswerSchema,
   },
   "inf:terminal:type": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([terminalTypeSchema]),
-    response: terminalTookSchema,
+    response: terminalKeysSchema,
   },
   "inf:terminal:resize": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([terminalResizeSchema]),
-    response: terminalTookSchema,
+    response: terminalKeysSchema,
   },
   // Where the person may open a terminal of their own, this window's own computer first.
   "inf:terminal:places": {

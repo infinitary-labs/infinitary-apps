@@ -81,6 +81,7 @@ The view is the stage's own entry, as wide as a card, with the card's Maximize a
 - **Asked in words**, the first mate shows the view with the `show-terminal` action (`primitives/app-actions.md`): the computer's terminal if one is open, else its place lit in the list.
   It opens no shell and types nothing.
   A computer's row in Settings → Devices has Open terminal, which starts in its home folder.
+  Until that terminal is up no other has the keyboard, so what the person types meanwhile reaches no other computer.
 
 `src/core/terminals/personTerminals.bounded.test.ts` checks the limit, one shell per ask and a policy's end over every order of five steps.
 
@@ -99,7 +100,7 @@ What closes one:
   `disableRemoteAccess`,
   and `requireLocalApproval`,
   under which the computer's person says yes there before one opens,
-  and a yes that ends stops every use of one left open.
+  and a yes that ends stops every use of one left open: its pane says it waits for a yes on that computer, drops keys as for a lost link, and goes on once the yes is there.
 - **A computer that only controls** opens no terminal for another device.
 - **The first mate and its crew** have no command, tool or channel that opens, reads or types in one.
 

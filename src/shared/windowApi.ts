@@ -241,7 +241,8 @@ import type {
   TaskDetail,
 } from "./tasks";
 import type {
-  TerminalChunk,
+  TerminalAnswer,
+  TerminalKeys,
   TerminalRead,
   TerminalResize,
   TerminalStepStart,
@@ -1118,9 +1119,9 @@ export type FirstmateApi = SignInsApi & {
     /** The person's Return at the prompt in a step's card. */
     startStep: (step: TerminalStepStart) => Promise<TerminalStepStarted>;
     /** What the shell wrote after what this window drew; waits a moment for something new. */
-    read: (ask: TerminalRead) => Promise<TerminalChunk>;
-    type: (typed: TerminalTyped) => Promise<{ ok: boolean }>;
-    resize: (size: TerminalResize) => Promise<{ ok: boolean }>;
+    read: (ask: TerminalRead) => Promise<TerminalAnswer>;
+    type: (typed: TerminalTyped) => Promise<TerminalKeys>;
+    resize: (size: TerminalResize) => Promise<TerminalKeys>;
     /** Where a terminal of the person's can open, this window's computer first. */
     places: () => Promise<{ places: TerminalPlace[] }>;
     /** The person's open terminals, on every computer. */

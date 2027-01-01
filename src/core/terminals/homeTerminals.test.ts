@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
+import * as m from "@shared/i18n/messages.generated";
 import {
   PERSON_TERMINAL_CLOSED_ORDER,
   PERSON_TERMINAL_END_ORDER,
@@ -43,12 +44,21 @@ async function home(
     drops: 0,
     holds: [] as unknown[],
     changes: [OPEN_TERMINAL] as string[],
+    uses: async (): Promise<never> => {
+      throw new Error("out of reach");
+    },
     opens: async (run: string): Promise<unknown> => ({ opened: true, terminal: { ...HELD, run } }),
   };
   let contact: (event: { deviceId: string; contact: string }) => void = () => {};
   const terminals = new HomeTerminals({
     own: { closed: () => new Promise(() => {}), policyChanged: () => {} } as never,
-    routes: { place: () => {}, placeOf: () => undefined } as never,
+    routes: {
+      place: () => {},
+      placeOf: () => undefined,
+      read: () => box.uses(),
+      type: () => box.uses(),
+      resize: () => box.uses(),
+    } as never,
     file,
     devices: () => [device("box"), device("laptop", { kind: "view" })],
     work: {
@@ -203,4 +213,23 @@ it("says what a computer waits on: a yes there, or its update", async () => {
     { computer: TERMINAL_HOME_ID, here: true },
     { computer: "box", closed: "older" },
   ]);
+});
+
+it("says of an open terminal whose yes ended what its computer waits for, and of a lost link nothing", async () => {
+  const h = await home();
+  await h.open("run-1");
+  const read = () => h.terminals.read({ run: "run-1", after: 0, waitMs: 0, ...SIZE });
+  const type = () => h.terminals.type({ run: "run-1", data: "x" });
+  const resize = () => h.terminals.resize({ run: "run-1", ...SIZE });
+  for (const use of [read, type, resize]) await expect(use()).rejects.toThrow("out of reach");
+  for (const [state, words] of [
+    ["waiting", m.localYesWaitingOn({ computer: "Build box" })],
+    ["refused", m.localYesRefusedOn({ computer: "Build box" })],
+  ] as const) {
+    h.box.uses = async () => {
+      throw new LocalYesRefusal({ state, kind: "terminal", computer: "Build box" } as never);
+    };
+    expect(await read()).toEqual({ state: "refused", words });
+    for (const use of [type, resize]) expect(await use()).toEqual({ ok: false, refused: words });
+  }
 });

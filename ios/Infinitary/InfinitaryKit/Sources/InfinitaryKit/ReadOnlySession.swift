@@ -507,11 +507,12 @@ import Observation
 
     /// No write is queued or retried. A lost reply is explicitly an unknown outcome.
     public func request<T: Decodable & Sendable>(_ channel: PhoneRequest, args: [Any] = [], as: T.Type = T.self) async throws -> T {
-        try await request(channel, args: args, as: T.self, waits: true)
+        try await request(channel, args: args, as: T.self, waits: channel != .secretApprovals)
     }
 
     /// `waits` false is an ask the computer answers only once the person finishes elsewhere, such as a sign-in in a
-    /// browser: it never counts as a computer that stopped answering.
+    /// browser: it never counts as a computer that stopped answering. Nor does the list of approvals, which a busy
+    /// computer may take minutes over: cut for it, the phone asked for the whole list again and it never landed (#2917).
     public func request<T: Decodable & Sendable>(_ channel: PhoneRequest, args: [Any] = [], as: T.Type = T.self, waits: Bool) async throws -> T {
         let answer = try await invoke(channel.rawValue, changes: channel.changes, args: args, waits: waits)
         try Task.checkCancellation()

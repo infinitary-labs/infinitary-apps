@@ -242,8 +242,8 @@ fun SettingsSheet(
     LaunchedEffect(session, google) { session.follow { google?.refresh() } }
     // A page the computer stopped answering leaves for the list.
     LaunchedEffect(googleState?.read) { if (page == SettingsPage.Integrations && googleState?.read != true) page = SettingsPage.List }
-    // Secrets approvals leaves for the list once the computer stops offering them or a read of them fails. A window made
-    // anew waits for its first answer: until then the approvals read nothing, as after a failed read.
+    // Secrets approvals leaves for the list once the computer stops offering them. A window made anew waits for its first
+    // answer: until then the approvals read nothing. A read that fails keeps the last answer, so the page stays.
     var approvalsSeen by remember { mutableStateOf(false) }
     LaunchedEffect(approves, approvalsAnswer) {
         if (approves) approvalsSeen = true

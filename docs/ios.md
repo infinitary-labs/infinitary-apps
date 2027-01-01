@@ -2478,9 +2478,22 @@ Its rows and words come from the same script as the pages above (`phoneCommunity
 - **Added** lists what the person added, with Update, Turn back on for one that was stopped, and Remove, which asks first.
 - **Mine** lists what the person made and how it is shared (`docs/listing-share.md`, "Mine"), with Share, Share new version and Take back.
   Each starts the same task as on the computer, whose card asks before anything is public.
+  A shared item says which copy is ahead,
+  opens What changed in the same words and offers Bring it in,
+  Bring together,
+  Keep to myself and Unlink as the desktop row does,
+  and a listing no item matches asks which item it belongs to (`docs/listing-share.md`,
+  "Linked copies").
+  One module words both (`copyWords.ts`), and the phone reads nothing from GitHub: the computer answers what it last read there, then reads again.
+  A task named under What changed opens its record, closing Settings, and a commit opens in the phone's browser.
   The side is read again as the board's work changes while it shows.
 
 A press that raises a card closes Settings on that card on Home, unless the person left the page first.
+A task named under a change closes Settings too,
+and its record opens once the sheet is away;
+a task the board no longer lists, closed more than a week ago, is read from the computer first (`PhoneTasks.swift`, `unlistedRecord`).
+That read belongs to the tap: naming another task, opening a record or a card, and the person leaving Tasks each drop it.
+It waits while Settings or Filter is up, and a card that arrives and hides the side panel brings the panel back instead of dropping it.
 A press the computer refuses says why on its row, and on the item's page.
 
 A shared item opens on its own page over the side it was opened from, which Back names and returns to with its words and place kept (`PhoneCommunityItemPage.swift`, `phoneCommunityItem.ts`).
@@ -2498,6 +2511,9 @@ A picture is asked for as its tile comes into view, in the phone's theme alone, 
 A late answer never covers a newer one or an item opened since.
 
 A computer without `community-find` in its welcome is never asked for Find, nor one without `community-tabs` for Added and Mine; each side then says to update that computer in place of its rows.
+Without `linked-copies` Mine asks for the older reading and shows its rows alone,
+without `bring-shared-changes` neither bringing button shows,
+and without `new-version-keeps-github` Share new version waits where both copies changed.
 Without `community-item-pages` an item's page keeps what its row said and says to update that computer in place of what is in it, and without `listed-pictures` every panel shows its name.
 Out of reach the rows last read stay under a line that says why nothing can be changed,
 and a phone the computer lets only read shows them with every press off;
@@ -2540,7 +2556,7 @@ A chain of modifiers costs stack as well:
 each one adds a layer to the value a body builds,
 and `PhoneWorkspace.body` stands under everything Home first draws,
 so a group of signals it needs goes into one named `ViewModifier`,
-as `PhoneChromeSignals` and `PhoneCallInWorkspace` do.
+as `PhoneChromeSignals`, `PhoneCallInWorkspace` and `PhoneWaitingTask` do.
 `SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`), so a view that outgrows it ends the app in the first journey that draws it, with Swift's type decoding at the top of the crash log and the view's own name under it.
 The journeys' Debug build needs about 80 KB more for Home's first card than the Release build people run, so they reach the limit first; `PhoneMainStackTests` holds the app under test to a phone's size.
 

@@ -1231,7 +1231,9 @@ whatever lasting yes is saved (below).
   the default and working branches are those of the repository the host answers for that id (`ForgeApi.repositoryById`,
   `GithubGatewayService.guardProtected`).
   A GitLab write with no project of its own, such as the GitLab integration's or the first mate's, reads them the same way for a project named by its path.
+  So does a Bitbucket Cloud write whose path names its repository other than by its slugs ("On Bitbucket", below).
   That repository is read only for a write that names a branch, and one that cannot be read refuses the write.
+  Each host's parser decodes a path before it reads which repository the path names, so an escaped letter names the same one.
   Other branches remain available, including their ref updates and deletion; git pushes remain governed by the task's brief, outside this gateway rule.
   Workflow operations, workflow-file edits on another branch, repository dispatches, other project settings, permissions, secrets, keys and hooks go through the same API.
   The crewmate must still act only within the captain's task.
@@ -1665,6 +1667,13 @@ An outside action that waits on work, such as closing a work item, is its own ta
   A page's size is `pagelen`, from 1 to 100, and an oversized answer is read again at the largest `pagelen` that fits, as `per_page` is elsewhere (`ForgeApi.pageParam`).
 - **Reads** reach whatever the token may read, as on GitHub and GitLab: there is no read list.
 - **Writes** go at once only under `/repositories/<the task's workspace>/<the task's repo>/...`, the slugs compared without case; a repository named by its UUID in braces, or any other repository, workspace or the account, asks like any other write, and the ask names the slugs to use when it is the task's own.
+  Bitbucket also takes a UUID in braces for the workspace, `{}` for the workspace of a repository named by its UUID, and `.git` after a repository's slug (read on its public API, 2026-12-31).
+  A path that names a repository in one of those ways takes the merge card's limits,
+  whichever repository it is,
+  as a GitHub repository id does ("Merges and the default branch use the merge card",
+  above):
+  `parseBitbucketApiRequest` carries it as `repositoryId`,
+  and `BitbucketForge` reads its slugs and main branch.
   Deleting the repository itself is refused.
   A raw pull request merge (`pullrequests/{id}/merge`), a main branch move or deletion (`refs/branches/<main>`, `mainbranch` in the repository's own write) and a commit through `src` on the main branch are refused with the same pointer to the merge card; writes on other branches still reach Bitbucket.
   The task's own pull request is opened, and its saved description (`description` or `summary`) replaced, only through `open_change` ("Saved change stories").
@@ -1683,10 +1692,12 @@ An outside action that waits on work, such as closing a work item, is its own ta
 - **Its paths** are the part after the server's address and start with `/rest/`, as each of its REST APIs does: `/rest/api/latest/...`, `/rest/build-status/latest/...`, `/rest/branch-utils/latest/...`.
   A repository is `/rest/<api>/<version>/projects/<KEY>/repos/<slug>/...`, or `/users/<user slug>/repos/<slug>/...` for a person's own project, which is the project `~<user slug>`; a user's slug differs from their name for a name such as `jane@example.com`.
   A page's size is `limit`, from 1 to 100, and its place `start`; the answer's `nextPageStart` becomes `nextPath`.
+  A path holding `;`, escaped or not, is refused, since the server reads a parameter after it.
 - **Reads** reach whatever the token may read: there is no read list.
 - **Writes** go at once only under the task's own repository, the project key and slug compared without case, in any of the server's REST APIs; any other repository, project or the account asks like any other write.
   Deleting the repository itself is refused.
   A raw merge (`pull-requests/<N>/merge`), auto-merge (`pull-requests/<N>/auto-merge`, which merges later at whatever version is there), rebase (`/rest/git/.../pull-requests/<N>/rebase`) or ref sync (`/rest/sync/.../synchronize`, which brings a fork's branch up to date as GitHub's merge-upstream does), a default branch change (`defaultBranch` in the repository's own write, `default-branch`), a write to the main branch through `branch-utils` or `branches`, and a commit through `browse` on the main branch are refused with the same pointer to the merge card.
+  A merge, a default branch change and a branch write read the same with an ending such as `.json`, which the server takes for the answer's type.
   The task's own pull request is opened, and its saved description replaced, only through `open_change`.
 - **Its comments**: a comment a crewmate sends (`POST .../pull-requests/<N>/comments`) is kept on the task by its id, as on Bitbucket.
 - **No runs or release files**: the server runs no checks of its own, so nothing is a rerun or a run start, and a release file is refused in words saying so.
@@ -1698,6 +1709,9 @@ Evidence: `src/core/forge/api.test.ts` (the policy), `src/core/forge/apiPath.bou
 protected-branch write and ordinary write by repository id through every path that sends one,
 on a repository that reads and one that does not.
 Bitbucket's are `src/core/forge/providers/bitbucket/gateway.test.ts` (the tool entries over a Bitbucket stand-in: reads with the token and Bitbucket's next page, a `pagelen` out of range, own-repository writes and asks elsewhere, the repository's deletion, raw merges and main branch moves, the task's own description, a pipeline start arming the watch, a release file to Downloads and a redirect).
+`src/core/forge/providers/bitbucket/gatewayRepositoryId.bounded.test.ts` sends each merge,
+protected-branch write and ordinary write by each name Bitbucket takes for a repository through every path that sends one,
+on a repository that reads and one that does not.
 Bitbucket Data Center's are `src/core/forge/providers/bitbucket/dataCenterGateway.test.ts` (the tool entries over a Data Center stand-in: reads with the token and the server's next page start, a path outside `/rest/`, own-repository writes and asks elsewhere, the repository's deletion, raw merges, auto-merge, rebases, ref sync and main branch moves, the task's own description, a release file refused in words and a redirect, and the integration row's actions).
 GitLab's are `src/core/forge/providers/gitlab/api.test.ts` (its policy:
 encoded paths,

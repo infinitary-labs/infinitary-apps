@@ -37,7 +37,7 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 일등항해사에게 연결해 달라고 요청할 수도 있어요.
 로그인은 언제나 선장님이 직접 하므로, 일등항해사는 이 탭을 여는 카드를 가져와요.
 
-## GitHub, GitLab, GitHub Enterprise, Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket, Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 프로젝트가 있는 곳의 로그인이 여기에 보관돼요.
 Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안하는 방법은 [프로젝트](/ko/projects/#your-github-gitlab-or-bitbucket-sign-in)를 보세요.
@@ -50,8 +50,10 @@ Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안�
 - **Bitbucket**: Atlassian 계정에서 API 토큰을 만들어 bitbucket.org용으로 여기에 붙여 넣어요.
   선장님의 Bitbucket Data Center 서버(버전 8.19 이상)는 그 주소를 입력하고, 그 서버에서 만든 HTTP 액세스 토큰을 Project read 및 Repository write 권한과 함께 붙여 넣어요.
   Data Center 줄에도 같은 읽기와 쓰기 동작이 있고, 서버 자체의 경로를 써요. **이 작업에 허용**은 저장소 하나에 적용돼요.
+- **Azure DevOps**: 선장님 조직의 주소를 입력하고, 그 조직에서 만든 개인용 액세스 토큰을 Code (Read & write) 권한과 함께 붙여 넣어요.
+  조직마다 로그인이 따로 있고, dev.azure.com과 visualstudio.com 주소 모두에 쓸 수 있어요.
 
-줄마다 동작이 두 개 있어요: 읽는 동작 하나와, **GitHub에서 무언가 변경**처럼 무언가를 바꾸는 동작 하나예요.
+아직 동작이 없는 Azure DevOps 줄을 빼고, 줄마다 동작이 두 개 있어요: 읽는 동작 하나와, **GitHub에서 무언가 변경**처럼 무언가를 바꾸는 동작 하나예요.
 일등항해사와 선원들은 작업 자체의 일을 넘어 그곳에서 무언가를 찾아보거나 행동할 때 이 동작들을 써요.
 작업의 분기, 끌어오기 요청, 검사, 병합은 대신 프로젝트의 설정을 따라요.
 

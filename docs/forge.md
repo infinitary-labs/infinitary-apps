@@ -29,6 +29,7 @@ A `Forge` is per repository.
 `createForgeResolver` in `src/core/forge/index.ts` picks it from the repository's `host`, which the registry stamps from its `origin` through `forgeOf` (`src/shared/forge.ts`) at insert and migration 40 backfilled for older rows (logged in `forge_backfill`).
 The composition root binds an implementation per kind (`ForgeBindings`); a kind with none is a plain host.
 GitHub, GitLab and Bitbucket are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
+Azure DevOps is signed in to but not bound, so its projects are plain Git until its pull requests arrive ("Azure DevOps sign-in and projects" below).
 Bitbucket is Bitbucket Cloud at bitbucket.org ("Bitbucket sign-in and projects" and "Bitbucket pull requests" below), and Bitbucket Data Center 8.19 or newer at any other address ("Bitbucket Data Center" below).
 
 ## Commit identity on a connection
@@ -279,7 +280,10 @@ It reads a fact from the shared table in `src/shared/forgeKinds.ts`, which holds
 A row names the kind's public host, its word for a change and its handle, the `#N` or `!N` before a number, its change and compare pages and how the compare page names its two branches (`compareRange`), whether owner and name ignore case, a draft's title marker, whether a description runs quick actions, whether a refused fetch waits only on a known host, its key page and sample address, its server integration and whether it takes batches.
 A fact only one part of the core uses, such as a REST path the gateway or the write guard reads, sits in that file as a record keyed by kind, so a missing kind fails the typecheck there.
 A new kind of host is a new row and a new entry in each of those records, never another comparison to GitLab in shared code.
-Every kind the app signs in to is one of those rows (`SIGN_IN_HOSTS`), which also names the account its key page belongs to and the scopes its key form names where that page cannot tick them (Bitbucket's).
+Every kind the app signs in to is one of those rows (`SIGN_IN_HOSTS`),
+which also names the account its key page belongs to and the scopes its key form names where that page cannot tick them (Bitbucket's,
+and Azure DevOps's,
+whose words are in the catalog).
 Some shared code still tests whether a kind is GitHub for a GitHub-only behavior, such as a story's attachment forms, merging past branch rules, the gateway's sent comments and workflow dispatches, and a placed copy's sign-in words; a new kind reads those as not GitHub until that fact moves into the table or a record.
 
 ## The app's own sign-in (PR 1.2)
@@ -498,6 +502,8 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   capitals in the host,
   or a user name the person's own `insteadOf` rule adds - is refused:
   the shipped helper stands as that host's only credential helper and says which address passes (`src/shared/gitRefusals.ts`).
+  The exception is an Azure DevOps organization: that helper is set only on `https://<org>.visualstudio.com`,
+  so an unrouted `dev.azure.com/<org>` spelling still reaches the person's own credential helpers.
   For a host the app has no sign-in to, it says to sign in under Settings, Integrations.
 - **No password window** (`NO_PASSWORD_WINDOW` in `src/core/hostEnv.ts`,
   outside issue #3221):
@@ -805,6 +811,66 @@ An HTTPS authentication refusal on bitbucket.org waits for its sign-in through `
 
 Integrations lists one Bitbucket row with its sign-in's health and account, and its read and write actions (`docs/integrations.md`, "Bitbucket").
 
+## Azure DevOps sign-in and projects
+
+Azure Repos signs in with a personal access token the person makes on their organization.
+A second token for the same organization is kept beside the first like any host's second account,
+and a project there uses the host's first account,
+because Azure DevOps has no forge yet to tell which account opens it (`accountToAdd`,
+`src/core/forge/homeForges.ts`).
+Its kind is `azure` (`src/shared/azureRepos.ts`):
+`dev.azure.com/<org>` and `<org>.visualstudio.com` are one host,
+`<org>.visualstudio.com`,
+so either spelling of a clone address,
+with or without `<org>@` before the host and with or without `DefaultCollection`,
+reaches the same sign-in (`forgeOf`).
+A bare `dev.azure.com` names no organization, so the key form asks for one.
+SSH addresses (`ssh.dev.azure.com`, `vs-ssh.visualstudio.com`) are recognised and never routed: SSH keeps the person's own setup.
+Azure has no binding yet, so `PlainGitForge` serves its projects and a task delivers by pushing its branch; change requests on Azure Repos are a later part.
+
+The Azure DevOps chip in Settings -> Integrations opens the key form;
+the key page is `https://dev.azure.com/<org>/_usersSettings/tokens` and the form names the scopes the token needs:
+Code (Read & write) alone (`forgeKeyScopesText`).
+`createAzureServer` (`providers/azure/signIn.ts`) supplies the git user `infinitary` and `GET https://dev.azure.com/<org>/_apis/connectionData?api-version=7.1-preview.1` (a preview resource:
+7.1 alone answers 400) with the token as the Basic password.
+A 401,
+or the 203 page Azure answers a refused token with,
+is a refusal;
+an organization that answers with no signed-in user is not Azure DevOps's,
+and one that answers with its anonymous user (all-`a` id,
+as an organization with public projects does for a refused key) refuses the key.
+`INFINITARY_AZURE_DEVOPS_API_URL` replaces `https://dev.azure.com` in an unpackaged development or test run only.
+`AzureClient` sends the key only to that API,
+sends `X-TFS-FedAuthRedirect: Suppress` so a private organization answers a refused key with 401 rather than a redirect to its sign-in page,
+refuses redirects and types each failure the way the other kinds do.
+
+A project on Azure Repos has the clone address `https://dev.azure.com/<org>/<project>/_git/<repository>` with each name percent-encoded.
+Add project offers no button for an organization: it has no list to read there yet.
+
+The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`,
+and `routedAddresses` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host,
+and one for the prefix of each Azure project's own origin exactly as written (`azureOriginPrefix`;
+read once per spawn from the project list,
+the clones under way and a computer's working copies,
+and never with userinfo other than the organization's name),
+since git matches letters as they are and an organization may be written with capitals.
+On any other host a project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
+For an Azure DevOps host the endpoint also accepts the characters its names allow,
+plain or escaped (`Produção` as its UTF-8 escapes,
+`App (old)` with its parentheses),
+and still refuses an escaped `/`,
+`\`,
+`.`,
+`%` or control byte,
+since those could name another path.
+A started task on an Azure DevOps project moves to another computer as plain Git does: no sign-in of the app's is required there, since that computer's own login or an SSH key may reach it.
+An HTTPS refusal from `dev.azure.com` or the organization's host waits for that organization's sign-in through `forgeAuthRequired`, and a refusal from another organization's address does not.
+A token made since July 2024 is 84 letters and digits with `AZDO` at the 77th to 80th,
+which `src/shared/keyFormats.ts` hides on screen and in logs;
+an older one is 52 with no frame to recognise,
+so only the sign-in's own handling keeps it out of the health log and the sign-ins list never carry a key,
+which the journey checks.
+
 ## Bitbucket pull requests
 
 A Bitbucket project's direct-pr task delivers the way a GitHub or GitLab one does: the crewmate pushes its branch and calls `open_change`, the checks gate and `check_change` read the build statuses on its version, the check watch follows them, and the captain's merge, or a kept merge approval, merges the pull request with a squash where the main branch allows one, otherwise a rebase merge, then a merge commit.
@@ -978,7 +1044,15 @@ Evidence: `providers/gitlab/gitlabForge.outsidePass.bounded.test.ts`.
 
 ## A computer's own sign-in
 
-A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterprise, GitLab and Bitbucket for its own clones and pushes, and never uses this Mac's sign-in; pull requests are still opened, checked and merged from this Mac, with its own (design skill `components/devices/SignInOnAMac`, "GitHub on another device").
+A computer that runs work (`docs/helper.md`) signs in to GitHub,
+GitHub Enterprise,
+GitLab,
+Bitbucket and Azure DevOps for its own clones and pushes,
+and never uses this Mac's sign-in;
+pull requests are still opened,
+checked and merged from this Mac,
+with its own (design skill `components/devices/SignInOnAMac`,
+"GitHub on another device").
 
 - **The same service, there.**
   The computer keeps a `ForgeSignIns` of its own over `work/forges/` (`startComputerForges`, `src/core/helper/forges.ts`), from the same providers as this Mac (`forgeSignInProviders`, `src/core/forge/index.ts`): the same 0700/0600 files, health log, five health rules and renewal of a short-lived sign-in, on that computer's own minute tick.

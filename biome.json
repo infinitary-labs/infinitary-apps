@@ -495,6 +495,7 @@
         "!src/core/core.savedWork.test.ts",
         "!src/core/core.projectAccountChoices.integration.test.ts",
         "!src/core/core.projectAccountOnAdd.integration.test.ts",
+        "!src/core/azureGitRoute.integration.test.ts",
         "!src/core/core.settings.doors.test.ts",
         "!src/core/core.settings.reads.test.ts",
         "!src/core/core.settings.test.ts",

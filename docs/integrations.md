@@ -70,7 +70,14 @@ The open changes list reads every account on a host and lists a change that two 
 Settings stops offering a kind that declares one once it is connected, and offers every other kind always.
 A new kind takes several accounts: `src/core/integrations/bindingAccounts.contract.test.ts` builds every registered binding and fails one that holds one connection without a reason, or keeps an identity without declaring one.
 
-Two rows reach the same service when they share a kind and the service their binding names (`IntegrationConnection.service`), or a kind that names none: an MCP connection names its address (or its program line), and a server row of GitLab, GitHub Enterprise or Bitbucket its host, so two servers of one kind stay two services (`serviceOf`, `src/core/integrations/accounts.ts`).
+Two rows reach the same service when they share a kind and the service their binding names (`IntegrationConnection.service`),
+or a kind that names none:
+an MCP connection names its address (or its program line),
+and a server row of GitLab,
+GitHub Enterprise,
+Bitbucket or Azure DevOps its host,
+so two servers of one kind stay two services (`serviceOf`,
+`src/core/integrations/accounts.ts`).
 While a service has two rows, each automatic name carries the row's account, such as `Google (sam@acme.example)`; a name the person chose stays, and so does an MCP server's, which the person gives when adding it, even when the server says who is signed in, as X does.
 Only the name changes: references, approvals, rules, Automation rules and panel grants stay on their row.
 A panel's manifest entry is tied to the connection it first reaches, by that connection's reference, and reaches it alone from then on, even by the service's own name, after a rename, after a restart and once a second account arrives (`PanelGrants`, `src/core/integrations/panelGrants.ts`, in `userData/integrations/panel-pins.json`).
@@ -96,7 +103,16 @@ A crewmate's list and a reader's leave out every connection its project may not 
 An Automation rule on a limited connection needs a project on its list: saving one with no project or another project, pointing one at its event again, or moving one to such a project, is refused, while any other edit, such as a rename, a prompt edit or a From now on tick, still lands, though Settings sends the rule's event on every save; a rule whose connection is limited later reads no events, and its `stopped` says why, until it moves into a listed project or the connection is set back.
 A hold set through `update_task` is checked against its task's project when saved, and a put-off card's event, whose rule has no project, when the card is emitted.
 A wait filed with a new task - `create_task`'s `waitsFor`, a plan's parts or a step's declared event - is not checked against Use on when filed; each look goes through the task's project, so only a wait whose task's project the connection leaves out has every look refused, and the first mate hears of it as a rule whose looks fail ("When every look fails" in `docs/automation.md`).
-A code host's connection - GitHub, GitLab, GitHub Enterprise, Bitbucket - takes no Use on (`integrationTakesUseOn`, `src/shared/integrations.ts`), so no project is cut off from where its code lives, nor does the inbox, whose rule belongs to no project; the service refuses the setting on either.
+A code host's connection - GitHub,
+GitLab,
+GitHub Enterprise,
+Bitbucket,
+Azure DevOps - takes no Use on (`integrationTakesUseOn`,
+`src/shared/integrations.ts`),
+so no project is cut off from where its code lives,
+nor does the inbox,
+whose rule belongs to no project;
+the service refuses the setting on either.
 A panel keeps its own Allow ("How a panel reaches them") and is never refused by Use on.
 
 Settings offers Use on in each connection row's menu, after Paused, with the projects picker AI accounts use, and the row's line shows how many projects it serves while it is limited.
@@ -1432,6 +1448,18 @@ Add project's signed-out host selector offers Sign in to that host, opening Inte
 Project cloning, change requests, checks and merges continue through the project forge, unchanged.
 These kinds tell a watch, which looks every minute ("A watch"), and their sign-ins stay with the project forge.
 
+## Azure DevOps
+
+An Azure DevOps organization's sign-in is the `azure-repos` integration,
+one row per token over `ForgeSignIns` and its per-host file and health:
+the first is named by `dev.azure.com/<organization>` and keyed by the organization's host,
+and each further token for the same organization has its own key and is named with its login,
+as in "Several accounts on one host" (`docs/forge.md`, "Azure DevOps sign-in and projects").
+Its chip opens the key form for a personal access token and its address field takes the organization's address in either spelling.
+The row has no actions yet, so it shows no action count and tells no watch; the app's pull requests on Azure Repos are a later part, and a task there delivers by pushing its branch.
+Its host kind `azure` and its integration kind reach a paired window only when that window lists `azure-devops-sign-in`;
+an older one sees the project as plain Git and no Azure DevOps row (`src/shared/contract-changes/azure-devops-sign-in.md`).
+
 ## Bitbucket
 
 The signed-in bitbucket.org host is the `bitbucket` integration, one row named Bitbucket over `ForgeSignIns` and its per-host file and health, like GitLab's public row (`docs/forge.md`, "Bitbucket sign-in and projects").
@@ -1568,7 +1596,8 @@ Its action rules and event rows draw in `IntegrationActions.tsx`, write-only key
 Where your projects live holds one group per computer (`ComputerGroup.tsx`): the first mate's computer first, then each computer that runs work in the Devices order, each headed by a hairline, the computer's name as a micro label and one line.
 The first mate's computer's group holds its code-host sign-ins - GitHub,
 GitHub Enterprise,
-GitLab and Bitbucket - each the full row below,
+GitLab,
+Bitbucket and Azure DevOps - each the full row below,
 "GitHub octo" over "clones and pushes 12 actions",
 and its line says the first mate and the crew on every computer reach those hosts through it.
 Each other computer's group holds that computer's own sign-ins ("A computer's own sign-in" in `docs/forge.md`):
@@ -1578,7 +1607,12 @@ or "GitHub" over "not signed in to GitHub" with its Sign in and its code under t
 its line says a task that runs there uses only these,
 and a computer that has not reported yet shows its wait line and no chips.
 Under each signed-in code-host row, on its grid with no dot and no hairline, Commits as shows the name and email new task commits through that sign-in carry on that computer, or Git's settings there, else the account's private commit address where the sign-in keeps one, and its Change opens the form under it (`CommitsAs.tsx`; `docs/forge.md`, "Commit identity on a connection").
-Each group's foot holds the chips for the hosts it can still add, "+ GitHub" while GitHub is not connected and "+ GitHub Enterprise", "+ GitLab" and "+ Bitbucket", with the code or key form opening under the foot; for GitHub a chip starts the device flow and shows the code in the tab.
+Each group's foot holds the chips for the hosts it can still add,
+"+ GitHub" while GitHub is not connected and "+ GitHub Enterprise",
+"+ GitLab",
+"+ Bitbucket" and "+ Azure DevOps",
+with the code or key form opening under the foot;
+for GitHub a chip starts the device flow and shows the code in the tab.
 Where GitHub CLI is on a computer, one line under that code, and under the GitHub Enterprise key form, offers "Use GitHub CLI" for an organization that blocks apps like Infinitary.
 
 Connections holds every other connection, from every computer: each row shows its health dot, its name, who it is signed in as or where it runs, and how many actions are on.
@@ -1604,6 +1638,7 @@ Read the owner's current rules before adding one.
 | Bitbucket, Atlassian | [Atlassian's trademarks](https://www.atlassian.com/legal/trademark) and [logos](https://atlassian.design/foundations/logos): to name compatibility, unchanged, in its neutral version | logo |
 | GitLab, Google, Notion, Slack, X, MCP | the rules refuse it, set a smallest size over 14 px, or allow no one-color mark | plus |
 | Linear, Discord | the rules give no clear leave for this use | plus |
+| Azure DevOps | not read for this use, so no logo is drawn | plus |
 
 The Infinitary command's box, the inbox's, sits under Connections, with no row and no chip: its switch turns it and its rule on the first time, and after that pauses and resumes it, keeping its key and notes ("The inbox").
 The Data section closes the tab, under the inbox: Delete Google content, and Delete X content while an X row is there, one row for each kind that deletes only that kind's words, each armed on the first press and run on the second, as Purge task data is ([Task retention](task-retention.md#words-from-outside)), and, while the inbox is kept, Delete Infinitary Inbox notes, armed and run the same way, which deletes its key and log.

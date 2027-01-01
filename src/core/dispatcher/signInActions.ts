@@ -109,15 +109,15 @@ export function signInActionHandlers(
     "inf:forges:sign-in-cli": (address, deviceId) => at(deviceId).forges.signInCli(address),
     "inf:forges:cancel": async (deviceId) => {
       await at(deviceId).forges.cancel();
-      return services.forges.view();
+      return services.forges.windowView();
     },
     "inf:forges:commit-identity": async (host, identity, revision, deviceId) => {
       await at(deviceId).forges.setCommitIdentity(host, identity, revision);
-      return services.forges.view();
+      return services.forges.windowView();
     },
     "inf:forges:sign-out": async (host, deviceId) => {
       await at(deviceId).forges.signOut(host);
-      return services.forges.view();
+      return services.forges.windowView();
     },
   };
 }

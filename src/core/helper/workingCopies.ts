@@ -222,6 +222,8 @@ export class WorkingCopies {
   private readonly trashDir: string;
   private readonly fetchTimeoutMs: number;
   private readonly freeBytes: (dir: string) => number;
+  /** The origins of the projects cloned or noted here, kept from the first clone on. */
+  private readonly known = new Set<string>();
   /** One clone of a project at a time. */
   private readonly cloning = new Map<string, Promise<{ dir: string; cloned: boolean }>>();
   /** One change to a task's working copy at a time, in order. */
@@ -380,6 +382,25 @@ export class WorkingCopies {
     return undefined;
   }
 
+  /**
+   * The origin of each project this computer clones or holds a working copy
+   * of, for the route's as-written Azure prefixes (`GitRoute.origins`). Git's
+   * settings are built in step, so these are kept in memory: those the notes
+   * already held are read at `sweep`, the rest from the first `cloneOf` or
+   * note, so a clone's first fetch is already routed.
+   */
+  origins(): string[] {
+    return [...this.known];
+  }
+
+  private async rememberOrigins(): Promise<void> {
+    const names = await readdir(this.branchesDir).catch(() => [] as string[]);
+    for (const name of names) {
+      const note = await this.branchNote(name.replace(/\.json$/, ""));
+      if (note?.origin) this.known.add(note.origin);
+    }
+  }
+
   /** The working branches the home named for this computer's tasks in one repository on a host. */
   async workingBranchesOf(host: string, repository: string): Promise<string[]> {
     const names = await readdir(this.branchesDir).catch(() => [] as string[]);
@@ -444,6 +465,7 @@ export class WorkingCopies {
   }
 
   private async noteBranch(task: string, note: BranchNote): Promise<void> {
+    if (note.origin) this.known.add(note.origin);
     await mkdir(this.branchesDir, { recursive: true, mode: 0o700 });
     const file = join(this.branchesDir, `${checked(task)}.json`);
     await writeFile(`${file}.tmp`, JSON.stringify(note), { mode: 0o600 });
@@ -479,6 +501,7 @@ export class WorkingCopies {
     this.workspace.sweepTrash();
     void rm(this.artifactsDir, { recursive: true, force: true }).catch(() => undefined);
     void this.findLeftovers().catch(() => undefined);
+    void this.rememberOrigins().catch(() => undefined);
   }
 
   /**
@@ -816,6 +839,7 @@ export class WorkingCopies {
    * so starts racing past the same deletion share one new clone.
    */
   private cloneOf(origin: string): Promise<{ dir: string; cloned: boolean }> {
+    this.known.add(origin);
     const key = cloneKey(origin);
     const known = this.cloning.get(key);
     if (known)

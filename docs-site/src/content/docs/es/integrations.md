@@ -37,7 +37,7 @@ Los botones debajo de cada grupo y debajo de **Conexiones** conectan algo nuevo,
 También puedes pedirle a tu primer oficial que conecte algo.
 Un inicio de sesión siempre te corresponde a ti, así que tu primer oficial te trae una tarjeta que abre esta pestaña.
 
-## GitHub, GitLab, GitHub Enterprise y Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket y Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Tu inicio de sesión en el sitio donde se alojan tus proyectos se guarda aquí.
 Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para ver cómo lo usa Infinitary para clonar un proyecto y ofrecer sus cambios.
@@ -50,8 +50,10 @@ Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para
 - **Bitbucket**: creas un token de API en tu cuenta de Atlassian y lo pegas aquí, para bitbucket.org.
   Para tu propio servidor de Bitbucket Data Center, versión 8.19 o posterior, escribes su dirección y pegas un token de acceso HTTP que creas en él, con los permisos Project read y Repository write.
   Una fila de Data Center ofrece las mismas acciones de lectura y escritura, en las rutas propias del servidor, y **Permitir para esta tarea** abarca un repositorio.
+- **Azure DevOps**: escribes la dirección de tu organización y pegas un token de acceso personal que creas en ella, con el permiso Code (Read & write).
+  Cada organización tiene su propio inicio de sesión, que sirve para direcciones de dev.azure.com y de visualstudio.com.
 
-Cada fila tiene dos acciones: una que lee y otra que cambia algo, como **Cambiar algo en GitHub**.
+Cada fila, salvo la de Azure DevOps, que aún no tiene ninguna, tiene dos acciones: una que lee y otra que cambia algo, como **Cambiar algo en GitHub**.
 Son las que usan tu primer oficial y tu tripulación para consultar cosas o actuar ahí más allá del trabajo propio de una tarea.
 La rama de una tarea, su solicitud de incorporación de cambios, sus comprobaciones y su fusión siguen en cambio los ajustes de tu proyecto.
 

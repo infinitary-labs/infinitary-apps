@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "azure-devops-sign-in",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Sign in to an Azure DevOps organization",
+      "body": "Settings, Integrations now offers Azure DevOps. Enter your organization's address and paste a personal access token. Infinitary keeps it only when Azure DevOps accepts it, and says when it was refused, unreachable or not Azure DevOps. Clones, fetches and pushes for dev.azure.com and visualstudio.com addresses go through the organization's sign-in. Tasks still deliver by pushing their branch.",
+      "picture": {
+        "dark": "azure-devops-sign-in-dark.webp",
+        "light": "azure-devops-sign-in-light.webp",
+        "alt": "Settings, Integrations, Where your projects live: a signed-in Azure DevOps organization row, and buttons to add GitHub, GitHub Enterprise, GitLab, Bitbucket or Azure DevOps."
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

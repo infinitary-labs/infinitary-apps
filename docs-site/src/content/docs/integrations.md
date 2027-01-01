@@ -37,7 +37,7 @@ The buttons under each group and under **Connections** connect something new, su
 You can also ask your first mate to connect something.
 A sign-in is always yours to make, so your first mate brings you a card that opens this tab.
 
-## GitHub, GitLab, GitHub Enterprise and Bitbucket
+## GitHub, GitLab, GitHub Enterprise, Bitbucket and Azure DevOps
 
 Your sign-in to where your projects live is kept here.
 See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infinitary uses it to clone a project and offer its changes.
@@ -50,8 +50,10 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
   For your own Bitbucket Data Center server, version 8.19 or newer, you enter its address and paste an HTTP access token you make on it, with Project read and Repository write permissions.
   A Data Center row offers the same read and write actions, on the server's own paths, and **Allow for this task** covers one repository.
+- **Azure DevOps**: you enter your organization's address and paste a personal access token you make on it, with the Code (Read & write) scope.
+  Each organization has its own sign-in, and it works for both dev.azure.com and visualstudio.com addresses.
 
-Each row has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
+Each row except Azure DevOps's, which has none yet, has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
 They are what your first mate and crew use to look things up or act there beyond a task's own work.
 A task's branch, its pull request, its checks and its merge follow your project's settings instead.
 

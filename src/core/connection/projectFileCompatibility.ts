@@ -1,6 +1,7 @@
 import type { ProjectFileSettings, ProjectSettingChange } from "@shared/projectFiles";
 import type { RepoView } from "@shared/repos";
 import { CLOUD } from "@shared/runsIn";
+import { AZURE_DEVOPS_SIGN_IN } from "./cardCompatibility";
 import { contractChange, listsChange } from "./contractChanges";
 import { RUNS_ON_CLOUD } from "./taskAllow";
 
@@ -57,6 +58,15 @@ function olderRepo(repo: RepoView): RepoView {
   };
 }
 
+/**
+ * An Azure Repos project as a view from before `azure-devops-sign-in` reads
+ * it: a plain Git project, whose delivery is the same push of its branch.
+ * Its strict host kind knows no `azure`.
+ */
+function azureAsGit(repo: RepoView): RepoView {
+  return repo?.host?.kind === "azure" ? { ...repo, host: { ...repo.host, kind: "git" } } : repo;
+}
+
 /** An answer as `changes`' view reads it. */
 export function reposFor(
   channel: string,
@@ -67,10 +77,12 @@ export function reposFor(
   if (!shape || value == null) return value;
   const branch = listsChange(changes, PROJECT_FILE_WORKING_BRANCH);
   const cloud = listsChange(changes, RUNS_ON_CLOUD);
-  if (branch && cloud) return value;
+  const azure = listsChange(changes, AZURE_DEVOPS_SIGN_IN);
+  if (branch && cloud && azure) return value;
   return shape(value, (repo) => {
     const read = cloud ? repo : beforeRunsOnCloud(repo);
-    return branch ? read : olderRepo(read);
+    const older = branch ? read : olderRepo(read);
+    return azure ? older : azureAsGit(older);
   });
 }
 

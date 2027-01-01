@@ -8,8 +8,9 @@ import type {
   ChangeStory,
   ChangeVersion,
 } from "@shared/change";
-import { type ForgeKind, forgeOf, sameRequestLink } from "@shared/forge";
+import { sameRequestLink } from "@shared/forge";
 import type { RepoKind } from "@shared/repos";
+import { type HostRow, hostOf } from "../workspace/repoHosts";
 import {
   type ChangeRepo,
   carriesChange,
@@ -602,11 +603,13 @@ export class ChangeStore {
   /** The project facts a change reads; none when the task names no project the app has. */
   private repo(repoId: string | null): ChangeRepo | undefined {
     if (!repoId) return undefined;
-    const row = prepared(this.db, "SELECT kind, forge_kind, origin FROM repos WHERE id = ?").get(
-      repoId,
-    ) as { kind: RepoKind; forge_kind: ForgeKind | null; origin: string | null } | undefined;
+    const row = prepared(
+      this.db,
+      "SELECT id, kind, origin, forge_kind, forge_host FROM repos WHERE id = ?",
+    ).get(repoId) as (Omit<HostRow, "forge_account"> & { kind: RepoKind }) | undefined;
     if (!row) return undefined;
-    return { kind: row.kind, forge: row.forge_kind ?? forgeOf(row.origin).kind };
+    // The account column may not exist yet when changes migrate, and the kind never reads it.
+    return { kind: row.kind, forge: hostOf({ ...row, forge_account: null })?.kind ?? "none" };
   }
 
   private freshId(): string {

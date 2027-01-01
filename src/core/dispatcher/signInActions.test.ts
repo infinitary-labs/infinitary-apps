@@ -161,6 +161,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
   };
   const forges = {
     view: () => HOME_FORGES,
+    windowView: () => HOME_FORGES,
     signIn: () => {
       homeCalls.push("home:forges:sign-in");
       return {

@@ -1242,6 +1242,7 @@
   "settingsForgeConnecting": "Подключение…",
   "settingsForgeDeviceRole": "клонирует и отправляет",
   "settingsForgeGithubCliTooOld": "GitHub CLI старше версии {version}, первой, которая умеет входить в один из нескольких аккаунтов. Обновите GitHub CLI и попробуйте снова.",
+  "settingsForgeKeyAzureScopes": "Создайте токен для этой организации с областью Code (Read & write).",
   "settingsForgeKeyDataCenterScopes": "Дайте токену права «Project read» и «Repository write».",
   "settingsForgeKeyNotDataCenter": "Сервер {host} ответил не так, как Bitbucket Data Center 8.19 или новее. Проверьте адрес.",
   "settingsForgeMakeKey": "Создать ключ на {host}",

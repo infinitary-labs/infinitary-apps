@@ -37,7 +37,7 @@ Die Schaltflächen unter jeder Gruppe und unter **Verbindungen** verbinden etwas
 Du kannst auch deinen ersten Offizier bitten, etwas zu verbinden.
 Eine Anmeldung machst immer du selbst, deshalb bringt dir dein erster Offizier eine Karte, die diesen Tab öffnet.
 
-## GitHub, GitLab, GitHub Enterprise und Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket und Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Deine Anmeldung dort, wo deine Projekte liegen, wird hier aufbewahrt.
 Unter [Projekte](/de/projects/#your-github-gitlab-or-bitbucket-sign-in) steht, wie Infinitary sie nutzt, um ein Projekt zu klonen und seine Änderungen anzubieten.
@@ -50,8 +50,10 @@ Unter [Projekte](/de/projects/#your-github-gitlab-or-bitbucket-sign-in) steht, w
 - **Bitbucket**: Du erstellst in deinem Atlassian-Konto ein API-Token und fügst es hier ein, für bitbucket.org.
   Für deinen eigenen Bitbucket-Data-Center-Server ab Version 8.19 gibst du seine Adresse ein und fügst ein HTTP-Zugriffstoken ein, das du dort erstellst, mit den Berechtigungen Project read und Repository write.
   Eine Data-Center-Zeile bietet dieselben Lese- und Schreibaktionen, auf den eigenen Pfaden des Servers, und **Für diese Aufgabe erlauben** gilt für ein Repository.
+- **Azure DevOps**: Du gibst die Adresse deiner Organisation ein und fügst ein persönliches Zugriffstoken ein, das du dort erstellst, mit der Berechtigung Code (Read & write).
+  Jede Organisation hat ihre eigene Anmeldung, und sie gilt für Adressen mit dev.azure.com wie mit visualstudio.com.
 
-Jede Zeile hat zwei Aktionen: eine, die liest, und eine, die etwas ändert, etwa **Etwas auf GitHub ändern**.
+Jede Zeile außer der von Azure DevOps, die noch keine hat, hat zwei Aktionen: eine, die liest, und eine, die etwas ändert, etwa **Etwas auf GitHub ändern**.
 Damit schlagen dein erster Offizier und deine Crew etwas nach oder handeln dort über die eigene Arbeit einer Aufgabe hinaus.
 Der Branch einer Aufgabe, ihr Pull Request, ihre Überprüfungen und ihr Zusammenführen folgen stattdessen den Einstellungen deines Projekts.
 

@@ -39,7 +39,9 @@ export function integrationRowSub(
   place: IntegrationRowPlace = {},
 ): string {
   const on = integration.actions.filter((action) => action.enabled).length;
-  const actions = m.settingsIntegrationsActionCount({ count: on });
+  // A row with no actions to count (Azure DevOps's) says nothing about them.
+  const actions =
+    integration.actions.length > 0 ? m.settingsIntegrationsActionCount({ count: on }) : null;
   const who =
     integration.account && !place.codeHost
       ? m.settingsIntegrationsAs({ account: integration.account })

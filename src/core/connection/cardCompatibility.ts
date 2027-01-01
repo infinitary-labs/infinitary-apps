@@ -166,6 +166,10 @@ export const DISCORD_UNREAD = "discord";
 export const CLOUD_INTEGRATION = contractChange("cloud-sandboxes");
 /** What `unreadLook` names for a view without `cloud-sandboxes`. */
 export const CLOUD_UNREAD = "cloudSandboxes";
+/** Azure DevOps's kind, its row and chip, and an Azure Repos project's host kind (`azure-devops-sign-in.md`). */
+export const AZURE_DEVOPS_SIGN_IN = contractChange("azure-devops-sign-in");
+/** What `unreadLook` names for a view without `azure-devops-sign-in`. */
+export const AZURE_UNREAD = "azureRepos";
 /** A panel's kind, the rows of the panels that offer actions (`panel-offers.md`). */
 export const PANEL_OFFERS = contractChange("panel-offers");
 /** What `unreadLook` names for a view without `panel-offers`. */
@@ -581,7 +585,8 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     const strip = (whole: Listed): object => {
       const plain = unread.includes(CLOUD_UNREAD) ? withoutKind(whole, "cloud-sandboxes") : whole;
       const known = unread.includes(DISCORD_UNREAD) ? withoutKind(plain, "discord") : plain;
-      const read = unread.includes(PANEL_OFFERS_UNREAD) ? withoutKind(known, "panel") : known;
+      const offered = unread.includes(PANEL_OFFERS_UNREAD) ? withoutKind(known, "panel") : known;
+      const read = unread.includes(AZURE_UNREAD) ? withoutKind(offered, "azure-repos") : offered;
       const accounts = unread.includes(GOOGLE_ACCOUNTS_UNREAD) ? firstGoogleOnly(read) : read;
       const listed = unread.includes(GOOGLE_CHAT_UNREAD) ? withoutGoogleChat(accounts) : accounts;
       const rowFields = [
@@ -751,6 +756,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes(DISCORD_UNREAD) ||
       unread.includes(GOOGLE_CHAT_UNREAD) ||
       unread.includes(CLOUD_UNREAD) ||
+      unread.includes(AZURE_UNREAD) ||
       unread.includes(PANEL_OFFERS_UNREAD) ||
       unread.includes("runsRevision") ||
       unread.includes("runsAt") ||

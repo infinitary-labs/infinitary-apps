@@ -1,3 +1,4 @@
+import { azurePlace } from "@shared/azureRepos";
 import { hereAs } from "@shared/deviceNames";
 import { hostOfAddress, kindByName } from "@shared/forge";
 import { hostOfSignInKey } from "@shared/forgeAccounts";
@@ -8,6 +9,7 @@ import {
   serverIntegrationHost,
 } from "@shared/forgeKinds";
 import {
+  AZURE,
   FORGE_BROWSER_WORDS,
   FORGE_SECTION_WORDS,
   type ForgeCliSignInResult,
@@ -106,6 +108,19 @@ export function withoutIntegrationHost(view: ForgesView): ForgesView {
   };
 }
 
+/**
+ * The server a card's "Sign in to <host>" opens the key form for. An Azure
+ * DevOps organization is left out of what a window reads (`windowView`), so
+ * its kind comes from the host's name, as a computer's row reads it.
+ */
+export function keyFormServer(host: string, view: ForgesView): ForgeServerView {
+  const known = [...view.hosts, ...view.signIns].find((entry) => entry.host === host)?.server;
+  if (known) return known;
+  const kind = kindByName(host);
+  if (kind === "azure") return AZURE;
+  return view.servers?.[0] ?? GITHUB_ENTERPRISE;
+}
+
 /** Host chips and their original sign-in forms, now owned by Integrations. */
 export function useForgeHostSignIn() {
   const [whole, setView] = useState<ForgesView>(EMPTY_VIEW);
@@ -176,14 +191,13 @@ export function useForgeHostSignIn() {
       openKeyForm({ host: arrival.host, server: SERVER_VIEWS[arrival.kind] });
       return;
     }
-    const known = [...view.hosts, ...view.signIns].find((entry) => entry.host === pending);
     // A sign-in through GitHub CLI is signed in again in GitHub CLI; its row says so.
     if (view.signIns.some((entry) => entry.host === pending && entry.way === "cli")) return;
     if (view.hosts.some((entry) => entry.host === pending && !entry.server)) signIn(pending);
     else
       openKeyForm({
         host: pending,
-        server: known?.server ?? view.servers?.[0] ?? GITHUB_ENTERPRISE,
+        server: keyFormServer(pending, view),
       });
   }, [pending, loaded, view, signIn, openKeyForm]);
 
@@ -287,8 +301,8 @@ export function useForgeHostSignIn() {
   };
 }
 
-/** The order every computer's chips come in, by the kind they sign in to: GitHub's, then GitLab, then Bitbucket. */
-const FORGE_CHIP_ORDER: readonly string[] = ["github", "gitlab", "bitbucket"];
+/** The order every computer's chips come in, by the kind they sign in to: GitHub's, then GitLab, then Bitbucket, then Azure DevOps. */
+const FORGE_CHIP_ORDER: readonly string[] = ["github", "gitlab", "bitbucket", "azure"];
 
 export function forgeChipRank(kind: string | undefined): number {
   const at = FORGE_CHIP_ORDER.indexOf(kind ?? "");
@@ -359,7 +373,9 @@ export function KeyAside({
     cli: (host: string) => Promise<ForgeCliSignInResult>;
   };
 }) {
-  const [address, setAddress] = useState(form.host);
+  // An organization is read and typed as dev.azure.com/<org>, never as the sign-in's own name.
+  const named = form.server.kind === "azure" ? azurePlace(form.host) : form.host;
+  const [address, setAddress] = useState(named);
   const [key, setKey] = useState("");
   const [checking, setChecking] = useState(false);
   const [problem, setProblem] = useState("");
@@ -393,7 +409,7 @@ export function KeyAside({
     <form
       className="fm-connect-aside fm-forges-aside"
       data-forge-key-form={form.host || form.server.kind}
-      aria-label={m.settingsForgeSignInTo({ host: form.host || form.server.name })}
+      aria-label={m.settingsForgeSignInTo({ host: named || form.server.name })}
       onSubmit={(event) => void submit(event)}
     >
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>

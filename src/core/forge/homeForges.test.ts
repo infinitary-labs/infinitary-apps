@@ -254,3 +254,65 @@ describe("the account a pasted project is added with, read from the host", () =>
     });
   });
 });
+
+// Issue 408: a person signed in to one organization twice, with a token of
+// their own and a service account's, can still add a project of it. Azure
+// DevOps has no forge yet, so the project uses the host's first account.
+describe("the account a pasted Azure DevOps project is added with", () => {
+  const ORG_KEYS = {
+    first: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6",
+    second: "z6y5x4w3v2u1t0s9r8q7p6o5n4m3l2k1j0i9h8g7f6e5d4c3b2a1",
+  };
+  const AZURE_ORIGIN = "https://dev.azure.com/contoso/Platform/_git/api";
+  it("is the host's first account when two accounts hold the organization", async () => {
+    const people: Record<string, { id: string; providerDisplayName: string }> = {
+      [ORG_KEYS.first]: {
+        id: "3b1c0f0a-5d6e-4f70-9a11-0c2d4e6f8a10",
+        providerDisplayName: "Joana Silva",
+      },
+      [ORG_KEYS.second]: {
+        id: "8e2d1b3c-7f40-4a52-b6c9-1d3e5f7a9b20",
+        providerDisplayName: "Build service",
+      },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async (_input, init) => {
+        const token = Buffer.from(
+          (new Headers(init?.headers).get("Authorization") ?? "").replace(/^Basic /, ""),
+          "base64",
+        )
+          .toString()
+          .replace(/^:/, "");
+        const who = people[token];
+        return who
+          ? Response.json({
+              authenticatedUser: who,
+              instanceId: "5c2a7f0e-6a3d-4b10-8f6e-1a2b3c4d5e6f",
+            })
+          : new Response(null, { status: 401 });
+      }),
+    );
+    const ctx = setup(fakeCrewmate());
+    const forges = startHomeForges({
+      host: {
+        app: { packaged: false, appDir: ctx.paths.fleetDir, resourcesDir: ctx.paths.fleetDir },
+      } as unknown as Pick<HostCapabilities, "app">,
+      paths: ctx.paths,
+      repos: ctx.repos,
+      push: () => {},
+    });
+    for (const key of [ORG_KEYS.first, ORG_KEYS.second])
+      expect(
+        (
+          await forges.signIns.signInWithKey({
+            kind: "azure",
+            address: "dev.azure.com/contoso",
+            key,
+          })
+        ).ok,
+      ).toBe(true);
+    expect(forges.signIns.accounts("contoso.visualstudio.com")).toHaveLength(2);
+    expect(await forges.accountToAdd(AZURE_ORIGIN)).toEqual({ kind: "use" });
+  });
+});

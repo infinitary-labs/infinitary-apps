@@ -61,6 +61,8 @@ export type GitRouteHandle = {
       host: string,
       repository: string,
     ) => readonly string[] | Promise<readonly string[]>;
+    /** The origins of the projects, clones under way and working copies this computer knows, for the capitals an Azure organization is written in. */
+    projectOrigins?: () => readonly (string | null | undefined)[];
     /** The project a request is made for (`signInServing`); absent, none is, and the host's first account serves. */
     accountFor?: AccountFor;
   }) => void;
@@ -110,6 +112,7 @@ export async function openGitRoute(options: {
     hosts: (resetHosts) => signIns.routedGitHosts(resetHosts),
     resetHosts: options.resetHosts,
     logins: (host) => signIns.loginsOn(host),
+    origins: () => reads.projectOrigins?.() ?? [],
     taskKey: (taskId) => endpoint.taskKey(taskId),
     fetchKey: () => endpoint.fetchKey(),
     operationKey: (refs, operation) => endpoint.operationKey(refs, operation),

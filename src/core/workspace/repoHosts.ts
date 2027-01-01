@@ -19,12 +19,22 @@ export function forgetProjectServers(db: AppDatabase): void {
   keptServers.delete(db);
 }
 
+/**
+ * The kind a row stores. Azure Repos is stored as plain Git and read from the
+ * address (`hostOf`), so a build from before it, which reads the saved kind
+ * against a closed set, still loads the list (`docs/saved-data/azure-repos-projects.md`).
+ */
+export function storedKind(kind: string): string {
+  return kind === "azure" ? "git" : kind;
+}
+
 export function hostOf(row: HostRow): RepoHost {
   // Where the project lives is stamped at insert or approved address change; a row
-  // written without it reads its origin the same way the stamp would.
-  return repoHostFrom(
-    row.forge_kind ? { kind: row.forge_kind, host: row.forge_host } : forgeOf(row.origin),
-  );
+  // written without it reads its origin the same way the stamp would. An Azure
+  // Repos address always reads as Azure, whatever the row stores.
+  const written = forgeOf(row.origin);
+  if (written.kind === "azure") return repoHostFrom(written);
+  return repoHostFrom(row.forge_kind ? { kind: row.forge_kind, host: row.forge_host } : written);
 }
 
 export function hostRows(db: AppDatabase): HostRow[] {

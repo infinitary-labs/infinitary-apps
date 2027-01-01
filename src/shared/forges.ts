@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { azurePlace } from "./azureRepos";
 import { HERE } from "./deviceNames";
 import { CHANGE_REQUEST_HOSTS, type SignInKind, serverFactsAt, signInHost } from "./forgeKinds";
 import * as m from "./i18n/messages.generated.ts";
@@ -397,10 +398,15 @@ export const GITLAB: ForgeServerView = { kind: "gitlab", name: "GitLab", browser
 /** Bitbucket Cloud, which signs in with an API token the person makes on their Atlassian account. */
 export const BITBUCKET: ForgeServerView = { kind: "bitbucket", name: "Bitbucket" };
 
+/** Azure DevOps, which signs in with a personal access token for one organization. */
+// i18n-exempt: a product name
+export const AZURE: ForgeServerView = { kind: "azure", name: "Azure DevOps" };
+
 export const SERVER_VIEWS: Readonly<Record<SignInKind, ForgeServerView>> = {
   github: GITHUB_ENTERPRISE,
   gitlab: GITLAB,
   bitbucket: BITBUCKET,
+  azure: AZURE,
 };
 
 /** A useful sample address for each kind's existing key form. */
@@ -414,7 +420,8 @@ export function forgeAddressExample(kind: string): string {
  * for a row, what that kind of server is called.
  */
 export function serverHostName(host: string, server: ForgeServerView): string {
-  return host.length <= 64 ? host : server.name;
+  const place = server.kind === "azure" ? azurePlace(host) : host;
+  return place.length <= 64 ? place : server.name;
 }
 
 /**
@@ -439,6 +446,7 @@ export function forgeKeyPlace(kind: string, host: string): string {
  */
 export function forgeKeyScopesText(kind: string, host: string | null = null): string | null {
   if (host && serverFactsAt(kind, host)) return m.settingsForgeKeyDataCenterScopes();
+  if (kind === "azure") return m.settingsForgeKeyAzureScopes();
   const scopes = signInHost(kind)?.keyScopes;
   if (!scopes?.length) return null;
   const name = SERVER_VIEWS[kind as SignInKind]?.name ?? kind;
@@ -450,7 +458,7 @@ export function forgeKeyProblemText(
   host: string | null,
   server: ForgeServerView,
 ): string {
-  const where = host ?? "that address";
+  const where = host ? (server.kind === "azure" ? azurePlace(host) : host) : "that address";
   switch (problem) {
     case "address":
       return `Enter your ${server.name} address, such as ${forgeAddressExample(server.kind)}.`;
@@ -528,7 +536,7 @@ export function forgeKeyIntro(host: string | null, server: ForgeServerView): str
     host && serverFactsAt(server.kind, host) ? undefined : signInHost(server.kind)?.keyAccount;
   const where = account
     ? `${account}${host ? ` at ${forgeKeyPlace(server.kind, host)}` : ""}`
-    : (host ?? `your ${server.name}`);
+    : ((host && server.kind === "azure" ? azurePlace(host) : host) ?? `your ${server.name}`);
   return `Make a key on ${where}, then paste it here. It stays on ${HERE.this}.`;
 }
 

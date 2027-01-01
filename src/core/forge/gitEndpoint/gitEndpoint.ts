@@ -20,6 +20,7 @@ import {
   gunzipSync,
   inflateSync,
 } from "node:zlib";
+import { isAzureHost } from "@shared/azureRepos";
 import { type CreatedBranches, GIT_KEY_USER, GitKeys, type KeyOwner } from "./keys";
 import { holdsSignIn, type IssuedLink, rewriteBatchReply, signInForms } from "./lfs";
 import {
@@ -135,10 +136,35 @@ type Route =
   | { kind: "lfs-locks"; repository: string }
   | { kind: "link"; id: string };
 
-const SEGMENT = /^[A-Za-z0-9._~-]+$/;
+/** A path segment git sends; `%20` is the one encoding allowed, for a space in a project's name. */
+const SEGMENT = /^(?:[A-Za-z0-9._~-]|%20)+$/;
+
+/**
+ * Azure DevOps lets a project or repository be named `Produção` or `App (old)`,
+ * which git sends as percent-escapes of the name's UTF-8 bytes and plain
+ * parentheses. Each escape must be one whose byte names no other path
+ * (`/`, `\`, `.`, `%`, a control byte); `escapedBytesAllowed` reads them.
+ */
+const AZURE_SEGMENT = /^(?:[A-Za-z0-9._~()'!*-]|%[0-9A-Fa-f]{2})+$/;
+
+/** Whether every `%` in a path is an escape of a byte that cannot name another path or route. */
+export function escapedBytesAllowed(path: string, azure: boolean): boolean {
+  if (!azure) return !/%(?!20)/.test(path);
+  for (const found of path.matchAll(/%([0-9A-Fa-f]{2})?/g)) {
+    const byte = found[1] === undefined ? undefined : Number.parseInt(found[1], 16);
+    if (byte === undefined || byte < 0x20 || byte === 0x7f) return false;
+    if ([0x2f, 0x5c, 0x2e, 0x25].includes(byte)) return false;
+  }
+  return true;
+}
 
 /** The path's shape, or undefined for a path that is not git's or Git LFS's. */
-export function routeOf(method: string, rest: string, search: string): Route | undefined {
+export function routeOf(
+  method: string,
+  rest: string,
+  search: string,
+  azure = false,
+): Route | undefined {
   if (rest.startsWith(LINK_PREFIX)) {
     const id = rest.slice(LINK_PREFIX.length);
     return /^[0-9a-f]{32}$/.test(id) && search === "" ? { kind: "link", id } : undefined;
@@ -188,7 +214,9 @@ export function routeOf(method: string, rest: string, search: string): Route | u
     const repository = `/${rest}`.slice(1, match.index);
     const segments = repository.split("/");
     if (segments.length > 20) return undefined;
-    if (!segments.every((segment) => SEGMENT.test(segment) && segment !== "." && segment !== ".."))
+    if (!escapedBytesAllowed(repository, azure)) return undefined;
+    const allowed = azure ? AZURE_SEGMENT : SEGMENT;
+    if (!segments.every((segment) => allowed.test(segment) && segment !== "." && segment !== ".."))
       return undefined;
     return shape.make(repository);
   }
@@ -477,16 +505,17 @@ export class GitEndpoint {
       !host ||
       !match ||
       !this.options.hosts().includes(host) ||
-      // An encoded path could name another route once the host decodes it;
-      // a query is encoded by right (`git lfs locks --path`).
-      (request.url ?? "").split("?")[0]?.includes("%")
+      // An encoded path could name another route once the host decodes it,
+      // but for a space, or on Azure DevOps a name's own characters, which
+      // name no route; a query is encoded by right (`git lfs locks --path`).
+      !escapedBytesAllowed((request.url ?? "").split("?")[0] ?? "", isAzureHost(host))
     ) {
       request.resume();
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.refuse(response, 404, "Infinitary's git route serves only hosts the app signs in to.");
       return;
     }
-    const route = routeOf(request.method ?? "GET", match[2] ?? "", url.search);
+    const route = routeOf(request.method ?? "GET", match[2] ?? "", url.search, isAzureHost(host));
     if (!route) {
       request.resume();
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English

@@ -37,7 +37,7 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 你也可以让大副去连接某个东西。
 登录始终由你本人完成，因此大副会给你送来一张卡片，用来打开这个标签页。
 
-## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 你在项目托管处的登录保存在这里。
 Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/projects/#your-github-gitlab-or-bitbucket-sign-in)。
@@ -50,8 +50,10 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
 - **Bitbucket**：你在 Atlassian 账户中生成一个 API 令牌并粘贴到这里，用于 bitbucket.org。
   对于你自己的 Bitbucket Data Center 服务器（8.19 或更新版本），你输入它的地址，并粘贴你在上面生成的 HTTP 访问令牌，令牌需要 Project read 和 Repository write 权限。
   Data Center 这一行也提供同样的读取和写入操作，使用服务器自己的路径，“**在此任务中允许**”只覆盖一个仓库。
+- **Azure DevOps**：你输入组织的地址，并粘贴你在该组织生成的个人访问令牌，令牌需要 Code (Read & write) 权限。
+  每个组织有各自的登录，dev.azure.com 和 visualstudio.com 的地址都适用。
 
-每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。
+除了暂时没有操作的 Azure DevOps 行，每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。
 大副和船员在任务本身的工作之外，在那里查找信息或执行操作时，用的就是它们。
 任务的分支、拉取请求、检查和合并则遵循你项目的设置。
 

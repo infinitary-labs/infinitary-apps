@@ -1,4 +1,5 @@
 import { forgeOf } from "@shared/forge";
+import { storedKind } from "../workspace/repoHosts";
 import { addColumn } from "./addColumn";
 import type { AppDatabase } from "./db";
 
@@ -36,7 +37,7 @@ export function migrateRepoForge(db: AppDatabase): void {
   const now = Date.now();
   for (const row of rows) {
     const where = forgeOf(row.origin);
-    stamp.run(where.kind, where.host, row.id);
+    stamp.run(storedKind(where.kind), where.host, row.id);
     log.run(row.id, row.origin, where.kind, where.host, now);
   }
 }

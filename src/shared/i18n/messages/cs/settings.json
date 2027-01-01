@@ -1242,6 +1242,7 @@
   "settingsForgeConnecting": "Připojování...",
   "settingsForgeDeviceRole": "klonuje a pushuje",
   "settingsForgeGithubCliTooOld": "GitHub CLI je starší než verze {version}, první verze, která se umí přihlásit jedním z několika účtů. Aktualizujte GitHub CLI a zkuste to znovu.",
+  "settingsForgeKeyAzureScopes": "Vytvořte token pro tuto organizaci s rozsahem Code (Read & write).",
   "settingsForgeKeyDataCenterScopes": "Dejte tokenu oprávnění Project read a Repository write.",
   "settingsForgeKeyNotDataCenter": "Server {host} neodpověděl tak, jak odpovídá Bitbucket Data Center 8.19 nebo novější. Zkontrolujte adresu.",
   "settingsForgeMakeKey": "Vytvořit klíč na {host}",

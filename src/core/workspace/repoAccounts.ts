@@ -28,6 +28,15 @@ export class RepoAccounts {
     }
   }
 
+  /** The origin of each project saved and of each clone under way, whose project has no row yet. */
+  origins(): string[] {
+    // i18n-exempt: a database statement, read by no person
+    const rows = this.db.prepare("SELECT origin FROM repos WHERE origin IS NOT NULL").all() as {
+      origin: string;
+    }[];
+    return [...rows.map((row) => row.origin), ...this.cloning.keys()];
+  }
+
   cloningAccount(host: string, repository: string): { account?: string } | undefined {
     for (const [origin, account] of this.cloning)
       if (isRepository(origin, host, repository)) return account ? { account } : {};

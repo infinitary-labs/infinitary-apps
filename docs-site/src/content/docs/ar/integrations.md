@@ -37,7 +37,7 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 يمكنك أيضًا أن تطلب من نائب القبطان ربط شيء ما.
 تسجيل الدخول قرارك دائمًا، لذا يرسل إليك نائب القبطان بطاقة تفتح هذا القسم.
 
-## GitHub وGitLab وGitHub Enterprise وBitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub وGitLab وGitHub Enterprise وBitbucket وAzure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 يُحفظ هنا تسجيل دخولك إلى حيث تُستضاف مشاريعك.
 راجع [المشاريع](/ar/projects/#your-github-gitlab-or-bitbucket-sign-in) لتعرف كيف يستخدمه Infinitary لاستنساخ مشروع وعرض تغييراته.
@@ -50,8 +50,10 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 - **Bitbucket**: تُنشئ رمز API في حسابك على Atlassian وتلصقه هنا، لـ bitbucket.org.
   ولخادم Bitbucket Data Center الخاص بك، بالإصدار 8.19 أو أحدث، تُدخل عنوانه وتلصق رمز وصول HTTP تُنشئه عليه، بصلاحيتي Project read وRepository write.
   يقدّم صف Data Center إجراءَي القراءة والكتابة نفسيهما، على مسارات الخادم نفسه، ويشمل **السماح لهذه المهمة** مستودعًا واحدًا.
+- **Azure DevOps**: تُدخل عنوان مؤسستك وتلصق رمز وصول شخصيًا تُنشئه عليها، بصلاحية Code (Read & write).
+  لكل مؤسسة تسجيل دخولها الخاص، وهو يعمل مع عناوين dev.azure.com وvisualstudio.com معًا.
 
-لكل صف إجراءان: واحد يقرأ، وآخر يغيّر شيئًا، مثل **تغيير شيء على GitHub**.
+لكل صف، ما عدا صف Azure DevOps الذي لا إجراءات له بعد، إجراءان: واحد يقرأ، وآخر يغيّر شيئًا، مثل **تغيير شيء على GitHub**.
 يستخدمهما نائب القبطان والطاقم للبحث عن أمور أو التصرف هناك خارج عمل المهمة نفسها.
 أما فرع المهمة وطلب السحب الخاص بها وفحوصاتها ودمجها فتتبع إعدادات مشروعك.
 

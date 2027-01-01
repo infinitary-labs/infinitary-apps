@@ -1368,8 +1368,24 @@ export class ForgeSignIns {
     return this.options.servers?.find((server) => server.kind === kind);
   }
 
+  /**
+   * What a window reads: `view`, less the Azure DevOps hosts, since Add project
+   * draws a button for each host and lists its repositories, which an Azure
+   * DevOps organization does not offer. A computer's report keeps them whole
+   * (`view`), so its row shows the sign-in made there.
+   */
+  windowView(): ForgesView {
+    const whole = this.view();
+    const azure = new Set(
+      this.knownHosts()
+        .filter(({ kind }) => kind === "azure")
+        .map(({ host }) => host),
+    );
+    return { ...whole, hosts: whole.hosts.filter((entry) => !azure.has(entry.host)) };
+  }
+
   private pushView(): void {
-    this.options.push(this.view());
+    this.options.push(this.windowView());
   }
 
   private log(message: string): void {

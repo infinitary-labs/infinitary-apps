@@ -320,6 +320,10 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       walks: ["SCAN repos", "USE TEMP B-TREE FOR ORDER BY"],
       reason: "one row per project the captain adds",
     },
+  "SELECT origin FROM repos WHERE origin IS NOT NULL": {
+    walks: ["SCAN repos"],
+    reason: "one row per project the captain adds",
+  },
   "SELECT id, name, path FROM repos ORDER BY added_at": {
     walks: ["SCAN repos", "USE TEMP B-TREE FOR ORDER BY"],
     reason: "one row per project the captain adds",

@@ -780,6 +780,29 @@ describe("AutomaticPlacement's word on a computer a started task cannot move to"
     }
   });
 
+  // Review of the Azure DevOps sign-in pull request, item 2: an Azure project stays plain Git
+  // for a move, so a computer with no app sign-in for the organization still takes it.
+  it("moves an Azure DevOps project, by HTTPS or SSH, to a computer with no sign-in for the organization", async () => {
+    const w = answering({ ...mini, signIns: signedInTo() });
+    try {
+      for (const origin of [
+        "https://dev.azure.com/contoso/Platform/_git/api",
+        "git@ssh.dev.azure.com:v3/contoso/Platform/api",
+      ]) {
+        const azure: RepoView = {
+          ...ledger,
+          origin,
+          host: { kind: "azure", name: "dev.azure.com" },
+        };
+        expect(
+          await w.placement.moveRefusal(record, azure, macMini.id, "Mac mini"),
+        ).toBeUndefined();
+      }
+    } finally {
+      w.dispose();
+    }
+  });
+
   it("moves a project kept on this computer only, with no forge to sign in to", async () => {
     const w = answering({ ...mini, signIns: signedInTo() });
     try {

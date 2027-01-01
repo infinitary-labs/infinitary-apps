@@ -18,7 +18,7 @@ export const REPOSITORY = "https://github.com/octo/journey.git";
 function readings(out: string, repository: string): string {
   const quoted = `'${out.replace(/'/g, "'\\''")}'`;
   return [
-    `url=${repository}`,
+    `url='${repository.replace(/'/g, "'\\''")}'`,
     "{",
     'echo "== env"; env',
     'echo "== key"; cat "$INFINITARY_GIT_KEY"',

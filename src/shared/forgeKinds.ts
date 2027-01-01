@@ -11,17 +11,29 @@
  * Pure: nothing here reads git, the network or a sign-in.
  */
 
+import { azureOrganizationOf } from "./azureRepos.ts";
+
 /** The kinds whose proposed change is a numbered request, in the order the app lists their servers' sign-ins. */
 export const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"] as const;
 
 export type ChangeRequestKind = (typeof CHANGE_REQUEST_KINDS)[number];
 
-export const SIGN_IN_KINDS = CHANGE_REQUEST_KINDS;
+/**
+ * The kinds the app signs in to: every kind whose changes it opens, and
+ * Azure Repos, whose pull requests the app does not open yet, so a project
+ * there sends its branch up as it does on any Git host.
+ */
+export const SIGN_IN_KINDS = [...CHANGE_REQUEST_KINDS, "azure"] as const;
 
 export type SignInKind = (typeof SIGN_IN_KINDS)[number];
 
-/** The server integration kinds, in the order Integrations lists them: GitLab's, GitHub Enterprise's, then Bitbucket's. */
-export const SERVER_INTEGRATION_KINDS = ["gitlab", "github-enterprise", "bitbucket"] as const;
+/** The server integration kinds, in the order Integrations lists them: GitLab's, GitHub Enterprise's, Bitbucket's, then Azure DevOps's. */
+export const SERVER_INTEGRATION_KINDS = [
+  "gitlab",
+  "github-enterprise",
+  "bitbucket",
+  "azure-repos",
+] as const;
 
 export type ServerIntegrationKind = (typeof SERVER_INTEGRATION_KINDS)[number];
 
@@ -231,7 +243,33 @@ export function bitbucketServerProjectPage(owner: string, name: string): string 
   return `projects/${encodeURIComponent(key.toUpperCase())}/repos/${slug}`;
 }
 
-export const SIGN_IN_HOSTS: Readonly<Record<SignInKind, SignInHost>> = CHANGE_REQUEST_HOSTS;
+/**
+ * Azure DevOps (`docs/forge.md`, "Azure DevOps sign-in and projects"): a
+ * personal access token for one organization, which is the host the app
+ * keys the sign-in by (`@shared/azureRepos`), so its public host is no row.
+ */
+const AZURE_SIGN_IN: SignInHost = {
+  kind: "azure",
+  publicHost: "dev.azure.com",
+  serverIntegration: "azure-repos",
+  serverIdPrefix: "azure",
+  publicHostIsServerRow: false,
+  // An Azure DevOps address names its host by itself, as GitHub's does.
+  holdsOnlyKnownHosts: false,
+  addressExample: "dev.azure.com/your-organization",
+  // The page of the organization's own settings where a personal access token is made.
+  keyPage: (host) => {
+    const organization = azureOrganizationOf(host);
+    return organization
+      ? `https://dev.azure.com/${organization}/_usersSettings/tokens`
+      : "https://dev.azure.com/";
+  },
+};
+
+export const SIGN_IN_HOSTS: Readonly<Record<SignInKind, SignInHost>> = {
+  ...CHANGE_REQUEST_HOSTS,
+  azure: AZURE_SIGN_IN,
+};
 
 export function changeRequestKind(kind: string | null | undefined): ChangeRequestKind | undefined {
   return CHANGE_REQUEST_KINDS.find((entry) => entry === kind);

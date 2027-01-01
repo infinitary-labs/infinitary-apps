@@ -13,6 +13,8 @@ import {
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
   ANDROID_SYSTEM,
+  AZURE_DEVOPS_SIGN_IN,
+  AZURE_UNREAD,
   BROWSER_ANY_DEVICE,
   BROWSER_ANY_DEVICE_UNREAD,
   BROWSER_CALLER_UNREAD,
@@ -290,6 +292,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DISCORD_INTEGRATION) ? [] : [DISCORD_UNREAD]),
     // The accounts at cloud sandbox providers, a kind an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, CLOUD_INTEGRATION) ? [] : [CLOUD_UNREAD]),
+    // Azure DevOps's row and chip, a kind an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, AZURE_DEVOPS_SIGN_IN) ? [] : [AZURE_UNREAD]),
     // The rows of panels that offer actions, a kind an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, PANEL_OFFERS) ? [] : [PANEL_OFFERS_UNREAD]),
     // An Android phone's system word, which an older view's strict device list cannot read.

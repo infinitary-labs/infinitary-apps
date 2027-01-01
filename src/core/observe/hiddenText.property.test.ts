@@ -77,6 +77,7 @@ const MARKS: readonly (readonly [RegExp, string])[] = [
   [KEY_FORMATS.githubPat, "[redacted token]"],
   [KEY_FORMATS.gitlab, "[redacted token]"],
   [KEY_FORMATS.atlassian, "[redacted token]"],
+  [KEY_FORMATS.azureDevOps, "[redacted token]"],
   [NAMED_FORMS.header, "[redacted credential]"],
   [NAMED_FORMS.bearer, "Bearer [redacted]"],
   [NAMED_FORMS.assignment, "[redacted credential]"],

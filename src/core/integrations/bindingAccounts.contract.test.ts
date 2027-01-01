@@ -54,7 +54,7 @@ const gateway = {
 
 function registered(): Record<IntegrationKind, IntegrationBinding> {
   const root = scratchDir("infinitary-binding-accounts-");
-  const forgeHost = (kind: "gitlab" | "github-enterprise" | "bitbucket") =>
+  const forgeHost = (kind: "gitlab" | "github-enterprise" | "bitbucket" | "azure-repos") =>
     forgeHostIntegration(kind, {
       signIns: signIns as never,
       gateway: () => gateway,
@@ -64,6 +64,7 @@ function registered(): Record<IntegrationKind, IntegrationBinding> {
     gitlab: forgeHost("gitlab"),
     "github-enterprise": forgeHost("github-enterprise"),
     bitbucket: forgeHost("bitbucket"),
+    "azure-repos": forgeHost("azure-repos"),
     google: googleIntegration({
       root: join(root, "integrations"),
       keys: integrationKeys().keys,

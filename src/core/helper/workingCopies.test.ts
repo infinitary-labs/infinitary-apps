@@ -217,6 +217,21 @@ describe("the working copies a computer that runs work keeps", () => {
     }
   });
 
+  // The route writes a project's address as written from the first clone on, so the
+  // first fetch of a clone that no branch note names yet is already routed.
+  it("keeps a project's origin from its first clone, before any branch note names it", async () => {
+    const { origin, seed } = await project();
+    const { copies } = computer();
+    expect(copies.origins()).toEqual([]);
+    const head = (await git(seed, ["rev-parse", "HEAD"])).trim();
+    await copies.moveIn(
+      { orderId: "move-in:t-first:1", task: "t-first", project: { origin }, head },
+      {},
+      {},
+    );
+    expect(copies.origins()).toEqual([origin]);
+  });
+
   // What the git endpoint lets a task's push move here (docs/forge.md,
   // "Crew git through the app", "The push rule"): the branches the home
   // named, never the repository's own mark, which the crew can write.
@@ -240,6 +255,8 @@ describe("the working copies a computer that runs work keeps", () => {
         "staging",
       );
       expect(made.branch).toBe("inf/named-by-home");
+      // The git route writes this origin's address as written (`GitRoute.origins`).
+      expect(copies.origins()).toEqual([at]);
       // The crewmate moves the task's mark onto main in the shared repository.
       const repo = await git(made.dir, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
       await git(repo, ["config", "branch.main.infinitaryTask", "t-named"]);

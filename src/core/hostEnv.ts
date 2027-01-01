@@ -1,4 +1,5 @@
 import { delimiter, win32 } from "node:path";
+import { azureOrganizationOf, azureOriginPrefix, azureRouteSpellings } from "../shared/azureRepos";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { isPublicForgeHost } from "../shared/forge";
 import { addressRefusal, signedOutRefusal } from "../shared/gitRefusals";
@@ -246,7 +247,9 @@ function settingsSearchPath(
  *   counts:
  *   - for each host with a sign-in here, `url.<endpoint>/forge/<host>/.insteadOf`
  *     each address in `routedAddresses`, so git sends that host's requests to
- *     the endpoint, which adds the sign-in in the app's process;
+ *     the endpoint, which adds the sign-in in the app's process; an Azure
+ *     DevOps organization also gets its other lowercase spellings and the
+ *     prefix of each project's origin exactly as written;
  *   - `http.<endpoint>/.proxy` empty, since a proxy the person set for git
  *     or in `http_proxy`/`HTTPS_PROXY` cannot reach this computer's loopback;
  *   - every credential helper emptied for the endpoint, then the shipped
@@ -284,6 +287,8 @@ export type GitRoute = {
    * hosts once.
    */
   hosts: (resetHosts: readonly string[]) => readonly string[];
+  /** The origins of the projects, clones under way and working copies this computer knows, whose Azure organization may be written with capitals. */
+  origins?: () => readonly (string | null | undefined)[];
   /** The hosts whose own credential helpers are set aside (`ForgeSignIns.gitHosts`). */
   resetHosts: () => readonly string[];
   /** The logins of the accounts signed in on a host, which its clone addresses can carry. */
@@ -343,20 +348,37 @@ function helperCommand(path: string, refusal?: string): string {
 /**
  * The spellings of a host that git sends to the endpoint. `insteadOf`
  * matches a prefix letter for letter, so each is its own entry; a spelling
- * not here is refused in words (`addressRefusal`).
+ * not here is refused in words (`addressRefusal`), except an unrouted
+ * `dev.azure.com/<org>` spelling: the refusal helper stands only on the
+ * organization's `visualstudio.com` host.
  */
-function routedAddresses(host: string): string[] {
+function routedAddresses(
+  host: string,
+  origins: readonly (string | null | undefined)[] = [],
+): string[] {
+  const written = origins.flatMap((origin) => {
+    const found = origin ? azureOriginPrefix(origin) : undefined;
+    return found?.host === host ? [found.prefix] : [];
+  });
   const names = isPublicForgeHost(host) ? [host, `www.${host}`] : [host];
   const logins = (gitRoute?.logins?.(host) ?? []).map(encodeURIComponent);
   return [
-    ...names.flatMap((name) => [`https://${name}/`, `http://${name}/`]),
+    ...new Set([
+      ...names.flatMap((name) => [`https://${name}/`, `http://${name}/`]),
+      ...azureRouteSpellings(host),
+      ...written,
+    ]),
     ...logins.map((login) => `https://${login}@${host}/`),
   ];
 }
 
+/** Every routed host's entries; the origins are read once, and only when an Azure organization is routed. */
 function routeEntries(endpoint: string, hosts: readonly string[]): string[] {
+  const origins = hosts.some((host) => azureOrganizationOf(host))
+    ? gitRoute?.origins?.()
+    : undefined;
   return hosts.flatMap((host) =>
-    routedAddresses(host).map((address) =>
+    routedAddresses(host, origins).map((address) =>
       configEntry(`url.${endpoint}/forge/${host}/.insteadOf`, address),
     ),
   );

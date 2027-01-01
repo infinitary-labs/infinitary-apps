@@ -1,3 +1,4 @@
+import { azureOrganizationOf } from "@shared/azureRepos";
 import { forgeOf, forgePlace, GITHUB_COM, type KnownForgeHost } from "@shared/forge";
 import { signInHost, signsInTo } from "@shared/forgeKinds";
 import { refusedForAddress } from "@shared/gitRefusals";
@@ -39,9 +40,15 @@ function gitWords(caught: unknown): string {
  * endpoint added.
  */
 function httpsOf(name: string): RegExp {
-  const host = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const host = literal(name);
+  // An Azure DevOps organization is also written `dev.azure.com/<org>`, and git's sign-in prompt names `dev.azure.com` alone.
+  const organization = azureOrganizationOf(name);
+  const written = organization
+    ? `(?:${host}|dev\\.azure\\.com(?:/${literal(organization)})?)`
+    : host;
   return new RegExp(
-    `(?:https://(?:[^\\s/'@]+@)?${host}(?::\\d+)?|http://127\\.0\\.0\\.1:\\d+/forge/${host})(?:/|['"\\s])`,
+    `(?:https://(?:[^\\s/'@]+@)?${written}(?::\\d+)?|http://127\\.0\\.0\\.1:\\d+/forge/${host})(?:/|['"\\s])`,
     "i",
   );
 }
@@ -82,7 +89,8 @@ export function forgeAuthRequired(
   // The kinds of host the app signs in to itself, whose git refusal its own
   // sign-in can recover: GitHub, on github.com and on the person's own
   // server, GitLab on gitlab.com or a known self-hosted server, and
-  // Bitbucket on bitbucket.org.
+  // Bitbucket on bitbucket.org, and Azure DevOps on dev.azure.com or an
+  // organization's visualstudio.com.
   if (!signsInTo(where.kind) || !where.host) return undefined;
   // A kind such as GitLab or Bitbucket is held only where the caller knows it as that
   // kind (its public host or a sign-in on file); never hold it for a sign-in

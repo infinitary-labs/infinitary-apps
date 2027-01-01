@@ -31,7 +31,15 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-placedWorldHooks({ now: () => Date.now(), reset: () => {} });
+/** The home's one clock: the wall clock, moved on when a case waits out a backoff. */
+let ahead = 0;
+const now = () => Date.now() + ahead;
+placedWorldHooks({
+  now,
+  reset: () => {
+    ahead = 0;
+  },
+});
 
 describe("a task that runs on a computer that runs work, its late report", () => {
   // Upstream issue #1852: a crewmate's report command went on as a

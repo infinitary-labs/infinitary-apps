@@ -160,9 +160,12 @@ patchedDependencies:
 #   reach glob 7, whose alert is fixed only in 14.0.6. 4.3.4 keeps the
 #   functions they call and loads through require on Node 24. Drop these
 #   entries once the parents ask for 4.
+# - glob: @electron/asar 4.3.4 asks for ^14.0.2, and its alerts are fixed only
+#   in 15. 15.0.21 is the first release its maintainer lists as free of every
+#   advisory. Only createPackage calls it, which the universal Mac merge uses.
 # - rimraf: temp 0.9.4 (electron-winstaller, the Squirrel target, which no
-#   build here uses) asks for ^2, which reaches glob 7. rimraf 6 reaches
-#   glob 14 and drops the callback form, which only temp's cleanup calls.
+#   build here uses) asks for ^2, which reaches glob 7. rimraf 6.1.7 asks
+#   for glob 15 and drops the callback form, which only temp's cleanup calls.
 # - semver: app-builder-lib 26.15.3 and electron-updater 6.8.9 ask for ~7.7.3,
 #   and @earendil-works/pi-coding-agent 1.10.0 pins 7.8.5 exactly; 7.8.6 is
 #   the first 7.x release that fixes its alert.
@@ -172,7 +175,8 @@ overrides:
   app-builder-lib>@electron/asar: 4.3.4
   '@electron/universal>@electron/asar': 4.3.4
   electron-winstaller>@electron/asar: 4.3.4
-  temp>rimraf: 6.1.4
+  '@electron/asar>glob': 15.0.21
+  temp>rimraf: 6.1.7
   # Keep the X parser on the same runtime in tests and its isolated release install.
   'twitter-text@3.1.0>@babel/runtime': 7.29.15
   onnxruntime-node>adm-zip: 0.6.1

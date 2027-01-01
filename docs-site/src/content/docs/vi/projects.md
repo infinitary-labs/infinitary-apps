@@ -300,6 +300,7 @@ Tuỳ chọn này bật trong dự án mới.
 Khi có đề nghị gộp, mô hình quyết định đối chiếu thẻ và danh sách tệp đã đổi với các chỉ dẫn thường trực của bạn, không đọc nội dung thay đổi.
 Nó cũng đọc hình vẽ rủi ro của thẻ, nên một chỉ dẫn có thể nêu các điểm trong đó, chẳng hạn “gộp mà không hỏi một thay đổi được chấm thấp ở mọi khía cạnh” hoặc “hỏi tôi trước về bất kỳ thay đổi nào bị chấm cao ở Hoàn tác”; một điểm mà thủy thủ bỏ trống không bao giờ được tính là thấp.
 Trước hết, mô hình đọc xem chính mỗi chỉ dẫn nói gì về việc gộp, nên một chỉ dẫn về cách làm việc, chẳng hạn thứ tự ảnh chụp màn hình, không cho phép lần gộp nào.
+Một chỉ dẫn chỉ cho phép gộp thay đổi vào một nhánh mà nó nêu tên, chẳng hạn staging, không cho phép lần gộp nào vào nhánh khác, và cũng không cho phép gộp vào nhánh đó, trừ khi đó là main, master, trunk hoặc develop.
 Nếu một chỉ dẫn cho phép gộp thay đổi mà không cần bạn bao gồm thay đổi này, ứng dụng gộp phiên bản được đề nghị và cho biết đã làm theo chỉ dẫn nào.
 Nếu các chỉ dẫn của bạn bảo hỏi bạn, hoặc cấm ứng dụng gộp thay đổi này, việc gộp chờ bạn nhấn.
 Một chỉ dẫn cấm một số lần gộp, chẳng hạn “đừng bao giờ tự gộp thay đổi về thanh toán”, cũng giữ chúng lại trong dự án tự gộp, và ở đó một thay đổi cũng chờ bạn khi mô hình quyết định không thể biết chỉ dẫn đó có bao gồm nó hay không.

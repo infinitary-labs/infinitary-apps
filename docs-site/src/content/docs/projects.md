@@ -300,6 +300,7 @@ It is on for a new project.
 When a crewmate offers a merge, the decision model checks your standing directions against the card and the list of changed files, not the diff.
 It also reads the card's risk drawing, so a direction can name its ratings, such as "merge a change rated low on everything without asking" or "ask me first about any change rated high on Undo"; a rating the crewmate left out never counts as low.
 It first reads what each direction itself says about merging, so a direction about how work is done, such as the order of your screenshots, approves no merge.
+A direction that lets changes merge only into a branch it names, such as staging, approves no merge into any other branch, and none into that branch either unless it is main, master, trunk or develop.
 If a direction that lets changes merge without you covers this change, the app merges the offered version and shows you which direction it followed.
 If your directions say to ask, or forbid the app to merge this change, the merge waits for your click.
 A direction that forbids some merges, such as "never merge billing changes yourself", holds them in a project that merges on its own too, and a change also waits there when the decision model cannot tell whether that direction covers it.

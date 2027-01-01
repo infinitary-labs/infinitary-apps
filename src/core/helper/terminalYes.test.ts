@@ -67,7 +67,7 @@ it("opens, reads and types in no terminal without the yes of the person there, n
     const open = () => order(PERSON_TERMINAL_OPEN_ORDER, { run: "mine", ...SIZE });
     const read = (waitMs: number) =>
       order(TERMINAL_READ_ORDER, { run: "mine", after: 0, waitMs, ...SIZE });
-    const type = () => order(TERMINAL_TYPE_ORDER, { run: "mine", data: "ls" });
+    const type = (data: string) => order(TERMINAL_TYPE_ORDER, { run: "mine", data });
     const answer = async () => {
       const ask = readLocalYes(dataDir)?.asks.find(({ kind }) => kind === "terminal");
       await askDoor(dataDir, { verb: "answer", ask: ask?.id, answer: "allow" });
@@ -77,8 +77,8 @@ it("opens, reads and types in no terminal without the yes of the person there, n
     expect(shell.starts).toBe(0);
     await answer();
     expect(await open()).toMatchObject({ opened: true });
-    expect(await type()).toEqual({ ok: true });
-    await expect.poll(() => shell.typed).toEqual(["ls"]);
+    expect(await type("before")).toEqual({ ok: true });
+    await expect.poll(() => shell.typed).toEqual(["before"]);
 
     // The shell writes only once the yes ended, into a read that waits for it.
     const waiting = read(10_000);
@@ -87,8 +87,12 @@ it("opens, reads and types in no terminal without the yes of the person there, n
     shell.write("after the yes\r\n");
     expect(await waiting).toBe("refused: waiting");
     expect(await read(0)).toBe("refused: waiting");
-    expect(await type()).toBe("refused: waiting");
-    expect(shell.typed).toEqual(["ls"]);
+    expect(await type("without")).toBe("refused: waiting");
+    // Keys reach a shell a moment later and in order, so a further yes shows none got through.
+    await answer();
+    expect(await type("after")).toEqual({ ok: true });
+    await expect.poll(() => shell.typed.at(-1)).toBe("after");
+    expect(shell.typed).toEqual(["before", "after"]);
 
     // Ending one reaches nothing in it, and waits for nobody.
     expect(await order(PERSON_TERMINAL_END_ORDER, { run: "mine", sure: true })).toEqual({

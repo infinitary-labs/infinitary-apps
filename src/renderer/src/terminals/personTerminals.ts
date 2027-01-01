@@ -188,8 +188,10 @@ export async function openTerminals(): Promise<void> {
   await bring();
   const s = get();
   const open = tabbedTerminals(s);
-  if (!open.some(({ run }) => run === s.chosen)) set({ chosen: open.at(-1)?.run ?? null });
-  if (open.length === 0) await pickPlace();
+  const last = open.find(({ run }) => run === s.chosen) ?? open.at(-1);
+  // The card put up the places if the list it had before this read was empty.
+  if (last) set({ chosen: last.run, picking: false });
+  else await pickPlace();
 }
 
 /** New terminal: the places it can open on, `lit` first. */
@@ -214,7 +216,7 @@ export async function openTerminalOn(computer: string): Promise<void> {
   await bring();
   const there = tabbedTerminals(get()).filter((each) => each.computer === computer);
   const last = there.find(({ run }) => run === get().chosen) ?? there.at(-1);
-  if (last) set({ chosen: last.run });
+  if (last) set({ chosen: last.run, picking: false });
   else await startTerminal(computer);
 }
 

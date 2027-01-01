@@ -177,10 +177,14 @@ it("opens nothing under a run another computer holds, which stays closed to the 
   ] as const)
     for (const { says, view } of WINDOWS) {
       const elsewhere = COMPUTERS.find((computer) => computer !== on) as string;
-      const { terminals, reached, turnOff } = await gate();
+      const { terminals, reached, inside, turnOff } = await gate();
       const from = <T>(does: () => T): T => (view === undefined ? does() : asAView(does, { view }));
+      const started = inside().then(() => "a shell");
       const opened = from(() => terminals.open({ run, computer: elsewhere, cols: 20, rows: 4 }));
-      await expect(opened, `${says} opens ${run} on ${elsewhere}`).rejects.toThrow();
+      await expect(
+        Promise.race([opened, started]),
+        `${says} opens ${run} on ${elsewhere}`,
+      ).rejects.toThrow();
       expect(reached()).toBe(0);
       if (run === STEP || WINDOWS.find((each) => each.says === says)?.at === on) continue;
       turnOff(on, "switch");

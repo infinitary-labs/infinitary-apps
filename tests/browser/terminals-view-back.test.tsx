@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { PersonTerminal } from "@shared/personTerminals";
 import { expect, test } from "vitest";
 import { useShellStore } from "../../src/renderer/src/app/store";
-import { openTerminals } from "../../src/renderer/src/terminals/personTerminals";
+import { openTerminalOn, openTerminals } from "../../src/renderer/src/terminals/personTerminals";
 import { fakeBridge } from "./bridge";
 import { freshHome } from "./freshHome";
 import { openSize, openWindow } from "./window";
@@ -28,7 +28,7 @@ test("the view reads what is open each time it comes back, waits on no hung link
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:terminal:places", { places: [] });
   bridge.answer("inf:terminal:resize", { ok: true });
-  let listed = [onBox("first", "policy")];
+  let listed: PersonTerminal[] = [];
   let hangs = false;
   bridge.answer("inf:terminal:list", () =>
     hangs ? new Promise<never>(() => {}) : { terminals: listed },
@@ -39,8 +39,14 @@ test("the view reads what is open each time it comes back, waits on no hung link
     document.querySelector<HTMLElement>("[data-terminal-shown]")?.dataset.terminalShown;
   const away = async () => {
     useShellStore.getState().closeTerminals();
-    await expect.poll(shownRun).toBeUndefined();
+    await expect.poll(() => document.querySelector("[data-terminals]")).toBeNull();
   };
+  await openTerminals();
+  await expect.poll(() => document.querySelector("[data-terminal-places]")).not.toBeNull();
+  await away();
+
+  // With none open at the last look, another window opened one.
+  listed = [onBox("first", "policy")];
   await openTerminals();
   await expect.poll(shownRun).toBe("first");
   const words = () => document.querySelector("[data-terminal-shown]")?.textContent;
@@ -52,6 +58,17 @@ test("the view reads what is open each time it comes back, waits on no hung link
   await openTerminals();
   await expect.poll(shownRun).toBe("second");
   expect(words()).toContain(m.terminalClosedSwitch({ computer: "Build box" }));
+  await away();
+
+  listed = [];
+  await openTerminals();
+  await expect.poll(() => document.querySelector("[data-terminal-places]")).not.toBeNull();
+  await away();
+
+  // A computer's own row brings back what is open there, and starts no second shell.
+  listed = [onBox("second", "switch")];
+  await openTerminalOn("box");
+  await expect.poll(shownRun).toBe("second");
   await away();
 
   hangs = true;

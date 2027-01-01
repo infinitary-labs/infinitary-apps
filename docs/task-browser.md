@@ -2067,7 +2067,7 @@ On a Mac, the installed engine's Chrome or Edge is the person's own app run from
   Chrome is in front for that moment, and a key pressed just then goes to it:
   some 1 to 40 ms when the app itself was in front,
   some 10 to 70 ms when another app was,
-  and up to a quarter of a second on a very busy computer, by macOS's own log in a virtual Mac.
+  and longer while a very busy computer keeps the app itself from running (0.7 s was seen), by macOS's own log in a virtual Mac.
   An app in full screen has a Space of its own, and a window with a size opens on the desktop's:
   macOS slides there, gives Chrome the front again as it arrives, some 0.4 s after the first time, and slides back to the app given the front after that, some 0.6 s in all.
   Given the front within about 25 ms of arriving, the app is active but stays off screen, and asking again does not bring it back.

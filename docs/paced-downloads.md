@@ -48,6 +48,7 @@ A download that takes parts from several servers is timed by one of them for as 
 - It then stays at two thirds of what the link held when it was last full, and looks for more every 30 seconds.
   One late answer can come from anything, so it looks again 4 seconds after the first one and waits twice as long after each look that finds no more.
 - When someone comes back, it drops at once to two thirds of what it was getting.
+  If that was much more than the link was known to hold, the early looks start again.
 - It is never held below 256 KB a second.
 - A server slower than the link is not cut: its download keeps its own speed.
 
@@ -86,7 +87,6 @@ A change takes effect within ten seconds, and an app restart neither ends a down
   Its wrapper refuses the flag in plain words, and nothing starts.
 - **A link that drops data instead of queueing it.**
   With some queue the download still gives way; with almost none, everything else on the link can stay slow at times, as it does without the relay.
-  The download itself can take many times as long there.
 - **A slow link asked for much at once.**
   Below about 5 MB a second, back-to-back loads leave the download less than half the link.
 

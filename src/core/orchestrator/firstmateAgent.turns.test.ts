@@ -606,6 +606,26 @@ describe("FirstmateAgent", () => {
     ]);
   });
 
+  // Claude names no request kind, so its session says which record opens the turn.
+  it("records what woke a Claude turn on the record that opens it, and on no other", async () => {
+    const { agent, session, usages } = setup();
+    await agent.converse("check usage");
+    session.emit({ type: "turn_end", taskId: "firstmate", usage: { input: 20, output: 4 } });
+    session.emit({
+      type: "turn_end",
+      taskId: "firstmate",
+      usage: { input: 9_000, output: 40, opensTurn: {} },
+    });
+    session.emitTurnEnd("checked", { input: 9_100, output: 10 });
+    session.resolveNextPrompt();
+    await tick();
+    expect(usages.map((usage) => (usage as { wokenBy?: string }).wokenBy)).toEqual([
+      undefined,
+      "captain-turn",
+      undefined,
+    ]);
+  });
+
   /** INF-3011, captain's pick: the character's cinch lasts as long as the shortening does. */
   it("INF-3011: tells the window the conversation is shortening from its start to its end", async () => {
     const { agent, session, events } = setup();

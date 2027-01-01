@@ -123,6 +123,13 @@ export const usageSchema = usageCountsSchema.extend({
   /** Set by the Pi session for each of its requests; Claude's usage leaves it out. */
   request: usageRequestSchema.optional(),
   /**
+   * The first record of a Claude turn's own conversation, never a
+   * subagent's: the one that takes what woke the turn (docs/usage.md, "What
+   * woke it"). `jobEnded`: the client began the turn by itself as a
+   * background job of its own ended.
+   */
+  opensTurn: z.object({ jobEnded: z.literal(true).optional() }).optional(),
+  /**
    * The lifetime of the conversation's newest cache write as of this
    * reading's newest main request (`CACHE_LIFETIMES`), where the session
    * read the split; absent when nothing said it. Claude's usage sets it.

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-turn-causes",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Your first mate can tell you what started each Claude turn",
+      "body": "The app now records what started each turn on a Claude subscription, such as your message, finished checks or a background job that ended, for your first mate and every crewmate. Ask your first mate what your Claude turns were spent on and it can look this up. Turns from before this update stay unnamed, and your usage figures and cost limits stay as they were.",
+      "noPicture": "No screen changes: the record is read when you ask about it.",
+      "noDocsSite": "No page lists what the app's usage records hold.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

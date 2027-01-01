@@ -187523,6 +187523,15 @@
                         }
                       ]
                     },
+                    "opensTurn": {
+                      "type": "object",
+                      "properties": {
+                        "jobEnded": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
+                    },
                     "cacheLifetime": {
                       "type": "string",
                       "enum": [
@@ -211093,6 +211102,15 @@
                       }
                     ]
                   },
+                  "opensTurn": {
+                    "type": "object",
+                    "properties": {
+                      "jobEnded": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    }
+                  },
                   "cacheLifetime": {
                     "type": "string",
                     "enum": [
@@ -211508,6 +211526,15 @@
                       }
                     ]
                   },
+                  "opensTurn": {
+                    "type": "object",
+                    "properties": {
+                      "jobEnded": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    }
+                  },
                   "cacheLifetime": {
                     "type": "string",
                     "enum": [
@@ -211907,6 +211934,15 @@
                         ]
                       }
                     ]
+                  },
+                  "opensTurn": {
+                    "type": "object",
+                    "properties": {
+                      "jobEnded": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    }
                   },
                   "cacheLifetime": {
                     "type": "string",
@@ -216105,6 +216141,15 @@
                                         }
                                       ]
                                     },
+                                    "opensTurn": {
+                                      "type": "object",
+                                      "properties": {
+                                        "jobEnded": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      }
+                                    },
                                     "cacheLifetime": {
                                       "type": "string",
                                       "enum": [
@@ -216378,6 +216423,15 @@
                                           ]
                                         }
                                       ]
+                                    },
+                                    "opensTurn": {
+                                      "type": "object",
+                                      "properties": {
+                                        "jobEnded": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      }
                                     },
                                     "cacheLifetime": {
                                       "type": "string",
@@ -216672,6 +216726,15 @@
                                         }
                                       ]
                                     },
+                                    "opensTurn": {
+                                      "type": "object",
+                                      "properties": {
+                                        "jobEnded": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      }
+                                    },
                                     "cacheLifetime": {
                                       "type": "string",
                                       "enum": [
@@ -216945,6 +217008,15 @@
                                           ]
                                         }
                                       ]
+                                    },
+                                    "opensTurn": {
+                                      "type": "object",
+                                      "properties": {
+                                        "jobEnded": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      }
                                     },
                                     "cacheLifetime": {
                                       "type": "string",
@@ -224151,6 +224223,15 @@
                       }
                     ]
                   },
+                  "opensTurn": {
+                    "type": "object",
+                    "properties": {
+                      "jobEnded": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    }
+                  },
                   "cacheLifetime": {
                     "type": "string",
                     "enum": [
@@ -224424,6 +224505,15 @@
                         ]
                       }
                     ]
+                  },
+                  "opensTurn": {
+                    "type": "object",
+                    "properties": {
+                      "jobEnded": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    }
                   },
                   "cacheLifetime": {
                     "type": "string",
@@ -224718,6 +224808,15 @@
                       }
                     ]
                   },
+                  "opensTurn": {
+                    "type": "object",
+                    "properties": {
+                      "jobEnded": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    }
+                  },
                   "cacheLifetime": {
                     "type": "string",
                     "enum": [
@@ -224991,6 +225090,15 @@
                         ]
                       }
                     ]
+                  },
+                  "opensTurn": {
+                    "type": "object",
+                    "properties": {
+                      "jobEnded": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    }
                   },
                   "cacheLifetime": {
                     "type": "string",

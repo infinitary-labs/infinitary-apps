@@ -116,6 +116,7 @@ A custom connection's own usage, price and context size come from its earlier pr
   on a plan billed by tokens a warm costs less than reading the conversation again,
   and on an older plan that counts premium requests a warm may spend one.
   A record with no request kind (Claude's, a native decision call's, a Codex crewmate's web search, or Pi's from before the columns) keeps a null kind, which Observe shows as not recorded.
+  A Claude record keeps a null kind even when its `woken_by` names a wake.
 - **Pause.**
   A turn's `pause_ms` runs from the end of the conversation's previous request that went through to this request's start.
   A reopened conversation's first turn measures from its newest saved request; a failed or cut attempt is never the previous request.
@@ -131,6 +132,17 @@ A custom connection's own usage, price and context size come from its earlier pr
 - **What woke it.**
   The first turn request of a run that went through records the kind of inbox message that started the run in `woken_by` (`wakeKindOf`, `src/core/orchestrator/wakes.ts`): the oldest row's typed wake kind under any carrier that only brings pictures, a kept merge or a response request along, else the origin its emitter stamped, else the sender of the steer that rode the row (`firstmate`, `captain` or `supervisor`, from its `steered` event), else `guidance`; the captain's live words are `captain-turn`.
   A dropped attempt leaves the wake to the retry, and later requests in the run keep null, so a null wake is a pause inside a run or a record that names none.
+  Claude's usage names no request kind, so its session says which record opens a turn (`FmUsage.opensTurn`, marked by `ClaudeCallUsage`) and the home gives that record the wake (`wakeTakenBy`).
+  The opening record is the first of the turn's own conversation,
+  once per turn:
+  a background subagent's record never takes the wake,
+  wherever it arrives,
+  and the late record of a turn already over takes none.
+  A turn whose own requests were not priced separately is opened by what its result adds.
+  When that record splits into one row per model, only the first row, the turn's own model's, names the wake.
+  A turn the client begins by itself because a background job ended has no inbox row, so the client's typed `task_notification` names it: `job-exit`, the kind a Pi crewmate's job end carries.
+  A turn the client begins for any other reason, such as a monitor's event, keeps null, and so does one from a computer whose app sends no mark.
+  Agents read the column as `v_usage_v1.woken_by` (`docs/ui-plugins.md`).
 
 Settings → Usage does not read these columns; Observe's session detail shows them (`docs/dev-observe.md`).
 

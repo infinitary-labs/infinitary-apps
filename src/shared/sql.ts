@@ -80,7 +80,7 @@ export function isAgentView(name: string): name is SqlAgentViewName {
 
 /** The major and minor `v_version_v1` reports; see the file comment for when each moves. */
 export const SQL_VIEWS_MAJOR = 1;
-export const SQL_VIEWS_MINOR = 5;
+export const SQL_VIEWS_MINOR = 6;
 
 /** What a versioned view name looks like, published or not. */
 export const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;

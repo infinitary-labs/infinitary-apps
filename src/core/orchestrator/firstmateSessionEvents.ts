@@ -267,7 +267,7 @@ export class FirstmateSessionEvents {
       if (usage) {
         const session = this.host.seat.session;
         const model = session?.modelRef();
-        const wokenBy = wakeTakenBy(usage.request, this.wokenBy);
+        const wokenBy = wakeTakenBy(usage, this.wokenBy);
         if (wokenBy !== undefined) this.wokenBy = undefined;
         this.host.options.recordUsage?.({
           ...(this.host.seat.boundAccountId ? { accountId: this.host.seat.boundAccountId } : {}),

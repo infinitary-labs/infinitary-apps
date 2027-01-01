@@ -67,6 +67,16 @@ export class ClaudeBackgroundWork {
     return true;
   }
 
+  /**
+   * Whether a task ended that the client has still to tell its model: what
+   * makes an idle client go on by itself. One this session stopped is never told.
+   */
+  get endUntold(): boolean {
+    return [...this.tasks.values()].some(
+      ({ id, ended }) => ended && ended.status !== "unseen" && !ended.by && !this.heard.has(id),
+    );
+  }
+
   /** The client began a request of its own model's, which hands it every end so far. */
   requestStarted(): void {
     for (const task of this.tasks.values()) if (task.ended) this.heard.add(task.id);

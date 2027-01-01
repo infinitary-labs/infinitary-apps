@@ -213,7 +213,7 @@ export class CrewServing {
   ): void {
     const model = task.session?.modelRef();
     const accountId = this.usageAccount(task);
-    const wokenBy = wakeTakenBy(usage.request, task.wokenBy);
+    const wokenBy = wakeTakenBy(usage, task.wokenBy);
     if (wokenBy !== undefined) task.wokenBy = undefined;
     this.core.options.recordUsage?.({
       taskId: task.id,

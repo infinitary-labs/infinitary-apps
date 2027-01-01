@@ -1199,6 +1199,45 @@ describe("UsageStore.taskCosts, Settings → Usage → Cost per task", () => {
   });
 });
 
+// Naming a wake must leave Settings' figures and Observe's "not recorded" as they were.
+it("keeps a Claude turn's cause on one row and moves no figure", () => {
+  const read = (wokenBy?: string) => {
+    const db = openInMemoryDatabase();
+    const store = new UsageStore(db);
+    const at = new Date(2027, 0, 1, 9, 0).getTime();
+    store.record({
+      taskId: "claude-task",
+      model: { provider: "anthropic-claude", id: "claude-opus-5-5" },
+      at,
+      usage: {
+        input: 42,
+        output: 9,
+        cost: 0.5,
+        costSource: "claude",
+        models: [
+          { model: "claude-opus-5-5", input: 40, output: 8, cost: 0.25, costSource: "claude" },
+          { model: "claude-haiku-4-5", input: 2, output: 1, cost: 0.25, costSource: "claude" },
+        ],
+      },
+      ...(wokenBy ? { wokenBy } : {}),
+    });
+    return {
+      causes: db.prepare("SELECT woken_by FROM usage_events ORDER BY id").pluck().all(),
+      figures: {
+        byTask: store.byTask("claude-task"),
+        requests: store.requestsOf("claude-task", 2),
+      },
+    };
+  };
+  const named = read("checks-finished");
+  const unnamed = read();
+  expect(named.causes).toEqual(["checks-finished", null]);
+  expect(unnamed.causes).toEqual([null, null]);
+  expect(named.figures).toEqual(unnamed.figures);
+  // No kind is still "not recorded" in Observe.
+  expect(named.figures.requests?.kinds.map(({ kind }) => kind)).toEqual(["unmarked"]);
+});
+
 // The captain's ask: long crewmate sessions pay again to re-read their conversation.
 describe("UsageStore, what each request was", () => {
   it("answers a session's records by request kind and its re-reads by what woke the task", () => {

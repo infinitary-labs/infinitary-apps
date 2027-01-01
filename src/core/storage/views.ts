@@ -287,6 +287,8 @@ WHERE e.kind <> 'decided'`,
     // quota read names it (`panelAccountLabel`), from the latest quota
     // reading: never by its internal id, and never by `accountLabel`, which
     // for a Claude account is its sign-in email.
+    // `woken_by` is what woke the turn a row opens (docs/usage.md, "What woke
+    // it"), null on a turn's later rows and where the record names none.
     name: "v_usage_v1",
     columns: [
       "id",
@@ -304,6 +306,7 @@ WHERE e.kind <> 'decided'`,
       "cache_read",
       "cache_write",
       "cost",
+      "woken_by",
     ],
     select: `WITH labels AS MATERIALIZED (
   SELECT json_extract(p.value, '$.accountId') AS account_id,
@@ -327,7 +330,8 @@ SELECT
   u.output AS output,
   u.cache_read AS cache_read,
   u.cache_write AS cache_write,
-  u.cost AS cost
+  u.cost AS cost,
+  u.woken_by AS woken_by
 FROM usage_events u
 LEFT JOIN tasks t ON t.id = u.task_id
 LEFT JOIN labels l ON l.account_id = u.account_id`,

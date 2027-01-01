@@ -26,6 +26,7 @@
 
 import { type AttachmentRef, attachmentWords } from "@shared/attachments";
 import { ATTACHMENTS_DROPPED_NOTE, TURN_IMAGES_MAX } from "@shared/cards";
+import type { FmUsage } from "@shared/events";
 import { isFeedbackRequest } from "@shared/feedback";
 import { ridingAndMore } from "@shared/pictureSets";
 import { SERVED_WORDS_MARK, type ServedOrigin, typedWords } from "@shared/servedFrame";
@@ -964,15 +965,21 @@ export function batchWakeKind(
   return wakeKindOf(inbox.get(oldest), sender?.(oldest));
 }
 
+/** What woke a turn Claude's client began by itself as its background job ended. */
+const CLIENT_JOB_ENDED = "job-exit" satisfies WakeFacts["kind"];
+
 /**
- * The wake a recorded request takes: a turn's, never a dropped attempt's,
- * which leaves it to the retry that goes through.
+ * The wake a recorded request takes. On Pi, a turn's, never a dropped
+ * attempt's, which leaves it to the retry that goes through. On Claude,
+ * whose usage names no request kind, the record its session says opens the
+ * turn; one a job's end began is that end's, whatever joined it since.
  */
 export function wakeTakenBy(
-  request: { kind: string; dropped?: boolean } | undefined,
+  usage: Pick<FmUsage, "request" | "opensTurn">,
   wokenBy: string | undefined,
 ): string | undefined {
-  return request?.kind === "turn" && !request.dropped ? wokenBy : undefined;
+  if (usage.opensTurn) return usage.opensTurn.jobEnded ? CLIENT_JOB_ENDED : wokenBy;
+  return usage.request?.kind === "turn" && !usage.request.dropped ? wokenBy : undefined;
 }
 
 const CARRIER_KINDS: ReadonlySet<string> = new Set([

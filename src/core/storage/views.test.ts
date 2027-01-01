@@ -112,6 +112,7 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "cache_read",
     "cache_write",
     "cost",
+    "woken_by",
   ],
   v_feed_v1: ["at", "kind", "text", "task_key"],
   v_quota_windows_v1: [
@@ -218,7 +219,7 @@ function migratedFixture(): AppDatabase {
     )
     .run(T0 + 4 * MIN);
   const usage = before.prepare(
-    "INSERT INTO usage_events (task_id, account_id, provider, model, input, output, cache_read, cache_write, cost, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO usage_events (task_id, account_id, provider, model, input, output, cache_read, cache_write, cost, at, woken_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
   );
   usage.run(
     "t-build",
@@ -231,6 +232,7 @@ function migratedFixture(): AppDatabase {
     0,
     0.12,
     T0 + 5 * MIN,
+    "checks-finished",
   );
   usage.run(
     "firstmate",
@@ -243,6 +245,7 @@ function migratedFixture(): AppDatabase {
     null,
     null,
     T0 + 6 * MIN,
+    null,
   );
   before
     .prepare("INSERT INTO quota_snapshots (generated_at, fetched_at, json) VALUES (?, ?, ?)")
@@ -363,6 +366,7 @@ describe("the published views", () => {
         input: 1200,
         output: 300,
         cost: 0.12,
+        woken_by: "checks-finished",
       }),
       expect.objectContaining({
         task_id: "firstmate",
@@ -373,6 +377,7 @@ describe("the published views", () => {
         account_label: null,
         cache_read: null,
         cost: null,
+        woken_by: null,
       }),
     ]);
     expect(JSON.stringify(usage)).not.toContain("acct_");

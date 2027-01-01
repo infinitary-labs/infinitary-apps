@@ -66,7 +66,8 @@ export type UsageInput = {
   usage: FmUsage;
   /**
    * The kind of inbox message that woke the run this turn request opened
-   * (`wakeKindOf`); only on a run's first turn request.
+   * (`wakeTakenBy`); only on a run's first turn request, whose first row
+   * keeps it when several models served it.
    */
   wokenBy?: string;
   /**
@@ -511,7 +512,7 @@ export class UsageStore {
         turn?.pauseMs ?? null,
         turn?.reread === undefined ? null : turn.reread ? 1 : 0,
         turn?.assumedLifetime ? 1 : null,
-        input.wokenBy ?? null,
+        written.length === 1 ? (input.wokenBy ?? null) : null,
         measured ? measured.join(",") : null,
         calls ?? null,
         input.usage.cacheLifetime ?? null,

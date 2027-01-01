@@ -382,6 +382,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       failed: false,
     };
     this.turn = running;
+    this.calls.turnBegan();
     this.push(connection, "prompt", text, images, order);
     for (const steer of mine.early)
       this.push(connection, "steer", steer.text, steer.images, steer.order);
@@ -1415,6 +1416,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (turn.kind === "idle") return;
     const pushed = turn.kind === "running" ? turn.pushed : [];
     this.turn = { kind: "idle", pushed };
+    this.calls.turnOver();
     this.settled = pushed;
     const joined = turn.kind === "running" && turn.by === "continuation" ? turn.joined : undefined;
     for (const entry of pushed) {
@@ -1471,6 +1473,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (this.turn.kind !== "idle" || this.life !== "open" || !connection || connection.closing)
       return;
     this.turn = { kind: "running", by: "continuation", pushed: [], ran: false, failed: false };
+    this.calls.turnBegan(() => this.background.endUntold);
     this.emit({ type: "continuation_started" });
   }
 

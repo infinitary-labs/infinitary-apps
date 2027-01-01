@@ -666,8 +666,8 @@ An older build refuses the profile, because its migration history names a migrat
 
 The newest migration adds nullable `usage_events.request_kind`, `pause_ms`, `reread`, `assumed_lifetime`, `woken_by`, `measured_counts` and `request_calls`, and the table `usage_requests` for requests that never had an accounting record, with their kind, calls, pause and wake (`docs/usage.md`, "What a request was").
 A Pi session may save an `fm-request-end` custom entry; an older release's Pi reads a custom entry as no message, so the conversation it sends is unchanged.
-Records written before it, and Claude's, keep null, and Observe counts them as unmarked.
-`UsageStore.record` is the only writer; no published view, daily total, report or cost limit reads them.
+Records written before it, and Claude's, keep a null `request_kind`, and Observe counts them as unmarked; a Claude turn's first record may still name its wake in `woken_by`.
+`UsageStore.record` is the only writer; `v_usage_v1` publishes `woken_by`, and no other published view, daily total, report or cost limit reads them.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 
 ## What each device is

@@ -489,9 +489,15 @@ function crewOn(b: ReturnType<typeof box>, limit?: number, onUsage?: () => void)
       output: number | null;
       cost: number | null;
     }[];
+  /** What woke each recorded turn, oldest first; null on every record that opens none. */
+  const wakes = (taskId: string) =>
+    db
+      .prepare("SELECT woken_by FROM usage_events WHERE task_id = ? ORDER BY id")
+      .pluck()
+      .all(taskId) as (string | null)[];
   /** The next start tells each job end this run left, onto the same lanes (`recoverAtBoot`). */
   const nextStart = () => jobEnds().recover();
-  return { supervisor, tasks, inbox, rows, toolAnnounced, opened, nextStart };
+  return { supervisor, tasks, inbox, rows, wakes, toolAnnounced, opened, nextStart };
 }
 
 /** The text a subagent's prompt carries, which tells its requests from its crewmate's. */
@@ -577,6 +583,34 @@ describe("background work an update ends with its client, on the real client (#2
         .allFor(taskId)
         .flatMap(({ facts }) => (facts?.kind === "job-exit" ? [[facts.command, facts]] : [])),
     );
+
+  it("records what woke the crewmate's turn, and a job's end for the turn its client begins by itself", async () => {
+    const b = box(crewApi);
+    const first = crewApi.requests.length;
+    crewApi.answer((request, res) => {
+      if (request.n - first > 1) {
+        answerText(request, res, "Forty rivets.");
+        return;
+      }
+      beginAnthropicStream(res, 42, request.n);
+      writeAnthropicToolUse(res, 0, {
+        id: `toolu_${request.n}`,
+        name: "Bash",
+        args: { ...BACKGROUND_COUNT, description: "Count the rivets" },
+      });
+      finishAnthropicStream(res, "tool_use", 7);
+    });
+    const crew = crewOn(b);
+    const { taskId } = await crew.supervisor.intake.commission({
+      title: "Count the rivets",
+      intent: { goal: "Count the rivets on the hatch.", userWords: "count the rivets" },
+    });
+    await vi.waitFor(() => expect(crew.wakes(taskId).filter(Boolean)).toHaveLength(2), {
+      timeout: 10_000,
+    });
+    await crew.supervisor.disposeAll();
+    expect(crew.wakes(taskId).filter(Boolean)).toEqual(["guidance", "job-exit"]);
+  });
 
   // The quit used to wait for the subagent's 30 s step, then told its
   // crewmate it was stopped although it had finished.

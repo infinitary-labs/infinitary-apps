@@ -53,7 +53,13 @@ export class ClaudeCallUsage {
   private readonly waiting = new Map<string, ClaudeCallCost>();
   private readonly charged = new Set<string>();
   private readonly live = new Map<string, FmModelUsage>();
-  private readonly queued: FmModelUsage[] = [];
+  private readonly queued: { part: FmModelUsage; own: boolean }[] = [];
+  /** The running turn's own requests, a subagent's never among them. */
+  private readonly own = new Set<string>();
+  /** The running turn until its first record (`FmUsage.opensTurn`), with what its first request said. */
+  private opening:
+    | { jobEnded: () => boolean; asked?: { model?: string; jobEnded: boolean } }
+    | undefined;
   private readonly streams = new Map<
     string,
     {
@@ -76,6 +82,40 @@ export class ClaudeCallUsage {
     private readonly modelId: (model: string) => string = (model) => model,
   ) {}
 
+  /**
+   * A turn of the session began: its own first record opens it. `jobEnded`
+   * is asked as the turn's first request starts, which is when the client
+   * hands its model every job end so far.
+   */
+  turnBegan(jobEnded: () => boolean = () => false): void {
+    this.turnOver();
+    this.opening = { jobEnded };
+  }
+
+  /** The turn is over: whatever is still recorded of it opens no later turn. */
+  turnOver(): void {
+    this.opening = undefined;
+    this.own.clear();
+    for (const queued of this.queued) queued.own = false;
+  }
+
+  /** The turn's own conversation asked its model. */
+  private asked(model: unknown): void {
+    if (!this.opening || this.opening.asked) return;
+    this.opening.asked = {
+      ...(typeof model === "string" ? { model: this.modelId(model) } : {}),
+      jobEnded: this.opening.jobEnded(),
+    };
+  }
+
+  /** The mark of the turn's first record, given once. */
+  private opens(): Pick<FmUsage, "opensTurn"> {
+    const asked = this.opening?.asked;
+    if (!asked) return {};
+    this.opening = undefined;
+    return { opensTurn: asked.jobEnded ? { jobEnded: true } : {} };
+  }
+
   /** Join only completed streamed calls; auxiliary calls without an ID stay result-only. */
   observe(message: unknown, mainModel: string | undefined): void {
     const row = message as {
@@ -97,6 +137,7 @@ export class ClaudeCallUsage {
       // flush its predecessor without cutting live text or open tools.
       if (scope === "") for (const usage of this.drain()) this.emit(usage);
       const body = row.event.message;
+      if (scope === "") this.asked(body?.model);
       if (scope === "") this.lifetime = cacheWriteLifetime(body?.usage) ?? this.lifetime;
       if (typeof body?.id === "string" && typeof body.model === "string")
         this.streams.set(scope, {
@@ -106,8 +147,10 @@ export class ClaudeCallUsage {
         });
     }
     // Every reply of the main conversation says what it wrote, streamed or not.
-    if (row.type === "assistant" && scope === "")
+    if (row.type === "assistant" && scope === "") {
       this.lifetime = cacheWriteLifetime(row.message?.usage) ?? this.lifetime;
+      if (!row.error) this.asked(row.message?.model);
+    }
     const stream = this.streams.get(scope);
     if (!stream) return;
     if (row.type === "assistant" && row.message?.id === stream.id) {
@@ -128,8 +171,10 @@ export class ClaudeCallUsage {
         !stream.unsupported &&
         stream.requestId &&
         (scope !== "" || mainModel === undefined || stream.model === this.modelId(mainModel))
-      )
+      ) {
+        if (scope === "") this.own.add(stream.requestId);
         this.request(stream.requestId, stream.model);
+      }
     }
   }
 
@@ -155,23 +200,47 @@ export class ClaudeCallUsage {
       const value = report[field];
       if (value !== undefined) part[field] = value;
     }
-    this.queued.push(part);
+    this.queued.push({ part, own: this.own.has(report.requestId) });
   }
 
   private drain(): FmUsage[] {
-    return this.queued.splice(0).map((part) => {
+    return this.queued.splice(0).map(({ part, own }) => {
       const sum = this.live.get(part.model) ?? { model: part.model, costSource: "claude" };
       for (const field of COUNTS) {
         if (part[field] !== undefined) sum[field] = (sum[field] ?? 0) + part[field];
       }
       this.live.set(part.model, sum);
       const { model: _model, ...counts } = part;
-      return { ...counts, models: [part], ...this.lifetimeFact() };
+      return {
+        ...counts,
+        models: [part],
+        ...(own ? this.opens() : {}),
+        ...this.lifetimeFact(),
+      };
     });
   }
 
   private lifetimeFact(): Pick<FmUsage, "cacheLifetime"> {
     return this.lifetime ? { cacheLifetime: this.lifetime } : {};
+  }
+
+  /**
+   * A turn none of whose own requests was priced on its own is opened by its
+   * result, whose record of the turn's own model goes first, since a
+   * record's first row keeps the mark (`UsageStore.record`).
+   */
+  private opened(usage: FmUsage): FmUsage {
+    const model = this.opening?.asked?.model;
+    const mark = this.opens();
+    if (!mark.opensTurn) return usage;
+    const main = usage.models?.find((part) => this.modelId(part.model) === model);
+    return {
+      ...usage,
+      ...(main && usage.models
+        ? { models: [main, ...usage.models.filter((part) => part !== main)] }
+        : {}),
+      ...mark,
+    };
   }
 
   /** Consume the ordinary turn delta, charging only what local reports did not already record. */
@@ -186,7 +255,7 @@ export class ClaudeCallUsage {
     const settled = events.map((event): FmEvent => {
       if (event.type !== "turn_end" || !event.usage) return event;
       if (!event.usage.models || this.live.size === 0)
-        return { ...event, usage: { ...event.usage, ...this.lifetimeFact() } };
+        return { ...event, usage: this.opened({ ...event.usage, ...this.lifetimeFact() }) };
       const parts = event.usage.models
         .map((part) => {
           const live = this.live.get(this.modelId(part.model));
@@ -222,7 +291,7 @@ export class ClaudeCallUsage {
           if (part[field] !== undefined) usage[field] = (usage[field] ?? 0) + part[field];
         }
       if (usage.cost !== undefined) usage.costSource = "claude";
-      return { ...end, usage: { ...usage, ...this.lifetimeFact() } };
+      return { ...end, usage: this.opened({ ...usage, ...this.lifetimeFact() }) };
     });
     this.streams.clear();
     this.requests.clear();
@@ -230,6 +299,7 @@ export class ClaudeCallUsage {
     this.charged.clear();
     this.live.clear();
     this.queued.length = 0;
+    this.own.clear();
     return [...queued, ...settled];
   }
 }

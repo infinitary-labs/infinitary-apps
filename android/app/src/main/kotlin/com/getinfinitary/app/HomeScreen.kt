@@ -1482,7 +1482,7 @@ internal fun CardChoices(
                 continue
             }
             if (build != null && !card.isPast && PhoneBuildMenu.offers(action)) {
-                val choices = BuildSettingsChoices(build.picks, build.read) { on, change -> build.choose(on, change); picksHere += 1 }
+                val choices = BuildSettingsChoices(build.picks, build.menu) { on, change -> build.choose(on, change); picksHere += 1 }
                 BuildSettingsButton(
                     id, label, choices, build.picks(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),

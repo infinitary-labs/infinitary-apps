@@ -207,7 +207,7 @@ async function served(f: Harness, id: string, words: string, card: string | unde
   supervisor.overrides.overrideNoticed(id, override);
   supervisor.overrides.allowedNoticed(id);
   if (yes) supervisor.overrides.allowedNoticed(id, yes);
-  const standing = restartStanding(tasks, record);
+  const standing = restartStanding(tasks, record, supervisor.cards.threads.consents);
   const facts = await supervisor["reviews"].reviewFacts(record);
   const status = createCrewStatusTool((taskId) => supervisor.facts.crewStatus(taskId));
   const merge = { words, holds: ["checks" as const], until: "task" as const, card };

@@ -152,8 +152,7 @@ describe("#1523: every replacing conversation reads the task's current list", ()
       get: () => undefined,
       byKey: () => undefined,
       graph: { escalatedFrom: () => [], ancestors: () => [] },
-      capture: { handedOver: () => [] },
-      card: () => undefined,
+      capture: { handedOver: () => [], card: () => undefined },
       policiesOf: () => POLICIES,
     };
     const review = { id: "t-review", shape: { kind: "review" } } as unknown as TaskRecord;

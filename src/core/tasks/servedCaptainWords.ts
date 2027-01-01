@@ -24,8 +24,8 @@ import { type FamilyTasks, wordsFence } from "./readerChoiceLines";
  * unmarked, for the captain's screens and for the rules that compare them.
  */
 export type WordsTasks = FamilyTasks & {
-  /** A card as the record holds it (`TaskService.card`). */
-  card(id: string): Card | undefined;
+  /** A card as the record holds it. */
+  capture: { card(id: string): Card | undefined };
 };
 
 /**
@@ -46,7 +46,7 @@ function marking(
   tasks: WordsTasks,
   form: WordsForm,
 ): (words: string) => string {
-  const fence = wordsFence(words, card, taskId, tasks, tasks);
+  const fence = wordsFence(words, card, taskId, tasks, tasks.capture);
   const mark = form === "line" ? readerSavedLine : readerSavedAnswer;
   return (kept) => (fence && kept ? mark(fence, kept) : kept);
 }

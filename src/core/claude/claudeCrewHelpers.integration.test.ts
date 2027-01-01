@@ -269,12 +269,18 @@ describe("the rules a Claude crewmate's helper is given", () => {
       );
     const project = lines("project-line", 4_000);
     const personal = lines("personal-line", 2_000);
-    const { helpers } = await crewmate([() => [helper("general-purpose", "long.")]], {
+    // In parts through SubagentStart, and for `web-fetch` in one piece with its prompt.
+    const types = ["general-purpose", "web-fetch"];
+    const { helpers } = await crewmate([() => types.map((type) => helper(type, `${type}-long.`))], {
       project: project.join("\n"),
       personal: personal.join("\n"),
     });
-    const text = read(helpers[0] as StubRequest);
-    expect(text.match(/^(project|personal)-line-.*$/gm)).toEqual([...project, ...personal]);
+    for (const type of types) {
+      const request = helpers.find((sent) => read(sent).includes(`HELPER-PROMPT ${type}-long.`));
+      expect(request, `${type} started`).toBeDefined();
+      const given = read(request as StubRequest).match(/^(project|personal)-line-.*$/gm);
+      expect(given, type).toEqual([...project, ...personal]);
+    }
   });
 
   it("gives each helper the directions as they stand when it starts", async () => {

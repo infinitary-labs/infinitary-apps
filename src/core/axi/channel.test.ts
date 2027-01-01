@@ -1149,10 +1149,11 @@ describe("the infinitary-files-axi command", () => {
     expect(files.calls).toEqual([["copy", "home:~/Documents/clips.csv"]]);
   });
 
-  // Intent: INF-24539's words, "its crewmate can read how it ended": in a shell with no limit,
-  // such as the Claude client's, a command that waited its whole minute behind a kept answer
-  // printed FAILED, and the wait it left behind then read that answer back to nobody.
-  it("leaves a kept answer for the next command when one waits behind it for its whole minute", async () => {
+  // Intent: INF-24539's words, "its crewmate can read how it ended", and INF-23003's, "an answer
+  // leaves the queue only for a command still alive to print it": in a shell with no limit, such
+  // as the Claude client's, a command behind a kept answer printed FAILED after its minute, and
+  // the wait it left behind, or one whose shell had gone, then read that answer back to nobody.
+  async function copyPutBy() {
     const channel = await openChannel();
     const [copying, held] = [deferred<void>(), deferred<void>()];
     const files = filesStandIn(() => {
@@ -1161,30 +1162,56 @@ describe("the infinitary-files-axi command", () => {
     });
     const granted = channel.grant("task-a", { files });
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-
     const copy = run(granted, ["get", "home:~/Documents/clips.csv"]);
     await copying.promise;
     vi.advanceTimersToNextTimer();
     expect(decode((await copy).stdout)).toMatchObject({ running: "get" });
+    return {
+      granted,
+      arrives: held.resolve,
+      // Two timers once a command waits: its process's minute, and its wait, which must end
+      // first. A wait with no end of its own leaves the minute alone to run out.
+      oneWaits: () =>
+        expect
+          .poll(() => vi.getTimerCount(), { timeout: 10_000 })
+          .toBe(2)
+          .catch(() => {}),
+      async readNext() {
+        vi.useRealTimers();
+        const look = await run(granted, []);
+        expect(files.calls).toEqual([["copy", "home:~/Documents/clips.csv"]]);
+        return look.stdout;
+      },
+    };
+  }
 
-    // Two timers once it waits: its process's minute, and its wait, which must end first.
-    // A wait with no end of its own leaves the minute alone to run out.
+  it("leaves a kept answer for the next command when one waits behind it for its whole minute", async () => {
+    const { granted, arrives, oneWaits, readNext } = await copyPutBy();
     const waiting = run(granted, []);
-    await expect
-      .poll(() => vi.getTimerCount(), { timeout: 10_000 })
-      .toBe(2)
-      .catch(() => {});
+    await oneWaits();
     vi.advanceTimersToNextTimer();
     const waited = await waiting;
-    vi.useRealTimers();
-
-    held.resolve();
-    const look = await run(granted, []);
-    expect({ waited: decode(waited.stdout), look: look.stdout }).toMatchObject({
+    arrives();
+    expect({ waited: decode(waited.stdout), look: await readNext() }).toMatchObject({
       waited: { code: "BUSY" },
       look: expect.stringContaining("copied: /handover/0123456789abcdef-clips.csv"),
     });
-    expect(files.calls).toEqual([["copy", "home:~/Documents/clips.csv"]]);
+  });
+
+  it("leaves a kept answer for the next command when the shell of one waiting behind it goes", async () => {
+    const { granted, arrives, oneWaits, readNext } = await copyPutBy();
+    const port = Number((granted.env.INFINITARY_AXI_ADDRESS as string).split(":")[1]);
+    const key = readFileSync(granted.env.INFINITARY_AXI_KEY as string, "utf8").trim();
+    const headers = { "x-infinitary-axi-key": key.split(": ")[1] as string };
+    const waiting = httpRequest({ host: "127.0.0.1", port, method: "POST", path: "/run", headers });
+    waiting.on("error", () => {});
+    waiting.end("tool=infinitary-files-axi");
+    await oneWaits();
+    waiting.destroy();
+    // The channel answers this only after it saw that connection end.
+    await fetchRun(port, {});
+    arrives();
+    expect(await readNext()).toContain("copied: /handover/0123456789abcdef-clips.csv");
   });
 });
 

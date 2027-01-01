@@ -2299,6 +2299,7 @@
     "one": "Held since {since}: its checks failed, so one approved change waits. Changes you approve meanwhile wait in line behind it.",
     "other": "Held since {since}: its checks failed, so {count} approved changes wait. Changes you approve meanwhile wait in line behind it."
   },
+  "settingsProjectsBatchHeldMergedUnknown": "Held since {since}: its pull request merged where the project lives, at a version Infinitary does not know, so it cannot tell which changes went in. Nothing more is sent to it: Try again puts its changes back in line for a new pull request, without any already merged.",
   "settingsProjectsBatchHeldNoWay": "Held since {since}: this project allows no merge that keeps one commit for each change. Allow rebase merges or merge commits where the project lives, then try again.",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2320,6 +2321,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "Batch held: its fix waits for your approval",
   "settingsProjectsBatchHeldTitleCard": "Batch held: its repair waits for your answer",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "Batch held: it merged at an unknown version",
   "settingsProjectsBatchHeldTitleNone": "Batch held: no repair is working on it",
   "settingsProjectsBatchHeldTitleOwn": "Batch held: its own crewmate is repairing it",
   "settingsProjectsBatchHeldTitlePassed": "Batch held: a rerun passed the failed check",

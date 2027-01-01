@@ -2245,6 +2245,7 @@
     "plural": "count",
     "other": "Tạm giữ từ {since}: các kiểm tra thất bại nên {count} thay đổi đã duyệt đang chờ. Các thay đổi bạn duyệt trong lúc này sẽ xếp hàng phía sau."
   },
+  "settingsProjectsBatchHeldMergedUnknown": "Tạm giữ từ {since}: pull request của lô đã được gộp tại nơi lưu trữ dự án, ở một phiên bản mà Infinitary không biết, nên không rõ thay đổi nào đã vào. Không gửi thêm gì tới đó: nhấn Thử lại để đưa các thay đổi quay lại hàng chờ cho một pull request mới, trừ những thay đổi đã được gộp.",
   "settingsProjectsBatchHeldNoWay": "Tạm giữ từ {since}: dự án này không cho phép kiểu gộp nào giữ một commit cho mỗi thay đổi. Hãy bật gộp kiểu rebase hoặc commit gộp tại nơi lưu trữ dự án, rồi thử lại.",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2263,6 +2264,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "Lô đang tạm giữ: bản sửa đang chờ bạn duyệt",
   "settingsProjectsBatchHeldTitleCard": "Lô đang tạm giữ: tác vụ sửa chữa đang chờ bạn trả lời",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "Lô đang tạm giữ: đã được gộp ở một phiên bản không rõ",
   "settingsProjectsBatchHeldTitleNone": "Lô đang tạm giữ: chưa có tác vụ sửa chữa nào đang xử lý",
   "settingsProjectsBatchHeldTitleOwn": "Lô đang tạm giữ: chính thủy thủ phụ trách đang sửa chữa",
   "settingsProjectsBatchHeldTitlePassed": "Lô đang tạm giữ: lần chạy lại đã vượt qua kiểm tra bị thất bại",

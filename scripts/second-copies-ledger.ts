@@ -575,7 +575,7 @@ export const LEDGER: Ledger = {
         "src/core/observe/transcriptSource.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/cardBrowserActions.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/changeContext.ts": [stands("one record", FOLDER_RECORD, 2)],
-        "src/core/orchestrator/changePublication.ts": [stands("one record", FOLDER_RECORD, 4)],
+        "src/core/orchestrator/changePublication.ts": [stands("one record", FOLDER_RECORD, 5)],
         "src/core/orchestrator/changeRebuild.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/checkedOutHead.ts": [stands("one record", FOLDER_RECORD, 4)],
         "src/core/orchestrator/computerMoveEligibility.ts": [stands("one record", FOLDER_RECORD, 2)],

@@ -20,7 +20,7 @@ import { savedWorkPage } from "./storage/savedWork";
 import { seedTask } from "./tasks/seedTask";
 import { TaskService } from "./tasks/taskService";
 import { TIMELINE_CAP } from "./tasks/timelineCompaction";
-import { git } from "./workspace/git";
+import { cleanupsSettled, git } from "./workspace/git";
 import { seedProject } from "./workspace/seedProject";
 import { awayCopyRefFor, keptRefFor, OLDER_KEPT_REF_PREFIX } from "./workspace/workspaceService";
 
@@ -88,6 +88,8 @@ async function movedTo(to: string, from: string): Promise<void> {
     "+refs/tags/*:refs/tags/*",
   ]);
   await git(to, ["remote", "remove", "origin"]);
+  // That fetch asked for a cleanup, and a launch holds back none that already runs.
+  await cleanupsSettled();
 }
 
 // INF-13489, for INF-13480's finding: after a move of the first mate that

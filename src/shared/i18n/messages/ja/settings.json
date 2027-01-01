@@ -2245,6 +2245,7 @@
     "plural": "count",
     "other": "{since} から保留中：チェックに失敗したため、承認済みの変更{count}件が待機しています。その間に承認した変更は、その後ろに並びます。"
   },
+  "settingsProjectsBatchHeldMergedUnknown": "{since} から保留中：プルリクエストがプロジェクトの保管先で、Infinitary が把握していないバージョンでマージされたため、どの変更が入ったか分かりません。これ以上は何も送りません。再試行すると、マージ済みのものを除いて、変更を新しいプルリクエストの順番待ちに戻します。",
   "settingsProjectsBatchHeldNoWay": "{since} から保留中：このプロジェクトでは、変更ごとに1つのコミットを残すマージが許可されていません。プロジェクトの保管先でリベースマージかマージコミットを許可してから、もう一度お試しください。",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2263,6 +2264,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "一括プルリクエストを保留中：修正があなたの承認を待っています",
   "settingsProjectsBatchHeldTitleCard": "一括プルリクエストを保留中：修復があなたの回答を待っています",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "一括プルリクエストを保留中：不明なバージョンでマージされました",
   "settingsProjectsBatchHeldTitleNone": "一括プルリクエストを保留中：修復は行われていません",
   "settingsProjectsBatchHeldTitleOwn": "一括プルリクエストを保留中：変更の乗組員が修復しています",
   "settingsProjectsBatchHeldTitlePassed": "一括プルリクエストを保留中：失敗したチェックは再実行で合格しました",

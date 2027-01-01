@@ -60,8 +60,11 @@ export type TaskSearchPartWords = TaskSearchPartKey & {
   marked: boolean;
   /** The card a card, closing, answer or reply part belongs to. */
   cardId?: string;
-  /** Each run of the captain's words a card's body quotes, with the part's words where it is blotted out. */
-  quotes?: readonly (QuotedWords & { blotted: string })[];
+  /**
+   * Each run of the captain's words a card's body quotes, with the part's words where it is blotted out. Worked out
+   * only when asked, since a search's result needs them and the index does not.
+   */
+  quotes?: () => (QuotedWords & { blotted: string })[];
 };
 
 /**
@@ -107,8 +110,8 @@ function boundedCardWords(body: string): string {
  * turn, character for character, so a snippet cut from both at one place
  * differs only when it shows some of that run.
  */
-function blottedQuotes(body: string): Pick<TaskSearchPartWords, "quotes"> {
-  const quotes = quotesIn(body).map((quoted) => ({
+function blottedQuotes(body: string): (QuotedWords & { blotted: string })[] {
+  return quotesIn(body).map((quoted) => ({
     ...quoted,
     blotted: boundedCardWords(
       withQuotesMarked(body, ({ words, card }) =>
@@ -118,7 +121,6 @@ function blottedQuotes(body: string): Pick<TaskSearchPartWords, "quotes"> {
       ),
     ),
   }));
-  return quotes.length > 0 ? { quotes } : {};
 }
 
 type TaskRow = { id: string; title: string; goal: string | null };
@@ -244,7 +246,7 @@ export function cardParts(db: AppDatabase, cardId: string): TaskSearchPartWords[
     cardId,
     ...body,
     words: boundedCardWords(body.words),
-    ...blottedQuotes(body.words),
+    quotes: () => blottedQuotes(body.words),
   });
   const closing = closingOffer(db, card);
   if (closing && closing.body !== card.body) {
@@ -256,7 +258,7 @@ export function cardParts(db: AppDatabase, cardId: string): TaskSearchPartWords[
       cardId,
       ...words,
       words: boundedCardWords(words.words),
-      ...blottedQuotes(words.words),
+      quotes: () => blottedQuotes(words.words),
     });
   }
   const answers = answerWords(card.answers_json);

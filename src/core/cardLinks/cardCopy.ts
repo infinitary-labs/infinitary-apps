@@ -7,7 +7,9 @@ import {
   parseCardPictureFileName,
   parseCardTypefaceFileName,
 } from "@shared/cardPictures";
+import { QUOTED_WORDS, WORDS_CARD } from "@shared/cardQuotes";
 import type { Card } from "@shared/cards";
+import { hookAttributes } from "@shared/codeNames";
 import { APP_FRAME_SCHEME } from "@shared/csp";
 import { wordSaidBody } from "@shared/i18n/said";
 import { VOTE_QUESTIONS_MAX } from "@shared/plugins/frameVoteScript";
@@ -124,6 +126,19 @@ export type CopyOptions = {
  */
 const scriptAttribute = (name: string) => name.startsWith("on");
 
+/**
+ * The attributes that hold a fact the app keeps in a card's body for itself: the card quoted words are from, whose id
+ * names a task, or what a line is worded from, whose JSON spells a hidden word holding a quotation mark otherwise. The
+ * copy is worded already and no preview shows one, so none leaves.
+ */
+const KEPT_FACTS = [
+  WORDS_CARD,
+  QUOTED_WORDS,
+  ...hookAttributes("card-words"),
+  ...["said", "said-sentence", "said-title"].flatMap(hookAttributes),
+];
+const keptFact = (name: string) => KEPT_FACTS.includes(name);
+
 /** An attribute's words as the finder reads them. */
 const attributeWords = (name: string, text: string) => ({ text, style: name === "style" });
 
@@ -136,7 +151,12 @@ function textsOf(card: Card, nodes: readonly Node[]): CardText[] {
       if (node.type === ElementType.Text && node.data && within !== ElementType.Script)
         texts.push(within === ElementType.Style ? { text: node.data, style: true } : node.data);
       for (const [name, value] of Object.entries(node.attribs ?? {}))
-        if (!value.startsWith("data:") && !value.startsWith(FRAME_PREFIX) && !scriptAttribute(name))
+        if (
+          !value.startsWith("data:") &&
+          !value.startsWith(FRAME_PREFIX) &&
+          !scriptAttribute(name) &&
+          !keptFact(name)
+        )
           texts.push(attributeWords(name, value));
       walk(node.children ?? []);
     }
@@ -207,7 +227,8 @@ export function cardCopy(options: CopyOptions): CopyFacts {
     for (const node of list) {
       const start = node.startIndex ?? 0;
       const end = (node.endIndex ?? start) + 1;
-      if (node.type === ElementType.Comment) {
+      const facts = node.name === "template" && Object.keys(node.attribs ?? {}).some(keptFact);
+      if (node.type === ElementType.Comment || facts) {
         both({ start, end, text: "" });
         continue;
       }
@@ -304,9 +325,9 @@ export function cardCopy(options: CopyOptions): CopyFacts {
 }
 
 /**
- * The element's opening tag rebuilt with each attribute hidden where it must be, every other app address emptied -
- * a whole value or one inside it, such as a style's url() - and each picture at a `data:` address without its
- * metadata through `picture`, or undefined when nothing in it changes; `src` replaces a picture's address.
+ * The element's opening tag rebuilt with each `keptFact` left out, each attribute hidden where it must be, every other
+ * app address emptied - a whole value or one inside it, such as a style's url() - and each picture at a `data:` address
+ * without its metadata through `picture`, or undefined when nothing in it changes; `src` replaces a picture's address.
  */
 function openingTag(
   html: string,
@@ -320,6 +341,10 @@ function openingTag(
   let changed = src !== undefined;
   const parts: string[] = [];
   for (const [name, value] of Object.entries(node.attribs ?? {})) {
+    if (keptFact(name)) {
+      changed = true;
+      continue;
+    }
     let next = value;
     if (name === "src" && src !== undefined) next = src;
     else if (scriptAttribute(name)) next = "";

@@ -227,8 +227,8 @@ export function wordMatch(
         : part.cardId;
   const at = ranked.source === "title" ? undefined : firstMatch(db, part.words, typed);
   const snippet = at === undefined ? undefined : snippetAround(part.words, at, forRow);
-  const quoted = (part.quotes ?? [])
-    .filter(({ blotted }) => at !== undefined && snippetAround(blotted, at, forRow) !== snippet)
+  const quoted = (at === undefined ? [] : (part.quotes?.() ?? []))
+    .filter(({ blotted }) => snippetAround(blotted, at ?? 0, forRow) !== snippet)
     .map(({ blotted: _, ...words }) => words);
   return {
     in: PLACE[ranked.source],

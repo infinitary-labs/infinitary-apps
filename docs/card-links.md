@@ -235,6 +235,12 @@ After Create link the panel offers Copy link, End link, Show what I decide, and 
 `cardCopy` (`src/core/cardLinks/cardCopy.ts`) walks the body's markup as the card frame draws it (`cardBodyMarkup` of the worded body) and changes only what must not leave:
 
 - Comments are dropped; every text, attribute and the title has private details and hidden words replaced.
+- The facts a body keeps for the app alone are dropped (`keptFact`):
+  the card its quoted words are from,
+  whose id names a task (`src/shared/cardQuotes.ts`),
+  and what its lines, title and buttons were worded from (`src/shared/i18n/said.ts`).
+  The copy is worded already,
+  and no preview would show them.
 - The words of a card's own scripts are left out,
   since none runs in the preview or on the page:
   each script element and `on…` attribute stays,

@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "merge-card-reader-words",
-      "reason": "Agent reads only: where a merge card quotes a standing override or an answer to a live check, every agent's read of the card, its timeline and a search of it marks a button's label when a card an unsafe data reader's words reach holds that button; what the captain typed, and what a person sees on their screens, stay as they were."
+      "reason": "Agent reads only: where a merge card quotes a standing override or an answer to a live check, an agent's read or search of it marks a button's label when an unsafe data reader's words reach its card; typed words and every screen stay as they were. A card shared as a link leaves out the facts its body keeps for the app, which no page shows."
     }
   ]
 }

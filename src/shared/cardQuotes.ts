@@ -20,8 +20,9 @@ export type QuotedWords = { words: string; card?: string | null | undefined };
 /** What goes around quoted words, or nothing where they read as written. */
 export type QuoteMark = (quoted: QuotedWords) => ((words: string) => string) | undefined;
 
-const WORDS_CARD = "data-words-card";
-const QUOTED_WORDS = "data-quoted-words";
+/** Both facts name a card and its task, so a copy of a card that leaves the app keeps neither (`cardCopy`). */
+export const WORDS_CARD = "data-words-card";
+export const QUOTED_WORDS = "data-quoted-words";
 
 function parsed(raw: string | undefined): unknown {
   try {

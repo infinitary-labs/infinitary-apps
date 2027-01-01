@@ -4,8 +4,11 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ShareChoices, ShareLook } from "@shared/cardLinks";
+import { quotedWordsMark, wordsCardAttribute } from "@shared/cardQuotes";
 import { type Card, cardSchema } from "@shared/cards";
+import { hookAttributes } from "@shared/codeNames";
 import { APP_FRAME_SCHEME } from "@shared/csp";
+import { cardWordsMark, escapeHtml } from "@shared/i18n/said";
 import { fromBase64url, shareKeys, unseal, unsealJson } from "@shared/share/sealing";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ShareStandIn } from "../../../tests/share-page/standIn";
@@ -266,6 +269,44 @@ describe("cards shared as links", () => {
     expect(copy?.html).toContain(">Bars or a line?</p>");
     expect(copy?.html).toContain('<script id="draw"></script>');
     expect(copy?.html).not.toMatch(/maple|cobalt|draw\(c\)/);
+  });
+
+  // A merge card's body keeps facts no screen shows: the card a quoted button was on, whose id names a task, and the
+  // words its lines are worded from. A hidden name holding a quotation mark is spelled otherwise in them.
+  it("sends no fact a card keeps out of sight, so no task and no hidden word leaves in one", async () => {
+    const name = 'the "Harbor" client';
+    const said = { m: "pressed", a: { words: `Ship it for ${name}` } };
+    // An earlier version spelled the second name of each of these attributes.
+    const worded = hookAttributes("said-title")
+      .map((mark) => `${mark}="${escapeHtml(JSON.stringify([said]))}"`)
+      .join(" ");
+    const quoted = {
+      words: `Your yes on a card: “Ship it for ${name}”`,
+      card: "card-4f1c9e02-ship",
+    };
+    const body =
+      `<p><span class="inf-chip" ${wordsCardAttribute(quoted.card)} title="Ship it for ${escapeHtml(name)}" ` +
+      `${worded}>You said to ship it</span></p>` +
+      `<section><p>It answers ${escapeHtml(name)}.</p></section>${quotedWordsMark([quoted])}${cardWordsMark([])}`;
+    const base = card("card-merge", "Ship the tax fix");
+    const { links: shared } = links(new Map([["card-merge", { ...base, body }]]));
+    const choices = { ...CHOICES, hide: [name] };
+    const preview = shared.preview("card-merge", choices, LOOK);
+    if (!preview.ok) throw new Error(`preview refused: ${preview.refusal}`);
+    const sent = await shared.create(
+      "card-merge",
+      choices,
+      seenLook(shared, "card-merge", choices),
+    );
+    if (!sent.ok) throw new Error(`Create link refused: ${sent.refusal}`);
+    const { card: copy } = await served(sent.link.url);
+    for (const html of [preview.preview.html, String(copy?.html)]) {
+      expect(html).toContain(
+        '<span class="inf-chip" title="Ship it for •••••">You said to ship it</span>',
+      );
+      expect(html).toContain("It answers •••••.");
+      expect(html).not.toMatch(/4f1c9e02|Harbor|<template/);
+    }
   });
 
   // The panel lists a detail as hidden, so the copy hides it wherever it stands: here after a picture on the same line,

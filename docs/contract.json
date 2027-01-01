@@ -5369,6 +5369,10 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "mergedUnknown": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "notRun": {
                           "type": "array",
                           "items": {
@@ -6018,6 +6022,219 @@
                               "required": [
                                 "taskId",
                                 "head"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "head",
+                          "members"
+                        ]
+                      }
+                    },
+                    "earlierCommits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "head": {
+                            "type": "string"
+                          },
+                          "generated": {
+                            "type": "string"
+                          },
+                          "members": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "branch": {
+                                  "type": "string"
+                                },
+                                "head": {
+                                  "type": "string"
+                                },
+                                "approval": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "squashSubject": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "admitted": {
+                                  "type": "number"
+                                },
+                                "rebuilt": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "number": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "fork": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                },
+                                "after": {
+                                  "type": "string"
+                                },
+                                "admission": {
+                                  "type": "object",
+                                  "properties": {
+                                    "approval": {
+                                      "type": "string"
+                                    },
+                                    "base": {
+                                      "type": "string"
+                                    },
+                                    "parent": {
+                                      "type": "object",
+                                      "properties": {
+                                        "child": {
+                                          "type": "string"
+                                        },
+                                        "task": {
+                                          "type": "string"
+                                        },
+                                        "branch": {
+                                          "type": "string"
+                                        },
+                                        "permission": {
+                                          "type": "string"
+                                        },
+                                        "head": {
+                                          "type": "string"
+                                        },
+                                        "base": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "child",
+                                        "task",
+                                        "branch",
+                                        "permission",
+                                        "head",
+                                        "base"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "approval",
+                                    "base"
+                                  ]
+                                },
+                                "fix": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "heldBase": {
+                                  "type": "string"
+                                },
+                                "onBatch": {
+                                  "type": "object",
+                                  "properties": {
+                                    "head": {
+                                      "type": "string"
+                                    },
+                                    "members": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "taskId": {
+                                            "type": "string"
+                                          },
+                                          "head": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "taskId",
+                                          "head"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "head",
+                                    "members"
+                                  ]
+                                },
+                                "appliedParent": {
+                                  "type": "string"
+                                },
+                                "commit": {
+                                  "type": "string"
+                                },
+                                "credit": {
+                                  "type": "object",
+                                  "properties": {
+                                    "author": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "email": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "email"
+                                      ]
+                                    },
+                                    "coAuthors": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "email": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "email"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "author",
+                                    "coAuthors"
+                                  ]
+                                },
+                                "generatedKept": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "taskId",
+                                "branch",
+                                "head",
+                                "title",
+                                "at",
+                                "commit"
                               ]
                             }
                           }
@@ -9172,6 +9389,10 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "mergedUnknown": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "notRun": {
                             "type": "array",
                             "items": {
@@ -9821,6 +10042,219 @@
                                 "required": [
                                   "taskId",
                                   "head"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "head",
+                            "members"
+                          ]
+                        }
+                      },
+                      "earlierCommits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "head": {
+                              "type": "string"
+                            },
+                            "generated": {
+                              "type": "string"
+                            },
+                            "members": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "taskId": {
+                                    "type": "string"
+                                  },
+                                  "branch": {
+                                    "type": "string"
+                                  },
+                                  "head": {
+                                    "type": "string"
+                                  },
+                                  "approval": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "squashSubject": {
+                                    "type": "string"
+                                  },
+                                  "at": {
+                                    "type": "number"
+                                  },
+                                  "admitted": {
+                                    "type": "number"
+                                  },
+                                  "rebuilt": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "number": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "fork": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "after": {
+                                    "type": "string"
+                                  },
+                                  "admission": {
+                                    "type": "object",
+                                    "properties": {
+                                      "approval": {
+                                        "type": "string"
+                                      },
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "parent": {
+                                        "type": "object",
+                                        "properties": {
+                                          "child": {
+                                            "type": "string"
+                                          },
+                                          "task": {
+                                            "type": "string"
+                                          },
+                                          "branch": {
+                                            "type": "string"
+                                          },
+                                          "permission": {
+                                            "type": "string"
+                                          },
+                                          "head": {
+                                            "type": "string"
+                                          },
+                                          "base": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "child",
+                                          "task",
+                                          "branch",
+                                          "permission",
+                                          "head",
+                                          "base"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "approval",
+                                      "base"
+                                    ]
+                                  },
+                                  "fix": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "heldBase": {
+                                    "type": "string"
+                                  },
+                                  "onBatch": {
+                                    "type": "object",
+                                    "properties": {
+                                      "head": {
+                                        "type": "string"
+                                      },
+                                      "members": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "taskId": {
+                                              "type": "string"
+                                            },
+                                            "head": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "taskId",
+                                            "head"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "head",
+                                      "members"
+                                    ]
+                                  },
+                                  "appliedParent": {
+                                    "type": "string"
+                                  },
+                                  "commit": {
+                                    "type": "string"
+                                  },
+                                  "credit": {
+                                    "type": "object",
+                                    "properties": {
+                                      "author": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "email": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "email"
+                                        ]
+                                      },
+                                      "coAuthors": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "name": {
+                                              "type": "string"
+                                            },
+                                            "email": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "name",
+                                            "email"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "author",
+                                      "coAuthors"
+                                    ]
+                                  },
+                                  "generatedKept": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "taskId",
+                                  "branch",
+                                  "head",
+                                  "title",
+                                  "at",
+                                  "commit"
                                 ]
                               }
                             }
@@ -13403,6 +13837,10 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "mergedUnknown": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "notRun": {
                         "type": "array",
                         "items": {
@@ -14052,6 +14490,219 @@
                             "required": [
                               "taskId",
                               "head"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "head",
+                        "members"
+                      ]
+                    }
+                  },
+                  "earlierCommits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "head": {
+                          "type": "string"
+                        },
+                        "generated": {
+                          "type": "string"
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "taskId": {
+                                "type": "string"
+                              },
+                              "branch": {
+                                "type": "string"
+                              },
+                              "head": {
+                                "type": "string"
+                              },
+                              "approval": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "squashSubject": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "admitted": {
+                                "type": "number"
+                              },
+                              "rebuilt": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "number": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "fork": {
+                                "type": "string"
+                              },
+                              "base": {
+                                "type": "string"
+                              },
+                              "after": {
+                                "type": "string"
+                              },
+                              "admission": {
+                                "type": "object",
+                                "properties": {
+                                  "approval": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "parent": {
+                                    "type": "object",
+                                    "properties": {
+                                      "child": {
+                                        "type": "string"
+                                      },
+                                      "task": {
+                                        "type": "string"
+                                      },
+                                      "branch": {
+                                        "type": "string"
+                                      },
+                                      "permission": {
+                                        "type": "string"
+                                      },
+                                      "head": {
+                                        "type": "string"
+                                      },
+                                      "base": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "child",
+                                      "task",
+                                      "branch",
+                                      "permission",
+                                      "head",
+                                      "base"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "approval",
+                                  "base"
+                                ]
+                              },
+                              "fix": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "heldBase": {
+                                "type": "string"
+                              },
+                              "onBatch": {
+                                "type": "object",
+                                "properties": {
+                                  "head": {
+                                    "type": "string"
+                                  },
+                                  "members": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "taskId": {
+                                          "type": "string"
+                                        },
+                                        "head": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "taskId",
+                                        "head"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "head",
+                                  "members"
+                                ]
+                              },
+                              "appliedParent": {
+                                "type": "string"
+                              },
+                              "commit": {
+                                "type": "string"
+                              },
+                              "credit": {
+                                "type": "object",
+                                "properties": {
+                                  "author": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "email": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "email"
+                                    ]
+                                  },
+                                  "coAuthors": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "email": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "email"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "author",
+                                  "coAuthors"
+                                ]
+                              },
+                              "generatedKept": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "taskId",
+                              "branch",
+                              "head",
+                              "title",
+                              "at",
+                              "commit"
                             ]
                           }
                         }
@@ -17160,6 +17811,10 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "mergedUnknown": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "notRun": {
                         "type": "array",
                         "items": {
@@ -17809,6 +18464,219 @@
                             "required": [
                               "taskId",
                               "head"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "head",
+                        "members"
+                      ]
+                    }
+                  },
+                  "earlierCommits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "head": {
+                          "type": "string"
+                        },
+                        "generated": {
+                          "type": "string"
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "taskId": {
+                                "type": "string"
+                              },
+                              "branch": {
+                                "type": "string"
+                              },
+                              "head": {
+                                "type": "string"
+                              },
+                              "approval": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "squashSubject": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "admitted": {
+                                "type": "number"
+                              },
+                              "rebuilt": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "number": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "fork": {
+                                "type": "string"
+                              },
+                              "base": {
+                                "type": "string"
+                              },
+                              "after": {
+                                "type": "string"
+                              },
+                              "admission": {
+                                "type": "object",
+                                "properties": {
+                                  "approval": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "parent": {
+                                    "type": "object",
+                                    "properties": {
+                                      "child": {
+                                        "type": "string"
+                                      },
+                                      "task": {
+                                        "type": "string"
+                                      },
+                                      "branch": {
+                                        "type": "string"
+                                      },
+                                      "permission": {
+                                        "type": "string"
+                                      },
+                                      "head": {
+                                        "type": "string"
+                                      },
+                                      "base": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "child",
+                                      "task",
+                                      "branch",
+                                      "permission",
+                                      "head",
+                                      "base"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "approval",
+                                  "base"
+                                ]
+                              },
+                              "fix": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "heldBase": {
+                                "type": "string"
+                              },
+                              "onBatch": {
+                                "type": "object",
+                                "properties": {
+                                  "head": {
+                                    "type": "string"
+                                  },
+                                  "members": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "taskId": {
+                                          "type": "string"
+                                        },
+                                        "head": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "taskId",
+                                        "head"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "head",
+                                  "members"
+                                ]
+                              },
+                              "appliedParent": {
+                                "type": "string"
+                              },
+                              "commit": {
+                                "type": "string"
+                              },
+                              "credit": {
+                                "type": "object",
+                                "properties": {
+                                  "author": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "email": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "email"
+                                    ]
+                                  },
+                                  "coAuthors": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "email": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "email"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "author",
+                                  "coAuthors"
+                                ]
+                              },
+                              "generatedKept": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "taskId",
+                              "branch",
+                              "head",
+                              "title",
+                              "at",
+                              "commit"
                             ]
                           }
                         }
@@ -20552,6 +21420,10 @@
                                   ]
                                 },
                                 "unconfirmed": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "mergedUnknown": {
                                   "type": "boolean",
                                   "const": true
                                 }
@@ -34171,6 +35043,10 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "mergedUnknown": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "notRun": {
                         "type": "array",
                         "items": {
@@ -34820,6 +35696,219 @@
                             "required": [
                               "taskId",
                               "head"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "head",
+                        "members"
+                      ]
+                    }
+                  },
+                  "earlierCommits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "head": {
+                          "type": "string"
+                        },
+                        "generated": {
+                          "type": "string"
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "taskId": {
+                                "type": "string"
+                              },
+                              "branch": {
+                                "type": "string"
+                              },
+                              "head": {
+                                "type": "string"
+                              },
+                              "approval": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "squashSubject": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "admitted": {
+                                "type": "number"
+                              },
+                              "rebuilt": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "number": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "fork": {
+                                "type": "string"
+                              },
+                              "base": {
+                                "type": "string"
+                              },
+                              "after": {
+                                "type": "string"
+                              },
+                              "admission": {
+                                "type": "object",
+                                "properties": {
+                                  "approval": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "parent": {
+                                    "type": "object",
+                                    "properties": {
+                                      "child": {
+                                        "type": "string"
+                                      },
+                                      "task": {
+                                        "type": "string"
+                                      },
+                                      "branch": {
+                                        "type": "string"
+                                      },
+                                      "permission": {
+                                        "type": "string"
+                                      },
+                                      "head": {
+                                        "type": "string"
+                                      },
+                                      "base": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "child",
+                                      "task",
+                                      "branch",
+                                      "permission",
+                                      "head",
+                                      "base"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "approval",
+                                  "base"
+                                ]
+                              },
+                              "fix": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "heldBase": {
+                                "type": "string"
+                              },
+                              "onBatch": {
+                                "type": "object",
+                                "properties": {
+                                  "head": {
+                                    "type": "string"
+                                  },
+                                  "members": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "taskId": {
+                                          "type": "string"
+                                        },
+                                        "head": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "taskId",
+                                        "head"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "head",
+                                  "members"
+                                ]
+                              },
+                              "appliedParent": {
+                                "type": "string"
+                              },
+                              "commit": {
+                                "type": "string"
+                              },
+                              "credit": {
+                                "type": "object",
+                                "properties": {
+                                  "author": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "email": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "email"
+                                    ]
+                                  },
+                                  "coAuthors": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "email": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "email"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "author",
+                                  "coAuthors"
+                                ]
+                              },
+                              "generatedKept": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "taskId",
+                              "branch",
+                              "head",
+                              "title",
+                              "at",
+                              "commit"
                             ]
                           }
                         }
@@ -128257,6 +129346,28 @@
                   },
                   "verified": {
                     "type": "boolean"
+                  },
+                  "task": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "cardId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "key",
+                      "title"
+                    ]
                   }
                 },
                 "required": [
@@ -173357,7 +174468,8 @@
                 "type": "string",
                 "enum": [
                   "share",
-                  "take-back"
+                  "take-back",
+                  "bring"
                 ]
               },
               "card": {
@@ -173497,6 +174609,10 @@
                 "share",
                 "take-back"
               ]
+            },
+            "bringing": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -173588,6 +174704,10 @@
                     "share",
                     "take-back"
                   ]
+                },
+                "bringing": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "copy": {
                   "type": "object",
@@ -175629,6 +176749,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -175705,6 +176849,13 @@
                         "working-copy-file",
                         "timeout",
                         "too-many"
+                      ]
+                    },
+                    "notRunField": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
                       ]
                     },
                     "fingerprint": {
@@ -175789,6 +176940,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -175860,6 +177035,13 @@
                     },
                     "approvedAt": {
                       "type": "number"
+                    },
+                    "fieldMissed": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
+                      ]
                     }
                   },
                   "required": [
@@ -176287,6 +177469,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -176363,6 +177569,13 @@
                         "working-copy-file",
                         "timeout",
                         "too-many"
+                      ]
+                    },
+                    "notRunField": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
                       ]
                     },
                     "fingerprint": {
@@ -176447,6 +177660,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -176518,6 +177755,13 @@
                     },
                     "approvedAt": {
                       "type": "number"
+                    },
+                    "fieldMissed": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
+                      ]
                     }
                   },
                   "required": [
@@ -213725,6 +214969,9 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "folderMissing": {
+                                  "type": "string"
+                                },
                                 "refused": {
                                   "type": "object",
                                   "properties": {
@@ -216523,6 +217770,9 @@
                                     "summaryRefused": {
                                       "type": "boolean",
                                       "const": true
+                                    },
+                                    "folderMissing": {
+                                      "type": "string"
                                     },
                                     "refused": {
                                       "type": "object",
@@ -221740,6 +222990,9 @@
               "summaryRefused": {
                 "type": "boolean",
                 "const": true
+              },
+              "folderMissing": {
+                "type": "string"
               },
               "refused": {
                 "type": "object",
@@ -250382,6 +251635,30 @@
                               ]
                             }
                           },
+                          "args": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 8192
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "file": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "file"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
                           "files": {
                             "type": "array",
                             "items": {
@@ -250717,6 +251994,9 @@
             "leftOut": {
               "type": "boolean",
               "const": true
+            },
+            "folderMissing": {
+              "type": "string"
             }
           }
         }
@@ -250874,6 +252154,30 @@
                         "maximum": 600
                       },
                       "parts": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 8192
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "file": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "file"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "args": {
                         "type": "array",
                         "items": {
                           "anyOf": [
@@ -253834,6 +255138,10 @@
                     "mounted",
                     "unknown"
                   ]
+                },
+                "left": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

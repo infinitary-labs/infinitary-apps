@@ -79,7 +79,7 @@ function windowWith(
     sendingReplies: {},
     sendingMessages: 0,
     voiceSends: [],
-    pendingCardActions: {},
+    awaitedPresses: [],
     presses: [],
     openTaskIds: new Set(["task-1"]),
     thisMac,

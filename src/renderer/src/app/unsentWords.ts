@@ -36,7 +36,7 @@ export function holdsUnsentWords(state: ShellState): boolean {
     state.voiceSends.length > 0 ||
     state.sendingMessages > 0 ||
     Object.keys(state.sendingReplies).length > 0 ||
-    Object.values(state.pendingCardActions).some((press) => press.carries) ||
+    state.awaitedPresses.some((press) => press.carries) ||
     lostPressCarries(state) ||
     state.inputText.trim() !== "" ||
     state.attachments.length > 0 ||

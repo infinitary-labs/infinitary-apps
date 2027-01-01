@@ -302,6 +302,7 @@ const isolatedUnit = [
   "src/core/pi/customApiPolicy.test.ts",
   "src/core/pi/openRouterRefusal.test.ts",
   "src/core/pi/customApiProtocol.test.ts",
+  "src/core/pi/customApiOmlxStatus.test.ts",
   "src/core/pi/customApiTransport.pin.test.ts",
   "src/core/pi/customApiTransport.test.ts",
   "src/core/pi/firstmateSession.realSession.test.ts",

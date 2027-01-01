@@ -170,12 +170,17 @@ This is a transport lifetime, not the account Pause policy.
    Each `data[]` entry whose `model_name` is a listed ID gives that model the sizes its `model_info` object states, read by the same fields and rules as a list entry's own; the first entry of a name that states a size wins.
    Only those sizes are read: `litellm_params` and every other field stay unread, and a name the list does not hold adds nothing.
    A missing, refused or unreadable answer leaves the list as it was and never fails Fetch or Save; it neither renews a token command's token nor marks it failing.
-   When every entry of the list says `owned_by: "omlx"`, the owner asks `GET {base}/models/status`, oMLX's model status, once in place of model info, with the same bounds, key and headers (outside issue #3987).
-   oMLX lists a model by its alias, when it has one, and by each additional alias, never by its real name, and states no output size.
-   A `models[]` entry belongs to each listed ID equal to its `id`, its `model_alias` or one of its `additional_aliases`; only those, `max_context_window`, `max_tokens`, `reasoning_levels` and `model_type` are read, and paths, settings and every other field stay unread.
-   Each listed model takes `max_tokens` as its output and `max_context_window` as its context where the list stated none, by the rules above; its `reasoning_levels` where the list named none; and a `model_type` of `embedding`, `reranker`, `audio_stt`, `audio_tts`, `audio_sts` or `decision` lists it as not a chat model.
-   A listed alias whose real name (`id`) is not listed gets that name as its own entry right after it, once, with the same sizes, levels and mark, when the name keeps the list's ID rules; an entry none of whose names is listed, such as a model oMLX hides, adds nothing.
-   A missing, refused or unreadable answer, one over 1,000 entries, or one naming the key, leaves the list as it was, as model info's does.
+   An oMLX model list names a model by its alias, when it has one, and by each additional alias, never by its real name, and states no output size.
+   When every entry of the list says `owned_by: "omlx"`, the owner asks once for `GET {base}/models/status`, oMLX's model status, in place of model info (outside issue #3987).
+   It goes with the list's bounds, key and headers.
+   A `models[]` entry belongs to each listed ID equal to its `id`, its `model_alias` or one of its `additional_aliases`.
+   Only those names, `max_context_window`, `max_tokens`, `reasoning_levels` and `model_type` are read; paths, settings and every other field stay unread.
+   A listed model takes `max_tokens` as its output and `max_context_window` as its context where the list stated none, by the rules above.
+   It takes the status's `reasoning_levels` where the list named none.
+   A `model_type` of `embedding`, `reranker`, `audio_stt`, `audio_tts`, `audio_sts` or `decision` lists it as not a chat model.
+   A listed alias whose real name (`id`) is not listed gets that name as its own entry right after it, once, with the same sizes, levels and mark.
+   A real name that breaks the list's ID rules is not added, and an entry none of whose names is listed, such as a model oMLX hides, adds nothing.
+   A missing, refused or unreadable answer, one over 1,000 entries or one naming the key leaves the list as it was, as model info's does.
    A model typed without limits takes the listed ones; a typed number always stands.
    When a line has neither size, the server was asked (the draft read its list on Fetch from server or Save, or Save marked the line's sizes unknown) and stated none for it (the list, with its model info, holds no size for the line's ID), and its picked profile's catalog entry states a context window and an output limit, with the output below the context, the line offers that profile's sizes, naming the profile and both numbers (`CustomProfileSizes`).
    That holds on every form, the connection file's Approve and the first mate's computer's Use included, since a size the file states is never blank.
@@ -273,7 +278,8 @@ Before a request, an absent or expired token runs the command; **Refresh after (
 The command may run for ten minutes, as Claude Code’s helper does; stdout is bounded by the existing 8 KiB bearer contract plus a line ending, validated as one token, and stderr and raw child errors are discarded.
 It receives no input, so an expired corporate sign-in must be renewed outside Infinitary.
 A 401 before a successful response runs it again and retries that identical request once; a second 401 fails safely, and a 403 never triggers renewal.
-The optional `model/info` and `models/status` requests are the exception: their 401 neither runs the command again nor retries, since the model list just took the same token ("Setup, models and selection", item 4).
+The optional `model/info` and `models/status` requests are the exception.
+Their 401 neither runs the command again nor retries, since the model list just took the same token ("Setup, models and selection", item 4).
 Simultaneous requests share renewal and do not renew a token another request already replaced after a refusal.
 A caller’s cancellation stops its wait, and Disconnect closes the transport, stops everything the command started (its process group on macOS and Linux, its whole tree through taskkill on Windows, `runBoundedCommand`) and clears tokens.
 It runs with no console window on Windows.

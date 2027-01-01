@@ -885,7 +885,7 @@
   "cardPicturesUnreadSettings": "Открыть настройки",
   "cardPicturesUnreadTitle": "Модель вашего старпома не читает изображения",
   "cardPicturesUnreadWaits": "Ваше сообщение с изображением сохранено и ждёт: ваш старпом отвечает на модели {model}, которая читает только текст. Сообщения без изображений по-прежнему до него доходят.",
-  "cardPlanAbandon": "Отменить",
+  "cardPlanAbandon": "Отказаться",
   "cardPlanApproveAndBuild": "Одобрить и выполнить",
   "cardPlanCritique": "Критика",
   "cardPlanCritiqueAgain": "Критиковать снова",

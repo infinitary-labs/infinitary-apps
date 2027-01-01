@@ -29,14 +29,15 @@ const appDrew = (actions: readonly CardAction[]): boolean =>
 /**
  * Whether a version offers other choices than the one before it. A plan card
  * whose buttons the app now draws in place of its author's asks what it asked,
- * so that redraw alone is no change.
+ * so that redraw alone is no change; a card its author revised into a plan is.
  */
-export function choicesChanged(
-  before: readonly CardAction[],
-  after: readonly CardAction[],
-): boolean {
-  if (appDrew(after) && !appDrew(before)) return false;
-  return actionsKey(before) !== actionsKey(after);
+export function choicesChanged(before: AskedVersion, after: AskedVersion): boolean {
+  const redrawn =
+    appDrew(after.actions) &&
+    !appDrew(before.actions) &&
+    before.title === after.title &&
+    authoredBody(before.body) === authoredBody(after.body);
+  return !redrawn && actionsKey(before.actions) !== actionsKey(after.actions);
 }
 
 /**
@@ -94,7 +95,7 @@ export function askedChange(
   return {
     title: before.title !== after.title,
     question: !preview && asked[0] !== asked[1],
-    choices: choicesChanged(before.actions, after.actions),
+    choices: choicesChanged(before, after),
     subject:
       (preview || (!asked[0] && !asked[1])) &&
       authoredBody(before.body) !== authoredBody(after.body),

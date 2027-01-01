@@ -1,9 +1,11 @@
+import { hasBuildMenu } from "@shared/buildMenu";
 import { buttonLabel } from "@shared/cardLeave";
-import { requestWriteEffectOf } from "@shared/cards";
+import { type Card, requestWriteEffectOf } from "@shared/cards";
 import { englishOf, type SaidPart, saidPart } from "@shared/i18n/said";
 import { PLAN_CRITIQUE_ACTION } from "@shared/planCritique";
-import { isAnswerPart, type PlanPart } from "@shared/planParts";
-import type { RequiredActionOffer } from "@shared/requiredActions";
+import { declaresPlan, isAnswerPart, type PlanPart } from "@shared/planParts";
+import type { KeptCardDraft } from "@shared/putOff";
+import type { RequiredAction, RequiredActionOffer } from "@shared/requiredActions";
 import { KIND_SOURCE } from "../routing/kindClassifier";
 import {
   CardRefusedError,
@@ -14,6 +16,7 @@ import {
 import type { TaskRecord } from "../storage/taskRecords";
 import type { PlanCritiqueRun } from "../storage/taskRecordTypes";
 import { TaskService } from "../tasks/taskService";
+import type { CardServiceHost } from "./cardStackTypes";
 import { deliverableOf } from "./workShape";
 
 /**
@@ -27,21 +30,21 @@ import { deliverableOf } from "./workShape";
 export type PlanDeclared = {
   parts: readonly Pick<PlanPart, "kind" | "when">[];
   /** The captain's steps its approval files; a step the card files now is none of them. */
-  steps: number;
+  steps: readonly Pick<RequiredAction, "when">[];
   designOnly: boolean;
 };
 
 /** What a crewmate's card declares, before the host words anything. */
 export function planDeclaredBy(card: {
   planParts?: readonly PlanPart[];
-  requiredActions?: readonly { id: string }[];
+  requiredActions?: readonly Pick<RequiredAction, "id" | "when">[];
   stepsNow?: readonly string[];
   designOnly?: boolean;
 }): PlanDeclared {
   const now = new Set(card.stepsNow ?? []);
   return {
     parts: card.planParts ?? [],
-    steps: (card.requiredActions ?? []).filter((step) => !now.has(step.id)).length,
+    steps: (card.requiredActions ?? []).filter((step) => !now.has(step.id)),
     designOnly: card.designOnly === true,
   };
 }
@@ -54,7 +57,7 @@ export function planDeclaredOn(
   const own = offer?.cardId === card.id ? offer : undefined;
   return {
     parts: own?.chain?.parts ?? [],
-    steps: own?.actions.length ?? 0,
+    steps: own?.actions ?? [],
     designOnly: card.designOnly === true,
   };
 }
@@ -66,9 +69,8 @@ export function planDeclaredOn(
  */
 export function isPlanCard(task: TaskRecord | undefined, declared: PlanDeclared): boolean {
   if (task?.kind !== "work" || TaskService.isClosed(task)) return false;
-  if (deliverableOf(task) !== "answer" || declared.designOnly) return false;
-  if (declared.parts.length > 0) return true;
-  return task.shape?.kind === "plan" && declared.steps > 0;
+  if (deliverableOf(task) !== "answer" || !declaresPlan(declared)) return false;
+  return declared.parts.length > 0 || task.shape?.kind === "plan";
 }
 
 const follows = (line: SaidPart) => ({ follows: englishOf(line), followsSaid: line });
@@ -89,11 +91,11 @@ export function planCritiqueAction(run: PlanCritiqueRun | undefined): EmittedAct
  * what the save and Critique do from their own facts (`appFollowsOf`).
  */
 export function planCardActions(
-  { parts }: PlanDeclared,
+  { parts, steps }: PlanDeclared,
   run: PlanCritiqueRun | undefined,
 ): EmittedAction[] {
   const ships = parts.some((part) => !isAnswerPart(part));
-  const picked = parts.some((part) => part.when);
+  const picked = [...parts, ...steps].some((each) => each.when);
   return [
     {
       id: "save-and-defer",
@@ -116,6 +118,29 @@ export function planCardActions(
       ...(parts.length > 0 ? { builds: true as const } : { menuOff: "no-crewmate" as const }),
     },
   ];
+}
+
+/**
+ * Settings the captain picked on a plan's approval, kept for the approval the
+ * card carries now: the app's own takes another id than its author's had.
+ */
+export function onApproval(draft: KeptCardDraft, card: Pick<Card, "actions">): KeptCardDraft {
+  const approval = card.actions.find(hasBuildMenu);
+  if (!approval || !draft.buildSettings) return draft;
+  return { ...draft, buildSettings: { ...draft.buildSettings, actionId: approval.id } };
+}
+
+/** An open card's approval changed its id, so the settings picked on it follow (`onApproval`). */
+export function followApproval(
+  host: Pick<CardServiceHost, "keptDraft" | "giveBackDraft">,
+  before: Pick<Card, "actions">,
+  card: Card,
+): void {
+  const approval = card.actions.find(hasBuildMenu);
+  if (!approval || before.actions.find(hasBuildMenu)?.id === approval.id) return;
+  const buildSettings = host.keptDraft?.(card.id)?.buildSettings;
+  if (!buildSettings) return;
+  host.giveBackDraft?.(card.id, card.lifecycleId, onApproval({ answers: [], buildSettings }, card));
 }
 
 const consents = (input: DeclaredCardInput): boolean =>

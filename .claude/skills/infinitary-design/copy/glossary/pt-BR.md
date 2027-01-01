@@ -15,6 +15,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | a panel by <name> | um painel de <nome> | |
 | A phone (the item under Devices) | Um celular |  |
 | a stronger model | um modelo mais forte | |
+| Abandon (a plan card's button) | Abandonar | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | Sobre | Under This phone; holds the app's version and the privacy policy. |
 | account | conta | |
 | administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |

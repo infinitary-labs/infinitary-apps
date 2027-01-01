@@ -29,6 +29,7 @@ import { ElementType, parseDocument } from "htmlparser2";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { directionMarksProblem } from "../orchestrator/directionClicks";
 import { languageCompletionHeadings } from "../prompts/captainLanguage";
+import { CardRefusedError } from "../session/tools";
 import type { EmittedCard } from "./cardTool";
 
 /**
@@ -1304,4 +1305,33 @@ export function lintCrewmateCard(
     return COMPLETION_PICTURES_REFUSAL;
   }
   return undefined;
+}
+
+/**
+ * Refuses a card with a button that does not say what follows its press. The
+ * app words the line of an action whose effect or put-off it carries out
+ * (`appFollowsOf`), and every button of a plan card (`planCards.ts`), so only
+ * an action that returns to its author owes one. The tool asks it, and the
+ * home only of a card whose own computer's tool took it for a plan, so a
+ * computer on an older version still gets its cards up.
+ */
+export function refuseMissingFollows(
+  actions: readonly {
+    id: string;
+    label?: string;
+    effect?: unknown;
+    until?: unknown;
+    follows?: string;
+  }[],
+): void {
+  const silent = actions.filter(
+    (action) => !action.effect && !action.until && !action.follows?.trim(),
+  );
+  if (silent.length === 0) return;
+  const named = silent
+    .map((action) => `"${action.label?.trim() || action.id}" (${action.id})`)
+    .join(", ");
+  // i18n-exempt: a refusal served only to the model that emits the card
+  const why = `${silent.length === 1 ? "button" : "buttons"} ${named} ${silent.length === 1 ? "has" : "have"} no follows. Give each one its own line of at most 20 words: what the press starts, what stays as it is, what waits and what brings it back.`;
+  throw new CardRefusedError(`Card refused: ${why}`, "shape", why);
 }

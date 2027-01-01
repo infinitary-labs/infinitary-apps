@@ -597,16 +597,17 @@ The words and the lines under them come from the catalog.
 Buttons a crewmate still writes on a plan card are replaced, as on a merge card, and the emit's answer says so.
 A plan card that also declares an effect or asks a consent is refused, since its approval gives neither (`refusePlanAsks`).
 A planning task's card with buttons that declares no parts, steps, `asking`, `continues`, `design_only` or effect is refused too, and the refusal names what passes (`refuseUndeclaredPlan`).
-A task whose kind nobody could read becomes a planning task when its crewmate declares parts before pushing anything (`becomesPlan`).
+A task whose kind nobody could read becomes a planning task when its crewmate declares parts before pushing anything (`becomesPlan`); a card refused for anything else leaves the kind as it was.
 Plan cards already up when the app starts are redrawn once from what they declared,
 keeping their picks,
+the settings picked on their approval among them (`followApproval`),
 place and version (`redrawPlanCards`);
 a plan that kept no declared parts or steps keeps its own buttons.
 A question, a consent, a sign-in request and findings that list no tasks keep the buttons their author gave them.
 
 ### Critiquing a plan
 
-Every plan card carries a Critique button left of its approval, keyed ⌘2, in every catalog language (#426), beside the buttons "A plan card's buttons" below names.
+Every plan card carries a Critique button left of its approval, keyed ⌘2, in every catalog language (#426), beside the buttons "A plan card's buttons" above names.
 No agent declares it, a body's script cannot press it, and the card lint does not count it among an author's two or three choices.
 While a critique runs the button is marked off and says so, with its key and its place kept, and a press of it does nothing;
 once any critique has finished it reads Critique again, on the version it read and on every later one.
@@ -1857,7 +1858,10 @@ since a later revision of the card can end the ask (`docs/saved-data/permission-
 Two cards that carry a yes are still the answer:
 one its crewmate marked `answering`,
 and the plan card whose parts or steps the task's offer names (`planCardOf`; an empty list names nothing),
-so approving a plan whose Build button also carries a yes closes the plan as before.
+so approving a plan that went up before the app drew its buttons,
+whose own Build button may carry a yes,
+still closes the plan.
+A new plan card that asks a yes is refused ("A plan card's buttons" above).
 
 ### Where a consent card stands
 

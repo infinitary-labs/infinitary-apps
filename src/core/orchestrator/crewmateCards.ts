@@ -21,6 +21,7 @@ import { SHARE_COMMAND } from "@shared/listingShare";
 import { checksLeftOut, runWithCarried, type ValidationScenario } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
+import { declaresPlan } from "@shared/planParts";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import type { RiskAssessment } from "@shared/risk";
@@ -42,7 +43,7 @@ import { type ContractChangeName, contractChange } from "../connection/contractC
 import type { CaptainPlace } from "../devices/captainPlaces";
 import { shareStrip } from "../listings/shareStrip";
 import { crewmateCardPicturesDir } from "../paths";
-import { lintCrewmateCard } from "../pi/cardLint";
+import { lintCrewmateCard, refuseMissingFollows } from "../pi/cardLint";
 import {
   emittedAction,
   parseStableCardId,
@@ -95,7 +96,13 @@ import {
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
 import { mergeAnswerLine, SupersededMergeOffer } from "./mergeDirections";
-import { becomesPlan, PLAN_SHAPE, refusePlanAsks, refuseUndeclaredPlan } from "./planCards";
+import {
+  becomesPlan,
+  PLAN_SHAPE,
+  planDeclaredBy,
+  refusePlanAsks,
+  refuseUndeclaredPlan,
+} from "./planCards";
 import { keepPlanShown, planButtonsFor, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
@@ -124,6 +131,7 @@ import { deliverableOf, mergesInOwnBatch, taskContributesUpstream } from "./work
 const CARD_ASKS_AGAIN = contractChange("card-asks-again");
 /** Steps that say when they can be done (`step-moment.md`). */
 const STEP_MOMENT = contractChange("step-moment");
+const PLAN_CARD_BUTTONS = contractChange("plan-card-buttons");
 
 /**
  * The tool's answer when a completion card's revision went up while its
@@ -582,6 +590,25 @@ export class CrewmateCards {
     return true;
   }
 
+  /** Put up a card whose checks read its task as a planning task, and keep that kind only if it goes up. */
+  private asPlan(
+    record: TaskRecord,
+    add: () => string | Promise<string>,
+  ): string | Promise<string> {
+    const { placement } = this.options.tasks;
+    const refused = (error: unknown): never => {
+      placement.takeBackShape(record.id, PLAN_SHAPE, record.shape);
+      throw error;
+    };
+    placement.recordShape(record.id, PLAN_SHAPE, record.difficulty);
+    try {
+      const shown = add();
+      return typeof shown === "string" ? shown : shown.catch(refused);
+    } catch (error) {
+      return refused(error);
+    }
+  }
+
   /** Whether the computer a task runs on lists a contract change, such as `card-asks-again.md`. */
   private takesChange(taskId: string, change: ContractChangeName): boolean {
     const machine = this.host.machineOf(taskId);
@@ -862,14 +889,17 @@ export class CrewmateCards {
     const stepsAtMerge =
       mergeOf(input.actions) !== undefined || input.riskDeclaration !== undefined;
     // Its crewmate says it is a plan, and nothing settled its kind before: only
-    // then do the parts it declares make it a planning task.
+    // then do the parts it declares make it a planning task, and only once the
+    // card is up, so a refused one takes the kind back.
     if (
       input.planParts?.length &&
       !settles(input.actions) &&
       !this.host.isPersonalTask(task.id) &&
       becomesPlan(record)
     )
-      this.options.tasks.placement.recordShape(task.id, PLAN_SHAPE, record.difficulty);
+      return this.asPlan(record, () =>
+        this.addCrewmateCard(task, input, checkedHead, presentationChecked, drawnShare, branches),
+      );
     const unsaidSteps = checkPlanDeclaration(
       this.options,
       task.id,
@@ -1475,6 +1505,9 @@ export class CrewmateCards {
       refusePlanAsks(input);
       return { ...input, actions: plan };
     }
+    // Its tool left the lines to the app's own buttons, which a card that turns out no plan never gets.
+    if (declaresPlan(planDeclaredBy(input)) && this.takesChange(taskId, PLAN_CARD_BUTTONS))
+      refuseMissingFollows(actions);
     if (actions.some((action) => requestWriteEffectOf(action))) {
       // The host names the send, after where it goes (FI3-1571 piece 4), or
       // Submit feedback for a /feedback report; the crewmate's own Not now

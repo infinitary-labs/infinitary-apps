@@ -14,6 +14,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | a panel by <name> | <name>의 패널 | |
 | A phone (the item under Devices) | 휴대폰 항목 |  |
 | a stronger model | 더 강력한 모델 | |
+| Abandon (a plan card's button) | 버리기 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 정보 | Under This phone; holds the app's version and the privacy policy. |
 | account | 계정 | |
 | action (an integration action) | 동작 | Kept apart from 작업 (task) |

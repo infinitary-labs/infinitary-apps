@@ -17,7 +17,6 @@
  */
 
 import type { CardAction } from "@shared/cards";
-import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it } from "vitest";
 import {
   fakeCrewmate,
@@ -61,25 +60,31 @@ const STEPS = {
   "asked now": { requiredActions: [GOOGLE_REQUEST], stepsNow: [GOOGLE_REQUEST.id] },
 } as const;
 
-const APPROVE = { id: "approve", label: "Approve and build", default: true };
-const SAVE = { id: "defer", label: "Save and defer", until: { kind: "word", backlog: true } };
-const LATER = { id: "later", label: "Save and defer" };
-const ABANDON = { id: "abandon", label: "Abandon", declines: true };
+const SAYS = { follows: "Its author takes it from here." };
+const APPROVE = { id: "approve", label: "Approve and build", default: true, ...SAYS };
+const SAVE = {
+  id: "defer",
+  label: "Save and defer",
+  until: { kind: "word", backlog: true },
+  ...SAYS,
+};
+const LATER = { id: "later", label: "Save and defer", ...SAYS };
+const ABANDON = { id: "abandon", label: "Abandon", declines: true, ...SAYS };
 /** What crewmates wrote on real plan cards, each differing in the one thing it is named for. */
 const WRITTEN = {
   "no buttons": [],
   "the full row": [SAVE, ABANDON, APPROVE],
   "a save that closes": [LATER, ABANDON, APPROVE],
   "the save last": [ABANDON, LATER, APPROVE],
-  "an extra no": [LATER, ABANDON, { id: "no", label: "Decline" }, APPROVE],
+  "an extra no": [LATER, ABANDON, { id: "no", label: "Decline", ...SAYS }, APPROVE],
   "an operation's words": [LATER, ABANDON, { ...APPROVE, label: "Start the next step" }],
   "a Critique again of its own": [
     ABANDON,
-    { id: "critique", label: "Critique again" },
+    { id: "critique", label: "Critique again", ...SAYS },
     { ...APPROVE, id: "build-it" },
   ],
   "a no in other words": [
-    { id: "leave", label: "Leave it as is" },
+    { id: "leave", label: "Leave it as is", ...SAYS },
     { ...APPROVE, id: "start-build" },
   ],
   "no Abandon": [LATER, { ...APPROVE, id: "go" }],
@@ -87,10 +92,18 @@ const WRITTEN = {
   "until a word": [{ ...LATER, until: { kind: "word" } }, ABANDON, APPROVE],
   "the save as its default": [
     { ...SAVE, default: true },
-    { id: "approve", label: "Approve and build" },
+    { id: "approve", label: "Approve and build", ...SAYS },
   ],
   "a lone approval": [APPROVE],
 } as const;
+/**
+ * The only buttons refused on a card that is no plan: a decision keeps its
+ * author's own, so it still owes two or three of them.
+ */
+const REFUSED: Partial<Record<string, string>> = {
+  "an extra no": "a decision gives 2 or 3 actions, and this one gives 4",
+  "a lone approval": "a decision gives 2 or 3 actions, and this one gives 1",
+} satisfies Partial<Record<keyof typeof WRITTEN, string>>;
 
 /** The four buttons, worked out from what the card declares and what its critique does. */
 function row(parts: keyof typeof PARTS, run?: Pick<PlanCritiqueRun, "state">) {
@@ -208,9 +221,12 @@ describe("a plan card's buttons, for every card a crewmate can declare", () => {
                   steps === "none" &&
                   !asking &&
                   !designOnly;
-                if (undeclared) expect(refused, at).toContain("Declare parts");
-                // A card that is no plan keeps its author's buttons, or its own refusal for their shape.
-                if (refused) continue;
+                const why = undeclared ? "Declare parts" : REFUSED[wrote];
+                if (why) {
+                  expect(refused, at).toContain(why);
+                  continue;
+                }
+                expect(refused, at).toBeUndefined();
                 const shown = card?.actions ?? [];
                 expect(
                   shown.filter((each) => each.critique || each.builds || each.menuOff || each.off),
@@ -269,7 +285,7 @@ describe("a plan card's buttons, for every card a crewmate can declare", () => {
   });
 
   it("are drawn on no closed plan", () => {
-    const declared = { parts: [GUARD], steps: 0, designOnly: false };
+    const declared = { parts: [GUARD], steps: [], designOnly: false };
     const task = (status: string) =>
       ({ kind: "work", status, shape: { kind: "plan", deliverable: "answer" } }) as never;
     expect(isPlanCard(task("active"), declared)).toBe(true);
@@ -314,29 +330,41 @@ describe("a card that says too little, or too much, of what it is", () => {
       });
       await tick();
       expect(h.tasks.get(taskId)?.shape?.kind ?? "unclear").toBe("unclear");
-      await h.specs[0]?.onCard?.({
-        id: "gemini",
-        title: "The Gemini sign-in",
-        body: "<p>It needs a guard.</p>",
-        actions: [ABANDON, APPROVE],
-        ...fields,
-      } as never);
+      let refused: string | undefined;
+      try {
+        await h.specs[0]?.onCard?.({
+          id: "gemini",
+          title: "The Gemini sign-in",
+          body: "<p>It needs a guard.</p>",
+          actions: [ABANDON, APPROVE],
+          ...fields,
+        } as never);
+      } catch (caught) {
+        refused = String(caught);
+      }
       const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === taskId);
-      return { kind: h.tasks.get(taskId)?.shape?.kind ?? "unclear", buttons: told(card?.actions) };
+      return {
+        ...(refused ? { refused } : {}),
+        kind: h.tasks.get(taskId)?.shape?.kind ?? "unclear",
+        buttons: told(card?.actions),
+      };
     };
     expect(await kindAfter({ planParts: [GUARD] })).toEqual({
       kind: "plan",
       buttons: row("change"),
     });
     expect((await kindAfter({ asking: true })).kind).toBe("unclear");
+    // A card refused for anything else says nothing of what its task is.
+    const opens = { ...APPROVE, effect: { kind: "open", target: "settings" } };
+    const gone = { ...GUARD, into: "no-such-branch" };
+    for (const refused of [
+      { planParts: [GUARD], actions: [ABANDON, opens] },
+      { planParts: [gone] },
+    ])
+      expect(await kindAfter(refused)).toEqual({
+        refused: expect.stringContaining("Card refused"),
+        kind: "unclear",
+        buttons: [],
+      });
   });
-});
-
-it("uses the catalog's own words", () => {
-  expect(row("change").map((button) => button.label)).toEqual([
-    m.cardPlanSaveAndDefer(),
-    m.cardPlanAbandon(),
-    m.cardPlanCritique(),
-    m.cardPlanApproveAndBuild(),
-  ]);
 });

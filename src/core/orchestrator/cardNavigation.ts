@@ -88,7 +88,7 @@ export function revisionPlaces(
       });
     }
   }
-  if (choicesChanged(previous.actions, next.actions)) places.push({ kind: "buttons" });
+  if (choicesChanged(previous, next)) places.push({ kind: "buttons" });
   return { places, removed };
 }
 

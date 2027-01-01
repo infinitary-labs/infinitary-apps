@@ -395,7 +395,7 @@ Trong ứng dụng iPhone, iPad và Android, chạm vào mũi tên, hoặc nhấ
 
 ## Phản biện một kế hoạch {#critique-a-plan}
 
-Mọi thẻ kế hoạch đều có cùng bốn nút theo cùng thứ tự: **Lưu và để sau**, **Hủy bỏ**, **Phản biện**, rồi đến nút chính **Duyệt và xây dựng**, hoặc **Bắt đầu bước tiếp theo** khi không việc nào trong kế hoạch thay đổi dự án.
+Mọi thẻ kế hoạch đều có cùng bốn nút theo cùng thứ tự: **Lưu và để sau**, **Từ bỏ**, **Phản biện**, rồi đến nút chính **Duyệt và xây dựng**, hoặc **Bắt đầu bước tiếp theo** khi không việc nào trong kế hoạch thay đổi dự án.
 Nhấn nút để một người đánh giá độc lập đọc kế hoạch trước khi bạn duyệt: nó đọc thẻ, lời của bạn và báo cáo của người lập kế hoạch, không bao giờ đọc cuộc trò chuyện của người lập kế hoạch, và xem hướng đi cùng hình dạng của kế hoạch có đúng không.
 Không gì được duyệt hay đóng.
 Thẻ rời khỏi chồng thẻ của bạn ngay và thẻ tiếp theo hiện lên; luồng của thẻ và bảng tin cho biết phản biện đã bắt đầu, và dòng của người lập kế hoạch cho biết mô hình nào đang đọc kế hoạch.

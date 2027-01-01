@@ -75,7 +75,7 @@ export function cardChanges(
     added.length === 0 &&
     removed === 0 &&
     seen.title === shown.title &&
-    !choicesChanged(seen.actions, shown.actions)
+    !choicesChanged(seen, shown)
   ) {
     return undefined;
   }

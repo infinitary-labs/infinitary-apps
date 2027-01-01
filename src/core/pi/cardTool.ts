@@ -4,6 +4,7 @@ import type { CardMutation } from "@shared/cards";
 import { servedNumber } from "@shared/i18n/format";
 import type { SqlViewName } from "@shared/personal/contracts";
 import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
+import { declaresPlan } from "@shared/planParts";
 import {
   copiedRequiredActionsSchema,
   declaredRequiredActionsSchema,
@@ -72,6 +73,7 @@ import {
   type FirstmateCardFolders,
   verifyCardImages,
 } from "./cardImages";
+import { refuseMissingFollows } from "./cardLint";
 import {
   BROWSER_BUTTON_DESCRIPTION,
   BROWSER_HANDOFF_DESCRIPTION,
@@ -792,26 +794,6 @@ function refuseActionFields(
 }
 
 /**
- * Refuses a card with a button that does not say what follows its press. The
- * app words the line of an action whose effect or put-off it carries out
- * (`appFollowsOf`), and every button of a card with parts (`planCards.ts`), so
- * only an action that returns to its author owes one. It asks here, not at the
- * home, so a computer running work on an older version still gets its cards up.
- */
-function refuseMissingFollows(actions: NonNullable<EmitCardParams["actions"]>): void {
-  const silent = actions.filter(
-    (action) => !action.effect && !action.until && !action.follows?.trim(),
-  );
-  if (silent.length === 0) return;
-  const named = silent
-    .map((action) => `"${action.label?.trim() || action.id}" (${action.id})`)
-    .join(", ");
-  // i18n-exempt: a refusal served only to the model that emits the card
-  const why = `${silent.length === 1 ? "button" : "buttons"} ${named} ${silent.length === 1 ? "has" : "have"} no follows. Give each one its own line of at most 20 words: what the press starts, what stays as it is, what waits and what brings it back.`;
-  throw new CardRefusedError(`Card refused: ${why}`, "shape", why);
-}
-
-/**
  * One emit_card call, whichever role and runtime made it: the size bound,
  * the stable id, the pictures, then the host, which reads the card as
  * declared. Thrown errors are the loud refusals the tool reports.
@@ -937,7 +919,12 @@ async function emitCard(
   if (options.firstmate && params.body_file !== undefined) {
     throw new Error("Card refused: the first mate's cards use inline body, not body_file.");
   }
-  if (options.firstmate || !params.parts?.length) refuseMissingFollows(params.actions ?? []);
+  // The app words a plan card's buttons; the home asks again where a card only reads like one.
+  const now = stepsNowOf(params.required_actions);
+  const steps = (params.required_actions ?? []).filter((step) => !now.includes(step.id));
+  const designOnly = params.design_only === true;
+  if (options.firstmate || !declaresPlan({ parts: params.parts ?? [], steps, designOnly }))
+    refuseMissingFollows(params.actions ?? []);
   const sourceBody =
     params.body_file !== undefined
       ? await readCardBodyFile(params.body_file, options.cardBodiesDir)

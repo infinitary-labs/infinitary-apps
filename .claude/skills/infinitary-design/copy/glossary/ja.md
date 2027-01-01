@@ -15,6 +15,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | a panel by <name> | <name> 作のパネル | 作 marks who made it. |
 | A phone (the item under Devices) | 「スマートフォン」 |  |
 | a stronger model | より強力なモデル | Replaces escalation. |
+| Abandon (a plan card's button) | 破棄 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 情報 | Under This phone; holds the app's version and the privacy policy. |
 | account | アカウント | Standard. |
 | address (of a computer) | アドレス | A computer's SSH address, and a browser page's address. |

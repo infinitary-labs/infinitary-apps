@@ -136,9 +136,12 @@ An `emit_card` action is `{ id, label, follows }` plus optional flags (`cardActi
   Its author owes it for every action that returns to them,
   one with neither an `effect` nor an `until`,
   and `emit_card` refuses a card that leaves one out,
-  naming each such button (`refuseMissingFollows` in `src/core/pi/cardTool.ts`).
+  naming each such button (`refuseMissingFollows` in `src/core/pi/cardLint.ts`).
+  A plan card owes none, since the app words all its buttons;
+  the tool reads that from what the card declares,
+  and the home asks for the lines again where the card turns out to be no plan.
   No code counts or judges the words.
-  Only the tool refuses: the home shows a card from a computer that runs work on an older version, with its buttons and no line.
+  The home asks that of no card from a computer on an older version, which it shows with its buttons and no line.
   The app words the line of every press it carries out itself - Decline,
   Critique,
   Advise,
@@ -2271,7 +2274,7 @@ The 4,096 UTF-8 bytes named in the authoring instructions are an authoring budge
 Controls update the preview and the card's unsent draft only: no author turn and no submission; the draft is kept on the first mate's computer and shown in every window like any pick ("Unsent picks follow you"), until a press or reply submits it.
 The footer choices and author-directed replies submit the current settings.
 A preview ships nothing: its author's scratch stays private in its working copy, and the author revises the same card as feedback arrives.
-Once it lists its parts it is a plan card, and the app draws its buttons ("The handoff" below).
+Once it lists its parts and drops `design_only` it is a plan card, and the app draws its buttons ("The handoff" below); a design-only preview keeps its author's own.
 
 The click-to-send capture of contract 4.20 and before - a body button calling `inf.action("use-settings", value)` - is retired from the contract.
 The path stays for cards already stored: the optional fourth `inf:cards:act` argument still carries a frame value (protocol 1.23.0), the core still bounds it and refuses frame-triggered effects, and the wake still quotes it as `Card action value (JSON)`.

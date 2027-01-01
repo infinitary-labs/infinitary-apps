@@ -15,6 +15,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | a panel by <name> | 由 <name> 制作的面板 | Used instead of plugin or extension. |
 | A phone (the item under Devices) | “一部手机” |  |
 | a stronger model | 更强的模型 | Used instead of escalation. |
+| Abandon (a plan card's button) | 放弃 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 关于 | Under This phone; holds the app's version and the privacy policy. |
 | account | 账户 | |
 | address (a server's) | 地址 | |

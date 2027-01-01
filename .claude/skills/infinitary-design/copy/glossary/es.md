@@ -16,6 +16,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | a panel by <name> | un panel de <nombre> | |
 | A phone (the item under Devices) | Un teléfono |  |
 | a stronger model | un modelo más potente | "Pasó a un modelo más potente". |
+| Abandon (a plan card's button) | Abandonar | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | Acerca de | Under This phone; holds the app's version and the privacy policy. |
 | account | cuenta | |
 | add | agregar | Chosen over "añadir" for consistency with "computadora". |

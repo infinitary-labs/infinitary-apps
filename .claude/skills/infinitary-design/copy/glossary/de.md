@@ -15,6 +15,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | a panel by <name> | ein Panel von <Name> | |
 | A phone (the item under Devices) | „Ein Telefon“ | Quoted mid-sentence. |
 | a stronger model | ein stärkeres Modell | |
+| Abandon (a plan card's button) | Verwerfen | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | Über | Under This phone; holds the app's version and the privacy policy. |
 | account | Konto | |
 | action (an integration action) | Aktion | |

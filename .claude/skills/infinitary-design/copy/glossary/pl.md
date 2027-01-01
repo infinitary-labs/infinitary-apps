@@ -19,6 +19,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | a panel by <name> | panel od <nazwa> | |
 | A phone (the item under Devices) | „Telefon” | Quoted mid-sentence. |
 | a stronger model | mocniejszy model | |
+| Abandon (a plan card's button) | Porzuć | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | O aplikacji | Under This phone; holds the app's version and the privacy policy. |
 | account | konto | |
 | action (an integration action) | działanie | |

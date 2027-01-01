@@ -19,6 +19,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | a panel by <name> | панель от <имя> | |
 | A phone (the item under Devices) | «Телефон» | Quoted mid-sentence. |
 | a stronger model | более сильная модель | |
+| Abandon (a plan card's button) | Отказаться | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | О программе | Under This phone; holds the app's version and the privacy policy. |
 | account | аккаунт | The everyday word, as Google and most services say it. |
 | action (an integration action) | действие | |

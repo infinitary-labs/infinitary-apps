@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { CardDrafts } from "../../src/core/orchestrator/cardDrafts";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -6,7 +7,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { seedRepo } from "./githubStub";
 import { type LaunchedApp, launchApp } from "./launch";
 import { atRest, resizeWindow } from "./layout";
-import { heroShot, regionShot } from "./pictures";
+import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import {
@@ -32,7 +33,8 @@ import { pressKey } from "./windowKeys";
  * Every plan card shows the app's four buttons whatever its planner wrote,
  * the settings arrow stands off with its reason where the approval starts no
  * crewmate, and a plan card already up when the app starts is drawn so too,
- * keeping its picks and its critiqued version.
+ * keeping its picks, the settings picked on its approval and its critiqued
+ * version.
  *
  * Real: the app, emit_card, the card, its footer, the press, the saved record
  * and the restart. Stand-in: the model (the mock provider), so the planner's
@@ -100,7 +102,7 @@ async function expectRow(page: Page, approval: string): Promise<void> {
   for (const { label } of PLANNER_BUTTONS) await expect(button(page, label)).toHaveCount(0);
 }
 
-test("a plan that still asks a question shows the app's four buttons, and one already up is drawn so at the next start, keeping its picks", async () => {
+test("a plan that still asks a question shows the app's four buttons, and one already up is drawn so at the next start, keeping its picks and the settings picked on its approval", async () => {
   test.setTimeout(240_000);
   const { launched, userDataDir } = await planUp(PARTS_PLAN, PARTS_CARD);
   const { app, page } = launched;
@@ -130,16 +132,29 @@ test("a plan that still asks a question shows the app's four buttons, and one al
   apps.splice(apps.indexOf(launched), 1);
   await launched.close();
 
-  // The card as an earlier version left it, with its planner's buttons.
+  // The card as an earlier version left it, with its planner's buttons and settings picked on its own approval.
   const db = openDatabase(userDataDir);
   const store = new CardStore(db);
-  store.upsert({ ...before, actions: PLANNER_BUTTONS });
+  store.upsert({
+    ...before,
+    actions: PLANNER_BUTTONS.map((each) => (each.default ? { ...each, builds: true } : each)),
+  });
+  const drafts = new CardDrafts(db, () => {});
+  const picked = drafts.change(before.id, {
+    since: drafts.of(before.id).revision,
+    ...(before.lifecycleId ? { lifecycle: before.lifecycleId } : {}),
+    buildSettings: { actionId: "build-it", settings: { priority: "urgent" } },
+  });
+  expect(picked).not.toHaveProperty("refused");
   db.close();
 
   const next = await launch(userDataDir);
   await expect(shownCard(next.page, PARTS_CARD)).toBeVisible({ timeout: 60_000 });
   await expectRow(next.page, m.cardPlanApproveAndBuild());
   await expect(shownCardFrame(next.page).getByLabel(PARTS_LATER_LABEL)).toBeChecked();
+  await expect(shownEntry(next.page).locator("[data-build-picks] > span")).toHaveText([
+    m.uiTaskPriorityUrgent(),
+  ]);
   const after = await openCard(next.page, PARTS_CARD);
   expect({ id: after?.id, priority: after?.priority, createdAt: after?.createdAt }).toEqual({
     id: before.id,
@@ -153,7 +168,7 @@ test("a plan that still asks a question shows the app's four buttons, and one al
     .poll(
       async () =>
         (await next.page.evaluate(() => window.infinitary.tasks.board())).tasks.some(
-          (task) => task.title === PARTS_BUILD,
+          (task) => task.title === PARTS_BUILD && task.priority === 0,
         ),
       { timeout: 60_000 },
     )
@@ -171,7 +186,8 @@ test("a plan of the person's own steps alone shows the same four, its settings a
   const label = page.locator("[data-icon-label]");
   await expect(label).toContainText(m.buildMenuOffNoCrewmate());
   await atRest(label);
-  if (SHOTS) await regionShot(shownEntry(page), `${SHOTS}/plan-row-steps.png`);
+  // The arrow's words hang below the card, so the picture is of the window.
+  if (SHOTS) await windowShot(page, `${SHOTS}/plan-row-steps.png`);
   await arrow.click({ force: true });
   await pressKey(arrow, "ArrowDown");
   await expect(page.getByRole("menu")).toHaveCount(0);

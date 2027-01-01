@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "tasks",
       "title": "Tasks leave the wrong working copy alone",
-      "body": "A task could start in a different project's copy if it was in the right folder and had the same branch name. The app now checks that the copy belongs to the task. If it cannot tell, it stops the start and leaves the files in place. The folder for task copies has not changed. If the app data moves with a task's copy, the task can retry an unfinished start without losing its edits. A task that already started still looks for its copy in the old location.",
+      "body": "A task no longer starts in another project’s copy just because it has the same branch name. If app data moves with a known copy, a retry can reconnect its Git links and keep its edits. The default working-copy folder does not change.",
       "noPicture": "The existing task record shows the start refusal; there is no new screen or control.",
       "noDocsSite": "No setting or ordinary task-start step changes.",
       "provenance": { "origin": "change" }

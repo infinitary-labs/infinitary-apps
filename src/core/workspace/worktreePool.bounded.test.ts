@@ -1,13 +1,11 @@
 import {
   existsSync,
-  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
   rmSync,
-  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -36,8 +34,8 @@ import { repoKey, WorktreePool, type WorktreePoolOptions } from "./worktreePool"
  *
  * A bounded check on the real pool: rules 1, 2 and 4 in every order two or
  * three of its operations' steps can take, rule 3 with each step standing
- * still in turn. Git, the look for mounts, the link walk and the deletion are
- * stand-ins that do their work on small real folders, at once when the test
+ * still in turn. Git, the look for mounts, the new registration, the link walk and the deletion
+ * are stand-ins that do their work on small real folders, at once when the test
  * lets a step go; `worktreePool.test.ts` runs the pool on real git, and
  * `mountedFolders.integration.test.ts` returns a copy something is mounted in.
  */
@@ -46,23 +44,23 @@ const boundary = vi.hoisted(() => ({
   git: undefined as unknown as (dir: string, args: string[]) => Promise<string>,
   linkOutOf: undefined as unknown as (dir: string) => Promise<string | null>,
   refuseMounts: undefined as unknown as (dir: string) => Promise<void>,
+  renewRegistration: undefined as unknown as (dir: string) => Promise<void>,
 }));
 vi.mock("./git", () => ({ git: (dir: string, args: string[]) => boundary.git(dir, args) }));
 vi.mock("./linkOut", () => ({ linkOutOf: (dir: string) => boundary.linkOutOf(dir) }));
 vi.mock("../folderMounts", () => ({ refuseMounts: (dir: string) => boundary.refuseMounts(dir) }));
+// Every copy here has a registration of its own already; `worktreeRegistration.test.ts` holds that rule on real git.
+vi.mock("./worktreeRegistration", () => ({
+  renewalFolder: (dir: string, slot: string) => `${dir}-${slot}`,
+  isRenewed: async () => true,
+  renewRegistration: (dir: string) => boundary.renewRegistration(dir),
+  hasNewCopySettings: async () => true,
+}));
 // Made at once, so that between two steps nothing waits on the disk and one
 // turn of the event loop shows every step the pool has reached.
 vi.mock("node:fs/promises", async (load) => ({
   ...(await load<typeof import("node:fs/promises")>()),
   mkdir: async (path: string, options: { recursive: boolean }) => mkdirSync(path, options),
-  readFile: async (path: string, encoding: BufferEncoding) => readFileSync(path, encoding),
-  realpath: async (path: string) => realpathSync(path),
-  rm: async (path: string, options: Parameters<typeof rmSync>[1]) => rmSync(path, options),
-  stat: async (path: string) => statSync(path),
-}));
-vi.mock("../plainFs", async (load) => ({
-  ...(await load<typeof import("../plainFs")>()),
-  lstat: async (path: string) => lstatSync(path),
 }));
 
 afterEach(() => {
@@ -111,6 +109,7 @@ class World {
     boundary.git = (dir, args) => this.git(dir, args);
     boundary.linkOutOf = (dir) => this.linkOutOf(dir);
     boundary.refuseMounts = (dir) => this.step("look for mounts", dir);
+    boundary.renewRegistration = (dir) => this.step("renew registration", dir);
     this.pool = new WorktreePool(join(this.root, "pool"), (dir) => this.discard(dir), limits);
   }
 
@@ -207,18 +206,15 @@ class World {
     }
     if (command === "reset") writeFileSync(join(dir, "README.md"), TRACKED);
     if (command === "clean") rmSync(join(dir, "stray.txt"), { force: true });
-    if (command === "checkout")
-      writeFileSync(join(this.gitEntry(dir), "state.json"), JSON.stringify({ common, id }));
+    if (command === "checkout") writeFileSync(join(dir, ".git"), JSON.stringify({ common, id }));
     if (moves) {
       const [, , from, to] = args as [string, string, string, string];
       if (existsSync(to)) throw new Error(`${to} is already there`);
       const moved = this.read(from).id;
-      const entry = this.gitEntry(from);
       const handed = to.startsWith(join(this.root, "tasks"));
       if (handed && !this.clean(from) && !this.lateWrites.has(`${moved} in pool`))
         this.broken ??= `${moved} reached a task's folder with something left in it`;
       renameSync(from, to);
-      writeFileSync(join(entry, "gitdir"), `${join(to, ".git")}\n`);
       this.at.set(moved, to);
     }
     return "";
@@ -310,12 +306,7 @@ class World {
     mkdirSync(join(dir, "node_modules"), { recursive: true });
     writeFileSync(join(dir, "README.md"), TRACKED);
     const common = join(this.root, project, ".git");
-    const entry = join(common, "worktrees", id);
-    mkdirSync(entry, { recursive: true });
-    writeFileSync(join(dir, ".git"), `gitdir: ${entry}\n`);
-    writeFileSync(join(entry, "gitdir"), `${join(dir, ".git")}\n`);
-    writeFileSync(join(entry, "commondir"), "../..\n");
-    writeFileSync(join(entry, "state.json"), JSON.stringify({ common, id, branch }));
+    writeFileSync(join(dir, ".git"), JSON.stringify({ common, id, branch }));
     for (const leftover of leftovers) this.leave(dir, leftover);
     this.at.set(id, dir);
     return id;
@@ -340,11 +331,7 @@ class World {
   private read(dir: string): { common: string; id: string; branch?: string } {
     const own = join(this.root, basename(dir), ".git");
     if (own === join(dir, ".git")) return { common: own, id: "" };
-    return JSON.parse(readFileSync(join(this.gitEntry(dir), "state.json"), "utf8"));
-  }
-
-  private gitEntry(dir: string): string {
-    return readFileSync(join(dir, ".git"), "utf8").trim().slice("gitdir: ".length);
+    return JSON.parse(readFileSync(join(dir, ".git"), "utf8"));
   }
 
   private where(copy: string): string {
@@ -599,8 +586,10 @@ it("answers a project's own starts and closes while a returned copy is made read
   expect([...stood]).toEqual([
     "look for mounts",
     "rev-parse",
-    "reset",
+    "renew registration",
     "clean",
+    "reset",
+    "update-ref",
     "reflog",
     "status",
     "link walk",

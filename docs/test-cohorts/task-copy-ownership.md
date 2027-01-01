@@ -1,5 +1,5 @@
-# Task copy ownership tests
+# Task copy startup tests
 
 | File | Depends on | Budget |
 | --- | --- | --- |
-| `src/core/workspace/chosenCopies.start.integration.test.ts` | real Git links and entries through task startup, discard after a data move, the warm pool (including a refused move), a work computer and first-mate handover, in disposable folders | 5 s default |
+| `src/core/workspace/chosenCopies.start.integration.test.ts` | real Git through task startup and relocation in disposable folders, at the run's own priority | 5 s default |

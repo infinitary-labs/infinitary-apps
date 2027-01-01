@@ -3,11 +3,11 @@ import { rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { olderPieces } from "../files/heldTogether";
 import { kindAt, walk } from "../files/noFollow";
-import { COPY_MARK_FILES } from "../workspace/copyPlaces";
 import { git } from "../workspace/git";
 import { gitPath } from "../workspace/linkFiles";
 import { localFetch } from "../workspace/localFetch";
 import { OPERATION_UNDER_WAY } from "../workspace/operationUnderWay";
+import { markCheckout } from "../workspace/ownCopy";
 import { withScratchIndex } from "../workspace/scratchIndex";
 import { packWork, unpackWork } from "../workspace/workMove";
 import { worktreeAdmin } from "../workspace/worktreeLink";
@@ -175,9 +175,7 @@ async function relink(
   journal.made(own);
   cpSync(admin, own, {
     recursive: true,
-    filter: (from) =>
-      from === admin ||
-      !["gitdir", "commondir", "locked", ...COPY_MARK_FILES].includes(basename(from)),
+    filter: (from) => !["gitdir", "commondir", "locked"].includes(basename(from)) || from === admin,
   });
   journal.write(join(own, "gitdir"), `${gitPath(join(copy, ".git"))}\n`);
   journal.write(join(own, "commondir"), "../..\n");
@@ -217,6 +215,7 @@ async function unpackAnew(
   journal.folder(dirname(admin));
   journal.made(admin);
   await git(project, ["worktree", "add", copy, before.branch]);
+  await markCheckout(copy, task);
   await unpackWork(copy, pack, {});
   const after = await readCopy(copy);
   if (!same(before, after)) throw new Error("it did not read the same after it was unpacked");

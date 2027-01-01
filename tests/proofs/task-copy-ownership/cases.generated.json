@@ -1,23 +1,7 @@
 {
-  "vacant": "vacant",
-  "plain": "plain",
   "foreign": "refuse",
-  "brokenLink": "refuse",
+  "legacy": "start",
   "wrongMark": "refuse",
-  "legacy": "linkedUnmarked",
-  "marked": "linkedAdmitted",
-  "poolArrival": "linkedUnmarked",
-  "handover": "linkedUnmarked",
-  "savedOutside": "linkedUnmarked",
-  "unconfirmedOutside": "refuse",
-  "relocatedMark": "refuse",
   "movedData": "repaired",
-  "oldDataStillThere": "leftAlone",
-  "wrongEntry": "leftAlone",
-  "wrongBacklink": "leftAlone",
-  "wrongRelocatedBranch": "leftAlone",
-  "pruneWaitingCopy": "retained",
-  "pruneMissingOwnCopy": "pruned",
-  "pruneUnrelatedEntry": "pruned",
-  "pruneUserLockedCopy": "retained"
+  "oldDataStillThere": "leftAlone"
 }

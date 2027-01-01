@@ -7,9 +7,9 @@
     "many": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios.",
     "other": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios."
   },
-  "projectsCopyUnconfirmed": "Infinitary no pudo confirmar que {copy} fuera la copia de trabajo de esta tarea y dejó la carpeta como estaba. Muévela a otro lugar y vuelve a iniciar la tarea.",
   "projectsFirstCommitNotSigned": "Se añadió {name}, pero tu git firma las confirmaciones y no pudo firmar la primera confirmación del proyecto, así que la app la escribió sin firmar con el nombre Infinitary. Desbloquea o corrige tu clave de firma antes de la próxima confirmación.",
   "projectsFirstCommitSigningUnanswered": "Se añadió {name}, pero tu git firma las confirmaciones y tu programa de firma no respondió en {seconds} segundos, así que la app escribió la primera confirmación del proyecto sin firmar con el nombre Infinitary. Desbloquéalo antes de la próxima confirmación.",
+  "projectsCopyUnconfirmed": "Infinitary no pudo confirmar que {copy} fuera la copia de trabajo de esta tarea y dejó la carpeta como estaba. Muévela a otro lugar y vuelve a iniciar la tarea.",
   "projectsFolderCopyStranded": "La copia de trabajo en {copy} pertenece a una carpeta de proyecto que ya no está en {folder}, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.",
   "projectsFolderFollowed": {
     "plural": "count",

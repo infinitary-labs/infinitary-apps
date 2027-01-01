@@ -12,9 +12,9 @@ import { operationRefs } from "../forge/gitEndpoint/appOperation";
 import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv, hostPath } from "../hostEnv";
 import { processRoots } from "../placed/processRoots";
 import { atWorkPriority } from "../workPriority";
+import { dropHolds, holdingAwayCopies } from "./awayCopies";
 import { asCloneCommand, stageAll, withInnerStatus } from "./cloneCommands";
 import { cloneAround, cloneEnvironment, ownGitDir, refuseLinksWithin } from "./cloneSettings";
-import { pruneAroundRelocatedCopies, type RelocatedCopy } from "./copyPlaces";
 import { fetchFailureKind } from "./fetchFailure";
 import { cleanUp, GitCleanups } from "./gitCleanup";
 import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
@@ -74,6 +74,13 @@ export async function git(
     signal?: AbortSignal;
     /** Hears git's process number as it starts (`gitProcess.ts`). */
     onStart?: (pid: number) => void;
+    /**
+     * False runs git at a program's usual priority on a Mac, for a call under a time limit that
+     * the person's own work waits on: below the UI, a busy Mac can hold git back past any limit
+     * (`utilityQos.ts`). Never with `onStart`, whose git starts on the app's main thread and
+     * would take the drawing's priority there.
+     */
+    belowUi?: false;
     /** Leaves the project's own `commit.gpgsign` standing, for the one read of it (`signedMerge.ts`). */
     ownSigning?: boolean;
     /**
@@ -81,11 +88,6 @@ export async function git(
      * (`cloneSettings.ts`). Only for one no container has had yet.
      */
     cloneOwnSettings?: true;
-    /** A caller with the home data path can reconnect moved copies before a repository-wide prune. */
-    beforeWorktreePrune?: (
-      common: string,
-      waiting: readonly RelocatedCopy[],
-    ) => Promise<string | undefined>;
   } = {},
 ): Promise<string> {
   if (!options.cloneOwnSettings && cloneAround(repoDir)) {
@@ -118,20 +120,12 @@ export async function git(
       repoDir,
       args[0] === "worktree" ? `worktree-${args[1]}` : "branch-delete",
       async (common) => {
-        if (
-          args[0] === "worktree" &&
-          args[1] === "prune" &&
-          !args.includes("--dry-run") &&
-          !args.includes("-n")
-        ) {
-          const prepare = options.beforeWorktreePrune;
-          return pruneAroundRelocatedCopies(
-            common,
-            () => runGit(repoDir, args, options),
-            prepare ? (waiting) => prepare(common, waiting) : undefined,
-          );
-        }
-        return runGit(repoDir, args, options);
+        const run = () => runGit(repoDir, args, options);
+        if (args[0] !== "worktree") return run();
+        if (args[1] === "prune") return holdingAwayCopies(common, run);
+        // Git moves and removes no locked copy, and the pool deletes one it cannot move.
+        if (args[1] === "move" || args[1] === "remove") await dropHolds(common);
+        return run();
       },
       options,
     );
@@ -206,10 +200,10 @@ const READS = new Set([
 const cleanups = new GitCleanups({
   clean: (gitFolder) =>
     cleanUp(gitFolder, {
-      run: (args) => runGit(gitFolder, args, { ownGroup: true }),
+      run: (args, options) => runGit(gitFolder, args, { ...options, ownGroup: true }),
       queued: (prune) =>
         withWorktreeFiles(gitFolder, "cleanup-worktree-prune", (common) =>
-          pruneAroundRelocatedCopies(common, prune),
+          holdingAwayCopies(common, prune),
         ),
     }),
   onFailure: (gitFolder, caught, waitMs) =>
@@ -650,6 +644,7 @@ async function startGit(
     noCleanup?: boolean;
     ownGroup?: boolean;
     onStart?: (pid: number) => void;
+    belowUi?: false;
     ownSigning?: boolean;
     cloneOwnSettings?: true;
   },
@@ -661,7 +656,7 @@ async function startGit(
   if (clone && !READS.has(commandOf(args) ?? "")) await refuseLinksWithin(clone);
   const cloneEnv = clone ? await cloneGitEnvironment(repoDir) : undefined;
   // Checkouts and removals can touch tens of thousands of files: below the UI wherever one is drawn.
-  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args]);
+  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args], options.belowUi);
   // A push carries a key for itself alone; any other command fetches with the key every child carries.
   const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
   // Worktree/commit plumbing must not stall on user hooks or signing (a local

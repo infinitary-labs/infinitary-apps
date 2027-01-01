@@ -8,9 +8,9 @@
     "many": "{count} zadań w projekcie {project} jest teraz budowanych lokalnie, bez pull requesta.",
     "other": "{count} zadania w projekcie {project} jest teraz budowane lokalnie, bez pull requesta."
   },
-  "projectsCopyUnconfirmed": "Infinitary nie mógł potwierdzić, że {copy} to kopia robocza tego zadania, więc pozostawił folder bez zmian. Przenieś go w inne miejsce i spróbuj ponownie uruchomić zadanie.",
   "projectsFirstCommitNotSigned": "Dodano {name}, ale twój git podpisuje commity i nie mógł podpisać pierwszego commita projektu, więc aplikacja zapisała go bez podpisu pod nazwą Infinitary. Przed następnym commitem odblokuj lub napraw swój klucz do podpisywania.",
   "projectsFirstCommitSigningUnanswered": "Dodano {name}, ale twój git podpisuje commity, a twój program do podpisywania nie odpowiedział w ciągu {seconds} sekund, więc aplikacja zapisała pierwszy commit projektu bez podpisu pod nazwą Infinitary. Przed następnym commitem odblokuj go.",
+  "projectsCopyUnconfirmed": "Infinitary nie mógł potwierdzić, że {copy} to kopia robocza tego zadania, więc pozostawił folder bez zmian. Przenieś go w inne miejsce i spróbuj ponownie uruchomić zadanie.",
   "projectsFolderCopyStranded": "Kopia robocza {copy} należy do folderu projektu, którego nie ma już pod ścieżką {folder}, więc pozostała bez zmian. Jeśli folder został przeniesiony, podaj jego nowe położenie w Ustawienia → Projekty.",
   "projectsFolderFollowed": {
     "plural": "count",

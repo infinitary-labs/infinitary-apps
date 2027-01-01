@@ -38,7 +38,7 @@ Infinitary 也可以替你完成這些設定。
 
 ## 1. 安裝 Infinitary {#1-install-infinitary}
 
-在[下載頁面](https://getinfinitary.com/downloads/#linux)上，複製適合那台電腦系統的套件連結。
+在[下載頁面](https://getinfinitary.com/zh-hant/downloads/#linux)上，複製適合那台電腦系統的套件連結。
 然後在沒有螢幕的電腦上下載並安裝。
 在 Ubuntu 上：
 

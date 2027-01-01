@@ -98,6 +98,7 @@ function recordLooks(fs, path, places) {
         if (fs.existsSync(path.join(path.dirname(abs), base.slice(base.lastIndexOf("/") + 1)))) return;
       }
       // Losing read access changes neither size nor time, and the watch may miss it.
+      // On Windows this asks nothing of the file's access list, so only an open finds it there.
       if (closed)
         try {
           fs.accessSync(abs, fs.constants.R_OK);

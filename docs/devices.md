@@ -2017,6 +2017,7 @@ and a file read for a full copy as much as one read for a change.
 - **It is tried again.**
   The home tries each file again after two seconds, then twice as long each time up to the minute between looks, and at each look, whatever its size and time say.
   Each look also finds a file that lost its read access with its size and time the same, which the watch may miss.
+  On a Windows home a look does not, since Node's access check there ignores the file's access list: the watch, a later change or a full copy, which open the file, find it.
   A folder is tried at each look; one that no look ever listed, since it could not be read when the copy was taken whole, sends that copy a full copy once it can be.
 - **A long file is compared once.**
   Comparing a file longer than half a piece clones it first, and macOS tells the watch of that clone as a change to the file.

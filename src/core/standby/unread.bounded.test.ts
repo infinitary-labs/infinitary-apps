@@ -29,7 +29,8 @@ import { StandbyStream } from "./stream";
  * nothing else, and it reads in sync only while it names nothing.
  */
 
-vi.setConfig({ testTimeout: 240_000 });
+// The case over every order took 34.7 s at its fastest (Mac); five times that, rounded up to a whole 5 s.
+vi.setConfig({ testTimeout: 175_000 });
 
 const opened: (() => void)[] = [];
 afterEach(() => {
@@ -260,7 +261,7 @@ describe.skipIf(!refuses)("a file the home cannot read", () => {
     };
     const waiting = [...cases];
     await Promise.all(
-      Array.from({ length: 6 }, async () => {
+      Array.from({ length: 16 }, async () => {
         for (let next = waiting.shift(); next; next = waiting.shift()) await run(next);
       }),
     );

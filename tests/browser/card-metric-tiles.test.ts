@@ -88,7 +88,7 @@ async function draw(
 }
 
 it("keeps every number tile's caption inside its tile, at readable size, from a full card to a phone's", async () => {
-  const captions = TILES.map(([, words]) => words);
+  const captions: readonly string[] = TILES.map(([, words]) => words);
   // The full 750px column holds all five; a card dragged narrow (430px) and a phone's (320px) hold two.
   for (const [width, columns] of [
     [750, 5],

@@ -45,6 +45,7 @@ import { unanswered } from "./pushing";
 import { tellStackMain } from "./rebuild";
 import { trialStands } from "./repairSet";
 import { forgetAhead } from "./sentAhead";
+import { nameShown, namingTip } from "./shownTip";
 import {
   type PracticeReads,
   practiceBatchKey,
@@ -61,7 +62,7 @@ import {
   named,
   reworded,
   standingTip,
-  TIP_HEAD_REF,
+  TIP_WRITING_REF,
   type TipMember,
   triedKey,
   type Verdict,
@@ -267,6 +268,8 @@ type State = {
   setting?: string;
   /** The tip as this clone last kept it (`keepTip`). */
   kept?: WaitingTip;
+  /** What the clone showed when this state began is named in the record (`nameShown`). */
+  named?: true;
   /** How many times a batch formed from the tip, or read it and waits for its tries. */
   formed: number;
   /** Whether the branches the stacked changes stand on were still in place, as last read. */
@@ -621,8 +624,14 @@ export class BatchPractice {
     );
   }
 
+  /** Name in the record what the clone already shows, once for each start (`./shownTip`). */
+  nameShown(repo: RepoView, take: (work: () => void) => Promise<unknown>): Promise<void> {
+    return nameShown(this.host, repo, this.state(repo), take);
+  }
+
   /** One run: a try, a tell or a step of the tip at a time, until nothing is owed. */
   private async bringUp(repo: RepoView): Promise<void> {
+    await this.nameShown(repo, (work) => this.turn(repo, work));
     let lost = await this.deleteUnnamed(repo);
     const edits = new Map<boolean, OwnEdits>();
     const ownEdits = ({ record }: Plan) => {
@@ -964,7 +973,7 @@ export class BatchPractice {
       onto: ground.onto,
       ...(record.ways ? { mergeCommits: record.ways.merge } : {}),
       ...(record.regenerated !== undefined ? { regenerates: true } : {}),
-      keep: TIP_HEAD_REF,
+      keep: TIP_WRITING_REF,
       scratch: PRACTICE_REFS,
       belowUi: true,
       merged: mergedWith,
@@ -1107,7 +1116,7 @@ export class BatchPractice {
   /**
    * One change whose checks still run, tried as `try` does one in line. What it says is kept
    * beside the tip, which it never joins: its own checks passing put it in line, where it is tried
-   * again.
+   * again. No ref keeps its commit, so none shows a crewmate work that is not in line.
    */
   private async tryOneEarly(
     repo: RepoView,
@@ -1120,6 +1129,7 @@ export class BatchPractice {
     const key = plan.early.get(change.taskId)?.key as string;
     const { leftOut } = await (this.host.options.combine ?? combineChanges)({
       ...this.combineInput(repo, plan, ground),
+      keep: false,
       tip: membersOf(tip),
       changes: [change],
     });
@@ -1461,8 +1471,12 @@ export class BatchPractice {
    * Kept after each try, not once all are done: the batch the tip stands on may form, merge or
    * the app may close meanwhile, and the panel then reads these until each change's next try.
    */
-  private saveShown(repo: RepoView, shown: BatchPracticeSnapshot, always = false): void {
-    const record = this.host.record(repo.id);
+  private saveShown(
+    repo: RepoView,
+    shown: BatchPracticeSnapshot,
+    always = false,
+    record = this.host.record(repo.id),
+  ): void {
     const { at: _at, ...last } = record.checked ?? { at: 0 };
     if (always || JSON.stringify(last) !== JSON.stringify(shown))
       this.host.save(repo.id, {
@@ -1480,12 +1494,21 @@ export class BatchPractice {
     worked: boolean,
   ): Promise<boolean> {
     const tip = state.tip as WaitingTip;
+    let named = false;
     await nextTurn();
     const ended = await this.turn(repo, () => {
       const now = this.stands(repo, plan, state, tip, plan.line);
       if (!now) return true;
       if (!now.stands || now.plan.line.length !== plan.line.length) return false;
-      this.saveShown(repo, this.show(repo, now.plan, ground, state), worked);
+      const record = this.host.record(repo.id);
+      const moved = state.kept !== tip;
+      this.saveShown(
+        repo,
+        this.show(repo, now.plan, ground, state),
+        worked || moved,
+        moved ? namingTip(record, tip, this.host.options.now()) : record,
+      );
+      named = moved;
       // A stack's disposition waits while the batch is stale; an early run decides nothing.
       if (!now.plan.trial)
         this.stacks.set(repo.id, {
@@ -1499,7 +1522,8 @@ export class BatchPractice {
         state.verdicts.delete(taskId);
     for (const taskId of state.tried.keys())
       if (!plan.record.line.some((change) => change.taskId === taskId)) state.tried.delete(taskId);
-    if (ended && state.kept !== tip && state.tip === tip) {
+    // Only once the record names it: from here every working copy of the project can build on it.
+    if (named && state.tip === tip) {
       await keepTip(repo.path, tip);
       state.kept = tip;
       if (tip.members.length) this.host.fitted?.(repo, tip);

@@ -45,8 +45,14 @@ export type Verdict = {
 
 /** Where this clone keeps a project's tip, for the next start of the app. */
 const TIP_REF = "refs/infinitary/practice/tip";
-/** Keeps the tip's commits from git's cleanup. */
-export const TIP_HEAD_REF = "refs/infinitary/practice/head";
+/**
+ * The tip's own commit, which every working copy of the project can read: it moves only once the
+ * record names that version with its changes (`tipVersion`, `./branchVersions`), since a crewmate
+ * may build on whatever it shows.
+ */
+const TIP_HEAD_REF = "refs/infinitary/practice/head";
+/** Keeps what the tries and moves of a tip still being made wrote from git's cleanup. */
+export const TIP_WRITING_REF = "refs/infinitary/practice/writing";
 
 const keptTipSchema = z.object({
   onto: z.string(),
@@ -269,7 +275,7 @@ async function again(
     members: membersOf(tip).slice(from),
     ...(trees ? { trees } : {}),
     at,
-    keep: TIP_HEAD_REF,
+    keep: TIP_WRITING_REF,
   });
   const after = written.map((member, index) => ({
     key: (tip.members[from + index] as TipMember).key,
@@ -278,7 +284,10 @@ async function again(
   return { onto: tip.onto, members: [...before, ...after] };
 }
 
-/** Keeps `tip` in the project's clone, so a restart tries none of its changes again. */
+/**
+ * Keeps `tip` in the project's clone, so a restart tries none of its changes again, and shows it
+ * there: the record names it first.
+ */
 export async function keepTip(repoDir: string, tip: WaitingTip): Promise<void> {
   const written = await git(repoDir, ["hash-object", "-w", "--stdin"], {
     input: JSON.stringify(tip),
@@ -300,4 +309,12 @@ export async function keptTip(repoDir: string): Promise<WaitingTip | undefined> 
   const tip = keptTipSchema.safeParse(kept);
   if (!tip.success || !(await readable(repoDir, tipHead(tip.data)))) return undefined;
   return tip.data;
+}
+
+/** The commit this clone shows as the waiting batch's tip; undefined with none. */
+export async function shownTip(repoDir: string): Promise<string | undefined> {
+  const shown = await git(repoDir, ["rev-parse", "--verify", "--quiet", TIP_HEAD_REF]).catch(
+    () => undefined,
+  );
+  return shown || undefined;
 }

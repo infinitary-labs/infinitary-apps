@@ -430,6 +430,7 @@
         "!src/core/batches/combine.mergedBase.bounded.test.ts",
         "!src/core/batches/combine.dropped.bounded.test.ts",
         "!src/core/batches/combine.oldVersion.bounded.test.ts",
+        "!src/core/batches/practice.shownTip.bounded.test.ts",
         "!src/core/batches/combine.droppedWork.bounded.test.ts",
         "!src/core/batches/combine.ownEarlier.bounded.test.ts",
         "!src/core/batches/combineResume.bounded.test.ts",

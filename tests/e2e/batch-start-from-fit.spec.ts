@@ -72,7 +72,18 @@ test("Start now opens a batch from the changes that already fit while two clashi
       ["t-order", ["t-parser", "t-export", "t-legend"]],
     ]);
 
-    const waiting = git("rev-parse", "refs/infinitary/practice/head");
+    // The app saves what fits before it moves the waiting batch's ref.
+    const fitted = [CHANGES.parser, CHANGES.export, CHANGES.legend];
+    const WAITING = "refs/infinitary/practice/head";
+    await expect
+      .poll(
+        () =>
+          git("for-each-ref", WAITING) &&
+          git("log", "--reverse", "--format=%s", `main..${WAITING}`).split("\n"),
+        { timeout: 20_000 },
+      )
+      .toEqual(fitted);
+    const waiting = git("rev-parse", WAITING);
     const sentAhead = () =>
       git("for-each-ref", "--format=%(parent) %(refname)", "refs/infinitary/waiting/");
     await expect
@@ -86,11 +97,7 @@ test("Start now opens a batch from the changes that already fit while two clashi
     await expect.poll(() => github.pulls().length, { timeout: 30_000 }).toBe(1);
     const branch = github.pulls()[0]?.branch as string;
     expect(git("rev-parse", `refs/heads/${branch}`)).toBe(waiting);
-    expect(git("log", "--reverse", "--format=%s", `main..${branch}`).split("\n")).toEqual([
-      CHANGES.parser,
-      CHANGES.export,
-      CHANGES.legend,
-    ]);
+    expect(git("log", "--reverse", "--format=%s", `main..${branch}`).split("\n")).toEqual(fitted);
     // Neither is lost: the batch says it left both out, and each is still being rebuilt
     // (docs/forge.md, "Batches form on time").
     await expect

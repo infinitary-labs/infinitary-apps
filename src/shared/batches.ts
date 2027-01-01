@@ -868,6 +868,27 @@ const batchRecordShape = z.object({
    */
   rebuilds: z.array(batchRebuildSchema).optional(),
   /**
+   * Each version of the waiting batch a crewmate may have built on that nothing else here names,
+   * oldest first: every tip the project's clone showed, the one it shows now (`shown`) last, and
+   * each version a crewmate was told (`told`) once `rebuilds` no longer names it. Each stays for
+   * `ENDED_VERSIONS_KEPT_MS` after `at`, when another took its place or its last tell's task
+   * closed, and the shown one for as long as it stands. `members` are
+   * the changes it carried, the open batch's first; empty where only its name is kept, so a change
+   * built on it is left out with a reason (docs/forge.md, "The waiting batch's tip"). An older app
+   * drops the list on its next save.
+   */
+  shownVersions: z
+    .array(
+      z.object({
+        head: z.string(),
+        at: z.number(),
+        members: z.array(z.object({ taskId: z.string(), head: z.string() })),
+        told: z.literal(true).optional(),
+        shown: z.literal(true).optional(),
+      }),
+    )
+    .optional(),
+  /**
    * When a batch of this project last took a generated commit (epoch ms; docs/forge.md, "A
    * generated commit"): from then on its batches settle a clash only in files both sides mark
    * generated ("A clash only in generated files"). An older app ignores it.

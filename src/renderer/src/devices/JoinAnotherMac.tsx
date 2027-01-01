@@ -636,7 +636,13 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
             <Button variant="primary" size="sm" onClick={() => props.onKeyYes(step.line)}>
               {m.devicesJoinKeyYes()}
             </Button>
-            <Button variant="ghost" size="sm" autoFocus onClick={props.onKeyCancel}>
+            <Button
+              variant="ghost"
+              size="sm"
+              autoFocus
+              data-takes-focus=""
+              onClick={props.onKeyCancel}
+            >
               {m.devicesJoinCancel()}
             </Button>
           </div>

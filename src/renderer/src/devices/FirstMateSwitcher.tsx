@@ -181,14 +181,15 @@ export function openFirstMatesSettings(at: "list" | "set-up" | "connect", takeOv
     firstMateTakeOver: takeOver ?? null,
     firstMateAdd: at === "list" ? null : { way: at },
   });
-  // The form's own field comes first in it, and an enabled chip where the chips stand alone.
-  const control = ":is(input, button:not([disabled]))";
+  // A form's own field comes first in it. A setup may be at a question instead, whose own control
+  // may not be its first button: the key line's is Cancel. Connecting opens its form anew,
+  // or an enabled chip where the chips stand alone.
   const place =
     at === "list"
       ? "[data-first-mates], [data-first-mates-add]"
       : at === "set-up"
-        ? `[data-first-mates-add] [data-home-at] ${control}`
-        : `[data-first-mates-add] [data-join-another-mac] ${control}`;
+        ? "[data-first-mates-add] [data-home-at] :is(input, [data-takes-focus])"
+        : "[data-first-mates-add] [data-join-another-mac] :is(input, button:not([disabled]))";
   // Drawn a frame or two after the section opens.
   let tries = 0;
   const find = () => {

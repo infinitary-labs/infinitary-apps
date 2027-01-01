@@ -166,6 +166,7 @@ test("from a window that controls one first mate, the menu connects to a second 
   const mainsail = used("Rig the mainsail");
   const pro = await launchApp({
     userDataDir: harbour,
+    withMockProvider: true,
     env: { INFINITARY_DEVICE_NAME: "MacBook Pro", ...joins },
   });
   const studio = await launchApp({

@@ -4,7 +4,15 @@ import type { JoinAtAnswer } from "@shared/joinByAddress";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
-import { ADDRESSES, button, gone, openDevices, shown, unansweredOf } from "./devicesTab";
+import {
+  ADDRESSES,
+  afterNextFrame,
+  button,
+  gone,
+  openDevices,
+  shown,
+  unansweredOf,
+} from "./devicesTab";
 import { freshHome, subscribed } from "./freshHome";
 import { ONE_FIRST_MATE, setUpItem, setUpRunStandIn } from "./setUpRunStandIn";
 import { openSize, openWindow } from "./window";
@@ -99,7 +107,19 @@ test("a new first mate is set up from the menu while this one stays shown until 
   let item = await setUpItem();
   await expect.poll(() => item.textContent).toContain(m.devicesHomeLineAsks());
   await userEvent.click(item);
-  const key = await shown("[data-home-key]");
+  let key = await shown("[data-home-key]");
+  // The menu puts the keyboard in the form a frame after it is drawn.
+  await afterNextFrame();
+  expect(document.activeElement).toBe(button(key, m.devicesJoinCancel()));
+
+  // Section: command search lands there too, and never on the yes to a key unread.
+  (await shown('[role="tab"][aria-selected="true"]')).focus();
+  bridge.push("inf:keyboard:command", { command: "commands.search" });
+  await userEvent.fill(await shown("[data-command-search] input"), m.devicesFirstMatesAdd());
+  await userEvent.click(await shown('[data-command-setting="add-first-mate"]'));
+  await shown('[data-setting="add-first-mate"][data-setting-landed="on"]');
+  key = await shown("[data-home-key]");
+  expect(document.activeElement).toBe(button(key, m.devicesJoinCancel()));
   await userEvent.click(button(key, m.devicesJoinKeyYes()));
   await closeSettings();
   setUp.runs.heard({

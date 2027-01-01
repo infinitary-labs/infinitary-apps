@@ -153,6 +153,7 @@ test("from a window that controls another first mate, a new one is set up while 
   test.setTimeout(300_000);
   const pro = await launchApp({
     userDataDir: used("Chart the harbour"),
+    withMockProvider: true,
     env: { INFINITARY_DEVICE_NAME: "MacBook Pro", ...JOINS },
   });
   const sshd = await startSshServer();

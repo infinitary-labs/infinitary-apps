@@ -2206,6 +2206,7 @@
   "settingsPhoneConnectionRemoveAsk": "Twój pierwszy oficer i twoja załoga stracą dostęp do {name}, a komputer {computer} usunie to logowanie. Aby znów korzystać z tej integracji, połącz ją ponownie.",
   "settingsPhoneConnectionRules": "Co może robić bez pytania",
   "settingsPhoneConnectionRulesNote": "Zmienisz to w Ustawienia → Integracje, w Infinitary na komputerze.",
+  "settingsPhoneConnectionSlackManifest": "Manifest, jeśli strona Slacka otworzy się pusta",
   "settingsPhoneConnectionStays": "Logowania pozostają na komputerze {computer}. Tam dodasz lub usuniesz integrację.",
   "settingsPhoneConnectionStoreClosed": "Nie można otworzyć Sekretów na komputerze {computer}, więc nie może on przechować logowania. Aby poznać przyczynę, otwórz Ustawienia → Sekrety w Infinitary na komputerze.",
   "settingsPhoneConnectionStoreLocked": "Sekrety są zablokowane na komputerze {computer}, więc nie może on przechować logowania. Odblokuj je w Ustawienia → Sekrety, w Infinitary na komputerze.",

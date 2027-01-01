@@ -2126,6 +2126,7 @@
   "settingsPhoneConnectionRemoveAsk": "Dein erster Offizier und deine Crew erreichen {name} nicht mehr, und {computer} löscht die Anmeldung. Um es wieder zu nutzen, verbinde es erneut.",
   "settingsPhoneConnectionRules": "Was sie ohne Rückfrage tun darf",
   "settingsPhoneConnectionRulesNote": "Das änderst du unter Einstellungen → Integrationen, in Infinitary auf einem Computer.",
+  "settingsPhoneConnectionSlackManifest": "Manifest, falls die Seite von Slack leer ankommt",
   "settingsPhoneConnectionStays": "Anmeldungen bleiben auf {computer}. Dort kannst du eine Integration hinzufügen oder entfernen.",
   "settingsPhoneConnectionStoreClosed": "Geheimnisse lässt sich auf {computer} nicht öffnen, daher kann dort keine Anmeldung bleiben. Den Grund zeigt Einstellungen → Geheimnisse, in Infinitary auf einem Computer.",
   "settingsPhoneConnectionStoreLocked": "Geheimnisse ist auf {computer} gesperrt, daher kann dort keine Anmeldung bleiben. Entsperre es unter Einstellungen → Geheimnisse, in Infinitary auf einem Computer.",

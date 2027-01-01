@@ -2166,6 +2166,7 @@
   "settingsPhoneConnectionRemoveAsk": "Seu imediato e sua tripulação deixam de alcançar {name}, e {computer} apaga o login. Para usá-la de novo, conecte outra vez.",
   "settingsPhoneConnectionRules": "O que ela pode fazer sem perguntar",
   "settingsPhoneConnectionRulesNote": "Mude isso em Ajustes → Integrações, no Infinitary em um computador.",
+  "settingsPhoneConnectionSlackManifest": "Manifesto, caso a página do Slack abra vazia",
   "settingsPhoneConnectionStays": "Os logins ficam em {computer}. Adicione ou remova uma integração lá.",
   "settingsPhoneConnectionStoreClosed": "Não é possível abrir Segredos em {computer}, então ele não pode guardar um login. Para ver o motivo, abra Ajustes → Segredos no Infinitary em um computador.",
   "settingsPhoneConnectionStoreLocked": "Segredos está bloqueado em {computer}, então ele não pode guardar um login. Desbloqueie em Ajustes → Segredos, no Infinitary em um computador.",

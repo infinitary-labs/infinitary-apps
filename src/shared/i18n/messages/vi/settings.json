@@ -2086,6 +2086,7 @@
   "settingsPhoneConnectionRemoveAsk": "Thuyền phó và thủy thủ đoàn không còn truy cập được {name}, và {computer} xóa thông tin đăng nhập của nó. Để dùng lại, hãy kết nối lại.",
   "settingsPhoneConnectionRules": "Những gì được làm mà không cần hỏi",
   "settingsPhoneConnectionRulesNote": "Thay đổi những mục này trong Cài đặt → Tích hợp, trong Infinitary trên máy tính.",
+  "settingsPhoneConnectionSlackManifest": "Tệp khai báo, nếu trang của Slack mở ra trống",
   "settingsPhoneConnectionStays": "Thông tin đăng nhập được giữ trên {computer}. Hãy thêm hoặc gỡ tích hợp tại đó.",
   "settingsPhoneConnectionStoreClosed": "Không mở được Bí mật trên {computer}, nên máy không thể giữ thông tin đăng nhập. Để biết lý do, hãy mở Cài đặt → Bí mật trong Infinitary trên máy tính.",
   "settingsPhoneConnectionStoreLocked": "Bí mật đang bị khóa trên {computer}, nên máy không thể giữ thông tin đăng nhập. Hãy mở khóa trong Cài đặt → Bí mật, trong Infinitary trên máy tính.",

@@ -2286,6 +2286,7 @@
   "settingsPhoneConnectionRemoveAsk": "لن يصل نائب القبطان وطاقمك إلى {name} بعد ذلك، ويحذف {computer} تسجيل دخوله. لاستخدامه مجددًا، اربطه من جديد.",
   "settingsPhoneConnectionRules": "ما يمكنه فعله دون سؤالك",
   "settingsPhoneConnectionRulesNote": "غيّر هذه من الإعدادات ← التكاملات، في Infinitary على حاسوب.",
+  "settingsPhoneConnectionSlackManifest": "البيان، إذا فُتحت صفحة Slack فارغة",
   "settingsPhoneConnectionStays": "تبقى عمليات تسجيل الدخول على {computer}. أضف تكاملًا أو أزله هناك.",
   "settingsPhoneConnectionStoreClosed": "يتعذر فتح الأسرار على {computer}، لذا لا يستطيع الاحتفاظ بتسجيل دخول. لمعرفة السبب، افتح الإعدادات ← الأسرار في Infinitary على حاسوب.",
   "settingsPhoneConnectionStoreLocked": "الأسرار مقفلة على {computer}، لذا لا يستطيع الاحتفاظ بتسجيل دخول. افتح قفلها من الإعدادات ← الأسرار، في Infinitary على حاسوب.",

@@ -2126,6 +2126,7 @@
   "settingsPhoneConnectionRemoveAsk": "Your first mate and your crew stop reaching {name}, and {computer} deletes its sign-in. To use it again, connect it again.",
   "settingsPhoneConnectionRules": "What it may do without asking",
   "settingsPhoneConnectionRulesNote": "Change these in Settings → Integrations, in Infinitary on a computer.",
+  "settingsPhoneConnectionSlackManifest": "Manifest, if Slack's page arrives empty",
   "settingsPhoneConnectionStays": "Sign-ins stay on {computer}. Add or remove an integration there.",
   "settingsPhoneConnectionStoreClosed": "Secrets cannot open on {computer}, so it cannot keep a sign-in. To see why, open Settings → Secrets in Infinitary on a computer.",
   "settingsPhoneConnectionStoreLocked": "Secrets is locked on {computer}, so it cannot keep a sign-in. Unlock it in Settings → Secrets, in Infinitary on a computer.",

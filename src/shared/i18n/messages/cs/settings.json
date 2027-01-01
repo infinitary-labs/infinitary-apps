@@ -2206,6 +2206,7 @@
   "settingsPhoneConnectionRemoveAsk": "Váš první důstojník a posádka ztratí přístup k integraci {name} a počítač {computer} smaže její přihlášení. Chcete-li ji znovu používat, znovu ji připojte.",
   "settingsPhoneConnectionRules": "Co smí dělat bez ptaní",
   "settingsPhoneConnectionRulesNote": "Změníte to v Nastavení → Integrace, v Infinitary na počítači.",
+  "settingsPhoneConnectionSlackManifest": "Manifest, pokud se stránka Slacku otevře prázdná",
   "settingsPhoneConnectionStays": "Přihlášení zůstávají na počítači {computer}. Integraci tam můžete přidat nebo odebrat.",
   "settingsPhoneConnectionStoreClosed": "Tajné údaje na počítači {computer} nejdou otevřít, takže nemůže uchovat přihlášení. Důvod zjistíte v Nastavení → Tajné údaje, v Infinitary na počítači.",
   "settingsPhoneConnectionStoreLocked": "Tajné údaje na počítači {computer} jsou zamčené, takže nemůže uchovat přihlášení. Odemkněte je v Nastavení → Tajné údaje, v Infinitary na počítači.",

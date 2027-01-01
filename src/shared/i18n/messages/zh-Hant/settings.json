@@ -2086,6 +2086,7 @@
   "settingsPhoneConnectionRemoveAsk": "你的大副和船員將無法再存取 {name}，{computer} 會刪除它的登入。要再次使用，請重新連結。",
   "settingsPhoneConnectionRules": "無需詢問即可做的事",
   "settingsPhoneConnectionRulesNote": "請在電腦上的 Infinitary 中，前往設定 → 整合變更這些規則。",
+  "settingsPhoneConnectionSlackManifest": "應用程式資訊清單（Slack 的頁面開啟為空時使用）",
   "settingsPhoneConnectionStays": "登入保存在 {computer} 上。請在那裡加入或移除整合。",
   "settingsPhoneConnectionStoreClosed": "{computer} 上的機密無法開啟，因此不能保存登入。要查看原因，請在電腦上的 Infinitary 中開啟設定 → 機密。",
   "settingsPhoneConnectionStoreLocked": "{computer} 上的機密已鎖定，因此不能保存登入。請在電腦上的 Infinitary 中，前往設定 → 機密解鎖。",

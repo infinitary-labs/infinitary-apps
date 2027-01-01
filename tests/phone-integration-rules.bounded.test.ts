@@ -404,6 +404,8 @@ class World {
     if (!waiting) return;
     const attempt = new URL(page.url).searchParams.get("state") as string;
     const kept = this.reached.kept;
+    // Read before the return: a sign-in it ends is waited for no more.
+    const mine = this.out.state.attempt;
     const given = this.ids.get(waiting) as string;
     try {
       const { status } = await this.handlers["inf:integrations:sign-in-return"]({
@@ -411,7 +413,7 @@ class World {
         address: addressOf(attempt),
       });
       if (status !== 200) this.reached.refused += 1;
-      else if (attempt !== this.out.state.attempt)
+      else if (attempt !== mine)
         this.broken.push("a return was taken by another sign-in");
       this.happen({ type: "returned", id: waiting, pasted: false, status });
     } catch {

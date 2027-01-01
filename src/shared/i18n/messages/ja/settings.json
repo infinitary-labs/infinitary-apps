@@ -2086,6 +2086,7 @@
   "settingsPhoneConnectionRemoveAsk": "一等航海士と乗組員は {name} を使えなくなり、{computer} がサインインを削除します。もう一度使うには、再度接続してください。",
   "settingsPhoneConnectionRules": "確認なしでできること",
   "settingsPhoneConnectionRulesNote": "変更は、コンピュータの Infinitary の設定 → 連携で行います。",
+  "settingsPhoneConnectionSlackManifest": "マニフェスト（Slack のページが空で開いた場合）",
   "settingsPhoneConnectionStays": "サインインは {computer} に保管されます。連携の追加と削除はそちらで行ってください。",
   "settingsPhoneConnectionStoreClosed": "{computer} でシークレットを開けないため、サインインを保管できません。理由は、コンピュータの Infinitary の設定 → シークレットで確認できます。",
   "settingsPhoneConnectionStoreLocked": "{computer} でシークレットがロックされているため、サインインを保管できません。コンピュータの Infinitary の設定 → シークレットでロックを解除してください。",

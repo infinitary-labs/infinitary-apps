@@ -18,7 +18,7 @@ import {
   mcpOwnAppReturn,
   type SignInStore,
 } from "@shared/integrations";
-import { SLACK_MCP_ADDRESS, SLACK_NAME, slackCreateAppPage } from "@shared/slack";
+import { SLACK_MCP_ADDRESS, SLACK_NAME, slackCreateAppPage, slackManifest } from "@shared/slack";
 import {
   isXAddress,
   X_CONNECTED_APPS_PAGE,
@@ -1039,6 +1039,10 @@ function setupStep(
           {
             text: m.integrationsSlackSetupStepPage(),
             link: { label: m.integrationsSlackSetupOpenPage(), url: slackCreateAppPage() },
+            copy: {
+              label: m.settingsPhoneConnectionSlackManifest(),
+              value: JSON.stringify(slackManifest(), null, 2),
+            },
           },
           { text: m.integrationsSlackSetupStepAdmin() },
           { text: m.integrationsSlackSetupStepCopy() },

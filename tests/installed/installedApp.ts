@@ -168,7 +168,8 @@ export async function launchInstalled(
   let browser: Browser | undefined;
   const close = async () => {
     await browser?.close().catch(() => undefined);
-    if (app.exitCode === null) {
+    // A signal ends it with no exit code, and a check that quits the app closes it again.
+    if (app.exitCode === null && app.signalCode === null) {
       app.kill("SIGTERM");
       const exited = new Promise((done) => app.once("exit", done));
       const killed = setTimeout(() => app.kill("SIGKILL"), 10_000);

@@ -64,11 +64,15 @@ test("a step asks for a password in its card, by keyboard alone, and completes o
     );
     // Only a Return of its own runs it: not other keys, and not one still held from Run here.
     await typeInto(keyboard(page), "x ");
-    await page.evaluate(() => {
+    const ran = await page.evaluate(async (key) => {
       const held = { key: "Enter", code: "Enter", repeat: true, bubbles: true };
       for (let times = 0; times < 3; times++)
         document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", held));
-    });
+      // A start would have been asked for before this read, so its answer names the run.
+      const { tasks } = await window.infinitary.tasks.board();
+      return tasks.find((task) => task.key === key)?.requiredAction?.run ?? "nothing";
+    }, row.key);
+    expect(ran).toBe("nothing");
     await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "ready");
     await page.keyboard.press("Enter");
     await expect(screen(page)).toContainText("Password:");

@@ -338,7 +338,7 @@ private fun CardsView(
         }
         if (answered.isNotEmpty()) Section(PhoneMessages.`shellConversationAnswered`(), "answered") {
             for (done in answered) {
-                Tile(done.card.id, done.card.title, done.card.presentation, done.card.taskKey, openCard)
+                Tile(done.card.id, done.card.title, PhoneConversation.tile(done.card, cards), done.card.taskKey, openCard)
                 val act = if (done.round.kind == PhoneConversationRound.Kind.choice) PhoneMessages.`shellConversationYouChose`(`label` = done.round.you)
                 else PhoneMessages.`shellConversationYouReplied`(`words` = done.round.cue)
                 Text("$act${FACT_GAP}${ConversationTime.whenAt(done.at)}", style = PhoneFonts.caption, color = palette.muted, maxLines = 2,
@@ -403,7 +403,8 @@ private fun RoundView(session: PhoneSession, shown: PhoneShownRound, before: Pho
 
 @Composable
 private fun Recorded(session: PhoneSession, round: PhoneConversationRound, working: Boolean, openCard: (String) -> Unit) {
-    round.card?.let { Tile(it.id, it.title, it.presentation, it.taskKey, openCard) }
+    val cards by session.cards.collectAsState()
+    round.card?.let { Tile(it.id, it.title, PhoneConversation.tile(it, cards), it.taskKey, openCard) }
     // A message that sent only pictures or files shows what it sent alone, as on the Mac.
     val choice = round.kind == PhoneConversationRound.Kind.choice
     val rowsOnly = !choice && round.shown.isBlank() && (round.sent != null || round.files.isNotEmpty())
@@ -502,7 +503,10 @@ private fun Mate(
 /** The captain's bubble, its corner nearest the box tucked in, as on the strip. */
 private val BUBBLE = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomEnd = 5.dp, bottomStart = 14.dp)
 
-/** A card the captain acted on, drawn small: its kind's chip, its title and its task's key; a press opens it on Home. */
+/**
+ * A card the captain acted on, drawn small: its kind's chip while it still waits or Past once it is over, its title and
+ * its task's key; a press opens it on Home.
+ */
 @Composable
 private fun Tile(id: String, title: String, presentation: String, taskKey: String?, open: (String) -> Unit) {
     val palette = LocalPalette.current
@@ -517,6 +521,7 @@ private fun Tile(id: String, title: String, presentation: String, taskKey: Strin
         val kind = when (presentation) {
             "decision" -> PhoneMessages.`uiCardKindDecision`()
             "attention" -> PhoneMessages.`uiCardKindAttention`()
+            "past" -> PhoneMessages.`cardPastMark`()
             else -> PhoneMessages.`uiCardKindNote`()
         }
         Row(

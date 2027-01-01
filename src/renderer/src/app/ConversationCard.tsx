@@ -175,11 +175,15 @@ function dayWords(at: number, now: number): string {
 
 const timeWords = (at: number) => formatTime(at, { hour: "numeric", minute: "2-digit" });
 
-const CHIP: Record<RoundCard["presentation"], { tone: BadgeTone; label: () => string }> = {
+type Chip = { tone: BadgeTone; label: () => string };
+
+const CHIP: Record<RoundCard["presentation"], Chip> = {
   note: { tone: "neutral", label: () => m.uiCardKindNote() },
   decision: { tone: "accent", label: () => m.uiCardKindDecision() },
   attention: { tone: "danger", label: () => m.uiCardKindAttention() },
 };
+
+const PAST_CHIP: Chip = { tone: "neutral", label: () => m.cardPastMark() };
 
 const openCard = (cardId: string) => useShellStore.getState().openCardFromConversation(cardId);
 
@@ -201,7 +205,16 @@ function stepTiles(event: KeyboardEvent<HTMLButtonElement>): void {
   if (to) focusWithRing(to);
 }
 
-/** A card the captain acted on, drawn small: its kind's chip, its title and its task's key. */
+/**
+ * Whether a live card still waits on the captain. One its author ended, or one
+ * still waiting on its author's first close-out, waits on nothing of theirs.
+ */
+const waits = (card: Card) => card.ended === undefined && onStage(card);
+
+/**
+ * A card the captain acted on, drawn small: its kind's chip while it still waits
+ * or Past once it is over, its title and its task's key.
+ */
 function CardTile({
   card,
   onOpen,
@@ -209,7 +222,8 @@ function CardTile({
   card: Pick<RoundCard, "id" | "title" | "presentation" | "taskKey">;
   onOpen: (cardId: string) => void;
 }) {
-  const chip = CHIP[card.presentation];
+  const waiting = useShellStore((s) => s.cards.some((live) => live.id === card.id && waits(live)));
+  const chip = waiting ? CHIP[card.presentation] : PAST_CHIP;
   return (
     <button
       type="button"
@@ -930,10 +944,9 @@ export function ConversationCard({
   }, [view, readEarlier]);
 
   // Cards waiting on the captain: every live card the stack shows, those put
-  // aside included, newest first. A card its author ended, or one still
-  // waiting on its author's first close-out, waits on nothing of theirs.
+  // aside included, newest first.
   const waiting = cards
-    .filter((card) => card.ended === undefined && onStage(card) && !focusHoldsBack(card))
+    .filter((card) => waits(card) && !focusHoldsBack(card))
     .sort((a, b) => b.createdAt - a.createdAt);
 
   return (

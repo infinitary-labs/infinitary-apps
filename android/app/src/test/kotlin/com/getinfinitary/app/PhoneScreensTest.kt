@@ -1351,9 +1351,13 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("card-c-buoys").assertIsDisplayed()
         compose.onNodeWithTag("last-turn").performClick()
         until { compose.onAllNodesWithTag("conversation-show-cards").fetchSemanticsNodes().isNotEmpty() }
+        // Issue #869: the answered card's tile reads as over in Everything and under Answered.
+        until { computer.answer(); compose.onAllNodesWithTag("conversation-tile-c-chart").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("conversation-tile-c-chart").assertTextContains("Past")
         compose.onNodeWithTag("conversation-show-cards").performClick()
         until { computer.answer(); compose.onAllNodesWithTag("conversation-tile-c-chart").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("conversation-section-answered").assertExists()
+        compose.onNodeWithTag("conversation-tile-c-chart").assertTextContains("Past")
         compose.onNodeWithTag("conversation-tile-c-chart").performClick()
 
         until { computer.answer(); compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isNotEmpty() }

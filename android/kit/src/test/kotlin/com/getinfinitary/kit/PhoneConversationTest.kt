@@ -1,6 +1,8 @@
 package com.getinfinitary.kit
 
 import com.getinfinitary.kit.PhoneConversationRound.Kind
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -136,5 +138,21 @@ class PhoneConversationTest {
         val answered = PhoneConversation.answered(reading.whole.rounds, waiting.map { it.id }.toSet())
         assertEquals(listOf("Usage this week", "A panel that charts your backlog"), answered.map { it.card.title })
         assertEquals(listOf("Got it", "Approve and build"), answered.map { it.round.you })
+    }
+
+    /**
+     * Issue #869: a card's row reads as waiting only while its card does. In the recording two cards were pressed and two
+     * were only written under; then the author of one of those ends it, as the computer sends an ended card.
+     */
+    @Test fun aCardThatIsOverReadsAsPast() {
+        fun tiles(live: List<PhoneCard>) = reading.whole.rounds.mapNotNull { it.card }.map { "${it.title}: ${PhoneConversation.tile(it, live)}" }
+        assertEquals(listOf(
+            "Usage this week: past", "Your reminders: note", "Which chart reads best?: decision", "A panel that charts your backlog: past",
+        ), tiles(reading.cards))
+        val line = PhoneJson.obj("at" to JsonPrimitive(1_795_453_700_000), "line" to JsonPrimitive("Its crewmate ended this card."))
+        val ended = reading.cards.map { if (it.title == "Which chart reads best?") PhoneCard.read(JsonObject(it.value + ("ended" to line))) else it }
+        assertEquals(listOf(
+            "Usage this week: past", "Your reminders: note", "Which chart reads best?: past", "A panel that charts your backlog: past",
+        ), tiles(ended))
     }
 }

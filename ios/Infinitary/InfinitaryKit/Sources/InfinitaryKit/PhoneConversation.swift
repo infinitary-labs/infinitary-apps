@@ -253,12 +253,22 @@ public enum PhoneConversation {
         card.actions.isEmpty ? "note" : card.author == "host" ? "attention" : "decision"
     }
 
-    /// Cards waiting on the captain, newest first: every live card the computer shows, those put aside included; a card
-    /// its author ended, or one still waiting on its author's first close-out, waits on nothing of theirs (`onStage`).
+    /// Whether a card waits on the captain: one its author ended, or one still waiting on its author's first close-out,
+    /// waits on nothing of theirs (`onStage`).
+    private static func waits(_ card: PhoneCard) -> Bool {
+        (card.awaiting == nil || card.sentBackAt != nil) && card.value["ended"] == .null
+    }
+
+    /// What a round's card reads as on its tile: its kind while it is among the live cards and waits on the captain, else
+    /// `past`, as the Mac's tile does.
+    public static func tile(_ card: PhoneConversationRound.Card, live: [PhoneCard]) -> String {
+        live.contains { $0.id == card.id && waits($0) } ? card.presentation : "past"
+    }
+
+    /// Cards waiting on the captain, newest first: every live card the computer shows, those put aside included.
     /// The project focus leaves out the cards it holds off Home (`PhoneProjectFocus.holdsBack`).
     public static func waiting(_ cards: [PhoneCard], focus: String? = nil, board: PhoneBoard? = nil) -> [PhoneCard] {
-        cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && $0.value["ended"] == .null
-            && !PhoneProjectFocus.holdsBack($0, focus: focus, board: board) }
+        cards.filter { waits($0) && !PhoneProjectFocus.holdsBack($0, focus: focus, board: board) }
             .sorted { ($0.value["createdAt"].numeric ?? 0) > ($1.value["createdAt"].numeric ?? 0) }
     }
 }

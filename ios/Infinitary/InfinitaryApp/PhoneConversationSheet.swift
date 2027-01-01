@@ -213,7 +213,7 @@ struct PhoneConversationSheet: View {
                     section(PhoneMessages.shellConversationAnswered(), id: "answered") {
                         ForEach(answered, id: \.card.id) { answered in
                             PhoneConversationTile(id: answered.card.id, title: answered.card.title,
-                                                  presentation: answered.card.presentation, taskKey: answered.card.taskKey, open: openCard)
+                                                  presentation: PhoneConversation.tile(answered.card, live: session.cards), taskKey: answered.card.taskKey, open: openCard)
                             Text("\(answered.round.kind == .choice ? PhoneMessages.shellConversationYouChose(label: answered.round.you) : PhoneMessages.shellConversationYouReplied(words: answered.round.cue))\(PhoneWords.factGap)\(PhoneConversationTime.when(answered.at))")
                                 .font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).lineLimit(2)
                         }
@@ -292,7 +292,8 @@ private struct PhoneConversationRoundView: View {
     @ViewBuilder
     private func recorded(_ round: PhoneConversationRound) -> some View {
         if let card = round.card {
-            PhoneConversationTile(id: card.id, title: card.title, presentation: card.presentation, taskKey: card.taskKey, open: openCard)
+            PhoneConversationTile(id: card.id, title: card.title, presentation: PhoneConversation.tile(card, live: session.cards),
+                                  taskKey: card.taskKey, open: openCard)
         }
         // A message that sent only pictures or files shows its rows alone, as on the Mac; the strip keeps its cue.
         let rowsOnly = round.kind != .choice && round.shown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -402,7 +403,8 @@ struct PhoneConversationBubble: Shape {
     }
 }
 
-/// A card the captain acted on, drawn small: its kind's chip, its title and its task's key; the tap opens it on Home.
+/// A card the captain acted on, drawn small: its kind's chip while it still waits or Past once it is over, its title and
+/// its task's key; the tap opens it on Home.
 struct PhoneConversationTile: View {
     let id: String
     let title: String
@@ -427,7 +429,8 @@ struct PhoneConversationTile: View {
     private var chip: some View {
         let tone = presentation == "decision" ? PhoneTheme.accent : presentation == "attention" ? PhoneTheme.danger : PhoneTheme.muted
         let words = presentation == "decision" ? PhoneMessages.uiCardKindDecision()
-            : presentation == "attention" ? PhoneMessages.uiCardKindAttention() : PhoneMessages.uiCardKindNote()
+            : presentation == "attention" ? PhoneMessages.uiCardKindAttention()
+            : presentation == "past" ? PhoneMessages.cardPastMark() : PhoneMessages.uiCardKindNote()
         return HStack(spacing: 4) {
             Circle().fill(tone).frame(width: 6, height: 6)
             Text(words).font(PhoneFont.caption).foregroundStyle(tone)

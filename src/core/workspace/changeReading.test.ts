@@ -5,6 +5,7 @@ import { commitWithoutParent } from "../../../tests/helpers/commitWithoutParent"
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { contains, landedUnder } from "../batches/combine";
 import { ownLanding } from "../batches/ownLanding";
+import { verifiedStackReplay } from "../batches/stackReplay";
 import { appPathsFor } from "../paths";
 import { commitsLanded } from "../projectFiles/readFolder";
 import { underSignal } from "../session/requestLimit";
@@ -249,7 +250,7 @@ async function partialClone(filter: string, first = "") {
 
 // A partial clone asks its remote for a commit it lacks, then reads through
 // every pack: the home's lookups of another computer's unpushed version ran
-// for 22 to 29 minutes (INF-25231).
+// for 22 to 29 minutes (INF-25231), and a review's for over 70 (INF-25269).
 it("answers from disk for a version a partial clone lacks", async () => {
   const { there, folder, asked, main, pushed, unpushed } = await partialClone("blob:none");
   const workspace = new WorkspaceService(appPathsFor(scratchDir("infinitary-change-reading-")));
@@ -274,6 +275,14 @@ it("answers from disk for a version a partial clone lacks", async () => {
     contained: await contains(folder, pushed, unpushed),
     landing: await ownLanding(folder, unpushed, "feat(export): add a month", main),
     landedUnder: await landedUnder(folder, pushed, unpushed, main),
+    // A review's brief asks this of the commit the other computer counted the change from.
+    onReviewBase: await workspace.onReviewBase(folder, unpushed),
+    replayed: await verifiedStackReplay(
+      folder,
+      pushed,
+      { original: { head: unpushed, base: main }, steps: [{ head: pushed, base: main }] },
+      main,
+    ),
     landed: [
       await commitsLanded(folder, unpushed),
       await commitsLanded(folder, unpushed, main),
@@ -293,11 +302,14 @@ it("answers from disk for a version a partial clone lacks", async () => {
     contained: false,
     landing: undefined,
     landedUnder: false,
+    onReviewBase: false,
+    replayed: false,
     landed: [undefined, undefined, [pushed]],
   });
   expect(existsSync(asked)).toBe(false);
 
   // A version it holds reads as in a full clone, its files still fetched as they are needed.
+  expect(await workspace.onReviewBase(folder, main)).toBe(true);
   expect(await readFilesTree(folder, pushed)).toBe(await readFilesTree(there, pushed));
   expect(await readChangeReading(folder, pushed)).toBe(await readChangeReading(there, pushed));
   expect(existsSync(asked)).toBe(true);

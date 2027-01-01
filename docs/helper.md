@@ -2152,7 +2152,11 @@ a heavy run waits too long ([Declared heavy runs](heavy-runs.md),
   A refusal is typed (`LandingRefusal`, kind `path`, `branch`, `repository`, `space`, `closed`, `reach`, `build`, `account`, `allowance` or `placement`) and its words say what lets the move pass.
   Refused when asked, the move is never recorded and the ask answers the refusal.
   Refused at the pause, the move ends with nothing let go: the conversation stays open, the runs that left the line for it go back to their place, nothing is made on the destination, the timeline and the feed say why ("its move to Mac mini did not start: …"), and the first mate hears it once as the same typed fact a move that does not finish sends (`computer-move-unfinished`), its reason the refusal's words, so its rule of asking again only once the reason changed reads them.
-  A destination that does not answer the order keeps the move waiting and says so on the move; one on a build without the order (`landing-rehearsal`) is moved to as before, and finds out only at its landing.
+  A destination that does not answer the order,
+  or what it runs,
+  keeps the move waiting and says so on the move;
+  one on a build without the order (`landing-rehearsal`) is moved to as before,
+  and finds out only at its landing.
   The landing keeps its own checks: a rehearsal that passed and a landing that still fails ends as below, "A move that does not finish".
 - **The work crossing** (`TaskMoves.runComputerMove`, phase `moving`).
   The crewmate's conversation is let go, never closed, so a move that does not finish reopens it where it was.

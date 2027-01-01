@@ -63,6 +63,10 @@ export type BesideMode = {
 export type ShellOptions = {
   policy?: import("@core/policy/managedPolicy").ManagedPolicyOwner;
   joined: JoinedHome;
+  /** This computer's main data folder, where a first mate that moved away may have left its record (`RecordLeft`). */
+  dataDir?: string;
+  /** How often and how long a moved record is set aside again, unless a test stands in shorter waits. */
+  recordTries?: { everyMs: number; limitMs: number };
   chooseBrowserFiles?: import("@core/host").HostTaskBrowser["chooseFiles"];
   /** The desktop host also serves the local speech model when this computer runs no core. */
   speech?: {
@@ -101,9 +105,11 @@ export type ShellOptions = {
    * A first mate started by a command with no window ends its run once it
    * moved to another computer (docs/devices.md, "Moving the first mate"):
    * `moved` for good, with nothing here to start it again, or `restart`
-   * for a move that failed after it stopped. Absent, the app starts again.
+   * for a move that failed after it stopped. `held` is the file that kept
+   * the moved record in place, for the run's last words. Absent, the app
+   * starts again.
    */
-  endRun?: (how: "moved" | "restart") => void;
+  endRun?: (how: "moved" | "restart", held: string | null) => void;
   /**
    * A first mate started by a command with no window: it never opens a grant
    * waiting in the work folder, which only a window opens, following along

@@ -1145,6 +1145,14 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // Try again on the notice of a computer whose first mate moved away and left
+  // its record in place (docs/devices.md, "The computer it leaves").
+  "inf:devices:set-record-aside": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // Take over: a Mac that keeps a copy becomes the first mate's computer
   // while it is out of reach, once the person confirms it with Touch ID or
   // the password (docs/devices.md, "Taking over"). A kept first mate's id

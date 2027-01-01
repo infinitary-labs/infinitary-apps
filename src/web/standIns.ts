@@ -468,6 +468,7 @@ const ANSWERS: Record<string, Answer> = {
     return ok;
   },
   "inf:devices:set-up-work": () => ok,
+  "inf:devices:set-record-aside": () => ok,
   "inf:local-yes:work-get": () => ({ state: null, failed: false }),
   "inf:local-yes:work-answer": () => ({ state: null, failed: false }),
   "inf:local-yes:work-end": () => ({ state: null, failed: false }),

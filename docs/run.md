@@ -123,7 +123,14 @@ The folder moved and newer saved work stay until a person acts, so starting the 
 On a Mac, launchd cannot spare one exit code, so a run its own agent started (`startedByAgent`) ends these, and a settings file it cannot use ("A settings file" below), with 0 instead, and records 0 as its last stop with the same words (`agentRunExit`, `src/core/helper/background.ts`).
 Since launchd leaves a clean end as it is, nothing starts that run again until its agent's next start, such as the next login with Start at login on; the agent stays in place, as the Linux service does.
 
-A run whose first mate moved to another computer ends for good (`docs/devices.md`, "Moving the first mate"): it says "Your first mate moved to another computer, so this run ends for good.", forgets its background so nothing starts it again, and exits 0.
+A run whose first mate moved to another computer ends for good (`docs/devices.md`,
+"Moving the first mate"):
+it says "Your first mate moved to another computer,
+so this run ends for good.",
+then which file it could not set aside while another program holds one (`docs/devices.md`,
+"The computer it leaves"),
+forgets its background so nothing starts it again,
+and exits 0.
 A run reset from a computer that controls it ends for good the same way (`docs/reset.md`, "A first mate with no window"): it says "Infinitary here was reset, so this run ends for good, and Infinitary opens on the welcome screen next time.", and a window beside it starts again, which finishes the reset.
 A move that failed after the first mate stopped,
 or that the captain answered by choosing to start the first mate again on the old home,

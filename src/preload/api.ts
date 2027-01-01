@@ -525,6 +525,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       showFirstMate: (id) => invoke("inf:devices:show-first-mate", id),
       takeOver: (firstMate) => invoke("inf:devices:take-over", firstMate),
       setUpWork: () => invoke("inf:devices:set-up-work"),
+      setRecordAside: () => invoke("inf:devices:set-record-aside"),
       setUpHere: (reads) => invoke("inf:devices:set-up-here", reads),
       openSharing: () => invoke("inf:devices:open-sharing"),
       followAdded: () => invoke("inf:devices:follow-added"),

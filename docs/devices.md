@@ -1225,6 +1225,8 @@ Such a computer is still asked, but its link stays on this computer's SSH whatev
 Only the Ready list Settings -> Devices reads (`inf:home-move:ready`) asks them: Move now's own read (`start`) asks no device again, since none of these lines blocks, and Ready to take over and Look for space to free read the list without them.
 A computer that stops answering while each started task is read against it, out of reach or its facts unanswered, is one line of its own saying it stopped answering while Infinitary checked it and to try again in a moment (`devicesMoveStoppedAnswering`), and never a reason a task cannot move: a task's refusal carries that fact beside its words (`MoveRefusal`, `src/core/placed/automaticPlacement.ts`; `readMoveOptions`, `src/core/orchestrator/computerMoves.ts`).
 A computer that answers on a version too old to say what it runs keeps its task's own line.
+Move now stays off while that line stands, like any line that blocks.
+When Move now's own read is the first to find that computer silent, the move starts all the same, since its first step asks that computer again before it gives up (below, "What crosses").
 The map shows the destination’s own paired work service as part of Home, not as another computer.
 After the move it is part of Home: the first mate arriving there takes its work over (below, "The work already there").
 A note says what will differ after the move:
@@ -1308,6 +1310,13 @@ A home on a version without `home-move-steps` sends no steps, and the window sho
 ### What crosses
 
 The move first sends every started task on this computer to the destination, as a captain's move of each would (`requestComputerMove`), so each keeps its key, branch, files and record; a task that cannot move, or whose move waits on a problem or stops, stops the move before anything else crosses.
+A destination that gives no answer about a task, as it is read, as it is asked to move or as its own move asks at its safe pause, refused nothing,
+and neither did one out of reach once that is all a task's move waits for (`waitsForDestination`, `src/core/orchestrator/computerMoveEligibility.ts`):
+the move says that computer is not answering,
+asks again every two seconds,
+a task's waiting move included (`lookAgain`),
+and gives up only once it has stayed silent for a minute (`TASKS_SILENCE_MS`,
+`src/core/homeMove/outgoing.ts`).
 Each project folder outside the data folder, and the local-only repository of tasks with no project (`default-workspace/`), crosses as a git bundle of every ref, with its remotes as saved in its git config (never as a `url.<base>.insteadOf` rule rewrites them, which `git remote get-url` applies), and is cloned there under the same place relative to the home folder or data folder, or in `fleet/` when it lay elsewhere; a folder already there is never written over, and the project lands beside it.
 The destination reads the old home's paths with the old home's own path rules, which the manifest's data folder names (`pathRulesOf`): a Windows home's `C:\...` paths on Linux or a Mac, or a Linux or Mac home's on Windows, so a project lands under its relative place or as `fleet/<its folder's name>`, never in a folder named after its whole old path.
 A project carries at most `MOVED_PROJECT_REMOTES` (32) remotes, which is all a destination reads: origin first, then the project's own remotes, then the app's task remotes (`taskRemoteName`, `infinitary-<branch>`), so a project with 32 or more live tasks still keeps origin and its own remotes, and leaves out task remotes past the limit (`carriedRemoteNames`, `src/core/homeMove/outgoingProjectReads.ts`).
@@ -1524,6 +1533,7 @@ keeps the grant,
 and starts again as a Mac of the new home:
 a window of it that also runs its work (`ShellHome.homeMoved`,
 `src/main/shellHome.ts`).
+A record it cannot set aside is tried again, and the window says which file is held (below, "The computer it leaves").
 Its work keeps the sign-ins the first mate had there (below, "The computer it leaves").
 Run by a command with no window, the old home's run ends for good and forgets its background (`docs/run.md`).
 On the destination, its window starts again as the home itself, never as a window of the first mate it now keeps (`windowFromWork`, `src/core/helper/fromWindow.ts`).
@@ -1654,6 +1664,29 @@ and the Antigravity program's own folder goes at the next start (`docs/task-rete
 ### The computer it leaves
 
 The computer the first mate leaves, by a move or by stepping down after a takeover, starts again as a Mac of the new home that runs its work (above, "Every device follows"), and keeps the sign-ins the first mate had there, since a move never carries them.
+It keeps the new home's grant first, so a quit from here on opens as a window of the new home.
+It then closes the record's databases, its knowledge's too, before it sets the record aside,
+since Windows refuses to move a file a program has open,
+its own included (`Core.closeRecord`;
+`putRecordAside`,
+`src/core/homeMove/leaveRecord.ts`).
+A try another program's hold refuses is made again every half second for 15 seconds, and then this computer follows the new home with the record still in place.
+Before the first try it marks the record with the move's id in `record-leaving.json`, which goes aside last, so the mark stands exactly as long as anything of that record is still there.
+While it stands, each of these tries again, once:
+
+- the work run at its start, before it takes the sign-ins below, so a restart finishes it with nobody there;
+- the window of the new home as it opens, as it comes back to the front, and on Try again;
+- a first mate about to start there, which starts only once the record is aside and otherwise says which file is held (`RecordLeftError`), so it never opens the old record as its own.
+
+None of them touches anything while a move arrives there, and a move or a takeover that arrives sets the mark aside with the record.
+Nothing is deleted: what was made again at a path already set aside goes to `made-since/` in the move's folder.
+Until it is done,
+the window says which file could not move,
+with Try again (`recordLeft` on `inf:devices:this-mac`,
+`RecordLeftNotice.tsx`),
+and a run with no window says it as it ends (`RUN_WORDS.recordLeft`).
+A task's stops cross to the work before it starts, from the record in place where it could not go aside.
+A record an earlier version left in place has no mark, and stays.
 A code-host sign-in the first mate kept in Secrets is sealed into its file under this computer's own key at the move's stop, and its entry forgotten, so the work half opens it and the record carries no entry for it; after a step-down it stays an entry the work half cannot open, so it asks for that sign-in again (`docs/forge.md`, "Where a sign-in is kept").
 Its work run takes them at its start, under its folder's lock and before any sign-in loads (`takeSignInsLeftHere`, `src/core/homeMove/leavingSignIns.ts`), with the same steps as the hand-over above the other way (`src/core/homeMove/handOverSignIns.ts`):
 
@@ -3431,6 +3464,20 @@ A link that expires with nothing paired stops the listener.
   `src/core/homeMove/undoHeld.windows.integration.test.ts`: a file another program holds open on Windows named,
   and the undo finished once it lets go;
   it runs only on Windows, in the Windows check's tests job (`.github/windows-tests/undo-held.yml`).
+  `src/core/homeMove/tasksSilence.bounded.test.ts`:
+  across every run of up to four answers about a started task,
+  each a yes,
+  a silence or a refusal,
+  and then a destination that answers or stays silent,
+  a silence never told as a refusal,
+  asked again each time,
+  and the move given up only on a refusal or a silence that lasts.
+  `src/core/homeMove/leaveRecord.bounded.test.ts`:
+  the old computer's record held at each of its files in turn,
+  and cut off at each step,
+  all of it aside at the next look with nothing deleted,
+  and another first mate's record never touched.
+  `src/core/homeMove/leaveRecord.windows.integration.test.ts`: the same on Windows, over its own open database and a file another program holds (`.github/windows-tests/leave-record.yml`).
   `tests/e2e/move-undo-refusal.spec.ts`: the window and the command run while a move is placed or taken back.
 - `src/core/homeMove/handOverObjects.property.test.ts`: after every run of up to two pieces of work in a copy, each of a commit, an amend, a dropped commit, a staged edit, a file to add later and a rebase with a conflict, git's own whole check finds nothing missing in the project once the copy is re-linked, nor once the repair ran over what an earlier version left behind; `src/core/homeMove/handOverRepair.test.ts`: git's cleanup stopping in a project an earlier version left short, and finishing after the repair, which is taken again when the clone could not be read; `src/core/core.boot.test.ts`, "a project folder an earlier hand-over left short": the first mate's start runs it.
 - `src/core/standby/leftCopy.bounded.test.ts`:

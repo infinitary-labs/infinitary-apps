@@ -344,10 +344,14 @@ Lo que esa computadora ya ejecutaba para ti pasa a ser de tu primer oficial: sus
 Si tu primer oficial se mudó ahí con una versión anterior, hace lo mismo la primera vez que se inicia después de una actualización, y Actividad lo dice una vez; si no puede, la fila de esa computadora en Configuración → **Dispositivos** lo dice, su trabajo sigue funcionando como antes y tu primer oficial lo vuelve a intentar después de su próxima actualización.
 Cuando a una computadora le falta el espacio en disco que necesita la mudanza, **Buscar espacio para liberar** bajo esa línea le pide a tu primer oficial que revise ahí; su tarjeta lista lo que se puede quitar, y no se borra nada que no elijas.
 
+Si la computadora nueva deja de responder mientras se mudan tus tareas iniciadas, la mudanza lo dice y vuelve a preguntarle durante un minuto antes de darse por vencida.
 Mientras la mudanza termina ahí, Infinitary en la computadora nueva abre solo una ventana que dice que tu primer oficial se está mudando a ella; vuelve a abrirlo en unos minutos.
 Si la mudanza no puede terminar, la computadora nueva deshace lo que cambió la mudanza, y tu primer oficial vuelve a iniciarse donde estaba.
 Cuando un programa de ahí tiene abierto un archivo que hace falta para eso, las dos computadoras nombran el archivo: cierra ese programa y la computadora nueva sigue por sí sola.
 Todo lo que tu primer oficial escribió ahí antes de eso se conserva y nunca se borra, y la computadora que dejó nombra la carpeta.
+
+Después de la mudanza, la computadora que dejó tu primer oficial aparta sus archivos anteriores, sin borrar nada.
+Cuando otro programa de ahí tiene abierto uno de ellos, Infinitary nombra el archivo: cierra ese programa y elige **Volver a intentar**, o reinicia esa computadora.
 
 ## Guardar una copia en otra computadora {#keep-a-copy-on-another-computer}
 

@@ -344,10 +344,14 @@ What that computer already ran for you becomes your first mate's own: its subscr
 If your first mate moved there on an earlier version, it does the same the first time it starts after an update, and Activity says so once; if it cannot, that computer's row in Settings → **Devices** says so, its work keeps running as before, and your first mate tries again after its next update.
 When the list says a computer lacks the disk space the move needs, **Look for space to free** under that line asks your first mate to look there; its card lists what can go, and nothing is deleted unless you pick it.
 
+When the new computer stops answering while your started tasks move, the move says so and asks again for a minute before it gives up.
 While the move finishes there, Infinitary on the new computer opens only a window that says your first mate is moving in; open it again in a few minutes.
 If the move cannot finish, the new computer takes back what the move changed, and your first mate starts again where it was.
 When a program there has a file open that this needs, both computers name the file: close that program, and the new computer goes on by itself.
 Anything your first mate wrote there before that is kept, never deleted, and the computer it left names the folder.
+
+After the move, the computer your first mate left sets its old files aside, deleting nothing.
+When another program there has one open, Infinitary names the file: close that program and choose **Try again**, or restart that computer.
 
 ## Keep a copy on another computer
 

@@ -604,6 +604,10 @@ try {
       // INF-3915: PR #1600's first reading, one skipped check before the checks that run registered.
       ["only a skipped check", { delivery: { ...pr, ci: "pending", ciStartedAt: now - 2 * min, checks: checks(["skipped"], { complete: true }) } }],
       ["only skipped checks, declared", { delivery: { ...pr, ci: "green", checks: checks(["skipped", "skipped"], { complete: true, absenceDeclared: true }) } }],
+      // #3747: what marking the draft ready starts is still to come, whatever passed on the draft.
+      ["a draft whose checks start once it is ready", { delivery: { ...pr, ci: "green", ciStartedAt: now - 9 * min, ciFinishedAt: now - 5 * min,
+        checks: { ...checks([], { complete: true }), items: [{ name: "check-1", state: "success", onReady: true }, { name: "lint", state: "skipped", onReady: true }, { name: "test", state: "skipped", onReady: true }] } } }],
+      ["a draft with only a check to come", { delivery: { ...pr, ci: "pending", checks: { ...checks([], { complete: true }), items: [{ name: "lint", state: "skipped", onReady: true }] } } }],
       ["a branch with no reading", { delivery: { mode: "local-only", changeLabel: "fm/task-1887", ci: "no-pr" } }],
       ["green with no reading", { delivery: { ...pr, ci: "green", ciStartedAt: now - 3 * 60 * min - 5 * min, ciFinishedAt: now - 30 * 1000 } }],
       ["a run started by hand", { delivery: { mode: "local-only", ci: "no-pr", runChecks: { runId: 7, name: "verify", state: "running", startedAt: now - 70 * min, at: now - min } } }],

@@ -48,6 +48,10 @@
   },
   "taskChecksIncomplete": "đọc chưa đầy đủ",
   "taskChecksMergedOutside": "đã gộp bên ngoài ứng dụng",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names} bắt đầu khi được đánh dấu sẵn sàng"
+  },
   "taskChecksNeedsDecision": "cần quyết định",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -86,6 +90,11 @@
   "taskChecksSkippedCount": {
     "plural": "count",
     "other": "{count} đã bỏ qua"
+  },
+  "taskChecksStartOnReady": "bắt đầu khi được đánh dấu sẵn sàng",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "{count} bắt đầu khi được đánh dấu sẵn sàng"
   },
   "taskChecksTimedOut": "hết thời gian chờ",
   "taskChecksTimedOutCount": {

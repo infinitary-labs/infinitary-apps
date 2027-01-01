@@ -19,8 +19,8 @@ import {
   CHECKS_ABSENT_WORDS,
   CHECKS_UNREADABLE_WORDS,
   checkQueuedWords,
+  checkSnapshotCardSaid,
   checkSnapshotState,
-  checkSnapshotStateSaid,
   currentCheckSummary,
   currentCheckTally,
   ownChecks,
@@ -82,7 +82,7 @@ import { escapeCardText } from "./cardText";
 import { ChangeBase } from "./changeBase";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
-import { draftApprovalWords, draftOnlyWords } from "./draftApprovalWords";
+import { draftApprovalWords, draftNamesChanges, draftOnlyWords } from "./draftApprovalWords";
 import { currentHandoff } from "./draftHandoff";
 import { ownChangeLines } from "./ownChangeLines";
 import { offeredDraftReview, offeredPullReview, owedProjectReview } from "./pullReviews";
@@ -621,7 +621,7 @@ export class SettleFacts {
         : queued
           ? queuedInCiForSaid(span.startedAt, now)
           : reading
-            ? checkSnapshotStateSaid(reading)
+            ? checkSnapshotCardSaid(reading)
             : countsSaid;
       const age =
         span?.finishedAt != null
@@ -705,9 +705,9 @@ export class SettleFacts {
       const kept = offeredDraftReview(factsDelivery);
       state(
         "approval",
-        "idle",
+        !sendOnly && draftNamesChanges(kept, own) ? "warn" : "idle",
         saidMark(said("settleApprovalLabel")),
-        saidMark(sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn)),
+        saidMark(sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn, own)),
       );
     } else if (approval) {
       const who = reviewWho(approval);

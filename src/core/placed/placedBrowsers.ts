@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AuditEvent } from "@shared/auditEvents";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import type { Said } from "@shared/i18n/said";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { type BrowserRuleValues, browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import type {
@@ -131,7 +132,7 @@ export type PlacedBrowsersOptions = {
   /** This Mac's administrator's browser keys, which a browser there also follows. */
   browserRules?: () => BrowserRuleValues;
   /** One line on the task's own timeline. */
-  note: (taskId: string, text: string) => void;
+  note: (taskId: string, line: string | Said) => void;
   /** A task's browser changed for the captain: its record and view read it again. */
   onChange: (taskId: string) => void;
   /** The captain returned a task's browser there: its crewmate's one wake. */
@@ -688,7 +689,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   ): void {
     switch (event.kind) {
       case "note":
-        this.options.note(task, event.text);
+        this.options.note(task, event.said ?? event.text);
         return;
       case "returned":
         this.options.onReturned(task, {

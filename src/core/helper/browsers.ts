@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AuditBody, AuditEvent } from "@shared/auditEvents";
 import { browserRulesOf } from "@shared/browserRules";
-import { englishOf } from "@shared/i18n/said";
+import { englishOf, type Said } from "@shared/i18n/said";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import {
   type BrowserRuleValues,
@@ -164,6 +164,7 @@ const PAGE_UNANSWERED = contractChange("page-unanswered");
 const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
 /** A home that hears a browser go while its hand-off card waits (`browser-gone.md`). */
 const BROWSER_GONE = contractChange("browser-gone");
+const BROWSER_NOTE_SAID = contractChange("browser-note-said");
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
 const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
@@ -225,8 +226,21 @@ export class ComputerBrowsers {
       ...(options.localDialProcess ? { localDialProcess: options.localDialProcess } : {}),
       // What happens to a task's browser is news on its record at the home,
       // which hears its English: the event carries words alone.
+      // A catalog line also carries its fact to a home that lists the change,
+      // which words it in its own language; an older home reads the English.
       note: (task, line) =>
-        this.event(task, { kind: "note", text: typeof line === "string" ? line : englishOf(line) }),
+        this.event(
+          task,
+          typeof line === "string"
+            ? { kind: "note", text: line }
+            : {
+                kind: "note",
+                text: englishOf(line),
+                ...(listsChange(options.homeChanges?.() ?? null, BROWSER_NOTE_SAID)
+                  ? { said: line }
+                  : {}),
+              },
+        ),
       // Sent to this computer's own managed setup, and to the home's from
       // a home that takes it; an older one hears nothing.
       ...(options.audit
@@ -796,7 +810,7 @@ export class ComputerBrowsers {
 }
 
 type BrowserOrderEvent =
-  | { kind: "note"; text: string }
+  | { kind: "note"; text: string; said?: Said }
   | { kind: "returned"; site: string; after?: string; saved?: true; kept?: string; once: string }
   | {
       kind: "unanswered";

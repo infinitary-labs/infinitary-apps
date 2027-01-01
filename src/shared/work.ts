@@ -14,6 +14,7 @@ import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./ev
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
 import { unremovedMountsSchema } from "./folderMounts";
 import { HOOKS_MAX, hookRunSchema } from "./hooks";
+import { saidSchema } from "./i18n/said";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
@@ -994,7 +995,11 @@ export const workRequests = {
     effect: "change",
     request: asked({
       event: z.discriminatedUnion("kind", [
-        z.object({ kind: z.literal("note"), text: z.string().min(1).max(2_000) }),
+        z.object({
+          kind: z.literal("note"),
+          text: z.string().min(1).max(2_000),
+          said: saidSchema.optional(),
+        }),
         z.object({
           kind: z.literal("returned"),
           cancelled: taskBrowserHandleSchema.optional(),

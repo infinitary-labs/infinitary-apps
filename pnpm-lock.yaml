@@ -15,12 +15,12 @@ overrides:
   twitter-text@3.1.0>@babel/runtime: 7.29.15
   onnxruntime-node>adm-zip: 0.6.1
   '@huggingface/transformers>sharp': 0.35.5
-  '@earendil-works/pi-coding-agent>minimatch': 11.0.31
-  '@electron/universal>minimatch': 11.0.31
-  '@eslint/config-array>minimatch': 11.0.31
-  '@typescript-eslint/typescript-estree>minimatch': 11.0.31
-  app-builder-lib>minimatch: 11.0.31
-  eslint>minimatch: 11.0.31
+  '@earendil-works/pi-coding-agent>minimatch': 11.0.33
+  '@electron/universal>minimatch': 11.0.33
+  '@eslint/config-array>minimatch': 11.0.33
+  '@typescript-eslint/typescript-estree>minimatch': 11.0.33
+  app-builder-lib>minimatch: 11.0.33
+  eslint>minimatch: 11.0.33
   app-builder-lib>semver: 7.8.6
   electron-updater>semver: 7.8.6
   '@earendil-works/pi-coding-agent>semver': 7.8.6
@@ -1209,9 +1209,6 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
-
-  '@isaacs/nonrecursive-glob-match@1.1.14':
-    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@isaacs/nonrecursive-glob-match@1.1.15':
     resolution: {integrity: sha512-k5L4bTNYePBv0vodIwXOLYyhJRHKI+V0imNgqVNZSAPf7m7Lsrt+4LwmiPAUAkFeNl/d5/V9c59S/IPSreedNg==}
@@ -3329,10 +3326,6 @@ packages:
     resolution: {integrity: sha512-z0yWI+4FDrrweS8Zmt4Ej5HdJmky15+L2e6Wgn3+iK5fWzb6T3fhNFq2+MeTRb064c6Wr4N/wv0DzQTjNzHNGQ==}
     engines: {node: '>=10'}
 
-  minimatch@11.0.31:
-    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
-    engines: {node: 20 || >=22}
-
   minimatch@11.0.33:
     resolution: {integrity: sha512-c3tJtUdqWVMukGJK5Zuw5Ch4dWm3iUYV6+dnHEiAoXedMbXpXBJiP21ZOiUOlYQmsgvORlVZih5gVlDqGQ0ddw==}
     engines: {node: 20 || >=22}
@@ -4852,7 +4845,7 @@ snapshots:
       ignore: 7.0.8
       jiti: 2.7.0
       lovely-mermaid: 0.3.3
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       proper-lockfile: 4.1.2
       quickjs-wasi: 3.6.2
       semver: 7.8.6
@@ -4891,7 +4884,7 @@ snapshots:
   '@electron/asar@4.3.4':
     dependencies:
       glob: 15.0.21
-      minimatch: 11.0.31
+      minimatch: 11.0.33
 
   '@electron/fuses@1.8.0':
     dependencies:
@@ -4963,7 +4956,7 @@ snapshots:
       debug: 4.4.3
       dir-compare: 4.2.0
       fs-extra: 11.4.0
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       plist: 3.1.0
     transitivePeerDependencies:
       - supports-color
@@ -5151,7 +5144,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3
-      minimatch: 11.0.31
+      minimatch: 11.0.33
     transitivePeerDependencies:
       - supports-color
 
@@ -5348,8 +5341,6 @@ snapshots:
 
   '@img/sharp-win32-x64@0.35.5':
     optional: true
-
-  '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.15': {}
 
@@ -5856,7 +5847,7 @@ snapshots:
       '@typescript-eslint/types': 8.67.0
       '@typescript-eslint/visitor-keys': 8.67.0
       debug: 4.4.3
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@5.9.3)
@@ -6053,7 +6044,7 @@ snapshots:
       js-yaml: 4.3.3
       json5: 2.2.3
       lazy-val: 1.0.5
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       pkijs: 3.4.0
       plist: 3.1.0
       proper-lockfile: 4.1.2
@@ -6925,7 +6916,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -7718,11 +7709,6 @@ snapshots:
   mimic-response@1.0.1: {}
 
   mimic-response@3.1.0: {}
-
-  minimatch@11.0.31:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.14
-      brace-expansion: 5.1.6
 
   minimatch@11.0.33:
     dependencies:

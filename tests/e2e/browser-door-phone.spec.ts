@@ -86,7 +86,7 @@ async function swipeBody(tab: Page, title: string, dx: number): Promise<void> {
 const scrolled = (tab: Page) =>
   settled(tab, () =>
     shownEntry(tab)
-      .locator("[data-card-body]")
+      .locator("[data-card-body]:not([inert] *)")
       .evaluate((element) => element.scrollTop),
   );
 
@@ -340,7 +340,7 @@ test("a finger that starts anywhere on a long card moves its words, down to its 
     await drag(tab, words, 0, -120);
     // A finger's scroll coasts on past its lift, and would carry the words on from where they are put.
     await scrolled(tab);
-    const scroller = card.locator("[data-card-body]");
+    const scroller = card.locator("[data-card-body]:not([inert] *)");
     await scroller.evaluate((element) => {
       element.scrollTop = element.scrollHeight - element.clientHeight - 230;
     });
@@ -460,7 +460,7 @@ test("a card's replies are on its back, and only the person's own tap or reply t
 
     // A finger reads the thread on: the bars step aside, and the reply box stays in sight.
     const top = () => tab.locator("button[data-phone-settings]").boundingBox();
-    const scroller = card.locator("[data-card-body]");
+    const scroller = card.locator("[data-card-body]:not([inert] *)");
     for (let turn = 0; turn < 12 && (await scrolled(tab)) > 0; turn++)
       await drag(tab, { x: 196, y: 300 }, 0, 260);
     expect(await scrolled(tab)).toBe(0);

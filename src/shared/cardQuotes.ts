@@ -130,7 +130,7 @@ const answersIn = (raw: string | undefined): QuotedWords[] => {
 
 function withAnswersMarked(body: string, markOf: QuoteMark): string {
   const named = [...body.matchAll(ANSWERS)].flatMap(([, raw]) => answersIn(raw));
-  const quoted = named.length
+  const quoted: readonly QuotedWords[] = named.length
     ? named
     : body.includes("data-live-validation")
       ? [...body.matchAll(OLDER_ANSWER)].map(([saved]) => ({ words: unescapeHtml(saved) }))

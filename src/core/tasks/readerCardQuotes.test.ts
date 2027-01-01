@@ -112,7 +112,7 @@ function mergeCard(
       allowances: keptYeses(tasks, record, head, directions),
     });
   }
-  const summary = liveValidationSummary(tasks.get(id)?.delivery?.liveValidation, head);
+  const summary = liveValidationSummary(tasks.get(id)?.delivery?.liveValidation, head, false);
   if (!summary) throw new Error(`no validation on ${id}`);
   const drawn = `<p>Ready.</p>${liveValidationSection(summary).card}${supervisor.settleFacts.strip(id)}`;
   const body =

@@ -290,6 +290,13 @@ export function createOwnBatches(owners: {
       return record ? TaskGraph.mergedAt(record) : undefined;
     },
     workUnder: new WorkUnder(tasks),
+    newestApproved: (taskId, head) => {
+      const kept = tasks.get(taskId)?.delivery?.mergeAuthorization;
+      // One that ended counts too: a change may have been built on the version it covered.
+      return (
+        !!kept && [kept, ...(kept.queued ?? [])].every((entry) => candidateHead(entry) === head)
+      );
+    },
     unnamedBase: async (change, repo) => {
       const record = tasks.get(change.taskId);
       if (!record) return undefined;
@@ -313,12 +320,15 @@ export function createOwnBatches(owners: {
         : (tasks.changeFor(base.id)?.versions ?? []).map((version) => version.head);
       return [...new Set([...versions, ...(approval ? [TaskGraph.newestApproved(approval)] : [])])];
     },
-    mergedBase: (change) => {
+    mergedBase: (change, receipt) => {
       const builtOn = tasks.graph.startedOn(tasks.get(change.taskId));
-      const merged = builtOn ? TaskGraph.mergedAt(builtOn.task) : undefined;
-      if (!builtOn || !merged) return undefined;
+      if (!builtOn) return undefined;
+      // Until the task closes, only the batch's receipt says what merged.
+      const closing = receipt?.taskId === builtOn.task.id ? receipt : undefined;
+      const merged = TaskGraph.mergedAt(builtOn.task) ?? closing?.head;
+      if (!merged) return undefined;
       const versions = parentVersions(change).filter((head) => head !== merged);
-      const landed = builtOn.task.delivery?.mergeAuthorization?.receipt?.sha;
+      const landed = builtOn.task.delivery?.mergeAuthorization?.receipt?.sha ?? closing?.sha;
       const subject = owners.presentations.batchSubject(builtOn.task.id, builtOn.branch, merged);
       return { versions, landed, ...(subject ? { subject } : {}) };
     },

@@ -95,6 +95,9 @@ Construct `TaskService` only while the fixture app is stopped: its constructor p
 A poll against a running app uses typed IPC or an existing reader, never a new `TaskService`.
 `dependency-wait.spec.ts` constructs its service before launch and keeps its observation connection under `PRAGMA query_only` while the app runs; only the offline recovery setup may write.
 This guard catches accidental observer writes directly, rather than waiting for a database-lock race under parallel load.
+A journey that reads a crewmate's report waits for the report's own words (`reportedTask` in `tests/e2e/crewReport.ts`),
+never for the task's first idle alone:
+a command past the shell's limit (`SYNC_CAP_MS`) ends the turn without a word until its job exits.
 
 ## Context and feed assertions
 

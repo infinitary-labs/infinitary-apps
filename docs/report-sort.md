@@ -628,9 +628,20 @@ so the steps go on climbing behind it.
 A report, a chat message, a restart or a wall-clock jump does not reset it.
 
 **One reconciler, one order.**
-The tick and every idle boundary call `CrewWatch.reconcileIdle` over every live idle record, with or without a runtime.
-The boot sweep runs the same pass a page of tasks per turn of the main thread (`CrewWatch.reconcileIdleInTurns`; both in `src/core/orchestrator/idlePass.ts`).
-A pass writes the idle clocks it starts in one commit as it ends, since no other task's reconcile reads them: the boot sweep after a quit starts one per idle task, and one commit each ran every task-change listener once per task (INF-15928).
+The tick and the boot sweep run one pass over every live idle record,
+with or without a runtime (`IdlePass.parts`,
+`src/core/orchestrator/idlePass.ts`),
+which rests after each page of tasks,
+so it never holds the main thread for the whole of it.
+The tick gives the turn back at the first rest past 8 ms of work (`Ticker.registerParts`),
+and the passes registered after it wait for its last page;
+the boot sweep gives it back at every rest (`CrewWatch.reconcileIdleInTurns`).
+In one stretch the minute's pass held the main thread past 50 ms in a third of an alpha's minutes, with some 1,600 open and 300 started tasks (INF-24911).
+A page reads its tasks as they stand on its turn.
+A page writes the idle clocks it starts in one commit as it ends,
+since no other task's reconcile reads them:
+the boot sweep after a quit starts one per idle task,
+and one commit each ran every task-change listener once per task (INF-15928).
 The order is the rule's own:
 
 1. Closed: nothing.
@@ -884,9 +895,9 @@ The host does not parse a free-text "I am waiting on X until Y".
 INF-3846, the captain's ask to find why a workstream paused half way and broke continuity, and to avoid it by design.
 The ladder's rungs read started crewmates; a part of begun work that waits for a start had no reader, so a workstream whose next part was filed on request, or whose started part was parked, stopped with nobody told.
 The check (`NextMove`, `src/core/orchestrator/nextMove.ts`) is the same pass widened to those parts, with no queue, timer or scheduler of its own.
-It runs at the end of `IdleLadder.reconcileIdle` inside its projection, and at the end of the boot sweep on turns of its own.
-Any write clears what the pass read ahead, even one that changes nothing, and the check would then read every open part again row by row.
-So the check reads ahead again just before it runs, which reads only what a write earlier in the pass cleared (INF-16413), and it runs before the pass writes the idle clocks it started (INF-15995).
+It runs at the end of the ladder's pass, a page of parts between rests (`NextMove.parts`).
+Any write clears what the pass read ahead, even one that changes nothing, and the check would then read every open part again row by row (INF-16413).
+So each page reads its own parts ahead, and the last stretch reads again the parts whose card is up before it takes a card down.
 Each task's start go is read through an index whose rows are the go lines alone (`task_events_start_go`), never by testing every note and status line of the task.
 
 It reads live work that waits for a start: open work on request, and started work in the backlog.

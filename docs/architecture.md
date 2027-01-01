@@ -1603,6 +1603,11 @@ answer an interrupt or,
 while idle,
 read a message it was asked about within a tick is stopped).
 The application yields an event-loop turn before each due registration, preserving that order and the tick's one clock reading while servicing input and I/O between passes.
+A pass that may rest between its parts registers with `registerParts` and runs over turns of about 8 ms (`src/core/turnParts.ts`),
+each a step under its name;
+the next pass waits for its last part,
+and a stop or its unregistration ends it at a rest.
+The idle ladder's reconcile is one (INF-24911).
 A tick still running never overlaps or accumulates a backlog, stopping cancels its remaining turns, and unregistering a pass while it yields prevents it from running.
 A registration whose synchronous duration reaches the freeze recorder's line (`FREEZE_THRESHOLD_MS`, 50 ms) prints it as `[ticker] <name>: <duration> ms synchronous`; this measures the registered call, not asynchronous work it starts, and a faster one prints nothing (`printSlowPass`).
 On a Mac the background's output is `run.log`, a file Node writes synchronously on the main thread, and a line for every step each minute held that thread on a busy disk (INF-14708); an alpha build keeps every step's time in the freeze recorder's pass record (`docs/freeze-recorder.md`, "The minute pass's steps").

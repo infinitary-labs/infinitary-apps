@@ -17,7 +17,7 @@ A crewmate's `dir=build/; rm -rf -- ./${dir}*` then reaches its shell as `rm -rf
 - **The startup check.**
   One test scope prints words of each form systemd replaces (`probeScope`).
   The app tries the options a systemd may take, newest first, and keeps the first set whose words come back unchanged.
-  When a scope starts but its words come back changed with every set,
+  When a scope starts with its words changed and no set brings them back unchanged,
   the groups stay off and the app logs `[crew-groups] off: words-changed`:
   programs then start with their higher score alone,
   without the crew's memory ceiling.

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
-import { within } from "./layout";
+import { settled, within } from "./layout";
 import { mainProcessSettled } from "./mainProcess";
 import { promptInput } from "./prompt";
 import {
@@ -49,8 +49,11 @@ test("a card's block of text to take out copies whole with one press on its Copy
       [body.locator("#email"), email],
       [body.locator("#command"), command],
     ] as const) {
-      const outer = await block.boundingBox();
-      const corner = await button.boundingBox();
+      // The card is still rising as its body shows, so boxes read one after the other can disagree.
+      const { outer, corner } = await settled(a.page, async () => ({
+        outer: await block.boundingBox(),
+        corner: await button.boundingBox(),
+      }));
       if (!outer || !corner) throw new Error("a marked block or its Copy is not drawn");
       expect(within(corner, outer)).toEqual([]);
       // The top-right quarter of the block: Copy floats at its end, ahead of the block's first line.

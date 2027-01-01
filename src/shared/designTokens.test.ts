@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { withoutLookInputs } from "../../scripts/token-css";
+import { contrast } from "./colorThemes";
 import {
   COLOR_TOKENS,
   nearestColorToken,
@@ -52,6 +53,19 @@ describe("the token table mirrors the stylesheets", () => {
     for (const token of COLOR_TOKENS) {
       expect(token.dark, token.name).toBe(dark.get(token.name));
       expect(token.light, token.name).toBe(light.get(token.name) ?? dark.get(token.name));
+    }
+  });
+
+  it("keeps Light's quiet and faint text at 4.5:1 or more on every surface", () => {
+    const light = (name: string) =>
+      COLOR_TOKENS.find((token) => token.name === name)?.light as string;
+    for (const text of ["--fg-2", "--fg-3"]) {
+      for (const surface of ["--bg-0", "--bg-1", "--bg-2", "--bg-3"]) {
+        expect(
+          contrast(light(text), light(surface)),
+          `${text} on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 

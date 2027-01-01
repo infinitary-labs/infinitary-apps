@@ -21,6 +21,15 @@ export function crewModelLabelsVisible(
   );
 }
 
+/**
+ * A painted name's opacity: its crewmate's light without the depth fade, so a
+ * name at the back of the orbit reads as one at the front. Arrival, departure
+ * and focus light still dim it.
+ */
+export function crewNameOpacity(cm: Pick<CrewmateFrame, "alpha" | "depthFade" | "unfold">): number {
+  return Math.round((cm.alpha / cm.depthFade) * cm.unfold * 1000) / 1000;
+}
+
 /** Fits names inside the stage without shifting their character.
  * The crowded formation scales the character, not the 11 px label text.
  */

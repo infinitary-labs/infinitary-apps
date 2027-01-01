@@ -30,6 +30,7 @@ Unknown/custom names retain their wording.
 Settings → Appearance → Crew model names defaults on and persists through restart; it affects only these labels, never the first mate or tier solids.
 Show these names only while exactly one orbit is active and it holds eight crew or fewer; hide all names past that, then restore them if the switch is still on.
 A name fades in by opacity alone over `--dur-med` (`--ease-out`) whenever it shows, a reroute's new name included, and over an even `--dur-fade` under reduced motion; hiding is immediate.
+A name is never dimmed by how far back its crewmate circles: the depth fade is the shape's alone.
 Automatic hiding never writes the stored choice.
 The strip and feed still carry activity.
 Reduced motion: every crewmate appears settled on its slot, one still frame.

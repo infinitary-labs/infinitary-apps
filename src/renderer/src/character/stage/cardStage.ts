@@ -225,6 +225,7 @@ function crewmateAt(x: number, y: number, size: number, spin: number, seed: numb
     depth: 1,
     size,
     alpha: 1,
+    depthFade: 1,
     unfold: 1,
     spark: 0,
     trail: [],

@@ -124,7 +124,9 @@ export function warpCrewmate(f: CrewmateFrame, index: number, count: number, w: 
     f.y += (h.y - f.y) * ki;
     f.depth += ((h.z + 1) / 2 - f.depth) * ki;
     f.size *= 1 + 0.25 * h.z * ki;
-    f.alpha *= 1 - 0.4 * ki * clamp01(-h.z);
+    const behind = 1 - 0.4 * ki * clamp01(-h.z);
+    f.alpha *= behind;
+    f.depthFade *= behind;
     trail(f, -1, 0, 19 * sp * ki);
     return;
   }

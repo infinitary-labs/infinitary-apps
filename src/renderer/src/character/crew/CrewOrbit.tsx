@@ -43,7 +43,12 @@ import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } f
 import { type Box, CREW_HOVER, inCrewZone, placeCrewSummary, type SummaryRoom } from "./hover";
 import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
-import { CREW_MODEL_LABEL, crewModelLabelPlacement, crewModelLabelsVisible } from "./modelLabels";
+import {
+  CREW_MODEL_LABEL,
+  crewModelLabelPlacement,
+  crewModelLabelsVisible,
+  crewNameOpacity,
+} from "./modelLabels";
 import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
 import { crewRush } from "./rush";
 import { type Camera, type CameraFrame, keepCameraPoint, sameRoom } from "./sceneCamera";
@@ -864,7 +869,7 @@ export function CrewOrbit({
           delete element.dataset.crewComputer;
         const hidden = cm.unfold <= 0.01;
         if (element.hidden !== hidden) element.hidden = hidden;
-        const opacity = String(cm.alpha * cm.unfold);
+        const opacity = String(crewNameOpacity(cm));
         if (element.parentElement?.style.opacity !== opacity)
           element.parentElement?.style.setProperty("opacity", opacity);
       }

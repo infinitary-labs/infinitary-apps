@@ -740,6 +740,8 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       REAL_GIT_WAIT,
     );
     crossFails = 1;
+    // A move's one ending is kept by when it was asked: time passes before the next, as it always does.
+    vi.setSystemTime(Date.now() + 1_000);
     expect((await h.supervisor.moves.requestComputerMove(h.taskId, AIR, "captain")).ok).toBe(true);
     // The review's move off the Mac mini waits for that computer's confirmation, which may come after
     // any one sweep, so the sweeps go on as the gate sweep's would until its first try there is told.

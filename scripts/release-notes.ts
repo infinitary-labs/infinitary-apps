@@ -24,8 +24,8 @@
  *   node scripts/release-notes.ts batch --base <ref>
  *     A batch pull request's check (batch-checks.yml's notes job), with full
  *     history: each change since the merge base of <ref> and HEAD - one
- *     commit per approved change the batch combined, or for an outside pull
- *     request the merge commit that carries it with the contributor's own
+ *     commit per approved change the batch combined, or for a reviewed pull
+ *     request the merge commit that carries it with its author's own
  *     commits - is covered by a note or an exclusion as `check` counts it for
  *     the alpha, and the ledger passes `ledgerProblems`, with each docs site
  *     page a note names edited by the change that adds the note.
@@ -658,7 +658,7 @@ function batch(repo: Repo, flags: Map<string, string | true>): string {
       "Add a plain-language note for a change a person notices, or an exclusion with a reason for internal work, in a new file on that change's branch (docs/release-notes.md).",
     ]);
   // Each change keeps its own commit, so a page counts only where the commit that adds the note edits it.
-  // An outside pull request is one change whichever of its commits adds the
+  // A reviewed pull request is one change whichever of its commits adds the
   // note, so its pages are what its merge adds to the batch so far.
   const pages = docsSitePages(repo.root);
   const edits = new Map<string, [string, string]>();

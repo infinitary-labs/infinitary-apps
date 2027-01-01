@@ -12,13 +12,15 @@ the programs they start included.
 A file that holds more runs with no other file beside it.
 
 One file holds more and still runs beside others.
-`tests/catalog-merges.test.ts` holds about 3,900 MiB while it bundles the phone's word catalog,
+`tests/catalog-merges.test.ts` holds about 4,000 MiB while it bundles the phone's word catalog,
 and takes about a quarter of an hour,
 which would be added whole to its group's time if it ran alone.
 It fits beside the three next largest,
-`src/core/core.outsidePlaces.integration.test.ts` and `tests/journey-groups.test.ts` at 3,300 MiB each and `tests/heavy-run-place.test.ts` at 3,100.
+`src/core/core.outsidePlaces.integration.test.ts` at 3,400 MiB,
+`tests/journey-groups.test.ts` at 3,300 and `tests/heavy-run-place.test.ts` at 3,200:
+in two measured runs the four together left at least 3,500 MiB free.
 
-`integrationAlone` in `vitest.config.ts` lists those files.
+`integrationAlone` in `vitest.config.ts` lists the files that run alone.
 They run as the project `integration-alone`:
 one worker,
 in a group Vitest starts once `integration` has ended and ends before `probe` starts.
@@ -33,12 +35,13 @@ and every file of the integration list to exactly one project.
 | `tests/window-loads-no-core.test.ts` | 4,600 MiB | It bundles the main process's modules inside its worker. |
 
 These two ran beside `tests/heavy-run-place.test.ts` and `src/core/core.loadSchedulerOff.integration.test.ts`,
-at 3,100 and 2,700 MiB,
+at 3,200 and 2,700 MiB,
 at the end of one branch check's part.
 Together they filled the runner's memory and its swap in each of three measured runs,
 and GitHub lost the runner in three real ones.
 With the two on their own,
-the same part left at least 4,100 MiB free and swapped nothing.
+the same part left at least 4,100 MiB free and swapped nothing,
+and the two of a batch's three groups that hold one of them left at least 6,000.
 
 To measure a file,
 run it on `ubuntu-24.04` from a diagnostic branch (`docs/testing.md`, "A diagnostic branch") and add up the memory of its worker and every program under it,

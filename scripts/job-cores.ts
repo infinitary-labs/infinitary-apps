@@ -58,13 +58,14 @@ export function inMemoryWorkers({ cores, memoryBytes }: { cores: number; memoryB
  * one per core up to eight on a Mac, four elsewhere, as long as the computer's
  * memory holds each and Vitest's own process at `TEST_PROCESS_MEMORY_BYTES`;
  * always one. The share is a count of workers and no bound on a file: with the
- * programs it starts, an integration file held up to 3,300 MiB on GitHub's
+ * programs it starts, an integration file held up to 3,400 MiB on GitHub's
  * hosted 4-core, 16 GB Ubuntu runner, where four of those still fit. A file
- * that holds more there runs alone (vitest.config.ts's `integrationAlone`,
- * docs/test-cohorts/integration-files-alone.md). INF-5632: four on a Linux
- * place with 2 cores and 8 GB with no swap left as little as 278 MiB free
- * beside Vitest's own 1.4 GiB, and a SIGKILL ended Vitest's process alone in a
- * branch check's reach run there, most likely the kernel's out-of-memory killer.
+ * that holds more there runs alone (vitest.config.ts's `integrationAlone`),
+ * but for the one docs/test-cohorts/integration-files-alone.md names with its
+ * measured room. INF-5632: four on a Linux place with 2 cores and 8 GB with no
+ * swap left as little as 278 MiB free beside Vitest's own 1.4 GiB, and a
+ * SIGKILL ended Vitest's process alone in a branch check's reach run there,
+ * most likely the kernel's out-of-memory killer.
  */
 export function integrationWorkers({
   platform,

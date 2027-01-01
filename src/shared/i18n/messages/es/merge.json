@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "cambió la directriz {id}",
   "mergeRecheckDirectionGone": "la directriz {id} ya no se aplica",
   "mergeRecheckFacts": "cambiaron los datos con los que se leyeron tus directrices",
+  "mergeRecheckMethod": "cambió el Método de fusión del proyecto",
   "mergeRecheckNone": "{changes}, y al volver a leerlas en esta versión, tus directrices ya no cubren esta fusión",
   "mergeRecheckOther": "cambió el ajuste de fusión del proyecto, el lote del cambio o lo que inició la tarea",
   "mergeRecheckReview": "cambió la revisión de esta versión",

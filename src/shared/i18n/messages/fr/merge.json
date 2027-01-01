@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "la directive {id} a changé",
   "mergeRecheckDirectionGone": "la directive {id} ne s’applique plus",
   "mergeRecheckFacts": "les éléments au regard desquels vos directives ont été lues ont changé",
+  "mergeRecheckMethod": "le paramètre « Méthode de fusion » du projet a changé",
   "mergeRecheckNone": "{changes}, et à la relecture de cette version, vos directives ne couvrent plus cette fusion",
   "mergeRecheckOther": "le réglage de fusion du projet, le lot de la modification ou ce qui a lancé la tâche a changé",
   "mergeRecheckReview": "la revue de cette version a changé",

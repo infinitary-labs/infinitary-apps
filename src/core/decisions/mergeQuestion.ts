@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { MergeWay } from "@shared/batches";
 import { RISK_DIMENSIONS, type RiskDeclaration, type RiskDimension } from "@shared/cards";
 import type { ChangeFileStat } from "@shared/changeFileStat";
 import type { DecisionAnswer, DecisionQuestion, DecisionState } from "@shared/decisions";
@@ -27,12 +28,13 @@ export type MergeDirection = Pick<
  * How a merge where the project lives is made. On a host with change requests
  * the app's own sign-in makes it: `login` is null while the app holds none it
  * can name, and `batched` when the change goes in with the project's other
- * approved changes, which picks another way of merging. On any other host the
+ * approved changes, which picks another way of merging; `way` is the project's
+ * chosen Merge method for a change merged alone. On any other host the
  * app only pushes with git, to the host `pushedTo` names; null is a repository
  * at a folder path.
  */
 export type MergingSignIn =
-  | { host: string; login: string | null; batched?: boolean }
+  | { host: string; login: string | null; batched?: boolean; way?: MergeWay }
   | { pushedTo: string | null };
 export type MergeFacts = {
   card: { title: string; text: string };
@@ -209,17 +211,29 @@ function mergeMadeWith(signIn: MergingSignIn | null): string {
       : // i18n-exempt: a fact served to the decision model
         `The app merges by pushing the change with git from the project's own copy to ${signIn.pushedTo}. It holds no sign-in of its own there: git uses whatever sign-in the person's computer has for ${signIn.pushedTo}, which may be the person's own account; the app does not know which account that is. ${way}`;
   }
-  const { host, login, batched } = signIn;
+  const { host, login, batched, way: chosen } = signIn;
   // i18n-exempt: a fact served to the decision model
   const account = login ? `the account ${JSON.stringify(login)}` : "an account it cannot name now";
   const way = batched
     ? // i18n-exempt: a fact served to the decision model
       "It puts the change in with the project's other approved changes, each as one commit of its own, by a rebase merge or a merge commit. Which of the two is not known yet, so it may be either, and never a squash."
-    : // i18n-exempt: a fact served to the decision model
-      "It makes a squash merge. Only in a project whose settings allow none does it make a rebase merge, or else a merge commit, so take this merge as a squash.";
+    : chosen
+      ? CHOSEN_WAY_WORDS[chosen]
+      : // i18n-exempt: a fact served to the decision model
+        "It makes a squash merge. Only in a project whose settings allow none does it make a rebase merge, or else a merge commit, so take this merge as a squash.";
   // i18n-exempt: a fact served to the decision model
   return `The app merges on ${host} through its own sign-in there, the one the person gave it, for ${account}. ${host} shows that account as the one that merged. It may be the person's own account or one they keep for the app; which of the two is not known. ${way}`;
 }
+
+// i18n-exempt: facts served to the decision model
+const CHOSEN_WAY_WORDS: Record<MergeWay, string> = {
+  squash:
+    "It makes a squash merge. The project's chosen Merge method is a squash, and the app sends no other way.",
+  rebase:
+    "It makes a rebase merge: each commit of the change goes in on its own, with no squash. On Bitbucket a merge commit is added over them. That is the project's chosen Merge method, and the app sends no other way.",
+  merge:
+    "It merges without squashing, keeping the change's commits under a merge commit, except where the project's own settings on the host fast-forward instead. That is the project's chosen Merge method, and the app sends neither a squash nor a rebase merge.",
+};
 
 // i18n-exempt: facts served to the decision model
 const CONDITION_WORDS: Record<string, string> = {

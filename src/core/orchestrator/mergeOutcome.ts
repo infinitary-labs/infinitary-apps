@@ -130,6 +130,10 @@ export type MergeStop =
   | "continuation"
   /** The task waits for the plan's allowance at the last look (`GateHold`). */
   | "allowance"
+  /** The project no longer allows its chosen Merge method, so the app sent nothing. */
+  | "method"
+  /** The project allows no merge at all, so the app sent nothing. */
+  | "no-method"
   | "refused";
 
 /**

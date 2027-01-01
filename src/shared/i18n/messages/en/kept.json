@@ -20,6 +20,8 @@
   "keptGuidance": "Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.",
   "keptHostQueue": "Waiting for the merge queue: {place} took this version into your project's merge queue. Your merge is kept. {place} merges it after the queue's checks pass.",
   "keptHostRemoved": "Cannot merge yet: {place} removed this version from your project's merge queue without merging it. Your merge is kept. A fixed version from its crewmate goes to the queue again.",
+  "keptMergeMethod": "Cannot merge yet: {place} no longer allows the project's Merge method. Your merge is kept. Allow the method there, or change Merge method in Settings → Projects.",
+  "keptNoMergeMethod": "Cannot merge yet: {place} allows the project no merge method. Your merge is kept. Allow a merge method in the project's settings there.",
   "keptOpenWork": "Cannot merge yet: {hold}. Your merge is kept and runs once that work closes.",
   "keptOpenWorkChecks": "Cannot merge yet: {hold}, and its checks have not all passed. Your merge is kept and runs once that work closes and its checks pass.",
   "keptOpenWorkChecksFailed": "Cannot merge yet: {hold}, and its checks failed. Your merge is kept. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once that work closes and the checks pass.",

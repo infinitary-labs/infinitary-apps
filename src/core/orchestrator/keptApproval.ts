@@ -83,6 +83,8 @@ function waitOf(result: SettleOutcome, undecided: boolean): MergeWait {
     case "decisions":
     case "continuation":
     case "allowance":
+    case "method":
+    case "no-method":
       return result.stop;
     default:
       if (result.refusal?.refused === "not-signed-in") return "sign-in";

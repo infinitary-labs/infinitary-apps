@@ -32,6 +32,7 @@ export const APPLICATION_SUITES = [
   "crew-board-delta.spec.ts",
   "integrations-inbox.spec.ts",
   "macos-privacy.spec.ts",
+  "merge-way.spec.ts",
   "move-task.spec.ts",
   "panel-header-alignment.spec.ts",
   "program-grouping.spec.ts",

@@ -20,6 +20,8 @@
   "keptGuidance": "Chưa thể gộp: thủy thủ chưa cho biết các lời mới hơn của bạn có làm thay đổi công việc bạn đã phê duyệt hay không. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi thủy thủ xác nhận là không.",
   "keptHostQueue": "Đang chờ hàng chờ gộp: {place} đã đưa phiên bản này vào hàng chờ gộp của dự án bạn. Lệnh gộp của bạn được giữ lại. {place} sẽ gộp sau khi các kiểm tra của hàng chờ đạt.",
   "keptHostRemoved": "Chưa thể gộp: {place} đã gỡ phiên bản này khỏi hàng chờ gộp của dự án bạn mà chưa gộp. Lệnh gộp của bạn được giữ lại. Phiên bản đã sửa từ thủy thủ sẽ được đưa lại vào hàng chờ.",
+  "keptMergeMethod": "Chưa thể gộp: {place} không còn cho phép cách gộp của dự án. Lệnh gộp của bạn được giữ lại. Hãy cho phép cách đó tại đấy, hoặc đổi Cách gộp trong Cài đặt → Dự án.",
+  "keptNoMergeMethod": "Chưa thể gộp: {place} không cho phép cách gộp nào cho dự án. Lệnh gộp của bạn được giữ lại. Hãy cho phép một cách gộp trong phần cài đặt dự án tại đấy.",
   "keptOpenWork": "Chưa thể gộp: {hold}. Lệnh gộp của bạn được giữ lại và sẽ chạy khi công việc đó đóng.",
   "keptOpenWorkChecks": "Chưa thể gộp: {hold}, và các kiểm tra chưa đạt hết. Lệnh gộp của bạn được giữ lại và sẽ chạy khi công việc đó đóng và các kiểm tra đạt.",
   "keptOpenWorkChecksFailed": "Chưa thể gộp: {hold}, và các kiểm tra đã thất bại. Lệnh gộp của bạn được giữ lại. Bản sửa sẽ tạo ra phiên bản mới với các kiểm tra mới: nếu công việc thay đổi, thủy thủ sẽ hỏi lại bạn trên một thẻ mới, trừ khi tác vụ tự động gộp hoặc một chỉ dẫn thường trực của bạn áp dụng cho nó; nếu không, lệnh gộp của bạn sẽ chạy khi công việc đó đóng và các kiểm tra đạt.",

@@ -867,6 +867,7 @@ describe("ipc contract", () => {
       "inf:repos:folder",
       "inf:repos:folder:set",
       "inf:repos:list",
+      "inf:repos:merge-ways",
       "inf:repos:move",
       "inf:repos:removal",
       "inf:repos:remove",

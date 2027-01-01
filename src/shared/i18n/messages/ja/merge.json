@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "指示 {id} が変更されました",
   "mergeRecheckDirectionGone": "指示 {id} が適用されなくなりました",
   "mergeRecheckFacts": "指示と照らし合わせた情報が変わりました",
+  "mergeRecheckMethod": "プロジェクトの「マージ方法」が変わりました",
   "mergeRecheckNone": "{changes}。このバージョンで読み直したところ、このマージに該当する指示はなくなりました",
   "mergeRecheckOther": "プロジェクトのマージ設定、変更の一括プルリクエスト、またはタスクを始めたものが変わりました",
   "mergeRecheckReview": "このバージョンのレビューが変わりました",

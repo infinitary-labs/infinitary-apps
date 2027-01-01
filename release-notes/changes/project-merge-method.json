@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-merge-method",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Choose how a project merges its pull requests",
+      "body": "A project's page in Settings has a new Merge method: keep the default, or choose squash, rebase or merge commit among the ones the project allows where it lives. Every pull request there then merges that way, on your click or on its own (a merge that skips the branch rules is always a squash), and your first mate can set it when you ask.",
+      "picture": {
+        "dark": "project-merge-method-dark.webp",
+        "light": "project-merge-method-light.webp",
+        "alt": "A project's page in Settings, with Merge method set to Merge commit beside Default and Squash"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

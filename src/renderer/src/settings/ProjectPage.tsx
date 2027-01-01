@@ -2,7 +2,10 @@ import {
   BATCH_GAP_CHOICES,
   BATCH_GAP_WORDS,
   keepsCommits,
+  type MergeWay,
+  type MergeWays,
   mergeWait,
+  mergeWaySchema,
   pauseAfter,
   SQUASH_ONLY_WORDS,
 } from "@shared/batches";
@@ -16,6 +19,7 @@ import { FACT_GAP } from "@shared/factGap";
 import { forgeOf, hasChangeRequests } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
+import { mergeWayLabel } from "@shared/mergeWayWords";
 import {
   hostTakesBatches,
   ownsBatches,
@@ -784,6 +788,19 @@ function RepositorySettings({
           }
         />
       )}
+      {/* A batch merges its own way, yet a pull request that merges alone there still takes a
+          saved method, so the row stays while one is saved. A new address is another
+          project's merges, so the key reads them afresh. */}
+      {repo.mergeWay !== undefined &&
+        readsPullRequestChecks(repo) &&
+        (repo.mergeWay !== null || !ownsBatches(repo.delivery, repo)) && (
+          <MergeWayRow
+            key={repo.origin}
+            repo={repo}
+            error={refusal("mergeWay")}
+            onPatch={onPatch}
+          />
+        )}
       {/* Beside Require pull request checks: both say what holds the merge. */}
       {readsPullRequestChecks(repo) && (
         <PolicyRow
@@ -1285,6 +1302,59 @@ function BatchGapPicker({
         </option>
       ))}
     </select>
+  );
+}
+
+/**
+ * Merge method: Default and the merges the project allows, read where it
+ * lives. A chosen one it no longer allows stays shown, so it can be changed.
+ */
+function MergeWayRow({
+  repo,
+  error,
+  onPatch,
+}: {
+  repo: RepoView;
+  error: string | undefined;
+  onPatch: (changes: RepoPolicyPatch) => void;
+}) {
+  const [ways, setWays] = useState<MergeWays | null | undefined>();
+  const [unread, setUnread] = useState(false);
+  useEffect(() => {
+    let current = true;
+    setWays(undefined);
+    setUnread(false);
+    window.infinitary.repos.mergeWays(repo.id).then(
+      (read) => current && setWays(read),
+      () => current && setUnread(true),
+    );
+    return () => {
+      current = false;
+    };
+  }, [repo.id]);
+  const offered = mergeWaySchema.options.filter((way) => ways?.[way] || way === repo.mergeWay);
+  return (
+    <PolicyRow
+      title={m.settingsProjectsMergeWay()}
+      note={m.settingsProjectsMergeWayDescription()}
+      line={unread && m.settingsProjectsMergeWayUnread()}
+      error={error}
+      wrapsBesideControl
+      control={
+        <GroupedPills
+          name={m.settingsProjectsMergeWay()}
+          htmlName={`merge-way-${repo.id}`}
+          value={repo.mergeWay ?? "default"}
+          options={["default", ...offered].map((value) => ({
+            value,
+            label: mergeWayLabel(value === "default" ? null : (value as MergeWay)),
+          }))}
+          onChange={(value) =>
+            onPatch({ mergeWay: value === "default" ? null : mergeWaySchema.parse(value) })
+          }
+        />
+      }
+    />
   );
 }
 

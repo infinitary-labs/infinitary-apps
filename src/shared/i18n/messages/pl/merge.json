@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "zmieniła się wytyczna {id}",
   "mergeRecheckDirectionGone": "wytyczna {id} już nie obowiązuje",
   "mergeRecheckFacts": "zmieniły się fakty, według których odczytano twoje wytyczne",
+  "mergeRecheckMethod": "zmienił się Sposób scalania projektu",
   "mergeRecheckNone": "{changes}, a po ponownym odczytaniu tej wersji twoje wytyczne już nie obejmują tego scalenia",
   "mergeRecheckOther": "zmieniło się ustawienie scalania projektu, pakiet zmiany albo to, co uruchomiło zadanie",
   "mergeRecheckReview": "zmieniła się recenzja tej wersji",

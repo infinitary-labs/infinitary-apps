@@ -33,7 +33,7 @@ import {
   messageWithoutPresentation,
   whichIs,
 } from "../forge";
-import { wayToSend } from "../forge/mergeWays";
+import { MergeWayNotAllowed, wayToSend } from "../forge/mergeWays";
 import { failureWithBlock } from "../forge/projectBlocks";
 import { type MergeSend, sendMerge } from "../forge/sendMerge";
 import { currentChange, storyNumberOf } from "../storage/changeProjection";
@@ -617,7 +617,7 @@ export class ChangeMerge {
         if (lined) return lined;
       }
       // The merge the project allows, read where it lives before anything is sent.
-      const way = await wayToSend(forge, publishedChange);
+      const way = await wayToSend(forge, publishedChange, repo?.mergeWay ?? undefined);
       const held = guard?.held?.();
       if (held) return guidanceOutcome(held);
       send = await sendMerge(forge, publishedChange, publishedChange.headSha, way, {
@@ -1591,6 +1591,7 @@ export class ChangeMerge {
   ): Promise<MergeStop | undefined> {
     if (isSignInForgeFailure(caught)) return "sign-in";
     if (isTransientForgeFailure(caught)) return undefined;
+    if (caught instanceof MergeWayNotAllowed) return caught.stop;
     if (!(caught instanceof ForgeError) || caught.failure !== "refused") return undefined;
     if (
       /^GitHub (?:answered 409 to PUT \S+\/merge(?:-async)?|did not merge \S+): Head branch was modified/i.test(

@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "Anweisung {id} wurde geändert",
   "mergeRecheckDirectionGone": "Anweisung {id} gilt nicht mehr",
   "mergeRecheckFacts": "die Angaben, an denen deine Anweisungen gelesen wurden, haben sich geändert",
+  "mergeRecheckMethod": "die Merge-Methode des Projekts hat sich geändert",
   "mergeRecheckNone": "{changes}, und bei erneutem Lesen dieser Version decken deine Anweisungen diese Zusammenführung nicht mehr ab",
   "mergeRecheckOther": "die Zusammenführungseinstellung des Projekts, das Bündel der Änderung oder der Anlass der Aufgabe hat sich geändert",
   "mergeRecheckReview": "das Review dieser Version hat sich geändert",

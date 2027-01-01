@@ -313,6 +313,14 @@ Nơi máy chủ dự án từ chối bản nháp, pull request sẽ không mở 
 
 Khi tắt tùy chọn này, bạn vẫn có thể gửi bản nháp hiện có của tác vụ để rà soát mà không phê duyệt việc gộp.
 
+**Cách gộp** hiện ở dự án có các thay đổi đi qua pull request. Dự án gộp theo lô chỉ hiện mục này khi còn một cách gộp đã lưu, dành cho các pull request được gộp riêng.
+Mục này đặt cách mọi pull request ở đó được gộp, khi bạn bấm hoặc khi tự động: **Squash**, **Rebase** hoặc **Commit gộp**, và chỉ đưa ra những cách mà dự án cho phép ở nơi lưu trữ.
+Lần gộp bỏ qua quy tắc của nhánh luôn là squash.
+Trên GitLab, **Commit gộp** gộp mà không squash, nên dự án được đặt ở đó theo kiểu gộp fast-forward sẽ không có commit gộp.
+**Mặc định** dùng squash nếu được phép, rồi gộp kiểu rebase, rồi commit gộp.
+Bạn cũng có thể nhờ thuyền phó đặt giúp.
+Nếu sau này dự án không còn cho phép lựa chọn của bạn, việc gộp sẽ chờ và không gửi gì cho đến khi bạn cho phép ở đó hoặc đổi cài đặt.
+
 **Thẻ quyết định** quyết định ai trả lời các thẻ quyết định của thủy thủ trong kho lưu trữ này.
 **Hỏi tôi**, lựa chọn mặc định, chờ bạn trên mọi thẻ.
 **Đề xuất mặc định** vẫn chờ bạn, nhưng các câu trả lời được đề xuất của mỗi thẻ đã được chọn sẵn, nên chỉ một lần nhấn lựa chọn được gợi ý là chấp nhận chúng.

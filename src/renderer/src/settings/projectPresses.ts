@@ -58,6 +58,7 @@ function patched(repo: RepoView, patch: RepoPolicyPatch, at: number): RepoView {
   if (patch.scope !== undefined) next.scope = patch.scope;
   if (patch.costLimit !== undefined) next.costLimit = patch.costLimit;
   if (patch.rigor !== undefined) next.rigor = patch.rigor;
+  if (patch.mergeWay !== undefined) next.mergeWay = patch.mergeWay;
   if (patch.runsIn !== undefined) next.runsIn = patch.runsIn;
   if (patch.batchGap !== undefined) next.batchGap = patch.batchGap ?? undefined;
   if (patch.workingBranch !== undefined) next.workingBranch = patch.workingBranch ?? undefined;

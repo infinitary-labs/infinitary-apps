@@ -1,3 +1,4 @@
+import type { MergeWay } from "@shared/batches";
 import type { DecisionAnswer, DecisionQuestion, DecisionState } from "@shared/decisions";
 import type { RepoDelivery } from "@shared/repos";
 import { expect, it } from "vitest";
@@ -34,6 +35,7 @@ async function toldFor(
   delivery: RepoDelivery,
   login?: string,
   origin = "https://github.com/octo/meter.git",
+  mergeWay?: MergeWay,
 ): Promise<string> {
   const h = setup(fakeCrewmate());
   const project = seedProject(h.db, {
@@ -43,6 +45,7 @@ async function toldFor(
     ...(delivery === "local-only" ? {} : { origin }),
     delivery,
   });
+  if (mergeWay) h.repos.configure(project.id, { mergeWay });
   const states: DecisionState[] = [];
   const merge = new MergeDirections(
     {
@@ -119,6 +122,29 @@ it("says how the change would go in, on its own and with the project's other app
   expect(batched).toContain("each as one commit of its own, by a rebase merge or a merge commit");
   expect(batched).toContain("never a squash");
   expect(batched).not.toContain("It makes a squash merge");
+});
+
+// docs/forge.md, "A requested merge": a project's Merge method is the only way a change merged alone goes in.
+it.each([
+  ["squash", "It makes a squash merge. The project's chosen Merge method is a squash"],
+  [
+    "rebase",
+    "It makes a rebase merge: each commit of the change goes in on its own, with no squash. On Bitbucket a merge commit is added over them.",
+  ],
+  ["merge", "It merges without squashing, keeping the change's commits under a merge commit"],
+] as const)("tells a change merged alone as the project's %s Merge method", async (way, words) => {
+  const origin = "https://github.com/octo/meter.git";
+  const told = await toldFor("direct-pr", "mlopez-dev", origin, way);
+  expect(told).toContain(words);
+  expect(told).toContain("the app sends");
+  expect(told).not.toContain("take this merge as a squash");
+});
+
+it("tells a batch's own way whatever the project's Merge method is", async () => {
+  const origin = "https://github.com/octo/meter.git";
+  const told = await toldFor("queue-pr", "mlopez-dev", origin, "squash");
+  expect(told).toContain("never a squash");
+  expect(told).not.toContain("chosen Merge method");
 });
 
 // docs/forge.md: a plain Git host has no change requests, so the app holds no

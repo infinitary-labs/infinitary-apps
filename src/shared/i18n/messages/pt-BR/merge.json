@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "a diretriz {id} mudou",
   "mergeRecheckDirectionGone": "a diretriz {id} não se aplica mais",
   "mergeRecheckFacts": "os dados com que suas diretrizes foram lidas mudaram",
+  "mergeRecheckMethod": "o Método de mesclagem do projeto mudou",
   "mergeRecheckNone": "{changes}, e ao relê-las nesta versão, suas diretrizes não abrangem mais esta mesclagem",
   "mergeRecheckOther": "a configuração de mesclagem do projeto, o lote da mudança ou o que iniciou a tarefa mudou",
   "mergeRecheckReview": "a revisão desta versão mudou",

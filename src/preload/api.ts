@@ -291,6 +291,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       move: (repoIds, target) =>
         readableRequest("inf:repos:move", () => invoke("inf:repos:move", repoIds, target)),
       list: () => invoke("inf:repos:list"),
+      mergeWays: (repoId) => invoke("inf:repos:merge-ways", repoId),
       configure: (repoId, changes) =>
         readableRequest("inf:repos:configure", () =>
           invoke("inf:repos:configure", repoId, changes),

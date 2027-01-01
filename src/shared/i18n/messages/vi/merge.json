@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "chỉ dẫn {id} đã thay đổi",
   "mergeRecheckDirectionGone": "chỉ dẫn {id} không còn áp dụng",
   "mergeRecheckFacts": "các thông tin dùng để đọc chỉ dẫn của bạn đã thay đổi",
+  "mergeRecheckMethod": "Cách gộp của dự án đã thay đổi",
   "mergeRecheckNone": "{changes}, và khi đọc lại ở phiên bản này, chỉ dẫn của bạn không còn áp dụng cho lần hợp nhất này",
   "mergeRecheckOther": "thiết lập hợp nhất của dự án, lô của thay đổi hoặc điều đã khởi động tác vụ đã thay đổi",
   "mergeRecheckReview": "lần rà soát ở phiên bản này đã thay đổi",

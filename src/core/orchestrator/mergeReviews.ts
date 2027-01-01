@@ -1071,7 +1071,7 @@ export class MergeReviews {
         if (lined) return lined;
       }
       // The merge the project allows, read where it lives before anything is sent.
-      const way = await wayToSend(forge, change);
+      const way = await wayToSend(forge, change, repo?.mergeWay ?? undefined);
       send = await sendMerge(forge, change, candidate.headSha, way, {
         prepare: (sent) =>
           atDispatch(forge, guard, () => guard?.beforeDispatch(candidate.headSha), sent),

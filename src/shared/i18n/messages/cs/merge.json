@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "zásada {id} se změnila",
   "mergeRecheckDirectionGone": "zásada {id} už neplatí",
   "mergeRecheckFacts": "změnila se fakta, podle kterých se vaše zásady četly",
+  "mergeRecheckMethod": "změnil se Způsob sloučení projektu",
   "mergeRecheckNone": "{changes} a po novém přečtení v této verzi se už vaše zásady na toto sloučení nevztahují",
   "mergeRecheckOther": "změnilo se nastavení sloučení projektu, dávka změny nebo to, co úkol spustilo",
   "mergeRecheckReview": "změnilo se posouzení v této verzi",

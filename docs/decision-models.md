@@ -397,6 +397,8 @@ The listed uses are:
   the account that sign-in shows where the app knows it,
   that this may be the person's own account,
   and the ways of merging it may use, so a ban on one account or one way of merging is judged on facts.
+  Where the project has a chosen Merge method (`docs/forge.md`, "A requested merge"), a change merged alone is told as that one way;
+  a batch picks its own.
   On a plain Git host,
   where the app holds no sign-in,
   it says instead that the app pushes the change's own commits with git as a fast-forward,

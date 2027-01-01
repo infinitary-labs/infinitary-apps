@@ -143,6 +143,10 @@ const BEHIND_WAIT_WORDS: Record<MergeWait, string> = {
   // i18n-exempt: a batch check's status words are served to models, which read English.
   outcome: "its merge's outcome is being read back",
   // i18n-exempt: a batch check's status words are served to models, which read English.
+  method: "the project no longer allows its Merge method",
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  "no-method": "the project allows no merge method",
+  // i18n-exempt: a batch check's status words are served to models, which read English.
   refused: "its merge was refused",
   // i18n-exempt: a batch check's status words are served to models, which read English.
   "open-work": "it waits on other work to close first",

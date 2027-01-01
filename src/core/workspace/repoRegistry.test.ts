@@ -109,6 +109,25 @@ describe("RepoRegistry.setup initial history", () => {
     expect(contributorDisclosureLine(reload())).toContain("Infinitary crewmate");
   });
 
+  // Intent: the ask on issue 2891 and the maintainer's answer there: one Merge
+  // method for a project, only a merge it allows, today's order by default.
+  it("keeps a project's Merge method: none, a merge it allows, none again, never one it refuses", async () => {
+    const { repo } = await registry.setup({ kind: "init", name: "observatory" });
+    registry.bindMergeWays(async () => ({ squash: true, rebase: false, merge: true }));
+    const reload = () =>
+      new RepoRegistry(db, scratchDir("infinitary-reloaded-fleet-")).get(repo.id);
+    expect(reload()?.mergeWay).toBeNull();
+    await expect(registry.checkDetails(repo.id, { mergeWay: "rebase" })).rejects.toThrow(
+      "does not allow that merge method",
+    );
+    await registry.checkDetails(repo.id, { mergeWay: "merge" });
+    registry.configure(repo.id, { mergeWay: "merge" });
+    registry.configure(repo.id, { autonomy: true });
+    expect(reload()?.mergeWay).toBe("merge");
+    registry.configure(repo.id, { mergeWay: null });
+    expect(reload()?.mergeWay).toBeNull();
+  });
+
   it("adopts an unborn repo without committing or changing its staged files", async () => {
     const dir = scratchDir("infinitary-staged-");
     await git(dir, ["init", "-q", "-b", "main"]);

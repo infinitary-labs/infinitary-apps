@@ -8372,6 +8372,21 @@
                 "from"
               ]
             },
+            "mergeWay": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "squash",
+                    "rebase",
+                    "merge"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "workingBranch": {
               "type": "string",
               "minLength": 1,
@@ -12392,6 +12407,21 @@
                   "from"
                 ]
               },
+              "mergeWay": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "squash",
+                      "rebase",
+                      "merge"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "workingBranch": {
                 "type": "string",
                 "minLength": 1,
@@ -12834,6 +12864,48 @@
         ]
       }
     },
+    "inf:repos:merge-ways": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "squash": {
+                "type": "boolean"
+              },
+              "rebase": {
+                "type": "boolean"
+              },
+              "merge": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "squash",
+              "rebase",
+              "merge"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
     "inf:repos:configure": {
       "effect": "change",
       "reach": "views",
@@ -13078,6 +13150,21 @@
               },
               "reviewGate": {
                 "type": "boolean"
+              },
+              "mergeWay": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "squash",
+                      "rebase",
+                      "merge"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "workingBranch": {
                 "anyOf": [
@@ -16838,6 +16925,21 @@
               "state",
               "at",
               "from"
+            ]
+          },
+          "mergeWay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "squash",
+                  "rebase",
+                  "merge"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "workingBranch": {
@@ -20812,6 +20914,21 @@
               "state",
               "at",
               "from"
+            ]
+          },
+          "mergeWay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "squash",
+                  "rebase",
+                  "merge"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "workingBranch": {
@@ -38044,6 +38161,21 @@
               "state",
               "at",
               "from"
+            ]
+          },
+          "mergeWay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "squash",
+                  "rebase",
+                  "merge"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "workingBranch": {

@@ -215,6 +215,9 @@ export function mergeFactChanges(
   // An answer from before the question read the account keeps no part for it.
   if (was.parts.account !== undefined && was.parts.account !== now.parts.account)
     changes.push(saidPart("mergeRecheckAccount"));
+  // An answer from before the question read the Merge method keeps no part for it.
+  if (was.parts.method !== undefined && was.parts.method !== now.parts.method)
+    changes.push(saidPart("mergeRecheckMethod"));
   if (was.parts.other !== now.parts.other) changes.push(saidPart("mergeRecheckOther"));
   return changes.length ? changes : [saidPart("mergeRecheckFacts")];
 }
@@ -365,7 +368,13 @@ export class MergeDirections {
     if (!opensPullRequest(delivery) || !project?.host) return null;
     const { kind, name } = project.host;
     return hasChangeRequests(kind) && name
-      ? { host: name, login: this.input.mergingLogin?.(project) ?? null, batched }
+      ? {
+          host: name,
+          login: this.input.mergingLogin?.(project) ?? null,
+          batched,
+          // A batch picks its own way, so the project's Merge method is no fact of it.
+          ...(!batched && project.mergeWay ? { way: project.mergeWay } : {}),
+        }
       : { pushedTo: name };
   }
 
@@ -441,6 +450,7 @@ export class MergeDirections {
         account: short(
           mergesWith && "host" in mergesWith ? [mergesWith.host, mergesWith.login] : mergesWith,
         ),
+        method: short((mergesWith && "host" in mergesWith ? mergesWith.way : null) ?? null),
         other: short([
           ...(facts.start ? [facts.start] : []),
           facts.batchDelivery,

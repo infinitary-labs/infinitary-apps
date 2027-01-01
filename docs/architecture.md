@@ -306,7 +306,12 @@ so there it signs before the branch moves and takes the folder back when signing
 A person who switches the folder to another branch while the signer asks keeps that branch as it was:
 the signed commit goes into the branch it was made for,
 or nowhere with a git older than 2.38.
-A direct-pr finish on GitHub goes in with `merge-pr` (`GitHubForge.putIn`), which calls GitHub's merge endpoint (`PUT /repos/{owner}/{repo}/pulls/{n}/merge`, squash); a plain host pushes the checked head to that same branch instead (`PlainGitForge.putIn`).
+A direct-pr finish on GitHub goes in with `merge-pr` (`GitHubForge.putIn`),
+which calls GitHub's merge endpoint (`PUT /repos/{owner}/{repo}/pulls/{n}/merge`),
+by the project's Merge method (`wayToSend`,
+`docs/forge.md`,
+"A requested merge");
+a plain host pushes the checked head to that same branch instead (`PlainGitForge.putIn`).
 The session factory is the seam a session placed on another computer opens through, without rearchitecting (decision D-11, §9).
 
 ## 3. Stack (decided)

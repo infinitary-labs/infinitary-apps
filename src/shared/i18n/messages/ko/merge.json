@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "지침 {id}이(가) 변경되었습니다",
   "mergeRecheckDirectionGone": "지침 {id}이(가) 더 이상 적용되지 않습니다",
   "mergeRecheckFacts": "지침을 대조한 정보가 바뀌었습니다",
+  "mergeRecheckMethod": "프로젝트의 병합 방식 설정이 바뀌었습니다",
   "mergeRecheckNone": "{changes}. 이 버전에서 다시 읽은 결과, 이 병합에 해당하는 지침이 더 이상 없습니다",
   "mergeRecheckOther": "프로젝트의 병합 설정, 변경의 일괄 끌어오기 요청 또는 작업을 시작한 계기가 바뀌었습니다",
   "mergeRecheckReview": "이 버전의 검토가 바뀌었습니다",

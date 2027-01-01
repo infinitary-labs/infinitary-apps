@@ -3,7 +3,7 @@ import { access } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { ACTIONS, type ActionActor, type ActionName, isProjectChange } from "@shared/actions";
 import { batchBranchName } from "@shared/batchBranchName";
-import { BATCH_GAP_WORDS } from "@shared/batches";
+import { BATCH_GAP_WORDS, type MergeWay } from "@shared/batches";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { CONTRIBUTION_WORDS } from "@shared/contributions";
 import { DEFAULT_CONTRIBUTOR_DISCLOSURE } from "@shared/contributorDisclosure";
@@ -14,6 +14,7 @@ import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import type { CoreInvokeChannel } from "@shared/ipc";
+import { mergeWayLabel } from "@shared/mergeWayWords";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD, type PlacementRequirements } from "@shared/placement";
 import {
   opensPullRequest,
@@ -450,6 +451,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     batchBranchRules: m.settingsProjectsBatchBranchRules(),
     contributorDisclosure: m.settingsProjectsDisclosure(),
     workingBranch: m.settingsProjectsWorkingBranch(),
+    mergeWay: m.settingsProjectsMergeWay(),
   };
   // Each detail as the project has it now; the project keeps Require pull
   // request checks as its record that it runs none.
@@ -501,6 +503,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
         : value === ""
           ? m.settingsProjectsDisclosureOff()
           : String(value);
+    if (key === "mergeWay") return mergeWayLabel(value as MergeWay | null | undefined);
     if (key === "workingBranch")
       return value == null || value === "" ? m.settingsProjectsWorkingBranchEmpty() : String(value);
     if (key === "runsOn")

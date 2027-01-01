@@ -599,6 +599,7 @@ export const mergeWaysSchema = z.object({
 });
 export type MergeWays = z.infer<typeof mergeWaysSchema>;
 export type MergeWay = keyof MergeWays;
+export const mergeWaySchema = mergeWaysSchema.keyof();
 
 /**
  * How long a batch that ended stays on the record (`BatchRecord.finished`):

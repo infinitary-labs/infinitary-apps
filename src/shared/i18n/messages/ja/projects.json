@@ -20,6 +20,7 @@
   "projectsForgeAccountUpdate": "コードのホストで複数あるアカウントの 1 つを使うプロジェクトで作業する前に、{name} を更新する必要があります。",
   "projectsHost": "プロジェクトのホスト",
   "projectsLeftCopyStays": "このタスクが {copy} に残した作業コピーは別のリポジトリのもので、先に保存して削除できなかったため、タスクは開始しませんでした: {error}",
+  "projectsMergeWayNotAllowed": "このプロジェクトはそのマージ方法を許可していません。許可されている方法を選んでください。",
   "projectsMoveAfterNew": "単独のプロジェクト（{key}）",
   "projectsMoveAfterRevive": "再び単独のプロジェクト（{key}）",
   "projectsMoveApply": "移動を適用",

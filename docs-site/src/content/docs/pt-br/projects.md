@@ -313,6 +313,14 @@ Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre at�
 
 Mesmo com esta opção desativada, você pode enviar um rascunho existente da tarefa para revisão sem aprovar a mesclagem.
 
+**Método de mesclagem** aparece em um projeto cujas mudanças passam por solicitações de pull. Um projeto com lotes só o mostra enquanto há um método salvo, para as solicitações de pull mescladas sozinhas.
+Ele define como cada solicitação de pull é mesclada ali, no seu clique ou por conta própria: **Squash**, **Rebase** ou **Commit de mesclagem**, oferecendo apenas o que o projeto permite onde está hospedado.
+Uma mesclagem que ignora as regras do branch é sempre um squash.
+No GitLab, **Commit de mesclagem** mescla sem squash, então um projeto configurado lá para mesclagens fast-forward não recebe commit de mesclagem.
+**Padrão** usa squash quando permitido, depois mesclagem com rebase, depois commit de mesclagem.
+Você também pode pedir ao seu imediato para ajustá-lo.
+Se o projeto deixar de permitir sua escolha, a mesclagem espera e nada é enviado até você permitir lá ou mudar o ajuste.
+
 **Cartões de decisão** decide quem responde aos cartões de decisão de um tripulante neste repositório.
 **Me perguntar**, o padrão, espera por você em cada cartão.
 **Recomendar padrões** continua esperando por você, com as respostas recomendadas de cada cartão já marcadas, então um toque na opção sugerida as aceita.

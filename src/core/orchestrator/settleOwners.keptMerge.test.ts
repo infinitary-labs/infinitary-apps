@@ -326,6 +326,35 @@ describe("CrewSupervisor", () => {
       await vi.waitFor(() => expect(h.forge.merges).toEqual([REPAIRED]));
     });
 
+    // A merge the app itself does not send names what clears it, never a refusal of the host's.
+    it.each([
+      {
+        ways: { squash: true, rebase: true, merge: false },
+        on: "method",
+        line: "Cannot merge yet: GitHub no longer allows the project's Merge method. Your merge is kept. Allow the method there, or change Merge method in Settings → Projects.",
+      },
+      {
+        ways: { squash: false, rebase: false, merge: false },
+        on: "no-method",
+        line: "Cannot merge yet: GitHub allows the project no merge method. Your merge is kept. Allow a merge method in the project's settings there.",
+      },
+    ])(
+      "keeps a click the project's settings stop as $on and says so",
+      async ({ ways, on, line }) => {
+        const h = await approved();
+        const repoId = h.tasks.get(h.taskId)?.repoId as string;
+        h.repos.configure(repoId, { mergeWay: "merge" });
+        // Without a chosen method, a project that allows a squash would be sent one.
+        if (on === "no-method") h.repos.configure(repoId, { mergeWay: null });
+        Object.assign(h.forge, { mergeWays: async () => ways });
+        h.supervisor.cardActions.act(h.card.id, "merge");
+        await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe(on));
+        expect(h.forge.merges).toEqual([]);
+        expect(settleLines(h.tasks, h.taskId)).toContain(line);
+        await h.supervisor.disposeAll();
+      },
+    );
+
     // Guidance set aside before the crewmate read it is the first mate's to put back: the merge's
     // wait says so, and never that the message told the crewmate.
     it("tells the first mate a kept merge waits on guidance the lane set aside, and how it goes back", async () => {

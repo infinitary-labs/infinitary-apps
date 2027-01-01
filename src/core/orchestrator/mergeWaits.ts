@@ -1,7 +1,8 @@
 import type { MergeWait } from "../storage/taskRecords";
 
 /** The check watch and assessment have bounds; the tick must still notice a late answer.
- * Only polling can detect a released branch rule, review or queue, so cap those at five minutes. */
+ * Only polling can detect a released branch rule, review or queue, or a Merge method allowed again,
+ * so cap those at five minutes. */
 const waits: Record<MergeWait, { minutes?: number; cap?: number; wake?: true }> = {
   conflict: { wake: true },
   repair: { wake: true },
@@ -9,6 +10,8 @@ const waits: Record<MergeWait, { minutes?: number; cap?: number; wake?: true }> 
   checks: { minutes: 10 },
   protected: { minutes: 5, cap: 5, wake: true },
   review: { minutes: 5, cap: 5, wake: true },
+  method: { minutes: 5, cap: 5, wake: true },
+  "no-method": { minutes: 5, cap: 5, wake: true },
   computing: { minutes: 1 },
   draft: { minutes: 10, wake: true },
   "sign-in": { minutes: 10, wake: true },

@@ -263,6 +263,10 @@ export type MergeWait =
   | "transient"
   /** The merge request's outcome is unknown and is being read back. */
   | "outcome"
+  /** The project no longer allows its chosen Merge method: allowing it there or changing the setting clears it. */
+  | "method"
+  /** The project allows no merge at all. */
+  | "no-method"
   /** Another refusal the crewmate can fix: a title, a missing version, access. */
   | "refused"
   /** The task's close rules hold it: a task it waits on, or its own parts, is still open. */

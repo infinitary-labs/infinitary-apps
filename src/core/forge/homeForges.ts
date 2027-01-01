@@ -335,6 +335,7 @@ export function startHomeForges(options: {
   const forgeFor: ReturnType<typeof createForgeResolver> = beforeAct
     ? (repo, fallbackDir) => settledFirst(resolve(repo, fallbackDir), beforeAct)
     : resolve;
+  repos.bindMergeWays(async (repo) => forgeFor(repo).mergeWays?.());
   const blocks = new ProjectBlocks({
     signIns: forgeSignIns,
     packaged: host.app.packaged,

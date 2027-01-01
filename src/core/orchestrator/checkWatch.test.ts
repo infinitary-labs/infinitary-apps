@@ -855,6 +855,8 @@ describe("CheckWatcher while a kept merge waits on the branch's rules (#1170)", 
     decisions: true,
     continuation: true,
     allowance: true,
+    method: true,
+    "no-method": true,
   };
   const EVERY_READINESS: (ForgeReadiness | undefined)[] = [
     "clean",

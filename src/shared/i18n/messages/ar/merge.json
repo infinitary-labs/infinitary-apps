@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "تغيّر التوجيه {id}",
   "mergeRecheckDirectionGone": "لم يعد التوجيه {id} ينطبق",
   "mergeRecheckFacts": "تغيّرت المعطيات التي قُرئت توجيهاتك على أساسها",
+  "mergeRecheckMethod": "تغيّرت طريقة الدمج في المشروع",
   "mergeRecheckNone": "{changes}، وعند إعادة قراءتها لهذا الإصدار لم تعد توجيهاتك تشمل هذا الدمج",
   "mergeRecheckOther": "تغيّر إعداد الدمج في المشروع أو دفعة التغيير أو ما بدأ المهمة",
   "mergeRecheckReview": "تغيّرت المراجعة في هذا الإصدار",

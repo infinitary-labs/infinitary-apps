@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "指示 {id} 已變更",
   "mergeRecheckDirectionGone": "指示 {id} 不再適用",
   "mergeRecheckFacts": "用來對照你的指示的資訊已變更",
+  "mergeRecheckMethod": "這個專案的「合併方式」已變更",
   "mergeRecheckNone": "{changes}，在此版本重新讀取後，你的指示不再適用於這次合併",
   "mergeRecheckOther": "專案的合併設定、變更所在的批次或任務的來源已變更",
   "mergeRecheckReview": "此版本的審查已變更",

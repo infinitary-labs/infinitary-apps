@@ -1568,6 +1568,10 @@ export function keptFeedSaid(
       return said("keptDraft");
     case "sign-in":
       return said("keptSignIn", where);
+    case "method":
+      return said("keptMergeMethod", where);
+    case "no-method":
+      return said("keptNoMergeMethod", where);
     case "refused":
       return said("keptRefused", where);
     case "guidance":
@@ -1705,6 +1709,12 @@ export function keptNote(
       return `${kept} The pull request is a draft. For an approved prerequisite publication, the host marks it ready after current proof and independent review pass; otherwise the captain controls its draft status. Never ask the crewmate to change draft status through github_write.`;
     case "sign-in":
       return `${kept} The captain's ${place} sign-in is needed; the merge runs once they sign in again.`;
+    case "method":
+      // i18n-exempt: served to the first mate, never shown to a person
+      return `${kept} ${place} no longer allows the project's Merge method (Settings → Projects), so the host sent nothing and tries again on its own. The method is allowed on ${place} again or the setting is changed: project-settings mergeWay sets it when the captain asks. The approved change needs no repair; steer nothing to the crewmate.`;
+    case "no-method":
+      // i18n-exempt: served to the first mate, never shown to a person
+      return `${kept} ${place} allows the project no merge method, so the host sent nothing and tries again on its own once one is allowed in the project's settings there. The approved change needs no repair; steer nothing to the crewmate.`;
     case "refused":
       return `${kept} Steer the crewmate to fix the cause without changing the approved work; the host tries again when its turn ends. ${declare}`;
     case "guidance": {

@@ -122,6 +122,52 @@ describe("a merge card's click on GitHub", () => {
       /settings on GitHub allow none of a squash, a rebase merge or a merge commit/,
     );
   });
+
+  // Intent: the ask on issue 2891 and the maintainer's answer there: one choice
+  // for a project, today's order by default, only a merge the project allows.
+  const ALL: MergeWays = { squash: true, merge: true, rebase: true };
+
+  it("plain change: the project's Merge method is the merge sent, over a squash it also allows", async () => {
+    const { forge, service, task, wire, repos } = await onGitHub(ALL);
+    repos.configure(task.repoId as string, { mergeWay: "merge" });
+    await forge.openChange({ branch: BRANCH, title: TITLE, body: "Why" });
+    const outcome = await service.merges.merge(task.id);
+    expect(methods(wire.sent)).toEqual(["merge"]);
+    expect(outcome.ok).toBe(true);
+  });
+
+  it("reviewed pull request: the project's Merge method is the merge sent", async () => {
+    const { stub, service, task, tasks, wire, repos } = await onGitHub(ALL);
+    repos.configure(task.repoId as string, { mergeWay: "rebase" });
+    stub.serveNumbered({
+      number: 151,
+      branch: OTHER,
+      title: TITLE,
+      body: "Why",
+      headSha: OTHER_HEAD,
+    });
+    const answer = await service.checkTool.checkForCrew(task.id, { pull: 151 });
+    const review = tasks.get(task.id)?.delivery?.mergeReviews?.find((item) => !item.skips);
+    if (!review) throw new Error(`no review stored: ${answer}`);
+    const outcome = await service.reviews.mergeReview(task.id, review.id);
+    expect(methods(wire.sent)).toEqual(["rebase"]);
+    expect(outcome.ok).toBe(true);
+  });
+
+  it("plain change: a chosen merge the project stopped allowing holds, never taking another", async () => {
+    const { stub, forge, service, task, wire, repos } = await onGitHub({
+      squash: true,
+      merge: false,
+      rebase: true,
+    });
+    repos.configure(task.repoId as string, { mergeWay: "merge" });
+    await forge.openChange({ branch: BRANCH, title: TITLE, body: "Why" });
+    const outcome = await service.merges.merge(task.id);
+    expect(wire.sent).toEqual([]);
+    expect(stub.merges()).toEqual([]);
+    expect(outcome.ok).toBe(false);
+    expect(outcome.text).toMatch(/Merge method is merge commit.*no longer allow/);
+  });
 });
 
 describe("a merge card's click on GitLab", () => {

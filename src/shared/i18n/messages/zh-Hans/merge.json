@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "指示 {id} 已更改",
   "mergeRecheckDirectionGone": "指示 {id} 不再适用",
   "mergeRecheckFacts": "用来对照你的指示的信息已更改",
+  "mergeRecheckMethod": "此项目的“合并方式”已更改",
   "mergeRecheckNone": "{changes}，在此版本重新读取后，你的指示不再适用于此次合并",
   "mergeRecheckOther": "项目的合并设置、这批改动或任务的来源已更改",
   "mergeRecheckReview": "此版本的审查已更改",

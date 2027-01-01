@@ -57,6 +57,8 @@ const EVERY_WAIT: Record<MergeWait, true> = {
   decisions: true,
   continuation: true,
   allowance: true,
+  method: true,
+  "no-method": true,
 };
 
 /** The waits the plan names as resting; checks only while none failed. */

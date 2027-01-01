@@ -48,6 +48,7 @@
   "mergeRecheckDirectionChanged": "direction {id} changed",
   "mergeRecheckDirectionGone": "direction {id} no longer applies",
   "mergeRecheckFacts": "the facts your directions were read against changed",
+  "mergeRecheckMethod": "the project's Merge method changed",
   "mergeRecheckNone": "{changes}, and read again at this version, your directions no longer cover this merge",
   "mergeRecheckOther": "the project's merge setting, the change's batch or what started the task changed",
   "mergeRecheckReview": "the review at this version changed",

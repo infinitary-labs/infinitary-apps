@@ -356,7 +356,15 @@ export const validationPermissionSchema = z.object({
       at: z.number().optional(),
     })
     .optional(),
-  answer: z.object({ at: z.number(), action: z.string(), label: z.string() }).optional(),
+  answer: z
+    .object({
+      at: z.number(),
+      action: z.string(),
+      label: z.string(),
+      /** The card whose own words the standing override's are, as `ValidationAllowance.wordsCard`. */
+      wordsCard: z.string().optional(),
+    })
+    .optional(),
   outcome: words.optional(),
   /**
    * INF-16179: the version a validation write started at when it is not the
@@ -412,6 +420,13 @@ export function validationEffectActsAt(permission: ValidationPermission, head: s
     return request.head === head;
   if (permission.state === "requested" || permission.state === "approved") return true;
   return (permission.startHead ?? request.head) === head;
+}
+
+/** The card whose own words `validationConsentWords` quotes; undefined for a direction and words the captain typed. */
+export function validationConsentCard(permission: ValidationPermission): string | undefined {
+  const { yes, answer } = permission;
+  if (!yes || yes.startsWith("d:")) return undefined;
+  return yes === STANDING_WORDS_FROM ? answer?.wordsCard : yes;
 }
 
 /** Private audit words; the allowance id remains in the typed record. */
@@ -652,6 +667,11 @@ export type ValidationAllowance = {
    */
   heardAt?: number;
   revision?: number;
+  /**
+   * The card whose own words the standing override's are (`HoldOverride.card`),
+   * absent where the captain typed them; any other yes names its own in `card`.
+   */
+  wordsCard?: string;
   /** The checks this yes lists, when its card listed them; it covers no other. */
   checks?: readonly ListedCheck[];
 };

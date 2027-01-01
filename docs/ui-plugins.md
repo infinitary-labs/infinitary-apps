@@ -628,6 +628,8 @@ The line of work filed from the captain's choice on a held task's card, whoever 
 or on an automation run's card goes too,
 since it quotes the card's title and the button's label,
 and so does one whose card the line does not name or the record no longer holds.
+A line that quotes the captain's words goes by the same rule where those words are such a card's button (`wordsCard`, `src/core/storage/choiceLine.ts`),
+and stays where the captain typed them.
 On a reader's own card, and on every automation run's card, held whole since an answered row leaves its body while its answers and thread keep that row's words, its title, closing action and that action's label, each answer's question, value and label, and every thread line go, the captain's too, since a captain's line ends with the card's settings; on a card of a task whose title a reader wrote, each of those that names the title goes.
 Only a dismissal (`close`) stays: `host:<id>` names the author's action.
 A captain message goes when it attached to a reader's task, was typed under a held task's card or a run card (`typed_card_id`, the rule its ask line on the timeline reads), or names a title a reader wrote, since its stored text carries the card's excerpts and settings.

@@ -22,10 +22,12 @@ import { cutText } from "@shared/textCut";
 import { appTool } from "../axi/appToolWords";
 import { evenSpacing } from "../knowledge/access";
 import { QUOTE_RULE } from "../prompts/captainQuote";
+import { wordsCardFact } from "../storage/choiceLine";
 import type { TaskRecord } from "../storage/taskRecords";
 import { allowedLineage, alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
+import { overrideCard } from "../tasks/readerChoiceLines";
 import { TaskService } from "../tasks/taskService";
-import { quoted } from "./captainQuote";
+import { type CardWords, quotedFrom } from "./captainQuote";
 import type { CardService } from "./cardService";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -35,15 +37,28 @@ import type { SettleOwners } from "./settleOwners";
 /** How an override refused on its words begins, so a caller that cites words for its own record can say it in its own. */
 export const OVERRIDE_REFUSED = "Override refused: nothing was recorded.";
 
-/** The captain's words a first mate tool rests on: a checked quote, or a direction's own text. */
+/**
+ * The captain's words a first mate tool rests on: a checked quote, or a
+ * direction's own text. `card` is the card whose own words the quote is
+ * (`HoldOverride.card`), which every line quoting it keeps (`wordsCardFact`).
+ */
 type CitedWords =
-  | { ok: true; words: string; mergeClick?: true; direction?: CitedDirection }
+  | { ok: true; words: string; mergeClick?: true; direction?: CitedDirection; card?: string }
   | { ok: false; text: string };
 
 /** Where a citation reads the captain's words, before the quote is found in them. */
 type WordsSource = Extract<CitedWords, { ok: true }> & {
   /** Each message, reply, button's words or note beside a click, apart: a quote sits in one. */
   said: readonly string[];
+  /** Those of them that hold a card's own words. */
+  cardWords?: readonly CardWords[];
+};
+
+/** What a turn's source gives a citation of its own words (`ActionAuthority`). */
+type TurnWords = {
+  canCreate: boolean;
+  asked: readonly string[];
+  cardWords?: readonly CardWords[];
 };
 
 /**
@@ -63,7 +78,7 @@ type WordsSource = Extract<CitedWords, { ok: true }> & {
  * words are the captain's and never what they mean.
  */
 export function captainWordsIn(
-  turn: { canCreate: boolean; asked: readonly string[] },
+  turn: TurnWords,
   named: {
     from?: string;
     quote?: string;
@@ -82,19 +97,17 @@ export function captainWordsIn(
     return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.noneTyped}`);
   const source = wordsSource(turn, named.from, cite, named.scheduledElse);
   if (!source.ok) return refused(source.text);
-  const { said, ...cited } = source;
+  const { said, cardWords = [], ...cited } = source;
   if (cited.direction || (cited.mergeClick && named.refusesMergeClick)) return cited;
   const quote = evenSpacing(named.quote ?? "");
   if (!quote) return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.missing}`);
-  for (const words of said) {
-    const found = quoted(words, quote);
-    if (found !== undefined) return { ...cited, words: found };
-  }
+  const found = quotedFrom(said, cardWords, quote);
+  if (found) return { ...cited, ...found };
   return refused(`${OVERRIDE_REFUSED} ${QUOTE_WHY.notThere(quote, named.turnOnly)}`);
 }
 
 function wordsSource(
-  turn: { canCreate: boolean; asked: readonly string[] },
+  turn: TurnWords,
   from: string | undefined,
   cite: (from: string) => ReturnType<CaptainOverrides["citedCaptainWords"]>,
   scheduledElse?: string,
@@ -109,7 +122,12 @@ function wordsSource(
   }
   const words = turn.asked.join("\n").trim();
   return words
-    ? { ok: true, words, said: turn.asked }
+    ? {
+        ok: true,
+        words,
+        said: turn.asked,
+        ...(turn.cardWords ? { cardWords: turn.cardWords } : {}),
+      }
     : {
         ok: false,
         text: `${OVERRIDE_REFUSED} Only the captain's own words declare one: this turn's, or their reply or click on a card of the task or line in its Crewmate tab, cited with from.`,
@@ -278,6 +296,8 @@ type WordsOnCard = {
   words: string;
   /** Each piece the captain gave, apart from anything an author wrote (`WordsSource.said`). */
   said: readonly string[];
+  /** Those of them an author wrote: a pressed button's label (`WordsSource.cardWords`). */
+  cardWords?: readonly CardWords[];
   at: number;
   line?: number;
   mergeClick?: true;
@@ -337,6 +357,7 @@ export class CaptainOverrides {
       until: "version" | "task";
       mergeClick?: true;
       direction?: CitedDirection;
+      card?: string;
     },
   ): { ok: boolean; text: string } {
     const record = this.options.tasks.get(taskId);
@@ -378,6 +399,7 @@ export class CaptainOverrides {
         ? { head, ...(prNumber !== undefined ? { prNumber, prUrl: record.delivery?.prUrl } : {}) }
         : {}),
       ...(input.direction ? { direction: input.direction } : {}),
+      ...(input.card === undefined ? {} : { card: input.card }),
       at: this.host.now(),
     };
     const line = saidLine(
@@ -403,7 +425,11 @@ export class CaptainOverrides {
         actor: "firstmate",
         feed: true,
         text: line.text,
-        data: { news: true, said: line.said, ...(input.direction ? { feedLine: true } : {}) },
+        data: {
+          news: true,
+          said: line.said,
+          ...(input.direction ? { feedLine: true } : wordsCardFact(input.card)),
+        },
       },
     );
     this.overrideNoticed(taskId, override);
@@ -734,6 +760,7 @@ export class CaptainOverrides {
           ok: true,
           words: standing.words,
           said: [standing.words],
+          ...this.standingCardWords(taskId, standing),
           ...(standing.mergeClick ? { mergeClick: true as const } : {}),
           ...(standing.direction ? { direction: standing.direction } : {}),
         };
@@ -746,6 +773,7 @@ export class CaptainOverrides {
             ok: true,
             words: inherited.override.words,
             said: [inherited.override.words],
+            ...this.standingCardWords(taskId, inherited.override),
             ...(inherited.override.mergeClick ? { mergeClick: true as const } : {}),
             ...(inherited.override.direction ? { direction: inherited.override.direction } : {}),
           }
@@ -1051,6 +1079,26 @@ export class CaptainOverrides {
     return words ? { ok: true, ...words } : { ok: false, missing: "silent", card: card.title };
   }
 
+  /** What a standing override's words give a citation of them on this task: the card whose own words they are. */
+  private standingCardWords(
+    taskId: string,
+    standing: HoldOverride,
+  ): Pick<WordsSource, "cardWords"> {
+    const card = overrideCard(standing, taskId, this.options.tasks);
+    return card === undefined ? {} : { cardWords: [{ text: standing.words, card, typed: [] }] };
+  }
+
+  /** The captain's messages typed under a card, whose text carries that card's words beside their own (`cardReplyText`). */
+  cardWordsOf(askIds: readonly string[]): CardWords[] {
+    return askIds.flatMap((id) => {
+      const ask = this.options.tasks.capture.getAsk(id);
+      if (!ask?.typedUnder) return [];
+      const { cardId, line } = ask.typedUnder;
+      const typed = this.host.captainCaption(cardId, line)?.trim();
+      return [{ text: ask.text.trim(), card: cardId, typed: typed ? [typed] : [] }];
+    });
+  }
+
   /**
    * The captain's newest words on a card: his reply in its thread, or his
    * click on one of its buttons (`choiceWords`), whichever came last. A
@@ -1075,6 +1123,7 @@ export class CaptainOverrides {
             words: choiceWords(ending.label, past.title, anythingElseOf(past.answers)),
             // The card's title is its author's, so no quote is found in it.
             said: [ending.label, anythingElseOf(past.answers) ?? ""],
+            cardWords: [{ text: ending.label, card: card.id, typed: [] }],
             ...(this.clickApprovesMerge(card, ending.actionId)
               ? { mergeClick: true as const }
               : {}),

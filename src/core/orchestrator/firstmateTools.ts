@@ -54,6 +54,7 @@ import { START_DIRECTION_NOT_SPAWNED } from "../prompts/startDirection";
 import { secretAskCardId } from "../secrets/askCard";
 import { LOCAL_MACHINE_ID, type WritingModel } from "../session/session";
 import { type BoundTool, bindTool } from "../session/tools";
+import { wordsCardFact } from "../storage/choiceLine";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -279,7 +280,7 @@ export function buildFirstmateTools(
     ...(host.options.markBatchRepair ? { markBatchRepair: host.options.markBatchRepair } : {}),
     commission: async ({ direction, directionItem, leaveMergingToProject, quote, ...given }) => {
       let input = given;
-      let mergingQuote: string | undefined;
+      let mergingQuote: { words: string; card?: string } | undefined;
       if (input.shape?.autonomy_ask === true && direction) {
         // INF-15301: a direction the captain confirmed may set merging by
         // itself as the work starts; its merge card is still read to hold.
@@ -307,7 +308,7 @@ export function buildFirstmateTools(
           () => ({ ok: false, text: OVERRIDE_REFUSED }),
         );
         if (!cited.ok) throw new Error(`${cited.text} ${SPAWN_WITHOUT_WORDS}`);
-        mergingQuote = cited.words;
+        mergingQuote = cited;
       } else if (
         input.shape?.autonomy_ask !== undefined &&
         supervisor.mergeDirections?.enabled() &&
@@ -333,8 +334,8 @@ export function buildFirstmateTools(
       if (mergingQuote)
         host.options.tasks.note(
           handle.taskId,
-          said("recordNoteMergingOnYourWords", { words: mergingQuote }),
-          { news: true, actor: "firstmate" },
+          said("recordNoteMergingOnYourWords", { words: mergingQuote.words }),
+          { news: true, actor: "firstmate", data: wordsCardFact(mergingQuote.card) },
         );
       const record = host.options.tasks.get(handle.taskId);
       if (record?.title) host.turn.replyFacts.app = startedReply(record.title);
@@ -500,7 +501,7 @@ export function buildFirstmateTools(
       // The captain's own words, checked as an override's are: quoted from this
       // turn, or from the words on this task the first mate cites (INF-1216). His
       // click on a merge approves that merge, never a close.
-      let captainWords: string | undefined;
+      let captainWords: { words: string; card?: string } | undefined;
       const from = input.captainWordsFrom?.trim();
       if (from) {
         const cited = captainWordsIn(
@@ -520,7 +521,7 @@ export function buildFirstmateTools(
             // i18n-exempt: a refusal served to the first mate, never shown to a person
             text: `Not closed: the standing words are the captain's direction d:${cited.direction.id}, which passes only the holds its override names and asks no close. Cite their own words that ask the close, or close without captain_words.`,
           };
-        captainWords = cited.words;
+        captainWords = cited;
       }
       const close = () =>
         supervisor.settling.done.close(record.id, {
@@ -528,7 +529,12 @@ export function buildFirstmateTools(
           ...(input.carriedBy ? { carriedBy: input.carriedBy } : {}),
           ...(input.deliveredIn ? { deliveredIn: input.deliveredIn } : {}),
           ...(input.evidence ? { evidence: input.evidence } : {}),
-          ...(captainWords ? { captainWords } : {}),
+          ...(captainWords
+            ? {
+                captainWords: captainWords.words,
+                ...(captainWords.card === undefined ? {} : { captainWordsCard: captainWords.card }),
+              }
+            : {}),
           ...(input.dropWaiting?.length ? { dropWaiting: input.dropWaiting } : {}),
         });
       const { ok, ...result } = await settled(record.id, input.closingSentence, close);
@@ -536,8 +542,8 @@ export function buildFirstmateTools(
       if (ok && captainWords)
         host.options.tasks.note(
           record.id,
-          said("recordNoteClosedOnYourWords", { words: captainWords }),
-          { news: false, actor: "firstmate" },
+          said("recordNoteClosedOnYourWords", { words: captainWords.words }),
+          { news: false, actor: "firstmate", data: wordsCardFact(captainWords.card) },
         );
       return result;
     },

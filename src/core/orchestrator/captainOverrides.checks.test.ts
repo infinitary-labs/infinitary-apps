@@ -701,6 +701,7 @@ describe("CrewSupervisor", () => {
           ok: true,
           words: clicked,
           said: [MERGE_WORDS.whenChecksPass, ""],
+          cardWords: [{ text: MERGE_WORDS.whenChecksPass, card: h.card.id, typed: [] }],
           mergeClick: true,
         });
         expect(

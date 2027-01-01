@@ -73,6 +73,7 @@ describe("the captain's override", () => {
       ok: true,
       words: choiceWords("Volts first", "Which unit first?"),
       said: ["Volts first", ""],
+      cardWords: [{ text: "Volts first", card: clicked, typed: [] }],
     });
   });
 

@@ -176,6 +176,8 @@ and it can still read as Chrome when macOS tells of the app after it.
 So the panel reads it every 50 ms until the front settles, and never otherwise.
 
 A key pressed in that instant goes to Chrome, or to the app under the panel in the few hundredths of a second before the panel has the keys again.
+Over a full-screen app a page's window with a size takes the keys twice, as macOS slides to the desktop and back (`docs/task-browser.md`, same place).
+After a click on the card Infinitary itself can be the active app, and macOS then stays on the desktop its window is on, behind the panel, until the panel goes and brings the game back.
 A click on the app under the panel within half a second of a page opening reads as the front given back, so the panel takes its keys once more, and the next click sends it away.
 
 ## The message box

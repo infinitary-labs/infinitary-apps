@@ -2064,6 +2064,11 @@ On a Mac, the installed engine's Chrome or Edge is the person's own app run from
   some 1 to 40 ms when the app itself was in front,
   some 10 to 70 ms when another app was,
   and up to a quarter of a second on a very busy computer, by macOS's own log in a virtual Mac.
+  An app in full screen has a Space of its own, and a window with a size opens on the desktop's:
+  macOS slides there, gives Chrome the front again as it arrives, some 0.4 s after the first time, and slides back to the app given the front after that, some 0.6 s in all.
+  Given the front within about 25 ms of arriving, the app is active but stays off screen, and asking again does not bring it back.
+  So Chrome keeps that second front for 40 ms (`SLIDE_ENDS_MS`), and a key pressed then goes to it too.
+  No setting of Chrome's own stops the slide, and macOS's (`AppleSpacesSwitchOnActivate`) is the person's.
   The card overlay has the keys over an app that stays in front, so it takes them again itself (`docs/card-overlay.md`, "A task browser's page that opens").
   A passkey's window the host brings out keeps the front while a page opens too, from the ask until 1.5 s after (`SHOWING_MS`).
   A click that brings Chrome to the front just after a page opened is given back like the rest,

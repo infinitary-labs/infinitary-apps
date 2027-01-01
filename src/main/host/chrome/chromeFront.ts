@@ -22,6 +22,16 @@ export type MacFront = {
  */
 const JUST_BEFORE_MS = 250;
 
+/**
+ * Over an app in full screen, macOS slides to the Space Chrome's window opens
+ * in, and as it gets there, some 0.4 s after Chrome took the front, gives it
+ * to Chrome again. An app given the front within about 25 ms of that stays
+ * off screen, active on a Space macOS no longer goes back to. So a Chrome in
+ * front again this long after it first was keeps it for `SLIDE_ENDS_MS`.
+ */
+const SLIDES_MS = { from: 250, to: 1_000 };
+export const SLIDE_ENDS_MS = 40;
+
 export type FrontWatch = {
   /** Look now, as a page starts to open: Chrome may be in front for it already. */
   look: () => void;
@@ -42,9 +52,13 @@ export function createFrontWatch(mac: MacFront): WatchFront {
   /** The one before it, and when it changed, in ms since the epoch. */
   let before: number | undefined;
   let changedAt = 0;
+  /** When Chrome first took the front for the page opening now, in ms since the epoch. */
+  let tookAt = 0;
+  /** The wait for macOS's slide to end. */
+  let slide: ReturnType<typeof setTimeout> | undefined;
   let stopHearing: (() => void) | undefined;
 
-  const look = (): void => {
+  const look = (slid = false): void => {
     const pid = mac.pid();
     if (pid === undefined) return;
     if (!watched.get(pid)?.()) {
@@ -55,18 +69,31 @@ export function createFrontWatch(mac: MacFront): WatchFront {
       return;
     }
     if (pid === theirs && Date.now() - changedAt < JUST_BEFORE_MS) theirs = before;
-    if (theirs !== undefined && theirs !== pid) mac.bring(theirs);
+    if (theirs === undefined || theirs === pid || slide) return;
+    const since = Date.now() - tookAt;
+    if (!slid && since > SLIDES_MS.from && since < SLIDES_MS.to) {
+      slide = setTimeout(() => {
+        slide = undefined;
+        tookAt = 0;
+        look(true);
+      }, SLIDE_ENDS_MS);
+      return;
+    }
+    if (!slid && since >= SLIDES_MS.to) tookAt = Date.now();
+    mac.bring(theirs);
   };
 
   return (pid, takes) => {
     watched.set(pid, takes);
-    stopHearing ??= mac.onChange(look);
+    stopHearing ??= mac.onChange(() => look());
     look();
     return {
-      look,
+      look: () => look(),
       stop: () => {
         watched.delete(pid);
         if (watched.size > 0) return;
+        clearTimeout(slide);
+        slide = undefined;
         stopHearing?.();
         stopHearing = undefined;
         theirs = undefined;

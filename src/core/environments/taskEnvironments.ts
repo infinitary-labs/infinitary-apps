@@ -1106,7 +1106,8 @@ async function sharedFolders({ cwd, folders }: OpenTask): Promise<HostSpec["fold
 
 /** Whether all a stopped machine holds is in the clone here, as its rest noted (`#rest`), and that clone still holds it. */
 async function isHome({ home, spec }: Kept): Promise<boolean> {
-  return Boolean(home) && (await holdsBrought(spec.workspace?.path ?? ""));
+  const cwd = pathHere(spec.workspace?.path ?? "");
+  return Boolean(home && cwd && (await holdsBrought(cwd)));
 }
 
 async function found(

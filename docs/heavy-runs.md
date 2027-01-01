@@ -938,7 +938,9 @@ The job manager, on the computer whose shell runs the job, finds it only among t
 The job's own process group takes a termination signal, and so does each group a program under the job's shell leads, read from the process table before the signal: a heavy run that took its own place, such as a gate that places itself, runs in a group of its own that the job's signal alone never reaches.
 On macOS and Linux the stop keeps watching those groups even if the shell leaves the running list while the stop is in progress.
 When the full process table is unavailable, it tries a scoped lookup of the shell's group but cannot discover additional groups.
-It probes for group presence every 250 ms independently of the scoped reads, which run subprocesses on the programs' thread rather than the window thread.
+It probes for group presence every 250 ms independently of the scoped reads.
+On macOS those reads run `pgrep` and `ps` on the programs' thread rather than the window thread.
+On Linux a group read scans `/proc` on its own thread, and a known member's status is read directly from `/proc`.
 It permanently stops watching a group observed absent, confirmed to contain only exited processes,
 or whose leader is found with a different birth stamp.
 After `JOB_STOP_GRACE_MS` (5 seconds) it sends a kill signal to every group still watched, even if the process reads are unavailable.

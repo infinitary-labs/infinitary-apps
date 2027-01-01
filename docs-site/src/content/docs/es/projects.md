@@ -300,6 +300,7 @@ Esta opción está activada en los proyectos nuevos.
 Cuando se propone una fusión, el modelo compara la tarjeta y la lista de archivos modificados con tus directrices permanentes, sin leer el contenido del diff.
 También lee el dibujo del riesgo de la tarjeta, así que una directriz puede nombrar sus calificaciones, como «fusiona sin preguntar un cambio calificado bajo en todo» o «pregúntame primero por cualquier cambio calificado alto en Deshacer»; una calificación que el tripulante omitió nunca cuenta como baja.
 Primero lee lo que cada directriz dice por sí misma sobre fusionar, así que una directriz sobre cómo se hace el trabajo, como el orden de tus capturas de pantalla, no aprueba ninguna fusión.
+Una directriz que permite fusionar cambios solo en una rama que nombra, como staging, no aprueba ninguna fusión en otra rama, y tampoco en esa rama salvo que sea main, master, trunk o develop.
 Si una directriz que permite fusionar cambios sin ti abarca este cambio, la aplicación fusiona la versión propuesta e indica qué directriz siguió.
 Si tus directrices dicen que se te pregunte, o prohíben a la aplicación fusionar este cambio, la fusión espera tu clic.
 Una directriz que prohíbe algunas fusiones, como «nunca fusiones tú los cambios de facturación», también las detiene en un proyecto que fusiona por sí solo, y allí un cambio también te espera cuando el modelo de decisiones no puede saber si esa directriz lo abarca.

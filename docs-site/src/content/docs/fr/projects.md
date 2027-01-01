@@ -300,6 +300,7 @@ Cette option est activée pour tout nouveau projet.
 Lors d’une proposition de fusion, le modèle compare la carte et la liste des fichiers modifiés à vos directives permanentes, sans lire le diff.
 Il lit aussi le dessin du risque de la carte, si bien qu’une directive peut citer ses notes, par exemple « fusionne sans demander un changement noté faible partout » ou « demande-moi d’abord pour tout changement noté élevé en Annulation » ; une note que l’équipier a omise ne compte jamais comme faible.
 Il lit d’abord ce que chaque directive dit elle-même de la fusion : une directive sur la façon de travailler, comme l’ordre de vos captures d’écran, n’autorise donc aucune fusion.
+Une directive qui laisse fusionner des changements uniquement dans une branche qu’elle nomme, comme staging, n’autorise aucune fusion dans une autre branche, ni dans cette branche, sauf s’il s’agit de main, master, trunk ou develop.
 Si une directive qui laisse fusionner des changements sans vous couvre ce changement, l’application fusionne la version proposée et indique la directive suivie.
 Si vos directives disent de vous demander, ou interdisent à l’application de fusionner ce changement, la fusion attend votre clic.
 Une directive qui interdit certaines fusions, comme « ne fusionne jamais toi-même les changements de facturation », les retient aussi dans un projet qui fusionne de lui-même, et un changement vous y attend également quand le modèle de décision ne peut pas dire si cette directive le couvre.

@@ -288,7 +288,8 @@ export class KeptMerge {
         );
         const asks = now && now !== "checking" && answerAsks(now) ? now : undefined;
         const { start } = asks ?? {};
-        const named = asks?.direction ?? (start?.hold === "unpermitted" ? start : undefined);
+        const permitsNone = start?.hold === "unpermitted" || start?.hold === "elsewhere";
+        const named = asks?.direction ?? (permitsNone ? start : undefined);
         this.approvals.endAuthorization(
           taskId,
           "revoked",

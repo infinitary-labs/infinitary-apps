@@ -376,6 +376,13 @@ export function fetchDefault(input: {
   return fetchInto({ ...input, ref: `refs/heads/${input.defaultBranch}`, into: input.ref });
 }
 
+/** The version `fetchDefault` last kept at `ref`, asking nothing of where the project lives. */
+export function fetchedDefault(repoDir: string, ref: string): Promise<string | undefined> {
+  return git(repoDir, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).catch(
+    () => undefined,
+  );
+}
+
 /** Names no commit: a ref read at two commits in one combine stands at neither. */
 const READ_TWICE = "";
 

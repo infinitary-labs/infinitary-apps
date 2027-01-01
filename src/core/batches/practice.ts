@@ -17,6 +17,7 @@ import {
   type Combined,
   type CombineInput,
   combine as combineChanges,
+  contains,
   deleteRef,
   LEFT_OUT_WORDS,
   mergedBaseIn,
@@ -53,7 +54,7 @@ import {
   stackPracticeKey,
   stackStands,
 } from "./stackPractice";
-import { fetchDefault, stackRefsStand } from "./stackReplay";
+import { fetchDefault, fetchedDefault, stackRefsStand } from "./stackReplay";
 import {
   keepTip,
   keptTip,
@@ -64,6 +65,7 @@ import {
   standingTip,
   TIP_WRITING_REF,
   type TipMember,
+  tipHead,
   triedKey,
   type Verdict,
   type WaitingTip,
@@ -179,6 +181,8 @@ export type PracticeOwner = {
     | "unmergedBase"
   >;
   approved?: BatchesOptions["approved"];
+  /** Whether what a change is built on is known, so a batch may take it (`UnnamedBases.ready`). */
+  ready?: (repoId: string, record: BatchRecord, change: BatchChange) => boolean;
   record: (repoId: string) => BatchRecord;
   save: (repoId: string, record: BatchRecord) => BatchRecord;
   stillAt: (repo: RepoView) => boolean;
@@ -594,9 +598,12 @@ export class BatchPractice {
         this.approved(repo, change.taskId, change.head) === true;
       const onApproved = open?.members.every(approved) ?? true;
       if (open?.hold && !onApproved) return undefined;
-      // A change whose approval does not stand now, such as one being read again, is tried by
-      // nobody and holds up only what waits for it.
-      const line = without(coming, (change) => !approved(change), closed);
+      // A change whose approval does not stand now, such as one being read again, or whose branch
+      // is still to be read for what it is built on, is tried by nobody and holds up only what
+      // waits for it.
+      const ready = (change: BatchChange) =>
+        approved(change) && this.host.ready?.(repo.id, record, change) !== false;
+      const line = without(coming, (change) => !ready(change), closed);
       return {
         repo,
         record,
@@ -1708,6 +1715,58 @@ export class BatchPractice {
     }
     this.notDue(repo.id);
     return { ...result, leftOut: [...known, ...result.leftOut] };
+  }
+
+  /**
+   * The next batch for a start, in the write's turn it takes: what the tip holds now, at the
+   * commits sent ahead already, with no change tried, no branch fetched and no question to git for
+   * each change. A change not tried yet is still being added and waits for the next batch; one a
+   * try refused is left out with that try's reason. Only a change that left, moved or was reworded,
+   * or an earlier batch beneath the tip, has the tip written again first, as a start during such a
+   * write also does here: what the run beside it was writing is then dropped (`stand`). Undefined
+   * while the tip holds nothing, where a start tries the line itself (`form`).
+   */
+  async start(repo: RepoView): Promise<Combined | undefined> {
+    for (;;) {
+      const plan = this.plan(repo);
+      if (!plan?.line.length || plan.open) return undefined;
+      const state = this.state(repo);
+      const { formed } = state;
+      const tip = state.tip ?? (await keptTip(repo.path));
+      const main = await fetchedDefault(repo.path, PRACTICE_BASE_REF);
+      if (!tip?.members.length || !main) return undefined;
+      const ground: Ground = {
+        target: plan.target,
+        defaultBranch: repo.workingBranch ?? "",
+        main,
+        // A pull request adds what is past the place it leaves that branch, however far that one
+        // moved on, so the tip needs no newer version beneath it.
+        onto: (await contains(repo.path, main, tip.onto)) ? tip.onto : main,
+        refsCurrent: state.refsCurrent ?? true,
+        formed,
+      };
+      const on = (await this.stand(repo, plan, ground))?.tip;
+      // Read again at the last moment: an approval can end, or the run beside move the tip, while
+      // git answers.
+      const now = on && this.plan(repo);
+      if (!now || !on.members.every((m) => now.waiting.get(m.member.taskId)?.key === m.key))
+        continue;
+      if (!on.members.length) return undefined;
+      const waits = new Set<string>();
+      const leftOut: Combined["leftOut"] = [];
+      for (const change of now.line) {
+        if (on.members.some(({ member }) => member.taskId === change.taskId)) continue;
+        const left = this.verdictOf(state, now, ground, change)?.left;
+        const parent = goesBehind(change, now.record.line);
+        if (left && (left.clash || parent === undefined || !waits.has(parent)))
+          leftOut.push({ ...left, change });
+        else waits.add(change.taskId);
+      }
+      // A run beside this turn reads the branch anew, or it would put the tip back where it was.
+      state.formed += 1;
+      this.notDue(repo.id);
+      return { base: on.onto, head: tipHead(on), members: named(on, now.waiting), leftOut };
+    }
   }
 
   /** The tip on the default branch as it is now, for a batch to form from. */

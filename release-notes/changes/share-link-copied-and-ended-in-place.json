@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "share-link-copied-and-ended-in-place",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A new share link is copied for you, and you can end old ones where you share",
+      "body": "Create link in a card's Share panel now copies the new link, and one click selects its address. When every free link is in use, the panel lists your open links so you can end one there. Settings, under Card links, can also end all of them at once.",
+      "picture": {
+        "dark": "share-link-copied-and-ended-in-place-dark.webp",
+        "light": "share-link-copied-and-ended-in-place-light.webp",
+        "alt": "The end of a card's Share panel with 3 of 3 free links in use: the three open links listed by card title and last day, each with an End link button, above Close and Create link"
+      },
+      "docsSite": ["settings", "share-a-card"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

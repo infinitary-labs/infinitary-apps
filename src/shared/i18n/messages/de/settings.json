@@ -2868,6 +2868,12 @@
   "settingsSharingCardLinkUntil": "Bis zum {date}",
   "settingsSharingCardLinks": "Kartenlinks",
   "settingsSharingCardLinksDescription": "Karten, die du als Link geteilt hast. Wer einen Link hat, kann seine Karte sehen, bis er endet.",
+  "settingsSharingCardLinksEndAll": "Alle Links beenden",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "one": "{count} Link beenden? Seine Karte, Stimmen und Notizen werden aus dem Web gelöscht.",
+    "other": "Alle {count} Links beenden? Ihre Karten, Stimmen und Notizen werden aus dem Web gelöscht."
+  },
   "settingsSharingCardLinksNone": "Keine offenen Links.",
   "settingsSharingCatalog": "Alles, was Diagnose senden kann",
   "settingsSharingCatalogAndroidNote": "Auf einem Android-Telefon oder -Tablet ist android_api seine Android-Version und last_run, wie der letzte Lauf der App dort endete.",

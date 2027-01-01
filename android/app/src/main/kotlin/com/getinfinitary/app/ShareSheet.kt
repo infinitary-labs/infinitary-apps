@@ -619,7 +619,7 @@ internal fun copyLink(context: Context, url: String) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(PhoneMessages.`cardShareCopyLink`(), url))
 }
 
-/** The phone's own share sheet with the new link, where the Mac leaves the author to copy it. */
+/** The phone's own share sheet with the new link. */
 private fun shareOut(context: Context, url: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
     val chooser = Intent.createChooser(send, null)

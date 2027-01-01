@@ -587,7 +587,7 @@ A Share sheet open when night mode changes stays open in the activity made again
 The sheet made again gets its keyboard slowly, so `CardsShareJourney` types into Hide words only once the field's keyboard is up and no look at it is still to come (`keyboardLooksToCome`): an Enter pressed while that keyboard comes back can be lost, and a keyboard that came only after the word was hidden has stayed up once the focus left the field.
 Every choice but the name builds the page again at once; the name builds it once its field is left.
 Words selected in the page reach the sheet as the page reports them (`preview-selection`), and Hide selected words hides them.
-Create link opens Android's own share sheet with the link, where the Mac leaves the author to copy it; End link, Update link and Copy link then stand in its place.
+Create link opens Android's own share sheet with the link (the desktop app copies it, or leaves Copy link if the clipboard refuses); End link, Update link and Copy link then stand in its place.
 
 Once a card was shared and the computer lists `card-link-input`, its bar counts the votes and notes that came in (`card-link-input`), which opens From the link (`LinkInputSheet`, `link-input-sheet`): each vote with who cast it, each note with its place, writer and words, Use in my reply and Remove, then what sits on an earlier version.
 Names are what people typed, marked as not checked, and every word is drawn as plain text.

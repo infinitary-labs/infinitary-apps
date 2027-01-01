@@ -21,6 +21,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { ShareStandIn } from "../share-page/standIn";
 import { bodyIn } from "./frames";
 import { launchApp } from "./launch";
+import { privateClipboard } from "./privateClipboard";
 import { showCard, shownEntry, stageAtRest } from "./stack";
 import { commandSearch, focusOn, pressWindowKey, runFromSearch } from "./windowKeys";
 
@@ -254,6 +255,7 @@ test("Share opens the panel from the card's menu and the command, and Create lin
     },
   });
   try {
+    const copied = await privateClipboard(page);
     await test.step("the card's menu opens the panel with every part, and nothing is sent", async () => {
       await showCard(page, DECISION);
       await stageAtRest(page);
@@ -359,6 +361,9 @@ test("Share opens the panel from the card's menu and the command, and Create lin
       const link = panel(page).locator("[data-share-link-url]");
       await expect(link).toHaveText(/\/c\/[A-Za-z0-9_-]{22}#[A-Za-z0-9_-]{43}$/);
       url = (await link.textContent()) ?? "";
+      // Issue #3395: the new link is on the clipboard with no press of its own.
+      await expect(panel(page).locator("[data-share-copy]")).toHaveText(m.cardShareCopied());
+      expect(await copied()).toEqual([url]);
       expect(copies(service.sent)).toEqual([{ method: "POST", path: "/v1/links" }]);
 
       const { card } = await served(service.address, url);
@@ -496,6 +501,7 @@ test("Create link sends the preview the panel shows, and turning the switch off 
   const shownPicture = async () =>
     ((await picture.getAttribute("src")) ?? "").replace("data:image/jpeg;base64,", "");
   try {
+    await privateClipboard(page);
     await test.step("the panel shows the picture and title before anything leaves, without a hidden name", async () => {
       await openPanel(DECISION);
       await expect(toggle).toBeChecked();
@@ -623,6 +629,7 @@ test("Create link goes past ten open links once the service says it counts none"
   const allowance = panel(page).locator("[data-share-allowance]");
   const link = panel(page).locator("[data-share-link-url]");
   try {
+    await privateClipboard(page);
     await test.step("the tenth link is made, and the panel then names no number", async () => {
       await openPanel(DECISION);
       await expect(allowance).toHaveText(m.cardShareAllowance({ inUse: "9", links: "10" }));
@@ -671,6 +678,7 @@ test("In the first week, Create link asks the service past three open links and 
   // Read as the option's own property: Playwright's enabled checks follow the list's label to the list instead.
   const month = panel(page).locator('[data-share-days] option[value="30"]');
   try {
+    await privateClipboard(page);
     await test.step("at three of three, the fourth link is made and the first week's line goes", async () => {
       await openPanel(DECISION);
       await expect(allowance).toContainText(m.cardShareAllowance({ inUse: "3", links: "3" }));

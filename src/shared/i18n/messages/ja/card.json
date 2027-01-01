@@ -1033,6 +1033,7 @@
   "cardShareRefusedGone": "このリンクはすでに終了しています。",
   "cardShareRefusedNotShareable": "このカードは共有できません。サインイン、支払い、シークレットを開く、同意を求めるカードは、ここにとどまります。",
   "cardShareRefusedOpenLinks": "無料リンクはすべて使用中です。別のカードを共有するには、設定の「共有」でリンクを1つ終了してください。",
+  "cardShareRefusedOpenLinksHere": "無料リンクはすべて使用中です。このカードを共有するには、リンクを1つ終了してください。",
   "cardShareRefusedTooBig": "このカードは大きすぎて共有できません。画像を除外して、もう一度お試しください。",
   "cardShareRefusedTooMany": "最近作成されたリンクが多すぎます。しばらくしてからもう一度お試しください。",
   "cardShareRefusedUnavailable": "共有サービスが受け付けませんでした。しばらくしてからもう一度お試しください。",

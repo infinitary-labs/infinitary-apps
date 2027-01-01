@@ -43,7 +43,9 @@ The panel offers this only while our share service takes previews.
 
 ## After you share
 
-Press **Copy link** and send the link however you like.
+On a computer, **Create link** also copies the new link, and its button then reads **Copied**: send the link however you like.
+While the button reads **Copy link**, press it to copy the link.
+One click on the link's address selects all of it.
 On a phone, **Create link** opens the phone's own share sheet.
 
 - **Update link** sends the card's present version, when it changed after you shared it. The page says it was updated.
@@ -51,6 +53,8 @@ On a phone, **Create link** opens the phone's own share sheet.
 - **Show what I decide**: when you answer the card, voting closes and the page says only that you decided. Turn this on to show what you chose too. Once shown, it stays shown.
 
 Settings → **General** lists every open link under **Card links**, below **Sharing**, where you can copy or end each one.
+With two or more open, **End all links** ends them one after another, once you confirm.
+If one cannot be ended, it stops there: that link and the ones after it stay open, and you can try again.
 **Reset Infinitary** ends every open link first, and **Purge task data** ends the links of the cards it removes.
 
 ## What people with the link can do
@@ -75,6 +79,7 @@ What people write reaches only your windows and phones, never your first mate or
 
 Sharing is free for now, within limits: up to 10 open links, each lasting up to 30 days.
 In your first week of sharing, the limit is 3 links of up to 7 days; the Share panel says when it grows.
+When every free link is in use, the Share panel on a computer lists your open links, each with **End link**, so you can end one to make room.
 
 ## Sealed so we cannot read it
 

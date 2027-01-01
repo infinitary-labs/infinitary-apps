@@ -3136,6 +3136,16 @@
   "settingsSharingCardLinkUntil": "حتى {date}",
   "settingsSharingCardLinks": "روابط البطاقات",
   "settingsSharingCardLinksDescription": "البطاقات التي شاركتها كروابط. يستطيع كل من لديه رابط رؤية بطاقته حتى ينتهي.",
+  "settingsSharingCardLinksEndAll": "إنهاء كل الروابط",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "zero": "هل تريد إنهاء {count} رابط؟ ستُحذف البطاقات والأصوات والملاحظات من الويب.",
+    "one": "هل تريد إنهاء {count} رابط؟ ستُحذف بطاقته وأصواته وملاحظاته من الويب.",
+    "two": "هل تريد إنهاء الرابطين ({count})؟ ستُحذف بطاقتاهما وأصواتهما وملاحظاتهما من الويب.",
+    "few": "هل تريد إنهاء كل الروابط ({count})؟ ستُحذف بطاقاتها وأصواتها وملاحظاتها من الويب.",
+    "many": "هل تريد إنهاء كل الروابط ({count})؟ ستُحذف بطاقاتها وأصواتها وملاحظاتها من الويب.",
+    "other": "هل تريد إنهاء كل الروابط ({count})؟ ستُحذف بطاقاتها وأصواتها وملاحظاتها من الويب."
+  },
   "settingsSharingCardLinksNone": "لا توجد روابط مفتوحة.",
   "settingsSharingCatalog": "كل ما يمكن أن يرسله التشخيص",
   "settingsSharingCatalogAndroidNote": "على هاتف Android أو جهازه اللوحي، يمثّل android_api إصدار Android فيه، ويمثّل last_run كيف انتهى آخر تشغيل للتطبيق عليه.",

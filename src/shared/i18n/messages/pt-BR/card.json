@@ -1141,6 +1141,7 @@
   "cardShareRefusedGone": "Este link já foi encerrado.",
   "cardShareRefusedNotShareable": "Este cartão não pode ser compartilhado. Cartões que fazem login, pagam, abrem um segredo ou pedem consentimento ficam aqui.",
   "cardShareRefusedOpenLinks": "Todos os links gratuitos estão em uso. Encerre um em Ajustes, em Compartilhamento, para compartilhar outro cartão.",
+  "cardShareRefusedOpenLinksHere": "Todos os links gratuitos estão em uso. Encerre um para compartilhar este cartão.",
   "cardShareRefusedTooBig": "Este cartão é grande demais para compartilhar. Deixe uma imagem de fora e tente de novo.",
   "cardShareRefusedTooMany": "Muitos links foram criados recentemente. Tente de novo mais tarde.",
   "cardShareRefusedUnavailable": "O serviço de compartilhamento não aceitou. Tente de novo mais tarde.",

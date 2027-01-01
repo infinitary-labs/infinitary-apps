@@ -2801,6 +2801,11 @@
   "settingsSharingCardLinkUntil": "Đến {date}",
   "settingsSharingCardLinks": "Liên kết thẻ",
   "settingsSharingCardLinksDescription": "Các thẻ bạn đã chia sẻ dưới dạng liên kết. Ai có liên kết cũng xem được thẻ đó cho đến khi liên kết kết thúc.",
+  "settingsSharingCardLinksEndAll": "Kết thúc mọi liên kết",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "other": "Kết thúc cả {count} liên kết? Thẻ, phiếu và ghi chú của chúng sẽ bị xóa khỏi web."
+  },
   "settingsSharingCardLinksNone": "Không có liên kết nào đang mở.",
   "settingsSharingCatalog": "Mọi thứ Chẩn đoán có thể gửi",
   "settingsSharingCatalogAndroidNote": "Trên điện thoại hoặc máy tính bảng Android, android_api là phiên bản Android của máy, còn last_run là lần chạy gần nhất của ứng dụng trên đó đã kết thúc ra sao.",

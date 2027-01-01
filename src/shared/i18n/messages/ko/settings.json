@@ -2795,6 +2795,11 @@
   "settingsSharingCardLinkUntil": "{date}까지",
   "settingsSharingCardLinks": "카드 링크",
   "settingsSharingCardLinksDescription": "링크로 공유한 카드예요. 링크가 있는 사람은 링크가 종료될 때까지 카드를 볼 수 있어요.",
+  "settingsSharingCardLinksEndAll": "모든 링크 종료",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "other": "링크 {count}개를 모두 종료할까요? 카드와 투표, 메모가 웹에서 삭제돼요."
+  },
   "settingsSharingCardLinksNone": "열린 링크가 없어요.",
   "settingsSharingCatalog": "진단이 보낼 수 있는 모든 것",
   "settingsSharingCatalogAndroidNote": "Android 휴대폰이나 태블릿에서 android_api는 그 기기의 Android 버전이고, last_run은 거기서 앱의 마지막 실행이 어떻게 끝났는지예요.",

@@ -43,7 +43,9 @@ Das Fenster bietet das nur an, solange unser Teilen-Dienst Vorschauen annimmt.
 
 ## Nachdem du geteilt hast {#after-you-share}
 
-Drück **Link kopieren** und schick den Link, wie du willst.
+Auf einem Computer kopiert **Link erstellen** den neuen Link auch gleich, und auf der Schaltfläche steht dann **Kopiert**: Schick den Link, wie du willst.
+Solange dort **Link kopieren** steht, drück darauf, um den Link zu kopieren.
+Ein Klick auf die Adresse des Links markiert sie ganz.
 Auf einem Telefon öffnet **Link erstellen** das Teilen-Menü des Telefons.
 
 - **Link aktualisieren** sendet die aktuelle Version der Karte, wenn sie sich geändert hat, seit du sie geteilt hast. Die Seite sagt, dass sie aktualisiert wurde.
@@ -51,6 +53,8 @@ Auf einem Telefon öffnet **Link erstellen** das Teilen-Menü des Telefons.
 - **Meine Entscheidung zeigen**: Wenn du die Karte beantwortest, endet die Abstimmung, und die Seite sagt nur, dass du entschieden hast. Schalte das ein, um auch zu zeigen, was du gewählt hast. Einmal gezeigt, bleibt es sichtbar.
 
 Einstellungen → **Allgemein** listet jeden offenen Link unter **Kartenlinks** unterhalb von **Teilen** auf, wo du jeden kopieren oder beenden kannst.
+Sind zwei oder mehr offen, beendet **Alle Links beenden** sie nacheinander, sobald du bestätigst.
+Lässt sich einer nicht beenden, hört es dort auf: Dieser Link und die danach bleiben offen, und du kannst es noch einmal versuchen.
 **Infinitary zurücksetzen** beendet zuerst jeden offenen Link, und **Aufgabendaten endgültig löschen** beendet die Links der Karten, die es entfernt.
 
 ## Was Leute mit dem Link tun können {#what-people-with-the-link-can-do}
@@ -75,6 +79,7 @@ Was Leute schreiben, erreicht nur deine Fenster und Telefone, nie deinen ersten 
 
 Teilen ist vorerst kostenlos, in Grenzen: bis zu 10 offene Links, jeder gilt bis zu 30 Tage.
 In deiner ersten Woche des Teilens liegt die Grenze bei 3 Links mit bis zu 7 Tagen; das Teilen-Fenster sagt, wann sie wächst.
+Sind alle kostenlosen Links in Gebrauch, listet das Teilen-Fenster auf einem Computer deine offenen Links auf, jeden mit **Link beenden**, damit du einen beenden und Platz schaffen kannst.
 
 ## So versiegelt, dass wir sie nicht lesen können {#sealed-so-we-cannot-read-it}
 

@@ -3002,6 +3002,14 @@
   "settingsSharingCardLinkUntil": "Do {date}",
   "settingsSharingCardLinks": "Odkazy na karty",
   "settingsSharingCardLinksDescription": "Karty sdílené jako odkazy. Kdo má odkaz, vidí jeho kartu, dokud odkaz neskončí.",
+  "settingsSharingCardLinksEndAll": "Ukončit všechny odkazy",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "one": "Ukončit {count} odkaz? Jeho karta, hlasy a připomínky se smažou z webu.",
+    "few": "Ukončit všechny {count} odkazy? Jejich karty, hlasy a připomínky se smažou z webu.",
+    "many": "Ukončit {count} odkazu? Jejich karty, hlasy a připomínky se smažou z webu.",
+    "other": "Ukončit všech {count} odkazů? Jejich karty, hlasy a připomínky se smažou z webu."
+  },
   "settingsSharingCardLinksNone": "Žádné otevřené odkazy.",
   "settingsSharingCatalog": "Vše, co může Diagnostika odeslat",
   "settingsSharingCatalogAndroidNote": "Na telefonu nebo tabletu s Androidem je android_api jeho verze Androidu a last_run říká, jak na něm skončil poslední běh aplikace.",

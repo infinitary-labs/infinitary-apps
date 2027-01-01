@@ -93,7 +93,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Compartilhamento** contém o interruptor **Diagnóstico**, uma linha sobre o que a verificação de atualizações nos informa seja qual for a posição desse interruptor, e **O que sairia deste computador**.
   **Política de privacidade** abre nossa política de privacidade, que está em inglês, no seu navegador; os Ajustes do celular → **Este celular** → **Sobre** também a têm.
   Veja [O que sai do seu computador](/pt-br/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
-- **Links de cartões** lista cada cartão que você compartilhou como link, com **Copiar link** e **Encerrar link**; **Redefinir o Infinitary** encerra todos eles antes.
+- **Links de cartões** lista cada cartão que você compartilhou como link, com **Copiar link** e **Encerrar link**, e **Encerrar todos os links** quando há dois ou mais abertos; **Redefinir o Infinitary** encerra todos eles antes.
   Veja [Compartilhar um cartão como link](/pt-br/share-a-card/).
 - **Versão** diz a versão que você usa e abre de novo cada nota de versão que já foi mostrada a você.
   Embaixo dela, o Infinitary diz se você está com a versão mais recente, com um botão como **Verificar atualizações**.

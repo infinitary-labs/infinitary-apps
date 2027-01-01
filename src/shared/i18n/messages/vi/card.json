@@ -1033,6 +1033,7 @@
   "cardShareRefusedGone": "Liên kết này đã kết thúc.",
   "cardShareRefusedNotShareable": "Không thể chia sẻ thẻ này. Thẻ đăng nhập, thanh toán, mở một bí mật hoặc xin sự đồng ý sẽ ở lại đây.",
   "cardShareRefusedOpenLinks": "Mọi liên kết miễn phí đều đang được dùng. Hãy kết thúc một liên kết trong Cài đặt, mục Chia sẻ, để chia sẻ thẻ khác.",
+  "cardShareRefusedOpenLinksHere": "Mọi liên kết miễn phí đều đang được dùng. Hãy kết thúc một liên kết để chia sẻ thẻ này.",
   "cardShareRefusedTooBig": "Thẻ này quá lớn để chia sẻ. Hãy bỏ ra một ảnh rồi thử lại.",
   "cardShareRefusedTooMany": "Gần đây đã tạo quá nhiều liên kết. Hãy thử lại sau.",
   "cardShareRefusedUnavailable": "Dịch vụ chia sẻ không nhận thẻ. Hãy thử lại sau.",

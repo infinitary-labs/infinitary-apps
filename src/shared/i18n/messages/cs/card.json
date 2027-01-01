@@ -1195,6 +1195,7 @@
   "cardShareRefusedGone": "Platnost tohoto odkazu už skončila.",
   "cardShareRefusedNotShareable": "Tuto kartu nelze sdílet. Karty, které přihlašují, platí, otevírají tajný údaj nebo žádají o souhlas, zůstávají tady.",
   "cardShareRefusedOpenLinks": "Všechny bezplatné odkazy se používají. Chcete-li sdílet další, jeden ukončete v Nastavení v části Sdílení.",
+  "cardShareRefusedOpenLinksHere": "Všechny bezplatné odkazy se používají. Chcete-li sdílet tuto kartu, jeden ukončete.",
   "cardShareRefusedTooBig": "Tato karta je na sdílení příliš velká. Vynechte některý obrázek a zkuste to znovu.",
   "cardShareRefusedTooMany": "Nedávno vzniklo příliš mnoho odkazů. Zkuste to později.",
   "cardShareRefusedUnavailable": "Služba sdílení požadavek nepřijala. Zkuste to později.",

@@ -1087,6 +1087,7 @@
   "cardShareRefusedGone": "Dieser Link ist bereits beendet.",
   "cardShareRefusedNotShareable": "Diese Karte kann nicht geteilt werden. Karten, die sich anmelden, bezahlen, ein Geheimnis öffnen oder um Zustimmung bitten, bleiben hier.",
   "cardShareRefusedOpenLinks": "Alle kostenlosen Links sind in Gebrauch. Beende einen in den Einstellungen unter „Teilen“, um eine weitere Karte zu teilen.",
+  "cardShareRefusedOpenLinksHere": "Alle kostenlosen Links sind in Gebrauch. Beende einen, um diese Karte zu teilen.",
   "cardShareRefusedTooBig": "Diese Karte ist zu groß zum Teilen. Lass ein Bild weg und versuch es noch einmal.",
   "cardShareRefusedTooMany": "In letzter Zeit wurden zu viele Links erstellt. Versuch es später noch einmal.",
   "cardShareRefusedUnavailable": "Der Teilen-Dienst hat sie nicht angenommen. Versuch es später noch einmal.",

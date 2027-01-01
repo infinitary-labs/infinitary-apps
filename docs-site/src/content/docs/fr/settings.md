@@ -93,7 +93,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Partage** contient l’interrupteur **Diagnostics**, une ligne sur ce que nous apprend la recherche de mises à jour quel que soit cet interrupteur, et **Ce qui quitterait cet ordinateur**.
   **Politique de confidentialité** ouvre notre politique de confidentialité, rédigée en anglais, dans votre navigateur ; les Réglages du téléphone → **Ce téléphone** → **À propos** l’ont aussi.
   Voir [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
-- **Liens de carte** liste chaque carte que vous avez partagée sous forme de lien, avec **Copier le lien** et **Mettre fin au lien** ; **Réinitialiser Infinitary** met d’abord fin à tous.
+- **Liens de carte** liste chaque carte que vous avez partagée sous forme de lien, avec **Copier le lien** et **Mettre fin au lien**, et **Mettre fin à tous les liens** quand deux liens ou plus sont actifs ; **Réinitialiser Infinitary** met d’abord fin à tous.
   Voir [Partager une carte sous forme de lien](/fr/share-a-card/).
 - **Version** nomme la version que vous utilisez, et rouvre chaque note de version qui vous a été montrée.
   En dessous, Infinitary indique si vous êtes à jour, avec un bouton comme **Rechercher les mises à jour**.

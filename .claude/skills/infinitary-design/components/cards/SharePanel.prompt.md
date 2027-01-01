@@ -15,8 +15,11 @@ Top to bottom, each section's heading at `--text-sm` weight 500 `--fg-1` and its
 9. Never sent: the thread, versions, task, project, model and answer, then attached files by name and recordings when there are any.
 10. Link lasts, a select of 1, 3, 7, 14 and 30 days before a link exists, the lengths past the allowance listed disabled with the day they open (or "after your first week" before the first link); the free links in use, and in the first week the smaller allowance and when it grows.
     Where the share service counts no open links for this first mate, the line says the links in use without a limit and names no first week, and every length is open.
-11. Once a link exists: its address in `--font-mono`, until when it is open and whether the card changed since, and the Show what I decide switch with its line.
-12. A refusal, when one came, in `--danger` as an alert.
-13. The buttons at the end: Close (ghost), then Create link (primary) before a link exists; after it, End link (danger), Update link (secondary, enabled once the card was revised, a choice changed or the preview is owed) and Copy link (primary), which reads Copied once pressed.
+    On a card with no link of its own, while every free link is in use or the share service refused a new one for that, the open links follow, each its title in `--fg-1` over until when it is open in `--fg-3`, with End link (danger) at the end of its row.
+    A title takes a second line before an ellipsis cuts it; while it is cut it is a Tab stop and shows whole on rest (readme, "Facts shown on rest").
+11. Once a link exists: its address in `--font-mono`, which one press selects whole, until when it is open and whether the card changed since, and the Show what I decide switch with its line.
+12. A refusal, when one came, in `--danger` as an alert; the one about the free links goes once a link ends anywhere or the limit lifts.
+13. The buttons at the end: Close (ghost), then Create link (primary) before a link exists; after it, End link (danger), Update link (secondary, enabled once the card was revised, a choice changed or the preview is owed) and Copy link (primary), which reads Copied while the clipboard was given this address: from the start after Create link, which copies the new link itself.
 
-Focus starts on the first control, Tab stays inside, and Escape closes the panel having sent nothing.
+Focus starts on the first control, Tab stays inside, also from the panel itself, and Escape closes the panel having sent nothing.
+A press on the panel's own words focuses the panel, never the message box behind it; after Create link, Update link or End link, focus goes to the primary button.

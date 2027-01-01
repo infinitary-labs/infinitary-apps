@@ -1195,6 +1195,7 @@
   "cardShareRefusedGone": "Ten link został już zakończony.",
   "cardShareRefusedNotShareable": "Tej karty nie można udostępnić. Karty, które logują się, płacą, otwierają sekret lub proszą o zgodę, zostają tutaj.",
   "cardShareRefusedOpenLinks": "Wszystkie darmowe linki są w użyciu. Zakończ jeden w Ustawieniach, w sekcji Udostępnianie, aby udostępnić kolejną kartę.",
+  "cardShareRefusedOpenLinksHere": "Wszystkie darmowe linki są w użyciu. Zakończ jeden, aby udostępnić tę kartę.",
   "cardShareRefusedTooBig": "Ta karta jest za duża, aby ją udostępnić. Pomiń obraz i spróbuj ponownie.",
   "cardShareRefusedTooMany": "Ostatnio utworzono za dużo linków. Spróbuj ponownie później.",
   "cardShareRefusedUnavailable": "Usługa udostępniania tego nie przyjęła. Spróbuj ponownie później.",

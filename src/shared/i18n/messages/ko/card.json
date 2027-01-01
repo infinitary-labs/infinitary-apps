@@ -1033,6 +1033,7 @@
   "cardShareRefusedGone": "이 링크는 이미 종료됐어요.",
   "cardShareRefusedNotShareable": "이 카드는 공유할 수 없어요. 로그인, 결제, 비밀 정보 열기, 동의 요청을 하는 카드는 여기에만 있어요.",
   "cardShareRefusedOpenLinks": "무료 링크를 모두 쓰고 있어요. 다른 카드를 공유하려면 설정의 공유에서 링크 하나를 종료하세요.",
+  "cardShareRefusedOpenLinksHere": "무료 링크를 모두 쓰고 있어요. 이 카드를 공유하려면 링크 하나를 종료하세요.",
   "cardShareRefusedTooBig": "이 카드는 너무 커서 공유할 수 없어요. 이미지를 하나 빼고 다시 시도하세요.",
   "cardShareRefusedTooMany": "최근에 링크를 너무 많이 만들었어요. 나중에 다시 시도하세요.",
   "cardShareRefusedUnavailable": "공유 서비스가 받지 않았어요. 나중에 다시 시도하세요.",

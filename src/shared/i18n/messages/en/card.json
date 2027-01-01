@@ -1087,6 +1087,7 @@
   "cardShareRefusedGone": "This link already ended.",
   "cardShareRefusedNotShareable": "This card cannot be shared. Cards that sign in, pay, open a secret or ask for consent stay here.",
   "cardShareRefusedOpenLinks": "Every free link is in use. End one in Settings, under Sharing, to share another.",
+  "cardShareRefusedOpenLinksHere": "Every free link is in use. End one to share this card.",
   "cardShareRefusedTooBig": "This card is too large to share. Leave out a picture and try again.",
   "cardShareRefusedTooMany": "Too many links were made recently. Try again later.",
   "cardShareRefusedUnavailable": "The share service did not take it. Try again later.",

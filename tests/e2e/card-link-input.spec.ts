@@ -6,6 +6,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { shareService, shareViewer } from "../helpers/shareViewer";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
+import { privateClipboard } from "./privateClipboard";
 import { cardReply, showCard, shownEntry, stageAtRest } from "./stack";
 import { runFromSearch } from "./windowKeys";
 
@@ -67,6 +68,7 @@ test("a shared card shows what came in from its link, and From the link lists it
     env: { INFINITARY_SHARE_SERVICE_URL: service.address },
   });
   try {
+    const copied = await privateClipboard(page);
     let url = "";
     await test.step("sharing the card shows no count until something comes in", async () => {
       await showCard(page, TITLE);
@@ -81,6 +83,7 @@ test("a shared card shows what came in from its link, and From the link lists it
       const link = panel.locator("[data-share-link-url]");
       await expect(link).toHaveText(/\/c\/[A-Za-z0-9_-]{22}#[A-Za-z0-9_-]{43}$/);
       url = (await link.textContent()) ?? "";
+      await expect.poll(copied).toEqual([url]);
       await panel.getByRole("button", { name: m.cardShareClose(), exact: true }).click();
       await expect(count(page)).toHaveText(counted(0, 0));
     });

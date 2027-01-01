@@ -1141,6 +1141,7 @@
   "cardShareRefusedGone": "Ce lien a déjà pris fin.",
   "cardShareRefusedNotShareable": "Cette carte ne peut pas être partagée. Les cartes qui se connectent, paient, ouvrent un secret ou demandent un consentement restent ici.",
   "cardShareRefusedOpenLinks": "Tous les liens gratuits sont utilisés. Mettez fin à l’un d’eux dans Réglages, section Partage, pour partager une autre carte.",
+  "cardShareRefusedOpenLinksHere": "Tous les liens gratuits sont utilisés. Mettez fin à l’un d’eux pour partager cette carte.",
   "cardShareRefusedTooBig": "Cette carte est trop volumineuse pour être partagée. Excluez une image et réessayez.",
   "cardShareRefusedTooMany": "Trop de liens ont été créés récemment. Réessayez plus tard.",
   "cardShareRefusedUnavailable": "Le service de partage ne l’a pas acceptée. Réessayez plus tard.",

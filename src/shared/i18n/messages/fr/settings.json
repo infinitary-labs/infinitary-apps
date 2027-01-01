@@ -2935,6 +2935,13 @@
   "settingsSharingCardLinkUntil": "Jusqu’au {date}",
   "settingsSharingCardLinks": "Liens de carte",
   "settingsSharingCardLinksDescription": "Les cartes que vous avez partagées sous forme de liens. Toute personne qui a un lien peut voir sa carte jusqu’à ce qu’il prenne fin.",
+  "settingsSharingCardLinksEndAll": "Mettre fin à tous les liens",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "one": "Mettre fin à {count} lien ? Sa carte, ses votes et ses notes seront supprimés du web.",
+    "many": "Mettre fin aux {count} de liens ? Leurs cartes, votes et notes seront supprimés du web.",
+    "other": "Mettre fin aux {count} liens ? Leurs cartes, votes et notes seront supprimés du web."
+  },
   "settingsSharingCardLinksNone": "Aucun lien actif.",
   "settingsSharingCatalog": "Tout ce que Diagnostics peut envoyer",
   "settingsSharingCatalogAndroidNote": "Sur un téléphone ou une tablette Android, android_api est sa version d’Android et last_run indique comment la dernière exécution de l’app s’y est terminée.",

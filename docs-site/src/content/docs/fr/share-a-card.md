@@ -43,7 +43,9 @@ Le panneau ne propose cela que lorsque notre service de partage accepte les aper
 
 ## Après le partage {#after-you-share}
 
-Appuyez sur **Copier le lien** et envoyez le lien comme vous voulez.
+Sur un ordinateur, **Créer le lien** copie aussi le nouveau lien, et son bouton indique alors **Copié** : envoyez le lien comme vous voulez.
+Tant que le bouton indique **Copier le lien**, appuyez dessus pour copier le lien.
+Un clic sur l’adresse du lien la sélectionne en entier.
 Sur un téléphone, **Créer le lien** ouvre la feuille de partage du téléphone.
 
 - **Mettre à jour le lien** envoie la version actuelle de la carte, quand elle a changé depuis que vous l’avez partagée. La page indique qu’elle a été mise à jour.
@@ -51,6 +53,8 @@ Sur un téléphone, **Créer le lien** ouvre la feuille de partage du téléphon
 - **Afficher ma décision** : quand vous répondez à la carte, le vote est clos et la page indique seulement que vous avez décidé. Activez cette option pour montrer aussi ce que vous avez choisi. Une fois affiché, cela le reste.
 
 Réglages → **Général** liste chaque lien actif sous **Liens de carte**, sous **Partage**, où vous pouvez copier chacun ou y mettre fin.
+Quand deux liens ou plus sont actifs, **Mettre fin à tous les liens** y met fin l’un après l’autre, une fois que vous avez confirmé.
+S’il est impossible de mettre fin à l’un d’eux, l’opération s’arrête là : ce lien et les suivants restent actifs, et vous pouvez réessayer.
 **Réinitialiser Infinitary** met d’abord fin à chaque lien actif, et **Effacer les données des tâches** met fin aux liens des cartes qu’il supprime.
 
 ## Ce que peuvent faire les personnes qui ont le lien {#what-people-with-the-link-can-do}
@@ -75,6 +79,7 @@ Ce que les gens écrivent n’atteint que vos fenêtres et vos téléphones, jam
 
 Le partage est gratuit pour le moment, dans certaines limites : jusqu’à 10 liens actifs, chacun durant jusqu’à 30 jours.
 Pendant votre première semaine de partage, la limite est de 3 liens d’au plus 7 jours ; le panneau de partage indique quand elle augmente.
+Quand tous les liens gratuits sont utilisés, le panneau de partage sur un ordinateur liste vos liens actifs, chacun avec **Mettre fin au lien**, pour que vous puissiez mettre fin à l’un d’eux et faire de la place.
 
 ## Scellée pour que nous ne puissions pas la lire {#sealed-so-we-cannot-read-it}
 

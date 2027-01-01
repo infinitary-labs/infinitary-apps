@@ -2801,6 +2801,11 @@
   "settingsSharingCardLinkUntil": "{date} まで",
   "settingsSharingCardLinks": "カードのリンク",
   "settingsSharingCardLinksDescription": "リンクで共有したカード。リンクを知っている人は、終了するまでそのカードを見られます。",
+  "settingsSharingCardLinksEndAll": "すべてのリンクを終了",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "other": "{count}件のリンクをすべて終了しますか？カード、投票、メモがウェブから削除されます。"
+  },
   "settingsSharingCardLinksNone": "開いているリンクはありません。",
   "settingsSharingCatalog": "診断が送信できるすべての内容",
   "settingsSharingCatalogAndroidNote": "Android スマートフォンやタブレットでは、android_api はその Android のバージョン、last_run はそこでのアプリの前回の実行がどう終わったかを表します。",

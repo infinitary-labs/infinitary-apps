@@ -43,7 +43,9 @@ El panel ofrece esto solo mientras nuestro servicio para compartir acepta vistas
 
 ## Después de compartir {#after-you-share}
 
-Presiona **Copiar enlace** y envía el enlace como quieras.
+En una computadora, **Crear enlace** también copia el enlace nuevo, y su botón dice entonces **Copiado**: envía el enlace como quieras.
+Mientras el botón diga **Copiar enlace**, presiónalo para copiar el enlace.
+Un clic en la dirección del enlace la selecciona entera.
 En un teléfono, **Crear enlace** abre el menú para compartir del propio teléfono.
 
 - **Actualizar enlace** envía la versión actual de la tarjeta, cuando cambió después de que la compartiste. La página dice que se actualizó.
@@ -51,6 +53,8 @@ En un teléfono, **Crear enlace** abre el menú para compartir del propio teléf
 - **Mostrar lo que decida**: cuando respondes la tarjeta, la votación se cierra y la página solo dice que decidiste. Activa esto para mostrar también lo que elegiste. Una vez mostrado, sigue visible.
 
 Configuración → **General** lista cada enlace abierto en **Enlaces de tarjetas**, debajo de **Compartir**, donde puedes copiar o terminar cada uno.
+Con dos o más abiertos, **Terminar todos los enlaces** los termina uno tras otro cuando lo confirmas.
+Si uno no se puede terminar, se detiene ahí: ese enlace y los siguientes siguen abiertos, y puedes intentarlo de nuevo.
 **Restablecer Infinitary** termina primero cada enlace abierto, y **Eliminar los datos de las tareas** termina los enlaces de las tarjetas que quita.
 
 ## Lo que puede hacer quien tiene el enlace {#what-people-with-the-link-can-do}
@@ -75,6 +79,7 @@ Lo que escriben los demás solo llega a tus ventanas y teléfonos, nunca a tu pr
 
 Compartir es gratis por ahora, con límites: hasta 10 enlaces abiertos, cada uno de hasta 30 días.
 En tu primera semana compartiendo, el límite es de 3 enlaces de hasta 7 días; el panel para compartir dice cuándo crece.
+Cuando todos los enlaces gratuitos están en uso, el panel para compartir de una computadora lista tus enlaces abiertos, cada uno con **Terminar enlace**, para que termines uno y hagas lugar.
 
 ## Sellada para que no podamos leerla {#sealed-so-we-cannot-read-it}
 

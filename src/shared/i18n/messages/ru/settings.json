@@ -3002,6 +3002,14 @@
   "settingsSharingCardLinkUntil": "До {date}",
   "settingsSharingCardLinks": "Ссылки на карточки",
   "settingsSharingCardLinksDescription": "Карточки, которыми вы поделились по ссылке. Любой, у кого есть ссылка, видит её карточку, пока ссылка не закрыта.",
+  "settingsSharingCardLinksEndAll": "Закрыть все ссылки",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "one": "Закрыть {count} ссылку? Карточки, голоса и заметки будут удалены из интернета.",
+    "few": "Закрыть все {count} ссылки? Карточки, голоса и заметки будут удалены из интернета.",
+    "many": "Закрыть все {count} ссылок? Карточки, голоса и заметки будут удалены из интернета.",
+    "other": "Закрыть {count} ссылки? Карточки, голоса и заметки будут удалены из интернета."
+  },
   "settingsSharingCardLinksNone": "Открытых ссылок нет.",
   "settingsSharingCatalog": "Всё, что может отправлять «Диагностика»",
   "settingsSharingCatalogAndroidNote": "На телефоне или планшете с Android android_api — это версия Android, а last_run — то, как там завершился последний запуск приложения.",

@@ -2935,6 +2935,13 @@
   "settingsSharingCardLinkUntil": "Até {date}",
   "settingsSharingCardLinks": "Links de cartões",
   "settingsSharingCardLinksDescription": "Cartões que você compartilhou como links. Quem tiver um link pode ver o cartão dele até o link ser encerrado.",
+  "settingsSharingCardLinksEndAll": "Encerrar todos os links",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "one": "Encerrar {count} link? O cartão, os votos e as notas dele serão excluídos da web.",
+    "many": "Encerrar os {count} de links? Os cartões, votos e notas deles serão excluídos da web.",
+    "other": "Encerrar os {count} links? Os cartões, votos e notas deles serão excluídos da web."
+  },
   "settingsSharingCardLinksNone": "Nenhum link aberto.",
   "settingsSharingCatalog": "Tudo o que Diagnóstico pode enviar",
   "settingsSharingCatalogAndroidNote": "Em um celular ou tablet Android, android_api é a versão do Android dele e last_run é como a última execução do app nele terminou.",

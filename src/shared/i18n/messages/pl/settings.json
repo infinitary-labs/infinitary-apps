@@ -3002,6 +3002,14 @@
   "settingsSharingCardLinkUntil": "Do {date}",
   "settingsSharingCardLinks": "Linki do kart",
   "settingsSharingCardLinksDescription": "Karty udostępnione jako linki. Każdy, kto ma link, widzi jego kartę, dopóki link nie zostanie zakończony.",
+  "settingsSharingCardLinksEndAll": "Zakończ wszystkie linki",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "one": "Zakończyć {count} link? Jego karta, głosy i notatki zostaną usunięte z sieci.",
+    "few": "Zakończyć wszystkie {count} linki? Ich karty, głosy i notatki zostaną usunięte z sieci.",
+    "many": "Zakończyć wszystkie {count} linków? Ich karty, głosy i notatki zostaną usunięte z sieci.",
+    "other": "Zakończyć {count} linku? Ich karty, głosy i notatki zostaną usunięte z sieci."
+  },
   "settingsSharingCardLinksNone": "Brak otwartych linków.",
   "settingsSharingCatalog": "Wszystko, co może wysyłać Diagnostyka",
   "settingsSharingCatalogAndroidNote": "Na telefonie lub tablecie z Androidem android_api to jego wersja Androida, a last_run mówi, jak zakończyło się na nim ostatnie działanie aplikacji.",

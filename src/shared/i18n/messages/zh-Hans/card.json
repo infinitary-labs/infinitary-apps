@@ -1033,6 +1033,7 @@
   "cardShareRefusedGone": "这个链接已经结束。",
   "cardShareRefusedNotShareable": "这张卡片无法分享。需要登录、付款、打开机密或征求同意的卡片只留在这里。",
   "cardShareRefusedOpenLinks": "免费链接已全部在用。请在设置的“共享”中结束一个链接，再分享另一张卡片。",
+  "cardShareRefusedOpenLinksHere": "免费链接已全部在用。请结束一个链接，再分享这张卡片。",
   "cardShareRefusedTooBig": "这张卡片太大，无法分享。请排除一张图片后再试。",
   "cardShareRefusedTooMany": "最近创建的链接太多。请稍后再试。",
   "cardShareRefusedUnavailable": "分享服务没有接受。请稍后再试。",

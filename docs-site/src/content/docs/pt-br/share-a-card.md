@@ -43,7 +43,9 @@ O painel só oferece isso enquanto o nosso serviço de compartilhamento aceita p
 
 ## Depois de compartilhar {#after-you-share}
 
-Pressione **Copiar link** e envie o link como quiser.
+Num computador, **Criar link** também copia o link novo, e o botão passa a dizer **Copiado**: envie o link como quiser.
+Enquanto o botão disser **Copiar link**, pressione-o para copiar o link.
+Um clique no endereço do link seleciona o endereço inteiro.
 Num celular, **Criar link** abre o menu de compartilhamento do próprio celular.
 
 - **Atualizar link** envia a versão atual do cartão, quando ele mudou depois que você o compartilhou. A página diz que foi atualizada.
@@ -51,6 +53,8 @@ Num celular, **Criar link** abre o menu de compartilhamento do próprio celular.
 - **Mostrar o que eu decidir**: quando você responde ao cartão, a votação se encerra e a página diz só que você decidiu. Ative isto para mostrar também o que você escolheu. Depois de mostrado, continua mostrado.
 
 Ajustes → **Geral** lista cada link aberto em **Links de cartões**, abaixo de **Compartilhamento**, onde você pode copiar ou encerrar cada um.
+Com dois ou mais abertos, **Encerrar todos os links** encerra um após o outro, depois que você confirma.
+Se não for possível encerrar um deles, a ação para ali: esse link e os seguintes continuam abertos, e você pode tentar de novo.
 **Redefinir o Infinitary** encerra antes todos os links abertos, e **Excluir dados das tarefas** encerra os links dos cartões que remove.
 
 ## O que quem tem o link pode fazer {#what-people-with-the-link-can-do}
@@ -75,6 +79,7 @@ O que as pessoas escrevem chega só às suas janelas e celulares, nunca ao seu i
 
 Compartilhar é gratuito por enquanto, dentro de limites: até 10 links abertos, cada um durando até 30 dias.
 Na sua primeira semana compartilhando, o limite é de 3 links de até 7 dias; o painel de compartilhamento avisa quando ele aumenta.
+Quando todos os links gratuitos estão em uso, o painel de compartilhamento num computador lista seus links abertos, cada um com **Encerrar link**, para você encerrar um e abrir espaço.
 
 ## Lacrado para que não possamos lê-lo {#sealed-so-we-cannot-read-it}
 

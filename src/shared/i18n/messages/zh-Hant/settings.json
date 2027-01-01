@@ -2801,6 +2801,11 @@
   "settingsSharingCardLinkUntil": "至 {date}",
   "settingsSharingCardLinks": "卡片連結",
   "settingsSharingCardLinksDescription": "你以連結分享的卡片。拿到連結的人在連結結束前都能看到對應的卡片。",
+  "settingsSharingCardLinksEndAll": "結束所有連結",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "other": "結束全部 {count} 個連結？對應的卡片、投票和筆記會從網路上刪除。"
+  },
   "settingsSharingCardLinksNone": "沒有開放中的連結。",
   "settingsSharingCatalog": "診斷可能傳送的所有內容",
   "settingsSharingCatalogAndroidNote": "在 Android 手機或平板電腦上，android_api 是它的 Android 版本，last_run 是應用程式上次在上面執行時如何結束的。",

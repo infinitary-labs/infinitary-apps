@@ -2868,6 +2868,12 @@
   "settingsSharingCardLinkUntil": "Until {date}",
   "settingsSharingCardLinks": "Card links",
   "settingsSharingCardLinksDescription": "Cards you shared as links. Whoever has a link can see its card until it ends.",
+  "settingsSharingCardLinksEndAll": "End all links",
+  "settingsSharingCardLinksEndAllQuestion": {
+    "plural": "count",
+    "one": "End {count} link? Its card, votes and notes are deleted from the web.",
+    "other": "End all {count} links? Their cards, votes and notes are deleted from the web."
+  },
   "settingsSharingCardLinksNone": "No open links.",
   "settingsSharingCatalog": "Everything Diagnostics can send",
   "settingsSharingCatalogAndroidNote": "On an Android phone or tablet, android_api is its Android version and last_run is how the app’s last run there ended.",

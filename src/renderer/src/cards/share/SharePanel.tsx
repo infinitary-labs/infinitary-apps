@@ -29,6 +29,7 @@ import { cardStylesheet } from "../prototypeSrcdoc";
 import { useCardLinks } from "./cardLinksView";
 import { sharePreviewPage } from "./previewPage";
 import { ShareDaysSelect } from "./ShareDaysSelect";
+import { ShareOpenLinks } from "./ShareOpenLinks";
 import { postsOwed, SharePosts, useSharePosts } from "./SharePosts";
 import { useSharePanel } from "./sharePanelStore";
 
@@ -86,9 +87,10 @@ export function SharePanelHost() {
 /**
  * The Share panel (docs/card-links.md, "The Share panel"; design skill `components/cards/SharePanel.prompt.md`):
  * the finished page, the private details found, the words the author hides, pictures left out, the name people see,
- * what stays on this computer and how long the link lasts. Nothing leaves until Create link, or Update link on a card
- * already shared; every other control only builds the preview again. The one part anyone who sees the link can read
- * without its key is the preview for posts and chats, drawn beside its switch (`SharePosts`).
+ * what stays on this computer and how long the link lasts. Nothing of the card leaves until Create link, or Update link
+ * on a card already shared: a choice only builds the preview again. Two controls act at the share service at once: End
+ * link, on this card's link or an open one listed at the limit, and Show what I decide. The one part anyone who sees
+ * the link can read without its key is the preview for posts and chats, drawn beside its switch (`SharePosts`).
  */
 export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -101,12 +103,18 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
   const [link, setLink] = useState<CardLinkView | null>(null);
   const [refusal, setRefusal] = useState<CardLinkRefusal | null>(null);
   const [busy, setBusy] = useState<"create" | "update" | "end" | "decision" | null>(null);
-  const [copied, setCopied] = useState(false);
+  /** The address last put on the clipboard: Update link can change a link's address, which is then not copied yet. */
+  const [copied, setCopied] = useState<string | null>(null);
+  /** Another card's link being ended here to make room for this one. */
+  const [endingOther, setEndingOther] = useState<string | null>(null);
   /** A choice changed since the link's copy was sent, so Update link has something to send. */
   const [dirty, setDirty] = useState(false);
   const [word, setWord] = useState("");
   const selected = useRef("");
   const hideSelection = useRef<HTMLButtonElement>(null);
+  /** Create link, or Copy link once a link exists: where focus goes after a press whose own button went away. */
+  const mainButton = useRef<HTMLButtonElement>(null);
+  const focusHeld = useRef(false);
   useModalKeys(root, onClose);
   const posts = useSharePosts(cardId, choices, { digest: preview?.digest, linkId: link?.id, look });
 
@@ -151,8 +159,28 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
     change({ hide: [...choices.hide, words] });
   };
 
+  // A pressed button is disabled while its answer is on the way, and may be gone after it. The panel holds focus
+  // meanwhile, or the window would give it to the message box behind (`guardLostFocus`).
+  const holdFocus = () => {
+    focusHeld.current = true;
+    root.current?.focus({ preventScroll: true });
+  };
+  useEffect(() => {
+    if (busy || endingOther || !focusHeld.current) return;
+    focusHeld.current = false;
+    if (document.activeElement === root.current) mainButton.current?.focus();
+  }, [busy, endingOther]);
+
+  const copy = (url: string) => {
+    void navigator.clipboard.writeText(url).then(
+      () => setCopied(url),
+      () => {},
+    );
+  };
+
   const create = async () => {
     if (!choices) return;
+    holdFocus();
     setBusy("create");
     setRefusal(null);
     try {
@@ -166,6 +194,7 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
       if (made.ok) {
         setLink(made.link);
         setDirty(false);
+        copy(made.link.url);
       } else refused(made.refusal);
     } catch {
       setRefusal("unavailable");
@@ -176,6 +205,7 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
 
   const update = async () => {
     if (!choices || !link) return;
+    holdFocus();
     setBusy("update");
     setRefusal(null);
     try {
@@ -202,6 +232,7 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
 
   const end = async () => {
     if (!link) return;
+    holdFocus();
     setBusy("end");
     setRefusal(null);
     try {
@@ -212,6 +243,20 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
       setRefusal("unavailable");
     } finally {
       setBusy(null);
+    }
+  };
+
+  const endOther = async (linkId: string) => {
+    holdFocus();
+    setEndingOther(linkId);
+    setRefusal(null);
+    try {
+      const ended = await window.infinitary.cardLinks.end(linkId);
+      if (!ended.ok) setRefusal(ended.refusal);
+    } catch {
+      setRefusal("unavailable");
+    } finally {
+      setEndingOther(null);
     }
   };
 
@@ -229,16 +274,28 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
     }
   };
 
-  const copy = () => {
-    if (!link) return;
-    void navigator.clipboard.writeText(link.url).then(
-      () => setCopied(true),
-      () => {},
-    );
-  };
+  // A refusal at the limit stands while the service counts more open links than the app does. It goes once an update
+  // leaves more room than the one before it: a link ended somewhere, or the limit lifted.
+  const room = live
+    ? live.allowance.unlimited
+      ? Number.POSITIVE_INFINITY
+      : live.allowance.links - live.allowance.inUse
+    : null;
+  const lastRoom = useRef(room);
+  useEffect(() => {
+    const before = lastRoom.current;
+    lastRoom.current = room;
+    if (room === null || before === null || room <= before) return;
+    setRefusal((now) => (now === "open-links" ? null : now));
+  }, [room]);
 
   // The live view follows every create, end and expiry from any window; the preview's copy is as it was when built.
   const allowance = live?.allowance ?? preview?.allowance;
+  // Create link stays open at the limit: only the service knows whether it still counts this first mate's links.
+  const full =
+    refusal === "open-links" ||
+    (allowance ? !allowance.unlimited && allowance.inUse >= allowance.links : false);
+  const others = !link && full ? (live?.links ?? []) : [];
   // A preview still on its way when Create link answered is heard of from the live view once it lands.
   const held =
     link?.preview === "unsure" ? live?.links.find((one) => one.id === link.id) : undefined;
@@ -265,6 +322,9 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        // A press on the panel's own words focuses the panel. Without it focus is lost, the window gives it to the
+        // message box behind, and the words just selected, such as the link's address, are selected no more.
+        tabIndex={-1}
         data-share-panel=""
         style={{
           width: "min(calc(9 * var(--space-9)), 100%)",
@@ -280,6 +340,7 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
           flexDirection: "column",
           gap: "var(--space-4)",
           textAlign: "start",
+          outline: "none",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
@@ -520,6 +581,14 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
                   : null}
               </p>
             ) : null}
+            {others.length > 0 ? (
+              <ShareOpenLinks
+                links={others}
+                ending={endingOther}
+                disabled={busy !== null || endingOther !== null}
+                onEnd={(linkId) => void endOther(linkId)}
+              />
+            ) : null}
           </>
         ) : null}
         {link ? (
@@ -530,7 +599,12 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
             <p
               className="inf-mono"
               data-share-link-url=""
-              style={{ ...QUIET, color: "var(--fg-1)", overflowWrap: "anywhere" }}
+              style={{
+                ...QUIET,
+                color: "var(--fg-1)",
+                overflowWrap: "anywhere",
+                userSelect: "all",
+              }}
             >
               {link.url}
             </p>
@@ -551,7 +625,9 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
         ) : null}
         {refusal ? (
           <p role="alert" data-share-refusal={refusal} style={{ ...QUIET, color: "var(--danger)" }}>
-            {REFUSAL_WORDS[refusal]()}
+            {refusal === "open-links" && others.length > 0
+              ? m.cardShareRefusedOpenLinksHere()
+              : REFUSAL_WORDS[refusal]()}
           </p>
         ) : null}
         <div
@@ -587,17 +663,24 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
               >
                 {m.cardShareUpdate()}
               </Button>
-              <Button variant="primary" size="sm" data-share-copy="" onClick={copy}>
-                {copied ? m.cardShareCopied() : m.cardShareCopyLink()}
+              <Button
+                ref={mainButton}
+                variant="primary"
+                size="sm"
+                data-share-copy=""
+                onClick={() => copy(link.url)}
+              >
+                {copied === link.url ? m.cardShareCopied() : m.cardShareCopyLink()}
               </Button>
             </>
           ) : (
             <Button
+              ref={mainButton}
               variant="primary"
               size="sm"
               data-share-create=""
               pending={busy === "create"}
-              disabled={busy !== null || !preview || refusal === "disabled"}
+              disabled={busy !== null || endingOther !== null || !preview || refusal === "disabled"}
               onClick={() => void create()}
             >
               {m.cardShareCreate()}

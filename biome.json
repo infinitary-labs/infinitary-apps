@@ -445,6 +445,7 @@
         "!tests/intake-branch-conflicts.test.ts",
         "!src/core/batches/combine.credit.test.ts",
         "!src/core/batches/leftovers.test.ts",
+        "!src/core/batches/landedBranches.test.ts",
         "!src/core/batches/batchBranchName.git.test.ts",
         "!src/core/batches/nameFiles.git.test.ts",
         "!src/core/batches/batches.resume.git.test.ts",

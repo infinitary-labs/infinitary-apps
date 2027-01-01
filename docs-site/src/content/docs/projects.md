@@ -285,6 +285,9 @@ A batch waits for the checks its own pull request runs, even when each change's 
 When a batch waits two hours with no check started, your first mate hears about it once and offers a way out, such as turning off **Require pull request checks** for a project whose pull requests run no checks.
 Once a batch's checks pass, the **Batches** panel says **merging** instead of **checking**.
 If the merge fails where the project lives, such as during an outage there, Infinitary tries again at each look, and the batch's details say how many tries failed and the last answer it got.
+Once a batch has merged and a change's task has closed, Infinitary deletes that change's branch where the project lives, within about an hour.
+It keeps a branch that someone pushed to after the merge, a branch in a fork, and a branch an open pull request or task still needs.
+If your host refuses, such as for a protected branch, a line in the feed says so once for the batch, and Infinitary stops trying after a week.
 When a batch whose checks passed has still not merged half an hour later, your first mate hears about it once and tells you the way out that fits, such as waiting, stopping the batch and starting it again, or merging it yourself where the project lives.
 If a batch's pull request merges where the project lives, by hand or from a merge queue, while Infinitary is combining a newer version, the changes it carried are recorded as merged and the rest go back in line with their approvals; when Infinitary does not know the version that merged, the batch is held, and **Try again** puts its changes back in line for a new pull request.
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.

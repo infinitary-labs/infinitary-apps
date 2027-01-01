@@ -11,6 +11,7 @@ import type {
 } from "@shared/change";
 import type { ChangePresentationRecord } from "@shared/changePresentation";
 import {
+  commitPageBeside,
   type ForgeKind,
   forgeOf,
   hasChangeRequests,
@@ -99,6 +100,23 @@ export function oneRequest(delivery: TaskDelivery | null): TaskDelivery | null {
     label: delivery?.changeLabel,
   });
   return delivery && number !== delivery.prNumber ? { ...delivery, prNumber: number } : delivery;
+}
+
+/**
+ * `delivery` as it is read once its change merged with no request of its own, as a batch's
+ * does: its page is the commit that landed it, in place of the compare page saved while its
+ * branch was there. A version pushed since keeps the compare page.
+ */
+export function linkedToMerge(
+  delivery: TaskDelivery | null,
+  changeReceipt: ChangeReceipt | undefined,
+): TaskDelivery | null {
+  if (!delivery?.prUrl || delivery.prNumber !== undefined) return delivery;
+  const receipt = currentReceipt({ changeReceipt, delivery });
+  if (receipt?.outcome !== "merged" || !receipt.sha) return delivery;
+  if (receipt.head && delivery.headSha && receipt.head !== delivery.headSha) return delivery;
+  const prUrl = commitPageBeside(delivery.prUrl, receipt.sha);
+  return prUrl ? { ...delivery, prUrl } : delivery;
 }
 
 /**

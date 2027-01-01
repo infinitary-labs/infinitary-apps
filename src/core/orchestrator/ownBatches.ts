@@ -110,7 +110,7 @@ export function createOwnBatches(owners: {
   /** The combine, the push and the read of merged commits; git's own where left out. */
   git?: Pick<
     BatchesOptions,
-    "combine" | "push" | "landed" | "branchCode" | "leftovers" | "unnamedBase"
+    "combine" | "push" | "landed" | "branchCode" | "leftovers" | "landedBranches" | "unnamedBase"
   >;
   /**
    * What the stuck rule reads (`batchHoldState`): `batches.list`'s answer
@@ -282,6 +282,22 @@ export function createOwnBatches(owners: {
     ...letsGoReads(tasks),
     branchTask: (repo, branch) =>
       tasks.listLive().find((record) => record.repoId === repo.id && record.branch === branch)?.id,
+    openWork: (repo) =>
+      tasks.listLive().flatMap((record) => {
+        if (record.repoId !== repo.id || !record.branch) return [];
+        const { built_on: builtOn, into } = record.shape ?? {};
+        const head = tasks.changeFor(record.id)?.versions.at(-1)?.head;
+        return [
+          {
+            branch: record.branch,
+            ...(head ? { head } : {}),
+            ...(builtOn
+              ? { onTask: tasks.resolve(builtOn.task)?.id, onBranch: builtOn.branch }
+              : {}),
+            ...(into ? { into } : {}),
+          },
+        ];
+      }),
     merged: (taskId) => {
       const record = tasks.get(taskId);
       return record ? TaskGraph.mergedAt(record) : undefined;

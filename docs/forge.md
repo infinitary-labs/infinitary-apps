@@ -297,7 +297,17 @@ The provider tests, `projectContributions.test.ts`, and the `fork-contribution.s
 
 Code outside a provider's own folder never compares a kind to GitLab.
 It reads a fact from the shared table in `src/shared/forgeKinds.ts`, which holds one row for each kind whose changes are numbered requests: GitHub, GitLab and Bitbucket.
-A row names the kind's public host, its word for a change and its handle, the `#N` or `!N` before a number, its change and compare pages and how the compare page names its two branches (`compareRange`), whether owner and name ignore case, a draft's title marker, whether a description runs quick actions, whether a refused fetch waits only on a known host, its key page and sample address, its server integration and whether it takes batches.
+A row names the kind's public host,
+its word for a change and its handle,
+the `#N` or `!N` before a number,
+its change,
+compare and commit pages and how the compare page names its two branches (`compareRange`),
+whether owner and name ignore case,
+a draft's title marker,
+whether a description runs quick actions,
+whether a refused fetch waits only on a known host,
+its key page and sample address,
+its server integration and whether it takes batches.
 A fact only one part of the core uses, such as a REST path the gateway or the write guard reads, sits in that file as a record keyed by kind, so a missing kind fails the typecheck there.
 A new kind of host is a new row and a new entry in each of those records, never another comparison to GitLab in shared code.
 Every kind the app signs in to is one of those rows (`SIGN_IN_HOSTS`), which also names the account its key page belongs to and the scopes its key form names where that page cannot tick them (Bitbucket's).
@@ -888,7 +898,15 @@ Evidence: `providers/bitbucket/bitbucketForge.test.ts` holds the opening, the st
 ## Bitbucket Data Center
 
 A Bitbucket Data Center server is kind `bitbucket` at its own address, as a GitLab server is kind `gitlab`: any address but bitbucket.org is one.
-Its row in `src/shared/forgeKinds.ts` carries the facts that differ on a server (`ServerFacts`, read through `serverFactsAt`): a project's page is `projects/<KEY>/repos/<slug>`, or `users/<user slug>/repos/<slug>` for a person's own project, a branch's compare page is `compare/commits?sourceBranch=refs/heads/<branch>&targetBranch=refs/heads/<base>`, the crew's gateway speaks the server's own REST API (`api: "bitbucket-data-center"`, read through `apiDialectAt`), and the server takes batches.
+Its row in `src/shared/forgeKinds.ts` carries the facts that differ on a server (`ServerFacts`,
+read through `serverFactsAt`):
+a project's page is `projects/<KEY>/repos/<slug>`,
+or `users/<user slug>/repos/<slug>` for a person's own project,
+a branch's compare page is `compare/commits?sourceBranch=refs/heads/<branch>&targetBranch=refs/heads/<base>`,
+a commit's page is `commits/<sha>`,
+the crew's gateway speaks the server's own REST API (`api: "bitbucket-data-center"`,
+read through `apiDialectAt`),
+and the server takes batches.
 A project's address over HTTPS is `https://<server>/scm/<key>/<slug>.git`, which the app reads as the owner `scm/<key>`; over SSH the owner is `<key>`; both are the project `<KEY>` (`dataCenterProjectKey`).
 A server with a context path or on another port is not offered.
 
@@ -2863,6 +2881,8 @@ A story confirmed at another version takes the earlier version out of the line a
 `check_change` reads the checks the project runs on that branch by its commit, with no pull request to name (`ChangeContext.pushedBranch`, `Forge.branchHead`; on GitLab, the commit's pipelines alone), and the merge card goes up on green as any other.
 The change's page is its branch's compare page against the default branch where the project lives (`Forge.branchPage`, `branchComparePage`: GitHub's `compare/<base>...<branch>`, GitLab's `-/compare/<base>...<branch>`, Bitbucket Data Center's `compare/commits?sourceBranch=...&targetBranch=...`), read once and kept on the record as the change's page, so the branch's name links it on the merge card's strip and the task's Info tab (INF-4196).
 A change read before its page was kept gains it at its next checks reading (`ChangeChecks.noteChange`); a plain Git host has no such page, and its branch stays unlinked.
+Once the change merged, its page is the commit that landed it, in place of a compare page whose branch is deleted ("Branches of merged changes").
+The record is read that way (`linkedToMerge`, `commitPageBeside`), so a change merged by an earlier build is linked there too, and one whose landed commit the app does not know keeps its compare page.
 The words served to a crewmate that name a pull request's page read it only where the change has a number, so a compare page is never called a pull request.
 The merge reads Merge in the next batch, since its click puts the change in line.
 A branch whose project runs no checks on it is declared with `check_change`'s `absentChecks`, as for a pull request, and a project recorded as running none needs no declaration ("A project with no checks"); the declaration covers the branch alone, and its batch waits for the checks the batch's pull request runs.
@@ -5293,6 +5313,60 @@ Evidence:
 `src/core/batches/leftovers.test.ts`,
 on a real bare repository: every mix of the facts a removal rests on, under the app's name and under a project's own;
 `src/core/batches/batchBranchName.git.test.ts`: a batch whose deletion the host refused, up to the look that removes its branch.
+
+### Branches of merged changes
+
+Once a batch has merged, the app deletes the branch of each change in it where the project lives, on every host that takes batches.
+No setting turns it off, and the host's own setting to delete merged branches decides nothing here.
+
+The merge saves each change's task,
+branch,
+merged version,
+the project's address,
+the batch's number and the time in the same write as its receipts (`BatchRecord.landedBranches`,
+`landedWith` in `src/core/batches/line.ts`).
+A reviewed pull request's branch is its author's and is never listed,
+whether it is in a fork or in the project itself (`BatchChange.fork`),
+and a branch a batch merged before this list existed is on no list,
+so neither is touched.
+A branch that merges again in a later batch is listed at that batch's version alone.
+
+Each hourly look for leftover batch branches also looks at this list (`LandedBranches`, `src/core/batches/landedBranches.ts`), beside the project's pass, so no approval waits for it.
+A branch goes only by a Git push that deletes it at the exact version that merged (`--force-with-lease`).
+A host's own branch deletion (`Forge.deleteBranch`) names no version, so it could take a push made a moment earlier, and is never used here.
+
+A branch stays for now, and the next look asks again, while:
+
+- its task is open;
+- an open pull request starts from it or goes into it (`Forge.changeFor`, `Forge.hasChangeInto`);
+- an open task was built on it or goes into it, by its record, or has a pushed or local version with the merged version in its history;
+- a change in line or in the open batch is built on it;
+- a read of any of these failed.
+
+The history is asked only where the branch work goes into does not hold the merged version itself,
+as after a merge that kept its commits:
+there every new branch holds it,
+which says nothing about what was built on it.
+
+A branch leaves the list and stays for good when it moved past the version that merged, and when it is the default branch or the project's working branch.
+
+A delete that fails changes nothing about the merge, its task or a card.
+
+- A dropped connection or a host that did not answer is one log line, and the next look tries again.
+  Where the host deleted the branch and its answer was lost, the look reads the branch as gone.
+- A host's refusal, as a protected branch's, is one feed line for its batch with the host's own words.
+  It is tried once a day and given up 7 days after the first refusal.
+
+Evidence:
+`src/core/batches/landedBranches.test.ts`,
+on a real bare repository:
+every mix of the facts that keep a branch,
+a push between the look and the delete,
+a refusal through its 7 days,
+a connection dropped at each call,
+and a request stacked on a merged branch that still joins its batch;
+each host's forge test, for its read of the requests into a branch;
+and the journey `tests/e2e/batch-merged-branches.spec.ts`.
 
 ### Batch controls
 

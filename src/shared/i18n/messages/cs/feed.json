@@ -27,6 +27,13 @@
   "feedBatchAnswerTryAgain": "vyžádán nový pokus o zadrženou dávku",
   "feedBatchBlocked": "{project}: dávka {label} prošla kontrolami a služba {place} ji zadržuje kvůli povinnému posouzení nebo jinému pravidlu hlavní větve. Sloučí se, jakmile ji to pravidlo pustí.",
   "feedBatchBlockedHost": "{project}: dávka {label} prošla kontrolami a hostitel projektu ji zadržuje kvůli povinnému posouzení nebo jinému pravidlu hlavní větve. Sloučí se, jakmile ji to pravidlo pustí.",
+  "feedBatchBranchesKept": {
+    "plural": "count",
+    "one": "{project}: služba {place} nesmazala {count} větev změny sloučené v dávce {label}. Sloučení to neovlivňuje. Odpověď: „{detail}“",
+    "few": "{project}: služba {place} nesmazala {count} větve změn sloučených v dávce {label}. Sloučení to neovlivňuje. Odpověď: „{detail}“",
+    "many": "{project}: služba {place} nesmazala {count} větve změn sloučených v dávce {label}. Sloučení to neovlivňuje. Odpověď: „{detail}“",
+    "other": "{project}: služba {place} nesmazala {count} větví změn sloučených v dávce {label}. Sloučení to neovlivňuje. Odpověď: „{detail}“"
+  },
   "feedBatchChecksNotCancelled": "{project}: dávka {label} se zastavila, ale kontroly, které pro ni ještě běží, se u hostitele projektu nezrušily, takže poběží až do konce: {detail}",
   "feedBatchControlPause": "nové dávky projektu {project} pozastaveny",
   "feedBatchControlResume": "nové dávky projektu {project} obnoveny",

@@ -26,6 +26,12 @@
   "feedBatchAnswerTryAgain": "se pidió volver a intentar el lote retenido",
   "feedBatchBlocked": "{project}: {label} superó sus comprobaciones, y {place} lo retiene por una revisión obligatoria u otra regla de la rama principal. Se fusiona en cuanto esa regla lo permita.",
   "feedBatchBlockedHost": "{project}: {label} superó sus comprobaciones, y el sitio que aloja el proyecto lo retiene por una revisión obligatoria u otra regla de la rama principal. Se fusiona en cuanto esa regla lo permita.",
+  "feedBatchBranchesKept": {
+    "plural": "count",
+    "one": "{project}: {place} no eliminó {count} rama de un cambio que se fusionó en {label}. La fusión no se ve afectada. Respondió: «{detail}»",
+    "many": "{project}: {place} no eliminó {count} ramas de cambios que se fusionaron en {label}. La fusión no se ve afectada. Respondió: «{detail}»",
+    "other": "{project}: {place} no eliminó {count} ramas de cambios que se fusionaron en {label}. La fusión no se ve afectada. Respondió: «{detail}»"
+  },
   "feedBatchChecksNotCancelled": "{project}: {label} se detuvo, pero las comprobaciones que seguían en marcha no se cancelaron donde vive el proyecto, así que siguen hasta terminar: {detail}",
   "feedBatchControlPause": "se pausaron los lotes nuevos de {project}",
   "feedBatchControlResume": "se reanudaron los lotes nuevos de {project}",

@@ -28,6 +28,7 @@ export const DESKTOP_SUITES = [
   "batch-fit-before-checks.spec.ts",
   "batch-gap.spec.ts",
   "batch-gate.spec.ts",
+  "batch-merged-branches.spec.ts",
   "batch-panel.spec.ts",
   "batch-start-from-fit.spec.ts",
   "batched-pull-requests-runbook.spec.ts",

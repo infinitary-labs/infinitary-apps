@@ -329,7 +329,11 @@ export async function startDataCenterStub() {
     if (rest === "/pull-requests" && method === "GET") {
       const at = url.searchParams.get("at");
       const open = [...pullRequests.values()].filter(
-        (entry) => entry.state === "OPEN" && (!at || `refs/heads/${entry.branch}` === at),
+        (entry) =>
+          entry.state === "OPEN" &&
+          (!at ||
+            at ===
+              `refs/heads/${url.searchParams.get("direction") === "OUTGOING" ? entry.branch : "main"}`),
       );
       return send(200, page(open.map(pullRequestJson)));
     }

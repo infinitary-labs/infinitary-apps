@@ -65,6 +65,7 @@ import {
   recordHeldRefusals,
   settleRepair,
 } from "./heldAnswers";
+import { LandedBranches, type removeLanded } from "./landedBranches";
 import { LeftoverBranches, type removeLeftovers, withOwnBranch } from "./leftovers";
 import {
   awaitedJoins,
@@ -309,6 +310,7 @@ export type BatchesOptions = TaskReads & {
   builtOnVersion?: typeof batchVersionIn;
   push?: typeof pushBatch;
   leftovers?: typeof removeLeftovers;
+  landedBranches?: typeof removeLanded;
   landed?: typeof landedCommits;
   /** The credit each landed commit lost; injectable for a test. */
   creditLost?: typeof missingCredit;
@@ -373,6 +375,7 @@ export class Batches extends BatchRepairs {
   private readonly merges: BatchMerges;
   private readonly controls: BatchControls;
   private readonly leftovers: LeftoverBranches;
+  private readonly landedBranches: LandedBranches;
   private readonly fixWaits: FixWaits;
 
   protected readonly options: BatchesOptions;
@@ -462,17 +465,15 @@ export class Batches extends BatchRepairs {
       recombine: (repo, record, join) => this.recombine(repo, record, join),
       clashesEnded: (repoId) => this.clashesEnded(repoId),
     });
-    this.leftovers = new LeftoverBranches(
+    const looks = {
       options,
-      (repoId, caught) => this.failures.turn(repoId, caught),
-      (repo, branches) => {
-        const { ownBranches, ...record } = this.record(repo.id);
-        const left = (ownBranches ?? []).filter(
-          (own) => own.origin !== repo.origin || !branches.includes(own.branch),
-        );
-        this.save(repo.id, { ...record, ...(left.length ? { ownBranches: left } : {}) });
-      },
-    );
+      failed: (repoId: string, caught: unknown) => this.failures.turn(repoId, caught),
+      record: (repoId: string) => this.record(repoId),
+      save: (repoId: string, record: BatchRecord) => this.save(repoId, record),
+    };
+    this.leftovers = new LeftoverBranches(looks);
+    const turn = (repoId: string, work: () => Promise<void>) => this.serial(repoId, "job", work);
+    this.landedBranches = new LandedBranches({ ...looks, turn });
     this.batchBranch = new BatchBranch({
       options,
       save: (repoId, record) => this.save(repoId, record),
@@ -524,12 +525,14 @@ export class Batches extends BatchRepairs {
     this.practice.snapshot(repoId, this.record(repoId));
 
   /**
-   * The end of the tries under way on a project's tip (`BatchPractice.run`) and of what they send
-   * ahead of a start, or now with none.
+   * The end of the tries under way on a project's tip (`BatchPractice.run`), of what they send
+   * ahead of a start and of the look at merged changes' branches, or now with none.
    */
   fitted = async (repoId: string): Promise<void> => {
     await this.practice.settled(repoId);
-    await Promise.all([this.ahead.settled(repoId), this.stories.settled(repoId)]);
+    await Promise.all(
+      [this.ahead, this.stories, this.landedBranches].map((owner) => owner.settled(repoId)),
+    );
   };
 
   /** Keeps a pass's reading of the open batch's checks, and says so only when it changed. */
@@ -976,7 +979,7 @@ export class Batches extends BatchRepairs {
     else await this.rebuilds.tryLine(repo);
     this.clashesEnded(repoId);
     lap("line");
-    await this.leftovers.look(repo);
+    if (await this.leftovers.look(repo)) this.landedBranches.look(repo);
     lap("leftovers");
   }
 
@@ -1499,10 +1502,11 @@ export class Batches extends BatchRepairs {
     if (!this.stillAt(repo)) return record;
     // A declared fix stays declared once it joins, until a batch merges with it or its task
     // closes. Its base is the one kept above, where the batch still said which fix it awaited.
-    // The branch's name was first kept there too, for the leftover look.
-    const { repairSet, ownBranches } = basedRecord;
+    // The branch's name was first kept there too, and so was the merged changes' branches' list.
+    const { repairSet, ownBranches, landedBranches } = basedRecord;
     const withVerified = {
       ...record,
+      landedBranches,
       ...(repairSet ? { repairSet } : {}),
       ...(ownBranches ? { ownBranches } : {}),
     };

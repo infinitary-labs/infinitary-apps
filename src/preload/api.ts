@@ -167,6 +167,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       startHere: () => invoke("inf:app:start-here"),
       startDetails: (action) => invoke("inf:app:start-details", action),
       restartCommand: () => invoke("inf:app:restart-command"),
+      restartHere: () => invoke("inf:app:restart-here"),
       stopCommand: () =>
         readableRequest("inf:app:stop-command", () => invoke("inf:app:stop-command")),
       quit: () => invoke("inf:app:quit"),

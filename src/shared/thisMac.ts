@@ -125,6 +125,13 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * quitting closes only the window, and Settings → General offers Stop.
      */
     byCommand: z.literal(true).optional(),
+    /**
+     * Beside that command, whose first mate runs from the copy the work keeps
+     * in its data folder and cannot update itself, this window's copy in
+     * Applications offers Restart from this copy (docs/run.md, "A first mate
+     * on the work's kept copy").
+     */
+    keptCopy: z.literal(true).optional(),
   }),
   z.strictObject({
     role: z.literal("view"),

@@ -18,6 +18,7 @@ import {
 } from "@core/helper/background";
 import { carriedProxy } from "@core/helper/carriedProxy";
 import { grantFollowed } from "@core/helper/fromWindow";
+import { MAC_HOME_COPY_SYSTEM } from "@core/helper/homeCopy";
 import { folderHolder } from "@core/helper/lock";
 import { workForUpdate } from "@core/helper/workForUpdate";
 import { ArrivingHeldError } from "@core/homeMove/arrivingHeld";
@@ -126,8 +127,9 @@ import { openWindowStandIn } from "./host/openWindowStandIn";
 import { followWindowHiding } from "./host/outsideWords";
 import { chooseSecretRecoveryPaths } from "./host/secretRecoveryDialogs";
 import { sessionScreen } from "./host/sessionScreen";
-import { followInstall, startInstalledCopy } from "./installedCopy";
+import { followInstall, runningFile, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
+import { runsFromKeptCopy } from "./keptCopyRun";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
@@ -619,6 +621,25 @@ export async function startApp(
       ? null
       : commandStarter(starterOptions);
   let besideRun = !windowless && holding.running && holding.known;
+  // A first mate a move before its copy went into Applications left on the work's kept copy, which
+  // cannot update itself (#1605): this window's copy in Applications offers to restart it from here.
+  // A development run may stand that first mate in (`INFINITARY_KEPT_COPY_STAND_IN`); an installed app never does.
+  const owned = holding.owned;
+  const keptCopyStandIn = !app.isPackaged && settingFrom(process.env, "KEPT_COPY_STAND_IN") === "1";
+  const keptCopy =
+    besideRun && starter && owned
+      ? keptCopyStandIn ||
+        (hostPlatform() === "darwin" &&
+          app.isPackaged &&
+          (await runsFromKeptCopy({
+            kept: readInstalled(work.place.dataDir).app,
+            runFile: () => runningFile(owned.pid),
+            ownProgram: process.execPath,
+            inApplications: app.isInApplicationsFolder(),
+            keptVersion: MAC_HOME_COPY_SYSTEM.version,
+            ownVersion: app.getVersion(),
+          }).catch(() => false)))
+      : false;
   // When this window started the command it opens beside, until that one welcomes it.
   let startedAt: number | undefined;
   // A window already running its first mate here holds the folder's lock:
@@ -1258,6 +1279,7 @@ export async function startApp(
                 ...(commandStart ? { starting: commandStart } : {}),
                 ownedRun: ownedRunOf,
                 stopCommand: (only) => stopRunningCommand(dataDir, undefined, undefined, only),
+                ...(keptCopy ? { keptCopy: true as const } : {}),
               },
             }
           : {}),

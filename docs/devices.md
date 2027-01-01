@@ -1552,7 +1552,11 @@ is started as it is,
 never replaced by an older one.
 Start at login and every later start name that copy, and the first mate updates it in place as any copy in Applications.
 Where the copy cannot be placed, the arrive logs why in `work.log` and starts the first mate from the kept copy, as the Ready list warned.
-A first mate already running from a kept copy, moved by a version before this one, stays there until it is installed into Applications and started from there.
+A first mate already running from a kept copy,
+moved by a version before this one,
+stays there until Infinitary is installed into Applications;
+that copy's window then offers to restart the first mate from itself (docs/run.md,
+"A first mate on the work's kept copy").
 
 ### The work already there
 

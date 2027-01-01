@@ -309,6 +309,40 @@ On a Mac whose installed app updates itself, only a program in the person's own 
 A window that started the command lets its agent go then, so the agent does not start the old copy again before the installer replaces it, and the new copy's window starts the command.
 A deb or an rpm asks the system for a password to install, which a command with no screen cannot answer, unless the person gave the one yes that lets the package's own updater run with no password (`docs/linux-packages.md`, "Updates with no password"): then an Update from a window controlling it installs with nothing asked there, and the run ends with 75 as above.
 
+## A first mate on the work's kept copy
+
+A first mate moved onto a Mac by a version before its copy went into Applications runs from the copy the work keeps in its data folder,
+which can never update itself (docs/devices.md,
+"The first mate's copy on a Mac";
+#1605).
+Once the person installs Infinitary into Applications by hand and opens it, the window opens beside that first mate as any window does, and offers to restart it from its own copy.
+It offers this only on an installed Mac app whose copy is in Applications,
+beside the run its own agent started,
+when macOS says that run executes a file inside the work's kept copy (`runningFile`),
+this window's program is not one,
+and the kept copy's version is not newer than this window's,
+so the record is never opened by an older version than last ran it (`runsFromKeptCopy`,
+`src/main/keptCopyRun.ts`).
+The offer is a note under the input that says the first mate runs from an older copy that cannot update itself and that running work pauses while it restarts,
+with Restart from this copy (`KeptCopyNotice`,
+`src/renderer/src/app/KeptCopyNotice.tsx`;
+`inf:app:restart-here`).
+The press asks the window's starter to start the command,
+as "The window starts it" below does:
+it writes the agent's file anew naming this window's program and loads it,
+which stops the running first mate as Stop does,
+its crew's work saved,
+and starts it from this copy,
+keeping Start at login as it was (`BesideWindow.restartHere`).
+The window waits under its restarting notice,
+and the old run's end counts as an earlier command's,
+until the run started from this copy welcomes it;
+the window then starts over on it,
+and the offer does not come back.
+A start the service manager cannot give runs the first mate in this window, as Start it here does.
+From then on the first mate runs from the copy in Applications and updates itself there.
+A development run beside a run its own agent started may stand in such a first mate with `INFINITARY_KEPT_COPY_STAND_IN=1`; an installed app never reads it.
+
 ## The window starts it
 
 Opening Infinitary's window with no command running starts `<app> run` in the background and opens the window beside it, so the first mate never runs in the window's program (INF-1352's plan, piece 7, the captain's answer starter=login-agent: "The window sets it up in the background through the seam a work computer uses, so a crash restarts it and Start at login keeps it").

@@ -5,6 +5,7 @@ import {
   HELPER_DIRECTIONS_UNREAD,
   HELPER_PART_CHARACTERS,
   helperParts,
+  KEPT_DIRECTIONS_CHARACTERS,
 } from "./claudeHelperRules";
 
 /**
@@ -48,6 +49,13 @@ async function prompted({ calls }: ClaudeHelperRulesHooks, type?: string) {
   if (!output?.updatedInput) return "PROMPT";
   expect(output.updatedInput).toMatchObject({ description: "Read", subagent_type: type });
   return output.updatedInput.prompt;
+}
+
+/** What the client is told as it summarizes a conversation, `agent`'s or, unnamed, one it does not say whose. */
+async function folding({ folds }: ClaudeHelperRulesHooks, agent?: string, type?: string) {
+  const input = { hook_event_name: "PreCompact", agent_id: agent, agent_type: type } as never;
+  const answer = await folds[0]?.(input, undefined, { signal: new AbortController().signal });
+  return (answer as { systemMessage?: string } | undefined)?.systemMessage ?? "";
 }
 
 const marksIn = (text: string) =>
@@ -111,6 +119,45 @@ describe("what a helper is given", () => {
     }
     // A request no helper waits for any more is ended.
     expect(unanswered.map((signal) => signal.aborted)).toEqual([true, true]);
+  });
+});
+
+describe("what a helper's summary is told to keep", () => {
+  it("is the rules, the directions as they stand and the files to read again, and nothing before a helper starts or for a fork", async () => {
+    const long = `STANDING-LONG ${"x".repeat(KEPT_DIRECTIONS_CHARACTERS)}`;
+    for (let set = 0; set < 1 << KEYS.length; set++) {
+      const keys = KEYS.filter((_, bit) => set & (1 << bit));
+      const project = {
+        ...Object.fromEntries(keys.map((key) => [key, FILES[key]])),
+        ...(keys.includes("personalInstructions") ? { personalInstructionsPath: "/me.md" } : {}),
+      };
+      for (const standing of [undefined, "STANDING-A", long])
+        for (const starts of ["web-fetch", "general-purpose"]) {
+          const name = `${keys.join("+")} ${standing?.slice(0, 13)} ${starts}`;
+          let now: string | undefined = "STANDING-OLD";
+          const hooks = claudeHelperRulesHooks({ rules: "RULES", directions: () => now }, project);
+          expect(await folding(hooks), name).toBe("");
+          if (starts === "web-fetch") await prompted(hooks, starts);
+          else await given(hooks);
+          now = standing;
+          expect(await folding(hooks, "f1", "fork"), name).toBe("");
+          const told = await folding(hooks, "a1", starts);
+          const kept = [
+            "RULES",
+            ...(standing === "STANDING-A" ? [standing] : []),
+            ...(keys.includes("skippedText") ? ["SKIPPED"] : []),
+          ];
+          expect(marksIn(told), name).toBe(kept.join(" "));
+          expect(told.includes("directions are too long"), name).toBe(standing === long);
+          expect(told.includes("AGENTS.md at the top"), name).toBe(keys.includes("instructions"));
+          for (const mark of ["/me.md", "Crew rules win on delivery"])
+            expect(told.includes(mark), name).toBe(keys.includes("personalInstructions"));
+          // A client that does not say whose conversation it is hears whom the words are for first.
+          const unnamed = await folding(hooks);
+          expect(unnamed, name).toMatch(/^What follows is only for a helper's conversation/);
+          expect(unnamed.endsWith(told), name).toBe(true);
+        }
+    }
   });
 });
 

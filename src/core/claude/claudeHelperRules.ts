@@ -1,4 +1,5 @@
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
+import { PERSONAL_RESOURCE_RULES } from "../session/personalResources";
 import type { SessionSpec } from "../session/session";
 import {
   type ClaudeProjectResources,
@@ -43,6 +44,25 @@ const DIRECTIONS_WAIT_MS = 10_000;
 // i18n-exempt: served only to a crewmate's helper models
 export const HELPER_DIRECTIONS_UNREAD =
   "The captain's standing directions could not be read for you just now. Before any step that changes something outside this working copy, stop and end with an answer that names it, so the crewmate, who holds the directions, can check it.";
+
+/**
+ * The longest directions a helper's summary is asked to repeat whole: about
+ * 5,000 tokens of the 20,000 the client allows the summary.
+ */
+export const KEPT_DIRECTIONS_CHARACTERS = 20_000;
+
+// i18n-exempt: served only to a crewmate's helper models
+const KEEP_RULES =
+  'The helper this conversation belongs to was given the rules it works by once, and loses them unless your summary holds them. End the summary, inside its <summary> block, with a section headed "The rules I work by" that repeats the text between the <rules> marks word for word and whole.';
+// i18n-exempt: served only to a crewmate's models
+const KEEP_RULES_IF_HELPER =
+  'What follows is only for a helper\'s conversation, one told "You are a helper: a crewmate of Infinitary started you". For any other conversation, leave all of it out of the summary.';
+// i18n-exempt: served only to a crewmate's helper models
+const KEEP_LONG_DIRECTIONS =
+  "The captain's standing directions are too long to repeat here. [In place of this bracket, copy word for word each standing direction above that bears on the work still to do.] Others may hold: before any step outside this working copy that none of these covers, stop and end with an answer that names it, so the crewmate, who holds them all, can check it.";
+// i18n-exempt: served only to a crewmate's helper models
+const readAgain = (files: string[]) =>
+  `Before your next step, read these instruction files again, whole, and follow them: ${files.join("; ")}. If you cannot read files, follow what this summary keeps of them.`;
 
 // i18n-exempt: served only to a crewmate's helper models
 const DIRECTIONS_CHANGED =
@@ -93,13 +113,18 @@ export type ClaudeHelperRulesHooks = {
   starts: HookCallback[];
   /** PreToolUse's, which puts the text after the prompt of a helper whose start asks no hook. */
   calls: HookCallback[];
+  /** PreCompact's, which has the summary of a helper's conversation keep its rules. */
+  folds: HookCallback[];
 };
 
 /** The hooks that hand each helper of a coding session its rules. */
 export function claudeHelperRulesHooks(
   helpers: SessionSpec["helpers"],
   project:
-    | Pick<ClaudeProjectResources, "instructions" | "skippedText" | "personalInstructions">
+    | Pick<
+        ClaudeProjectResources,
+        "instructions" | "skippedText" | "personalInstructions" | "personalInstructionsPath"
+      >
     | undefined,
   waitMs = DIRECTIONS_WAIT_MS,
 ): ClaudeHelperRulesHooks {
@@ -109,14 +134,16 @@ export function claudeHelperRulesHooks(
     ...(project?.personalInstructions ? [project.personalInstructions] : []),
   ];
   const rules = helpers ? [helpers.rules] : [];
-  if (files.length === 0 && rules.length === 0) return { starts: [], calls: [] };
+  if (files.length === 0 && rules.length === 0) return { starts: [], calls: [], folds: [] };
   const directions = helpers?.directions && directionsReader(helpers.directions, waitMs);
   // Each helper's directions as it last read them: a crewmate can write to a
   // helper that ended, whose conversation still holds all it was given.
   const held = new Map<string, string | undefined>();
   const whole = (standing: string | undefined) =>
     [...rules, ...(standing ? [standing] : []), ...files].join("\n\n");
+  let helped = false;
   const read = async (helper: string): Promise<string> => {
+    helped = true;
     const standing = await directions?.();
     const resumed = held.has(helper);
     const unchanged = held.get(helper) === standing;
@@ -128,10 +155,35 @@ export function claudeHelperRulesHooks(
     if (input.hook_event_name !== "PreToolUse" || input.tool_name !== "Agent") return {};
     const asked = input.tool_input as { subagent_type?: unknown; prompt?: unknown };
     if (!namesWebFetch(asked.subagent_type) || typeof asked.prompt !== "string") return {};
+    helped = true;
     const prompt = `${asked.prompt}\n\n${whole(await directions?.())}`;
     return {
       hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: { ...asked, prompt } },
     };
+  };
+  const again = [
+    ...(project?.instructions
+      ? [`${project.instructions.path} at the top of the working copy, the project's rules`]
+      : []),
+    ...(project?.personalInstructionsPath
+      ? [`${project.personalInstructionsPath}, the personal instructions`]
+      : []),
+  ];
+  const fold: HookCallback = async (input) => {
+    if (input.hook_event_name !== "PreCompact" || !helped || input.agent_type === FORK) return {};
+    const standing = await directions?.();
+    const kept = [
+      ...rules,
+      ...(standing
+        ? [standing.length > KEPT_DIRECTIONS_CHARACTERS ? KEEP_LONG_DIRECTIONS : standing]
+        : []),
+      ...(project?.skippedText ? [project.skippedText] : []),
+      ...(project?.personalInstructions ? [PERSONAL_RESOURCE_RULES] : []),
+      ...(again.length > 0 ? [readAgain(again)] : []),
+    ].join("\n\n");
+    // 2.1.234 does not say whose conversation folds; 2.1.358 names a helper's.
+    const whose = input.agent_id === undefined ? [KEEP_RULES_IF_HELPER] : [];
+    return { systemMessage: [...whose, KEEP_RULES, `<rules>\n${kept}\n</rules>`].join("\n\n") };
   };
   const slots =
     helperParts([...rules, ...files].join("\n\n")).length + (directions ? DIRECTIONS_PARTS : 1);
@@ -159,7 +211,7 @@ export function claudeHelperRulesHooks(
           : { hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext } };
       },
   );
-  return { starts, calls: [call] };
+  return { starts, calls: [call], folds: [fold] };
 }
 
 /** Reads the directions within `waitMs`, else answers the last ones read, else says they are unread. */

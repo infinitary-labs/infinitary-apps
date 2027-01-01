@@ -351,7 +351,7 @@ function toolServer(
  * beside a staged skill, the gate that refuses a skill declaring hooks
  * (`claudeSkillHooksGate`), and the session's own summary instructions
  * before each fold (`claudeSummaryInstructions`), and the rules each helper
- * is given as it starts (`claudeHelperRulesHooks`). The client asks the app's
+ * is given as it starts and keeps when its own conversation folds (`claudeHelperRulesHooks`). The client asks the app's
  * own hooks even with `disableAllHooks`: that switch turns off the hooks
  * settings, plugins and skills declare.
  */
@@ -404,6 +404,10 @@ function sessionHooks(
   ].map(heard);
   // These two read the name as it came, which says whether the client sent the call inside.
   if (inside) gates.unshift(claudeInsideGate, inside.before);
+  const folds = [
+    ...(summaryInstructions ? [claudeSummaryInstructions(summaryInstructions)] : []),
+    ...(helperRules?.folds ?? []),
+  ];
   const hooks: NonNullable<Options["hooks"]> = {
     ...(gates.length > 0
       ? { PreToolUse: [{ hooks: gates, timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
@@ -414,9 +418,7 @@ function sessionHooks(
     ...(afterGate
       ? { PostToolUse: [{ hooks: [heard(afterGate)], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
-    ...(summaryInstructions
-      ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
-      : {}),
+    ...(folds.length > 0 ? { PreCompact: [{ hooks: folds }] } : {}),
     ...(helperRules?.starts.length ? { SubagentStart: [{ hooks: helperRules.starts }] } : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};

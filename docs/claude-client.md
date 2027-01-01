@@ -791,6 +791,12 @@ The client's project settings source stays off, so none of the project's hooks, 
   Its conversation holds what it was given, so it is given only directions that changed since.
   2.1.358 asks the hook for such a helper and drops the answer, so there it keeps the directions it started with; the SDK's own 2.1.234 passes the change on.
   What each helper was given is kept in memory, so one written to after its client was attached again is given the whole set once more on 2.1.234.
+- **A helper whose conversation is summarized.**
+  The client summarizes a helper's long conversation as it does any other, and what the helper was given goes with the messages.
+  Before that summary the app asks it, through the `PreCompact` hook the first mate's seat uses, to repeat the consent rules and the directions as they stand word for word, with the line that ranks the person's file, and to have the helper read both instruction files again.
+  Directions over 20,000 characters are not repeated whole: the summary keeps those that bear on the work left, and tells the helper to stop before any outside step none of them covers.
+  A model writes the summary, so nothing guarantees every word survives.
+  2.1.358 says which helper's conversation it is; 2.1.234 does not, so there, once a crewmate has started a helper, the crewmate's own summary is handed the same words, which open by saying they are only for a helper's.
 - **Directions that cannot be read.**
   A read that fails or takes more than 10 seconds leaves the last ones read, or with none tells the helper to stop before any step outside the working copy and say so.
 - **A computer that runs work.**
@@ -849,7 +855,7 @@ promises and waiting steps,
 work in flight and the captain's rulings,
 in up to 6,000 tokens,
 and leave task state to the context after the fold and the task record.
-Crewmates keep the client's default summary, and Pi writes its own.
+Crewmates keep the client's default summary, their helpers' also keep the rules they were given ("What a crewmate's helper is given" above), and Pi writes its own.
 `claudeFirstmateSummary.integration.test.ts` drives the real boxed client through the seat to an automatic fold and finds the instructions at its prompt's end; the words were tuned on the fold summary evaluation (`docs/account-evaluation.md`, "Fold summary evaluation").
 
 ### A late turn's cut copy

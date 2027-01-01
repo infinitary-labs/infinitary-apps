@@ -106,6 +106,10 @@ const fromFork = (request: StubRequest) =>
   !fromHelper(request) &&
   JSON.stringify(request.body.messages?.at(-1)).includes("HELPER-PROMPT fork.");
 
+/** Whether a request asks the model to summarize its conversation. */
+const foldsNow = (request: StubRequest) =>
+  JSON.stringify(request.body.messages?.at(-1)).includes("create a detailed summary");
+
 type Call = { name: string; args: Record<string, unknown> };
 const helper = (type: string | undefined, name: string): Call => ({
   name: "Agent",
@@ -129,6 +133,8 @@ async function crewmate(
     directions?: () => string | undefined;
     until?: string;
     personalOff?: true;
+    /** A helper's fifth answer fills its context, so the client summarizes its conversation. */
+    fills?: true;
   } = {},
 ) {
   const home = scratchDir("infinitary-claude-helpers-");
@@ -174,8 +180,31 @@ async function crewmate(
   });
   const first = api.requests.length;
   let turn = 0;
+  const steps = new Map<string, number>();
   api.answer(async (request: StubRequest, res: ServerResponse) => {
-    if (fromHelper(request) || fromFork(request)) return answerText(request, res, "Helper done.");
+    if (files.fills && fromHelper(request)) {
+      const name = /HELPER-PROMPT ([\w-]+\.)/.exec(request.raw)?.[1] ?? "";
+      // As a model that follows the summary's instructions does.
+      if (foldsNow(request)) {
+        const rules = /<rules>\n([\s\S]*)\n<\/rules>/.exec(read(request))?.[1] ?? "none";
+        return answerText(request, res, `<summary>SUMMARY of ${name}\n\n${rules}</summary>`);
+      }
+      const step = (steps.get(name) ?? 0) + 1;
+      steps.set(name, step);
+      if (step <= 5) {
+        // The client summarizes near 178,000 of this model's 200,000 tokens, and 2.1.234 only
+        // once a conversation holds a few turns.
+        beginAnthropicStream(res, step < 5 ? 20_000 * step : 178_000, request.n);
+        writeAnthropicToolUse(res, 0, {
+          id: `toolu_${request.n}`,
+          name: "Read",
+          args: { file_path: join(cwd, "AGENTS.md") },
+        });
+        return finishAnthropicStream(res, "tool_use", 7);
+      }
+    }
+    if (fromHelper(request) || fromFork(request) || read(request).includes("SUMMARY of"))
+      return answerText(request, res, "Helper done.");
     const calls = (await turns[turn++]?.(request.raw)) ?? [];
     if (calls.length === 0) return answerText(request, res, "Done.");
     beginAnthropicStream(res, 42, request.n);
@@ -348,4 +377,26 @@ describe("the rules a Claude crewmate's helper is given", () => {
       if (fork) for (const mark of [PROJECT, PERSONAL]) expect(count(fork.raw, mark), mark).toBe(1);
     },
   );
+
+  it("keeps the rules when a helper's conversation is summarized", async () => {
+    const types = ["general-purpose", "web-fetch"];
+    let standing = "DIRECTION-ONE";
+    const { own } = await crewmate(
+      [
+        () => {
+          standing = "DIRECTION-TWO";
+          return types.map((type) => helper(type, `${type}-folds.`));
+        },
+      ],
+      { directions: () => standing, fills: true },
+    );
+    for (const type of types) {
+      const after = own.map(read).filter((text) => text.includes(`SUMMARY of ${type}-folds.`));
+      expect(after, type).toHaveLength(1);
+      const [text = ""] = after;
+      for (const mark of [CONSENT, "DIRECTION-TWO", "Crew rules win on delivery"])
+        expect(count(text, mark), `${type}: ${mark}`).toBe(1);
+      expect(text).toMatch(/read these instruction files again.*AGENTS\.md.*CLAUDE\.md/);
+    }
+  });
 });

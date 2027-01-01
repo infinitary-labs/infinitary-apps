@@ -58,6 +58,8 @@
   "refuseTabIsOnComputer": "{tab} ist auf {computer}",
   "refuseThatTabIsAlreadyShown": "Dieser Tab wird schon angezeigt",
   "refuseTheCardDoesNotShowSection": "Die Karte zeigt diesen Abschnitt gerade nicht",
+  "refuseTheFirstMateIsListening": "Dein erster Offizier hört zu",
+  "refuseTheFirstMateIsWorking": "Dein erster Offizier arbeitet gerade",
   "refuseThereIsNoOtherTabToGo": "Es gibt keinen anderen Tab",
   "refuseThereIsOnlyOneProject": "Es gibt nur ein Projekt",
   "refuseTheseAreTheFirstComputers": "Das sind die ersten Computer",

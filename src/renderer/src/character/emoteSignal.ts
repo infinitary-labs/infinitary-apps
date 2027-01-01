@@ -1,4 +1,5 @@
 import type { FirstmateEmote } from "./machine";
+import { prefersReducedMotion } from "./reducedMotion";
 import { characterRequested } from "./requests";
 
 // Side channel from the store's event stream to the character, as a module
@@ -117,6 +118,8 @@ export function takeStageClearedFidget(): boolean {
 
 /** The tap command (`firstmate.tap`): what a pointer's tap on the character does. */
 export function requestCharacterTap(): void {
+  // A still character takes no request, so a kept one would play when motion returns.
+  if (prefersReducedMotion()) return;
   tapPending = true;
   characterRequested();
 }

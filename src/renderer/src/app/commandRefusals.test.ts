@@ -45,6 +45,8 @@ function card(id: string, overrides: Partial<Card> = {}): Card {
 const HOME: RefusalState = {
   view: "home",
   recording: false,
+  inputText: "",
+  firstmateBusy: false,
   pickingDictationKey: false,
   recordingKeys: false,
   firstRun: null,
@@ -73,6 +75,18 @@ const HOME: RefusalState = {
 const CLEAR: WindowFacts = { dialogOpen: false };
 
 describe("why a window command cannot run now", () => {
+  it("says why the first mate cannot be tapped while it listens or works", () => {
+    const idle = { ...HOME, cards: [] };
+    const listening = m.refuseTheFirstMateIsListening();
+    expect(commandRefusal("firstmate.tap", idle, CLEAR)).toBeNull();
+    expect(commandRefusal("firstmate.tap", { ...idle, inputText: "a" }, CLEAR)).toBe(listening);
+    expect(commandRefusal("firstmate.tap", { ...idle, recording: true }, CLEAR)).toBe(listening);
+    expect(commandRefusal("firstmate.tap", idle, { ...CLEAR, onCall: true })).toBe(listening);
+    expect(commandRefusal("firstmate.tap", { ...idle, firstmateBusy: true }, CLEAR)).toBe(
+      m.refuseTheFirstMateIsWorking(),
+    );
+  });
+
   // INF-8998's plan, the captain's answer "Search the shown card; Find a task
   // keeps ⇧⌘F": Vim's / finds in the shown card, or a task where none is shown.
   it("refuses Find in this card or a task only when neither can run", () => {

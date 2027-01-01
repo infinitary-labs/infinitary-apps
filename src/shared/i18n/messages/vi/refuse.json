@@ -57,6 +57,8 @@
   "refuseTabIsOnComputer": "{tab} nằm trên {computer}",
   "refuseThatTabIsAlreadyShown": "Thẻ mục đó đang hiển thị rồi",
   "refuseTheCardDoesNotShowSection": "Thẻ hiện không hiển thị phần này",
+  "refuseTheFirstMateIsListening": "Thuyền phó của bạn đang lắng nghe",
+  "refuseTheFirstMateIsWorking": "Thuyền phó của bạn đang làm việc",
   "refuseThereIsNoOtherTabToGo": "Không có thẻ mục nào khác để chuyển tới",
   "refuseThereIsOnlyOneProject": "Chỉ có một dự án duy nhất",
   "refuseTheseAreTheFirstComputers": "Đây là các máy tính đầu tiên",

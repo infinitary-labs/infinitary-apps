@@ -32,6 +32,7 @@ import { secretsMoveRefusal } from "../settings/secretsMove";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { callRefusal, mainMessageRefusal, otherCallEndRefusal } from "./composer";
+import { firstmateListens } from "./listening";
 import { shownCardSections } from "./sectionSearchRows";
 import {
   cardFindable,
@@ -58,6 +59,8 @@ export type RefusalState = Pick<
   ShellState,
   | "view"
   | "recording"
+  | "inputText"
+  | "firstmateBusy"
   | "pickingDictationKey"
   | "recordingKeys"
   | "firstRun"
@@ -375,12 +378,13 @@ const REFUSALS: Readonly<
   "regions.down": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.up": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.right": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
-  "firstmate.tap": (s) =>
-    s.view !== "home"
-      ? m.refuseSettingsIsOpen()
-      : shownEntry(s)
-        ? m.refuseACardCoversTheFirstMate()
-        : null,
+  "firstmate.tap": (s, facts) => {
+    if (s.view !== "home") return m.refuseSettingsIsOpen();
+    if (shownEntry(s)) return m.refuseACardCoversTheFirstMate();
+    // A tap starts a fidget only from idle.
+    if (firstmateListens(s, facts.onCall === true)) return m.refuseTheFirstMateIsListening();
+    return s.firstmateBusy ? m.refuseTheFirstMateIsWorking() : null;
+  },
   "crew.browse": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()

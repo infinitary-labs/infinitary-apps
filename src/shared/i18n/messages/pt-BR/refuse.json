@@ -59,6 +59,8 @@
   "refuseTabIsOnComputer": "{tab} está em {computer}",
   "refuseThatTabIsAlreadyShown": "Essa aba já está sendo mostrada",
   "refuseTheCardDoesNotShowSection": "O cartão não mostra esta seção agora",
+  "refuseTheFirstMateIsListening": "Seu imediato está ouvindo",
+  "refuseTheFirstMateIsWorking": "Seu imediato está trabalhando",
   "refuseThereIsNoOtherTabToGo": "Não há outra aba para onde ir",
   "refuseThereIsOnlyOneProject": "Há apenas um projeto",
   "refuseTheseAreTheFirstComputers": "Estes são os primeiros computadores",

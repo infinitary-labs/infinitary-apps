@@ -165,7 +165,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `settings.panels`, Arrange panels | window, run by the shell page | none: chosen by name (rails, layout, order, move, hide and show find it too) |
 | `settings.automation`, Open Automation | window, run by the shell page | none: chosen by name (schedule, recurring, reminder and pause find it too) |
 | `automation.pause-all`, Pause all automations | window, run by the shell page | none: chosen by name (schedule, recurring and stop find it too) |
-| `firstmate.tap`, Tap the first mate | window, run by the shell page | none: chosen by name (tap, poke, pat, react, wave, fidget and first mate find it too), or a press on the character; refused while a card or Settings covers it |
+| `firstmate.tap`, Tap the first mate | window, run by the shell page | none: chosen by name (tap, poke, pat, react, wave, fidget and first mate find it too), or a press on the character; refused while a card or Settings covers it, or while the first mate listens or works; under Reduced motion it does nothing |
 | `ambient.toggle`, Play or stop ambient music | window, run by the shell page | ⌥⌘P |
 | `ambient.style`, Choose ambient music | window, run by the shell page | none: chosen by name (music, style, lofi, sound, ambience, pick and change find it too) |
 | `private.toggle`, Show or hide personal details | window, run by the shell page | ⌥⌘S |

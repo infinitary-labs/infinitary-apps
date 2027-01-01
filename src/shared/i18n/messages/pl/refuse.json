@@ -60,6 +60,8 @@
   "refuseTabIsOnComputer": "Zakładka {tab} jest na komputerze {computer}",
   "refuseThatTabIsAlreadyShown": "Ta zakładka jest już pokazana",
   "refuseTheCardDoesNotShowSection": "Karta nie pokazuje teraz tej sekcji",
+  "refuseTheFirstMateIsListening": "Twój pierwszy oficer słucha",
+  "refuseTheFirstMateIsWorking": "Twój pierwszy oficer teraz pracuje",
   "refuseThereIsNoOtherTabToGo": "Nie ma innej zakładki, do której można przejść",
   "refuseThereIsOnlyOneProject": "Jest tylko jeden projekt",
   "refuseTheseAreTheFirstComputers": "To są pierwsze komputery",

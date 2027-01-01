@@ -59,6 +59,8 @@
   "refuseTabIsOnComputer": "{tab} est sur {computer}",
   "refuseThatTabIsAlreadyShown": "Cet onglet est déjà affiché",
   "refuseTheCardDoesNotShowSection": "La carte n’affiche pas cette section pour le moment",
+  "refuseTheFirstMateIsListening": "Votre second écoute",
+  "refuseTheFirstMateIsWorking": "Votre second travaille en ce moment",
   "refuseThereIsNoOtherTabToGo": "Il n’y a pas d’autre onglet où aller",
   "refuseThereIsOnlyOneProject": "Il n’y a qu’un seul projet",
   "refuseTheseAreTheFirstComputers": "Ce sont les premiers ordinateurs",

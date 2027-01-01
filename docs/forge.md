@@ -2272,6 +2272,7 @@ A first revision's Before base must be a commit in the project that its version 
 A saved base is the one exception when it names no commit there, such as a full id mistyped from a short one: the next revision may name a base its version descends from instead (INF-6536).
 For a replacement on a repaired prerequisite, keep `base` and the Before evidence from the saved story, and give the prerequisite’s approved commit separately as `patchBase`.
 Preparation checks that this task’s own branch contains that approved commit and measures any selected project files from it, not from the historical Before commit.
+Before saving the new revision, the home rechecks the checkout and the prerequisite’s approval.
 This does not move the task’s approval or queue it: the batch still pins the child’s patch to the prerequisite it carries, independently of the story’s Before evidence.
 Each refusal says which differs, the Before base or the project; where the version itself has not reached that folder, nothing is looked up.
 The saved story is a soft hold (`story`): when the captain's recorded override passes it, a new pull request takes `body` instead.

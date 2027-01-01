@@ -137,12 +137,12 @@ const STORY_SHRINK =
 /** What the project says of a story's Before base, read beside its version. */
 export type StartingCommit = "descends" | "missing" | "unrelated" | "unread";
 type ReadStartingCommit = (taskId: string, base: string, head: string) => Promise<StartingCommit>;
-type ReadPatchBase = (
+type ReadPatchBaseGuard = (
   taskId: string,
   branch: string | undefined,
   base: string,
   head: string,
-) => Promise<boolean>;
+) => Promise<(() => boolean) | undefined>;
 
 /** Serialization, retained receipts and the all-files-first barrier; never merge authority. */
 // i18n-exempt: refusal served only to the crewmate
@@ -201,11 +201,11 @@ export class ChangePresentations {
    */
   private startsFrom?: ReadStartingCommit;
 
-  private holdsPatchBase?: ReadPatchBase;
+  private patchBaseGuard?: ReadPatchBaseGuard;
 
-  startingCommitsFrom(read: ReadStartingCommit, holdsPatchBase: ReadPatchBase): void {
+  startingCommitsFrom(read: ReadStartingCommit, patchBaseGuard: ReadPatchBaseGuard): void {
     this.startsFrom = read;
-    this.holdsPatchBase = holdsPatchBase;
+    this.patchBaseGuard = patchBaseGuard;
   }
 
   async prepare(
@@ -263,12 +263,19 @@ export class ChangePresentations {
             throw new Error(
               "Keep the story's original project; reconcile a changed project identity before publishing.",
             );
+          let patchBaseStillCurrent: (() => boolean) | undefined;
           if (staged.patchBase !== undefined) {
             if (!prior || prior.base !== staged.base)
               throw new Error(
                 "Use patchBase only on a replacement that keeps the original Before base.",
               );
-            if (!(await this.holdsPatchBase?.(taskId, branch, staged.patchBase, staged.head)))
+            patchBaseStillCurrent = await this.patchBaseGuard?.(
+              taskId,
+              branch,
+              staged.patchBase,
+              staged.head,
+            );
+            if (!patchBaseStillCurrent)
               throw new Error(
                 "The committed version must descend from patchBase, the current approved commit of this branch’s prerequisite. Rebase on that commit and prepare the story again.",
               );
@@ -368,7 +375,19 @@ export class ChangePresentations {
             )
               throw new Error(`Keep the original Before evidence for ${view.id}.`);
           }
+          if (
+            patchBaseStillCurrent &&
+            ((await this.options.head(taskId)) !== story.head ||
+              (await this.options.branch?.(taskId)) !== branch)
+          )
+            throw new Error(
+              "The checked-out branch or its commit changed. Prepare the story again.",
+            );
           await this.save(taskId, branch, (saved) => {
+            if (patchBaseStillCurrent && !patchBaseStillCurrent())
+              throw new Error(
+                "The approved prerequisite changed. Prepare the story again with its current patch base.",
+              );
             if (address && !address.current())
               throw new Error("The approved project address changed. Prepare the story again.");
             const record = retired ? undefined : saved;

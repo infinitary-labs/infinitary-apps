@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import * as fsp from "node:fs/promises";
+import { basename, join } from "node:path";
 import type { ChangePresentationDraft, StagedChangePresentation } from "@shared/changePresentation";
 import { describe, expect, it, vi } from "vitest";
 import { encodePng } from "../../../tests/e2e/pictureFixtures";
@@ -9,13 +10,16 @@ import { storyFixture } from "../../../tests/helpers/savedStory";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { Batches } from "../batches/batches";
 import { stageChangePresentation } from "../pi/changePresentation";
 import { seedProject } from "../workspace/seedProject";
 import { followBase } from "./baseFollow";
-import { admittedStack } from "./stackApproval";
 
-// Integration cohort (docs/test-cohorts.md): real git, each case well under
-// vitest's 5 s default, so the file sets no budget.
+vi.mock("node:fs/promises", { spy: true });
+const actual = await vi.importActual<typeof fsp>("node:fs/promises");
+
+// Integration cohort (docs/test-cohorts.md): the full stack exercises real Git,
+// evidence reads and queueing, so that case carries its own budget.
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -102,9 +106,26 @@ describe("a story's Before base is a commit its version starts from", () => {
 
 it("keeps historical evidence and admits only the unchanged patch on its repaired prerequisite", async () => {
   const destination = storyFixture().destination;
-  const forge = Object.assign(new FakeForge(), { storyDestination: async () => destination });
+  const enqueue = vi.fn<Batches["enqueue"]>(async () => {});
+  const batches = {
+    enqueue,
+    record: () => undefined,
+    standing: () => undefined,
+    status: () => undefined,
+    sentBack: () => [],
+  } as unknown as Batches;
+  let pushed = "";
+  const forge = Object.assign(new FakeForge(), {
+    storyDestination: async () => destination,
+    branchHead: async () => pushed,
+  });
   forge.change = null;
-  const at = setup({ forge });
+  const at = setup({
+    forge,
+    batches: () => batches,
+    checkedOut: async () => null,
+    realRange: true,
+  });
   const repo = seedProject(at.db, {
     id: "story-stack",
     name: "Stacked story",
@@ -127,6 +148,8 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
     return run("rev-parse", "HEAD");
   };
   run("init", "--initial-branch=main");
+  run("remote", "add", "origin", repo.origin as string);
+  run("config", `url.file://${repo.path}.insteadOf`, repo.origin as string);
   run("config", "user.email", "test@example.com");
   run("config", "user.name", "Test");
   const root = commit("readme.txt", "A project\n", "chore: start project");
@@ -160,12 +183,12 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
         host: "github.com",
         owner: "example-studio",
         name: "evidence-sample",
-        delivery: "queue-pr",
+        delivery: "direct-pr",
         method: "squash",
         branch: approvedBranch,
       },
     });
-  seedDelivery(at.tasks, parent, {
+  const repairedApproval = {
     mergeAuthorization: {
       ...approval(before, parentBranch),
       lineage: [
@@ -173,7 +196,7 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
           fromHead: before,
           toHead: patchBase,
           newBase: onto,
-          impact: "none",
+          impact: "none" as const,
           changedPaths: [],
           evidence: "Repaired prerequisite",
           validation: "Focused tests",
@@ -182,7 +205,8 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
         },
       ],
     },
-  });
+  };
+  seedDelivery(at.tasks, parent, repairedApproval);
   writeFileSync(
     join(repo.path, "before.png"),
     encodePng(20, 20, () => [160, 60, 10]),
@@ -192,7 +216,7 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
     encodePng(20, 20, () => [10, 60, 160]),
   );
   const { noPicture: _noPicture, ...words } = storyFixture();
-  const prepare = async (version: string, boundary?: string, file?: string) => {
+  const prepare = async (version: string, boundary?: string, file?: string, move?: () => void) => {
     run("switch", "-C", branch, version);
     at.readHead.mockImplementation(async () => run("rev-parse", "HEAD"));
     const draft: ChangePresentationDraft = {
@@ -233,7 +257,17 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
     };
     const media = { taskId: child, worktree: repo.path, dir: at.paths, protectedPlaces: [] };
     const staged = await stageChangePresentation(draft, media, undefined, media);
-    return at.service.publication.prepareStory(child, staged);
+    if (!move) return at.service.publication.prepareStory(child, staged);
+    const readFile = vi.spyOn(fsp, "readFile").mockImplementation(async (...args) => {
+      const bytes = await actual.readFile(...args);
+      if (typeof args[0] === "string" && basename(args[0]) === staged.assets[0]?.file) move();
+      return bytes;
+    });
+    try {
+      return await at.service.publication.prepareStory(child, staged);
+    } finally {
+      readFile.mockRestore();
+    }
   };
   const latest = () => at.tasks.delivery.changePresentation(child, branch)?.revisions.at(-1);
   expect(await prepare(oldHead)).toMatchObject({ revision: 1 });
@@ -246,6 +280,24 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
   ] as const) {
     expect(await prepare(version, boundary)).not.toHaveProperty("revision");
     expect(latest()).toEqual(first);
+  }
+  const missing = "e".repeat(40);
+  seedDelivery(at.tasks, parent, { mergeAuthorization: approval(missing, parentBranch) });
+  expect(await prepare(head, missing)).not.toHaveProperty("revision");
+  expect(latest()).toEqual(first);
+  seedDelivery(at.tasks, parent, repairedApproval);
+
+  const races = [
+    () => run("switch", "-C", branch, oldHead),
+    () => run("switch", "-C", "other-child", head),
+    () => seedDelivery(at.tasks, parent, { mergeAuthorization: approval(before, parentBranch) }),
+  ];
+  for (const move of races) {
+    const moved = vi.fn(move);
+    expect(await prepare(head, patchBase, undefined, moved)).not.toHaveProperty("revision");
+    expect(moved).toHaveBeenCalled();
+    expect(latest()).toEqual(first);
+    seedDelivery(at.tasks, parent, repairedApproval);
   }
   await expect(prepare(head, patchBase, "upstream.txt")).rejects.toThrow(
     "the change does not touch upstream.txt",
@@ -266,8 +318,25 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
   expect(keptBefore(last).digest).toMatch(/^[0-9a-f]{64}$/);
 
   expect(await followBase(at.tasks, child, head, at.repos)).toBeUndefined();
+  pushed = head;
+  await at.presentations.confirmBranch(child, 2, forge, branch, "fix: keep the comparison");
   seedDelivery(at.tasks, child, { mergeAuthorization: approval(head, branch) });
-  const admission = admittedStack(at.tasks, at.tasks.get(child), repo, branch, head, root);
-  expect(admission?.base).toBe(patchBase);
-  expect(run("diff", "--name-only", admission?.base as string, head)).toBe("child.txt");
-});
+  const result = await at.service.merges.merge(child, {
+    head,
+    unattended: false,
+    beforeDispatch: () => undefined,
+  });
+  expect(result).toMatchObject({ stop: "queue" });
+  expect(enqueue).toHaveBeenCalledExactlyOnceWith(
+    repo.id,
+    expect.objectContaining({
+      taskId: child,
+      head,
+      after: parent,
+      admission: { approval: "approval-1", base: patchBase },
+    }),
+  );
+  expect(
+    run("diff", "--name-only", enqueue.mock.calls[0]?.[1].admission?.base as string, head),
+  ).toBe("child.txt");
+}, 15_000);

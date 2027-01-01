@@ -301,22 +301,22 @@ export class ChangePublication {
     );
   }
 
-  /** The prerequisite is read independently of the story, just as it is for the batch. */
-  async holdsPatchBase(taskId: string, branch: string | undefined, base: string, head: string) {
-    const checkout = branch ?? (await this.presentationBranch(taskId));
+  /** Prove the Git boundary once; the returned guard re-reads the approval at the ledger write. */
+  async patchBaseGuard(taskId: string, branch: string | undefined, base: string, head: string) {
     const current = () => {
       const { tasks } = this.options;
       const record = tasks.get(taskId);
-      if (!record?.branch || checkout !== record.branch) return undefined;
+      if (!record?.branch || branch !== record.branch) return undefined;
       const under = tasks.graph.startedOn(record);
       if (!under || under.task.repoId !== record.repoId) return undefined;
       return TaskGraph.mergedAt(under.task) ?? newestBase(tasks, record)?.newest;
     };
-    return (
-      current() === base &&
+    const stillCurrent = () => current() === base;
+    return stillCurrent() &&
       (await this.startingCommit(taskId, base, head)) === "descends" &&
-      current() === base
-    );
+      stillCurrent()
+      ? stillCurrent
+      : undefined;
   }
 
   /**

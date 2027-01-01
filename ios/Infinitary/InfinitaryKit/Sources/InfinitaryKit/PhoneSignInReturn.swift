@@ -60,9 +60,10 @@ public final class PhoneSignInReturnListener: @unchecked Sendable {
     private let listener: NWListener
     private let handBack: HandBack
     private let queue = DispatchQueue(label: "infinitary.sign-in-return")
+    private let ending: Ending
 
-    private init(listener: NWListener, handBack: @escaping HandBack) {
-        self.listener = listener; self.handBack = handBack
+    private init(listener: NWListener, ending: Ending, handBack: @escaping HandBack) {
+        self.listener = listener; self.ending = ending; self.handBack = handBack
     }
 
     /// The port it listens on, which only the listener knows when `start` was given 0.
@@ -72,17 +73,22 @@ public final class PhoneSignInReturnListener: @unchecked Sendable {
     /// taken, or the system refused.
     public static func start(port: UInt16, host: String = "127.0.0.1", handBack: @escaping HandBack) async -> PhoneSignInReturnListener? {
         guard let endpointPort = NWEndpoint.Port(rawValue: port) else { return nil }
+        await Ending.allEnded()
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(host), port: endpointPort)
         parameters.allowLocalEndpointReuse = false
         guard let listener = try? NWListener(using: parameters) else { return nil }
-        let returned = PhoneSignInReturnListener(listener: listener, handBack: handBack)
+        let ending = Ending()
+        let returned = PhoneSignInReturnListener(listener: listener, ending: ending, handBack: handBack)
         let ready: Bool = await withCheckedContinuation { continuation in
             let once = Once()
             listener.stateUpdateHandler = { state in
                 switch state {
                 case .ready: once.run { continuation.resume(returning: true) }
-                case .failed, .cancelled, .waiting: once.run { continuation.resume(returning: false) }
+                case .failed, .cancelled:
+                    ending.ended()
+                    once.run { continuation.resume(returning: false) }
+                case .waiting: once.run { continuation.resume(returning: false) }
                 default: break
                 }
             }
@@ -93,7 +99,10 @@ public final class PhoneSignInReturnListener: @unchecked Sendable {
         return returned
     }
 
-    public func stop() { listener.cancel() }
+    public func stop() {
+        ending.asked()
+        listener.cancel()
+    }
 
     /// The isolated phone check never opens a browser: the simulator shares its computer's loopback address, so a
     /// browser there would reach the computer's own sign-in directly, which no phone does.
@@ -141,6 +150,32 @@ public final class PhoneSignInReturnListener: @unchecked Sendable {
         let reason = answer.status == 200 ? "OK" : answer.status == 405 ? "Method Not Allowed" : "Not OK"
         let head = "HTTP/1.1 \(answer.status) \(reason)\r\ncontent-type: text/html; charset=utf-8\r\ncontent-length: \(body.count)\r\nconnection: close\r\n\r\n"
         connection.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
+    }
+}
+
+/// One listener's end. The system keeps its port a moment after `stop`, and Slack's and X's sign-ins share one, so the
+/// next listener starts only once every stopped one has ended.
+private final class Ending: @unchecked Sendable {
+    private static let stopping = DispatchGroup()
+    private let lock = NSLock()
+    private var isAsked = false
+    private var isEnded = false
+
+    static func allEnded() async {
+        await withCheckedContinuation { continuation in stopping.notify(queue: .global()) { continuation.resume() } }
+    }
+
+    func asked() {
+        lock.lock(); defer { lock.unlock() }
+        guard !isAsked, !isEnded else { return }
+        isAsked = true; Self.stopping.enter()
+    }
+
+    func ended() {
+        lock.lock(); defer { lock.unlock() }
+        guard !isEnded else { return }
+        isEnded = true
+        if isAsked { Self.stopping.leave() }
     }
 }
 

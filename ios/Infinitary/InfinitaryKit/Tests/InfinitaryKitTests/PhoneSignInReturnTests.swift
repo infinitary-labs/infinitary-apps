@@ -47,6 +47,21 @@ import Testing
         #expect(await given.paths.isEmpty)
     }
 
+    /// Two sign-ins in a row can return to one port, as Slack's and X's do. Many times over, since how soon a stopped
+    /// listener lets the port go differs from one time to the next.
+    @Test func listensAgainOnThePortOfTheReturnBefore() async throws {
+        let first = try #require(await PhoneSignInReturnListener.start(port: systemChosen) { _ in PhoneSignInAnswer(status: 200, page: "") })
+        let port = try #require(first.port)
+        first.stop()
+        for time in 1...100 {
+            let listener = await PhoneSignInReturnListener.start(port: port) { _ in PhoneSignInAnswer(status: 200, page: "") }
+            try #require(listener != nil, "Listening, time \(time)")
+            let (_, response) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(port)/?code=x")!)
+            #expect((response as? HTTPURLResponse)?.statusCode == 200)
+            listener?.stop()
+        }
+    }
+
     /// A port something else on this device already listens on: no listener, so the row asks for the address.
     @Test func answersNothingWhenThePortIsTaken() async throws {
         let held = try listeningSocket()

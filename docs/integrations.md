@@ -1683,7 +1683,11 @@ A request whose answer was lost is never sent again: once the computer is back i
 
 Before a sign-in starts, the phone asks whether that computer can keep one (`inf:integrations:sign-in-store`, `signInStoreOf` in `src/core/secrets/signInStore.ts`).
 Where it cannot, the page leads with why and what fixes it, and every choice but an MCP server, which may need no sign-in, is off, Google's sign-ins and setup among them.
-Until it answers, which a server's keyring can take half a minute to do, the page shows the connections, says that the computer is being asked and holds every way to start a sign-in, Google's among them.
+Until it answers,
+which a server's keyring can take half a minute to do,
+the page shows the connections,
+says that the computer is being asked and holds every way to start a sign-in,
+Google's among them.
 The answer is that one state, with nothing of what Secrets keeps.
 
 A home from before `integrations-from-a-phone` is named as the computer to update, and a phone that may only read sees the rows with no way to change them.

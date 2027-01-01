@@ -1,22 +1,9 @@
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  utimesSync,
-  writeFileSync,
-} from "node:fs";
-import { dirname, join } from "node:path";
-import type { StandbyOrderChannel, StandbyView } from "@shared/standby";
+import { chmodSync, existsSync, rmSync, statSync, utimesSync } from "node:fs";
+import { join } from "node:path";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
-import Database from "better-sqlite3";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { DeviceOutOfReachError } from "../connection/connection";
-import { readStandbyState, STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
-import { StandbyStream } from "./stream";
+import { describe, expect, it, vi } from "vitest";
+import { copyOn, home, read, until } from "../../../tests/helpers/unreadHome";
+import { readStandbyState } from "./keeper";
 
 /**
  * Intent: #2900. A file the home could not read was hidden: its copy read in
@@ -31,103 +18,6 @@ import { StandbyStream } from "./stream";
 
 // The case over every order took 34.7 s at its fastest (Mac); five times that, rounded up to a whole 5 s.
 vi.setConfig({ testTimeout: 175_000 });
-
-const opened: (() => void)[] = [];
-afterEach(() => {
-  for (const close of opened.splice(0).reverse()) close();
-});
-
-type Copy = {
-  id: string;
-  keeper: StandbyKeeper;
-  at: string;
-  workDir: string;
-  /** Hears each order, as its version would have read it. */
-  heard?: (channel: string, order: Record<string, unknown> | undefined) => void;
-};
-
-function copyOn(id: string): Copy {
-  const workDir = scratchDir(`infinitary-unread-${id}-`);
-  return {
-    id,
-    workDir,
-    keeper: new StandbyKeeper({ workDir, log: () => {} }),
-    at: join(workDir, STANDBY_DIR, STANDBY_COPY),
-  };
-}
-
-function home() {
-  const userData = scratchDir("infinitary-unread-home-");
-  const db = new Database(join(userData, "firstmate.db"));
-  db.pragma("journal_mode = WAL");
-  db.exec("CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT)");
-  mkdirSync(join(userData, "crewmates", "t1"), { recursive: true });
-  opened.push(() => db.close());
-  const views = new Map<string, StandbyView>();
-  const log: string[] = [];
-  /** The home's stream, as it starts anew: a copy it meets takes a full copy. */
-  const start = (copies: Copy[]) => {
-    const stream = new StandbyStream({
-      userData,
-      claudeDir: null,
-      stagingDir: join(scratchDir("infinitary-unread-staging-"), "standby-stream"),
-      pagesDatabases: () => [{ path: "firstmate.db", connection: () => db }],
-      ask: async (deviceId, channel, args) => {
-        const there = copies.find((each) => each.id === deviceId);
-        if (!there) throw new DeviceOutOfReachError();
-        const order = JSON.parse(JSON.stringify(args));
-        there.heard?.(channel, order[0]);
-        return JSON.parse(
-          JSON.stringify(await there.keeper.answer(channel as StandbyOrderChannel, order)),
-        );
-      },
-      inReach: () => true,
-      speaksCopy: () => true,
-      speaksPacks: () => true,
-      onReach: () => () => {},
-      emit: (next) => {
-        views.clear();
-        for (const view of next) views.set(view.deviceId, view);
-      },
-      log: (line) => log.push(line),
-      watchApart: false,
-    });
-    opened.push(() => stream.dispose());
-    stream.start();
-    for (const copy of copies) stream.name(copy.id, true);
-    return stream;
-  };
-  const abs = (path: string) => join(userData, ...path.split("/"));
-  const put = (path: string, content: string | Buffer) => {
-    mkdirSync(dirname(abs(path)), { recursive: true });
-    writeFileSync(abs(path), content);
-  };
-  let marks = 0;
-  /** Everything saved before this has reached the copies, or was named as unread. */
-  const carried = async (stream: StandbyStream, copies: Copy[]) => {
-    const mark = `mark ${++marks}`;
-    put("crewmates/t1/mark.txt", mark);
-    await stream.rescan();
-    stream.flush();
-    await until(
-      () =>
-        copies.every((copy) => read(join(copy.at, "crewmates", "t1", "mark.txt")) === mark) &&
-        copies.every((copy) =>
-          ["in-sync", "catching-up"].includes(views.get(copy.id)?.state ?? ""),
-        ),
-      `${mark}: ${JSON.stringify([...views.values()])} ${log.slice(-5).join("; ")}`,
-    );
-  };
-  return { userData, db, views, log, start, abs, put, carried };
-}
-
-const until = (check: () => boolean, what: string): Promise<void> =>
-  vi.waitFor(() => expect(check(), `timed out waiting for ${what}`).toBe(true), {
-    interval: 5,
-    timeout: 30_000,
-  });
-
-const read = (abs: string): string | null => (existsSync(abs) ? readFileSync(abs, "utf8") : null);
 
 /** Each kind of place the record holds: what is refused, and the file whose content is followed. */
 const KINDS = [
@@ -331,25 +221,4 @@ describe.skipIf(!refuses)("a file the home cannot read", () => {
     await until(() => at.views.get("one")?.state === "in-sync", "in sync");
     expect(dropped.length).toBeGreaterThan(0);
   });
-
-  // macOS tells a file's watch of each clone of it, and a long file was cloned at each change it told of.
-  it.skipIf(process.platform !== "darwin")(
-    "a long file touched with its bytes the same is compared once, and its copy is in sync again",
-    async () => {
-      const at = home();
-      const copy = copyOn("one");
-      at.put("crewmates/t1/large.bin", "x".repeat(PLACED_COPY_CHUNK_BYTES + 1));
-      const stream = at.start([copy]);
-      await at.carried(stream, [copy]);
-      let orders = 0;
-      copy.heard = () => void orders++;
-      const now = new Date();
-      utimesSync(at.abs("crewmates/t1/large.bin"), now, now);
-      await until(() => orders > 0, "the touch to cross");
-      await new Promise((done) => setTimeout(done, 1_500));
-      expect(at.views.get("one")?.state).toBe("in-sync");
-      // The touch, and what the one clone it takes is heard as.
-      expect(orders).toBeLessThanOrEqual(4);
-    },
-  );
 });

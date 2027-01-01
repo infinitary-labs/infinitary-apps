@@ -2,10 +2,25 @@ import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { type Said, said } from "@shared/i18n/said";
+import { type Said, said, saidPartSchema } from "@shared/i18n/said";
+import { recordUnreadSchema } from "@shared/recordUnread";
 import { unreadNames } from "@shared/standbyUnread";
+import { z } from "zod";
 import { writePrivate } from "../devices/identity";
-import { type WorkLeft, workLeftSchema } from "./startedWork";
+
+/**
+ * What stayed behind: each task by name, with why and which computer has it,
+ * the projects that start empty here, and the files the copy lacked since the
+ * old home could not read them.
+ */
+export const workLeftSchema = z.object({
+  tasks: z.array(
+    z.object({ task: z.string(), computer: z.string(), why: z.array(saidPartSchema).min(1) }),
+  ),
+  projects: z.array(z.string()),
+  unread: recordUnreadSchema.optional(),
+});
+export type WorkLeft = z.infer<typeof workLeftSchema>;
 
 /**
  * What a takeover could not bring and Activity has not said yet

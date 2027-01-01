@@ -3478,8 +3478,8 @@ A link that expires with nothing paired stops the listener.
   for a small file, a large one, one named as a database that is none and a folder;
   a first full copy naming what it lacks and getting it once it opens with its size and time the same;
   a file that opens again reaching the copy with no look over the record;
-  a computer from before `standby-unread`;
-  and, on a Mac, a long file touched with its bytes the same compared once.
+  and a computer from before `standby-unread`.
+- `src/core/standby/unreadClone.integration.test.ts`: on a Mac, a long file touched with its bytes the same is compared once, and its copy reads in sync again.
 - `src/core/standby/letGo.bounded.test.ts`:
   the stream over a real database and files:
   100,000 file changes and 2,000 database changes that waited while full copies failed go over many turns of the main thread once one succeeds,

@@ -82,7 +82,7 @@ import {
   undoHandOver,
 } from "./handOverJournal";
 import { heldFile, heldIn } from "./heldFile";
-import { forgetLeft, keepLeftToTell } from "./leftToTell";
+import { forgetLeft, keepLeftToTell, type WorkLeft } from "./leftToTell";
 import { forgetMoved, keepMovedToTell } from "./movedToTell";
 import {
   type ManifestReader,
@@ -109,7 +109,7 @@ import {
 } from "./record";
 import { keepSignInsToAsk, SIGN_IN_AGAIN_FILE } from "./signInAgain";
 import { type FreeBytes, freeAt, oneDisk } from "./space";
-import { bringBackStartedWork, leftAtFirst, type WorkLeft } from "./startedWork";
+import { bringBackStartedWork, leftAtFirst } from "./startedWork";
 import { clearCutWrites, setFileAside, setProjectAside } from "./undoPlaced";
 
 export { ARRIVED_FILE, ARRIVING_FILE, arriveNeeds, arriveUnderWay } from "./arrivingState";

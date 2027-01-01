@@ -1,8 +1,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { text } from "node:stream/consumers";
@@ -54,16 +53,20 @@ function requestIn(body: string): { id: string; words: string[]; values: Record<
  * Where `exec.sh` meets the process that holds the provider's key: HTTP on a
  * socket, or on Windows, whose Node has none that curl reaches, on a port of
  * loopback. Either answers only who sends the gate's own key, which is in a
- * file of a folder only this user can open. Each command has a token, and its
- * input, output, errors and end are one request each.
+ * file only this user can open. That file is in no temporary folder: a Mac
+ * clears `/tmp` of files a few days old, in use or not, and leaves only
+ * sockets. Each command has a token, and its input, output, errors and end
+ * are one request each.
  */
 export class ExecGate {
   /** The file that tells `exec.sh`'s curl the way here and the key, there once the gate is open. */
   readonly path: string;
   readonly #folder: string;
+  readonly #loopback: boolean;
+  /** The socket's own folder, since the other's path can be too long for a socket's. */
+  #sockets: string | undefined;
   readonly #driver: Pick<CloudDriver, "exec">;
   readonly #unfetchedMs: number;
-  readonly #loopback: boolean;
   readonly #key = Buffer.from(`Bearer ${randomBytes(32).toString("hex")}`);
   readonly #commands = new Map<string, Command>();
   readonly #asked = new Map<string, Held>();
@@ -71,14 +74,15 @@ export class ExecGate {
 
   constructor(
     driver: Pick<CloudDriver, "exec">,
+    folder: string,
     unfetchedMs = UNFETCHED_MS,
     loopback = process.platform === "win32",
   ) {
     this.#driver = driver;
     this.#unfetchedMs = unfetchedMs;
     this.#loopback = loopback;
-    this.#folder = mkdtempSync(join(process.platform === "win32" ? tmpdir() : SOCKETS, "we-gate-"));
-    this.path = join(this.#folder, "gate");
+    this.#folder = folder;
+    this.path = join(folder, `gate-${randomBytes(8).toString("hex")}`);
   }
 
   async open(): Promise<void> {
@@ -87,16 +91,18 @@ export class ExecGate {
       this.#answer(request, response).catch(() => response.destroy());
     });
     this.#server = server;
-    const socket = join(this.#folder, "socket");
+    if (!this.#loopback) this.#sockets = mkdtempSync(join(SOCKETS, "we-gate-"));
+    const socket = this.#sockets && join(this.#sockets, "socket");
     await new Promise<void>((resolve, reject) => {
       server.once("error", reject);
-      if (this.#loopback) server.listen(0, "127.0.0.1", resolve);
-      else server.listen(socket, resolve);
+      if (socket) server.listen(socket, resolve);
+      else server.listen(0, "127.0.0.1", resolve);
     });
-    const way = this.#loopback
-      ? `connect-to = "gate:80:127.0.0.1:${(server.address() as AddressInfo).port}"`
-      : `unix-socket = "${socket}"`;
+    const way = socket
+      ? `unix-socket = "${socket}"`
+      : `connect-to = "gate:80:127.0.0.1:${(server.address() as AddressInfo).port}"`;
     const settings = [way, 'noproxy = "*"', `header = "Authorization: ${this.#key}"`, ""];
+    mkdirSync(this.#folder, { recursive: true, mode: 0o700 });
     writeFileSync(this.path, settings.join("\n"), { mode: 0o600 });
   }
 
@@ -122,7 +128,8 @@ export class ExecGate {
 
   async close(): Promise<void> {
     // First, while the app that quits still runs: nothing after an await is sure to.
-    rmSync(this.#folder, { recursive: true, force: true });
+    rmSync(this.path, { force: true });
+    if (this.#sockets) rmSync(this.#sockets, { recursive: true, force: true });
     await Promise.all([...this.#commands.values()].map((command) => command.stop()));
     this.#server?.closeAllConnections();
     this.#server?.close();

@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { providerFailed } from "../../lib/protocol.ts";
 import { serve } from "../../lib/serve.ts";
 import { FileLedger, ledgerFolder } from "../container/ledger.ts";
-import { gitPath } from "../windows/gitForWindows.ts";
 import { CloudDriver } from "./driver.ts";
 import { ExecGate } from "./gate.ts";
 import type { ProviderName, WithKey } from "./provider.ts";
@@ -44,11 +43,10 @@ if (face === "serve") {
   await serve(driver.handlers(), process.stdin, process.stdout);
   process.exit();
 } else if (face === "exec") {
-  const gate = new ExecGate(driver);
+  const gate = new ExecGate(driver, folder);
   await gate.open();
-  const words = [fileURLToPath(new URL("exec.sh", import.meta.url)), gate.path];
-  const own = process.platform === "win32" ? words.map(gitPath) : words;
-  const child = spawn("sh", [...own, face, ...rest], { env, stdio: "inherit" });
+  const script = fileURLToPath(new URL("exec.sh", import.meta.url));
+  const child = spawn("sh", [script, gate.path, face, ...rest], { env, stdio: "inherit" });
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
     process.on(signal, () => child.kill(signal));
   }

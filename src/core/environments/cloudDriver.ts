@@ -27,7 +27,7 @@ export type Hosts = {
 
 export type CloudHostsOptions = Omit<CloudMachinesOptions, "driver" | "now" | "later"> & {
   provider: CloudProvider;
-  /** One folder in it for each connection, where the driver keeps its record of each id, and boat.dev's and Agent37's SSH keys. */
+  /** One folder in it for each connection: the driver's record of each id, its gates' files, and boat.dev's and Agent37's SSH keys. */
   stateDir: string;
   execScript: string;
   owner: string;
@@ -70,7 +70,7 @@ export function cloudHosts(options: CloudHostsOptions): CloudHosts {
   const connection = handled(machines.handlers());
   const gates: ExecGate[] = [];
   const gate = (exec: CloudDriver["exec"]) => {
-    const made = new ExecGate({ exec });
+    const made = new ExecGate({ exec }, folder);
     gates.push(made);
     return made;
   };

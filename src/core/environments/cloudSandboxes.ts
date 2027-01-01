@@ -13,11 +13,14 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { Account } from "../../../worker-environments/drivers/cloud/driver.ts";
 import type { Price } from "../../../worker-environments/drivers/cloud/provider.ts";
-import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
+import { BY_SSH, PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
+import { gitSsh } from "../../../worker-environments/drivers/windows/gitForWindows.ts";
 import { englishOf, type SaidPart, saidPart } from "../../shared/i18n/said";
 import { SaidError } from "../../shared/i18n/saidError";
 import { hostEnv } from "../hostEnv";
 import type { IntegrationKeys } from "../integrations/secrets";
+import { windowsBash } from "../pi/windowsBash";
+import { hostPlatform } from "../platform";
 import { type CloudConnection, CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import type { AppDatabase } from "../storage/db";
@@ -223,6 +226,12 @@ export function cloudSandboxes(options: {
       return saidPart("crewmateCloudNotAllowed", { provider });
     return undefined;
   };
+  /** Why no command could reach its machines from this computer: on Windows each goes through Git's own programs. */
+  const unreached = (one: CloudConnection): SaidPart | undefined =>
+    hostPlatform() !== "win32" ||
+    (windowsBash() && (!BY_SSH.has(one.provider) || gitSsh(hostEnv())))
+      ? undefined
+      : saidPart("crewmateContainerNeedsGitHere", { runtime: nameOf(one) });
   /** Why the account starts no machine now, whoever's it is. */
   const idle = (one: CloudConnection): SaidPart | undefined => {
     const provider = nameOf(one);
@@ -230,7 +239,7 @@ export function cloudSandboxes(options: {
     if (standing(one.id, null)?.paused !== false)
       return saidPart("crewmateCloudPaused", { provider });
     if (one.refused) return saidPart("crewmateCloudKeyRefused", { provider });
-    return undefined;
+    return unreached(one);
   };
   const full = (one: CloudConnection): SaidPart | undefined => {
     const { hour, afterLease } = priceOf(one.provider);
@@ -305,7 +314,7 @@ export function cloudSandboxes(options: {
       if (!runs) return barred(one, taskId) ?? idle(one) ?? full(one);
       return one.refused
         ? saidPart("crewmateCloudKeyRefused", { provider: nameOf(one) })
-        : undefined;
+        : unreached(one);
     },
     hosts(id, hooks) {
       const one = store.get(id);

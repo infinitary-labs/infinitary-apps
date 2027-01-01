@@ -504,9 +504,10 @@ which alone holds the provider's key,
 and each command's shell reaches it through a gate (`ExecGate`),
 the same on every system:
 `exec.sh` speaks HTTP to it with curl,
-and a file in a folder only this user can open gives curl the way there and the gate's own key.
+and a file only this user can open gives curl the way there and the gate's own key.
 A request without that key is refused before anything is read from it (`gateKey.bounded.test.ts`).
-The way is a socket in that folder, or on Windows, where Node opens no socket that curl can reach, a port of loopback.
+That file is in the connection's own folder, since a Mac deletes one left in `/tmp` after about three days.
+The way is a socket in `/tmp`, where its path is short enough, or on Windows, where Node opens no socket that curl can reach, a port of loopback.
 
 On Windows three more things differ:
 
@@ -518,6 +519,8 @@ On Windows three more things differ:
   its job ends curl too,
   and the gate ends a command whose output nobody takes.
 - boat.dev and Agent37 are reached with Git's own `ssh.exe` (`gitForWindows.ts`), which can share no connection there, so each command waits for a handshake of its own.
+
+Without Git Bash, or for those two without Git's own OpenSSH, a task is refused before a machine is made, in the words a Hyper-V task gets.
 
 The driver makes an SSH key of its own for boat.dev and for Agent37, in the app's folder. boat.dev names each machine's host key, and Agent37's is kept from its first answer.
 A session needs no journal where its stream lives as long as the command, as all three do; the kit checks the journal over each of them.

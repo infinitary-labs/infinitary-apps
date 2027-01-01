@@ -43,7 +43,7 @@ const named = (path: string) => `"${WINDOWS ? gitPath(path).replaceAll("%", "%%"
 export class Ssh {
   readonly #folder: string;
   readonly #env: ChildEnv;
-  #sockets: Promise<string> | undefined;
+  #sockets: string | undefined;
   #key: Promise<string> | undefined;
 
   constructor(folder: string, env: ChildEnv) {
@@ -100,18 +100,19 @@ export class Ssh {
    * The same for every process that uses this folder, so that they share a
    * machine's connection. A socket's path has room for about a hundred
    * characters, and `ssh` needs sixty of them, so it is neither in the folder
-   * itself nor in a Mac's own temporary folder.
+   * itself nor in a Mac's own temporary folder. A Mac clears away one that
+   * was empty for a few days, and `ssh` makes none, so each command looks.
    */
-  #socketFolder(): Promise<string> {
-    this.#sockets ??= (async () => {
-      const name = createHash("sha256").update(this.#folder).digest("hex").slice(0, 16);
-      const path = join(SOCKETS, `we-ssh-${name}`);
-      await mkdir(path, { mode: 0o700 }).catch(() => {});
-      const found = await lstat(path);
-      // That folder is everyone's, and this name is no secret.
-      const own = found.isDirectory() && found.uid === process.getuid?.() && !(found.mode & 0o077);
-      return own ? path : mkdtemp(join(SOCKETS, "we-ssh-"));
-    })();
+  async #socketFolder(): Promise<string> {
+    const name = createHash("sha256").update(this.#folder).digest("hex").slice(0, 16);
+    this.#sockets ??= join(SOCKETS, `we-ssh-${name}`);
+    const path = this.#sockets;
+    await mkdir(path, { mode: 0o700 }).catch(() => {});
+    const found = await lstat(path);
+    // That folder is everyone's, and this name is no secret.
+    if (found.isDirectory() && found.uid === process.getuid?.() && !(found.mode & 0o077))
+      return path;
+    this.#sockets = await mkdtemp(join(SOCKETS, "we-ssh-"));
     return this.#sockets;
   }
 

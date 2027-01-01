@@ -3,6 +3,7 @@ import {
   existsSync,
   linkSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -84,7 +85,9 @@ async function execFace(refusal?: Error, loopback?: boolean) {
     };
     return { stdin, stdout, stderr, ended, drop: () => {}, stop } satisfies Running;
   };
-  const gate = new ExecGate({ exec } as CloudDriver, undefined, loopback);
+  // As the app's own, whose path has a space on a Mac.
+  const folder = join(scratchDir("gate-"), "a connection");
+  const gate = new ExecGate({ exec } as CloudDriver, folder, undefined, loopback);
   over.push(() => gate.close());
   await gate.open();
   const run = (args: string[], env: Record<string, string> = {}): ChildProcess => {
@@ -95,7 +98,7 @@ async function execFace(refusal?: Error, loopback?: boolean) {
     over.push(() => child.kill("SIGKILL"));
     return child;
   };
-  return { run, inside, gate };
+  return { run, inside, gate, folder };
 }
 
 /** The way to a gate and its key, as curl reads them. */
@@ -117,6 +120,16 @@ describe.skipIf(process.platform === "win32").each([
   ["loopback", true],
 ])("the cloud driver's exec over %s", (_way, loopback) => {
   const face = (refusal?: Error) => execFace(refusal, loopback);
+  // Found in review: a Mac deletes a file left in /tmp for three days, and no command reached a sandbox after that.
+  it("keeps the file of its way and key in the connection's own folder until it closes", async () => {
+    const { gate, folder } = await face();
+    expect(dirname(gate.path)).toBe(folder);
+    expect(statSync(gate.path).mode & 0o777).toBe(0o600);
+    expect(readdirSync(folder)).toHaveLength(1);
+    await gate.close();
+    expect(readdirSync(folder)).toEqual([]);
+  });
+
   it("hands on every word and value as given, both outputs apart, and the command's own code", async () => {
     const { run, inside } = await face();
     const words = ["printf", "", "two words", "line\nline", "$HOME `x` '\"", "é"];
@@ -728,7 +741,7 @@ it.skipIf(process.platform === "win32")(
         () => "ended",
       );
       const exec = async () => ({ ...stream, stop: async () => stream.drop() });
-      const gate = new ExecGate({ exec }, 100);
+      const gate = new ExecGate({ exec }, scratchDir("gate-"), 100);
       over.push(() => gate.close());
       await gate.open();
       const body = `${Buffer.from("an-environment").toString("base64")}\n0\n`;
@@ -760,6 +773,10 @@ it.skipIf(process.platform === "win32")(
     // Found at boat.dev from a Mac: its temporary folder's path left a connection's socket no room, and every command failed.
     const socket = /^controlpath (.+)$/m.exec(said)?.[1] as string;
     over.push(() => rmSync(dirname(socket), { recursive: true, force: true }));
+    // A Mac's nightly cleanup removes that folder once it was empty for a few days.
+    rmSync(dirname(socket), { recursive: true });
+    await open("ssh-ed25519 AAAAone");
+    expect(statSync(dirname(socket)).mode & 0o777).toBe(0o700);
     // macOS holds 104 with the end's zero, and `ssh` adds seventeen while it makes one.
     expect(socket.length).toBeLessThanOrEqual(104 - 1 - 17);
     const setting = (name: string) => Number(new RegExp(`^${name} (\\d+)$`, "m").exec(said)?.[1]);

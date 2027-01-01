@@ -5,6 +5,7 @@ import { text } from "node:stream/consumers";
 import { afterEach, expect, it } from "vitest";
 import type { Running } from "../../worker-environments/drivers/cloud/driver.ts";
 import { ExecGate } from "../../worker-environments/drivers/cloud/gate.ts";
+import { scratchDir } from "../helpers/scratchDirs";
 
 /**
  * INF-25100's goal: "Rewrite that connection for Windows", where any program
@@ -43,7 +44,7 @@ async function opened(loopback: boolean) {
     };
     return { stdin, stdout, stderr, ended, drop: () => {}, stop };
   };
-  const gate = new ExecGate({ exec }, undefined, loopback);
+  const gate = new ExecGate({ exec }, scratchDir("gate-"), undefined, loopback);
   gates.push(gate);
   await gate.open();
   const file = readFileSync(gate.path, "utf8");

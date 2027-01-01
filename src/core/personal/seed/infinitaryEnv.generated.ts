@@ -720,7 +720,7 @@ declare module "@infinitary/contracts" {
       review: PanelBatchTask | null;
       /** Its kept approval covers a newer version, which goes in line once its checks pass. */
       rejoins: boolean;
-      /** An outside pull request its kept approval merges alone. */
+      /** A reviewed pull request its kept approval merges alone. */
       alone: boolean;
     })[];
     /** The batches that ended in the last day, oldest first. */

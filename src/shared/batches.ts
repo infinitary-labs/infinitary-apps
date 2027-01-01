@@ -64,8 +64,17 @@ export const batchChangeSchema = z.object({
    * parent, so the host reads that pull request merged once the batch merges
    * and its author keeps their own commits (docs/forge.md, "An outside pull
    * request in a batch"). `number` names it, and is never closed with a note.
+   * A reviewed pull request on a branch of the project itself names the
+   * project here: a change with this field is carried whole, never rewritten
+   * or rebuilt, whichever repository its branch is in.
    */
   fork: z.string().optional(),
+  /**
+   * `fork` is the project itself, so the batch's words and its merge commit
+   * call the pull request the project's own, never outside. An older app
+   * drops it and carries the change the same way under the outside words.
+   */
+  projectBranch: z.literal(true).optional(),
   /**
    * The branch its own pull request targets, when that is not the default
    * branch: a change stacked on another. It joins a batch only once that
@@ -147,7 +156,7 @@ export type BatchCredit = z.infer<typeof batchCreditSchema>;
 /**
  * A change in the open batch: its own commit on the batch branch, and the
  * credit that commit carries, absent on records saved before credit was kept
- * and for an outside pull request, whose own commits keep their names.
+ * and for a reviewed pull request, whose own commits keep their names.
  */
 export const batchMemberSchema = batchChangeSchema.extend({
   /** Current approved parent whose verified replay let this member keep its earlier boundary. */
@@ -573,7 +582,7 @@ export const batchLeftOutSchema = z.object({
   /** The old instruction cannot be used; the kept merge must report recovery instead of waiting. */
   recovery: z.literal(true).optional(),
   /**
-   * An outside pull request left out because the project stopped allowing
+   * A reviewed pull request left out because the project stopped allowing
    * merge commits: no batch carries it, so it has no batch check, and its
    * kept approval merges it alone (docs/forge.md, "An outside pull request in a batch").
    */
@@ -1386,8 +1395,8 @@ export const SQUASH_ONLY_WORDS =
   "Batched pull requests are not offered for this project: it allows only squash merges, and a batch keeps one commit for each change.";
 
 /**
- * The merge a batch takes, from what the host allows. A batch holding an
- * outside pull request (`outside`) merges with a merge commit alone, a batch
+ * The merge a batch takes, from what the host allows. A batch holding a
+ * reviewed pull request (`outside`) merges with a merge commit alone, a batch
  * of one included: a squash or a rebase would write new commits in place of
  * its author's, and the host would not read that pull request merged. Any
  * other batch keeps the commits the app wrote, with their credit: a rebase
@@ -1690,7 +1699,7 @@ export const batchesViewSchema = z.object({
            * checks: it goes in line again once they pass.
            */
           rejoins: z.boolean(),
-          /** An outside pull request that its kept approval merges alone (`BatchLeftOut.alone`). */
+          /** A reviewed pull request that its kept approval merges alone (`BatchLeftOut.alone`). */
           alone: z.boolean(),
         }),
       ),

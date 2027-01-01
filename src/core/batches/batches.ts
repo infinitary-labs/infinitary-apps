@@ -564,6 +564,11 @@ export class Batches {
     return changeStanding({ options: this.options, record }, repoId, taskId, head);
   }
 
+  /** The change that holds a task's one place, at whatever version: in the open batch, in line or left out. */
+  placeOf(repoId: string, taskId: string): LinePlace | undefined {
+    return placeOf(this.record(repoId), taskId);
+  }
+
   /** Every send-back of a task's change, at any version, oldest first. */
   sentBack(repoId: string, taskId: string): BatchSendBack[] {
     return sentBackOf(this.record(repoId), taskId);

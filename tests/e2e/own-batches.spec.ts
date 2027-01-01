@@ -13,7 +13,7 @@ import {
   presentationBodyLimit,
   presentationMarkdownText,
 } from "../../src/core/forge/presentation";
-import { BATCH_SENT_BACK_WORDS } from "../../src/core/orchestrator/deliveryWakes";
+import { BATCH_SENT_BACK_WORDS } from "../../src/core/orchestrator/batchSentBackWords";
 import { COVERED_BATCH_STEP } from "../../src/core/orchestrator/mergeAuthorization";
 import { BATCH_HELD_OPENING } from "../../src/core/orchestrator/noticeWakes";
 import { openDatabase } from "../../src/core/storage/db";

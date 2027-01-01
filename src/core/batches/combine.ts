@@ -8,7 +8,10 @@ import {
   creditValue,
   withCredit,
 } from "@shared/batches";
-import { OUTSIDE_PULL_REQUEST_TRAILER } from "../releaseNotes/catalog";
+import {
+  OUTSIDE_PULL_REQUEST_TRAILER,
+  PROJECT_PULL_REQUEST_TRAILER,
+} from "../releaseNotes/catalog";
 import { nearestAncestor, readablyHeldIn } from "../workspace/ancestry";
 import { resolveCommitName } from "../workspace/commitName";
 import { generatedPaths, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
@@ -76,7 +79,7 @@ export type CombineInput = {
   defaultBranch: string;
   /**
    * Whether the project's host allows a merge commit, as last read. False
-   * leaves every outside pull request out, since only a merge commit keeps
+   * leaves every reviewed pull request out, since only a merge commit keeps
    * its author's commits; absent, it is not known yet and the merge decides.
    */
   mergeCommits?: boolean;
@@ -239,7 +242,7 @@ export type Combined = {
      * it waits").
      */
     stackLanded?: true;
-    /** An outside pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
+    /** A reviewed pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
     alone?: true;
     /** It does not build on the approved version of the change it is built on (`after`). */
     behind?: true;
@@ -1215,9 +1218,9 @@ export async function mergedBaseIn(
 }
 
 /**
- * An outside pull request's place in the batch (docs/forge.md, "An outside
+ * A reviewed pull request's place in the batch (docs/forge.md, "An outside
  * pull request in a batch"): its approved head, read from the host's own
- * pull request ref since its branch lives in its author's repository, goes
+ * pull request ref since its branch may live in its author's repository, goes
  * in unchanged as the second parent of one merge commit on the batch so far.
  * None of its author's commits is written again, so the host reads that pull
  * request merged once the batch merges with a merge commit. A clash is never
@@ -1254,7 +1257,7 @@ async function combineOutside(
 }
 
 /**
- * The merge commit that carries an outside pull request: the batch so far
+ * The merge commit that carries a reviewed pull request: the batch so far
  * as its first parent and the approved head as its second, with the crew's
  * authored subject and body and a trailer naming the pull request. It is
  * written under the name of the person whose click approved it, read from
@@ -1270,7 +1273,8 @@ export async function outsideMerge(
   committedAt = at,
 ): Promise<string> {
   const { name, email } = await resolveCommitName(repoDir);
-  const trailer = `${OUTSIDE_PULL_REQUEST_TRAILER}: ${change.fork}#${change.number}`;
+  const key = change.projectBranch ? PROJECT_PULL_REQUEST_TRAILER : OUTSIDE_PULL_REQUEST_TRAILER;
+  const trailer = `${key}: ${change.fork}#${change.number}`;
   const words = [commitSubject(change), change.body, trailer].filter(Boolean).join("\n\n");
   return git(repoDir, ["commit-tree", tree, "-p", parent, "-p", change.head, "-m", `${words}\n`], {
     env: {

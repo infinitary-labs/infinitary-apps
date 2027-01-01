@@ -934,6 +934,8 @@ that runs it from there.
 The client runs a token command through `sh -c` in its own environment,
 so the person's command keeps its quotes, variables and pipes (`claudeAccess.integration.test.ts`),
 and the app's crew shell runs a crewmate's own commands without the variable ("A crewmate's shell").
+A program that command starts still shows its own arguments to those other accounts while it runs,
+so a key given to it there stays readable, and one it reads from a file does not.
 On Windows that flag setting is the command itself,
 since `cmd.exe` expands variables once,
 so those a command names would stay as written if it came out of another.

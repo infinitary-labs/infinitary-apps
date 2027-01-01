@@ -1,8 +1,9 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   utimesSync,
@@ -18,6 +19,7 @@ import { configureBundledGit, hostEnv } from "../hostEnv";
 import { readOnlyShown } from "../privacy/questionWatch";
 import { type BundledGitApp, bundledGitLocation, resolveBundledGit } from "./bundledGit";
 import { git, writeGitBlob } from "./git";
+import { configureReceiverSettings, receiverSettings } from "./receiverSettings";
 
 /**
  * The app's own git (git integration phase 2, `docs/forge.md` "The app's
@@ -268,6 +270,22 @@ describe("a crewmate's shell", () => {
     }
   });
 
+  it("gives the app's git the settings file a crewmate's shell names, and its own where that one is gone", () => {
+    const app = standInApp();
+    const named = join(scratchDir("infinitary-named-settings-"), "settings");
+    const told = () =>
+      spawnSync(SHIM, ["push"], {
+        env: { INFINITARY_GIT_DIR: app.dir, INFINITARY_GIT_SETTINGS: named, PATH: "/nowhere" },
+        encoding: "utf8",
+      })
+        .stdout.trim()
+        .split("|")
+        .at(-1);
+    expect(told()).toBe(join(app.dir, "etc", "gitconfig"));
+    writeFileSync(named, "");
+    expect(told()).toBe(named);
+  });
+
   it("steps aside for the next git on the search path when no app git is named", () => {
     const app = standInApp();
     const { shimDir } = bundledGitLocation(app);
@@ -356,5 +374,35 @@ describe.skipIf(!existsSync(join(vendored.dir, "bin", "git")))("the vendored git
     );
     expect(run.stderr).toBe("");
     expect(run.stdout.trim()).toBe("## No commits yet on main");
+  });
+});
+
+describe("the settings a push into a folder is received with", () => {
+  afterEach(() => configureReceiverSettings(undefined));
+
+  it("adds one setting to the system's own, whatever its path holds, and leaves nothing beside the file", async () => {
+    const dir = scratchDir("infinitary-receiver-settings-");
+    const system = join(dir, `the "system's" own\\file`);
+    writeFileSync(system, "[user]\n\tname = The System\n");
+    const to = join(dir, "made", "push-receiver.gitconfig");
+    configureReceiverSettings(to);
+    for (const own of [undefined, system, system])
+      expect(await receiverSettings(async () => own)).toBe(to);
+    const list = ["config", "--file", to, "--includes", "--list", "--name-only"];
+    expect(execFileSync("git", list, { encoding: "utf8" }).trim().split("\n")).toEqual([
+      "include.path",
+      "user.name",
+      "receive.autogc",
+    ]);
+    expect(readdirSync(join(dir, "made"))).toEqual(["push-receiver.gitconfig"]);
+  });
+
+  it("makes no file, and fails nothing, where the system's own settings cannot be read", async () => {
+    const dir = scratchDir("infinitary-receiver-settings-none-");
+    configureReceiverSettings(join(dir, "push-receiver.gitconfig"));
+    expect(await receiverSettings(() => Promise.reject(new Error("git never answered")))).toBe(
+      undefined,
+    );
+    expect(readdirSync(dir)).toEqual([]);
   });
 });

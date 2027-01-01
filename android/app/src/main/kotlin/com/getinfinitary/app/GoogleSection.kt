@@ -60,7 +60,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
+fun GoogleSection(session: PhoneSession, google: PhoneGoogle, notYet: String? = null) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -84,7 +84,7 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
         Text(PhoneGoogleWords.name, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.semantics { heading() })
         when (val stage = state.stage) {
             is PhoneGoogle.Stage.Waiting -> Waiting(google, stage.page, stage.caught, mac.name, state.busy, state.refused)
-            else -> Standing(session, google, state, mac.name) { openSignInPage(context, it) }
+            else -> Standing(session, google, state, mac.name, notYet) { openSignInPage(context, it) }
         }
         state.problem?.let {
             Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("google-problem"))
@@ -100,7 +100,7 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Standing(session: PhoneSession, google: PhoneGoogle, state: PhoneGoogle.State, mac: String, browse: (String) -> Unit) {
+private fun Standing(session: PhoneSession, google: PhoneGoogle, state: PhoneGoogle.State, mac: String, notYet: String?, browse: (String) -> Unit) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
     /** The account whose sign-out waits for its confirm. */
@@ -110,19 +110,20 @@ private fun Standing(session: PhoneSession, google: PhoneGoogle, state: PhoneGoo
     }
     // One row per Google account, the first account first (docs/android.md, "Google in Settings").
     for (row in state.rows) {
-        Account(session, google, state, row, mac, browse) { signingOut = row }
+        Account(session, google, state, row, mac, notYet, browse) { signingOut = row }
     }
     if (google.homeTakesReturn) {
+        notYet?.let { Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("google-not-yet")) }
         if (state.rows.isEmpty() && google.addNeedsSetup) {
             PhoneButton(
-                PhoneMessages.`integrationsGoogleSetUp`(), primary = true, enabled = !state.busy && session.canChange,
+                PhoneMessages.`integrationsGoogleSetUp`(), primary = true, enabled = notYet == null && !state.busy && session.canChange,
                 tag = "google-set-up",
             ) { google.begin() }
         } else if (state.rows.isEmpty()) {
-            SignIn(session, google, state.busy, PhoneMessages.`phoneGoogleSignIn`())
+            SignIn(session, google, notYet != null || state.busy, PhoneMessages.`phoneGoogleSignIn`())
         } else if (state.canAdd) {
             PhoneButton(
-                PhoneMessages.`phoneGoogleAddAccount`(), enabled = !state.busy && session.canChange, tag = "google-add-account",
+                PhoneMessages.`phoneGoogleAddAccount`(), enabled = notYet == null && !state.busy && session.canChange, tag = "google-add-account",
             ) { google.begin() }
         }
     } else if (state.rows.isEmpty()) {
@@ -169,6 +170,8 @@ private fun Account(
     state: PhoneGoogle.State,
     row: PhoneIntegrations.Row,
     mac: String,
+    /** Why the computer can keep no sign-in now, which each way to start one waits for. */
+    notYet: String?,
     browse: (String) -> Unit,
     signOut: () -> Unit,
 ) {
@@ -214,7 +217,7 @@ private fun Account(
                 PhoneButton(
                     if (checking) PhoneMessages.`integrationsGoogleChecking`() else clientState.nextWords,
                     primary = clientState.tone != PhoneGoogleClientState.Tone.Quiet,
-                    enabled = !state.checking && (link != null || (!state.busy && session.canChange && google.homeTakesReturn)),
+                    enabled = !state.checking && (link != null || (notYet == null && !state.busy && session.canChange && google.homeTakesReturn)),
                     tag = "google-client-next",
                 ) {
                     when (clientState.next) {
@@ -226,7 +229,7 @@ private fun Account(
                     }
                 }
             } else if (row.health == "needs_reauth") {
-                SignIn(session, google, state.busy, PhoneMessages.`phoneGoogleSignInAgain`(), row)
+                SignIn(session, google, notYet != null || state.busy, PhoneMessages.`phoneGoogleSignInAgain`(), row)
             }
             PhoneButton(
                 PhoneMessages.`phoneGoogleSignOut`(), enabled = !state.busy && session.canChange, tag = "google-sign-out",

@@ -426,7 +426,7 @@ fun SettingsSheet(
                 }
                 SettingsPage.Integrations -> if (google != null) {
                     Heading(PhoneMessages.`phoneSettingsIntegrations`())
-                    GoogleSection(session, google)
+                    GoogleSection(session, google, notYet = connected?.listed?.notYet)
                     connected?.listed?.let { ConnectionsList(it, onOpen = connections::open, onAdd = connections::add) }
                 }
                 SettingsPage.Community -> {

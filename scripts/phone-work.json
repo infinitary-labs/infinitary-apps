@@ -365,21 +365,21 @@
   },
   "integrations": {
     "iphone": {
-      "reads": 1500,
+      "reads": 566,
       "launches": 1
     },
     "ipad": {
-      "reads": 1600,
+      "reads": 555,
       "launches": 1
     }
   },
   "integrations-manage": {
     "iphone": {
-      "reads": 1900,
+      "reads": 1177,
       "launches": 1
     },
     "ipad": {
-      "reads": 2100,
+      "reads": 1229,
       "launches": 1
     }
   },

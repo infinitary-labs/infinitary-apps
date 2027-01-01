@@ -64,6 +64,8 @@ extension PhoneJourney {
         XCTAssertTrue(blocked.waitForPresence(timeout: 20), app.debugDescription)
         bringConnection(blocked)
         settingsShows(blocked, "The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring")
+        settingsShows(settingsPart("google-not-yet"), "Test Mac mini cannot keep a sign-in yet")
+        XCTAssertFalse(app.buttons["google-set-up"].isEnabled, "Google is not offered yet")
         let notion = app.buttons["connection-add-notion"]
         XCTAssertFalse(notion.isEnabled, "Notion is not offered yet")
         XCTAssertTrue(notion.label.contains("Test Mac mini cannot keep a sign-in yet"), notion.label)

@@ -260,6 +260,8 @@ export type PhoneConnectionsPage = {
   rows: { id: string; name: string; line: string; tone: "ok" | "danger" | "idle"; state: string }[];
   /** Why no sign-in can be kept now, and what fixes it. */
   blocked?: string;
+  /** The same in a few words, for each row that waits for it, Google's included, which the phones draw themselves. */
+  notYet?: string;
   addTitle: string;
   adds: { what: string; label: string; note?: string; off?: boolean }[];
   /** Why this phone changes nothing here. */
@@ -285,16 +287,15 @@ export function connectionsPage({ facts }: { facts: PhoneConnectionFacts }): Pho
   // Nothing is offered until the home said whether it can keep a sign-in.
   if (facts.store === null || !facts.view) return { ...page, addTitle, adds: [] };
   const blocked = blockedBy(facts);
+  const notYet = blocked && m.settingsPhoneConnectionNotYet({ computer: facts.home });
   return {
     ...page,
-    ...(blocked ? { blocked } : {}),
+    ...(blocked ? { blocked, notYet } : {}),
     addTitle,
     adds: ADDS.map(({ what, name, signsIn }) => ({
       what,
       label: name || m.settingsIntegrationsMcpAdd(),
-      ...(blocked && signsIn
-        ? { off: true, note: m.settingsPhoneConnectionNotYet({ computer: facts.home }) }
-        : {}),
+      ...(notYet && signsIn ? { off: true, note: notYet } : {}),
     })),
   };
 }

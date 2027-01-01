@@ -158,6 +158,9 @@ describe("the rows", () => {
     expect(page.blocked).toBe(
       "The secret store on harbor has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring in Settings → Secrets, in Infinitary on a computer.",
     );
+    // Google's own row says it too, in the words each row that waits carries.
+    expect(page.notYet).toBe("harbor cannot keep a sign-in yet");
+    expect(connectionsPage({ facts: new Phone({ store: "ready" }).facts }).notYet).toBeUndefined();
     expect(page.adds.filter((add) => !add.off).map((add) => add.what)).toEqual(["mcp"]);
     const step = adding("linear", { store: "no-keyring" }).step;
     expect(step.lines).toEqual([page.blocked]);

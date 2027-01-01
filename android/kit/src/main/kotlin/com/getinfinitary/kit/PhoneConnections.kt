@@ -81,6 +81,8 @@ data class PhoneConnectionsPage(
     val rows: List<Row>,
     /** Why the computer can keep no sign-in now, and what fixes it. */
     val blocked: String? = null,
+    /** The same in a few words, for Google's row, which draws itself. */
+    val notYet: String? = null,
     val addTitle: String,
     val adds: List<Add>,
     /** Why this phone changes nothing here. */

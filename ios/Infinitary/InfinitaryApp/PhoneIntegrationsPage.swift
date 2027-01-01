@@ -21,7 +21,7 @@ struct PhoneIntegrationsView: View {
         // The steps' sheet, and Google's own field, keep the keys while they are up.
         PhoneStopsPage(stops: stops, active: connections?.step == nil && google?.stage ?? .idle == .idle, back: back) { ring in
             // INF-3454's phone part: Google's row, under Integrations as on the computer.
-            if let google { PhoneGoogleSection(session: session, google: google) }
+            if let google { PhoneGoogleSection(session: session, google: google, notYet: page?.notYet) }
             if let page { listed(page, ring) }
         }
     }

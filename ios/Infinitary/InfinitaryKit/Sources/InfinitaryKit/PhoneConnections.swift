@@ -76,6 +76,8 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
     public let rows: [Row]
     /// Why the computer can keep no sign-in now, and what fixes it.
     public let blocked: String?
+    /// The same in a few words, for Google's row, which draws itself.
+    public let notYet: String?
     public let addTitle: String
     public let adds: [Add]
     /// Why this phone changes nothing here.

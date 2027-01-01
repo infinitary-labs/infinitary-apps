@@ -12,6 +12,8 @@ import UniformTypeIdentifiers
 struct PhoneGoogleSection: View {
     let session: ReadOnlySession
     @Bindable var google: PhoneGoogle
+    /// Why the computer can keep no sign-in now, which each way to start one waits for.
+    var notYet: String?
     @State private var address = ""
     /// The account whose sign-out waits for its confirm.
     @State private var signingOut: PhoneIntegrations.Row?
@@ -86,18 +88,21 @@ struct PhoneGoogleSection: View {
         // One row per Google account, the first account first (docs/ios.md, "Google in Settings").
         ForEach(google.rows, id: \.id) { row in account(row) }
         if google.homeTakesReturn {
+            if let notYet {
+                Text(notYet).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("google-not-yet")
+            }
             PhoneChoiceRow {
                 if google.rows.isEmpty, google.addNeedsSetup {
                     Button(PhoneMessages.integrationsGoogleSetUp()) { address = ""; google.begin() }
                         .buttonStyle(PhoneChoiceStyle(.primary))
-                        .disabled(google.busy || !session.canChange)
+                        .disabled(notYet != nil || google.busy || !session.canChange)
                         .accessibilityIdentifier("google-set-up")
                 } else if google.rows.isEmpty {
                     signIn(PhoneMessages.phoneGoogleSignIn())
                 } else if google.canAdd {
                     Button(PhoneMessages.phoneGoogleAddAccount()) { address = ""; google.begin() }
                         .buttonStyle(PhoneChoiceStyle(.secondary))
-                        .disabled(google.busy || !session.canChange)
+                        .disabled(notYet != nil || google.busy || !session.canChange)
                         .accessibilityIdentifier("google-add-account")
                 }
             }
@@ -139,7 +144,7 @@ struct PhoneGoogleSection: View {
                         }
                     }
                     .buttonStyle(PhoneChoiceStyle(state.tone == .quiet ? .secondary : .primary))
-                    .disabled(google.checking || (state.next.link == nil && (google.busy || !session.canChange || !google.homeTakesReturn)))
+                    .disabled(google.checking || (state.next.link == nil && (notYet != nil || google.busy || !session.canChange || !google.homeTakesReturn)))
                     .accessibilityIdentifier("google-client-next")
                 } else if row.health == "needs_reauth" { signIn(PhoneMessages.phoneGoogleSignInAgain(), row: row) }
                 Button(PhoneMessages.phoneGoogleSignOut()) { signingOut = row }
@@ -170,7 +175,7 @@ struct PhoneGoogleSection: View {
     private func signIn(_ words: String, row: PhoneIntegrations.Row? = nil) -> some View {
         Button(words) { address = ""; google.begin(row) }
             .buttonStyle(PhoneChoiceStyle(.primary))
-            .disabled(google.busy || !session.canChange || !google.homeTakesReturn)
+            .disabled(notYet != nil || google.busy || !session.canChange || !google.homeTakesReturn)
             .accessibilityIdentifier("google-sign-in")
     }
 

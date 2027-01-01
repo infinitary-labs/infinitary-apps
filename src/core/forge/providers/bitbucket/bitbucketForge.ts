@@ -210,6 +210,27 @@ export class BitbucketForge implements Forge {
       call: (method, path, body) => this.client.call(method, path, body),
       releaseUpload: (raw) => bitbucketReleaseUpload(raw, project),
       upload: (route, file) => this.client.upload(route.path, file),
+      repositoryById: (id) => this.repositoryById(id),
+    };
+  }
+
+  /** The repository a gateway path names, under the names Bitbucket itself gives it. */
+  private async repositoryById(id: string) {
+    const [workspace = "", slug = ""] = id.split("/");
+    const repository = await this.read<{
+      full_name?: unknown;
+      mainbranch?: { name?: unknown } | null;
+    }>(
+      `/repositories/${encodeURIComponent(workspace)}/${encodeURIComponent(slug)}?fields=full_name,mainbranch.name`,
+    );
+    const [owner, name] =
+      typeof repository?.full_name === "string" ? repository.full_name.split("/") : [];
+    if (!owner || !name) throw new ForgeError("not-found", `${this.place} named no repository`);
+    const branch = repository.mainbranch?.name;
+    return {
+      owner,
+      name,
+      ...(typeof branch === "string" && branch ? { defaultBranch: branch } : {}),
     };
   }
 

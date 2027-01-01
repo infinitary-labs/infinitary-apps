@@ -190,7 +190,9 @@ export type ApiRoute = {
   /**
    * The host's id for the repository, when the path names it so: GitHub's
    * `/repositories/{id}/...`, GitLab's `/projects/{id}/...`, where a call with
-   * no project of its own takes the project's path too. Never `own`.
+   * no project of its own takes the project's path too. Bitbucket Cloud's is
+   * `{workspace}/{repo_slug}` as spelled, for a call with no project of its own
+   * and for a spelling that is not the repository's name. Never `own`.
    */
   repositoryId?: string;
   /** A rerun of a workflow run or job: an accepted request gets a check reading. */

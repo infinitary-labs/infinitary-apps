@@ -1243,6 +1243,8 @@ whatever lasting yes is saved (below).
   the default and working branches are those of the repository the host answers for that id (`ForgeApi.repositoryById`,
   `GithubGatewayService.guardProtected`).
   A GitLab write with no project of its own, such as the GitLab integration's or the first mate's, reads them the same way for a project named by its path.
+  So does a Bitbucket Cloud write with no project of its own, and it finds the working branches by the name Bitbucket answers.
+  Bitbucket also answers a repository by a UUID in braces, `{}` for the workspace or a `.git` ending, so a task's write into a path spelled one of those ways is read the same way.
   That repository is read only for a write that names a branch, and one that cannot be read refuses the write.
   Other branches remain available, including their ref updates and deletion; git pushes remain governed by the task's brief, outside this gateway rule.
   Workflow operations, workflow-file edits on another branch, repository dispatches, other project settings, permissions, secrets, keys and hooks go through the same API.

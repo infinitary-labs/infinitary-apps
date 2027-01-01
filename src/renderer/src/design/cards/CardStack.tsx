@@ -455,6 +455,7 @@ function PagerArrows({
   const between = useRef<HTMLSpanElement>(null);
   const [held, setHeld] = useState<number | null>(null);
   const undoes = Boolean(undo);
+  // oxlint-disable-next-line react/exhaustive-deps -- Measure on every render so Undo keeps its latest width when it disappears under the pointer.
   useLayoutEffect(() => {
     if (undoes) setHeld(arrows ? (between.current?.offsetWidth ?? null) : null);
     else if (!pointerOn) setHeld(null);

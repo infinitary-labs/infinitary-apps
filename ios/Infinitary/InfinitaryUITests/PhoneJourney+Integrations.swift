@@ -301,7 +301,13 @@ extension PhoneJourney {
         bringConnection(field)
         focusForPhoneTyping(field, in: app)
         // A tap leaves the caret inside words longer than the field, so what is there is chosen whole and typed over.
-        if old { app.typeKey("a", modifierFlags: .command) }
+        if old {
+            let all = app.menuItems["Select All"]
+            // A tap on the caret opens the menu, and one beside it only moves the caret there.
+            for _ in 0..<3 where !all.exists { tapOnPhone(field, repeatDiscarded: false); _ = all.waitForPresence(timeout: 2) }
+            XCTAssertTrue(all.exists, app.debugDescription)
+            tapOnPhone(all)
+        }
         field.typeText(words)
         guard !secret else { return }
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in field.value as? String == words }, object: nil, timeout: 10), .completed,

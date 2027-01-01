@@ -680,6 +680,8 @@ describe.skipIf(process.platform === "win32")("a container whose clone's folder 
 
   it("stays on a computer that runs work until the home has its work, or the person discards it", async () => {
     const { repo, task, cwd } = await project();
+    // As that computer makes it, which tells it from a folder of the person's.
+    new PlacedTasks(home).ensure(TASK);
     const here = environments();
     const { enter } = await here.open(task);
     await run(enter, "git commit -q --allow-empty -m last; echo edit >draft.txt", cwd);

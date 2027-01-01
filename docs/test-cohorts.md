@@ -14,12 +14,25 @@ Linux keeps every file, including every probe, in test groups that name only pro
 When adding a case that needs macOS, add its file to that list; the scratch Keychain probes retain their existing opt-in gates.
 `tests/release-workflows-verification.test.ts` uses real Vitest file discovery to check the Mac selection, its cohort assignments and its inclusion in the complete Linux suite.
 
-Requested runs (`ci.yml`) run the same projects on separate machines, and so does a push to `main`, once, in the full check's Linux test groups (`verify.yml`); PRs omit the full unit, integration and probe sweeps: `unit-tests` and `integration-tests` run `pure`, `unit`, `unit-isolated`, `browser` and `integration` in the full check's own groups below, one machine each, and `probe-tests` runs every file of `probe` on one ("Probes" below, `docs/testing.md`).
+Requested runs (`ci.yml`) run the same projects on separate machines,
+and so does a push to `main`,
+once,
+in the full check's Linux test groups (`verify.yml`);
+PRs omit the full unit,
+integration and probe sweeps:
+`unit-tests` and `integration-tests` run `pure`,
+`unit`,
+`unit-isolated`,
+`browser`,
+`integration` and `integration-alone` in the full check's own groups below,
+one machine each,
+and `probe-tests` runs every file of `probe` on one ("Probes" below,
+`docs/testing.md`).
 One hosted machine took more than an hour over the in-memory and browser files, so those groups are the requested sweep's too, and its test steps end at the full check's 60 minutes (INF-11196); `tests/release-workflows-pr-checks.test.ts` holds the sweep to those groups.
 The full check's `linux-tests` job splits them across ten machines with vitest's own `--shard`:
 `pure`,
 `unit` and `unit-isolated` in three groups,
-`integration` in three,
+`integration` and `integration-alone` in three,
 `probe` in two and `browser` in two,
 each a machine of its own (INF-2646).
 The three unit groups are balanced by measured time, not by file name: `tests/helpers/timeBalancedSequencer.ts` replaces vitest's path-hash split with a longest-first packing of `tests/helpers/shardTimings.json`, the seconds each unit file took (`scripts/shard-balance.ts`, INF-2674).
@@ -47,9 +60,9 @@ starts one task that commits them unless one is already open.
 | --- | --- | --- |
 | `pure` | `src/shared/**/*.test.ts` | Shared contracts and math. One module cache (`isolate: false`) with per-test guards against mutated globals (`tests/helpers/pureProject.ts`). In memory, like `unit`. |
 | `unit` | every other test file not listed as integration | Most files share loaded code (`isolate: false`) with the same process-state leak guard as `pure`; the module-mocking, environment/global-mutating or SDK-loading files run as `unit-isolated` with `isolate: true` (the explicit list in `vitest.config.ts`). Both use vitest's 5 s default. May not start a child process, drive real git or sleep on a real clock. |
-| `integration` | the list below | Real git, pnpm, a shell, a stub executable or the installed Claude client. Eight workers on macOS, or the job's size when the Mac mini's placement service names a smaller one, four elsewhere, and no more than the computer's memory holds with the programs each file starts (`integrationWorkers`), in a group that starts after `pure` and `unit` finish, so the suite does not load the host it measures. Each file carries a budget sized to its measured work. |
+| `integration` | the list below | Real git, pnpm, a shell, a stub executable or the installed Claude client. Eight workers on macOS, or the job's size when the Mac mini's placement service names a smaller one, four elsewhere, and no more than the computer's memory holds with the programs each file starts (`integrationWorkers`), in a group that starts after `pure` and `unit` finish, so the suite does not load the host it measures. Each file carries a budget sized to its measured work. The files too large to share the machine run one at a time after the others, as the project `integration-alone` (`docs/test-cohorts/integration-files-alone.md`). |
 | `browser` | `tests/browser/**/*.test.{ts,tsx}` | The window drawn in headless Chromium behind the shared fake bridge (`docs/testing.md`, "The browser layer"). One page per file. Its global setup boots one real core in Node for the fresh home's answers, about two seconds per run. |
-| `probe` | the files of the list below that `PROBE_FILES` names | Integration files that can fail with no code change ("Probes" below). The same workers and budgets as `integration`, except on Linux: one worker keeps CPU-heavy probe subprocesses from competing with those started by other probe files. This group starts after `integration` finishes. |
+| `probe` | the files of the list below that `PROBE_FILES` names | Integration files that can fail with no code change ("Probes" below). The same workers and budgets as `integration`, except on Linux: one worker keeps CPU-heavy probe subprocesses from competing with those started by other probe files. This group starts after `integration-alone` finishes. |
 
 `pure`, `unit` and `unit-isolated` each use `Math.max(2, cores - 1)` workers, where cores are the job's size when the placement service names one and the machine's otherwise (`scripts/job-cores.ts`): the two-CPU hosted runner uses both CPUs, and a larger machine still reserves one CPU.
 They also start no more workers than the computer's memory holds at 2 GiB each, with one more share for Vitest's own process (`inMemoryWorkers`), and never fewer than one.
@@ -63,7 +76,14 @@ and a run of one worker gets all its files as one task,
 which Vitest never replaces.
 Vitest's mock registry holds each mock weakly, as Vitest 5 does (`patches/@vitest__spy@4.1.12.patch`), so a worker frees a file's mocks, and everything they reach, once no test reaches them (`tests/shared-worker-mocks.test.ts`).
 A spy (`vi.spyOn`) still keeps the object it replaced a method on until it is restored, so a file whose cases spy on objects that reach large data restores its spies after each case with `vi.restoreAllMocks()`, as `src/core/orchestrator/crewSteer.frameRefusal.test.ts` does for its frame-sized orders.
-`integration` and non-Linux `probe` runs hold to the same 2 GiB shares, each worker's share holding the programs its file starts as well as the worker: four integration workers on a 2-core, 8 GB Linux place with no swap ran the quick check's programs and the phone's generated-file checks beside Vitest's own 1.4 GiB process with as little as 278 MiB free, and a SIGKILL ended that process, most likely from the kernel's out-of-memory killer (INF-5632), so two run there.
+`integration` and non-Linux `probe` runs hold to the same 2 GiB shares,
+each worker's share holding the programs its file starts as well as the worker:
+four integration workers on a 2-core,
+8 GB Linux place with no swap ran the quick check's programs and the phone's generated-file checks beside Vitest's own 1.4 GiB process with as little as 278 MiB free,
+and a SIGKILL ended that process,
+most likely from the kernel's out-of-memory killer (INF-5632),
+so two run there,
+and a file that outgrows a worker's place on GitHub's runner runs alone (`docs/test-cohorts/integration-files-alone.md`).
 The guard checks environment names, clock/timer identities and the stack formatter (`Error.prepareStackTrace`, through which Vitest maps a stack to source lines) after each test and after file teardown; it fails rather than silently repairing a leak.
 After file teardown it also fails a file that leaves Vitest spies on `node:fs`'s own objects, as `vi.mock("node:fs", { spy: true })` does: that autospy spies the methods of Node's real `fs`, `fs.promises` and stream prototypes in place, and a spied `ReadStream.prototype.open` leaves every later `createReadStream` in the worker unopened (`tests/run-temp-root.test.ts`).
 Module mocks, `node:fs` autospies, stubbed globals/environment, the Claude SDK's import-time `NoDefaultCurrentDirectoryInExePath` write, and electron-builder code whose `builder-util` installs source-map-support on load belong in `unit-isolated`, never on an environment allowlist.
@@ -709,7 +729,21 @@ pnpm exec vitest run --project integration --testTimeout=180000 --reporter=json 
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
-- Test cohorts (captain's A1, 2026-09-24; `docs/test-cohorts.md` is the one home): vitest runs three cohorts in five projects - `pure` (`src/shared`, one shared module cache), `unit`/`unit-isolated` (in memory, vitest's 5 s default) and `integration` (real git, pnpm and child processes: eight workers on Mac, four elsewhere, no more than memory holds, after the other two, each file stating a budget sized to its measured work), whose probes run as `probe` after it.
+- Test cohorts (captain's A1,
+  2026-09-24;
+  `docs/test-cohorts.md` is the one home):
+  vitest runs three cohorts in six projects - `pure` (`src/shared`,
+  one shared module cache),
+  `unit`/`unit-isolated` (in memory,
+  vitest's 5 s default) and `integration` (real git,
+  pnpm and child processes:
+  eight workers on Mac,
+  four elsewhere,
+  no more than memory holds,
+  after the other two,
+  each file stating a budget sized to its measured work),
+  whose largest files run one at a time as `integration-alone` and whose probes run as `probe`,
+  both after it.
   The integration list is ONE list, the exclusions of biome.json's unit-cohort override: that override runs `tests/lint/unit-cohort.grit` (no `child_process` or `timers/promises` import in a unit test, and none of the product's spawn-only modules, `workspace/git`, `sql/forkChildProcess`, `devices/ssh`, `devices/relay` and `devices/dnsSd`; type-only imports pass) and `vitest.config.ts` reads the same list.
   A new test that spawns fails `pnpm check` until it is listed there with a measured budget; never raise a unit test's timeout instead.
   `pnpm test --project <name> <files>` runs one cohort's files.

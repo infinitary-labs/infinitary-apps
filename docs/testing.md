@@ -350,7 +350,7 @@ This command is a batch check, not an editor, language-server or watch-mode migr
 
 Five main thread freezes (INF-703, INF-940, INF-1348, INF-1956, INF-2059) were synchronous SQLite whose cost grew with the saved record while the tests used a few rows.
 A plan is what grows with the record, so the statement check reads plans (INF-2061).
-`tests/helpers/statementCheck.ts` is a setup file of the `unit`, `unit-isolated`, `integration` and `probe` projects.
+`tests/helpers/statementCheck.ts` is a setup file of the `unit`, `unit-isolated`, `integration`, `integration-alone` and `probe` projects.
 It records every statement the app's own code prepares while a test file runs: the first caller under `src/` that is not a test, so a test's own statements and a helper's are left out.
 It finds that caller from the stack as the engine holds it and maps each call path to its source lines once per test worker, since a migrated record makes thousands of prepares and mapping each one's stack would cost most of a database-backed test's time (INF-3596).
 When the file ends, it plans each one with `EXPLAIN QUERY PLAN` against a freshly migrated database (the app's record, or the knowledge collection when only that schema compiles it), with every parameter bound as NULL.
@@ -571,7 +571,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Parts 1 to 4 start at once; the [branch-check runner schedule](testing/branch-check-runner-schedule.md) says which later parts start and when.
   An in-memory worker (`pure`, `unit`, `isolate: false`) keeps what each file it ran leaves behind until its run ends, so one run of a wide selection can use most of the memory of the check's runner, which has 7.9 GB and no swap.
   For the same reason the in-memory cohorts start no more workers than the runner's memory holds, as well as no more than its cores (`docs/test-cohorts.md`).
-  An integration worker holds the programs its file starts as well, the quick check's among them, so the `integration` cohort also starts no more workers than the runner's memory holds: two on the 2-core, 8 GB Linux places, where four left as little as 278 MiB free and a SIGKILL, most likely from the kernel's out-of-memory killer, ended Vitest's own process (INF-5632).
+  An integration worker holds the programs its file starts as well,
+  so the `integration` cohort also starts no more workers than the runner's memory holds:
+  two on the 2-core,
+  8 GB Linux places,
+  where four left as little as 278 MiB free and a SIGKILL,
+  most likely from the kernel's out-of-memory killer,
+  ended Vitest's own process (INF-5632).
   Required focused proof may run before or alongside the PR and must finish for its current version before merge.
   A selected local `renderer` or `application` spec needs `--no-deps`, since its teardown otherwise runs the whole `desktop` lane.
   Run the existing unit and integration tests a change can break by path, `pnpm test <path>...` (a bare file path finds its cohort, `docs/test-cohorts.md`), and the probes it reaches with `pnpm test:probes`.
@@ -735,7 +741,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Under Vitest, every file of a run gets one build, made the first time a file that imports the helper loads, in a Node process that Vitest's own process starts (`tests/helpers/axiProcessRunBundle.ts`), into a folder of the run's root that the global setup removes before its leftover scan.
   Built inside a test worker, the build's heap joined the file's own: `placedCallbacks.test.ts` asked six times, and its worker ran past the 2 GB heap V8 gives Node on GitHub's 7 GB macos-15 runner (INF-16717; `tests/helpers/axiProcessBundle.test.ts`).
   Importing the helper waits for that build, so it is done before a file's first test or hook and no limit of theirs covers it: a file imports it at its top level, never inside a test (`tests/helpers/axiProcessBundle.test.ts`).
-  A project whose files fork it lists `tests/helpers/axiProcessRunSetup.ts` among its setup files, as `integration` and `probe` do; a Playwright journey or a script builds it in its own process.
+  A project whose files fork it lists `tests/helpers/axiProcessRunSetup.ts` among its setup files,
+  as `integration`,
+  `integration-alone` and `probe` do;
+  a Playwright journey or a script builds it in its own process.
 - Test ports: a test that gives a home, a stand-in server or any other listener a loopback port takes it from `claimedPort` (`tests/helpers/claimedPort.ts`), in vitest and Playwright alike.
   A port found by listening on port 0 and closing again is free only for that moment: another worker can be handed the same one, and the home that listens second fails while its join reaches the other worker's home, refused as not that Mac (INF-698).
   A claimed port lies below every ephemeral range and stays claimed by its worker until the worker exits, so no other worker, run or port-0 listener on the computer takes it, and a home that quits can open again where it was.

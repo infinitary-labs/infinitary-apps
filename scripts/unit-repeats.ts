@@ -161,7 +161,15 @@ export function selectLocalUnits(
  * browser file with the browser step when the change touches the renderer or
  * its browser tests, since that step then runs every browser file.
  */
-export const REACH_PROJECTS = ["pure", "unit", "unit-isolated", "integration", "probe", "browser"];
+export const REACH_PROJECTS = [
+  "pure",
+  "unit",
+  "unit-isolated",
+  "integration",
+  "integration-alone",
+  "probe",
+  "browser",
+];
 
 /**
  * `windows` holds the selected files windows.yml's tests job runs (scripts/windows-paths.ts windowsOnlyTests). They

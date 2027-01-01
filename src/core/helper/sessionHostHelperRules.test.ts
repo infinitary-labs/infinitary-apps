@@ -39,9 +39,17 @@ it("gives a crewmate's helpers the rules sent with it and asks the home for its 
     ]);
     const helpers = at.opened.at(-1)?.helpers;
     expect(helpers?.rules).toBe("Helper rules.");
-    expect(await helpers?.directions?.()).toBe("First direction.");
+    expect(await helpers?.directions?.(new AbortController().signal)).toBe("First direction.");
     standing = undefined;
-    expect(await helpers?.directions?.()).toBeUndefined();
+    expect(await helpers?.directions?.(new AbortController().signal)).toBeUndefined();
+    // With the home out of reach, the request ends when the helper stops waiting; none stays queued.
+    const away = at.home.hold("inf:work:helper-directions");
+    const asking = new AbortController();
+    const waiting = Promise.resolve(helpers?.directions?.(asking.signal));
+    await away.reached;
+    asking.abort();
+    await expect(waiting).rejects.toThrow();
+    away.open();
   } finally {
     if (!claude.released()) claude.endClient();
   }

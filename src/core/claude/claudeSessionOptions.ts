@@ -25,7 +25,7 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
-import { claudeHelperRulesHooks } from "./claudeHelperRules";
+import { type ClaudeHelperRulesHooks, claudeHelperRulesHooks } from "./claudeHelperRules";
 import {
   asClientHook,
   asClientPrompt,
@@ -388,7 +388,7 @@ function sessionHooks(
   afterGate?: HookCallback,
   summaryInstructions?: string,
   inside?: Pick<ClaudeInsideTools, "before" | "answered">,
-  helperRules: readonly HookCallback[] = [],
+  helperRules?: ClaudeHelperRulesHooks,
 ): Pick<Options, "hooks"> {
   // Every hook hears a call the app's tools run as the client's own, so none judges a name it does not know.
   const heard = (hook: HookCallback) =>
@@ -400,6 +400,7 @@ function sessionHooks(
     ...(toolGate ? [toolGate] : []),
     ...(actionGate ? [actionGate] : []),
     ...(shellFolder ? [shellFolder] : []),
+    ...(helperRules?.calls ?? []),
   ].map(heard);
   // These two read the name as it came, which says whether the client sent the call inside.
   if (inside) gates.unshift(claudeInsideGate, inside.before);
@@ -416,7 +417,7 @@ function sessionHooks(
     ...(summaryInstructions
       ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
       : {}),
-    ...(helperRules.length > 0 ? { SubagentStart: [{ hooks: [...helperRules] }] } : {}),
+    ...(helperRules?.starts.length ? { SubagentStart: [{ hooks: helperRules.starts }] } : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
 }
@@ -668,7 +669,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.after,
         spec.summaryInstructions,
         inside,
-        coding && !fenced ? claudeHelperRulesHooks(spec.helpers, project) : [],
+        coding && !fenced ? claudeHelperRulesHooks(spec.helpers, project) : undefined,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

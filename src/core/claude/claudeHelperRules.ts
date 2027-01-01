@@ -11,12 +11,20 @@ import {
  * carries nothing of the crewmate's into it, so each helper gets the app's
  * consent rules, the standing directions as they stand, the working copy's
  * instruction file and the person's own instructions through the client's
- * SubagentStart hook, ahead of its prompt (docs/claude-client.md, "The
+ * SubagentStart hook, or with its prompt where the client asks no hook (docs/claude-client.md, "The
  * crewmate on Claude").
  */
 
 /** The helper type that starts as a copy of its crewmate's conversation, which holds all of it already. */
 const FORK = "fork";
+
+/**
+ * Whether an Agent call names `web-fetch`, the helper type the client starts
+ * without asking SubagentStart. The client takes the name in any case and with
+ * any separator, such as `Web Fetch` (both measured on 2.1.234 and 2.1.358).
+ */
+const namesWebFetch = (type: unknown) =>
+  typeof type === "string" && type.toLowerCase().replace(/[^a-z]/g, "") === "webfetch";
 
 /**
  * The most characters one hook answer carries. The client keeps an answer
@@ -80,59 +88,78 @@ export function helperAnswers(text: string, slots: number): string[] {
   );
 }
 
-/** The hooks that hand each helper its rules, one per part, for a coding session's SubagentStart. */
+export type ClaudeHelperRulesHooks = {
+  /** SubagentStart's, one per part of the text. */
+  starts: HookCallback[];
+  /** PreToolUse's, which puts the text after the prompt of a helper whose start asks no hook. */
+  calls: HookCallback[];
+};
+
+/** The hooks that hand each helper of a coding session its rules. */
 export function claudeHelperRulesHooks(
   helpers: SessionSpec["helpers"],
   project:
     | Pick<ClaudeProjectResources, "instructions" | "skippedText" | "personalInstructions">
     | undefined,
   waitMs = DIRECTIONS_WAIT_MS,
-): HookCallback[] {
+): ClaudeHelperRulesHooks {
   const files = [
     ...(project?.instructions ? [claudeProjectInstructionsText(project.instructions)] : []),
     ...(project?.skippedText ? [project.skippedText] : []),
     ...(project?.personalInstructions ? [project.personalInstructions] : []),
   ];
   const rules = helpers ? [helpers.rules] : [];
-  if (files.length === 0 && rules.length === 0) return [];
+  if (files.length === 0 && rules.length === 0) return { starts: [], calls: [] };
   const directions = helpers?.directions && directionsReader(helpers.directions, waitMs);
   // Each helper's directions as it last read them: a crewmate can write to a
   // helper that ended, whose conversation still holds all it was given.
   const held = new Map<string, string | undefined>();
+  const whole = (standing: string | undefined) =>
+    [...rules, ...(standing ? [standing] : []), ...files].join("\n\n");
   const read = async (helper: string): Promise<string> => {
     const standing = await directions?.();
     const resumed = held.has(helper);
     const unchanged = held.get(helper) === standing;
     held.set(helper, standing);
     if (resumed) return unchanged ? "" : `${DIRECTIONS_CHANGED}\n\n${standing ?? NO_DIRECTIONS}`;
-    return [...rules, ...(standing ? [standing] : []), ...files].join("\n\n");
+    return whole(standing);
+  };
+  const call: HookCallback = async (input) => {
+    if (input.hook_event_name !== "PreToolUse" || input.tool_name !== "Agent") return {};
+    const asked = input.tool_input as { subagent_type?: unknown; prompt?: unknown };
+    if (!namesWebFetch(asked.subagent_type) || typeof asked.prompt !== "string") return {};
+    const prompt = `${asked.prompt}\n\n${whole(await directions?.())}`;
+    return {
+      hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: { ...asked, prompt } },
+    };
   };
   const slots =
     helperParts([...rules, ...files].join("\n\n")).length + (directions ? DIRECTIONS_PARTS : 1);
   // The client asks every hook of one start at once; they share one reading,
   // and a slot asked again for the same helper is that helper resumed.
-  const starts = new Map<string, { asked: Set<number>; answers: Promise<string[]> }>();
-  return Array.from(
+  const starting = new Map<string, { asked: Set<number>; answers: Promise<string[]> }>();
+  const starts = Array.from(
     { length: slots },
     (_, slot): HookCallback =>
       async (input) => {
         if (input.hook_event_name !== "SubagentStart" || input.agent_type === FORK) return {};
-        let start = starts.get(input.agent_id);
+        let start = starting.get(input.agent_id);
         if (!start || start.asked.has(slot)) {
           start = {
             asked: new Set(),
             answers: read(input.agent_id).then((text) => helperAnswers(text, slots)),
           };
-          starts.set(input.agent_id, start);
+          starting.set(input.agent_id, start);
         }
         start.asked.add(slot);
-        if (start.asked.size === slots) starts.delete(input.agent_id);
+        if (start.asked.size === slots) starting.delete(input.agent_id);
         const additionalContext = (await start.answers)[slot];
         return additionalContext === undefined
           ? {}
           : { hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext } };
       },
   );
+  return { starts, calls: [call] };
 }
 
 /** Reads the directions within `waitMs`, else answers the last ones read, else says they are unread. */
@@ -143,11 +170,15 @@ function directionsReader(
   let last: string | undefined = HELPER_DIRECTIONS_UNREAD;
   return async () => {
     let timer: NodeJS.Timeout | undefined;
+    const asking = new AbortController();
     try {
       last = await Promise.race([
-        Promise.resolve().then(directions),
+        Promise.resolve().then(() => directions(asking.signal)),
         new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(new Error("no answer")), waitMs);
+          timer = setTimeout(() => {
+            reject(new Error("no answer"));
+            asking.abort();
+          }, waitMs);
         }),
       ]);
     } catch {

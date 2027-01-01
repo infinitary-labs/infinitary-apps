@@ -1,6 +1,6 @@
-import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, it } from "vitest";
 import {
+  type ClaudeHelperRulesHooks,
   claudeHelperRulesHooks,
   HELPER_DIRECTIONS_UNREAD,
   HELPER_PART_CHARACTERS,
@@ -23,7 +23,11 @@ const KEYS = ["instructions", "skippedText", "personalInstructions"] as const;
 const MARKS = { instructions: "PROJECT", skippedText: "SKIPPED", personalInstructions: "PERSONAL" };
 
 /** What one start of a helper is given: the client asks every hook of it at once. */
-async function given(hooks: readonly HookCallback[], agent = "a1", type = "general-purpose") {
+async function given(
+  { starts: hooks }: ClaudeHelperRulesHooks,
+  agent = "a1",
+  type = "general-purpose",
+) {
   const input = { hook_event_name: "SubagentStart", agent_id: agent, agent_type: type } as never;
   const signal = new AbortController().signal;
   const answers = await Promise.all(hooks.map((hook) => hook(input, undefined, { signal })));
@@ -34,8 +38,20 @@ async function given(hooks: readonly HookCallback[], agent = "a1", type = "gener
   });
 }
 
+/** The prompt a call of the Agent tool starts a helper of `type` with. */
+async function prompted({ calls }: ClaudeHelperRulesHooks, type?: string) {
+  const tool_input = { description: "Read", prompt: "PROMPT", subagent_type: type };
+  const input = { hook_event_name: "PreToolUse", tool_name: "Agent", tool_input } as never;
+  const answer = await calls[0]?.(input, undefined, { signal: new AbortController().signal });
+  const output = (answer as { hookSpecificOutput?: { updatedInput?: typeof tool_input } })
+    ?.hookSpecificOutput;
+  if (!output?.updatedInput) return "PROMPT";
+  expect(output.updatedInput).toMatchObject({ description: "Read", subagent_type: type });
+  return output.updatedInput.prompt;
+}
+
 const marksIn = (text: string) =>
-  text.match(/RULES|STANDING-\w+|PROJECT|SKIPPED|PERSONAL/g)?.join(" ") ?? "";
+  text.match(/PROMPT|RULES|STANDING-\w+|PROJECT|SKIPPED|PERSONAL/g)?.join(" ") ?? "";
 
 describe("what a helper is given", () => {
   it("is every text present, once, in order, and for a resumed helper only directions that changed", async () => {
@@ -58,6 +74,10 @@ describe("what a helper is given", () => {
           const whole = (now?: string) => ["RULES", ...(now ? [now] : []), ...files].join(" ");
           expect(await given(hooks, "f1", "fork"), name).toEqual([]);
           expect(marksIn((await given(hooks)).join()), name).toBe(whole(first));
+          for (const type of [undefined, "fork", "general-purpose"])
+            expect(await prompted(hooks, type), name).toBe("PROMPT");
+          for (const type of ["web-fetch", "Web Fetch", "web_fetch"])
+            expect(marksIn(await prompted(hooks, type)), name).toBe(`PROMPT ${whole(first)}`);
           standing = then;
           expect(marksIn((await given(hooks, "a2")).join()), name).toBe(whole(then));
           const resumed = await given(hooks);
@@ -69,13 +89,17 @@ describe("what a helper is given", () => {
   });
 
   it("says the directions are unread when their first read fails or hangs, and keeps the last read after one", async () => {
+    const unanswered: AbortSignal[] = [];
     for (const fail of [
       () => Promise.reject(new Error("away")),
-      () => new Promise<never>(() => {}),
+      (signal: AbortSignal) => {
+        unanswered.push(signal);
+        return new Promise<never>(() => {});
+      },
     ]) {
-      let read: () => string | Promise<string> = fail;
+      let read: (signal: AbortSignal) => string | Promise<string> = fail;
       const hooks = claudeHelperRulesHooks(
-        { rules: "RULES", directions: () => read() },
+        { rules: "RULES", directions: (signal) => read(signal) },
         undefined,
         1,
       );
@@ -85,6 +109,8 @@ describe("what a helper is given", () => {
       read = fail;
       expect(marksIn((await given(hooks, "a3")).join())).toBe("RULES STANDING-A");
     }
+    // A request no helper waits for any more is ended.
+    expect(unanswered.map((signal) => signal.aborted)).toEqual([true, true]);
   });
 });
 

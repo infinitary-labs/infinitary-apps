@@ -362,7 +362,9 @@ it("hands a Claude crewmate's helpers the consent rules as its own text words th
     );
   const claude = { backend: "claude", accountId: "acct_claude" } as const;
   const { helpers, instructions } = spec(claude);
-  expect(helpers?.directions?.()).toBe("The captain's standing directions");
+  expect(helpers?.directions?.(new AbortController().signal)).toBe(
+    "The captain's standing directions",
+  );
   for (const rule of [
     SENSITIVE_ASKS_FIRST,
     NAMED_SIGN_IN,

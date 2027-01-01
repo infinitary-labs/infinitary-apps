@@ -766,7 +766,7 @@ The client writes a helper's own system prompt and puts nothing of the crewmate'
 so the app gives each helper its rules itself,
 through the client's `SubagentStart` hook (`claudeHelperRules.ts`;
 outside request #4018).
-Every type of helper reads, ahead of the prompt its crewmate wrote and in this order:
+Every type of helper reads, beside the prompt its crewmate wrote and in this order:
 
 1. the app's consent rules, in the same protected sentences the crewmate's own instructions hold, and that only the crewmate speaks to the captain (`src/core/prompts/helperRules.ts`);
 2. the standing directions that reach its crewmate, read as the helper starts;
@@ -781,6 +781,10 @@ The client's project settings source stays off, so none of the project's hooks, 
   one answer each,
   and the client joins them in order.
   The number of parts is fixed as the client attaches, with room for 216,000 characters of directions; past that the first part says some did not fit.
+- **The `web-fetch` type.**
+  Where Anthropic has turned it on for an account, the client offers this type in place of its WebFetch tool, and starts it without asking `SubagentStart` (measured on 2.1.234 and 2.1.358).
+  The app puts the same text after the prompt of its Agent call instead, through `PreToolUse`;
+  one written to again keeps the directions it started with.
 - **The `fork` type.**
   It starts as a copy of its crewmate's conversation, which holds all of this, so it is given nothing.
 - **A helper the crewmate writes to again.**

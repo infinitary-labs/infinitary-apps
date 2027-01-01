@@ -370,11 +370,14 @@ export class SessionHostOpen {
           ? {
               helpers: {
                 rules: spec.helperRules,
-                directions: async () =>
+                directions: async (signal) =>
                   (
-                    await this.host.home.call(held, "inf:work:helper-directions", {
-                      callId: randomUUID(),
-                    })
+                    await this.host.home.call(
+                      held,
+                      "inf:work:helper-directions",
+                      { callId: randomUUID() },
+                      signal,
+                    )
                   ).directions ?? undefined,
               },
             }

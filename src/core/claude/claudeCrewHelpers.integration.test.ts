@@ -31,18 +31,22 @@ vi.setConfig({ testTimeout: 16_000 });
  * given to work by (outside request #4018), on the SDK's own client in the
  * e2e stub's box, or on the one `INFINITARY_CLAUDE_CLI` names: the client
  * writes a helper's prompt itself, so without the app's SubagentStart hook
- * none of the crewmate's rules reach it.
+ * none of the crewmate's rules reach it. The client starts a `web-fetch`
+ * helper without asking that hook, so its rules go with its prompt.
  */
 
-/** Every type a crewmate can name but `fork`, and none named. */
+/** The types the client offers a crewmate with everything turned on; it never lists `fork`. */
 const TYPES = [
-  undefined,
-  "general-purpose",
-  "Explore",
-  "Plan",
   "claude",
   "claude-code-guide",
-] as const;
+  "Explore",
+  "general-purpose",
+  "Plan",
+  "statusline-setup",
+  "web-fetch",
+];
+/** The client starts `web-fetch` by this name too. */
+const OTHER_SPELLING = "Web Fetch";
 const CONSENT = "You are a helper: a crewmate of Infinitary started you";
 const PROJECT = "PROJECT-RULE: run the tests with make check.";
 const PERSONAL = "PERSONAL-RULE: answer in short sentences.";
@@ -84,6 +88,13 @@ function skillsIn(text: string): string[] {
   return from < 0
     ? []
     : [...text.slice(from).matchAll(/^- ([\w:-]+):/gm)].map((match) => String(match[1]));
+}
+
+/** The helper types the client offers in a crewmate's request, in order. */
+function typesIn(raw: string): string[] {
+  const list = raw.split("Available agent types for the Agent tool:")[1] ?? "";
+  const end = list.indexOf("When you launch multiple agents");
+  return [...list.slice(0, end).matchAll(/\\n- ([\w-]+): /g)].map((match) => String(match[1]));
 }
 
 /** Whether a request is a helper's own: its conversation opens with the prompt its crewmate wrote. */
@@ -142,7 +153,13 @@ async function crewmate(
       ...(client ? { client } : {}),
     },
   });
-  const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: cli };
+  const env = {
+    PATH: process.env.PATH ?? "",
+    HOME: home,
+    INFINITARY_CLAUDE_CLI: cli,
+    // Offers the `web-fetch` type, which Anthropic turns on per account and the box cannot ask about.
+    CLAUDE_CODE_WEB_FETCH_AGENT: "1",
+  };
   const stores: SessionRecordStore[] = [];
   const factory = createClaudeSessionFactory({
     configDir: join(home, ".claude"),
@@ -209,10 +226,15 @@ async function crewmate(
 
 describe("the rules a Claude crewmate's helper is given", () => {
   it("gives every type of helper each text once, in order, and runs none of the project's hooks", async () => {
+    let types: string[] = [];
     const { helpers, own, projectHookRan } = await crewmate([
-      () => TYPES.map((type) => helper(type, `as-${type}.`)),
+      (seen) => {
+        types = typesIn(seen);
+        return [undefined, ...types, OTHER_SPELLING].map((type) => helper(type, `as-${type}.`));
+      },
     ]);
-    for (const type of TYPES) {
+    expect(types).toEqual(expect.arrayContaining(TYPES));
+    for (const type of [undefined, ...types, OTHER_SPELLING]) {
       const request = helpers.find((sent) => read(sent).includes(`HELPER-PROMPT as-${type}.`));
       expect(request, `${type} started`).toBeDefined();
       const text = read(request as StubRequest);

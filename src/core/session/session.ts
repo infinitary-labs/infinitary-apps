@@ -320,11 +320,12 @@ export type SessionSpec = {
    * What each helper a Claude crewmate starts is given beside the working
    * copy's and the person's own instructions (`claudeHelperRules.ts`): the
    * app's consent rules, and a reader of the standing directions that reach
-   * the crewmate, asked at each helper's start and undefined when none do.
+   * the crewmate, asked at each helper's start and undefined when none do;
+   * `signal` ends the request once the helper no longer waits for it.
    */
   helpers?: {
     rules: string;
-    directions?: () => string | undefined | Promise<string | undefined>;
+    directions?: (signal: AbortSignal) => string | undefined | Promise<string | undefined>;
   };
   /** Beyond the app's tools: nothing, or the backend's own coding set. */
   builtins: "none" | "coding";

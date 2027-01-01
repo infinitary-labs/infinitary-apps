@@ -862,6 +862,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "failed-checks.yml:note",
     // It decides when a stranger's code runs, and its token may start runs (docs/public-ci.md, "Outside contributors").
     "outside-start.yml:start",
+    // It names a version to an automation, which trusts its success (docs/outside-intake.md, "Check starts").
+    "outside-conflict.yml:hand-over",
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",

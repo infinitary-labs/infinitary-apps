@@ -107,7 +107,7 @@ export class PageEvents {
         // A sign-in page the captain passes through in the kept profile is the task's to open too.
         if (browser.kept && browser.control === "captain") {
           this.core.grants.passedThrough(browser, url);
-          void this.core.grants.readKeepAs(taskId, browser);
+          void this.core.grants.readSignIns(taskId, browser);
         }
         if (live()) this.core.options.onChange?.(taskId);
       },

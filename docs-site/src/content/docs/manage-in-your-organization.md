@@ -19,11 +19,13 @@ Each setting is a switch: `true` turns its part off, and `false`, or leaving it 
 | `disableCardSharing` | Sharing cards as links. No card offers **Share**, and open links stay listed in Settings to copy or end. |
 | `disableUsageConnection` | The person's own usage reporting. No reporting connection can be added or edited in Settings, and one already saved sends nothing, while **Remove** is still offered. A company reporting setup in Claude Code's managed settings is not this connection and keeps reporting. |
 | `disableSecretsWithoutAsking` | **Always allowed** and **Allow for this project** for kept secrets. Settings → **Secrets** shows the choice off, a secret's card offers neither, and every secret set to Always allowed or allowed in a project asks before each use again. Both stay saved, and apply again when the policy is lifted. |
+| `disableTerminal` | The person's own terminals. None opens on that computer, and the open ones end. |
 
 Each computer reads its own policy.
 When a task runs on another of the person's computers, it follows the strictest of the two computers' policies, so a policy on the computer where the first mate lives also holds for work it sends elsewhere.
 Diagnostics, the usage reporting connection and shared cards send only from the computer where the first mate lives, so `disableDiagnostics`, `disableUsageConnection` and `disableCardSharing` apply there.
 Secrets decides every use on that computer too, so `disableSecretsWithoutAsking` applies there.
+On the computer where the first mate lives, `disableTerminal` covers every computer reached through it; on any other, only that computer.
 
 A version of Infinitary that does not know a key lists it in Settings and turns nothing off for it.
 

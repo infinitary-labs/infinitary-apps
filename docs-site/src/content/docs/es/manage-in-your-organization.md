@@ -19,11 +19,13 @@ Cada ajuste es un interruptor: `true` desactiva su parte, y `false`, o dejarlo f
 | `disableCardSharing` | Compartir tarjetas como enlaces. Ninguna tarjeta ofrece **Compartir**, y los enlaces abiertos siguen listados en Configuración para copiarlos o terminarlos. |
 | `disableUsageConnection` | Los informes de uso propios de la persona. No se puede agregar ni editar ninguna conexión de informes en Configuración, y una ya guardada no envía nada, mientras **Quitar** se sigue ofreciendo. Una configuración de informes de la empresa en los ajustes administrados de Claude Code no es esta conexión y sigue informando. |
 | `disableSecretsWithoutAsking` | **Siempre permitida** y **Permitir para este proyecto** para los secretos guardados. Configuración → **Secretos** muestra la opción desactivada, la tarjeta de un secreto no ofrece ninguna de las dos, y cada secreto en Siempre permitida o permitido en un proyecto vuelve a preguntar antes de cada uso. Ambas siguen guardadas y vuelven a aplicarse cuando se levanta la política. |
+| `disableTerminal` | Los terminales de la propia persona. No se abre ninguno en esa computadora, y los abiertos terminan. |
 
 Cada computadora lee su propia directiva.
 Cuando una tarea se ejecuta en otra de las computadoras de la persona, sigue la más estricta de las directivas de las dos computadoras, así que una directiva en la computadora donde vive el primer oficial también rige el trabajo que envía a otro lugar.
 Los Diagnósticos, la conexión de informes de uso y las tarjetas compartidas solo envían desde la computadora donde vive el primer oficial, así que `disableDiagnostics`, `disableUsageConnection` y `disableCardSharing` se aplican ahí.
 Secretos también decide cada uso en esa computadora, así que `disableSecretsWithoutAsking` se aplica ahí.
+En la computadora donde vive el primer oficial, `disableTerminal` abarca todas las computadoras a las que se llega a través de ella; en cualquier otra, solo esa computadora.
 
 Una versión de Infinitary que no conoce una clave la muestra en Configuración y no desactiva nada por ella.
 

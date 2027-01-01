@@ -19,11 +19,13 @@ Cada ajuste é um interruptor: `true` desativa a parte dele, e `false`, ou deix�
 | `disableCardSharing` | O compartilhamento de cartões como links. Nenhum cartão oferece **Compartilhar**, e os links abertos continuam listados nos Ajustes para copiar ou encerrar. |
 | `disableUsageConnection` | Os relatórios de uso próprios da pessoa. Nenhuma conexão de relatórios pode ser adicionada ou editada nos Ajustes, e uma já salva não envia nada, enquanto **Remover** continua disponível. Uma configuração de relatórios da empresa nos ajustes gerenciados do Claude Code não é essa conexão e continua enviando relatórios. |
 | `disableSecretsWithoutAsking` | **Sempre permitida** e **Permitir neste projeto** para segredos guardados. Ajustes → **Segredos** mostra a opção desativada, o cartão de um segredo não oferece nenhuma das duas, e cada segredo em Sempre permitida ou permitido em um projeto volta a perguntar antes de cada uso. As duas continuam salvas e voltam a valer quando a política é retirada. |
+| `disableTerminal` | Os terminais da própria pessoa. Nenhum abre nesse computador, e os abertos são encerrados. |
 
 Cada computador lê a própria política.
 Quando uma tarefa roda em outro dos computadores da pessoa, ela segue a mais rígida das políticas dos dois computadores, então uma política no computador onde o imediato mora também vale para o trabalho que ele manda para outro lugar.
 O Diagnóstico, a conexão de relatórios de uso e os cartões compartilhados enviam só do computador onde o imediato mora, então `disableDiagnostics`, `disableUsageConnection` e `disableCardSharing` valem lá.
 Segredos também decide cada uso nesse computador, então `disableSecretsWithoutAsking` vale lá.
+No computador onde o imediato mora, `disableTerminal` vale para todos os computadores acessados por ele; em qualquer outro, só para aquele computador.
 
 Uma versão do Infinitary que não conhece uma chave a lista nos Ajustes e não desativa nada por ela.
 

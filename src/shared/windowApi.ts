@@ -142,6 +142,13 @@ import type {
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { PersonalStoreRequest } from "./personal/storeRequest";
+import type {
+  PersonTerminal,
+  PersonTerminalEnded,
+  PersonTerminalStart,
+  PersonTerminalStarted,
+  TerminalPlace,
+} from "./personTerminals";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { ReadGrant } from "./plugins/frameReads";
@@ -723,6 +730,8 @@ export type FirstmateApi = SignInsApi & {
       on: boolean,
       startWaiting?: boolean,
     ) => Promise<SchedulerAnswer>;
+    /** A computer's Terminal from your other devices; null is the first mate's own computer. */
+    setTerminal: (computerId: string | null, on: boolean) => Promise<{ ok: boolean }>;
     /** A computer's work hours, or `"this"` for the first mate's own; null is any time. */
     setHours: (target: string, hours: WorkHours | null) => Promise<{ ok: true }>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
@@ -1112,6 +1121,14 @@ export type FirstmateApi = SignInsApi & {
     read: (ask: TerminalRead) => Promise<TerminalChunk>;
     type: (typed: TerminalTyped) => Promise<{ ok: boolean }>;
     resize: (size: TerminalResize) => Promise<{ ok: boolean }>;
+    /** Where a terminal of the person's can open, this window's computer first. */
+    places: () => Promise<{ places: TerminalPlace[] }>;
+    /** The person's open terminals, on every computer. */
+    list: () => Promise<{ terminals: PersonTerminal[] }>;
+    open: (start: PersonTerminalStart) => Promise<PersonTerminalStarted>;
+    end: (ask: { run: string; sure: boolean }) => Promise<PersonTerminalEnded>;
+    /** The list or the places changed. */
+    onChange: (listener: () => void) => () => void;
   };
   /**
    * A task's own browser, as the captain watches it (docs/task-browser.md,

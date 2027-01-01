@@ -1,0 +1,343 @@
+import { formatNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
+import { type PersonTerminal, TERMINAL_OWN_ID, type TerminalPlace } from "@shared/personTerminals";
+import { redactObserveText } from "@shared/redact";
+import { TERMINAL_SIZE } from "@shared/terminals";
+import { create } from "zustand";
+import { mainMessageRefusal } from "../app/composer";
+import { shownEntry, TERMINALS_ENTRY_ID } from "../app/stack";
+import { useShellStore } from "../app/store";
+import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+
+/**
+ * The person's own terminals in this window (docs/terminals.md, "Your own
+ * terminals"): which computers hold which, as the first mate's computer
+ * lists them, and which one the terminals view shows here.
+ */
+export type PersonTerminalsState = {
+  /** Every open terminal, oldest first; null until the first answer. */
+  terminals: PersonTerminal[] | null;
+  places: TerminalPlace[] | null;
+  /** The terminal the view shows, and the one a later press brings back. */
+  chosen: string | null;
+  /** The list of places is up in the terminal's stead. */
+  picking: boolean;
+  /** The computer the list of places lights first. */
+  lit: string | null;
+  starting: boolean;
+  refusal: string | null;
+  /** End was pressed on a terminal whose command may still run: null where nothing can say which. */
+  ending: { run: string; running: string | null } | null;
+  /** Terminals the person opened or uncovered in this window while personal details are hidden. */
+  uncovered: readonly string[];
+  /** The person's press asks for the keyboard, once what the view shows is drawn. */
+  focus: boolean;
+  /** Runs whose service went away while this window showed them: their last lines stay until ended here. */
+  gone: readonly PersonTerminal[];
+  /** Something is selected in the terminal shown. */
+  selected: boolean;
+};
+
+export const usePersonTerminals = create<PersonTerminalsState>(() => ({
+  terminals: null,
+  places: null,
+  chosen: null,
+  picking: false,
+  lit: null,
+  starting: false,
+  refusal: null,
+  ending: null,
+  uncovered: [],
+  focus: false,
+  gone: [],
+  selected: false,
+}));
+
+const set = usePersonTerminals.setState;
+const get = usePersonTerminals.getState;
+
+/** What the drawn terminal lends the window's commands. */
+export type DrawnTerminal = {
+  selection: () => string;
+  clearSelection: () => void;
+};
+let drawn: DrawnTerminal | null = null;
+export function lendDrawnTerminal(terminal: DrawnTerminal): () => void {
+  drawn = terminal;
+  return () => {
+    if (drawn !== terminal) return;
+    drawn = null;
+    set({ selected: false });
+  };
+}
+
+/** Every terminal a tab stands for. */
+export function tabbedTerminals(
+  s: Pick<PersonTerminalsState, "terminals" | "gone">,
+): readonly PersonTerminal[] {
+  const open = s.terminals ?? [];
+  const gone = s.gone.filter(({ run }) => !open.some((each) => each.run === run));
+  return [...open, ...gone].sort((a, b) => a.startedAt - b.startedAt);
+}
+
+export function shownTerminal(s: PersonTerminalsState): PersonTerminal | undefined {
+  return tabbedTerminals(s).find(({ run }) => run === s.chosen);
+}
+
+/** A tab's words: the project it started in, or else its computer, numbered where two would read the same. */
+export function terminalTabs(
+  terminals: readonly PersonTerminal[],
+): { run: string; label: string }[] {
+  const said = new Map<string, number>();
+  return terminals.map(({ run, project, name }) => {
+    const words = project ?? name;
+    const count = (said.get(words) ?? 0) + 1;
+    said.set(words, count);
+    return {
+      run,
+      label: count === 1 ? words : m.terminalTabAgain({ name: words, count: formatNumber(count) }),
+    };
+  });
+}
+
+let reads = 0;
+/** Reads what is open anywhere again; a failed read leaves the tabs as they were. */
+export async function readTerminals(): Promise<void> {
+  const read = ++reads;
+  const answer = await window.infinitary.terminal.list().catch(() => undefined);
+  if (!answer || read !== reads) return;
+  settle(answer.terminals);
+}
+
+/** Takes a newer list; a terminal shown here that ended gives way to the one before it. */
+function settle(terminals: PersonTerminal[]): void {
+  const s = get();
+  const before = tabbedTerminals(s);
+  const after = { ...s, terminals };
+  const left = tabbedTerminals(after);
+  const at = before.findIndex(({ run }) => run === s.chosen);
+  const stays = left.some(({ run }) => run === s.chosen);
+  const next =
+    stays || at < 0
+      ? s.chosen
+      : ((
+          before.slice(0, at).findLast(({ run }) => left.some((each) => each.run === run)) ??
+          left[0]
+        )?.run ?? null);
+  set({
+    terminals,
+    ...(next === s.chosen ? {} : { chosen: next, focus: true }),
+    ...(s.ending && !left.some(({ run }) => run === s.ending?.run) ? { ending: null } : {}),
+  });
+}
+
+let placeReads = 0;
+export async function readPlaces(): Promise<void> {
+  const read = ++placeReads;
+  try {
+    const { places } = await window.infinitary.terminal.places();
+    if (read === placeReads) set({ places });
+  } catch (error) {
+    // A first mate's computer from before this, or out of reach, says why itself.
+    if (read === placeReads) set({ places: get().places ?? [], refusal: (error as Error).message });
+  }
+}
+
+/** Follows the terminals while a window shows them. */
+export function followTerminals(): () => void {
+  void readTerminals();
+  return window.infinitary.terminal.onChange(() => {
+    void readTerminals();
+    if (get().picking) void readPlaces();
+  });
+}
+
+export function terminalsShown(): boolean {
+  const shell = useShellStore.getState();
+  return shell.view === "home" && shownEntry(shell)?.id === TERMINALS_ENTRY_ID;
+}
+
+/** Whether a terminal is what the stage shows, not the places one can open on. */
+export function terminalShown(): boolean {
+  const s = get();
+  return terminalsShown() && !s.picking && shownTerminal(s) !== undefined;
+}
+
+/** Brings the view to the stage: the last terminal, or the places one can open on. */
+async function bring(): Promise<void> {
+  const shell = useShellStore.getState();
+  if (shell.view !== "home") shell.setView("home");
+  useShellStore.getState().showTerminals();
+  if (!get().terminals) await readTerminals();
+}
+
+/** Open terminal: the last one comes back; with none, the places. */
+export async function openTerminals(): Promise<void> {
+  set({ picking: false, refusal: null, focus: true });
+  await bring();
+  const s = get();
+  const open = tabbedTerminals(s);
+  if (!open.some(({ run }) => run === s.chosen)) set({ chosen: open.at(-1)?.run ?? null });
+  if (open.length === 0) await pickPlace();
+}
+
+/** New terminal: the places it can open on, `lit` first. */
+export async function pickPlace(lit: string | null = null): Promise<void> {
+  set({ picking: true, lit, refusal: null, focus: true });
+  void readPlaces();
+  await bring();
+}
+
+/** Back from the places to the terminal behind them. */
+export function leavePlaces(): void {
+  set({ picking: false, refusal: null, focus: true });
+}
+
+export function chooseTerminal(run: string): void {
+  set({ chosen: run, picking: false, refusal: null, ending: null });
+}
+
+/** Where a computer's terminal goes: the one last opened there, or its home folder. */
+export async function openTerminalOn(computer: string): Promise<void> {
+  set({ picking: false, refusal: null, focus: true });
+  await bring();
+  const there = tabbedTerminals(get()).filter((each) => each.computer === computer);
+  const last = there.find(({ run }) => run === get().chosen) ?? there.at(-1);
+  if (last) set({ chosen: last.run });
+  else await startTerminal(computer);
+}
+
+/** The first mate points at a computer: its terminal if one is open, or its place, and starts nothing. */
+export async function showTerminal(computer: string | undefined): Promise<void> {
+  if (!computer) return openTerminals();
+  await readPlaces();
+  const place = get().places?.find((each) =>
+    computer === "this" ? each.here : each.computer === computer,
+  );
+  const id = place?.computer ?? computer;
+  await bring();
+  const last = tabbedTerminals(get()).findLast((each) => each.computer === id);
+  if (last) set({ chosen: last.run, picking: false, refusal: null, focus: true });
+  else await pickPlace(id);
+}
+
+/** Opens a shell, once per press: an ask the link dropped is asked again under the same name. */
+export async function startTerminal(computer: string, folder?: string): Promise<void> {
+  if (get().starting) return;
+  const { thisMac } = useShellStore.getState();
+  if (computer !== TERMINAL_OWN_ID && isView(thisMac) && changesOff(thisMac)) {
+    set({ picking: true, refusal: changesOffWords(thisMac) });
+    return;
+  }
+  set({ starting: true, refusal: null });
+  const ask = {
+    run: crypto.randomUUID(),
+    computer,
+    ...(folder === undefined ? {} : { folder }),
+    ...TERMINAL_SIZE,
+  };
+  try {
+    const answer = await window.infinitary.terminal
+      .open(ask)
+      .catch(() => window.infinitary.terminal.open(ask));
+    if (!answer.opened) {
+      set({ picking: true, refusal: answer.words });
+      return;
+    }
+    const { terminal } = answer;
+    const others = (get().terminals ?? []).filter(({ run }) => run !== terminal.run);
+    set({
+      terminals: [...others, terminal],
+      chosen: terminal.run,
+      picking: false,
+      focus: true,
+      uncovered: [...get().uncovered, terminal.run],
+    });
+    void readTerminals();
+  } catch (error) {
+    set({ picking: true, refusal: (error as Error).message });
+  } finally {
+    set({ starting: false });
+  }
+}
+
+/** End this terminal: at its prompt it ends, and a command that may still run is named first. */
+export async function endTerminal(sure = false): Promise<void> {
+  const terminal = shownTerminal(get());
+  if (!terminal) return;
+  const { run } = terminal;
+  if (get().gone.some((each) => each.run === run)) return dropGone(run);
+  try {
+    const answer = await window.infinitary.terminal.end({ run, sure });
+    if (!answer.ended) {
+      if (get().chosen === run) set({ ending: { run, running: answer.running } });
+      return;
+    }
+    set({ ending: null });
+    settle((get().terminals ?? []).filter((each) => each.run !== run));
+    await readTerminals();
+    if (tabbedTerminals(get()).length === 0) await pickPlace();
+  } catch (error) {
+    set({ ending: null, refusal: (error as Error).message });
+  }
+}
+
+export function keepTerminal(): void {
+  set({ ending: null, focus: true });
+}
+
+function dropGone(run: string): void {
+  const gone = get().gone.filter((each) => each.run !== run);
+  const before = get().terminals ?? [];
+  set({ gone });
+  settle(before.filter((each) => each.run !== run));
+  if (tabbedTerminals(get()).length === 0) void pickPlace();
+}
+
+/** The shell ended on its own: its tab goes, and with the last one the places come back. */
+export async function terminalEnded(run: string): Promise<void> {
+  settle((get().terminals ?? []).filter((each) => each.run !== run));
+  await readTerminals();
+  if (tabbedTerminals(get()).length === 0) await pickPlace();
+}
+
+/** Its service went away: what it last showed stays until the person ends its tab. */
+export function terminalGone(run: string): void {
+  const terminal = get().terminals?.find((each) => each.run === run);
+  if (terminal && !get().gone.some((each) => each.run === run))
+    set({ gone: [...get().gone, terminal] });
+}
+
+export function uncoverTerminal(run: string): void {
+  set({ uncovered: [...get().uncovered, run], focus: true });
+}
+
+export function terminalFocused(): void {
+  if (get().focus) set({ focus: false });
+}
+
+/** Why nothing can be sent from the terminal shown, or null. */
+export function selectionRefusal(): string | null {
+  if (!terminalShown() || !drawn) return m.refuseNoTerminalIsShown();
+  if (!drawn.selection().trim()) return m.refuseNothingIsSelectedInTheTerminal();
+  return mainMessageRefusal(useShellStore.getState());
+}
+
+/** Attaches the selected lines to the person's message, with what reads as a secret left out. */
+export function sendSelection(): void {
+  const terminal = shownTerminal(get());
+  if (selectionRefusal() !== null || !drawn || !terminal) return;
+  const shell = useShellStore.getState();
+  shell.attachPastedText(
+    redactObserveText(drawn.selection()),
+    m.terminalSelectionName({ name: terminal.name }),
+  );
+  drawn.clearSelection();
+  shell.focusMainMessage();
+}
+
+/** Open terminal's key again, in the terminal: it puts the view away. */
+export function toggleTerminals(typingThere: boolean): void {
+  if (terminalsShown() && typingThere) useShellStore.getState().closeTerminals();
+  else void openTerminals();
+}

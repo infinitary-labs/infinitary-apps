@@ -14,6 +14,14 @@ export type SessionScreen = {
   write: (data: string) => Promise<void>;
 };
 
+/** What else a window says of a terminal while it follows it. */
+export type SessionFacts = {
+  /** The command in front of the shell, empty at its prompt; absent where its computer cannot tell. */
+  running?: string | undefined;
+  /** How long the last key took to reach the shell. */
+  delayMs?: number | undefined;
+};
+
 /** How much longer than a read waits its answer may take before the link counts as lost. */
 const ANSWER_LATE_MS = 5000;
 /** How soon a lost link is asked again. */
@@ -42,6 +50,7 @@ export class TerminalSession {
     private readonly screen: SessionScreen,
     private size: TerminalSize,
     private readonly changed: (state: SessionState) => void,
+    private readonly tell: (facts: SessionFacts) => void = () => {},
   ) {
     this.reader = new TerminalReader(size);
     void this.follow();
@@ -72,8 +81,10 @@ export class TerminalSession {
     while (this.typed) {
       const piece = firstPiece(this.typed);
       this.typed = this.typed.slice(piece.length);
+      const sent = performance.now();
       try {
         await this.door.type({ run: this.run, data: piece });
+        if (!this.stopped) this.tell({ delayMs: performance.now() - sent });
       } catch {
         this.lost();
       }
@@ -105,7 +116,9 @@ export class TerminalSession {
         continue;
       }
       if (answer.state === "gone") return this.become({ kind: "gone" });
+      const before = this.reader.running;
       const next = this.reader.take(answer);
+      if (this.reader.running !== before) this.tell({ running: this.reader.running });
       if (next) {
         this.size = { cols: next.cols, rows: next.rows };
         this.screen.size(this.size);

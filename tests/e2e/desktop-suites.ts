@@ -252,6 +252,7 @@ export const DESKTOP_SUITES = [
   "now-row-start.spec.ts",
   "now-start-scroll.spec.ts",
   "one-computer-one-row.spec.ts",
+  "open-terminal.spec.ts",
   "opencode-go-credits.spec.ts",
   "opencode-go.spec.ts",
   "openrouter-crew.spec.ts",

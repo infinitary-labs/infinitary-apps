@@ -606,7 +606,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFacts.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWork.swift",
   ] },
-  { parts: ["call"], files: ["ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift"] },
+  { parts: ["call", "cards-form", "cards-carried"], files: ["ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift"] },
 ];
 export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries(
   ALL.map((part) => [part, GROUPS.filter((group) => group.parts.includes(part)).flatMap((group) => group.files)]),

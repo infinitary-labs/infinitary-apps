@@ -21,6 +21,7 @@ import {
   STEPS_PLAN,
 } from "./scenarios/planCardRow";
 import { shownCard, shownCardFrame, shownEntry } from "./stack";
+import { pressKey } from "./windowKeys";
 
 /**
  * The buttons of a plan card (docs/delivery-rigor.md, "A plan card's
@@ -172,8 +173,7 @@ test("a plan of the person's own steps alone shows the same four, its settings a
   await atRest(label);
   if (SHOTS) await regionShot(shownEntry(page), `${SHOTS}/plan-row-steps.png`);
   await arrow.click({ force: true });
-  await arrow.focus();
-  await page.keyboard.press("ArrowDown");
+  await pressKey(arrow, "ArrowDown");
   await expect(page.getByRole("menu")).toHaveCount(0);
 
   // The button itself still presses.

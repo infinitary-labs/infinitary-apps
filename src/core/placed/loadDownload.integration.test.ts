@@ -32,6 +32,8 @@ const reading: ResourceObservation = {
     fileBackedBytes: 6_852_624 * 1024,
   },
 };
+// The one reading stays fresh however slowly the real processes start.
+const stillClock = () => 0;
 const LAUNCHER = join(AXI_BIN, "infinitary-load-axi");
 const TASK = "INF-24998";
 let entry: string;
@@ -63,6 +65,8 @@ async function setup(relay: "works" | "missing" | "broken", settings?: object) {
   chmodSync(program, 0o755);
   const line = new LoadLine({
     stateFile: join(dir, "load.json"),
+    now: stillClock,
+    wallClock: stillClock,
     downloads: { relay: () => (relay === "missing" ? null : program), away: () => true },
   });
   stops.push(() => line.dispose());
@@ -115,7 +119,7 @@ describe("a download that gives way", () => {
       "--processors",
       "10",
       "--memory-mib",
-      "24000",
+      "20000",
       "--",
       "/bin/sh",
       "-c",

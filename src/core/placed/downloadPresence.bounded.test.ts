@@ -74,6 +74,7 @@ it("keeps saying while a relay asks, follows a change, takes a running download 
   const folder = join(scratchDir("download-presence-"), "downloads");
   let now = 1_800_000_000_000;
   let away = false;
+  const opened: DownloadPresence[] = [];
   const open = () => {
     const presence = new DownloadPresence({
       folder,
@@ -82,6 +83,7 @@ it("keeps saying while a relay asks, follows a change, takes a running download 
       now: () => now,
     });
     stops.push(() => presence.dispose());
+    opened.push(presence);
     return presence;
   };
   const said = () => readFileSync(join(folder, "presence"), "utf8");
@@ -90,7 +92,8 @@ it("keeps saying while a relay asks, follows a change, takes a running download 
       now += 2_000;
       if (asks) utimesSync(join(folder, "asking"), now / 1_000, now / 1_000);
       vi.advanceTimersByTime(2_000);
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      // The pass the timer began, its file writes included.
+      for (const presence of opened) await presence["saying"];
     }
   };
   const first = open();

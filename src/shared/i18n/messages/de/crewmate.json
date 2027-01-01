@@ -169,6 +169,7 @@
   "crewmateMoveRefusedSpace": "Der Computer, auf den sie umzieht, hat {free} frei, wo die Arbeitskopie der Aufgabe hinkommt, und die Arbeit der Aufgabe braucht etwa {need}. Die Aufgabe zieht dorthin um, sobald so viel frei ist.",
   "crewmateMoveRefusedUnreachable": "Der Computer, auf den sie umzieht, konnte das Projekt dort, wo es liegt, nicht erreichen und deshalb die Arbeitskopie der Aufgabe nicht anlegen. Die Aufgabe zieht dorthin um, sobald dieser Computer das Projekt abrufen kann, etwa sobald er dort angemeldet ist, wo das Projekt liegt.",
   "crewmateMoveReviewAsksFirstmate": "dein erster Offizier auf ihr unabhängiges Review antwortet",
+  "crewmateMoveReviewCannotFollow": "Ihr unabhängiges Review zieht mit und kann dort nicht laufen: {reason}",
   "crewmateMoveReviewFinishes": "ihr unabhängiges Review abgeschlossen ist",
   "crewmateMoveReviewReadsValidation": "ihr unabhängiges Review die Live-Prüfung gelesen hat",
   "crewmateMoveSandboxCancelled": "Ihr Umzug auf {to} wurde abgebrochen; sie bleibt in ihrer Cloud-Sandbox",

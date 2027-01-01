@@ -175,6 +175,7 @@
   "crewmateMoveRefusedSpace": "Na počítači, na který se úkol přesouvá, je tam, kam má jít pracovní kopie úkolu, volných {free}, ale práce úkolu potřebuje asi {need}. Úkol se tam přesune, jakmile se tolik místa uvolní.",
   "crewmateMoveRefusedUnreachable": "Počítač, na který se úkol přesouvá, se nemohl spojit s hostitelem projektu, takže nemohl vytvořit pracovní kopii úkolu. Úkol se tam přesune, jakmile si ten počítač bude moct projekt stáhnout, například až bude přihlášený u hostitele projektu.",
   "crewmateMoveReviewAsksFirstmate": "váš první důstojník odpoví na jeho nezávislé posouzení",
+  "crewmateMoveReviewCannotFollow": "Jeho nezávislé posouzení jde s ním a nemůže tam běžet: {reason}",
   "crewmateMoveReviewFinishes": "skončí jeho nezávislé posouzení",
   "crewmateMoveReviewReadsValidation": "jeho nezávislé posouzení přečte jeho ověření naživo",
   "crewmateMoveSandboxCancelled": "Jeho přesun na {to} byl zrušen; zůstává ve svém cloudovém sandboxu",

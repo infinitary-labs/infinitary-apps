@@ -425,11 +425,23 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     await h.supervisor.disposeAll();
   });
 
-  it("names a passed review's live validation read as what the move waits for, and goes once the first mate closes its clean copy", async () => {
-    // #1112: the code pass keeps the reviewer for the proof read, and its copy
-    // starts on the builder's commit, which is the builder's work, not its own.
+  /**
+   * A builder with a review that passed the code and now waits, idle, for the
+   * builder's live validation (#1112), and a move to the Mac mini asked while
+   * the review read; the builder's turn after the pass has ended.
+   */
+  async function passedReviewWaiting(refuseReview = false) {
     const reviewer = fakeCrewmate();
     const h = await startedHere({ crewmates: [reviewer] });
+    const review: { id?: string } = {};
+    if (refuseReview) {
+      // The Mac mini serves the builder's model, and no account there binds the review's.
+      const served = h.machines.served;
+      h.machines.served = (async (id: string, fresh?: boolean, taskId?: string) => ({
+        ...(await served(id, fresh)),
+        modelAccounts: { has: () => taskId !== review.id },
+      })) as unknown as typeof served;
+    }
     const endTurn = async (crewmate: FakeCrewmate, taskId: string) => {
       crewmate.emit({ type: "turn_end", taskId });
       crewmate.finishPrompt();
@@ -446,8 +458,9 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       intent: intentOf("Fix the meter's unit."),
       shape: { review_of: h.taskId },
     });
+    review.id = reviewId;
     await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
-    expect((await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain")).ok).toBe(true);
+    const asked = await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain");
     await h.specs[1]?.onReport?.("The code is clean.", undefined, {
       validation: typedReview(h.tasks, reviewId, {
         code: "clear",
@@ -460,9 +473,55 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     await endTurn(reviewer, reviewId);
     // The pass hands the builder its live validation to run.
     await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+    return { h, reviewer, reviewId, asked, endTurn };
+  }
+
+  it("takes a passed review that waits for the live validation along: the builder moves at once, and the review follows there with its conversation and takes no turn", async () => {
+    // INF-17750, the captain: "Carry the review across: keeps its conversation".
+    // docs/helper.md, "A review that goes along".
+    const { h, reviewer, reviewId, asked } = await passedReviewWaiting();
+    expect(asked.ok, asked.text).toBe(true);
+    // The builder's turn ends and it moves at once, going on there in a turn of its own.
+    h.crewmate.emit({ type: "turn_end", taskId: h.taskId });
+    h.crewmate.finishPrompt();
+    expect(h.tasks.get(reviewId)?.delivery?.passedHead).toBe(
+      h.tasks.get(reviewId)?.delivery?.headSha,
+    );
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(reviewId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
+      expect(h.tasks.get(reviewId)?.shape?.computer_move).toBeUndefined();
+    }, REAL_GIT_WAIT);
+    expect(h.tasks.get(reviewId)?.status).toBe("active");
+    // Both conversations opened there, the review's told it moved.
+    expect(h.opened.map((spec) => spec.machine)).toEqual([MINI, MINI]);
+    const events = h.tasks.timeline(reviewId).map((event) => event.text);
+    expect(events).toContain(
+      `Moved from ${HERE.this} to Kun's Mac mini with the task it reviews, keeping its conversation, working copy and files.`,
+    );
+    // The review takes no turn of its own there: its builder's next report reaches it.
+    expect(reviewer.promptCalls).toHaveLength(1);
+    const there = h.boots[h.opened.findIndex((spec) => spec.owner === reviewId)] as FakeCrewmate;
+    expect(there.promptCalls).toHaveLength(0);
+    expect(await h.supervisor.steer.steerCrewmate(reviewId, "Read the proof run.")).toBe(
+      "mid-turn",
+    );
+    await vi.waitFor(() => expect(there.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    expect(there.promptCalls[0]).toContain("your task moved to Kun's Mac mini");
+    expect(there.promptCalls[0]).toContain("Read the proof run.");
+    await h.supervisor.disposeAll();
+  });
+
+  it("waits for a passed review that cannot run where the move goes, says why, and goes once the review closes", async () => {
+    // docs/helper.md, "A review that goes along": a review that cannot run there keeps the move waiting, as before.
+    const { h, reviewId, asked, endTurn } = await passedReviewWaiting(true);
+    expect(asked.ok, asked.text).toBe(true);
+    expect(asked.text).toContain("Its independent review goes with it and cannot run there");
+    expect(h.tasks.get(h.taskId)?.shape?.computer_move?.reviewStays).toBe(true);
     await endTurn(h.crewmate, h.taskId);
     await h.supervisor.watch.sweepGates(Date.now());
-    expect(h.tasks.get(reviewId)?.status).toBe("active");
     expect(h.supervisor.moves.computerMoveFacts(h.tasks.get(h.taskId) as TaskRecord)).toEqual({
       computerMove: {
         from: HERE.this,
@@ -473,7 +532,12 @@ describe("a started task moves to another computer (INF-1713, real git)", {
         messages: "reach",
       },
     });
-
+    // Asked again, the first mate hears what the move waits for.
+    const again = await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "firstmate");
+    expect(again.ok).toBe(false);
+    expect(again.text).toContain(
+      "is already moving to Kun's Mac mini. It moves once its independent review reads its live validation.",
+    );
     const closed = await h.supervisor.settling.done.close(reviewId, {
       why: "finished",
       evidence: "The review passed at the builder's head.",

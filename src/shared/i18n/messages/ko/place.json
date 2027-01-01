@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: 업데이트 중",
   "placeReasonWorkDisabled": "{computer}: 작업을 받지 않아요",
   "placeReasonWorkDisabledHere": "이 컴퓨터: 작업을 받지 않아요",
+  "placeReviewFollowed": "검토하는 작업과 함께 {from}에서 {to}(으)로 옮겼어요. 대화, 작업 사본, 파일은 그대로예요.",
   "placeRunningAs": "{user}(으)로 실행",
   "placeSandbox": "{provider} 샌드박스에서",
   "placeSandboxStopped": "{provider} 샌드박스에서, 중지됨",

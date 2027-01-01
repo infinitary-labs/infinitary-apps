@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: đang cập nhật",
   "placeReasonWorkDisabled": "{computer}: không nhận việc",
   "placeReasonWorkDisabledHere": "Máy tính này: không nhận việc",
+  "placeReviewFollowed": "Đã chuyển từ {from} sang {to} cùng tác vụ mà nó rà soát, vẫn giữ cuộc trò chuyện, bản sao làm việc và các tệp của nó.",
   "placeRunningAs": "Đang chạy dưới tên người dùng {user}",
   "placeSandbox": "trong sandbox tại {provider}",
   "placeSandboxStopped": "trong sandbox tại {provider}, đã dừng",

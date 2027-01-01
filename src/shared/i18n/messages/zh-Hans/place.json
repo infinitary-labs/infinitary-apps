@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}：正在更新",
   "placeReasonWorkDisabled": "{computer}：不接受工作",
   "placeReasonWorkDisabledHere": "这台电脑：不接受工作",
+  "placeReviewFollowed": "已随所审查的任务从 {from} 移到 {to}，对话、工作副本和文件都保留。",
   "placeRunningAs": "以 {user} 身份运行",
   "placeSandbox": "在 {provider} 的沙盒中",
   "placeSandboxStopped": "在 {provider} 的沙盒中，已停止",

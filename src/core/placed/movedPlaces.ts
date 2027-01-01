@@ -54,6 +54,10 @@ export class MovedPlaces {
     const here = record.deviceId ?? RUNS_ON_THIS_MAC;
     const place = record.runsIn === CLOUD && !record.deviceId ? CLOUD : here;
     const places = record.shape?.line_places ?? [];
+    // A review that went along with its builder waits for the builder's next
+    // report there: with no runs to name, the restart words that ride that
+    // turn tell it that it moved (docs/helper.md, "A review that goes along").
+    if (record.shape?.kind === "review" && end.outcome === "landed" && places.length === 0) return;
     const woken = this.options.inbox.enqueueOnce(taskId, {
       facts: {
         kind: "computer-move-ended",

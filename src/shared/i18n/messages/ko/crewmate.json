@@ -166,6 +166,7 @@
   "crewmateMoveRefusedSpace": "옮겨 갈 컴퓨터에는 작업 사본이 들어갈 곳에 {free}가 비어 있고, 작업에는 약 {need}가 필요해요. 그만큼 비면 작업이 그곳으로 옮겨 가요.",
   "crewmateMoveRefusedUnreachable": "옮겨 갈 컴퓨터가 프로젝트가 있는 곳에 연결하지 못해서 작업 사본을 만들 수 없었어요. 그 컴퓨터가 프로젝트를 가져올 수 있게 되면(예를 들어 프로젝트가 있는 곳에 로그인하면) 작업이 그곳으로 옮겨 가요.",
   "crewmateMoveReviewAsksFirstmate": "일등항해사의 독립 검토 답변",
+  "crewmateMoveReviewCannotFollow": "독립 검토도 함께 옮겨 가는데 그곳에서는 실행할 수 없어요: {reason}",
   "crewmateMoveReviewFinishes": "독립 검토 완료",
   "crewmateMoveReviewReadsValidation": "독립 검토의 실제 검증 확인",
   "crewmateMoveSandboxCancelled": "{to}(으)로의 이동이 취소됐어요. 클라우드 샌드박스에 남아요",

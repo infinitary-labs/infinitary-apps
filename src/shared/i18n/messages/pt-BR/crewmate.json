@@ -172,6 +172,7 @@
   "crewmateMoveRefusedSpace": "O computador de destino tem {free} livres onde fica a cópia de trabalho da tarefa, e o trabalho da tarefa precisa de cerca de {need}. A tarefa vai para lá quando houver esse espaço livre.",
   "crewmateMoveRefusedUnreachable": "O computador de destino não conseguiu alcançar o projeto onde ele fica, então não conseguiu criar a cópia de trabalho da tarefa. A tarefa vai para lá quando esse computador conseguir buscar o projeto, por exemplo depois de entrar na conta onde o projeto fica.",
   "crewmateMoveReviewAsksFirstmate": "seu imediato responder à revisão independente",
+  "crewmateMoveReviewCannotFollow": "A revisão independente vai junto e não pode rodar lá: {reason}",
   "crewmateMoveReviewFinishes": "a revisão independente terminar",
   "crewmateMoveReviewReadsValidation": "a revisão independente ler a validação ao vivo",
   "crewmateMoveSandboxCancelled": "A mudança para {to} foi cancelada; ela fica no sandbox na nuvem",

@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: обновляется",
   "placeReasonWorkDisabled": "{computer}: не принимает работу",
   "placeReasonWorkDisabledHere": "Этот компьютер: не принимает работу",
+  "placeReviewFollowed": "Перешло с {from} на {to} вместе с задачей, которую проверяет, и сохранило свой разговор, рабочую копию и файлы.",
   "placeRunningAs": "Работает как {user}",
   "placeSandbox": "в песочнице {provider}",
   "placeSandboxStopped": "в песочнице {provider}, остановлена",

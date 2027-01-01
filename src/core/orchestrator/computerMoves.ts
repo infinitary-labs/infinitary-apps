@@ -64,6 +64,7 @@ import { pathExists } from "../workspace/worktreeLink";
 import {
   ANSWER_BOUND,
   ComputerMoveEligibility,
+  type DestinationRefusal,
   heldHere,
   type ReadRefusal,
 } from "./computerMoveEligibility";
@@ -272,7 +273,7 @@ export class ComputerMoves {
     // A move waiting on a computer that went out of reach may go without it.
     const replacing = leaveBehind && this.waitsOnAwaySource(record);
     const refused = this.moveRefusal(record, replacing);
-    if (refused) return no(refusalOf(refused));
+    if (refused) return no(refusalOf(this.withWaits(record, refused)));
     let to: string;
     try {
       to = this.host.placement.resolveRunsOn(ask);
@@ -385,6 +386,15 @@ export class ComputerMoves {
       });
     }
     if (refusal) return cannotMove(handle, refusal);
+    // Its reviews go along with it: one that cannot run there keeps the move
+    // waiting for it to close, and the app asks no move of its own for that.
+    let reviewStays: DestinationRefusal | undefined;
+    try {
+      reviewStays = away ? undefined : await this.eligibility.reviewRefusal(record, to, false);
+    } catch (caught) {
+      return cannotMove(handle, saidLine(noAnswer(nameUnlessHome(to, toName), errorText(caught))));
+    }
+    if (reviewStays && own) return cannotMove(handle, reviewStays);
     // The record may have moved on while the destination was read.
     const now = this.options.tasks.get(record.id);
     const again = now
@@ -411,6 +421,7 @@ export class ComputerMoves {
         ...(away && SourceConfirmations.mayList(now, from) ? { listed: true as const } : {}),
         ...(card ? { card } : {}),
         ...(own ? ("workHours" in own ? { hours: own } : own) : {}),
+        ...(reviewStays ? { reviewStays: true as const } : {}),
       },
       own
         ? {
@@ -439,11 +450,12 @@ export class ComputerMoves {
     if (!(await this.confirmations.move(record.id, from, at)))
       return { ok: true, text: SourceConfirmations.unconfirmedMove(handle, toName, fromName) };
     const waiting = this.eligibility.pauseBlockers(record.id);
+    const staysWhy = reviewStays ? ` ${reviewStays.text}` : "";
     // The answer comes before the move lands, so it says only that it was asked.
     return {
       ok: true,
       text: waiting.length
-        ? `Asked to move ${handle} to ${toName}; it has not moved yet and moves once ${waiting.join(" and ")}. Messages to it wait from when its work starts crossing until it is open on ${toName}.`
+        ? `Asked to move ${handle} to ${toName}; it has not moved yet and moves once ${waiting.join(" and ")}.${staysWhy} Messages to it wait from when its work starts crossing until it is open on ${toName}.`
         : away
           ? `Asked to move ${handle} to ${toName} from commit ${away.head.slice(0, 7)}, which ${HERE.this} holds; it has not moved yet, keeps its key, cards and branch, and leaves what only ${fromName} holds there.`
           : `Asked to move ${handle} to ${toName}; it has not moved yet, and keeps its key, branch, working copy and files${
@@ -495,7 +507,8 @@ export class ComputerMoves {
     const move = record.shape?.computer_move;
     if (!move || move.phase === "undoing")
       return { refused: refusalOf(saidLine(said("crewmateMoveNone", { task: handle }))) };
-    if (move.phase !== "waiting" || this.computerMoving.has(record.id))
+    // A review going along with its builder, which already moved, follows it.
+    if (move.phase !== "waiting" || move.follows || this.computerMoving.has(record.id))
       return {
         refused: refusalOf(
           saidLine(
@@ -539,6 +552,42 @@ export class ComputerMoves {
 
   private moveRefusal(record: TaskRecord, replacing = false): ReaderLine | undefined {
     return this.eligibility.moveBlocker(record, replacing)?.();
+  }
+
+  /**
+   * A refusal of a task whose move already waits, with what that move still
+   * waits for, in the words the first mate reads; a window offers no Move
+   * for it, so its fact stays as it was.
+   */
+  private withWaits(record: TaskRecord, line: ReaderLine): ReaderLine {
+    if (record.shape?.computer_move?.phase !== "waiting") return line;
+    const waits = this.eligibility.pauseBlockers(record.id);
+    if (!waits.length) return line;
+    return { ...line, text: `${line.text} It moves once ${waits.join(" and ")}.` };
+  }
+
+  /**
+   * An open review that goes along with its builder, whose move just
+   * committed: its own move to where the builder went, asked by the app
+   * for the one who asked the builder's (`ComputerMove.follows`), which
+   * moves at its own safe pause as any move does and reopens its
+   * conversation there told it moved (docs/helper.md, "A review that goes along").
+   */
+  private followBuilder(review: TaskRecord, builderId: string, move: ComputerMove): void {
+    const from = this.eligibility.placeOf(review);
+    if (from === move.to || TaskService.isClosed(review)) return;
+    const at = this.host.now();
+    const answers = Boolean(this.options.moveChangedLine) && from !== CLOUD;
+    this.options.tasks.placement.setComputerMove(review.id, {
+      from,
+      to: move.to,
+      by: move.by,
+      at,
+      phase: "waiting",
+      follows: builderId,
+      ...(answers ? { unconfirmed: true as const } : {}),
+    });
+    void this.confirmations.move(review.id, from, at).catch(warnMove);
   }
 
   private prepareReturnedFiles<T>(taskId: string, restore: () => Promise<T>): Promise<T> {
@@ -727,8 +776,12 @@ export class ComputerMoves {
     // Its rehearsal, before anything is let go: a refusal ends the move with nothing changed.
     let refusal: ReadRefusal | undefined;
     let stands: LandingRefusal | "unread" | undefined;
+    // Its reviews that go along, read at the pause: each must run there too.
+    const following = move.from === CLOUD ? [] : this.eligibility.followingReviews(record);
     try {
       refusal = await this.eligibility.landingRefusal(record, move.to, move.from, away);
+      if (!refusal && following.length)
+        refusal = await this.eligibility.reviewRefusal(record, move.to, true);
       // Read last: hours may have closed, or a keep been recorded, since it was asked.
       if (!refusal) stands = await this.appMoveStands(taskId, move);
     } catch (caught) {
@@ -925,26 +978,41 @@ export class ComputerMoves {
           restartFrom: conversationOf(record.sessionFile ?? ""),
           preparing: true,
         },
-        ...((move.hours || move.waited !== undefined) && !away
+        ...(move.follows
           ? {
               actor: "host" as const,
-              ...appMovedLine(
-                move,
-                computerSaid(move.from, fromName),
-                computerSaid(move.to, toName),
+              ...saidLine(
+                said("placeReviewFollowed", {
+                  from: computerSaid(move.from, fromName),
+                  to: computerSaid(move.to, toName),
+                }),
               ),
             }
-          : {
-              actor: move.by,
-              text: away
-                ? `${who} moved it from ${fromName}, out of reach, to ${toName}; it continues from commit ${out.head.slice(0, 7)}, which ${HERE.this} held, and keeps its key, cards and branch; what only ${fromName} held stays there`
-                : `${who} moved it from ${fromName} to ${toName}; it keeps its key, branch, working copy and files`,
-            }),
+          : (move.hours || move.waited !== undefined) && !away
+            ? {
+                actor: "host" as const,
+                ...appMovedLine(
+                  move,
+                  computerSaid(move.from, fromName),
+                  computerSaid(move.to, toName),
+                ),
+              }
+            : {
+                actor: move.by,
+                text: away
+                  ? `${who} moved it from ${fromName}, out of reach, to ${toName}; it continues from commit ${out.head.slice(0, 7)}, which ${HERE.this} held, and keeps its key, cards and branch; what only ${fromName} held stays there`
+                  : `${who} moved it from ${fromName} to ${toName}; it keeps its key, branch, working copy and files`,
+              }),
         ...(away ? { awayCopy: { from: move.from, head: out.head, at: this.host.now() } } : {}),
         ending: endingOf(move, "landed"),
       });
       // One that throws from here ends a committed move, never an unfinished one.
       committed = true;
+      // Its reviews go where it went, with their conversations.
+      for (const review of following) {
+        const now = this.options.tasks.get(review.id);
+        if (now) this.followBuilder(now, taskId, move);
+      }
       // A computer that runs work binds its own account there again.
       this.options.tasks.placement.setAccountId(taskId, accountId ?? null);
       this.host.broadcastCrewCounts();
@@ -1074,7 +1142,9 @@ export class ComputerMoves {
     // its conversation is open: a waiting reopen tells it then, so a place's keep starts claimable.
     const runtime = this.host.runtime(taskId);
     if (runtime) this.tellEnding(taskId, "landed");
-    if (runtime && this.goesOn(taskId)) this.host.carryOn(runtime);
+    // A review that went along waits for its builder's next report, as it did before it moved.
+    const review = this.options.tasks.get(taskId)?.shape?.kind === "review";
+    if (runtime && !review && this.goesOn(taskId)) this.host.carryOn(runtime);
     else this.host.deliverLane(taskId);
   }
 

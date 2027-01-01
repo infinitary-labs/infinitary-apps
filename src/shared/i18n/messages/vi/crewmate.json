@@ -166,6 +166,7 @@
   "crewmateMoveRefusedSpace": "Máy tính mà tác vụ chuyển đến còn trống {free} ở nơi đặt bản sao làm việc, và công việc của tác vụ cần khoảng {need}. Tác vụ chuyển đến đó khi trống được chừng ấy.",
   "crewmateMoveRefusedUnreachable": "Máy tính mà tác vụ chuyển đến không kết nối được tới nơi lưu dự án, nên không thể tạo bản sao làm việc của tác vụ. Tác vụ chuyển đến đó khi máy tính đó lấy được dự án, chẳng hạn khi đã đăng nhập ở nơi lưu dự án.",
   "crewmateMoveReviewAsksFirstmate": "thuyền phó của bạn trả lời đợt rà soát độc lập của nó",
+  "crewmateMoveReviewCannotFollow": "Đợt rà soát độc lập của nó đi cùng và không thể chạy ở đó: {reason}",
   "crewmateMoveReviewFinishes": "đợt rà soát độc lập của nó hoàn tất",
   "crewmateMoveReviewReadsValidation": "đợt rà soát độc lập của nó đọc xong phần kiểm chứng trực tiếp",
   "crewmateMoveSandboxCancelled": "Việc chuyển sang {to} đã bị hủy; tác vụ ở lại trong sandbox đám mây của nó",

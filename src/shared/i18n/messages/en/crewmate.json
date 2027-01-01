@@ -169,6 +169,7 @@
   "crewmateMoveRefusedSpace": "The computer it moves to has {free} free where the task's working copy goes, and the task's work needs about {need}. The task moves there once that much is free.",
   "crewmateMoveRefusedUnreachable": "The computer it moves to could not reach the project where it lives, so it could not make the task's working copy. The task moves there once that computer can fetch the project, such as once it is signed in where the project lives.",
   "crewmateMoveReviewAsksFirstmate": "your first mate answers its independent review",
+  "crewmateMoveReviewCannotFollow": "Its independent review goes with it and cannot run there: {reason}",
   "crewmateMoveReviewFinishes": "its independent review finishes",
   "crewmateMoveReviewReadsValidation": "its independent review reads its live validation",
   "crewmateMoveSandboxCancelled": "Its move to {to} was cancelled; it stays in its cloud sandbox",

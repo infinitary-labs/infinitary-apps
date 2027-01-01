@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: atualizando",
   "placeReasonWorkDisabled": "{computer}: não aceita trabalho",
   "placeReasonWorkDisabledHere": "Este computador: não aceita trabalho",
+  "placeReviewFollowed": "Passou de {from} para {to} com a tarefa que revisa e manteve sua conversa, sua cópia de trabalho e seus arquivos.",
   "placeRunningAs": "Rodando como {user}",
   "placeSandbox": "em um sandbox na {provider}",
   "placeSandboxStopped": "em um sandbox na {provider}, parado",

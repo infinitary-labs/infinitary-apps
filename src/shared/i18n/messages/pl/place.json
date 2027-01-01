@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: aktualizuje się",
   "placeReasonWorkDisabled": "{computer}: nie przyjmuje pracy",
   "placeReasonWorkDisabledHere": "Ten komputer: nie przyjmuje pracy",
+  "placeReviewFollowed": "Przeniosła się z {from} na {to} razem z zadaniem, które recenzuje, i zachowała swoją rozmowę, kopię roboczą i pliki.",
   "placeRunningAs": "Działa jako {user}",
   "placeSandbox": "w piaskownicy w {provider}",
   "placeSandboxStopped": "w piaskownicy w {provider}, zatrzymana",

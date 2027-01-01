@@ -166,6 +166,7 @@
   "crewmateMoveRefusedSpace": "要移到的電腦在放任務工作副本的地方還有 {free} 可用空間，而任務的工作大約需要 {need}。等空出這麼多空間後，任務就會移過去。",
   "crewmateMoveRefusedUnreachable": "要移到的電腦無法連到專案所在的地方，所以無法建立任務的工作副本。等那台電腦能取得專案後（例如在專案所在的地方登入後），任務就會移過去。",
   "crewmateMoveReviewAsksFirstmate": "你的大副回覆獨立審查",
+  "crewmateMoveReviewCannotFollow": "它的獨立審查會隨它一起移動，但無法在那裡執行：{reason}",
   "crewmateMoveReviewFinishes": "它的獨立審查完成",
   "crewmateMoveReviewReadsValidation": "獨立審查讀完實際驗證",
   "crewmateMoveSandboxCancelled": "它到 {to} 的移動已取消；它留在雲端沙盒中",

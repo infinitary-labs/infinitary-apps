@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "review-goes-along-with-move",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A task you move no longer waits hours for its review",
+      "body": "When a task's review has passed its code and only waits for the task's live proof, moving the task to another computer now takes the review along, with its conversation, instead of waiting for the proof first. Moves Infinitary makes by itself for work waiting in line do the same. A review still reading, or one that cannot run on the other computer, keeps the move waiting as before, and asking your first mate to move it again now says what the move waits for.",
+      "noPicture": "No screen changes: the task and its review simply run on the computer you picked sooner.",
+      "noDocsSite": "The page on moving a task says it moves once its crewmate finishes what it is doing and names no wait for its review, which stays true.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

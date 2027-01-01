@@ -175,6 +175,7 @@
   "crewmateMoveRefusedSpace": "Komputer, na który się przenosi, ma {free} wolnego miejsca tam, gdzie trafia kopia robocza zadania, a praca zadania potrzebuje około {need}. Zadanie przeniesie się tam, gdy tyle miejsca będzie wolne.",
   "crewmateMoveRefusedUnreachable": "Komputer, na który się przenosi, nie mógł połączyć się z miejscem, w którym jest projekt, więc nie mógł utworzyć kopii roboczej zadania. Zadanie przeniesie się tam, gdy ten komputer będzie mógł pobrać projekt, na przykład gdy zaloguje się tam, gdzie jest projekt.",
   "crewmateMoveReviewAsksFirstmate": "twój pierwszy oficer odpowie na jego niezależną recenzję",
+  "crewmateMoveReviewCannotFollow": "Jego niezależna recenzja przenosi się razem z nim i nie może tam działać: {reason}",
   "crewmateMoveReviewFinishes": "zakończy się jego niezależna recenzja",
   "crewmateMoveReviewReadsValidation": "jego niezależna recenzja przeczyta jego walidację na żywo",
   "crewmateMoveSandboxCancelled": "Jego przeniesienie na {to} zostało anulowane; zostaje w swojej piaskownicy w chmurze",

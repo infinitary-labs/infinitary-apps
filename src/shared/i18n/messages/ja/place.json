@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: 更新中",
   "placeReasonWorkDisabled": "{computer}: 作業を受け付けていません",
   "placeReasonWorkDisabledHere": "このコンピューター: 作業を受け付けていません",
+  "placeReviewFollowed": "レビュー対象のタスクと一緒に {from} から {to} へ移りました。会話、作業コピー、ファイルはそのままです。",
   "placeRunningAs": "{user} として実行",
   "placeSandbox": "{provider} のサンドボックスで",
   "placeSandboxStopped": "{provider} のサンドボックスで（停止中）",

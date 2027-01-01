@@ -148,14 +148,15 @@ export function computerMoveHome() {
     const moveIn = vi.fn(
       async (
         machine: string,
-        _taskId: string,
+        taskId: string,
         _attempt: string,
         input: { repoId: string | null; head: string; branch: string; pack: string },
       ) => {
         if (options.moveIn === "fail") throw new Error("the Mac mini's disk is full");
         // The computer's own side: a copy of the project at the moved
-        // commit, with the pack unpacked into it and its task folders.
-        const work = join(thereOf(machine), "work");
+        // commit, with the pack unpacked into it and its task folders; a
+        // review that goes along with the task gets a copy of its own.
+        const work = join(thereOf(machine), taskId === h.taskId ? "work" : `work-${taskId}`);
         await git(root, ["clone", "--quiet", h.repo.path, work]);
         await git(work, ["checkout", "--quiet", "-B", input.branch, input.head]);
         await unpackWork(work, input.pack, {
@@ -239,6 +240,25 @@ export function computerMoveHome() {
             },
           }
         : {}),
+      // What a task's working copy there has checked out, read in the copy `moveIn` made.
+      checkedOut: async (taskId: string) => {
+        const machine = h.tasks.get(taskId)?.deviceId;
+        if (!machine) return null;
+        const work = join(thereOf(machine), taskId === h.taskId ? "work" : `work-${taskId}`);
+        const head = await git(work, ["rev-parse", "HEAD"]).catch(() => "");
+        if (!head) return null;
+        const branch = await git(work, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
+          () => "",
+        );
+        return { branch: branch || null, head };
+      },
+      // A committed version of a task's change, read in its copy there, as a review of it reads it.
+      revision: async (machine: string, taskId: string, headSha?: string) => {
+        const work = join(thereOf(machine), taskId === h.taskId ? "work" : `work-${taskId}`);
+        const head = headSha ?? (await git(work, ["rev-parse", "HEAD"]));
+        const changed = await git(work, ["diff", "--name-only", `origin/HEAD...${head}`]);
+        return { headSha: head, changedFiles: changed.split("\n").filter(Boolean) };
+      },
       // What this Mac holds of the task's branch (the real read is
       // placedWorkingCopies.test.ts's): the commit its repository names.
       homeCopy: async (taskId: string) => {

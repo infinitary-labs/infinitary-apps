@@ -172,6 +172,7 @@
   "crewmateMoveRefusedSpace": "El ordenador al que se muda tiene {free} libres donde va la copia de trabajo de la tarea, y el trabajo de la tarea necesita unos {need}. La tarea se muda allí cuando haya ese espacio libre.",
   "crewmateMoveRefusedUnreachable": "El ordenador al que se muda no pudo llegar al proyecto donde está alojado, así que no pudo crear la copia de trabajo de la tarea. La tarea se muda allí cuando ese ordenador pueda obtener el proyecto, por ejemplo cuando haya iniciado sesión donde está alojado.",
   "crewmateMoveReviewAsksFirstmate": "tu primer oficial responda a su revisión independiente",
+  "crewmateMoveReviewCannotFollow": "Su revisión independiente va con ella y no puede ejecutarse allí: {reason}",
   "crewmateMoveReviewFinishes": "termine su revisión independiente",
   "crewmateMoveReviewReadsValidation": "su revisión independiente lea la validación en vivo",
   "crewmateMoveSandboxCancelled": "Su mudanza a {to} se canceló; se queda en su sandbox en la nube",

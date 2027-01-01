@@ -166,6 +166,7 @@
   "crewmateMoveRefusedSpace": "移動先のコンピューターでは、タスクの作業コピーを置く場所の空きが {free} で、タスクの作業には約 {need} 必要です。それだけ空いたら、タスクはそこへ移動します。",
   "crewmateMoveRefusedUnreachable": "移動先のコンピューターはプロジェクトの置き場所に接続できなかったため、タスクの作業コピーを作れませんでした。そのコンピューターがプロジェクトを取得できるようになったら（たとえばプロジェクトの置き場所にサインインしたら）、タスクはそこへ移動します。",
   "crewmateMoveReviewAsksFirstmate": "一等航海士による独立レビューへの回答",
+  "crewmateMoveReviewCannotFollow": "独立レビューも一緒に移りますが、そこでは実行できません: {reason}",
   "crewmateMoveReviewFinishes": "独立レビューの完了",
   "crewmateMoveReviewReadsValidation": "独立レビューによる実地検証の確認",
   "crewmateMoveSandboxCancelled": "{to} への移動は取り消されました。クラウドサンドボックスに残ります",

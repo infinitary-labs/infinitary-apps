@@ -28,6 +28,7 @@ import { spentWhereServed } from "../routing/spentAllowance";
 import type { TaskRecord } from "../storage/taskRecords";
 import { reviewOpen } from "../tasks/movingOffLine";
 import { readsBuilder } from "../tasks/readsBuilder";
+import { reviewFollows, reviewHoldsMove } from "../tasks/reviewFollows";
 import { runsInOf } from "../tasks/taskRunsIn";
 import { TaskService } from "../tasks/taskService";
 import { waitingOn } from "../waitedOn";
@@ -571,9 +572,14 @@ export class ComputerMoveEligibility {
    * hands on beside the ask; and a code pass kept for the proof read waits for
    * the builder's live validation (docs/delivery-rigor.md, "A pass goes
    * directly to the builder"), which the builder runs while its move waits.
+   * A review that goes along with the move (`reviewFollows`) waits only for
+   * a turn of it under way, unless the move holds for its reviews
+   * (`reviewHoldsMove`), as the line's moving list reads it too.
    */
   private reviewWaits(taskId: string): Said[] {
-    const hasFindings = this.options.tasks.get(taskId)?.delivery?.reviewVerdict === "findings";
+    const record = this.options.tasks.get(taskId);
+    const hasFindings = record?.delivery?.reviewVerdict === "findings";
+    const held = reviewHoldsMove(this.options.tasks, taskId);
     const waits = this.options.tasks.graph
       .children(taskId)
       .flatMap((child) =>
@@ -582,20 +588,14 @@ export class ComputerMoveEligibility {
           : [],
       )
       .filter((child) => !TaskService.isClosed(child))
-      .map((review) => {
-        if (!readsBuilder(review)) return REVIEW_FINISHES;
+      .flatMap((review): ReviewWait[] => {
+        if (!readsBuilder(review)) return [REVIEW_FINISHES];
         const runtime = this.host.runtime(review.id);
-        if (runtime && (runtime.turn.busy || runtime.session?.isStreaming() === true))
-          return REVIEW_FINISHES;
-        if (
-          !hasFindings &&
-          this.options.tasks.lastReportEntries(review.id).at(-1)?.declared.needsFirstmate
-        )
-          return "crewmateMoveReviewAsksFirstmate";
-        const assigned = review.delivery?.headSha;
-        if (assigned && review.delivery?.passedHead === assigned)
-          return "crewmateMoveReviewReadsValidation";
-        return REVIEW_FINISHES;
+        const busy =
+          runtime !== undefined && (runtime.turn.busy || runtime.session?.isStreaming() === true);
+        if (busy) return [REVIEW_FINISHES];
+        if (!held && reviewFollows(this.options.tasks, record, review)) return [];
+        return [this.heldReviewWait(review, hasFindings)];
       });
     return [...new Set(waits)].map((name) => said(name));
   }
@@ -610,6 +610,58 @@ export class ComputerMoveEligibility {
       return false;
     if (this.options.machines?.ready(move.to, taskId) === true) return false;
     return this.pauseWaits(taskId).length === 1;
+  }
+
+  /** What an idle review that holds its builder's move waits for before it closes. */
+  private heldReviewWait(review: TaskRecord, hasFindings: boolean): ReviewWait {
+    if (
+      !hasFindings &&
+      this.options.tasks.lastReportEntries(review.id).at(-1)?.declared.needsFirstmate
+    )
+      return "crewmateMoveReviewAsksFirstmate";
+    const assigned = review.delivery?.headSha;
+    if (assigned && review.delivery?.passedHead === assigned)
+      return "crewmateMoveReviewReadsValidation";
+    return REVIEW_FINISHES;
+  }
+
+  /**
+   * The task's open reviews that go along with its move now
+   * (`reviewFollows`), none while the move holds for its reviews
+   * (`reviewHoldsMove`). Off a computer out of reach its reviews stay
+   * behind with it, so none goes along.
+   */
+  followingReviews(record: TaskRecord): TaskRecord[] {
+    if (this.pathOf(record) === "away" || reviewHoldsMove(this.options.tasks, record.id)) return [];
+    return this.options.tasks.graph
+      .openChildren(record.id)
+      .filter((child) => child.shape?.kind === "review");
+  }
+
+  /**
+   * Why an open review of the task, which would go along with it, cannot
+   * run on `to`: as `destinationRefusal` reads it for the review, whose
+   * model is its own. A move asked while one cannot waits for its reviews
+   * (`ComputerMove.reviewStays`); one that finds it so at its safe pause
+   * does not start.
+   */
+  async reviewRefusal(
+    record: TaskRecord,
+    to: string,
+    fresh = false,
+  ): Promise<DestinationRefusal | undefined> {
+    if (this.placeOf(record) === CLOUD) return undefined;
+    for (const review of this.options.tasks.graph.openChildren(record.id)) {
+      if (!readsBuilder(review)) continue;
+      const refused = await this.destinationRefusal(review, to, fresh);
+      if (!refused) continue;
+      // A refusal is one message its callers fill their own blank with, so the review's reason goes in as its words.
+      return {
+        ...refused,
+        ...saidLine(saidPart("crewmateMoveReviewCannotFollow", { reason: refused.text })),
+      };
+    }
+    return undefined;
   }
 
   /** `pauseWaits` in English, for the words the first mate reads. */
@@ -672,6 +724,12 @@ export function heldHere(place: string): boolean {
 
 /** The wait an open review names while it still reads the change. */
 const REVIEW_FINISHES = "crewmateMoveReviewFinishes";
+
+/** What an open review of a moving task holds the move for. */
+type ReviewWait =
+  | typeof REVIEW_FINISHES
+  | "crewmateMoveReviewAsksFirstmate"
+  | "crewmateMoveReviewReadsValidation";
 
 /** `dir`, or its nearest folder that exists, whose disk a working copy there goes on. */
 function existingParent(dir: string): string {

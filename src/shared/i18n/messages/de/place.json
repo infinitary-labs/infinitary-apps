@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: in Aktualisierung",
   "placeReasonWorkDisabled": "{computer}: nimmt keine Arbeit an",
   "placeReasonWorkDisabledHere": "Dieser Computer: nimmt keine Arbeit an",
+  "placeReviewFollowed": "Mit der Aufgabe, die es prüft, von {from} auf {to} umgezogen, mit seinem Gespräch, seiner Arbeitskopie und seinen Dateien.",
   "placeRunningAs": "Läuft als {user}",
   "placeSandbox": "in einer Sandbox bei {provider}",
   "placeSandboxStopped": "in einer Sandbox bei {provider}, gestoppt",

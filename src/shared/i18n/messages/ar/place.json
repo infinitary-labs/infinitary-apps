@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: قيد التحديث",
   "placeReasonWorkDisabled": "{computer}: لا يقبل العمل",
   "placeReasonWorkDisabledHere": "هذا الحاسوب: لا يقبل العمل",
+  "placeReviewFollowed": "انتقلت من {from} إلى {to} مع المهمة التي تراجعها، واحتفظت بمحادثتها ونسخة العمل وملفاتها.",
   "placeRunningAs": "التشغيل باسم {user}",
   "placeSandbox": "في بيئة معزولة لدى {provider}",
   "placeSandboxStopped": "في بيئة معزولة لدى {provider}، متوقفة",

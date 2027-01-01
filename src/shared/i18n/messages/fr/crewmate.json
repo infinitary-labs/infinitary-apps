@@ -172,6 +172,7 @@
   "crewmateMoveRefusedSpace": "L’ordinateur vers lequel elle se déplace a {free} libres là où va la copie de travail de la tâche, et le travail de la tâche demande environ {need}. La tâche s’y déplace dès que cet espace est libre.",
   "crewmateMoveRefusedUnreachable": "L’ordinateur vers lequel elle se déplace n’a pas pu joindre le projet là où il est hébergé, donc il n’a pas pu créer la copie de travail de la tâche. La tâche s’y déplace dès que cet ordinateur peut récupérer le projet, par exemple une fois connecté là où le projet est hébergé.",
   "crewmateMoveReviewAsksFirstmate": "votre second répond à sa revue indépendante",
+  "crewmateMoveReviewCannotFollow": "Sa revue indépendante la suit et ne peut pas s’exécuter là-bas : {reason}",
   "crewmateMoveReviewFinishes": "sa revue indépendante est terminée",
   "crewmateMoveReviewReadsValidation": "sa revue indépendante a lu la validation en direct",
   "crewmateMoveSandboxCancelled": "Son déplacement vers {to} a été annulé ; elle reste dans sa sandbox cloud",

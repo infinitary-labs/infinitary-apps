@@ -124,6 +124,7 @@
   "placeReasonUpdating": "{computer}: aktualizuje se",
   "placeReasonWorkDisabled": "{computer}: nepřijímá práci",
   "placeReasonWorkDisabledHere": "Tento počítač: nepřijímá práci",
+  "placeReviewFollowed": "Přesunulo se z {from} na {to} spolu s úkolem, který posuzuje, a ponechalo si svou konverzaci, pracovní kopii i soubory.",
   "placeRunningAs": "Běží jako {user}",
   "placeSandbox": "v sandboxu u {provider}",
   "placeSandboxStopped": "v sandboxu u {provider}, zastaveno",

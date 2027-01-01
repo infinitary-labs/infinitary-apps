@@ -363,6 +363,26 @@
       "launches": 1
     }
   },
+  "code-hosts": {
+    "iphone": {
+      "reads": 1604,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 1604,
+      "launches": 1
+    }
+  },
+  "code-hosts-manage": {
+    "iphone": {
+      "reads": 3065,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 3065,
+      "launches": 1
+    }
+  },
   "move-reach": {
     "ipad": {
       "reads": 478,

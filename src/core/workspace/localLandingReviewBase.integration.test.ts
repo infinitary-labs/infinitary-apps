@@ -101,6 +101,19 @@ describe("local-only reviews measure from the landing branch (#1577)", () => {
     expect(await local.changeLines(dir, head)).toMatchObject({ base: main, added: 2 });
   });
 
+  it("measures from the hosted copy where local main has diverged from it", async () => {
+    const { dir, main, head } = project();
+    git(dir, ["update-ref", "refs/remotes/origin/main", main]);
+    git(dir, ["reset", "-q", "--hard", "HEAD~3"]);
+    writeFileSync(join(dir, "hotfix.ts"), "export const hotfix = 1;\n");
+    git(dir, ["add", "hotfix.ts"]);
+    git(dir, ["commit", "-q", "-m", "merge hotfix.ts"]);
+    const local = service(true);
+    expect(await local.landingReviewBase(dir)).toBeUndefined();
+    expect(await local.reviewChangedFiles(dir, head)).toEqual(["footer.ts"]);
+    expect(await local.changeLines(dir, head)).toMatchObject({ base: main, added: 2 });
+  });
+
   it("measures from a local working branch ahead of its hosted copy", async () => {
     const { dir, main, head } = project();
     git(dir, ["branch", "staging", "main"]);

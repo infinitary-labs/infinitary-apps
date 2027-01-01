@@ -165,7 +165,7 @@ export class NextMove {
     if (parts.length === 0) return;
     tasks.readAhead(page);
     const read = new Set(page);
-    const follow = (near: (record: TaskRecord) => TaskRecord[]) => {
+    const follow = (near: (record: TaskRecord) => TaskRecord | TaskRecord[]) => {
       const walked = new Set(parts.map((part) => part.id));
       for (let step = parts; step.length > 0; ) {
         const next = new Map(step.flatMap(near).map((record) => [record.id, record]));

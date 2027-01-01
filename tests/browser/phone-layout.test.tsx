@@ -728,19 +728,16 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   expect(reading()).toBe(false);
   expect(scroller().scrollTop).toBe(0);
   expect(rect("[data-card-head]").top).toBeCloseTo(cardEdges().top + 1, 0);
-  // The overflow does not follow the height one for one: the footer may start or stop following the words on the way.
-  let tall = 620;
-  const standing = async (height: number) => {
-    tall = height;
-    await page.viewport(402, tall);
-    await stageAtRest();
-  };
-  await standing(tall);
-  while (end() > 40 && tall < 1_000) await standing(tall + 20);
-  while (end() <= 40 && tall > 400) await standing(tall - 10);
-  expect(end()).toBeGreaterThan(40);
+  await page.viewport(402, 500);
+  await stageAtRest();
+  await page.viewport(402, 500 + end() - 118);
+  await stageAtRest();
   expect(end()).toBeLessThan(120);
-  await scrolledTo(end() - 2);
+  await scrolledTo(2);
+  await scrolledTo(42);
+  // Far enough to hide them, and not yet where the bottom bar rides back in.
+  expect(end() - 42).toBeGreaterThan(inShown('[data-card-room="foot"]').offsetHeight);
+  await barsStill();
   expect(reading()).toBe(false);
   await page.viewport(PHONE.width, PHONE.height);
 

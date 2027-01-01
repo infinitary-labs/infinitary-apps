@@ -1428,6 +1428,10 @@ export class CardStore {
     return this.evidence.unreleasedAnswer(cardId, lifecycleId);
   }
 
+  writtenOffer(...args: Parameters<CardEvidenceStore["writtenOffer"]>) {
+    return this.evidence.writtenOffer(...args);
+  }
+
   lastAvailableOffer(cardId: string, lifecycleId: string): string | undefined {
     return this.evidence.lastAvailableOffer(cardId, lifecycleId);
   }

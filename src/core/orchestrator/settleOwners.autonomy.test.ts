@@ -496,7 +496,23 @@ describe("task-level autonomy and the host's merge hold (contract v3.9)", () => 
       if (who === "captain") {
         h.supervisor.cardActions.act(h.card.id, "merge");
         h.supervisor.cardActions.act(next.id, "merge");
-      } else await editPolicies(h, { autonomy: true });
+      } else {
+        const held = h.supervisor.settling.locks.claim(h.taskId, "merge-pr");
+        await editPolicies(h, { autonomy: true });
+        // Both cards stand taken by the app, with a merge line and no button. Only the one
+        // for the task's own change lists what was filed from it.
+        const filed = h.supervisor.intake.plan({
+          title: "Free the needle",
+          intent: intentOf("free the needle"),
+          foundOn: h.tasks.get(h.taskId)?.key ?? "",
+        });
+        await tick();
+        const [own, label] = [h.card.id, next.id].map((id) => h.supervisor.cards.get(id));
+        expect([own?.actions, label?.actions]).toEqual([[], []]);
+        expect(own?.body).toContain(`<span class="inf-followup-key">${filed.key}</span>`);
+        expect(label?.body).not.toContain("data-followups");
+        held.release();
+      }
       await vi.waitFor(() => expect(h.forge.merges.length).toBeGreaterThan(0));
       h.crewmate.finishPrompt();
       await tick();

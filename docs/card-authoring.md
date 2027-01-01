@@ -2014,7 +2014,13 @@ No reader of whose turn it is finds a card by its id pattern any more - a card i
 
 The captain's words on INF-547: "the tasks were done but i never got any update."
 Started work that closes without the captain's click leaves them one card about it, and only their close takes it down.
-A crewmate whose task merges on its own shows its merge card like any other task, and once the app authorizes the merge from it (INF-2744) the card keeps no actions and reads as a note: the same saved story, with its risk chart and the merge card's fact strip, and with no button or required actions (`CrewmateCards.addCrewmateCard` refuses a saved-story note on a task that asks first).
+A crewmate whose task merges on its own shows its merge card like any other task,
+and once the app authorizes the merge from it (INF-2744) the card keeps no actions and reads as a note:
+the same saved story,
+with its risk chart,
+the merge card's fact strip and the tasks filed from the change (`docs/task-graph.md`,
+"Follow-ups are not children"),
+and with no button or required actions (`CrewmateCards.addCrewmateCard` refuses a saved-story note on a task that asks first).
 The captain's words on INF-1219: "it misses the radar chart, and also it's not clear that this was a change merged by itself."
 The host opens that note with the merge line, written after the card lint: "Merges on its own", what happens next, and who set it, in the app's words from the setting (`pendingMergeLine`, `src/core/orchestrator/settleWords.ts`).
 The captain's words on INF-2533: "we should probably not show the note card and wait for the final update with "merged on its own" already present".

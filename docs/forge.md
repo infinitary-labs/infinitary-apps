@@ -5926,7 +5926,7 @@ a turn that also read a message, or that follows a command which ran beside anot
 What `unfinished` lists goes in that report as its ask of the first mate,
 who files it with the change's key as `found_on`,
 or names the change on the task that already has it,
-so the open merge card lists the task under "Filed while working on this" (`docs/task-graph.md`,
+so the change's open card lists the task under "Filed while working on this" (`docs/task-graph.md`,
 "Follow-ups are not children");
 a remark with nothing to do files nothing,
 and a later revision asks only for lines the last recorded one did not have.

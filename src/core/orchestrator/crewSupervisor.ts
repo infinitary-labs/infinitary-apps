@@ -470,6 +470,7 @@ export class CrewSupervisor {
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
+      mergesAlone: (card) => this.storyNotes.mergesAlone(card),
       closesUnshown: (card) => this.storyNotes.closesUnshown(card),
       reworkHold: (card, waitedAt) =>
         reworkHold(

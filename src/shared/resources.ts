@@ -181,9 +181,10 @@ const resourceNetworkSchema = z.object({
   sentBytesPerSecond: speedSchema,
   /**
    * What a share of the link is measured against: what this computer received
-   * while answers came late for a whole minute, so the link was full. It is the
-   * nearest thing to the link's own speed, which no system tells; absent until
-   * that was seen, and then the share is unknown too.
+   * while answers came late for a whole minute and one task or other program
+   * here took at least half of it and at least 256 KB a second: the link was
+   * full. It is the nearest thing to the link's own speed, which no system
+   * tells; absent until that was seen, and then the share is unknown too.
    */
   link: z.object({ bytesPerSecond: speedSchema.positive(), receivedShare: shareSchema }).optional(),
   /**

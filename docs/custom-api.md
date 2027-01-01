@@ -176,6 +176,7 @@ This is a transport lifetime, not the account Pause policy.
    A `models[]` entry belongs to each listed ID equal to its `id`, its `model_alias` or one of its `additional_aliases`.
    Only those names, `max_context_window`, `max_tokens`, `reasoning_levels` and `model_type` are read; paths, settings and every other field stay unread.
    A listed model takes `max_tokens` as its output and `max_context_window` as its context where the list stated none, by the rules above.
+   Both numbers are taken as oMLX returns them: `max_tokens` is the model's own output setting, or oMLX's default when the model sets none, and nothing is capped or made up.
    It takes the status's `reasoning_levels` where the list named none.
    A `model_type` of `embedding`, `reranker`, `audio_stt`, `audio_tts`, `audio_sts` or `decision` lists it as not a chat model.
    A listed alias whose real name (`id`) is not listed gets that name as its own entry right after it, once, with the same sizes, levels and mark.

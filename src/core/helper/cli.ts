@@ -30,6 +30,7 @@ import { homeFinder } from "../devices/findHome";
 import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
+import { RECEIVER_SETTINGS_FILE } from "../paths";
 import type { AwakePort } from "../placed/stayAwake";
 import { hostPlatform } from "../platform";
 import { readLocalYes } from "../policy/localYes";

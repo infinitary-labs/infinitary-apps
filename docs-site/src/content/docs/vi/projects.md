@@ -261,6 +261,7 @@ Phần chi tiết của tác vụ ghi tên nhánh đó, và mọi thẻ gộp đ
 
 - **Pull request**: mỗi thay đổi được đề xuất dưới dạng một pull request trên GitHub, GitLab hoặc Bitbucket.
 - **Pull request theo lô**: các thay đổi bạn đã duyệt được kết hợp vào một pull request theo lô, mỗi thay đổi một commit, và được gộp khi các kiểm tra của nó đạt.
+  Trên GitHub, một pull request đang mở mà thủy thủ đoàn của bạn đã rà soát sẽ vào lô khi bạn duyệt, giữ nguyên các commit của nó, nếu quy tắc của dự án cho phép commit gộp.
 - **Gộp cục bộ**: thay đổi được gộp vào dự án trên máy tính nơi thuyền phó của bạn sống, không có pull request.
 
 Một dự án chỉ nằm trên máy tính nơi thuyền phó của bạn sống chỉ có lựa chọn **Gộp cục bộ**.

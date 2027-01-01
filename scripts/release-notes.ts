@@ -103,7 +103,7 @@ import {
   GENERATED_DOCS_SITE_PAGES,
   heroFiles,
   highlightCandidates,
-  isOutsidePullRequestMerge,
+  isCarriedPullRequestMerge,
   type LedgerFile,
   membership,
   type NoteEntry,
@@ -328,16 +328,16 @@ class Repo {
 
   /**
    * The changes in (since, until], newest first: each non-merge commit, and
-   * each merge that carries an outside pull request, with the contributor's
+   * each merge that carries a whole pull request, with its author's
    * commits it brought in through its second parent as `brought` and not
-   * listed on their own. Any other merge is no change, as before outside
-   * pull requests joined a batch.
+   * listed on their own. Any other merge is no change, as before pull
+   * requests joined a batch whole.
    */
   commits(since: string | null, until: string): Change[] {
     const range = since ? `${since}..${until}` : until;
     const outside = new Map<string, string[]>();
     for (const merge of this.git("rev-list", "--min-parents=2", range).split("\n").filter(Boolean)) {
-      if (!isOutsidePullRequestMerge(this.git("log", "-1", "--format=%B", merge))) continue;
+      if (!isCarriedPullRequestMerge(this.git("log", "-1", "--format=%B", merge))) continue;
       const brought = this.git("rev-list", `${merge}^2`, `^${merge}^1`, ...(since ? [`^${since}`] : []));
       outside.set(merge, brought.split("\n").filter(Boolean));
     }

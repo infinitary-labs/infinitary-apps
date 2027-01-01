@@ -83,7 +83,8 @@ export async function followBase(
  * version its review read) and every version of the part its working copy
  * started on - `from`, the version it started on, and each pushed version
  * of that part. Undefined when `record` reviews no contributor's own pull
- * request, so nothing about the part changes for it.
+ * request, nor one on a branch of the project that goes in line, so nothing
+ * about the part changes for it.
  */
 export function reviewPartQuestion(
   tasks: TaskService,
@@ -93,7 +94,7 @@ export function reviewPartQuestion(
 ): { dir: string; head: string; versions: string[] } | undefined {
   const review = record.delivery?.checkTarget;
   const dir = record.repoDir;
-  if (!review || !isForkReview(review) || !dir || !head) return undefined;
+  if (!review || !(review.batch || isForkReview(review)) || !dir || !head) return undefined;
   const versions = [
     part.from,
     ...(tasks.changeFor(part.taskId)?.versions ?? []).map((version) => version.head),

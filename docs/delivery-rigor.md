@@ -1523,7 +1523,11 @@ A failed batch still needs a repair.
   Each approval is keyed to its own pull request (`taskPull`): the task's own change or a review it holds, never whichever change is current, so asking for another merge leaves the earlier approval standing.
   An approval of another pull request than the one in front stands beside it (`MergeAuthorization.queued`), never in its place, and each goes ahead on its own as soon as it is ready (captain: "Let each go ahead on its own").
   `KeptMerge.runMergeAuthorization` runs the approval in front once; one that waits without merging steps to the back (`KeptApproval.stepBack`), and the next runs, until every approval has run once in that pass or a settle, a working crewmate or an outstanding attempt holds the task.
-  On a batched project, the approval of the task's own change joins its batch, and each approval of a pull request named by number merges on its own.
+  On a batched project,
+  the approval of the task's own change joins its batch,
+  and so does each approval of a reviewed pull request that can go in one ("An outside pull request in a batch" in [forge](forge.md));
+  any other merges on its own.
+  The task holds one place in that line, so its second approval waits there until the first one's batch merged.
   The captain's guidance marks stay with the approval in front, and a repair declaration or assessment brings the approval it is about to the front (`standInFront`).
   When the approval in front ends, the next stands in its place (`KeptApproval.promoteQueued`) and leaves the task's current change as it is; a run that merges the task's own change makes it current just before the merge (`selectCovered`).
   An end that holds the task's merge for the captain ends the other approvals too, as do the task's close and a policy change (`KeptApproval.dropQueued`, `CrewSupervisor.policiesChanged`); each such end wakes the crewmate once, naming the merges that will not run, to put their merge cards up again.

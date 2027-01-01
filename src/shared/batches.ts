@@ -64,8 +64,17 @@ export const batchChangeSchema = z.object({
    * parent, so the host reads that pull request merged once the batch merges
    * and its author keeps their own commits (docs/forge.md, "An outside pull
    * request in a batch"). `number` names it, and is never closed with a note.
+   * A reviewed pull request on a branch of the project itself names the
+   * project here: a change with this field is carried whole, never rewritten
+   * or rebuilt, whichever repository its branch is in.
    */
   fork: z.string().optional(),
+  /**
+   * `fork` is the project itself, so the batch's words and its merge commit
+   * call the pull request the project's own, never outside. An older app
+   * drops it and carries the change the same way under the outside words.
+   */
+  projectBranch: z.literal(true).optional(),
   /**
    * The branch its own pull request targets, when that is not the default
    * branch: a change stacked on another. It joins a batch only once that
@@ -573,7 +582,7 @@ export const batchLeftOutSchema = z.object({
   /** The old instruction cannot be used; the kept merge must report recovery instead of waiting. */
   recovery: z.literal(true).optional(),
   /**
-   * An outside pull request left out because the project stopped allowing
+   * A reviewed pull request left out because the project stopped allowing
    * merge commits: no batch carries it, so it has no batch check, and its
    * kept approval merges it alone (docs/forge.md, "An outside pull request in a batch").
    */

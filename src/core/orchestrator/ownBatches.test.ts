@@ -17,12 +17,13 @@ import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { BatchesOptions } from "../batches/batches";
 import { type CombineInput, LEFT_OUT_WORDS, type MergedBase } from "../batches/combine";
+import { BATCH_DESCRIPTION_WORDS } from "../batches/description";
 import { BATCH_WORDS } from "../batches/words";
 import type { MergeAuthorization, QueueApprovalRemoval } from "../storage/taskRecordTypes";
+import { BATCH_SENT_BACK_WORDS } from "./batchSentBackWords";
 import type { ChangeChecks } from "./changeChecks";
 import { ChangeContext, type ChangeDeliveryOptions } from "./changeContext";
 import { ChangeMerge } from "./changeMerge";
-import { BATCH_SENT_BACK_WORDS } from "./deliveryWakes";
 import { KeptApproval } from "./keptApproval";
 import { coveredNextStep, keptMergeRestsNow } from "./mergeAuthorization";
 import { runBatchFacts, settleBatchMembers } from "./ownBatches";
@@ -151,7 +152,7 @@ describe("the batches of a person's own, wired to the task record", () => {
   });
 
   // An outside pull request a review task approved on its saved-story card, put in line.
-  function outsideApproved(at: ReturnType<typeof home>) {
+  function outsideApproved(at: ReturnType<typeof home>, headRepo = "contributor/meter") {
     const head = "5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a";
     const review = {
       id: "review-111",
@@ -161,7 +162,7 @@ describe("the batches of a person's own, wired to the task record", () => {
       name: "meter",
       number: 111,
       headSha: head,
-      headRepo: "contributor/meter",
+      headRepo,
       base: "main",
       branch: "date-parsing",
       method: "squash",
@@ -195,7 +196,8 @@ describe("the batches of a person's own, wired to the task record", () => {
       body: "",
       at: 1,
       number: 111,
-      fork: "contributor/meter",
+      fork: headRepo,
+      ...(headRepo === "acme/meter" ? { projectBranch: true as const } : {}),
     });
     return head;
   }
@@ -231,6 +233,30 @@ describe("the batches of a person's own, wired to the task record", () => {
     const said = renderWake(sent!.wake);
     expect(said).toContain(BATCH_SENT_BACK_WORDS.outside);
     expect(said).not.toContain(BATCH_SENT_BACK_WORDS.reproof);
+  });
+
+  // Intent: the approved plan for outside request #3698: a pull request on a branch of the project
+  // reads merged with its batch, the crew never rewrites that branch, and the captain chooses who
+  // fixes a real failure. None of its words call the branch's owner a contributor.
+  it("describes a pull request on a branch of the project as the project's own, and asks who fixes it once it is sent back", async () => {
+    const at = home();
+    at.approve(PARSER);
+    const head = outsideApproved(at, "acme/meter");
+    await at.pass();
+    expect(at.forge.batch?.body).toContain(BATCH_DESCRIPTION_WORDS.projectBranch(["#111"]));
+    expect(at.forge.batch?.body).not.toContain("outside this project");
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    await at.batches().answer(REPO, {
+      action: "send-back",
+      head: at.forge.batchHead,
+      changes: [{ taskId: "review01", reason: "its date test fails on the batch's version" }],
+    });
+    const sent = at.heard.steered.find((entry) => entry.taskId === "review01");
+    expect(sent?.wake.facts).toMatchObject({ kind: "batch-sent-back", head, projectBranch: true });
+    const said = renderWake(sent!.wake);
+    expect(said).toContain(BATCH_SENT_BACK_WORDS.projectBranch);
+    expect(said).not.toMatch(/contributor|Repair it on your branch/);
   });
 
   it("publishes each change's own story on a batch of several", async () => {

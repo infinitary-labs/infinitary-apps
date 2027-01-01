@@ -213,7 +213,13 @@ and runs `ledgerProblems` the same way,
 so a change with no note of its own fails the batch before it merges.
 It reads each change's docs site declaration against the pages that change's own commit edits.
 A batch's regenerated commit is no change of its own: a commit carrying the trailer `Batch-regenerated: phone`, with one parent, whose every file the `.gitattributes` of that parent marks `linguist-generated`, needs no note in the batch or at the alpha (`Repo.regenerated`; `docs/testing.md`, "The swept batch"), and the changes whose sources it follows carry their own.
-An outside contributor's pull request in a batch is one change: the app carries it as one merge commit whose first parent is the batch so far and whose second is the contributor's approved head, with the crew's verified title and body and the trailer `Infinitary-Outside-Pull-Request: <owner>/<repo>#<number>`, and leaves the contributor's commits as they wrote them.
+An outside pull request in a batch,
+an outside contributor's or one on a branch of the project,
+is one change:
+the app carries it as one merge commit whose first parent is the batch so far and whose second is the pull request's approved head,
+with the crew's verified title and body and the trailer `Infinitary-Outside-Pull-Request: <owner>/<repo>#<number>`,
+or `Infinitary-Pull-Request: <owner>/<repo>#<number>` for a branch of the project,
+and leaves its author's commits as they wrote them.
 That merge commit and the commits it brings in through its second parent, those its first parent does not reach, count as one change in the batch and at the alpha (`Repo.commits`, `uncoveredCommits`), covered when the merge commit or any one of those commits adds a note or an exclusion, so a contributor writes no note per commit; the refusal names the merge commit.
 The trailer alone marks such a merge, never its shape or subjects: any other merge commit is no change, and the commits it brings in each count as their own.
 A note the merge commit adds is credited to it, since each merge reads as what it adds to its first parent, and its docs site declaration reads against everything the merge adds to the batch so far, whichever of its commits added the note.

@@ -261,6 +261,7 @@ Os detalhes da tarefa nomeiam esse branch, e todo cartão de mesclagem nomeia o 
 
 - **solicitações de pull**: cada mudança é oferecida como uma solicitação de pull no GitHub, no GitLab ou no Bitbucket.
 - **solicitações de pull em lote**: suas mudanças aprovadas são combinadas em uma única solicitação de pull em lote, com um commit para cada mudança, e mescladas assim que as verificações dela passam.
+  No GitHub, uma solicitação de pull aberta que sua tripulação revisou entra no lote quando você a aprova, com os próprios commits inalterados, se as regras do projeto permitirem commits de mesclagem.
 - **mesclagem local**: a mudança é mesclada no projeto no computador onde seu imediato mora, sem solicitação de pull.
 
 Um projeto que fica só no computador onde seu imediato mora oferece apenas **mesclagem local**.

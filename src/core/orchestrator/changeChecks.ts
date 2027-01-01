@@ -1247,14 +1247,14 @@ export class ChangeChecks {
   /** An unread observation survives a restart until it reaches the crew's durable inbox. */
   /**
    * The project whose batch carries this branch's version: the task's own
-   * branch, or an outside pull request the task reviewed whose click puts it
+   * branch, or a pull request the task reviewed whose click puts it
    * in line (docs/forge.md, "An outside pull request in a batch"), so the
    * watch follows that batch and wakes the task when it fails.
    */
   private batchOf(record: TaskRecord, branch: string): RepoView | undefined {
     // A contributor's branch may carry the task's own branch name; its review decides.
     const target = record.delivery?.checkTarget;
-    if (target && isForkReview(target))
+    if (target && (target.batch || isForkReview(target)))
       return target.batch && target.branch === branch
         ? this.context.ownBatch(record.id, "own")
         : undefined;

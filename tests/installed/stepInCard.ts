@@ -1,7 +1,6 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
-import { openDevices } from "../e2e/deviceFixtures";
 import { keyboard, openHere, openStep, pane, screen, seed, thread } from "../e2e/terminalStepCard";
 import { pressKey, typeInto } from "../e2e/windowKeys";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -24,10 +23,12 @@ const OWN =
 
 /**
  * A terminal of the person's own (docs/terminals.md, "Your own terminals"), opened from this
- * computer's row in Devices: a window key never reaches the app through the debugging port.
+ * computer's row in Devices: a window key never reaches the app through the debugging port. Keys
+ * alone lead there, as a system with no fonts ends the app at a mouse press.
  */
 async function openOwnTerminal(page: Page): Promise<void> {
-  await openDevices(page);
+  await pressKey(page.getByRole("button", { name: "Settings", exact: true }), "Enter");
+  await pressKey(page.getByRole("tab", { name: "Devices", exact: true }), "Enter");
   const opens = page.locator('[data-device-terminal="this"] [data-device-terminal-open]');
   await pressKey(opens, "Enter");
   const shown = page.locator('[data-terminal-shown][data-terminal-state="open"]');

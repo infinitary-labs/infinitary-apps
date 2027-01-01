@@ -25,6 +25,7 @@ import {
   pressKey,
   pressWindowKey,
   runFromSearch,
+  SEARCH_IN_TERMINAL,
   typeInto,
   untilFocused,
 } from "./windowKeys";
@@ -229,7 +230,7 @@ test("a terminal opens by key, keeps its tab while hidden, and sends chosen line
     });
 
     await test.step("End names the running command before it ends it", async () => {
-      await runFromSearch(launched.app, page, "terminal.end");
+      await runFromSearch(launched.app, page, "terminal.end", { inTerminal: true });
       const question = shown(page).getByRole("alertdialog");
       await expect(question).toContainText("sleep");
       await untilFocused(question.getByRole("button", { name: m.terminalKeep() }));
@@ -241,7 +242,7 @@ test("a terminal opens by key, keeps its tab while hidden, and sends chosen line
     });
 
     await test.step("chosen lines go to the message, a key in them left out", async () => {
-      await pressWindowKey(launched.app, "k", ["meta"]);
+      await pressWindowKey(launched.app, "k", SEARCH_IN_TERMINAL);
       const search = commandSearch(page);
       await search.field.fill("selection");
       await expect(search.row("terminal.send-selection")).toContainText(
@@ -254,7 +255,7 @@ test("a terminal opens by key, keeps its tab while hidden, and sends chosen line
       await expect(screen(page).locator("> div").first()).toContainText(chosen);
       await selectLine(page, chosen);
       await expect(shown(page).locator("[data-terminal-send]")).toBeVisible();
-      await runFromSearch(launched.app, page, "terminal.send-selection");
+      await runFromSearch(launched.app, page, "terminal.send-selection", { inTerminal: true });
       const chip = page.locator("[data-voice-input-paste]");
       await expect(chip).toContainText(m.terminalSelectionName({ name: "" }).trim());
       await pressKey(chip.locator("[data-waiting-text-open]"), "Enter");
@@ -393,7 +394,7 @@ test("a paired window opens the first mate's computer's shell, which outlives th
     });
 
     await test.step("Activity holds where, when and from which device", async () => {
-      await runFromSearch(two.home.app, two.home.page, "terminal.end");
+      await runFromSearch(two.home.app, two.home.page, "terminal.end", { inTerminal: true });
       // The loop is the shell's own, with no command in front: nothing is asked.
       await expect(places(two.home.page)).toBeVisible();
       const from = m.feedTerminalFrom({ name: "MacBook Pro" });

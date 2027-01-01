@@ -1344,7 +1344,15 @@ that the line asks the system whether a saved run's group exists only under that
 that a hold on the system's first process leaves as the app opens and keeps no ended run,
 and that no such hold sends a quiet-run notice or credits its task with another program's use.
 `src/core/core.lineOwners.integration.test.ts` starts the home and a computer that runs work and checks that each one's own line refuses a real program until its shells name it as the asking task's.
-`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard, and, in every case of a run saying its work happens elsewhere or not, a second run waiting or not and an app restart or none, that only the run that did not say so is told.
+`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables,
+beginning again when its processes work and absent while their processor time cannot be read,
+and the crewmate's one wake with what the run holds and how many wait,
+only while another run waits,
+never for a closed task or a run its lane already heard,
+and,
+in every case of a run saying its work happens elsewhere or not,
+a second run waiting or not and an app restart or none,
+that only the run that did not say so is told.
 `src/core/placed/loadRefusedStart.integration.test.ts` also checks that the real wrapper names `--work-elsewhere` in every claim of a run given it, a refused process start between them included.
 `src/core/placed/loadLineScheduler.test.ts` covers a line whose scheduler is off: a claim with no reading, or larger than its computer, starting at its first claim with its id and a `scheduler-off` journal entry, the line's answer and a task's read saying so, the load command's help naming it, and the runs it started counting once it is turned on.
 `src/core/placed/waitAnswers.bounded.test.ts` checks on the real line, in every sequence of 4 events among the first waiting run leaving, room for one run, memory pressure rising or easing, 50 ms and a whole hold passing, that a held claim hears a start or an exit at once and any other wait in its turn, and that in lines of 188 and 600 runs one change spreads the asks that follow.

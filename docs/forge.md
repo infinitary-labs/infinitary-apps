@@ -5594,7 +5594,9 @@ A hosted story is read by everyone who can see the project, and by anyone when t
 `PUBLIC_WRITING` (`src/core/prompts/publicWriting.ts`) is that rule's one home in the crewmate core, served once on Pi and on Claude, and covers everything sent where the project lives: stories, descriptions, commit messages, comments and releases.
 It keeps out the captain's own setup by name, keys and what they reach, addresses, paths, clock times, time zones, other projects, task keys and the captain's words; a local-only project's story, shown only on its merge card, is exempt.
 It also keeps out the app's own words for its people and steps, such as captain, crewmate and merge card, unless the project's own documents use them (INF-8275): the host shows who wrote each item, so the ask is told as the need itself, a later step by what it is and when, and a person who must act by their handle where the project lives.
-`publishable: true` is the author's declaration that it read the story once as that stranger, and the prepare answer names the destination's visibility it read (`storyAudience`, `src/core/orchestrator/changePublication.ts`).
+`publishable: true` is the author's declaration that it read the story once as that stranger,
+and the prepare answer names the destination's visibility it read (`storyAudience`,
+`src/core/orchestrator/changePublicationWords.ts`).
 When the project's visibility changed since its newest revision was saved, the next revision is prepared at the visibility read now, so the author declares it publishable again for that audience; the host, project identity, full name, format, media and Before base must still match (`sameProjectAnyAudience`, `src/shared/presentationDestination.ts`).
 A story kept for the task's own local merge is the one destination a later revision may leave, once the task's delivery moves where the project lives ("Description hosts, plain branches and local work" below).
 Every publication check still compares the audience: a saved revision is never published, confirmed or shown at a visibility other than its own.
@@ -6051,8 +6053,18 @@ The squash uses the authored subject and body, including the agent’s choice of
 
 Evidence: `providers/gitlab/attachments.test.ts` (the multipart upload, media protection, identity, role and returned-reference rules), `providers/gitlab/gitlabForge.test.ts` ("saved-story writes"), `presentation.test.ts` ("the layout GitLab can actually display"), `providers/gitlab/gateway.test.ts` (the raw-write refusals), `tests/gitlabStub.test.ts` ("a saved story through the real GitLab forge and the stand-in": a refused private upload, uploads before the opening read back byte for byte, a lost upload answer, a restart with a person's words and the squash), and `tests/e2e/gitlab-delivery.spec.ts`, whose public and self-hosted journeys open the story and squash its summary.
 
-Existing PRs are not rewritten into this format.
+Existing PRs that predate saved stories are not rewritten into this format.
 An open pull or merge request that predates saved stories takes `body` again on a later `open_change` (INF-291), on every host, and `prepare_change` points there.
+An open pull or merge request whose saved story was published or reconciled by a closed task on the same hosted project is not a legacy one.
+When no other open or active task holds a story ledger for it, a follow-up task prepares its story on that branch,
+or carries a never-sent story prepared on its own branch via `open_change`'s `branch`.
+It replaces the closed task's story region in place while preserving surrounding text,
+checks human edits and title renames against that prior publication,
+and writes the Careful review record for the new version when its records cover it (`src/core/orchestrator/priorStory.ts`, `changePublication.followup.test.ts`, `priorStory.bounded.test.ts`).
+If another open or active task still holds a story ledger for that pull or merge request,
+`prepare_change`,
+`show_merge_card` and any `open_change` call that writes a story or body to it refuse rather than writing a competing ledger;
+non-writing `open_change` calls and openings onto another base leave that pull or merge request unchanged.
 One opened from outside the app after the branch's story was saved is not a legacy one: `open_change` with that story's revision adds the story's `projectText` and then the story below the description it already carries, and from then on it is the story's pull request (`changePublication.outsidePull.test.ts`).
 The forge rereads it, replaces the whole description only while it is still open at the version and words just read, and `ChangePublication` reads it back, so the answer says what the host now shows rather than only that the change exists.
 An identical body sends nothing, no body leaves the description unchanged, and the title is never renamed; each answer says which.

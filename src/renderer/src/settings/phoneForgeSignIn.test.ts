@@ -249,8 +249,11 @@ describe("a server's key", () => {
   it("offers GitLab a key, or a code with the person's own application", () => {
     const phone = key("gitlab");
     expect(phone.step.choices.map((choice) => choice.id)).toEqual(["use-key", "use-code"]);
-    phone.press("use-code").type("app-12345678901234567890");
-    phone.owner();
+    phone.press("use-code").press("copy-command");
+    const redirect = "https://gitlab.com/oauth/device";
+    expect(phone.out.effects).toEqual([{ do: "copy", text: redirect }]);
+    expect(JSON.stringify(phone.step).split(redirect)).toHaveLength(2);
+    phone.type("app-12345678901234567890").owner();
     expect(phone.sends()).toMatchObject([
       {
         channel: "inf:forges:sign-in-browser",

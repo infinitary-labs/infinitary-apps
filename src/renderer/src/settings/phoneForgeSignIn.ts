@@ -879,10 +879,10 @@ export function forgeStep(state: PhoneSignInState, facts: PhoneSignInFacts): Pho
         foot,
       });
     }
-    case "browser":
+    case "browser": {
+      const registered = heldOf(state, facts)?.applicationId !== undefined;
       return step(title, {
-        lines: registration(host, heldOf(state, facts)?.applicationId !== undefined),
-        command: forgeBrowserRedirect(host),
+        lines: registration(host, registered),
         field: {
           label: FORGE_BROWSER_WORDS.applicationId,
           ...(forge.applicationId ? { value: forge.applicationId } : {}),
@@ -892,12 +892,13 @@ export function forgeStep(state: PhoneSignInState, facts: PhoneSignInFacts): Pho
         },
         buttons: [
           button("open-applications", m.settingsForgeBrowserOpenApplications({ host })),
-          button("copy-command", m.settingsPhoneForgeCopyRedirect()),
+          ...(registered ? [] : [button("copy-command", m.settingsPhoneForgeCopyRedirect())]),
           button("use-key", m.settingsPhoneForgeUseKey()),
           cancel,
         ],
         foot,
       });
+    }
     case "code":
       if (!facts.reached)
         return step(title, {

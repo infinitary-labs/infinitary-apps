@@ -217,14 +217,14 @@ and after it merges the first mate saves the text the script prints as the promp
 > Fences:
 > - At most 4 lists, reads, proposers and intake reproduce or plan steps run at once. As one reports or closes, start the next that waits: a proposer, then a read, then a reproduce step, then a plan step, oldest first.
 > - Start none of them while the quota line in your context shows that every account crew work can run on either has none of its included allowance left in a window or is refused for its limit; the next report or wake looks again. Start no plan step while a task on Infinitary shows a line_wait whose crew status line names 3 or more runs ahead in its computer's heavy-run line. Those runs ahead never hold a list, a read, a round or a reproduce step at priority 1; the limit of 4 and the allowance do. An account that "keeps going on credits" has none left; never start intake on credits.
-> - Never start an outside bug's reproduce step that waits below priority 1: nobody judged that bug high. When one reports reproduced: yes and high: no, start no fix: drop its issue's waiting task.
+> - Never start an outside bug's reproduce step that waits below priority 1: nobody judged that bug high. When one reports reproduced: yes and high: no, start no fix and keep its waiting task open. Also keep it open after a step that did not reproduce and reports ask or close. Drop it only on the send task's drop line after the reply reaches GitHub. If it was already dropped, restore the wait before routing the held draft as "The send task" says.
 > - Never start as filed a follow-up titled "Outside intake drafts to send", "Outside intake asks" or "Review outside pull request #N" that a round files. Every follow-up not named here waits in the backlog for the captain.
 > - When a report says the saved rule differs from main's, go on, and tell the maintainer once, on one card, that this rule's saved prompt, by the rule's name, differs from the text node scripts/intake/rule-text.mjs prints.
 > - When a list reports a direction mismatch, go on, and that same day file one task to bring docs/outside-intake.md up to each direction it names, unless an open task already does.
 > - When a list says reproduction on GitHub is paused, tell the maintainer once for each pause, on one card, why the lab's newest run says it paused, that the stop is to log out that Claude Code token at claude.ai, Settings, Account, or to cancel the account, and that runs start again only once the workflow is turned on again, as docs/outside-intake.md, "Reproduced on GitHub", says. When it says it is off, start one task to turn it on again, unless an open task already does.
 > - When a list gives the week's count of bugs reproduced on GitHub, keep it in this rule's notes; when the plan's limit stopped any run in it, also show the maintainer that count on one card and ask before any larger plan.
 > - Leave a review that reports a pass or waits_on for its reply, or that has a card up, open without a card of your own. Close every other of those tasks that reports as answered once you followed its lines.
-> Rule text be231b7ff427
+> Rule text 03b9af573ebb
 
 Outside intake thank-yous has a prompt and notes of its own, and its wake lists each release GitHub told in `{{events}}`:
 
@@ -1561,8 +1561,8 @@ A digest's `reproduced` is such a result too, made on GitHub's machines, and the
   That run's artifact `agent-N`, for issue N, holds the script in `repro`;
   whoever fixes the bug reads it as data from outside before running it.
 - **With `high: no`**,
-  its report also asks the first mate to drop the issue's waiting task with a `drop` line,
-  since the bug's next reply ends the crew's work on it.
+  when the reply rests on GitHub's result alone and not on a local task's work,
+  the proposer's report also asks the first mate to drop the issue's waiting task with a `drop` line.
 - **The reply's entry** names that run in place of a step's key.
   A step that did not reproduce reports its result's `next`: `ask` under the maintainer's standing answer ("Standing answers"), or `close` or `keep` where the maintainer chose that instead.
 
@@ -1592,9 +1592,12 @@ whatever the step's `high` says.
 The reply's entry names the step and each fix on the list by key.
 On reproduced, the first mate starts the fix built on the reproduction with Careful rigor and adds it to the issue's waiting task's waits ("When the work ends"),
 unless the step reports `high: no`:
-then it starts no fix and drops the waiting task,
-since the bug's next reply ends the crew's work on it.
+then it starts no fix and keeps the waiting task open for the pull-request-welcome reply.
 A step that reproduced the bug and says neither counts as `high: yes`.
+When the local step did not reproduce and its result is `ask` or `close`,
+keep the waiting task open for the `needs-info` or `declined` reply too.
+For each of these replies the entry names the waiting task and the finished step.
+Once the reply reaches GitHub, the send task asks the first mate to drop the waiting task ("The send task").
 
 ## Measure first
 
@@ -2480,6 +2483,8 @@ It checks each draft:
   and each claim in it passes the checks above.
   A release it names as holding the waiting task's work does hold it,
   and that waiting task is dropped once the reply reached GitHub.
+- **A `needs-info` or `declined` reply after a local step did not reproduce**:
+  once the reply reaches GitHub, the send task's report asks the first mate to drop its waiting task with a `drop` line ("For the first mate").
 - **A thank-you**,
   which the round drafts after a comment that came after the crew's last reply ("A comment after the crew's last reply") or,
   with no such comment,
@@ -2694,6 +2699,18 @@ or a picks task for an ask,
 whose goal names the closed follow-up's key and the item's number.
 Either checks the reply again against the item as it then stands,
 and one that no longer fits goes to the next round.
+If the waiting task was already dropped before a reply after the reproduce step could go out,
+the first mate first uses any open waiting task for that issue,
+or files a replacement on request as in "When the work ends".
+The open task must name the same issue and carry the finished reproduce step in its waits,
+along with any other waits the draft relies on that still belong to the issue.
+The first mate gives the send task the open waiting task's key beside the follow-up's key and the item's number,
+without reading the draft.
+A send task that finds the waiting task missing reports it instead of sending;
+the first mate restores the wait before filing a fresh send task for the held draft.
+The sender uses the open waiting task in place of the dropped one and checks the item and the draft again,
+including the issue address, the finished step in the open task's waits and every claim the draft makes.
+Neither the first mate nor the sender starts the waiting task, reruns the reproduce step or starts a fix to send the reply.
 
 ### What is odd
 
@@ -2748,12 +2765,11 @@ The on-request task waits on the filed reproduce or plan step.
 Its wait on that step moves to the fix, or the plan's build pieces, once their basis names the step, and the first mate adds work filed on any other basis to its waits itself (`docs/task-graph.md`, "A side-effect task").
 When the step ends with nothing built on it,
 the first mate hears once that nothing merged;
-it drops the waiting task only when the step did not reproduce,
-since the maintainer's ask,
-close or keep then has its own reply or silence,
-or reported `high: no`,
-since the pull-request-welcome reply then ends it ("After the reproduce step");
-a reproduced bug whose fix never starts,
+it keeps the waiting task open when the reproduce step reports `high: no` after reproducing the bug,
+or did not reproduce and reports `ask` or `close`.
+The send task checks the reply against that open task and asks the first mate to drop it only after the reply reaches GitHub ("After the reproduce step", "The send task").
+The first mate drops it without a send when the step did not reproduce and reports `keep`, since no reply goes out.
+A reproduced bug whose fix never starts,
 and a plan never built,
 are stopped work (below).
 

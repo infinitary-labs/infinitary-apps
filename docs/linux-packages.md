@@ -301,7 +301,10 @@ On each, `tests/installed/installed-package.spec.ts` opens the installed app as 
 The release's fuses turn off the Node inspector Playwright's Electron launcher needs, so it reaches the window through Chromium's debugging port (`tests/installed/installedApp.ts`).
 It checks that no process of the app runs with `--no-sandbox`, that the app reports the package's version, and that a crewmate takes a task on a project in a worktree the system's git made and reports.
 `tests/installed/installed-terminal.spec.ts` then runs a step in a terminal inside its card (`docs/terminals.md`, "The installed app").
-Before them, on every system but the AppImage and Nix, the check reads the system's own hicolor index and requires each installed picture of the desktop entry's icon to sit in a folder the index lists, the 48-pixel one among them.
+Before them,
+on every system but the AppImage and Nix,
+the check reads the system's own hicolor index and requires each installed picture of the desktop entry's icon to sit in a folder the index lists,
+the 48-pixel one among them.
 After the journey, the Ubuntu machine jobs upgrade the package while the app runs (`scripts/linux-upgrade-case.sh`; "The profile over an upgrade" above).
 They unpack it over the published 0.8.24, pinned by its checksum since its removal script takes the profile away on an upgrade.
 The running app must keep the profile, and a run and the menu entry's program started before the package is configured must have it, as must the run once it starts again for the new version.

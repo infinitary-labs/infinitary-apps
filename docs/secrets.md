@@ -769,6 +769,7 @@ and the line hides exactly one whole key by the same reading that hides it,
 so there is no second rule for what a key is.
 A recovery code the page shows reads `[key hidden]` by that reading, so one alone on its line, or after its own name there, qualifies too; two in one line do not.
 A setting's line, such as `API_KEY=...`, keeps what follows the equals sign.
+A Healthchecks hosted ping address shown as two pieces of text, `hc-ping.com/` and the UUID, keeps the UUID, which is whole in its own piece; with more of an address after it, it is refused.
 A field, an editable part of the page and anything inside one never qualify, whatever they hold, because they read `(value hidden)` and may be a card number, a code or a password someone typed.
 The browser writes what a field holds into the name of whatever the field sits in or labels,
 such as a radio button beside "Use my own key",
@@ -807,6 +808,7 @@ to know that it is one whole key;
 what is kept of it is a digest keyed by a secret of this run (`HiddenKeys.digest`),
 which is never saved,
 sent or shown.
+The browser keeps such a digest of every value it hid, keyed by a secret of its own, to hide the value again in an address ([`task-browser.md`](task-browser.md), "A signed-in page").
 
 **The press** reads the place again and keeps the key only while the browser,
 page,
@@ -830,7 +832,7 @@ These are refused or never read as a hidden key, and the crewmate asks the capta
 
 - a key the page gives only through its own Copy button, or shows only in a picture;
 - a key inside a field, a read-only one included, since the browser's facts do not say who filled it;
-- a key inside an address, or run together with other characters, or split over pieces of text;
+- a key inside an address in one piece of text, or run together with other characters, or split over pieces of text;
 - a key the page masks, until its own control shows it whole;
 - a key with spaces or line breaks inside, such as a private key's block;
 - a key in a tooltip or a link's address alone, and several keys in one line;

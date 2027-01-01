@@ -1987,6 +1987,7 @@ level and waiting switch while it reads them again (`docs/task-graph.md`,
 "Settings picked at approval");
 once any of those changes it reads anew,
 so a check never stands on an earlier choice.
+A switch drawn at its press counts as such a change too, and its rows are read once more when the press ends, since the home lists the menu from the record as it was until it has recorded the switch.
 The choice checked is a waiting switch's ask, else the shape's kept choice: a named model, On demand as a premium ask, another level as `level_ask`; with none, Auto at the level the task runs at.
 
 A pick asks the switch above as the captain: a model by name, Auto as that level, and On demand's Auto as a premium ask.

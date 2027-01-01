@@ -199,7 +199,17 @@ A `resize` also carries `line`, the width a card's facts strip takes on one line
 that moved the hash again.
 A panel's page is never held; this too moved the hash.
 The bridge keeps the element that last had focus in its document and a text field's caret; the host's `focus` message, sent right after the host gave the frame focus back, puts focus back there, in a panel's frame as in a card's.
-The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, a card body's `link`, `escape`), only from a frame that holds the window's focus (`whenFrameHeld`): the window's page first and, when the page never names the frame, where Chromium itself keeps focus (`frameHoldsFocus`), as a panel's gesture is read below.
+The host counts a gesture that opens something over the window or in the browser,
+or moves the captain's focus (`image`,
+a task's `open`,
+a card body's `link`,
+`escape`),
+only from a frame that holds the window's focus (`whenFrameHeld`):
+the window's page and,
+while the page does not name the frame,
+at once and again six frames later,
+where Chromium itself keeps focus (`frameHoldsFocus`),
+as a panel's gesture is read below.
 That moved the hash again.
 A document's MARKUP can be refreshed in place (FI3-1093): the host's `markup` message carries it anew (`FrameMountSpec.markup`, pushed after every `ready` and on every change), and the bridge rewrites only what differs - an attribute, a text, an element that is not the one in its place - so every node the refresh leaves alone is the same node afterwards.
 Only a card's fact strip asks for it (`CardFactsFrame`): the host rewrites its facts every minute while the checks' running time grows, and a new document under a press on its pull request link ended that press in another document, so no click came.
@@ -881,12 +891,19 @@ Activity links every key on its lines and the Knowledge browser the keys in its 
 The captain's answer on FI3-1014: "Asked for once, agreed when you add it, then each move on your click or key".
 `manifest.json` `"moves": true` is a capability like `reads` (`capabilitiesSchema.moves`, `PLUGIN_HOST_SUPPORT.moves`): the consent card of a panel from elsewhere says in its Moves row "Your tasks when you click: queue, start and drop", and under Full details "Your tasks, each only when you click or press a key in it.
 It can never merge or discard.", and an update that adds it asks again, because the canonical block differs.
-A panel with the grant gets `PanelProps.tasks.run(taskId, move, review?)` (`panelTasks.ts`): one of the lifecycle moves (`TASK_LIFECYCLE_OPS`), run through the task record's own `inf:task:run` and its write-time checks, answering `{ ok: true }` or the app's words with nothing written.
+A panel with the grant gets `PanelProps.tasks.run(taskId, move, review?)` (`panelTasks.ts`):
+one of the lifecycle moves (`TASK_LIFECYCLE_OPS`),
+run through the task record's own `inf:task:run` and its write-time checks,
+answering `{ ok: true }` or the app's words with nothing written;
+a page that is gone before the answer gets no words,
+since the line below the message box said them,
+while a collapsed panel's page that still runs gets them and shows them once the panel is opened.
 A move counts only from the captain's click or key, gated as pointing is; one made otherwise answers "Only your own click or key in this panel moves a task.
 Nothing was written."
 It lands on the task's record as the captain's, naming the panel: `inf:task:run` carries `{ panel: <title> }`, every history entry the move writes records it (`data.panel`), the record's Activity line says so ("From the Task desk panel.", `condenseActivity`), and the first mate's context names it ("from the Task desk panel").
 The app's own panels name none, as they carry no maker's name: their moves read as the record's own buttons' do (`panelTasks`'s `own`).
 The same grant gives `PanelProps.tasks.pin(taskId, pinned)` (INF-3127): it pins or unpins the task at the top of the Tasks panel through `inf:task:pin`, a fact on the task rather than a move, gated as a move is and naming the panel on the task's timeline line (`data.panel`) the same way.
+A move and a pin made there show at the press in every view of the task, as the app's own do (`primitives/predicted-changes.md`), and answer the panel with the home's words when it refuses.
 `tasks.detail` joins the panel reads with its `{ id }` argument (`reads.subscribe("tasks.detail", { id }, listener)`), so a never-started Drop task can send the `review` its `dropEffects` list.
 `tasks.search` joins them too,
 with its `{ query }` argument:
@@ -913,7 +930,15 @@ An app panel, one a runbook ships with the app, holds the grant its own manifest
 The Batches panel is the first: it names `project-batch-control` and `project-batch-answer` (`docs/forge.md`, "Batch controls").
 A panel with the grant gets `PanelProps.settings.change(action, value)` (`panelSettings.ts`), whose value is the line's own value, as the first mate's `app_change` takes it.
 A change counts only while the captain's click or key is in the page: the panel's frame holds the window's focus, the same gate as a task move.
-The gate reads the window's page first and, when the page never names the panel's frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page goes on naming that card when the captain's click moves focus straight into the panel.
+The gate reads the window's page and,
+while the page does not name the panel's frame,
+asks at once,
+and again six frames later,
+where Chromium itself keeps focus (`frameHoldsFocus`,
+`inf:frames:focused`):
+after the shell put focus on a card's frame itself,
+such as closing command search back into it,
+the page goes on naming that card when the captain's click moves focus straight into the panel.
 A change asked without it answers "Only your own click or key press in this panel changes a setting.
 Nothing was changed.", and nothing is written.
 Focus is the gate rather than a count of presses, because a frame's own script can send `pressed` itself, so while the captain's focus stays in the panel it may make more than one granted change.

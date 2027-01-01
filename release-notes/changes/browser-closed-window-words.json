@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A task's closed browser window no longer reads as a crash, and its waiting crewmate is told",
-      "body": "When a task browser's window is closed, its timeline and its crewmate now say the window was closed instead of that the browser stopped working. If the crewmate had a browser hand-off card waiting, it is told at once that the browser is gone, so it can open the page again and raise a fresh card before you press the old one. This covers browsers on the computer running the first mate; another computer that runs work tells its crewmate at its next command, as before.",
+      "body": "When a task browser's window is closed, its timeline and its crewmate now say the window was closed instead of that the browser stopped working. If the crewmate had a browser hand-off card waiting, it is told at once that the browser is gone, so it can open the page again and raise a fresh card before you press the old one.",
       "noPicture": "No screen changes: one timeline line and a message to the crewmate are reworded.",
       "noDocsSite": "No docs site page describes why a task's browser stopped or what its crewmate is told about it.",
       "provenance": { "origin": "change" }

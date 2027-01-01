@@ -41,6 +41,7 @@ import type {
   PageUnanswered,
   ProjectPage,
   TaskBrowsers,
+  WaitingBrowserGone,
 } from "../browser/taskBrowsers";
 import { signInSite } from "../browser/webSignIns";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -139,6 +140,8 @@ export type PlacedBrowsersOptions = {
   onUnanswered?: (taskId: string, unanswered: PageUnanswered) => void;
   /** Room came free there while a task waited for it: its crewmate's one wake for that. */
   onSlotFree?: (taskId: string, free: BrowserSlotFree) => void;
+  /** A task's browser there went while its hand-off card waited: its crewmate's one wake. */
+  onWaitingGone?: (taskId: string, gone: WaitingBrowserGone) => void;
   /** An audit event a task's browser or session there heard, for this Mac's own managed setup (docs/audit-stream.md). */
   onAudit?: (crossed: AuditCrossed) => void;
   now?: () => number;
@@ -709,6 +712,11 @@ export class PlacedBrowsers implements PlacedBrowserSink {
         // Room there helps only a task that still runs there.
         if (this.options.deviceOf(task) !== deviceId) return;
         this.options.onSlotFree?.(task, { once: event.once });
+        return;
+      case "gone-waiting":
+        // Only a task that still runs there: its crewmate and card wait on that browser.
+        if (this.options.deviceOf(task) !== deviceId) return;
+        this.options.onWaitingGone?.(task, { once: event.once, closed: event.closed });
         return;
       case "sign-in":
         // A retired copy from an older computer: nothing on this Mac keeps one.

@@ -1762,7 +1762,7 @@ The open-browser action is the captain's own click on the card's chrome, or thei
 Once that page is the captain's and the view has come forward, the page takes the window's focus, so the captain's first keys reach the field the page itself focused, such as a sign-in's first box, with no click first (`browserPageFocus`, read by `useHandedOverFocus` in `TaskBrowserView.tsx`).
 A press begun since the click keeps focus where it put it, and every other way into the view, such as the record's Open, a card's door or Take control, leaves focus where it is.
 It is the one action that does not answer its card: the request stays with the page (`CardBrowserClicks.openBrowserBesideCard`), and its crewmate is told nothing until the captain returns control, unless its browser goes first: the first page going while the request waits wakes the crewmate once (`browser-gone`, `docs/inbox.md`) to open the page again and raise a fresh card.
-That wake comes from a browser on the first mate's own computer; a computer that runs work sends none yet, so its crewmate hears at its next command or the captain's press as before.
+A computer that runs work sends the same wake to a home that lists `browser-gone` (`gone-waiting` in `inf:work:browser-event`); an older home hears nothing and its crewmate hears at its next command or the captain's press, as before.
 An app controlling the first mate from another computer sends that click as a window there does,
 and takes control the same way;
 only one whose first mate is too old for it refuses the click and says so (`docs/view.md`,

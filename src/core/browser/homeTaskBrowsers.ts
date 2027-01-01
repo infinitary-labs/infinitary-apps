@@ -164,6 +164,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     onUnanswered: (taskId, unanswered) =>
       cardStack()?.cardActions.pageUnanswered(taskId, unanswered),
     onSlotFree: (taskId, free) => cardStack()?.cardActions.browserSlotFree(taskId, free),
+    onWaitingGone: (taskId, gone) => cardStack()?.cardActions.browserGoneWhileWaiting(taskId, gone),
     ...(options.audit
       ? {
           onAudit: (crossed: AuditCrossed) =>

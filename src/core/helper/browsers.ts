@@ -162,6 +162,8 @@ type Watching = { sink: BrowserFrameSink; unwatch: () => void };
 const PAGE_UNANSWERED = contractChange("page-unanswered");
 /** A home that hears a browser stop leave room for a refused task (`browser-slot-free.md`). */
 const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
+/** A home that hears a browser go while its hand-off card waits (`browser-gone.md`). */
+const BROWSER_GONE = contractChange("browser-gone");
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
 const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
@@ -270,6 +272,12 @@ export class ComputerBrowsers {
       onSlotFree: (task, free) => {
         if (!listsChange(options.homeChanges?.() ?? null, BROWSER_SLOT_FREE)) return;
         this.event(task, { kind: "slot-free", once: free.once });
+      },
+      // A browser went here while its hand-off card waited: its crewmate's one
+      // wake, from a home that hears it; an older one hears nothing.
+      onWaitingGone: (task, gone) => {
+        if (!listsChange(options.homeChanges?.() ?? null, BROWSER_GONE)) return;
+        this.event(task, { kind: "gone-waiting", once: gone.once, closed: gone.closed });
       },
       // A stopped page is kept in its task's folder here, beside its stops.
       // A page's saved start beside it, run here when nothing answers there.
@@ -792,6 +800,7 @@ type BrowserOrderEvent =
       start?: { command: string; exit?: number | null; ranOut?: true; log: string };
     }
   | { kind: "slot-free"; once: string }
+  | { kind: "gone-waiting"; once: string; closed: boolean }
   | {
       kind: "audit";
       event: AuditEvent;

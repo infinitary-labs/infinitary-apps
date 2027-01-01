@@ -221364,6 +221364,28 @@
                     "properties": {
                       "kind": {
                         "type": "string",
+                        "const": "gone-waiting"
+                      },
+                      "once": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "closed": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "once",
+                      "closed"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
                         "const": "sign-in"
                       },
                       "site": {

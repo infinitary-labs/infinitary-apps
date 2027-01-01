@@ -1023,6 +1023,12 @@ export const workRequests = {
         }),
         // Room came free there while a task waited for it (`browser-slot-free.md`).
         z.object({ kind: z.literal("slot-free"), once: z.string().min(1).max(512) }),
+        // A task's browser there went while its hand-off card waited (`browser-gone.md`).
+        z.object({
+          kind: z.literal("gone-waiting"),
+          once: z.string().min(1).max(512),
+          closed: z.boolean(),
+        }),
         z.object({
           kind: z.literal("sign-in"),
           site: z.string().min(1),

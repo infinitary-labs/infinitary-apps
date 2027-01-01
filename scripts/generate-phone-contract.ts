@@ -194,7 +194,14 @@ try {
   // home that lists the third, and for a panel's picture only one that lists the fourth.
   const communityFindChange = "community-find", communityTabsChange = "community-tabs";
   const communityItemPagesChange = "community-item-pages", listedPicturesChange = "listed-pictures";
-  for (const change of [communityFindChange, communityTabsChange, communityItemPagesChange, listedPicturesChange])
+  // Mine asks how the shared copies stand, and changes a link, only through a home that lists the first; Bring it in only
+  // through one that lists the second; and Share new version beside a change on GitHub only through one that lists the third.
+  const { HOME_TAKES_BY_NAME: homeTakes } = await runner.import<typeof import("../src/shared/homeTakes.ts")>(join(REPO_ROOT, "src/shared/homeTakes.ts"));
+  const { linksCopies: linkedCopiesChange, bringsShared: bringSharedChange, versionsKeepGitHub: versionKeepsGitHubChange } = homeTakes;
+  for (const change of [
+    communityFindChange, communityTabsChange, communityItemPagesChange, listedPicturesChange,
+    linkedCopiesChange, bringSharedChange, versionKeepsGitHubChange,
+  ])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   // The phone lists it, so its home sends the rules a repository's own files declare, with Apply (docs/project-files.md).
   const projectFileRulesChange = "project-file-rules";
@@ -415,6 +422,9 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let communityTabs = ${JSON.stringify(communityTabsChange)}
     public static let communityItemPages = ${JSON.stringify(communityItemPagesChange)}
     public static let listedPictures = ${JSON.stringify(listedPicturesChange)}
+    public static let linkedCopies = ${JSON.stringify(linkedCopiesChange)}
+    public static let bringShared = ${JSON.stringify(bringSharedChange)}
+    public static let versionKeepsGitHub = ${JSON.stringify(versionKeepsGitHubChange)}
     public static let projectFileRules = ${JSON.stringify(projectFileRulesChange)}
     public static let integrationUseOn = ${JSON.stringify(integrationUseOnChange)}
     public static let automationEventFact = ${JSON.stringify(automationEventFactChange)}
@@ -700,6 +710,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,
       communityItemPages: communityItemPagesChange, listedPictures: listedPicturesChange,
+      linkedCopies: linkedCopiesChange, bringShared: bringSharedChange, versionKeepsGitHub: versionKeepsGitHubChange,
       projectFileRules: projectFileRulesChange, integrationUseOn: integrationUseOnChange, automationEventFact: automationEventFactChange,
       sentPictures: sentPicturesChange, sentFiles: sentFilesChange,
       pictureSets: pictureSetsChange, crewmateTabFiles: crewmateTabFilesChange,

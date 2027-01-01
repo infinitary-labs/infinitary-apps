@@ -999,7 +999,12 @@ A press on an option's mark picks the question's own option, and the mark shows 
 Under Vim or tmux keys, the card cursor treats a mark's words as its option: `{`, `}` and 1 to 9 land on them, and Space and Enter pick the option (`docs/keyboard.md`, "Selecting words by keys").
 The table as written stays where the author put it, folded as The tradeoff as a table.
 The radar tiles wrap to one column and the plane's words wrap in a narrow card, so neither scrolls sideways.
-In a plane too narrow for a pill, the As built and Recommended tags become small words beside the option's, broken only between words.
+In a plane too narrow for a pill,
+the As built and Recommended tags become small words on lines of their own,
+above and below the option's,
+which take the smallest text size so that fewer long words outgrow a cell;
+one that still does breaks inside the word.
+The plane's rows, never its cells, hold the least height: WebKit keeps a grid row's old height when the page widens if its cells set a `min-height` (`tests/share-page/tradeoff-narrow.spec.ts`).
 There the ring is left out and a picked option shows by its accent border.
 The app reads no heading's or option's words: at the `emit_card` boundary the card checks refuse only a table it could not draw (`tradeoffProblem`): fewer than two headings, a row naming no option of its question (a bare or empty `data-inf-option` names none), a row naming the question's write-in, two rows naming one option, a row without a level in every heading's cell, or no row for the option marked `data-inf-current`, or that mark on anything but an option's own input.
 A saved card whose table the check now refuses, such as one whose rows name no option, shows its options and its table as written.

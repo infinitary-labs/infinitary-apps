@@ -5072,7 +5072,12 @@ While an enabled runbook asks for the `pull-request-comments` wake (`docs/runboo
   For a crewmate told of the wake, a pull request's last-changed time alone no longer sends the contribution-updated wake; a state change still does, and an untold crewmate still hears every activity.
 - **Whose comments**: the crewmate's own replies are left out by id, since they share the captain's sign-in: the gateway keeps the id of each comment, line comment or review a crewmate's `github_write` sent, on whichever project it went to (`sentComments`), and a line comment inside such a review is left out by its review.
   The kept ids are read after GitHub answers the reading, so a reply sent during it is the crewmate's own too.
-  The app's story comment and its comments that carry a batch's stories, by the story marker in them, and a review with no words are left out too.
+  The app's story comment,
+  by the story marker in it,
+  its comments that carry a batch's stories,
+  by the batch marker they open with (`isAppStoryComment`),
+  and a review with no words are left out too;
+  a comment that only quotes the batch marker wakes.
   Every other comment wakes, the captain's own included.
 - **The wake** names each new comment's id, kind, author, the author's relation and its file and line, never its words, which the crewmate reads itself with `github_read` as outside data.
   The relation comes from GitHub's facts: `bot` for a bot account, `you` for the signed-in person, `can-write` for an owner, or for a member or collaborator whose permission on the project GitHub names as admin or write, which folds every role, a custom one included (`GET /collaborators/{login}/permission`, once per author per reading), `cannot-write` for anyone else.

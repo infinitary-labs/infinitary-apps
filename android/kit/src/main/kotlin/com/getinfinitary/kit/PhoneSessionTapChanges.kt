@@ -183,3 +183,19 @@ internal class PhoneSessionTapChanges(
         const val ACCEPTED_WAIT_MS = 15_000L
     }
 }
+
+/**
+ * The change a task's move is drawn as, or null for one only the computer can judge: it shows working and predicts
+ * nothing. Done names the note it reads away unless that note's own button says it closes the task.
+ */
+fun PhoneSession.press(move: String, task: PhoneTask): PhoneIntent.Kind? = when (move) {
+    "start-task", "start-anyway", "continue-task" -> PhoneIntent.Kind.Start(task.id, move)
+    "drop-task", "stop-task" -> PhoneIntent.Kind.Drop(task.id)
+    "queue-task" -> PhoneIntent.Kind.Queue(task.id)
+    "unqueue-task" -> PhoneIntent.Kind.Unqueue(task.id)
+    "dismiss-question" -> PhoneIntent.Kind.Finish(task.id, TaskEnding.DismissQuestion)
+    "answer-done" -> PhoneIntent.Kind.Finish(task.id, TaskEnding.AnswerDone, note = task.answerNoteId?.takeUnless { note ->
+        cards.value.any { it.id == note && it.noteCloses }
+    })
+    else -> null
+}

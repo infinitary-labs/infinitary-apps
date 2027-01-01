@@ -1533,22 +1533,6 @@ class PhoneSession(
     /** The cards held off the stack that the computer is bringing forward, until it answers. */
     val bringing: StateFlow<Set<String>> = _bringing.asStateFlow()
 
-    /**
-     * The change a task's move is drawn as, or null for one only the computer can judge: it shows working and predicts
-     * nothing. Done names the note it reads away unless that note's own button says it closes the task.
-     */
-    fun press(move: String, task: PhoneTask): PhoneIntent.Kind? = when (move) {
-        "start-task", "start-anyway", "continue-task" -> PhoneIntent.Kind.Start(task.id, move)
-        "drop-task", "stop-task" -> PhoneIntent.Kind.Drop(task.id)
-        "queue-task" -> PhoneIntent.Kind.Queue(task.id)
-        "unqueue-task" -> PhoneIntent.Kind.Unqueue(task.id)
-        "dismiss-question" -> PhoneIntent.Kind.Finish(task.id, TaskEnding.DismissQuestion)
-        "answer-done" -> PhoneIntent.Kind.Finish(task.id, TaskEnding.AnswerDone, note = task.answerNoteId?.takeUnless { note ->
-            cards.value.any { it.id == note && it.noteCloses }
-        })
-        else -> null
-    }
-
     /** Words the phone itself says in the change notice, such as an answer the card needs before its default choice. */
     fun say(words: String, place: String? = null) {
         _changeNotice.value = PhoneChangeNotice(words, place)

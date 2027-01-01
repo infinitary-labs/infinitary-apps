@@ -58,6 +58,12 @@
   },
   "taskChecksIncomplete": "lectura incompleta",
   "taskChecksMergedOutside": "se fusionó fuera de la app",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "one": "{names} empieza al marcarla como lista",
+    "many": "{names} empiezan al marcarla como lista",
+    "other": "{names} empiezan al marcarla como lista"
+  },
   "taskChecksNeedsDecision": "necesita una decisión",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -110,6 +116,13 @@
     "one": "{count} omitida",
     "many": "{count} omitidas",
     "other": "{count} omitidas"
+  },
+  "taskChecksStartOnReady": "empieza al marcarla como lista",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "one": "{count} empieza al marcarla como lista",
+    "many": "{count} empiezan al marcarla como lista",
+    "other": "{count} empiezan al marcarla como lista"
   },
   "taskChecksTimedOut": "con tiempo agotado",
   "taskChecksTimedOutCount": {

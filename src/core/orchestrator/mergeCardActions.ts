@@ -354,8 +354,10 @@ export class MergeCardActions {
     // review"): the click sends it for review, whatever its checks read, since
     // checks that skip drafts start only then. A sign-in the host lets merge
     // past the review keeps the plain merge words: its click marks the draft
-    // ready and merges at once (INF-8780, the captain's answer). So does one
-    // already approved, and one no review is asked of since the switch went off.
+    // ready and merges at once (INF-8780, the captain's answer), or once the
+    // checks ready starts pass (`clickPassesReview`).
+    // So does one already approved, and one no review is asked of since the
+    // switch went off.
     if (!merge?.review && offersReviewDraft(record.delivery)) {
       const draft = offeredDraftReview(record.delivery);
       return draft?.signInMaySkip || (gateOn ? !owed : !reviewHolds(draft) || draft?.projectRule)
@@ -401,6 +403,8 @@ export class MergeCardActions {
     if (!record || passesHold(action) || mergeEffectOf(action)?.review) return false;
     if (action.label === MERGE_WORDS.sendForReview || action.label === MERGE_WORDS.onceApproved)
       return false;
+    // The draft's plain words hold with the project's switch off too, where nothing is owed.
+    if (offeredDraftReview(record.delivery)?.signInMaySkip) return true;
     const owed = owedProjectReview(record.delivery, reviewGateOn(this.repoOf(record)));
     return owed?.kept?.signInMaySkip === true;
   }

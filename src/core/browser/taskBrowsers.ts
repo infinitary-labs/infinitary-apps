@@ -1203,6 +1203,7 @@ export class TaskBrowsers {
     if (place === "kept") {
       browser.kept = true;
       browser.blockedKept = undefined;
+      browser.refusedAt = undefined;
     } else {
       browser.kept = undefined;
       browser.passed = undefined;

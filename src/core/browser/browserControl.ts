@@ -142,7 +142,8 @@ export class BrowserControl {
       // A sign-in the crewmate asked for happens in the kept profile, where it stays, and so does
       // one the captain makes unasked after a refused page. Its page is the captain's only once
       // it is there: input that reached the page it replaces is lost.
-      const reopens = browser.request ? browser.request.signIn : browser.blockedKept;
+      const reopens = browser.request ? browser.request.signIn : browser.refusedAt !== undefined;
+      browser.refusedAt = undefined;
       if (!browser.kept && !browser.own && reopens)
         await this.core.grants.openForSignIn(taskId, browser, () => this.give(taskId, browser));
       else this.give(taskId, browser);

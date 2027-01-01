@@ -203,6 +203,7 @@
     "other": "نُقل {count} اختيار من البطاقة المنتهية."
   },
   "cardBroughtOverClear": "مسح",
+  "cardBrowserAccountNotKept": "لم يُعثر على تسجيل دخول جديد إلى {site}، لذلك لم يُضف إلى القائمة.",
   "cardBrowserActualSize": "الحجم الفعلي",
   "cardBrowserAddress": "العنوان",
   "cardBrowserAddressFailed": "تعذّر فتح هذا العنوان. حاول مرة أخرى.",

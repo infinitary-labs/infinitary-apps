@@ -426,8 +426,11 @@ export class SavedSignInGrants {
       const left = await this.move(taskId, browser, false, url);
       // Still in the kept profile: a load there would sign the page in against its rule.
       if (!left) return { ok: false, code: "ERR_FAILED" };
-      browser.blockedKept = true;
+      this.refused(browser, url);
       return left;
+    }
+    if (browser.refusedAt && !(site && sameSignInSite(site, browser.refusedAt))) {
+      browser.refusedAt = undefined;
     }
     if (!site || browser.captains) return undefined;
     if (given) {
@@ -461,6 +464,12 @@ export class SavedSignInGrants {
     browser.automaticTried.add(site);
     const record = this.own(site) ?? this.find(browser, site);
     return record?.automatic ? record : undefined;
+  }
+
+  /** The browser left the kept profile at `url`, which Infinitary refused there. */
+  private refused(browser: Browser, url: string): void {
+    browser.blockedKept = true;
+    browser.refusedAt = signInSite(siteOf(url));
   }
 
   private usedByRule(taskId: string, browser: Browser, site: string): void {
@@ -522,7 +531,7 @@ export class SavedSignInGrants {
    * A site whose cookies and page storage hold nothing keeps no entry. Each
    * account signed in through that the question showed stays too, as an entry
    * of its own with its own rule; this browser uses it only as that rule lets
-   * a later one.
+   * a later one. The answer names one that could not be kept.
    */
   async keep(
     browser: Browser,
@@ -564,15 +573,23 @@ export class SavedSignInGrants {
         }
       }
       const found = this.accountsIn(browser, all);
+      const lost: string[] = [];
       for (const account of accounts) {
         const site = signInSite(account.site);
-        if (!found.includes(site) || (kept && sameSignInSite(site, kept))) continue;
+        if (kept && sameSignInSite(site, kept)) continue;
+        // A cookie since the question last read them can widen the name found: the
+        // account stays under the one shown, as the page's own site does.
+        if (!found.some((name) => namesPage(name, site))) {
+          lost.push(site);
+          continue;
+        }
         const via = [...(browser.passed ?? []), ...(browser.acted ?? [])].filter(
           (one) => one !== site && atOrUnder(one, site),
         );
         store.record(site, { automatic: account.automatic, via });
       }
-      return warning;
+      const unkept = lost.map((site) => m.cardBrowserAccountNotKept({ site }));
+      return unkept.length > 0 ? [...(warning ? [warning] : []), ...unkept].join(" ") : warning;
     } catch {
       return "Control returned, but the sign-in could not be added to the list. It was not retried.";
     }
@@ -874,7 +891,7 @@ export class SavedSignInGrants {
     if (this.core.browsers.get(taskId) !== browser || !browser.kept) return;
     if (this.allows(browser, url)) return;
     if (!(await this.move(taskId, browser, false, url))) return;
-    browser.blockedKept = true;
+    this.refused(browser, url);
     // i18n-exempt: the crewmate reads it, and words served to a model stay English
     browser.notices.keep(
       "pageNotes",

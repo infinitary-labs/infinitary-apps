@@ -1861,9 +1861,12 @@ The captain's click takes the browser and reopens its page at the same address i
 `SavedSignInGrants.openForSignIn`),
 so what the captain signs in to stays;
 the page is the captain's from there ("Taking control").
-Take control with no request opens there too after Infinitary itself refused one of that browser's pages in the kept profile (`blockedKept`,
+Take control with no request opens there too after Infinitary itself refused one of that browser's pages in the kept profile (`refusedAt`,
 "What a task may open there"),
 since what the captain then signs in to is what the refused page needed.
+That holds while the browser is on the refused page's site or where that page led;
+once the crewmate opens another site, or the captain has taken the browser since,
+the page stays as it is, with whatever was done on it.
 A request without it, such as a payment review, leaves the page where it is, and the captain's sign-in there goes with the browser.
 While the captain signs in, each site the page passes through, such as a separate sign-in service, is noted on the browser (`passed`).
 
@@ -1909,7 +1912,11 @@ A site is asked about when both are so (`accountsIn`):
 - the captain pressed or typed on one of its pages while holding the browser (`captainActed`), and
 - it stored an HttpOnly cookie, new or changed, since the captain took the page (`holdStarted`, which keeps digests and never a value).
 
-A page that only redirected through has neither a press nor, by that alone, a line, and a site the captain only read stores nothing new.
+A page that only redirected through has neither a press nor, by that alone, a line.
+A cookie does not say whether it is a sign-in,
+so any press or key there with any new or changed HttpOnly cookie gives a site its line,
+an ordinary visitor or bot-check cookie included,
+with `Use it without asking` picked as for any site not yet listed.
 It is named by the widest name its cookies cover (`signedInSiteOf`), one name under another folds into it, and the page's own site is not repeated.
 It misses a sign-in that needs no press,
 such as an account already signed in that forwards by itself,
@@ -1921,6 +1928,8 @@ since the cookies are read as pages open.
 Return control keeps each account the question showed as an entry of its own (`SavedSignInGrants.keep`),
 with its own rule and the names acted on or passed through under it as `via`,
 also when the page's own site keeps nothing.
+One whose cookies have since come to cover a wider name stays under the name shown,
+and the answer names one that holds no new sign-in any more.
 An account is not added to the browser's allowances at that return: that task, like any later one, uses it by its rule or from a request card.
 The entry then behaves as any other: Settings lists it, Remove signs it out, and a later task's own open of one of its pages reads this entry's rule, even where another entry passed through that page.
 

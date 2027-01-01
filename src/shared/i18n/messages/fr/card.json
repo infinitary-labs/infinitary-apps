@@ -182,6 +182,7 @@
     "other": "{count} choix repris de la carte terminée."
   },
   "cardBroughtOverClear": "Effacer",
+  "cardBrowserAccountNotKept": "Aucune nouvelle connexion à {site} n’a été trouvée ; elle n’a donc pas été ajoutée à la liste.",
   "cardBrowserActualSize": "Taille réelle",
   "cardBrowserAddress": "Adresse",
   "cardBrowserAddressFailed": "Impossible d’ouvrir cette adresse. Veuillez réessayer.",

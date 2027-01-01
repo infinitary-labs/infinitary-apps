@@ -168,6 +168,7 @@
     "other": "{count} lựa chọn được mang sang từ thẻ đã kết thúc."
   },
   "cardBroughtOverClear": "Xóa",
+  "cardBrowserAccountNotKept": "Không tìm thấy đăng nhập mới nào cho {site}, nên trang này chưa được thêm vào danh sách.",
   "cardBrowserActualSize": "Kích thước thực",
   "cardBrowserAddress": "Địa chỉ",
   "cardBrowserAddressFailed": "Không thể mở địa chỉ này. Vui lòng thử lại.",

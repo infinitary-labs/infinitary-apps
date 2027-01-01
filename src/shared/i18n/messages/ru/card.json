@@ -189,6 +189,7 @@
     "other": "{count} варианта перенесено с завершённой карточки."
   },
   "cardBroughtOverClear": "Очистить",
+  "cardBrowserAccountNotKept": "Новый вход на {site} не найден, поэтому он не добавлен в список.",
   "cardBrowserActualSize": "Реальный размер",
   "cardBrowserAddress": "Адрес",
   "cardBrowserAddressFailed": "Не удалось открыть этот адрес. Попробуйте снова.",

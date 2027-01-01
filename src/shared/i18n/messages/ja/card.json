@@ -168,6 +168,7 @@
     "other": "終了したカードから選択{count}件を引き継ぎました。"
   },
   "cardBroughtOverClear": "消去",
+  "cardBrowserAccountNotKept": "{site} への新しいサインインが見つからなかったため、一覧には追加していません。",
   "cardBrowserActualSize": "実際のサイズ",
   "cardBrowserAddress": "アドレス",
   "cardBrowserAddressFailed": "このアドレスを開けませんでした。もう一度お試しください。",

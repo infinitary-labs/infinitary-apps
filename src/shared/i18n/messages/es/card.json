@@ -182,6 +182,7 @@
     "other": "{count} opciones traídas de la tarjeta que terminó."
   },
   "cardBroughtOverClear": "Borrar",
+  "cardBrowserAccountNotKept": "No se encontró ningún inicio de sesión nuevo en {site}, así que no se añadió a la lista.",
   "cardBrowserActualSize": "Tamaño real",
   "cardBrowserAddress": "Dirección",
   "cardBrowserAddressFailed": "No se pudo abrir esta dirección. Inténtalo de nuevo.",

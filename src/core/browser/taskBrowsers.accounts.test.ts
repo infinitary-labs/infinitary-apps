@@ -26,7 +26,13 @@ const CONSOLE = "https://console.account.example/";
 const TAKEN = { session: "", generation: 1 };
 
 /** A task whose captain signed in to the club through the account, and passed a redirect on the way. */
-async function signedInThrough(options: { refuseOpen?: () => boolean } = {}) {
+async function signedInThrough({
+  account = "site",
+  ...options
+}: {
+  refuseOpen?: () => boolean;
+  account?: "site" | "host";
+} = {}) {
   const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
   const h = harness({ signIns, now: () => 1_000, ...options });
   const browser = h.browsers.forTask("t1");
@@ -54,7 +60,11 @@ async function signedInThrough(options: { refuseOpen?: () => boolean } = {}) {
   await page.load("https://login.account.example/authorize");
   await press();
   // A page only passed through stores a cookie too.
-  h.kept.cookies.cookies = [cookie("account.example", "account", false)];
+  h.kept.cookies.cookies = [
+    account === "site"
+      ? cookie("account.example", "account", false)
+      : cookie("login.account.example", "account"),
+  ];
   await page.load("https://redirect.example/hop");
   h.kept.cookies.cookies.push(cookie("redirect.example", "hop"));
   h.kept.cookies.cookies.push(cookie("club.example", "club"));
@@ -85,12 +95,45 @@ describe("a sign-in made through another account", () => {
 
   it("is not kept unless the question showed it", async () => {
     const { browsers, signIns, handle } = await signedInThrough();
-    await browsers.returnControl("t1", handle, {
+    const answer = await browsers.returnControl("t1", handle, {
       site: "club.example",
       automatic: true,
       accounts: [{ site: "redirect.example", automatic: true }],
     });
     expect(listed(signIns)).toEqual([["club.example", true]]);
+    expect(answer).toMatchObject({
+      ok: true,
+      warning: expect.stringContaining("redirect.example"),
+    });
+  });
+
+  it("is kept under the name the question showed when a later cookie widens it", async () => {
+    const { browsers, signIns, handle, kept } = await signedInThrough({ account: "host" });
+    expect(browsers.fact("t1")).toMatchObject({ accounts: [{ site: "login.account.example" }] });
+    // Stored with no page opened since, so the question never showed the wider name.
+    kept.cookies.cookies.push({ ...cookie("account.example", "late", false), name: "late" });
+    const answer = await browsers.returnControl("t1", handle, {
+      site: "club.example",
+      automatic: true,
+      accounts: [{ site: "login.account.example", automatic: false }],
+    });
+    expect(listed(signIns)).toEqual([
+      ["club.example", true],
+      ["login.account.example", false],
+    ]);
+    expect(answer).toEqual({ ok: true });
+  });
+
+  it("is named when its sign-in is gone by Return control", async () => {
+    const { browsers, signIns, handle, kept } = await signedInThrough();
+    kept.cookies.cookies = kept.cookies.cookies.filter((one) => one.value !== "account");
+    const answer = await browsers.returnControl("t1", handle, {
+      site: "club.example",
+      automatic: true,
+      accounts: [{ site: "account.example", automatic: true }],
+    });
+    expect(listed(signIns)).toEqual([["club.example", true]]);
+    expect(answer).toMatchObject({ ok: true, warning: expect.stringContaining("account.example") });
   });
 
   it("opens its own pages in a kept browser only as its own rule lets it", async () => {
@@ -191,6 +234,46 @@ describe("a page Infinitary refused after a kept sign-in", () => {
     const { browsers, handle } = await refused();
     await browsers.takeControl("t1", handle);
     expect(browsers.fact("t1")).toMatchObject({ control: "captain", kept: true });
+  });
+
+  it("goes back into the kept profile from the page the refused one led to", async () => {
+    const { browsers, browser, handle, pages } = await refused();
+    await browser.navigate({ url: "https://elsewhere.example/again" });
+    await (pages.at(-1) as FakePage).load("https://sso.example/");
+    await browsers.takeControl("t1", handle);
+    expect(browsers.fact("t1")).toMatchObject({ url: "https://sso.example/", kept: true });
+  });
+
+  it("leaves a site the crewmate opened since as it is at Take control", async () => {
+    const { browsers, browser, signIns, handle, pages } = await refused();
+    await browser.navigate({ url: "https://shop.example/cart" });
+    const shop = pages.at(-1);
+    await browsers.takeControl("t1", handle);
+    expect(browsers.fact("t1")).toMatchObject({
+      control: "captain",
+      url: "https://shop.example/cart",
+    });
+    expect(browsers.fact("t1")).not.toHaveProperty("kept");
+    expect(pages.at(-1)).toBe(shop);
+    // The kept sign-in was still never tried there.
+    await browsers.returnControl("t1", handle);
+    expect(browsers.markSavedSignInFailed("t1", "club.example")).toBe("blocked");
+    expect(signIns.get("club.example")?.failedAt).toBeUndefined();
+  });
+
+  it("leaves the page as it is when the captain takes it a second time", async () => {
+    const { browsers, handle, pages } = await refused();
+    await browsers.requestHelp("t1", {
+      site: "elsewhere.example",
+      reason: "Check the form",
+      after: "send it",
+    });
+    await browsers.takeControl("t1", handle);
+    await browsers.returnControl("t1", handle);
+    const form = pages.at(-1);
+    await browsers.takeControl("t1", handle);
+    expect(browsers.fact("t1")).not.toHaveProperty("kept");
+    expect(pages.at(-1)).toBe(form);
   });
 });
 

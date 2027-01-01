@@ -276,11 +276,17 @@ export type Browser = {
   /** Of `acted`, the sites a sign-in was stored for since the captain took it. */
   accounts?: string[];
   /**
-   * It left the kept profile because Infinitary refused a page there: the
-   * captain's own Take control goes back into it, and a signed-out page
-   * until then is not the kept sign-in failing.
+   * It left the kept profile because Infinitary refused a page there: a
+   * signed-out page until it goes back is not the kept sign-in failing.
    */
   blockedKept?: true;
+  /**
+   * That refused page's site, while the browser is on it or where it led: the
+   * captain's own Take control goes back into the kept profile. It ends at the
+   * captain's take and at the crewmate's open of another site, whose page
+   * would lose what was done there if it reopened.
+   */
+  refusedAt?: string;
   automaticTried?: Set<string>;
   cancelIdle?: () => void;
   /** The page's pictures while anyone watches it. */

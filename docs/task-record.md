@@ -969,6 +969,7 @@ a closed task's leftover files removed,
 lint findings at a commit,
 a refused merge card.
 A note written before writers declared is news unless the host wrote it.
+Git hooks a working copy lacks are news too (`docs/forge.md`, "Hooks").
 
 A reply the captain typed under a card is recorded as the whole message its crewmate was sent.
 The steer's `data.words` says where the captain's own words sit in that text, a span rather than a copy (`replyWordsSpan`, `src/core/orchestrator/wakes.ts`), and Activity reads the card's title by `cardId`.

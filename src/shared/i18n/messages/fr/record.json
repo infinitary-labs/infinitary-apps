@@ -609,6 +609,7 @@
   },
   "recordNoteCrewGuidanceDropped": "Le second a écarté des instructions qui attendaient son équipier : {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "instructions jamais remises – {why} : {guidance}",
+  "recordNoteCrewHooksMissing": "des hooks Git du projet manquent dans cette copie de travail, donc y créer un commit ou pousser saute leurs vérifications ; l’équipier est chargé de les mettre en place",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint au commit : {count} constat – {summary}",

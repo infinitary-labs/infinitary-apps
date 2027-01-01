@@ -1751,6 +1751,38 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   the ones set in their Git configuration included (`hook.<name>.event`,
   which git reads from 2.54 on),
   so a hook that refuses a push stops a crewmate's push.
+  A pnpm project's hook installer runs in every working copy the app prepares (#2875):
+  the app's install sets no `CI`,
+  under which such installers skip themselves,
+  gives the project's scripts an empty input,
+  so none can wait for an answer,
+  through a shell of its own around the one pnpm would use, since pnpm 9 to 11 can keep a script's input open (`scriptShell`; on Windows the install's time limit alone holds),
+  and turns off by name the two things pnpm does without `CI` that a copy cannot take,
+  its question before it replaces `node_modules` and its links to a folder outside the copy (`PNPM_UNATTENDED`, `pnpmCommand.ts`).
+  A closed task's kept copy has its `node_modules` and none of the project's other ignored files,
+  so three pnpm settings make every attempt a whole install (`PNPM_UNATTENDED`, `PNPM_WHOLE_INSTALL`):
+  pnpm 11 and 12 otherwise find nothing to install and run none of the project's scripts,
+  `postinstall` and those of its workspace packages included,
+  and pnpm 12 takes an offline attempt whose script failed for a finished one.
+  The app deletes none of pnpm's own records,
+  which also hold the dependency builds pnpm blocked.
+  The app installs only a project with a `pnpm-lock.yaml`;
+  in an npm, Yarn or Bun project it only tells the crewmate which hooks are missing.
+  After the install the app reads which hook files run in the copy,
+  on the computer that holds it (`readCopyHooks`, `copyHooks.ts`),
+  for a project it installs nothing for too,
+  and compares them with the ones the project's own folder runs (`hooksGap`).
+  A hook file missing there,
+  or a hooks folder the settings name that the copy lacks, even when the project runs no hook,
+  is news on the timeline,
+  and the crewmate's next turn opens told of it,
+  as of a failed install (`recordInstall`, `src/core/orchestrator/installRecord.ts`),
+  since Git skips a missing hook without a word.
+  Where the project's own folder lacks the hooks folder its settings name,
+  a copy that runs no hook file is reported too:
+  another computer's clone has no such setting to find missing.
+  Hooks set by name (`hook.<name>.event`) are not read, so a missing one is not reported.
+  Hooks set for the person's every repository are not the project's and are never called missing.
   A task whose commands run in a container has none of the person's hooks or Git configuration there,
   so no hook of theirs stops its push (`docs/worker-environments.md`).
   The app's own git steps run none of them,

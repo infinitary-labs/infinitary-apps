@@ -5,7 +5,7 @@
  * Each test file that drives a supervisor imports what it needs from here.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { KnowledgeService } from "@core/knowledge/knowledgeService";
@@ -756,6 +756,14 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           ),
       })
     : undefined;
+  if (realWorkspace) {
+    // A first turn starts within a `tick()` here, and fake time never waits for the real git that
+    // reads a copy's hooks; that reading is copyHooks.integration.test.ts's.
+    const install = realWorkspace.installDependencies.bind(realWorkspace);
+    vi.spyOn(realWorkspace, "installDependencies").mockImplementation(async (cwd) =>
+      existsSync(join(cwd, "pnpm-lock.yaml")) ? install(cwd) : { outcome: "skipped" },
+    );
+  }
   const specs: CrewmateSpec[] = [];
   const sessionSpecs: SessionSpec[] = [];
   const open = vi.fn(async (spec: SessionSpec): Promise<ModelSession> => {

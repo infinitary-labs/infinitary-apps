@@ -1510,7 +1510,7 @@ The home's own working copies and each computer's that runs work go by the same 
   Asked again it answers the working copy that is there.
   A task with no project gets one of this computer's own default workspace, started at the commit of the home's that it was sent first (below, "Seeding").
   A task of a project the home keeps on itself, with no origin (`local`, `local-project-seed.md`), gets one of that project's own repository here, `repos/local-<project id>`, started at the commit of the home's that it was sent first the same way; it never clones and never fetches.
-  `inf:working-copy:install` installs its dependencies as the home installs a new one's.
+  `inf:working-copy:install` installs its dependencies as the home installs a new one's, and answers which Git hooks then run there (`copy-hooks.md`, `docs/forge.md`, "Hooks").
   A conversation opens only once its working copy is here.
   It opens with its shell carrying the connection’s explicit commit name, or the name Git resolves for that working copy (Infinitary when none is configured), on this computer (`sessionCommitName`, `src/core/workspace/commitName.ts`), as `GIT_AUTHOR_*` and `GIT_COMMITTER_*`, which outrank a `-c user.name` and every saved setting.
 - **Pushing.**

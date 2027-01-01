@@ -672,6 +672,7 @@
   },
   "recordNoteCrewGuidanceDropped": "أسقط نائب القبطان إرشادات كانت تنتظر فرد طاقمها: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "إرشادات لم تُسلَّم قط - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "تنقص نسخة العمل هذه خطافات Git الخاصة بالمشروع، لذا يتخطى أي إيداع أو دفع هنا فحوصها؛ ويُطلب من فرد الطاقم إعدادها",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "zero": "تدقيق الشيفرة عند الإيداع: {count} مخالفة - {summary}",

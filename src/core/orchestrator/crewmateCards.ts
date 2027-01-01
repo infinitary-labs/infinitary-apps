@@ -762,7 +762,8 @@ export class CrewmateCards {
       );
     }
     const before = this.options.tasks.get(task.id);
-    refuseDroppedRequest(before, input.id ? crewmateCardId(task.id, input.id) : undefined, input);
+    const cardId = input.id ? crewmateCardId(task.id, input.id) : undefined;
+    refuseDroppedRequest(before, cardId, input);
     const reviewedMerge = before?.delivery?.reviewVerdict === "pass" && mergesOwn(input.actions);
     if (!checkedHead && (input.validationDecision || reviewedMerge)) {
       // INF-994: a validation question is kept at every rigor level, and a
@@ -779,7 +780,7 @@ export class CrewmateCards {
             binding,
             current.delivery?.liveValidation?.permissions ?? [],
             {
-              id: input.id ? crewmateCardId(task.id, input.id) : undefined,
+              id: cardId,
               asks: stackAsks(this.host.cards),
               owns: (other) => other.startsWith(crewmateCardId(task.id, "")),
             },
@@ -791,7 +792,7 @@ export class CrewmateCards {
               {
                 kind: "decision",
                 request,
-                card: input.id ?? "pending",
+                card: cardId ?? "pending",
                 action: binding.action,
               },
               {
@@ -1112,7 +1113,6 @@ export class CrewmateCards {
             body: `${card.body}${saidMark(reason.words, "p", `class="inf-muted" style="margin-top: var(--space-4)"${directionRevisionMark(reason.revision)}`)}`,
           }
         : card;
-      const cardId = input.id ? crewmateCardId(task.id, input.id) : undefined;
       const id = this.host.cards.emitCrewmateCard(
         task.id,
         withReviewAdvice(

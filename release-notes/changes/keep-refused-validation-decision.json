@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "keep-refused-validation-decision",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Validation decisions stay usable when a revision is refused",
+      "body": "If a newer check cannot replace an unanswered decision, the original question stays visible and its buttons still work.",
+      "noPicture": "The original card and controls stay as they were; the fix is observed when you answer after a refused revision.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

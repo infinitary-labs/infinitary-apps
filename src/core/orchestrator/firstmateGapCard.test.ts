@@ -136,6 +136,7 @@ async function gapsRecorded() {
 }
 
 const GAP_IDS = CHECKS.map((check) => `gap-${check.id}`);
+const BUILDER_GAP_CARD = "outgoing-gap";
 const ACCEPT = { id: "accept-gaps", label: "Accept the ticked gaps", default: true };
 const HOLD = { id: "keep-held", label: "Keep the change held" };
 
@@ -147,6 +148,7 @@ function tickedClick(ticked: string[]) {
 async function builderGapCard(h: Awaited<ReturnType<typeof gapsRecorded>>) {
   const title = "Proceed without the outgoing check?";
   await h.specs[0]?.onCard?.({
+    id: BUILDER_GAP_CARD,
     title,
     body: "<p>You chose no more live trials, so this check has no live run.</p>",
     actions: [ACCEPT, HOLD],
@@ -302,6 +304,56 @@ describe("INF-11899 part G: a builder's commit keeps its waiting gap card while 
     await tick();
     expect(h.supervisor.cards.shown(card.id)).toBeUndefined();
     expect(h.stateOf(GAP_IDS[0] as string)).toBe("approved");
+  });
+
+  it("leaves the original decision usable when a short-id revision offers a gap from a newer commit", async () => {
+    const h = await gapsRecorded();
+    const card = await builderGapCard(h);
+    const firstRun = h.tasks.get(h.taskId)?.delivery?.liveValidation?.runs.at(-1);
+    const unasked = h.permissions()[1]?.request;
+    if (!firstRun || unasked?.kind !== "gap")
+      throw new Error("The initial gaps were not recorded.");
+    commitFix(h);
+    await h.report("The same checks remain untested on the fix.", undefined, {
+      validation: {
+        kind: "run",
+        id: "wrap-up-after-fix",
+        head: FIX,
+        scenarioRevision: firstRun.scenarioRevision,
+        completion: "complete",
+        verdict: "inconclusive",
+        reason: WHY,
+        observations: firstRun.observations.map(({ scenario }) => ({
+          scenario,
+          carriedFrom: firstRun.revision,
+        })),
+        evidence: [],
+      },
+    });
+    const replacement = { ...unasked, id: "gap-live-suspension-after-fix", head: FIX };
+    await h.report("The suspension check still needs your answer.", undefined, {
+      validation: { kind: "request", request: replacement },
+    });
+
+    // A refusal must not leave the old request tied to an offer the captain no longer sees.
+    const before = h.supervisor.cards.get(card.id);
+    const approval = h.permissions()[0]?.decision;
+    expect(approval).toMatchObject({ card: card.id, offer: card.offerId, action: ACCEPT.id });
+    await expect(
+      h.specs[0]?.onCard?.({
+        id: BUILDER_GAP_CARD,
+        title: "Proceed without the suspension check?",
+        body: "<p>The suspension check has no live run on the fix.</p>",
+        actions: [ACCEPT, HOLD],
+        validationDecision: { request: replacement.id, action: ACCEPT.id },
+      }),
+    ).rejects.toThrow("One decision approves only one validation request, the gaps of one version");
+    expect(h.supervisor.cards.get(card.id)).toEqual(before);
+    expect(h.permissions()[0]?.decision).toEqual(approval);
+    h.supervisor.cardActions.act(card.id, ACCEPT.id, "chrome");
+    await tick();
+    expect(h.stateOf(GAP_IDS[0] as string)).toBe("approved");
+    expect(h.stateOf(replacement.id)).toBe("requested");
   });
 
   it("asks again when the fix also reworded that gap's check", async () => {

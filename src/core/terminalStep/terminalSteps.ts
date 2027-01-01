@@ -51,11 +51,8 @@ export type TerminalStepsHost = {
     run: TerminalStepRun,
     size: Pick<TerminalStepStart, "cols" | "rows">,
   ) => Promise<TerminalStart>;
-  /** How that terminal's command ended; undefined when nobody can tell any more. */
-  endedHere: (
-    computerId: string,
-    runId: string,
-  ) => Promise<{ exit: number; output: string } | undefined>;
+  /** How that terminal's command ended, or why its start ran nothing. */
+  endedHere: (computerId: string, runId: string) => Promise<TerminalStepResult>;
   /** Tells the first mate a run that did not complete the step. */
   tell: (wake: TypedWake) => void;
 };
@@ -196,15 +193,11 @@ export class TerminalSteps {
 
   private async follow(taskId: string, action: CaptainAction, run: StepReceipt): Promise<void> {
     this.running.set(taskId, run);
-    const end = await this.host.endedHere(run.computer, run.runId).catch(() => undefined);
+    const end = await this.host
+      .endedHere(run.computer, run.runId)
+      .catch(() => ({ status: "unknown" }) as const);
     this.running.delete(taskId);
-    this.heard(
-      taskId,
-      action,
-      action.generation,
-      run,
-      end ? { status: "ran", ...end } : { status: "unknown" },
-    );
+    this.heard(taskId, action, action.generation, run, end);
   }
 
   /** A remote run shares the local run's exclusion, durable receipt and completion writer. */

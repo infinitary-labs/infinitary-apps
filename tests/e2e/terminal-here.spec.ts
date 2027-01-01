@@ -1,15 +1,14 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { joinHome } from "../../src/core/helper/join";
 import { scratchDir } from "../helpers/scratchDirs";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
-import { shownEntry } from "./stack";
-import { seed, showStep, thread } from "./terminalStepCard";
+import { keyboard, openHere, pane, screen, seed, showStep, thread } from "./terminalStepCard";
 import { HOME_NAME, inReach, twoComputers } from "./twoComputers";
 import { focusOn, pressKey, pressWindowKey, typeInto, untilFocused } from "./windowKeys";
 
@@ -25,20 +24,6 @@ const NO_FLAKE = "error: no flake";
 
 /** What the command that reads lines answers each with. */
 const got = (line: string) => `got <${line}>`;
-
-const pane = (at: Page | Locator) => at.locator("[data-step-terminal]");
-const screen = (at: Page | Locator) => pane(at).locator("[data-terminal-rows]");
-const keyboard = (at: Page | Locator) => pane(at).getByRole("textbox");
-
-/** Opens the shown card's terminal with the keyboard alone and waits for its prompt. */
-async function openHere(page: Page) {
-  // The card's buttons move to the thread's column, outside its region, once it has a thread.
-  const here = shownEntry(page).getByRole("button", { name: /^Run here/ });
-  await expect(here).toBeVisible();
-  await pressKey(here, "Enter");
-  await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "ready");
-  await untilFocused(keyboard(page));
-}
 
 const statusOf = (page: Page, key: string) =>
   page.evaluate(
@@ -59,13 +44,15 @@ test("a step asks for a password in its card, by keyboard alone, and completes o
   const userDataDir = scratchDir("infinitary-terminal-here-");
   const folder = realpathSync(scratchDir("infinitary-terminal-folder-"));
   const receipt = join(folder, "receipt");
-  // Typed and shown words that no file may keep; only the last 200 lines go to the thread.
-  const [typed, shown] = ["typed-4f1c", "shown-9b2e"];
+  // Typed and shown words that no file may keep: the thread's last 200 lines hold the second
+  // prompt, and leave out the answer the shell echoed there.
+  const [typed, echoed, shown] = ["typed-4f1c", "echoed-7d3a", "shown-9b2e"];
   const command = [
     `printf '%s%s\\n' shown- 9b2e`,
     `printf 'Password: '; stty -echo; read -r word; stty echo`,
     `i=0; while [ $i -lt 300 ]; do i=$((i+1)); echo "line $i"; done`,
-    `[ "$word" = "$(printf '%s%s' typed- 4f1c)" ] && pwd > receipt && echo switched`,
+    `printf 'Name: '; read -r name`,
+    `[ "$word$name" = "$(printf '%s%s' typed- 4f1c echoed- 7d3a)" ] && pwd > receipt && echo switched`,
   ].join("\n");
   const row = seed(userDataDir, command, ["this-mac"], folder);
   const launched = await launchApp({ userDataDir });
@@ -75,8 +62,13 @@ test("a step asks for a password in its card, by keyboard alone, and completes o
     await expect(pane(page).locator("[data-step-terminal-command]")).toContainText(
       command.split("\n")[1] as string,
     );
-    // Only Return runs it.
+    // Only a Return of its own runs it: not other keys, and not one still held from Run here.
     await typeInto(keyboard(page), "x ");
+    await page.evaluate(() => {
+      const held = { key: "Enter", code: "Enter", repeat: true, bubbles: true };
+      for (let times = 0; times < 3; times++)
+        document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", held));
+    });
     await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "ready");
     await page.keyboard.press("Enter");
     await expect(screen(page)).toContainText("Password:");
@@ -88,11 +80,15 @@ test("a step asks for a password in its card, by keyboard alone, and completes o
     await focusOn(keyboard(page));
     await typeInto(keyboard(page), typed);
     await page.keyboard.press("Enter");
+    await expect(screen(page)).toContainText("Name:");
+    await typeInto(keyboard(page), echoed);
+    await expect(screen(page)).toContainText(echoed);
+    await page.keyboard.press("Enter");
     await expect
       .poll(() => thread(page, row.id))
       .toContainEqual(
         expect.stringMatching(
-          /^It ran in this card on .+ and exited with status 0\.\n\n(line \d+\n){199}switched$/,
+          /^It ran in this card on .+ and exited with status 0\.\n\n(line \d+\n){198}Name: *\nswitched$/,
         ),
       );
     await expect.poll(() => statusOf(page, row.key)).toBe("done");
@@ -101,8 +97,7 @@ test("a step asks for a password in its card, by keyboard alone, and completes o
     await launched.close();
   }
   expect(holding(userDataDir, "line 299").length).toBeGreaterThan(0);
-  expect(holding(userDataDir, typed)).toEqual([]);
-  expect(holding(userDataDir, shown)).toEqual([]);
+  for (const words of [typed, echoed, shown]) expect(holding(userDataDir, words)).toEqual([]);
 });
 
 test("a command hears Esc and Control+C, and one that exits 3 offers the step again", async () => {
@@ -141,9 +136,14 @@ test("a command hears Esc and Control+C, and one that exits 3 offers the step ag
 test("a window elsewhere loses its link, then closes, and the command runs on", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("infinitary-terminal-here-");
-  const command =
-    'echo ready; while read -r line; do echo "got <$line>"; [ "$line" = done ] && exit 0; done';
-  const row = seed(userDataDir, command, ["this-mac"]);
+  const folder = realpathSync(scratchDir("infinitary-terminal-folder-"));
+  // The end of each typed line, which the command never prints, so a file holds it only as typed.
+  const end = "-5e1b";
+  const command = [
+    `{ echo $PPID; pwd; } > receipt; echo ready`,
+    `while read -r line; do echo "got <\${line%-*}>"; [ "$line" = done ] && exit 0; done`,
+  ].join("\n");
+  const row = seed(userDataDir, command, ["this-mac"], folder);
   const two = await twoComputers(userDataDir);
   let again: LaunchedApp | undefined;
   try {
@@ -151,7 +151,10 @@ test("a window elsewhere loses its link, then closes, and the command runs on", 
     await openHere(page);
     await page.keyboard.press("Enter");
     await expect(screen(page)).toContainText("ready");
-    await typeInto(keyboard(page), "one");
+    // The named computer's service started the shell, not the one in front of the person.
+    const service = await two.home.app.evaluate(() => process.pid);
+    expect(readFileSync(join(folder, "receipt"), "utf8")).toBe(`${service}\n${folder}\n`);
+    await typeInto(keyboard(page), `one${end}`);
     await page.keyboard.press("Enter");
     await expect(screen(page)).toContainText(got("one"));
 
@@ -167,7 +170,7 @@ test("a window elsewhere loses its link, then closes, and the command runs on", 
     await page.keyboard.press("Enter");
     two.link.release();
     await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "open");
-    await typeInto(keyboard(page), "two");
+    await typeInto(keyboard(page), `two${end}`);
     await page.keyboard.press("Enter");
     await expect(screen(page)).toContainText(got("two"));
     await expect(screen(page)).not.toContainText("lost");
@@ -181,7 +184,7 @@ test("a window elsewhere loses its link, then closes, and the command runs on", 
     await showStep(again, row);
     await showStep(two.home, row);
     // Both windows show each line once and in order, and neither shows what was refused.
-    const lines = ["ready", "one", got("one"), "two", got("two")];
+    const lines = ["ready", `one${end}`, got("one"), `two${end}`, got("two")];
     for (const at of [two.home.page, again.page]) {
       // A run this window did not start is covered while personal details are hidden.
       await pressKey(pane(at).getByRole("button", { name: m.cardTerminalShow() }), "Enter");
@@ -198,6 +201,7 @@ test("a window elsewhere loses its link, then closes, and the command runs on", 
     await again?.close();
     await two.close();
   }
+  for (const dir of [userDataDir, two.view.userDataDir]) expect(holding(dir, end)).toEqual([]);
 });
 
 test("a step for a computer that runs work runs in that computer's service", async () => {

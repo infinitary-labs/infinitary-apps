@@ -124,7 +124,7 @@ function pair(saved?: CaptainAction) {
       throw new Error("A remote press must not open a terminal.");
     },
     startHere: () => Promise.reject(new Error("No terminal opens here.")),
-    endedHere: async () => undefined,
+    endedHere: async () => ({ status: "unknown" }),
   });
   if (saved?.opened) terminalSteps.lost(source.task);
   const needsLinger = vi.fn(async () => state.linger);

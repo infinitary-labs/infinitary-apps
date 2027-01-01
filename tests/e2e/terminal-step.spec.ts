@@ -125,7 +125,7 @@ test("a window in front of none of the step's computers names where to press Run
     await expect(body.locator("pre")).toHaveText("printf 'switched\\n'");
     await expect(
       body.getByText(
-        "Press Run in Terminal in Infinitary's window on build-box. Your terminal shows this command again and runs it only when you press Return.",
+        "Press Run here in Infinitary on a computer to run it in this card, or Run in Terminal on build-box. Either shows this command again and runs it only when you press Return.",
       ),
     ).toBeVisible();
     // A press this window cannot see is refused before the card closes, naming where to press.
@@ -137,7 +137,7 @@ test("a window in front of none of the step's computers names where to press Run
         return (error as Error).message;
       }
     }, stepCard(row.id));
-    expect(refused).toContain("Press Run in Terminal in Infinitary's window on build-box.");
+    expect(refused).toContain("or Run in Terminal on build-box.");
     await expect(shownCard(page, TITLE)).toBeVisible();
   } finally {
     await launched.close();

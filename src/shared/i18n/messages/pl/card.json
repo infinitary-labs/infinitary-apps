@@ -980,7 +980,7 @@
   "cardRequiredActionTerminalRun": "Uruchom w Terminalu",
   "cardRequiredActionTerminalUnknown": "Wynik nie wrócił z komputera {computer}, więc krok nadal czeka.",
   "cardRequiredActionTerminalVersion": "W wersji {version}, bez zmian niezapisanych w commicie",
-  "cardRequiredActionTerminalWhere": "Kliknij „Uruchom w Terminalu” w oknie Infinitary ({computers}). Twój terminal pokaże to polecenie jeszcze raz i uruchomi je dopiero, gdy naciśniesz Return.",
+  "cardRequiredActionTerminalWhere": "Kliknij „Uruchom tutaj” w Infinitary na komputerze, aby uruchomić je w tej karcie, albo „Uruchom w Terminalu” na komputerze ({computers}). W obu przypadkach to polecenie pojawi się jeszcze raz i uruchomi się dopiero, gdy naciśniesz Return.",
   "cardRequiredActionWaits": "Zadanie {task} czeka na ten krok.",
   "cardRequiredActionsLead": "Po scaleniu musisz…",
   "cardReviewAdvice": "Doradź",

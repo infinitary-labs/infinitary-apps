@@ -902,7 +902,7 @@
   "cardRequiredActionTerminalRun": "Im Terminal ausführen",
   "cardRequiredActionTerminalUnknown": "Das Ergebnis kam nicht von {computer} zurück, also wartet der Schritt weiter.",
   "cardRequiredActionTerminalVersion": "Auf Version {version}, ohne nicht übernommene Änderungen",
-  "cardRequiredActionTerminalWhere": "Wähle „Im Terminal ausführen“ im Infinitary-Fenster auf {computers}. Dein Terminal zeigt diesen Befehl noch einmal und führt ihn erst aus, wenn du Return drückst.",
+  "cardRequiredActionTerminalWhere": "Wähle „Hier ausführen“ in Infinitary auf einem Computer, um ihn in dieser Karte auszuführen, oder „Im Terminal ausführen“ auf {computers}. Beide zeigen diesen Befehl noch einmal und führen ihn erst aus, wenn du Return drückst.",
   "cardRequiredActionWaits": "{task} wartet auf diesen Schritt.",
   "cardRequiredActionsLead": "Nach dem Zusammenführen musst du …",
   "cardReviewAdvice": "Beraten",

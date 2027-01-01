@@ -863,7 +863,7 @@
   "cardRequiredActionTerminalRun": "在終端機中執行",
   "cardRequiredActionTerminalUnknown": "{computer} 沒有傳回結果，所以此步驟仍在等待。",
   "cardRequiredActionTerminalVersion": "位於版本 {version}，沒有未提交的變更",
-  "cardRequiredActionTerminalWhere": "在 {computers} 上的 Infinitary 視窗中按「在終端機中執行」。終端機會再次顯示這行指令，只有在你按下 Return 鍵後才會執行。",
+  "cardRequiredActionTerminalWhere": "在電腦上的 Infinitary 中按「在此執行」，即可在這張卡片中執行；或在 {computers} 上按「在終端機中執行」。兩種方式都會再次顯示這行指令，只有在你按下 Return 鍵後才會執行。",
   "cardRequiredActionWaits": "{task} 正在等待此步驟。",
   "cardRequiredActionsLead": "合併之後，你需要…",
   "cardReviewAdvice": "徵求意見",

@@ -15,6 +15,7 @@ import { useMinute } from "../design/core/useMinute";
 import { focusWithRing } from "../design/focus";
 import { AdminStep } from "../devices/AdminStep";
 import type { ViewMac } from "../devices/viewWords";
+import { useOpenTerminalWords } from "../terminals/openTerminals";
 import {
   type HomeUpdateJobsBy,
   homeFollowerView,
@@ -116,6 +117,8 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
     if (inReach) void read();
   }, [read, inReach]);
 
+  const terminals = useOpenTerminalWords(armed);
+
   const moving = homeUpdateUnderWay(update) || restartingSince !== null;
   const following = (update?.followers ?? []).some((follower) =>
     ["behind", "getting", "waiting", "restarting"].includes(follower.step),
@@ -159,7 +162,7 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
 
   if (!update) return null;
   const name = mac.name;
-  const confirm = armed && inReach ? homeUpdateConfirm(update, name) : null;
+  const confirm = armed && inReach ? homeUpdateConfirm(update, name, terminals) : null;
   const view = homeUpdateView(update, { name, inReach, checks, checking, checkFailed, now });
   const restarting = restartingSince !== null;
   const line = notBack

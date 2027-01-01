@@ -980,7 +980,7 @@
   "cardRequiredActionTerminalRun": "Spustit v Terminálu",
   "cardRequiredActionTerminalUnknown": "Výsledek se z počítače {computer} nevrátil, takže krok stále čeká.",
   "cardRequiredActionTerminalVersion": "Ve verzi {version}, bez necommitnutých změn",
-  "cardRequiredActionTerminalWhere": "V okně aplikace Infinitary na počítači ({computers}) stiskněte „Spustit v Terminálu“. Terminál vám tento příkaz znovu ukáže a spustí ho, až když stisknete Return.",
+  "cardRequiredActionTerminalWhere": "V aplikaci Infinitary na počítači stiskněte „Spustit zde“ a příkaz poběží v této kartě, nebo na počítači ({computers}) stiskněte „Spustit v Terminálu“. Obojí vám tento příkaz znovu ukáže a spustí ho, až když stisknete Return.",
   "cardRequiredActionWaits": "Úkol {task} čeká na tento krok.",
   "cardRequiredActionsLead": "Po sloučení musíte…",
   "cardReviewAdvice": "Poradit",

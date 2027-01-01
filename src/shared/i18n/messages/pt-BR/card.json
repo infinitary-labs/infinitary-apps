@@ -941,7 +941,7 @@
   "cardRequiredActionTerminalRun": "Executar no Terminal",
   "cardRequiredActionTerminalUnknown": "O resultado não voltou de {computer}, então a etapa continua esperando.",
   "cardRequiredActionTerminalVersion": "Na versão {version}, sem nada por confirmar",
-  "cardRequiredActionTerminalWhere": "Toque em Executar no Terminal na janela do Infinitary em {computers}. Seu terminal mostra este comando de novo e só o executa quando você pressiona Return.",
+  "cardRequiredActionTerminalWhere": "Toque em Executar aqui no Infinitary em um computador para executá-lo neste cartão, ou em Executar no Terminal em {computers}. Os dois mostram este comando de novo e só o executam quando você pressiona Return.",
   "cardRequiredActionWaits": "{task} espera por esta etapa.",
   "cardRequiredActionsLead": "Depois da mesclagem, você precisa…",
   "cardReviewAdvice": "Aconselhar",

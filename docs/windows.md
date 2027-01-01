@@ -410,7 +410,11 @@ That journey checks, in order:
    The PC's first mate offers no add by address, since Windows' own ssh keeps no control connection.
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
    These steps are in `tests/windows/homeJoins.ts`.
-7. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
+7. A step's command runs in the terminal inside its card and ends with a failing status;
+   then Ctrl+Q quits the app while a second run waits,
+   which ends that command and opens no other copy (`docs/terminals.md`,
+   "The installed app").
+8. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
 
 The card overlay's own job installs the checked installer, silently and without opening it, and runs `tests/windows/card-overlay-windows.spec.ts`, the card overlay's journey (`docs/card-overlay.md`, "On Windows").
 Its machine has no Git for Windows, so the app would offer it at the overlay's launch: the job closes the window the install opened and unpacks its own pinned portable Git, the same release, into `%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it, before installing the app again.

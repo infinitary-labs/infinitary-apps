@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
-  TERMINAL_OUTPUT_CHARS,
   terminalStepNotRunSchema,
+  terminalStepResultSchema,
   terminalStepRunSchema,
 } from "./terminalStep.ts";
 
@@ -116,13 +116,6 @@ export const terminalStartSchema = z.discriminatedUnion("status", [
 ]);
 export type TerminalStart = z.infer<typeof terminalStartSchema>;
 
-/** How a shell ended: its exit status, and the end of its output without what was typed. */
-export const terminalEndSchema = z.object({
-  exit: z.number().int(),
-  output: z.string().max(TERMINAL_OUTPUT_CHARS),
-});
-export type TerminalEnd = z.infer<typeof terminalEndSchema>;
-
 export const terminalOrders = {
   [TERMINAL_START_ORDER]: {
     effect: "change",
@@ -144,11 +137,12 @@ export const terminalOrders = {
     request: z.tuple([terminalResizeSchema]),
     response: terminalTookSchema,
   },
-  // Answered once the shell ends; `end` is null when that service holds no such terminal.
+  // Answered once the shell ends, its output without what was typed, or with why its start ran
+  // nothing; `unknown` when that service holds no such terminal.
   [TERMINAL_ENDED_ORDER]: {
     effect: "read",
     request: z.tuple([runId]),
-    response: z.object({ end: terminalEndSchema.nullable() }),
+    response: terminalStepResultSchema,
   },
 } as const;
 export type TerminalOrderChannel = keyof typeof terminalOrders;

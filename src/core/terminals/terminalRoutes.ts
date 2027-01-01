@@ -1,4 +1,4 @@
-import { TERMINAL_HOME_ID } from "@shared/terminalStep";
+import { TERMINAL_HOME_ID, type TerminalStepResult } from "@shared/terminalStep";
 import {
   TERMINAL_ENDED_ORDER,
   TERMINAL_READ_ORDER,
@@ -6,7 +6,6 @@ import {
   TERMINAL_START_ORDER,
   TERMINAL_TYPE_ORDER,
   type TerminalChunk,
-  type TerminalEnd,
   type TerminalOpen,
   type TerminalOrderChannel,
   type TerminalRead,
@@ -88,23 +87,22 @@ export class TerminalRoutes {
 
   /**
    * How `run` ended, however long it takes and however often its computer's
-   * link drops meanwhile; undefined once that computer's service no longer
+   * link drops meanwhile; unknown once that computer's service no longer
    * holds it, or the computer is no longer paired.
    */
-  async ended(computerId: string, run: string): Promise<TerminalEnd | undefined> {
+  async ended(computerId: string, run: string): Promise<TerminalStepResult> {
     this.place(run, computerId);
     if (computerId === TERMINAL_HOME_ID) return this.own.ended(run);
     while (this.paired(computerId)) {
       try {
-        const { end } = terminalOrders[TERMINAL_ENDED_ORDER].response.parse(
+        return terminalOrders[TERMINAL_ENDED_ORDER].response.parse(
           await this.order(computerId, TERMINAL_ENDED_ORDER, run),
         );
-        return end ?? undefined;
       } catch {
         await new Promise((again) => setTimeout(again, this.askAgainMs).unref());
       }
     }
-    return undefined;
+    return { status: "unknown" };
   }
 
   /** Ends this computer's own terminals, as the app quits. */
@@ -142,9 +140,7 @@ export async function answerTerminalOrder(
       const [{ run, ...size }] = terminalOrders[channel].request.parse(args);
       return terminals.resize(run, size);
     }
-    case TERMINAL_ENDED_ORDER: {
-      const [run] = terminalOrders[channel].request.parse(args);
-      return { end: (await terminals.ended(run)) ?? null };
-    }
+    case TERMINAL_ENDED_ORDER:
+      return terminals.ended(...terminalOrders[channel].request.parse(args));
   }
 }

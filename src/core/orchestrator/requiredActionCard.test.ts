@@ -69,7 +69,9 @@ describe("a terminal step's card", () => {
     );
     expect(body).not.toContain("<button");
     expect(body).not.toContain("<script");
-    expect(body).toContain("Press Run in Terminal in Infinitary's window on Studio, Build box.");
+    expect(body).toContain(
+      "Press Run here in Infinitary on a computer to run it in this card, or Run in Terminal on Studio, Build box.",
+    );
     expect(body).toContain("In the folder /Users/sam/nix-config");
     expect(body).toContain(`At version ${VERSION}, with nothing uncommitted`);
     expect(body).toContain(

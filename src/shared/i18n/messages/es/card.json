@@ -941,7 +941,7 @@
   "cardRequiredActionTerminalRun": "Ejecutar en Terminal",
   "cardRequiredActionTerminalUnknown": "El resultado no volvió desde {computer}, así que el paso sigue esperando.",
   "cardRequiredActionTerminalVersion": "En la versión {version}, sin nada sin confirmar",
-  "cardRequiredActionTerminalWhere": "Pulsa Ejecutar en Terminal en la ventana de Infinitary en {computers}. Tu terminal vuelve a mostrar este comando y solo lo ejecuta cuando pulsas Return.",
+  "cardRequiredActionTerminalWhere": "Pulsa Ejecutar aquí en Infinitary en una computadora para ejecutarlo en esta tarjeta, o Ejecutar en Terminal en {computers}. Ambos vuelven a mostrar este comando y solo lo ejecutan cuando pulsas Return.",
   "cardRequiredActionWaits": "{task} espera este paso.",
   "cardRequiredActionsLead": "Después de fusionar, tienes que…",
   "cardReviewAdvice": "Aconsejar",

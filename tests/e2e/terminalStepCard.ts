@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -6,7 +6,8 @@ import type { RequiredAction } from "../../src/shared/requiredActions";
 import type { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { expandDock, nowRow, openGroup, pressRow } from "./rails";
-import { shownCard } from "./stack";
+import { shownCard, shownEntry } from "./stack";
+import { pressKey, untilFocused } from "./windowKeys";
 
 /**
  * A step only the captain can do that runs a command, filed and waiting (docs/required-actions.md).
@@ -63,13 +64,33 @@ export async function showStep(
 ) {
   const { app, page } = launched;
   await resizeWindow(app, page, { width: 1280, height: 900 });
+  return { launched, page, card: await openStep(page, row), row };
+}
+
+/** Opens the step's card from the task list. */
+export async function openStep(page: Page, row: ReturnType<typeof seed>) {
   await expandDock(page, "now");
   await openGroup(page, "waiting");
   await expect(nowRow(page, row.key)).toBeVisible();
   await pressRow(page, row.key);
   const card = shownCard(page, TITLE);
   await expect(card).toBeVisible();
-  return { launched, page, card, row };
+  return card;
+}
+
+/** The terminal in the step's card, its drawn lines and the field that takes its keys. */
+export const pane = (at: Page | Locator) => at.locator("[data-step-terminal]");
+export const screen = (at: Page | Locator) => pane(at).locator("[data-terminal-rows]");
+export const keyboard = (at: Page | Locator) => pane(at).getByRole("textbox");
+
+/** Opens the shown card's terminal with the keyboard alone and waits for its prompt. */
+export async function openHere(page: Page) {
+  // The card's buttons move to the thread's column, outside its region, once it has a thread.
+  const here = shownEntry(page).getByRole("button", { name: /^Run here/ });
+  await expect(here).toBeVisible();
+  await pressKey(here, "Enter");
+  await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "ready");
+  await untilFocused(keyboard(page));
 }
 
 /** The step's own card, which the host draws for the task the step filed. */

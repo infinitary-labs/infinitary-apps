@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { CaptainAction } from "@shared/requiredActions";
 import type { TerminalStepResult, TerminalStepRun } from "@shared/terminalStep";
 import type { TerminalStart } from "@shared/terminals";
@@ -52,7 +53,7 @@ function setup(options: {
   completion?: "terminal" | "manual";
   /** What Run here's start answers, and how its command ends. */
   hereStart?: TerminalStart | Error;
-  hereEnd?: { exit: number; output: string };
+  hereEnd?: TerminalStepResult;
 }) {
   const step = action(options.on, options.completion);
   const said: string[] = [];
@@ -91,7 +92,7 @@ function setup(options: {
       if (options.hereStart instanceof Error) throw options.hereStart;
       return options.hereStart ?? { status: "started" };
     },
-    endedHere: async () => options.hereEnd,
+    endedHere: async () => options.hereEnd ?? { status: "unknown" },
     tell: (wake) => told.push(wake),
   };
   const steps = new TerminalSteps(host);
@@ -105,7 +106,7 @@ describe("Run in Terminal", () => {
     expect(f.steps.check(f.press, "task-1")).toEqual({
       refused: "words",
       words:
-        "Press Run in Terminal in Infinitary's window on Build box. Your terminal shows this command again and runs it only when you press Return.",
+        "Press Run here in Infinitary on a computer to run it in this card, or Run in Terminal on Build box. Either shows this command again and runs it only when you press Return.",
     });
   });
 
@@ -231,7 +232,7 @@ describe("Run in Terminal", () => {
       inFrontOf: () => true,
       open: () => new Promise((resolve) => (finish = resolve)),
       startHere: () => Promise.reject(new Error("No terminal opens here.")),
-      endedHere: async () => undefined,
+      endedHere: async () => ({ status: "unknown" }),
       tell: () => {},
     });
     steps.check(f.press, "task-1");
@@ -302,7 +303,11 @@ describe("Run here", () => {
   });
 
   it("completes the step on exit 0, keeping where it ran", async () => {
-    const f = setup({ on: ["dev-1"], front: [], hereEnd: { exit: 0, output: "switched" } });
+    const f = setup({
+      on: ["dev-1"],
+      front: [],
+      hereEnd: { status: "ran", exit: 0, output: "switched" },
+    });
     const started = await f.steps.here({ ...ask, ...size });
     await settled();
     const runId = f.opened[0]?.run.runId;
@@ -338,8 +343,21 @@ describe("Run here", () => {
     expect(f.opened).toHaveLength(1);
   });
 
+  it("says why nothing ran when the link dropped before the start could say so", async () => {
+    const f = setup({
+      on: ["dev-1"],
+      front: [],
+      hereStart: new Error("The link dropped."),
+      hereEnd: { status: "not-run", reason: "folder-missing" },
+    });
+    await f.steps.here({ ...ask, ...size });
+    await settled();
+    expect(f.said).toEqual([m.cardRequiredActionTerminalFolderMissing({ computer: "Build box" })]);
+    expect(f.offered).toEqual(["task-1"]);
+  });
+
   it("waits again after a restart for a run another computer holds", async () => {
-    const f = setup({ on: ["dev-1"], front: [], hereEnd: { exit: 0, output: "" } });
+    const f = setup({ on: ["dev-1"], front: [], hereEnd: { status: "ran", exit: 0, output: "" } });
     f.step.opened = { runId: "run-1", computer: "dev-1", here: true };
     f.steps.lost("task-1");
     await settled();

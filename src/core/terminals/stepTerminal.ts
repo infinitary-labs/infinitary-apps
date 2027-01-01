@@ -22,13 +22,19 @@ const run = promisify(execFile);
  * terminal of their own would use. The folder is checked at this moment, as
  * the wrapper checks it (`../terminalStep/wrapper.ts`).
  */
-export async function startStepTerminal(
+export function startStepTerminal(
   terminals: Terminals,
-  { run: step, cols, rows }: TerminalOpen,
+  open: TerminalOpen,
   environment: NodeJS.ProcessEnv = personEnv(),
 ): Promise<TerminalStart> {
-  // Sent again after a link that dropped before its answer: the shell it started is the one.
-  if (terminals.has(step.runId)) return { status: "started" };
+  return terminals.start(open.run.runId, () => startShell(terminals, open, environment));
+}
+
+async function startShell(
+  terminals: Terminals,
+  { run: step, cols, rows }: TerminalOpen,
+  environment: NodeJS.ProcessEnv,
+): Promise<TerminalStart> {
   refuseUnprintable(step);
   const windows = hostPlatform() === "win32";
   const env = terminalEnv(windows ? withoutModulePath(environment) : environment, getWorkDisplay());

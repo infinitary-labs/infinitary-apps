@@ -106,7 +106,9 @@ import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
+import { updatedComputer, useOpenTerminalWords } from "../../terminals/openTerminals";
 import { StepTerminalPane, useStepTerminal } from "../../terminals/StepTerminalPane";
+import { runsInCardWords, runsStep } from "../../terminals/stepTerminals";
 import { homeTakesBuildMenu, homeTakesBuildWaits } from "../buildSettings";
 import type { CardMount } from "../cardActions";
 import { endedUnsent } from "../cardDrafts";
@@ -496,6 +498,13 @@ export function StackedCard({
   const task = firstmate ? null : found;
   // The terminal open in a step's card (docs/terminals.md, "A step in its card").
   const stepTerminal = useStepTerminal(card, found?.requiredAction?.run);
+  const runsInCard = runsInCardWords(card, stepTerminal, found?.requiredAction?.run);
+  // A computer's update card names the terminals its button ends (docs/terminals.md).
+  const updates = card.actions.find(updatedComputer);
+  const endsTerminals = useOpenTerminalWords(
+    updates !== undefined,
+    updates && updatedComputer(updates),
+  );
   const groups = footerGroups(footerActions);
   const [discardOffer, askDiscard] = useState<string | null>(null);
   const offer = JSON.stringify([card.id, card.lifecycleId, card.offerId, card.currentUpdateId]);
@@ -647,7 +656,12 @@ export function StackedCard({
       {group.key === "choices" && terminal && (
         <AdminStep
           source={terminal}
-          button={{ variant: "primary", disabled: !!pending || filesFirst || !!offWords }}
+          button={{
+            variant: runsInCard ? "secondary" : "primary",
+            disabled: !!pending || filesFirst || !!offWords,
+            off: runsInCard !== null,
+            note: runsInCard ?? undefined,
+          }}
         />
       )}
       {withChat(index === all.length - 1, group.actions.at(-1), [
@@ -658,7 +672,9 @@ export function StackedCard({
             action.effect?.kind === "host" &&
             action.effect.op === "confirm-required-action" &&
             card.awaiting === "answer";
-          const actionOff = answering ? m.shellCardMateAnswering() : offWords;
+          // The command runs in the card, so nothing starts it again meanwhile.
+          const runs = runsStep(action) ? runsInCard : null;
+          const actionOff = answering ? m.shellCardMateAnswering() : (offWords ?? runs);
           const lit = armed === action.id;
           const words = action.confirmDiscard
             ? m.cardMergeDiscard()
@@ -676,7 +692,7 @@ export function StackedCard({
               data-key-command={choiceKey?.["data-key-command"]}
               // The key sits inside the button at the size its label gives it.
               keys={choiceKey?.keys}
-              variant={footerVariant(action)}
+              variant={runs ? "secondary" : footerVariant(action)}
               style={{
                 minWidth: choicesIn ? undefined : 0,
                 maxWidth: "100%",
@@ -703,6 +719,7 @@ export function StackedCard({
                     (lit ? m.uiCallArmed() : undefined) ??
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
                     (mergeEffectOf(action) ? closesWords : undefined) ??
+                    (updatedComputer(action) ? (endsTerminals ?? undefined) : undefined) ??
                     // Where in Settings it opens, named before the press.
                     settingsPlaceWords(action) ??
                     followsWords(action))

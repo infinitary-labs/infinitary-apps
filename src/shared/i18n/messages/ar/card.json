@@ -1058,7 +1058,7 @@
   "cardRequiredActionTerminalRun": "تشغيل في الطرفية",
   "cardRequiredActionTerminalUnknown": "لم تعد النتيجة من {computer}، لذا ما زالت الخطوة تنتظر.",
   "cardRequiredActionTerminalVersion": "على الإصدار {version}، دون أي تعديلات غير محفوظة",
-  "cardRequiredActionTerminalWhere": "اضغط ‏«تشغيل في الطرفية» في نافذة Infinitary على {computers}. تعرض الطرفية هذا الأمر مرة أخرى ولا تشغّله إلا عندما تضغط Return.",
+  "cardRequiredActionTerminalWhere": "اضغط ‏«تشغيل هنا» في Infinitary على حاسوب لتشغيله في هذه البطاقة، أو ‏«تشغيل في الطرفية» على {computers}. يعرض كلاهما هذا الأمر مرة أخرى ولا يشغّله إلا عندما تضغط Return.",
   "cardRequiredActionWaits": "تنتظر {task} هذه الخطوة.",
   "cardRequiredActionsLead": "بعد الدمج، عليك أن…",
   "cardReviewAdvice": "مشورة",

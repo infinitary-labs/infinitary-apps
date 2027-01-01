@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { TerminalReader } from "@shared/terminalReader";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { readyNodePty } from "../../../scripts/ready-node-pty";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
@@ -50,7 +51,16 @@ async function started(ask: ReturnType<typeof step>) {
     }
     expect(seen).toContain(words);
   };
-  return { terminals, answer, runId, until };
+  return { terminals, answer, runId, until, seen: () => seen };
+}
+
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 describe("a step's command in a terminal of the app's own", () => {
@@ -69,10 +79,11 @@ describe("a step's command in a terminal of the app's own", () => {
     terminals.type(runId, "ferdinand\r");
     await until("got 14 in ");
     const end = await terminals.ended(runId);
-    expect(end?.exit).toBe(3);
-    expect(end?.output).toContain("got 14 in ");
-    expect(end?.output).toContain("Name:");
-    expect(end?.output).not.toMatch(/hunter2|ferdinand/);
+    expect(end).toMatchObject({ status: "ran", exit: 3 });
+    const { output } = end as { output: string };
+    expect(output).toContain("got 14 in ");
+    expect(output).toContain("Name:");
+    expect(output).not.toMatch(/hunter2|ferdinand/);
   }, 60_000);
 
   it("stops a command on Control+C and reports it failed", async () => {
@@ -81,7 +92,9 @@ describe("a step's command in a terminal of the app's own", () => {
     );
     await until("ready");
     terminals.type(runId, "\x03");
-    expect((await terminals.ended(runId))?.exit).not.toBe(0);
+    const end = await terminals.ended(runId);
+    expect(end.status).toBe("ran");
+    expect(end).not.toHaveProperty("exit", 0);
   }, 60_000);
 
   it("tells the command the size a window chose", async () => {
@@ -91,7 +104,41 @@ describe("a step's command in a terminal of the app's own", () => {
     terminals.resize(runId, { cols: 61, rows: 17 });
     terminals.type(runId, "\r");
     await until(windows ? "61 wide" : "17 61");
-    expect((await terminals.ended(runId))?.exit).toBe(0);
+    expect(await terminals.ended(runId)).toMatchObject({ status: "ran", exit: 0 });
+  }, 60_000);
+
+  it("is heard and read from the moment it is asked, and runs once however often it is", async () => {
+    const folder = scratchDir("infinitary-terminal-");
+    const ask = step("echo ran >> receipt; echo done", "Add-Content receipt ran; 'done'", {
+      folder,
+    });
+    const terminals = new Terminals();
+    const start = () => startStepTerminal(terminals, ask, hostEnv({ SHELL: "/bin/sh" }));
+    // A link that drops now parts the first start from its answer: what follows cannot wait for it.
+    const first = start();
+    const read = terminals.read(new TerminalReader(ask).next(ask.run.runId, 0));
+    const ended = terminals.ended(ask.run.runId);
+    expect(await Promise.all([start(), first])).toEqual([
+      { status: "started" },
+      { status: "started" },
+    ]);
+    expect((await read).state).not.toBe("gone");
+    expect(await ended).toMatchObject({ status: "ran", exit: 0, output: "done" });
+    expect(readFileSync(join(folder, "receipt"), "utf8").trim()).toBe("ran");
+  }, 60_000);
+
+  it("ends a live command as the app quits, starting no program to do it", async () => {
+    // The module object itself, which node-pty reads `fork` from.
+    const fork = vi.spyOn(createRequire(import.meta.url)("node:child_process"), "fork");
+    const { terminals, until, seen } = await started(
+      step('echo "pid <$$>"; sleep 600', 'Write-Output "pid <$PID>"; Start-Sleep 600'),
+    );
+    await until(">");
+    const pid = Number(/pid <(\d+)>/.exec(seen())?.[1]);
+    terminals.dispose();
+    await expect.poll(() => alive(pid), { timeout: 20_000 }).toBe(false);
+    expect(fork).not.toHaveBeenCalled();
+    fork.mockRestore();
   }, 60_000);
 
   it("starts nothing where the step's folder is missing or at another version", async () => {
@@ -101,6 +148,6 @@ describe("a step's command in a terminal of the app's own", () => {
     expect(missing.answer).toMatchObject({ status: "not-run", reason: "folder-missing" });
     const other = await started(step("touch ran", "echo", { folder, version: "0".repeat(40) }));
     expect(other.answer).toMatchObject({ status: "not-run", reason: "folder-version" });
-    expect(other.terminals.running).toBe(false);
+    expect(await other.terminals.ended(other.runId)).toEqual(other.answer);
   });
 });

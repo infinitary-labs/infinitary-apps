@@ -863,7 +863,7 @@
   "cardRequiredActionTerminalRun": "Chạy trong Terminal",
   "cardRequiredActionTerminalUnknown": "Kết quả không gửi về từ {computer}, nên bước này vẫn đang chờ.",
   "cardRequiredActionTerminalVersion": "Ở phiên bản {version}, không có thay đổi chưa commit",
-  "cardRequiredActionTerminalWhere": "Nhấn Chạy trong Terminal trong cửa sổ Infinitary trên {computers}. Terminal sẽ hiện lại lệnh này và chỉ chạy khi bạn nhấn Return.",
+  "cardRequiredActionTerminalWhere": "Nhấn Chạy tại đây trong Infinitary trên máy tính để chạy ngay trong thẻ này, hoặc Chạy trong Terminal trên {computers}. Cả hai đều hiện lại lệnh này và chỉ chạy khi bạn nhấn Return.",
   "cardRequiredActionWaits": "{task} đang chờ bước này.",
   "cardRequiredActionsLead": "Sau khi gộp, bạn cần…",
   "cardReviewAdvice": "Tư vấn",

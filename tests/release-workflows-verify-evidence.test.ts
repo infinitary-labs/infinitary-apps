@@ -429,6 +429,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       "bundled-git": { lanes: native, inputs: ["package"] },
       "bundled-tailscale": { lanes: native, inputs: ["package"] },
       helper: { lanes: native, inputs: ["package"] },
+      "installed-terminal": { lanes: native, inputs: ["package"] },
     };
     const upstream = (id: string): string[] =>
       (needs[id]?.inputs ?? []).flatMap((input) => [input, ...upstream(input)]);

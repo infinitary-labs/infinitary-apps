@@ -863,7 +863,7 @@
   "cardRequiredActionTerminalRun": "터미널에서 실행",
   "cardRequiredActionTerminalUnknown": "{computer}에서 결과가 돌아오지 않아 이 단계는 아직 기다리고 있어요.",
   "cardRequiredActionTerminalVersion": "버전 {version}, 커밋하지 않은 변경 없음",
-  "cardRequiredActionTerminalWhere": "{computers}의 Infinitary 창에서 터미널에서 실행을 누르세요. 터미널에 이 명령이 다시 표시되고, Return 키를 눌러야만 실행돼요.",
+  "cardRequiredActionTerminalWhere": "컴퓨터의 Infinitary에서 여기서 실행을 누르면 이 카드 안에서, {computers}에서 터미널에서 실행을 누르면 터미널에서 실행할 수 있어요. 어느 쪽이든 이 명령이 다시 표시되고, Return 키를 눌러야만 실행돼요.",
   "cardRequiredActionWaits": "{task} 작업이 이 단계를 기다리고 있어요.",
   "cardRequiredActionsLead": "병합한 뒤 해야 할 일…",
   "cardReviewAdvice": "조언",

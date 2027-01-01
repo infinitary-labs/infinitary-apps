@@ -863,7 +863,7 @@
   "cardRequiredActionTerminalRun": "ターミナルで実行",
   "cardRequiredActionTerminalUnknown": "{computer} から結果が戻らなかったため、このステップはまだ待っています。",
   "cardRequiredActionTerminalVersion": "バージョン {version}、未コミットの変更なし",
-  "cardRequiredActionTerminalWhere": "{computers} の Infinitary のウインドウで「ターミナルで実行」を押してください。ターミナルにこのコマンドがもう一度表示され、Return キーを押したときだけ実行されます。",
+  "cardRequiredActionTerminalWhere": "コンピューターの Infinitary で「ここで実行」を押すとこのカード内で、{computers} で「ターミナルで実行」を押すとターミナルで実行できます。どちらもこのコマンドがもう一度表示され、Return キーを押したときだけ実行されます。",
   "cardRequiredActionWaits": "{task} はこのステップを待っています。",
   "cardRequiredActionsLead": "マージ後、次の作業が必要です…",
   "cardReviewAdvice": "助言",

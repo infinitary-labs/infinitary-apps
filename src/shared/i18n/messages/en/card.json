@@ -902,7 +902,7 @@
   "cardRequiredActionTerminalRun": "Run in Terminal",
   "cardRequiredActionTerminalUnknown": "The result did not come back from {computer}, so the step still waits.",
   "cardRequiredActionTerminalVersion": "At version {version}, with nothing uncommitted",
-  "cardRequiredActionTerminalWhere": "Press Run in Terminal in Infinitary's window on {computers}. Your terminal shows this command again and runs it only when you press Return.",
+  "cardRequiredActionTerminalWhere": "Press Run here in Infinitary on a computer to run it in this card, or Run in Terminal on {computers}. Either shows this command again and runs it only when you press Return.",
   "cardRequiredActionWaits": "{task} waits on this step.",
   "cardRequiredActionsLead": "After merging, you need to…",
   "cardReviewAdvice": "Advise",

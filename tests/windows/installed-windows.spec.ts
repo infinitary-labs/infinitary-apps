@@ -55,6 +55,7 @@ import { dockFrameElement, reportLine, startedLine, taskKey } from "../e2e/rails
 import { pausesOf, suspendOnWindows } from "../helpers/pausedProcess";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchInstalled } from "../installed/installedApp";
+import { runStepInInstalledApp } from "../installed/stepInCard";
 import { checkHomeJoins } from "./homeJoins";
 import { verifyPowerShellTaskCommands } from "./powershellAxiCheck";
 import {
@@ -1049,6 +1050,23 @@ test("the Windows installer installs for this person, offers Git, starts the com
   });
 
   await checkHomeJoins({ executable, appData, localAppData, gitRoot, evidence, keep });
+
+  await test.step("a step runs in a terminal inside its card, and quitting ends its command and starts nothing", async () => {
+    await runStepInInstalledApp(async ({ process: app }) => {
+      const pid = app.pid as number;
+      const children = childApps(pid).map((child) => child.pid);
+      const ended = new Promise((done) => app.once("exit", done));
+      const quitKey = pressQuitKey(pid);
+      const reading = JSON.stringify({ ...quitKey, children }, null, 2);
+      keep("terminal-quit-input.json", reading);
+      expect(quitKey.status, reading).toBe("sent");
+      await ended;
+      await expect.poll(() => stillRunning(children), { timeout: 30_000 }).toEqual([]);
+      // Ending the command must not open the app again, which a second copy would show by now.
+      const until = Date.now() + 5_000;
+      while (Date.now() < until) expect(topAppProcesses()).toEqual([]);
+    });
+  });
 
   await test.step("removing it in Windows Settings' way keeps the saved work", async () => {
     const [entry] = removalEntries();

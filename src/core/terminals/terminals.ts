@@ -1,9 +1,10 @@
+import type { TerminalStepResult } from "@shared/terminalStep";
 import {
   TERMINAL_KEPT_LINES,
   type TerminalChunk,
-  type TerminalEnd,
   type TerminalRead,
   type TerminalSize,
+  type TerminalStart,
 } from "@shared/terminals";
 import type { SerializeAddon } from "@xterm/addon-serialize";
 import type { Terminal } from "@xterm/headless";
@@ -11,6 +12,8 @@ import type { PtyExit, PtyProcess } from "./pty";
 import { TerminalLog, WholeSequences } from "./terminalLog";
 import { TypedText } from "./typedText";
 
+/** A shell's exit status and the end of its output. */
+type TerminalEnd = Extract<TerminalStepResult, { status: "ran" }>;
 type Screen = { terminal: Terminal; serialize: SerializeAddon };
 
 export type TerminalLimits = {
@@ -32,8 +35,8 @@ const LIMITS: TerminalLimits = {
   resumeAt: 128 * 1024,
   endedMs: 10 * 60_000,
 };
-/** Results wait for a first mate out of reach; the newest this many stay. */
-const ENDS_KEPT = 50;
+/** Starts and results wait for a first mate out of reach; the newest this many stay. */
+const KEPT = 50;
 
 class HeldTerminal {
   private readonly whole = new WholeSequences();
@@ -83,7 +86,7 @@ class HeldTerminal {
       this.closed = true;
       // A shell a signal ended is reported with status 0, which would read as a command that worked.
       const exit = signal ? 128 + signal : exitCode;
-      this.ended({ exit, output: this.typed.tail(this.screen.terminal) });
+      this.ended({ status: "ran", exit, output: this.typed.tail(this.screen.terminal) });
       this.wake();
     });
   }
@@ -188,21 +191,32 @@ class HeldTerminal {
  */
 export class Terminals {
   private readonly held = new Map<string, HeldTerminal>();
+  /** What each start became, from the moment it was asked. */
+  private readonly starts = new Map<string, Promise<TerminalStart>>();
   private readonly ends = new Map<string, TerminalEnd>();
-  private readonly listening = new Map<string, ((end: TerminalEnd | undefined) => void)[]>();
+  private readonly listening = new Map<string, ((end: TerminalStepResult) => void)[]>();
+  private disposed = false;
   private readonly limits: TerminalLimits;
 
   constructor(limits: Partial<TerminalLimits> = {}) {
     this.limits = { ...LIMITS, ...limits };
   }
 
-  /** Whether any shell still runs. */
-  get running(): boolean {
-    return [...this.held.keys()].some((run) => !this.ends.has(run));
+  /** Starts `run` with `begin`, once however often it is asked. */
+  start(run: string, begin: () => Promise<TerminalStart>): Promise<TerminalStart> {
+    const asked = this.starts.get(run);
+    if (asked) return asked;
+    const start = begin();
+    keep(this.starts, run, start);
+    return start;
   }
 
-  has(run: string): boolean {
-    return this.held.has(run) || this.ends.has(run);
+  /**
+   * Waits out a start under way, which a dropped link can part from its
+   * answer: until it is done, no shell held says nothing about the run.
+   */
+  private started(run: string): Promise<TerminalStart | undefined> {
+    return Promise.resolve(this.starts.get(run)).catch(() => undefined);
   }
 
   /** Starts a shell with `spawn` and keeps its screen as `run`. */
@@ -213,6 +227,11 @@ export class Terminals {
   ): Promise<void> {
     const screen = await keptScreen(size);
     const process = await spawn(size);
+    if (this.disposed) {
+      process.kill();
+      screen.terminal.dispose();
+      throw new Error("The service is going.");
+    }
     this.held.set(
       run,
       new HeldTerminal(process, screen, size, this.limits, (end) => this.end(run, end)),
@@ -220,8 +239,7 @@ export class Terminals {
   }
 
   private end(run: string, end: TerminalEnd): void {
-    this.ends.set(run, end);
-    if (this.ends.size > ENDS_KEPT) this.ends.delete(this.ends.keys().next().value as string);
+    keep(this.ends, run, end);
     for (const hear of this.listening.get(run) ?? []) hear(end);
     this.listening.delete(run);
     setTimeout(() => {
@@ -231,6 +249,7 @@ export class Terminals {
   }
 
   async read(ask: TerminalRead): Promise<TerminalChunk> {
+    await this.started(ask.run);
     return (await this.held.get(ask.run)?.read(ask)) ?? { state: "gone" };
   }
 
@@ -242,10 +261,12 @@ export class Terminals {
     return { ok: this.held.get(run)?.resize(size) ?? false };
   }
 
-  /** How `run` ended, once it has; undefined when this service holds no such terminal. */
-  ended(run: string): Promise<TerminalEnd | undefined> {
+  /** How `run` ended, once it has, or why its start ran nothing; unknown when nothing tells. */
+  async ended(run: string): Promise<TerminalStepResult> {
+    const start = await this.started(run);
+    if (start && start.status !== "started") return start;
     const end = this.ends.get(run);
-    if (end || !this.held.has(run)) return Promise.resolve(end);
+    if (end || !this.held.has(run)) return end ?? { status: "unknown" };
     return new Promise((hear) => {
       this.listening.set(run, [...(this.listening.get(run) ?? []), hear]);
     });
@@ -253,14 +274,21 @@ export class Terminals {
 
   /** The service is going: every shell hears its terminal close, as when a window of one closes. */
   dispose(): void {
+    this.disposed = true;
     for (const held of this.held.values()) {
       held.kill();
       held.dispose();
     }
     this.held.clear();
-    for (const hearing of this.listening.values()) for (const hear of hearing) hear(undefined);
+    for (const hearing of this.listening.values())
+      for (const hear of hearing) hear({ status: "unknown" });
     this.listening.clear();
   }
+}
+
+function keep<T>(kept: Map<string, T>, run: string, value: T): void {
+  kept.set(run, value);
+  if (kept.size > KEPT) kept.delete(kept.keys().next().value as string);
 }
 
 async function keptScreen(size: TerminalSize): Promise<Screen> {

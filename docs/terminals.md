@@ -22,6 +22,7 @@ The shell and its screen live in the long-lived service of the computer the comm
 So a window that closes, reloads or loses its link ends nothing, and another window can go on with the same terminal.
 The shell runs as the account that service runs as and raises no rights itself; a command that needs an administrator asks for the password in the terminal, as `sudo` does.
 Quitting or updating Infinitary on that computer ends its terminals, as closing a terminal window does.
+So every place that asks before an update or restart of it, its button in Settings or on a card, names the steps whose terminals are open there (`src/renderer/src/terminals/openTerminals.ts`).
 
 The home passes each ask on to that computer and keeps none of it (`TerminalRoutes`):
 the `inf:computer-terminal:*` orders start a shell,
@@ -81,14 +82,24 @@ It opens the terminal in the card, and the card stays up.
    The home refuses when the step changed meanwhile, already runs, or the computer is out of reach or too old, and the pane says so (`TerminalSteps.here`).
    That computer checks the folder and version at that moment and runs the command in the person's login shell, or Windows PowerShell on a PC.
    A start whose answer a drop lost counts as started; how it ended then says what became of it, so nothing runs twice.
+   The service holds a run from the moment it is asked to start it, so an ask for how it ended waits for that start and says why when nothing ran.
 3. **While it runs.**
    Prompts are answered in place, and Control+C stops a command.
    Every window that reaches the step shows the same terminal; the one the person types in sets its size.
+   The card's Run buttons are off until it ends, and say where it runs.
 4. **Ended.**
    The exit status and last lines reach the step as from Run in Terminal: 0 completes a step that completes by its command, and anything else offers the step again.
    After a failure the output stays in the card until Close terminal.
 
 A computer whose link drops mid-run is asked again until it answers, also after the home restarts; a terminal its service no longer holds reads as an unknown outcome.
+
+## The installed app
+
+An installed app starts the shell from native files and a helper program its archive cannot hold, which a build from source never shows.
+`tests/installed/stepInCard.ts` runs a step there as a person does: one command ends with a failing status, and quitting the app ends another.
+Each Linux package's check and the packaged Mac app's run it (`tests/installed/installed-terminal.spec.ts`),
+and so does the Windows installer's journey,
+which also sees that quitting opens no second copy.
 
 ## A lost link
 

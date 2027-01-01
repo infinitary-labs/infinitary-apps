@@ -343,7 +343,9 @@
           "pl home/waiting-pictures",
           "pl home/work-notice-folds",
           "ar-XB home/call-turns-beside-cards",
-          "pl home/call-turns-beside-cards"
+          "pl home/call-turns-beside-cards",
+          "ar-XB home/step-terminal-card",
+          "pl home/step-terminal-card"
         ],
         "issues": [
           "data-card-envelope horizontal overflow",
@@ -1078,7 +1080,8 @@
           "en-XA home/merge-foot-row",
           "en-XA home/settle-facts-seen",
           "en-XA home/settle-foot-section-stays-open",
-          "en-XA home/settle-foot-state-whole"
+          "en-XA home/settle-foot-state-whole",
+          "en-XA home/step-terminal-card"
         ],
         "issues": [
           "data-card-envelope horizontal overflow",

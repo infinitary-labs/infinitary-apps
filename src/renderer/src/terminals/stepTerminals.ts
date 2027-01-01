@@ -1,6 +1,8 @@
-import type { Card } from "@shared/cards";
+import type { Card, CardAction } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import {
   TERMINAL_HERE_OP,
+  TERMINAL_STEP_OP,
   type TerminalHerePress,
   terminalHerePressSchema,
 } from "@shared/terminalStep";
@@ -44,6 +46,25 @@ export function herePress(card: Pick<Card, "actions">): TerminalHerePress | unde
     }
   }
   return undefined;
+}
+
+/** Whether a card's button starts its step's command. */
+export function runsStep({ effect }: Pick<CardAction, "effect">): boolean {
+  return (
+    effect?.kind === "host" && (effect.op === TERMINAL_STEP_OP || effect.op === TERMINAL_HERE_OP)
+  );
+}
+
+/** Why a card's buttons that run its step are off: the command already runs in the card, here or in another window. */
+export function runsInCardWords(
+  card: Pick<Card, "actions">,
+  open: StepTerminal | undefined,
+  run: TerminalRun | undefined,
+): string | null {
+  const out = run ?? (open?.over ? undefined : open?.run);
+  if (!out) return null;
+  const named = herePress(card)?.computers.find(({ id }) => id === out.computer);
+  return m.cardRequiredActionHereOpen({ computer: named?.name ?? out.computer });
 }
 
 /** Run here was pressed: the terminal the step runs in, or a prompt with its command. */

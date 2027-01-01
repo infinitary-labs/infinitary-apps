@@ -81,5 +81,5 @@ it("asks again how a run ended until its computer is back in reach", async () =>
   await expect.poll(() => at.asked.length).toBeGreaterThan(1);
   expect(at.asked.every(({ channel }) => channel === TERMINAL_ENDED_ORDER)).toBe(true);
   at.link.up = true;
-  expect(await ended).toEqual({ exit: 0, output: "switched" });
+  expect(await ended).toEqual({ status: "ran", exit: 0, output: "switched" });
 });

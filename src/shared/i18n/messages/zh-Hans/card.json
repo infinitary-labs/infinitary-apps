@@ -863,7 +863,7 @@
   "cardRequiredActionTerminalRun": "在终端中运行",
   "cardRequiredActionTerminalUnknown": "{computer} 没有返回结果，所以此步骤仍在等待。",
   "cardRequiredActionTerminalVersion": "位于版本 {version}，没有未提交的改动",
-  "cardRequiredActionTerminalWhere": "在 {computers} 上的 Infinitary 窗口中按“在终端中运行”。终端会再次显示这条命令，只有在你按下 Return 键后才会运行。",
+  "cardRequiredActionTerminalWhere": "在电脑上的 Infinitary 中按“在此运行”，即可在这张卡片中运行；或在 {computers} 上按“在终端中运行”。两种方式都会再次显示这条命令，只有在你按下 Return 键后才会运行。",
   "cardRequiredActionWaits": "{task} 正在等待此步骤。",
   "cardRequiredActionsLead": "合并之后，你需要……",
   "cardReviewAdvice": "征求意见",

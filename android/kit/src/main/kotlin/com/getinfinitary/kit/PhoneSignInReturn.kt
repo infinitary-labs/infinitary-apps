@@ -5,7 +5,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -125,7 +124,8 @@ class PhoneSignInReturnListener private constructor(
         /** Listens on `port`, or answers null when this phone cannot: the port is taken, or the system refused. */
         suspend fun start(port: Int, host: String = "127.0.0.1", handBack: suspend (String) -> PhoneSignInAnswer): PhoneSignInReturnListener? =
             withContext(Dispatchers.IO) {
-                stopping.toList().joinAll()
+                // Not a copy: `toList` fails when the last of them leaves the set as it is copied.
+                for (job in stopping) job.join()
                 val server = ServerSocket()
                 try {
                     // Takes back a port the last return is still winding down on, which the system holds for a minute and

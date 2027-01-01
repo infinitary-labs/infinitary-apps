@@ -596,7 +596,16 @@ The one card and note, and a review, belong to the change by its id; the deliver
 The first mate's `start_now` also waits while its own open decision still asks the captain about the task, and so do its `start_policy` when-ready on queued work, its `link_tasks remove` of the last wait of when-ready work, and any other `update_task` edit that leaves when-ready work waiting on nothing, such as `needs_merge` or `start_at_approval` letting an approved base answer its last wait, each of which would let the ready sweep start it (INF-6091; the soft hold `card-question`, `docs/delivery-rigor.md` "The holds"; `src/core/orchestrator/cardHeldStart.ts`).
 The decision is one kept on the task, or one filed as its own record that names the task in `related`.
 The captain's click takes the card off the stack at once, but the choice reaches the first mate on its next turn, so the hold stays while that choice waits unread on the first mate's lane.
-It holds only a start not yet made - queued work, or started work in the backlog - and only on a turn that carries no words the captain typed - a message or a steer, never only a click on another card; the first mate's read of the captain's choice on that card, their typed words, their Start on the task, or the first mate's withdrawal of the card lifts it, the refusal names the card, and the first mate then starts the task again.
+It holds only a start not yet made - queued work,
+or started work in the backlog - and a click on another card never lifts it;
+the first mate's read of the captain's choice on that card,
+the exact words they typed this turn that start it,
+passed as `quote` (`docs/delivery-rigor.md`,
+"The override"),
+their Start on the task,
+or the first mate's withdrawal of the card lifts it,
+the refusal names the card,
+and the first mate then starts the task again.
 A decision kept on another task, which names this one only for context, holds nothing.
 Work already set to start when ready before the card went up is held too when its wait ends, since its first start waits for the first mate's go (`docs/task-graph.md`, "A queued task's go"): the ready sweep asks the first mate nothing and the task stays queued until the choice is read or the card withdrawn, and a turn that ends while the card still asks leaves it queued rather than starting it as it is (INF-9572's review).
 Goal edits atomically update `tasks.goal`, the structured intent and the host-rendered goal in the stored template.
@@ -1044,7 +1053,13 @@ That refusal names the batch's ways out, its crewmate's `check_change` batch dec
 A refusal for queued guidance names each message still waiting for the crewmate: its id, how long ago it was queued, whether it was never delivered, tried and not taken, or handed to a turn that never finished with it, and its words (`waitingGuidance`, `src/core/orchestrator/waitingGuidance.ts`).
 When the first mate judges the crewmate no longer needs one, the close's `drop_waiting` names its id: while the crewmate is idle, the close reads its holds as if the message were gone and drops it from the crewmate's lane only once the close goes through, so a close refused for anything else drops nothing; it writes the dropped words on the task's timeline as the first mate's, and cancels a response request it carried (INF-4072); a working crewmate refuses the drop, and an id not waiting for the task is left alone.
 Where the work went is a merged pull request or commit, a release or the task carrying it on; for the working copy of a started answer task closed `answered`, it is also a live task that names it as its basis or waits on it, and that close still saves the copy.
-The captain's own words pass every soft hold: `captain_words` names where they came in (this turn, the card or the Crewmate tab line), and the close records them with the facts.
+The captain's own words pass every soft hold:
+`captain_words` names where they came in (this turn,
+the card or the Crewmate tab line),
+`quote` is their exact words there,
+which the host finds before it closes anything,
+and the close records those alone with the facts,
+which a line after the close shows (`docs/delivery-rigor.md`, "The override").
 They are words asking the close or saying the work is over; thanks or an acknowledgement alone asks none, as the parameter tells the first mate (#1386).
 A merge click is never such words; merging stays on the merge card.
 The close only refuses outright what no words change: a task that is not crew work, one already closed, one another settle holds, and missing evidence or a missing carrier.

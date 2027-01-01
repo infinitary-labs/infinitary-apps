@@ -505,7 +505,11 @@ so the correction detector and a retry never read it as typed input,
 and its authority is marked spoken (`ActionAuthority.spoken`),
 so a direction cannot cite it as heard from `turn` (docs/knowledge.md,
 "Where a direction was heard").
-It still passes the holds an ask passes, such as the card-question hold, and the actions that need the person's own typed words and every merge stay on cards.
+It still passes the holds an ask passes,
+such as the card-question hold,
+once the first mate quotes the words that do (`docs/delivery-rigor.md`,
+"The override"),
+and the actions that need the person's own typed words and every merge stay on cards.
 Asked by voice to put a card aside, bring one forward or bring every card back, the first mate makes the same moves as the window's minus and its show (`card-aside`, `show-card`), and its reply can say where the card landed from the place its read gives (`docs/card-threads.md`, "Moving a card").
 
 A request with `finishes_last` goes as the replacement of the message the voice's last request opened (`replaces`, `docs/task-capture.md`, "Taking back a message"), so the first mate acts on the whole request once: that message is taken back, withdrawn if no turn read it yet, stopped if a turn is reading it, or undone if a turn already acted on it.

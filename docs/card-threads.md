@@ -755,8 +755,11 @@ Without the declaration the report sorts like any other, and on a backend the ho
 
 Words that pass one of the app's holds, or tell the crewmate to go on without asking, are relayed the same way, with the card left up (INF-1216).
 The crewmate judges whether they are such words; if so, it reports them with `needs_firstmate`, naming the card, and carries on with what they already allow.
-The first mate records them as the captain's override in that relay turn with `update_task override` and `from` naming the card, and the host takes the words from the captain's own reply on the task's record (`docs/delivery-rigor.md`, "The holds").
-A click on one of the card's buttons is relayed the same way, and the host takes the button's words from the card's record.
+The first mate records them as the captain's override in that relay turn with `update_task override`,
+`from` naming the card and `quote` their exact words,
+which the host finds in the captain's own reply on the task's record (`docs/delivery-rigor.md`,
+"The holds").
+A click on one of the card's buttons is relayed the same way, and the host finds the button's words in the card's record.
 A line the captain types in the task's Crewmate tab is relayed the same way, with `from` as `crewmate-tab`.
 
 The crewmate names the card's id in its `needs_firstmate` (`CARD_REPLY`, `THREAD_STEER_PREAMBLE`).

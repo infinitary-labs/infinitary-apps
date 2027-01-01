@@ -47,6 +47,8 @@ export type OwnChromeOptions = {
   identity: () => Promise<Identity>;
   /** Whether an extension that proved itself is one the person joined to this app. */
   trusts: (key: string) => boolean | Promise<boolean>;
+  /** Whether tabs open in this one, of those joined; the first to join without it. */
+  uses?: (key: string) => boolean;
   /** Whether the person's Chrome runs, to say which of the two is missing. */
   chromeRuns: () => Promise<boolean>;
   clipboard: PageClipboard;
@@ -67,8 +69,8 @@ export type OwnChromeEngine = HostOwnChrome & {
   listen: () => Promise<void>;
   /** Lets the relay go: the extension then closes every tab it opened. */
   close: () => Promise<void>;
-  /** Asks each joined extension to take itself out of its Chrome; whether one was there to ask. */
-  removeExtension: () => Promise<boolean>;
+  /** Asks each joined extension, or the one with that key, to take itself out of its Chrome; whether one was there to ask. */
+  removeExtension: (key?: string) => Promise<boolean>;
 };
 
 /** One browser's tabs, as the next one that drives on from one of them needs them. */
@@ -99,6 +101,9 @@ const NO_STORAGE = { read: refused, write: refused, clear: refused };
 export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
   /** Each open way, oldest first: a person may have the extension in more than one profile. */
   const links = new Map<Socket, OwnChromeLink>();
+  const keys = new WeakMap<OwnChromeLink, string>();
+  const inUse = (): OwnChromeLink | undefined =>
+    [...links.values()].find((link) => options.uses?.(keys.get(link) ?? "") ?? true);
   const sockets = new Set<Socket>();
   /** What the last extension to be turned away was turned away for, until one is let in. */
   let turnedAway: "other-version" | "not-trusted" | undefined;
@@ -109,13 +114,14 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
   const owners = new WeakMap<OwnChromeLink, Map<number, string>>();
 
   /** Tells an extension taken out of Chrome from a Chrome that quit, or an extension that updated. */
-  const watchGone = async (tasks: string[]): Promise<void> => {
+  const watchGone = async (key: string | undefined, tasks: string[]): Promise<void> => {
     const until = Date.now() + (options.backMs ?? BACK_MS);
     while (Date.now() < until) {
       await new Promise((done) =>
         setTimeout(done, Math.min(BACK_LOOK_MS, options.backMs ?? BACK_MS)),
       );
-      if (closing || links.size > 0 || !(await options.chromeRuns())) return;
+      const back = [...links.values()].some((link) => keys.get(link) === key);
+      if (closing || back || !(await options.chromeRuns())) return;
     }
     options.onRemoved?.(tasks);
   };
@@ -131,7 +137,9 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
       onOpen: (open) => {
         if (socket.destroyed) return;
         turnedAway = undefined;
-        links.set(socket, new OwnChromeLink(open, options.onChange));
+        const link = new OwnChromeLink(open, options.onChange);
+        keys.set(link, open.peer);
+        links.set(socket, link);
         options.onChange?.();
       },
       onMessage: (message) => links.get(socket)?.receive(message as FromExtension),
@@ -160,12 +168,12 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
       const tasks = new Set(owners.get(link)?.values());
       link.close();
       options.onChange?.();
-      if (!closing) void watchGone([...tasks]);
+      if (!closing) void watchGone(keys.get(link), [...tasks]);
     });
   };
 
   const gap = async (): Promise<HostOwnChromeGap | undefined> => {
-    if (links.size > 0) return undefined;
+    if (inUse()) return undefined;
     // What a Chrome that has since closed answered with is no reason now.
     if (!(await options.chromeRuns())) turnedAway = undefined;
     else return turnedAway ?? "no-extension";
@@ -209,7 +217,7 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
 
   const open = async (input: HostOwnChromeOpen): Promise<HostBrowserPage> => {
     const given = input.from && sessions.get(input.from);
-    const link = given?.link ?? [...links.values()][0];
+    const link = given?.link ?? inUse();
     if (!link) throw new HostOwnChromeRefused((await gap()) ?? "closed");
     const owned = owners.get(link) ?? new Map<number, string>();
     owners.set(link, owned);
@@ -454,17 +462,21 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
   };
 
   return {
-    ready: () => links.size > 0,
+    ready: () => inUse() !== undefined,
+    joined: () => [...links.values()].flatMap((link) => keys.get(link) ?? []),
     gap,
     open,
-    version: () => [...links.values()].find((link) => link.version)?.version,
-    removeExtension: async () => {
-      const there = [...links.values()];
+    version: () => inUse()?.version,
+    removeExtension: async (key) => {
+      const there = [...links.values()].filter(
+        (link) => key === undefined || keys.get(link) === key,
+      );
       await Promise.race([
         // Its answer is the way closing behind it.
         Promise.all(there.map((link) => link.ask({ do: "remove" }).catch(() => undefined))),
         new Promise((done) => setTimeout(done, REMOVE_MS)),
       ]);
+      for (const [socket, link] of links) if (there.includes(link)) socket.destroy();
       return there.length > 0;
     },
     listen: async () => {

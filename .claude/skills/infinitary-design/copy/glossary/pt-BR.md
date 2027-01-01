@@ -63,6 +63,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | certificado | "certificado HTTPS", as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | registro de certificados | "registros públicos de certificados". |
 | Chat (card button) | Chat | The established word in Brazilian software; pages name it as the button shows. |
+| Chrome profile (one of several a person keeps in Chrome) | perfil do Chrome | As Chrome itself names it. |
 | CI's queue (where a check run waits) | fila do seu CI | As the app says it: “aguardando na fila do seu CI”; CI is masculine. |
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |

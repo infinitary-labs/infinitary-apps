@@ -53,8 +53,28 @@ describe("the person's own Chrome, in Settings", () => {
       ["not-trusted", true],
       ["closed", false],
       ["other-version", false],
+      ["no-profile", true],
     ] as const)
       expect(render({ ...ON, link }).includes("data-own-chrome-add-again"), link).toBe(offered);
+  });
+
+  it("lists Chrome profiles only where there is one to choose, each with its name and switch", () => {
+    const home = { id: 1, on: true, open: true };
+    const one = render({ ...ON, profiles: [home] });
+    expect(one).toContain("data-own-chrome-add-profile");
+    expect(one).not.toContain("data-own-chrome-profile=");
+    const work = { id: 2, name: "Work", on: false, open: false };
+    const two = render({ ...ON, profiles: [home, work] });
+    expect(two.match(/data-own-chrome-profile=/g)).toHaveLength(2);
+    expect(two).toContain(m.settingsOwnChromeProfileUse({ profile: "Work" }));
+    expect(two).toContain(m.settingsOwnChromeProfileUse({ profile: "Profile 1" }));
+    expect(
+      drawnChange({ ...ON, profiles: [home, work] }, { kind: "use-profile", id: 2, on: true })
+        .profiles,
+    ).toEqual([
+      { ...home, on: false },
+      { ...work, on: true },
+    ]);
   });
 
   // docs/managed-policy.md: the organization's no shows as its own, and nothing under it can be changed.

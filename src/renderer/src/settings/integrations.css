@@ -688,6 +688,11 @@
   color: var(--fg-1);
 }
 
+.fm-own-chrome-profile-name {
+  flex: 1;
+  min-width: 0;
+}
+
 .fm-own-chrome-foot {
   padding: 4px var(--space-4) 10px;
 }

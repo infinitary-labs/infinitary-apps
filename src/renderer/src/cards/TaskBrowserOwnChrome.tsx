@@ -1,6 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskBrowserChrome } from "@shared/taskBrowser";
-import { useState } from "react";
+import { useEffect } from "react";
+import { useSettingSave } from "../settings/useSettingSave";
 
 /**
  * The Browser tab's two pieces for the captain's own Chrome
@@ -51,18 +52,26 @@ export function OwnChromeRule({
   note: string | undefined;
   onRefusal: (words: string | null) => void;
 }) {
-  /** The pick as pressed, drawn before the browser says it back. */
-  const [picked, setPicked] = useState<boolean | null>(null);
-  const asks = picked ?? rule.asks;
-  const pick = async (ask: boolean) => {
+  // The browser's own fact carries the rule, so it is pushed here and never asked for.
+  const { value, error, apply, save } = useSettingSave(async () => rule.asks);
+  useEffect(() => apply(rule.asks), [apply, rule.asks]);
+  useEffect(() => {
+    if (error !== null) onRefusal(error);
+  }, [error, onRefusal]);
+  const asks = value ?? rule.asks;
+  const pick = (ask: boolean) => {
     onRefusal(null);
-    setPicked(ask);
-    const made = await window.infinitary.browser
-      .changeOwnChrome({ kind: "ask-first", site: rule.site, ask }, { taskId })
-      .catch(() => ({ ok: false as const, text: m.settingsSaveFailed() }));
-    if (made.ok) return;
-    setPicked(null);
-    onRefusal(made.text);
+    void save(
+      async () => {
+        const made = await window.infinitary.browser.changeOwnChrome(
+          { kind: "ask-first", site: rule.site, ask },
+          { taskId },
+        );
+        if (!made.ok) throw new Error(made.text);
+        return ask;
+      },
+      () => ask,
+    );
   };
   const legend = m.cardBrowserChromeRule({ site: rule.site, computer });
   return (
@@ -122,7 +131,7 @@ export function OwnChromeRule({
             type="radio"
             name={`browser-chrome-rule-${taskId}`}
             checked={asks === ask}
-            onChange={() => void pick(ask)}
+            onChange={() => pick(ask)}
             style={{ margin: 0, flex: "none", accentColor: "var(--accent)" }}
           />
           {label}

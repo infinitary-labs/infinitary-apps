@@ -14,6 +14,22 @@ import { normalizePrivateSite } from "../privateSites";
 export const OWN_CHROME_TABS = ["group", "window"] as const;
 export type OwnChromeTabs = (typeof OWN_CHROME_TABS)[number];
 
+/** The longest name the person gives one of their Chrome profiles. */
+export const PROFILE_NAME_MAX = 60;
+
+/**
+ * One Chrome profile the person added the extension to. A task uses one
+ * Chrome, so at most one is `on`; `open` says its extension is joined now.
+ */
+export const ownChromeProfileSchema = z.object({
+  id: z.number().int().positive(),
+  /** What the person calls it; none until they name it. */
+  name: z.string().max(PROFILE_NAME_MAX).optional(),
+  on: z.boolean(),
+  open: z.boolean(),
+});
+export type OwnChromeProfile = z.infer<typeof ownChromeProfileSchema>;
+
 /** The most sites that may ask first; more is refused, never cut. */
 export const ASKS_FIRST_MAX = 200;
 
@@ -31,7 +47,9 @@ export type OwnChromeSetting = z.infer<typeof ownChromeSettingSchema>;
 
 /**
  * How the way to the person's Chrome stands while the switch is on:
- * `waiting` until an extension joined once, then `connected`, or why not now.
+ * `waiting` until an extension joined once, then `connected`, or why not now:
+ * `other-profile` where only a profile that is not on is open, and
+ * `no-profile` where the person turned each of them off.
  */
 export const OWN_CHROME_LINKS = [
   "waiting",
@@ -40,11 +58,17 @@ export const OWN_CHROME_LINKS = [
   "no-extension",
   "other-version",
   "not-trusted",
+  "other-profile",
+  "no-profile",
 ] as const;
 export type OwnChromeLinkState = (typeof OWN_CHROME_LINKS)[number];
 
 export const ownChromeViewSchema = ownChromeSettingSchema.extend({
   link: z.enum(OWN_CHROME_LINKS).optional(),
+  /** The Chrome profiles the extension joined from, in the order they did; absent for none. */
+  profiles: z.array(ownChromeProfileSchema).optional(),
+  /** The next extension to prove itself joins. */
+  adding: z.literal(true).optional(),
   /** The connected Chrome's version. */
   version: z.string().max(40).optional(),
   /** The organization turned it off there, whatever the switch says. */
@@ -56,11 +80,25 @@ export const ownChromeViewSchema = ownChromeSettingSchema.extend({
 });
 export type OwnChromeView = z.infer<typeof ownChromeViewSchema>;
 
+const profileId = z.number().int().positive();
+
 /** One press in the box, each naming only what it changes, so two windows never undo each other's. */
 export const ownChromeChangeSchema = z.discriminatedUnion("kind", [
   /** Add to Chrome: on, and the store's page in the person's Chrome; again while it waits. */
   z.object({ kind: z.literal("on") }),
   z.object({ kind: z.literal("off") }),
+  /** Lets one more profile's extension join, and opens the store's page in the person's Chrome. */
+  z.object({ kind: z.literal("add-profile") }),
+  /** On makes that profile the one tasks use. */
+  z.object({ kind: z.literal("use-profile"), id: profileId, on: z.boolean() }),
+  /** An empty name is none. */
+  z.object({
+    kind: z.literal("name-profile"),
+    id: profileId,
+    name: z.string().max(PROFILE_NAME_MAX),
+  }),
+  /** Takes the extension out of that profile, and the profile off the list. */
+  z.object({ kind: z.literal("remove-profile"), id: profileId }),
   z.object({ kind: z.literal("use-on"), projects: useOnSchema }),
   z.object({ kind: z.literal("tabs"), tabs: z.enum(OWN_CHROME_TABS) }),
   z.object({ kind: z.literal("ask-first"), site: z.string().min(1).max(2_048), ask: z.boolean() }),

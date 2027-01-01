@@ -13,6 +13,7 @@ import { refOf } from "../../../../tests/e2e/browserScript";
 import { press, textOf, until } from "../../../../tests/helpers/chromeEngineSite";
 import {
   builtExtension,
+  ON_SCREEN,
   type OwnChromeRig,
   ownChromeProgram,
   ownChromeRig,
@@ -100,6 +101,16 @@ function tasks(rig: OwnChromeRig, workingCopy?: string, ownWindow = false) {
   onTestFinished(() => h.browsers.closeAll());
   return { ...h, yes, sites, theirs, fresh: h.pages };
 }
+
+/** What the extension's button does on each of the task's tabs, as Chrome holds it. */
+const buttonOf = async (rig: OwnChromeRig) =>
+  (await rig.person()).inExtension<string>(`(async () => {
+    const tabs = (await chrome.tabs.query({})).filter(({ groupId }) => groupId !== -1);
+    const words = async ({ id }) =>
+      (await chrome.action.isEnabled(id)) ? chrome.action.getTitle({ tabId: id }) : "off";
+    const names = { [chrome.i18n.getMessage("takeControl")]: "take", [chrome.i18n.getMessage("returnControl")]: "return" };
+    return (await Promise.all(tabs.map(words))).map((title) => names[title] ?? title).join();
+  })()`);
 
 const reachedTheBank = () => web.asked.filter((each) => each.includes(LISTED));
 /** The sockets a page and its worker open last, so each is known to have run to its end. */
@@ -251,6 +262,8 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
         "chrome.debugger.getTargets().then((all) => all.filter(({ attached, tabId }) => attached && tabId).length)",
       );
     expect(await windows()).toBe(2);
+    // Chrome clears a tab's own button at each page it loads.
+    await until(async () => (await buttonOf(rig)) === "take" || undefined);
     const handle = { session: browsers.session, generation: 1 };
     expect(await browsers.takeControl("T-1", handle)).toEqual({ ok: true });
     await until(async () => (await driven()) === 0 || undefined);
@@ -261,6 +274,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     await until(
       async () => (await person.tabs()).some(({ url }) => url === `${NEWS}/next`) || undefined,
     );
+    await until(async () => (await buttonOf(rig)) === "return" || undefined);
     expect(theirs[0]?.url()).toBe(`${NEWS}/`);
     expect((await crew.inspect({ full: true })).text).not.toContain("the next page");
     expect(await browsers.returnControl("T-1", handle)).toEqual({ ok: true });
@@ -605,6 +619,37 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     expect(await page.load(NEWS)).toMatchObject({ ok: true });
     await until(() => page.title().endsWith("(older)") || undefined);
   });
+
+  it.skipIf(!ON_SCREEN)(
+    "open in the one Chrome profile that is on, of two the extension is in",
+    async () => {
+      const keys: string[] = [];
+      let used = 0;
+      const rig = await ownChromeRig({
+        site: web.port,
+        trusts: (key) => keys.includes(key) || keys.push(key) > 0,
+        uses: (key) => key === keys[used],
+      });
+      await rig.startChrome();
+      const person = await rig.person();
+      const profileOfFirst = (await person.tabs())[0]?.browserContextId;
+      await rig.openProfile("Profile 1");
+      await until(() => rig.app.joined?.().length === 2 || undefined);
+      const { browsers, fresh } = tasks(rig);
+      const at = async (path: string) => {
+        await browsers.forTask(path).navigate({ url: `${NEWS}/${path}` });
+        return (await person.tabs()).find(({ url }) => url === `${NEWS}/${path}`)?.browserContextId;
+      };
+      const first = await at("first");
+      used = 1;
+      const second = await at("second");
+      const profiles = (await person.tabs()).map(({ browserContextId }) => browserContextId);
+      expect(first).toBe(profileOfFirst);
+      expect(second).not.toBe(first);
+      expect(new Set(profiles)).toEqual(new Set([first, second]));
+      expect(fresh).toEqual([]);
+    },
+  );
 
   it("open in no Chrome whose extension this app was not joined to", async () => {
     const rig = await ownChromeRig({ trusts: () => false });

@@ -1,13 +1,15 @@
 import { usedOn } from "@shared/accountUseOn";
-import { formatList } from "@shared/i18n/format";
+import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   askFirstSite,
   type OwnChromeChange,
   type OwnChromeComputer,
   type OwnChromeComputers,
+  type OwnChromeProfile,
   type OwnChromeTabs,
   type OwnChromeView,
+  PROFILE_NAME_MAX,
 } from "@shared/ownChrome/setting";
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "../design";
@@ -38,13 +40,21 @@ const SWITCH = "switch";
 /** i18n-exempt: an example address, the same in every language. */
 const EXAMPLE_SITE = "harbor-bank.example";
 
+const withProfiles = (
+  view: OwnChromeView,
+  each: (profile: OwnChromeProfile) => OwnChromeProfile | undefined,
+): OwnChromeView => ({
+  ...view,
+  profiles: (view.profiles ?? []).flatMap((profile) => each(profile) ?? []),
+});
+
 /** The view as a press leaves it, where the press alone says so; the rest waits for the computer's answer. */
 export function drawnChange(view: OwnChromeView, change: OwnChromeChange): OwnChromeView {
   switch (change.kind) {
     case "on":
       return view;
     case "off": {
-      const { link: _link, version: _version, ...rest } = view;
+      const { link: _link, version: _version, profiles: _in, adding: _adding, ...rest } = view;
       return { ...rest, on: false };
     }
     case "use-on":
@@ -57,6 +67,21 @@ export function drawnChange(view: OwnChromeView, change: OwnChromeChange): OwnCh
       const others = view.asksFirst.filter((site) => site !== read.site);
       return { ...view, asksFirst: change.ask ? [...others, read.site].sort() : others };
     }
+    case "add-profile":
+      return { ...view, adding: true };
+    case "use-profile":
+      return withProfiles(view, (one) => ({
+        ...one,
+        on: one.id === change.id ? change.on : one.on && !change.on,
+      }));
+    case "name-profile":
+      return withProfiles(view, (one) => {
+        if (one.id !== change.id) return one;
+        const { name: _name, ...rest } = one;
+        return { ...rest, ...(change.name.trim() ? { name: change.name.trim() } : {}) };
+      });
+    case "remove-profile":
+      return withProfiles(view, (one) => (one.id === change.id ? undefined : one));
   }
 }
 
@@ -97,6 +122,10 @@ export function ownChromeStatusOf(
       return m.settingsOwnChromeNotTrusted();
     case "other-version":
       return m.settingsOwnChromeOtherVersion();
+    case "other-profile":
+      return m.settingsOwnChromeOtherProfile({ computer });
+    case "no-profile":
+      return m.settingsOwnChromeNoProfile();
   }
   if (view.useOn) {
     const ticked = [...names].filter(([id]) => usedOn(view.useOn ?? undefined, id));
@@ -112,7 +141,10 @@ export function ownChromeStatusOf(
 /** Whether the extension is still to be added, so Add to Chrome is offered again. */
 const wantsAdding = (view: OwnChromeView) =>
   view.on &&
-  (view.link === "waiting" || view.link === "no-extension" || view.link === "not-trusted");
+  (view.link === "waiting" ||
+    view.link === "no-extension" ||
+    view.link === "not-trusted" ||
+    (view.link === "no-profile" && !view.profiles));
 
 function Row({
   name,
@@ -138,6 +170,120 @@ function Row({
       </div>
       {children}
     </div>
+  );
+}
+
+/** One profile's name, kept as its field is left or Enter is pressed. */
+function ProfileName({
+  profile,
+  shown,
+  press,
+}: {
+  profile: OwnChromeProfile;
+  shown: string;
+  press: Press;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const keep = () => {
+    if (draft !== null && draft.trim() !== (profile.name ?? ""))
+      void press({ kind: "name-profile", id: profile.id, name: draft }, "profiles");
+    setDraft(null);
+  };
+  return (
+    <Input
+      value={draft ?? profile.name ?? ""}
+      placeholder={m.settingsOwnChromeProfileNumber({ number: formatNumber(profile.id) })}
+      aria-label={m.settingsOwnChromeProfileName({ profile: shown })}
+      maxLength={PROFILE_NAME_MAX}
+      autoComplete="off"
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={keep}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        keep();
+      }}
+    />
+  );
+}
+
+/** The Chrome profiles the extension is in: with one that is on there is nothing to choose, so only a way to add another. */
+function Profiles({
+  view,
+  press,
+  errorOf,
+}: {
+  view: OwnChromeView;
+  press: Press;
+  errorOf: (control: string) => string | undefined;
+}) {
+  const profiles = view.profiles ?? [];
+  if (profiles.length === 0) return null;
+  const listed = profiles.length > 1 || profiles.some(({ on }) => !on);
+  return (
+    <>
+      <Row
+        name={m.settingsOwnChromeProfiles()}
+        hint={
+          view.adding
+            ? m.settingsOwnChromeProfilesAdding()
+            : listed
+              ? m.settingsOwnChromeProfilesHint()
+              : m.settingsOwnChromeProfilesOne()
+        }
+        error={errorOf("profiles")}
+      >
+        <Button
+          variant="secondary"
+          size="sm"
+          data-own-chrome-add-profile=""
+          onClick={() => void press({ kind: "add-profile" }, "profiles")}
+        >
+          {m.settingsOwnChromeProfileAdd()}
+        </Button>
+      </Row>
+      {listed && (
+        <ul className="fm-private-sites-list" aria-label={m.settingsOwnChromeProfiles()}>
+          {profiles.map((profile) => {
+            const shown =
+              profile.name ??
+              m.settingsOwnChromeProfileNumber({ number: formatNumber(profile.id) });
+            return (
+              <li
+                key={profile.id}
+                className="fm-own-chrome-site"
+                data-own-chrome-profile={profile.id}
+              >
+                <span className="fm-own-chrome-profile-name">
+                  <ProfileName profile={profile} shown={shown} press={press} />
+                </span>
+                <Switch
+                  checked={profile.on}
+                  label={
+                    profile.open
+                      ? m.settingsOwnChromeProfileOpen()
+                      : m.settingsOwnChromeProfileClosed()
+                  }
+                  labelPosition="before"
+                  aria-label={m.settingsOwnChromeProfileUse({ profile: shown })}
+                  onChange={(on) =>
+                    void press({ kind: "use-profile", id: profile.id, on }, "profiles")
+                  }
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`${m.settingsWebsiteSignInsRemove()} ${shown}`}
+                  onClick={() => void press({ kind: "remove-profile", id: profile.id }, "profiles")}
+                >
+                  {m.settingsWebsiteSignInsRemove()}
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -312,6 +458,7 @@ export function OwnChromeComputerView({
       </Row>
       {on && (
         <>
+          <Profiles view={view} press={press} errorOf={errorOf} />
           <Row
             name={m.settingsOwnChromeUseOn()}
             hint={m.settingsOwnChromeUseOnHint()}
@@ -423,7 +570,7 @@ export function OwnChromeSection() {
   const every =
     views.length === 0
       ? undefined
-      : views.some(({ link }) => link === "waiting")
+      : views.some(({ link, adding }) => link === "waiting" || adding)
         ? WAITING_READ_MS
         : ON_READ_MS;
   useEffect(() => {
@@ -477,6 +624,7 @@ export function OwnChromeSection() {
     <section
       aria-labelledby={`${ids}-title`}
       className="fm-forges-box fm-private-sites"
+      data-setting="own-chrome"
       data-own-chrome=""
     >
       <div className="fm-private-sites-head">

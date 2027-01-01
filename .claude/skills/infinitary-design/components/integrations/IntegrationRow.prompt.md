@@ -112,6 +112,9 @@ A group's first row is "Use my own Chrome for tasks" over its hint, with the `Sw
 Turning it on opens the `ConsentDialog`: four rows, Reaches, Your choice, You will see and Cannot hold, then "Not now" and the filled "Add to Chrome", which stays pending until the computer answers and holds a refusal above its buttons.
 Turning it off acts at once.
 While it is on, and never before, three rows follow: "Use on", with the projects picker a connection has; "Where its tabs open", a select of "A tab group in my window" and "A window of its own"; and "Sites that ask first", each site a row as a private site is, "asks on a card before a task uses it in your Chrome" after its name and a small secondary "Remove", with the "+ Site" chip and its form as Private sites has them.
+A last row, "Chrome profiles", follows with a small secondary "Add another profile" at its end.
+With one profile on, its hint is "Tasks use the profile you added the extension to." and it lists nothing; with two or more, or none on, the hint is "Tasks use the one that is on." and each profile is a row under it: a name field that reads "Profile 1" until the person names it and saves on leaving it or Enter, "Open now" or "Not open", a small secondary "Remove", and a `Switch`.
+Turning one profile on turns the other off.
 The group ends in one `--text-sm` status line that says what the choice does now or what keeps it from doing so, with "Add to Chrome" beside it while the extension is still to be added.
 A computer that does not answer, or whose Infinitary is older than the setting, shows that one line in place of its rows.
 The view is `OwnChromeSection.tsx`, and its words are the catalog's `settingsOwnChrome` messages.

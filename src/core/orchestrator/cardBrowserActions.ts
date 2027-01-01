@@ -115,13 +115,34 @@ export class CardBrowserActions {
    *
    * Where the captain lets tasks use their own Chrome and the page may open
    * there on their click ("The person's own Chrome"), Use <site> in my Chrome
-   * leads instead, with the rest beside it.
+   * leads instead, with the rest beside it. It opens the page afresh, so a
+   * request that is no sign-in, such as a form filled for a final
+   * submission, keeps its own choice first, and is offered their Chrome only
+   * where nothing but their yes lets the page in.
    */
-  withOffers(taskId: string, site: string, actions: readonly EmittedAction[]): EmittedAction[] {
+  withOffers(
+    taskId: string,
+    handoff: { site: string; signIn?: true },
+    actions: readonly EmittedAction[],
+  ): EmittedAction[] {
     const fact = this.options.browsers?.fact(taskId);
-    const offer = fact?.state === "open" ? fact.chrome?.offer : undefined;
-    const signIns = this.withSavedSignIn(taskId, site, actions);
+    const chrome = fact?.state === "open" ? fact.chrome : undefined;
+    const signIns = this.withSavedSignIn(taskId, handoff.site, actions);
+    const offer = chrome?.offer;
     if (!offer) return signIns;
+    const use = {
+      id: USE_OWN_CHROME_ACTION,
+      label: ownChromeLabel(offer.act, offer.site),
+      effect: {
+        kind: "open",
+        target: "browser",
+        savedSignIn: true,
+        savedSite: offer.site,
+        ownChrome: offer.act,
+      },
+    } as const;
+    if (!handoff.signIn)
+      return chrome.state === "asks" || chrome.state === "stopped" ? [...signIns, use] : signIns;
     return [
       ...signIns.map(({ default: _default, ...action }) => ({
         ...action,
@@ -129,18 +150,7 @@ export class CardBrowserActions {
           ? { label: SIGN_IN_MYSELF_LABEL }
           : {}),
       })),
-      {
-        id: USE_OWN_CHROME_ACTION,
-        label: ownChromeLabel(offer.act, offer.site),
-        default: true,
-        effect: {
-          kind: "open",
-          target: "browser",
-          savedSignIn: true,
-          savedSite: offer.site,
-          ownChrome: offer.act,
-        },
-      },
+      { ...use, default: true },
     ];
   }
 

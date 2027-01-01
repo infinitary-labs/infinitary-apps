@@ -18,6 +18,7 @@ import type { TaskBrowsers } from "./taskBrowsers";
 function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json")) {
   const asked: string[] = [];
   let trusts: ((key: string) => boolean) | undefined;
+  let uses: ((key: string) => boolean) | undefined;
   const world = {
     gap: "closed" as HostOwnChromeGap | undefined,
     cannot: undefined as ReturnType<HostOwnChromeWay["cannot"]>,
@@ -25,12 +26,16 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
     removes: true,
     fails: false,
     project: null as string | null,
+    /** The extensions joined now, each by its key. */
+    joined: [] as string[],
   };
   const choice = new OwnChromeHere({
     file,
     own: {
-      ready: () => world.gap === undefined,
-      gap: async () => world.gap,
+      open: () => Promise.reject(new Error("no tab here")),
+      ready: () => world.joined.some((key) => uses?.(key)),
+      gap: async () => (world.joined.some((key) => uses?.(key)) ? undefined : world.gap),
+      joined: () => world.joined,
       version: () => "143.0.1",
       way: {
         cannot: () => world.cannot,
@@ -38,10 +43,15 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
           asked.push("start");
           if (world.fails) throw new Error("no folder");
           trusts = by.trusts;
+          uses = by.uses;
         },
         stop: async ({ remove }) => {
           asked.push(remove ? "stop and remove" : "stop");
           return world.removes;
+        },
+        remove: async (key) => {
+          asked.push(`remove ${key}`);
+          world.joined = world.joined.filter((each) => each !== key);
         },
         showStore: async () => {
           asked.push("store");
@@ -62,8 +72,10 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
       }) as unknown as TaskBrowsers,
   });
   const extensionSays = (key: string) => {
-    world.gap = undefined;
-    return trusts?.(key);
+    const trusted = trusts?.(key);
+    world.gap = "no-extension";
+    if (trusted) world.joined.push(key);
+    return trusted;
   };
   return { asked, world, choice, file, extensionSays };
 }
@@ -142,7 +154,7 @@ describe("the person's own Chrome on one computer", () => {
     expect(one.choice.choice.uses("t1")).toBe(false);
   });
 
-  it("keeps the sites that ask first by name, and takes back a task's yes for one put on the list again", async () => {
+  it("keeps the sites that ask first by name, and a task's yes whatever the list says after it", async () => {
     const one = here();
     const put = (site: string, ask = true) => one.choice.change({ kind: "ask-first", site, ask });
     expect(viewOf(await put("https://Harbor-Bank.example/login")).asksFirst).toEqual([
@@ -154,9 +166,71 @@ describe("the person's own Chrome on one computer", () => {
     expect(one.choice.choice.allowed("t1", "harbor-bank.example")).toBe(true);
     await put("harbor-bank.example", false);
     await put("harbor-bank.example");
-    expect(one.choice.choice.allowed("t1", "harbor-bank.example")).toBe(false);
+    expect(one.choice.choice.allowed("t1", "harbor-bank.example")).toBe(true);
     for (let at = 1; at < ASKS_FIRST_MAX; at += 1) await put(`site${at}.example`);
     expect(await put("one-more.example")).toMatchObject({ ok: false });
+  });
+
+  // The approved plan: "Added to two, Settings lists both, each with its own switch and a label you give."
+  it("lists each Chrome profile the person added the extension to, and uses only the one that is on", async () => {
+    const one = here();
+    await one.choice.change({ kind: "on" });
+    one.extensionSays("home");
+    expect(one.extensionSays("work")).toBe(false);
+    one.asked.length = 0;
+    expect(viewOf(await one.choice.change({ kind: "add-profile" })).adding).toBe(true);
+    expect(one.asked).toEqual(["store"]);
+    expect(one.extensionSays("work")).toBe(true);
+    expect(one.extensionSays("another")).toBe(false);
+    const named = viewOf(await one.choice.change({ kind: "name-profile", id: 2, name: " Work " }));
+    expect(named.adding).toBeUndefined();
+    expect(named.profiles).toEqual([
+      { id: 1, on: true, open: true },
+      { id: 2, name: "Work", on: false, open: true },
+    ]);
+    const before = one.choice.choice.profile();
+    one.asked.length = 0;
+    const switched = viewOf(await one.choice.change({ kind: "use-profile", id: 2, on: true }));
+    expect(switched.profiles?.map(({ on }) => on)).toEqual([false, true]);
+    expect(one.asked).toEqual(["tasks let go"]);
+    expect(one.choice.choice.profile()).not.toBe(before);
+
+    one.world.joined = ["home"];
+    expect((await one.choice.view()).link).toBe("other-profile");
+    await one.choice.change({ kind: "use-profile", id: 2, on: false });
+    expect((await one.choice.view()).link).toBe("no-profile");
+    expect(one.choice.choice.uses("t1")).toBe(false);
+    one.asked.length = 0;
+    const left = viewOf(await one.choice.change({ kind: "remove-profile", id: 1 }));
+    expect(one.asked).toEqual(["remove home"]);
+    expect(left.profiles).toEqual([{ id: 2, name: "Work", on: false, open: false }]);
+    expect(here(one.file).choice.choice.profile()).toBeUndefined();
+  });
+
+  it("says the extension stayed where one profile of two was not open as it turned off", async () => {
+    const one = here();
+    await one.choice.change({ kind: "on" });
+    one.extensionSays("home");
+    await one.choice.change({ kind: "add-profile" });
+    one.extensionSays("work");
+    one.world.joined = ["home"];
+    expect(viewOf(await one.choice.change({ kind: "off" }))).toMatchObject({
+      on: false,
+      left: true,
+    });
+  });
+
+  it("takes an extension added again in place of the one that no longer answers", async () => {
+    const one = here();
+    await one.choice.change({ kind: "on" });
+    one.extensionSays("first");
+    one.world.joined = [];
+    await one.choice.change({ kind: "on" });
+    expect(one.extensionSays("first")).toBe(true);
+    one.world.joined = [];
+    await one.choice.change({ kind: "on" });
+    expect(one.extensionSays("again")).toBe(true);
+    expect((await one.choice.view()).profiles).toMatchObject([{ on: true, open: true }]);
   });
 
   it("never turns on against the organization, without Chrome, or before the extension is listed", async () => {

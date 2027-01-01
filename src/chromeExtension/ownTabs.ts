@@ -53,7 +53,10 @@ type Tab = {
   paused: Map<string, Paused>;
   /** The person has it: nothing of it is heard, and no command reaches it, until the app takes it back. */
   held?: true;
+  /** What the extension's button on it does now. */
+  press?: Press;
 };
+type Press = "takeControl" | "returnControl";
 
 const heldKey = (session: string | undefined, requestId: unknown): string =>
   `${session ?? ""} ${String(requestId)}`;
@@ -82,6 +85,11 @@ export class OwnTabs {
     chrome.tabs.onRemoved.addListener((tab, { isWindowClosing }) =>
       this.ended(tab, isWindowClosing ? "lost" : "closed"),
     );
+    // Chrome clears a tab's own button as a page loads in it.
+    chrome.tabs.onUpdated.addListener((id, { status }) => {
+      const press = status === undefined ? undefined : this.tabs.get(id)?.press;
+      if (press) void this.button(id, press);
+    });
     // The button does something only on a task's tab.
     void chrome.action.disable();
     chrome.action.onClicked.addListener(({ id }) => {
@@ -150,8 +158,10 @@ export class OwnTabs {
   }
 
   /** The extension's button on a tab: what a press asks for, or nothing to press. */
-  private async button(tab: number, press: "takeControl" | "returnControl" | undefined) {
+  private async button(tab: number, press: Press | undefined) {
     const { action, i18n } = this.chrome;
+    const listed = this.tabs.get(tab);
+    if (listed) listed.press = press;
     await (press === undefined
       ? action.disable(tab)
       : action

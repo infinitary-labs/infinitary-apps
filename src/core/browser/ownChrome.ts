@@ -34,6 +34,8 @@ import { isLoopbackHost, type PageRequest } from "./destinations";
 export type OwnChromeChoice = {
   /** Whether this task's pages open in the person's own Chrome. */
   uses: (taskId: string) => boolean;
+  /** The Chrome profile tasks use, by its number. */
+  profile: () => number | undefined;
   /** The sites to ask about first, each covering every name under it. */
   asksFirst: () => readonly string[];
   /** Whether the person let this task use one of those sites. */
@@ -392,6 +394,7 @@ export class OwnChromeUse {
     let tab = from;
     while (host.own && this.choice) {
       const keepsFrom = this.keepsFrom(taskId);
+      const profile = this.choice.profile();
       const page = await host.own
         .open({
           ...open,
@@ -409,8 +412,12 @@ export class OwnChromeUse {
           if (error instanceof HostOwnChromeRefused) this.refusals.set(taskId, error.gap);
           throw error;
         });
-      // Stopped or turned off while the tab opened.
-      if (!this.choice.uses(taskId) || this.choice.stopped(taskId)) {
+      // Stopped, turned off or moved to another profile while the tab opened.
+      if (
+        !this.choice.uses(taskId) ||
+        this.choice.stopped(taskId) ||
+        this.choice.profile() !== profile
+      ) {
         page.close();
         return undefined;
       }

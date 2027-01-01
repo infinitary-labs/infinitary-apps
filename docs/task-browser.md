@@ -2409,11 +2409,22 @@ It is off until the person turns it on for a computer.
 Settings, Integrations has a box, Your own Chrome, with one row group for each computer that runs tasks (`OwnChromeSection.tsx`).
 It is no integration: it has no actions, and no crewmate lists it.
 Each computer keeps one record of its own, `own-chrome.json` in its app folder, and one owner of it, `OwnChromeHere` (`src/core/browser/ownChromeHere.ts`):
-the switch, which projects' tasks may use it, where their tabs go, the sites that ask first, the extension that joined, and each task's stops and yeses.
+the switch, which projects' tasks may use it, where their tabs go, the sites that ask first, the Chrome profiles whose extension joined, and each task's stops and yeses.
 Nothing of it crosses to another computer, and moving the home leaves it where it is.
 
 - Turning it on asks first, in a dialog that says what a task reaches, what the person chooses, what they see and what Infinitary cannot hold.
-  Add to Chrome there opens the extension's page in the person's Chrome, and the first extension to prove itself after that press is the one joined; no other is let in until they press it again.
+  Add to Chrome there opens the extension's page in the person's Chrome,
+  and the first extension to prove itself after that press is the one joined;
+  no other is let in until they press it,
+  or Add another profile,
+  again.
+- Chrome keeps an extension in each of its profiles apart,
+  so each profile the person adds it to joins with a key of its own and has a row with its own switch,
+  a name the person may give it and Remove.
+  Tasks use the one profile that is on: the first to join is, a later one waits until its switch is pressed, and turning one on turns the other off.
+  Every joined extension stays connected, but only the one that is on is asked for anything.
+  Changing which profile is on, turning it off or removing it stops every task in Chrome as the switch does, so a tab asked for in one profile never opens as a task's after the person chose another.
+  The rows show once there are two profiles, or none is on.
 - Until the extension is in the Chrome Web Store (`STORE_LISTED`,
   `src/shared/ownChrome/wire.ts`),
   a packaged app shows the switch off with that reason;
@@ -2440,19 +2451,27 @@ Chrome is closed,
 has no window,
 or has no extension answering;
 the extension is another version than the app or one the person never joined to it;
+only a profile that is not on is open;
 no tab opened and answered within 20 seconds (`HostOwnChromeGap`);
 or the person stopped the task there.
 Infinitary never starts Chrome unasked: where a task's request card waits and Chrome is closed, the card offers Open Chrome.
 
 **On the task's card.**
 Where a card hands the person the browser at a page their Chrome may open, the host adds one button (`cardBrowserActions.ts`): Use the site in my Chrome, or Open Chrome when it is closed.
-The press is that task's yes for a site that asks first, kept until the task closes, and its way back after a stop.
+It leads only where the card asks for a sign-in.
+On any other hand-off,
+such as a payment or a code,
+the page is the crewmate's work in progress,
+so the button comes only where the site asks first or the task was stopped,
+after the card's own default,
+and never as Open Chrome.
+The press is that task's yes for a site that asks first, kept until the task closes whatever the list says later, and its way back after a stop.
 Then the Browser tab asks whether later tasks ask about that site or use it without asking, which takes it off the list.
 
 **Five ways to stop.**
 Cancel on the bar Chrome shows over a driven tab, closing the task's first tab or its group, Stop browser, the switch, and removing the extension each end a task's use of the person's Chrome at once.
 Its other tabs stay open as the person's, and the task's later pages are in Infinitary's own browser until their yes on its card, through a restart of the app too.
-The extension counts as removed once it has been gone for 45 seconds from a Chrome that still runs, since one that updated comes back within 30.
+The extension that is on counts as removed once it has been gone for 45 seconds from a Chrome that still runs, since one that updated comes back within 30.
 Closing the window a task's tab is in, or quitting Chrome, ends the page and is no such stop.
 
 **Taking control.**
@@ -2466,10 +2485,11 @@ and the page opens in Infinitary's own browser;
 left at an address that is no web page it stays theirs too,
 and the task's last page opens in a new tab.
 The extension's button in Chrome does the same on a task's tab, and nothing on any other.
+Chrome clears a tab's button each time a page loads in it, so the extension sets it again then (`ownTabs.ts`).
 
 **The rule.**
 A task in the person's Chrome reaches only tabs it opened, and never a listed site without that task's yes.
-Once stopped there, it has no tab there until their yes on its card; and while the switch or the organization has it off, no task has one.
+Once stopped there, it has no tab there until their yes on its card; while the switch or the organization has it off, no task has one; and no task has one in a profile that is off.
 
 - The same check hears every request of such a page before it is sent, its frames and workers included, so a link, a redirect, a form or a script leads no further than an open does.
   A page's own move to a kept address opens in Infinitary's own browser once the running command ends, and the crewmate is told.
@@ -2590,7 +2610,11 @@ and a browser that still reads and stops.
 every order of a few steps,
 each settled and overlapping,
 on the real owner, on the saved record with its stops, and on the extension's own list of tabs.
-`src/main/host/ownChrome/ownChrome.integration.test.ts` runs the whole way in Chrome for Testing (`docs/testing/own-chrome.md`).
+`src/main/host/ownChrome/ownChrome.integration.test.ts` runs the whole way in Chrome for Testing,
+and `tests/e2e/own-chrome-joined.spec.ts` the app itself with the extension joined to it:
+the switch,
+a card's yes,
+the stops and two profiles (`docs/testing/own-chrome.md`).
 `taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
 in every way a crewmate or Point at reads a page,
 over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),

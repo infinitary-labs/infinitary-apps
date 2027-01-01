@@ -767,7 +767,7 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
       ...OPEN,
       chrome: { state: "asks", offer: { site: "aurora.example", act: "use" } },
     } as TaskBrowserFact;
-    await h.emitCard.run(REQUEST);
+    await h.emitCard.run({ ...REQUEST, browser_sign_in: true });
     const card = h.saved();
     expect(
       card?.actions.map(({ id, label, default: chosen }) => [id, label, chosen === true]),
@@ -792,20 +792,28 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
     expect(JSON.stringify(h.events)).toContain("Your Chrome did not open the page.");
   });
 
-  it("keeps no claim of the captain's Chrome a crewmate's own button makes", async () => {
-    const h = await crewmateWithBrowser();
-    await h.emitCard.run({
-      ...REQUEST,
-      actions: REQUEST.actions.map((action) =>
-        "effect" in action
-          ? { ...action, effect: { ...action.effect, savedSite: "a.example", ownChrome: "use" } }
-          : action,
-      ),
-    } as typeof REQUEST);
-    expect(h.saved()?.actions.flatMap(({ effect }) => effect ?? [])).toEqual([
-      { kind: "open", target: "browser" },
-    ]);
-  });
+  it.each([
+    ["Chrome is closed", "closed", "open", false],
+    ["its site asks first", "asks", "use", true],
+    ["the captain stopped the task there", "stopped", "use", true],
+  ] as const)(
+    "keeps a request that is no sign-in leading with its own choice where %s",
+    async (_why, state, act, offered) => {
+      const h = await crewmateWithBrowser();
+      h.shown.fact = {
+        ...OPEN,
+        chrome: { state, offer: { site: "aurora.example", act } },
+      } as TaskBrowserFact;
+      await h.emitCard.run(REQUEST);
+      expect(
+        h.saved()?.actions.map(({ id, label, default: chosen }) => [id, label, chosen === true]),
+      ).toEqual([
+        ["leave", "Leave waiting", false],
+        ...(offered ? [[USE_OWN_CHROME_ACTION, "Use aurora.example in my Chrome", false]] : []),
+        ["sign-in", BROWSER_SIGN_IN_STEP, true],
+      ]);
+    },
+  );
 
   it("wakes the crewmate once when the captain lets it use a saved sign-in, in words of their own", async () => {
     const h = await crewmateWithBrowser();

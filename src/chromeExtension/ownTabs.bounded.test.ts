@@ -78,6 +78,7 @@ async function run(order: readonly Event[], turns: number | undefined) {
   const made = new Set<number>();
   let last = PERSONS;
   const onRemoved = heard<[number, { isWindowClosing: boolean }]>();
+  const onUpdated = heard<[number, { status?: string }]>();
   const onEvent = heard<[DebuggerTarget, string, Record<string, unknown>?]>();
   const onDetach = heard<[DebuggerTarget, string]>();
   const onClicked = heard<[{ id?: number }]>();
@@ -122,6 +123,7 @@ async function run(order: readonly Event[], turns: number | undefined) {
         removed(tab);
       },
       onRemoved,
+      onUpdated,
     },
     tabGroups: { update: async () => ({}) },
     action: {

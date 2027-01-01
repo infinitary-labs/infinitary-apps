@@ -71,6 +71,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | certificate | Zertifikat | "CA-Zertifikat" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | Zertifikatsprotokoll | "öffentliche Zertifikatsprotokolle". |
 | Chat (card button) | Chat | The established German word (der Chat); pages name it as the button shows. |
+| Chrome profile (one of several a person keeps in Chrome) | Chrome-Profil | As Chrome itself names it. |
 | CI's queue (where a check run waits) | Warteschlange seiner CI | As the app says it: „wartet in der Warteschlange seiner CI“; CI is feminine. |
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |

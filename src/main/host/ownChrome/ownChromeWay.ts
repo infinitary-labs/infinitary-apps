@@ -110,6 +110,7 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
         platform,
         identity: () => appIdentity(join(folder, "app-key.json")),
         trusts: (key) => asked?.trusts(key) ?? false,
+        uses: (key) => asked?.uses(key) ?? false,
         chromeRuns: chrome.runs,
         clipboard: options.clipboard,
         claims: options.claims,
@@ -138,6 +139,9 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
       await ending?.close();
       return removed;
     },
+    remove: async (key) => {
+      await engine?.removeExtension(key);
+    },
     showStore: () => startChrome(STORE_PAGE),
     openChrome: () => startChrome(),
   };
@@ -147,6 +151,7 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
     gap: async () => (engine ? engine.gap() : (await chrome.runs()) ? "no-extension" : "closed"),
     open: (input) =>
       engine ? engine.open(input) : Promise.reject(new HostOwnChromeRefused("closed")),
+    joined: () => engine?.joined?.() ?? [],
     version: () => engine?.version?.(),
     way,
   };

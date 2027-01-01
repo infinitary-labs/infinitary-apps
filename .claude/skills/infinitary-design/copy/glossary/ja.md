@@ -67,6 +67,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | certificate log (public, where certificates are recorded) | 証明書ログ | 「公開の証明書ログ」. |
 | Chat (card button) | チャット | Plain loanword; pages name it as the button shows. |
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
+| Chrome profile (one of several a person keeps in Chrome) | Chrome プロファイル | As Chrome itself names it. |
 | CI's queue (where a check run waits) | CI のキュー | As the app says it: 「CI のキューで待機中」. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |

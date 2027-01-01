@@ -68,6 +68,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | certificat | "certificat HTTPS", as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | journal de certificats | "journaux publics de certificats". |
 | Chat (card button) | Discuter | A verb, as buttons are; pages name it as the button shows. |
+| Chrome profile (one of several a person keeps in Chrome) | profil Chrome | As Chrome itself names it. |
 | CI's queue (where a check run waits) | file de sa CI | As the app says it: « en attente dans la file de sa CI »; CI is feminine. |
 | claim (a recorded relationship) | affirmation | "Affirmation enregistrée". |
 | clipboard | presse-papiers | Where Copy value puts a secret's value. |

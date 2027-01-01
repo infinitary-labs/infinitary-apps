@@ -66,6 +66,7 @@ type PersonsChoice = Pick<OwnChromeChoice, "uses" | "asksFirst" | "allowed" | "t
 function stopsAndYeses() {
   const stopped = new Set<string>();
   return {
+    profile: () => 1,
     ownWindow: () => false,
     stopped: (taskId: string) => stopped.has(taskId),
     stop: (taskId: string) => void stopped.add(taskId),

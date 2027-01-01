@@ -8,8 +8,9 @@ import { OwnChromeHere } from "./ownChromeHere";
 /**
  * The rules (docs/task-browser.md, "The person's own Chrome"): a task whose
  * use of the person's own Chrome they stopped, in any of the five ways, has no
- * tab there again until their yes on its card; and while the switch or the
- * organization has it off, no task has one.
+ * tab there again until their yes on its card; while the switch or the
+ * organization has it off, no task has one; and of two Chrome profiles, no
+ * task has a tab in one that is off.
  *
  * Every order of `STEPS` of the steps below after a page opened in the
  * person's Chrome, on the real record, its file and the real browsers over
@@ -26,6 +27,7 @@ const EVENTS = [
   "the person presses Cancel in Chrome or closes its tab",
   "the person presses Stop browser",
   "the person turns the switch off",
+  "the person turns the other Chrome profile on",
   "the person adds the extension again",
   "the extension is removed",
   "the person says yes on the task's card",
@@ -54,6 +56,10 @@ async function run(file: string, order: readonly Event[], settled: boolean, from
   let returned = false;
   let trusts: ((key: string) => boolean) | undefined;
   let extensions = 1;
+  /** The profile on, as the steps alone leave it, and the one each page opened in. */
+  let profile: number | undefined;
+  const openedIn = new Map<object, number | undefined>();
+  const begun: (number | undefined)[] = [];
   /** Unsettled, every tab is still opening until the last step is under way. */
   let opens = () => {};
   const opened = settled || from ? flush() : new Promise<void>((resolve) => (opens = resolve));
@@ -69,18 +75,23 @@ async function run(file: string, order: readonly Event[], settled: boolean, from
         trusts = undefined;
         return true;
       },
+      remove: async () => undefined,
       showStore: async () => {
         trusts?.(`key ${extensions}`);
       },
       openChrome: async () => undefined,
     };
     const h = harness({
-      holdOpen: () => (settled || from ? flush() : opened),
+      holdOpen: () => {
+        begun.push(profile);
+        return settled || from ? flush() : opened;
+      },
       ownChrome: {
         uses: (taskId) => here.choice.uses(taskId),
         asksFirst: () => here.choice.asksFirst(),
         allowed: (taskId, site) => here.choice.allowed(taskId, site),
         title: (taskId) => taskId,
+        profile: () => here.choice.profile(),
         ownWindow: () => false,
         stopped: (taskId) => here.choice.stopped(taskId),
         stop: (taskId) => here.choice.stop(taskId),
@@ -106,12 +117,16 @@ async function run(file: string, order: readonly Event[], settled: boolean, from
     h.pages.push = (...pages) => {
       if (settled && pages.some((page) => page.inOwnChrome) && !(mayReturn && on && !organization))
         wrong.push("a page opened in the person's Chrome against the rule");
+      for (const page of pages) openedIn.set(page, begun.shift());
       return push(...pages);
     };
     return { ...h, here };
   };
   let app = begin();
   await app.here.change({ kind: "on" });
+  extensions += 1;
+  await app.here.change({ kind: "add-profile" });
+  profile = 1;
   if (from) await app.browsers.forTask("t1").navigate({ url: PAGE });
   await settle();
   const live = () => app.pages.filter((page) => page.inOwnChrome && !page.closed);
@@ -136,8 +151,17 @@ async function run(file: string, order: readonly Event[], settled: boolean, from
       on = false;
       return app.here.change({ kind: "off" });
     },
+    "the person turns the other Chrome profile on": async () => {
+      const { profiles } = await app.here.view();
+      const other = profiles?.find(({ on }) => !on);
+      if (!other) return;
+      stops();
+      profile = other.id;
+      await app.here.change({ kind: "use-profile", id: other.id, on: true });
+    },
     "the person adds the extension again": () => {
       extensions += 1;
+      if (!on) profile = 1;
       on ||= !organization;
       return app.here.change({ kind: "on" });
     },
@@ -182,6 +206,8 @@ async function run(file: string, order: readonly Event[], settled: boolean, from
     if (live().length === 0) return;
     if (!mayReturn) wrong.push(`${after}: back in the person's Chrome with no yes`);
     if (!on) wrong.push(`${after}: there with the switch off`);
+    if (live().some((page) => openedIn.get(page) !== profile))
+      wrong.push(`${after}: there in a Chrome profile that is off`);
     if (organization) wrong.push(`${after}: there with the organization's no`);
   };
   for (const step of order) {

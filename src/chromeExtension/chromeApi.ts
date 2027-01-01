@@ -15,6 +15,7 @@ export type ChromeApi = {
     update: (tab: number, to: { active: boolean }) => Promise<{ windowId: number } | undefined>;
     remove: (tab: number) => Promise<void>;
     onRemoved: Heard<[tab: number, how: { isWindowClosing: boolean }]>;
+    onUpdated: Heard<[tab: number, change: { status?: string }]>;
   };
   action: {
     enable: (tab?: number) => Promise<void>;

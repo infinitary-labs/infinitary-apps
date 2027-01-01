@@ -78,6 +78,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | certificate | certyfikat | "Certyfikat urzędu certyfikacji" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | dziennik certyfikatów | "publiczne dzienniki certyfikatów". |
 | Chat (card button) | Czat | Pages name it as the button shows. |
+| Chrome profile (one of several a person keeps in Chrome) | profil Chrome | As Chrome itself names it. |
 | CI's queue (where a check run waits) | kolejka swojego CI | As the app says it: „czeka w kolejce swojego CI”; CI stays as written. |
 | claim (recorded claim) | twierdzenie | "Zapisane twierdzenie" |
 | clipboard | schowek | Where Copy value puts a secret's value. |

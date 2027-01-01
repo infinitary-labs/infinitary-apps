@@ -27,8 +27,18 @@ import type { TaskBrowsers } from "./taskBrowsers";
 
 const recordSchema = ownChromeSettingSchema.extend({
   version: z.literal(1),
-  /** The extension the person joined, by the key it proves itself with; none while one is waited for. */
-  joined: z.string().optional(),
+  /** The Chrome profiles the person added the extension to, each by the key its extension proves itself with. */
+  profiles: z.array(
+    z.object({
+      id: z.number().int().positive(),
+      key: z.string(),
+      name: z.string().optional(),
+    }),
+  ),
+  /** The one of them tasks use. */
+  used: z.number().int().positive().optional(),
+  /** The person pressed Add to Chrome, and no extension joined since: the next to prove itself does. */
+  adding: z.literal(true).optional(),
   /** The tasks the person stopped there, until their yes on the task's card or its close. */
   stopped: z.array(z.string()),
   /** The ask-first sites each task has the person's yes for. */
@@ -46,6 +56,7 @@ const FRESH: OwnChromeRecord = {
   useOn: null,
   tabs: "group",
   asksFirst: [],
+  profiles: [],
   stopped: [],
   allowed: {},
 };
@@ -110,9 +121,10 @@ export class OwnChromeHere {
   readonly choice: OwnChromeChoice = {
     uses: (taskId) =>
       this.record.on &&
-      this.record.joined !== undefined &&
+      this.record.used !== undefined &&
       !this.off() &&
       usedOn(this.record.useOn ?? undefined, this.options.project(taskId)),
+    profile: () => this.record.used,
     asksFirst: () => this.record.asksFirst,
     allowed: (taskId, site) => this.record.allowed[taskId]?.includes(site) === true,
     title: (taskId) => this.options.title(taskId),
@@ -148,11 +160,11 @@ export class OwnChromeHere {
 
   async view(): Promise<OwnChromeView> {
     await this.read;
-    const { on, useOn, tabs, asksFirst, joined, left } = this.record;
+    const { on, useOn, tabs, asksFirst, profiles, used, adding, left } = this.record;
     const { own } = this.options;
     const organization = this.off();
     const cannot = own.way?.cannot();
-    const link = on && !organization && !cannot ? await this.link(joined !== undefined) : undefined;
+    const link = on && !organization && !cannot ? await this.link() : undefined;
     const version = link === "connected" ? own.version?.() : undefined;
     return {
       on,
@@ -160,6 +172,17 @@ export class OwnChromeHere {
       tabs,
       asksFirst,
       ...(link ? { link } : {}),
+      ...(on && profiles.length > 0
+        ? {
+            profiles: profiles.map(({ id, key, name }) => ({
+              id,
+              ...(name ? { name } : {}),
+              on: id === used,
+              open: this.joined().includes(key),
+            })),
+          }
+        : {}),
+      ...(on && adding ? { adding } : {}),
       ...(version ? { version } : {}),
       ...(organization ? { organization: true as const } : {}),
       ...(cannot ? { cannot } : {}),
@@ -167,12 +190,19 @@ export class OwnChromeHere {
     };
   }
 
-  private async link(joined: boolean): Promise<OwnChromeView["link"]> {
+  private joined(): readonly string[] {
+    return this.options.own.joined?.() ?? [];
+  }
+
+  private async link(): Promise<OwnChromeView["link"]> {
     const { own } = this.options;
+    const { used, adding } = this.record;
+    if (used === undefined && !adding) return "no-profile";
     const gap = own.ready() ? undefined : await own.gap();
     // The last two are of one tab's opening, which Settings does not show.
     if (gap === undefined || gap === "no-window" || gap === "no-tab") return "connected";
-    return !joined && (gap === "closed" || gap === "no-extension") ? "waiting" : gap;
+    if (used === undefined) return gap === "closed" || gap === "no-extension" ? "waiting" : gap;
+    return gap !== "closed" && this.joined().length > 0 ? "other-profile" : gap;
   }
 
   /** The person's press in Settings, or why nothing changed. */
@@ -191,10 +221,50 @@ export class OwnChromeHere {
         return this.turnOn();
       case "off": {
         // Off on disk first: nothing that follows can leave a task there.
-        const joined = this.record.joined !== undefined;
-        this.save({ on: false, joined: undefined });
+        const { profiles } = this.record;
+        const open = this.joined();
+        this.save({ on: false, profiles: [], used: undefined, adding: undefined });
         browsers().ownChromeOff();
-        if (!(await this.end(true)) && joined) this.save({ left: true });
+        const removed = await this.end(true);
+        if (profiles.some(({ key }) => !removed || !open.includes(key))) this.save({ left: true });
+        return undefined;
+      }
+      case "add-profile":
+        if (!this.record.on || this.off()) return m.settingsOwnChromeFailed();
+        this.save({ adding: true });
+        return own.way?.showStore().then(
+          () => undefined,
+          () => m.settingsOwnChromeFailed(),
+        );
+      case "use-profile": {
+        const { profiles, used } = this.record;
+        if (!profiles.some(({ id }) => id === asked.id) || (used === asked.id) === asked.on)
+          return undefined;
+        this.save({ used: asked.on ? asked.id : undefined });
+        // The one tasks were in is off: a switch, so each of them stops as with the whole setting.
+        browsers().ownChromeOff();
+        return undefined;
+      }
+      case "name-profile": {
+        const name = asked.name.trim();
+        this.save({
+          profiles: this.record.profiles.map(({ name: had, ...each }) => {
+            const now = each.id === asked.id ? name : had;
+            return { ...each, ...(now ? { name: now } : {}) };
+          }),
+        });
+        return undefined;
+      }
+      case "remove-profile": {
+        const { profiles, used } = this.record;
+        const gone = profiles.find(({ id }) => id === asked.id);
+        if (!gone) return undefined;
+        this.save({
+          profiles: profiles.filter((each) => each !== gone),
+          ...(used === gone.id ? { used: undefined } : {}),
+        });
+        if (used === gone.id) browsers().ownChromeOff();
+        await own.way?.remove(gone.key);
         return undefined;
       }
       case "use-on":
@@ -209,17 +279,8 @@ export class OwnChromeHere {
         const others = this.record.asksFirst.filter((site) => site !== read.site);
         if (asked.ask && others.length >= ASKS_FIRST_MAX)
           return m.settingsOwnChromeSitesFull({ number: formatNumber(ASKS_FIRST_MAX) });
-        // A yes was to the list as it stood: a site put on it again asks again.
-        const allowed = Object.fromEntries(
-          Object.entries(this.record.allowed).flatMap(([task, sites]) => {
-            const left = sites.filter((site) => site !== read.site);
-            return left.length > 0 ? [[task, left]] : [];
-          }),
-        );
-        this.save({
-          asksFirst: asked.ask ? [...others, read.site].sort() : others,
-          ...(asked.ask && others.length === this.record.asksFirst.length ? { allowed } : {}),
-        });
+        // A task's own yes stands until it closes: the list is about what comes after.
+        this.save({ asksFirst: asked.ask ? [...others, read.site].sort() : others });
         break;
       }
     }
@@ -233,26 +294,46 @@ export class OwnChromeHere {
     const cannot = own.way?.cannot();
     if (cannot === "no-chrome") return m.settingsOwnChromeNoChrome();
     if (cannot === "not-listed") return m.settingsOwnChromeNotListed();
-    // One added now is a new one, which proves itself with a key of its own.
-    this.save({ on: true, left: undefined, ...(own.ready() ? {} : { joined: undefined }) });
+    const { profiles, used } = this.record;
+    // One added now is a new one, which proves itself with a key of its own, in place of one that does not answer.
+    this.save({
+      on: true,
+      left: undefined,
+      ...(own.ready()
+        ? {}
+        : { profiles: profiles.filter(({ id }) => id !== used), used: undefined, adding: true }),
+    });
     try {
       await this.start();
       if (!own.ready()) await own.way?.showStore();
     } catch (error) {
       // i18n-exempt: a log line
       this.options.log?.(`the way to the person's Chrome did not open: ${String(error)}`);
-      this.save({ on: false, joined: undefined });
+      this.save({ on: false, profiles: [], used: undefined, adding: undefined });
       await this.end(false);
       return m.settingsOwnChromeFailed();
     }
     return undefined;
   }
 
-  /** Whether the extension that proved itself is the person's: the first since they pressed Add to Chrome, then no other. */
+  /**
+   * Whether the extension that proved itself is the person's: the first since
+   * they pressed Add to Chrome, or one that joined so before. Tasks use it
+   * where they use no other: one that joins beside it waits for its switch.
+   */
   private trusts(key: string): boolean {
-    if (!this.record.on || this.off()) return false;
-    if (this.record.joined === undefined) this.save({ joined: key });
-    return this.record.joined === key;
+    const { on, adding, profiles, used } = this.record;
+    if (!on || this.off()) return false;
+    if (profiles.some((each) => each.key === key)) return true;
+    if (!adding) return false;
+    const id = Math.max(0, ...profiles.map((each) => each.id)) + 1;
+    this.save({ profiles: [...profiles, { id, key }], used: used ?? id, adding: undefined });
+    return true;
+  }
+
+  private uses(key: string): boolean {
+    const { profiles, used } = this.record;
+    return used !== undefined && profiles.some((each) => each.id === used && each.key === key);
   }
 
   private start(): Promise<void> {
@@ -260,6 +341,7 @@ export class OwnChromeHere {
       if (!this.record.on || this.off()) return;
       await this.options.own.way?.start({
         trusts: (key) => this.trusts(key),
+        uses: (key) => this.uses(key),
         onChange: () => this.options.browsers().ownChromeHeard(),
         onRemoved: (tasks) => this.options.browsers().ownChromeRemoved(tasks),
       });

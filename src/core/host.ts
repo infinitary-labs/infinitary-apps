@@ -845,8 +845,10 @@ export type HostOwnChromeWay = {
   cannot: () => "no-chrome" | "not-listed" | undefined;
   /** Lets the extension find this app; again while it does is nothing. */
   start: (asked: {
-    /** Whether an extension that proved itself is the one the person joined. */
+    /** Whether an extension that proved itself is one the person joined. */
     trusts: (key: string) => boolean;
+    /** Whether it is in the Chrome profile tasks use: of several that joined, tabs open in that one alone. */
+    uses: (key: string) => boolean;
     /** It joined or went, or another was turned away. */
     onChange: () => void;
     /** It went from a Chrome that still runs, and did not come back: the tasks it took out of their tabs. */
@@ -857,6 +859,8 @@ export type HostOwnChromeWay = {
    * answers whether one was there to.
    */
   stop: (how: { remove: boolean }) => Promise<boolean>;
+  /** One joined extension takes itself out of its Chrome profile, where that is open. */
+  remove: (key: string) => Promise<void>;
   /** The extension's store page, in the person's Chrome, which starts if it does not run. */
   showStore: () => Promise<void>;
   /** Starts the person's Chrome, on their click alone. */
@@ -875,6 +879,8 @@ export type HostOwnChrome = {
   gap: () => Promise<HostOwnChromeGap | undefined>;
   /** Throws `HostOwnChromeRefused` when none could open. */
   open: (input: HostOwnChromeOpen) => Promise<HostBrowserPage>;
+  /** The key of each extension joined now. */
+  joined?: () => readonly string[];
   /** The joined Chrome's version, while it is there. */
   version?: () => string | undefined;
   /** Absent on a stand-in that is always there. */

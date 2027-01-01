@@ -1,4 +1,4 @@
-import { chmodSync, existsSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
   type BatchChange,
@@ -1032,6 +1032,42 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(existsSync(lost)).toBe(true);
     expect(home.told.map(({ taskId }) => taskId)).toEqual(["task-second"]);
     expect(home.published()).toEqual([home.told[0]?.told.branch]);
+  });
+
+  it("sends at most two lost pushes in a run, tries every change all the same, and asks once the host takes them", async () => {
+    const at = host();
+    const line = [
+      report(at, "task-first", "'date', 'total', 'tax'", 1_000),
+      report(at, "task-second", "'date', 'total', 'fee'", 2_000),
+      report(at, "task-third", "'date', 'total', 'tip'", 3_000),
+      change(at, {
+        taskId: "task-title",
+        title: "fix(report): fix report title",
+        files: { "src/title.ts": "export const title = 'Report';\n" },
+        approvedAt: 4_000,
+      }),
+    ];
+    const [lost, up] = [join(dirname(at.bare), "lost"), join(dirname(at.bare), "up")];
+    const when = `[ "$1" = receive-pack ] && [ ! -e "${up}" ] && echo lost >> "${lost}"`;
+    answersInTurn(at, when, "exit 1");
+    const pushes = () => readFileSync(lost, "utf8").trim().split("\n").length;
+    const combines: CombineInput[] = [];
+    const home = practiceAt(at, { line }, combines);
+
+    await home.run();
+    expect(pushes()).toBe(2);
+    expect(combines.flatMap(tried)).toEqual(line.map(({ taskId }) => taskId));
+
+    // The next run's deletion of what those left behind is one of its two.
+    await home.run();
+    expect(pushes()).toBe(4);
+    expect(home.told).toEqual([]);
+
+    write(dirname(at.bare), "up", "");
+    await home.run();
+    expect(home.told.map(({ taskId }) => taskId)).toEqual(["task-second", "task-third"]);
+    expect(home.record().practiced).toEqual(home.told.map(({ told }) => told.branch));
+    expect(home.published().sort()).toEqual(home.told.map(({ told }) => told.branch).sort());
   });
 
   // Intent: INF-9159 submitted held_rehearsal=pinned choice: rehearse waiting changes (including

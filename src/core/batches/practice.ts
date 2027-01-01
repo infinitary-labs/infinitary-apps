@@ -151,6 +151,12 @@ const TRIED_STATES: readonly PracticeLineState[] = [
   "refused",
 ];
 
+/**
+ * How many pushes one run waits out on a host that never answers them: each can take its whole
+ * time limit, while changes still wait for their first try.
+ */
+const LOST_PUSHES_MOST = 2;
+
 export type PracticeOwner = {
   options: Pick<
     BatchesOptions,
@@ -617,7 +623,7 @@ export class BatchPractice {
 
   /** One run: a try, a tell or a step of the tip at a time, until nothing is owed. */
   private async bringUp(repo: RepoView): Promise<void> {
-    await this.deleteUnnamed(repo);
+    let lost = await this.deleteUnnamed(repo);
     const edits = new Map<boolean, OwnEdits>();
     const ownEdits = ({ record }: Plan) => {
       const regenerates = record.regenerated !== undefined;
@@ -628,6 +634,8 @@ export class BatchPractice {
     // Not told though owed, since the record moved or the push of its version was lost: asked
     // again after the next try, or by the next run.
     const later = new Set<string>();
+    // Not told once the host lost that many: the tries go on, and the next run asks again.
+    const unsent = new Set<string>();
     let ground: Ground | undefined;
     let worked = false;
     // Each reading of the whole line gets a turn of the event loop of its own, here and below.
@@ -654,6 +662,7 @@ export class BatchPractice {
         verdict?.left?.clash &&
         !verdict.answered &&
         !later.has(change.taskId) &&
+        !unsent.has(change.taskId) &&
         !this.keepsPlace(at.plan, verdict.left);
       const changes = [...plan.early.values()].map(({ change }) => change);
       // Before any other try, so its crewmate rebuilds while the rest of the line is tried.
@@ -678,8 +687,11 @@ export class BatchPractice {
         );
         if (owed) {
           worked = true;
-          const told = await this.answer(repo, plan, ground, state, tip, owed, ownEdits(plan));
-          if (told === "later") later.add(owed.taskId);
+          const sends = lost < LOST_PUSHES_MOST;
+          const told = await this.answer(repo, at, tip, owed, ownEdits(plan), sends);
+          if (told === "lost") lost += 1;
+          if (told === "lost" && lost >= LOST_PUSHES_MOST) unsent.add(owed.taskId);
+          else if (told !== "done") later.add(owed.taskId);
         } else if (early) await this.tryOneEarly(repo, plan, ground, state, tip, early);
         else if (plan.line.length === 0) return;
         else if (await this.finish(repo, plan, ground, state, worked)) return;
@@ -1169,17 +1181,17 @@ export class BatchPractice {
 
   /**
    * Have a clashing change's crewmate told to rebuild it on the tip as it is. `later` when the
-   * record moved meanwhile, so this run's next look, or the next run, decides again.
+   * record moved meanwhile, so this run's next look, or the next run, decides again, and `lost`
+   * when the host never answered the push of its version, or `sends` says to send none.
    */
   private async answer(
     repo: RepoView,
-    plan: Plan,
-    ground: Ground,
-    state: State,
+    { plan, ground, state }: At,
     tip: WaitingTip,
     change: BatchChange,
     edits: OwnEdits,
-  ): Promise<"done" | "later"> {
+    sends: boolean,
+  ): Promise<"done" | "later" | "lost"> {
     const early = plan.early.has(change.taskId);
     const tried = state.early.get(change.taskId);
     const verdict = (early ? tried?.verdict : state.verdicts.get(change.taskId)) as Verdict;
@@ -1256,6 +1268,7 @@ export class BatchPractice {
     }
     let branch = ground.defaultBranch;
     if (members.length) {
+      if (!sends) return "lost";
       branch = `${PRACTICE_REF_PREFIX}${randomBytes(4).toString("hex")}`;
       await nextTurn();
       // Kept to delete before the push, so a push that never comes back is still deleted.
@@ -1276,7 +1289,7 @@ export class BatchPractice {
         () => "sent" as const,
         (caught: unknown) => (unanswered(caught) ? "lost" : "refused"),
       );
-      if (pushed === "lost") return "later";
+      if (pushed === "lost") return "lost";
       // A host that refuses such a ref tells nothing: the change is left out as the batch forms.
       if (pushed === "refused") return settle("unpublished");
     }
@@ -1673,32 +1686,40 @@ export class BatchPractice {
     this.host.onPracticed?.(repoId);
   }
 
-  /** Delete each published practice version no told rebuild names any more, less one kept in use. */
-  private async deleteUnnamed(repo: RepoView): Promise<void> {
+  /**
+   * Delete each published practice version no told rebuild names any more, less one kept in use.
+   * Answers how many of its pushes the host lost: it stops at the first.
+   */
+  private async deleteUnnamed(repo: RepoView): Promise<number> {
     const record = this.host.record(repo.id);
     const named = new Set([
       ...(record.rebuilds ?? []).map((told) => told.branch),
       this.host.kept?.(repo),
     ]);
     const unnamed = (record.practiced ?? []).filter((ref) => !named.has(ref));
-    if (unnamed.length === 0) return;
     const remote = repo.origin ? { remote: repo.origin } : {};
     const deleted: string[] = [];
-    for (const ref of unnamed)
+    let lost = 0;
+    for (const ref of unnamed) {
       await forgetAhead(repo.path, ref)
         .then(() => deleteRef({ repoDir: repo.path, ref, ...remote }))
         .then(
           () => deleted.push(ref),
-          // The host cannot be reached now: the next pass tries again.
-          () => {},
+          // Each of the others would wait as long for the same host: the next pass tries again.
+          (caught: unknown) => {
+            if (unanswered(caught)) lost += 1;
+          },
         );
-    if (deleted.length === 0) return;
+      if (lost) break;
+    }
+    if (deleted.length === 0) return lost;
     await this.turn(repo, () => {
       const now = this.host.record(repo.id);
       const practiced = (now.practiced ?? []).filter((branch) => !deleted.includes(branch));
       const { practiced: _practiced, ...rest } = now;
       this.host.save(repo.id, practiced.length ? { ...rest, practiced } : rest);
     });
+    return lost;
   }
 }
 

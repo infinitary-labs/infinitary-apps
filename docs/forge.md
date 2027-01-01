@@ -3442,6 +3442,9 @@ a host's push triggers watch branches and tags alone,
 so it starts no check run on any project and shows in no branch list.
 The crewmate fetches it by that ref; a host that refuses the push tells nothing, and the change is left out as the batch forms.
 A push the host never answered, as one the time limit cut, is asked again after the next try or by the next run.
+Each can take its whole time limit while other changes wait for their first try,
+so a run sends no more once the host lost two (`LOST_PUSHES_MOST`), a deletion among them,
+and the next run asks for what is left.
 The record keeps each published ref (`BatchRecord.practiced`), and a pass deletes it with a push once no told rebuild names it, a ref already gone counting as deleted, so a task that closes or is told again leaves none behind.
 Every clashing change is told as soon as its own try ends,
 before any other change is tried (`BatchPractice.bringUp`),
@@ -3483,6 +3486,7 @@ and read as waiting for that change while it is skipped,
 a stacked pull request whose branch is an open task's with no change in line read as waiting for that task,
 a host that refuses the practice ref,
 a push of that ref that was lost asked again after the next try,
+a host that loses every push sent two in a run while every change is still tried,
 a version rebuilt on a practice version whose open batch drops a change,
 told nothing while it still fits behind the change ahead and told once,
 on a version that carries that change and with no batch reason,

@@ -21,6 +21,7 @@ import { clashAhead } from "./halved";
 import { LEFT_OUT_WORDS } from "./leftOutWords";
 import { type OwnWork, ownWork } from "./ownEarlier";
 import { ownLanding } from "./ownLanding";
+import { unanswered } from "./pushing";
 import {
   fetchDefault,
   fetchedCommit,
@@ -1599,7 +1600,7 @@ export async function pushAhead(input: {
 
 /**
  * Delete `ref` where the project lives. A ref already gone counts as
- * deleted; a host that cannot be reached throws, to be tried again.
+ * deleted; a host that cannot be reached, or never answers, throws, to be tried again.
  */
 export async function deleteRef(input: {
   repoDir: string;
@@ -1615,6 +1616,7 @@ export async function deleteRef(input: {
       network(input.timeoutMs),
     );
   } catch (caught) {
+    if (unanswered(caught)) throw caught;
     // git refuses to delete a ref the host no longer has; only a listing that reads it gone says so.
     const listed = await readRemote(
       input.repoDir,

@@ -195,8 +195,8 @@ describe("the standing notices, folded", () => {
   it("leave one notice of an override whose words came back between new marks", () => {
     // Each call draws its own fence.
     const words = () => readerDataLine("Merge it.", 1);
-    const older = [override(words())(1), allowed(words())(1)];
-    const newer = [override(words(), true)(1), allowed(words())(1)];
+    const older = [override(words())(), allowed(words())(1)];
+    const newer = [override(words(), true)(), allowed(words())(1)];
     for (const facts of older) inbox.enqueue("t3", { facts });
     const ids = newer.map((facts) => inbox.enqueue("t3", { facts }));
     foldStandingNotices(inbox, "t3", Number.POSITIVE_INFINITY);

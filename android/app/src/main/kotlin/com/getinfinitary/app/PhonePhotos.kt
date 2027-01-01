@@ -300,7 +300,7 @@ internal fun PhotosButton(tag: String, name: String, icon: Dp, enabled: Boolean,
 /**
  * Take photo, as the iPhone's camera in Add photos: the system camera writes one picture into a copy this app lends it
  * through its file provider, and `taken` reads that copy, which is deleted once read. Returns null on a phone with no
- * camera, so the menu offers only Choose photos. The app declares the camera for joining by code, so Android lends the
+ * camera, so the button opens the library itself. The app declares the camera for joining by code, so Android lends the
  * camera to another app's capture only once this app holds that permission: the first press asks for it, and `refused`
  * runs when the person turns it down, or Android no longer asks because they did before. `failed` runs when no camera
  * opens, as on a phone with a camera but no app that answers a capture.

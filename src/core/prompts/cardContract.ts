@@ -199,6 +199,10 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
     ["crewmate", "figures"],
     "A full-width drawing is 750 units wide, one per pixel. Use app label sizes: unsized for 12.5px, 14px for the important one, 11px mono for micro labels; never exceed body text except for a display number. SVG type, including foreignObject, scales below 11px in narrow cards; text elements do not wrap, so shorten labels or use foreignObject for flowing text.",
   ),
+  readBy(
+    ["crewmate", "figures"],
+    'A row of separate numbers with captions is HTML tiles, never SVG, so the captions wrap: a <div class="inf-metrics"> of <div class="inf-panel">, each a <strong> number and a <div> caption; numbers to compare, a share or a trend stay a drawing.',
+  ),
   composing(
     'A working-copy picture is an <img> whose src is its working-copy-relative path - a PNG, JPEG or WebP - and whose alt says what it proves, beside the sentence it illustrates; the host shows it fitted and whole. Pictures in one <figure class="inf-pictures"> are a group: the first large, the rest thumbnails, a <figcaption> as caption. A card holds up to 64 MB of pictures; never encode one into the body or name one by URL. Pictures offered as options each sit in their own <figure class="inf-option">, opening with <figcaption><b>2</b> its words</figcaption>, numbered as in the question; the app draws each as one box.',
   ),

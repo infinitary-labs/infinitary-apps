@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "metric-tiles-wrap",
+      "kind": "fix",
+      "area": "cards",
+      "title": "New number tiles on cards keep their captions from overlapping",
+      "body": "Cards can now show numbers as tiles where a long caption wraps under its number, and a narrower card holds fewer tiles per row instead of shrinking the words, and a long number stays on one line. New cards are guided to use these tiles for separate numbers, and still draw comparisons, shares and trends. Cards already written, and numbers drawn as a picture, stay as they were.",
+      "noPicture": "No picture is attached: this contribution keeps its screenshots private, and the pull request gives the measured difference in words.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

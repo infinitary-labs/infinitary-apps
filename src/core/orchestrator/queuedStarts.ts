@@ -442,6 +442,7 @@ export class QueuedStarts {
               images,
               // A review put back in line still prefers another provider than its builder's (R9).
               ...reviewAvoids(this.core.options.router, { shape, parentId: record.parentId }),
+              mayWait: true,
             })
           : undefined);
       // From here to the claim nothing waits; a quit that came meanwhile starts nothing.
@@ -523,6 +524,7 @@ export class QueuedStarts {
         )
       )
         return;
+      if (routed) this.core.options.router?.claimed(routed);
       // Kept until its brief is written (`startTask`): any failure before
       // that, the project's checks included, leaves it for the next start.
       const captainStart = this.captainStarts.has(taskId);

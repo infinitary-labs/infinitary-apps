@@ -445,7 +445,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on an issue with the label `from-discord`, whoever filed it, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot that can change the list, once every permission is saved, since a task's GitHub reads are limited: one on an open issue the list does not leave out anyway ("What a round lists"), newer than the issue's newest reply from an account that can write, and not under `needs reproduce`, `needs maintainer` or `pr-welcome`, where that bot's comments count as replies unread; the script keeps only whether it opens with the crewmate line | `body` |
 | `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side hands over, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
-| `turns-run`, `turns-artifact`, `turns-index` | the finished timed runs of `whose-turn.yml` on `main` (a failed one included, since a run that passed over an item GitHub refused fails with the rest of its index saved), the artifacts by its name, and the `turns.json` of the newest one those runs made, which holds numbers, turns, versions and times alone ("Whose turn it is") | the same |
+| `turns-run`, `turns-artifact`, `turns-index` | the finished timed runs of `whose-turn.yml` on `main` (a failed one included, since a run that passed over an item GitHub refused fails with the rest of its index saved), the artifacts by its name, and the `turns.json` of the newest one those runs made, which holds only numbers, turns, versions, times and which issues each pull request says it closes ("Whose turn it is") | the same |
 
 SINCE is the brief's "Previous round started:" time; on "none today", the day's first round, it is the oldest open item's `created_at` for comments, so that round sees every open item's comments, and the hour a day before the round for pushes.
 While GitHub's side hands over, SINCE is 6 hours earlier than the previous round's start, since a round then takes up a later reply GitHub left for that long ("What a round lists").
@@ -477,7 +477,7 @@ or was dropped before it found anything.
 While an open issue carries a hand-off label, it asks for the live waiting tasks too, whose titles name the issues they carry.
 On "none today", once every open page is saved, it also asks which open items labeled `accepted`, and not `waiting on author`, no live task names in its title or goal by number or address.
 The record answers with their numbers alone.
-While an open issue carries a hand-off label or an open pull request is labeled `accepted`,
+While a saved item is a pull request, or an open issue carries a hand-off label, `accepted` or `pr-welcome`,
 it asks for the earlier lists, reads, rounds and reviews too,
 which say what a round owed nothing ("Nothing owed").
 The list step saves each read straight to its file,
@@ -507,8 +507,8 @@ It prints `Accepted pull requests the waiting-on-author timer closed` and their 
 When the brief says "none today",
 the step also runs the day's sweep of waiting tasks,
 `node scripts/intake/waiting-sweep.mjs --dir DIR --repo OWNER/REPO --by KEY`,
-KEY its own,
-saves the read it prints,
+KEY its own and DIR the folder that holds the reads above,
+saves each read it prints,
 runs it again until it prints no read,
 and repeats each `For the first mate:` line it then prints in its `needs_firstmate` ("Thanked on GitHub").
 It also runs `node scripts/intake/rule-text.mjs --check --directions "DIRECTIONS"` with the brief's "Intake directions:" line,
@@ -800,9 +800,9 @@ The proposer writes words of its own only where GitHub's cannot stand, and its e
 
 ### Nothing owed
 
-An issue that an open pull request says it closes,
-and an `accepted` pull request that waits for its review,
-stay open for days with nothing for a round to do,
+Many items stay in the list's reach for days with nothing for a round to do,
+such as an issue that an open pull request says it closes,
+or an `accepted` pull request that waits for its review,
 so a round says once that it owes them nothing and the list leaves them out until something changes.
 The proposer names each such item of its batch on one line of its report,
 which starts `Nothing owed: ` and holds one entry for each,
@@ -813,7 +813,7 @@ with commas between them:
 | --- | --- |
 | `#N held by #M` | an issue that the open pull request `#M` says it closes ("The hand-off") |
 | `#N waits for review` | an `accepted` pull request the proposer asks a review for, or would but for one that is open or ended with Not now ("The review") |
-| `#N` | any other `accepted` pull request that needs nothing from the crew now, such as a draft, or one whose review published its story comment |
+| `#N` | any other item that needs nothing from the crew until something changes on it: a pull request that is a draft, is not accepted or is closed, an `accepted` one whose review published its story comment, an issue labeled `pr-welcome`, or an issue whose new comment the goal of an open step already keeps for that step |
 
 `Nothing owed: #2146 held by #2160, #2848 waits for review, #2944`
 
@@ -830,10 +830,14 @@ since the digest is older than the round.
 `batches` ("The list") leaves out an item that the newest reading of it owed nothing,
 and lists it again as before once one of these happened since the list that led to that reading began:
 
-- the item, or the pull request holding it, changed on GitHub: a comment, an edited comment, a label, a new version or leaving draft each moves its `updated_at`;
-- that pull request closed, or lost its `accepted` label where it is the item itself;
+- the item changed on GitHub: a comment, an edited comment, a label, a new version, leaving draft, closing or reopening each moves its `updated_at`;
+- the pull request holding it closed, or no longer says that it closes it;
+  any other change to that pull request brings nothing back, since GitHub's recheck reads what it closes every 30 minutes ("Whose turn it is"),
+  and only while the list has no such reading at most 3 hours old does each change to it count;
+- it lost the `accepted` label it waited for review with;
 - a step on the item finished with no merge, or GitHub's machines reproduced its bug;
-- that pull request came to conflict with `main` in a file it did not conflict in then, generated files aside, which is also how a fix `main` made of its own shows;
+  for an item named by its number alone, a step on it that merged or was dropped counts too, since that step may have kept a comment nothing answers now;
+- an open pull request that is the item itself came to conflict with `main` in a file it did not conflict in then, generated files aside, which is also how a fix `main` made of its own shows;
 - a later read or round named the item in its brief, whatever it found, since a reply drafted there may never have reached GitHub.
 
 What the list cannot tell lists the item:
@@ -1116,6 +1120,7 @@ The run's page shows how many items wait on each side and which has waited longe
 Started by hand, it only shows what it would correct unless `dry_run` is turned off.
 Two readers ask the same rule: the timer, just before it reminds or closes (`docs/public-ci.md`, "Intake"), and the list, through the run's `turns.json` ("The list").
 The list uses that file while it is at most 3 hours old, for the version it was read at and for words the run had read; otherwise it lists as it would without it.
+It also takes from it which issues each pull request says it closes ("Nothing owed").
 `tests/whose-turn.test.ts` checks the rule over every order of up to three events with runs lost and overlapped.
 
 ## What a round reads
@@ -2742,7 +2747,18 @@ and `round for` lines for those with nothing left to wait for that GitHub does n
 such as a merged fix with no line, or any work on Android.
 Work on iPhone it leaves to GitHub, however long the App Store takes.
 It counts a waiting task with nothing left to wait for whatever its `moment_tag`, or with none,
-so a task filed without one is asked about each day instead of waiting for good.
+so a task filed without one is asked about instead of waiting for good.
+
+A task a finished round looked at ("A round for waiting tasks") it names again only once something moved since that round began:
+
+- its issue changed on GitHub;
+- a task it waits on, or a task or item its goal names, closed;
+- a release came to hold its work: the first published one or the first stable one with one of its commits,
+  or, for work on a phone or with no commit the sweep can find, any stable release, since each starts a phone version.
+
+What a read does not tell counts as moved.
+The sweep prints the keys it leaves out so as `Waiting tasks nothing moved on since a round looked`,
+which ask the first mate for nothing.
 
 ### The thank-you send task
 
@@ -3023,7 +3039,7 @@ A closed one gets the thank-you like any other issue.
 A phone version has no published release, so its store says whether people have it, and the send task checks it the same way.
 For work on iPhone, `node scripts/intake/public-release.mjs COMMIT ...` says whether the App Store's version holds it, and which.
 For work on Android, neither an `android-v` tag nor a finished move to production says people have it, since Play reviews a build first:
-the round answers once Play has published a build that holds it on its production track, and leaves the waiting task for a later day until then.
+the round answers once Play has published a build that holds it on its production track, and until then leaves the waiting task for the round after the next stable release ("Thanked on GitHub").
 The newest stable release run's `play` job prints that track's releases, each with its builds and its state, whatever moved them there;
 only `RELEASE_LIFECYCLE_STATE_PUBLISHED` counts, and a build's number is the run number of the `android-release.yml` upload that made it (`docs/android.md`).
 That build's source is what its `android-v` tag names:
@@ -3338,7 +3354,7 @@ An issue that is owed no reply and no offer would be listed every round, so the 
 An issue that an open pull request says it closes is the exception:
 it keeps its label,
 and the round names it as owed nothing,
-so the list leaves it out until something changes on it or on that pull request ("Nothing owed").
+so the list leaves it out until it changes, or that pull request closes or stops saying so ("Nothing owed").
 A merge closes it, and a pull request closed unmerged leaves it owed its reply, so the next list holds it.
 
 When a run labeled anything,

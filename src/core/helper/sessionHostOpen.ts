@@ -366,6 +366,19 @@ export class SessionHostOpen {
           ...(spec.thinking.quick ? { quick: true } : {}),
         },
         instructions: { base: instructions },
+        ...(spec.helperRules !== undefined
+          ? {
+              helpers: {
+                rules: spec.helperRules,
+                directions: async () =>
+                  (
+                    await this.host.home.call(held, "inf:work:helper-directions", {
+                      callId: randomUUID(),
+                    })
+                  ).directions ?? undefined,
+              },
+            }
+          : {}),
         ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
         ...(personalResources !== undefined ? { personalResources } : {}),
         ...(personal ? { personalRoot: personal.root } : {}),

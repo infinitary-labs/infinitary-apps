@@ -16,6 +16,7 @@ import { type ClientClaudeAccess, carriedAccess } from "./claudeAccess";
 import { claudeEnvFor, compareVersions } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
 import {
+  CLAUDE_HIDDEN_BUNDLED_SKILLS,
   CLAUDE_REMOVED_CLIENT_TOOLS,
   CLAUDE_WEB_SEARCH_TOOL,
   claudeKeptClientSkills,
@@ -24,6 +25,7 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
+import { claudeHelperRulesHooks } from "./claudeHelperRules";
 import {
   asClientHook,
   asClientPrompt,
@@ -348,7 +350,8 @@ function toolServer(
  * of one by its own name (`claudeToolNameHint`), and, while hooks are on
  * beside a staged skill, the gate that refuses a skill declaring hooks
  * (`claudeSkillHooksGate`), and the session's own summary instructions
- * before each fold (`claudeSummaryInstructions`). The client asks the app's
+ * before each fold (`claudeSummaryInstructions`), and the rules each helper
+ * is given as it starts (`claudeHelperRulesHooks`). The client asks the app's
  * own hooks even with `disableAllHooks`: that switch turns off the hooks
  * settings, plugins and skills declare.
  */
@@ -385,6 +388,7 @@ function sessionHooks(
   afterGate?: HookCallback,
   summaryInstructions?: string,
   inside?: Pick<ClaudeInsideTools, "before" | "answered">,
+  helperRules: readonly HookCallback[] = [],
 ): Pick<Options, "hooks"> {
   // Every hook hears a call the app's tools run as the client's own, so none judges a name it does not know.
   const heard = (hook: HookCallback) =>
@@ -412,6 +416,7 @@ function sessionHooks(
     ...(summaryInstructions
       ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
       : {}),
+    ...(helperRules.length > 0 ? { SubagentStart: [{ hooks: [...helperRules] }] } : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
 }
@@ -615,6 +620,10 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...claudeCompactionSettings(compactionNow(spec.compaction) ?? SESSION_COMPACTION),
         ...(coding ? CLAUDE_CODING_SETTINGS : {}),
         ...(hooksOff ? { disableAllHooks: true } : {}),
+        // The `skills` list above reaches the crewmate alone; this reaches its helpers too.
+        ...(coding && !fenced && !project?.keepAllSkills
+          ? { skillOverrides: CLAUDE_HIDDEN_BUNDLED_SKILLS }
+          : {}),
         ...(input.mode === "auto" && input.autoReview ? autoModeSettings(input.autoReview) : {}),
       },
       // The app's tools are its own and typed, and a coding session works
@@ -659,6 +668,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.after,
         spec.summaryInstructions,
         inside,
+        coding && !fenced ? claudeHelperRulesHooks(spec.helpers, project) : [],
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

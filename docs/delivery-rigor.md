@@ -876,6 +876,15 @@ The host never infers a stop from a wait on the captain and keeps no round count
    The host reads nothing off the report's words: the code judgment is the verdict (`REVIEW_VERDICT_OF_CODE` - clear is a pass), the record refuses one that contradicts itself (clear code beside a finding that blocks, or code findings none of which block; `recordValidation`), and info findings ride a clear review because info never blocks (`findingsBlock` - blocking is an error or warning severity, or an ask-user action at any severity).
    A report with no typed review record, or one naming another head than the assigned commit, records nothing - a reviewer's acknowledgment ("standing by") is not a verdict, and the review stays open, so it still fails toward the human.
    The refusal names the assigned commit and evidence revision, the ones the record named, and the builder's newest commit.
+   While the reviewer's own background job counts as moving,
+   the idle ladder's job bound included,
+   a report with no typed record is not told to the first mate yet:
+   the report's excerpt is kept on the review task (`heldUnstated`).
+   The reviewer's next report replaces it;
+   if none comes and no turn of the reviewer runs or waits on its lane,
+   the idle reconciler tells it once (`Reviews.tellHeldUnstated`),
+   after a restart too;
+   a reviewer's computer that is out of reach keeps it held.
    The code judgment is the verdict as typed at every care; the reviewer's live-proof judgment is its own typed record beside it ("Careful live validation" below), which Careful's guidance has the reviewer give and the first mate read, and which the host reads only to attest the pull request.
    The verdict, the head read, the change reading taken at assignment and the risk land on the builder's delivery facts (`reviewVerdict`, `reviewSha`, `reviewChange`, `reviewRisk`, `reviewRiskNote`, `reviewedAt`) as a `review` timeline event whose data also names the review task; which review a builder's verdict came from is otherwise read off the parent edge (`TaskService.graph.verdictReviewOf`).
    The typed findings stay on the live-validation record, the findings wake carries them one line each, and the change record's version carries them with the verdict (`ChangeReview.findings`, `docs/task-record.md`).

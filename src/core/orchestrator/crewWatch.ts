@@ -1300,6 +1300,10 @@ export class CrewWatch {
 
   /** The idle reconciler over every live idle record (docs/report-sort.md; idleLadder.ts). */
   reconcileIdle(now: number): void {
+    // Here, not in the ready sweep: the boot's ready sweep runs before the first
+    // mate's wake path is attached and before the job ends the last run left are
+    // on their lanes (services.ts).
+    this.core.reviews.tellHeldUnstated();
     this.core.ladder.reconcileIdle(now);
   }
 

@@ -171,6 +171,13 @@ export type ReviewsHost = {
   heldModel(deviceId: string, bucket: Slot): string | undefined;
   /** The runbook sections for the files the builder's change touches (`CrewBrief.reviewSections`). */
   reviewSections(builderId: string, changes: readonly string[]): Promise<string[]>;
+  /** Whether a background job of the task still counts as moving (`IdleLadder.jobInBound`). */
+  jobRunning(taskId: string): boolean;
+  /**
+   * Whether the task's turn runs, its lane holds guidance a turn will serve, or
+   * its computer is out of reach, where either may be so unseen.
+   */
+  turnOwed(taskId: string): boolean;
   /** Whether the decision model's merge question is on now (`changedWorkDecider`); absent, off. */
   mergeQuestionOn?(): boolean;
 };
@@ -975,6 +982,56 @@ export class Reviews {
   }
 
   /**
+   * A held missing verdict is told once its reviewer's job no longer counts
+   * as moving and no turn of the reviewer is coming to answer it. A review
+   * in the backlog keeps it until a start.
+   */
+  tellHeldUnstated(): void {
+    for (const review of this.options.tasks.listActive()) {
+      const held = review.delivery?.heldUnstated;
+      if (!held || review.backlogSince != null) continue;
+      if (this.host.jobRunning(review.id) || this.host.turnOwed(review.id)) continue;
+      const builder = this.host.reviewBuilderOf(review);
+      this.holdUnstated(review, undefined);
+      if (builder)
+        this.tellUnstated(review, builder, held.crewmate, held.excerpt, held.afterVerdict === true);
+    }
+  }
+
+  private holdUnstated(
+    review: TaskRecord,
+    held: { crewmate: string; excerpt: string; afterVerdict?: true } | undefined,
+  ): void {
+    if (held || review.delivery?.heldUnstated)
+      this.options.tasks.delivery.recordChangeEvidence(review.id, {
+        heldUnstated: held,
+      });
+  }
+
+  private tellUnstated(
+    review: TaskRecord,
+    builder: TaskRecord,
+    crewmate: string,
+    excerpt: string,
+    afterVerdict = false,
+  ): void {
+    this.host.notifyOp(
+      {
+        facts: {
+          kind: "review-unstated",
+          task: { id: review.id, title: review.title },
+          builder: { id: builder.id, title: builder.title },
+          crewmate,
+          excerpt,
+          ...(afterVerdict ? { afterVerdict: true as const } : {}),
+        },
+      },
+      "crewmate-report",
+      review.id,
+    );
+  }
+
+  /**
    * A review task reported (delivery rigor phase 2; verdict semantics
    * revised by the captain 2026-09-19; the typed record, INF-1875). The
    * verdict is the typed review record the turn reported on
@@ -982,7 +1039,9 @@ export class Reviews {
    * verdict, its findings and risk ride along, and nothing is read off the
    * report's words. A report with no typed record, or one at another head,
    * records nothing and spends no round: a reviewer's acknowledgment is not
-   * a review, and the review stays open regardless. Info findings never
+   * a review, and the review stays open regardless. While the reviewer's own
+   * background job runs, the first mate is not told of the missing verdict
+   * yet (`tellHeldUnstated`). Info findings never
    * block (the no-mistakes rule), so they ride a clear review; the record
    * itself refuses a contradiction, and the code judgment is the verdict
    * as typed at every care.
@@ -1062,6 +1121,8 @@ export class Reviews {
         },
         builder.id,
       );
+    // This report is newer than one still held: it alone says what is owed.
+    this.holdUnstated(review, undefined);
     // The typed review record on the turn's report is the verdict
     // (INF-1875). A report without one states nothing (captain ruling,
     // 2026-09-19): a reviewer's acknowledgment - "standing by", "no new
@@ -1076,8 +1137,16 @@ export class Reviews {
       if (needsFirstmate) wakeOnAsk(needsFirstmate);
       else {
         const asRead = this.assignedAsRead(review, builder);
-        if (!this.reviewCardOpen(task.id) || !asRead)
-          unstated(excerpt, asRead && this.keptVerdict(review, builder) !== undefined);
+        if (!this.reviewCardOpen(task.id) || !asRead) {
+          const afterVerdict = asRead && this.keptVerdict(review, builder) !== undefined;
+          if (this.host.jobRunning(task.id))
+            this.holdUnstated(review, {
+              crewmate: task.crewmate,
+              excerpt,
+              ...(afterVerdict ? { afterVerdict: true as const } : {}),
+            });
+          else unstated(excerpt, afterVerdict);
+        }
       }
       return;
     }

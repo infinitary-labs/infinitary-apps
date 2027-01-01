@@ -860,6 +860,13 @@ export type TaskDelivery = {
    */
   passedHead?: string;
   /**
+   * On a REVIEW task: a turn ended with no verdict while its reviewer's own
+   * background job ran, so the first mate is not told yet. Saved, because the
+   * turn that follows the job may write no report, or follow a restart. Not a
+   * published field.
+   */
+  heldUnstated?: { crewmate: string; excerpt: string; afterVerdict?: true };
+  /**
    * A later head a pass covered because its change reading matched.
    * No longer written: the reading stored with that version covers it.
    * An older record's value still covers its head.

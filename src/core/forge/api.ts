@@ -166,8 +166,16 @@ export interface ForgeApi {
   releaseUpload?(rawPath: string, filename: string): ApiRoute;
   /** Stream a release file to the route `releaseUpload` returned. */
   upload?(route: ApiRoute, file: ReleaseUpload): Promise<ForgeApiResponse>;
-  /** The repository a route's `repositoryId` names, read fresh; absent where `route` never sets one. */
-  repositoryById?(id: string): Promise<ApiProject & { defaultBranch: string }>;
+  /**
+   * The repository a route's `repositoryId` names, read fresh; absent where `route` never sets one.
+   * A GitLab project with no repository yet names no default branch, and its names are still read.
+   */
+  repositoryById?(id: string): Promise<ApiProject & { defaultBranch?: string }>;
+  /**
+   * Whether the repository a write's route names holds no commit, read fresh;
+   * absent where the gateway's calls cannot make a first commit (`guardApiWrite`).
+   */
+  holdsNoCommit?(route: ApiRoute): Promise<boolean>;
   /** What the sign-in has left on this host, which the gateway asks before each call (`HostCalls`); set by the home's wiring. */
   calls?: HostCallShare;
 }
@@ -182,7 +190,9 @@ export type ApiRoute = {
   /**
    * The host's id for the repository, when the path names it so: GitHub's
    * `/repositories/{id}/...`, GitLab's `/projects/{id}/...`, where a call with
-   * no project of its own takes the project's path too. Never `own`.
+   * no project of its own takes the project's path too. Bitbucket Cloud's is
+   * `{workspace}/{repo_slug}` as spelled, for a call with no project of its own
+   * and for a spelling that is not the repository's name. Never `own`.
    */
   repositoryId?: string;
   /** A rerun of a workflow run or job: an accepted request gets a check reading. */

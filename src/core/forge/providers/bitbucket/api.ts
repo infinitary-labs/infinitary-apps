@@ -52,12 +52,13 @@ export function parseBitbucketApiRequest(
     example: "/repositories/workspace/repo_slug/pullrequests/12",
     pageParam: BITBUCKET_PAGE_PARAM,
   });
-  if (segments[0]?.toLowerCase() === "graphql") {
+  // Decoded, as the host reads it: an escaped letter in the word routes as the letter.
+  const lead = decodeURIComponent(segments[0] ?? "");
+  if (lead.toLowerCase() === "graphql") {
     // i18n-exempt: served to the crewmate in the gateway's answer
     refuse("GraphQL is not available: the gateway sends REST calls only.");
   }
-  const inRepository =
-    segments[0] === "repositories" && Boolean(segments[1]) && Boolean(segments[2]);
+  const inRepository = lead === "repositories" && Boolean(segments[1]) && Boolean(segments[2]);
   const [, workspace = "", slug = "", ...restSegments] = segments;
   const placeholder =
     inRepository && standsForOwnProject([workspace, slug], REPOSITORY_PATH, project !== null);
@@ -71,6 +72,12 @@ export function parseBitbucketApiRequest(
       project !== null &&
       decodeURIComponent(workspace).toLowerCase() === project.owner.toLowerCase() &&
       decodeURIComponent(slug).toLowerCase() === project.name.toLowerCase());
+  const named = [workspace, slug].map((part) => decodeURIComponent(part));
+  // With no project of its own to read, a call's limits come from the repository the path names.
+  const repositoryId =
+    inRepository && !isProject && (project === null || otherSpelling(named))
+      ? named.join("/")
+      : undefined;
   const rest = inRepository ? restSegments.join("/") : "";
   const base =
     isProject && project
@@ -84,7 +91,17 @@ export function parseBitbucketApiRequest(
     // Bitbucket's API offers no rerun of a pipeline or a step; a start is a new pipeline.
     rerun: false,
     own: isProject,
+    ...(repositoryId !== undefined ? { repositoryId } : {}),
   };
+}
+
+/**
+ * Bitbucket Cloud also answers a repository by a UUID in braces, `{}` for the
+ * workspace, and a `.git` ending, so such a path's words never match the
+ * names the guard protects branches by.
+ */
+function otherSpelling([workspace = "", slug = ""]: string[]): boolean {
+  return workspace.startsWith("{") || slug.startsWith("{") || slug.toLowerCase().endsWith(".git");
 }
 
 /**

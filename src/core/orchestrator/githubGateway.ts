@@ -39,8 +39,14 @@ import {
   smallerPage,
 } from "../forge";
 import { fieldsRefusal } from "../forge/answerFields";
-import { apiDialectAt, fromPlace, heldFrom, PlaceholderPathError, rawApiKind } from "../forge/api";
-import { guardApiWrite } from "../forge/apiWriteGuard";
+import {
+  type ApiProject,
+  apiDialectAt,
+  fromPlace,
+  heldFrom,
+  PlaceholderPathError,
+  rawApiKind,
+} from "../forge/api";
 import { callsByTask } from "../forge/callOwners";
 import { readingRun, runReadIn } from "../forge/hostCalls";
 import { IntegrationOutcomeUnknown } from "../integrations";
@@ -83,7 +89,7 @@ import {
   sentOnYesLine,
   sentOnYesWords,
 } from "./keptWriteYes";
-import { routeWorkingBranches } from "./protectedBranches";
+import { guardProtected } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
 import { KIND_REST, SentWrites, startsAnyRun, startsRun } from "./sentWrites";
 
@@ -114,6 +120,8 @@ export type Target = {
   api: ForgeApi;
   forge: Forge;
   via: ForgeWriteAsk["via"];
+  /** The same sign-in's forge for one repository; the account's own `forge` names none. */
+  forgeAt?: (repository: ApiProject) => Forge;
   /** Asked through the GitHub integration (docs/integrations.md), whatever the task's project is. */
   integration?: true;
 };
@@ -233,7 +241,7 @@ export class GithubGatewayService {
       repos: RepoRegistry;
       forgeFor: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
       /** The github.com sign-in's forge, for a task whose project has no API, or none at all. */
-      accountForge?: (host?: string) => Forge;
+      accountForge?: (host?: string, repository?: ApiProject) => Forge;
       /** The host's permanent number for the account a sign-in key holds, where it named one. */
       accountOfSignIn?: (key: string) => string | undefined;
       /** The crewmate's check reading (`check_change` with no declaration). */
@@ -489,7 +497,7 @@ export class GithubGatewayService {
         );
         if (!route.write)
           throw new ForgeError("refused", "A change sends POST, PATCH, PUT or DELETE only.");
-        await this.guardProtected(target, route, parsed);
+        await guardProtected(target, route, parsed, this.options);
         const response = await this.send(calls, api, route.method, route.path, {
           body,
           integrationCall: true,
@@ -707,7 +715,7 @@ export class GithubGatewayService {
     }
     const located = this.locateFile(taskId, input.file ?? "");
     const route = this.releaseRoute(api, input.path, located.filename, forge);
-    await this.guardProtected(target, route, undefined);
+    await guardProtected(target, route, undefined, this.options, taskId);
     // The connection's write action carries no file, so a release file keeps today's ask.
     const covered = await this.cover(taskId, route, target, input, false);
     if (!isOwnProject(covered))
@@ -885,7 +893,7 @@ export class GithubGatewayService {
       if (!route.write) throw new ForgeError("refused", "only a write is asked for.");
       const { forge } = target;
       const body = ask.body === undefined ? undefined : JSON.parse(ask.body);
-      await this.guardProtected(target, route, body);
+      await guardProtected(target, route, body, this.options, taskId);
       this.guardPresentationWrite(taskId, forge, route, body);
       answered = this.admit(taskId, target.api, route, clicked || startsAnyRun(forge, route));
       await this.beforeValidationWrite(
@@ -987,49 +995,8 @@ export class GithubGatewayService {
     route: ApiRoute,
     body: unknown,
   ): Promise<void> {
-    await this.guardProtected(target, route, body);
+    await guardProtected(target, route, body, this.options, taskId);
     this.guardPresentationWrite(taskId, target.forge, route, body);
-  }
-
-  /**
-   * The merge and protected-branch limits, for every path that sends a write.
-   * A repository named by its id is guarded whichever project it is, since its
-   * id does not say; its default and working branches are read from the
-   * repository itself, only when the write names a branch, and an unreadable
-   * one refuses.
-   */
-  private async guardProtected(
-    { forge, api, via }: Target,
-    route: ApiRoute,
-    body: unknown,
-  ): Promise<void> {
-    const kind = apiDialectAt(forge.kind, forge.host);
-    const { repositoryId } = route;
-    if (!kind || !(route.own || via === "account" || repositoryId !== undefined)) return;
-    const { repos, tasks } = this.options;
-    if (repositoryId === undefined) {
-      const working = routeWorkingBranches(repos, route.path, tasks);
-      return guardApiWrite(kind, route, body, () => forge.defaultBranch(), working);
-    }
-    let read: ReturnType<NonNullable<ForgeApi["repositoryById"]>> | undefined;
-    const named = () => {
-      if (!api.repositoryById)
-        throw new ForgeError("unsupported", "This host names no repository by id.");
-      read ??= api.repositoryById(repositoryId);
-      return read;
-    };
-    await guardApiWrite(
-      kind,
-      route,
-      body,
-      async () => (await named()).defaultBranch,
-      async () => {
-        const { owner, name } = await named();
-        // Encoded, since a GitLab project's groups hold slashes of their own.
-        const path = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
-        return routeWorkingBranches(repos, path, tasks)();
-      },
-    );
   }
 
   /** Raw JSON writes cannot bypass this task's all-attachments-first publication barrier. */
@@ -1515,8 +1482,7 @@ export class GithubGatewayService {
     }
     const forge = repo ? this.options.forgeFor(repo, task.worktreeDir ?? undefined) : undefined;
     if (forge?.api) return { api: forge.api, forge, via: "project" };
-    const account = this.options.accountForge?.();
-    if (account?.api) return { api: account.api, forge: account, via: "account" };
+    if (this.options.accountForge?.().api) return this.accountTarget();
     throw new ForgeError("unsupported", "This project's host has no JSON API the app can reach.");
   }
 
@@ -1527,7 +1493,13 @@ export class GithubGatewayService {
 
   private accountTarget(host?: string): Target {
     const account = this.options.accountForge?.(host);
-    if (account?.api) return { api: account.api, forge: account, via: "account" };
+    if (account?.api)
+      return {
+        api: account.api,
+        forge: account,
+        via: "account",
+        forgeAt: (repository) => this.options.accountForge?.(host, repository) ?? account,
+      };
     throw new ForgeError("unsupported", "The app has no GitHub connection to call.");
   }
 

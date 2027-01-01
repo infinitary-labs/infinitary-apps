@@ -6,9 +6,19 @@ import { ForgeError } from "./forge";
 /** Raw API writes never substitute for the version-pinned merge card. */
 export const MERGE_WRITE_REFUSAL = `Merging or moving or deleting the default branch requires the merge card. Prepare a review with ${appTool("check_change")} pull, then ask on your merge card; ${appTool("github_write")} cannot send it. ${fixedHoldWords("recorded-path")}`;
 
+/** A blank branch names none, so its write is judged as one on the default branch. */
+const namedBranch = (given: unknown) =>
+  typeof given === "string" && given.trim() ? given : undefined;
+
 type WriteGrammar = {
   /** A merge, or a branch update the merge card owns. */
   merges: (rest: string) => boolean;
+  /**
+   * A write that adds files, the one way a repository with no commit gets its
+   * first. Absent where the host takes a commit only as a form, which the
+   * gateway's JSON calls cannot send.
+   */
+  addsFiles?: (method: ApiRoute["method"], rest: string) => boolean;
   /**
    * The branch a write moves, read from its path, body or query; undefined
    * when it moves none, or when the grammar already judged it in full.
@@ -29,6 +39,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
       /^pulls\/\d+\/(?:merge(?:-async)?|update-branch)(?:\/|$)/.test(rest) ||
       rest === "merges" ||
       rest === "merge-upstream",
+    addsFiles: (method, rest) => method === "PUT" && /^contents\/./.test(rest),
     branchOf: async ({ rest, data, readDefault, protectedNames, refuse }) => {
       if (/^git\/refs\/heads\//.test(rest)) return rest.slice("git/refs/heads/".length);
       if (rest === "git/refs" && typeof data.ref === "string" && data.ref.startsWith("refs/heads/"))
@@ -42,8 +53,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
         return undefined;
       }
       // GitHub's contents writes take branch from JSON, not a query parameter.
-      if (/^contents(?:\/|$)/.test(rest))
-        return typeof data.branch === "string" ? data.branch : await readDefault();
+      if (/^contents(?:\/|$)/.test(rest)) return namedBranch(data.branch) ?? (await readDefault());
       return undefined;
     },
   },
@@ -53,10 +63,11 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
     merges: (rest) =>
       /^merge_requests\/[^/]+\/merge(?:[./]|$)/.test(rest) ||
       rest.startsWith("merge_trains/merge_requests/"),
+    addsFiles: (method, rest) =>
+      method === "POST" && /^repository\/(?:commits|files\/.+)$/.test(rest),
     branchOf: async ({ rest, data, query, readDefault, protectedNames, refuse }) => {
       // GitLab reads each field from the body, and from the query string when the body has none.
-      const given = "branch" in data ? data.branch : query.get("branch");
-      const branch = typeof given === "string" && given.trim() ? given : undefined;
+      const branch = namedBranch("branch" in data ? data.branch : query.get("branch"));
       if (rest === "" && query.has("default_branch")) refuse();
       // The field a comment's `/merge` needs, which merges or joins a merge train.
       const mergesByComment = "merge_request_diff_head_sha";
@@ -84,8 +95,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
       if (rest === "refs/branches" && typeof data.name === "string") return data.name;
       // A commit through `src` lands on the branch it names, or the main branch.
       if (rest === "src") {
-        const branchInput = data.branch ?? query.get("branch");
-        return typeof branchInput === "string" ? branchInput : await readDefault();
+        return namedBranch(data.branch ?? query.get("branch")) ?? (await readDefault());
       }
       return undefined;
     },
@@ -106,8 +116,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
         return typeof data.name === "string" ? data.name : refuse();
       // A commit through `browse` lands on the branch it names, or the main branch.
       if (/^api\/browse(?:\/|$)/.test(rest)) {
-        const branchInput = data.branch ?? query.get("branch");
-        return typeof branchInput === "string" ? branchInput : await readDefault();
+        return namedBranch(data.branch ?? query.get("branch")) ?? (await readDefault());
       }
       return undefined;
     },
@@ -118,6 +127,9 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
  * Recognize typed API operations, not the crewmate's words. Scope and path
  * validation run first. Read the default branch fresh only for a write that
  * could move it; an unreadable destination refuses the write, never guesses.
+ * A repository with no commit has nothing a default-branch write could move,
+ * so a write adding its first files passes; from its first commit on, every
+ * limit here holds.
  */
 export async function guardApiWrite(
   kind: ApiDialect,
@@ -126,6 +138,8 @@ export async function guardApiWrite(
   defaultBranch: () => Promise<string>,
   /** Branch names protected as the default branch is, such as the working branch. */
   alsoProtected?: () => Promise<readonly string[]>,
+  /** Whether the written repository holds no commit, asked only of a write that would be refused. */
+  holdsNoCommit?: (route: ApiRoute) => Promise<boolean>,
 ): Promise<void> {
   const rest = route.rest
     .split("/")
@@ -154,17 +168,29 @@ export async function guardApiWrite(
     return names;
   };
   const grammar = WRITE_GRAMMAR[kind];
-  if (grammar.merges(rest) || (rest === "" && "default_branch" in data)) refuse();
-  const branch = await grammar.branchOf({
-    rest,
-    data,
-    query: new URLSearchParams(route.path.split("?")[1]),
-    readDefault,
-    protectedNames,
-    refuse,
-  });
-  if (branch !== undefined) {
-    const name = branch.replace(/^refs\/heads\//, "");
-    if (name === "HEAD" || (await protectedNames()).has(name)) refuse();
+  const judge = async () => {
+    if (grammar.merges(rest) || (rest === "" && "default_branch" in data)) refuse();
+    const branch = await grammar.branchOf({
+      rest,
+      data,
+      query: new URLSearchParams(route.path.split("?")[1]),
+      readDefault,
+      protectedNames,
+      refuse,
+    });
+    if (branch !== undefined) {
+      const name = branch.replace(/^refs\/heads\//, "");
+      if (name === "HEAD" || (await protectedNames()).has(name)) refuse();
+    }
+  };
+  try {
+    await judge();
+  } catch (refusal) {
+    const first =
+      refusal instanceof ForgeError &&
+      refusal.failure === "refused" &&
+      grammar.addsFiles?.(route.method, rest);
+    // An unreadable answer grants nothing.
+    if (!first || !(await holdsNoCommit?.(route).catch(() => false))) throw refusal;
   }
 }

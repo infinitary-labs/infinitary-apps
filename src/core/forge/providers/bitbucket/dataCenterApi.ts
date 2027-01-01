@@ -65,12 +65,29 @@ export function parseDataCenterApiRequest(
     example: "/rest/api/latest/projects/KEY/repos/slug/pull-requests/12",
     pageParam: DATA_CENTER_PAGE_PARAM,
   });
+  // The server drops a `;` and what follows it from a path word before routing, escaped or not,
+  // so the limits below would judge another word than the one it acts on.
+  if (segments.some((segment) => decodeURIComponent(segment).includes(";"))) {
+    // i18n-exempt: served to the crewmate in the gateway's answer
+    refuse("The path holds a `;`, which Bitbucket Data Center drops. Give the path without it.");
+  }
   if (segments[0] !== "rest" || !segments[1] || !segments[2]) {
     // i18n-exempt: served to the crewmate in the gateway's answer
     refuse(`Give a REST path such as /rest/api/latest/... ${SCOPE}`);
   }
-  const [, module = "", version = "", root = "", owner = "", repos = "", slug = "", ...under] =
-    segments;
+  const [
+    ,
+    module = "",
+    version = "",
+    rootWord = "",
+    owner = "",
+    reposWord = "",
+    slug = "",
+    ...under
+  ] = segments;
+  // Decoded, as the server reads them: an escaped letter in either word routes as the letter.
+  const root = decodeURIComponent(rootWord);
+  const repos = decodeURIComponent(reposWord);
   const inRepository =
     (root === "projects" || root === "users") && Boolean(owner) && repos === "repos" && !!slug;
   const placeholder =

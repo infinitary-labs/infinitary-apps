@@ -1226,11 +1226,25 @@ whatever lasting yes is saved (below).
   Raw writes that merge a pull request or branch are refused before send, including GitHub's asynchronous merge and merge-upstream calls, with a pointer to `check_change pull` and the merge card.
   A ref update, creation or deletion, branch rename, or file/commit write that moves the default branch is refused too, as is changing which branch is the default.
   The gateway reads the current default branch where the project lives when a write can touch it; an unreadable default branch never grants permission.
+  A write through an account's connection that names a repository in its path reads that repository's, since the connection itself names none.
+  One write to a default or working branch passes:
+  adding a file to a repository that holds no commit,
+  which has nothing to move and no other way to its first commit (GitHub's `PUT contents/...`;
+  GitLab's `POST repository/files/...` and `repository/commits`).
+  The write still takes the yes any write to that repository takes, and from the first commit on every limit here holds.
+  The task's own project is left out, however the write names it:
+  a task's write there can go with no yes, and a commit made on the host shares no history with the first commit the app gives the project's clone (`docs/fleet.md`, "A new project's first commit").
+  The gateway asks whether the repository is empty only for a write it would otherwise refuse, and an unanswered question refuses.
+  GitHub's 409 counts only with its message "Git Repository is empty.", since it also answers 409 for a repository that is unavailable.
+  GitHub and GitLab take no "only while empty" condition, so two such writes sent at the same moment can both pass.
+  Bitbucket takes a commit only as a form, which the gateway's JSON calls cannot send, so its first commit is made outside the gateway.
   A path that names its repository by id, GitHub's `/repositories/{id}/...` or GitLab's `/projects/{id}/...` with the project ID, takes the same limits on every path that sends a write,
   whichever project the id is:
   the default and working branches are those of the repository the host answers for that id (`ForgeApi.repositoryById`,
-  `GithubGatewayService.guardProtected`).
+  `guardProtected`, `src/core/orchestrator/protectedBranches.ts`).
   A GitLab write with no project of its own, such as the GitLab integration's or the first mate's, reads them the same way for a project named by its path.
+  So does a Bitbucket Cloud write with no project of its own, and it finds the working branches by the name Bitbucket answers.
+  Bitbucket also answers a repository by a UUID in braces, `{}` for the workspace or a `.git` ending, so a task's write into a path spelled one of those ways is read the same way.
   That repository is read only for a write that names a branch, and one that cannot be read refuses the write.
   Other branches remain available, including their ref updates and deletion; git pushes remain governed by the task's brief, outside this gateway rule.
   Workflow operations, workflow-file edits on another branch, repository dispatches, other project settings, permissions, secrets, keys and hooks go through the same API.
@@ -1686,6 +1700,7 @@ An outside action that waits on work, such as closing a work item, is its own ta
 - **Reads** reach whatever the token may read: there is no read list.
 - **Writes** go at once only under the task's own repository, the project key and slug compared without case, in any of the server's REST APIs; any other repository, project or the account asks like any other write.
   Deleting the repository itself is refused.
+  A path holding `;`, escaped or not, is refused: the server drops it and what follows from a path word, so these limits would judge another word than the one it acts on.
   A raw merge (`pull-requests/<N>/merge`), auto-merge (`pull-requests/<N>/auto-merge`, which merges later at whatever version is there), rebase (`/rest/git/.../pull-requests/<N>/rebase`) or ref sync (`/rest/sync/.../synchronize`, which brings a fork's branch up to date as GitHub's merge-upstream does), a default branch change (`defaultBranch` in the repository's own write, `default-branch`), a write to the main branch through `branch-utils` or `branches`, and a commit through `browse` on the main branch are refused with the same pointer to the merge card.
   The task's own pull request is opened, and its saved description replaced, only through `open_change`.
 - **Its comments**: a comment a crewmate sends (`POST .../pull-requests/<N>/comments`) is kept on the task by its id, as on Bitbucket.
@@ -1698,6 +1713,9 @@ Evidence: `src/core/forge/api.test.ts` (the policy), `src/core/forge/apiPath.bou
 protected-branch write and ordinary write by repository id through every path that sends one,
 on a repository that reads and one that does not.
 Bitbucket's are `src/core/forge/providers/bitbucket/gateway.test.ts` (the tool entries over a Bitbucket stand-in: reads with the token and Bitbucket's next page, a `pagelen` out of range, own-repository writes and asks elsewhere, the repository's deletion, raw merges and main branch moves, the task's own description, a pipeline start arming the watch, a release file to Downloads and a redirect).
+`src/core/forge/providers/bitbucket/gatewayRepositoryId.bounded.test.ts` sends each merge,
+protected-branch write, the repository's deletion and ordinary write by each spelling of the repository through every path that sends one,
+on a repository that reads and one that does not.
 Bitbucket Data Center's are `src/core/forge/providers/bitbucket/dataCenterGateway.test.ts` (the tool entries over a Data Center stand-in: reads with the token and the server's next page start, a path outside `/rest/`, own-repository writes and asks elsewhere, the repository's deletion, raw merges, auto-merge, rebases, ref sync and main branch moves, the task's own description, a release file refused in words and a redirect, and the integration row's actions).
 GitLab's are `src/core/forge/providers/gitlab/api.test.ts` (its policy:
 encoded paths,

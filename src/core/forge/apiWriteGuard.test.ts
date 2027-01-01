@@ -36,3 +36,26 @@ describe("guardApiWrite working branch", () => {
     ).rejects.toBeInstanceOf(ForgeError);
   });
 });
+
+// A first commit's way in opens no other default-branch write (docs/forge.md,
+// "Merges and the default branch use the merge card"): a blank branch names none.
+describe("guardApiWrite blank branch", () => {
+  it.each([
+    ["github", "PUT", "/repos/examples/meter/contents/README.md", "contents/README.md"],
+    ["bitbucket", "POST", "/repositories/examples/meter/src", "src"],
+    [
+      "bitbucket-data-center",
+      "PUT",
+      "/api/1.0/projects/EX/repos/meter/browse/README.md",
+      "api/browse/README.md",
+    ],
+  ] as const)(
+    "refuses a %s file write that leaves the branch blank",
+    async (kind, method, path, rest) => {
+      const write: ApiRoute = { method, write: true, path, rest, rerun: false, own: false };
+      await expect(
+        guardApiWrite(kind, write, { branch: "" }, () => Promise.resolve("main")),
+      ).rejects.toMatchObject({ failure: "refused", message: MERGE_WRITE_REFUSAL });
+    },
+  );
+});

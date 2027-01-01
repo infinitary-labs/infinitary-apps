@@ -58,7 +58,11 @@ describe.runIf(process.platform === "win32")("one scheduled task while others co
       args: ["-NoProfile", "-Command", "Start-Sleep 600 #"],
     };
     const file = join(scratchDir("one-task-"), "task.xml");
-    const xml = workTaskXml({ launcher, account: windowsAccount(process.env, user) });
+    const work = workTaskXml({ launcher, account: windowsAccount(process.env, user) });
+    // The repetition is read but never due: on a whole minute Windows would
+    // refuse a second copy and write that over the run's last result.
+    const xml = work.replace("<StartBoundary>2000-", "<StartBoundary>2100-");
+    expect(xml).not.toBe(work);
     try {
       expect(await registerRunTask(schtasks, { label, file, xml })).toBe(true);
       expect(await schtasks(["/Run", "/TN", label])).toMatchObject({ ok: true });

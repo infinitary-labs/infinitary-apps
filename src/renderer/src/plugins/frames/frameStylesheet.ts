@@ -385,10 +385,11 @@ export const FRAME_BASE_STYLE = `
   .inf-panel { padding: var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
   /* Number tiles. SVG text never wraps, so captions of tiles drawn in SVG run into each other; here a
      long one wraps in its tile, and a narrower card holds fewer tiles a row instead of shrinking the type.
-     A row of flex, not a grid: a tile is never narrower than its number, which must not break between digits. */
+     A row of flex, not a grid: a flex item's automatic minimum width keeps a tile as wide as its number, which
+     must not break between digits, and max-width caps that minimum, so a number wider than the card scrolls. */
   .inf-metrics { display: flex; flex-wrap: wrap; gap: var(--space-2); text-align: center; font-size: var(--text-sm); }
-  .inf-metrics > * { box-sizing: border-box; flex: 1 1 140px; min-width: min-content; overflow-wrap: anywhere; }
-  .inf-metrics > * > strong { display: block; white-space: nowrap; color: var(--fg-1); font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 500; }
+  .inf-metrics > * { box-sizing: border-box; flex: 1 1 140px; max-width: 100%; overflow-wrap: anywhere; }
+  .inf-metrics > * > strong { display: block; overflow-x: auto; white-space: nowrap; color: var(--fg-1); font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 500; }
   .inf-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
   /* Its hairline parts it from a body above; beside a card's buttons it stands alone. */
   * + .inf-facts { border-top: 1px solid var(--line-1); padding-top: var(--space-2); margin: var(--space-3) 0 0; }

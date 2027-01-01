@@ -1338,6 +1338,7 @@ Available hooks:
   each a `<strong>` number and a `<div>` caption.
   Numbers to compare, a share or a trend stay a drawing.
   A row holds as many tiles as the card's width allows, each at least 140px and wide enough for its number, which never breaks; their type keeps its size.
+  A number wider than the whole card scrolls sideways inside its tile.
 - Inline `style` attributes and a body's own `<style>` sheet both apply; the body's rules come after the design system's, so they win.
 
 ### Raising actions

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { phoneTextRule } from "../../ios/Infinitary/CardRuntime/textSize";
 import appFonts from "../../src/renderer/src/design/tokens/fonts.css?inline";
 import { frameStylesheet } from "../../src/renderer/src/plugins/frames/frameStylesheet";
 
@@ -37,6 +38,7 @@ async function draw(
   captions: readonly string[],
   captionClass: string,
   figures: readonly (readonly [string, string])[] = TILES,
+  extraStyle = "",
 ) {
   const body = `<div class="inf-metrics">${figures
     .map(
@@ -46,7 +48,7 @@ async function draw(
     .join("")}</div>`;
   const frame = document.createElement("iframe");
   frame.style.cssText = `width:${width}px;height:600px;border:0`;
-  frame.srcdoc = `<!doctype html><html data-theme="light"><head><style>${frameStylesheet()}\n${appFonts}\nbody{margin:0;padding:0}</style></head><body>${body}</body></html>`;
+  frame.srcdoc = `<!doctype html><html data-theme="light"><head><style>${frameStylesheet()}\n${appFonts}\nbody{margin:0;padding:0}${extraStyle}</style></head><body>${body}</body></html>`;
   const loaded = new Promise((done) => frame.addEventListener("load", done, { once: true }));
   document.body.replaceChildren(frame);
   await loaded;
@@ -98,7 +100,8 @@ it("keeps every number tile's caption inside its tile, at readable size, from a 
       ["inf-mono", captions.with(3, UNBROKEN)],
     ] as const) {
       const drawn = await draw(width, words, captionClass);
-      expect(drawn, `${width}px ${captionClass}`).toMatchObject({
+      expect(drawn, `${width}px ${captionClass}`).toEqual({
+        numbers: expect.any(Array),
         emphasis: captionClass ? [] : [{ display: "inline", type: "12.5px" }],
         columns,
         spill: [0, 0, 0, 0, 0],
@@ -124,4 +127,24 @@ it("keeps a long number whole and inside its tile, from a full card to a phone's
       });
     }
   }
+});
+
+it("keeps a number wider than the card inside its tile, scrolling to its last digit", async () => {
+  // The largest standard text size on a phone, Large's 17 points raised to 23 over the Mac's 14.
+  await draw(320, ["bytes read"], "", [["1,234,567,890", "bytes read"]], phoneTextRule(23 / 14));
+  const doc = document.querySelector("iframe")?.contentDocument as Document;
+  const tile = doc.querySelector(".inf-panel") as HTMLElement;
+  const number = tile.firstElementChild as HTMLElement;
+  const digits = doc.createRange();
+  digits.selectNodeContents(number);
+  expect(tile.getBoundingClientRect().right).toBeLessThanOrEqual(320);
+  expect(digits.getClientRects()).toHaveLength(1);
+  expect(digits.getBoundingClientRect().right).toBeGreaterThan(
+    number.getBoundingClientRect().right,
+  );
+  expect(getComputedStyle(number).overflowX).toBe("auto");
+  number.scrollLeft = number.scrollWidth;
+  expect(digits.getBoundingClientRect().right).toBeLessThanOrEqual(
+    number.getBoundingClientRect().right + 1,
+  );
 });

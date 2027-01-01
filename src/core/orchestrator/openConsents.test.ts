@@ -240,8 +240,13 @@ describe("#4042: a hand-off says which consents still wait", () => {
         title: "Go ahead without the development run?",
         body: "<p>Nothing runs before you answer.</p>",
         actions: [
-          { id: "accept", label: "Go ahead without it", default: true },
-          { id: "hold", label: "Keep it held" },
+          {
+            id: "accept",
+            label: "Go ahead without it",
+            default: true,
+            follows: "The change goes on without this proof.",
+          },
+          { id: "hold", label: "Keep it held", follows: "The change stays held." },
         ],
         validation_request: { request: "dev-gap", action: "accept" },
       } as never);

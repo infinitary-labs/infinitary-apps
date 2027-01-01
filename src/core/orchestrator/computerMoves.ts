@@ -399,13 +399,17 @@ export class ComputerMoves {
     if (refusal) return cannotMove(handle, refusal);
     // Its reviews go along with it: one that cannot run there keeps the move
     // waiting for it to close, and the app asks no move of its own for that.
-    let reviewStays: LandingRefusal | undefined;
+    let reviewStays: ReadRefusal | undefined;
     try {
       reviewStays = away ? undefined : await this.eligibility.reviewRefusal(record, to, false);
     } catch (caught) {
-      return cannotMove(handle, saidLine(noAnswer(nameUnlessHome(to, toName), errorText(caught))));
+      return cannotMove(handle, {
+        ...saidLine(noAnswer(nameUnlessHome(to, toName), errorText(caught))),
+        unanswered: true,
+      });
     }
-    if (reviewStays && own) return cannotMove(handle, reviewStays);
+    // No answer there for a review is no answer, as for the task itself: no move waits on it.
+    if (reviewStays && (own || reviewStays.unanswered)) return cannotMove(handle, reviewStays);
     // The record may have moved on while the destination was read.
     const now = this.options.tasks.get(record.id);
     const again = now
@@ -806,7 +810,7 @@ export class ComputerMoves {
     // Its rehearsal, before anything is let go: a refusal ends the move with nothing changed.
     let refusal: ReadRefusal | undefined;
     let stands: LandingRefusal | "unread" | undefined;
-    let reviewStays: LandingRefusal | undefined;
+    let reviewStays: ReadRefusal | undefined;
     // Its reviews that go along, read at the pause: each must land there too.
     const following = move.from === CLOUD ? [] : this.eligibility.followingReviews(record);
     try {
@@ -834,8 +838,8 @@ export class ComputerMoves {
       );
       return false;
     }
-    // No answer to what it runs is no refusal, as no answer to the rehearsal's order is none.
-    if (refusal?.unanswered) {
+    // No answer to what it, or a review going along, runs is no refusal, as no answer to the rehearsal's order is none.
+    if (refusal?.unanswered || reviewStays?.unanswered) {
       this.waitsForAnswer(
         taskId,
         move,

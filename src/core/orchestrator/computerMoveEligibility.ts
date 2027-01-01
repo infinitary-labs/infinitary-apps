@@ -660,7 +660,7 @@ export class ComputerMoveEligibility {
     record: TaskRecord,
     to: string,
     fresh = false,
-  ): Promise<LandingRefusal | undefined> {
+  ): Promise<ReadRefusal | undefined> {
     if (this.placeOf(record) === CLOUD) return undefined;
     for (const review of this.options.tasks.graph.openChildren(record.id)) {
       if (!readsBuilder(review)) continue;

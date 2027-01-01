@@ -23,7 +23,9 @@ import {
 import { deferred } from "../../../tests/helpers/deferred";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { MoveRefusal } from "../placed/automaticPlacement";
 import { placesDueOn } from "../placed/movedPlaces";
+import { platformUnread } from "../placed/moveReasons";
 import type { InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
@@ -448,9 +450,12 @@ describe("a started task moves to another computer (INF-1713, real git)", {
    * builder's live validation (#1112), and a move to the Mac mini asked while
    * the review read; the builder's turn after the pass has ended.
    */
-  async function passedReviewWaiting(refuseReview = false) {
+  async function passedReviewWaiting(
+    refuseReview = false,
+    runsThere?: { refusalFor: (task: TaskRecord) => MoveRefusal | undefined },
+  ) {
     const reviewer = fakeCrewmate();
-    const h = await startedHere({ crewmates: [reviewer] });
+    const h = await startedHere({ crewmates: [reviewer], ...(runsThere ? { runsThere } : {}) });
     const review: { id?: string } = {};
     if (refuseReview) {
       // The Mac mini serves the builder's model, and no account there binds the review's.
@@ -866,6 +871,53 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       await h.supervisor.disposeAll();
     },
   );
+
+  it("keeps the move waiting, not refused, when the computer it goes to answers for the task and not for its review", async () => {
+    // docs/helper.md: a destination that does not answer what it runs keeps the move waiting and asks again.
+    // Silent only for the review: it answers for the builder.
+    const silent = { on: true };
+    const { h, reviewId, asked } = await passedReviewWaiting(false, {
+      refusalFor: (task) =>
+        silent.on && task.shape?.kind === "review"
+          ? platformUnread("Kun's Mac mini", true)
+          : undefined,
+    });
+    // Asked then, the move is not refused for good: no answer is no refusal.
+    expect(asked).toMatchObject({ ok: false, unanswered: true });
+    silent.on = false;
+    const again = await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain");
+    expect(again.ok, again.text).toBe(true);
+    expect(h.tasks.get(h.taskId)?.shape?.computer_move?.reviewStays).toBeUndefined();
+    // Silent again at the safe pause, the move waits and asks again.
+    silent.on = true;
+    const woken: InboxRow[] = [];
+    h.inbox.onEnqueue((row) => {
+      if (row.recipient === h.taskId && row.facts?.kind === "computer-move-ended") woken.push(row);
+    });
+    h.crewmate.emit({ type: "turn_end", taskId: h.taskId });
+    h.crewmate.finishPrompt();
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(
+      () =>
+        expect(h.tasks.get(h.taskId)?.shape?.computer_move).toMatchObject({
+          phase: "waiting",
+          problemSaid: { m: "crewmateMoveNoAnswerWaiting" },
+        }),
+      REAL_GIT_WAIT,
+    );
+    expect(h.tasks.get(h.taskId)?.shape?.computer_move?.reviewStays).toBeUndefined();
+    expect(h.tasks.get(h.taskId)).toMatchObject({ deviceId: null });
+    expect(woken).toEqual([]);
+
+    silent.on = false;
+    await h.supervisor.moves.runComputerMove(h.taskId);
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(reviewId)?.deviceId).toBe(MINI);
+    }, REAL_GIT_WAIT);
+    await h.supervisor.disposeAll();
+  });
 
   it("tells the first mate why a waiting move's last try did not go when it asks the move again", async () => {
     const h = await startedHere();

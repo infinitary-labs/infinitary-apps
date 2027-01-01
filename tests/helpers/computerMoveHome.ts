@@ -16,6 +16,7 @@ import { PI_CONTROL_PROFILE } from "../../src/core/pi/controlProfile";
 import type { MoveRefusal } from "../../src/core/placed/automaticPlacement";
 import type { CrewMachines } from "../../src/core/placed/crewMachines";
 import type { SessionSpec } from "../../src/core/session/session";
+import type { TaskRecord } from "../../src/core/storage/taskRecords";
 import type { TaskService } from "../../src/core/tasks/taskService";
 import { git } from "../../src/core/workspace/git";
 import type { LandingCheck } from "../../src/core/workspace/landingRehearsal";
@@ -113,7 +114,11 @@ export function computerMoveHome() {
       /** An error the computer's fresh read of what it serves fails with now; absent, it answers. */
       servedFresh?: { fails?: Error };
       /** Why the computer a move goes to cannot take the task for what it runs now, as read there; none where absent. */
-      runsThere?: { refusal?: MoveRefusal };
+      runsThere?: {
+        refusal?: MoveRefusal;
+        /** Where present, the refusal for each task read, in place of `refusal`. */
+        refusalFor?: (task: TaskRecord) => MoveRefusal | undefined;
+      };
     } = {},
   ) {
     const crewmate = fakeCrewmate();
@@ -307,7 +312,10 @@ export function computerMoveHome() {
               choose: async () => {
                 throw new Error("No task here is placed automatically.");
               },
-              moveRefusal: async () => options.runsThere?.refusal,
+              moveRefusal: async (record: TaskRecord) =>
+                options.runsThere?.refusalFor
+                  ? options.runsThere.refusalFor(record)
+                  : options.runsThere?.refusal,
             },
           }
         : {}),

@@ -938,7 +938,7 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   // "Check starts"): outside-start.yml starts it on main.
   {
     file: "outside-conflict.yml",
-    trigger: "Conflict hand-over",
+    trigger: "Handed over",
     scenario: { github: { event_name: "workflow_dispatch", ref: "refs/heads/main" } },
   },
   // The waiting-on-author timer (waiting-on-author.yml, docs/public-ci.md

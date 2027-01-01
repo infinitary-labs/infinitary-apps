@@ -29,7 +29,7 @@ permissions: {}
 jobs:
   hand-over:
     if: github.ref == 'refs/heads/main'
-    name: Conflict hand-over · Name one conflicting version
+    name: Handed over · Name one conflicting version
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

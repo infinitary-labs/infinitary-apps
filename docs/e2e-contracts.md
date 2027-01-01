@@ -158,6 +158,7 @@ which a look from outside can miss on a busy computer,
 so a journey calls `keepHighlights` (`tests/e2e/highlights.ts`) before the press that lights it and reads what that kept.
 Copy reads Copied for a second and a half, which a look from outside can miss on a busy computer,
 so a test calls `keepNames` (`tests/helpers/keptNames.ts`) on the button before the press and reads the names that kept.
+The picture viewer's line says Copied or Saved for four seconds, so its test calls `keepNames` on that line the same way.
 The `e2e-frame-actions` lint follows frame locator chains and helpers and refuses native pointer actions; a journey whose subject is native input itself keeps a reason next to that action (`docs/testing.md`, "The lint").
 Such a native press, or a wheel turn, into the shown card right after the stage changed waits for `stageAtRest` (`tests/e2e/stack.ts`): as a stage move ends, Chromium can still aim a press by the window's earlier drawing and send it to the window's own page, on the frame's element, so the page inside never hears it.
 A card refuses its commands until its incoming move ends, so every journey key waits for `cardArrived` (`tests/e2e/cardArrival.ts`) on its own: `pressWindowKey`, `pressKey`, the keyboard of each page `launchApp` opens and every `locator.press` wait until nothing on the stage is leaving, the shown entry has drawn and nothing on it is moving.

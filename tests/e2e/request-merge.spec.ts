@@ -1443,7 +1443,9 @@ test("a newer push to a reviewed pull request on a project branch waits for a ne
   const origin = "https://github.com/o/r.git";
   const github = await startGitHubStub();
   const hosted = hostRepo(github, repo.repoDir, origin);
+  // A push moves the branch and the pull request's ref together; the stand-in reads the branch.
   const serve = (headSha: string) => {
+    hosted("update-ref", "refs/heads/contribution", headSha);
     hosted("update-ref", `refs/pull/${CONTRIBUTOR_PULL}/head`, headSha);
     github.serveNumbered({
       number: CONTRIBUTOR_PULL,

@@ -384,6 +384,15 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     // A sign-in's password field in a frame from another site, 100 points down the page.
     "/signs-in": `<!doctype html><title>Sign in</title><style>body{margin:0}iframe{display:block;margin-top:100px;border:0;width:400px;height:200px}</style><iframe src="http://localhost:${site.port}/password-field"></iframe>`,
     "/password-field": `<!doctype html><title>Password</title><style>body{margin:0}input{display:block;box-sizing:border-box;border:0;padding:0;margin:20px 0 0 30px;width:200px;height:40px}</style><input id="secret" type="password" name="account-secret" aria-label="Your vault password">`,
+    // A pop-up as a picture check draws one, a rounded, bordered, shadowed and clipped box holding a frame from another site; its page is taller than its box and says what it measures.
+    "/scaled-top": `<!doctype html><title>Scaled</title><style>body{margin:0}#pop{position:fixed;left:50%;top:70px;margin-left:-180px;width:360px;height:300px;border:1px solid #98a2b3;border-radius:8px;box-shadow:0 12px 40px #0005;background:#fff;overflow:hidden}iframe{display:block;border:0;width:100%;height:100%}</style><div id="pop"><iframe src="http://localhost:${site.port}/scaled-frame"></iframe></div>`,
+    "/scaled-frame": `<!doctype html><title>Frame</title><style>body{margin:0;height:1500px}button{display:block;width:100%;height:60px}</style><button onclick="this.textContent = 'Frame button pressed'">Frame button</button><p id="size"></p><p id="scrolled"></p><script>
+// A frame measures 0 until its box is laid out, and again whenever the page lays it out anew.
+const say = () => { if (innerWidth > 0) document.getElementById("size").textContent = "frame is " + innerWidth + " wide"; };
+say();
+addEventListener("resize", say);
+addEventListener("scroll", () => { document.getElementById("scrolled").textContent = "frame scrolled " + Math.round(scrollY); });
+</script>`,
     "/nest-inner": `<!doctype html><title>Inner</title><script>
 fetch("http://127.0.0.1:${site.port}/refused-nested").catch(() => undefined);
 new Worker(URL.createObjectURL(new Blob(['fetch("http://127.0.0.1:${site.port}/refused-worker").catch(() => undefined)'], { type: "text/javascript" })));

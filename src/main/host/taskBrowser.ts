@@ -59,7 +59,6 @@ import {
   cookieUrl,
   endAsks,
   firstFrame,
-  layOut,
   type ProtocolPage,
   pageSend,
   pageStorage,
@@ -72,6 +71,7 @@ import {
   streamCapture,
   withinCapture,
 } from "./pageProtocol";
+import { layOut } from "./pageScale";
 import { besideStill, stillDone } from "./pageStill";
 
 /**

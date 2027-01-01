@@ -53,12 +53,14 @@ type ReadingOptions = {
   snapshot?: boolean;
   /** The engine refuses the other site's frame's tree: the frame is still there, or went away. */
   frameFails?: "still there" | "gone";
+  /** Chrome keeps the screen's own scale for the page, as `state.screenScale` says, and reads this many device pixels to the point. */
+  screenScale?: number;
 };
 
 /** The host's own reading of a page an engine's answers were recorded from. */
 export async function hostNodes(
   recorded: Reading,
-  { framed = false, snapshot = true, frameFails }: ReadingOptions = {},
+  { framed = false, snapshot = true, frameFails, screenScale }: ReadingOptions = {},
 ): Promise<BrowserNode[]> {
   const outer = {
     tree: [
@@ -97,6 +99,13 @@ export async function hostNodes(
         "Accessibility.getFullAXTree": { nodes: shown.tree },
         "DOMSnapshot.captureSnapshot": shown.snapshot,
         "DOM.getFrameOwner": { backendNodeId: SHOP.owner },
+        "Page.getLayoutMetrics": screenScale
+          ? {
+              layoutViewport: { clientWidth: 1280 * screenScale },
+              cssLayoutViewport: { clientWidth: 1280 },
+              cssVisualViewport: { zoom: 1 },
+            }
+          : {},
         "Page.getFrameTree": { frameTree: { frame: { id: "top", url: "https://pay.example/" } } },
       };
       return (answers[method] ?? {}) as T;
@@ -115,6 +124,7 @@ export async function hostNodes(
     },
   };
   const state = protocolState(page, { width: 1280, height: 800 });
+  if (screenScale) state.screenScale = true;
   if (framed) {
     await state.frames.onEvent(
       "Target.attachedToTarget",

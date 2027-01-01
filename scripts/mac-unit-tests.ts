@@ -126,6 +126,7 @@ export const MAC_UNIT_FILES = [
   "src/main/host/chrome/chromeEngine.integration.test.ts",
   "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
   "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+  "src/main/host/chrome/chromeEngine.scale.integration.test.ts",
   // The same Chrome; the file skips where it is not installed.
   "src/main/host/chrome/chromeReach.integration.test.ts",
 ] as const;

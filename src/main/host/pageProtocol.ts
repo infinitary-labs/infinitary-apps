@@ -35,6 +35,7 @@ import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument"
 import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { leaveAsked } from "./pageLeaving";
+import { boxesInPoints, layOut, screenRatio } from "./pageScale";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
 import { POINTER_BUTTONS } from "./pointerArrival";
@@ -336,6 +337,8 @@ export type ProtocolState = {
   streamHeld?: boolean;
   /** Called at the first picture of the stream asked for after a still. */
   shown?: () => void;
+  /** Whether the page is laid out at the screen's own scale (`layOut`), not pinned to one pixel per point. */
+  screenScale?: boolean;
   /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
   besideStill: Set<Promise<void>>;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
@@ -773,16 +776,6 @@ export async function prepareProtocolPage(
   // frame from another site is prepared the same way as it starts.
   await furnishDocument(page);
   await layOut(send, state);
-}
-
-/** The page is laid out at its own size whatever shows it, at one pixel per point. */
-export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknown> {
-  return send("Emulation.setDeviceMetricsOverride", {
-    width: state.size.width,
-    height: state.size.height,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
 }
 
 /**
@@ -1249,11 +1242,14 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // frame's read as where their frame is.
       return frames.nodes(async (nodes, sessionId, placed) => {
         try {
-          const snapshot = await sendTo<PageSnapshot>(
+          const taken = await sendTo<PageSnapshot>(
             "DOMSnapshot.captureSnapshot",
             { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
             sessionId,
           );
+          // A frame from another site is laid out at the screen's scale, so its
+          // boxes are in device pixels, so they are turned into points.
+          const snapshot = sessionId ? boxesInPoints(taken, await screenRatio(send, state)) : taken;
           const drawn = applyDrawn(applyTyped(nodes, snapshot), {
             drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
             drawnText: drawnText(snapshot, placed ? nodes : []),
@@ -1411,11 +1407,12 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     },
     capture: async ({ fullPage, target }) => {
       const size = state.size;
+      const ratio = await screenRatio(send, state);
       // A clip is in document coordinates, so the visible page starts where
       // the page is scrolled to, never at the document's top: a clip at
       // 0,0 of a scrolled page photographs the rows above the view as blank
       // (INF-2375). A whole page starts at the top.
-      let clip = { x: 0, y: 0, width: size.width, height: size.height, scale: 1 };
+      let clip = { x: 0, y: 0, width: size.width, height: size.height, scale: 1 / ratio };
       if (target !== undefined || !fullPage) {
         const box = target === undefined ? { x: 0, y: 0, ...size } : await boxOf(target);
         if (!box) return null;
@@ -1426,7 +1423,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           ...box,
           x: box.x + cssVisualViewport.pageX,
           y: box.y + cssVisualViewport.pageY,
-          scale: 1,
+          scale: 1 / ratio,
         };
       }
       if (fullPage) {

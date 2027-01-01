@@ -131,9 +131,11 @@ Record the version, selection reasons, files or parts, required platforms or dev
   What the Chrome engine and its connection guard import,
   `src/main/host/pageDocument.ts`,
   `src/main/host/pageProtocol.ts`,
+  `src/main/host/pageScale.ts`,
+  `src/main/host/pageStill.ts`,
   `src/core/browser/addresses.ts`,
   `src/core/browser/destinations.ts` and `src/shared/envSettings.ts`,
-  selects the engine's four probe files,
+  selects the engine's probe files,
   which start both through `tests/helpers/chromeEngineSite.ts`,
   three hops away.
   An inventory test declares additional indirect files in an `inventoryFiles` literal array of project-relative file paths in its own test file, as `src/shared/actions.test.ts` does for its settings request schemas.

@@ -350,6 +350,17 @@ Chrome's protocol asks the core about each worker's requests, so that engine att
 Each element inside such a frame gets a number of its own for the core, its frame's place and the browser's own number in one (`PageFrames.targetOf`), so the core's actions stay the same for every element.
 A frame element's box is measured in its frame and moved by where the frame sits on the page, cut to the part of the frame the page shows; a click lands at that point through the page's own input, and typing goes to the element the frame focused.
 
+Chrome draws a frame from another site at the screen's own scale and refuses a size override on that frame's own session,
+so Chrome's page keeps the screen's scale too (`layOut` with `ProtocolState.screenScale`,
+`src/main/host/pageScale.ts`):
+a page pinned to one pixel per point on a 2x screen would read such a frame at twice its width,
+and a click on it would land on the page behind.
+A screenshot and a still of that page are taken at the reciprocal of the screen's scale (`pixelsPerPoint`),
+and the picture stream is sized by its own limit, the page's size,
+so every picture still holds one pixel per point.
+A snapshot's boxes of a frame from another site, which Chrome draws in device pixels, are turned back into points before they are read (`boxesInPoints`).
+The built-in engine stays pinned to one.
+
 The browser finds the frame under a click itself, except on a page drawn offscreen ("The page itself"), where it leaves every pointer input in the page's own document.
 There the host finds the frame and sends the input on that frame's own session, at the same place inside the frame (`inputThroughFrames`, `src/main/host/offscreenInput.ts`).
 It asks the browser what the page shows at that point, so whatever covers a frame takes the click.
@@ -2388,6 +2399,7 @@ It also holds a kept profile's first page answered by a site's service worker.
 `guardSignIn.bounded.test.ts` holds which Digest answers the guard takes:
 every pairing of a request, an answer's address, password, name and nonce,
 and every order of up to six answers over four counts.
+`chromeEngine.scale.integration.test.ts` holds a rounded pop-up with a frame from another site, and the pictures of an ordinary page, on a Chrome forced to 2, 1.5 and 1 pixels to the point ("Frames").
 `requestMakers.bounded.test.ts` holds who made each call to a program,
 through the real Chrome page and `decidePageRequest`,
 in every order the page's events and Chrome's pauses can come:

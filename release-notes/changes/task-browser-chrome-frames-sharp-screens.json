@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "task-browser-chrome-frames-sharp-screens",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A part of a page from another site takes clicks in the crew's Chrome on a sharp screen",
+      "body": "On a Mac with a Retina screen, a crewmate's browser running Google Chrome laid a part of a page from another site, such as a payment form or a picture check in a pop-up, out at twice its width. Clicks and the mouse wheel then missed it, and its right side was cut off. Such a part now keeps the size of its box and takes clicks and the wheel, and pictures of the page keep their size.",
+      "noPicture": "The page looks the same apart from the part that was cut off; the fix is that a click and the wheel now reach it.",
+      "noDocsSite": "The crew's browser page already says a crewmate clicks and types in a part of a page from another site; this fix makes that work on a Mac with a Retina screen.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

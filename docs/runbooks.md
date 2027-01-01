@@ -260,7 +260,9 @@ whether the task is a side-effect task (`sideEffect`,
 `docs/task-graph.md`),
 whether it is an unsafe data reader (`reader`,
 `shape.unsafe_data_reader`,
-`docs/agents-reach.md`) and whether its crewmate is served a builder's short text (`builder`,
+`docs/agents-reach.md`),
+whether its change opens a pull request of its own in a project whose files hold a pull request template (`pullRequestTemplate`),
+and whether its crewmate is served a builder's short text (`builder`,
 `docs/orchestrator-contract.md`,
 "What a builder is served"),
 all known at dispatch,
@@ -501,6 +503,29 @@ Bookkeeping commits with no author-supplied name carry a plain description.
 Runbook guidance may decide author choices on the cards it describes, such as voice, length, layout, opening and button names.
 The fixed card shape, merge authorization, consent, delivery and care facts remain core.
 Delivery judgment supplies only crewmates on pull request delivery (direct-pr or queue-pr) with the checks, repair, readiness and stopping guidance.
+A second section (`template.md`) is served only to such a crewmate whose change opens a pull request of its own on a host with templates (GitHub or GitLab) in a project whose files hold a pull request template (the `pullRequestTemplate` fact,
+`CrewBrief.readTemplate`).
+The look lists only the template folders,
+at the story's base, which `ChangePublication.storyBase` gives from the rule a first publication measures its story with (`truerBaseFor` in `storyHead.ts`):
+the base its saved story already has, if the project still holds it (the target is read only when nothing saved or approved answers first),
+else the approved version its work is built on, if the branch descends from it,
+else where its branch was cut from the branch its work goes into, as origin has it (their merge base, so neither a template the target adds later nor a local commit not yet pushed is read),
+else the tip of that branch as origin has it, for a task with no branch yet;
+for a task whose working copy is on another computer,
+the merge base is taken from the commit that copy has checked out when this computer holds it,
+and otherwise the tip of that branch as this computer last fetched it (the crewmate is told the files could not be read only where a read really failed;
+a template found for such a task is marked as this computer's reading,
+which the first story,
+measured where the work runs,
+can differ from),
+and only while a runbook that is on has such a section and the task is eligible (`followsPullRequestTemplate`,
+with the delivery its crewmate is served),
+so no other task reads anything for it.
+What it finds, or that the read failed, rides the crewmate's instructions after the runbook text, so it is read before the first publication.
+A failed read, including one that cannot find the base, tells the crewmate to look for a template itself and does not serve the section, which claims one is present.
+The section tells the crewmate to write the template's answers into the story's `projectText`,
+leaving out each section the story's own headings already answer.
+A project with no template, a change merged in a batch, a change with no pull request and a selected review of someone else's pull request are served none of it.
 Its switch removes those judgments from new crew prompts without changing check facts, merge authorization, consent or the care names on the record.
 The host tools carry check facts and record declarations; the runbook holds the judgments, including when repairs stop: once an attempt shows nothing new, with no fixed count.
 The panel-building runbook was not selected, so those skills and the design skill stay workspace-owned.

@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "crew-follows-pull-request-template",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Crewmates follow your project's pull request template",
+      "body": "When a project on GitHub or GitLab keeps a pull request template in its files, preparing a change now names it, and a crewmate whose own pull request goes there fills it in above the change's story. Changes that merge in a batch and reviews of someone else's pull request are left out. Before, a crewmate's pull request ignored the template. Templates kept only in a GitHub owner's shared repository or in GitLab's settings are not read.",
+      "noPicture": "The change is in what a crewmate writes where the project lives; in the app only one runbook description in Settings gains a few words.",
+      "docsSite": [
+        "projects",
+        "runbooks"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

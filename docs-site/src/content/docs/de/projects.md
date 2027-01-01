@@ -336,6 +336,10 @@ Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
 Die Beschreibung eines Pull Requests enthält die Geschichte der Änderung ohne versteckte Zeilen.
 Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit einem Prüfnachweis, der auf der Seite nicht zu sehen ist, wenn die Überprüfungen des Projekts einen lesen.
 
+Hat ein Projekt auf GitHub oder GitLab eine Pull-Request-Vorlage in seinen Dateien, füllt ein Crewmitglied sie über der Geschichte aus.
+Es lässt die Fragen weg, die die Geschichte schon beantwortet, und hakt nur an, was zutrifft.
+Eine Änderung, die in einem Stapel zusammengeführt wird, hat keinen eigenen Pull Request, und die Prüfung eines fremden Pull Requests postet einen Kommentar; in beiden Fällen wird die Vorlage nicht ausgefüllt.
+
 **KI-Unterstützung offenlegen** ist bei einem Projekt an, dessen Änderungen über Pull Requests laufen.
 Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein Kommentar mit einer Zeile, die sagt, dass ein Infinitary-Crewmitglied ihn geschrieben hat.
 Ändere die Zeile und drücke **Speichern**, oder schalte den Schalter aus, um sie wegzulassen.

@@ -9,6 +9,7 @@ import type { HostedPresentationDestination } from "@shared/presentationDestinat
 import { describe, expect, it, vi } from "vitest";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { insertDirectPrTask, insertTask, setup } from "../../../tests/helpers/prCiHarness";
+import { projectHead } from "../../../tests/helpers/projectHead";
 import {
   deliveringFromAnotherBranch,
   opens,
@@ -1239,7 +1240,7 @@ describe("shared story delivery boundaries", () => {
     it("prepares, opens and reads back on the first call in INF-3472's shape, and repeats nothing when called again", async () => {
       const { at, story: saved } = await deliveringFromAnotherBranch();
       // One title for the story, the pull request and the card.
-      const story = { ...saved, title: "feat: share the story" };
+      const story = { ...saved, title: "feat: share the story", base: projectHead(at) };
       const first = await at.service.mergeCard.walk("ab12cd34", story);
       expect(first.stop).toBeUndefined();
       expect(first.ready).toEqual({ revision: 1, title: story.title, head: original });
@@ -1295,7 +1296,7 @@ describe("shared story delivery boundaries", () => {
     it("stops at the push when the branch is pushed at another version, opening nothing", async () => {
       const { at, story: saved } = await deliveringFromAnotherBranch();
       // One title for the story, the pull request and the card.
-      const story = { ...saved, title: "feat: share the story" };
+      const story = { ...saved, title: "feat: share the story", base: projectHead(at) };
       Object.assign(at.forge, { branchHead: async () => repaired });
       const walk = await at.service.mergeCard.walk("ab12cd34", story);
       expect(walk.did).toEqual(["Prepared story revision 1 at the committed version."]);

@@ -39,7 +39,6 @@ import { noteStep } from "../session/requestLimit";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
-import { reviewDiffBase } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
 import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
@@ -61,7 +60,10 @@ import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords
 import { goesElsewhere, openElsewhereWords } from "./otherBranch";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+import { type BaseReads, storyBaseFor, truerBaseFor } from "./storyHead";
 import { batchSquash } from "./storySquash";
+import { templateWords } from "./templateWords";
+import { followsPullRequestTemplate } from "./workShape";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -205,7 +207,7 @@ export class ChangePublication {
     taskId: string,
     given: StagedChangePresentation,
     how: { reuseSame?: boolean } = {},
-  ): Promise<{ revision?: number; said: string; fallback?: string }> {
+  ): Promise<{ revision?: number; said: string; fallback?: string; template?: string }> {
     const said = (text: string) => ({ said: text });
     let staged = given;
     try {
@@ -287,6 +289,7 @@ export class ChangePublication {
           ?.revisions.find((entry) => entry.revision === revision);
         const destination = saved?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
+        const template = await this.templateNote(taskId, staged.base, located);
         const restarts =
           saved && !(fork && isForkReview(fork))
             ? this.willRestartChecks(located, branch, saved)
@@ -294,7 +297,8 @@ export class ChangePublication {
         return {
           revision,
           ...(fallback ? { fallback } : {}),
-          said: `Prepared presentation ${revision} for ${staged.head}. ${destination ? `${storyAudience(destination)} ` : ""}No file was uploaded and no card was shown. Pass presentation: ${revision} to ${appTool("open_change")} after review and pushing; pass the same current published revision to ${appTool("emit_card")} after checks pass.${fallback ? ` ${fallback}` : ""}${restarts ? ` ${restarts}` : ""}`,
+          ...(template ? { template } : {}),
+          said: `Prepared presentation ${revision} for ${staged.head}. ${destination ? `${storyAudience(destination)} ` : ""}${template ? `${template} ` : ""}No file was uploaded and no card was shown. Pass presentation: ${revision} to ${appTool("open_change")} after review and pushing; pass the same current published revision to ${appTool("emit_card")} after checks pass.${fallback ? ` ${fallback}` : ""}${restarts ? ` ${restarts}` : ""}`,
         };
       } catch (caught) {
         if (isSignInForgeFailure(caught))
@@ -324,7 +328,7 @@ export class ChangePublication {
     taskId: string,
     staged: StagedChangePresentation,
   ): Promise<StagedChangePresentation> {
-    const base = await this.truerBase(taskId, staged);
+    const base = await truerBaseFor(taskId, this.baseReads(taskId), staged);
     if (base === staged.base) return staged;
     return {
       ...staged,
@@ -338,31 +342,17 @@ export class ChangePublication {
     };
   }
 
-  private async truerBase(taskId: string, staged: StagedChangePresentation): Promise<string> {
-    const { base, head } = staged;
-    // The branch's own first base stands for every later revision (`ChangePresentations.prepare`).
-    const branch = await this.presentationBranch(taskId).catch(() => undefined);
-    const first = this.options.tasks.delivery
-      .changePresentation(taskId, branch)
-      ?.revisions.at(-1)?.base;
-    if (first && (await this.startingCommit(taskId, first, head)) !== "missing") return first;
-    const record = this.options.tasks.get(taskId);
-    // Once the branch work goes into holds the approved version, the
-    // measured base is past it and is the truer start.
-    const builtOn = this.options.tasks.graph.startedOn(record)?.head;
-    if (
-      builtOn &&
-      (await this.startingCommit(taskId, builtOn, head)) === "descends" &&
-      (await this.startingCommit(taskId, base, builtOn)) === "descends"
-    )
-      return builtOn;
-    const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const goesInto = branchWorkGoesInto(record, repo);
-    if (!repo || !goesInto) return base;
-    const measured = await reviewDiffBase(repo.path, undefined, goesInto)
-      .then((onto) => git(repo.path, ["merge-base", onto, head]))
-      .catch(() => "");
-    return measured.trim() || base;
+  async storyBase(taskId: string): Promise<string> {
+    return storyBaseFor(taskId, this.baseReads(taskId));
+  }
+
+  private baseReads(taskId: string): BaseReads {
+    return {
+      options: this.options,
+      repoDir: (record) => this.context.projectDir(record.repoId, record.repoDir),
+      branchOf: (target) => this.presentationBranch(taskId, target),
+      startingCommit: (base, head) => this.startingCommit(taskId, base, head),
+    };
   }
 
   /**
@@ -462,6 +452,16 @@ export class ChangePublication {
       () => "descends" as const,
       () => "unrelated" as const,
     );
+  }
+
+  /** What the crewmate is told of the project's pull request template at the story's `base`. */
+  async templateNote(taskId: string, base: string, found?: Located): Promise<string> {
+    const located = found ?? this.context.locate(taskId, "open", "own");
+    if ("said" in located || !followsPullRequestTemplate(located.record, located.repo)) return "";
+    const { record, forge } = located;
+    return (
+      await templateWords(this.context.projectDir(record.repoId, record.repoDir), forge.kind, base)
+    ).words;
   }
 
   /**

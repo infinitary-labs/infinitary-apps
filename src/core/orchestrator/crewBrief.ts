@@ -5,6 +5,7 @@ import { isBuilder } from "@shared/builder";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
 import type { TurnImage } from "@shared/cards";
+import type { ForgeKind } from "@shared/forge";
 import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
 import { NO_POLICY } from "@shared/managedPolicy";
@@ -34,6 +35,7 @@ import { alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
+import { gitFailure } from "../workspace/git";
 import { sameProject } from "../workspace/repoFolders";
 import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
@@ -88,10 +90,12 @@ import {
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
+import { type TemplateWords, templateWords, unreadableTemplate } from "./templateWords";
 import {
   basisFacts,
   branchFromSource,
   deliverableOf,
+  followsPullRequestTemplate,
   keptRefOf,
   type MergeSource,
   mergeFromSources,
@@ -219,6 +223,8 @@ export type CrewBriefHost = {
 export class CrewBrief {
   /** Each repository's tracked file names as last read, for the runbooks that name `files`. */
   private readonly projectFiles = new Map<string, readonly string[]>();
+  /** Per task: what its crewmate is told of the project's pull request template at its story's base (`readTemplate`). */
+  private readonly templates = new Map<string, TemplateWords>();
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -1155,6 +1161,7 @@ export class CrewBrief {
       ...(projectFiles ? { projectFiles } : {}),
       sideEffect: record?.shape?.side_effect === true,
       reader: record?.shape?.unsafe_data_reader === true,
+      pullRequestTemplate: this.templates.get(taskId)?.present === true,
       builder: procedure.builder === true,
     };
   }
@@ -1204,6 +1211,53 @@ export class CrewBrief {
       this.projectFiles.delete(repo.id);
       console.warn(`Could not read the file names of project ${repo.name}`, error);
     }
+  }
+
+  /**
+   * Looks for the project's pull request template where the task's story is
+   * based: the base its saved story already has, else the branch its work
+   * goes into, else where the project's work starts. It lists only the
+   * template folders, and only for a change that opens a pull request of its
+   * own, so every other task reads nothing. The crewmate is told what it
+   * finds, or that the read failed, with its instructions (`templateNote`).
+   */
+  async readTemplate(taskId: string, delivery: string): Promise<void> {
+    const record = this.options.tasks.get(taskId);
+    const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
+    this.templates.delete(taskId);
+    if (
+      !record ||
+      !repo?.host ||
+      !this.options.runbooks?.asksTemplate(repo.id, this.runbookServing(taskId)) ||
+      !followsPullRequestTemplate(record, repo, delivery)
+    )
+      return;
+    const kind = repo.host.kind as ForgeKind;
+    try {
+      // The base a first publication measures its story from; for a copy on another computer, this computer's reading of it.
+      if (!this.options.storyBase) throw new Error("The story's base is not known here.");
+      const base = await this.options.storyBase(taskId);
+      const read = await templateWords(repo.path, kind, base);
+      if (read.words)
+        this.templates.set(
+          taskId,
+          // i18n-exempt: served to the crewmate in its instructions
+          record.deviceId && read.present
+            ? {
+                ...read,
+                words: `${read.words} This is a reading of the project's copy on the home computer; the story is measured where your working copy is, so check its own files before relying on it.`,
+              }
+            : read,
+        );
+    } catch (error) {
+      console.warn(`Could not look for a pull request template in project ${repo.name}`, error);
+      this.templates.set(taskId, unreadableTemplate(kind, gitFailure(error)));
+    }
+  }
+
+  /** What `readTemplate` found, for the crewmate's instructions; undefined where there is nothing to say. */
+  templateNote(taskId: string): string | undefined {
+    return this.templates.get(taskId)?.words;
   }
 
   /**

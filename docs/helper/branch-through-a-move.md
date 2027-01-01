@@ -12,5 +12,9 @@ A task that moves off the home already has that branch here, so the removal of i
 - **Brought home once the folder is gone.**
   Git refuses to replace a branch a folder has checked out, so a first turn that committed and ended before the removal could not bring its commits here.
   The home asks for the branch again right after the removal, beside the move, which never waits for that computer's answer.
+- **Another folder in the copy's place.**
+  The removal leaves a folder that is not the task's own,
+  and drops git's notes on the copy that stood there,
+  which would hold the branch checked out and refuse it each time it comes home (`WorkspaceService.leaveFolder`).
 - **When it goes.**
   The branch goes as the home's copy of any task on another computer does: when the task closes and its copy there goes (`PlacedCopies.retiredHere`).

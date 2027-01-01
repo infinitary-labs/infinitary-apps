@@ -94,7 +94,14 @@ export function startHomeChangeDelivery({
   later: {
     supervisor: () => Pick<
       CrewSupervisor,
-      "settling" | "reportIntake" | "mergeDirections" | "steer" | "facts" | "watch" | "settleFacts"
+      | "cards"
+      | "settling"
+      | "reportIntake"
+      | "mergeDirections"
+      | "steer"
+      | "facts"
+      | "watch"
+      | "settleFacts"
     >;
     firstmate: () => FirstmateAgent | undefined;
     projectContributions: () => Pick<ProjectContributions, "prepareTask">;

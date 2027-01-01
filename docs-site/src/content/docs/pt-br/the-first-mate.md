@@ -145,6 +145,7 @@ Durante a ligação:
 
 - A caixa de mensagem ganha uma linha com **Encerrar ligação**, o nível da voz, o tempo da ligação e **Silenciar**, e você continua podendo digitar.
 - Toque na tecla de ditado para silenciar ou ativar o microfone; enquanto estiver silenciado, segure-a para falar.
+- As ligações ouvem a entrada de microfone do seu computador e mudam junto com ela. Para ficar com um só microfone, escolha-o na linha da ligação ou em Ajustes → **Inteligência** → **Voz ao vivo** → **Microfone para ligações**; enquanto ele estiver desconectado, a ligação usa a entrada do seu computador.
 - Quando os Ajustes ou um [cartão maximizado](/pt-br/cards-and-decisions/#maximizing-a-card) cobrem a caixa de mensagem, a barra superior mantém o tempo da ligação, **Silenciar** e **Encerrar ligação**.
 - O que você disse e o que o seu imediato responde aparecem acima da caixa de mensagem e ficam na conversa como texto; o som nunca é guardado.
 

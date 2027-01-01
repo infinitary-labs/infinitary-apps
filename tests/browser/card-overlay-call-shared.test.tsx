@@ -18,6 +18,7 @@ const LIVE: SharedCall = {
   liveSince: null,
   muted: false,
   heldOpen: false,
+  micLost: false,
   working: 0,
   turns: [
     {

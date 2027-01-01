@@ -145,6 +145,7 @@ Mientras dura la llamada:
 
 - El cuadro de mensaje suma una fila con **Colgar**, el nivel de voz, el tiempo de la llamada y **Silenciar**, y puedes seguir escribiendo.
 - Presiona brevemente la tecla de dictado para silenciar o dejar de silenciar; con el micrófono silenciado, mantenla presionada para hablar.
+- Las llamadas escuchan la entrada de micrófono de tu computadora y cambian con ella. Para usar siempre un mismo micrófono, elígelo en la fila de la llamada o en Configuración → **Inteligencia** → **Voz en vivo** → **Micrófono para llamadas**; mientras esté desconectado, la llamada usa la entrada de tu computadora.
 - Cuando Configuración o una [tarjeta maximizada](/es/cards-and-decisions/#maximizing-a-card) cubre el cuadro de mensaje, la barra superior conserva el tiempo de la llamada, **Silenciar** y **Colgar**.
 - Lo que dijiste y lo que te responde tu primer oficial aparece encima del cuadro de mensaje y queda en la conversación como texto; el sonido nunca se guarda.
 

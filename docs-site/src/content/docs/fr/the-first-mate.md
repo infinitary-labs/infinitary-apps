@@ -145,6 +145,7 @@ Pendant l’appel :
 
 - La zone de message gagne une ligne avec **Raccrocher**, le niveau de la voix, la durée de l’appel et **Couper le micro**, et vous pouvez toujours taper.
 - Appuyez brièvement sur la touche de dictée pour couper ou rétablir le micro ; micro coupé, maintenez-la pour parler.
+- Les appels écoutent l’entrée micro de votre ordinateur et changent avec elle. Pour garder un même micro, choisissez-le dans la ligne de l’appel ou dans Réglages → **Intelligence** → **Voix en direct** → **Micro pour les appels** ; tant qu’il est débranché, l’appel utilise l’entrée de votre ordinateur.
 - Quand les Réglages ou une [carte agrandie](/fr/cards-and-decisions/#maximizing-a-card) couvrent la zone de message, la barre du haut garde la durée de l’appel, **Couper le micro** et **Raccrocher**.
 - Ce que vous avez dit et ce que votre second répond s’affichent au-dessus de la zone de message, et restent dans la conversation sous forme de texte ; le son n’est jamais gardé.
 

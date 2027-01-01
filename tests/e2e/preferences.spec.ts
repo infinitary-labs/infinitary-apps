@@ -1,8 +1,9 @@
-import { existsSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { type LaunchedApp, launchApp } from "./launch";
 import { setThemeViaSettings } from "./theme";
+import { WINDOW_PROFILE_DIRS, wipeWindowProfile } from "./windowProfile";
 
 /**
  * The captain's presentation choices are the CORE's, not the window's
@@ -13,27 +14,6 @@ import { setThemeViaSettings } from "./theme";
  * replaced could not survive: the theme lived only in the shell store and
  * was forgotten at every launch, and collapse lived in `localStorage`.
  */
-
-/** Chromium's per-origin storage inside userData: the window's own memory. */
-const WINDOW_PROFILE_DIRS = [
-  "Local Storage",
-  "Session Storage",
-  "IndexedDB",
-  "databases",
-  "WebStorage",
-];
-
-function wipeWindowProfile(userDataDir: string): string[] {
-  const removed: string[] = [];
-  for (const name of WINDOW_PROFILE_DIRS) {
-    const dir = join(userDataDir, name);
-    if (!existsSync(dir)) continue;
-    // e2e-fixture: mutation -- Prove app settings survive removal of the window storage caches.
-    rmSync(dir, { recursive: true, force: true });
-    removed.push(name);
-  }
-  return removed;
-}
 
 function theme(page: Page): Promise<string> {
   return page.evaluate(() => document.body.dataset.theme ?? "");

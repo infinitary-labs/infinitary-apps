@@ -4,7 +4,15 @@ import { useRef } from "react";
 import { Button } from "../core/Button";
 import { IconButton } from "../core/IconButton";
 import { type LeavesFocusTo, useLeavesFocusTo } from "../focus";
-import { type ControlKeys, Elapsed, Glyph, LevelBars, MIC } from "./CallControls";
+import {
+  type ControlKeys,
+  type DevicePick,
+  DeviceSelect,
+  Elapsed,
+  Glyph,
+  LevelBars,
+  MIC,
+} from "./CallControls";
 
 /**
  * A card's camera and microphone (design skill
@@ -22,14 +30,6 @@ const CLOSE = "M18 6 6 18M6 6l12 12";
 const CHIP_BUTTON = 22;
 
 type Kinds = { camera: boolean; microphone: boolean };
-
-/** One kind of device's choices, drawn once there is more than one. */
-export type DevicePick = {
-  label: string;
-  choices: readonly { id: string; label: string }[];
-  picked: string;
-  onPick: (id: string) => void;
-};
 
 function Marks({ camera, microphone }: Kinds) {
   return (
@@ -143,20 +143,7 @@ export function CaptureOnRow({
       {kinds.microphone && <LevelBars read={level} />}
       <Elapsed since={since} data-capture-timer="" />
       {picks.map((pick) => (
-        <select
-          key={pick.label}
-          className="capture-pick"
-          aria-label={pick.label}
-          title={pick.choices.find((choice) => choice.id === pick.picked)?.label}
-          value={pick.picked}
-          onChange={(event) => pick.onPick(event.target.value)}
-        >
-          {pick.choices.map((choice) => (
-            <option key={choice.id} value={choice.id}>
-              {choice.label}
-            </option>
-          ))}
-        </select>
+        <DeviceSelect key={pick.label} pick={pick} />
       ))}
       <span className="capture-buttons">
         {onMicrophone && (

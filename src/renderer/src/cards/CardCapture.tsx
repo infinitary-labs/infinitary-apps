@@ -5,12 +5,12 @@ import { useEffect, useRef } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import type { CaptureView } from "../capture/captureDesk";
 import { captureDesk, useCapture, useCaptureRowSeen } from "../capture/windowCapture";
+import type { DevicePick } from "../design/voice/CallControls";
 import {
   CaptureAskRow,
   CaptureChip,
   CaptureOnRow,
   CaptureShutRow,
-  type DevicePick,
 } from "../design/voice/CaptureControls";
 
 type On = NonNullable<CaptureView["on"]>;

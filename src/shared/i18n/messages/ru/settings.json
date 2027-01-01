@@ -1913,6 +1913,8 @@
   "settingsLiveVoiceKeyTitle": "Добавить ключ Gemini для живого голоса",
   "settingsLiveVoiceKeysFrom": "Ключи можно получить на {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Микрофон для звонков",
+  "settingsLiveVoiceMicrophoneNote": "Действует на этом компьютере. Системный по умолчанию следует за входом, который использует компьютер, даже во время звонка.",
   "settingsLiveVoiceMovesAnswers": "Переходит по карточкам и отвечает на них; кнопки, которые ждут вашего нажатия, по-прежнему нажимаются вручную",
   "settingsLiveVoiceMovesFull": "Переходит по карточкам, отвечает на них и голосом подтверждает кнопки, которые ждут вашего нажатия",
   "settingsLiveVoiceMovesTalks": "Только говорит; действия выполняет ваш старпом",

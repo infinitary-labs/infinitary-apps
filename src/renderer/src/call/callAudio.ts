@@ -7,6 +7,12 @@ import {
 } from "@shared/liveVoice";
 import { loudness } from "../voice/callLevels";
 import captureWorkletUrl from "../voice/captureWorklet.js?url";
+import {
+  microphones,
+  useMicrophoneChoice,
+  type WantedMicrophone,
+  wantedMicrophones,
+} from "./callMicrophone";
 import type { Played } from "./callTurns";
 
 /**
@@ -111,11 +117,24 @@ export class SpeechGate {
   }
 }
 
-/** The microphone for a call: 16 kHz mono pieces of about a tenth of a second. */
+/**
+ * The microphone for a call: 16 kHz mono pieces of about a tenth of a second.
+ * The browser keeps a stream on the device it opened with, so the capture
+ * follows the computer's input and the person's pick itself
+ * (docs/live-voice/the-microphone.md).
+ */
 export class CallCapture {
   private stream: MediaStream | null = null;
   private ctx: AudioContext | null = null;
+  private source: MediaStreamAudioSourceNode | null = null;
+  private node: AudioWorkletNode | null = null;
+  /** The microphone `stream` was opened as (`WantedMicrophone.key`). */
+  private key = "";
   private stopped = false;
+  private looking = false;
+  private lookAgain = false;
+  private lost = false;
+  private unfollow = () => {};
   private readonly gate: SpeechGate;
 
   /** The constraints the microphone opens with; the canceller is what keeps the voice from hearing itself. */
@@ -126,7 +145,12 @@ export class CallCapture {
     autoGainControl: true,
   };
 
-  constructor(send: (pcm: string) => void, open = true) {
+  /** `onLost` hears when the call has no microphone left to hear with, and when it has one again. */
+  constructor(
+    send: (pcm: string) => void,
+    open = true,
+    private readonly onLost?: (lost: boolean) => void,
+  ) {
     this.gate = new SpeechGate((pcm) => {
       if (!this.stopped) send(pcm);
     }, open);
@@ -135,6 +159,7 @@ export class CallCapture {
   /** Muting, or opening the microphone again; it may come before the microphone has opened. */
   setOpen(open: boolean): void {
     this.gate.setOpen(open);
+    if (open && this.lost) void this.look();
   }
 
   /** How loud the captain is now, 0 to 1. */
@@ -149,12 +174,14 @@ export class CallCapture {
    */
   async start(): Promise<void> {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: CallCapture.constraints,
-        video: false,
-      });
-      this.stream = stream;
-      if (this.stopped) return this.release();
+      const inputs = await microphones().catch(() => []);
+      if (this.stopped) return;
+      const wanted = wantedMicrophones(inputs, useMicrophoneChoice.getState().choice);
+      // With none listed, the browser's own refusal says why the call cannot start.
+      const opened = await this.open(wanted.length > 0 ? wanted : [{ id: null, key: "" }]);
+      if (!opened) return;
+      this.stream = opened.stream;
+      this.key = opened.key;
       // Chromium resamples the microphone to the context's rate, so pieces need no resampling here.
       const ctx = new AudioContext({
         sampleRate: CALL_AUDIO_IN_RATE,
@@ -163,7 +190,6 @@ export class CallCapture {
       this.ctx = ctx;
       await ctx.audioWorklet.addModule(captureWorkletUrl);
       if (this.stopped) return this.release();
-      const source = ctx.createMediaStreamSource(stream);
       const node = new AudioWorkletNode(ctx, "infinitary-capture", {
         numberOfInputs: 1,
         numberOfOutputs: 1,
@@ -171,12 +197,14 @@ export class CallCapture {
         channelCountMode: "explicit",
       });
       node.port.onmessage = (event) => this.gate.hear(event.data as Float32Array);
-      source.connect(node);
+      this.node = node;
+      this.listen(ctx, node, opened.stream);
       // The node must reach the destination to run; the microphone is never played back.
       const mute = ctx.createGain();
       mute.gain.value = 0;
       node.connect(mute);
       mute.connect(ctx.destination);
+      this.follow();
       await ctx.resume().catch(() => {});
     } catch (error) {
       const wasStopped = this.stopped;
@@ -190,9 +218,103 @@ export class CallCapture {
     this.release();
   }
 
+  /** Opens the first of `wanted` that opens, or throws the last refusal; null once stopped. */
+  private async open(
+    wanted: readonly WantedMicrophone[],
+  ): Promise<{ stream: MediaStream; key: string } | null> {
+    let refusal: unknown;
+    for (const { id, key } of wanted) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            ...CallCapture.constraints,
+            ...(id === null ? {} : { deviceId: { exact: id } }),
+          },
+          video: false,
+        });
+        if (!this.stopped) return { stream, key };
+        for (const track of stream.getTracks()) track.stop();
+        return null;
+      } catch (error) {
+        if (this.stopped) return null;
+        refusal = error;
+      }
+    }
+    throw refusal;
+  }
+
+  private listen(ctx: AudioContext, node: AudioWorkletNode, stream: MediaStream): void {
+    this.source?.disconnect();
+    this.source = ctx.createMediaStreamSource(stream);
+    this.source.connect(node);
+    // Fired when the device goes, never by this window's own stop.
+    for (const track of stream.getTracks()) track.addEventListener("ended", () => void this.look());
+  }
+
+  private follow(): void {
+    const look = () => void this.look();
+    const { mediaDevices } = navigator;
+    mediaDevices.addEventListener("devicechange", look);
+    const unpick = useMicrophoneChoice.subscribe(look);
+    this.unfollow = () => {
+      mediaDevices.removeEventListener("devicechange", look);
+      unpick();
+    };
+    // What changed while the microphone opened.
+    look();
+  }
+
+  /** Moves to the microphone wanted now. One look at a time; what changes under it is looked at after it. */
+  private async look(): Promise<void> {
+    this.lookAgain = true;
+    if (this.looking) return;
+    this.looking = true;
+    try {
+      while (this.lookAgain && !this.stopped) {
+        this.lookAgain = false;
+        await this.move();
+      }
+    } finally {
+      this.looking = false;
+    }
+  }
+
+  private async move(): Promise<void> {
+    const { ctx, node } = this;
+    const inputs = await microphones().catch(() => null);
+    if (this.stopped || !ctx || !node || !inputs) return;
+    const wanted = wantedMicrophones(inputs, useMicrophoneChoice.getState().choice);
+    const over = this.stream?.getTracks().every((track) => track.readyState === "ended") ?? true;
+    if (!over && wanted[0]?.key === this.key) return;
+    // One that runs gives way only to the one wanted, never to the next best.
+    const opened = await this.open(over ? wanted : wanted.slice(0, 1)).catch(() => null);
+    if (this.stopped) return;
+    if (!opened) {
+      // Chromium lists no input for a moment while its sound service restarts, so an empty list
+      // alone never means a microphone that still runs is lost.
+      if (over) this.setLost(true);
+      return;
+    }
+    const before = this.stream;
+    this.stream = opened.stream;
+    this.key = opened.key;
+    this.listen(ctx, node, opened.stream);
+    for (const track of before?.getTracks() ?? []) track.stop();
+    this.setLost(false);
+  }
+
+  private setLost(lost: boolean): void {
+    if (lost === this.lost) return;
+    this.lost = lost;
+    this.onLost?.(lost);
+  }
+
   private release(): void {
+    this.unfollow();
     for (const track of this.stream?.getTracks() ?? []) track.stop();
     this.stream = null;
+    this.source = null;
+    this.node = null;
     void this.ctx?.close().catch(() => {});
     this.ctx = null;
   }

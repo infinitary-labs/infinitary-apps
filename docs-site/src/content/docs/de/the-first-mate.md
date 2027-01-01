@@ -145,6 +145,7 @@ Während der Anruf läuft:
 
 - Das Nachrichtenfeld bekommt eine Zeile mit **Anruf beenden**, dem Sprachpegel, der Dauer des Anrufs und **Stummschalten**, und du kannst weiter tippen.
 - Drück die Diktiertaste kurz, um stummzuschalten oder die Stummschaltung aufzuheben; solange stummgeschaltet ist, halt sie gedrückt, um zu sprechen.
+- Anrufe hören auf den Mikrofoneingang deines Computers und wechseln mit, wenn er sich ändert. Um bei einem Mikrofon zu bleiben, wähl es in der Anrufzeile oder in Einstellungen → **Intelligenz** → **Live-Sprache** → **Mikrofon für Anrufe**; solange es nicht angeschlossen ist, nutzt der Anruf den Eingang deines Computers.
 - Wenn die Einstellungen oder eine [maximierte Karte](/de/cards-and-decisions/#maximizing-a-card) das Nachrichtenfeld verdecken, behält die obere Leiste die Dauer des Anrufs, **Stummschalten** und **Anruf beenden**.
 - Was du gesagt hast und was dein erster Offizier antwortet, steht über dem Nachrichtenfeld und bleibt als Text in der Unterhaltung; der Ton wird nie aufbewahrt.
 

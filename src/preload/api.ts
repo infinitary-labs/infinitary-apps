@@ -1074,6 +1074,9 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       shareCall: (call) => invoke("inf:call:share", call),
       askCall: (ask) => invoke("inf:call:ask", ask),
       onCallAsked: (listener) => subscribe("inf:call:asked", listener),
+      microphone: () => invoke("inf:call:microphone"),
+      pickMicrophone: (choice) => invoke("inf:call:microphone:pick", choice),
+      onMicrophone: (listener) => subscribe("inf:call:microphone", listener),
     },
     auth: {
       providers: () => invoke("inf:auth:providers"),

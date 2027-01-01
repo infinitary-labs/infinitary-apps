@@ -1106,6 +1106,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The page holding a call telling this program's other pages how it stands, so each draws it",
   ],
+  "inf:call:microphone:pick": [
+    "window",
+    "The microphone calls listen to on this computer, picked where the person speaks into it",
+  ],
   "inf:call:ask": [
     "window",
     "A page asking the page that holds the call to mute, end it or know the card it shows, and the holder passing a voice move or browser hand-off to the page whose card is in front",

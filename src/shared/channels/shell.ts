@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CHOSEN_FILES_MAX, chosenFileSchema, droppedPathSchema } from "../attachments";
+import { microphoneChoiceSchema } from "../callMicrophone";
 import { callAskSchema, sharedCallSchema } from "../callShare";
 import { captureKindsSchema, captureStartedSchema } from "../capture";
 import {
@@ -309,6 +310,20 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([callAskSchema]),
     response: okSchema,
+  },
+  // The microphone picked for calls, this computer's own, or null for the
+  // computer's input (docs/live-voice/the-microphone.md).
+  "inf:call:microphone": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: microphoneChoiceSchema.nullable(),
+  },
+  "inf:call:microphone:pick": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([microphoneChoiceSchema.nullable()]),
+    response: microphoneChoiceSchema.nullable(),
   },
   // The panels' commands the window has now (docs/keyboard.md, "A panel's
   // commands"): installed with the catalog's, each suggested key given only

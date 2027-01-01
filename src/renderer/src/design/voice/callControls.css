@@ -43,6 +43,23 @@
   font-size: var(--text-xs);
   color: var(--fg-3);
 }
+/*
+ * Room for the words before the name of the computer's own microphone. Words
+ * that stand in the row take their width first: the list gives way before them.
+ * Chromium draws the ellipsis once they are 1/32 px short, which a smaller
+ * factor leaves them, so theirs must round to nothing.
+ */
+.call-row .capture-pick {
+  flex-shrink: 1000000;
+  min-width: 5em;
+  max-width: 22em;
+}
+.call-level:has(> .call-words) {
+  flex-basis: auto;
+}
+.call-words[data-call-mic-lost] {
+  color: var(--warn);
+}
 
 .call-chip {
   display: inline-flex;

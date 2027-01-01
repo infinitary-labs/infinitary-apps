@@ -15,6 +15,7 @@ import type {
 import type { BatchAnswer } from "./batches";
 import type { BatchNameFiles } from "./batchNames";
 import type { BuildMenu } from "./buildMenu";
+import type { MicrophoneChoice } from "./callMicrophone";
 import type { CallAsk, SharedCall } from "./callShare";
 import type { CaptureKinds, CaptureStarted } from "./capture";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
@@ -1469,6 +1470,10 @@ export type FirstmateApi = SignInsApi & {
     shareCall: (call: SharedCall | null) => Promise<{ ok: true }>;
     askCall: (ask: CallAsk) => Promise<{ ok: true }>;
     onCallAsked: (listener: (ask: CallAsk) => void) => () => void;
+    /** The microphone picked for calls on this computer, null for its input (docs/live-voice/the-microphone.md). */
+    microphone: () => Promise<MicrophoneChoice | null>;
+    pickMicrophone: (choice: MicrophoneChoice | null) => Promise<MicrophoneChoice | null>;
+    onMicrophone: (listener: (choice: MicrophoneChoice | null) => void) => () => void;
   };
   observe: {
     enabled: () => Promise<{ enabled: boolean }>;

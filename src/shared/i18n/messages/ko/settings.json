@@ -1799,6 +1799,8 @@
   "settingsLiveVoiceKeyTitle": "실시간 음성용 Gemini 키 추가",
   "settingsLiveVoiceKeysFrom": "키는 {url}에서 받아요",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "통화용 마이크",
+  "settingsLiveVoiceMicrophoneNote": "이 컴퓨터에서 사용해요. 시스템 기본값은 통화 중에도 컴퓨터가 쓰는 입력을 따라가요.",
   "settingsLiveVoiceMovesAnswers": "카드를 넘기며 답해요. 클릭을 기다리는 버튼은 그대로 클릭해야 해요",
   "settingsLiveVoiceMovesFull": "카드를 넘기며 답하고, 클릭을 기다리는 버튼도 음성으로 확인해요",
   "settingsLiveVoiceMovesTalks": "말만 해요. 조작은 일등항해사가 해요",

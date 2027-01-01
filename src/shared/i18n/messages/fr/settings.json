@@ -1875,6 +1875,8 @@
   "settingsLiveVoiceKeyTitle": "Ajouter une clé Gemini pour la voix en direct",
   "settingsLiveVoiceKeysFrom": "Les clés s’obtiennent sur {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Micro pour les appels",
+  "settingsLiveVoiceMicrophoneNote": "Utilisé sur cet ordinateur. Le choix par défaut du système suit l’entrée qu’utilise votre ordinateur, même pendant un appel.",
   "settingsLiveVoiceMovesAnswers": "Parcourt les cartes et y répond ; les boutons qui attendent votre clic demandent toujours un clic",
   "settingsLiveVoiceMovesFull": "Parcourt les cartes, y répond et confirme à la voix les boutons qui attendent votre clic",
   "settingsLiveVoiceMovesTalks": "Parle seulement ; votre second fait les gestes",

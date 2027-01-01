@@ -148,6 +148,7 @@ function world() {
     liveSince: 0,
     muted: page.muted,
     heldOpen: false,
+    micLost: false,
     working: 0,
     turns: [],
     armed: null,

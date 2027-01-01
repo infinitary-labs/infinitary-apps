@@ -47,6 +47,7 @@ import {
   type CallFace,
   CallRow,
   type ControlKeys,
+  type DevicePick,
   InterruptButton,
   type OtherCallFace,
   OtherCallRow,
@@ -265,6 +266,8 @@ export type VoiceInputProps = {
     other: OtherCallFace | null;
     /** What the row says while muted: how the captain opens the microphone again. */
     mutedWords: string;
+    /** The microphones a call can listen to; absent, the row offers none. */
+    microphone?: DevicePick;
   };
   /**
    * Interrupts the first mate's turn (docs/composer.md, "Interrupting your
@@ -969,6 +972,7 @@ export function VoiceInput({
         <CallRow
           call={call.face}
           mutedWords={call.mutedWords}
+          microphone={call.microphone}
           leavesFocusTo={() => fieldRef.current}
         />
       ) : call?.other ? (

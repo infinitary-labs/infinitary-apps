@@ -145,6 +145,7 @@ Trong lúc gọi:
 
 - Ô tin nhắn có thêm một hàng với **Kết thúc cuộc gọi**, mức âm lượng giọng nói, thời gian cuộc gọi và **Tắt tiếng**, và bạn vẫn có thể gõ.
 - Nhấn nhanh phím đọc chính tả để tắt hoặc bật tiếng; khi đang tắt tiếng, hãy giữ phím đó để nói.
+- Cuộc gọi nghe từ đầu vào micro của máy tính và chuyển theo khi đầu vào đó thay đổi. Để luôn dùng một micro, hãy chọn nó trong hàng của cuộc gọi hoặc trong Cài đặt → **Trí tuệ** → **Giọng nói trực tiếp** → **Micro cho cuộc gọi**; khi micro đó bị rút ra, cuộc gọi dùng đầu vào của máy tính.
 - Khi Cài đặt hoặc một [thẻ đang phóng to](/vi/cards-and-decisions/#maximizing-a-card) che ô tin nhắn, thanh trên cùng vẫn giữ thời gian cuộc gọi, **Tắt tiếng** và **Kết thúc cuộc gọi**.
 - Những gì bạn đã nói và những gì thuyền phó đáp lại hiển thị phía trên ô tin nhắn, và ở lại trong cuộc trò chuyện dưới dạng chữ; âm thanh không bao giờ được giữ lại.
 

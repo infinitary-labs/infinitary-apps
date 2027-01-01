@@ -189,7 +189,13 @@ How it is drawn is the design skill's `components/voice/VoiceInput.prompt.md`, "
   either calls nobody and opens Settings on the Live voice list's first voice to pick or else its first unlock button (`callFirstMate`,
   `src/renderer/src/app/shellCommands.ts`;
   "Settings" above).
-- During a call the message box grows by one row: End, the voice level, the time and Mute (`CallRow`, `src/renderer/src/design/voice/CallControls.tsx`).
+- During a call the message box grows by one row:
+  End,
+  the voice level or that there is no microphone,
+  the time,
+  a list of [microphones](live-voice/the-microphone.md) where there is a choice,
+  and Mute (`CallRow`,
+  `src/renderer/src/design/voice/CallControls.tsx`).
   The box stays open for typing, and a typed message is an ordinary one.
   The voice level shows who speaks: the person's bars, the first mate's line, or the line of work under way while a request has no answer.
 - While Settings or a maximized card covers the message box, the top bar shows the call as a chip with the same time, Mute and End (`CoveredCall`, `src/renderer/src/app/CoveredCall.tsx`), so an open microphone is never out of sight.

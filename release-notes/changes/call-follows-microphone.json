@@ -1,0 +1,41 @@
+{
+  "entries": [
+    {
+      "id": "call-follows-microphone",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Calls follow your computer's microphone",
+      "body": "When your computer's input changed during a call with your first mate, the call kept listening to the old microphone, and unplugging that one left it hearing nothing. A call now moves to the new input as it changes. With no microphone left its row says so, and it hears you again once you connect one.",
+      "picture": {
+        "dark": "call-follows-microphone-dark.webp",
+        "light": "call-follows-microphone-light.webp",
+        "alt": "The message box during a call, its row saying No microphone, connect one"
+      },
+      "docsSite": [
+        "the-first-mate"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "call-microphone-choice",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Choose the microphone for your calls",
+      "body": "Pick a microphone in the call's row, even while you talk, or in Settings under Intelligence, Live voice. System default follows the input your computer uses. If the one you picked is unplugged, the call uses your computer's input until it is back.",
+      "picture": {
+        "dark": "call-microphone-choice-dark.webp",
+        "light": "call-microphone-choice-light.webp",
+        "alt": "The message box during a call, its row holding the time, a list of microphones and Mute"
+      },
+      "docsSite": [
+        "the-first-mate"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -41,6 +41,8 @@ export const sharedCallSchema = z.strictObject({
   liveSince: z.number().finite().nullable(),
   muted: z.boolean(),
   heldOpen: z.boolean(),
+  /** The holder has no microphone left to hear with. */
+  micLost: z.boolean(),
   working: z.number().int().nonnegative(),
   /** The call's newest turns, oldest first, which every page draws above its message box. */
   turns: z.array(drawnTurnSchema).max(CALL_TURNS_KEPT),

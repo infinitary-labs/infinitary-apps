@@ -42,6 +42,7 @@ export const sharedTurns = (...turns: DrawnTurn[]): SharedCall => ({
   liveSince: Date.now(),
   muted: false,
   heldOpen: false,
+  micLost: false,
   working: turns.filter((one) => one.turn.working).length,
   turns,
   armed: null,

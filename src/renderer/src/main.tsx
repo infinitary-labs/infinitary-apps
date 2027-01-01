@@ -17,6 +17,7 @@ import { followUnsentWords } from "./app/unsentWords";
 import { followWaitingPress } from "./app/waitingPress";
 import { followWebOpening } from "./app/webOpening";
 import { CallChipPage, isCallChipPage } from "./call/CallChipPage";
+import { followMicrophoneChoice } from "./call/callMicrophone";
 import { followWindowParked } from "./character/parkedWindow";
 import { thisDesktop } from "./design/core/desktop";
 import { registerDesignFixtures } from "./design/fixtures";
@@ -89,7 +90,9 @@ function startWindow(): void {
 // its preload marked on the document, read before anything is worded and
 // followed after (docs/i18n.md, "The language choice"); only that language's
 // words load (docs/i18n.md, "The catalog").
-const drawn = Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, computer]) => {
+// The microphone picked for calls is read here too, so no call starts on another.
+const reads = Promise.all([hydratePreferences(), documentLanguage(), followMicrophoneChoice()]);
+const drawn = reads.then(async ([, computer]) => {
   // A language other than English loads its words before the first render.
   await followLanguage(
     computer,

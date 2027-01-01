@@ -1799,6 +1799,8 @@
   "settingsLiveVoiceKeyTitle": "Thêm khóa Gemini cho giọng nói trực tiếp",
   "settingsLiveVoiceKeysFrom": "Lấy khóa tại {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Micro cho cuộc gọi",
+  "settingsLiveVoiceMicrophoneNote": "Dùng trên máy tính này. Mặc định của hệ thống đi theo đầu vào mà máy tính đang dùng, kể cả trong cuộc gọi.",
   "settingsLiveVoiceMovesAnswers": "Chuyển qua các thẻ và trả lời chúng; những nút đang chờ bạn nhấp vẫn cần một cú nhấp",
   "settingsLiveVoiceMovesFull": "Chuyển qua các thẻ, trả lời chúng và xác nhận bằng giọng nói cả những nút đang chờ bạn nhấp",
   "settingsLiveVoiceMovesTalks": "Chỉ nói; thuyền phó của bạn thực hiện các thao tác",

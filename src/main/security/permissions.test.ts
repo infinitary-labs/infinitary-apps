@@ -1,5 +1,6 @@
+import type { Session } from "electron";
 import { describe, expect, it } from "vitest";
-import { isAllowedPermission } from "./permissions";
+import { configurePermissions, type DevicesAllowed, isAllowedPermission } from "./permissions";
 
 const options = {
   devServerUrl: "http://localhost:5573/",
@@ -90,5 +91,59 @@ describe("isAllowedPermission", () => {
         expect(isAllowedPermission(permission, source, options)).toBe(false);
       }
     }
+  });
+});
+
+// Issue 3512: "I can choose a microphone", with dictation off as with it on.
+describe("configurePermissions", () => {
+  type Check = NonNullable<Parameters<Session["setPermissionCheckHandler"]>[0]>;
+  type Request = NonNullable<Parameters<Session["setPermissionRequestHandler"]>[0]>;
+  const own = "file:///app/out/renderer/index.html";
+
+  /** What the page at `source` may read and open, asked as Electron 43 asks it. */
+  function mayWhile(allowed: DevicesAllowed) {
+    let check: Check | undefined;
+    let request: Request | undefined;
+    configurePermissions(
+      {
+        setPermissionCheckHandler: (handler: Check) => (check = handler),
+        setPermissionRequestHandler: (handler: Request) => (request = handler),
+      } as unknown as Session,
+      options,
+      () => allowed,
+    );
+    const contents = {} as Parameters<Request>[0];
+    return {
+      readNames: (source: string, mediaType: "audio" | "video") =>
+        check?.(null, "media", source, {
+          isMainFrame: true,
+          requestingUrl: source,
+          mediaType,
+        } as Parameters<Check>[3]),
+      open: (source: string) => {
+        let answer: boolean | undefined;
+        request?.(contents, "media", (granted) => (answer = granted), {
+          isMainFrame: true,
+          requestingUrl: source,
+          mediaTypes: ["audio"],
+        } as Parameters<Request>[3]);
+        return answer;
+      },
+    };
+  }
+
+  it("lets our own page read the microphones' names while it may open none", () => {
+    const may = mayWhile({ microphone: false, camera: false });
+    expect(may.readNames(own, "audio")).toBe(true);
+    expect(may.open(own)).toBe(false);
+    expect(may.readNames(own, "video")).toBe(false);
+    for (const source of ["app-frame://card/body", "about:srcdoc", "https://example.com/"])
+      expect(may.readNames(source, "audio")).toBe(false);
+  });
+
+  it("opens a microphone for our own page alone once one is allowed", () => {
+    const may = mayWhile({ microphone: true, camera: false });
+    expect(may.open(own)).toBe(true);
+    expect(may.open("https://example.com/")).toBe(false);
   });
 });

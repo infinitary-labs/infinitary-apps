@@ -72,7 +72,7 @@ export class CallComputer {
 
 /** A node of the window's audio graph, as far as the tests read it. */
 export type StageNode = {
-  kind: "analyser" | "buffer" | "destination" | "gain" | "oscillator" | "other";
+  kind: "analyser" | "buffer" | "capture" | "destination" | "gain" | "microphone" | "oscillator";
   to: StageNode[];
   gain: { value: number };
   frequency: { value: number };
@@ -92,19 +92,49 @@ export type StageContext = {
   playing: boolean;
 };
 
+/** A microphone as the browser lists it. */
+export type StageInput = { deviceId: string; groupId: string; label: string };
+
+/** A microphone the window opened: `device` names it. */
+export type StageTrack = { live: boolean; device: string; heard: boolean; end: () => void };
+
 export type CallStage = {
   computer: CallComputer;
-  /** Microphones asked for and not open yet. */
-  waiting: Asked<MediaStream>[];
-  tracks: { live: boolean }[];
+  /** Microphones asked for and not open yet; `device` names the one the computer gives. */
+  waiting: (Asked<MediaStream> & { device: string })[];
+  /** What the computer lists, its own input first, as Chromium lists it. */
+  inputs: StageInput[];
+  tracks: StageTrack[];
   /** Each open capture's ear. */
   heard: ((frame: Float32Array) => void)[];
   contexts: StageContext[];
 };
 
+/**
+ * What Chromium 150 lists on a Mac with `labels` connected and the first of
+ * them its input: an entry for the input, under the id "default", then each.
+ */
+// i18n-exempt: ids and names as the browser makes them, never shown to a person
+const listed = (labels: readonly string[]): StageInput[] => [
+  ...labels.slice(0, 1).map((label) => ({
+    deviceId: "default",
+    groupId: `group of ${label}`,
+    label: `Default - ${label}`,
+  })),
+  ...[...labels].sort().map((label) => ({
+    deviceId: `id of ${label}`,
+    groupId: `group of ${label}`,
+    label,
+  })),
+];
+
+export const BUILT_IN = "MacBook Pro Microphone"; // i18n-exempt: a device's own name
+export const HEADSET = "USB Headset"; // i18n-exempt: a device's own name
+
 const empty = (): CallStage => ({
   computer: new CallComputer(),
   waiting: [],
+  inputs: listed([BUILT_IN, HEADSET]),
   tracks: [],
   heard: [],
   contexts: [],
@@ -132,14 +162,48 @@ export function playSpeakers(): void {
   if (ctx) ctx.playing = true;
 }
 
+/** The microphone asked for first opens, or is refused where it went away since it was asked for. */
 export function openMicrophone(): void {
-  const track = { live: true };
-  stage.tracks.push(track);
-  const stop = () => {
-    track.live = false;
+  const asked = stage.waiting.shift();
+  if (!asked) return;
+  if (!stage.inputs.some(({ label }) => label === asked.device)) {
+    // i18n-exempt: a stand-in refusal, never shown to a person
+    asked.reject(new Error("the microphone went away"));
+    return;
+  }
+  const ended = new EventTarget();
+  const track: StageTrack = {
+    live: true,
+    device: asked.device,
+    heard: false,
+    end() {
+      track.live = false;
+      ended.dispatchEvent(new Event("ended"));
+    },
   };
-  stage.waiting.shift()?.resolve({ getTracks: () => [{ stop }] } as unknown as MediaStream);
+  stage.tracks.push(track);
+  const media = Object.assign(ended, {
+    stop() {
+      track.live = false;
+    },
+  });
+  Object.defineProperty(media, "readyState", { get: () => (track.live ? "live" : "ended") });
+  asked.resolve({ staged: track, getTracks: () => [media] } as unknown as MediaStream);
 }
+
+/**
+ * The computer has `labels` connected and uses the first; an open microphone
+ * that is not among them ends, as an unplugged one does.
+ */
+export function connectMicrophones(...labels: string[]): void {
+  stage.inputs = listed(labels);
+  for (const track of stage.tracks) if (track.live && !labels.includes(track.device)) track.end();
+  navigator.mediaDevices.dispatchEvent(new Event("devicechange"));
+}
+
+/** The microphones whose sound reaches the call now, by name. */
+export const heardMicrophones = (): string[] =>
+  stage.tracks.filter(({ live, heard }) => live && heard).map(({ device }) => device);
 
 /** Stands the stage in for the window's voice API, its microphone and its audio graph. */
 export function stubCallStage(): void {
@@ -157,9 +221,15 @@ export function stubCallStage(): void {
         stage.heard.push((data) => listen({ data }));
       },
     };
-    constructor(readonly kind: StageNode["kind"] = "other") {}
+    constructor(readonly kind: StageNode["kind"]) {}
+    track: StageTrack | null = null;
     connect(next: StageNode) {
       this.to.push(next);
+      if (this.track) this.track.heard = next.kind === "capture";
+    }
+    disconnect() {
+      this.to = [];
+      if (this.track) this.track.heard = false;
     }
     start() {
       this.started = true;
@@ -186,7 +256,10 @@ export function stubCallStage(): void {
       this.nodes.push(node);
       return node;
     }
-    createMediaStreamSource = () => this.made("other");
+    createMediaStreamSource = (stream: MediaStream) =>
+      Object.assign(this.made("microphone"), {
+        track: (stream as unknown as { staged: StageTrack }).staged,
+      });
     createGain = () => this.made("gain");
     createAnalyser = () => this.made("analyser");
     createOscillator = () => this.made("oscillator");
@@ -206,12 +279,26 @@ export function stubCallStage(): void {
     };
   }
   vi.stubGlobal("AudioContext", Context);
-  vi.stubGlobal("AudioWorkletNode", Node);
+  class Capture extends Node {
+    constructor() {
+      super("capture");
+    }
+  }
+  vi.stubGlobal("AudioWorkletNode", Capture);
   vi.stubGlobal("navigator", {
-    mediaDevices: {
-      getUserMedia: () =>
-        new Promise<MediaStream>((resolve, reject) => stage.waiting.push({ resolve, reject })),
-    },
+    mediaDevices: Object.assign(new EventTarget(), {
+      enumerateDevices: async () => stage.inputs.map((one) => ({ ...one, kind: "audioinput" })),
+      getUserMedia: ({ audio }: { audio: { deviceId?: { exact: string } } }) =>
+        new Promise<MediaStream>((resolve, reject) => {
+          const exact = audio.deviceId?.exact;
+          const named = stage.inputs.find(({ deviceId }) => deviceId === exact);
+          const group = (named ?? stage.inputs[0])?.groupId;
+          const device = stage.inputs.findLast(({ groupId }) => groupId === group)?.label;
+          // i18n-exempt: a stand-in refusal, never shown to a person
+          if (!device || (exact && !named)) reject(new Error("no such microphone"));
+          else stage.waiting.push({ resolve, reject, device });
+        }),
+    }),
   });
   const page = Object.assign(new EventTarget(), {
     infinitary: {

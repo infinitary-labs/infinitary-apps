@@ -45,6 +45,7 @@ export function CallChipPage() {
           liveAt: call.liveSince === null ? null : call.liveSince - performance.timeOrigin,
           muted: call.muted,
           heldOpen: call.heldOpen,
+          micLost: call.micLost,
           working: call.working > 0,
           onEnd: noop,
           onMute: noop,

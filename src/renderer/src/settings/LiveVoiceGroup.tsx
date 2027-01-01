@@ -29,6 +29,7 @@ import { useShellStore } from "../app/store";
 import { RowMenu, type RowMenuItem, WorkingMark } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
 import { arrivalOf } from "./accountArrival";
+import { CallMicrophoneRow } from "./CallMicrophoneRow";
 import {
   KEYED_VOICE_SOURCES,
   type KeyedVoiceSource,
@@ -635,6 +636,7 @@ export function LiveVoiceGroup({
           );
         })}
       </div>
+      <CallMicrophoneRow />
       {dialog?.kind === "approve" && (
         <ConsentDialog
           title={m.settingsLiveVoiceTurnOnTitle({ model: dialog.model.name })}

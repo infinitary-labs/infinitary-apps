@@ -197,6 +197,9 @@ The field stays open, its hint "talk, or type".
 The time is `--text-xs` in mono, as a phone writes it (0:07, 1:02:09).
 The voice level is 24 px tall and shows one speaker: the captain's bars, which taper at both ends as dictation's do; the first mate's one smooth line; or, while the first mate works and nobody speaks, a flat `--hot` line with one dot crossing it.
 "Connecting…" or "Muted right ⌥ opens the microphone" stands in its place in `--text-xs --fg-3`; the second names the dictation key and leaves it out where there is none.
+"No microphone, connect one" stands there in `--warn` while the call has none to hear with, before "Muted".
+With more than one microphone to choose, a select 26 px high and at most 22em wide stands between the time and Mute, first the computer's own input by name, then each microphone; a picked one that is away reads "(not connected)".
+Words standing in the row take their width first; the select's name is cut before they are, down to 5em.
 Mute keeps its name, and `aria-pressed` with `--bg-3` and a `--line-2` ring says it is on.
 
 **The words**: each exchange of a call is one round of the last turn, one bubble and one line, from the first sound to the answer and after the call; nothing swaps when it is recorded.
@@ -208,10 +211,10 @@ A button pressed by voice has its card row under the bubble that asked for it, 2
 The voice mark, Lucide's `audio-lines` at 11 px in `--fg-3`, stands before words the captain spoke, there and in the conversation, and reads "Said on a call".
 
 **The chip**: while Settings or a maximized card covers the pill, the top bar holds the call in a 26 px pill (`--line-2`, `--glow-accent`): a 7 px dot, the time, four bars that follow whoever speaks, Mute and End at 22 px.
-"Connecting…", "Working…" or "Muted" stands in the bars' place; the dot is `--accent`, `--hot` at work, and hollow in `--idle` while connecting.
+"Connecting…", "No microphone", "Working…" or "Muted" stands in the bars' place; the dot is `--accent`, `--hot` at work, and hollow in `--idle` while connecting.
 It is never drawn beside the row.
 
-**The chip over other apps**: during a call held in the window, with cards over other apps on, the same chip shows alone at the top centre of the screen while another app is in front, display only: the dot, the time and "Connecting…", "Working…" or "Muted", on `--bg-1` with even padding, and no bars, Mute or End, since it takes no keys or clicks.
+**The chip over other apps**: during a call held in the window, with cards over other apps on, the same chip shows alone at the top centre of the screen while another app is in front, display only: the dot, the time and "Connecting…", "No microphone", "Working…" or "Muted", on `--bg-1` with even padding, and no bars, Mute or End, since it takes no keys or clicks.
 
 **A call on another device**: the pill wears the same shell and grows by the same row with End call and "Studio is on a call" in `--text-xs --fg-2`, the device named as Settings lists it, or "Another device is on a call"; no time, voice level or Mute, which are that device's.
 In the top bar the chip holds the same words, at most 240 px wide, and End.

@@ -1913,6 +1913,8 @@
   "settingsLiveVoiceKeyTitle": "Dodaj klucz Gemini do głosu na żywo",
   "settingsLiveVoiceKeysFrom": "Klucze pochodzą z {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Mikrofon do połączeń",
+  "settingsLiveVoiceMicrophoneNote": "Używany na tym komputerze. Domyślny w systemie podąża za wejściem, którego używa komputer, także w trakcie połączenia.",
   "settingsLiveVoiceMovesAnswers": "Przechodzi przez karty i odpowiada na nie; przyciski czekające na twoje kliknięcie nadal wymagają kliknięcia",
   "settingsLiveVoiceMovesFull": "Przechodzi przez karty, odpowiada na nie i głosem potwierdza przyciski czekające na twoje kliknięcie",
   "settingsLiveVoiceMovesTalks": "Tylko mówi; ruchy wykonuje twój pierwszy oficer",

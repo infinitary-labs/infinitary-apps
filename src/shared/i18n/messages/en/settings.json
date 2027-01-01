@@ -1837,6 +1837,8 @@
   "settingsLiveVoiceKeyTitle": "Add a Gemini key for live voice",
   "settingsLiveVoiceKeysFrom": "Keys come from {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Microphone for calls",
+  "settingsLiveVoiceMicrophoneNote": "Used on this computer. System default follows the input your computer uses, even during a call.",
   "settingsLiveVoiceMovesAnswers": "Moves through cards and answers them; held buttons stay a click",
   "settingsLiveVoiceMovesFull": "Moves through cards, answers them and confirms held buttons by voice",
   "settingsLiveVoiceMovesTalks": "Talks only; your first mate makes the moves",

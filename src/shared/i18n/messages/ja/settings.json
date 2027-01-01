@@ -1799,6 +1799,8 @@
   "settingsLiveVoiceKeyTitle": "ライブ音声用の Gemini キーを追加",
   "settingsLiveVoiceKeysFrom": "キーは {url} で取得できます",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "通話用マイク",
+  "settingsLiveVoiceMicrophoneNote": "このコンピューターで使います。「システムのデフォルト」は、通話中でも、コンピューターが使っている入力に合わせて切り替わります。",
   "settingsLiveVoiceMovesAnswers": "カードを移動して答えます。クリック待ちのボタンはクリックのままです",
   "settingsLiveVoiceMovesFull": "カードを移動して答え、クリック待ちのボタンも声で確定します",
   "settingsLiveVoiceMovesTalks": "話すだけです。操作は一等航海士が行います",

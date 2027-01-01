@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { browsersViewSchema } from "./browsers";
+import { microphoneChoiceSchema } from "./callMicrophone";
 import { callAskSchema, sharedCallSchema } from "./callShare";
 import { captureEndedSchema } from "./capture";
 import { cardDraftSchema } from "./cardDrafts";
@@ -478,6 +479,8 @@ export const pushContract = {
   "inf:call:shared": { payload: sharedCallSchema.nullable(), surface: "host" },
   // To the page holding the call: what another page, or the mute key, asks of it.
   "inf:call:asked": { payload: callAskSchema, surface: "host" },
+  // The microphone picked for calls on this computer changed (docs/live-voice/the-microphone.md).
+  "inf:call:microphone": { payload: microphoneChoiceSchema.nullable(), surface: "host" },
   // The overlay's panel is going: its page settles its unsent words, then asks to hide.
   "inf:overlay:leave": { payload: z.object({}), surface: "host" },
   // The overlay is opening: the window lends its unsent message by answering `inf:composer:lent`.

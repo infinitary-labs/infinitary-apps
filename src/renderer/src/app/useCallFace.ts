@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { endCall, toggleMute, useCallStore, useSharedCall } from "../call/callController";
 import { endOtherCall, useCallElsewhere } from "../call/callElsewhere";
+import { useMicrophonePick } from "../call/useMicrophonePick";
 import { thisDesktop } from "../design/core/desktop";
 import type { CallFace, OtherCallFace } from "../design/voice/CallControls";
 import type { VoiceInputProps } from "../design/voice/VoiceInput";
@@ -24,6 +25,7 @@ export function useCallFace(): CallFace | null {
       liveAt: s.liveAt,
       muted: s.muted,
       heldOpen: s.heldOpen,
+      micLost: s.micLost,
       working: s.working > 0,
     })),
   );
@@ -31,13 +33,14 @@ export function useCallFace(): CallFace | null {
   const endKeys = useCommandKeys("call.toggle");
   const muteKeys = useCommandKeys("call.mute");
   // The holder counts the time on its own clock; this page's starts elsewhere (`performance.timeOrigin`).
-  const { state, liveAt, muted, heldOpen, working } =
+  const { state, liveAt, muted, heldOpen, micLost, working } =
     own.state === "idle" && shared
       ? {
           state: shared.state,
           liveAt: shared.liveSince === null ? null : shared.liveSince - performance.timeOrigin,
           muted: shared.muted,
           heldOpen: shared.heldOpen,
+          micLost: shared.micLost,
           working: shared.working > 0,
         }
       : own;
@@ -47,6 +50,7 @@ export function useCallFace(): CallFace | null {
     liveAt,
     muted,
     heldOpen,
+    micLost,
     working,
     onEnd: endCall,
     onMute: toggleMute,
@@ -85,5 +89,6 @@ export function useMessageBoxCall(): NonNullable<VoiceInputProps["call"]> {
     [dictation],
   );
   const refused = useShellStore((s) => callRefusal(s) !== null);
-  return { onCall: refused ? null : callFirstMate, keys, face, other, mutedWords };
+  const microphone = useMicrophonePick(m.capturePickMicrophone(), face !== null);
+  return { onCall: refused ? null : callFirstMate, keys, face, other, mutedWords, microphone };
 }

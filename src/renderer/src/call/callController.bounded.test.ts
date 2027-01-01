@@ -10,7 +10,11 @@ import {
   useCallStore,
 } from "./callController";
 import {
+  BUILT_IN,
   clearCallStage,
+  connectMicrophones,
+  HEADSET,
+  heardMicrophones,
   openMicrophone,
   playSpeakers,
   settled,
@@ -35,11 +39,16 @@ import {
  *    overlay, INF-15581: "the microphone mutes; when the game lets go the mute
  *    goes back to how the person left it").
  *
+ * 5. Once no microphone is still opening, a call that is on hears the
+ *    computer's input and holds no other open, or says it cannot hear
+ *    (issue 3512: "the call moves to the Mac's new input, or says it can no
+ *    longer hear me").
+ *
  * A bounded check: every order of up to 9 of the events below on the real
  * controller, capture and playback, over a first mate's computer that holds
  * one call at a time, a microphone that opens when the order says so, and
- * speakers that reach the sound device when the order says so. Rule 4 is
- * tried in orders of their own, over the events that open the microphone.
+ * speakers that reach the sound device when the order says so. Rules 4
+ * and 5 are tried in orders of their own, over the events that reach them.
  */
 
 type Step =
@@ -57,6 +66,8 @@ type Step =
   | "the provider closes"
   | "a game takes the screen"
   | "the game lets the screen go"
+  | "the computer's input changes"
+  | "every microphone goes away"
   | "speak";
 
 const STEPS: Step[] = [
@@ -84,6 +95,17 @@ const GAME_STEPS: Step[] = [
   "a game takes the screen",
   "the game lets the screen go",
   "speak",
+];
+const INPUT_STEPS: Step[] = [
+  "press call",
+  "the computer takes the call",
+  "the voice answers",
+  "the microphone opens",
+  "the microphone is refused",
+  "the speakers play",
+  "press end",
+  "the computer's input changes",
+  "every microphone goes away",
 ];
 const BOUND = 9;
 
@@ -117,12 +139,17 @@ function possible(step: Step): boolean {
   if (step === "the provider closes") return stage.computer.call !== null;
   if (step === "a game takes the screen") return state !== "idle" && !gameOn;
   if (step === "the game lets the screen go") return gameOn;
+  if (step === "the computer's input changes") return state !== "idle";
+  if (step === "every microphone goes away") return state !== "idle" && stage.inputs.length > 0;
   if (step === "speak") return stage.heard.length > 0;
   if (step === "the speakers play") return open()?.playing === false;
   if (step === "the speakers stay silent past the wait")
     return open()?.playing === false && state === "connecting";
   return stage.waiting.length > 0;
 }
+
+/** The name of the input the computer uses now. */
+const usualInput = () => [BUILT_IN, HEADSET].find((name) => stage.inputs[0]?.label.endsWith(name));
 
 function tellGame(on: boolean): void {
   gameOn = on;
@@ -141,6 +168,9 @@ function take(step: Step): void {
     stage.computer.end(stage.computer.call?.id ?? "", "provider-closed");
   else if (step === "a game takes the screen") tellGame(true);
   else if (step === "the game lets the screen go") tellGame(false);
+  else if (step === "the computer's input changes")
+    connectMicrophones(...(usualInput() === HEADSET ? [BUILT_IN, HEADSET] : [HEADSET, BUILT_IN]));
+  else if (step === "every microphone goes away") connectMicrophones();
   else if (step === "speak") for (const listen of stage.heard) listen(SPEECH);
   else if (step === "the microphone is refused")
     stage.waiting.shift()?.reject(new Error("refused"));
@@ -157,11 +187,15 @@ async function run(steps: readonly Step[], events: readonly Step[]): Promise<Ste
   clearCallStage();
   followSharedCall();
   gameOn = false;
+  let refused = false;
   for (const [at, step] of steps.entries()) {
     const context = steps.slice(0, at + 1).join(", ");
     const before = useCallStore.getState();
     const sent = stage.computer.spoken.length;
     take(step);
+    // One refused mid-call leaves the call where it was until the inputs next change.
+    if (step === "the microphone is refused") refused = true;
+    else if (step === "the computer's input changes") refused = false;
     await settled();
     const words = stage.computer.spoken.slice(sent).filter((pcm) => !SILENCE.test(pcm));
     const mayHear =
@@ -169,6 +203,11 @@ async function run(steps: readonly Step[], events: readonly Step[]): Promise<Ste
     expect(words.length, `${context}: words sent`).toBe(mayHear ? 1 : 0);
     const now = useCallStore.getState();
     if (now.state === "live") expect(open()?.playing, `${context}: speakers playing`).toBe(true);
+    if (now.state === "live" && stage.waiting.length === 0 && !refused) {
+      const live = stage.tracks.filter((track) => track.live).map(({ device }) => device);
+      expect(live, `${context}: microphones held`).toEqual(heardMicrophones());
+      expect(now.micLost ? [] : [usualInput()], `${context}: microphone heard`).toEqual(live);
+    }
     if (now.state !== "idle") continue;
     gameOn = false;
     expect(stage.tracks.filter((track) => track.live).length, `${context}: open microphones`).toBe(
@@ -217,4 +256,8 @@ it(`releases the microphone with the call, sends only what an open one hears and
 
 it(`sends nothing while a game holds the screen, and only an open microphone's words once it lets go, in every order of up to ${BOUND} events`, async () => {
   expect(await everyOrder(GAME_STEPS)).toBeGreaterThan(12_000);
+}, 60_000);
+
+it(`hears the computer's input or says it cannot, in every order of up to ${BOUND} events`, async () => {
+  expect(await everyOrder(INPUT_STEPS)).toBeGreaterThan(9_000);
 }, 60_000);

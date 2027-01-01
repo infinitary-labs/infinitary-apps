@@ -120,6 +120,8 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
     "inf:call:shared": null,
     "inf:call:share": { ok: true },
     "inf:call:ask": { ok: true },
+    // No microphone was picked for calls (src/main/callMicrophone.ts): the computer's input.
+    "inf:call:microphone": null,
     "inf:devices:this-mac": { role: "home", left: null },
     // A Mac's first launch reads itself for Set up from your first mate's computer
     // (src/core/devices/setUpHere.ts): a Mac on a private network with Remote Login on.

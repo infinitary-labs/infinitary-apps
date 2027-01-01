@@ -1989,6 +1989,8 @@
   "settingsLiveVoiceKeyTitle": "إضافة مفتاح Gemini للصوت المباشر",
   "settingsLiveVoiceKeysFrom": "تأتي المفاتيح من {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "ميكروفون المكالمات",
+  "settingsLiveVoiceMicrophoneNote": "يُستخدم على هذا الحاسوب. يتبع الافتراضي في النظام الميكروفون الذي يستخدمه حاسوبك، حتى أثناء المكالمة.",
   "settingsLiveVoiceMovesAnswers": "يتنقل بين البطاقات ويجيب عنها؛ وتبقى الأزرار التي تنتظر نقرتك بحاجة إلى نقرة",
   "settingsLiveVoiceMovesFull": "يتنقل بين البطاقات ويجيب عنها ويؤكد بالصوت الأزرار التي تنتظر نقرتك",
   "settingsLiveVoiceMovesTalks": "يتحدث فقط؛ ونائب القبطان هو من ينفّذ الخطوات",

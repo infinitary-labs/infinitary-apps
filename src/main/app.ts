@@ -88,6 +88,7 @@ import {
   startedHere,
 } from "./besideRun";
 import { startCallChip } from "./callChipWindow";
+import { CallMicrophoneStore } from "./callMicrophone";
 import { callsHere } from "./callsHere";
 import { callShare } from "./callsShared";
 import { captures, followLock } from "./capture";
@@ -1646,6 +1647,10 @@ export async function startApp(
         cardOverlay.controller.calling(on);
         callChip.calling(on);
       });
+      const callMicrophone = new CallMicrophoneStore(
+        join(app.getPath("userData"), "call-microphone.json"),
+      );
+      callMicrophone.subscribe((choice) => broadcast("inf:call:microphone", choice));
       // The yes of the work this computer runs for another first mate, read and answered here.
       const workLocalYes = new WorkLocalYes({
         workDir: work.place.dataDir,
@@ -1659,6 +1664,7 @@ export async function startApp(
         shell,
         keyReminders: reminders,
         cardOverlay,
+        callMicrophone,
         host,
         frameMounts,
         fileViews,

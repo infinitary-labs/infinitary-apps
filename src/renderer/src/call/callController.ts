@@ -53,6 +53,8 @@ export type CallView = {
   muted: boolean;
   /** The dictation key is held while muted: the microphone is open until it comes up. */
   heldOpen: boolean;
+  /** No microphone is left for the call to hear with; it goes on, and hears again once one is connected. */
+  micLost: boolean;
   /**
    * The button the voice got ready on a card, lit while it waits for the
    * captain's yes to its read-back (docs/live-voice.md, "Buttons held for the
@@ -70,6 +72,7 @@ const IDLE: CallView = {
   working: 0,
   muted: false,
   heldOpen: false,
+  micLost: false,
   armed: null,
 };
 
@@ -233,6 +236,7 @@ function sharedOf(view: CallView): SharedCall | null {
     liveSince: view.liveAt === null ? null : performance.timeOrigin + view.liveAt,
     muted: view.muted,
     heldOpen: view.heldOpen,
+    micLost: view.micLost,
     working: view.working,
     turns: [...view.turns],
     armed: view.armed,
@@ -677,9 +681,13 @@ export async function startCall(): Promise<CallEnd | null> {
  */
 async function openMicrophone(call: Attempt, callId: string): Promise<void> {
   const api = window.infinitary.voice;
-  const capture = new CallCapture((pcm) => {
-    void api.callAudio(callId, pcm).catch(() => {});
-  }, false);
+  const capture = new CallCapture(
+    (pcm) => {
+      void api.callAudio(callId, pcm).catch(() => {});
+    },
+    false,
+    (micLost) => useCallStore.setState({ micLost }),
+  );
   call.capture = capture;
   setCallLevels(() => ({
     captain: capture.level,

@@ -1913,6 +1913,8 @@
   "settingsLiveVoiceKeyTitle": "Přidat klíč Gemini pro živý hlas",
   "settingsLiveVoiceKeysFrom": "Klíče získáte na {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Mikrofon pro hovory",
+  "settingsLiveVoiceMicrophoneNote": "Používá se na tomto počítači. Výchozí v systému se řídí vstupem, který počítač právě používá, i během hovoru.",
   "settingsLiveVoiceMovesAnswers": "Prochází karty a odpovídá na ně; tlačítka čekající na vaše kliknutí dál potřebují kliknutí",
   "settingsLiveVoiceMovesFull": "Prochází karty, odpovídá na ně a hlasem potvrzuje tlačítka čekající na vaše kliknutí",
   "settingsLiveVoiceMovesTalks": "Jen mluví; kroky dělá váš první důstojník",

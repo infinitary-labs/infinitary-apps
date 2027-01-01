@@ -145,6 +145,7 @@ While the call is on:
 
 - The message box grows a row with **End call**, the voice level, the call's time and **Mute**, and you can still type.
 - Tap the dictation key to mute or unmute; while muted, hold it to talk.
+- Calls listen to your computer's own microphone input and move with it when it changes. To keep to one microphone, pick it in the call's row or in Settings → **Intelligence** → **Live voice** → **Microphone for calls**; while it is unplugged, the call uses your computer's input.
 - When Settings or a [maximized card](/cards-and-decisions/#maximizing-a-card) covers the message box, the top bar keeps the call's time, **Mute** and **End call**.
 - What you said and what your first mate says back show above the message box, and stay in the conversation as text; the sound is never kept.
 

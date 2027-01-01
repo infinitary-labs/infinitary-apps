@@ -353,6 +353,9 @@ describe("ipc contract", () => {
       // INF-15581's approved plan: one call drawn in every page of this program, the card
       // overlay's panel included, and what those pages ask of the one holding it.
       "inf:call:ask",
+      // Issue 3512: the microphone picked for calls, kept by this computer's own program.
+      "inf:call:microphone",
+      "inf:call:microphone:pick",
       "inf:call:share",
       "inf:call:shared",
       // INF-17658's approved plan: a card's camera and microphone, opened by the window
@@ -514,6 +517,8 @@ describe("ipc contract", () => {
       // INF-15581's approved plan: the call on in another page, and an ask for the page holding it.
       "inf:call:shared",
       "inf:call:asked",
+      // Issue 3512: the microphone picked in another page of this program.
+      "inf:call:microphone",
       "inf:overlay:leave",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,
       // and told words are kept (docs/card-overlay.md, "The message box").

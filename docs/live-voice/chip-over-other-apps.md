@@ -5,6 +5,7 @@ with cards over other apps on,
 a small chip at the top centre of the display shows the call over whatever app is in front:
 its dot,
 its time and Connecting,
+No microphone,
 Working or Muted (`CallChipController`,
 `src/main/callChip.ts`;
 its window,

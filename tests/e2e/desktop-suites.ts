@@ -208,6 +208,7 @@ export const DESKTOP_SUITES = [
   "live-validation-story.spec.ts",
   "live-voice-call-chip.spec.ts",
   "live-voice-call.spec.ts",
+  "live-voice-microphone.spec.ts",
   "live-voice-moves.spec.ts",
   "live-voice-openai-key.spec.ts",
   "live-voice-presses.spec.ts",

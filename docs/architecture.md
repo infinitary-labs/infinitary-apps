@@ -915,7 +915,11 @@ Persistence:
   Plain renderer keydown/keyup while the app is focused; **no uiohook, no macOS Input Monitoring permission, ever.**
   Settings → General combines the key picker and Dictation switch in one row.
   Each computer stores `{ enabled, key }`, default on, with its first microphone check in `dictation.json` outside the record that moves (`docs/composer.md`, "Voice").
-  Off passes the key through, blocks capture and main-process media permission checks (read late), suppresses voice notices, and discards capture/pending transcription.
+  Off passes the key through,
+  blocks capture and has the main process refuse to open the microphone for it (read late),
+  while the app's own page still reads the microphones' names (`docs/live-voice/the-microphone.md`),
+  suppresses voice notices,
+  and discards capture/pending transcription.
   The model and macOS permission remain; an in-flight download may finish.
 - **Build gotchas** (verified): vendor ORT's asyncify wasm/mjs locally; never inline the capture worklet, which the renderer build's no-inlining rule covers (§4); CSP allowances as in §4.
   The `onnxruntime-node` the voice helper and a call's speech detector load is a runtime dependency kept outside the archive (`asarUnpack`), one Apple silicon copy in both universal slices (`x64ArchFiles`), with its install script off; the main build stands a refusing stub in for transformers.js's image library (`src/main/voice/noSharp.ts`).

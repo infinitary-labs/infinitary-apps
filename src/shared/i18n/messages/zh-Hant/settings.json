@@ -1799,6 +1799,8 @@
   "settingsLiveVoiceKeyTitle": "新增用於即時語音的 Gemini 金鑰",
   "settingsLiveVoiceKeysFrom": "金鑰可在 {url} 取得",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "通話麥克風",
+  "settingsLiveVoiceMicrophoneNote": "用於這台電腦。「系統預設」會跟隨電腦正在使用的輸入裝置，通話中也一樣。",
   "settingsLiveVoiceMovesAnswers": "在卡片間移動並回答卡片；等待你點按的按鈕仍需點按",
   "settingsLiveVoiceMovesFull": "在卡片間移動、回答卡片，並用語音確認等待你點按的按鈕",
   "settingsLiveVoiceMovesTalks": "只負責說話；操作由你的大副完成",

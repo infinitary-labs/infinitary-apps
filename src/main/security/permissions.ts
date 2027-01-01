@@ -43,6 +43,12 @@ export function isAllowedPermission(
   );
 }
 
+/**
+ * Chromium asks the check handler whether a page may read its microphones'
+ * names, and the request handler before any opens. So our own page always
+ * reads the names, which Settings and a call's row list, while opening one
+ * stays as `allowed` says.
+ */
 export function configurePermissions(
   session: Session,
   options: RendererSourceOptions,
@@ -58,8 +64,8 @@ export function configurePermissions(
   session.setPermissionCheckHandler((_webContents, permission, requestingOrigin, details) => {
     const source = details.requestingUrl ?? requestingOrigin;
     const { microphone, camera } = allowed();
-    return isAllowedPermission(permission, source, options, microphone, camera, [
-      details.mediaType ?? "unknown",
-    ]);
+    const asked = details.mediaType ?? "unknown";
+    const readable = microphone || asked === "audio";
+    return isAllowedPermission(permission, source, options, readable, camera, [asked]);
   });
 }

@@ -9,6 +9,7 @@ import {
   safeDisplayName,
   sniffImageType,
 } from "@shared/attachments";
+import { type MicrophoneChoice, microphoneChoiceSchema } from "@shared/callMicrophone";
 import { taskFileKey } from "@shared/cardFiles";
 import { DEFAULT_CARD_OVERLAY } from "@shared/cardOverlay";
 import { CARD_MEDIA_PIECE_BYTES } from "@shared/cardPictures";
@@ -66,6 +67,17 @@ export type StandInContext = {
 };
 
 type Answer = (args: unknown[], context: StandInContext) => unknown;
+
+const MICROPHONE_KEY = "infinitary-call-microphone";
+
+function pickedMicrophone(): MicrophoneChoice | null {
+  try {
+    const kept = JSON.parse(localStorage.getItem(MICROPHONE_KEY) ?? "null");
+    return microphoneChoiceSchema.nullable().parse(kept);
+  } catch {
+    return null;
+  }
+}
 
 const LOOK_KEY = "infinitary-look";
 
@@ -367,6 +379,13 @@ const ANSWERS: Record<string, Answer> = {
   "inf:call:shared": () => null,
   "inf:call:share": () => ok,
   "inf:call:ask": () => ok,
+  // A browser names a microphone for its own pages alone, so it keeps the pick itself.
+  "inf:call:microphone": () => pickedMicrophone(),
+  "inf:call:microphone:pick": ([choice], context) => {
+    localStorage.setItem(MICROPHONE_KEY, JSON.stringify(choice));
+    context.push("inf:call:microphone", choice);
+    return choice;
+  },
 
   "inf:window:control": () => {
     window.focus();

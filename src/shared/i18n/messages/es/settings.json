@@ -1875,6 +1875,8 @@
   "settingsLiveVoiceKeyTitle": "Agregar una clave de Gemini para voz en vivo",
   "settingsLiveVoiceKeysFrom": "Las claves se obtienen en {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Micrófono para llamadas",
+  "settingsLiveVoiceMicrophoneNote": "Se usa en esta computadora. El predeterminado del sistema sigue la entrada que usa tu computadora, incluso durante una llamada.",
   "settingsLiveVoiceMovesAnswers": "Recorre las tarjetas y las responde; los botones que esperan tu clic siguen pidiendo un clic",
   "settingsLiveVoiceMovesFull": "Recorre las tarjetas, las responde y confirma por voz los botones que esperan tu clic",
   "settingsLiveVoiceMovesTalks": "Solo habla; tu primer oficial hace los movimientos",

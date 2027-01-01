@@ -1837,6 +1837,8 @@
   "settingsLiveVoiceKeyTitle": "Gemini-Schlüssel für Live-Sprache hinzufügen",
   "settingsLiveVoiceKeysFrom": "Schlüssel bekommst du unter {url}",
   "settingsLiveVoiceLine": "{model}\u2003{provider}",
+  "settingsLiveVoiceMicrophone": "Mikrofon für Anrufe",
+  "settingsLiveVoiceMicrophoneNote": "Gilt auf diesem Computer. Der Systemstandard folgt dem Eingang, den dein Computer nutzt, auch während eines Anrufs.",
   "settingsLiveVoiceMovesAnswers": "Geht durch Karten und beantwortet sie; Schaltflächen, die auf deinen Klick warten, brauchen weiter einen Klick",
   "settingsLiveVoiceMovesFull": "Geht durch Karten, beantwortet sie und bestätigt per Stimme Schaltflächen, die auf deinen Klick warten",
   "settingsLiveVoiceMovesTalks": "Spricht nur; die Schritte macht dein erster Offizier",

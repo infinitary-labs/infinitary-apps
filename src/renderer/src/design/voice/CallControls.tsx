@@ -61,6 +61,8 @@ export type CallFace = {
   muted: boolean;
   /** The dictation key is held while muted, so the microphone is open. */
   heldOpen: boolean;
+  /** No microphone is left for the call to hear with. */
+  micLost: boolean;
   /** The first mate works on something the captain asked. */
   working: boolean;
   onEnd: () => void;
@@ -387,11 +389,46 @@ function CallWave({ working }: { working: boolean }) {
   );
 }
 
-/** The words that stand in the voice level's place: connecting, muted and how to speak again, or another device's call. */
-function RowWords({ words }: { words: string }) {
+/** One kind of device's choices. */
+export type DevicePick = {
+  label: string;
+  choices: readonly { id: string; label: string }[];
+  picked: string;
+  onPick: (id: string) => void;
+};
+
+export function DeviceSelect({ pick }: { pick: DevicePick }) {
+  return (
+    <select
+      className="capture-pick"
+      aria-label={pick.label}
+      title={pick.choices.find((choice) => choice.id === pick.picked)?.label}
+      value={pick.picked}
+      onChange={(event) => pick.onPick(event.target.value)}
+    >
+      {pick.choices.map((choice) => (
+        <option key={choice.id} value={choice.id}>
+          {choice.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** The computer's input and its one microphone are the same choice. */
+const MORE_THAN_ONE = 2;
+
+/** The words that stand in the voice level's place: connecting, no microphone, muted and how to speak again, or another device's call. */
+function RowWords({ words, lost = false }: { words: string; lost?: boolean }) {
   const fit = useOverflowTitle(words);
   return (
-    <span className="call-words" data-call-words="" ref={fit.ref} title={fit.title}>
+    <span
+      className="call-words"
+      data-call-words=""
+      {...(lost ? { role: "status", "data-call-mic-lost": "" } : {})}
+      ref={fit.ref}
+      title={fit.title}
+    >
       {words}
     </span>
   );
@@ -399,15 +436,18 @@ function RowWords({ words }: { words: string }) {
 
 /**
  * The row the message box grows by during a call: End, the voice level, the
- * time and Mute. `mutedWords` names the key that opens the microphone.
+ * time, the microphone where there is one to choose, and Mute. `mutedWords`
+ * names the key that opens the microphone.
  */
 export function CallRow({
   call,
   mutedWords,
+  microphone,
   leavesFocusTo,
 }: {
   call: CallFace;
   mutedWords: string;
+  microphone?: DevicePick | undefined;
   leavesFocusTo?: LeavesFocusTo;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -426,6 +466,9 @@ export function CallRow({
       <div className="call-level">
         {call.state === "connecting" ? (
           <RowWords words={m.uiCallConnecting()} />
+        ) : call.micLost ? (
+          // Before Muted, which the pressed Mute button shows as well.
+          <RowWords words={m.uiCallMicLost()} lost />
         ) : closed ? (
           <RowWords words={mutedWords} />
         ) : (
@@ -433,6 +476,9 @@ export function CallRow({
         )}
       </div>
       <Elapsed since={call.liveAt} data-call-timer="" />
+      {microphone && microphone.choices.length > MORE_THAN_ONE && (
+        <DeviceSelect pick={microphone} />
+      )}
       <MuteButton call={call} size={CALL_BUTTON} />
     </div>
   );
@@ -546,11 +592,13 @@ export function CallChip({
   const word =
     call.state === "connecting"
       ? m.uiCallConnecting()
-      : call.working
-        ? m.shellLastTurnWorking()
-        : closed
-          ? m.uiCallMuted()
-          : null;
+      : call.micLost
+        ? m.uiCallMicLostShort()
+        : call.working
+          ? m.shellLastTurnWorking()
+          : closed
+            ? m.uiCallMuted()
+            : null;
   const kind = call.state === "connecting" ? "connecting" : call.working ? "working" : "live";
   if (display)
     return (

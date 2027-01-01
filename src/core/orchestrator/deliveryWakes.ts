@@ -248,6 +248,7 @@ export type DeliveryFacts =
       head?: string;
       /** A conflict discovered by a finished checks reading, not by waiting for a run. */
       conflictChecksFinished?: true;
+      projectBranchConflict?: true;
       /** passed: how many checks completed. */
       count?: number;
       /** failed: the red checks; not-green: the ones that did not pass; timed-out: the ones still running. */
@@ -1039,12 +1040,14 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
       const checks = facts.conflictChecksFinished
         ? `. Reported checks: ${named || "none"}.`
         : `, and its checks do not read passed${named ? ` (${named})` : "; no check started"}. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it.`;
+      // i18n-exempt: a wake served to the crewmate's model
+      const summary = `${change.charAt(0).toUpperCase()}${change.slice(1)} conflicts with its base${head}, so it cannot merge${checks}`;
+      if (facts.projectBranchConflict) return summary;
       // i18n-exempt: repair instructions served to the crewmate's model
       const repair = facts.approval
         ? `Bring the branch up to date with its base, resolve the conflict, ${REBUILD_CHECKS}, and push.`
         : "Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.";
-      // i18n-exempt: a wake served to the crewmate's model
-      return `${change.charAt(0).toUpperCase()}${change.slice(1)} conflicts with its base${head}, so it cannot merge${checks} ${repair}`;
+      return `${summary} ${repair}`;
     }
     case "gone":
       if (facts.branch)

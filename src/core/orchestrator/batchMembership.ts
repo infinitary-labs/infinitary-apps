@@ -1,3 +1,4 @@
+import { isForkReview } from "@shared/mergeReview";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { taskPull } from "./mergeAuthorization";
@@ -31,4 +32,13 @@ export function batchTakes(
 ): boolean {
   const review = approvalReview(tasks, record, entry);
   return review ? review.batch === true : entry.target.branch === record.branch;
+}
+
+export function isProjectBranchApproval(
+  tasks: Pick<TaskService, "changesFor">,
+  record: TaskRecord,
+  entry: MergeAuthorization,
+): boolean {
+  const review = approvalReview(tasks, record, entry);
+  return review?.batch === true && !isForkReview(review);
 }

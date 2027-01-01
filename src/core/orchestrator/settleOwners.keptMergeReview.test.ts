@@ -14,6 +14,7 @@ import { workPostureLabel } from "@shared/workPostureWords";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { ForgeError } from "../forge";
 import type { InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -155,9 +156,14 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
 });
 
 // Both readers can discover the conflict while an approval waits.
-it.each(["check refresh", "kept merge"] as const)(
-  "tells a conflict once and a later failure separately when %s sees the conflict first",
-  async (first) => {
+it.each([
+  ["check refresh", "task branch"],
+  ["kept merge", "task branch"],
+  ["check refresh", "reviewed project branch"],
+  ["kept merge", "reviewed project branch"],
+] as const)(
+  "tells a conflict once and a later failure separately when %s sees the conflict first on a %s",
+  async (first, branchKind) => {
     const h = await approved({ checkWatch: true });
     let stopReading: (() => void) | undefined;
     try {
@@ -171,6 +177,30 @@ it.each(["check refresh", "kept merge"] as const)(
       );
       h.forge.refuse = undefined;
       expect(h.tasks.get(h.taskId)?.delivery?.ciWatch).toBeUndefined();
+      if (branchKind === "reviewed project branch") {
+        const approval = h.authorization();
+        if (!approval || approval.target.prNumber === undefined)
+          throw new Error("No pull approval");
+        const { host, owner, name, branch, prNumber } = approval.target;
+        seedDelivery(h.tasks, h.taskId, {
+          checkTarget: {
+            id: `review-${prNumber}`,
+            kind: "github",
+            host,
+            owner,
+            name,
+            number: prNumber,
+            headSha: APPROVED,
+            headRepo: `${owner}/${name}`,
+            base: "main",
+            branch,
+            method: "squash",
+            title: "feat(report): add a total row",
+            at: Date.now(),
+            batch: true,
+          },
+        });
+      }
 
       const notices: InboxRow[] = [];
       stopReading = h.inbox.onEnqueue((row) => {
@@ -190,9 +220,15 @@ it.each(["check refresh", "kept merge"] as const)(
       const promptsBefore = h.crewmate.promptCalls.length;
       await (first === "check refresh" ? refresh() : keptMerge());
       expect(notices).toHaveLength(1);
-      const words = renderWake(notices[0]!);
+      const [notice] = notices;
+      if (!notice) throw new Error("No conflict notice");
+      const words = renderWake(notice);
       expect.soft(words).toContain(`infinitary-change-axi check conflictRepair from ${APPROVED}`);
       expect.soft(words).not.toContain("end your turn");
+      if (branchKind === "reviewed project branch") {
+        expect.soft(words).toContain("never rebase or force-push it");
+        expect.soft(words).toContain("with an ordinary merge commit");
+      }
       if (first === "check refresh") {
         expect.soft(words).toContain("Reported checks: linux-checks (success).");
         expect.soft(words).not.toContain("the missing checks will not start");

@@ -2347,7 +2347,7 @@ The other stops send one wake per stop and version.
 The first mate hears once that the crewmate has been told and does not steer them (`keptStopSentNote`).
 For a reviewed pull request on a branch of the project,
 a conflict or a moved version asks for an ordinary merge commit or a new review instead,
-and never a rebase or a force-push (`projectBranchStopped`,
+and never a rebase or a force-push, whichever reader sends the notice (`projectBranchRepair`,
 `batchSentBackWords.ts`).
 A task has one conversation open at most: a row that arrives while one is open goes to it.
 The repair ends like the builder once its version waits again (`restBuilder`).
@@ -3457,7 +3457,7 @@ Its crewmate hears it once for each approved version, batch branch and ordered s
 For an excluded candidate with an exact approval, a rewrite that keeps those members preserves a target still fetchable through the batch branch and replaces a target that branch no longer contains once.
 The `batch-rebuild` wake tells the crewmate which version to rebuild its own commits on and asks for what its project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or its validation again where no rule covers it.
 The wakes for a left-out change whose clash merged and for a kept merge stopped on a conflict use the same rebuild instructions (`REBUILD_CHECKS`, `mergeRepairWake.ts`),
-except on a branch of the project that is not the task’s own.
+except on a branch of the project that is not the task's own.
 When the approval is bound to its offer, the rebuilt commit needs a new merge offer after its checks pass.
 For an approval that can carry to a repair, the wake names the batch and its members and asks for `conflictRepair` with the batch's version as `newBase` (`deliveryWakes.ts`).
 A left-out change that was told reads `rebuild` in its place while its instruction stands, so its merge waits quietly on `queue` and names the version to build on.

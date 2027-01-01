@@ -14,6 +14,8 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { CiWatch, TaskRecord } from "../storage/taskRecords";
 import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
+import { isProjectBranchApproval } from "./batchMembership";
+import { projectBranchRepair } from "./batchSentBackWords";
 import { onlyStillRunning, toldRunningAt } from "./checksToldRunning";
 import {
   type CoveredFailure,
@@ -758,16 +760,28 @@ export class CheckWatcher {
   private withApproval(taskId: string, facts: SettledWakeFacts): SettledWakeFacts | undefined {
     const record = this.host.tasks.get(taskId);
     const head = facts.head ?? record?.delivery?.headSha;
-    const kept = coveringApproval(record, head);
+    const selected = record?.delivery?.checkTarget;
+    const kept =
+      (facts.outcome === "conflict" && selected?.batch && !isForkReview(selected)
+        ? coveringApproval(record, head, selected.id)
+        : undefined) ?? coveringApproval(record, head);
     // A pull request merged outside the app leaves nothing for the approval
     // to merge or repair (INF-4161): the notice stays as it is, and the
     // crewmate's check_change reads the merge.
     if (!kept || record?.delivery?.ci === "merged") return facts;
-    if (facts.outcome === "conflict" && head)
+    if (facts.outcome === "conflict" && head) {
+      const exactOffer = offerHead(kept) ? true : undefined;
+      if (record && isProjectBranchApproval(this.host.tasks, record, kept))
+        return {
+          ...facts,
+          projectBranchConflict: true,
+          approval: projectBranchRepair({ head, issuer: kept.issuer, exactOffer }),
+        };
       return {
         ...facts,
-        approval: keptRepairDeclaration(head, kept.issuer, Boolean(offerHead(kept))),
+        approval: keptRepairDeclaration(head, kept.issuer, exactOffer),
       };
+    }
     const passed =
       (facts.outcome === "finished" || facts.outcome === "observed") &&
       (facts.checks ?? []).every(

@@ -28,14 +28,12 @@ export const BATCH_SENT_BACK_WORDS = {
 } as const;
 
 /**
- * What a review's crewmate hears when the kept merge of a pull request on a branch of the
- * project stops on a clash or a newer push (`kept-merge-stopped`): that branch is its owner's.
+ * Repair instructions for a reviewed pull request on its owner's branch in the project.
  */
-export function projectBranchStopped(facts: {
+export function projectBranchRepair(facts: {
   exactOffer?: true;
   issuer?: MergeIssuer;
   head: string;
-  text: string;
 }): string {
   const declare =
     facts.exactOffer || facts.issuer === "direction"
@@ -44,5 +42,12 @@ export function projectBranchStopped(facts: {
       : // i18n-exempt: served to a crewmate, never shown to a person
         `push and declare that update with ${appTool("check_change")} conflictRepair from ${facts.head}, impact none, which keeps ${approvalOwner(facts.issuer)} approval.`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-  return `[fm-op] ${approvalOwner(facts.issuer, true)} kept merge of the pull request you review stopped at ${facts.head}. Its branch is the captain's or a teammate's in this project: never rebase or force-push it. Where it conflicts with, or is behind, the branch work goes into, merge that branch into it with an ordinary merge commit that only brings it up to date, ${declare} Where its owner pushed past the approved version, that newer version needs a new review with ${appTool("check_change")} pull and a new merge card. The host's words: ${facts.text}`;
+  return `Its branch is the captain's or a teammate's in this project: never rebase or force-push it. Where it conflicts with, or is behind, the branch work goes into, merge that branch into it with an ordinary merge commit that only brings it up to date, ${declare} Where its owner pushed past the approved version, that newer version needs a new review with ${appTool("check_change")} pull and a new merge card.`;
+}
+
+export function projectBranchStopped(
+  facts: Parameters<typeof projectBranchRepair>[0] & { text: string },
+): string {
+  // i18n-exempt: served to a crewmate, never shown to a person
+  return `[fm-op] ${approvalOwner(facts.issuer, true)} kept merge of the pull request you review stopped at ${facts.head}. ${projectBranchRepair(facts)} The host's words: ${facts.text}`;
 }

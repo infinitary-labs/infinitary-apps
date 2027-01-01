@@ -30,12 +30,11 @@ test("the view reads what is open each time it comes back, waits on no hung link
   bridge.answer("inf:terminal:resize", { ok: true });
   let listed: PersonTerminal[] = [];
   let hangs = false;
-  let slow = false;
+  let held: Promise<void> | undefined;
   bridge.answer("inf:terminal:read", () => new Promise<never>(() => {}));
   bridge.answer("inf:terminal:list", async () => {
     if (hangs) return new Promise<never>(() => {});
-    // Long enough for the view to draw the list it had.
-    if (slow) await new Promise((later) => setTimeout(later, 200));
+    await held;
     return { terminals: listed };
   });
   await openSize();
@@ -79,20 +78,34 @@ test("the view reads what is open each time it comes back, waits on no hung link
   // The list the view comes back with is older than the one on its way: what that one brings has the keyboard.
   useShellStore.setState({ privateDetailsShown: true });
   const keyboardIn = (place: string) => () => document.activeElement?.closest(place) != null;
-  slow = true;
+  /** Open terminal, whose newer list waits until the view shows what it had. */
+  const comesBack = async (showsOlder: () => Promise<void>) => {
+    let release = () => {};
+    held = new Promise((resolve) => {
+      release = resolve;
+    });
+    const opening = openTerminals();
+    await showsOlder();
+    held = undefined;
+    release();
+    await opening;
+  };
+  const showsClosed = () =>
+    expect.poll(words).toContain(m.terminalClosedSwitch({ computer: "Build box" }));
+  const showsPlaces = () => expect.poll(keyboardIn("[data-terminal-places]")).toBe(true);
   listed = [onBox("second", undefined)];
-  await openTerminals();
+  await comesBack(showsClosed);
   await expect.poll(keyboardIn('[data-terminal-shown="second"]')).toBe(true);
 
   const closeSecond = async () => {
     listed = [onBox("second", "switch")];
     bridge.push("inf:terminals", {});
-    await expect.poll(words).toContain(m.terminalClosedSwitch({ computer: "Build box" }));
+    await showsClosed();
     await away();
   };
   await closeSecond();
   listed = [onBox("third", undefined)];
-  await openTerminals();
+  await comesBack(showsClosed);
   await expect.poll(keyboardIn('[data-terminal-shown="third"]')).toBe(true);
 
   listed = [onBox("second", undefined)];
@@ -100,19 +113,16 @@ test("the view reads what is open each time it comes back, waits on no hung link
   await expect.poll(shownRun).toBe("second");
   await closeSecond();
   listed = [];
-  await openTerminals();
-  await expect.poll(keyboardIn("[data-terminal-places]")).toBe(true);
+  await comesBack(showsClosed);
+  await showsPlaces();
   await away();
 
   // The places the last look left take it first, until the list names one opened elsewhere.
   listed = [onBox("fourth", undefined)];
-  const opening = openTerminals();
-  await expect.poll(keyboardIn("[data-terminal-places]")).toBe(true);
-  await opening;
+  await comesBack(showsPlaces);
   await expect.poll(keyboardIn('[data-terminal-shown="fourth"]')).toBe(true);
   await away();
 
-  slow = false;
   listed = [onBox("second", "switch")];
   await openTerminals();
   await away();

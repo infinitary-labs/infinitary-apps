@@ -142,10 +142,18 @@ The columns are `cards.awaiting` (migration 52) and `cards.sent_back_at` (migrat
 The optional declaration lives in `cards.holds_place` (migration 77); null means an ordinary arrival, and a revision without it removes it.
 The author's close-out clears the stamp: the answered card redraws in its place, unread unless it is the shown card.
 A captain reply's hold is pushed at once rather than in the core's 60 ms push window, so the window always sees the wait that the close-out ends, however fast the author answers.
-Bands sort by card priority; inside a band, cards about more urgent work come first, then the oldest creation time (`compareStack`, INF-11095).
+Bands sort by card priority; inside a band, cards about more urgent work come first, then the decision more tasks wait on, then the oldest creation time (`compareStack`, INF-11095).
 The urgency is the task rank of the work a card asks about (`stackRanks`, `src/core/orchestrator/stackRanks.ts`), 0 urgent to 3 low: a reviewer's finding card ranks by its builder (`reviewedTaskOf`), a first mate decision with no task by the most urgent task its newest emit named in `related` (`cardRelated`), a run card by its most urgent row's task, a host card several tasks share, such as a Secrets use card, by the most urgent task it lists (`TaskService.listedTasks`), and any other card by its own task; no task, or a task the record does not know, ranks normal (2), as the heavy-run line does.
+A decision takes the urgency of the most urgent open or running task that waits on a task it asks about,
+directly or through a chain of waits (`heldUp`,
+`src/core/storage/taskTreeQueries.ts`),
+when that is more urgent than its own;
+each such task counts once,
+the card's own never do,
+and nothing waits on a note or an ended card.
 The core reads each rank from the task's row without composing its record (`rankRow`), so `compareStack` stays a pure function of what it is given, and no card carries its rank: the window, the list view, the overlay, the iPhone, the iPad and the phone widget keep the order the core sends.
 A task change that moves the order, such as a priority change, pushes the stack again, and one that leaves it pushes nothing, checked once after the current turn's changes are in (`StackOrder`; task writes are frequent, INF-6958).
+A new wait and a waiting task's close are such changes.
 The shown card stays shown at its new place, since `reconcileStack` keeps it by id; a Not until return and the first-launch note take a card priority above every band (`topPriority`), so they stay on top whatever the ranks.
 A click resolves against the version on the stage.
 

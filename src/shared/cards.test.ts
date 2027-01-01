@@ -503,4 +503,31 @@ describe("stack order", () => {
       "urgent",
     ]);
   });
+
+  // #1719: open decisions go by the most urgent of their own task and those
+  // waiting on them, then by how many tasks wait, then oldest, and notes stay
+  // below decisions.
+  it("puts the card holding up more tasks first at one task rank, then the older one", () => {
+    const waiting: Record<string, number> = { few: 1, many: 3, manyNewer: 3, urgent: 1, note: 9 };
+    const heldUp = (c: { id: string }) => waiting[c.id] ?? 0;
+    const rank = (c: { id: string }) => (c.id === "urgent" ? 0 : 2);
+    const at = (id: string, createdAt: number, priority = 30) => ({
+      ...card,
+      id,
+      priority,
+      createdAt,
+    });
+    expect(
+      [
+        at("none", 1),
+        at("few", 2),
+        at("manyNewer", 4),
+        at("many", 3),
+        at("urgent", 5),
+        at("note", 0, 15),
+      ]
+        .sort((a, b) => compareStack(a, b, rank, heldUp))
+        .map((c) => c.id),
+    ).toEqual(["urgent", "many", "manyNewer", "few", "none", "note"]);
+  });
 });

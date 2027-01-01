@@ -11,7 +11,10 @@ Les cartes apparaissent au milieu de la fenêtre, par-dessus votre second.
 
 Quand plusieurs cartes attendent, elles forment une pile, et vous en voyez une à la fois.
 Une nouvelle carte arrive sans écarter celle que vous lisez.
-Parmi les cartes du même genre, celles des tâches plus urgentes passent en premier, puis les plus anciennes ; quand la priorité d'une tâche change, les cartes se réordonnent sans déplacer celle que vous lisez.
+Parmi les cartes du même genre, celles des tâches plus urgentes passent en premier, puis les plus anciennes.
+Une décision ouverte est classée selon l’urgence la plus élevée entre sa propre tâche et les tâches qui l’attendent, directement ou en chaîne.
+Quand deux décisions sont aussi urgentes l’une que l’autre, celle qui a le plus de tâches en attente passe en premier.
+Quand l’ordre change, les cartes se réordonnent sans déplacer celle que vous lisez.
 
 - **Afficher la carte suivante** : ⇧⌘] (Ctrl+Shift+] sous Linux et Windows).
 - **Afficher la carte précédente** : ⇧⌘[ (Ctrl+Shift+[ sous Linux et Windows).

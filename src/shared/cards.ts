@@ -566,14 +566,21 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 
 /**
  * The stack's order, which the core snapshot owns: card priority, the passed-in
- * task rank of the work a card asks about (0 first), then oldest.
+ * task rank of the work a card asks about or holds up (0 first), how many tasks
+ * it holds up, most first, then oldest.
  */
 export function compareStack<C extends Pick<Card, "priority" | "createdAt">>(
   a: C,
   b: C,
   rank: (card: C) => number = () => 0,
+  heldUp: (card: C) => number = () => 0,
 ): number {
-  return b.priority - a.priority || rank(a) - rank(b) || a.createdAt - b.createdAt;
+  return (
+    b.priority - a.priority ||
+    rank(a) - rank(b) ||
+    heldUp(b) - heldUp(a) ||
+    a.createdAt - b.createdAt
+  );
 }
 
 export const cardActionSourceSchema = z.enum(["chrome", "frame"]);

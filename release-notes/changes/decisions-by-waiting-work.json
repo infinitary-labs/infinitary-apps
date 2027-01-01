@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "decisions-by-waiting-work",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Decisions that other tasks wait on move up the stack",
+      "body": "Open decisions now sort by the highest urgency among their own task and the tasks waiting on them, directly or in a chain. When two decisions are equally urgent, the one with more waiting tasks comes first. The card you are reading stays in place when the order changes.",
+      "noPicture": "Only the order of the cards changes: every card and row looks as it did.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

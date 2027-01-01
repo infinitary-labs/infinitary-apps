@@ -69,6 +69,7 @@ import {
   selectTasks,
   type TaskSelectionInput,
 } from "../storage/taskSelection";
+import type { HeldUpTask } from "../storage/taskTreeQueries";
 import type { Parts } from "../turnParts";
 import { isLean, wholeRows } from "./boardRecords";
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
@@ -614,6 +615,11 @@ export class TaskService {
   /** A row's priority and parent, without composing a record. */
   rankRow(id: string): { priority: number; parentId: string | null } | undefined {
     return this.writer.store.rankRow(id);
+  }
+
+  /** The live tasks each of these holds up, directly or through a chain, without composing a record. */
+  heldUp(ids: readonly string[]): Map<string, HeldUpTask[]> {
+    return this.writer.store.heldUp(ids);
   }
 
   /** Every row whose working copy the record still counts as present, live or closed, oldest first. */

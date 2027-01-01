@@ -42,6 +42,8 @@ import {
   countMissingInvariants,
   earliestDonePartStart,
   firstChildActivityAfter,
+  type HeldUpTask,
+  heldUp,
   latestBlockerClose,
   OPEN_WORK_WHERE,
   programPartCounts,
@@ -1336,6 +1338,10 @@ export class TaskStore {
   rankRow(id: string): { priority: number; parentId: string | null } | undefined {
     const record = this.projection?.records.get(id) ?? (this.projection && this.keeping()?.get(id));
     return record ? { priority: record.priority, parentId: record.parentId } : rankRow(this.db, id);
+  }
+
+  heldUp(ids: readonly string[]): Map<string, HeldUpTask[]> {
+    return heldUp(this.db, ids);
   }
 
   /**

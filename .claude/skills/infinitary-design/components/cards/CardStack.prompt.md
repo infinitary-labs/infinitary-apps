@@ -91,6 +91,7 @@ Each entry drawing owns its peeks, so they share its readiness, fade, movement a
 A closed drawing drops away immediately with its peeks even when its successor cannot draw yet.
 
 Cards sort by priority; within each band, cards about more urgent tasks come first, then the oldest.
+A decision is as urgent as its own task or the most urgent task waiting on it, whichever is more urgent, and at one urgency the decision more tasks wait on comes first.
 Whenever the shown card leaves (close, Put aside, closing action, merge, withdrawal or task closure), reveal the first unread card in that order (the captain's FI3-711 rule), else the card after it, else at the last card the one before it (INF-3155), on the Mac, iPhone and iPad alike; a reply moves nothing.
 A withdrawal of a card the user had seen moves nothing: the card stays in its place, ended, until the user closes it (`ResponseCard.prompt.md`).
 The initial stack restores unread cards from the card owner's saved seen observations, without an arrival pulse or a continuity jump.

@@ -11,7 +11,10 @@ Las tarjetas aparecen en el centro de la ventana, sobre tu primer oficial.
 
 Cuando hay más de una tarjeta esperando, forman una pila, y ves una a la vez.
 Una tarjeta nueva llega sin apartar la que estás leyendo.
-Entre las tarjetas del mismo tipo, las de tareas más urgentes van primero y luego las más antiguas; cuando cambia la prioridad de una tarea, las tarjetas se reordenan sin mover la que estás leyendo.
+Entre las tarjetas del mismo tipo, las de tareas más urgentes van primero y luego las más antiguas.
+Una decisión abierta se ordena por la mayor urgencia entre su propia tarea y las tareas que la esperan, de forma directa o en cadena.
+Cuando dos decisiones son igual de urgentes, va primero la que tiene más tareas en espera.
+Cuando cambia el orden, las tarjetas se reordenan sin mover la que estás leyendo.
 
 - **Mostrar la tarjeta siguiente**: ⇧⌘] (Ctrl+Shift+] en Linux y Windows).
 - **Mostrar la tarjeta anterior**: ⇧⌘[ (Ctrl+Shift+[ en Linux y Windows).

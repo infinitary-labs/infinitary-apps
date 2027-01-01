@@ -209,4 +209,46 @@ describe("the stack orders each card priority group by task priority", () => {
     ]);
     cards.dispose();
   });
+
+  // #1719: open decisions go by the most urgent live task waiting on them,
+  // directly or through a chain, or by their own when that is more urgent,
+  // then by how many tasks wait, then oldest.
+  it("#1719 lifts a normal task's decision by the urgent work waiting on it, above an older decision", () => {
+    const { tasks, make } = setup(undefined, now);
+    task(tasks, "export", "Add the export button", 2);
+    task(tasks, "limit", "Raise the rate limit", 1);
+    task(tasks, "sign-in", "Choose the sign-in", 2);
+    task(tasks, "launch", "Launch the beta", 0);
+    tasks.graph.link("sign-in", "launch", "blocks", "firstmate");
+    const cards = make();
+    cards.emitCrewmateCard("export", question("CSV or JSON?"), "m");
+    cards.emitCrewmateCard("limit", question("How many requests a minute?"), "m");
+    cards.emitCrewmateCard("sign-in", question("Which sign-in?"), "m");
+    expect(titles(cards)).toEqual([
+      "Which sign-in?",
+      "How many requests a minute?",
+      "CSV or JSON?",
+    ]);
+    cards.dispose();
+  });
+
+  it("#1719 stops counting a task that closed, and what waits behind it", () => {
+    const { tasks, make, pushes } = setup(undefined, now);
+    task(tasks, "export", "Add the export button", 2);
+    task(tasks, "sign-in", "Choose the sign-in", 2);
+    task(tasks, "screen", "Build the sign-in screen", 2);
+    task(tasks, "launch", "Launch the beta", 0);
+    tasks.graph.link("sign-in", "screen", "blocks", "firstmate");
+    tasks.graph.link("screen", "launch", "blocks", "firstmate");
+    const cards = make();
+    cards.emitCrewmateCard("export", question("CSV or JSON?"), "m");
+    cards.emitCrewmateCard("sign-in", question("Which sign-in?"), "m");
+    vi.runAllTimers();
+    const pushed = () => pushes.at(-1)?.map((card) => card.title);
+    expect(pushed()).toEqual(["Which sign-in?", "CSV or JSON?"]);
+    tasks.close("screen", { status: "dropped", reason: "cancelled", actor: "firstmate" });
+    vi.runAllTimers();
+    expect(pushed()).toEqual(["CSV or JSON?", "Which sign-in?"]);
+    cards.dispose();
+  });
 });

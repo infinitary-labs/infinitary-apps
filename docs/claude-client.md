@@ -75,10 +75,14 @@ and `claudeCrewShell.integration.test.ts` a command started the client's way wit
 in a zsh or bash whose start-up file sets the system's folders,
 running on the client's search path,
 one running without the person's token command or a gateway's own key,
+one whose file name pattern matches nothing running with the pattern as typed,
+the person's own zsh settings kept,
 and the input each kind of start gets,
 a hook's,
 a tool server's and `--exec`'s kept,
-on Windows too in the Windows check's tests job.
+on Windows too in the Windows check's tests job;
+its zsh cases run in the full check's Mac lane,
+since the Linux machines have no zsh.
 
 The client keeps its own scratch,
 a folder per session with its background commands' output and its scratchpad,

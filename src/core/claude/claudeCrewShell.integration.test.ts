@@ -90,7 +90,7 @@ function runAsTheClient(
   startUp: Record<string, string>,
   dir: string,
   command: string,
-): Promise<{ stdout: string; clientPath: string }> {
+): Promise<{ stdout: string; stderr: string; clientPath: string }> {
   const shell = { env: {}, path: [BIN_DIR] };
   const env = withCrewShell(
     withTaskShell(
@@ -121,14 +121,19 @@ function runAsTheClient(
     const child = spawn(clientShell, ["-c", `${quoted(prefix)} ${quoted(line)}`], {
       cwd: dir,
       env,
-      stdio: ["ignore", "pipe", "inherit"],
+      stdio: ["ignore", "pipe", "pipe"],
     });
     let stdout = "";
+    let stderr = "";
     child.stdout.on("data", (chunk: Buffer) => {
       stdout += chunk.toString("utf8");
     });
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString("utf8");
+      process.stderr.write(chunk);
+    });
     child.on("error", fail);
-    child.on("exit", () => done({ stdout, clientPath: env.PATH ?? "" }));
+    child.on("close", () => done({ stdout, stderr, clientPath: env.PATH ?? "" }));
   });
 }
 
@@ -174,8 +179,9 @@ describe("a Claude crewmate's command on a computer with a token command or a ga
 
 /**
  * Outside issue #2918: zsh stopped a crewmate's whole command when a file
- * name pattern in it matched nothing, so many searches never ran. Each
- * command now does in zsh what it does in bash.
+ * name pattern in it matched nothing, so many searches never ran. Such a
+ * pattern now reaches the command as typed, as in bash. bash itself is handed
+ * nothing of zsh's: it would only complain on its error output and go on.
  */
 describe("a Claude crewmate's command with a file name pattern that matches nothing", () => {
   const SEARCH = "grep -r --include=*.txt needle logs";
@@ -192,8 +198,11 @@ describe("a Claude crewmate's command with a file name pattern that matches noth
   for (const { name, path } of SHELLS) {
     it.skipIf(!path)(`runs in ${name} with the pattern as typed`, async () => {
       const dir = folder(name);
-      const run = async (command: string) =>
-        (await runAsTheClient(path ?? "", {}, dir, command + ends)).stdout;
+      const run = async (command: string) => {
+        const { stdout, stderr } = await runAsTheClient(path ?? "", {}, dir, command + ends);
+        expect(stderr).toBe("");
+        return stdout;
+      };
       expect(await run(SEARCH)).toBe("logs/a.txt:needle\nstatus 0\n");
       expect(await run(`for f in *.none; do echo "[$f]"; done`)).toBe("[*.none]\nstatus 0\n");
       expect(await run("rm -f *.log *.tmp")).toBe("status 0\n");

@@ -35,13 +35,25 @@
   },
   "cards-end": {
     "iphone": {
-      "reads": 700,
+      "reads": 1313,
+      "launches": 2
+    }
+  },
+  "cards-new-version": {
+    "iphone": {
+      "reads": 110,
       "launches": 1
     }
   },
   "cards-copy": {
     "iphone": {
       "reads": 200,
+      "launches": 1
+    }
+  },
+  "cards-capture": {
+    "iphone": {
+      "reads": 900,
       "launches": 1
     }
   },

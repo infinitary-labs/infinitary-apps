@@ -169,6 +169,13 @@ const SIGN_IN_COMPUTER_PATHS = [
   "src/shared/signIns.ts",
   "src/shared/workSetup.ts",
 ];
+const SETTLE_FACT_OWNERS = [
+  "src/core/orchestrator/approvalCardFact.ts",
+  "src/core/orchestrator/settleBatchCheck.ts",
+  "src/core/orchestrator/settleFollowups.ts",
+  "src/core/orchestrator/settleProjectFiles.ts",
+  "src/core/orchestrator/settleReviewState.ts",
+];
 // The host's own cards: what it raises, threads and releases, whatever task wrote them.
 const HOST_CARD_PATHS = [
   "src/shared/cardAnswers.ts",
@@ -189,11 +196,7 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardThreads.ts",
   "src/core/orchestrator/hostCards.ts",
   "src/core/orchestrator/settleCardFacts.ts",
-  "src/core/orchestrator/approvalCardFact.ts",
-  "src/core/orchestrator/settleBatchCheck.ts",
-  "src/core/orchestrator/settleFollowups.ts",
-  "src/core/orchestrator/settleProjectFiles.ts",
-  "src/core/orchestrator/settleReviewState.ts",
+  ...SETTLE_FACT_OWNERS,
   "src/core/orchestrator/crewSupervisor.ts",
   "src/core/orchestrator/crewSessionPlacement.ts",
   "src/core/orchestrator/cardActions.ts",
@@ -337,13 +340,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // These journeys reach a merge card's facts through what imports them, and their owners only
     // one import further than rule 14 reads (docs/testing/settle-facts-owners.md).
-    paths: [
-      "src/core/orchestrator/approvalCardFact.ts",
-      "src/core/orchestrator/settleBatchCheck.ts",
-      "src/core/orchestrator/settleFollowups.ts",
-      "src/core/orchestrator/settleProjectFiles.ts",
-      "src/core/orchestrator/settleReviewState.ts",
-    ],
+    paths: SETTLE_FACT_OWNERS,
     specs: ["card-presses.spec.ts", "check-list-card.spec.ts"],
     request: true,
   },

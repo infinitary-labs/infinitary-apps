@@ -69,6 +69,17 @@ class GitHost extends BatchHostForge {
   merged(mergedSha: string) {
     Object.assign(this.batch as object, { state: "closed", merged: true, mergedSha });
   }
+  /** The one merge the project allows, where it is a squash, as the host then writes it. */
+  squash?: () => string;
+  override async mergeWays() {
+    return this.squash ? { squash: true, rebase: false, merge: false } : super.mergeWays();
+  }
+  override async putIn(...sent: Parameters<BatchHostForge["putIn"]>) {
+    if (!this.squash) return super.putIn(...sent);
+    const sha = this.squash();
+    this.merged(sha);
+    return { sha, mergedHead: sent[1] };
+  }
 }
 
 /**
@@ -88,6 +99,10 @@ function batchesAt(at: Host) {
   let held: { taskId: string; reached: () => void; ends: Promise<void> } | undefined;
   /** What the next pass reads first, until the test ends it. */
   let reading: Promise<void> | undefined;
+  /** What happens the moment a batch's merge is recorded. */
+  const during: { merged?: () => void } = {};
+  /** Each change a combine tried, in order. */
+  const combines: string[] = [];
   const batches = new Batches({
     repos,
     forgeFor: () => forge,
@@ -104,11 +119,13 @@ function batchesAt(at: Host) {
     taskNote: () => {},
     rebuild: () => {},
     practice: true,
+    batchMerged: () => during.merged?.(),
     branchCode: () => {
       formed += 1;
       return String(formed);
     },
     combine: async (input) => {
+      combines.push(...input.changes.map(({ taskId }) => taskId));
       now += 31_000;
       const made = await combine(input);
       if (input.changes[0]?.taskId !== held?.taskId) return made;
@@ -140,6 +157,8 @@ function batchesAt(at: Host) {
         .practiceSnapshot(id)
         ?.entries.filter(({ state }) => state === "fits")
         .map(({ taskId }) => taskId),
+    during,
+    combined: combines,
     control: (control: BatchControl) => batches.control(id, control),
     pass: () => batches.pass(id),
     later: (ms: number) => (now += ms),
@@ -405,6 +424,56 @@ describe("the waiting batch's tip", () => {
     expect(ids(home.record().open?.members)).toEqual(["task-legend", "task-rows", "task-grid"]);
     expect(home.formed()).toBe(2);
   });
+
+  // Intent: INF-25886, "whatever the branch has is the source of truth for what's in the batch.
+  // whenever we want to start merging a batch, we just start right away": also in the moment after
+  // the batch ahead merged, before a run fetches the default branch that holds it.
+  for (const way of ["rebase", "squash"] as const)
+    it(`starts with every change behind a batch the moment its ${way} merged, one on the merged lines with them`, async () => {
+      const at = host();
+      const home = batchesAt(at);
+      const lines = (text: string) => `export const title = "${text}";\n`;
+      const merges = () => lands(at, "src/title.ts", lines("title"));
+      if (way === "squash") home.forge.squash = merges;
+      await home.approve(page(at, "title", 1_000));
+      await home.settled();
+      const { open } = home.record();
+      expect(ids(open?.members)).toEqual(["task-title"]);
+      run(at.work, "fetch", "--quiet", "origin");
+      await home.approve(page(at, "legend", 2_000));
+      await home.approve(
+        change(at, {
+          taskId: "task-heading",
+          title: "feat(title): a longer title",
+          files: { "src/title.ts": lines("heading") },
+          from: open?.head as string,
+          approvedAt: 3_000,
+        }),
+      );
+      await home.settled();
+      await home.control({ control: "pause" });
+
+      let started: Promise<unknown> | undefined;
+      home.during.merged = () => (started = home.control({ control: "start-now" }));
+      if (way === "squash") home.forge.report([{ name: "build", state: "success" }], "clean");
+      else home.forge.merged(merges());
+      const combines = home.combined.length;
+      await home.pass();
+      expect(await started).toBeUndefined();
+      await vi.waitFor(() => expect(home.formed()).toBe(2), { timeout: 10_000 });
+      await home.pass();
+
+      expect(ids(home.record().open?.members)).toEqual(["task-legend", "task-heading"]);
+      expect(home.record().line).toEqual([]);
+      expect(home.combined.slice(combines)).toEqual([]);
+      expect(home.forge.batchHead).toBe(home.record().open?.head);
+      expect(run(at.bare, "show", `${home.forge.batchHead}:src/title.ts`)).toBe(
+        lines("heading").trim(),
+      );
+      expect(run(at.bare, "merge-base", "main", home.forge.batchHead)).toBe(
+        run(at.bare, "rev-parse", "main"),
+      );
+    });
 
   // The same question's other half: the wait for the tries holds up neither the person nor the
   // batch for good, and a batch stopped by hand puts its changes back in the same line.

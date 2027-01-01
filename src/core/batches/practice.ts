@@ -1733,15 +1733,14 @@ export class BatchPractice {
       const state = this.state(repo);
       const { formed } = state;
       const tip = state.tip ?? (await keptTip(repo.path));
-      const main = await fetchedDefault(repo.path, PRACTICE_BASE_REF);
-      if (!tip?.members.length || !main) return undefined;
+      const fetched = await fetchedDefault(repo.path, PRACTICE_BASE_REF);
+      if (!tip?.members.length || !fetched) return undefined;
+      const { main, onto } = await this.beneath(repo, fetched, tip.onto);
       const ground: Ground = {
         target: plan.target,
         defaultBranch: repo.workingBranch ?? "",
         main,
-        // A pull request adds what is past the place it leaves that branch, however far that one
-        // moved on, so the tip needs no newer version beneath it.
-        onto: (await contains(repo.path, main, tip.onto)) ? tip.onto : main,
+        onto,
         refsCurrent: state.refsCurrent ?? true,
         formed,
       };
@@ -1767,6 +1766,24 @@ export class BatchPractice {
       this.notDue(repo.id);
       return { base: on.onto, head: tipHead(on), members: named(on, now.waiting), leftOut };
     }
+  }
+
+  /**
+   * What a start's tip stands on, and the default branch it goes onto: the place beneath the tip
+   * where `fetched`, as the last run took that branch, holds it. A pull request adds what is past
+   * the place it leaves that branch, however far that one moved on, so the tip needs no newer
+   * version beneath it. A batch beneath the tip may have merged since that run: its merge fetched
+   * the branch too (`BatchMerges.finish`), and the newer of the two holds what merged.
+   */
+  private async beneath(
+    { path }: RepoView,
+    fetched: string,
+    onto: string,
+  ): Promise<Pick<Ground, "main" | "onto">> {
+    if (await contains(path, fetched, onto)) return { main: fetched, onto };
+    const merged = await fetchedDefault(path, BASE_REF);
+    const main = merged && (await contains(path, merged, fetched)) ? merged : fetched;
+    return { main, onto: (await contains(path, main, onto)) ? onto : main };
   }
 
   /** The tip on the default branch as it is now, for a batch to form from. */

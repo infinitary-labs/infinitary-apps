@@ -9,6 +9,7 @@ import { ForgeBranchMissing } from "../forge";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { Batches } from "./batches";
+import { pushBatch } from "./combine";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -142,7 +143,12 @@ async function home() {
   /** The tasks whose pictures went up, in order, each once as its receipt keeps it. */
   const pictures: string[] = [];
   /** What happens as a story's pictures go up. */
-  const during: { pictures?: () => void; reading?: (taskId: string) => Promise<void> } = {};
+  const during: {
+    pictures?: () => void;
+    reading?: (taskId: string) => Promise<void>;
+    /** As a batch's branch is pushed. */
+    push?: () => void;
+  } = {};
   let clock = Date.UTC(2026, 11, 26);
   const open = () =>
     new Batches({
@@ -160,6 +166,10 @@ async function home() {
         if (!pictures.includes(taskId)) pictures.push(taskId);
         during.pictures?.();
         return { region: `The story of ${taskId}.`, projectText: "" };
+      },
+      push: async (input) => {
+        during.push?.();
+        await pushBatch(input);
       },
       settle: () => {},
       sentBack: () => {},
@@ -435,6 +445,30 @@ describe("a Start now from the waiting batch's branch", () => {
     await app.start();
     expect(slow()).toEqual([
       "[batches] repo-meter: a start took 12.0s: turn 0.0s, approvals 0.0s, branch 0.0s, name 0.0s, push 0.0s, open 12.0s",
+    ]);
+    warned.mockRestore();
+  });
+
+  it("writes the same line for a try whose push was cut, and its next try names what went before and its own push", async () => {
+    const { at, during, ...app } = await home();
+    await app.approve(page(at, "title", 1_000));
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const slow = () =>
+      warned.mock.calls.map(([words]) => String(words)).filter((words) => /a start/.test(words));
+    // Both sends of one try reach their limit, and the next goes through.
+    let cuts = 2;
+    during.push = () => {
+      app.advance(cuts > 0 ? 6_000 : 1_000);
+      if (cuts-- > 0) throw Object.assign(new Error("git push was stopped"), { killed: true });
+    };
+    expect(await app.press()).toBeUndefined();
+    await vi.waitFor(() => expect(slow()).toHaveLength(1), { timeout: 10_000 });
+    app.advance(3_000);
+    await app.settled();
+    expect(app.files()).toEqual(["src/parser.ts", "src/report.ts", "src/title.ts"]);
+    expect(slow()).toEqual([
+      "[batches] repo-meter: a start took 12.0s: turn 0.0s, approvals 0.0s, branch 0.0s, name 0.0s, push 12.0s",
+      "[batches] repo-meter: a start took 16.0s: earlier tries 15.0s, push 1.0s",
     ]);
     warned.mockRestore();
   });

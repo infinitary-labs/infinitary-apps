@@ -3121,6 +3121,8 @@ its approvals,
 its branch,
 the branch's name,
 the push and the pull request (`startPhases`, `SLOW_START_MS`).
+So does a try whose push was cut;
+the next one counts all before it as `earlier tries` and the push it carries on, its pull request with it, as `push`.
 The order rules are checked over every sequence of up to six events in `turns.bounded.test.ts` and `turns.reads.bounded.test.ts`.
 On `Batches` itself, `batches.offers.bounded.test.ts` and `batches.serial.test.ts` check them.
 Checks all passed or skipped,
@@ -3923,6 +3925,10 @@ fetches nothing and asks git nothing for each change,
 so it runs as many git processes behind 100 waiting changes as behind 15.
 The pull request adds what its branch holds past the place it left the default branch,
 so the tip needs no newer version of that branch beneath it.
+Only where that branch as the last run fetched it does not hold what lies beneath the tip,
+as right after the open batch merged,
+does the tip stand on the newer one that merge fetched (`BatchMerges.finish`),
+so the changes built on what merged go along.
 Then it pushes the branch, whose commits went up before ("Sent ahead of a start" below), and opens the pull request;
 everything after that is the next pass's.
 A change still being tried, or not tried yet, waits for the next batch;
@@ -4117,7 +4123,7 @@ the ref deleted once nothing waits,
 also where the last change left while it was still being sent,
 a start on a host that refuses the ref,
 Start now opening its batch while a pass's read never ends,
-and the log line of a slow start) and `src/core/orchestrator/changePresentations.batch.test.ts` (pictures sent once,
+and the log line of a slow start, its push cut or not) and `src/core/orchestrator/changePresentations.batch.test.ts` (pictures sent once,
 and a crewmate's story that waits for them).
 
 ### Words to a change's crewmate

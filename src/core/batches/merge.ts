@@ -15,7 +15,7 @@ import { resolvedWorkBranch } from "@shared/workingBranch";
 import { type Forge, type ForgeChange, ForgeError, isTransientForgeFailure } from "../forge";
 import { sendMerge } from "../forge/sendMerge";
 import type { BatchesOptions } from "./batches";
-import { landedCommits, missingCredit } from "./combine";
+import { BASE_REF, landedCommits, missingCredit } from "./combine";
 import { batchList } from "./description";
 import { failedRead } from "./failedRead";
 import {
@@ -31,6 +31,7 @@ import {
 } from "./line";
 import { atMergedVersion } from "./mergedVersion";
 import { stackReady } from "./stackPractice";
+import { fetchDefault } from "./stackReplay";
 import { BATCH_WORDS } from "./words";
 
 /**
@@ -614,9 +615,21 @@ export class BatchMerges {
     const into = await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch());
     let landed: Map<string, string | undefined>;
     try {
+      const alone = squashed && members.length === 1 ? (members[0] as BatchMember) : undefined;
+      // A start right after this merge stands on that branch as it is now (`BatchPractice.start`),
+      // which `landedCommits` fetches too. The receipt here needs no reading, so none holds it up.
+      if (alone)
+        await fetchDefault({
+          repoDir: repo.path,
+          ...(repo.origin ? { remote: repo.origin } : {}),
+          defaultBranch: into,
+          ref: BASE_REF,
+        }).catch((caught: unknown) =>
+          console.warn(`[batches] fetching ${into} after a merge: ${failedRead(caught)}`),
+        );
       landed =
-        squashed && members.length === 1
-          ? new Map([[(members[0] as BatchMember).taskId, squashed]])
+        alone && squashed
+          ? new Map([[alone.taskId, squashed]])
           : await (this.host.options.landed ?? landedCommits)({
               repoDir: repo.path,
               ...(repo.origin ? { remote: repo.origin } : {}),

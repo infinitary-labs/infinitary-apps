@@ -72,11 +72,11 @@ export async function startFromTip(
   });
   record = owner.save(repo.id, withOwnBranch({ ...owner.record(repo.id), pushing }, pushing));
   const forge = options.forgeFor(repo);
-  await sendPush(owner, repo, forge, pushing, 2);
-  phases.lap("push");
+  await sendPush(owner, repo, forge, pushing, 2).finally(() => phases.lap("push"));
   if (!owner.stillAt(repo)) return owner.record(repo.id);
-  record = await owner.opensBatch(repo, withoutPushing(record), result, pushing, forge);
-  phases.lap("open");
+  record = await owner
+    .opensBatch(repo, withoutPushing(record), result, pushing, forge)
+    .finally(() => phases.lap("open"));
   owner.goesOn(repo.id);
   return record;
 }

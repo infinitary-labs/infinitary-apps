@@ -225,19 +225,23 @@ export class BatchControls {
     const said = (words: Said) => ({ reason: englishOf(words), said: words });
     const waiting = this.owner.record(repo.id).line.map((change) => change.taskId);
     const phases = startPhases(repo.id, () => this.owner.options.now(), ask.at);
-    phases.lap("turn");
+    // With a push kept, what came before this try was the tries that kept it.
+    // i18n-exempt: for the app's log, never shown to a person
+    phases.lap(this.owner.record(repo.id).pushing ? "earlier tries" : "turn");
     try {
       if (repo.delivery !== "queue-pr") failed = said(BATCH_WORDS.controlNotBatched(repo.name));
       else {
         let record = this.owner.save(repo.id, resumed(this.owner.record(repo.id)));
         record = await this.owner.startFromTip(repo, record, phases);
         if (!record.open && fromTip) return false;
-        record = await this.owner.resumePush(repo, record);
+        if (record.pushing)
+          record = await this.owner.resumePush(repo, record).finally(() => phases.lap("push"));
         if (!record.open && !this.canStart(record))
           failed = said(BATCH_WORDS.startEmpty(repo.name));
         else if (!record.open) {
-          record = await this.owner.recombine(repo, record, "none");
-          phases.lap("combine");
+          record = await this.owner
+            .recombine(repo, record, "none")
+            .finally(() => phases.lap("combine"));
           this.owner.clashesEnded(repo.id);
           if (!record.open) {
             failed = said(BATCH_WORDS.startNone);
@@ -248,7 +252,10 @@ export class BatchControls {
     } catch (caught) {
       const record = this.owner.record(repo.id);
       if (!record.open) {
-        if (record.pushing && this.owner.options.now() - ask.at < START_TRIES_MS) throw caught;
+        if (record.pushing && this.owner.options.now() - ask.at < START_TRIES_MS) {
+          phases.end();
+          throw caught;
+        }
         failed = whyFailed(caught);
       } else this.owner.turnFailed(repo.id, caught);
     }

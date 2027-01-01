@@ -728,9 +728,10 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   expect(reading()).toBe(false);
   expect(scroller().scrollTop).toBe(0);
   expect(rect("[data-card-head]").top).toBeCloseTo(cardEdges().top + 1, 0);
-  await page.viewport(402, 500);
+  // Heights alone: at another width the words wrap anew, and their page says its new height only later.
+  await page.viewport(PHONE.width, 500);
   await stageAtRest();
-  await page.viewport(402, 500 + end() - 118);
+  await page.viewport(PHONE.width, 500 + end() - 118);
   await stageAtRest();
   expect(end()).toBeLessThan(120);
   await scrolledTo(2);

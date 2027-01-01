@@ -526,6 +526,29 @@ export type ChangePresentationRecord = {
   pipelineRecord?: true;
 };
 
+/** Every story ledger a task's delivery keeps: the current change's, then each other change's. */
+export function storyLedgers(
+  delivery:
+    | { presentation?: ChangePresentationRecord; presentations?: ChangePresentationRecord[] }
+    | null
+    | undefined,
+): ChangePresentationRecord[] {
+  return [
+    ...(delivery?.presentation ? [delivery.presentation] : []),
+    ...(delivery?.presentations ?? []),
+  ];
+}
+
+/** The number of the request a story went to, once the host gave it one. */
+export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
+  return (
+    ledger.forkNumber ??
+    ledger.published?.number ??
+    ledger.publication?.number ??
+    ledger.reconciled?.number
+  );
+}
+
 /** The complete story's binding, whether its destination keeps a description or only this app does. */
 export function readyPresentation(
   record: ChangePresentationRecord | undefined,

@@ -2,14 +2,15 @@ import type { StagedChangePresentation } from "@shared/changePresentation";
 import { hasChangeRequests } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
 import { acceptedValidation } from "@shared/liveValidation";
+import { isContributorReview } from "@shared/mergeReview";
 import { localPresentation } from "@shared/presentationDestination";
 import { deliveryForRecord } from "@shared/repos";
 import { appTool } from "../axi/appToolWords";
 import {
+  CONTRIBUTION_DELIVERY_WORDS,
   type Forge,
   type ForgeChange,
   ForgeError,
-  isForkReview,
   isSignInForgeFailure,
   whichIs,
 } from "../forge";
@@ -20,6 +21,7 @@ import { batchConfirmNotes, type ChangePublication, LOCAL_BRANCH_WORDS } from ".
 import { type MergedStory, mergedAheadWords, mergedStory } from "./mergedStory";
 import { sameFilesOf } from "./reviewCarry";
 import { carryTakenOverReview } from "./takeoverCarry";
+import { taskContributesUpstream } from "./workShape";
 
 /**
  * The steps show_merge_card walks, in their fixed order (INF-3717 piece 2):
@@ -120,7 +122,8 @@ function wordsOf(caught: unknown): string {
  * request and publishing the story there - and stops at the first step
  * someone else supplies. Called again it repeats nothing: the same words add
  * no revision, and a published story is not sent again.
- * Selected contributor reviews use the explicit publisher path, not this own-project walk.
+ * Selected contributor reviews and contributions upstream use the explicit publisher path, not
+ * this own-project walk.
  */
 export class MergeCardSteps {
   constructor(
@@ -157,8 +160,9 @@ export class MergeCardSteps {
       stop: { step, missing, by },
     });
     const { options } = this.context;
-    const selected = options.tasks.get(taskId)?.delivery?.checkTarget;
-    if (selected && isForkReview(selected))
+    const task = options.tasks.get(taskId);
+    const selected = task?.delivery?.checkTarget;
+    if (task && selected && isContributorReview(selected, task))
       return stop(
         "story",
         `A selected contributor review uses ${appTool("prepare_change")}, then ${appTool("open_change")} with presentation, then ${appTool("emit_card")} with presentation and asks_first on its merge effect. Do not use ${appTool("show_merge_card")} for this review.`,
@@ -166,13 +170,17 @@ export class MergeCardSteps {
       );
     const presentations = options.presentations;
     if (!presentations) return stop("story", "Saved change stories are unavailable here.", "app");
+    const upstream = `This task contributes to a project upstream, whose maintainers merge it: use ${appTool("prepare_change")}, ${appTool("open_change")} and ${appTool("emit_card")} for it.`;
     const contribution = await options.prepareContribution?.(taskId);
-    if (contribution)
-      return stop(
-        "story",
-        `${contribution} This task contributes to a project upstream, whose maintainers merge it: use ${appTool("prepare_change")}, ${appTool("open_change")} and ${appTool("emit_card")} for it.`,
-        "crewmate",
-      );
+    if (contribution) return stop("story", `${contribution} ${upstream}`, "crewmate");
+    const prepared = options.tasks.get(taskId);
+    if (
+      taskContributesUpstream(
+        prepared,
+        prepared?.repoId ? options.repos.get(prepared.repoId) : undefined,
+      )
+    )
+      return stop("story", `${CONTRIBUTION_DELIVERY_WORDS} ${upstream}`, "crewmate");
 
     // 1. Work committed.
     let head: string;

@@ -10,7 +10,7 @@ import { inLanguage } from "@shared/i18n/current";
 import { formatList } from "@shared/i18n/format";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { englishOf, type SaidPart, said, saidPart, wordSaid } from "@shared/i18n/said";
-import { isForkReview } from "@shared/mergeReview";
+import { isContributorReview } from "@shared/mergeReview";
 import { opensPullRequest, type RepoView } from "@shared/repos";
 import { mergeQuestionDecides, type StartDirection, startSetDirection } from "@shared/taskPolicies";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -87,7 +87,7 @@ function target(record: TaskRecord, review?: string) {
   const pull = review
     ? record.delivery?.mergeReviews?.find((item) => item.id === review)
     : record.delivery?.checkTarget;
-  if (pull && isForkReview(pull)) return undefined;
+  if (pull && isContributorReview(pull, record)) return undefined;
   const own = currentChange(record.delivery, record.branch);
   const story = readyPresentation(record.delivery?.presentation);
   const repo = pull?.repoId ?? record.repoId;

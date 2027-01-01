@@ -234,6 +234,23 @@ Card bindings explicitly advertise support for contribution notes; the home stil
 The host refuses both direct and reviewed merges on that contribution.
 The existing change watcher keeps reading the upstream request, records its open, merged or closed state, and steers the crewmate when the host reports new activity; while a runbook asks for the comment wake and the crewmate's conversation holds that guidance, only a change of state steers it, and new comments reach it as that wake ("Comments on a pull request").
 The crewmate reads maintainer comments through the existing host reads and pushes requested fixes to the same fork branch.
+The contribution's own pull request stays the task's own change although its head lives in the fork:
+one its story went to,
+on the task's branch from the fork its route names (by the host's repository id where the host gives one) onto the original project,
+named by number with `check_change` pull or by its change,
+selects the task's own change,
+and the read by number adds the contribution's instructions,
+never merge words (`isContributorReview`,
+`src/shared/mergeReview.ts`).
+Each later push's story goes into that pull request's description,
+never into a contributor comment,
+and the review record joins it where the project's checks read it,
+once a review and accepted proof cover the pushed version ("No-mistakes' attestation").
+Any other pull request from a fork stays a contributor review, another from the same fork branch included.
+A change an earlier app kept for that pull request as another's joins the task's own change,
+with each version it read (`ChangeStore`),
+and `show_merge_card` stops a contribution with its instructions before any step of its own.
+Evidence: `mergeReviews.contribution.test.ts` ("a contribution's own pull request named by its number"), `changeStore.join.test.ts` and the `fork-contribution.spec.ts` journey's later push.
 Its waiting state says Waiting for the maintainers, and its story note's existing status line follows the confirmed external outcome.
 Before a contribution opens or answers its pull request, `open_change` reads the branch's own commits, those past where its range starts, and tests each one's author and committer address with `creditable`, the batch credit's own test (`forge/contributionCredit.ts`).
 The address is read as written, since `.mailmap` changes nothing where the project lives.
@@ -2159,8 +2176,12 @@ The branch-rule bypass route remains limited to same-project requests.
 
 A review on another branch becomes the task’s current change, its explicit check target (`delivery.checkTarget`), so status, `check_change` and the check watch follow that pull request’s branch and number rather than the task’s own branch (INF-1246).
 Opening the task’s own change, selecting its own pull request or naming its own change id returns status to its own branch.
+A contribution's own pull request from the person's fork is the task's own pull request here, never a contributor review ("Contributing through an owned fork").
 The task's single pull request fields then name its own pull request at its own head, keeping none of the other pull request's number, head or checks; opening it names none until the opened pull request is noted.
-Every change id a reading reports is the id of the change it read, so passing it back selects that same change; a change whose review the capped list no longer keeps is read again by its number, never swapped for the current one.
+Every change id a reading reports is the id of the change it read,
+so passing it back selects that same change;
+a change other than the task's own whose review the capped list no longer keeps is read again by its number,
+never swapped for the current one.
 `open_change` with `branch` opens or updates the pull request of an existing pushed branch the captain asked for, without moving its head, and that pull request becomes the current change (INF-2184), its review marked as one the task opened (`MergeReview.opened`), as is the review of one opened in another project; in a project that merges in batches of the person's own it does so only for the selected pull request's branch or a stacked change's, and refuses any other branch ("Batches of your own").
 A story `prepare_change` saved for the branch the working copy has checked out goes with the named branch when that branch keeps no story of its own and has no pull request open, the call names the story's newest revision, nothing of the story was sent anywhere, and it was prepared at the very commit the named branch is at where the project lives (INF-3995).
 So a takeover that brought its own branch to an existing pushed branch publishes the story it prepared when it opens that branch by name, outside a project that merges in batches of the person's own, where that branch is refused unless it is stacked or selected ("Batches of your own"); otherwise the answer names the fact that does not hold, and the story stays where it was prepared.

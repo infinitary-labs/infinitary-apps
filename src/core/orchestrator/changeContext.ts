@@ -7,7 +7,13 @@ import type { HeldAccount } from "@shared/forgeAccounts";
 import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
-import { MERGE_REVIEW_CAP, type MergeReview, type PullAuthor } from "@shared/mergeReview";
+import {
+  isContributorReview,
+  isOwnReview,
+  MERGE_REVIEW_CAP,
+  type MergeReview,
+  type PullAuthor,
+} from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
@@ -29,7 +35,6 @@ import {
   type ForgePull,
   type ForgeRepo,
   forkStoryForge,
-  isForkReview,
 } from "../forge";
 import type { StepRunner } from "../freeze/passSteps";
 import { currentChange, openedByTask, storyNumberOf } from "../storage/changeProjection";
@@ -489,7 +494,7 @@ export class ChangeContext {
       named,
       ...(record.delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
     ].slice(0, MERGE_REVIEW_CAP);
-    const own = review.branch === record.branch && !isForkReview(review);
+    const own = isOwnReview(review, record);
     this.options.tasks.delivery.recordPermissionRecords(record.id, {
       mergeReviews: kept,
       ...(own ? {} : { checkTarget: named }),
@@ -507,7 +512,7 @@ export class ChangeContext {
     const target = record.delivery?.checkTarget;
     const ledger = this.options.tasks.delivery.changePresentation(record.id, branch);
     const number =
-      (current.branch === branch && !(target && isForkReview(target))
+      (current.branch === branch && !(target && isContributorReview(target, record))
         ? current.number
         : undefined) ??
       (ledger && storyNumberOf(ledger)) ??
@@ -598,7 +603,7 @@ export class ChangeContext {
    */
   async reviewHeadHome(record: TaskRecord, dir: string, head: string): Promise<string | undefined> {
     const review = record.delivery?.checkTarget;
-    if (!review || !isForkReview(review)) return undefined;
+    if (!review || !isContributorReview(review, record)) return undefined;
     const ref = REQUEST_HEAD_REFS[review.kind]?.(review.number);
     const id = head.trim();
     if (!ref || !id) return undefined;

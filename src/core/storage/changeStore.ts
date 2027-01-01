@@ -5,6 +5,7 @@ import type {
   ChangeHandle,
   ChangeReceipt,
   ChangeRecord,
+  ChangeReview,
   ChangeStory,
   ChangeVersion,
 } from "@shared/change";
@@ -84,7 +85,7 @@ type ChangeRow = {
   updated_at: number;
 };
 
-type VersionRow = {
+export type VersionRow = {
   change_id: string;
   seq: number;
   head: string;
@@ -152,6 +153,100 @@ function keptStory(stored: ChangeStory | null, fresh: ChangeStory | null): Chang
     ...merged,
     revisions: [...revisions.values()].sort((a, b) => a.revision - b.revision),
   };
+}
+
+const dateOf = (fact: object): number =>
+  "at" in fact && typeof fact.at === "number" ? fact.at : Number.NEGATIVE_INFINITY;
+
+/** Of two facts read at one head, the one read last; the first where neither is dated. */
+function newer<T extends object>(
+  first: T | null | undefined,
+  second: T | null | undefined,
+): T | null {
+  if (!first || !second) return first ?? second ?? null;
+  return dateOf(second) > dateOf(first) ? second : first;
+}
+
+/** Each part of two records of one head, the one read last by its own date. */
+function newestParts<T extends Record<string, object | undefined>>(
+  first: T | null,
+  second: T | null,
+): T | null {
+  if (!first || !second) return first ?? second;
+  const keys = new Set([...Object.keys(first), ...Object.keys(second)]);
+  return Object.fromEntries(
+    [...keys].map((key) => [key, newer(first[key], second[key]) ?? undefined]),
+  ) as T;
+}
+
+/** A head's checks as their two dated parts: the reading and the lines against the base. */
+function checkParts(checks: ChangeChecks | null) {
+  if (!checks) return null;
+  const { lines, ...reading } = checks;
+  return { reading: Object.keys(reading).length > 0 ? reading : undefined, lines };
+}
+
+/** One head's facts that two rows of the same pull request kept, as one version. */
+function joined(own: VersionRow, other: VersionRow): VersionRow {
+  const checks = newestParts(
+    checkParts(parsed<ChangeChecks>(own.checks_json)),
+    checkParts(parsed<ChangeChecks>(other.checks_json)),
+  );
+  return {
+    ...own,
+    at: earliest(own.at, other.at),
+    checks_json: json(
+      checks && { ...checks.reading, ...(checks.lines && { lines: checks.lines }) },
+    ),
+    review_json: json(
+      newer(parsed<ChangeReview>(own.review_json), parsed<ChangeReview>(other.review_json)),
+    ),
+    story_json: json(
+      keptStory(parsed<ChangeStory>(other.story_json), parsed<ChangeStory>(own.story_json)),
+    ),
+    consent_json: json(
+      newestParts(
+        parsed<ChangeConsent>(own.consent_json),
+        parsed<ChangeConsent>(other.consent_json),
+      ),
+    ),
+  };
+}
+
+/**
+ * Two rows' versions of one pull request as one row's: a head both kept joins its facts, dated
+ * heads go in the order of their dates - when the host first saw each, which a later write can
+ * move without renumbering - and an undated head follows the head its row kept before it, the
+ * own row's where both kept it.
+ */
+export function joinedVersions(own: VersionRow[], other: VersionRow[]): VersionRow[] {
+  const byHead = new Map<string, VersionRow>();
+  for (const entry of own) {
+    const same = other.find((theirs) => theirs.head === entry.head);
+    byHead.set(entry.head, same ? joined(entry, same) : entry);
+  }
+  for (const entry of other) if (!byHead.has(entry.head)) byHead.set(entry.head, entry);
+  const following = new Map<string | null, string[]>();
+  const undated = new Set<string>();
+  for (const row of [own, other])
+    for (const [index, entry] of row.entries()) {
+      if (byHead.get(entry.head)?.at !== null || undated.has(entry.head)) continue;
+      undated.add(entry.head);
+      const before = row[index - 1]?.head ?? null;
+      following.set(before, [...(following.get(before) ?? []), entry.head]);
+    }
+  const order: VersionRow[] = [];
+  const place = (head: string | null): void => {
+    const entry = head === null ? undefined : byHead.get(head);
+    if (entry) order.push(entry);
+    for (const next of following.get(head) ?? []) place(next);
+  };
+  const dated = [...byHead.values()]
+    .filter((version): version is VersionRow & { at: number } => version.at !== null)
+    .sort((a, b) => a.at - b.at);
+  place(null);
+  for (const entry of dated) place(entry.head);
+  return order;
 }
 
 function version(row: VersionRow): ChangeVersion {
@@ -343,7 +438,8 @@ export class ChangeStore {
       (recorded) => projectChange(task, repo, recorded, importing, existing && handleOf(existing)),
       events.filter((event) => event.own && (!event.repoId || event.repoId === task.repoId)),
     );
-    for (const number of otherChangeNumbers(task)) {
+    const others = otherChangeNumbers(task);
+    for (const number of others) {
       // A request number is assigned by its forge repository, not by the managed project.
       const elsewhere = otherChangeRepoId(task, number);
       const where = elsewhere ? this.repo(elsewhere) : repo;
@@ -372,6 +468,63 @@ export class ChangeStore {
             (!event.repoId || event.repoId === fresh.repoId),
         ),
       );
+    }
+    this.joinOwnRequest(task.id, others);
+  }
+
+  /**
+   * A row the task wrote for its own pull request while it named it as another's change, as
+   * earlier apps did for a contribution's own pull request from the person's fork: one change per
+   * pull request, so its versions join the own change's, in the order the host first saw each
+   * head, and the row goes. A merged earlier pull request the own change kept (`keepEarlier`) is
+   * a change of its own and stays.
+   */
+  private joinOwnRequest(taskId: string, others: readonly number[]): void {
+    const own = this.rowForTask(taskId);
+    if (!own || own.handle_number === null || others.includes(own.handle_number)) return;
+    const rows = (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT * FROM changes WHERE task_id = ? AND id IS NOT ? AND repo_id = ?
+           AND head_branch = ? AND handle_number = ? ORDER BY rowid`,
+      ).all(taskId, own.id, own.repo_id, own.head_branch, own.handle_number) as ChangeRow[]
+    ).filter(
+      (row) =>
+        parsed<ChangeReceipt>(row.receipt_json)?.outcome !== "merged" &&
+        (row.handle_url === own.handle_url || sameRequestLink(row.handle_url, own.handle_url)),
+    );
+    for (const row of rows) {
+      const versions = joinedVersions(this.versionsOf(own.id), this.versionsOf(row.id));
+      // i18n-exempt: SQL, never shown to a person
+      prepared(this.db, "DELETE FROM change_versions WHERE change_id IN (?, ?)").run(
+        own.id,
+        row.id,
+      );
+      for (const [index, entry] of versions.entries())
+        prepared(
+          this.db,
+          // i18n-exempt: SQL, never shown to a person
+          `INSERT INTO change_versions (change_id, seq, head, at, checks_json, review_json, story_json, consent_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).run(
+          own.id,
+          index + 1,
+          entry.head,
+          entry.at,
+          entry.checks_json,
+          entry.review_json,
+          entry.story_json,
+          entry.consent_json,
+        );
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        `UPDATE changes SET receipt_json = COALESCE(receipt_json, ?),
+           override_json = COALESCE(override_json, ?) WHERE id = ?`,
+      ).run(row.receipt_json, row.override_json, own.id);
+      // i18n-exempt: SQL, never shown to a person
+      prepared(this.db, "DELETE FROM changes WHERE id = ?").run(row.id);
     }
   }
 

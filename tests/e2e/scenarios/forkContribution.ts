@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { isTaskRequest, sinceLastUser } from "../providerRequest";
 
@@ -15,6 +16,35 @@ const risk = {
   novelty: low,
   deps: low,
 };
+
+/** A real commit of `text` to the example, pushed to the task branch's fork, answering its base and head. */
+function commitAndPush(text: string, subject: string, picture = false): ScriptedCall {
+  return {
+    name: "bash",
+    args: {
+      command:
+        (picture
+          ? `cp ${JSON.stringify(resolve("tests/e2e/fixtures/contribution-picture.png"))} contribution-picture.png; `
+          : "") +
+        `BASE=$(git rev-parse HEAD); printf '${text}\\n' > README.md; git add README.md; git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -qm '${subject}' && git push -q origin HEAD && printf 'BASE=%s\\nHEAD=%s\\n' "$BASE" "$(git rev-parse HEAD)"`,
+      description: "Commit and push the disposable contribution",
+    },
+  };
+}
+
+function pushedCommits(last: string): { base: string; head: string } {
+  const base = last.match(/BASE=([a-f0-9]{40})/)?.[1] ?? "";
+  const head = last.match(/HEAD=([a-f0-9]{40})/)?.[1] ?? "";
+  if (!base || !head)
+    throw new Error(`The real contribution command did not return its commits: ${last}`);
+  return { base, head };
+}
+
+function preparedRevision(last: string): number {
+  const revision = Number(last.match(/Prepared presentation (\d+)/)?.[1]);
+  if (!revision) throw new Error(`The contribution story was not prepared: ${last}`);
+  return revision;
+}
 
 /** Approved D: a scripted contributor uses the real commit, publication, checks and card boundaries. */
 export const forkContribution: Scenario = () => {
@@ -34,22 +64,15 @@ export const forkContribution: Scenario = () => {
       case 0:
         return {
           calls: [
-            {
-              name: "bash",
-              args: {
-                command:
-                  `cp ${JSON.stringify(resolve("tests/e2e/fixtures/contribution-picture.png"))} contribution-picture.png; ` +
-                  "BASE=$(git rev-parse HEAD); printf 'A contribution from the fork.\\n' > README.md; git add README.md; git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -qm 'docs: update contribution example' && git push -q origin HEAD && printf 'BASE=%s\\nHEAD=%s\\n' \"$BASE\" \"$(git rev-parse HEAD)\"",
-                description: "Commit and push the disposable contribution",
-              },
-            },
+            commitAndPush(
+              "A contribution from the fork.",
+              "docs: update contribution example",
+              true,
+            ),
           ],
         };
       case 1: {
-        base = last.match(/BASE=([a-f0-9]{40})/)?.[1] ?? "";
-        head = last.match(/HEAD=([a-f0-9]{40})/)?.[1] ?? "";
-        if (!base || !head)
-          throw new Error(`The real contribution command did not return its commits: ${last}`);
+        ({ base, head } = pushedCommits(last));
         return {
           calls: [
             {
@@ -98,8 +121,7 @@ export const forkContribution: Scenario = () => {
         };
       }
       case 2:
-        revision = Number(last.match(/Prepared presentation (\d+)/)?.[1]);
-        if (!revision) throw new Error(`The contribution story was not prepared: ${last}`);
+        revision = preparedRevision(last);
         return {
           calls: [
             { name: "open_change", args: { title: CONTRIBUTION_TITLE, presentation: revision } },
@@ -142,6 +164,101 @@ export const forkContribution: Scenario = () => {
         };
       default:
         return { text: "The contribution follows its maintainers' review without a merge action." };
+    }
+  };
+};
+
+export const REPUBLISH_TASK = "republish the sample-project contribution after a push";
+/** The second story's change, as its description shows it, before the sentence's escaped period. */
+export const REPUBLISHED_CHANGE = "Named the second example step";
+
+function textStory(base: string, head: string, whatChanged: string): ScriptedCall {
+  return {
+    name: "prepare_change",
+    args: {
+      story: {
+        title: CONTRIBUTION_TITLE,
+        base,
+        head,
+        publishable: true,
+        why: ["The example needs a contribution."],
+        whatChanged: [whatChanged],
+        before: ["The example held its original text."],
+        after: ["The task branch holds the contribution."],
+        views: [],
+        noPicture: "This contribution changes example text only.",
+        checked: [
+          { check: "Real task branch push", result: "The fork accepted the contribution commit." },
+        ],
+        verification: ["The task committed the example and pushed its task branch."],
+        risk,
+        requiredActions: [],
+        unfinished: [],
+      },
+    },
+  };
+}
+
+/**
+ * A contribution the crewmate names by its number after opening it, then
+ * pushes again: its story goes into the same upstream pull request's
+ * description, as the task's own change, never into a contributor comment.
+ */
+export const contributionAfterPush: Scenario = () => {
+  let stage = 0;
+  let base = "";
+  let number = 0;
+  return ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !isTaskRequest(body, REPUBLISH_TASK)) return undefined;
+    const last = sinceLastUser(body).results.at(-1) ?? "";
+    switch (stage++) {
+      case 0:
+        return {
+          calls: [
+            commitAndPush("A contribution from the fork.", "docs: update contribution example"),
+          ],
+        };
+      case 1: {
+        const pushed = pushedCommits(last);
+        base = pushed.base;
+        return { calls: [textStory(base, pushed.head, "Updated the disposable example.")] };
+      }
+      case 2:
+        return {
+          calls: [
+            {
+              name: "open_change",
+              args: { title: CONTRIBUTION_TITLE, presentation: preparedRevision(last) },
+            },
+          ],
+        };
+      case 3:
+        number = Number(last.match(/^Opened pull request #(\d+)/)?.[1]);
+        if (!number) throw new Error(`The contribution did not open upstream: ${last}`);
+        return { calls: [{ name: "check_change", args: { pull: number } }] };
+      case 4:
+        if (!last.includes("Merge review mr") || last.includes("contributor's fork"))
+          throw new Error(`The contribution's own pull request read as a contributor's: ${last}`);
+        return {
+          calls: [commitAndPush("A contribution from the fork, step two.", "docs: name step two")],
+        };
+      case 5:
+        return { calls: [textStory(base, pushedCommits(last).head, `${REPUBLISHED_CHANGE}.`)] };
+      case 6:
+        return {
+          calls: [
+            {
+              name: "open_change",
+              args: { title: CONTRIBUTION_TITLE, presentation: preparedRevision(last) },
+            },
+          ],
+        };
+      case 7:
+        if (!last.includes(`pull request #${number}`))
+          throw new Error(`The story did not go to pull request #${number}: ${last}`);
+        return { text: "The contribution's story names its pushed version." };
+      default:
+        return { text: "The contribution waits for its maintainers." };
     }
   };
 };

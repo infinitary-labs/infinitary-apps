@@ -4,7 +4,7 @@ import { forgeOf, hasChangeRequests } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
 import { englishOf, type Said, said, saidPart, saidPartSchema } from "@shared/i18n/said";
 import {
-  isForkReview,
+  isContributorReview,
   type MergeReview,
   mergeRuleWords,
   type SkippedRule,
@@ -317,8 +317,9 @@ export class ChangeMerge {
     const batched = await this.mergeInBatch(taskId, guard, boundary);
     if (batched) return batched;
     // A reviewed outside pull request its review put in the next batch reads its place there.
-    const target = this.options.tasks.get(taskId)?.delivery?.checkTarget;
-    if (target?.batch && isForkReview(target)) {
+    const record = this.options.tasks.get(taskId);
+    const target = record?.delivery?.checkTarget;
+    if (target?.batch && record && isContributorReview(target, record)) {
       if (!guard)
         return {
           ok: false,
@@ -498,7 +499,7 @@ export class ChangeMerge {
     try {
       const record = this.options.tasks.get(taskId);
       const target = record?.delivery?.checkTarget;
-      const fork = target && isForkReview(target) ? target : undefined;
+      const fork = target && record && isContributorReview(target, record) ? target : undefined;
       // A selected request may live in another project; only the task's own
       // branch can use its working copy to verify the range.
       const own = !fork && change.branch === record?.branch;

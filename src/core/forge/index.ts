@@ -331,7 +331,6 @@ export function createForgeResolver(
   };
 }
 
-export { isForkReview } from "@shared/mergeReview";
 export { forkStoryForge } from "./forkStory";
 
 /** Whether a path under a project runs a run, pipeline or job again, whichever project it is. */

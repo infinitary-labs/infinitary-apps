@@ -9,7 +9,11 @@ import type {
   ChangeStory,
   ChangeVersion,
 } from "@shared/change";
-import type { ChangePresentationRecord } from "@shared/changePresentation";
+import {
+  type ChangePresentationRecord,
+  storyLedgers,
+  storyNumberOf,
+} from "@shared/changePresentation";
 import {
   type ForgeKind,
   forgeOf,
@@ -18,7 +22,7 @@ import {
   sameRequestLink,
 } from "@shared/forge";
 import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
-import { isForkReview, type MergeReview } from "@shared/mergeReview";
+import { isContributorReview, isOwnReview, type MergeReview } from "@shared/mergeReview";
 import type { RepoKind } from "@shared/repos";
 import type { TaskPullRequest } from "@shared/tasks";
 import type { CompletionOffer, MergeAuthorization, TaskDelivery, TaskRecord } from "./taskRecords";
@@ -33,6 +37,8 @@ import type { CompletionOffer, MergeAuthorization, TaskDelivery, TaskRecord } fr
  */
 
 export type ChangeRepo = { kind: RepoKind; forge: ForgeKind };
+
+export { storyLedgers, storyNumberOf };
 
 /** A change the record keeps, less what the store assigns: its id and its clock. */
 export type ProjectedChange = Omit<ChangeRecord, "id" | "createdAt" | "updatedAt" | "versions"> & {
@@ -115,31 +121,11 @@ export function currentChange(
     : { number: delivery?.prNumber, branch: ownBranch };
 }
 
-/** Every story ledger the slot keeps: the current change's, then each other change's. */
-export function storyLedgers(
-  delivery: Pick<TaskDelivery, "presentation" | "presentations"> | null | undefined,
-): ChangePresentationRecord[] {
-  return [
-    ...(delivery?.presentation ? [delivery.presentation] : []),
-    ...(delivery?.presentations ?? []),
-  ];
-}
-
 /**
  * Which of a branch's requests a story is for (#354): the host keeps one open for each base the
  * branch goes onto, so a request is named by its number, or by its base until it has one.
  */
 export type StoryRequest = { number?: number; base?: string };
-
-/** The number of the request a story went to, once the host gave it one. */
-export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
-  return (
-    ledger.forkNumber ??
-    ledger.published?.number ??
-    ledger.publication?.number ??
-    ledger.reconciled?.number
-  );
-}
 
 /**
  * The story ledgers of the changes on `branch` (INF-2490): each change keeps
@@ -242,7 +228,7 @@ function reviewsOf(delivery: TaskDelivery): MergeReview[] {
 function referencedNumbers(delivery: TaskDelivery, branch: string): Set<number> {
   const numbers = new Set<number>();
   for (const review of reviewsOf(delivery))
-    if (review.branch !== branch || isForkReview(review)) numbers.add(review.number);
+    if (!isOwnReview(review, { branch, delivery })) numbers.add(review.number);
   return numbers;
 }
 
@@ -301,9 +287,8 @@ function ownFacts(
       if (saved.label) own.changeLabel = saved.label;
     } else {
       const number =
-        (delivery.mergeReviews ?? []).find(
-          (review) => review.branch === branch && !isForkReview(review),
-        )?.number ??
+        (delivery.mergeReviews ?? []).find((review) => isOwnReview(review, { branch, delivery }))
+          ?.number ??
         own.completionOffers
           ?.filter((offer) => offer.prNumber !== undefined && offer.destination?.branch === branch)
           .reduce<CompletionOffer | undefined>(
@@ -637,7 +622,7 @@ function ownPlace(record: TaskRecord) {
     own: true,
     current:
       currentChange(record.delivery, record.branch).branch === record.branch &&
-      !(record.delivery?.checkTarget && isForkReview(record.delivery.checkTarget)),
+      !(record.delivery?.checkTarget && isContributorReview(record.delivery.checkTarget, record)),
   };
 }
 
@@ -913,7 +898,7 @@ export function projectOtherChange(
       record.branch,
       branch,
       record.delivery.mergeReviews?.some(
-        (review) => review.number === number && isForkReview(review),
+        (review) => review.number === number && isContributorReview(review, record),
       )
         ? number
         : undefined,

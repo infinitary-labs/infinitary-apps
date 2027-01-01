@@ -19,7 +19,7 @@ import { checksTimes } from "@shared/checksSpan";
 import { type ContributionState, contributesUpstream } from "@shared/contributions";
 import { forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
-import { isForkReview } from "@shared/mergeReview";
+import { isContributorReview } from "@shared/mergeReview";
 import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -1254,7 +1254,7 @@ export class ChangeChecks {
   private batchOf(record: TaskRecord, branch: string): RepoView | undefined {
     // A contributor's branch may carry the task's own branch name; its review decides.
     const target = record.delivery?.checkTarget;
-    if (target && isForkReview(target))
+    if (target && isContributorReview(target, record))
       return target.batch && target.branch === branch
         ? this.context.ownBatch(record.id, "own")
         : undefined;

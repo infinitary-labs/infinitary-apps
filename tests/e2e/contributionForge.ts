@@ -85,7 +85,10 @@ export async function startContributionForge() {
         const source = (item: unknown) => {
           if (!item || typeof item !== "object" || !("head" in item)) return item;
           const pull = item as { head: Record<string, unknown> };
-          return { ...pull, head: { ...pull.head, repo: { full_name: fork.full_name } } };
+          return {
+            ...pull,
+            head: { ...pull.head, repo: { id: fork.id, full_name: fork.full_name } },
+          };
         };
         value = Array.isArray(value) ? value.map(source) : source(value);
       }

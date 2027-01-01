@@ -567,6 +567,7 @@
   "cardDirectionRest": "Остальное — в Знаниях",
   "cardDirectionRevised": "Изменено после этой карточки",
   "cardDirectionRevision": "Редакция {revision}",
+  "cardDirectionStrip": "«{choice}» делает эти слова вашим «да» как постоянное указание. Где действует: {reach}",
   "cardEndedAsideRest": "Отложить\u2003сохранит то, что вы не отправили",
   "cardEndedClose": "Закрыть",
   "cardEndedCloseCard": "Закрыть карточку",

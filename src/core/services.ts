@@ -37,12 +37,14 @@ import { homeSharedCopies } from "./listings/homeSharedCopies";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
+import { confirmEarlierDirections } from "./orchestrator/directionsUpgrade";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
 import { attachHomeCrewDevices } from "./orchestrator/homeCrewDevices";
 import { openHomeCrewTools } from "./orchestrator/homeCrewTools";
+import { startHomeDirectionCards } from "./orchestrator/homeDirectionCards";
 import { startHomeFirstmate } from "./orchestrator/homeFirstmate";
 import { openHomeInbox } from "./orchestrator/homeInbox";
 import { settleRestoredCards } from "./orchestrator/homeRestoredCards";
@@ -148,6 +150,7 @@ async function buildServices(
   const { saved: onDisk } = new OnDisk(() => [db, knowledge.openConnection()]);
   record.services.settledBeforeAct.keptOnDisk(onDisk);
   const inbox = openHomeInbox({ db, now: ticker.now, standIns });
+  confirmEarlierDirections({ directions: knowledge.directions, inbox, cards: cardStore });
   // This run's note, and what reads how the run before it ended.
   const work = startHomeWork({
     host,
@@ -814,6 +817,7 @@ async function buildServices(
       late.awakeBackgroundMoved = started.backgroundMoved;
     },
   });
+  const directionCards = startHomeDirectionCards({ knowledge, tasks, supervisor });
   sweepAtBoot({ supervisor, workspace, now: ticker.now, version: host.app.version });
   void sweepHomeContainers({ environments, tasks, homeData: paths.userData });
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).
@@ -952,6 +956,7 @@ async function buildServices(
     projectSetups,
     projectChanges,
     settingPress,
+    directionCards,
   });
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
@@ -979,30 +984,22 @@ async function buildServices(
   sayOnCall = (askId, words) => calls.say(askId, words);
   draftChanged = () => calls.cardsChanged();
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
+  const homeUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   // Cards shared as links (docs/card-links.md): built, sealed and sent here, whichever window asked.
   const { cardLinks, cardLinkInput } = startHomeCardLinks({
+    ...homeUse,
     db,
     paths,
     emit,
     policy,
-    tasks,
-    card: (cardId) => cardStore.get(cardId),
-    ending: (cardId) => cardStore.ending(cardId),
-    homeKey: () => devices.identity().key,
-    computerNames: () => [
-      homeName(),
-      sourceComputer,
-      ...devices.list().map((device) => device.name),
-    ],
-    version: host.app.version,
-    created: () => sharing.record({ name: "card_link_created", data: {} }),
-    ...(host.linkPreview ? { drawer: host.linkPreview } : {}),
-    ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
+    cardStore,
+    host,
+    sourceComputer,
+    sharing,
+    directionCards,
   });
-  supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
-  const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   const terminalSteps = startTerminalSteps({
-    ...terminalStepsUse,
+    ...homeUse,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
   const end = await endHomeStart({
@@ -1136,6 +1133,7 @@ async function buildServices(
     projectSetups,
     projectContributions,
     projectChanges,
+    directionCards,
     settingPress,
     teamQueueLeft,
     ...ownBatches,

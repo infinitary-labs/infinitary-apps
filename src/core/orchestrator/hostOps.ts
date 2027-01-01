@@ -27,7 +27,7 @@ import {
   dropStartedRefusal,
 } from "@shared/recordDrop";
 import { assignedToFirstmate } from "@shared/routingPolicy";
-import { CHANGE_SETTING_OP } from "@shared/settingPress";
+import { CHANGE_SETTING_OP, isDirectionPress } from "@shared/settingPress";
 import type { DropTaskReview, TaskLifecycleOp } from "@shared/taskLifecycleOps";
 import type { BacklogStart } from "@shared/taskQueue";
 import {
@@ -51,6 +51,7 @@ import { cardQuestionHolds, unreadFirstmateChoices } from "./cardHeldStart";
 import type { CrewCore } from "./crewCore";
 import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
+import type { DirectionCards } from "./directionCards";
 import { stallCardId } from "./idleLadder";
 import { folderGone, folderGoneText } from "./missingFolder";
 import { awaitsGo } from "./readyGo";
@@ -266,19 +267,28 @@ export class HostOps {
     this.settingPress = handler;
   }
 
+  private directionCards: Pick<DirectionCards, "check" | "start"> | undefined;
+
+  setDirectionCards(handler: Pick<DirectionCards, "check" | "start">): void {
+    this.directionCards = handler;
+  }
+
   /**
-   * A setting's card changes it only from the captain's own press on the app's
-   * card: never a body's script or a call's voice, nor a card another author wrote.
+   * A setting's or a standing direction's card changes it only from the
+   * captain's own press on the app's card: never a body's script or a call's
+   * voice, nor a card another author wrote.
    */
   checkSettingPress(
     card: { id: string; author: string },
     effect: HostEffect,
     source: ChoiceSource,
+    answers: readonly CardAnswer[] | undefined,
   ): void {
     if (effect.op !== CHANGE_SETTING_OP) return;
-    if (source !== "chrome" || card.author !== "host" || !this.settingPress)
+    const owner = isDirectionPress(effect.arg) ? this.directionCards : this.settingPress;
+    if (source !== "chrome" || card.author !== "host" || !owner)
       throw new CardChoiceUnavailableError("undeclared");
-    this.settingPress.check(effect.arg, card.id);
+    owner.check(effect.arg, card.id, answers);
   }
 
   private terminalSteps: Pick<TerminalSteps, "check" | "start"> | undefined;
@@ -370,7 +380,8 @@ export class HostOps {
         this.eventScreen?.(effect.arg);
         return {};
       case CHANGE_SETTING_OP:
-        void this.settingPress?.start(effect.arg);
+        if (isDirectionPress(effect.arg)) void this.directionCards?.start(effect.arg, answers);
+        else void this.settingPress?.start(effect.arg);
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.

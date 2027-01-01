@@ -248,7 +248,7 @@ export class GithubGatewayService {
         write: ValidationForgeWrite,
       ) => Promise<void>;
       sleep?: (ms: number) => Promise<void>;
-      /** The standing directions, whose heard captain-origin rows a kept write may name as its yes. */
+      /** The standing directions, whose confirmed rows a kept write may name as its yes. */
       directions?: Pick<StandingDirections, "standing">;
     },
   ) {

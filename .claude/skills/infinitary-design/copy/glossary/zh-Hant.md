@@ -135,6 +135,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Graphics chip | 圖形晶片 | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | 群組原則 | Microsoft's own Taiwan name. |
 | guest (an anonymous viewer of a shared card) | 訪客 | 「訪客 3」. |
+| guidance (a direction you have not confirmed) | 參考 | Approves nothing. |
 | guidance (words held for a crewmate) | 引導訊息 |  |
 | hand-over folder | 交接資料夾 |  |
 | harness (what the first mate and crew run in) | 執行環境 | Infinitary itself, as against the programs it runs models through. |

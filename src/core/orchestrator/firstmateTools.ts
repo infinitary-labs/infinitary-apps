@@ -78,6 +78,7 @@ import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { answeringOnCommentWords, isCommentLine, ownCardLineWords } from "./cardMutationText";
 import { escapeCardText } from "./cardText";
 import type { DecisionCapture } from "./decisionCapture";
+import { turnDirectionsCardId } from "./directionCards";
 import { refuseStepDone } from "./doneClose";
 import { withoutEmoteMarks } from "./emoteMarks";
 import { lineNamesRefusal, linkLineRelated, linkRelated } from "./firstmateLine";
@@ -279,7 +280,7 @@ export function buildFirstmateTools(
         direction &&
         supervisor.mergeDirections?.enabled()
       ) {
-        // INF-15301: a direction heard from the captain may set merging by
+        // INF-15301: a direction the captain confirmed may set merging by
         // itself as the work starts; its merge card is still read to hold.
         const parent = input.parent ? host.options.tasks.resolve(input.parent.trim()) : undefined;
         const cited = supervisor.overrides.startDirection(
@@ -302,7 +303,7 @@ export function buildFirstmateTools(
         (direction || !host.authority().asked.some((words) => words.trim() !== ""))
       )
         throw new Error(
-          "Nothing spawned: while the merge decision use is on, autonomy_ask is only for the captain's own words for this task, or true with a heard direction naming its kind. Otherwise omit it and pass leave_merging_to_project true: the app reads standing directions at the merge offer.",
+          "Nothing spawned: while the merge decision use is on, autonomy_ask is only for the captain's own words for this task, or true with a confirmed direction naming its kind. Otherwise omit it and pass leave_merging_to_project true: the app reads standing directions at the merge offer.",
         );
       // The message's pictures ride the brief, which goes out before the
       // message attaches to the new task below.
@@ -1086,13 +1087,8 @@ export function buildFirstmateTools(
         return appDispatch(channel, args, actor);
       },
       heard: (change) => heardDirection(host.authority(), change, supervisor.overrides),
-      unheard: (change) =>
-        unheardDirectionNotice(
-          host.authority(),
-          change,
-          supervisor.overrides,
-          host.options.knowledge?.directions,
-        ),
+      asksOn: () => (host.turn.directionsCard ??= turnDirectionsCardId()),
+      unheard: (change) => unheardDirectionNotice(host.authority(), change, supervisor.overrides),
       // The host builds the card from the line's offer, never the
       // Firstmate, so its button does what its words say (docs/devices.md,
       // "Asking the first mate").

@@ -613,6 +613,7 @@
   "cardDirectionRest": "البقية في المعرفة",
   "cardDirectionRevised": "عُدِّل بعد هذه البطاقة",
   "cardDirectionRevision": "التعديل {revision}",
+  "cardDirectionStrip": "«{choice}» يجعل هذه الكلمات موافقتك كتوجيه دائم. ينطبق على: {reach}",
   "cardEndedAsideRest": "وضع جانبًا\u2003تحتفظ بما لم ترسله",
   "cardEndedClose": "إغلاق",
   "cardEndedCloseCard": "إغلاق البطاقة",

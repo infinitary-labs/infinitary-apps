@@ -61,6 +61,7 @@ import {
 } from "./cardThreads";
 import { CarriedPicks } from "./carriedPicks";
 import { costCardId } from "./costLimits";
+import type { KeptWords } from "./directionClicks";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { cardsEndedWith, putOffsEndedWith } from "./endedWithTask";
 import { HostCardStack } from "./hostCardStack";
@@ -1199,6 +1200,17 @@ export class CardService {
    */
   keepReach(cardId: string, actionId: string): string | null | undefined {
     return this.keepReachOf?.(cardId, actionId);
+  }
+
+  private keptWordsOf: ((cardId: string, actionId: string) => KeptWords | undefined) | undefined;
+
+  setKeptWords(wordsOf?: (cardId: string, actionId: string) => KeptWords | undefined): void {
+    this.keptWordsOf = wordsOf;
+  }
+
+  /** What a Keep on an open correction offer card showed the captain (`CorrectionCases.keptWords`). */
+  keptWords(cardId: string, actionId: string): KeptWords | undefined {
+    return this.keptWordsOf?.(cardId, actionId);
   }
 
   refreshRequiredActionWaiters(taskId: string): void {

@@ -137,7 +137,8 @@ internal fun ApprovalsSection(session: PhoneSession, secrets: PhoneSecrets) {
                 }
                 PhoneSecrets.Standing.Enrolled -> {
                     Note(PhoneMessages.`phoneSettingsApprovalEnrolled`(`confirmation` = secrets.confirmation, `device` = device), "approval-enrolled")
-                    // No window on a computer that cannot confirm the person lists this code or turns it off.
+                    // The code compared in the terminal also covered the offer's nonce, so the key's own code here would read as a
+                    // mismatch, and no window on a computer that cannot confirm the person turns this off.
                     if (terminal == null) {
                         Text(PhoneMessages.`phoneSettingsApprovalCode`(`code` = code), style = PhoneFonts.mono, color = palette.muted)
                         Note(PhoneMessages.`phoneSettingsApprovalTurnOff`(`computer` = computer))

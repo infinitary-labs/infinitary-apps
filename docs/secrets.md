@@ -2068,7 +2068,7 @@ Pairing, the door's key, a file the home's own user can write and a request from
    Eight offers wait at once and twenty codes are drawn in ten minutes, so a program cannot draw codes until two agree.
    A home that kept no secret yet sets its storage up then.
 2. `inf:secrets:approvals` answers `terminal` to that phone: the line to run and, while its offer waits, the nonce.
-   Once approved, the phone shows no code here, since no window lists one to compare.
+   Once approved, the phone shows no code here: the one compared in the terminal also covered the nonce, so the key's own code would read as a mismatch.
    Until then it shows the line and eight digits of SHA-256 over its public key and the nonce (`offerCode`; `ApprovalKey.code` on both phones), which it works out itself.
 3. The person runs that line, `infinitary approve-phone` (`src/main/approvePhoneCommand.ts`), as the user the first mate runs as.
    It asks the running app at the phone door for the waiting phones,

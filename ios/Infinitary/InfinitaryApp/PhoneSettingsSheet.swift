@@ -819,7 +819,8 @@ struct PhoneSettingsSheet: View {
                 case .enrolled:
                     Text(PhoneMessages.phoneSettingsApprovalEnrolled(confirmation: ApprovalKey.confirmation, device: device))
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-enrolled")
-                    // No window on a computer that cannot confirm the person lists this code or turns it off.
+                    // The code compared in the terminal also covered the offer's nonce, so the key's own code here would read as a
+                    // mismatch, and no window on a computer that cannot confirm the person turns this off.
                     if secrets.approvals?.terminal == nil {
                         Text(PhoneMessages.phoneSettingsApprovalCode(code: secrets.key?.code ?? "")).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted)
                         Text(PhoneMessages.phoneSettingsApprovalTurnOff(computer: session.mac.name)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)

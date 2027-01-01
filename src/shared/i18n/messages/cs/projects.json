@@ -17,6 +17,27 @@
     "other": "Nahraďte klíče v adresách {count} projektů"
   },
   "projectsAddressKeyWasSaved": "Adresa uložená pro projekt {project} obsahovala heslo nebo přístupový token.",
+  "projectsChangeApply": "Provést změnu",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "one": "Váš první důstojník žádá o tuto změnu v {count} projektu. Nic se nezmění, dokud nekliknete na „Provést změnu“.",
+    "few": "Váš první důstojník žádá o tuto změnu ve {count} projektech. Nic se nezmění, dokud nekliknete na „Provést změnu“.",
+    "many": "Váš první důstojník žádá o tuto změnu v {count} projektu. Nic se nezmění, dokud nekliknete na „Provést změnu“.",
+    "other": "Váš první důstojník žádá o tuto změnu v {count} projektech. Nic se nezmění, dokud nekliknete na „Provést změnu“."
+  },
+  "projectsChangeColumnDetail": "Údaj",
+  "projectsChangeColumnNow": "Teď",
+  "projectsChangeColumnProject": "Projekt",
+  "projectsChangeColumnWhy": "Důvod",
+  "projectsChangeKeeps": "Každý projekt si ponechá svou historii a zkratku.",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "one": "{count} projekt se nezměnil",
+    "few": "{count} projekty se nezměnily",
+    "many": "{count} projektu se nezměnilo",
+    "other": "{count} projektů se nezměnilo"
+  },
+  "projectsChangeTitle": "Změnit {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "one": "{count} úkol v projektu {project} se teď zpracuje lokálně, bez pull requestu.",

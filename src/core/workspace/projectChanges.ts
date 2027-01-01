@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { access } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { ACTIONS, type ActionActor, type ActionName, isProjectChange } from "@shared/actions";
@@ -41,6 +41,7 @@ import {
   MOVE_CARD_SAID,
   type MoveImpact,
   moveFingerprint,
+  namesSaid,
   type RepositoryMove,
 } from "./repositoryMove";
 
@@ -51,6 +52,8 @@ const offerSchema = z.object({
   value: z.record(z.string(), z.unknown()),
   before: z.unknown(),
   title: z.string(),
+  /** The projects of a card that lists several; `value` then names none. */
+  projects: z.array(z.object({ id: z.string(), name: z.string(), before: z.unknown() })).optional(),
 });
 type Offer = z.infer<typeof offerSchema>;
 
@@ -70,7 +73,13 @@ export class ProjectChanges {
        * empties.
        */
       joining?: (move: RepositoryMove) => MoveImpact;
-      raiseCard: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
+      raiseCard: (
+        card: Omit<Card, "author" | "priority" | "status" | "createdAt">,
+        options?: { note?: boolean },
+      ) => void;
+      /** The offer an open card's Apply change holds, and the way to take that card down. */
+      standing?: (cardId: string) => string | undefined;
+      withdrawCard?: (cardId: string, reason: string) => void;
       tell: (facts: Extract<WakeFacts, { kind: "project-change" }>) => void;
     },
   ) {}
@@ -87,40 +96,19 @@ export class ProjectChanges {
   ): Promise<{ text: string; cardId?: string }> {
     if (!isProjectChange(action)) throw new Error("Not a project change.");
     const line = ACTIONS[action];
-    const value = parseWithZodRefusal(line.value, raw, { prefix: "value" }) as Record<
+    const parsed = parseWithZodRefusal(line.value, raw, { prefix: "value" }) as Record<
       string,
       unknown
     >;
     const dispatch = this.ready();
-    if (action === "project-move") return this.requestMove(value, actor);
-    const before = await this.current(action, value);
-    if (action === "project-settings") {
-      const patch = value.changes as RepoPolicyPatch;
-      if (patch.origin === null && patch.delivery === undefined) patch.delivery = "local-only";
-      if (
-        opensPullRequest(patch.delivery ?? (before as RepoView).delivery) &&
-        !(patch.origin === undefined ? (before as RepoView).origin : patch.origin)
-      )
-        throw new Error(
-          "This project is kept on this computer. Approve where it lives before choosing pull requests.",
-        );
+    if (action === "project-move") return this.requestMove(parsed, actor);
+    const { repoIds, ...value } = parsed;
+    if (repoIds) {
+      const ids = [...new Set(repoIds as string[])];
+      if (ids.length > 1) return this.requestMany(action as ManyAction, ids, value, actor);
+      value.repoId = ids[0];
     }
-    if (action === "project-runs-on" && typeof value.deviceId === "string") {
-      const resolved = resolveTakingWork(value.deviceId, this.options.devices());
-      value.deviceId = resolved === RUNS_ON_THIS_MAC ? null : resolved;
-    }
-    if (action === "project-settings") {
-      await this.options.repos.checkDetails(
-        value.repoId as string,
-        value.changes as RepoPolicyPatch,
-      );
-      const { batchBranch, batchBranchRules } = value.changes as RepoPolicyPatch;
-      if (batchBranch !== undefined)
-        await this.options.batchNames?.prepare(value.repoId as string, {
-          batchBranch,
-          batchBranchRules,
-        });
-    }
+    const before = await this.prepare(action, value);
     // A normal card choice is not authority for a different change. Only
     // the host button below applies the exact stored patch. A destination
     // discovered in git, or a switch between the original project and the
@@ -128,13 +116,7 @@ export class ProjectChanges {
     // captain chose to see both targets first (INF-5349). Their words apply
     // any other change at any other wake, relayed or sent mid-turn (INF-751).
     const address = action === "project-settings" && placeChange(value.changes as RepoPolicyPatch);
-    if (
-      !address &&
-      actor.kind === "firstmate" &&
-      actor.wake !== "captain-choice" &&
-      actor.projectWords === true &&
-      actor.evidence?.trim()
-    ) {
+    if (!address && onWords(actor)) {
       const args = await actionRequest(dispatch, action, value);
       await dispatch(line.change as CoreInvokeChannel, args, actor);
       return {
@@ -181,39 +163,84 @@ export class ProjectChanges {
     });
     return {
       cardId,
-      text: `The app's exact-change card is up (${cardId}). Nothing changes until the captain clicks Apply change. Do not write another card or start work that needs the change; you hear how they answered.`,
+      text: `The app's exact-change card is up (${cardId}). Nothing changes until the captain clicks Apply change. Do not write another card or start work that needs the change; you hear how they answered. For this same change in more projects, call once with repoIds naming every one, this one included: that one card replaces this one.`,
     };
   }
 
   async apply(arg: string | undefined): Promise<void> {
     const offer = this.claim(arg);
     if (!offer) return;
+    if (offer.projects) return this.applyMany(offer, offer.projects);
     try {
-      const dispatch = this.ready();
       if (offer.action === "project-move") {
+        const dispatch = this.ready();
         // The card's digest goes with the move, which compares it in the
         // same run as its write (`moveRepositories`).
         const args = (await actionRequest(dispatch, offer.action, offer.value)) as unknown[];
         await dispatch("inf:repos:move", [...args, offer.before], { kind: "captain" });
-      } else {
-        if (!isDeepStrictEqual(offer.before, await this.current(offer.action, offer.value)))
-          throw new Error("The project changed since this card was written. Ask for a new card.");
-        const args = await actionRequest(dispatch, offer.action, offer.value);
-        // A one-project change rechecks its row in dispatch.
-        await dispatch(ACTIONS[offer.action].change as CoreInvokeChannel, args, {
-          kind: "captain",
-          projectBefore: offer.before,
-        });
-      }
+      } else await this.applyOne(offer.action, offer.value, offer.before);
       this.options.tell({ kind: "project-change", outcome: "applied", title: offer.title });
     } catch (error) {
       this.options.tell({
         kind: "project-change",
         outcome: "failed",
         title: offer.title,
-        reason: error instanceof Error ? error.message : String(error),
+        reason: reasonOf(error),
       });
     }
+  }
+  /** One project's stored patch, refused where its record moved since the card read it. */
+  private async applyOne(
+    action: ManyAction,
+    value: Record<string, unknown>,
+    before: unknown,
+  ): Promise<void> {
+    const dispatch = this.ready();
+    if (!isDeepStrictEqual(before, await this.current(action, value)))
+      throw new Error("The project changed since this card was written. Ask for a new card.");
+    const args = await actionRequest(dispatch, action, value);
+    // A one-project change rechecks its row in dispatch.
+    await dispatch(ACTIONS[action].change as CoreInvokeChannel, args, {
+      kind: "captain",
+      projectBefore: before,
+    });
+  }
+  /**
+   * One project at a time, so one that changed or is refused leaves the rest
+   * applied. The skipped ones go on a note for the captain and to the first mate.
+   */
+  private async applyMany(offer: Offer, projects: NonNullable<Offer["projects"]>): Promise<void> {
+    const skipped: Skipped[] = [];
+    for (const project of projects) {
+      try {
+        await this.applyOne(
+          offer.action as ManyAction,
+          { ...offer.value, repoId: project.id },
+          project.before,
+        );
+      } catch (error) {
+        skipped.push({ name: project.name, reason: reasonOf(error) });
+      }
+    }
+    if (skipped.length) {
+      const title = said("projectsChangeSkippedTitle", { count: skipped.length });
+      this.options.raiseCard(
+        {
+          id: `card-project-change-skipped-${offer.token}`,
+          title: englishOf(title),
+          meta: FIRSTMATE_CARD_META,
+          body: `${cardWordsMark([title])}${skippedBody(skipped)}`,
+          actions: [],
+        },
+        { note: true },
+      );
+    }
+    this.options.tell({
+      kind: "project-change",
+      outcome: skipped.length === projects.length ? "failed" : "applied",
+      title: offer.title,
+      ...(skipped.length ? { reason: skippedWords(skipped) } : {}),
+    });
   }
   decline(arg: string | undefined): void {
     const offer = this.claim(arg);
@@ -252,6 +279,148 @@ export class ProjectChanges {
       }
     }
   }
+  /** What one project's change is checked against before anything applies or is offered. */
+  private async prepare(action: ActionName, value: Record<string, unknown>): Promise<unknown> {
+    const before = await this.current(action, value);
+    if (action === "project-settings") {
+      const patch = value.changes as RepoPolicyPatch;
+      if (patch.origin === null && patch.delivery === undefined) patch.delivery = "local-only";
+      if (
+        opensPullRequest(patch.delivery ?? (before as RepoView).delivery) &&
+        !(patch.origin === undefined ? (before as RepoView).origin : patch.origin)
+      )
+        throw new Error(
+          "This project is kept on this computer. Approve where it lives before choosing pull requests.",
+        );
+    }
+    if (action === "project-runs-on" && typeof value.deviceId === "string") {
+      const resolved = resolveTakingWork(value.deviceId, this.options.devices());
+      value.deviceId = resolved === RUNS_ON_THIS_MAC ? null : resolved;
+    }
+    if (action === "project-settings") {
+      await this.options.repos.checkDetails(
+        value.repoId as string,
+        value.changes as RepoPolicyPatch,
+      );
+      const { batchBranch, batchBranchRules } = value.changes as RepoPolicyPatch;
+      if (batchBranch !== undefined)
+        await this.options.batchNames?.prepare(value.repoId as string, {
+          batchBranch,
+          batchBranchRules,
+        });
+    }
+    return before;
+  }
+
+  /**
+   * The same change for several projects (GitHub issue 3290): one card lists
+   * each with what it has now and what the click gives it. Where a project
+   * lives, and its folder, stay one project's card.
+   */
+  private async requestMany(
+    action: ManyAction,
+    ids: readonly string[],
+    value: Record<string, unknown>,
+    actor: ActionActor,
+  ): Promise<{ text: string; cardId?: string }> {
+    const changes = value.changes as RepoPolicyPatch | undefined;
+    if (changes && (placeChange(changes) || changes.path !== undefined))
+      throw new Error(
+        "origin, path and contributionDestination change one project at a time: call again with repoId.",
+      );
+    const projects: { id: string; name: string; before: unknown; value: typeof value }[] = [];
+    for (const id of ids) {
+      const name = this.options.repos.get(id)?.name ?? id;
+      // Preparing fills a copy: each project's request starts from what was asked.
+      const own = structuredClone({ ...value, repoId: id });
+      try {
+        projects.push({ id, name, before: await this.prepare(action, own), value: own });
+      } catch (error) {
+        throw new Error(
+          `${name}: ${reasonOf(error)} Nothing was changed or offered: call again without it.`,
+        );
+      }
+    }
+    if (onWords(actor)) {
+      const skipped: Skipped[] = [];
+      for (const project of projects) {
+        try {
+          const dispatch = this.ready();
+          const args = await actionRequest(dispatch, action, project.value);
+          await dispatch(ACTIONS[action].change as CoreInvokeChannel, args, actor);
+        } catch (error) {
+          skipped.push({ name: project.name, reason: reasonOf(error) });
+        }
+      }
+      const dispatch = this.ready();
+      return {
+        text: JSON.stringify({
+          action,
+          ...(skipped.length ? { notChanged: skipped } : {}),
+          current: actionValue(
+            action,
+            await dispatch(ACTIONS[action].current as CoreInvokeChannel, []),
+          ),
+        }),
+      };
+    }
+    const titleSaid = said("projectsChangeTitle", {
+      projects: namesSaid(projects.map((project) => project.name)),
+    });
+    const apply = said("projectsChangeApply");
+    const notNow = said("projectsMoveNotNow");
+    const { repoId: _one, ...shared } = projects[0]?.value ?? value;
+    const offer: Offer = {
+      token: randomUUID(),
+      action,
+      value: shared,
+      // Each project keeps its own.
+      before: null,
+      title: englishOf(titleSaid),
+      projects: projects.map(({ id, name, before }) => ({ id, name, before })),
+    };
+    const digest = createHash("sha256")
+      .update([...ids].sort().join("\n"))
+      .digest("hex")
+      .slice(0, 12);
+    const cardId = `card-project-change-${action}-many-${digest}`;
+    this.options.raiseCard({
+      id: cardId,
+      title: offer.title,
+      meta: FIRSTMATE_CARD_META,
+      body: `${cardWordsMark([titleSaid, apply, notNow])}${manyBody(offer, this.options.devices())}`,
+      actions: [
+        {
+          id: `apply-${offer.token}`,
+          label: englishOf(apply),
+          default: true,
+          variant: "primary",
+          effect: { kind: "host", op: "apply-project-change", arg: JSON.stringify(offer) },
+        },
+        {
+          id: `not-now-${offer.token}`,
+          label: englishOf(notNow),
+          variant: "ghost",
+          effect: { kind: "host", op: "decline-project-change", arg: JSON.stringify(offer) },
+        },
+      ],
+    });
+    for (const id of ids) this.replaceOwnCard(action, id, shared);
+    return {
+      cardId,
+      // i18n-exempt: served to the first mate, a model, never shown
+      text: `The app's exact-change card for ${projects.length} projects is up (${cardId}). Nothing changes until the captain clicks Apply change. Do not write another card or start work that needs the change; you hear how they answered.`,
+    };
+  }
+
+  /** A project's own card asking for this same change goes: the shared one asks it now. */
+  private replaceOwnCard(action: ManyAction, repoId: string, value: Record<string, unknown>): void {
+    const cardId = `card-project-change-${action}-${repoId}`;
+    const arg = this.options.standing?.(cardId);
+    if (arg && isDeepStrictEqual(offerSchema.parse(JSON.parse(arg)).value, { ...value, repoId }))
+      this.options.withdrawCard?.(cardId, "replaced");
+  }
+
   /**
    * A move of repositories (INF-5005): exact captain words apply it at
    * once; otherwise one app-written card per target project asks, with
@@ -266,12 +435,7 @@ export class ProjectChanges {
       value.repoIds as string[],
       value.project as RepoMoveTarget,
     );
-    if (
-      actor.kind === "firstmate" &&
-      actor.wake !== "captain-choice" &&
-      actor.projectWords === true &&
-      actor.evidence?.trim()
-    ) {
+    if (onWords(actor)) {
       const args = await actionRequest(dispatch, "project-move", value);
       await dispatch("inf:repos:move", args, actor);
       return {
@@ -337,6 +501,62 @@ export class ProjectChanges {
     this.consumed.add(offer.token);
     return offer;
   }
+}
+
+type ManyAction = "project-settings" | "project-runs-on";
+type Skipped = { name: string; reason: string };
+
+/** The captain's exact words named this change, so no card asks for it. */
+function onWords(actor: ActionActor): boolean {
+  return (
+    actor.kind === "firstmate" &&
+    actor.wake !== "captain-choice" &&
+    actor.projectWords === true &&
+    !!actor.evidence?.trim()
+  );
+}
+function reasonOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+function skippedWords(skipped: readonly Skipped[]): string {
+  // i18n-exempt: a wake served to the first mate, never shown
+  return `Not changed: ${skipped.map(({ name, reason }) => `${name}: ${reason}`).join(" ")}`;
+}
+function skippedBody(skipped: readonly Skipped[]): string {
+  const rows = skipped
+    .map(
+      ({ name, reason }) =>
+        `<tr><th>${escapeCardText(name)}</th><td>${escapeCardText(reason)}</td></tr>`,
+    )
+    .join("");
+  return `<table><thead><tr>${saidMark(said("projectsChangeColumnProject"), "th")}${saidMark(said("projectsChangeColumnWhy"), "th")}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** The several-project card's body: one row for each project and detail. */
+function manyBody(offer: Offer, devices: readonly DeviceView[]): string {
+  const projects = offer.projects ?? [];
+  const rows = projects
+    .flatMap((project) =>
+      detailRows(
+        { ...offer, value: { ...offer.value, repoId: project.id }, before: project.before },
+        devices,
+      ).map(
+        (row) =>
+          `<tr><th>${escapeCardText(project.name)}</th><td>${escapeCardText(row.label)}</td><td class="inf-mono">${escapeCardText(row.now)}</td><td class="inf-mono">${escapeCardText(row.after)}</td></tr>`,
+      ),
+    )
+    .join("");
+  const head = (
+    [
+      "projectsChangeColumnProject",
+      "projectsChangeColumnDetail",
+      "projectsChangeColumnNow",
+      "projectsMoveColumnAfter",
+    ] as const
+  )
+    .map((name) => saidMark(said(name), "th"))
+    .join("");
+  return `${saidMark(said("projectsChangeAsks", { count: projects.length }), "p")}<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>${saidMark(said("projectsChangeKeeps"), "p")}`;
 }
 
 /**
@@ -415,6 +635,20 @@ function moveBody(plan: RepositoryMove, joining: MoveImpact): string {
 }
 
 function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
+  const rows = detailRows(offer, devices)
+    .map(
+      (row) =>
+        `<tr><th>${escapeCardText(row.label)}</th><td class="inf-mono">${escapeCardText(row.now)}</td><td class="inf-mono">${escapeCardText(row.after)}</td></tr>`,
+    )
+    .join("");
+  return `<table><thead><tr><th>Detail</th><th>Now</th><th>After your click</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** What one project's change says: each detail as it is now and as the click leaves it. */
+function detailRows(
+  offer: Offer,
+  devices: readonly DeviceView[],
+): { label: string; now: string; after: string }[] {
   const previous = offer.before as RepoView & { path?: string };
   const changes: Record<string, unknown> =
     offer.action === "project-settings"
@@ -531,12 +765,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     }
     return String(value);
   };
-  return `<table><thead><tr><th>Detail</th><th>Now</th><th>After your click</th></tr></thead><tbody>${Object.entries(
-    changes,
-  )
-    .map(
-      ([key, value]) =>
-        `<tr><th>${escapeCardText(labels[key] ?? key)}</th><td class="inf-mono">${escapeCardText(words(key, now(key)))}</td><td class="inf-mono">${escapeCardText(words(key, value))}</td></tr>`,
-    )
-    .join("")}</tbody></table>`;
+  return Object.entries(changes).map(([key, value]) => ({
+    label: labels[key] ?? key,
+    now: words(key, now(key)),
+    after: words(key, value),
+  }));
 }

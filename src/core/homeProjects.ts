@@ -120,7 +120,12 @@ export function startHomeProjects({
         runbooksOf: (repoId) => projectRunbooks.countOf(repoId),
         panelsOf: (repoId) => projectPanels.countOf(repoId),
       }),
-    raiseCard: (card) => supervisor.cards.hostCards.raiseHostCard(card),
+    raiseCard: (card, options) => supervisor.cards.hostCards.raiseHostCard(card, options),
+    standing: (cardId) => {
+      const effect = supervisor.cards.get(cardId)?.actions.find((action) => action.default)?.effect;
+      return effect?.kind === "host" ? effect.arg : undefined;
+    },
+    withdrawCard: (cardId, reason) => supervisor.cards.hostCards.withdrawHostCard(cardId, reason),
     tell: (facts) => notify({ facts }),
   });
   // A project that still carries the team queue's files is looked at once,

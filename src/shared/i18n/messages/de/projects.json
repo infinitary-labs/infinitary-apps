@@ -15,6 +15,23 @@
     "other": "Ersetze die Schlüssel in den Adressen von {count} Projekten"
   },
   "projectsAddressKeyWasSaved": "Die für {project} gespeicherte Adresse enthielt ein Passwort oder ein Zugriffstoken.",
+  "projectsChangeApply": "Änderung anwenden",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "one": "Dein erster Offizier bittet um diese Änderung in {count} Projekt. Nichts ändert sich, bis du auf „Änderung anwenden“ klickst.",
+    "other": "Dein erster Offizier bittet um diese Änderung in {count} Projekten. Nichts ändert sich, bis du auf „Änderung anwenden“ klickst."
+  },
+  "projectsChangeColumnDetail": "Angabe",
+  "projectsChangeColumnNow": "Jetzt",
+  "projectsChangeColumnProject": "Projekt",
+  "projectsChangeColumnWhy": "Grund",
+  "projectsChangeKeeps": "Jedes Projekt behält seinen Verlauf und sein Kürzel.",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "one": "{count} Projekt wurde nicht geändert",
+    "other": "{count} Projekte wurden nicht geändert"
+  },
+  "projectsChangeTitle": "{projects} ändern?",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "one": "{count} Aufgabe in {project} wird jetzt lokal erledigt, ohne Pull Request.",

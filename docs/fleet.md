@@ -195,6 +195,19 @@ so the captain sees the old and the new target before clicking (INF-5349).
 The exact-words judgment belongs to its tool guidance, not a host parser.
 Every other proposal, including an ordinary agent-card choice, reaches `ProjectChanges` (`src/core/workspace/projectChanges.ts`) and gets an app-written card showing the old and proposed values.
 Only that card's Apply change button applies the stored patch once; Not now declines the proposal without a change.
+The same change for several projects is one call with `repoIds` in place of `repoId`,
+for `project-settings` and `project-runs-on`,
+and raises one card,
+"Change {projects}?",
+that lists each project's value now and after the click;
+a project's own card for that same change is taken down.
+Its Apply change reads each project again and changes them one at a time:
+one that changed since the card,
+or that refuses,
+is skipped and named with its reason on a note and to the first mate,
+and the others still change.
+A project refused before the card goes up refuses the whole call, by name.
+`origin`, `path` and `contributionDestination` are asked one project at a time.
 When the app's own look finds the folder's saved `origin` address differs from the project's (`ProjectChanges.inspect`), the card says the app found it, never that the first mate asks; it reads the address as saved in the folder's git config, never as a `url.<base>.insteadOf` rule rewrites it.
 The minus keeps the proposal pending without applying or declining it.
 The host refuses a card if the saved project changed since the offer, and revalidates the folder, address and devices on applying.

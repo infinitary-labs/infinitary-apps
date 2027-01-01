@@ -14,6 +14,21 @@
     "other": "替换 {count} 个项目地址中的密钥"
   },
   "projectsAddressKeyWasSaved": "为 {project} 保存的地址曾包含密码或访问令牌。",
+  "projectsChangeApply": "应用更改",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "other": "你的大副请求在 {count} 个项目中做此更改。点击“应用更改”之前，不会更改任何内容。"
+  },
+  "projectsChangeColumnDetail": "详情",
+  "projectsChangeColumnNow": "当前",
+  "projectsChangeColumnProject": "项目",
+  "projectsChangeColumnWhy": "原因",
+  "projectsChangeKeeps": "每个项目都保留历史记录和任务编号前缀。",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "other": "{count} 个项目未更改"
+  },
+  "projectsChangeTitle": "更改 {projects}？",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "other": "{project} 中的 {count} 个任务现在改为在本地构建，不创建拉取请求。"

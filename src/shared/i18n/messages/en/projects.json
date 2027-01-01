@@ -15,6 +15,23 @@
     "other": "Replace the keys in {count} projects' addresses"
   },
   "projectsAddressKeyWasSaved": "The address saved for {project} held a password or access token.",
+  "projectsChangeApply": "Apply change",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "one": "Your first mate asks for this change in {count} project. Nothing changes until you click Apply change.",
+    "other": "Your first mate asks for this change in {count} projects. Nothing changes until you click Apply change."
+  },
+  "projectsChangeColumnDetail": "Detail",
+  "projectsChangeColumnNow": "Now",
+  "projectsChangeColumnProject": "Project",
+  "projectsChangeColumnWhy": "Why",
+  "projectsChangeKeeps": "Each project keeps its history and key.",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "one": "{count} project was not changed",
+    "other": "{count} projects were not changed"
+  },
+  "projectsChangeTitle": "Change {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "one": "{count} task in {project} now builds locally, without a pull request.",

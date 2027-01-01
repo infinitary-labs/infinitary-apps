@@ -17,6 +17,27 @@
     "other": "Замените ключи в адресах {count} проекта"
   },
   "projectsAddressKeyWasSaved": "Сохранённый адрес проекта {project} содержал пароль или токен доступа.",
+  "projectsChangeApply": "Применить изменение",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "one": "Ваш старпом просит внести это изменение в {count} проект. Ничего не меняется, пока вы не нажмёте «Применить изменение».",
+    "few": "Ваш старпом просит внести это изменение в {count} проекта. Ничего не меняется, пока вы не нажмёте «Применить изменение».",
+    "many": "Ваш старпом просит внести это изменение в {count} проектов. Ничего не меняется, пока вы не нажмёте «Применить изменение».",
+    "other": "Ваш старпом просит внести это изменение в {count} проекта. Ничего не меняется, пока вы не нажмёте «Применить изменение»."
+  },
+  "projectsChangeColumnDetail": "Параметр",
+  "projectsChangeColumnNow": "Сейчас",
+  "projectsChangeColumnProject": "Проект",
+  "projectsChangeColumnWhy": "Причина",
+  "projectsChangeKeeps": "Каждый проект сохраняет свою историю и префикс задач.",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "one": "{count} проект не изменён",
+    "few": "{count} проекта не изменены",
+    "many": "{count} проектов не изменены",
+    "other": "{count} проекта не изменены"
+  },
+  "projectsChangeTitle": "Изменить {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "one": "{count} задача в проекте {project} теперь собирается локально, без пул-реквеста.",

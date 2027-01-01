@@ -14,6 +14,21 @@
     "other": "{count}件のプロジェクトのアドレスにあるキーを置き換えてください"
   },
   "projectsAddressKeyWasSaved": "{project} の保存済みのアドレスに、パスワードまたはアクセストークンが含まれていました。",
+  "projectsChangeApply": "変更を適用",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "other": "一等航海士が{count}件のプロジェクトでこの変更を求めています。「変更を適用」をクリックするまで、何も変わりません。"
+  },
+  "projectsChangeColumnDetail": "項目",
+  "projectsChangeColumnNow": "現在",
+  "projectsChangeColumnProject": "プロジェクト",
+  "projectsChangeColumnWhy": "理由",
+  "projectsChangeKeeps": "各プロジェクトの履歴とタスクキーはそのままです。",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "other": "{count}件のプロジェクトは変更されませんでした"
+  },
+  "projectsChangeTitle": "{projects} を変更しますか？",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "other": "{project} のタスク{count}件は、プルリクエストを作らずにローカルで作業するようになりました。"

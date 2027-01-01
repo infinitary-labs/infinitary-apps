@@ -14,6 +14,21 @@
     "other": "更換 {count} 個專案位址中的金鑰"
   },
   "projectsAddressKeyWasSaved": "為 {project} 儲存的位址曾包含密碼或存取權杖。",
+  "projectsChangeApply": "套用變更",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "other": "你的大副請求在 {count} 個專案中做此變更。按下「套用變更」之前，不會變更任何內容。"
+  },
+  "projectsChangeColumnDetail": "詳細資料",
+  "projectsChangeColumnNow": "目前",
+  "projectsChangeColumnProject": "專案",
+  "projectsChangeColumnWhy": "原因",
+  "projectsChangeKeeps": "每個專案都保留歷史記錄和任務編號前綴。",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "other": "{count} 個專案未變更"
+  },
+  "projectsChangeTitle": "要變更 {projects} 嗎？",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "other": "{project} 中的 {count} 個任務現在改為在本機建置，不建立 pull request。"

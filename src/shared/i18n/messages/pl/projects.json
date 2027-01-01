@@ -17,6 +17,27 @@
     "other": "Zastąp klucze w adresach {count} projektu"
   },
   "projectsAddressKeyWasSaved": "Adres zapisany dla projektu {project} zawierał hasło lub token dostępu.",
+  "projectsChangeApply": "Zastosuj zmianę",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "one": "Twój pierwszy oficer prosi o tę zmianę w {count} projekcie. Nic się nie zmieni, dopóki nie klikniesz „Zastosuj zmianę”.",
+    "few": "Twój pierwszy oficer prosi o tę zmianę w {count} projektach. Nic się nie zmieni, dopóki nie klikniesz „Zastosuj zmianę”.",
+    "many": "Twój pierwszy oficer prosi o tę zmianę w {count} projektach. Nic się nie zmieni, dopóki nie klikniesz „Zastosuj zmianę”.",
+    "other": "Twój pierwszy oficer prosi o tę zmianę w {count} projektu. Nic się nie zmieni, dopóki nie klikniesz „Zastosuj zmianę”."
+  },
+  "projectsChangeColumnDetail": "Szczegół",
+  "projectsChangeColumnNow": "Teraz",
+  "projectsChangeColumnProject": "Projekt",
+  "projectsChangeColumnWhy": "Powód",
+  "projectsChangeKeeps": "Każdy projekt zachowuje swoją historię i prefiks.",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "one": "{count} projekt nie został zmieniony",
+    "few": "{count} projekty nie zostały zmienione",
+    "many": "{count} projektów nie zostało zmienionych",
+    "other": "{count} projektu nie zostało zmienione"
+  },
+  "projectsChangeTitle": "Zmienić {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "one": "{count} zadanie w projekcie {project} jest teraz budowane lokalnie, bez pull requesta.",

@@ -19,6 +19,31 @@
     "other": "استبدل المفاتيح في عناوين {count} مشروع"
   },
   "projectsAddressKeyWasSaved": "كان العنوان المحفوظ لمشروع {project} يحتوي على كلمة مرور أو رمز وصول.",
+  "projectsChangeApply": "تطبيق التغيير",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "zero": "يطلب نائب القبطان هذا التغيير في المشاريع التالية ({count}). لن يتغير شيء حتى تنقر على «تطبيق التغيير».",
+    "one": "يطلب نائب القبطان هذا التغيير في المشاريع التالية ({count}). لن يتغير شيء حتى تنقر على «تطبيق التغيير».",
+    "two": "يطلب نائب القبطان هذا التغيير في المشاريع التالية ({count}). لن يتغير شيء حتى تنقر على «تطبيق التغيير».",
+    "few": "يطلب نائب القبطان هذا التغيير في المشاريع التالية ({count}). لن يتغير شيء حتى تنقر على «تطبيق التغيير».",
+    "many": "يطلب نائب القبطان هذا التغيير في المشاريع التالية ({count}). لن يتغير شيء حتى تنقر على «تطبيق التغيير».",
+    "other": "يطلب نائب القبطان هذا التغيير في المشاريع التالية ({count}). لن يتغير شيء حتى تنقر على «تطبيق التغيير»."
+  },
+  "projectsChangeColumnDetail": "التفصيل",
+  "projectsChangeColumnNow": "الآن",
+  "projectsChangeColumnProject": "المشروع",
+  "projectsChangeColumnWhy": "السبب",
+  "projectsChangeKeeps": "يحتفظ كل مشروع بسجله ورمزه.",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "zero": "مشاريع لم تتغير: {count}",
+    "one": "مشاريع لم تتغير: {count}",
+    "two": "مشاريع لم تتغير: {count}",
+    "few": "مشاريع لم تتغير: {count}",
+    "many": "مشاريع لم تتغير: {count}",
+    "other": "مشاريع لم تتغير: {count}"
+  },
+  "projectsChangeTitle": "هل تغيّر {projects}؟",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "zero": "لا مهام في {project} تُنفَّذ الآن محليًا، دون طلب سحب.",

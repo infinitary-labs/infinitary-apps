@@ -17,6 +17,9 @@ A task whose change edits `src/chromeExtension/`,
 `src/main/host/pageLeaving.ts`) requests the workflow (`docs/testing.md`,
 "The installed browser policy check on request"),
 once at its final version.
+So does one that changes Electron's version:
+on Windows the relay depends on the two bytes Electron writes as it starts (`chromeRelay.ts`),
+and only that run sees them.
 
 On a Mac, the same file runs from a working copy, and skips without the program's path:
 
@@ -27,3 +30,4 @@ INFINITARY_TEST_OWN_CHROME="<the path chromium.executablePath() gives>" pnpm exe
 
 `INFINITARY_TEST_OWN_CHROME_APP="$PWD"` has Chrome start the built app's own relay (`pnpm build` first); without it the same relay runs in Node.
 `INFINITARY_TEST_OWN_CHROME_WINDOW=1` draws its windows, and needs the display awake: Chrome draws nothing for a picture while it sleeps.
+The case that puts the window away checks that Chrome did, where a window is drawn.

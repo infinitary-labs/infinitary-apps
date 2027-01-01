@@ -323,6 +323,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Settings | Nastavení | Neuter. |
 | sign (a commit), signing key | podepsat, podpisový klíč | "podepsané commity". |
 | sign-in / sign in | přihlášení / přihlásit se | "znovu se přihlásit". |
+| Sites that ask first | Weby, které se nejdřív ptají | |
 | skill | dovednost | |
 | skill (a runbook's, for crewmates) | dovednost | The same word as any skill. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | rozpočet výdajů | „Rozpočet“ alone on the button, the row and the task's facts; the crew "rozvrhne práci" (paces) within it. |
@@ -399,3 +400,4 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | write (to a host) | zápis | |
 | yes (a person's yes at a computer before another device drives it) | souhlas | „Ano“ alone reads as a button; „souhlasit“ for the verb, „Ukončit každý souhlas“ for End every yes. |
 | Your asks (the task board view of your messages that started work) | Vaše žádosti | |
+| Your own Chrome (the Chrome a person browses with) | Váš vlastní Chrome | |

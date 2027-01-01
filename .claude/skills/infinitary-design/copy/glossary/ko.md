@@ -287,6 +287,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Settings | 설정 | |
 | sign (a commit), signing key | 서명, 서명 키 | "서명된 커밋" |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
+| Sites that ask first | 먼저 물어보는 사이트 | |
 | spending limit (one the person set at the provider itself, such as OpenRouter) | 지출 한도 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | 스쿼시 | GitHub's Korean docs. |
 | Stable, Alpha (the update channels) | 안정, 알파 | Quoted in a sentence: “안정” 채널. |
@@ -350,5 +351,6 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | 허용 | Same word as the 허용 button; 허용 대기 중 for Waiting for a yes, 모든 허용 끝내기 for End every yes |
 | Your asks (the task board view of your messages that started work) | 내 요청 | |
+| Your own Chrome (the Chrome a person browses with) | 내 Chrome | |
 | your plan's allowance | 사용 한도 | "allowance left" is 남은 한도; never 할당량 |
 | your project | 프로젝트 | "Your" is dropped |

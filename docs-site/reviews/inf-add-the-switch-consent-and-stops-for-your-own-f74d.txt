@@ -1,0 +1,11 @@
+reviewed ar/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed de/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed es/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed fr/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed ja/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed ko/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed pt-br/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed ru/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed vi/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed zh-hans/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed zh-hant/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8

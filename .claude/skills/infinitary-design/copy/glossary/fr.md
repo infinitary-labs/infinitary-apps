@@ -286,6 +286,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | sign (a commit), signing key | signer, clé de signature | "commits signés". |
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |
+| Sites that ask first | Sites qui demandent d’abord | |
 | skill (a runbook's, for crewmates) | compétence | Feminine, as the Runbooks examples already say. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budget de dépenses | "Budget" alone on the button, the row and the task's facts; the crew "répartit son travail" (paces) according to it. |
 | spending limit (one the person set at the provider itself, such as OpenRouter) | plafond de dépenses | Never the word for a spending budget, which Infinitary keeps. |
@@ -354,5 +355,6 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | accord | « donner son accord » for the verb; pairs with the Autoriser button; « Retirer tous les accords » for End every yes. |
 | Your asks (the task board view of your messages that started work) | Vos demandes | |
+| Your own Chrome (the Chrome a person browses with) | Votre propre Chrome | |
 | your plan's allowance | l’allocation de votre forfait | "Revérifier l’allocation"; "quota" only as a search word. |
 | your project | votre projet | |

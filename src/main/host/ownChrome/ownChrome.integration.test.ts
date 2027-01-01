@@ -69,7 +69,7 @@ async function tabsOf(rig: OwnChromeRig): Promise<Tab[]> {
 }
 
 /** The real task browsers over the rig, with what the person chose and every page either browser opened. */
-function tasks(rig: OwnChromeRig, workingCopy?: string) {
+function tasks(rig: OwnChromeRig, workingCopy?: string, ownWindow = false) {
   const yes = new Set<string>();
   const sites = [LISTED];
   const theirs: HostBrowserPage[] = [];
@@ -85,6 +85,7 @@ function tasks(rig: OwnChromeRig, workingCopy?: string) {
       asksFirst: () => sites,
       allowed: (taskId, site) => yes.has(`${taskId} ${site}`),
       title: (taskId) => `${taskId} Read the news`,
+      ownWindow: () => ownWindow,
       host: {
         ready: rig.app.ready,
         gap: rig.app.gap,
@@ -109,7 +110,11 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 it("is built as one folder Chrome loads, asking for no site, cookie or storage", async () => {
   const folder = await builtExtension();
   const manifest = JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8"));
-  expect(readdirSync(folder).sort()).toEqual(["manifest.json", manifest.background.service_worker]);
+  expect(readdirSync(folder).sort()).toEqual([
+    "_locales",
+    "manifest.json",
+    manifest.background.service_worker,
+  ]);
   expect(manifest.permissions.sort()).toEqual([
     "alarms",
     "debugger",
@@ -209,14 +214,71 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     ]);
     // The person puts the window away, and the task goes on.
     const person = await rig.person();
+    const window = "chrome.windows.getLastFocused({ windowTypes: ['normal'] })";
     await person.inExtension(
-      'chrome.windows.getLastFocused().then(({ id }) => chrome.windows.update(id, { state: "minimized" }))',
+      `${window}.then(({ id }) => chrome.windows.update(id, { state: "minimized" }))`,
     );
+    // With no window drawn there is none to put away.
+    if (process.env.INFINITARY_TEST_OWN_CHROME_WINDOW === "1")
+      await until(
+        async () =>
+          (await person.inExtension<string>(`${window}.then(({ state }) => state)`)) ===
+            "minimized" || undefined,
+      );
     await crew.navigate({ url: `${NEWS}/` });
     await drive("Alex");
     expect(fresh).toEqual([]);
+    // A stop leaves every tab the person's, out of the task's hands, and the task goes on elsewhere.
     browsers.stopByCaptain("T-1");
-    await until(async () => (await tabsOf(rig)).length === 1 || undefined);
+    await crew.navigate({ url: `${NEWS}/next` });
+    expect(fresh).toHaveLength(1);
+    expect(await tabsOf(rig)).toHaveLength(2);
+  });
+
+  it("are the person's own while they have control, in a window of the task's, and the task's again where they left it", async () => {
+    const rig = await ownChromeRig({ site: web.port });
+    await rig.startChrome();
+    const { browsers, fresh, theirs } = tasks(rig, undefined, true);
+    const crew = browsers.forTask("T-1");
+    await crew.navigate({ url: `${NEWS}/` });
+    const person = await rig.person();
+    const windows = () =>
+      person.inExtension<number>(
+        "chrome.tabs.query({}).then((tabs) => new Set(tabs.map(({ windowId }) => windowId)).size)",
+      );
+    const driven = () =>
+      person.inExtension<number>(
+        "chrome.debugger.getTargets().then((all) => all.filter(({ attached, tabId }) => attached && tabId).length)",
+      );
+    expect(await windows()).toBe(2);
+    const handle = { session: browsers.session, generation: 1 };
+    expect(await browsers.takeControl("T-1", handle)).toEqual({ ok: true });
+    await until(async () => (await driven()) === 0 || undefined);
+    // The person goes on in it; the task hears nothing and can send nothing.
+    await person.inExtension(
+      `chrome.tabs.query({}).then((tabs) => chrome.tabs.update(tabs.find(({ groupId }) => groupId !== -1).id, { url: "${NEWS}/next" }))`,
+    );
+    await until(
+      async () => (await person.tabs()).some(({ url }) => url === `${NEWS}/next`) || undefined,
+    );
+    expect(theirs[0]?.url()).toBe(`${NEWS}/`);
+    expect((await crew.inspect({ full: true })).text).not.toContain("the next page");
+    expect(await browsers.returnControl("T-1", handle)).toEqual({ ok: true });
+    await until(
+      async () => (await crew.inspect({ full: true })).text.includes("the next page") || undefined,
+    );
+    expect(await tabsOf(rig)).toHaveLength(2);
+    expect(await driven()).toBe(1);
+    expect(fresh).toEqual([]);
+    // Turned off, nothing of the extension is left in Chrome and every tab is.
+    browsers.stopByCaptain("T-1");
+    await until(async () => (await driven()) === 0 || undefined);
+    const extensions = async () =>
+      (await person.send<{ extensions: unknown[] }>("Extensions.getExtensions")).extensions.length;
+    expect(await extensions()).toBe(1);
+    expect(await rig.app.removeExtension()).toBe(true);
+    await until(async () => (await extensions()) === 0 || undefined);
+    expect(await person.tabs()).toHaveLength(2);
   });
 
   it("open their links, windows and files as tabs and files of the task's own, and name what they cannot", async () => {
@@ -445,6 +507,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
           );
       },
       ended: () => undefined,
+      pressed: () => undefined,
     });
     await command("Page.navigate", { url: `${NEWS}/signed-in` });
     await until(() => heard.some((each) => each.startsWith('["Page.loadEventFired')) || undefined);

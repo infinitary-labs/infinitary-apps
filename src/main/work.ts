@@ -377,7 +377,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // its crewmate reaches it through this computer's own task channel
     // (docs/task-browser.md, "On another computer").
     browser: {
-      host: createTaskBrowserHost(),
+      host: createTaskBrowserHost(undefined, undefined, "own-chrome-work"),
       spawner: createAxiProcessSpawner(join(mainDir, "axiProcess.js")),
       localDialProcess: createLocalDialProcessSpawner(join(mainDir, "localDialProcess.js")),
       binDir: app.isPackaged

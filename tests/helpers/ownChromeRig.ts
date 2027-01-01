@@ -329,9 +329,11 @@ export async function ownOpening(
   open: HostOwnChromeOpen;
   recorded: Awaited<ReturnType<typeof opening>>["recorded"];
   stopped: { times: number };
+  pressed: { times: number };
 }> {
   const { open, recorded } = await opening(options);
   const stopped = { times: 0 };
+  const pressed = { times: 0 };
   const task = options.task ?? "T-1";
   return {
     open: {
@@ -341,8 +343,12 @@ export async function ownOpening(
       onStopped: () => {
         stopped.times += 1;
       },
+      onPressed: () => {
+        pressed.times += 1;
+      },
     },
     recorded,
     stopped,
+    pressed,
   };
 }

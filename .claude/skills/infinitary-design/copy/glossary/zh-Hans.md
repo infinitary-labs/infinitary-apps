@@ -289,6 +289,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | sign (a commit), signing key | 签名，签名密钥 | “已签名的提交”; never 登录, which is signing in. |
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
+| Sites that ask first | 先询问的网站 | |
 | skills (an agent's) | 技能 | |
 | spending limit (one the person set at the provider itself, such as OpenRouter) | 支出上限 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | 压缩合并 | GitHub's Chinese docs. |
@@ -357,5 +358,6 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | 许可 | Pairs with the 允许 button; 正在等待许可 for Waiting for a yes, 结束全部许可 for End every yes. |
 | Your asks (the task board view of your messages that started work) | 你的请求 | |
+| Your own Chrome (the Chrome a person browses with) | 你自己的 Chrome | |
 | your plan's allowance | 你的套餐额度 / 额度 | Used instead of quota, rate limit or usage window. |
 | your project | 你的项目 | |

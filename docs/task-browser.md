@@ -1733,7 +1733,10 @@ A page can tell the event is not the browser's own (`isTrusted`), and that gives
 The guard adds its listener only with the page's first one,
 since a browser waits for the answer of any page that has one:
 a page that never asks and whose script hangs can still be left for another site.
-A body element that is never put in the page and is given the handler as an attribute is not covered; the check on the Dock stands behind it on a Mac ("The person's own browser on a Mac").
+A body element that is never put in the page and is given the handler as an attribute is not covered;
+the check on the Dock stands behind it on a Mac ("The person's own browser on a Mac"),
+except in the person's own Chrome,
+whose windows that check never watches.
 Return control, Stop browser, the page closing or going, and the dialog closing on its own all end a waiting dialog as Cancel.
 What the dialog said is kept for nobody, as the rest of the captain's time is.
 
@@ -2400,7 +2403,26 @@ An older computer that runs work never asks, so its browsers keep the built-in e
 ## The person's own Chrome
 
 A task's pages can open in the Google Chrome the person already has open, signed in wherever they are, through the same `infinitary-browser-axi` commands and the same owner, `TaskBrowsers`.
-Nothing in the app turns it on yet: no caller passes `TaskBrowsersOptions.ownChrome` or gives the host a `HostTaskBrowser.own`, so every task browser is Infinitary's own.
+It is off until the person turns it on for a computer.
+
+**The switch.**
+Settings, Integrations has a box, Your own Chrome, with one row group for each computer that runs tasks (`OwnChromeSection.tsx`).
+It is no integration: it has no actions, and no crewmate lists it.
+Each computer keeps one record of its own, `own-chrome.json` in its app folder, and one owner of it, `OwnChromeHere` (`src/core/browser/ownChromeHere.ts`):
+the switch, which projects' tasks may use it, where their tabs go, the sites that ask first, the extension that joined, and each task's stops and yeses.
+Nothing of it crosses to another computer, and moving the home leaves it where it is.
+
+- Turning it on asks first, in a dialog that says what a task reaches, what the person chooses, what they see and what Infinitary cannot hold.
+  Add to Chrome there opens the extension's page in the person's Chrome, and the first extension to prove itself after that press is the one joined; no other is let in until they press it again.
+- Until the extension is in the Chrome Web Store (`STORE_LISTED`,
+  `src/shared/ownChrome/wire.ts`),
+  a packaged app shows the switch off with that reason;
+  a build of the source can turn it on once `INFINITARY_OWN_CHROME_PROGRAM` names a Chrome to use (`ownChromeWay.ts`).
+- Off is on disk before anything else happens: every task there stops, its tabs stay open as the person's, the extension takes itself out of Chrome and the relay's registration goes.
+  With Chrome closed the extension stays in it, where it finds no app, and the row says so.
+- Tabs go in a group in the window the person uses, or in a window of the task's own behind it.
+- Another computer's Infinitary window reads and changes every computer's row through the home (`PlacedBrowsers`), and a computer whose Infinitary is older than the setting says so.
+- The managed policy `disableOwnChrome` turns it off whatever the switch says, a work computer's home included (`docs/managed-policy.md`).
 
 **Where a page opens.**
 `OwnChromeUse` (`src/core/browser/ownChrome.ts`) decides it for each page a task opens, by what the person chose (`OwnChromeChoice`), read each time so a change applies at once.
@@ -2420,15 +2442,34 @@ or has no extension answering;
 the extension is another version than the app or one the person never joined to it;
 no tab opened and answered within 20 seconds (`HostOwnChromeGap`);
 or the person stopped the task there.
-Infinitary never starts Chrome.
-A task the person stopped in Chrome,
-from the bar Chrome shows over a driven tab or by closing the task's first tab or its group,
-stops,
-and its later browsers in this run of the app are Infinitary's own.
+Infinitary never starts Chrome unasked: where a task's request card waits and Chrome is closed, the card offers Open Chrome.
+
+**On the task's card.**
+Where a card hands the person the browser at a page their Chrome may open, the host adds one button (`cardBrowserActions.ts`): Use the site in my Chrome, or Open Chrome when it is closed.
+The press is that task's yes for a site that asks first, kept until the task closes, and its way back after a stop.
+Then the Browser tab asks whether later tasks ask about that site or use it without asking, which takes it off the list.
+
+**Five ways to stop.**
+Cancel on the bar Chrome shows over a driven tab, closing the task's first tab or its group, Stop browser, the switch, and removing the extension each end a task's use of the person's Chrome at once.
+Its other tabs stay open as the person's, and the task's later pages are in Infinitary's own browser until their yes on its card, through a restart of the app too.
+The extension counts as removed once it has been gone for 45 seconds from a Chrome that still runs, since one that updated comes back within 30.
 Closing the window a task's tab is in, or quitting Chrome, ends the page and is no such stop.
+
+**Taking control.**
+The task's tab is the person's own, so Take control lets go of it: the debugger detaches, and the app hears nothing of it and sends nothing to it until they return control.
+Taken at the computer itself, the tab comes to the front.
+The Browser tab draws no picture of it meanwhile.
+Return control takes the same tab back and loads the address the person left it on again, so each of its requests is judged.
+Left at a listed,
+private or plain http address it stays theirs,
+and the page opens in Infinitary's own browser;
+left at an address that is no web page it stays theirs too,
+and the task's last page opens in a new tab.
+The extension's button in Chrome does the same on a task's tab, and nothing on any other.
 
 **The rule.**
 A task in the person's Chrome reaches only tabs it opened, and never a listed site without that task's yes.
+Once stopped there, it has no tab there until their yes on its card; and while the switch or the organization has it off, no task has one.
 
 - The same check hears every request of such a page before it is sent, its frames and workers included, so a link, a redirect, a form or a script leads no further than an open does.
   A page's own move to a kept address opens in Infinitary's own browser once the running command ends, and the crewmate is told.
@@ -2448,6 +2489,8 @@ A task in the person's Chrome reaches only tabs it opened, and never a listed si
 **The extension** (`src/chromeExtension/`) asks for the debugger, tab groups, alarms and native messaging, and for no site.
 It holds no rule of where a task may go.
 
+- It asks for no reading of other tabs, and its one button acts on a task's tab alone.
+  Its name, description and button are in the person's language, built from the app's catalog.
 - It keeps the list of tabs it opened (`ownTabs.ts`), and looks every command, event and close up there first.
   Tabs open in the background, in one titled group for each task, and are told they have the focus, so a page goes on in a tab nobody looks at.
 - It passes a fixed list of page methods with the only fields each may carry,
@@ -2458,7 +2501,7 @@ It holds no rule of where a task may go.
   the app sends no script text.
   No cookie or storage read is on the list, and sign-in headers and sent bodies are left out of every event, so no cookie reaches the app.
 - It answers a held page in Chrome itself, with the sandbox added (`answerWhole.ts`), so a page's address, body and cookies are always the site's own.
-- When the app goes, it closes every tab it opened.
+- When the app goes, it closes every tab it opened but one the person has control of, which stays theirs.
 
 `scripts/build-chrome-extension.ts` builds it as a folder Chrome loads unpacked.
 Chrome updates the extension and the app updates on a click, so the two are often of different ages, and they go on together.
@@ -2473,11 +2516,11 @@ Chrome starts `<app> chrome-relay <socket>` (`chromeRelay.ts`) for the extension
 by a manifest in the person's own Chrome folder,
 or under their own registry key on Windows,
 so nothing needs an administrator (`registration.ts`).
-It joins Chrome's pipe to the app's socket, a file in a folder of the person's alone or a pipe on Windows, and reads nothing of what passes.
+It joins Chrome's pipe to the app's socket, a file in a folder of the person's alone or a pipe on Windows, and reads nothing of what passes but, on Windows, one length.
 The launcher looks for a mark the app keeps while it listens, so a try with the app closed starts nothing.
 Electron on Windows ends a line on its output before the app's code runs,
 which Chrome would take for the start of a message's length,
-so there the relay fills the app's first message with spaces to the length those bytes name.
+so there the relay reads the length of the app's first message and fills that message with spaces to the length those bytes name.
 Neither end trusts the relay (`src/shared/ownChrome/channel.ts`):
 each signs the words both opened with,
 holding both lasting keys and a key each made for this connection,
@@ -2543,10 +2586,10 @@ whose home holds a stand-in certificate the site takes (`tests/helpers/clientCer
 one answer,
 no certificate sent,
 and a browser that still reads and stops.
-`ownChrome.bounded.test.ts` and `src/chromeExtension/ownTabs.bounded.test.ts` hold the rule of the person's own Chrome ("The rule"):
+`ownChrome.bounded.test.ts`, `ownChromeHere.bounded.test.ts` and `src/chromeExtension/ownTabs.bounded.test.ts` hold the rule of the person's own Chrome ("The rule"):
 every order of a few steps,
 each settled and overlapping,
-on the real owner and on the extension's own list of tabs.
+on the real owner, on the saved record with its stops, and on the extension's own list of tabs.
 `src/main/host/ownChrome/ownChrome.integration.test.ts` runs the whole way in Chrome for Testing (`docs/testing/own-chrome.md`).
 `taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
 in every way a crewmate or Point at reads a page,

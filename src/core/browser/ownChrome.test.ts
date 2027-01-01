@@ -40,7 +40,10 @@ function person(
 }
 
 const places = (pages: readonly FakePage[]) =>
-  pages.map((page) => `${page.inOwnChrome ? "own" : "fresh"}${page.closed ? " closed" : ""}`);
+  pages.map(
+    (page) =>
+      `${page.inOwnChrome ? "own" : "fresh"}${page.passed ? ` ${page.passed}` : page.closed ? " closed" : ""}`,
+  );
 const settle = async () => {
   for (let turn = 0; turn < 5; turn += 1) await flush();
 };
@@ -125,8 +128,9 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
 
   it("tries Chrome afresh at the crewmate's open after the captain's Open again found no window", async () => {
     const gaps: (HostOwnChromeGap | undefined)[] = [];
+    // A Stop browser would end the task's use of Chrome, so its stops here count for nothing.
     const { browsers, pages } = harness({
-      ownChrome: person({ gap: () => gaps.shift() }).ownChrome,
+      ownChrome: person({ gap: () => gaps.shift(), stopped: () => false }).ownChrome,
     });
     await browsers.forTask("t1").navigate({ url: NEWS });
     browsers.stopByCaptain("t1");
@@ -134,7 +138,7 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     expect(await browsers.reopen("t1")).toEqual({ ok: true });
     expect(gaps).toEqual([]);
     const { text } = await browsers.forTask("t1").navigate({ url: NEWS });
-    expect(places(pages)).toEqual(["own closed", "fresh closed", "own"]);
+    expect(places(pages)).toEqual(["own left", "fresh closed", "own"]);
     expect(text).not.toContain("has no window");
     // So does one that starts the browser itself, once Chrome is there.
     browsers.stopByCaptain("t1");
@@ -194,17 +198,44 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     );
   });
 
-  it("moves a page the captain opens over http out of Chrome", async () => {
+  it("lets go of the tab while the captain has it, takes no input for it, and drives the same tab on at the return", async () => {
     const { browsers, pages } = harness({ ownChrome: person().ownChrome });
     await browsers.forTask("t1").navigate({ url: NEWS });
     const handle = { session: browsers.session, generation: 1 };
     expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
-    const clear = "http://news.example/today";
-    await browsers.captainInput("t1", { kind: "http", url: clear });
-    expect(pages[0]?.opened.allow({ url: clear, topLevel: true })).toBe(false);
-    await settle();
-    expect(places(pages)).toEqual(["own closed", "fresh"]);
+    expect(places(pages)).toEqual(["own held"]);
+    const before = pages[0]?.effects.length;
+    for (const input of [
+      { kind: "open", url: MAIL },
+      { kind: "http", url: "http://news.example/today" },
+      { kind: "go", go: "reload" },
+    ] as const)
+      expect(await browsers.captainInput("t1", input)).toMatchObject({ ok: false });
+    expect(pages[0]?.effects.length).toBe(before);
+    const at = "https://news.example/where-the-captain-left-it";
+    (pages[0] as FakePage).current = at;
+    expect(await browsers.returnControl("t1", handle)).toEqual({ ok: true });
+    expect(places(pages)).toEqual(["own closed", "own"]);
+    expect(pages[1]?.inOwnChrome?.from).toBe(pages[0]);
+    expect(pages[1]?.current).toBe(at);
   });
+
+  it.each([
+    ["a listed site", MAIL],
+    ["the home network", "https://printer.local/"],
+  ])(
+    "leaves a tab the captain returns at %s theirs, and opens the page in its own browser",
+    async (_what, at) => {
+      const { browsers, pages } = harness({ ownChrome: person().ownChrome });
+      await browsers.forTask("t1").navigate({ url: NEWS });
+      const handle = { session: browsers.session, generation: 1 };
+      await browsers.takeControl("t1", handle);
+      (pages[0] as FakePage).current = at;
+      expect(await browsers.returnControl("t1", handle)).toEqual({ ok: true });
+      expect(places(pages)).toEqual(["own left", "fresh"]);
+      expect(pages[1]?.current).toBe(at);
+    },
+  );
 
   it("reads nothing out of a listed page Chrome kept a copy of, and leaves it", async () => {
     const { ownChrome, yes } = person();
@@ -253,7 +284,7 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     expect(browsers.fact("t1")).toMatchObject({ state: "stopped", stopped: "captain" });
     const next = await browsers.forTask("t1").navigate({ url: NEWS });
     await browsers.forTask("t2").navigate({ url: NEWS });
-    expect(places(pages)).toEqual(["own closed", "fresh", "own"]);
+    expect(places(pages)).toEqual(["own left", "fresh", "own"]);
     expect(JSON.stringify(next)).toContain("the captain stopped this task in their own Chrome");
   });
 
@@ -295,7 +326,7 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     expect(await browsers.returnControl("t1", { session, generation })).toEqual({ ok: true });
     await settle();
     expect(browsers.fact("t1")).not.toHaveProperty("offer");
-    expect(places(pages)).toEqual(["own"]);
+    expect(places(pages)).toEqual(["own closed", "own"]);
     expect(signIns.list()).toEqual([]);
   });
 

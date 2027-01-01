@@ -16,10 +16,22 @@ export type ChromeApi = {
     remove: (tab: number) => Promise<void>;
     onRemoved: Heard<[tab: number, how: { isWindowClosing: boolean }]>;
   };
+  action: {
+    enable: (tab?: number) => Promise<void>;
+    disable: (tab?: number) => Promise<void>;
+    setTitle: (to: { tabId: number; title: string }) => Promise<void>;
+    onClicked: Heard<[tab: { id?: number }]>;
+  };
+  i18n: { getMessage: (name: string) => string };
   tabGroups: {
     update: (group: number, to: { title: string; color: string }) => Promise<unknown>;
   };
   windows: {
+    create: (window: {
+      url: string;
+      focused: boolean;
+      type: string;
+    }) => Promise<{ id?: number; tabs?: { id?: number }[] } | undefined>;
     getLastFocused: (of: { windowTypes: string[] }) => Promise<{ id?: number; incognito: boolean }>;
     update: (window: number, to: { focused: boolean }) => Promise<unknown>;
   };
@@ -55,4 +67,5 @@ export type WorkerApi = ChromeApi & {
     onInstalled: Heard<[]>;
     lastError?: { message?: string };
   };
+  management: { uninstallSelf: (how: { showConfirmDialog: boolean }) => Promise<void> };
 };

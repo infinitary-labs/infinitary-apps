@@ -29494,6 +29494,9 @@
                         "disableBrowserHttpOverride": {
                           "type": "boolean"
                         },
+                        "disableOwnChrome": {
+                          "type": "boolean"
+                        },
                         "allowedApprovalModes": {
                           "maxItems": 256,
                           "type": "array",
@@ -29805,6 +29808,9 @@
                           "type": "boolean"
                         },
                         "disableBrowserHttpOverride": {
+                          "type": "boolean"
+                        },
+                        "disableOwnChrome": {
                           "type": "boolean"
                         },
                         "allowedApprovalModes": {
@@ -30121,6 +30127,10 @@
                     "type": "boolean"
                   },
                   "disableBrowserHttpOverride": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableOwnChrome": {
                     "default": false,
                     "type": "boolean"
                   },
@@ -46960,6 +46970,14 @@
                             "minLength": 1,
                             "maxLength": 260
                           },
+                          "ownChrome": {
+                            "type": "string",
+                            "enum": [
+                              "use",
+                              "open",
+                              "open-and-use"
+                            ]
+                          },
                           "signIn": {
                             "type": "string",
                             "minLength": 1,
@@ -49765,6 +49783,14 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 260
+                            },
+                            "ownChrome": {
+                              "type": "string",
+                              "enum": [
+                                "use",
+                                "open",
+                                "open-and-use"
+                              ]
                             },
                             "signIn": {
                               "type": "string",
@@ -59611,6 +59637,14 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 260
+                              },
+                              "ownChrome": {
+                                "type": "string",
+                                "enum": [
+                                  "use",
+                                  "open",
+                                  "open-and-use"
+                                ]
                               },
                               "signIn": {
                                 "type": "string",
@@ -134087,6 +134121,60 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "chrome": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "out",
+                          "asks",
+                          "stopped",
+                          "closed",
+                          "away"
+                        ]
+                      },
+                      "offer": {
+                        "type": "object",
+                        "properties": {
+                          "site": {
+                            "type": "string"
+                          },
+                          "act": {
+                            "type": "string",
+                            "enum": [
+                              "use",
+                              "open",
+                              "open-and-use"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "site",
+                          "act"
+                        ]
+                      },
+                      "rule": {
+                        "type": "object",
+                        "properties": {
+                          "site": {
+                            "type": "string"
+                          },
+                          "asks": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "site",
+                          "asks"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
                   "session": {
                     "type": "string"
                   },
@@ -134130,6 +134218,10 @@
                     "type": "number"
                   },
                   "quit": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "chrome": {
                     "type": "boolean",
                     "const": true
                   },
@@ -150313,6 +150405,355 @@
         ]
       }
     },
+    "inf:browser:own-chrome": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "view": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "useOn": {
+                      "anyOf": [
+                        {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tabs": {
+                      "type": "string",
+                      "enum": [
+                        "group",
+                        "window"
+                      ]
+                    },
+                    "asksFirst": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 253
+                      }
+                    },
+                    "link": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "connected",
+                        "closed",
+                        "no-extension",
+                        "other-version",
+                        "not-trusted"
+                      ]
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "organization": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "cannot": {
+                      "type": "string",
+                      "enum": [
+                        "no-chrome",
+                        "not-listed"
+                      ]
+                    },
+                    "left": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "useOn",
+                    "tabs",
+                    "asksFirst"
+                  ]
+                },
+                "unread": {
+                  "type": "string",
+                  "enum": [
+                    "unreachable",
+                    "older"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      }
+    },
+    "inf:browser:own-chrome:change": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "on"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "off"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "use-on"
+                  },
+                  "projects": {
+                    "anyOf": [
+                      {
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "projects"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "tabs"
+                  },
+                  "tabs": {
+                    "type": "string",
+                    "enum": [
+                      "group",
+                      "window"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tabs"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "ask-first"
+                  },
+                  "site": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "ask": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "site",
+                  "ask"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "taskId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 2
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "useOn": {
+                    "anyOf": [
+                      {
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tabs": {
+                    "type": "string",
+                    "enum": [
+                      "group",
+                      "window"
+                    ]
+                  },
+                  "asksFirst": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 253
+                    }
+                  },
+                  "link": {
+                    "type": "string",
+                    "enum": [
+                      "waiting",
+                      "connected",
+                      "closed",
+                      "no-extension",
+                      "other-version",
+                      "not-trusted"
+                    ]
+                  },
+                  "version": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "organization": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "cannot": {
+                    "type": "string",
+                    "enum": [
+                      "no-chrome",
+                      "not-listed"
+                    ]
+                  },
+                  "left": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "on",
+                  "useOn",
+                  "tabs",
+                  "asksFirst"
+                ]
+              }
+            },
+            "required": [
+              "ok",
+              "view"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          }
+        ]
+      }
+    },
     "inf:browser:private-sites": {
       "effect": "read",
       "reach": "views",
@@ -150837,6 +151278,9 @@
                     "disableBrowserHttpOverride": {
                       "type": "boolean"
                     },
+                    "disableOwnChrome": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -151149,6 +151593,9 @@
                       "type": "boolean"
                     },
                     "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
+                    "disableOwnChrome": {
                       "type": "boolean"
                     },
                     "allowedApprovalModes": {
@@ -151469,6 +151916,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableOwnChrome": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -151728,6 +152179,7 @@
               "disableBuiltInBrowserEngine",
               "disableBrowserDownloads",
               "disableBrowserHttpOverride",
+              "disableOwnChrome",
               "allowedApprovalModes",
               "allowRemoteAccess",
               "browserAllowedUrls",
@@ -202732,6 +203184,14 @@
                                   "minLength": 1,
                                   "maxLength": 260
                                 },
+                                "ownChrome": {
+                                  "type": "string",
+                                  "enum": [
+                                    "use",
+                                    "open",
+                                    "open-and-use"
+                                  ]
+                                },
                                 "signIn": {
                                   "type": "string",
                                   "minLength": 1,
@@ -220975,6 +221435,60 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "chrome": {
+                            "type": "object",
+                            "properties": {
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "in",
+                                  "out",
+                                  "asks",
+                                  "stopped",
+                                  "closed",
+                                  "away"
+                                ]
+                              },
+                              "offer": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "act": {
+                                    "type": "string",
+                                    "enum": [
+                                      "use",
+                                      "open",
+                                      "open-and-use"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "act"
+                                ]
+                              },
+                              "rule": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "asks": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "asks"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "state"
+                            ]
+                          },
                           "session": {
                             "type": "string"
                           },
@@ -221018,6 +221532,10 @@
                             "type": "number"
                           },
                           "quit": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "chrome": {
                             "type": "boolean",
                             "const": true
                           },
@@ -221892,6 +222410,10 @@
                               "refusal": {
                                 "type": "string",
                                 "maxLength": 64
+                              },
+                              "ownChrome": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -221987,6 +222509,10 @@
                                   "interrupted",
                                   "not-saved"
                                 ]
+                              },
+                              "ownChrome": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -228772,6 +229298,14 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 260
+                          },
+                          "ownChrome": {
+                            "type": "string",
+                            "enum": [
+                              "use",
+                              "open",
+                              "open-and-use"
+                            ]
                           },
                           "signIn": {
                             "type": "string",
@@ -247024,6 +247558,9 @@
                     "disableBrowserHttpOverride": {
                       "type": "boolean"
                     },
+                    "disableOwnChrome": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -247336,6 +247873,9 @@
                       "type": "boolean"
                     },
                     "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
+                    "disableOwnChrome": {
                       "type": "boolean"
                     },
                     "allowedApprovalModes": {
@@ -247656,6 +248196,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableOwnChrome": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -247915,6 +248459,7 @@
               "disableBuiltInBrowserEngine",
               "disableBrowserDownloads",
               "disableBrowserHttpOverride",
+              "disableOwnChrome",
               "allowedApprovalModes",
               "allowRemoteAccess",
               "browserAllowedUrls",
@@ -254199,6 +254744,11 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64
+                    },
+                    "taskName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
                     },
                     "providerSearch": {
                       "anyOf": [
@@ -265415,6 +265965,10 @@
               "properties": {
                 "disabled": {
                   "type": "boolean"
+                },
+                "ownChromeOff": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -265757,6 +266311,60 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "chrome": {
+                            "type": "object",
+                            "properties": {
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "in",
+                                  "out",
+                                  "asks",
+                                  "stopped",
+                                  "closed",
+                                  "away"
+                                ]
+                              },
+                              "offer": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "act": {
+                                    "type": "string",
+                                    "enum": [
+                                      "use",
+                                      "open",
+                                      "open-and-use"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "act"
+                                ]
+                              },
+                              "rule": {
+                                "type": "object",
+                                "properties": {
+                                  "site": {
+                                    "type": "string"
+                                  },
+                                  "asks": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "site",
+                                  "asks"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "state"
+                            ]
+                          },
                           "session": {
                             "type": "string"
                           },
@@ -265800,6 +266408,10 @@
                             "type": "number"
                           },
                           "quit": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "chrome": {
                             "type": "boolean",
                             "const": true
                           },
@@ -267657,6 +268269,402 @@
           "type": "array",
           "items": false,
           "maxItems": 0
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "warning": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "text"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:task-browser:own-chrome": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            },
+            "useOn": {
+              "anyOf": [
+                {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tabs": {
+              "type": "string",
+              "enum": [
+                "group",
+                "window"
+              ]
+            },
+            "asksFirst": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              }
+            },
+            "link": {
+              "type": "string",
+              "enum": [
+                "waiting",
+                "connected",
+                "closed",
+                "no-extension",
+                "other-version",
+                "not-trusted"
+              ]
+            },
+            "version": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "organization": {
+              "type": "boolean",
+              "const": true
+            },
+            "cannot": {
+              "type": "string",
+              "enum": [
+                "no-chrome",
+                "not-listed"
+              ]
+            },
+            "left": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "on",
+            "useOn",
+            "tabs",
+            "asksFirst"
+          ]
+        }
+      },
+      "inf:task-browser:own-chrome-set": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "on"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "off"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "use-on"
+                    },
+                    "projects": {
+                      "anyOf": [
+                        {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "projects"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "tabs"
+                    },
+                    "tabs": {
+                      "type": "string",
+                      "enum": [
+                        "group",
+                        "window"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "tabs"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "ask-first"
+                    },
+                    "site": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    "ask": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "site",
+                    "ask"
+                  ]
+                }
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "view": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "useOn": {
+                      "anyOf": [
+                        {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tabs": {
+                      "type": "string",
+                      "enum": [
+                        "group",
+                        "window"
+                      ]
+                    },
+                    "asksFirst": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 253
+                      }
+                    },
+                    "link": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "connected",
+                        "closed",
+                        "no-extension",
+                        "other-version",
+                        "not-trusted"
+                      ]
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "organization": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "cannot": {
+                      "type": "string",
+                      "enum": [
+                        "no-chrome",
+                        "not-listed"
+                      ]
+                    },
+                    "left": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "useOn",
+                    "tabs",
+                    "asksFirst"
+                  ]
+                }
+              },
+              "required": [
+                "ok",
+                "view"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "text"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:task-browser:use-own-chrome": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "handle": {
+                  "type": "object",
+                  "properties": {
+                    "session": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "generation": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "session",
+                    "generation"
+                  ]
+                },
+                "site": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                },
+                "act": {
+                  "type": "string",
+                  "enum": [
+                    "use",
+                    "open",
+                    "open-and-use"
+                  ]
+                }
+              },
+              "required": [
+                "task",
+                "handle",
+                "site",
+                "act"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
         },
         "response": {
           "anyOf": [

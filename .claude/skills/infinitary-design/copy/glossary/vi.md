@@ -299,6 +299,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | sign (a commit), signing key | ký, khóa ký | "commit đã ký". |
 | sign in / sign in again | đăng nhập / đăng nhập lại | |
 | sign-in | đăng nhập | "tài khoản đăng nhập GitHub của bạn", "đăng nhập {place} của ứng dụng". |
+| Sites that ask first | Trang web hỏi trước | |
 | skills (an agent's) | kỹ năng | |
 | Something else (a card question's last option) | Điều khác | |
 | spending limit (one the person set at the provider itself, such as OpenRouter) | giới hạn chi tiêu | Never the word for a spending budget, which Infinitary keeps. |
@@ -373,5 +374,6 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | sự đồng ý | "đồng ý" for the verb; "Kết thúc mọi sự đồng ý" for End every yes. |
 | Your asks (the task board view of your messages that started work) | Yêu cầu của bạn | |
+| Your own Chrome (the Chrome a person browses with) | Chrome của riêng bạn | |
 | your plan's allowance | hạn mức gói của bạn | Avoids "hạn ngạch" (quota) and "giới hạn tốc độ" (rate limit). |
 | your project | dự án của bạn | |

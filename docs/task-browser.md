@@ -22,7 +22,16 @@ One command in its shell, `infinitary-browser-axi`, on Pi and the Claude client 
 
 - `open`, `back`, `forward` and `reload` open the task's browser at an address or move it, and `selectpage` switches to its other page ("A second page").
 - `snapshot` reads the page again: from its top, from a line with `--from`, around some words with `--find`, or every line with `--full`; with a ref it reads a cut passage in full, and `wait` waits up to ten seconds for some words to appear first ("Reading a long page").
-- `click`, `hover`, `drag`, `fill` (typing into a field, replacing what it holds, or choosing a list's option), `fillform`, `press` and `scroll` use the page with real input.
+- `click`,
+  `hover`,
+  `drag`,
+  `fill` (typing into a field,
+  replacing what it holds,
+  or choosing a list's option),
+  `fillform`,
+  `typeat` (adding text at a field's cursor,
+  key by key),
+  `press` and `scroll` use the page with real input.
 - `upload` gives a page that asked for a file one from the task's working copy ("A page that asks for a file").
 - `screenshot` photographs the visible page, the whole page, or with `--uid` one element's visible part, into the task's evidence folder, where the crewmate opens it with its read tool; once the captain has handed the browser back it needs `--reason` ("A signed-in page").
 - A file a page downloads is saved in the task's evidence folder, and the next answer says where ("A download").
@@ -791,6 +800,62 @@ since it may listen for nothing but the pointer (`CHOOSE_OPTION`,
 - A `listbox` whose options cannot be read, because they lack the `option` role, sit in a shadow root or are not drawn yet, is refused rather than pressed at its middle.
 - A pick that would not be the one asked is refused in words: no such option, two with that label, a turned-off option, one the page covers, or clearing a list with `fill @ref ""`.
 - The script runs in the page's own world, so its words only name an outcome, and the element pressed is only ever the one it returns (`chosenWords`).
+
+### Typing at the cursor
+
+`typeat` adds text at one field's own cursor (`action: "type"` with `at: "cursor"`),
+so a page that answers keys,
+such as a message box that lists people after `@`,
+hears them:
+`fill` puts its text in at once and sends no key.
+Each character is one key down and one key up (`Input.dispatchKeyEvent`),
+named after its key on the US layout with Shift where that key needs it (`strokeOf`,
+`src/core/browser/keys.ts`);
+a character that layout has no key for,
+such as é or an emoji,
+types itself with no key named.
+A crewmate types `@` and part of a name, picks from the list with `press ArrowDown` and `press Enter`, and types the rest with `typeat` again.
+
+What the field holds stays: nothing is selected, and text the page itself selects once the field has the focus is kept, with the cursor put after it.
+A page may do that a moment later,
+from a timer or on its next frame,
+so the first key waits until the field's own document has drawn two frames,
+or five seconds at most:
+a hidden page on Linux X11 or Windows draws about once a second.
+A page that selects the text later still has it replaced by the next key.
+A field that already has the focus keeps its cursor where it is; one that does not gets it where the page puts it, so `press End` with its ref comes first to add after its text.
+
+In the field's own document, a key does something only in the field the ref names (`src/main/host/pageTyping.ts`):
+
+- A page may move the focus between any two steps, from a timer say, and a space on a focused button, such as Pay, would press it.
+  So while the typing runs, and only then, a listener on the page's window hears each key before the page's own controls and cancels one that is not going to the field.
+- A character counts as typed only when its key reached the field.
+  Typing stops at the first that did not, and before the next key once the field no longer has the focus; the answer says how many characters went in.
+  A key down that makes the page move on is not counted, since the listener went with that page.
+- That listener hears only the keys of the field's own document,
+  and the page may move the focus into another one just as a key is sent:
+  into a frame,
+  or from a framed field to the page around it.
+  A button there needs both halves of a space to be pressed,
+  so the host looks after each half,
+  and sends the key up only once the key down reached the field and the field still has the focus.
+  What stays open is one half on its own in the other document.
+  A key down there is not counted and no key follows it,
+  but it can still add its character to a field,
+  or set off a control that acts on the key down itself.
+  A key up there can set off only a control that acts on the key up alone.
+- A page whose own script stops keys at the window before that listener hears them gets one character, which is not counted, and the typing stops.
+- A line break, a tab or another control character is refused before any key: as a key it is Enter, which can send a form, or Tab.
+- A control that is not an editable text field, a password field and a human check's field are refused with nothing typed.
+  `fill` still fills a password field on a page of the crewmate's own project.
+- A field the page turns into a password field as it gets the focus, or while it is typed into, gets no character after that.
+- No new character starts once twenty seconds have passed since the command began, reading the page and waiting for its frames included.
+  The key up of the last one still goes.
+  Ten seconds of the command's bound are left for it and for the answer, which says how far the typing got.
+
+Once the captain has held the page, the field reads as the crewmate's own only when all it held before was: empty, or just what the crewmate had typed.
+
+### Scrolling and photographs
 
 A scroll without a ref accepts `top` or `bottom` as well as `up` and `down`.
 Top and bottom scroll the document to its edge, and answer with the lines on screen, as other scrolls do.
@@ -2356,6 +2421,30 @@ stopping a fill,
 or a pick after the press that opens its list,
 on a page move,
 element captures and whole-page privacy and captain-control guards.
+It also holds typing at the cursor sending only the text's keys,
+refused before any key for a line break,
+a tab or a control that is not a text field,
+saying how far it got when it stopped,
+its twenty seconds counted from the command's start,
+and reading back after a handback only a field the crewmate typed all of.
+`pageProtocol.typing.test.ts` holds the key events of each character against a stand-in engine,
+and no key,
+a key up included,
+once the field lost the focus,
+went with its page or became a password field.
+It also holds that no new character starts past the time given,
+while the key up of the last one still goes.
+`tests/browser/page-typing.test.ts` runs that typing on a real Chromium page:
+a key sent just after the focus moved does nothing and is not counted,
+a space sent just after it moved into a frame,
+or out of the field's own,
+presses no button there,
+a character is not counted when the page moves the focus into a frame as it hears the key down,
+and one the page puts in itself is,
+the page's keys go again once the typing has ended,
+a field in closed shadow roots takes its text,
+so does one on a page with a form or frame named `host`,
+and text the page selects from a timer or on the next frame stays.
 `outline.test.ts` also holds a frame's document read under its site's line with refs to its controls, a frame it could not read, a human check's frame named with its controls' refs carrying its site, and a value the captain typed inside a frame hidden.
 `taskBrowsers.actions.test.ts` also holds every action on a human check's control refused before anything reaches the page, while the rest of the page stays the crewmate's.
 `taskBrowsers.handoff.test.ts` holds `withdraw` keeping the browser and its pages and handing the commands back, refused with nothing waiting and once the captain holds the browser.
@@ -2433,13 +2522,22 @@ by the time any page's script reads them,
 a page gets no window it did not stop for,
 and the page goes on when the window closes or cannot be prepared,
 and past a `debugger` statement of its own.
-`tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site: the frame reads under its site's line, the crewmate types into its field and sends it with Enter, the page believes it is in front, and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock, with its notice.
+`tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site:
+the frame reads under its site's line,
+the crewmate types into its field and sends it with Enter,
+then adds to it at the cursor,
+the page believes it is in front,
+and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock,
+with its notice.
 It also opens a page in the built-in engine that starts every kind of worker, one of them in that frame:
 each runs and reports to its site,
 none reaches a server the crewmate did not open,
 and the protocol attached to the frame alone.
 `wheelScroll.test.ts` holds that a wheel does not return until that scroller's scroll has ended, and that a page already at that edge does not wait.
 `tests/e2e/task-browser-actions.spec.ts` exercises the real core delegate and Electron host in the hermetic launcher: hover reveals a menu, two fields hold their values, real pointer input drops an item, edge scrolls reach their content, and a crop photographs one element.
+Typing at the cursor opens a page's @ list and adds the rest after the picked name.
+It keeps text the page selects at once, from a timer or on the next frame, and leaves a password field empty, one the page makes on the focus included.
+It stops when the page moves the focus to its Pay button, in its input event or from a timer over twenty rounds, with nothing paid and the answer counting what the field holds.
 On Linux it also waits until the browser has slowed the hidden page.
 It then drags in a list on the page and in one inside a frame from another site.
 Each item lands, and the drag waits for no frame at each move.

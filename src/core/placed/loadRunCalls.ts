@@ -35,6 +35,12 @@ export const heldSchema = z.object({
   owned: z.literal(true).optional(),
   /** It holds room for a task's open container (`holdRoom`), so its group runs no command. */
   container: z.literal(true).optional(),
+  /**
+   * Its caller said its work happens outside its own programs, such as in a container or a
+   * simulator, so its group's processor time says nothing of whether it works. Saved, since a
+   * run outlives an app restart.
+   */
+  elsewhere: z.literal(true).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 

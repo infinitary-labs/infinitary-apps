@@ -131,6 +131,11 @@ const DOWNLOAD_HELP =
 /** The help lines only a Windows computer adds; the command runs on the computer whose line it asks. */
 const windowsHelp = (): string[] => (hostPlatform() === "win32" ? [WINDOWS_MEMORY_HELP] : []);
 
+/** What `--work-elsewhere` is for (docs/heavy-runs.md, "A quiet run"). */
+// i18n-exempt: command help served to a model in English
+const WORK_ELSEWHERE_HELP =
+  "Add --work-elsewhere when the run's work happens outside its own programs, such as in a container, a simulator or Xcode's build service: the line reads only its own programs' processor time, and with it you are never told that the run uses almost no processor. Give it on the outermost run; one nested inside another goes by the outer run's declaration.";
+
 const MIB = 1024 ** 2;
 
 /**
@@ -211,7 +216,7 @@ export function loadAxi(
         await connection.call("load", "load.read", {}),
       ) as Partial<LoadSnapshot>;
       // i18n-exempt: command help served to a model in English
-      return `${encode(read)}\n${encode({ help: [...(read.runs ?? []).flatMap(programEnded), ...(read.scheduler === "off" ? [SCHEDULER_OFF_HELP] : []), `Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} run --download -- <program> [arguments] for a download of a few gigabytes. ${DOWNLOAD_HELP}`, ...windowsHelp(), `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.`] })}\n`;
+      return `${encode(read)}\n${encode({ help: [...(read.runs ?? []).flatMap(programEnded), ...(read.scheduler === "off" ? [SCHEDULER_OFF_HELP] : []), `Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> [--work-elsewhere] -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", WORK_ELSEWHERE_HELP, `Use ${LOAD_COMMAND} run --download -- <program> [arguments] for a download of a few gigabytes. ${DOWNLOAD_HELP}`, ...windowsHelp(), `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.`] })}\n`;
     },
     commands: {
       // i18n-exempt: command help served to a model in English
@@ -334,13 +339,19 @@ export function loadAxi(
       },
       run: {
         usage:
-          "run [--download] [--processors <number> --memory-mib <number>] -- <program> [arguments]",
+          "run [--download] [--processors <number> --memory-mib <number>] [--work-elsewhere] -- <program> [arguments]",
         description: [
           "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration: the summed memory of the run's own process group, which on a Mac includes graphics and compressed memory and on Windows is what the group committed. That figure leaves out programs outside the group, such as a simulator the run boots or a virtual machine or container the system starts for it, and on Linux, memory the system compressed or swapped out, so a later declaration of the same work may start from it but must cover those too.",
+          WORK_ELSEWHERE_HELP,
           DOWNLOAD_HELP,
           ...windowsHelp(),
         ].join(" "),
-        flags: { "--download": "switch", "--processors": "value", "--memory-mib": "value" },
+        flags: {
+          "--download": "switch",
+          "--processors": "value",
+          "--memory-mib": "value",
+          "--work-elsewhere": "boolean",
+        },
         run: async () => {
           throw new AxiError(
             "Run this through the supplied infinitary-load-axi launcher.",
@@ -350,13 +361,14 @@ export function loadAxi(
       },
       claim: {
         usage:
-          "claim --pid <group> --processors <number> --memory-mib <number> [--parent <hold>] [--caller <pid>]",
+          "claim --pid <group> --processors <number> --memory-mib <number> [--work-elsewhere] [--parent <hold>] [--caller <pid>]",
         description:
           "The run wrapper's admission request. It registers only its live process group; it cannot release a running hold.",
         flags: {
           "--pid": "value",
           "--processors": "value",
           "--memory-mib": "value",
+          "--work-elsewhere": "boolean",
           "--parent": "value",
           "--caller": "value",
         },
@@ -384,6 +396,7 @@ export function loadAxi(
             demand: parsed.data,
             ...(typeof parent === "string" ? { parent } : {}),
             ...(caller !== undefined ? { caller } : {}),
+            ...(args.flags["--work-elsewhere"] === true ? { elsewhere: true as const } : {}),
           });
           return `${output(reply)}retrySeconds: ${RESOURCE_REFRESH_MS / 1000}\n`;
         },

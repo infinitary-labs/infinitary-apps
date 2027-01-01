@@ -772,7 +772,7 @@ export class LoadLine {
       (held) => held.state === "running" && shownTheTasks(held, this.options.owners),
     );
     if (groups) {
-      const working = running.filter((held) => !this.exited.has(held.id));
+      const working = running.filter((held) => !this.exited.has(held.id) && !held.elsewhere);
       this.stretches.readQuiet(working, groups, at);
     }
     // A run that left what its program started still counts: those processes hold the

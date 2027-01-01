@@ -729,6 +729,13 @@ export type CrewSupervisorOptions = {
    */
   lineRun?: (taskId: string) => LoadRun | undefined;
   /**
+   * How many heavy runs wait in the line of a computer (its device id, or
+   * this-mac), as the home already holds it; undefined with no current reading.
+   */
+  lineWait?: (computerId: string) => number | undefined;
+  /** Asks that line again without waiting, for the next `lineWait`. */
+  askLine?: (computerId: string) => void;
+  /**
    * Tells the heavy-run line of a computer (its device id, or this-mac) that
    * a move off it was asked or cancelled (ComputerLoads.confirm): `confirmed`
    * says whether that line answered the changed order, and `applied`

@@ -44,6 +44,7 @@ import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
 import { automationHandlers } from "./dispatcher/automationHandlers";
 import { browserHandlers, NO_TASK_BROWSERS } from "./dispatcher/browserHandlers";
+import { buildMenuHandlers } from "./dispatcher/buildMenuHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { cardPressHandlers } from "./dispatcher/cardPressHandlers";
 import {
@@ -536,13 +537,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:cards:drafts": () => services.cardDrafts.read(),
     "inf:cards:review-models": (cardId, actionId) =>
       services.supervisor.cardActions.reviewModels.read(cardId, actionId),
-    "inf:cards:build-menu": (cardId, actionId, computer) =>
-      services.supervisor.cardActions.buildMenus.read(
-        cardId,
-        actionId,
-        computer,
-        services.devices.names.own() ?? services.ownComputerName,
-      ),
+    ...buildMenuHandlers(services),
     "inf:cards:draft": (cardId, change) => services.cardDrafts.change(cardId, change),
 
     ...cardMediaHandlers(services),

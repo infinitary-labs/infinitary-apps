@@ -651,6 +651,7 @@ describe("ipc contract", () => {
       "inf:card-links:update",
       "inf:cards:act",
       "inf:cards:build-menu",
+      "inf:cards:build-waits",
       "inf:cards:close",
       "inf:cards:data",
       "inf:cards:draft",

@@ -1201,6 +1201,7 @@
         "!tests/intake-closing.integration.test.ts",
         "!tests/intake-shadow-newest.integration.test.ts",
         "!tests/intake-shadow-rerun.integration.test.ts",
+        "!tests/intake-reproduce-agent.integration.test.ts",
         "!tests/intake-reproduce-rerun.integration.test.ts",
         "!tests/outside-review-checks.integration.test.ts",
         "!tests/outside-review-scripts.integration.test.ts",

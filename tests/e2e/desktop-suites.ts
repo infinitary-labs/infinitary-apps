@@ -106,6 +106,7 @@ export const DESKTOP_SUITES = [
   "cloud-runs-on.spec.ts",
   "cloud-sandboxes.spec.ts",
   "codex-browser-opener.spec.ts",
+  "codex-sign-in-refused.spec.ts",
   "color-themes.spec.ts",
   "commit-identity-keys.spec.ts",
   "community-lists.spec.ts",

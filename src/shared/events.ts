@@ -252,10 +252,11 @@ export const turnFailedSchema = z.object({
    */
   refused: z.object({ category: z.string().optional() }).optional(),
   /**
-   * The server's own reason for a request it refused, as a custom
-   * connection's guarded transport kept it: one cleaned line, cut, never a
-   * secret (docs/custom-api.md, "P1: guarded transport"). It rides beside
-   * `error`, never in it. Absent from every other backend, and on an older side.
+   * The server's own reason for a request it refused or failed: one cleaned
+   * line, cut, never a secret, kept by a custom connection's guarded transport
+   * (docs/custom-api.md, "P1: guarded transport"), by OpenRouter's refusals,
+   * and by Codex where its words would read as a lost sign-in (`codexFacts`).
+   * It rides beside `error`, never in it. Absent otherwise, and on an older side.
    */
   serverReason: z.string().optional(),
   /**

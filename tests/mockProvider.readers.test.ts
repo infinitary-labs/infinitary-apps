@@ -745,6 +745,39 @@ describe("a crewmate's browser answers, as the browser scripts read them", () =>
     expect(shellJobsRunning(body(receipt("j1"), receipt("j2"), exit("j1")))).toBe(true);
   });
 
+  describe("several exits that share one message", () => {
+    // Recorded on a busy Mac (card-pictures.spec.ts): four picture writes' exits
+    // in one message without its served frame.
+    const ids = ["2fa1265b", "5a4a942b", "b721d9c6", "9189dfe8"];
+    const joined = [
+      `[job] background job 2fa1265b finished: "mkdir -p shots && printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAoAAAAUACAIAAABYuHQiAAAUi..." exited 0 after 4s with no output`,
+      `[job] background job 5a4a942b finished: "mkdir -p shots && printf '%s' 'iVBORw0KGgoAAAANSUhEUgAABLAAAAMgCAIAAAC8ggxVAABCV..." exited 0 after 4s with no output`,
+      `[job] background job b721d9c6 finished: "mkdir -p shots && printf '%s' 'UklGRpgOAABXRUJQVlA4WAoAAAAgAAAAfwIA/wQASUNDUMgBA..." exited 0 after 4s with no output`,
+      `[job] background job 9189dfe8 finished: "mkdir -p shots && printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAA4QAAApkCAIAAAD18DY9AAAxy..." exited 0 after 4s with no output`,
+    ].join("\n\n");
+    const framed = frameServedInput([{ kind: "wake", origin: "agent", body: joined }]).text;
+    const body = (jobs: string[], exits: string) =>
+      JSON.stringify({
+        messages: [
+          { role: "user", content: "Write the pictures." },
+          ...jobs.map((id) => chatResult(backgroundJobReceipt(id))),
+          { role: "user", content: exits },
+        ],
+      });
+
+    it.each([
+      ["without its served frame", joined],
+      ["in its served frame", framed],
+    ])("end every job they name, %s", (_form, exits) => {
+      expect(shellJobsRunning(body(ids, exits))).toBe(false);
+      expect(shellJobsRunning(body([...ids, "5b67feea"], exits))).toBe(true);
+      const read = (jobs: string[]) => browserShellMessages(providerMessages(body(jobs, exits)));
+      expect(read(ids).pending).toBe(false);
+      expect(read(ids).readings.at(-1)).toEqual({ role: "tool", text: joined });
+      expect(read([...ids, "5b67feea"]).pending).toBe(true);
+    });
+  });
+
   it("reads a browser job's end at its exit or at the wake that says the quit stopped it", () => {
     const command = `${BROWSER_COMMAND} wait 'Booking confirmed'`;
     const end = (jobId: string, ended: "exit" | "quit") =>

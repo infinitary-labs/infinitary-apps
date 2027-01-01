@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 import { METER_ORIGIN, REPO, setup } from "../../../tests/helpers/batchesHarness";
 import { AT, change, type Host, host, run, write } from "../../../tests/helpers/combineHost";
 import { practiceAt } from "../../../tests/helpers/practiceAt";
+import { cleanupsSettled } from "../workspace/git";
 import { type CombineInput, combine, pushAhead, pushBatch, pushRef } from "./combine";
 
 // Intent: the ask this file came with. On a busy Mac a fetch of a real pass ran below the UI and
@@ -114,6 +115,8 @@ it("starts from a branch that must be written again first, at the usual priority
   for (const n of [0, 1]) await home.approve(gauge(at, n));
   await home.pass();
   await home.batches.fitted(REPO);
+  // The cleanup those fetches asked for runs below the UI on its own, and would count here.
+  await cleanupsSettled();
   const combines = home.heard.combinedOn.length;
 
   let sent = 0;

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "release-notes-startup-no-freeze",
+      "kind": "fix",
+      "area": "updates",
+      "title": "Opening Infinitary no longer freezes while reading release notes",
+      "body": "Infinitary could stop responding for a moment as it opened, and for longer on the first start after an update. It no longer does when you open it or update from a recent version; the first start after skipping many versions can still pause for a moment.",
+      "noPicture": "The fix removes a startup freeze; the startup What's New note looks the same.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

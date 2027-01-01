@@ -108,7 +108,7 @@ const listed = (body: string) =>
   [...body.matchAll(/<li><strong>(.*?)<\/strong>/g)].map((match) => match[1]);
 
 describe("an upgrade", () => {
-  it("commits its note on top of the stack with the answer, baseline and delivery together, then publishes it", () => {
+  it("commits its note on top of the stack with the answer, baseline and delivery together, then publishes it", async () => {
     const f = setup();
     f.seed("0.1.25");
     f.cards().addFirstmateCard({
@@ -126,7 +126,7 @@ describe("an upgrade", () => {
       };
     });
 
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("delivered");
 
     const note = f.top();
     expect(note).toMatchObject({
@@ -169,25 +169,25 @@ describe("an upgrade", () => {
     });
   });
 
-  it("rolls back note, answer, baseline and delivery together, holding nothing, and the next launch retries", () => {
+  it("rolls back note, answer, baseline and delivery together, holding nothing, and the next launch retries", async () => {
     const f = setup();
     f.seed("0.1.25");
     vi.spyOn(f.settings, "setReleaseTracking").mockImplementationOnce(() => {
       throw new Error("disk full");
     });
     f.published.length = 0;
-    expect(f.launch("0.1.27")).toBe("failed");
+    expect(await f.launch("0.1.27")).toBe("failed");
     expect(f.cardStore.listOpen()).toEqual([]);
     expect(f.cards().snapshot()).toEqual([]);
     expect(f.tasks.list()).toEqual([]);
     expect(f.tracking()).toMatchObject({ baseline: { version: "0.1.25" }, deliveries: {} });
     expect(f.published).toEqual([]);
 
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("delivered");
     expect(f.releaseNotes()).toHaveLength(1);
   });
 
-  it("is restored on top after a crash, and never reissued by a restart, a close or a reinstall", () => {
+  it("is restored on top after a crash, and never reissued by a restart, a close or a reinstall", async () => {
     const f = setup();
     f.seed("0.1.25");
     f.cards().addFirstmateCard({
@@ -195,7 +195,7 @@ describe("an upgrade", () => {
       body: "<p>Choose.</p>",
       actions: [{ id: "go", label: "Go", default: true }],
     });
-    f.launch("0.1.27");
+    await f.launch("0.1.27");
     const id = f.top()?.id;
     f.restart();
     expect(
@@ -205,22 +205,22 @@ describe("an upgrade", () => {
         .map((card) => card.id)[0],
     ).toBe(id);
     expect(f.cards().snapshot()).toHaveLength(2);
-    expect(f.launch("0.1.27")).toBe("unchanged");
+    expect(await f.launch("0.1.27")).toBe("unchanged");
     expect(f.releaseNotes().map((card) => card.id)).toEqual([id]);
 
     const note = f.cards().get(id ?? "");
     if (note) f.cards().pressNote(note);
     f.restart();
-    expect(f.launch("0.1.27")).toBe("unchanged");
+    expect(await f.launch("0.1.27")).toBe("unchanged");
     expect(f.releaseNotes()).toEqual([]);
     expect(f.tasks.list().filter((task) => task.kind === "question")).toHaveLength(1);
   });
 
-  it("gives a later upgrade its own note on top and keeps the earlier unread one", () => {
+  it("gives a later upgrade its own note on top and keeps the earlier unread one", async () => {
     const f = setup();
     f.seed("0.1.25");
-    f.launch("0.1.26");
-    f.launch("0.1.27");
+    await f.launch("0.1.26");
+    await f.launch("0.1.27");
     expect(f.releaseNotes().map((card) => card.title)).toEqual([
       "What’s new in stable 0.1.27",
       "What’s new in stable 0.1.26",
@@ -228,18 +228,18 @@ describe("an upgrade", () => {
     expect(listed(f.top()?.body ?? "")).toEqual(["Change change-d", "Change change-c"]);
   });
 
-  it("orders alphas by number, so alpha.10 after alpha.2 is an upgrade", () => {
+  it("orders alphas by number, so alpha.10 after alpha.2 is an upgrade", async () => {
     const f = setup();
     f.seed("0.1.28-alpha.2");
-    expect(f.launch("0.1.28-alpha.10")).toBe("delivered");
+    expect(await f.launch("0.1.28-alpha.10")).toBe("delivered");
     expect(f.top()?.title).toBe("What’s new in alpha 0.1.28-alpha.10");
-    expect(f.launch("0.1.28-alpha.2")).toBe("downgraded");
+    expect(await f.launch("0.1.28-alpha.2")).toBe("downgraded");
   });
 
-  it("says a promotion with nothing new in one compact note", () => {
+  it("says a promotion with nothing new in one compact note", async () => {
     const f = setup();
     f.seed("0.1.27-alpha.20");
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("delivered");
     expect(f.top()?.title).toBe("Your alpha is now stable");
     expect(f.tracking().deliveries["0.1.27"]).toMatchObject({ entryIds: [], coverage: "complete" });
   });
@@ -250,64 +250,96 @@ describe("the star ask", () => {
   const crewFinishedThree = (f: ReturnType<typeof setup>) =>
     f.settings.setFirstRun({ ...f.settings.getFirstRun(), thirdCrewmateDoneAt: f.now() });
 
-  it("is stamped with the note's delivery, and the next note within 30 days leaves it out", () => {
+  it("is stamped with the note's delivery, and the next note within 30 days leaves it out", async () => {
     const f = setup();
     f.seed("0.1.25");
     crewFinishedThree(f);
-    f.launch("0.1.26");
+    await f.launch("0.1.26");
     expect(f.top()?.body).toContain(ASK);
     const deliveredAt = f.tracking().deliveries["0.1.26"]?.deliveredAt;
     expect(f.tracking().starAsk?.shownAt).toEqual([deliveredAt]);
 
-    f.launch("0.1.27");
+    await f.launch("0.1.27");
     expect(f.top()?.title).toBe("What’s new in stable 0.1.27");
     expect(f.top()?.body).not.toContain(ASK);
     expect(f.tracking().starAsk?.shownAt).toEqual([deliveredAt]);
   });
 
-  it("counts no show when the delivery's write fails", () => {
+  it("counts no show when the delivery's write fails", async () => {
     const f = setup();
     f.seed("0.1.25");
     crewFinishedThree(f);
     vi.spyOn(f.settings, "setReleaseTracking").mockImplementationOnce(() => {
       throw new Error("disk full");
     });
-    expect(f.launch("0.1.27")).toBe("failed");
+    expect(await f.launch("0.1.27")).toBe("failed");
     expect(f.tracking().starAsk).toBeUndefined();
   });
 
-  it("waits for the crew's third finished task, and for a star answer when a GitHub sign-in is on file", () => {
+  it("waits for the crew's third finished task, and for a star answer when a GitHub sign-in is on file", async () => {
     const waiting = setup();
     waiting.seed("0.1.25");
-    waiting.launch("0.1.27");
+    await waiting.launch("0.1.27");
     expect(waiting.top()?.body).not.toContain(ASK);
 
     const signedIn = setup();
     signedIn.seed("0.1.25");
     crewFinishedThree(signedIn);
     signedIn.signInToGitHub();
-    signedIn.launch("0.1.27");
+    await signedIn.launch("0.1.27");
     expect(signedIn.top()?.title).toBe("What’s new in stable 0.1.27");
     expect(signedIn.top()?.body).not.toContain(ASK);
     expect(signedIn.tracking().starAsk).toBeUndefined();
   });
+
+  it("preserves a star answer saved while the catalog loads and judges the ask from it", async () => {
+    const f = setup();
+    f.seed("0.1.25");
+    crewFinishedThree(f);
+    f.signInToGitHub();
+    const service = new ReleaseNotesService(
+      {
+        settings: f.settings,
+        isOpen: (id) => f.cards().has(id),
+        catalog: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          f.settings.setReleaseTracking({
+            ...f.settings.getReleaseTracking(),
+            starAsk: { shownAt: [], openedAt: null, star: { starred: false, readAt: 5000 } },
+          });
+          return { kind: "ok", catalog: catalogFor("0.1.27"), picturesDir: f.picturesDir };
+        },
+        createNote: (note, record) => {
+          f.cards().addRecordedFirstmateNote(note, record, { onTop: true });
+        },
+        keepPicture: (file) => keepPictureFile(file, { dir: f.keptDir, taskId: "release-notes" }),
+        githubSignedIn: () => true,
+        now: f.now,
+      },
+      { version: "0.1.27", source: null },
+    );
+
+    expect(await service.reconcile()).toBe("delivered");
+    expect(f.top()?.body).toContain(ASK);
+    expect(f.tracking().starAsk?.star).toEqual({ starred: false, readAt: 5000 });
+  });
 });
 
 describe("a downgrade", () => {
-  it("records the lower version with no note, never reissues a delivered one, and later compares with the lower version", () => {
+  it("records the lower version with no note, never reissues a delivered one, and later compares with the lower version", async () => {
     const f = setup();
     f.seed("0.1.25");
-    f.launch("0.1.27");
+    await f.launch("0.1.27");
     const first = f.top();
     if (first) f.cards().pressNote(first);
 
-    expect(f.launch("0.1.26")).toBe("downgraded");
+    expect(await f.launch("0.1.26")).toBe("downgraded");
     expect(f.tracking().baseline?.version).toBe("0.1.26");
-    expect(f.launch("0.1.27")).toBe("upgraded");
+    expect(await f.launch("0.1.27")).toBe("upgraded");
     expect(f.releaseNotes()).toEqual([]);
 
-    expect(f.launch("0.1.26")).toBe("downgraded");
-    expect(f.launch("0.1.28-alpha.10")).toBe("delivered");
+    expect(await f.launch("0.1.26")).toBe("downgraded");
+    expect(await f.launch("0.1.28-alpha.10")).toBe("delivered");
     // Measured from 0.1.26, less what 0.1.27's note already listed.
     expect(listed(f.top()?.body ?? "")).toEqual(["Change change-e", "Change change-f"]);
     expect(f.tracking().deliveries["0.1.28-alpha.10"]?.boundary.version).toBe("0.1.26");
@@ -315,14 +347,14 @@ describe("a downgrade", () => {
 });
 
 describe("no known version", () => {
-  it("gives an existing profile every recorded change once, on top", () => {
+  it("gives an existing profile every recorded change once, on top", async () => {
     const f = setup("legacy");
     f.cards().addFirstmateCard({
       title: "An open decision",
       body: "<p>Choose.</p>",
       actions: [{ id: "go", label: "Go", default: true }],
     });
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("delivered");
     expect(f.top()?.title).toBe("What’s new in stable 0.1.27");
     const body = f.top()?.body ?? "";
     expect(listed(body)).toEqual([
@@ -337,21 +369,21 @@ describe("no known version", () => {
       previous: null,
       deliveries: { "0.1.27": { boundary: { version: null }, coverage: "complete" } },
     });
-    expect(f.launch("0.1.27")).toBe("unchanged");
-    expect(f.launch("0.1.28-alpha.10")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("unchanged");
+    expect(await f.launch("0.1.28-alpha.10")).toBe("delivered");
     expect(listed(f.top()?.body ?? "")).toEqual(["Change change-e", "Change change-f"]);
   });
 
-  it("gives a profile alpha.23 seeded silently every recorded change at its next upgrade", () => {
+  it("gives a profile alpha.23 seeded silently every recorded change at its next upgrade", async () => {
     const f = setup("legacy");
     // alpha.23's silent seed: a baseline, no previous version, no delivery.
     f.settings.setReleaseTracking({
       ...f.tracking(),
       baseline: { version: "0.1.28-alpha.2", source: null, recordedAt: 1 },
     });
-    expect(f.launch("0.1.28-alpha.2")).toBe("unchanged");
+    expect(await f.launch("0.1.28-alpha.2")).toBe("unchanged");
     expect(f.releaseNotes()).toEqual([]);
-    expect(f.launch("0.1.28-alpha.10")).toBe("delivered");
+    expect(await f.launch("0.1.28-alpha.10")).toBe("delivered");
     // Every change the release carries, features first, newer first within a kind.
     expect(listed(f.top()?.body ?? "")).toEqual([
       "Change change-d",
@@ -366,44 +398,44 @@ describe("no known version", () => {
       previous: { version: "0.1.28-alpha.2" },
       deliveries: { "0.1.28-alpha.10": { boundary: { version: "0.1.28-alpha.2" } } },
     });
-    expect(f.launch("0.1.28-alpha.10")).toBe("unchanged");
+    expect(await f.launch("0.1.28-alpha.10")).toBe("unchanged");
     expect(f.releaseNotes()).toHaveLength(1);
   });
 
-  it("measures a seeded profile's later upgrade normally once it has a recorded step", () => {
+  it("measures a seeded profile's later upgrade normally once it has a recorded step", async () => {
     const f = setup("legacy");
     f.catalog(() => ({ kind: "unavailable" }));
-    expect(f.launch("0.1.27")).toBe("seeded");
+    expect(await f.launch("0.1.27")).toBe("seeded");
     f.catalog((version) => ({
       kind: "ok",
       catalog: catalogFor(version),
       picturesDir: f.picturesDir,
     }));
-    expect(f.launch("0.1.26")).toBe("downgraded");
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.26")).toBe("downgraded");
+    expect(await f.launch("0.1.27")).toBe("delivered");
     expect(listed(f.top()?.body ?? "")).toEqual(["Change change-d", "Change change-c"]);
   });
 
-  it("invents no history from a corrupt baseline or an unreadable running version", () => {
+  it("invents no history from a corrupt baseline or an unreadable running version", async () => {
     const f = setup("fresh");
     f.settings.setReleaseTracking({
       ...f.tracking(),
       baseline: { version: "not a version", source: null, recordedAt: 1 },
     });
-    expect(f.launch("0.1.27")).toBe("seeded");
+    expect(await f.launch("0.1.27")).toBe("seeded");
     expect(f.releaseNotes()).toEqual([]);
     const before = f.tracking();
-    expect(f.launch("dev-build")).toBe("unreadable");
+    expect(await f.launch("dev-build")).toBe("unreadable");
     expect(f.tracking()).toEqual(before);
   });
 });
 
 describe("a first installation", () => {
-  it("waits for setup and the welcome, writing nothing, then records its version quietly with no note", () => {
+  it("waits for setup and the welcome, writing nothing, then records its version quietly with no note", async () => {
     const f = setup("fresh");
     f.settings.setFirstRun({ ...f.settings.getFirstRun(), welcomeState: "pending" });
     const service = f.service("0.1.27");
-    expect(service.reconcile()).toBe("waiting");
+    expect(await service.reconcile()).toBe("waiting");
     expect(service.awaitingWelcome).toBe(true);
     expect(f.tracking()).toMatchObject({ profile: "fresh", baseline: null });
 
@@ -415,13 +447,13 @@ describe("a first installation", () => {
       welcomeState: "consumed",
       welcomeCardId: welcome,
     });
-    expect(service.reconcile()).toBe("waiting");
+    expect(await service.reconcile()).toBe("waiting");
     expect(f.releaseNotes()).toEqual([]);
 
     const shown = f.cards().get(welcome);
     if (shown) f.cards().pressNote(shown);
     // The welcome was the only card: this version is the baseline, and no note follows it.
-    expect(service.reconcile()).toBe("seeded");
+    expect(await service.reconcile()).toBe("seeded");
     expect(service.awaitingWelcome).toBe(false);
     expect(f.releaseNotes()).toEqual([]);
     expect(f.tracking()).toMatchObject({
@@ -429,13 +461,13 @@ describe("a first installation", () => {
       baseline: { version: "0.1.27" },
       deliveries: {},
     });
-    expect(f.launch("0.1.27")).toBe("unchanged");
+    expect(await f.launch("0.1.27")).toBe("unchanged");
     expect(f.releaseNotes()).toEqual([]);
-    expect(f.launch("0.1.28-alpha.10")).toBe("delivered");
+    expect(await f.launch("0.1.28-alpha.10")).toBe("delivered");
     expect(f.tracking().deliveries["0.1.28-alpha.10"]?.boundary.version).toBe("0.1.27");
   });
 
-  it("waits until firstTurnAt for a stage-greeted first installation, then records baseline quietly", () => {
+  it("waits until firstTurnAt for a stage-greeted first installation, then records baseline quietly", async () => {
     const f = setup("fresh");
     f.settings.setFirstRun({
       ...f.settings.getFirstRun(),
@@ -445,48 +477,48 @@ describe("a first installation", () => {
       greetingState: "stage",
     });
     const service = f.service("0.1.27");
-    expect(service.reconcile()).toBe("waiting");
+    expect(await service.reconcile()).toBe("waiting");
     expect(service.awaitingWelcome).toBe(true);
     expect(f.tracking()).toMatchObject({ profile: "fresh", baseline: null });
 
     f.settings.setFirstRun({ ...f.settings.getFirstRun(), firstTurnAt: 2000 });
-    expect(service.reconcile()).toBe("seeded");
+    expect(await service.reconcile()).toBe("seeded");
     expect(service.awaitingWelcome).toBe(false);
     expect(f.releaseNotes()).toEqual([]);
     expect(f.tracking()).toMatchObject({ profile: "fresh", baseline: { version: "0.1.27" } });
   });
 
-  it("follows a skipped welcome at once, recording quietly whether or not the build carries notes", () => {
+  it("follows a skipped welcome at once, recording quietly whether or not the build carries notes", async () => {
     const skipped = setup("fresh");
-    expect(skipped.launch("0.1.27")).toBe("seeded");
+    expect(await skipped.launch("0.1.27")).toBe("seeded");
     expect(skipped.releaseNotes()).toEqual([]);
 
     const bare = setup("fresh");
     bare.catalog(() => ({ kind: "unavailable" }));
-    expect(bare.launch("0.1.27")).toBe("seeded");
+    expect(await bare.launch("0.1.27")).toBe("seeded");
     expect(bare.releaseNotes()).toEqual([]);
   });
 });
 
 describe("notes that cannot be verified", () => {
-  it("give one honest note that keeps the range, and a later upgrade recovers it under that range", () => {
+  it("give one honest note that keeps the range, and a later upgrade recovers it under that range", async () => {
     const f = setup();
     f.seed("0.1.25");
     f.catalog(() => ({ kind: "unavailable" }));
-    expect(f.launch("0.1.26")).toBe("delivered");
+    expect(await f.launch("0.1.26")).toBe("delivered");
     expect(f.top()?.title).toBe("Your app is updated");
     expect(f.tracking()).toMatchObject({
       deliveries: { "0.1.26": { coverage: "unavailable", entryIds: [] } },
       unresolved: [{ from: "0.1.25", to: "0.1.26" }],
     });
-    expect(f.launch("0.1.26")).toBe("unchanged");
+    expect(await f.launch("0.1.26")).toBe("unchanged");
 
     f.catalog((version) => ({
       kind: "ok",
       catalog: catalogFor(version),
       picturesDir: f.picturesDir,
     }));
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("delivered");
     const body = f.top()?.body ?? "";
     expect(listed(body)).toEqual(["Change change-d", "Change change-c", "Change change-b"]);
     expect(body).toContain("Earlier, now verified: stable 0.1.25 to stable 0.1.26");
@@ -516,14 +548,14 @@ describe("hero pictures", () => {
     picturesDir,
   });
 
-  it("draws the lead highlight's pair, each marked with its theme, from copies kept outside the build", () => {
+  it("draws the lead highlight's pair, each marked with its theme, from copies kept outside the build", async () => {
     const f = setup();
     f.seed("0.1.25");
     writeFileSync(join(f.picturesDir, PAIR.dark), webpBytes(1200, 600, 64));
     writeFileSync(join(f.picturesDir, PAIR.light), webpBytes(1200, 600, 96));
     f.catalog(withPictures(f.picturesDir));
 
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("delivered");
 
     const note = f.top();
     const body = note?.body ?? "";
@@ -548,13 +580,13 @@ describe("hero pictures", () => {
     );
   });
 
-  it("reads a highlight as text when its picture is not on disk, and delivers the note all the same", () => {
+  it("reads a highlight as text when its picture is not on disk, and delivers the note all the same", async () => {
     const f = setup();
     f.seed("0.1.25");
     writeFileSync(join(f.picturesDir, PAIR.dark), webpBytes(1200, 600));
     f.catalog(withPictures(f.picturesDir));
 
-    expect(f.launch("0.1.27")).toBe("delivered");
+    expect(await f.launch("0.1.27")).toBe("delivered");
 
     expect(f.top()?.body).not.toContain("<img");
     expect(f.top()?.body).toContain("01 / Added\u2003Cards");
@@ -574,23 +606,86 @@ describe("the bundled catalog", () => {
     return dir;
   };
 
-  it("is read only when it is a consistent catalog for exactly the running version", () => {
+  it("is read only when it is a consistent catalog for exactly the running version", async () => {
     const dir = write(catalogFor("0.1.27"));
-    expect(loadCatalog(dir, "0.1.27").kind).toBe("ok");
-    expect(loadCatalog(dir, "0.1.28-alpha.10").kind).toBe("unavailable");
-    expect(loadCatalog(scratchDir("infinitary-release-notes-none-"), "0.1.27").kind).toBe(
+    const loaded = await loadCatalog(dir, "0.1.27");
+    expect(loaded.kind).toBe("ok");
+    if (loaded.kind === "ok") {
+      expect(loaded.catalog.release.version).toBe("0.1.27");
+      expect(loaded.catalog.entries.length).toBeGreaterThan(0);
+      expect(loaded.catalog.releases.length).toBeGreaterThan(0);
+    }
+    expect((await loadCatalog(dir, "0.1.28-alpha.10")).kind).toBe("unavailable");
+    expect((await loadCatalog(scratchDir("infinitary-release-notes-none-"), "0.1.27")).kind).toBe(
       "unavailable",
     );
     expect(
-      loadCatalog(
-        write({ schema: 1, unavailable: "A development build carries no release catalog." }),
-        "0.1.27",
+      (
+        await loadCatalog(
+          write({ schema: 1, unavailable: "A development build carries no release catalog." }),
+          "0.1.27",
+        )
       ).kind,
     ).toBe("unavailable");
-    expect(loadCatalog(write("{ not json"), "0.1.27").kind).toBe("unavailable");
+    expect((await loadCatalog(write("{ not json"), "0.1.27")).kind).toBe("unavailable");
     const torn = catalogFor("0.1.27");
-    expect(loadCatalog(write({ ...torn, entries: torn.entries.slice(1) }), "0.1.27").kind).toBe(
-      "unavailable",
-    );
+    expect(
+      (await loadCatalog(write({ ...torn, entries: torn.entries.slice(1) }), "0.1.27")).kind,
+    ).toBe("unavailable");
+    expect(
+      (
+        await loadCatalog(
+          write({
+            ...torn,
+            releases: torn.releases.map((r, i) => (i === 0 ? { ...r, entryIds: [123] } : r)),
+          }),
+          "0.1.27",
+        )
+      ).kind,
+    ).toBe("unavailable");
+  });
+
+  it("skips catalog and source reads on unchanged launches and coalesces concurrent upgrades", async () => {
+    const f = setup();
+    f.seed("0.1.25");
+    let catalogCalls = 0;
+    let sourceCalls = 0;
+    const asyncService = (version: string) =>
+      new ReleaseNotesService(
+        {
+          settings: f.settings,
+          isOpen: (id) => f.cards().has(id),
+          catalog: async () => {
+            catalogCalls += 1;
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            return { kind: "ok", catalog: catalogFor(version), picturesDir: f.picturesDir };
+          },
+          createNote: (note, record) => {
+            f.cards().addRecordedFirstmateNote(note, record, { onTop: true });
+          },
+          keepPicture: (file) => keepPictureFile(file, { dir: f.keptDir, taskId: "release-notes" }),
+          githubSignedIn: () => false,
+          now: f.now,
+        },
+        {
+          version,
+          source: async () => {
+            sourceCalls += 1;
+            return null;
+          },
+        },
+      );
+
+    expect(await asyncService("0.1.25").reconcile()).toBe("unchanged");
+    expect(catalogCalls).toBe(0);
+    expect(sourceCalls).toBe(0);
+
+    const upgrade = asyncService("0.1.27");
+    const [first, second] = await Promise.all([upgrade.reconcile(), upgrade.reconcile()]);
+    expect([first, second].sort()).toEqual(["delivered", "unchanged"]);
+    expect(catalogCalls).toBe(1);
+    expect(f.releaseNotes()).toHaveLength(1);
+    expect(f.tracking().baseline?.version).toBe("0.1.27");
+    expect(f.tracking().deliveries["0.1.27"]?.coverage).toBe("complete");
   });
 });

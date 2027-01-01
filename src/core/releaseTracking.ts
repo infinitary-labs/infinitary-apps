@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { open } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReleaseIdentity, ReleaseTrackingRecord } from "@shared/releaseTracking";
 import { compareSemver, parseSemver } from "@shared/semver";
@@ -31,18 +31,32 @@ export type LaunchOutcome =
   /** The running version is not a SemVer, so nothing was recorded. */
   | "unreadable";
 
+/**
+ * Maximum prefix of `release-notes.json` read to extract the top-level
+ * `release` header. `buildCatalog` always writes `release` as a flat object
+ * near the start of the file, well inside 4 KB even when the catalog is tens
+ * of megabytes.
+ */
+const HEADER_READ_BYTES = 4096;
+const RELEASE_HEADER = /"release"\s*:\s*(\{[^{}]*\})/;
+
 /** The source commit a packaged build was made from, or null when it carries none. */
-export function bundledSource(resourcesDir: string, version: string): string | null {
+export async function bundledSource(resourcesDir: string, version: string): Promise<string | null> {
+  let handle: Awaited<ReturnType<typeof open>> | undefined;
   try {
-    const catalog = JSON.parse(readFileSync(join(resourcesDir, "release-notes.json"), "utf8")) as {
-      release?: { version?: unknown; sourceCommit?: unknown };
-    };
-    const release = catalog.release;
-    return release?.version === version && typeof release.sourceCommit === "string"
+    handle = await open(join(resourcesDir, "release-notes.json"), "r");
+    const buffer = Buffer.allocUnsafe(HEADER_READ_BYTES);
+    const { bytesRead } = await handle.read(buffer, 0, HEADER_READ_BYTES, 0);
+    const match = RELEASE_HEADER.exec(buffer.subarray(0, bytesRead).toString("utf8"));
+    if (!match?.[1]) return null;
+    const release = JSON.parse(match[1]) as { version?: unknown; sourceCommit?: unknown };
+    return release.version === version && typeof release.sourceCommit === "string"
       ? release.sourceCommit
       : null;
   } catch {
     return null;
+  } finally {
+    await handle?.close().catch(() => undefined);
   }
 }
 

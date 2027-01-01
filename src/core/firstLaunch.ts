@@ -36,7 +36,7 @@ import type { RepoRegistry } from "./workspace/repoRegistry";
 export type FirstLaunch = {
   firstRun: FirstRunService;
   /** This launch's first look, once the hooks below are wired. */
-  begin: () => void;
+  begin: () => Promise<void>;
   /** Accounts or models moved: the gate looks again, and a note waiting on the welcome. */
   reconcile: () => void;
   /** The stack changed: a note waiting on the welcome looks again. */
@@ -188,12 +188,12 @@ export function startFirstLaunch(options: {
           githubSignedIn: () => new ForgeSignInStore(paths.forgesDir).present(GITHUB_COM),
           now,
         },
-        { version: host.app.version, source: bundledSource(notesDir, host.app.version) },
+        { version: host.app.version, source: () => bundledSource(notesDir, host.app.version) },
       )
     : null;
-  const reconcileReleaseNotes = () => {
+  const reconcileReleaseNotes = async (): Promise<void> => {
     if (releaseNotes) {
-      releaseNotes.reconcile();
+      await releaseNotes.reconcile();
       return;
     }
     // A run from source on the person's own data names no release: the
@@ -211,18 +211,18 @@ export function startFirstLaunch(options: {
     begin: () => {
       firstRun.reconcile();
       firstRun.reconcileFirstCrewmateArrival([...supervisor.cards.values()]);
-      reconcileReleaseNotes();
+      return reconcileReleaseNotes();
     },
     reconcile: () => {
       firstRun.reconcile();
-      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcile();
     },
     cardsChanged: () => {
-      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcile();
     },
     captainTurnAccepted: () => {
       firstRun.noteCaptainTurn();
-      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
+      if (releaseNotes?.awaitingWelcome) void releaseNotes.reconcile();
     },
     crewmateStarted: (taskId) => {
       firstRun.noteCrewmateStarted(taskId);

@@ -1572,7 +1572,7 @@ async function buildServices(
   onCardPlaced = (card) => firstLaunch.cardPlaced(card);
   onCaptainTurnAccepted = () => firstLaunch.captainTurnAccepted();
   eventSeam.attachFirstLaunch((taskId) => firstLaunch.crewmateStarted(taskId));
-  firstLaunch.begin();
+  const firstLaunchReady = firstLaunch.begin();
   const stopAccountIntervals = sweeps.startIntervals();
   const observe = startHomeObserve({
     host,
@@ -1591,9 +1591,9 @@ async function buildServices(
   // the start above, and the quota's first reading on the turn after it: the
   // gate sweep and cards a reading moves made the first of those stretches
   // too long on a slow processor (INF-15995). The services return, and the
-  // window opens, once both have run, and the start's held presentation pass
-  // and board push wait from then.
-  await recovered;
+  // window opens, once recovery, the startup note and quota have run, and the
+  // start's held presentation pass and board push wait from then.
+  await Promise.all([recovered, firstLaunchReady]);
   if (!options.paused) {
     await afterDueTimers();
     quota.start();

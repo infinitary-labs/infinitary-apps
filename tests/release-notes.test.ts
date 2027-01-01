@@ -14,6 +14,7 @@ import {
 } from "../scripts/docs-site-whats-new.ts";
 import { stableChanges } from "../scripts/release-card.ts";
 import { run } from "../scripts/release-notes";
+import { bundledSource } from "../src/core/releaseTracking";
 import { webpBytes } from "./helpers/images";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -712,7 +713,7 @@ describe("a stable promotion", () => {
     ]);
   });
 
-  it("ships the highlights the captain picked over the alpha's catalog, and its record keeps them", () => {
+  it("ships the highlights the captain picked over the alpha's catalog, and its record keeps them", async () => {
     const { f } = released();
     f.commit("feat: one", pictured("one-change", 1));
     f.commit("feat: two", { "release-notes/changes/two.json": note("two-change") });
@@ -723,6 +724,7 @@ describe("a stable promotion", () => {
     const out = join(outDir, "release-notes.json");
     // The alpha's own tooling builds the stable's catalog, as release.yml's notes job does.
     f.cli("generate", "--version", "1.0.1", "--source", alphaSource, "--out", out);
+    expect(await bundledSource(outDir, "1.0.1")).toBe(alphaSource);
     const listed = f.cli("stable-highlights", "--catalog", out);
     expect(listed).toContain("3 change(s) since stable 1.0.0");
     for (const id of ["one-change", "two-change", "three-change"]) expect(listed).toContain(id);

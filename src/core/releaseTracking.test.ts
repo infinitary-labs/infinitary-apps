@@ -120,14 +120,28 @@ describe("the bundled source", () => {
     return dir;
   }
 
-  it("reads the source commit only from a catalog for the running version", () => {
+  it("reads the source commit only from a catalog for the running version", async () => {
     const dir = resources({ release: { version: "0.1.28-alpha.3", sourceCommit: SOURCE } });
-    expect(bundledSource(dir, "0.1.28-alpha.3")).toBe(SOURCE);
-    expect(bundledSource(dir, "0.1.28-alpha.4")).toBeNull();
+    expect(await bundledSource(dir, "0.1.28-alpha.3")).toBe(SOURCE);
+    expect(await bundledSource(dir, "0.1.28-alpha.4")).toBeNull();
   });
 
-  it("is null when the build carries no readable catalog", () => {
-    expect(bundledSource(scratchDir("infinitary-bundled-none-"), "0.1.28")).toBeNull();
-    expect(bundledSource(resources("not an object"), "0.1.28")).toBeNull();
+  it("is null when the build carries no readable catalog", async () => {
+    expect(await bundledSource(scratchDir("infinitary-bundled-none-"), "0.1.28")).toBeNull();
+    expect(await bundledSource(resources("not an object"), "0.1.28")).toBeNull();
+  });
+
+  it("reads the release header from a bounded prefix of a large catalog without parsing its body", async () => {
+    const dir = scratchDir("infinitary-bundled-large-");
+    mkdirSync(dir, { recursive: true });
+    const header = JSON.stringify({
+      schema: 1,
+      release: { version: "0.8.24-alpha.306", sourceCommit: SOURCE },
+    }).slice(0, -1);
+    // Append >8 KB of deliberately non-JSON tail so a full JSON.parse would throw.
+    const body = `${header},"entries":[${"x".repeat(8192)}`;
+    writeFileSync(join(dir, "release-notes.json"), body);
+    expect(await bundledSource(dir, "0.8.24-alpha.306")).toBe(SOURCE);
+    expect(await bundledSource(dir, "0.8.24-alpha.307")).toBeNull();
   });
 });

@@ -44,6 +44,8 @@ export type PersonTerminalsOptions = {
   /** A terminal opened or ended here. */
   changed?: () => void;
   env?: () => NodeJS.ProcessEnv;
+  /** The system's own entry for the account this service runs as. */
+  account?: () => { shell: string | null };
   spawn?: typeof spawnPty;
   /** The command in front of a shell, empty at its prompt, or null where nothing tells. */
   inFront?: (process: PtyProcess, shell: string) => Promise<string | null>;
@@ -87,7 +89,11 @@ export class PersonTerminals {
     const home = homedir();
     const folder = ask.folder ?? home;
     if (!(await isFolder(folder))) return { opened: false, why: "folder-missing" };
-    const program = loginShell(folder, (this.options.env ?? personEnv)());
+    const program = loginShell(
+      folder,
+      (this.options.env ?? personEnv)(),
+      this.options.account ?? userInfo,
+    );
     if (!program) return { opened: false, why: "no-terminal" };
     const shell = shellName(program.program);
     let process: PtyProcess | undefined;
@@ -229,7 +235,20 @@ export async function answerPersonTerminalOrder(
   }
 }
 
-function loginShell(cwd: string, environment: NodeJS.ProcessEnv): PtyProgram | undefined {
+/** The shell the system keeps for the account, if it has an entry: a container's own user often has none. */
+function accountShell(account: () => { shell: string | null }): string | undefined {
+  try {
+    return account().shell ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function loginShell(
+  cwd: string,
+  environment: NodeJS.ProcessEnv,
+  account: () => { shell: string | null },
+): PtyProgram | undefined {
   const windows = hostPlatform() === "win32";
   const env: NodeJS.ProcessEnv = {
     ...terminalEnv(windows ? withoutModulePath(environment) : environment, getWorkDisplay()),
@@ -240,7 +259,7 @@ function loginShell(cwd: string, environment: NodeJS.ProcessEnv): PtyProgram | u
   };
   const program = windows
     ? onPath(env)("powershell.exe")
-    : env.SHELL || userInfo().shell || "/bin/sh";
+    : env.SHELL || accountShell(account) || "/bin/sh";
   return program ? { program, args: [windows ? "-NoLogo" : "-l"], cwd, env } : undefined;
 }
 

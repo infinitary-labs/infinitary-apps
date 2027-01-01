@@ -63,7 +63,7 @@ The view is the stage's own entry, as wide as a card, with the card's Maximize a
 - **Tabs.**
   Each terminal is a tab, named by the project it started in or else its computer; + opens another.
   The line under it says the computer, that it runs as the person, the shell, the command running and, once a key takes 150 ms or more to show, how long.
-- **The shell** is the account's login shell, or Windows PowerShell, started in the folder picked with `hostEnv()`'s environment.
+- **The shell** is the account's login shell (`/bin/sh` where the system names none), or Windows PowerShell, started in the folder picked with `hostEnv()`'s environment.
   It asks for no administrator rights; an administrator prompt a program opens on Windows shows on that PC.
 - **Every window** paired with the first mate shows the same tabs, and a window that comes back catches up as "Nothing lost, nothing twice" says.
   The view reads which are open each time it comes back, and shows the tabs it knew when a slow link keeps that answer.

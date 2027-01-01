@@ -78,6 +78,22 @@ it("finds a project's checkout whose saved address holds a sign-in", async () =>
   expect((await ask("https://example.com/other.git")).projects).toEqual([]);
 });
 
+it.skipIf(process.platform === "win32")(
+  "opens a shell where the system has no entry for the account",
+  async () => {
+    const person = new PersonTerminals(new Terminals(), {
+      off: () => false,
+      env: () => ({ PATH: "/usr/bin:/bin" }),
+      account: () => {
+        throw new Error("uv_os_get_passwd returned ENOENT");
+      },
+    });
+    const opened = await person.open({ run: "no-entry", cols: 20, rows: 4 });
+    expect(opened).toMatchObject({ opened: true, terminal: { shell: "sh" } });
+    await person.end("no-entry", true);
+  },
+);
+
 describe("a step's command in a terminal of the app's own", () => {
   it("answers a hidden prompt, and returns the exit status and output without what was typed", async () => {
     const folder = scratchDir("infinitary-terminal-");

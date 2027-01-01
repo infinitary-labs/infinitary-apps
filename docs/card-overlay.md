@@ -150,16 +150,29 @@ A press while the page is still starting, or while it is letting go, does nothin
 
 ### A task browser's page that opens
 
-On a Mac a page that opens in a task's browser brings its Chrome or Edge to the front for an instant, which takes the panel's keys, and the program that runs that browser puts the person's app back in front (`docs/task-browser.md`, "The person's own browser on a Mac").
-That gives the keys to the app, never to the panel over it, so the panel stays up and takes them again itself (the captain's choice on the change's review: "Keep the overlay up and take the keys back").
-The program that runs the browser can be another one than the overlay's, such as Infinitary running in the background, so the overlay asks it nothing and reads macOS: the app in front, the name of its program, and macOS's notice that another app came to the front.
+On a Mac a page that opens in a task's browser brings its Chrome or Edge to the front for an instant,
+which takes the panel's keys,
+and the program that runs that browser puts the person's app back in front (`docs/task-browser.md`,
+"The person's own browser on a Mac").
+That gives the keys to the app,
+never to the panel over it,
+so the panel stays up and takes them again itself (the captain's choice on the change's review:
+"Keep the overlay up and take the keys back").
+The program that runs the browser can be another one than the overlay's,
+such as Infinitary running in the background,
+so the overlay asks it nothing and reads macOS:
+the app in front,
+the name of its program,
+and macOS's notice that another app came to the front.
 
 - Another app in front that is no Chrome or Edge is where the person went: the panel goes at once.
 - A Chrome or Edge in front may be a task's, so the panel waits for it to go; one still there after half a second (`GIVEN_BACK_MS`) is where the person went, and the panel goes then.
 - With the person's app in front again, the panel takes its keys back.
 - Keys lost with no notice of another app, as by a click on the game, send the panel away after 0.15 s (`TOLD_LATE_MS`), since macOS can take the keys before it tells of the app that did.
 
-The notice alone does not say which app is in front: on a busy computer the front already reads as the person's app again when macOS tells of Chrome, and it can still read as Chrome when macOS tells of the app after it.
+The notice alone does not say which app is in front:
+on a busy computer the front already reads as the person's app again when macOS tells of Chrome,
+and it can still read as Chrome when macOS tells of the app after it.
 So the panel reads it every 50 ms until the front settles, and never otherwise.
 
 A key pressed in that instant goes to Chrome, or to the app under the panel in the few hundredths of a second before the panel has the keys again.

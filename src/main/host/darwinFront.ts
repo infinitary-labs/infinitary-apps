@@ -1,7 +1,9 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { posix } from "node:path";
 import koffi from "koffi";
 import { hostEnv } from "../../core/hostEnv";
 import { hostPlatform } from "../../core/platform";
+import type { FrontReading } from "../overlayKeys";
 import type { MacFront } from "./chrome/chromeFront";
 
 /**
@@ -23,15 +25,40 @@ type Workspace = {
   unsubscribeWorkspaceNotification: (id: number) => void;
 };
 
-/** Undefined off macOS or where AppKit cannot load. */
-export function darwinFront(workspace: Workspace): MacFront | undefined {
+function appKit(): AppKit | undefined {
   if (hostPlatform() !== "darwin") return undefined;
   try {
     binding ??= bindAppKit();
   } catch {
     return undefined;
   }
-  const { pid, activate } = binding;
+  return binding;
+}
+
+function onChange(workspace: Workspace, heard: () => void): () => void {
+  const id = workspace.subscribeWorkspaceNotification(
+    "NSWorkspaceDidActivateApplicationNotification",
+    heard,
+  );
+  return () => workspace.unsubscribeWorkspaceNotification(id);
+}
+
+/** The app in front, only read: undefined off macOS or where AppKit cannot load. */
+export function readDarwinFront(workspace: Workspace): FrontReading | undefined {
+  const bound = appKit();
+  if (!bound) return undefined;
+  return {
+    pid: bound.pid,
+    program: bound.program,
+    onChange: (heard) => onChange(workspace, heard),
+  };
+}
+
+/** Undefined off macOS or where AppKit cannot load. */
+export function darwinFront(workspace: Workspace): MacFront | undefined {
+  const bound = appKit();
+  if (!bound) return undefined;
+  const { pid, activate } = bound;
   let helper: ChildProcess | undefined;
   const helping = (): ChildProcess => {
     if (helper) return helper;
@@ -56,12 +83,9 @@ export function darwinFront(workspace: Workspace): MacFront | undefined {
     },
     onChange: (heard) => {
       helping();
-      const id = workspace.subscribeWorkspaceNotification(
-        "NSWorkspaceDidActivateApplicationNotification",
-        heard,
-      );
+      const stop = onChange(workspace, heard);
       return () => {
-        workspace.unsubscribeWorkspaceNotification(id);
+        stop();
         helper?.stdin?.end();
         helper = undefined;
       };
@@ -91,6 +115,8 @@ type AppKit = {
   pid: () => number | undefined;
   /** Bring a running app to the front; false when macOS refuses or it is no app. */
   activate: (pid: number) => boolean;
+  /** The name of a running app's program; undefined where the process is no app. */
+  program: (pid: number) => string | undefined;
 };
 
 /** One binding per process: koffi declares each signature once. */
@@ -104,9 +130,16 @@ function bindAppKit(): AppKit {
   const send = objc.func("objc_msgSend", "void *", ["void *", "void *"]);
   const sendPid = objc.func("objc_msgSend", "int", ["void *", "void *"]);
   const sendWithPid = objc.func("objc_msgSend", "void *", ["void *", "void *", "int"]);
+  const sendText = objc.func("objc_msgSend", "str", ["void *", "void *"]);
   const sendOptions = objc.func("objc_msgSend", "uint8", ["void *", "void *", "ulong"]);
   const workspace = send(getClass("NSWorkspace"), selector("sharedWorkspace"));
   if (workspace == null) throw new Error("AppKit gave no workspace");
+  const running = (pid: number) =>
+    sendWithPid(
+      getClass("NSRunningApplication"),
+      selector("runningApplicationWithProcessIdentifier:"),
+      pid,
+    );
   return {
     pid: () => {
       const app = send(workspace, selector("frontmostApplication"));
@@ -115,14 +148,15 @@ function bindAppKit(): AppKit {
       return pid > 0 ? pid : undefined;
     },
     activate: (pid) => {
-      const app = sendWithPid(
-        getClass("NSRunningApplication"),
-        selector("runningApplicationWithProcessIdentifier:"),
-        pid,
-      );
+      const app = running(pid);
       return (
         app != null && sendOptions(app, selector("activateWithOptions:"), IGNORING_OTHER_APPS) === 1
       );
+    },
+    program: (pid) => {
+      // A message to nothing answers nothing, so a process that is no app gives no path.
+      const path = send(send(running(pid), selector("executableURL")), selector("path"));
+      return path == null ? undefined : posix.basename(sendText(path, selector("UTF8String")));
     },
   };
 }

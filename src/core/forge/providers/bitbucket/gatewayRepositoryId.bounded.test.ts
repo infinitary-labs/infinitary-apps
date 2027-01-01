@@ -123,7 +123,12 @@ async function fixture({ readable = true } = {}) {
   const tasks = new TaskService({ db, strict: true });
   const task = { title: "Fix", status: "idle", repoId: "repo-1", worktreeDir: dir } as const;
   seedTask(tasks, { ...task, id: "task-1", branch: "fm/task-1" });
-  seedTask(tasks, { ...task, id: "task-2", branch: "fm/task-2", shape: { into: "epic" } });
+  seedTask(tasks, {
+    ...task,
+    id: "task-2",
+    branch: "fm/task-2",
+    shape: { kind: "implement", into: "epic" },
+  });
   const options = { apiBaseUrl, token: async () => "bitbucket-api-token-fixture" };
   const service = new GithubGatewayService({
     tasks,

@@ -86,7 +86,12 @@ A change takes effect within ten seconds, and an app restart neither ends a down
 - **A computer on an older Infinitary.**
   Its wrapper refuses the flag in plain words, and nothing starts.
 - **A link that drops data instead of queueing it.**
-  With some queue the download still gives way; with almost none, everything else on the link can stay slow at times, as it does without the relay.
+  The download gives way less there, and everything else on the link can stay slow at times, as it does without the relay.
+  Measured on an 11.6 MB/s link with 60 ms of queue, on macOS, Windows and Linux:
+  a 2.4 MB list that takes 0.7 seconds alone typically took 1.4 to 2.2 seconds beside a paced download and 1.9 to 4.8 beside an unpaced one.
+  The paced download kept 77 to 88% of the link, but about three times as many packets were dropped.
+  Forty paced downloads in a row came to their end whole there, ten of them from a server on Linux's own network stack.
+  Not tried: a download on Windows from a real server over such a link, and a fault so rare that ten downloads in a row can miss it.
 - **A slow link asked for much at once.**
   Below about 5 MB a second, back-to-back loads leave the download less than half the link.
 

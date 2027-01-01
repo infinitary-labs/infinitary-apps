@@ -1,0 +1,17 @@
+{
+  "id": "features-board",
+  "kind": "runbook",
+  "name": "Features board",
+  "description": "A kanban of features over your tasks: collect ideas, have them rated and planned, and see what is being built.",
+  "author": "michaeltosic",
+  "repository": "https://github.com/michaeltosic/features-board",
+  "license": "MIT",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "commit": "a15d0641852af447ad044212b4413d131c86be4b",
+      "listedOn": "2027-01-01"
+    }
+  ],
+  "repositoryId": 1521080555
+}

@@ -29,7 +29,7 @@ import { type AgentTimelineReader, agentTimeline, agentTimelineParts } from "./a
 import { alreadyAllowed } from "./alreadyAllowed";
 import { askHoldsReaderWords } from "./readerAskLines";
 import type { ReportEntry } from "./reportEntry";
-import { servedAnswers } from "./servedCaptainWords";
+import { quoteFence, servedAnswers } from "./servedCaptainWords";
 import { servedHoldWords } from "./servedHold";
 import { startQueueWait } from "./startQueueWait";
 import { stepWayBack } from "./stepWaits";
@@ -486,7 +486,7 @@ export function taskListRow(row: TaskQueryRow): TaskListRow {
 }
 
 /** A list row's match as an agent reads it (`TaskMatch`). */
-export type ServedTaskMatch = Omit<TaskMatch, "marked">;
+export type ServedTaskMatch = Omit<TaskMatch, "marked" | "quoted">;
 
 /**
  * A match as the list serves it: a snippet of an unsafe data reader's words
@@ -494,6 +494,8 @@ export type ServedTaskMatch = Omit<TaskMatch, "marked">;
  * them (docs/agents-reach.md, "An unsafe data reader"). A reader task's words
  * are its own except the captain's messages attached to it: one is marked by
  * the timeline's rule on whichever task it reached (`askHoldsReaderWords`).
+ * A snippet that shows a button's label a card quotes as the captain's words
+ * is marked by the rule the card's own read follows (`servedCardQuotes`).
  */
 function servedMatch(
   tasks: TaskService,
@@ -502,10 +504,11 @@ function servedMatch(
   timeline: TaskQueryReach["timeline"],
 ): ServedTaskMatch | undefined {
   if (!match) return undefined;
-  const { marked, snippet, ...rest } = match;
+  const { marked, quoted, snippet, ...rest } = match;
   if (snippet === undefined) return rest;
   const reader =
     marked === true ||
+    quoted?.some((words) => quoteFence(words, record.id, tasks) !== undefined) ||
     (match.in === "captain's message"
       ? match.ref !== undefined && askHoldsReaderWords(match.ref, tasks, timeline)
       : record.shape?.unsafe_data_reader === true);

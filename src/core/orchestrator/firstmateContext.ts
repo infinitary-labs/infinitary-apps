@@ -49,6 +49,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
 import { RESTART_RESUMED_WORDS } from "../tasks/recordActivity";
+import { servedCardCut } from "../tasks/servedCaptainWords";
 import { askingDecision, blockerCleared, liveGate } from "../tasks/taskHolds";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
@@ -1624,7 +1625,16 @@ export class FirstmateContext {
           card_id: card.id,
           ...(card.taskId ? { task: task?.key || card.taskId, task_id: card.taskId } : {}),
           line: openCardContextLine(
-            { ...card, digest: this.openCardDigest(card), emitter },
+            {
+              ...card,
+              digest: servedCardCut(
+                this.openCardDigest(card),
+                openCardDigest,
+                card,
+                this.options.tasks,
+              ),
+              emitter,
+            },
             this.readerMark(card),
           ),
           ...(place && place.place !== "on_stack"

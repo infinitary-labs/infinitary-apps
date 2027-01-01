@@ -1,3 +1,4 @@
+import { type QuotedWords, quotesIn, withQuotesMarked } from "@shared/cardQuotes";
 import { cardActionSchema, cardAnswersSchema } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
 import { withoutFences } from "@shared/outsideData";
@@ -59,6 +60,8 @@ export type TaskSearchPartWords = TaskSearchPartKey & {
   marked: boolean;
   /** The card a card, closing, answer or reply part belongs to. */
   cardId?: string;
+  /** Each run of the captain's words a card's body quotes, with the part's words where it is blotted out. */
+  quotes?: readonly (QuotedWords & { blotted: string })[];
 };
 
 /**
@@ -97,6 +100,25 @@ function boundedCardWords(body: string): string {
   if (body.length <= TASK_SEARCH_PART_MAX_CHARS) return cardWords(body);
   const cut = body.slice(0, TASK_SEARCH_PART_MAX_CHARS).replace(/&[#\w]*$/, "");
   return bounded(cardWords(cut)).words;
+}
+
+/**
+ * A body's words with each run it quotes as the captain's blotted out in its
+ * turn, character for character, so a snippet cut from both at one place
+ * differs only when it shows some of that run.
+ */
+function blottedQuotes(body: string): Pick<TaskSearchPartWords, "quotes"> {
+  const quotes = quotesIn(body).map((quoted) => ({
+    ...quoted,
+    blotted: boundedCardWords(
+      withQuotesMarked(body, ({ words, card }) =>
+        words === quoted.words && card === quoted.card
+          ? (kept) => kept.replace(/\S/g, "▢")
+          : undefined,
+      ),
+    ),
+  }));
+  return quotes.length > 0 ? { quotes } : {};
 }
 
 type TaskRow = { id: string; title: string; goal: string | null };
@@ -222,6 +244,7 @@ export function cardParts(db: AppDatabase, cardId: string): TaskSearchPartWords[
     cardId,
     ...body,
     words: boundedCardWords(body.words),
+    ...blottedQuotes(body.words),
   });
   const closing = closingOffer(db, card);
   if (closing && closing.body !== card.body) {
@@ -233,6 +256,7 @@ export function cardParts(db: AppDatabase, cardId: string): TaskSearchPartWords[
       cardId,
       ...words,
       words: boundedCardWords(words.words),
+      ...blottedQuotes(words.words),
     });
   }
   const answers = answerWords(card.answers_json);

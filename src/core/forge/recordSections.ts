@@ -1,5 +1,6 @@
 import { fileSizeWords } from "@shared/attachments";
 import { cardLogUrl, parseCardLogFileName } from "@shared/cardPictures";
+import { quotedWordsMark } from "@shared/cardQuotes";
 import type { CardSectionRecord, SavedCardSection } from "@shared/cardSections";
 import type { ChangePresentation } from "@shared/changePresentation";
 import { type LiveValidationSummary, liveValidationLine } from "@shared/liveValidationSummary";
@@ -12,6 +13,7 @@ import {
   sectionDataRefusal,
 } from "../runbooks/cardSections";
 import appCardSections from "./appCardSections.generated.json" with { type: "json" };
+import { presentationHtmlText } from "./presentationText";
 
 /**
  * The section a runbook that is on declares for what the host draws a
@@ -200,13 +202,18 @@ function recordDrawing(
 /**
  * The Live validation section, drawn each time the host draws the card or
  * the pull request, since the card joins the record's kept files when it is
- * drawn.
+ * drawn. Its card keeps the card of each answer it draws (`quotedWordsMark`).
  */
 export function liveValidationDrawing(
   summary: LiveValidationSummary,
   lookup?: RecordSectionLookup,
 ): Drawing {
-  return recordDrawing("live-validation", liveValidationData(summary), lookup);
+  const drawing = recordDrawing("live-validation", liveValidationData(summary), lookup);
+  const { section } = drawing;
+  const answers = (summary.approvals ?? [])
+    .filter(({ source }) => section.card.includes(presentationHtmlText(source)))
+    .map(({ source, card }) => ({ words: source, card }));
+  return { ...drawing, section: { ...section, card: section.card + quotedWordsMark(answers) } };
 }
 
 export function liveValidationSection(

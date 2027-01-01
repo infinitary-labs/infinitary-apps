@@ -331,6 +331,16 @@ What it says reaches the first mate between `reader-data` marks (`src/core/orche
   The record keeps the words unmarked, so a rule that compares them reads `recordedYeses`, never what an agent is served.
   Each start of the app draws the marks anew,
   so a reviewer's handoff and the fold of unread notices compare the words without them.
+- A merge card's status line quotes a standing override and its Live validation section quotes the captain's answers,
+  so its body keeps the card each label is from beside the words (`src/shared/cardQuotes.ts`).
+  Every read that serves an agent the body marks the label there by the same rule (`servedCardQuotes`):
+  the open and the closed card, as words or as markup,
+  a key lookup,
+  its offers on the timeline,
+  a brief,
+  a reviewer's copy of the card,
+  and, where the cut shows the label, a line of the first mate's context or a search's snippet.
+  The saved body keeps the words unmarked, and the captain's screens draw it.
 - Its report refuses `recovery_ways`, `work_wait`, `result` and `check_back`, and a reader takes no `result_schema`: each is free text the host would pass on unmarked, so what it would say goes in the report's own words.
 - Its `file_followup` refuses `priority` high,
   and the host keeps each of its follow-ups at normal,

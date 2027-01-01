@@ -25,6 +25,7 @@ import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
 import { KIND_SOURCE, type KindInput, resolveKind } from "../routing/kindClassifier";
 import { escalationFloor } from "../routing/policy";
 import type { TaskRecord } from "../storage/taskRecords";
+import { servedCardQuotes } from "../tasks/servedCaptainWords";
 import { elsewhereWords, MERGE_FROM_BESIDE_BRANCH_FROM } from "../tasks/taskRelationships";
 import { resultSchemaRefusal } from "../tasks/taskResult";
 import type { TaskService } from "../tasks/taskService";
@@ -694,7 +695,10 @@ function answeredCardFacts(
     : [];
   const unmarkedBody = offer?.body ?? card.body;
   // The body may be saved whole in a file, so it carries its own reminder.
-  const rawBody = unmarkedBody && reader ? readerDataAnswer(unmarkedBody, at) : unmarkedBody;
+  const rawBody =
+    unmarkedBody && reader
+      ? readerDataAnswer(unmarkedBody, at)
+      : unmarkedBody && servedCardQuotes(unmarkedBody, card, options.tasks);
   const cardBody = rawBody ? cardPictureFiles(rawBody, options.paths.crewmatesDir) : undefined;
   return {
     ...(cardBody ? { card: cardBody.body } : {}),

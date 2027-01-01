@@ -1,5 +1,6 @@
 import { BATCH_CHECK } from "@shared/batches";
 import { mergeEffectOf } from "@shared/cardActionEffects";
+import { wordsCardAttribute } from "@shared/cardQuotes";
 import { MERGE_HELD_MARK, takesTaskFacts } from "@shared/cardStanding";
 import {
   type Card,
@@ -750,9 +751,15 @@ export class SettleFacts {
     // One for an earlier version passes nothing now, so it shows nothing.
     const override = standingOverride(factsDelivery, factsDelivery?.headSha);
     if (override) {
-      state("override", "warn", OVERRIDE_LABEL_SAID, saidMark(overrideCellSaid(override.holds)), [
-        overrideRestSaid(override),
-      ]);
+      state(
+        "override",
+        "warn",
+        OVERRIDE_LABEL_SAID,
+        saidMark(overrideCellSaid(override.holds)),
+        [overrideRestSaid(override)],
+        // Whose words they are where the captain pressed a button to say them.
+        wordsCardAttribute(override.direction ? null : override.card),
+      );
     }
     // A state for each section of the offered change's story that counts
     // something (docs/card-authoring.md, "The fact strip"): its runbook's

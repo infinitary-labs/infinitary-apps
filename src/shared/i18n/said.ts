@@ -279,8 +279,9 @@ const ESCAPES: Record<string, string> = {
   ">": "&gt;",
   '"': "&quot;",
 };
-const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (char) => ESCAPES[char] ?? char);
-const unescapeHtml = (text: string) =>
+export const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (char) => ESCAPES[char] ?? char);
+export const unescapeHtml = (text: string) =>
   text.replace(/&(amp|lt|gt|quot|#39);/g, (_, name: string) =>
     name === "amp" ? "&" : name === "lt" ? "<" : name === "gt" ? ">" : name === "quot" ? '"' : "'",
   );
@@ -307,7 +308,7 @@ export function saidMark(fact: Said, tag = "span", attributes = ""): string {
  */
 export type SaidSentence = readonly [SentencePart, ...SentencePart[]];
 type SentencePart = Said | string;
-const sentenceSchema = z.array(z.union([z.string(), saidSchema])).min(1);
+export const sentenceSchema = z.array(z.union([z.string(), saidSchema])).min(1);
 
 /** The attribute that carries a sentence on an element whose only content is its English. */
 export const SAID_SENTENCE_MARK = "data-inf-said-sentence";
@@ -332,7 +333,7 @@ export function wordSentence(parts: readonly SentencePart[]): string | undefined
 }
 
 /** A sentence's English, the words saved beside it. */
-function sentenceEnglish(parts: SaidSentence): string {
+export function sentenceEnglish(parts: readonly SentencePart[]): string {
   return inLanguage(SOURCE_LANGUAGE, () => wordSentence(parts)) ?? "";
 }
 

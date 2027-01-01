@@ -191,7 +191,7 @@ export function onTurnAfterTimers(run: () => void): () => void {
  * A match as the captain's own views read it: an unsafe reader's words without
  * the fence an agent's list keeps, as the record shows them, on one line.
  */
-function matchView({ marked: _, snippet, ...match }: TaskMatch): TaskMatchView {
+function matchView({ marked: _, quoted: __, snippet, ...match }: TaskMatch): TaskMatchView {
   return snippet === undefined ? match : { ...match, snippet: snippet.replace(/\s+/g, " ") };
 }
 

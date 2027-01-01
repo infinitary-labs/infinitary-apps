@@ -80,7 +80,7 @@ describe("the Live validation section", () => {
     const section = liveValidationSection(SUMMARY, lookupOf(writeShortValidationRunbook()));
     expect(section).toMatchObject({ id: "live-validation", title: "Scenarios run live" });
     expect(section.card).toBe(
-      "<section data-short-validation><p><strong>Scenarios run live</strong> · Demonstrated for this version</p><ul><li>Sign in with the test account: Passed live</li><li>Sign out from the account menu: Not run</li></ul><ul><li>Approved: Card “Use the test account”</li></ul></section>",
+      '<section data-short-validation><p><strong>Scenarios run live</strong> · Demonstrated for this version</p><ul><li>Sign in with the test account: Passed live</li><li>Sign out from the account menu: Not run</li></ul><ul><li>Approved: Card “Use the test account”</li></ul></section><template data-quoted-words="[{&quot;words&quot;:&quot;Card “Use the test account”&quot;}]"></template>',
     );
     expect(section.markdown).toBe(
       "**Scenarios run live** · Demonstrated for this version\n\n- Sign in with the test account: Passed live\n- Sign out from the account menu: Not run",

@@ -1,3 +1,4 @@
+import type { QuotedWords } from "@shared/cardQuotes";
 import { foldForSearch } from "@shared/searchText";
 import type { TaskMatchPlace } from "@shared/taskMatch";
 import type { AppDatabase } from "./db";
@@ -18,7 +19,14 @@ import { rewriteWords, searchPhrases, TASK_SEARCH_TOKENIZER } from "./taskSearch
  * words carried an unsafe data reader's marks; the main process fences the
  * snippet and drops it (docs/agents-reach.md, "An unsafe data reader").
  */
-export type TaskMatch = { in: TaskMatchPlace; ref?: string; snippet?: string; marked?: true };
+export type TaskMatch = {
+  in: TaskMatchPlace;
+  ref?: string;
+  snippet?: string;
+  marked?: true;
+  /** What the snippet shows of the captain's words a card quotes, each with its card, for whoever serves it to an agent. */
+  quoted?: QuotedWords[];
+};
 
 const PLACE: Record<TaskSearchSource, TaskMatchPlace> = {
   title: "title",
@@ -217,13 +225,17 @@ export function wordMatch(
       : ranked.source === "title" || ranked.source === "goal"
         ? undefined
         : part.cardId;
+  const at = ranked.source === "title" ? undefined : firstMatch(db, part.words, typed);
+  const snippet = at === undefined ? undefined : snippetAround(part.words, at, forRow);
+  const quoted = (part.quotes ?? [])
+    .filter(({ blotted }) => at !== undefined && snippetAround(blotted, at, forRow) !== snippet)
+    .map(({ blotted: _, ...words }) => words);
   return {
     in: PLACE[ranked.source],
     ...(ref ? { ref } : {}),
-    ...(ranked.source === "title"
-      ? {}
-      : { snippet: snippetAround(part.words, firstMatch(db, part.words, typed), forRow) }),
+    ...(snippet === undefined ? {} : { snippet }),
     ...(part.marked ? { marked: true as const } : {}),
+    ...(quoted.length > 0 ? { quoted } : {}),
   };
 }
 

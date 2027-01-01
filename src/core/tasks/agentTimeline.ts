@@ -1,9 +1,11 @@
+import { cardEmitter } from "../orchestrator/cardIds";
 import { readerTimeline } from "../orchestrator/readerData";
 import type { TaskRecord } from "../storage/taskRecords";
 import { atOnce, type Parts } from "../turnParts";
 import { servedAskLines } from "./readerAskLines";
 import { servedChoiceLines } from "./readerChoiceLines";
 import { servedLinkLines } from "./readerLinkLines";
+import { servedCardQuotes } from "./servedCaptainWords";
 import type { TaskService } from "./taskService";
 import type { TaskTimeline, TimelineSourceRead } from "./taskTimeline";
 
@@ -37,6 +39,26 @@ export function* agentTimelineParts(
   return yield* served(tasks, record, sources, timeline);
 }
 
+/** A card's offer with a button's label its body quotes as the captain's words marked (`servedCardQuotes`). */
+function servedOffer(
+  source: TimelineSourceRead,
+  task: TaskRecord,
+  tasks: TaskService,
+): TimelineSourceRead {
+  const { record } = source;
+  if (record?.source !== "card-observation" || record.observation.kind !== "offer") return source;
+  const { observation } = record;
+  const { payload, cardId } = observation;
+  const card = { id: cardId, author: cardEmitter(cardId, task.id), taskId: task.id };
+  const body = servedCardQuotes(payload.body, card, tasks);
+  return body === payload.body
+    ? source
+    : {
+        ...source,
+        record: { ...record, observation: { ...observation, payload: { ...payload, body } } },
+      };
+}
+
 /** Each source on its own: who wrote another task's title is a walk over that task's origins. */
 function* served(
   tasks: TaskService,
@@ -47,7 +69,8 @@ function* served(
   const read: TimelineSourceRead[] = [];
   for (const source of sources) {
     const linked = servedLinkLines(record.id, [source], tasks);
-    const lines = servedAskLines(servedChoiceLines(linked, tasks, timeline), tasks, timeline);
+    const offered = linked.map((entry) => servedOffer(entry, record, tasks));
+    const lines = servedAskLines(servedChoiceLines(offered, tasks, timeline), tasks, timeline);
     read.push(...(record.shape?.unsafe_data_reader ? readerTimeline(record.id, lines) : lines));
     yield;
   }

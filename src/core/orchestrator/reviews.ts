@@ -40,7 +40,7 @@ import type {
   TaskRecord,
 } from "../storage/taskRecords";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
-import { servedAnswers } from "../tasks/servedCaptainWords";
+import { servedAnswers, servedCardQuotes } from "../tasks/servedCaptainWords";
 import { TaskService } from "../tasks/taskService";
 import {
   approvedBaseCandidates,
@@ -501,7 +501,8 @@ export class Reviews {
             `- ${RISK_WORDS[dimension].label}: ${declared[dimension].level} - ${declared[dimension].why}`,
         )
       : undefined;
-    const files = cardPictureFiles(shown.body, this.options.paths.crewmatesDir);
+    const body = servedCardQuotes(shown.body, raised.card, this.options.tasks);
+    const files = cardPictureFiles(body, this.options.paths.crewmatesDir);
     const facts: CaptainCardFacts = {
       title: shown.title,
       ...(files.pictures.length && !builder.deviceId ? { pictures: files.pictures } : {}),

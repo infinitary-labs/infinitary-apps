@@ -8,6 +8,7 @@ import {
   latestValidationRun,
   observationEvidence,
   type SameFiles,
+  validationAnswerCard,
   validationConsentWords,
   validationEffectActsAt,
   validationEvidenceSchema,
@@ -35,7 +36,15 @@ export const liveValidationSummarySchema = z.object({
   verdict: z.string().optional(),
   /** Private audit only; never published in forge Markdown. */
   approvals: z
-    .array(z.object({ scenario: z.string(), source: z.string(), runs: z.number() }))
+    .array(
+      z.object({
+        scenario: z.string(),
+        source: z.string(),
+        /** The card the label in `source` is from, as `validationAnswerCard` names it. */
+        card: z.string().nullable().optional(),
+        runs: z.number(),
+      }),
+    )
     .optional(),
   rows: z.array(
     z.object({
@@ -73,10 +82,12 @@ export function liveValidationSummary(
         (head === undefined || !validationEffectActsAt(permission, head)))
     )
       return [];
+    const card = validationAnswerCard(permission);
     return [
       {
         scenario: scenario.action,
         source,
+        ...(card === undefined ? {} : { card }),
         runs: request.kind === "effect" ? 1 : (runsByApproval.get(request.id) ?? 0),
       },
     ];

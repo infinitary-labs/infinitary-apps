@@ -9,6 +9,7 @@ import type { ValidationAllowance, ValidationPermission } from "@shared/liveVali
 import { cutText } from "@shared/textCut";
 import type { CardStore } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { servedCardQuotes } from "../tasks/servedCaptainWords";
 import type { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 import {
@@ -373,7 +374,7 @@ export function bodyWithStanding(body: string, standing: ConsentStanding): strin
 type ConsentCard = Pick<Card, "id" | "taskId" | "author">;
 
 export type ConsentHost = {
-  tasks: Pick<TaskService, "get" | "eventsOfKindBetween">;
+  tasks: Pick<TaskService, "get" | "graph" | "capture" | "eventsOfKindBetween">;
   cardStore: Pick<CardStore, "get" | "past" | "lastEmittedOfferAt" | "observations" | "offer">;
   /** The card as the captain's stack holds it; undefined once it closed. */
   openCard(cardId: string): Card | undefined;
@@ -476,10 +477,16 @@ export class ConsentCards {
     return [...marked, ...requested];
   }
 
-  /** A saved body of the card with its standing in place of the strip drawn for the person; any other card's body as saved. */
+  /**
+   * A saved body of the card as an agent reads it: a consent card's with its
+   * standing in place of the strip drawn for the person, and any other's as
+   * saved, with a button's label it quotes as the captain's words marked where
+   * an unsafe data reader's words reach that button's card (`servedCardQuotes`).
+   */
   body(card: ConsentCard & Pick<Card, "body">): string {
     const standing = this.standing(card);
-    return standing ? bodyWithStanding(card.body, standing) : card.body;
+    const body = standing ? bodyWithStanding(card.body, standing) : card.body;
+    return servedCardQuotes(body, card, this.host.tasks);
   }
 
   private standing(

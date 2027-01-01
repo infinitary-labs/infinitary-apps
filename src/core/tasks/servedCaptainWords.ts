@@ -4,6 +4,7 @@ import {
   alreadyAllowedWords,
   type CaptainAllowance,
 } from "@shared/captainAllowances";
+import { type QuotedWords, withQuotesMarked } from "@shared/cardQuotes";
 import type { Card } from "@shared/cards";
 import type { HoldOverride } from "@shared/holds";
 import { type LiveValidation, validationAnswerCard } from "@shared/liveValidation";
@@ -11,6 +12,7 @@ import { appTool } from "../axi/appToolWords";
 import {
   readerSavedAnswer,
   readerSavedLine,
+  readerWroteCard,
   withReaderDataReminder,
 } from "../orchestrator/readerData";
 import { type FamilyTasks, wordsFence } from "./readerChoiceLines";
@@ -92,6 +94,55 @@ export function servedAnswers<Validation extends Pick<LiveValidation, "permissio
       return { ...permission, answer: { ...answer, label: mark(answer.label) } };
     }),
   };
+}
+
+/** What marks words a card's body quotes, on the card of task `taskId`; undefined where they read as written. */
+export function quoteFence(
+  { words, card }: QuotedWords,
+  taskId: string,
+  tasks: WordsTasks,
+): string | undefined {
+  return wordsFence(words, card, taskId, tasks, tasks.capture);
+}
+
+const quotesMarked = (body: string, taskId: string, tasks: WordsTasks): string =>
+  withQuotesMarked(body, (quoted) => {
+    const fence = quoteFence(quoted, taskId, tasks);
+    return fence === undefined ? undefined : (words) => readerSavedLine(fence, words);
+  });
+
+/**
+ * A card's saved body as an agent reads it: each button's label it quotes as
+ * the captain's words (`src/shared/cardQuotes.ts`) marked, and the reminder
+ * after it when it marks any. A card an unsafe data reader's words reach is
+ * marked whole where it is served, so its body passes through this unchanged.
+ */
+export function servedCardQuotes(
+  body: string,
+  card: Pick<Card, "id" | "author" | "taskId">,
+  tasks: WordsTasks,
+): string {
+  if (!card.taskId || readerWroteCard(tasks, card)) return body;
+  const marked = quotesMarked(body, card.taskId, tasks);
+  return marked === body ? body : withReaderDataReminder(marked);
+}
+
+/**
+ * Words `cut` from a card's body short, as a line of the first mate's context
+ * shows them: marked whole when the cut reaches any words `servedCardQuotes`
+ * marks, since it may end inside them. The caller ends its list with the reminder.
+ */
+export function servedCardCut(
+  shown: string,
+  cut: (body: string) => string,
+  card: Pick<Card, "id" | "author" | "taskId" | "body">,
+  tasks: WordsTasks,
+): string {
+  if (!card.taskId || readerWroteCard(tasks, card)) return shown;
+  const marked = quotesMarked(card.body, card.taskId, tasks);
+  return marked === card.body || cut(marked) === shown
+    ? shown
+    : readerSavedLine(`card:${card.id}`, shown);
 }
 
 /** The "already allowed" list as a turn reads it (`alreadyAllowedWords`), ended by the reminder for the marks it holds. */

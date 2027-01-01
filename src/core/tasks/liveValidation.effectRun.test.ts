@@ -413,6 +413,7 @@ describe("INF-16179: an exact write's one run is at the version it started at", 
       {
         scenario: upload.action,
         source: "Your standing direction: “Dispatch the internal release without asking”",
+        card: null,
         runs: 1,
       },
     ]);

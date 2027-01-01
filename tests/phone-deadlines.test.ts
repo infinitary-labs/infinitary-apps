@@ -11,7 +11,7 @@ import {
   withinPhoneDeadline,
 } from "../scripts/phone-deadlines";
 import { runPhoneLog } from "../scripts/phone-failure-logs";
-import { PHONE_PART_TIMES, partTimes } from "../scripts/phone-test-plan";
+import { PHONE_PART_TIMES, packageTestsRunning, partTimes } from "../scripts/phone-test-plan";
 import { hostEnv } from "../src/core/hostEnv";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -78,6 +78,89 @@ describe("a frozen simulator's command ends at its deadline", () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     expect(alive(grandchild!)).toBe(false);
   }, 25_000);
+
+  // INF-12060: the iPhone panels-files part in run 48717586309 failed when its simulator's screen froze, and its
+  // xcodebuild then waited eight minutes on a test program it could not start again, until the part's deadline. The
+  // stand-in plays that xcodebuild once every test it selected has ended. 25 s, as the case above.
+  it("ends a part's command that never returns a minute after its tests ended, long before the part's deadline", async () => {
+    const evidence = scratchDir("phone-deadlines-");
+    const child = spawn(process.execPath, ["-e", STAND_IN], {
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const closed = new Promise<number | null>((resolve) => child.once("close", resolve));
+    await new Promise<void>((resolve) => child.stdout!.once("data", () => resolve()));
+    const error = await withinPhoneDeadline(
+      "xcodebuild test-without-building",
+      11.3 * 60_000,
+      closed,
+      () =>
+        endPhoneHang({ name: "xcodebuild test-without-building", pid: child.pid, evidence, env }),
+      { after: Promise.resolve(), budget: 1_000 },
+    ).catch((problem: unknown) => problem);
+    expect(error).toBeInstanceOf(PhoneDeadlinePassed);
+    expect((error as Error).message).toMatch(
+      /^xcodebuild test-without-building did not finish within 0\.0 minutes of its last test's end, so the check ended it and retried nothing; what it waited on is in hung-xcodebuild-test-without-building-\d+\.txt$/,
+    );
+    await closed;
+    expect(alive(child.pid!)).toBe(false);
+  }, 25_000);
+
+  // The fix for phone runs 52509903587 and 52570575011, whose failure named no test: the phone's package tests ended at
+  // their limit name the ones still running. The stand-in prints what a real run that never ended had printed, then
+  // waits as it did. 25 s, as the first case.
+  it("names the package tests still running when swift test passes its deadline", async () => {
+    const evidence = scratchDir("phone-deadlines-");
+    const printed = join(
+      import.meta.dirname,
+      "fixtures/phone-test-plan/package-tests-hung-swift-test.log",
+    );
+    const child = spawn(
+      process.execPath,
+      [
+        "-e",
+        `process.stdout.write(require("node:fs").readFileSync(process.argv[1])); setInterval(() => {}, 1000);`,
+        printed,
+      ],
+      { env, stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let output = "";
+    const closed = new Promise<number | null>((resolve) => child.once("close", resolve));
+    await new Promise<void>((resolve) =>
+      child.stdout!.on("data", (part) => {
+        output += part;
+        if (output.length >= readFileSync(printed, "utf8").length) resolve();
+      }),
+    );
+    const error = await withinPhoneDeadline("swift test", 1_000, closed, () =>
+      endPhoneHang({
+        name: "swift test",
+        pid: child.pid,
+        evidence,
+        env,
+        running: packageTestsRunning(output),
+      }),
+    ).catch((problem: unknown) => problem);
+    expect((error as Error).message).toMatch(
+      /^swift test did not finish within its 0\.0-minute deadline, so the check ended it and retried nothing; still running: asksOnceAboutTheHomesKeyAndStopsOnAnother\(\) \(suites still open: SSHJoinTests\); what it waited on is in hung-swift-test-\d+\.txt$/,
+    );
+    await closed;
+    expect(alive(child.pid!)).toBe(false);
+  }, 25_000);
+
+  it("gives a test still running its part's whole deadline", async () => {
+    // xcodebuild's exit status once its one test passed, 300 ms in; no line has said that the test ended.
+    const passed = new Promise<number>((resolve) => setTimeout(() => resolve(0), 300));
+    await expect(
+      withinPhoneDeadline(
+        "xcodebuild test-without-building",
+        60_000,
+        passed,
+        async () => undefined,
+        { after: new Promise(() => {}), budget: 50 },
+      ),
+    ).resolves.toBe(0);
+  });
 
   it("leaves a diagnostic whose close never returns, so the rest of the clean-up runs", async () => {
     const reports: string[] = [];

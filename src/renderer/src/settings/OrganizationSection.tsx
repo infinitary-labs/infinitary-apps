@@ -1,5 +1,6 @@
 import { allowedApprovalModes, autoReviewOverLimit } from "@shared/approvalMode";
-import { formatDateTime } from "@shared/i18n/format";
+import { headerClashes, headerRuleOf } from "@shared/browserRules";
+import { formatDateTime, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { EffectivePolicy } from "@shared/managedPolicy";
 import {
@@ -13,13 +14,22 @@ import {
   type PolicyKeyRule,
   type PolicyLocks,
   type PolicyRules,
+  type PolicySource,
   setBy,
 } from "@shared/managedPolicy";
+import { allowedWords, entryWords } from "@shared/mcpPolicy";
+import { fewNames, fewSentences, type NamedLine, namedLine, namesLeftOut } from "@shared/namedList";
+import { allowedRemoteKinds, type RemotePolicy } from "@shared/remoteAccess";
+import { remoteAllowsWords } from "@shared/remoteAccessWords";
 import type { RunbookView } from "@shared/runbooks";
 import { runbookName } from "@shared/runbookWords";
 import { UPDATE_CHANNEL_NAMES } from "@shared/updateWords";
 import type { UsageReporting } from "@shared/usage";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useLocalYes } from "../app/useLocalYes";
+import { Button } from "../design/core/Button";
+import { NamedLines } from "../design/panel/NamedLines";
+import { useHereAs } from "../devices/useFirstMatePlace";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { approvalModeWords } from "./crewActionsWords";
 import { policySourceWords, useManagedPolicy } from "./policyLock";
@@ -52,30 +62,42 @@ function Detail({ children, mono = false }: { children: ReactNode; mono?: boolea
   );
 }
 
+/** A sentence, or the ones around a list whose view opens the names they leave out. */
+type Said = string | readonly NamedLine[];
+
 /**
  * A key's words in its rows: a switch also says what it turns off, given the
  * whole effective policy so it can name a key that overrides it, and
  * `limits` marks a switch that narrows its part rather than turning it off,
  * so its row says Limited. A list may say what it comes to itself
  * (`describe`, given the whole effective policy), and a key of named lists
- * always does. A choice names the value it came to and says what that
+ * always does; `describe` also gets the policy, for a key whose sources are
+ * judged one by one. A choice names the value it came to and says what that
  * means; a set of locks says what it keeps on and off.
  */
 export type PolicyKeyWords<R extends PolicyKeyRule> = R extends { kind: "switch" }
   ? { title: () => string; off: (effective: Record<string, unknown>) => string; limits?: boolean }
   : R extends { kind: "lists" }
-    ? { title: () => string; describe: (effective: Record<string, unknown>) => string }
+    ? { title: () => string; describe: (effective: Record<string, unknown>) => Said }
     : R extends { kind: "choice" }
       ? { title: () => string; name: (choice: string) => string; means: (choice: string) => string }
       : R extends { kind: "locks" }
-        ? { title: () => string; locks: (locks: PolicyLocks) => string }
-        : { title: () => string; describe?: (effective: Record<string, unknown>) => string };
+        ? { title: () => string; locks: (locks: PolicyLocks) => Said }
+        : R extends { kind: "records" }
+          ? { title: () => string; describe: (effective: Record<string, unknown>) => Said }
+          : {
+              title: () => string;
+              describe?: (effective: Record<string, unknown>, policy: ManagedPolicy) => Said;
+            };
 
 /**
  * What the runbooks key keeps on and off, by each runbook's name, and the
  * ones it names that are not installed here, by their ids.
  */
-function runbookLockWords(locks: PolicyLocks, installed: readonly RunbookView[] | null): string {
+function runbookLockWords(
+  locks: PolicyLocks,
+  installed: readonly RunbookView[] | null,
+): readonly NamedLine[] {
   const named = new Map((installed ?? []).map((book) => [book.id, runbookName(book)]));
   // A personal runbook the policy also keeps out with the person's own
   // resources is off whatever its lock says, as its own row reads.
@@ -90,12 +112,12 @@ function runbookLockWords(locks: PolicyLocks, installed: readonly RunbookView[] 
   const kept = names(true);
   const off = names(false);
   return [
-    kept.length ? m.settingsPolicyRunbooksOn({ items: kept.join(", ") }) : null,
-    off.length ? m.settingsPolicyRunbooksOff({ items: off.join(", ") }) : null,
-    missing.length ? m.settingsPolicyRunbooksMissing({ items: missing.join(", ") }) : null,
-  ]
-    .filter((line): line is string => line !== null)
-    .join(" ");
+    kept.length ? namedLine(kept, (items) => m.settingsPolicyRunbooksOn({ items })) : null,
+    off.length ? namedLine(off, (items) => m.settingsPolicyRunbooksOff({ items })) : null,
+    missing.length
+      ? namedLine(missing, (items) => m.settingsPolicyRunbooksMissing({ items }))
+      : null,
+  ].filter((line) => line !== null);
 }
 
 export const keyWords = (
@@ -105,15 +127,31 @@ export const keyWords = (
 } => ({
   disableBrowser: { title: m.settingsPolicyBrowser, off: m.settingsPolicyBrowserOff },
   disableRemoteAccess: { title: m.settingsPolicyRemote, off: m.settingsPolicyRemoteOff },
+  // What every list leaves open together, the switch and an unreadable source counted.
+  allowRemoteAccess: {
+    title: m.settingsPolicyRemoteAllow,
+    describe: (effective) =>
+      remoteAllowsWords(allowedRemoteKinds(effective as unknown as RemotePolicy)),
+  },
+  requireLocalApproval: {
+    title: m.settingsPolicyLocalApproval,
+    off: m.settingsPolicyLocalApprovalOn,
+    limits: true,
+  },
   restrictLoopbackMcp: {
     title: m.settingsPolicyLoopbackMcp,
     off: m.settingsPolicyLoopbackMcpLimited,
     limits: true,
   },
   disableDiagnostics: { title: m.settingsPolicyDiagnostics, off: m.settingsPolicyDiagnosticsOff },
+  disableCardSharing: { title: m.settingsPolicyCardSharing, off: m.settingsPolicyCardSharingOff },
   disableUsageConnection: {
     title: m.settingsPolicyUsageConnection,
     off: m.settingsPolicyUsageConnectionOff,
+  },
+  disableSecretsWithoutAsking: {
+    title: m.settingsPolicySecretsWithoutAsking,
+    off: m.settingsPolicySecretsWithoutAskingOff,
   },
   disablePersonalResources: { title: m.settingsPolicyPersonal, off: m.settingsPolicyPersonalOff },
   disableClaudePluginSkills: {
@@ -132,15 +170,29 @@ export const keyWords = (
         ? m.settingsPolicyBrowserEngineOffBrowserOff()
         : m.settingsPolicyBrowserEngineOff(),
   },
+  disableBrowserDownloads: {
+    title: m.settingsPolicyBrowserDownloads,
+    off: m.settingsPolicyBrowserDownloadsOff,
+  },
+  disableBrowserHttpOverride: {
+    title: m.settingsPolicyBrowserHttp,
+    off: m.settingsPolicyBrowserHttpOff,
+  },
+  browserAllowedUrls: { title: m.settingsPolicyBrowserAllowed },
+  browserBlockedUrls: { title: m.settingsPolicyBrowserBlocked },
+  browserRequestHeaders: {
+    title: m.settingsPolicyBrowserHeaders,
+    describe: (effective) => headerWords((effective as EffectivePolicy).browserRequestHeaders),
+  },
   allowedApprovalModes: {
     title: m.settingsCrewActions,
     // What the crew may run under, an unreadable source and review rules past their caps counted.
-    describe: (effective) =>
-      m.settingsPolicyListAllowedOnly({
-        items: allowedApprovalModes(effective as EffectivePolicy)
-          .map(approvalModeWords)
-          .join(", "),
-      }),
+    describe: (effective) => [
+      namedLine(
+        allowedApprovalModes(effective as EffectivePolicy).map(approvalModeWords),
+        (items) => m.settingsPolicyListAllowedOnly({ items }),
+      ),
+    ],
   },
   autoReview: {
     title: m.settingsPolicyAutoReview,
@@ -164,21 +216,97 @@ export const keyWords = (
         ? m.settingsPolicyUpdateChannelAlpha()
         : m.settingsPolicyUpdateChannelStable(),
   },
+  // Each source's list is judged on its own (docs/managed-policy.md, "Install
+  // sources"), so the row names every entry any source lists, not what the lists share.
+  allowedInstallSources: {
+    title: m.settingsPolicyInstallSources,
+    describe: (_effective, policy) => {
+      const sources = allSources(policy);
+      const entries = [
+        ...new Set(sources.flatMap((source) => source.values.allowedInstallSources ?? [])),
+      ];
+      return sources.some((source) => source.state === "unreadable") || entries.length === 0
+        ? m.settingsPolicyInstallSourcesNone()
+        : [namedLine(entries, (items) => m.settingsPolicyInstallSourcesOnly({ items }))];
+    },
+  },
   runbooks: {
     title: m.settingsPolicyRunbooks,
     locks: (locks) => runbookLockWords(locks, installed),
   },
+  hooks: { title: m.settingsPolicyHooks, describe: () => m.settingsPolicyHooksRun() },
+  allowManagedHooksOnly: {
+    title: m.settingsPolicyManagedHooksOnly,
+    off: m.settingsPolicyManagedHooksOnlyOff,
+  },
+  allowedMcpServers: {
+    title: m.settingsPolicyMcpServers,
+    describe: (effective) =>
+      mcpServersWords((effective as EffectivePolicy).allowedMcpServers ?? []),
+  },
+  deniedMcpTools: {
+    title: m.settingsPolicyMcpTools,
+    describe: (effective) =>
+      listWords("block", (effective as EffectivePolicy).deniedMcpTools.map(entryWords)),
+  },
 });
 
+/**
+ * What the MCP allowlists come to: a server runs only where every list
+ * names it, so one empty list allows none, and several lists are named
+ * together with that rule rather than as what all of them allow.
+ */
+function mcpServersWords(lists: readonly (readonly string[])[]): Said {
+  if (lists.length === 0 || lists.some((list) => list.length === 0))
+    return m.settingsPolicyListAllowedNone();
+  return [
+    namedLine(allowedWords(lists), (items) =>
+      lists.length === 1
+        ? m.settingsPolicyListAllowedOnly({ items })
+        : m.settingsPolicyMcpServersEvery({ items }),
+    ),
+  ];
+}
+
+/**
+ * What the header rules add, each header by its name and the sites it goes
+ * to, then each header two rules give different values on one site, whose
+ * sites the browser refuses to open.
+ */
+function headerWords(items: readonly string[]): Said {
+  const rules = items.flatMap((text) => headerRuleOf(text) ?? []);
+  if (rules.length === 0) return m.settingsPolicyBrowserHeadersNone();
+  return [
+    ...headerLines(rules, m.settingsPolicyBrowserHeadersAdded),
+    ...headerLines(headerClashes(rules), m.settingsPolicyBrowserHeadersClash),
+  ];
+}
+
+/** A sentence per header while a few stand, each with its own sites to open; past that, a row per header. */
+function headerLines(
+  headers: readonly { name: string; urls: readonly string[] }[],
+  say: (words: { name: string; sites: string }) => string,
+): readonly NamedLine[] {
+  if (namesLeftOut(headers.map(({ name }) => name)) === 0)
+    return headers.map(({ name, urls }) => namedLine(urls, (sites) => say({ name, sites })));
+  return [
+    fewSentences(
+      headers.map(({ name, urls }) => say({ name, sites: fewNames(urls) })),
+      " ",
+      headers.map(({ name, urls }) => say({ name, sites: formatList(urls) })),
+    ),
+  ];
+}
+
 /** What a list comes to, in words: what it allows only, that it allows nothing, or what it blocks. */
-function listWords(kind: "allow" | "block", items: readonly string[]): string {
+function listWords(kind: "allow" | "block", items: readonly string[]): Said {
   if (kind === "block")
     return items.length === 0
       ? m.settingsPolicyListBlockedNone()
-      : m.settingsPolicyListBlocked({ items: items.join(", ") });
+      : [namedLine(items, (named) => m.settingsPolicyListBlocked({ items: named }))];
   return items.length === 0
     ? m.settingsPolicyListAllowedNone()
-    : m.settingsPolicyListAllowedOnly({ items: items.join(", ") });
+    : [namedLine(items, (named) => m.settingsPolicyListAllowedOnly({ items: named }))];
 }
 
 /**
@@ -197,6 +325,8 @@ export function PolicyKeyRows<T extends PolicyRules>({
   words: { [K in keyof T]: PolicyKeyWords<T[K]> };
 }) {
   const effective = policy.effective as Record<string, unknown>;
+  // The policy is the first mate's computer's, so another computer's window names it.
+  const here = useHereAs();
   return Object.entries(rules).map(([key, rule]) => {
     const value = effective[key];
     const named = allSources(policy).some(
@@ -208,17 +338,18 @@ export function PolicyKeyRows<T extends PolicyRules>({
       !named &&
       !(rule.kind === "switch"
         ? value
-        : (rule.kind === "allow" || rule.kind === "choice") && value !== null)
+        : (rule.kind === "allow" || rule.kind === "choice" || rule.kind === "match") &&
+          value !== null)
     )
       return null;
     const keyWords = words[key as keyof T] as {
       title: () => string;
       off?: (effective: Record<string, unknown>) => string;
       limits?: boolean;
-      describe?: (effective: Record<string, unknown>) => string;
+      describe?: (effective: Record<string, unknown>, policy: ManagedPolicyOf<T>) => Said;
       name?: (choice: string) => string;
       means?: (choice: string) => string;
-      locks?: (locks: PolicyLocks) => string;
+      locks?: (locks: PolicyLocks) => Said;
     };
     const on = rule.kind === "switch" && value === true;
     const behind =
@@ -227,29 +358,43 @@ export function PolicyKeyRows<T extends PolicyRules>({
         : allSources(policy).filter(
             (source) => (source.values as Record<string, unknown>)[key] !== undefined,
           );
+    const description =
+      rule.kind === "switch"
+        ? on
+          ? keyWords.off?.(effective)
+          : m.settingsPolicyAllowed()
+        : keyWords.describe
+          ? keyWords.describe(effective, policy)
+          : rule.kind === "choice"
+            ? keyWords.means?.(typeof value === "string" ? value : "")
+            : rule.kind === "locks"
+              ? keyWords.locks?.(isLockMap(value) ? value : {})
+              : rule.kind === "lists" ||
+                  rule.kind === "hooks" ||
+                  rule.kind === "match" ||
+                  rule.kind === "records"
+                ? null
+                : listWords(rule.kind, Array.isArray(value) ? value : []);
     return (
       <SettingRow
         key={key}
         id={`policy-${key}`}
-        title={keyWords.title()}
+        title={here(keyWords.title())}
         description={
-          rule.kind === "switch"
-            ? on
-              ? keyWords.off?.(effective)
-              : m.settingsPolicyAllowed()
-            : keyWords.describe
-              ? keyWords.describe(effective)
-              : rule.kind === "choice"
-                ? keyWords.means?.(typeof value === "string" ? value : "")
-                : rule.kind === "locks"
-                  ? keyWords.locks?.(isLockMap(value) ? value : {})
-                  : rule.kind === "lists"
-                    ? null
-                    : listWords(rule.kind, Array.isArray(value) ? value : [])
+          typeof description === "string"
+            ? here(description)
+            : description && <NamedLines lines={description} draw={here} />
         }
         detail={
           <Detail>
-            {m.settingsPolicyFrom({ sources: behind.map(policySourceWords).join(", ") })}
+            <NamedLines
+              lines={[
+                namedLine(behind.map(policySourceWords), (sources) =>
+                  m.settingsPolicyFrom({ sources }),
+                ),
+              ]}
+              draw={here}
+            />
           </Detail>
         }
         control={
@@ -315,7 +460,7 @@ export function PolicySourceRows<T extends PolicyRules>({
   const listed = (values: readonly { key: string; value: string }[], choices: boolean) =>
     values.filter(({ key }) => isChoice(key) === choices);
   const said = (values: readonly { key: string; value: string }[]) =>
-    values.map(({ key, value }) => `${key}: ${value}`).join(", ");
+    values.map(({ key, value }) => `${key}: ${value}`);
   return (
     <>
       {policy.sources
@@ -325,7 +470,21 @@ export function PolicySourceRows<T extends PolicyRules>({
             key={`unreadable-${source.location}`}
             id="policy-unreadable"
             title={m.settingsPolicyUnreadable()}
-            description={m.settingsPolicyUnreadableDescription()}
+            description={[...unreadableWords(source), m.settingsPolicyUnreadableDescription()].join(
+              " ",
+            )}
+            detail={<Detail mono>{source.location}</Detail>}
+            control={null}
+          />
+        ))}
+      {policy.sources
+        .filter((source) => source.state === "read" && source.heldUntil)
+        .map((source) => (
+          <SettingRow
+            key={`held-${source.location}`}
+            id="policy-held"
+            title={m.settingsPolicyHeld()}
+            description={heldWords(source).join(" ")}
             detail={<Detail mono>{source.location}</Detail>}
             control={null}
           />
@@ -337,9 +496,15 @@ export function PolicySourceRows<T extends PolicyRules>({
             key={`unknown-${source.location}`}
             id="policy-unknown"
             title={m.settingsPolicyUnknown()}
-            description={m.settingsPolicyUnknownDescription({
-              keys: source.unknownKeys.join(", "),
-            })}
+            description={
+              <NamedLines
+                lines={[
+                  namedLine(source.unknownKeys, (keys) =>
+                    m.settingsPolicyUnknownDescription({ keys }),
+                  ),
+                ]}
+              />
+            }
             detail={<Detail mono>{source.location}</Detail>}
             control={null}
           />
@@ -351,9 +516,15 @@ export function PolicySourceRows<T extends PolicyRules>({
             key={`unknown-values-${source.location}`}
             id="policy-unknown-values"
             title={m.settingsPolicyUnknownValues()}
-            description={m.settingsPolicyUnknownValuesDescription({
-              values: said(listed(source.unknownValues, false)),
-            })}
+            description={
+              <NamedLines
+                lines={[
+                  namedLine(said(listed(source.unknownValues, false)), (values) =>
+                    m.settingsPolicyUnknownValuesDescription({ values }),
+                  ),
+                ]}
+              />
+            }
             detail={<Detail mono>{source.location}</Detail>}
             control={null}
           />
@@ -365,15 +536,58 @@ export function PolicySourceRows<T extends PolicyRules>({
             key={`unknown-choices-${source.location}`}
             id="policy-unknown-choices"
             title={m.settingsPolicyUnknownChoices()}
-            description={m.settingsPolicyUnknownChoicesDescription({
-              values: said(listed(source.unknownValues, true)),
-            })}
+            description={
+              <NamedLines
+                lines={[
+                  namedLine(said(listed(source.unknownValues, true)), (values) =>
+                    m.settingsPolicyUnknownChoicesDescription({ values }),
+                  ),
+                ]}
+              />
+            }
             detail={<Detail mono>{source.location}</Detail>}
             control={null}
           />
         ))}
     </>
   );
+}
+
+/**
+ * Why a source on the computer is unreadable and since when, in words its
+ * administrator can act on; none for a source from an older computer, which
+ * says neither.
+ */
+function unreadableWords(
+  source: Pick<PolicySource, "problem" | "problemKey" | "unreadableSince">,
+): string[] {
+  const words: string[] = [];
+  if (source.problem === "no-answer") words.push(m.settingsPolicyUnreadableNoAnswer());
+  else if (source.problem === "refused") words.push(m.settingsPolicyUnreadableRefused());
+  else if (source.problem === "not-policy")
+    words.push(
+      source.problemKey
+        ? m.settingsPolicyUnreadableNotPolicyKey({ key: source.problemKey })
+        : m.settingsPolicyUnreadableNotPolicy(),
+    );
+  const since = source.unreadableSince ? Date.parse(source.unreadableSince) : Number.NaN;
+  if (!Number.isNaN(since))
+    words.push(m.settingsPolicyUnreadableSince({ when: formatDateTime(since) }));
+  return words;
+}
+
+/**
+ * Why a source on the computer still applies its last reading: its reads
+ * get no answer, since when, and until when that reading applies.
+ */
+function heldWords(source: Pick<PolicySource, "notAnsweringSince" | "heldUntil">): string[] {
+  const words = [m.settingsPolicyUnreadableNoAnswer()];
+  const since = source.notAnsweringSince ? Date.parse(source.notAnsweringSince) : Number.NaN;
+  if (!Number.isNaN(since)) words.push(m.settingsPolicyHeldSince({ when: formatDateTime(since) }));
+  const until = source.heldUntil ? Date.parse(source.heldUntil) : Number.NaN;
+  if (!Number.isNaN(until))
+    words.push(m.settingsPolicyHeldDescription({ when: formatDateTime(until) }));
+  return words;
 }
 
 /** Why a policy address is unreadable, in words its administrator can act on. */
@@ -404,6 +618,7 @@ export function PolicyAddressRows<T extends PolicyRules>({
 }: {
   policy: ManagedPolicyOf<T>;
 }) {
+  const here = useHereAs();
   return (policy.addresses ?? []).map((address: PolicyAddressSourceOf<T>) => {
     const status = [
       ...(address.serial !== null
@@ -422,7 +637,7 @@ export function PolicyAddressRows<T extends PolicyRules>({
         key={`address-${address.location}`}
         id="policy-address"
         title={m.settingsPolicyAddress()}
-        description={words.join(" ")}
+        description={here(words.join(" "))}
         detail={<Detail mono>{address.location}</Detail>}
         control={
           <span
@@ -456,7 +671,48 @@ export function OrganizationSection() {
     [],
   );
   const installed = useRunbooksNamed(Object.keys(policy?.effective.runbooks ?? {}).length > 0);
-  return <OrganizationRows policy={policy} reporting={reporting} installed={installed} />;
+  return (
+    <OrganizationRows
+      policy={policy}
+      reporting={reporting}
+      installed={installed}
+      localYes={<LocalYesRows />}
+    />
+  );
+}
+
+/**
+ * Each yes standing at this computer, with when it ends, and End every yes
+ * (docs/managed-policy.md, "A yes on this computer"), while one stands.
+ */
+function LocalYesRows() {
+  const { home, work, setHome, setWork } = useLocalYes();
+  const yeses = [...(home?.yeses ?? []), ...(work?.state?.yeses ?? [])];
+  if (yeses.length === 0) return null;
+  const endAll = () => {
+    const api = window.infinitary.localYes;
+    if (home?.required) void api.end().then(setHome, () => undefined);
+    if (work?.state?.required) void api.work.end().then(setWork, () => undefined);
+  };
+  return (
+    <SettingRow
+      id="policy-local-yes"
+      title={m.settingsPolicyLocalYeses()}
+      description={yeses
+        .map((yes) =>
+          m.settingsPolicyLocalYesStanding({
+            device: yes.device,
+            time: formatDateTime(yes.until),
+          }),
+        )
+        .join(" ")}
+      control={
+        <Button variant="ghost" size="sm" onClick={endAll}>
+          {m.settingsPolicyLocalYesEnd()}
+        </Button>
+      }
+    />
+  );
 }
 
 /** The section's rows from what the home last answered; nothing on a computer nobody manages. */
@@ -464,13 +720,17 @@ export function OrganizationRows({
   policy,
   reporting,
   installed = null,
+  localYes = null,
 }: {
   policy: ManagedPolicy | null;
   reporting: UsageReporting | null;
+  /** The yes this computer's own policy asks for, as its own rows. */
+  localYes?: ReactNode;
   /** The runbooks installed here, which name the runbooks the policy locks; null until read. */
   installed?: readonly RunbookView[] | null;
 }) {
   const words = useMemo(() => keyWords(installed), [installed]);
+  const here = useHereAs();
   const managedHost = reporting?.managed ? reporting.host : null;
   if ((!policy || policy.sources.length === 0) && !managedHost) return null;
   return (
@@ -479,7 +739,7 @@ export function OrganizationRows({
       <div
         style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT, marginBottom: ROW_GAP }}
       >
-        {m.settingsPolicyIntro()}
+        {here(m.settingsPolicyIntro())}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
         {managedHost && (
@@ -491,6 +751,7 @@ export function OrganizationRows({
           />
         )}
         {policy && <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={words} />}
+        {localYes}
         {policy && <PolicyAddressRows policy={policy} />}
         {policy && <PolicySourceRows policy={policy} rules={POLICY_KEY_RULES} />}
       </div>

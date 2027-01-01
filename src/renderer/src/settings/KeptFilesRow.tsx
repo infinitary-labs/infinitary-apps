@@ -5,11 +5,14 @@ import {
   KEPT_FILES_MS,
   type KeptFilesComputers,
   type KeptFilesLength,
+  type KeptFilesSaved,
 } from "@shared/keptFiles";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
+import { InfoMark } from "./InfoMark";
 import { SettingRow } from "./settingRows";
+import { allSaid, rowAt } from "./settingSave";
 import { useSettingSave } from "./useSettingSave";
 
 /** Each length's words in the row's select and its question. */
@@ -39,7 +42,7 @@ type Asking = { kind: "shorter"; length: KeptFilesLength; count: number } | { ki
  * with the choice that keeps them focused so Enter never deletes.
  */
 export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?: number }) {
-  const save = useSettingSave(() => window.infinitary.retention.keptFiles());
+  const save = useSettingSave<KeptFilesSaved>(() => window.infinitary.retention.keptFiles());
   const view = save.value;
   // Each computer's share, read beside the view; a home without
   // `kept-files-there` refuses it, and the row then shows this computer's alone.
@@ -84,6 +87,12 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
     setAsking(null);
   };
 
+  const set = (length: KeptFilesLength) =>
+    void save.save(
+      () => window.infinitary.retention.setKeptFiles(length),
+      ({ refused: _said, ...now }) => ({ ...now, length }),
+      rowAt("", "length"),
+    );
   const choose = (length: KeptFilesLength) => {
     if (!view || length === view.length) return;
     // Only a shorter time can end kept files' time; it says how many go and asks once.
@@ -92,15 +101,19 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
       setAsking({ kind: "shorter", length, count: goesNow });
       return;
     }
-    void save.save(() => window.infinitary.retention.setKeptFiles(length));
+    set(length);
   };
   const confirm = () => {
     if (!asking) return;
-    const run =
-      asking.kind === "remove"
-        ? () => window.infinitary.retention.removeKeptFiles()
-        : () => window.infinitary.retention.setKeptFiles(asking.length);
-    void save.save(run).finally(close);
+    if (asking.kind === "shorter") {
+      set(asking.length);
+      close();
+      return;
+    }
+    // How much goes, and what a computer could not delete, is the home's to say.
+    void save
+      .save(() => window.infinitary.retention.removeKeptFiles(), undefined, rowAt("", "remove"))
+      .finally(close);
   };
   const open = () => {
     setOpening(null);
@@ -136,18 +149,14 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
   return (
     <SettingRow
       id="kept-working-files"
-      error={save.error ?? opening}
+      error={allSaid(save.error, view?.refused, opening)}
       title={m.settingsGeneralKeptFiles()}
-      description={
-        <>
-          {m.settingsGeneralKeptFilesDescription()}
-          {held.map((line) => (
-            <span key={line} data-kept-files-held="" style={{ display: "block" }}>
-              {line}
-            </span>
-          ))}
-        </>
-      }
+      titleTag={<InfoMark words={m.settingsGeneralKeptFilesDescription()} />}
+      description={held.map((line) => (
+        <span key={line} data-kept-files-held="" style={{ display: "block" }}>
+          {line}
+        </span>
+      ))}
       detail={
         asking ? (
           <div
@@ -210,14 +219,14 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
           <select
             ref={lengthRef}
             aria-label={m.settingsGeneralKeptFilesLength()}
-            disabled={!view || save.saving || asking !== null}
+            disabled={!view || asking !== null}
             value={asking?.kind === "shorter" ? asking.length : (view?.length ?? "week")}
             onChange={(event) => choose(event.target.value as KeptFilesLength)}
             style={{
               fontSize: "var(--text-sm)",
               color: "var(--fg-1)",
               background: "var(--bg-2)",
-              border: "1px solid var(--line-1)",
+              border: "1px solid var(--field-line, var(--line-1))",
               borderRadius: "var(--radius-m)",
               padding: "var(--space-2) var(--space-3)",
             }}

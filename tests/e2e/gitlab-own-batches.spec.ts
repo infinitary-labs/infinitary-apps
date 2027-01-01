@@ -7,7 +7,6 @@ import { TaskStore } from "../../src/core/storage/taskRecords";
 import { BATCH_HOLD_WORDS, BATCH_OWN_WORDS } from "../../src/renderer/src/settings/projectsWords";
 import { BATCH_BRANCH_PREFIX } from "../../src/shared/batches";
 import { changeNumberLabel } from "../../src/shared/forge";
-import { BUNDLED_NAMING } from "../helpers/namingRunbook";
 import { scratchDir } from "../helpers/scratchDirs";
 import { GITLAB_STUB_PROJECT, seedGitLabSignIn, startGitLabStub } from "./gitlabStub";
 import { launchApp, SHORT_TICK } from "./launch";
@@ -18,6 +17,7 @@ import { readSavedData } from "./savedData";
 import {
   ownBatch,
   ownBatchChanged,
+  ownBatchFitted,
   ownBatchPrompt,
   ownBatchTask,
   ownBatchTitle,
@@ -165,6 +165,9 @@ test("approved changes of a GitLab project merge in batches of the captain's own
         timeout: 20_000,
       })
       .toEqual(pair);
+    await expect
+      .poll(async () => ownBatchFitted((await notes())?.batch), { timeout: 30_000 })
+      .toEqual(pair);
     expect(gitlab.merges()).toEqual([]);
 
     // Its pipeline passes: GitLab merges it without squash under the change's own title, and its task closes.
@@ -185,10 +188,7 @@ test("approved changes of a GitLab project merge in batches of the captain's own
     // The next batch carries the two that waited: one merge request for both.
     await expect.poll(() => gitlab.mergeRequests().length, { timeout: 30_000 }).toBe(2);
     const second = gitlab.mergeRequests()[1];
-    const title = batchTitle(
-      pair.map((each) => ({ title: each })),
-      BUNDLED_NAMING,
-    );
+    const title = batchTitle(pair.map((each) => ({ title: each })));
     expect(second).toMatchObject({ iid: 2, title, state: "opened" });
     for (const each of pair) expect(second?.description).toContain(each);
 

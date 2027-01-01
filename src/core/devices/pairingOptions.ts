@@ -2,8 +2,10 @@ import type { NetworkInterfaceInfo } from "node:os";
 import type { FoundTools } from "@shared/connection";
 import type { AbilityChoice } from "@shared/deviceAbilities";
 import type { DeviceKind, DeviceView, HomeFirewall } from "@shared/devices";
+import type { RemoteKind } from "@shared/remoteAccess";
 import type { Repeat } from "../restClock";
 import type { Locality } from "./locality";
+import type { BrowserFirewallLook } from "./pairingAddresses";
 
 /** The shapes `DevicePairing` is made with and keeps its links in (`./pairing.ts`). */
 
@@ -34,6 +36,12 @@ export type DevicePairingOptions = {
   /** `userData/devices`: 0700, every file in it 0600. */
   dir: string;
   remoteAccessDisabled?: () => boolean;
+  /**
+   * Whether the organization's policy leaves a kind of remote connection
+   * open (`allowRemoteAccess`, docs/managed-policy.md); every kind while
+   * absent. `remoteAccessDisabled` closes them all whatever this says.
+   */
+  remoteAllows?: (kind: RemoteKind) => boolean;
   now?: () => number;
   /** Runs `run` after `ms`; answers its own cancel. Tests pass a manual clock. */
   schedule?: (ms: number, run: () => void) => () => void;
@@ -94,6 +102,8 @@ export type DevicePairingOptions = {
    * devices out; none on a Mac.
    */
   firewall?: () => Promise<HomeFirewall | null>;
+  /** A Linux home's same look at the browser door's port (`ownBrowserFirewallLook`); none elsewhere. */
+  browserFirewall?: BrowserFirewallLook;
   /**
    * False on a home that cannot set a computer up by its address (a Windows
    * PC, whose own ssh keeps no control connection): Devices and the first

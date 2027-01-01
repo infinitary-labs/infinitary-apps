@@ -1,7 +1,17 @@
 import type { CutOffClass } from "@shared/authFailure";
+import type { AccountBudget } from "@shared/budget";
+import { budgetWords } from "@shared/budgetWords";
+import type { GatewayRefusal } from "@shared/claudeAccess";
 import { HERE } from "@shared/deviceNames";
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
+import { gatewayRefusalText } from "@shared/gatewayRefusal";
+import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { FIRSTMATE_SESSION_ID } from "@shared/observe";
+import { englishOf, type Said, said } from "@shared/i18n/said";
+import { commandWaitedOn } from "@shared/plainProblem";
+import { clockTime } from "@shared/quota";
+import { seatCommandsNote } from "../axi/seatCommands";
+import { appToolTextTokens, unservedToolTokens } from "../axi/servedAppCommands";
 import type { AppPaths } from "../paths";
 import {
   buildFirstmateSystemPrompt,
@@ -10,17 +20,20 @@ import {
   toolFingerprints,
   toolsFingerprint,
 } from "../pi/piResources";
+import { FIRSTMATE_SUMMARY_INSTRUCTIONS } from "../prompts/firstmateSummary";
 import { requestTimeoutErrorMessage, turnTimeoutErrorMessage } from "../session/bounds";
-import { SESSION_COMPACTION } from "../session/compaction";
+import { automaticCompaction } from "../session/compaction";
 import {
   type ContractStamp,
   LOCAL_MACHINE_ID,
   type SessionBinding,
+  type SessionCompaction,
   type SessionResume,
   type SessionSpec,
   type ThinkingLevel,
 } from "../session/session";
 import type { BoundTool } from "../session/tools";
+import type { SeatMoveReason } from "./noticeWakes";
 import type { TurnTimeLimit } from "./turnWakes";
 
 /**
@@ -54,7 +67,8 @@ export type FirstmateThinkingLevel = ThinkingLevel;
  * Hard wall-clock abort of ONE uninterrupted Firstmate inference. A request
  * runs from the prompt / a model request's start / the last tool's end
  * until the next tool starts; a tool in flight stops the clock. This is not
- * a user-facing Firstmate abort (inf:firstmate:abort stays absent). The one
+ * the captain's interrupt (`FirstmateStop.interrupt`), and a turn that
+ * ignores this stop stays open until they press that. The one
  * watcher checks it on the host's ticker for both backends
  * (`session/bounds.ts`), so it fires between 300 and 360 seconds in, and
  * cuts the turn with `abort(failure)`.
@@ -88,8 +102,9 @@ export const FIRSTMATE_TURN_TIMEOUT_MS = 20 * 60_000;
  * fails the turn with exactly the line `bounds.ts` words for that bound.
  */
 export function firstmateTimeLimitCut(error: string): TurnTimeLimit | undefined {
-  if (error === turnTimeoutErrorMessage(FIRSTMATE_TURN_TIMEOUT_MS))
-    return { bound: "turn", ms: FIRSTMATE_TURN_TIMEOUT_MS };
+  const waitedOn = commandWaitedOn(error);
+  if (error === turnTimeoutErrorMessage(FIRSTMATE_TURN_TIMEOUT_MS, waitedOn))
+    return { bound: "turn", ms: FIRSTMATE_TURN_TIMEOUT_MS, ...(waitedOn ? { waitedOn } : {}) };
   if (error === requestTimeoutErrorMessage(FIRSTMATE_REQUEST_TIMEOUT_MS))
     return { bound: "request", ms: FIRSTMATE_REQUEST_TIMEOUT_MS };
   return undefined;
@@ -144,9 +159,26 @@ export type SeatPauseClass = CutOffClass | "client" | "unavailable";
 /**
  * A paused seat's class, with a spent allowance's reset when it is known,
  * and `model` when the allowance is held on the seat's model alone
- * (`AccountVault.modelHolds`).
+ * (`AccountVault.modelHolds`). `budget` is the person's own spending budget
+ * when that, never their provider's allowance, is what is spent, and
+ * `spendingLimit` a limit set at the provider (`CutOff.spendingLimit`).
  */
-export type SeatPause = { class: SeatPauseClass; resetsAt?: number; model?: string };
+export type SeatPause = {
+  class: SeatPauseClass;
+  resetsAt?: number;
+  model?: string;
+  budget?: AccountBudget;
+  spendingLimit?: true;
+};
+
+/**
+ * Whether a turn may try a spent allowance again: no provider refuses one on
+ * the person's own budget, and the recheck of a limit set at the provider asks
+ * the very key a turn would spend on, so the attempt could only be refused.
+ */
+export function takesAttempt(pause: SeatPause): boolean {
+  return pause.class === "no_headroom" && !pause.budget && !pause.spendingLimit;
+}
 
 /**
  * The saved line for a captain message a paused seat keeps (FI3-592;
@@ -159,10 +191,15 @@ export type SeatPause = { class: SeatPauseClass; resetsAt?: number; model?: stri
  */
 export function keptMessageWords(
   sentence: string,
-  pause: SeatPauseClass,
+  pause: SeatPauseClass | "spending_limit",
   provider: string,
   access?: boolean,
+  gateway?: GatewayRefusal,
+  budget = false,
 ): string {
+  if (gateway) return m.cardGatewayKept({ refusal: gatewayRefusalText(gateway) });
+  if (budget) return m.cardBudgetSpentKept({ sentence });
+  if (pause === "spending_limit") return m.cardSpendingLimitKept({ sentence });
   const wayBack: Record<SeatPauseClass, string> = {
     no_headroom: "Your first mate answers it when the allowance resets",
     signed_out: access
@@ -188,6 +225,42 @@ export function allowanceSpentWords(label: string): string {
   return `${label} has used up its allowance`;
 }
 
+/** A spent spending budget, in `Flagship.pauseSentence`'s words: its amount and when it resets. */
+export function budgetSpentSentence(
+  account: string,
+  budget: AccountBudget,
+  resetsAt: number,
+): string {
+  return m.cardBudgetSpentSentence({
+    account,
+    budget: budgetWords(budget),
+    when: formatDateTime(resetsAt, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+  });
+}
+
+/** The pause card on a spent budget: `sentence`, what waits, and the move when another account can serve. */
+export function budgetSpentBody(sentence: string, moveTo: string | undefined): string {
+  const move = moveTo ? [m.cardBudgetSpentMove({ provider: moveTo })] : [];
+  return [sentence, m.cardBudgetSpentWaits(), ...move].join(" ");
+}
+
+/** The pause card on a limit spent at the provider: `sentence`, what waits, the recheck running and the move. */
+export function spendingLimitBody(
+  sentence: string,
+  provider: string,
+  moveTo: string | undefined,
+  checking: boolean,
+): string {
+  const check = checking ? [ALLOWANCE_CHECKING_WORDS] : [];
+  const move = moveTo ? [m.cardModelCreditsMove({ model: moveTo })] : [];
+  return [sentence, m.cardSpendingLimitWaits({ provider }), ...check, ...move].join(" ");
+}
+
 /** A credits-only model's spent allowance: its account serves other models. */
 export function modelCreditsSpentWords(model: string, label: string): string {
   return m.cardModelCreditsSpent({ model, account: label });
@@ -197,18 +270,20 @@ export function modelCreditsSpentWords(model: string, label: string): string {
 export const ALLOWANCE_CHECKING_WORDS = "Checking its allowance now.";
 
 /**
- * The spent-allowance card's line on its last reading: when it was taken
- * and who the account's client says is signed in, or that it could not be
- * taken - never that the allowance is still spent.
+ * The spent-allowance card's line on `check`, its last reading, with a leading
+ * space: when it was taken and who the account's client says is signed in, or
+ * that it could not be taken - never that the allowance is still spent.
  */
-export function allowanceCheckedWords(
-  reading: { read: true; time: string; identity?: string } | { read: false; time?: string },
+export function allowanceCheckLine(
+  check: { at: number; read: true; identity?: string } | { at?: number; read: false } | undefined,
+  checking: boolean,
 ): string {
-  if (!reading.read)
-    return `Its allowance could not be read just now${
-      reading.time ? `; last read at ${reading.time}` : ""
-    }.`;
-  return `Checked at ${reading.time}${reading.identity ? `, signed in as ${reading.identity}` : ""}.`;
+  if (checking) return ` ${ALLOWANCE_CHECKING_WORDS}`;
+  if (!check) return "";
+  const time = check.at !== undefined ? clockTime(check.at) : undefined;
+  if (!check.read)
+    return ` Its allowance could not be read just now${time ? `; last read at ${time}` : ""}.`;
+  return ` Checked at ${time}${check.identity ? `, signed in as ${check.identity}` : ""}.`;
 }
 
 /**
@@ -225,16 +300,29 @@ export function seatPausedLine(pause: SeatPauseClass, sentence: string, provider
 
 /**
  * The feed line once the seat runs somewhere new (`FirstmateAgent`'s
- * announced move): where Firstmate went, or, when its instructions changed,
- * that it carries on in a new conversation there.
+ * announced move), as a fact each window and phone words in its own
+ * language: where Firstmate went and whether its conversation carried over
+ * (`carried`, the same session reopened) or a new one started there, with
+ * the digest of recent turns (`seatDigest.ts`); or, when its instructions
+ * changed, that it carries on in a new conversation there.
  */
+export function seatMovedSaid(
+  to: { provider: string; model: string },
+  move: { reason?: SeatMoveReason | undefined; carried: boolean },
+): Said {
+  const where = { provider: to.provider, model: to.model };
+  if (move.reason === "instructions") return said("feedFirstMateRenewedInstructions", where);
+  return move.carried
+    ? said("feedFirstMateMovedKeptConversation", where)
+    : said("feedFirstMateMovedNewConversation", where);
+}
+
+/** `seatMovedSaid` in English: the feed line's saved text. */
 export function seatMovedLine(
   to: { provider: string; model: string },
-  reason?: SeatPauseClass | "instructions",
+  move: { reason?: SeatMoveReason | undefined; carried: boolean },
 ): string {
-  return reason === "instructions"
-    ? `Your first mate's instructions changed, so it carries on in a new conversation on ${to.provider} (${to.model}).`
-    : `Your first mate moved to ${to.provider} (${to.model}).`;
+  return englishOf(seatMovedSaid(to, move));
 }
 
 /** The instructions text and its sha (`instructions_sha` in the contract entry). */
@@ -261,7 +349,8 @@ export type ServedState = {
          * was actually sent, not a rebuild of the file. System prompt and
          * tools are fingerprinted by the contract instead. Null when the
          * backend's record does not hold the prompt yet (a Claude client
-         * writes its transcript on its own schedule).
+         * writes its transcript on its own schedule), or when the app cannot
+         * read its saved copy of that record.
          */
         prefix: { messageCount: number; sha256: string } | null;
       })
@@ -281,13 +370,16 @@ export type ServedState = {
  */
 export function firstmateContractStamp(
   tools: readonly BoundTool[],
+  commands: readonly BoundTool[],
   backend: SeatBackend = "pi",
 ): ContractStamp {
+  // A command's help is its tool's own words, so the tools behind the commands are stamped too.
+  const contract = [...tools, ...commands];
   return {
     version: FIRSTMATE_CONTRACT_VERSION,
-    promptSha: firstmatePromptSha(backend),
-    toolsSha: toolsFingerprint(tools),
-    tools: toolFingerprints(tools),
+    promptSha: firstmatePromptSha(backend, seatCommandsNote(commands)),
+    toolsSha: toolsFingerprint(contract),
+    tools: toolFingerprints(contract),
   };
 }
 
@@ -298,17 +390,45 @@ export type SeatSessionInput = {
   /** The fixed orchestrator model (captain decision Q2). */
   model: { provider: string; id: string };
   /**
-   * The closed tool surface: cards, crew operations, and typed lookups, as
-   * the one tool spec's bound tools. Each backend's factory generates its
-   * own tools from them.
+   * What the model is served (`SeatServing`): the command tool and
+   * `read_more`. Each backend's factory generates its own tools from them.
    */
   tools: readonly BoundTool[];
+  /**
+   * The closed surface the command tool runs: cards, crew operations and
+   * typed lookups, as the one tool spec's bound tools.
+   */
+  commands: readonly BoundTool[];
   /** The captain-owned instructions served after the prompt (docs/sequences.md); absent serves none. */
   instructions?: ServedInstructions;
   resume?: SessionResume;
-  /** The summary rule, read live (Settings → Intelligence); absent is the app's own. */
+  /**
+   * The summary rule, read live, given Automatic's for what this seat is
+   * served (`SeatSummaryPoint`); absent is that Automatic rule alone.
+   */
+  summaryRule?: (automatic: SessionCompaction) => SessionCompaction;
+  /** What each request of the conversation held (`SessionSpec.onRequestTokens`). */
+  onRequestTokens?: SessionSpec["onRequestTokens"];
+  /** The app command the turn waits on now, which the turn's time limit names when it cuts it. */
+  waitingOn?: () => string | undefined;
+  /** A summary rule in place of the point's, for a harness that sets its own. */
   compaction?: SessionSpec["compaction"];
 };
+
+/**
+ * The tokens a seat is spared by running `commands` through its command tool:
+ * their text, less the lines that list them and the served `tools`' own text,
+ * as a crewmate's session counts them (`unservedToolTokens`).
+ */
+export function seatUnservedToolTokens(
+  tools: readonly BoundTool[],
+  commands: readonly BoundTool[],
+): number {
+  return Math.max(
+    0,
+    unservedToolTokens(commands, seatCommandsNote(commands)) - appToolTextTokens(tools),
+  );
+}
 
 /**
  * The Firstmate seat as a session: one rolling session in the neutral
@@ -323,7 +443,9 @@ export type SeatSessionInput = {
  * queued, so it needs a backend that steers natively.
  */
 export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
-  const { paths, binding, tools } = input;
+  const { paths, binding, tools, commands, summaryRule } = input;
+  // Automatic's point comes sooner by the schemas this seat is spared.
+  const automatic = automaticCompaction(seatUnservedToolTokens(tools, commands));
   return {
     machine: LOCAL_MACHINE_ID,
     owner: FIRSTMATE_SESSION_ID,
@@ -332,23 +454,26 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
     model: input.model,
     thinking: { level: FIRSTMATE_OPERATIONAL_THINKING_LEVEL, perTurn: true },
     instructions: {
-      base: buildFirstmateSystemPrompt(binding.backend),
+      base: buildFirstmateSystemPrompt(binding.backend, seatCommandsNote(commands)),
       ...(input.instructions ? { served: input.instructions } : {}),
     },
     builtins: "none",
     tools,
+    appCommands: commands,
+    appCommandTool: true,
     shape: {
       turns: "rolling",
       record: {
         dir: binding.backend === "claude" ? paths.firstmateClaudeDir : paths.firstmateSessionsDir,
         ...(input.resume ? { resume: input.resume } : {}),
-        stamp: firstmateContractStamp(tools, binding.backend),
+        stamp: firstmateContractStamp(tools, commands, binding.backend),
       },
     },
     bounds: {
       watched: {
         requestTimeoutMs: FIRSTMATE_REQUEST_TIMEOUT_MS,
         turnTimeoutMs: FIRSTMATE_TURN_TIMEOUT_MS,
+        ...(input.waitingOn ? { waitingOn: input.waitingOn } : {}),
       },
       request: {
         maxOutputTokens: FIRSTMATE_MAX_OUTPUT_TOKENS,
@@ -356,7 +481,9 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
         retries: FIRSTMATE_RETRIES,
       },
     },
-    compaction: input.compaction ?? SESSION_COMPACTION,
+    compaction: input.compaction ?? (summaryRule ? () => summaryRule(automatic) : automatic),
+    summaryInstructions: FIRSTMATE_SUMMARY_INSTRUCTIONS,
+    ...(input.onRequestTokens ? { onRequestTokens: input.onRequestTokens } : {}),
     needs: { steer: "native" },
   };
 }

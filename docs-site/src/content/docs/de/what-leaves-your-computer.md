@@ -1,35 +1,4 @@
 ---
-source:
-  start:
-    "9562339faafa13f8"
-  "#your-work-goes-to-the-provider-you-chose":
-    "d55dc74bf411fb34"
-  "#web-searches-your-crew-makes":
-    "656d04118487165f"
-  "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
-  "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
-  "#integrations-you-connect":
-    "dd7b886dec3befd4"
-  "#decision-models-you-turn-on":
-    "15a2d3d6d62d8e69"
-  "#your-companys-usage-reporting":
-    "d7ded540f0390558"
-  "#your-own-usage-reporting":
-    "d2c1673e20be1e05"
-  "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
-  "#update-checks":
-    "dc02838934dd39d1"
-  "#dictation":
-    "50cb335e9e7c664b"
-  "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
-  "#feedback-you-send":
-    "76ea584a5bb6d80a"
-  "#secrets":
-    "26a4b6c8e6cbe564"
 title: Was deinen Computer verlässt
 description: Was Infinitary sendet, wohin es geht und der eine Schalter, der überhaupt etwas an uns sendet.
 ---
@@ -48,6 +17,20 @@ Bei Amazon Bedrock über die Adresse deiner Organisation geht es an diese Adress
 
 Deine Anmeldungen bleiben auf deinem Computer.
 
+## Was Claude Code selbst sendet {#what-claude-code-sends-on-its-own}
+
+Bei Arbeit mit Claude sendet auch Claude Code selbst Berichte über seinen Betrieb, außer du schaltest sie aus: Nutzungsmetriken an Anthropic und an Protokolldienste anderer Unternehmen, Fehlerberichte an den Fehlererfassungsdienst eines anderen Unternehmens.
+Bevor Claude eine Webseite liest, sendet es außerdem den Namen der Website an Anthropic, um ihn mit einer Liste unsicherer Websites abzugleichen.
+Was du für Claude Code ausgeschaltet hast, bleibt in Infinitary aus, egal ob es in deiner Einstellungsdatei `~/.claude/settings.json` oder in deiner Shell steht: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` und die anderen Schalter, die [die Seite von Claude Code zur Datennutzung](https://code.claude.com/docs/en/data-usage) nennt.
+Diese Prüfung der Websites ist aus, wenn die Datei `skipWebFetchPreflight` auf `true` setzt.
+Eine Änderung in der Datei gilt, sobald Claude das nächste Mal startet, eine in deiner Shell, sobald Infinitary das nächste Mal startet.
+Die Datei ist der sicherste Ort für einen Schalter: Infinitary fragt deine Shell einmal beim Start, und wenn sie länger als drei Sekunden für die Antwort braucht, können ihre Schalter fehlen.
+Jeder Computer, der Arbeit ausführt, folgt der Wahl, die auf diesem Computer getroffen wurde.
+Infinitary zeigt weiterhin, was die Arbeit mit Claude kostet: Das meldet Claude Code an Infinitary auf demselben Computer und sonst nirgendwohin.
+Ist `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` gesetzt, teilt Claude Code auch Infinitary weniger mit: Ein Modell, das Anthropic nur deinem Konto anbietet, kann unter deinen Modellen fehlen, und dein Claude-Kontingent kann ungelesen bleiben, solange niemand am Mac ist.
+
+Bei Antigravity folgen deine Crewmitglieder der Wahl unter **Enable Telemetry**, die mit deinem Google-Konto gespeichert ist.
+
 ## Websuchen deiner Crew {#web-searches-your-crew-makes}
 
 Wenn ein Crewmitglied im Web sucht, gehen die Wörter hinaus, nach denen es sucht, an eine Quelle, die du unter **Websuche** in Einstellungen → **Intelligenz** erlaubst, und mit ihnen dein API-Schlüssel, wenn diese Quelle ein Dienst ist, den du hinzugefügt hast.
@@ -57,11 +40,32 @@ Eine Suche mit einem Dienst, den du hinzugefügt hast, **Brave Search** oder **E
 Schalte eine Quelle aus, und keine Suche geht an sie.
 Siehe [Websuche](/de/subscriptions-and-quota/#web-search).
 
+## Bilder, die deine Crew erstellt {#pictures-your-crew-makes}
+
+Wenn ein Crewmitglied ein Bild erstellt, gehen sein Prompt und die Referenzbilder, die es nennt, über deinen Codex-Tarif an OpenAI oder über dein Grok-Abo an xAI, und das Bild kommt zurück.
+Nichts anderes aus deinem Projekt geht mit.
+Schalte **Bilderzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
+Siehe [Bilderzeugung](/de/subscriptions-and-quota/#image-generation).
+
+## Videos, die deine Crew erstellt {#videos-your-crew-makes}
+
+Wenn ein Crewmitglied ein Video erstellt, gehen sein Prompt und das Startbild, falls es eines nennt, über dein Grok-Abo an xAI, und das Video kommt zurück.
+Nichts anderes aus deinem Projekt geht mit.
+Schalte **Videoerzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
+Siehe [Videoerzeugung](/de/subscriptions-and-quota/#video-generation).
+
+## Code in einer Cloud-Sandbox {#code-in-a-cloud-sandbox}
+
+Wenn du die Aufgaben eines Projekts oder eine davon in einer Cloud-Sandbox laufen lässt, gehen der Code des Projekts, die Dateien der Aufgabe und die Befehle an den Anbieter, den du erlaubt hast: E2B, boat.dev oder Agent37.
+Sie gehen in dein eigenes Konto dort, und erst, nachdem du es für dieses Projekt erlaubt hast.
+Deine Anmeldungen bleiben auf deinem Computer, und ein Geheimnis kommt nur für einen Lauf in eine Sandbox, den du erlaubst.
+Siehe [Cloud-Sandboxes](/de/projects/#cloud-sandboxes).
+
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
 Ein Crewmitglied arbeitet in einer Arbeitskopie deines Projekts auf deinem Computer.
 Wenn eine Aufgabe als Pull Request angeboten wird, wird ihr Branch dorthin gepusht, wo dein Projekt liegt, etwa GitHub, GitLab oder Bitbucket, und der Pull Request wird dort geöffnet.
-Ein Projekt, das auf diesem Computer bleibt, bleibt nur auf diesem Computer.
+Ein Projekt, das nur auf dem Computer bleibt, auf dem dein erster Offizier lebt, bleibt dort.
 
 Wenn ein Crewmitglied eine Arbeitskopie vorbereitet oder seine Aufgabe erledigt, kann es holen, was dein Projekt braucht, so wie du es von Hand tun würdest.
 
@@ -69,11 +73,27 @@ Wenn ein Crewmitglied eine Arbeitskopie vorbereitet oder seine Aufgabe erledigt,
 
 Die Computer und Telefone, die du hinzufügst, sprechen mit dem Computer, auf dem dein erster Offizier lebt.
 Einstellungen → **Geräte** sagt, wie sie ihn finden.
-**Über das Internet** steht auf „Nie. Infinitary öffnet diesen Computer nicht für das Internet.“
+**Über das Internet** sagt, dass Infinitary diesen Computer nur dann für das Internet öffnet, wenn **Jedes Gerät darf deine Webadresse öffnen** an ist.
+Das ist aus, bis du es einschaltest. Solange es an ist, können Fremde diese Seite erreichen, aber hinein kommt nur ein Browser, den du mit einem Einmalcode verbindest.
+
+Wenn du in einem gekoppelten Browser Benachrichtigungen einschaltest, sendet dein Computer den Titel und die ersten Worte jeder neuen Karte an den Push-Dienst dieses Browsers, den Google, Mozilla, Microsoft oder Apple betreibt.
+Sie sind Ende-zu-Ende-verschlüsselt, sodass nur dieser Browser sie lesen kann: Der Dienst sieht, dass eine angekommen ist, aber nie, was darin steht.
 
 Eine Anmeldung, die du für einen anderen Computer eintippst, geht einmal an diesen Computer.
 Der Computer, auf dem dein erster Offizier lebt, behält keine Kopie.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
+
+## Eine Karte, die du als Link teilst {#a-card-you-share-as-a-link}
+
+Wenn du im Teilen-Fenster einer Karte auf **Link erstellen** oder **Link aktualisieren** drückst, geht diese Karte an unseren Teilen-Dienst, auf deinem Computer mit einem Schlüssel versiegelt, der Teil des Links ist, sodass wir sie nicht lesen können.
+Sie trägt nur, was dir das Fenster gezeigt hat: Was du ausgeblendet hast, bleibt ausgeblendet, und der Verlauf, die Aufgabe und angehängte Dateien bleiben auf deinem Computer.
+Stimmen und Notizen auf der Seite werden genauso versiegelt, und dein Computer liest sie zurück, um sie auf der Karte zu zeigen.
+Die Ausnahme sind das Bild und der Titel, die das Fenster unter **Vorschau in Beiträgen und Chats** zeigt: Wer den Link sieht, sieht sie, und unser Teilen-Dienst kann sie lesen, während er eine Anfrage nach dem Link beantwortet.
+**Link beenden** löscht das alles.
+Siehe [Eine Karte als Link teilen](/de/share-a-card/).
+
+Das Menü **⋯** einer Karte kann unseren Teilen-Dienst außerdem fragen, ob er Kartenlinks annimmt, und trägt dabei nichts von der Karte.
+Es fragt nie, solange die Richtlinie `disableCardSharing` eines Administrators gilt; siehe [Infinitary in deiner Organisation verwalten](/de/manage-in-your-organization/).
 
 ## Integrationen, die du verbindest {#integrations-you-connect}
 
@@ -83,11 +103,12 @@ Siehe [Integrationen](/de/integrations/).
 
 ## Entscheidungsmodelle, die du einschaltest {#decision-models-you-turn-on}
 
-Unter Einstellungen → **Intelligenz** → **Modelle** → **Entscheidungen** kann ein Modell, das du selbst einschaltest, die Entscheidungsfragen von Infinitary beantworten, etwa Jev von TypeSafe oder Gemini Decision 1 von Google.
+Unter Einstellungen → **Intelligenz** → **Entscheidungen** kann ein Modell, das du selbst einschaltest, die Entscheidungsfragen von Infinitary beantworten, etwa Jev von TypeSafe oder Gemini Decision 1 von Google.
 Jedes ist aus, bis du deinen eigenen Schlüssel einfügst und seinen Bestätigungsbildschirm akzeptierst.
 Eine Frage kann Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.
 Sie geht mit deinem Schlüssel von deinem Computer an den Dienst des Herstellers: Jev an TypeSafe und Gemini Decision 1 an die Gemini-API von Google unter `generativelanguage.googleapis.com`.
-Der Schlüssel bleibt auf deinem Computer, und weder dein erster Offizier noch deine Crew bekommt ihn.
+Der Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf deinem Computer, und weder dein erster Offizier noch deine Crew bekommt ihn.
+Infinitary sendet ihn nur an den Dienst dieses Modells, mit jeder Frage und ohne dich zu fragen: Dass du das Modell mit deinem Schlüssel eingeschaltet hast, war deine Zustimmung.
 Bei einem Schlüssel von Google AI Studio im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.
 Für einen kostenpflichtigen Schlüssel gelten andere Bedingungen von Google.
 Kann das Modell nicht antworten, antworten stattdessen deine eigenen Modelle.
@@ -97,7 +118,8 @@ Schalte es am selben Ort aus oder entferne es.
 
 Wenn deine Claude-Code-Einstellungsdatei oder deine Shell Nutzungsberichte für deine Firma einrichtet, wie es die Anleitung von Claude Code beschreibt, schickt Infinitary die Nutzung aller Arbeit hier an dieselbe Stelle.
 Claudes Arbeit geht als die Einträge, die Claude Code selbst dorthin schicken würde.
-Die Arbeit jedes anderen Modells geht unter denselben Namen, mit Modell, Anbieter, Tokens, geschätzten Kosten, ob dein erster Offizier oder ein Crewmitglied sie getan hat, der Art der Arbeit und der E-Mail-Adresse deiner Claude-Code-Anmeldung, nie mit deinen Worten, Aufgabentiteln oder Projektnamen.
+Die Arbeit jedes anderen Modells geht unter denselben Namen, mit Modell, Anbieter, Denkaufwand, Tokens, geschätzten Kosten, ob dein erster Offizier oder ein Crewmitglied sie getan hat, der Art der Arbeit, `session.id` und `prompt.id`, die die Anfragen eines Durchgangs zusammenfassen, und der E-Mail-Adresse deiner Claude-Code-Anmeldung, nie mit deinen Worten, Aufgabentiteln oder Projektnamen.
+Für das Modell einer eigenen API steht als Anbieter, was unter **Name und Preis** bei **Anbietername** eingetragen ist, sonst `anthropic` oder `openai`, je nach API-Protokoll.
 Einstellungen → **Nutzung** nennt, wohin sie geht.
 Weist diese Stelle die Nutzung deiner Crew immer wieder ab oder ist sie nicht erreichbar, sagt diese Zeile das stattdessen.
 Eine Einrichtung, die der Administrator deiner Firma für den ganzen Computer verwaltet, erreicht Claude Code direkt, wie bisher, und Infinitary schickt die Arbeit jedes anderen Modells ebenfalls dorthin, auf dieselbe Weise.
@@ -115,7 +137,8 @@ Einstellungen → **Allgemein** nennt diesen Ort unter **Von deiner Organisation
 
 Eine Berichtsverbindung, die du in Einstellungen → **Intelligenz** hinzufügst, schickt die Nutzung deiner Crew an das Überwachungs- oder Tracing-Werkzeug, das du nennst, etwa Grafana, Datadog oder Langfuse, sobald du sie speicherst.
 Sie schickt dieselben Einträge: Zeiten, Modelle, Tokens und geschätzte Kosten, ob dein erster Offizier oder ein Crewmitglied die Arbeit getan hat und die Art der Arbeit, nie Aufgabentitel oder Projektnamen.
-Jeder Eintrag trägt außerdem die E-Mail-Adresse deiner Claude-Code-Anmeldung, wenn dieser Computer eine hat, damit das Werkzeug deine Arbeit pro Person zählen kann.
+Steht **Welches Werkzeug sie liest** auf **Ein Werkzeug, das die eigenen Berichte von Claude Code liest**, trägt jede Anfrage auch ihren Denkaufwand sowie `session.id` und `prompt.id`, die die Anfragen eines Durchgangs zusammenfassen.
+Jeder Eintrag trägt außerdem die E-Mail-Adresse deiner Claude-Code-Anmeldung, wenn der Computer, auf dem dein erster Offizier lebt, eine hat, damit das Werkzeug deine Arbeit pro Person zählen kann.
 Deine Worte gehen nur mit, wenn du **Auch Prompts und Antworten senden** einschaltest: die Prompts deiner Crew, ihre Antworten und das, was sie ihren Werkzeugen gibt, wobei Schlüssel und Passwörter, die Infinitary erkennt, vorher verborgen werden.
 Die Berichtseinrichtung einer Firma bekommt deine Worte nie.
 Sie schickt alle zehn Minuten und noch einmal, wenn du die App beendest.
@@ -128,9 +151,10 @@ Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator das
 
 Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator die Richtlinie von einer eigenen Adresse bereitstellen.
 Infinitary fragt diese Adresse dann beim Start nach der Richtlinie und danach so oft, wie der Administrator es festgelegt hat, standardmäßig stündlich.
-Die Anfrage enthält die Version der App und nichts über dich, diesen Computer oder deine Arbeit.
-Infinitary wendet nur eine Richtlinie an, die mit einem Schlüssel signiert ist, den der Administrator auf diesem Computer festgelegt hat, und behält die zuletzt angewendete, damit sie auch gilt, solange die Adresse nicht erreichbar ist.
+Die Anfrage enthält die Version der App und nichts über dich, den Computer oder deine Arbeit.
+Infinitary wendet nur eine Richtlinie an, die mit einem Schlüssel signiert ist, den der Administrator auf dem Computer festgelegt hat, und behält die zuletzt angewendete, damit sie auch gilt, solange die Adresse nicht erreichbar ist.
 Einstellungen → **Allgemein** nennt die Adresse unter **Von deiner Organisation festgelegt**, mit dem Zeitpunkt ihrer letzten Antwort.
+Administratoren richten sie so ein, wie [Infinitary in deiner Organisation verwalten](/de/manage-in-your-organization/#serve-the-policy-from-your-own-address) es beschreibt.
 
 ## Suche nach Updates {#update-checks}
 
@@ -139,18 +163,55 @@ Diese Suche sendet keinen Inhalt von dir und keine ID.
 Die erste Suche jedes Tages und die erste jedes Monats sagt außerdem, dass sie die erste ist, damit Infinitary Labs zählen kann, wie viele Computer Infinitary nutzen.
 Das geschieht, was auch immer der Schalter **Diagnose** sagt, und eine mit Homebrew installierte Kopie sendet es nicht.
 Eine neue Version lädt es nur herunter, wenn du dich zum Aktualisieren entscheidest.
+Ist dieser Download langsam oder bricht er ab, holt Infinitary dieselbe Datei möglicherweise von GitHub, das dann wie jede Website die Internetadresse sieht, von der die Anfrage kommt.
 Du kannst auch selbst **Nach Updates suchen** drücken.
 Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
+
+## Geteilte Panels und Leitfäden {#shared-panels-and-runbooks}
+
+Infinitary liest einmal am Tag die öffentliche Liste der Panels und Leitfäden, die andere teilen, eine einzige Datei auf GitHub, und noch einmal, wenn du **Community** in den Einstellungen öffnest oder etwas daraus hinzufügen möchtest.
+Die Anfrage nennt die Fassung der Liste, die schon da ist, damit eine unveränderte Liste nicht noch einmal gesendet wird.
+Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich, deine Arbeit oder das, wonach du suchst.
+GitHub sieht die Internetadresse, von der sie kommt, wie jede Website.
+Wenn du etwas in der Liste öffnest oder hinzufügen lässt, kommen die Dateien aus dem öffentlichen Repository des Autors auf GitHub.
+Zwei weitere Dateien neben der Liste, wie oft jeder Eintrag hinzugefügt wurde und was jeder Leitfaden enthält, werden auf dieselbe Weise gelesen.
+In **Community** kommt auch das Bild eines Panels aus dem Repository seines Autors, sobald du dorthin scrollst, und die zweite dieser Dateien sagt auch, welches Bild das richtige ist.
+Wenn du einen Eintrag hinzufügst, während **Diagnose** eingeschaltet ist, erfährt Infinitary Labs, welcher es war, nur über seine öffentliche ID, damit seine Gesamtzahl allen angezeigt werden kann.
+Bei ausgeschalteter **Diagnose** wird nichts gezählt, und eine Zählung, die nicht ankommt, wird verworfen.
+Die Karte, über die du ihn hinzufügst, sagt dir, wenn er gezählt wird.
 
 ## Diktat {#dictation}
 
 Das Diktat verwandelt deine Stimme auf deinem Computer in Worte.
 Bei der ersten Nutzung fragt es, bevor es einmalig sein Sprachmodell herunterlädt.
+Auch wenn dein erster Offizier auf einem anderen Computer läuft, bleibt der Ton auf dem Computer, in den du sprichst.
+Jeder Computer hat seine eigene Diktattaste, seinen eigenen Schalter und sein eigenes Sprachmodell.
+
+## Eine Karte, die deine Kamera oder dein Mikrofon verwendet {#a-card-that-uses-your-camera-or-microphone}
+
+Was eine Karte über eine Kamera oder ein Mikrofon sieht oder hört, die du erlaubt hast, bleibt auf diesem Computer oder Telefon, bis du etwas in der Karte drückst.
+Ein Druck kann ein wenig davon als Teil deiner Antwort senden, etwa einen Punktestand, eine Bewegung oder einen Moment Ton.
+Es geht an deinen ersten Offizier oder das Crewmitglied, das die Karte geschrieben hat, und damit an den Anbieter, über den sie denken.
+Siehe [Eine Karte, die deine Kamera oder dein Mikrofon verwendet](/de/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
+## Anrufe mit deinem ersten Offizier {#calls-with-your-first-mate}
+
+Ein Anruf sendet deine Stimme, während du sprichst.
+Während ein Anruf läuft, den du gestartet hast, gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir, Titel, Aufgabentitel und Aufgabenkürzel jeder deiner offenen Karten sowie die gesprochenen Antworten deines ersten Offiziers mit deiner eigenen Anmeldung oder deinem Schlüssel an das Live-Sprachmodell, das du gewählt hast: an xAI für Grok Voice, an Google für Gemini, an OpenAI für GPT-Live und GPT-Realtime, an Amazon für Nova Sonic oder an OpenRouter, das sie an xAI weitergibt.
+GPT-Live, das nur spricht, bekommt keine Liste deiner offenen Karten.
+Beim Wählen eines Modells läuft außerdem ein kurzer Testanruf, der feste Worte sendet, nicht deine Stimme.
+Auch **Anhören** in den Einstellungen der Stimme sendet feste Worte, nicht deine Stimme, und nur beim ersten Mal für jede Stimme und jedes Tempo.
+Nichts wird gesendet, bevor du den Bestätigungsbildschirm dieses Anbieters unter Einstellungen → **Intelligenz** → **Live-Sprache** akzeptiert hast.
+Ein Anruf von deinem Telefon oder Tablet sendet deine Stimme über dieselbe Verbindung wie seine übrige Arbeit an deinen Computer ([Deine anderen Computer und dein Telefon](#your-other-computers-and-your-phone)), und dein Computer gibt sie weiter.
+Infinitary bewahrt die gehörten und gesprochenen Worte als Text auf deinem Computer auf, den Ton aber nie.
+In Alpha-Versionen bewahrt es außerdem eine Woche lang eine Notiz zu den ersten 20 Sekunden jedes Anrufs auf, um herauszufinden, warum ein Anruf abgeschnitten beginnt: wie laut jede Zehntelsekunde war und wann jede Seite sprach, mit der Zahl der Worte, aber nie den Worten oder dem Ton.
+Ein Gemini-Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf deinem Computer, und Infinitary sendet ihn nur an Google, um dessen Live-Modelle aufzulisten und jeden Anruf zu öffnen.
+Ein OpenAI-Schlüssel, den du unter Live-Sprache hinzufügst, bleibt ebenfalls dort und geht nur an OpenAI, um ihn zu prüfen und jeden Anruf zu öffnen.
 
 ## Diagnose, der eine Schalter, der etwas an uns sendet {#diagnostics-the-one-switch-that-sends-to-us}
 
 Einstellungen → **Allgemein** → **Teilen** hat den Schalter **Diagnose**.
-Er ist der einzige Schalter, der etwas an uns sendet; das Einzige, was uns ohne ihn erreicht, ist der Hinweis zum ersten Tag und ersten Monat bei der Suche nach Updates oben, den **Teilen** ebenfalls beschreibt.
+Er ist der einzige Schalter, der etwas an uns sendet; ohne ihn erreichen uns nur der Hinweis zum ersten Tag und ersten Monat bei der Suche nach Updates oben, den **Teilen** ebenfalls beschreibt, die Frage des Kartenmenüs, ob Kartenlinks offen sind, und eine Karte, die du als Link teilst (siehe oben), und eine Meldung, die du von deinem Telefon sendest (siehe unten).
 Er ist eingeschaltet, solange du ihn nicht ausschaltest, und nichts in der App hängt von ihm ab.
 
 Beim ersten Start sagt ein Hinweis unter dem Nachrichtenfeld, was er sendet, mit **Ausschalten** und **OK**.
@@ -161,13 +222,15 @@ Die Diagnose sendet anonyme Nutzungsereignisse:
 - dass die App geöffnet wurde,
 - dass dein erster Offizier einen Zug beendet hat oder daran gescheitert ist, mit nur der Art des Fehlers,
 - wie weit die Ersteinrichtung gekommen ist,
+- dass du eine Karte mit **Link erstellen** geteilt hast, ohne etwas von der Karte oder dem Link,
 - und von einem iPhone, iPad oder Android-Telefon, das du hinzugefügt hast, dass die App geöffnet wurde, dass sie eingerichtet wurde, dass eine Nachricht gesendet und eine Karte beantwortet wurde.
 
-Ein Android-Telefon sendet außerdem die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat: voll, leicht oder sparsam.
+Ein Android-Telefon sendet außerdem seine Android-Version, wie der letzte Lauf der App endete, etwa normal oder mit einem Absturz, und die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat: voll, leicht oder sparsam.
 Jedes Ereignis trägt die App-Version und eine zufällige Installations-ID.
 Die ID ist mit nichts über dich oder deinen Computer verbunden und wird ersetzt, sobald die Diagnose aus- und wieder eingeschaltet wird.
 Es werden keine Texte von dir, keine Namen und keine Pfade gesendet: nie eine Unterhaltung, Code oder eine Karte.
 Dein Telefon sendet selbst nichts; dein Computer sendet seine Ereignisse unter demselben Schalter.
+Derselbe Schalter gilt für die Zählung dessen, was aus **Community** hinzugefügt wird; siehe [Geteilte Panels und Leitfäden](#shared-panels-and-runbooks).
 
 Um genau zu sehen, was gehen würde, öffne unter **Teilen** den Eintrag **Was dieser Computer verlassen würde**.
 Er zeigt die Installations-ID, was auf das Senden wartet, was gesendet wurde und jedes Ereignis, das die Diagnose senden kann.
@@ -186,6 +249,33 @@ Dein Klick auf **Feedback absenden** veröffentlicht es, öffentlich, unter dein
 - Vor deinem Klick geht eines an GitHub: eine Suche nach ähnlichen Issues, deren Worte dieselbe Prüfung durchlaufen.
 
 Siehe [Hilfe bekommen](/de/get-help/#send-feedback-from-the-app).
+
+## Ein Panel oder Leitfaden, den du teilst {#a-panel-or-runbook-you-share}
+
+Das Teilen startest du selbst: Drück **Teilen** bei einem Panel oder Leitfaden, den du gemacht hast, oder bitte deinen ersten Offizier darum.
+Eine Karte zeigt jede Datei, den Eintrag und das GitHub-Konto, und dein Klick auf **Öffentlich teilen** veröffentlicht sie, für alle lesbar.
+
+- Die Dateien gehen in ein öffentliches GitHub-Repository von dir, und ein Pull Request trägt sie im öffentlichen Projekt von Infinitary ein.
+- Dein GitHub-Konto bekommt außerdem eine Kopie dieses Projekts, die GitHub für den Pull Request braucht.
+- Infinitary stoppt das Teilen, wenn ein Schlüssel, ein Pfad zu deinem Benutzerordner oder eine persönliche Angabe darin steht, die es kennt, außer du sagst, dass diese Angabe öffentlich sein soll.
+- Vor deinem Klick liest Infinitary nur von GitHub: dein Konto, dein Repository mit diesem Namen und die Einträge, die es dort schon gibt.
+
+## Eine Meldung, die du von deinem Telefon sendest {#a-report-you-send-from-your-phone}
+
+Auf einem iPhone, iPad oder Android-Telefon teilt **Melden** Infinitary Labs mit, dass ein Modell etwas Anstößiges oder Schädliches geschrieben hat.
+Du findest es in der oberen Leiste einer Karte und in dem Menü, das ein langes Drücken auf eine Antwort deines ersten Offiziers öffnet.
+Bevor du **Meldung senden** drückst, listet das Fenster genau auf, was gesendet wird:
+
+- der Grund, den du wählst: beleidigend oder hasserfüllt, sexuell, gewalttätig oder gefährlich oder etwas anderes,
+- ob es eine Karte oder eine Antwort war und ob dein erster Offizier oder ein Crewmitglied es geschrieben hat,
+- die Art des Modells, das es geschrieben hat, etwa Claude, oder nur, dass es eine eigene Verbindung war,
+- die Art deines Telefons und die Version der App.
+
+Die Worte selbst, deine Arbeit, deine Namen und die Installations-ID gehen nie mit.
+Dein Computer sendet die Meldung einmal, vertraulich, unter einer zufälligen ID, die nur für diese Meldung erstellt wird, was auch immer der Schalter **Diagnose** sagt, denn du hast dich entschieden, sie zu senden.
+Auf einem Computer, den deine Organisation verwaltet, wird bei ausgeschalteter Diagnose nichts gesendet, und das Fenster sagt das.
+Eine gesendete Meldung erscheint in **Was dieser Computer verlassen würde** unter dem, was gesendet wurde.
+Wenn du mehr sagen möchtest, tippe `/feedback`.
 
 ## Geheimnisse {#secrets}
 

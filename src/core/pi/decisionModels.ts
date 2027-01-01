@@ -18,7 +18,7 @@ import type { ModelRuntime } from "./types";
  */
 export const DECISION_PROVIDERS: readonly string[] = ["openrouter", OPENCODE_GO_PROVIDER_ID];
 
-/** Go's decision models, which Pi 1.8.0 names without a maker, by id. */
+/** Go's decision models, which Pi 1.10.0 names without a maker, by id. */
 // i18n-exempt: model makers
 const OPENCODE_GO_MAKERS: Readonly<Record<string, string>> = {
   "jev-1.14": "TypeSafe",
@@ -28,7 +28,7 @@ const OPENCODE_GO_MAKERS: Readonly<Record<string, string>> = {
 
 /**
  * The maker a catalog row names. Pi's provider catalogs write it as the
- * name's `Maker: ` prefix ("LiquidAI: d1"). Pi 1.8.0's opencode-go catalog
+ * name's `Maker: ` prefix ("LiquidAI: d1"). Pi 1.10.0's opencode-go catalog
  * names its decision models with no prefix and ids with no owner, so a Go row
  * takes its maker from `OPENCODE_GO_MAKERS`. Any other row without
  * one falls back to the id's owner segment ("liquid" of `~liquid/d1-latest`),
@@ -161,6 +161,7 @@ function classifierObserver(fetcher: typeof fetch, target?: string) {
   let status: number | undefined;
   let failure: string | undefined;
   let reported: ReturnType<typeof reportedBy> = {};
+  let refused: string | undefined;
   return {
     fetch: (async (input, init) => {
       try {
@@ -168,6 +169,7 @@ function classifierObserver(fetcher: typeof fetch, target?: string) {
         status = response.status;
         const body = await readBoundedBody(response, BODY_LIMIT_BYTES, init?.signal ?? undefined);
         if (response.ok) reported = reportedBy(body);
+        else refused = typeof body === "string" ? body : new TextDecoder().decode(body);
         return new Response(response.body ? body : null, {
           status: response.status,
           statusText: response.statusText,
@@ -185,6 +187,8 @@ function classifierObserver(fetcher: typeof fetch, target?: string) {
         status,
         oversized: failure === "oversized",
         failure,
+        /** The body of an answer that was no success, for `ProviderDecisionModel` to name. */
+        refused,
         ...(reported.model ? { served: reported.model } : {}),
         ...(usage ? { usage } : {}),
       };

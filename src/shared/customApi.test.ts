@@ -8,9 +8,9 @@ import {
 
 describe("custom API model limits", () => {
   it("words known limits and names an unknown one, never as zero", () => {
-    expect(customLimitsText(200000, 4096)).toBe("200,000 context · 4,096 output tokens");
-    expect(customLimitsText(32768)).toBe("32,768 context tokens · output limit unknown");
-    expect(customLimitsText(0, 4096)).toBe("4,096 output tokens · context limit unknown");
+    expect(customLimitsText(200000, 4096)).toBe("200,000 context\u20034,096 output tokens");
+    expect(customLimitsText(32768)).toBe("32,768 context tokens\u2003output limit unknown");
+    expect(customLimitsText(0, 4096)).toBe("4,096 output tokens\u2003context limit unknown");
     expect(customLimitsText(0, 0)).toBe("Limits unknown");
     expect(customLimitsText()).toBe("Limits unknown");
   });
@@ -69,10 +69,10 @@ describe("custom API model limits", () => {
 // Cache retention field says why an option is off, from the format and the picked
 // profile. The retentions are the shapes a catalog profile's snapshot takes.
 describe("why a cache option is off", () => {
-  it("names a caching profile for both off options on the OpenAI formats with no profile", () => {
-    expect(customCacheReason("openai-completions", undefined)).toEqual({
-      kind: "needs-caching-profile",
-    });
+  it("says what Short does on Chat with no profile, where only Long is off", () => {
+    expect(customCacheReason("openai-completions", undefined)).toEqual({ kind: "short-marks" });
+  });
+  it("names a caching profile for both off options on Responses with no profile", () => {
     expect(customCacheReason("openai-responses", undefined)).toEqual({
       kind: "needs-caching-profile",
     });

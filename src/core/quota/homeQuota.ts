@@ -6,6 +6,7 @@ import { takesBudget } from "@shared/budgetProviders";
 import { CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import type { PanelSignInName } from "@shared/panelSignIns";
 import {
   BEDROCK_PROFILE_UNAVAILABLE,
   BEDROCK_PROVIDER_ID,
@@ -22,12 +23,14 @@ import {
 import type { LimitRefusal } from "@shared/signIns";
 import { claudeFolderOf, type OwnAccounts } from "../accounts/ownAccounts";
 import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
+import { inSeatCommands } from "../axi/appToolWords";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import type { Computer } from "../computers/computers";
 import type { StepRunner } from "../freeze/passSteps";
 import type { AccountVault } from "../pi/accountVault";
+import { budgetSet } from "../pi/cutOffChanges";
 import type { PiAuthService } from "../pi/piAuth";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import type { StandIns } from "../standIns";
@@ -41,11 +44,12 @@ import {
   effectiveFromProvider,
   heldReadingNote,
   limitingResetOf,
+  modelGroupLimits,
 } from "./catalog";
 import { stampSnapshot } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
-import { stampPanelAccountLabels } from "./panelAccountLabels";
+import { panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
 import { PushedQuotaStore, pushedProviderViews } from "./pushedQuota";
 import { type QuotaRefresh, QuotaService } from "./quotaService";
 import { type CustomTokenConnection, customTokenConnectionsWithoutReader } from "./readerless";
@@ -70,6 +74,10 @@ export type HomeQuota = {
   recordClaudeRateLimit: (accountId: string, reading: ClaudeRateLimit) => void;
   /** A typed cut-off a session observed, recorded on its account (`recordCutOff`). */
   noteCutOff: (accountId: string, cutOff: CutOff) => void;
+  /** The captain's own Recheck: ends refusals held where the switch is on (`OwnAllowance.recheckCredits`). */
+  recheckCredits: () => void;
+  /** A paid request a provider served (`OwnAllowance.noteServedPaid`), read into the rows at once. */
+  noteServedPaid: (accountId: string, startedAt: number) => void;
   /**
    * A Claude Code access turn failed with a 429 and no typed cut-off, or a
    * custom connection's gateway answered one with a 429 its transport
@@ -97,6 +105,13 @@ export type HomeQuota = {
    * (`withBudgetRows`).
    */
   budgetRowOf: (accountId: string) => QuotaProviderView | undefined;
+  /**
+   * A reply's cost was booked under this account, one of the home's own or a
+   * copy on a computer that runs work: its budget, if it has one, is compared
+   * now, so the reply that spends it holds the account (docs/quota.md, "A
+   * spending budget").
+   */
+  noteSpend: (accountId: string) => void;
   /** Check now: runs a command once here, saving nothing (`OwnAllowance.checkReader`). */
   checkReader: (command: string) => Promise<AllowanceReaderCheck>;
   /**
@@ -111,6 +126,13 @@ export type HomeQuota = {
    * computer port reads them (`allowanceOfComputers`).
    */
   contextLine: () => string;
+  /** What that line reads: each computer's accounts, the home's own first. */
+  allowances: () => AllowanceAt[];
+  /**
+   * The same line's typed state (`allowanceState`), which moves only when an
+   * account's state does, never with a percentage.
+   */
+  contextState: () => unknown;
   /**
    * A changed login (the machine's Claude login switched, say): what the old
    * login was refused or read is not this account's any more, so its saved
@@ -177,9 +199,7 @@ export function startHomeQuota(options: {
   const { vault, served, allowance } = own;
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
-  // The row carries the switch only while the provider has not refused the
-  // account, so a refusal moves work to another account.
-  const keepsGoing = (accountId: string) => vault.servesOnCredits(accountId);
+  let signInNames: PanelSignInName[] = [];
   /**
    * The quota catalog's rows for a client-served provider: the shipped list
    * plus whatever a successful read added, named as the shipped list names
@@ -203,9 +223,12 @@ export function startHomeQuota(options: {
   // (docs/custom-api.md, "An allowance reader"), and a reader wins over a
   // budget; any other with a spending budget is read from the usage ledger
   // (docs/quota.md, "A spending budget").
-  const budgetAccounts = (): BudgetAccount[] => {
+  // `only` reads one account, paused or not: a reply already on its way when
+  // the person paused the account still spends its budget.
+  const budgetAccounts = (only?: string): BudgetAccount[] => {
     const budgeted = vault.list().flatMap((account) => {
-      const budget = account.enabled ? vault.budget(account.id) : undefined;
+      if (only === undefined ? !account.enabled : account.id !== only) return [];
+      const budget = vault.budget(account.id);
       if (!budget || !takesBudget(account.providerId)) return [];
       if (
         isCustomApiProvider(account.providerId) &&
@@ -234,12 +257,11 @@ export function startHomeQuota(options: {
       };
     });
   };
-  /**
-   * Each budget's row at `now`, read from the usage ledger once per period
-   * asked. A budget at nothing left holds its account until the period's
-   * end; any other reading ends a hold a lower one set (`noteReading`).
-   */
-  const budgetRows = (now: number): Map<string, QuotaProviderView> => {
+  /** Each budget's row at `now`, read from the usage ledger once per period asked. */
+  const readBudgets = (
+    now: number,
+    accounts: readonly BudgetAccount[],
+  ): Map<string, QuotaProviderView> => {
     const spend = new Map<BudgetPeriod, AccountSpend[]>();
     const spendFor = (period: BudgetPeriod) => {
       let rows = spend.get(period);
@@ -255,22 +277,73 @@ export function startHomeQuota(options: {
       return rows;
     };
     const rows = new Map<string, QuotaProviderView>();
-    for (const account of budgetAccounts()) {
+    for (const account of accounts) {
       const row = budgetRow(account, spendFor, now);
-      if (!row) continue;
-      rows.set(account.accountId, row);
-      const window = row.windows[0];
+      if (row) rows.set(account.accountId, row);
+    }
+    return rows;
+  };
+  /**
+   * The one comparison of each budget with what its period has spent, at a
+   * refresh and as each reply is recorded: a budget at nothing left holds its
+   * account until the period's end. No reading here ends a hold the budget
+   * set: spend only grows within a period, so a sum with more left is one that
+   * misses replies, such as those of a computer that has not said its copies
+   * since a restart. Any other hold a lower reading set ends (`noteReading`).
+   */
+  const compareBudgets = (
+    now: number,
+    accounts: readonly BudgetAccount[] = budgetAccounts(),
+  ): Map<string, QuotaProviderView> => {
+    const rows = readBudgets(now, accounts);
+    for (const { accountId, budget } of accounts) {
+      const window = rows.get(accountId)?.windows[0];
       const left = window?.percentRemaining;
       if (left === undefined) continue;
       if (left <= 0 && window?.resetsAtMs !== undefined)
         vault.noteCutOff(
-          account.accountId,
-          { class: "no_headroom", resetsAt: window.resetsAtMs },
+          accountId,
+          { class: "no_headroom", resetsAt: window.resetsAtMs, budget },
           { leftPercent: 0 },
         );
-      else if (vault.noteReading(account.accountId, left)) endRefusedReadings(account.accountId);
+      else if (
+        !budgetSet(vault.cutOff(accountId), budget, now) &&
+        vault.noteReading(accountId, left)
+      )
+        endRefusedReadings(accountId);
     }
     return rows;
+  };
+  /**
+   * The snapshot with each budget row as the ledger stands now: a refresh
+   * already running when a reply spent the budget read it before that reply.
+   */
+  const withBudgetsNow = (snapshot: QuotaSnapshotView): QuotaSnapshotView => {
+    if (!snapshot.providers.some((row) => row.budget)) return snapshot;
+    const now = readBudgets(Date.now(), budgetAccounts());
+    return {
+      ...snapshot,
+      providers: snapshot.providers.map((row) => {
+        const read = row.budget && row.accountId ? now.get(row.accountId) : undefined;
+        return read ? { ...read, ...(row.detail ? { detail: row.detail } : {}) } : row;
+      }),
+    };
+  };
+  const budgetRowOf = (accountId: string) =>
+    quota
+      .latest()
+      ?.providers.find((row) => row.accountId === accountId && row.budget !== undefined);
+  const noteSpend = (accountId: string): void => {
+    const home = vault.get(accountId)
+      ? accountId
+      : options.copies?.().find((copy) => copy.accountId === accountId)?.home;
+    if (home === undefined || !vault.budget(home) || vault.cutOff(home)?.budget) return;
+    compareBudgets(Date.now(), budgetAccounts(home));
+    if (!vault.cutOff(home)?.budget) return;
+    // The held account's row reads as spent at once. With no row yet, as
+    // before the first priced reply, only a refresh gives it one.
+    if (budgetRowOf(home)) quota.restamp();
+    else void quota.refresh("pushed");
   };
   // A pay-per-use account's models join the catalog only while its
   // allowance is read - a custom connection's reader, or a budget - and
@@ -352,7 +425,7 @@ export function startHomeQuota(options: {
         // Session-pushed readings still merge for any provider the HTTP
         // sensor does not cover.
         pushed: (now) => {
-          const budgets = budgetRows(now);
+          const budgets = compareBudgets(now);
           return [
             ...vault
               .list()
@@ -425,19 +498,34 @@ export function startHomeQuota(options: {
         }),
     // Every turn's usage is booked here, a computer's placed turns included,
     // so each pay-per-use row reads its month from this ledger alone.
-    stamp: (snapshot) => ({
-      ...stampPanelAccountLabels(
-        stampSnapshot(snapshot, keepsGoing),
-        vault.list(CLAUDE_PROVIDER_ID).map((account) => account.id),
-      ),
-      spend: usage.monthlySpend(Date.now()),
-    }),
+    stamp: (snapshot) => {
+      const claude = vault.list(CLAUDE_PROVIDER_ID);
+      // A fresh reading carries no names, so the last stamp's are the earlier ones.
+      signInNames = panelSignInNames(
+        claude.map((account) => ({
+          label: account.label,
+          identity: vault.identitySync(account.id),
+        })),
+        (options.computers?.() ?? [])
+          .flatMap((computer) => computer.signIns.now()?.accounts ?? [])
+          .filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
+        snapshot.panelSignInNames ?? signInNames,
+      );
+      return {
+        ...stampPanelAccountLabels(
+          stampSnapshot(withBudgetsNow(snapshot), vault),
+          claude.map((account) => account.id),
+        ),
+        spend: usage.monthlySpend(Date.now()),
+        panelSignInNames: signInNames,
+      };
+    },
     broadcast: options.broadcast,
     ...(options.step ? { step: options.step } : {}),
   });
   // The captain's Try again on a spent allowance ends the vault's hold and
-  // the refused readings laid over its meter together, so the seat, the crew
-  // and the meter never read two answers. Every other way a hold ends keeps
+  // the refused readings laid over its meter together, so none of the seat, the
+  // crew and the meter still reads that refusal. Every other way a hold ends keeps
   // its own way with the readings: a reset ends them at their own reset, a
   // reading with more left ends them, credits serve past them, and another
   // login forgets them.
@@ -447,6 +535,12 @@ export function startHomeQuota(options: {
       .filter((account) => vault.cutOff(account.id)?.class === "no_headroom")
       .map((account) => account.id),
   );
+  // An account holds one cut-off, so a lost sign-in or a refusal takes the
+  // place of its budget's hold. Heard here first, before the crew's lanes, so
+  // no kept work starts on a spent budget once the other cut-off ends.
+  vault.onCutOffChange((accountId) => {
+    if (!vault.cutOff(accountId)) noteSpend(accountId);
+  });
   vault.onCutOffChange((accountId) => {
     if (vault.cutOff(accountId)?.class === "no_headroom") {
       spentHeld.add(accountId);
@@ -456,6 +550,14 @@ export function startHomeQuota(options: {
     endRefusedReadings(accountId);
     void quota.refresh("pushed");
   });
+  const allowanceComputers = (): AllowanceAt[] => [
+    {
+      allowance: quota.latest(),
+      limitRefused: allowance.refusedForLimit(),
+      readerless: customTokenConnectionsWithoutReader(vault),
+    },
+    ...allowanceOfComputers(options.computers?.() ?? []),
+  ];
   return {
     quota,
     pushed: pushedQuota,
@@ -469,6 +571,10 @@ export function startHomeQuota(options: {
         quota.latest(),
         words.refusal(() => void quota.refresh("pushed")),
       ),
+    recheckCredits: () => allowance.recheckCredits(),
+    noteServedPaid: (accountId, startedAt) => {
+      if (allowance.noteServedPaid(accountId, startedAt, quota.latest())) quota.restamp();
+    },
     limitRefused: (accountId) => {
       void allowance.limitRefused(accountId, () => quota.latest(), {
         refuse: () => {},
@@ -504,12 +610,13 @@ export function startHomeQuota(options: {
       }
       vault.setBudget(accountId, budget ?? undefined);
       quota.forgetAccount(accountId);
+      // Work waiting on the old budget's hold may start before the refresh
+      // below lands, so a budget already spent holds the account first.
+      compareBudgets(Date.now(), budgetAccounts(accountId));
       await quota.refresh("account-changed");
     },
-    budgetRowOf: (accountId) =>
-      quota
-        .latest()
-        ?.providers.find((row) => row.accountId === accountId && row.budget !== undefined),
+    budgetRowOf,
+    noteSpend,
     checkReader: (command) => allowance.checkReader(command),
     readerChanged: (accountId) => {
       allowance.forget(accountId);
@@ -522,18 +629,10 @@ export function startHomeQuota(options: {
       if (ended.length > 0) quota.restamp();
       return lines;
     },
-    contextLine: () =>
-      allowanceLine(
-        [
-          {
-            allowance: quota.latest(),
-            limitRefused: allowance.refusedForLimit(),
-            readerless: customTokenConnectionsWithoutReader(vault),
-          },
-          ...allowanceOfComputers(options.computers?.() ?? []),
-        ],
-        options.allowanceReaderOffers?.() ?? {},
-      ),
+    allowances: allowanceComputers,
+    contextLine: () => allowanceLine(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),
+    contextState: () =>
+      allowanceState(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),
     forgetLogin: (accountId) => {
       pushedQuota.forget(accountId);
       allowance.forget(accountId);
@@ -567,7 +666,32 @@ export function allowanceLine(
   offers: AllowanceReaderOffers,
   zone?: string,
 ): string {
-  const parts = computers.flatMap((computer) =>
+  const parts = allowanceParts(computers, offers, zone).map((part) => part.text);
+  return parts.length > 0 ? parts.join("; ") : "unknown";
+}
+
+/**
+ * What `allowanceLine` says as typed state, one entry per subject it names:
+ * whether it has run out, is held or keeps going on credits, and an unread
+ * account's limit refusal and reader offer. An account whose limits each name
+ * their models also says which limits it still has a current reading of, so one
+ * that ends its cycle leaves the held line too. A percentage or a reading's age
+ * is not state, so the first mate's context sends the line again only when
+ * one of these moves (INF-16819).
+ */
+export function allowanceState(
+  computers: readonly AllowanceAt[],
+  offers: AllowanceReaderOffers,
+): unknown[] {
+  return allowanceParts(computers, offers).map((part) => part.state);
+}
+
+function allowanceParts(
+  computers: readonly AllowanceAt[],
+  offers: AllowanceReaderOffers,
+  zone?: string,
+): LinePart[] {
+  return computers.flatMap((computer) =>
     lineParts(
       computer.allowance ?? undefined,
       {
@@ -580,7 +704,6 @@ export function allowanceLine(
       computer.where,
     ),
   );
-  return parts.length > 0 ? parts.join("; ") : "unknown";
 }
 
 /** What the allowance line adds for an account with no allowance reader. */
@@ -606,9 +729,12 @@ export function quotaContextLine(
   readers?: ReaderFacts,
   zone?: string,
 ): string {
-  const all = lineParts(snapshot, readers, zone);
+  const all = lineParts(snapshot, readers, zone).map((part) => part.text);
   return all.length > 0 ? all.join("; ") : "unknown";
 }
+
+/** One subject of the allowance line: its words, and the typed state they say. */
+type LinePart = { text: string; state: Record<string, unknown> };
 
 /** One computer's part of the allowance line, its subjects followed by `where` when it is given. */
 function lineParts(
@@ -616,18 +742,38 @@ function lineParts(
   readers?: ReaderFacts,
   zone?: string,
   where?: string,
-): string[] {
+): LinePart[] {
   const now = Date.now();
   const on = where ? ` ${where}` : "";
   const providers = snapshot?.providers ?? [];
   const parts = providers
     .filter((provider) => provider.status === "ok")
-    .flatMap((provider) => {
+    .flatMap((provider): LinePart[] => {
       const effective = effectiveFromProvider(provider, now);
-      if (typeof effective.effectivePercentRemaining !== "number") return [];
       const subject = `${
         provider.accountLabel ? `${provider.provider}/${provider.accountLabel}` : provider.provider
       }${on}`;
+      if (typeof effective.effectivePercentRemaining !== "number") {
+        // Every limit names its models, so each stands alone under its own label.
+        const limits = modelGroupLimits(provider, now);
+        const words = limits.map(({ label, percent, resetsAtMs }) => {
+          const reset =
+            percent <= 0 && resetsAtMs !== undefined
+              ? // i18n-exempt: the first mate's context, read by its model, never shown as is.
+                ` (resets ${formatServedLocalTime(resetsAtMs, zone)})`
+              : "";
+          return `${label} ${Math.round(percent)}%${reset}`;
+        });
+        const out = limits.filter(({ percent }) => percent <= 0).map(({ id }) => id);
+        return words.length > 0
+          ? [
+              {
+                text: `${subject} ${words.join(", ")}`,
+                state: { subject, limits: limits.map(({ id }) => id), out },
+              },
+            ]
+          : [];
+      }
       const priority =
         typeof effective.spendPriority === "number"
           ? ` (spend priority ${effective.spendPriority.toFixed(2)})`
@@ -642,19 +788,37 @@ function lineParts(
       const reset =
         resetAt === undefined ? "" : ` (resets ${formatServedLocalTime(resetAt, zone)})`;
       return [
-        `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}${reset}`,
+        {
+          text: `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}${reset}`,
+          state: {
+            subject,
+            out: effective.effectivePercentRemaining <= 0,
+            credits: effective.onCredits === true,
+            held: effective.heldReadingAt !== undefined,
+          },
+        },
       ];
     });
-  const formatUnread = (subject: string, id: string, detail: string) => {
+  const formatUnread = (subject: string, id: string, detail: string): LinePart => {
     const refused = readers?.limitRefusedAt(id);
     const offer = readers?.offers[id];
     // i18n-exempt: the first mate's context, read by its model, never shown as is.
-    return [
+    const text = [
       `${subject} not measured (account ${id}: ${detail}`,
       // A time, never an age, so the line changes with the fact and not the clock.
       refused !== undefined ? `, refused for its limit at ${new Date(refused).toISOString()}` : "",
-      `, reader offer ${offer ? offer.state : "none"}; ${READER_OFFER_WHEN})`,
+      `, reader offer ${offer ? offer.state : "none"}; ${inSeatCommands(READER_OFFER_WHEN)})`,
     ].join("");
+    return {
+      text,
+      state: {
+        subject,
+        account: id,
+        detail,
+        refused: refused ?? null,
+        offer: offer?.state ?? null,
+      },
+    };
   };
   const unreadClaude = providers
     .filter(

@@ -21,6 +21,16 @@ const HEADER_MAX_BYTES = 4096;
 const HEADER_TIMEOUT_MS = 5_000;
 const READY_TIMEOUT_MS = 10_000;
 const CERT_TIMEOUT_MS = 30_000;
+/** Past the helper's own 10 seconds for it. */
+const PERMISSION_TIMEOUT_MS = 12_000;
+
+/**
+ * The waits before a helper that ended, or did not start, is started again,
+ * one for each try in a row; every later try waits the last.
+ */
+const RESTART_WAITS_MS = [1_000, 2_000, 5_000, 15_000, 30_000, 60_000] as const;
+/** A helper that ran this long before it ended takes the waits from the first again. */
+const STEADY_RUN_MS = 60_000;
 
 export type TailscaleCertPair = {
   readonly domain: string;
@@ -137,9 +147,11 @@ type HelperEvent = {
   magicDnsEnabled?: boolean;
   httpsEnabled?: boolean;
   certDomains?: string[];
+  loginError?: string;
   domain?: string;
   certPem?: string;
   keyPem?: string;
+  url?: string;
   ok?: boolean;
   message?: string;
   error?: string;
@@ -238,6 +250,8 @@ function readHeaderLine(socket: Socket, timeoutMs = HEADER_TIMEOUT_MS): Promise<
  *   first mate's consent card.
  * - Spawns the helper via `hostEnv()` with private state in `userData/tailscale`
  *   (mode 0700) and log upload compiled out.
+ * - Starts the helper again by itself whenever it ends or fails to start while
+ *   it is on (`helperDown`).
  * - Incoming Tailscale streams arrive over a token-authenticated loopback channel
  *   and are handed directly into the devices' TLS 1.3 listener unchanged.
  * - Outgoing dials go through the helper's token-authenticated loopback dial proxy
@@ -296,7 +310,13 @@ export async function dialTailscaleProxy(
   }
 }
 
-/** A listen on this device's tailnet that lasts until `close`. */
+/**
+ * This Tailscale network does not allow its devices to be opened to any device
+ * (Tailscale's Funnel), which only the person can allow, on Tailscale's own page.
+ */
+export class AnyDeviceNotAllowed extends Error {}
+
+/** A listen on this device's tailnet, or for any device, that lasts until `close`. */
 export type TailscaleListen = {
   /** This device's `host:port` targets at the port it listens on, as `TailscaleService.targets` reads them. */
   readonly addresses: string[];
@@ -304,6 +324,17 @@ export type TailscaleListen = {
   /** Settles once the listen ends, by `close` or on its own: the helper restarting, another process taking the device, or Tailscale turning off. */
   readonly ended: Promise<void>;
 };
+
+export type TailscaleListenOptions = {
+  timeoutMs?: number;
+  /** For any device on the internet, through Tailscale's Funnel, and none of the device's own network. */
+  anyDevice?: boolean;
+  /** Gives up a listen still being opened. */
+  signal?: AbortSignal;
+};
+
+/** Past the helper's own wait for the listen before it (5 seconds) and its asks of Tailscale (10). */
+const ANY_DEVICE_TIMEOUT_MS = 20_000;
 
 /**
  * Listens on `port` of this computer's built-in Tailscale device through a
@@ -319,8 +350,9 @@ export async function listenTailscaleProxy(
   token: string,
   port: number,
   accept: (socket: Socket, caller: TailscaleCaller) => void,
-  timeoutMs = 10_000,
+  { timeoutMs = 10_000, anyDevice = false, signal }: TailscaleListenOptions = {},
 ): Promise<TailscaleListen> {
+  signal?.throwIfAborted();
   const forward = createServer((socket) => {
     void acceptForwarded(socket, token, () => accept);
   });
@@ -340,6 +372,9 @@ export async function listenTailscaleProxy(
     control?.destroy();
     forward.close();
   };
+  // Destroying the ask is what has the helper drop a listen it has not answered yet.
+  const giveUp = () => control?.destroy(new Error("The listen is no longer wanted."));
+  signal?.addEventListener("abort", giveUp, { once: true });
   try {
     control = await new Promise<Socket>((resolve, reject) => {
       const conn = createConnection({ host, port: Number(portStr) });
@@ -356,16 +391,22 @@ export async function listenTailscaleProxy(
         reject(err);
       });
     });
-    control.write(`${JSON.stringify({ token, listen: port, forwardAddr })}\n`);
+    control.on("error", () => {});
+    signal?.throwIfAborted();
+    control.write(
+      `${JSON.stringify({ token, listen: port, forwardAddr, ...(anyDevice ? { funnel: true } : {}) })}\n`,
+    );
     const resp = JSON.parse(await readHeaderLine(control, timeoutMs)) as {
       ok?: boolean;
       error?: string;
+      notAllowed?: boolean;
       tailscaleIPs?: unknown;
       dnsName?: unknown;
     };
+    if (resp.notAllowed) throw new AnyDeviceNotAllowed(resp.error);
     if (!resp.ok) throw new Error(resp.error ?? "Tailscale listen failed.");
+    signal?.throwIfAborted();
     // The helper ends the listen when this connection closes, from either side.
-    control.on("error", () => {});
     const live = control;
     const ended = new Promise<void>((resolve) => {
       live.once("close", () => {
@@ -382,6 +423,8 @@ export async function listenTailscaleProxy(
   } catch (err) {
     close();
     throw err;
+  } finally {
+    signal?.removeEventListener("abort", giveUp);
   }
 }
 
@@ -432,6 +475,9 @@ export class TailscaleService {
   >();
   private closing = false;
   private starting: Promise<void> | null = null;
+  private restartTimer: NodeJS.Timeout | null = null;
+  /** Restarts since a helper last ran for `STEADY_RUN_MS`. */
+  private restarts = 0;
   private readonly role: TailscaleOwnerRole;
   private readonly readEnabledFn: () => boolean;
   private readonly writeEnabledFn: (enabled: boolean) => void;
@@ -529,13 +575,15 @@ export class TailscaleService {
     if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     this.writeEnabledFn(enabled);
     if (!enabled) {
-      await this.stopHelper();
+      const stopped = this.stopHelper();
+      // Off before the wait, so a restart already under way does not spawn a helper during it.
       this.updateStatus({
         ...DEFAULT_TAILSCALE_STATUS,
         enabled: false,
         available: this.options.binaryPath !== null,
         state: "off",
       });
+      await stopped;
       if (this.role === "work" && !this.closing) {
         this.startWorkYieldWatch();
       }
@@ -588,6 +636,21 @@ export class TailscaleService {
   }
 
   /**
+   * The page of Tailscale's own that turns on HTTPS certificates for this
+   * device's network (`serve`), or lets any device open it (`funnel`), or null
+   * when Tailscale names none, such as with it allowed already.
+   */
+  async permissionPage(feature: "serve" | "funnel" = "serve"): Promise<string | null> {
+    if (!this.child?.stdin?.writable || this.current.state !== "running") {
+      throw new Error("Built-in Tailscale is not running.");
+    }
+    const ev = await this.sendRequest({ cmd: "permission", feature }, PERMISSION_TIMEOUT_MS);
+    if (ev.event !== "permission" || ev.error)
+      throw new Error(ev.error ?? "Tailscale named no page.");
+    return ev.url || null;
+  }
+
+  /**
    * Dials a remote `host:port` through this computer's built-in Tailscale device,
    * returning a raw TCP socket for `pinnedSocket` TLS 1.3 handshake.
    */
@@ -603,13 +666,16 @@ export class TailscaleService {
   async listen(
     port: number,
     accept: (socket: Socket, caller: TailscaleCaller) => void,
-    timeoutMs = 10_000,
+    options: TailscaleListenOptions = {},
   ): Promise<TailscaleListen> {
     if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     if (!this.dialAddr || !this.token || !this.current.enabled) {
       throw new Error("Built-in Tailscale is not running.");
     }
-    return listenTailscaleProxy(this.dialAddr, this.token, port, accept, timeoutMs);
+    return listenTailscaleProxy(this.dialAddr, this.token, port, accept, {
+      ...(options.anyDevice ? { timeoutMs: ANY_DEVICE_TIMEOUT_MS } : {}),
+      ...options,
+    });
   }
 
   async policyChanged(): Promise<void> {
@@ -633,10 +699,17 @@ export class TailscaleService {
   }
 
   private async startHelper(): Promise<void> {
-    if (this.starting) return this.starting;
-    this.starting = this.doStartHelper().finally(() => {
-      this.starting = null;
-    });
+    // A start that was stopped midway leaves no helper, so one asked for since then runs its own.
+    while (this.starting) {
+      await this.starting;
+      if (this.child || this.restartTimer) return;
+    }
+    this.starting = this.doStartHelper()
+      // A spawn throws instead of ending when the program is only half replaced by an update.
+      .catch((err) => this.helperDown(err instanceof Error ? err.message : String(err)))
+      .finally(() => {
+        this.starting = null;
+      });
     return this.starting;
   }
 
@@ -653,17 +726,13 @@ export class TailscaleService {
     }
 
     await this.stopHelper();
-    if (this.closing || this.options.remoteAccessDisabled?.()) return;
+    if (this.closing || !this.current.enabled || this.options.remoteAccessDisabled?.()) return;
 
     const stateDir = join(this.options.userDataDir, "tailscale");
     try {
       mkdirSync(stateDir, { recursive: true, mode: 0o700 });
     } catch {
-      this.updateStatus({
-        ...this.current,
-        enabled: true,
-        state: "error",
-      });
+      this.helperDown();
       return;
     }
 
@@ -719,11 +788,7 @@ export class TailscaleService {
       } catch {
         forwardServer.close();
         if (this.closing || this.options.remoteAccessDisabled?.() || this.token !== token) return;
-        this.updateStatus({
-          ...this.current,
-          enabled: true,
-          state: "error",
-        });
+        this.helperDown();
         return;
       }
       if (this.closing || this.options.remoteAccessDisabled?.() || this.token !== token) {
@@ -739,19 +804,18 @@ export class TailscaleService {
       env,
     });
     this.child = child;
+    const startedAt = performance.now();
 
     child.on("error", (err) => {
       if (this.child !== child) return;
       this.child = null;
       this.dialAddr = null;
       this.rejectAllPending(err);
-      if (this.current.enabled && !this.closing) {
-        this.updateStatus({
-          ...this.current,
-          state: "error",
-        });
-      }
+      this.helperDown();
     });
+    // Go writes every goroutine's stack as it crashes, more than a pipe holds:
+    // left unread, that write never ends and neither does the helper.
+    child.stderr?.resume();
     child.stdin?.on("error", () => {
       // Handled by child exit/error listeners; prevent uncaught EPIPE.
     });
@@ -767,12 +831,8 @@ export class TailscaleService {
       this.child = null;
       this.dialAddr = null;
       this.rejectAllPending(new Error(`Tailscale helper exited (${code ?? signal ?? "unknown"}).`));
-      if (this.current.enabled && !this.closing) {
-        this.updateStatus({
-          ...this.current,
-          state: "error",
-        });
-      }
+      if (performance.now() - startedAt >= STEADY_RUN_MS) this.restarts = 0;
+      this.helperDown();
     });
 
     const hostname = tailscaleHostname(this.options.computerName());
@@ -800,16 +860,34 @@ export class TailscaleService {
       if (this.token !== token || this.closing || this.options.remoteAccessDisabled?.()) return;
       await this.stopHelper();
       if (this.child || this.closing || this.options.remoteAccessDisabled?.()) return;
-      this.updateStatus({
-        ...this.current,
-        enabled: true,
-        state: "error",
-        error: err instanceof Error ? err.message : String(err),
-      });
+      this.helperDown(err instanceof Error ? err.message : String(err));
     }
   }
 
+  /**
+   * No helper runs while built-in Tailscale is on: says so, and starts one
+   * after a wait. Nobody may be near this computer to do it: a person away
+   * from home can have no other way to reach it. `stopHelper` drops the wait,
+   * so every way off, and every start by other means, ends it.
+   */
+  private helperDown(error?: string): void {
+    if (!this.current.enabled || this.closing) return;
+    this.updateStatus({ ...this.current, state: "error", ...(error ? { error } : {}) });
+    if (this.restartTimer) clearTimeout(this.restartTimer);
+    const wait = RESTART_WAITS_MS[Math.min(this.restarts, RESTART_WAITS_MS.length - 1)];
+    this.restartTimer = setTimeout(() => {
+      this.restartTimer = null;
+      this.restarts += 1;
+      void this.ensureStarted();
+    }, wait);
+    this.restartTimer.unref?.();
+  }
+
   private async stopHelper(immediately = false): Promise<void> {
+    if (this.restartTimer) {
+      clearTimeout(this.restartTimer);
+      this.restartTimer = null;
+    }
     if (this.ownerWatch) {
       clearInterval(this.ownerWatch);
       this.ownerWatch = null;
@@ -930,6 +1008,8 @@ export class TailscaleService {
         ...(Array.isArray(ev.certDomains) && ev.certDomains.length > 0
           ? { certDomains: ev.certDomains.slice(0, 8) }
           : {}),
+        // Tailscale's words, which the status schema bounds at 500 characters.
+        ...(ev.loginError ? { error: ev.loginError.slice(0, 500) } : {}),
       });
     } else if (ev.event === "error" && ev.message && this.current.enabled) {
       this.updateStatus({

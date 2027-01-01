@@ -1,11 +1,24 @@
 import { z } from "zod";
+import {
+  adminAnswerSchema,
+  adminOfferSchema,
+  adminRequestSchema,
+  adminResultSchema,
+  adminSourceSchema,
+} from "../adminStep";
 import { decisionModelIdSchema, decisionsSettingsSchema, decisionsViewSchema } from "../decisions";
 import { decisionUseRequestSchema } from "../decisionUses";
 import { homeUpdateSchema } from "../homeUpdate";
-import { keptFilesComputersSchema, keptFilesLengthSchema, keptFilesViewSchema } from "../keptFiles";
-import { releaseNotesViewSchema, shownReleaseNoteSchema } from "../releaseTracking";
+import {
+  keptFilesComputersSchema,
+  keptFilesLengthSchema,
+  keptFilesSavedSchema,
+  keptFilesViewSchema,
+} from "../keptFiles";
+import { releaseNotesViewSchema, shownReleaseNoteSchema, starViewSchema } from "../releaseTracking";
 import { resetScopeSchema } from "../reset";
 import { keptOutsideDataSchema, outsideDataDeletedSchema } from "../savedOutsideData";
+import { setAsideRemoveSchema, setAsideViewSchema } from "../setAside";
 import {
   presenceSettingsSchema,
   updateChannelSchema,
@@ -15,8 +28,29 @@ import {
 } from "../update";
 import { type ChannelDeclaration, okSchema } from "./common";
 
+const homeLoginSchema = z.strictObject({ startAtLogin: z.boolean(), platform: z.string() });
+
 /** Decisions and their keys, the app's own updates, release notes, presence and retention. */
 export const upkeepChannels = {
+  "inf:admin-step:home": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([adminRequestSchema]),
+    response: adminAnswerSchema,
+  },
+  "inf:admin-step:read": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([adminSourceSchema]),
+    response: adminOfferSchema.nullable(),
+  },
+  "inf:admin-step:run": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([adminOfferSchema, z.instanceof(Uint8Array)]),
+    response: adminResultSchema,
+  },
   // Decision models (S7b, design section 5.3). Four channels, and the
   // split between them is the point: the ROW travels on the first pair and
   // carries no secret, so it can be read, logged and pushed; the KEY has
@@ -101,6 +135,18 @@ export const upkeepChannels = {
     request: z.tuple([updateInstallOptionsSchema.optional()]),
     response: updateInstallResultSchema,
   },
+  // Turn off beside "Updates install with no password" on the Version row
+  // (docs/linux-packages.md, "Updates with no password"): removes this
+  // account's rule with no password, as the rule allows, and answers the
+  // status, whose Install asks for the password again. An app controlling
+  // another computer turns off its own, never the other's.
+  "inf:update:password-free-off": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: updateStatusSchema,
+  },
   // Update later (docs/alpha.md, "Saving work before an update"): lets an
   // update go while it saves the crew's work, so nothing is replaced and
   // the work carries on. An app controlling another computer lets its own
@@ -135,7 +181,7 @@ export const upkeepChannels = {
     request: z.tuple([]),
     response: homeUpdateSchema,
   },
-  // `now` is Update now, once the home's save let its update go (`update-save-limit.md`).
+  // `now`, an older view's Update now (`update-save-limit.md`), installs as without it.
   "inf:home-update:install": {
     effect: "change",
     surface: "core",
@@ -148,6 +194,23 @@ export const upkeepChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([]),
+    response: homeUpdateSchema,
+  },
+  // A view leads with the first mate's computer's update (`home-update-check.md`):
+  // Check for updates reads that computer's release source now, and the
+  // Update channel row sets that computer's channel, which every computer follows.
+  "inf:home-update:check": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: homeUpdateSchema,
+  },
+  "inf:home-update:channel": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([updateChannelSchema]),
     response: homeUpdateSchema,
   },
   // The release notes the app showed, newest first, with the version running
@@ -172,6 +235,38 @@ export const upkeepChannels = {
     reach: "home",
     request: z.tuple([z.string().min(1).max(64).nullable()]),
     response: shownReleaseNoteSchema.extend({ open: z.boolean() }),
+  },
+  // The star on the project, for Settings' Community tab (docs/release-notes.md
+  // "The star ask"): reads GitHub when no answer is a day old yet, then answers.
+  "inf:star:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: starViewSchema,
+  },
+  // The person opened the project's page, from any window: the desktop's main process asks it, or a
+  // paired browser's page (`src/web/standIns.ts`); the window's own code never does.
+  "inf:star:opened": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: okSchema,
+  },
+  "inf:home-login:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: homeLoginSchema,
+  },
+  "inf:home-login:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: homeLoginSchema,
   },
   "inf:presence:get": {
     effect: "read",
@@ -254,13 +349,14 @@ export const upkeepChannels = {
    * Delete the words from outside every saved conversation on this
    * computer holds, now: a note takes their place, and a conversation
    * still working follows once it pauses (docs/task-retention.md, "Words
-   * from outside").
+   * from outside"). With a kind's fence label, only that kind's words go
+   * (the `x-integration` change); without one, every kind's.
    */
   "inf:retention:delete-outside": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([]),
+    request: z.tuple([keptOutsideDataSchema.shape.label.optional()]),
     response: outsideDataDeletedSchema,
   },
   /**
@@ -282,7 +378,7 @@ export const upkeepChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([keptFilesLengthSchema]),
-    response: keptFilesViewSchema,
+    response: keptFilesSavedSchema,
   },
   /** Deletes every kept working file for good. */
   "inf:retention:kept-files:remove": {
@@ -303,5 +399,26 @@ export const upkeepChannels = {
     reach: "views",
     request: z.tuple([]),
     response: keptFilesComputersSchema,
+  },
+  /**
+   * What moves of the first mate, and joins of the work beside it, set aside
+   * instead of deleting (docs/devices.md, "What a move set aside"): each
+   * folder on the first mate's computer and on each computer in reach that
+   * lists `set-aside-records.md`.
+   */
+  "inf:retention:set-aside:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: setAsideViewSchema,
+  },
+  /** Removes one of those folders for good; refused while something still needs it. */
+  "inf:retention:set-aside:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([setAsideRemoveSchema]),
+    response: setAsideViewSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

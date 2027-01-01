@@ -1,5 +1,6 @@
 package com.getinfinitary.kit
 
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.chrono.IsoChronology
@@ -53,14 +54,15 @@ object PhoneFormats {
     val locale: Locale get() = Locale.getDefault()
 
     /** A language named in itself, as the system settings list it: `English`, `日本語`, `العربية`. */
-    fun languageName(tag: String = locale.toLanguageTag()): String {
+    fun languageName(tag: String): String {
         val own = Locale.forLanguageTag(tag)
         val name = own.getDisplayName(own)
         return if (name.isEmpty()) tag else name.replaceFirstChar { it.titlecase(own) }
     }
 
-    /** A whole number with no grouping, as the Mac writes one inside an age or a duration. */
-    internal fun whole(number: Long): String = number.toString()
+    /** A whole number with no grouping, as the Mac writes one inside an age or a duration, padded with zeros to `digits`. */
+    internal fun whole(number: Long, digits: Int = 1): String =
+        NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false; minimumIntegerDigits = digits }.format(number)
 
     /** A short age beside a fact, as the feed writes it: `now`, `5m`, `2h`, `3d` (`feedRelativeAge`, src/shared/relativeAge.ts). */
     fun relativeAge(at: Double, now: Double): String {
@@ -72,7 +74,7 @@ object PhoneFormats {
         return if (hours < 24) PhoneMessages.phoneFormatHours(hours = whole(hours)) else PhoneMessages.phoneFormatDays(days = whole(hours / 24))
     }
 
-    /** Whole minutes as 2d 3h, 1h 35m or 4m (`formatDurationShort`, src/shared/quotaSignals.ts). */
+    /** Whole minutes as 2d 3h, 1h 35m or 4m (`formatDurationShort`, src/shared/durationWords.ts). */
     fun durationShort(ms: Double): String {
         // Half a minute rounds away from zero, as Swift's `.toNearestOrAwayFromZero` and JavaScript's Math.round agree on.
         val total = max(0L, (ms / 60_000).let { if (it >= 0) floor(it + 0.5) else -floor(-it + 0.5) }.toLong())
@@ -90,14 +92,23 @@ object PhoneFormats {
         val minutes = floor(max(0.0, ms) / 60_000).toLong()
         if (minutes < 1) return PhoneMessages.phoneFormatUnderMinute()
         if (minutes < 60) return PhoneMessages.phoneFormatMinutes(minutes = whole(minutes))
-        return PhoneMessages.phoneFormatHoursMinutes(hours = whole(minutes / 60), minutes = (minutes % 60).toString().padStart(2, '0'))
+        return PhoneMessages.phoneFormatHoursMinutes(hours = whole(minutes / 60), minutes = whole(minutes % 60, digits = 2))
     }
 
     /**
      * Items joined as one list (`formatList`, src/shared/i18n/format.ts): `a, b and c` in English, as the Mac has always
-     * written them, and the app language's own form otherwise, which the words' source owns.
+     * written them, and the app language's own form otherwise, which the words' source owns; `or` joins choices: `a, b or c`.
      */
-    fun list(items: List<String>): String = PhoneWords.list(items)
+    fun list(items: List<String>, or: Boolean = false): String = PhoneWords.list(items, or)
+
+    /**
+     * The names as a sentence says them (`fewNames`, src/shared/namedList.ts; docs/named-lists.md): `a, b and c`, or
+     * `a, b, c and 32 more` past `PhoneContract.namesInSentence`.
+     */
+    fun fewNames(names: List<String>): String {
+        val more = names.size - PhoneContract.namesInSentence
+        return if (more <= 0) list(names) else list(names.take(PhoneContract.namesInSentence) + PhoneMessages.uiNamesMore(count = more))
+    }
 
     /** The time of day: `3:12 PM`. */
     fun time(at: Double, zone: ZoneId = ZoneId.systemDefault()): String =
@@ -123,6 +134,13 @@ object PhoneFormats {
 
     private fun monthDayTime(): String = best("MMMdjmm", FormatStyle.MEDIUM, FormatStyle.SHORT)
 
+    /** The month in full and the day, as the Mac's `formatDate(at, { month: "long", day: "numeric" })`: `October 5`. */
+    fun monthLongDay(at: Double, zone: ZoneId = ZoneId.systemDefault()): String =
+        pattern(best("MMMMd", FormatStyle.LONG, null), at, zone)
+
+    /** The month, the day and the time of day: `Oct 5, 3:12 PM`. */
+    fun monthDayTime(at: Double, zone: ZoneId = ZoneId.systemDefault()): String = pattern(monthDayTime(), at, zone)
+
     /** A localized pattern with its year and the separator that joins it taken out: `MMM d, y, h:mm a` reads `MMM d, h:mm a`. */
     internal fun withoutYear(pattern: String): String =
         if (pattern.startsWith("y")) pattern.replace(Regex("^y+[^A-Za-z']*"), "")
@@ -133,6 +151,6 @@ object PhoneFormats {
 
     private fun instant(at: Double): Instant = Instant.ofEpochMilli(at.roundToLong())
 
-    private fun sameDay(a: Double, b: Double, zone: ZoneId): Boolean =
+    fun sameDay(a: Double, b: Double, zone: ZoneId): Boolean =
         instant(a).atZone(zone).toLocalDate() == instant(b).atZone(zone).toLocalDate()
 }

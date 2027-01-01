@@ -28,14 +28,17 @@ import { callsMethod, changedMessages, PRELOAD } from "./window-messages.ts";
  * 3. it imports a changed module of `src/shared/` and names a symbol that
  *    module's diff adds or removes (direct imports also match rule 12);
  * 4. it, or a helper most journeys do not import, names a renderer hook
- *    (`data-*`) as a whole token the change adds or removes in `src/`; or
+ *    (`data-*`) as a whole token the change adds or removes in `src/` or a
+ *    built-in runbook's panel (`DIFF_FOLDERS`); or
  * 5. it, or a helper most journeys do not import, holds a sentence of two or
  *    more words as its own quoted string, one the change adds or removes in
- *    a string of `src/`; or
- * 6. it, or a helper most journeys do not import, names a hook that a
- *    edited region under `src/renderer/` draws, even when the change adds or
- *    removes none: the region owns what that hook shows. A hub hook, one more
- *    than `JOURNEY_SELECTION_CAP` journeys read, does not select this way; or
+ *    a string of `DIFF_FOLDERS`; or
+ * 6. it, or a helper most journeys do not import, names a hook that an
+ *    edited region of a screen file draws (`SCREEN_FOLDERS`: `src/renderer/`,
+ *    the app's own panels in `src/panels/` or a built-in runbook's panel,
+ *    `RUNBOOK_PANELS`), even when the change adds or removes none: the
+ *    region owns what that hook shows. A hub hook, one more than
+ *    `JOURNEY_SELECTION_CAP` journeys read, does not select this way; or
  * 7. it, or a helper most journeys do not import, calls a
  *    `window.infinitary` method, or names a read, whose message between the
  *    window and the core the change edits (./window-messages.ts); or
@@ -44,7 +47,7 @@ import { callsMethod, changedMessages, PRELOAD } from "./window-messages.ts";
  * 9. a commit of the change names it in a `Journeys:` trailer: the author
  *    knows the change reaches it where no rule above reads that reach; or
  * 10. it, or a helper most journeys do not import, reads words a string of
- *    `src/` serves, and the change alters what it reads: a pattern of its
+ *    `DIFF_FOLDERS` serves, and the change alters what it reads: a pattern of its
  *    own with a word of four or more letters matches differently, or a tool
  *    its stand-in scripts by name (one most journeys do not script) appears
  *    a different number of times. Only strings of two or more words count;
@@ -109,6 +112,63 @@ export type Reasons = Map<string, string[]>;
 // ending in `/` names a folder and one ending in `*` a name prefix, so a file
 // added later matches too.
 const REQUESTED_FALLBACK = "targeted fallback a request runs";
+// What the computer in `signInComputer.ts` runs on: the modules its journeys reached
+// through their own imports of the helper's owners before that fixture held them.
+const SIGN_IN_COMPUTER_PATHS = [
+  "src/core/accounts/clientSetup.ts",
+  "src/core/accounts/ownAccounts.ts",
+  "src/core/accounts/providerViews.ts",
+  "src/core/antigravity/antigravityHome.ts",
+  "src/core/antigravity/placedContract.ts",
+  "src/core/claude/claudeEvents.ts",
+  "src/core/codex/savedReset.ts",
+  "src/core/codex/savedResets.ts",
+  "src/core/computers/signInsReport.ts",
+  "src/core/forge/signInValues.ts",
+  "src/core/helper/cleanUp.ts",
+  "src/core/helper/forges.ts",
+  "src/core/helper/fromWindow.ts",
+  "src/core/helper/homePlace.ts",
+  "src/core/helper/lock.ts",
+  "src/core/helper/route.ts",
+  "src/core/helper/serviceLifecycle.ts",
+  "src/core/helper/words.ts",
+  "src/core/hostEnv.ts",
+  "src/core/models/accountStore.ts",
+  "src/core/models/servedStarters.ts",
+  "src/core/pi/accountVault.ts",
+  "src/core/pi/accountVaultCutOffs.ts",
+  "src/core/pi/accountVaultModelPool.ts",
+  "src/core/pi/accountVaultSettings.ts",
+  "src/core/pi/bedrock.ts",
+  "src/core/pi/bedrockConnection.ts",
+  "src/core/pi/googleAiPlanGuard.ts",
+  "src/core/pi/piAccountBackend.ts",
+  "src/core/pi/piAuth.ts",
+  "src/core/pi/storedKeyOnly.ts",
+  "src/core/quota/auth.ts",
+  "src/core/quota/creditsSwitch.ts",
+  "src/core/quota/json.ts",
+  "src/core/quota/outcome.ts",
+  "src/core/quota/pace.ts",
+  "src/core/quota/pushedQuota.ts",
+  "src/core/quota/quotaService.ts",
+  "src/core/secrets/custody.ts",
+  "src/core/standIns.ts",
+  "src/core/update/devStarter.ts",
+  "src/core/windowsGit.ts",
+  "src/core/windowsSavedPath.ts",
+  "src/shared/allowanceReader.ts",
+  "src/shared/antigravity.ts",
+  "src/shared/authFailure.ts",
+  "src/shared/clientSetup.ts",
+  "src/shared/customApiFile.ts",
+  "src/shared/modelCheck.ts",
+  "src/shared/remoteAccessWords.ts",
+  "src/shared/savedResets.ts",
+  "src/shared/signIns.ts",
+  "src/shared/workSetup.ts",
+];
 // The host's own cards: what it raises, threads and releases, whatever task wrote them.
 const HOST_CARD_PATHS = [
   "src/shared/cardAnswers.ts",
@@ -117,32 +177,370 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardService.ts",
   "src/core/orchestrator/hostCardStack.ts",
   "src/core/orchestrator/cardStackTypes.ts",
+  "src/core/orchestrator/cardBroadcast.ts",
   "src/core/orchestrator/cardEmit.ts",
   "src/core/orchestrator/cardEvidence.ts",
   "src/core/orchestrator/cardFactsRefresh.ts",
   "src/core/orchestrator/cardRequiredActions.ts",
   "src/core/orchestrator/cardResolutions.ts",
   "src/core/orchestrator/cardRelease.ts",
+  "src/core/orchestrator/cardStageView.ts",
+  "src/core/orchestrator/cardThreadLines.ts",
   "src/core/orchestrator/cardThreads.ts",
   "src/core/orchestrator/hostCards.ts",
   "src/core/orchestrator/settleCardFacts.ts",
+  "src/core/orchestrator/settleBatchCheck.ts",
+  "src/core/orchestrator/settleFollowups.ts",
+  "src/core/orchestrator/settleProjectFiles.ts",
+  "src/core/orchestrator/settleReviewState.ts",
   "src/core/orchestrator/crewSupervisor.ts",
+  "src/core/orchestrator/crewSessionPlacement.ts",
   "src/core/orchestrator/cardActions.ts",
   "src/core/orchestrator/cardDecisionActions.ts",
+  "src/core/orchestrator/cardReplies.ts",
   "src/core/orchestrator/mergeCardActions.ts",
   "src/core/orchestrator/cardBrowserClicks.ts",
   "src/core/orchestrator/cardWriteAsks.ts",
   "src/core/orchestrator/crewmateCards.ts",
+  "src/core/orchestrator/crewmateCardChecks.ts",
+  "src/core/orchestrator/crewmateCardMerges.ts",
   "src/renderer/src/design/cards/",
 ];
 export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly string[]; request?: true }[] = [
+  {
+    // The Dec 21 audit (INF-16338): faults the swept batch caught in journeys no import
+    // reaches from these files. Outside intake files work items (INF-14355) and
+    // sets their merge autonomy (INF-16585, Dec 28 audit).
+    paths: ["src/core/orchestrator/intake.ts"],
+    specs: ["outside-work-items.spec.ts", "autonomy.spec.ts"],
+    request: true,
+  },
+  {
+    // The app applies these saved preferences in the crew camera (INF-14939)
+    // and in browser and Google account sign-ins (INF-16015, Dec 28 audit).
+    paths: ["src/shared/preferences.ts"],
+    specs: [
+      "crew-camera-keys.spec.ts",
+      "crew-camera-cursor.spec.ts",
+      "task-browser-sign-ins.spec.ts",
+      "integrations-google-accounts.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys import keyboard.ts or voiceMoves.ts, one import short of the parts of the
+    // command table that only keyboardCommands.ts imports.
+    paths: ["src/shared/keyboardCardCommands.ts", "src/shared/keyboardMessageCommands.ts"],
+    specs: [
+      "batch-panel-controls.spec.ts",
+      "batch-panel-left-out.spec.ts",
+      "batch-panel.spec.ts",
+      "card-find.spec.ts",
+      "card-keyboard.spec.ts",
+      "key-reminder.spec.ts",
+      "keyboard-moves.spec.ts",
+      "keyboard-presets.spec.ts",
+      "keyboard-regions.spec.ts",
+      "keyboard-settings.spec.ts",
+      "live-voice-moves.spec.ts",
+      "now-collapse.spec.ts",
+      "panel-cards.spec.ts",
+      "runbook-panel.spec.ts",
+      "task-files-tab.spec.ts",
+      "task-tag-keys.spec.ts",
+      "two-key-hint.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // The launch helper is over the importer cap; these two journeys exercise the
+    // setup that broke in INF-16587 (Dec 28 audit).
+    paths: ["tests/e2e/launch.ts"],
+    specs: ["task-browser-booking.spec.ts", "tailscale.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys reach the task browsers through what imports them, and the owners behind
+    // taskBrowsers.ts only one import further than rule 14 reads
+    // (docs/testing/task-browser-owners.md).
+    paths: [
+      "src/core/browser/browserFacts.ts",
+      "src/core/browser/captainOpens.ts",
+      "src/core/browser/endedBrowsers.ts",
+      "src/core/browser/pageWatchers.ts",
+    ],
+    specs: [
+      "card-presses.spec.ts",
+      "check-list-card.spec.ts",
+      "task-browser-opened-window.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys import taskBrowsers.ts, whose owners read these.
+    paths: [
+      "src/core/browser/engineRefusal.ts",
+      "src/core/browser/googleRefusal.ts",
+      "src/core/browser/projectServer.ts",
+      "src/core/browser/webSignIns.ts",
+    ],
+    specs: [
+      "task-browser-actions.spec.ts",
+      "task-browser-audit.spec.ts",
+      "task-browser-booking.spec.ts",
+      "task-browser-client-certificate.spec.ts",
+      "task-browser-diagnostics.spec.ts",
+      "task-browser-download.spec.ts",
+      "task-browser-drawn-typed.spec.ts",
+      "task-browser-file-request.spec.ts",
+      "task-browser-form-reload.spec.ts",
+      "task-browser-frames.spec.ts",
+      "task-browser-offscreen.spec.ts",
+      "task-browser-pictures.spec.ts",
+      "task-browser-rules.spec.ts",
+      "task-browser-typed-names.spec.ts",
+      "task-browser-user-agent.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    paths: ["src/renderer/src/settings/UpdateChannelRow.tsx"],
+    specs: ["update-channels.spec.ts"],
+    request: true,
+  },
+  {
+    paths: ["src/renderer/src/cards/cardReadingPlace.ts"],
+    specs: ["card-reading-place.spec.ts"],
+    request: true,
+  },
+  {
+    // The terminal step journey runs the copy and press scripts inside a frame (INF-15543).
+    paths: ["src/shared/plugins/frameCopyScript.ts", "src/shared/plugins/framePressScript.ts"],
+    specs: ["terminal-step.spec.ts"],
+    request: true,
+  },
   { paths: HOST_CARD_PATHS, specs: ["card-leave.spec.ts"] },
   {
     // These journeys answer a secret's or a joined Mac's card in the running
     // app, and no import, hook or word reaches them from the cards' core;
     // INF-7820's weekly audit found them broken in the swept batch.
     paths: HOST_CARD_PATHS,
-    specs: ["secret-ask.spec.ts", "secret-bring.spec.ts", "devices-work-setup.spec.ts"],
+    specs: [
+      "secret-ask.spec.ts",
+      "secret-bring.spec.ts",
+      "secret-bring-page.spec.ts",
+      "devices-work-setup.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach a merge card's facts through what imports them, and their owners only
+    // one import further than rule 14 reads (docs/testing/settle-facts-owners.md).
+    paths: [
+      "src/core/orchestrator/settleBatchCheck.ts",
+      "src/core/orchestrator/settleFollowups.ts",
+      "src/core/orchestrator/settleProjectFiles.ts",
+      "src/core/orchestrator/settleReviewState.ts",
+    ],
+    specs: ["card-presses.spec.ts", "check-list-card.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys reach the card stack through what imports it, and its owners only one
+    // import further than rule 14 reads (docs/testing/card-stack-owners.md).
+    paths: [
+      "src/core/orchestrator/cardBroadcast.ts",
+      "src/core/orchestrator/cardStageView.ts",
+      "src/core/orchestrator/cardThreadLines.ts",
+    ],
+    specs: [
+      "card-presses.spec.ts",
+      "check-list-card.spec.ts",
+      "forge-signin-reads.spec.ts",
+      "older-profile-delivery.spec.ts",
+      "older-profile.spec.ts",
+      "rebuild-first-in-line.spec.ts",
+      "task-move.spec.ts",
+      "tasks-search.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach cardTool.ts through what imports it, and its owners only one
+    // import further than rule 14 reads (docs/testing/card-tool-owners.md).
+    paths: [
+      "src/core/pi/cardEffects.ts",
+      "src/core/pi/cardParamWords.ts",
+      "src/core/pi/emittedCard.ts",
+      "src/core/pi/mergeCardFacts.ts",
+    ],
+    specs: [
+      "browser-door-page-file.spec.ts",
+      "card-threads.spec.ts",
+      "file-drop.spec.ts",
+      "holds-place.spec.ts",
+      "latency.check.spec.ts",
+      "stage-reveals.spec.ts",
+      "task-browser-asks.spec.ts",
+      "task-browser-booking.spec.ts",
+      "task-browser-copy.spec.ts",
+      "task-browser-dialogs.spec.ts",
+      "task-browser-handoff.spec.ts",
+      "task-browser-reach.spec.ts",
+      "task-browser-return-kept.spec.ts",
+      "task-browser-saved-sign-ins.spec.ts",
+      "task-browser-small-view.spec.ts",
+      "task-browser-start.spec.ts",
+      "task-browser-view.spec.ts",
+      "task-browser.spec.ts",
+      "task-move.spec.ts",
+      "view.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach the inbox store through what imports it, and its lane holds and the
+    // list helper both share only one import further than rule 14 reads
+    // (docs/testing/inbox-store-owners.md).
+    paths: ["src/core/storage/laneHolds.ts", "src/core/storage/placeholders.ts"],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "automation-actions.spec.ts",
+      "automation-notes.spec.ts",
+      "automation-panel.spec.ts",
+      "automation-standing.spec.ts",
+      "batch-fit-before-checks.spec.ts",
+      "batch-gate.spec.ts",
+      "check-refresh.spec.ts",
+      "claude-seat-runout.spec.ts",
+      "live-voice-call.spec.ts",
+      "main-thread-freeze.spec.ts",
+      "memory-limit.spec.ts",
+      "priority-notice.spec.ts",
+      "project-focus.spec.ts",
+      "rebuild-first-in-line.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "settings-presses.spec.ts",
+      "silence-guard.spec.ts",
+      "take-back.spec.ts",
+      "task-wait-reason.spec.ts",
+      "window-size.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach the workspace service through what imports it, and its owners only one
+    // import further than rule 14 reads (docs/testing/workspace-service-owners.md).
+    paths: [
+      "src/core/workspace/startBases.ts",
+      "src/core/workspace/defaultRepo.ts",
+      "src/core/workspace/reviewBases.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "forge-signin-reads.spec.ts",
+      "memory-limit.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+      "standby-peers.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // This journey imports run.ts, which loads the workspace service only through cleanUp.ts or
+    // conversations.ts and then workingCopies.ts, further than rule 14 reads.
+    paths: ["src/core/workspace/workspaceService.ts"],
+    specs: ["standby-peers.spec.ts"],
+    request: true,
+  },
+  {
+    // The workspace service's owners read these, one import further from the same journeys.
+    paths: ["src/core/workspace/forgeAuth.ts", "src/core/workspace/projectFilesHeads.ts"],
+    specs: ["card-action-feedback.spec.ts", "run-work-tasks.spec.ts"],
+    request: true,
+  },
+  {
+    // As the row above, for the journeys that reach it only through the workspace service.
+    paths: ["src/shared/contributions.ts"],
+    specs: ["external-merge.spec.ts", "external-release.spec.ts", "run-work-tasks.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys reach the project registry through what imports it, and adding a project only
+    // one import further than rule 14 reads (docs/testing/repo-registry-owners.md).
+    paths: ["src/core/workspace/repoSetup.ts"],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "asked-answer.spec.ts",
+      "batch-panel-controls.spec.ts",
+      "card-action-feedback.spec.ts",
+      "closing-note.spec.ts",
+      "knowledge-direction-links.spec.ts",
+      "memory-limit.spec.ts",
+      "project-setup-card.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "sequences.spec.ts",
+      "silence-guard.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // Adding a project reads these, one import further from the journeys that import the registry.
+    paths: [
+      "src/core/workspace/clone.ts",
+      "src/core/workspace/firstCommit.ts",
+      "src/core/workspace/folderArrivals.ts",
+      "src/core/workspace/heldReads.ts",
+    ],
+    specs: [
+      "batch-panel-restart.spec.ts",
+      "batch-start-from-fit.spec.ts",
+      "project-folder-follow.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys seed their record through the card stack, whose stage view reads these.
+    paths: [
+      "src/core/orchestrator/cardProjects.ts",
+      "src/core/orchestrator/sinceSeen.ts",
+      "src/core/tasks/taskOrigin.ts",
+    ],
+    specs: [
+      "plain-history.spec.ts",
+      "task-time-totals.spec.ts",
+      "task-timeline-tab.spec.ts",
+      "timeline-migration.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // The idle ladder's journey reaches what only the ladder's rungs and its tasks' waits import
+    // one import further than rule 14 reads (docs/testing/idle-ladder-owners.md).
+    paths: [
+      "src/core/orchestrator/cardEmit.ts",
+      "src/core/orchestrator/holds.ts",
+      "src/core/orchestrator/keptMergeStop.ts",
+      "src/core/orchestrator/reportWakes.ts",
+      "src/core/tasks/dependencyWaits.ts",
+      "src/core/tasks/taskQuery.ts",
+      "src/shared/recovery.ts",
+    ],
+    specs: ["idle-ladder.spec.ts"],
     request: true,
   },
   {
@@ -157,10 +555,18 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
-    // The continued merge republishes a change's story at its repaired
-    // version through these modules, which the journey reaches only through
-    // the running app (INF-7820's weekly audit).
-    paths: ["src/core/orchestrator/changePresentations.ts", "src/core/orchestrator/changePublication.ts"],
+    // The continued merge shows a change's story on its merge card and
+    // republishes it at its repaired version through these modules, which the
+    // journey reaches only through the running app (INF-7820's weekly audit).
+    paths: [
+      "src/core/orchestrator/changePresentations.ts",
+      "src/core/orchestrator/changePublication.ts",
+      "src/core/orchestrator/storyAttachments.ts",
+      "src/core/orchestrator/storyCard.ts",
+      "src/core/orchestrator/storyHostWords.ts",
+      "src/core/orchestrator/storyReconcile.ts",
+      "src/core/orchestrator/storyRetainedMedia.ts",
+    ],
     specs: ["continued-merge.spec.ts"],
     request: true,
   },
@@ -179,6 +585,14 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     specs: ["frame-focus.spec.ts", "focus-recovery.spec.ts", "card-task-keys.spec.ts"],
   },
   {
+    paths: [
+      "src/renderer/src/plugins/frames/frameEntry.ts",
+      "src/renderer/src/plugins/frames/framePress.ts",
+    ],
+    specs: ["browser-door-focus.spec.ts"],
+    request: true,
+  },
+  {
     paths: ["src/core/devices/"],
     specs: [
       "devices.spec.ts",
@@ -190,6 +604,8 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "devices-work-setup.spec.ts",
       // The move of the first mate to a computer that runs work.
       "home-move.spec.ts",
+      "home-move-command.spec.ts",
+      "home-move-secrets.spec.ts",
       // Your other devices' check of the computer the first mate moves to.
       "home-move-devices.spec.ts",
       // A computer that controls the first mate adds and removes one from its own Devices.
@@ -207,7 +623,12 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // The move journey drives the move's two ends, even when no word it reads changes.
     paths: ["src/core/homeMove/"],
-    specs: ["home-move.spec.ts", "home-move-devices.spec.ts"],
+    specs: [
+      "home-move.spec.ts",
+      "home-move-command.spec.ts",
+      "home-move-secrets.spec.ts",
+      "home-move-devices.spec.ts",
+    ],
   },
   {
     // The copy journeys drive the stream on the home, the keeper and the lock on each computer and the link between copies;
@@ -245,19 +666,20 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "src/core/placed/computerResourceFeed.ts",
       "src/main/host/resourceMemory.ts",
     ],
-    specs: ["automatic-placement.spec.ts"],
+    specs: ["automatic-placement.spec.ts", "start-anyway.spec.ts"],
   },
   {
-    // Both journeys meet the first-run screen or its join step on their way
-    // in, and a new step there stopped both on a task branch whose request
-    // ran neither (INF-6224).
+    // These journeys meet the first-run screen or its join step on their way
+    // in, and a new step there stopped the first two on a task branch whose
+    // request ran neither (INF-6224). The source start journey reads that
+    // screen as its first one (INF-17767, batch #2915).
     paths: [
       "src/renderer/src/app/FirstRunGate.tsx",
       "src/renderer/src/app/firstRunGateWords.ts",
       "src/renderer/src/devices/JoinAnotherMac.tsx",
       "src/renderer/src/devices/useFollowAdded.ts",
     ],
-    specs: ["bedrock-provider.spec.ts", "follow-along-owner.spec.ts"],
+    specs: ["bedrock-provider.spec.ts", "follow-along-owner.spec.ts", "source-start.spec.ts"],
     request: true,
   },
   // The rows below answer the weekly audit of Nov 30 to Dec 7 (INF-10224):
@@ -279,7 +701,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // These journeys' scenarios read the task rows the model's task tools
     // write and look up, through lookUpTask in tests/e2e/providerRequest.ts (INF-9174).
-    paths: ["src/core/pi/taskTools.ts", "src/core/tasks/taskQuery.ts"],
+    paths: ["src/core/pi/taskTools.ts", "src/core/pi/listPages.ts", "src/core/tasks/taskQuery.ts"],
     specs: ["sequences.spec.ts", "filed-task-model.spec.ts", "sequences-claude.spec.ts"],
     request: true,
   },
@@ -296,6 +718,199 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     // journeys send real requests through Pi to stand-in providers (INF-8911).
     paths: ["patches/@earendil-works__pi-*"],
     specs: ["decision-models.spec.ts", "bedrock-provider.spec.ts"],
+    request: true,
+  },
+  {
+    // The Bedrock journey sends its turns through the running first mate,
+    // which reads source facts before answering (INF-10101).
+    paths: ["src/core/orchestrator/sourceFactsRead.ts"],
+    specs: ["bedrock-provider.spec.ts"],
+    request: true,
+  },
+  {
+    // The unsafe reader calls integrations through the running app (INF-10422).
+    paths: [
+      "src/core/integrations/service.ts",
+      "src/core/integrations/readerIntegrations.ts",
+    ],
+    specs: ["reader-integrations.spec.ts"],
+    request: true,
+  },
+  {
+    // The Google journey waits on and cancels a sign-in through the running app;
+    // an edit to the service requests it by import, one step short of this file (INF-18626).
+    paths: ["src/core/integrations/browserSignInWait.ts"],
+    specs: ["integrations-google.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys reach the integration service through what imports it, and the owners it
+    // keeps behind its methods only one import further than rule 14 reads
+    // (docs/testing/integrations-service-owners.md).
+    paths: [
+      "src/core/integrations/callReach.ts",
+      "src/core/integrations/connectionAdds.ts",
+      "src/core/integrations/connectionEdits.ts",
+      "src/core/integrations/connectionEvents.ts",
+      "src/core/integrations/integrationRoster.ts",
+    ],
+    specs: [
+      "automation-events.spec.ts",
+      "card-places.spec.ts",
+      "event-screen-offer.spec.ts",
+      "integrations-google.spec.ts",
+      "integrations-inbox.spec.ts",
+      "knowledge-gate.spec.ts",
+      "reader-integrations.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // Tool declarations occupy the first mate's context even when the
+    // compaction journey does not call those tools (INF-10419).
+    paths: ["src/core/orchestrator/firstmateTools.ts", "src/core/orchestrator/firstmateTaskTools.ts"],
+    specs: ["custom-context-compaction.spec.ts"],
+    request: true,
+  },
+  {
+    // The crash journey fills the heap inside this file's own write of an answer
+    // to a paired window, so a change to how it writes moves that point
+    // (INF-17245, batch #2929).
+    paths: ["src/core/connection/heldAnswers.ts"],
+    specs: ["crash-file.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys start the home's connection through tests/e2e/runWork.ts,
+    // whose import reaches connection.ts but not the owners only it imports.
+    paths: ["src/core/connection/connectionContacts.ts", "src/core/connection/connectionCuts.ts"],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "memory-limit.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach dispatcher.ts by import but not the owners only it
+    // imports (docs/testing/dispatcher-owners.md).
+    paths: [
+      "src/core/dispatcher/deviceSignInHandlers.ts",
+      "src/core/dispatcher/modelHandlers.ts",
+      "src/core/dispatcher/presenceHandlers.ts",
+      "src/core/dispatcher/repoHandlers.ts",
+      "src/core/dispatcher/retentionHandlers.ts",
+      "src/core/dispatcher/signInPrompts.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "home-move-existing-work.spec.ts",
+      "memory-limit.spec.ts",
+      "project-setup-card.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+      "work-joins-first-mate.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach githubForge.ts by import but not the owners only it
+    // imports: through tests/helpers/placedHome.ts, and the two deliveries
+    // through src/core/forge/index.ts.
+    paths: [
+      "src/core/forge/providers/github/mergeRules.ts",
+      "src/core/forge/providers/github/merges.ts",
+      "src/core/forge/providers/github/projects.ts",
+      "src/core/forge/providers/github/pulls.ts",
+      "src/core/forge/providers/github/teamQueueFiles.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "bitbucket-delivery.spec.ts",
+      "gitlab-delivery.spec.ts",
+      "memory-limit.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach accountVault.ts by import but not the owners only it imports: through
+    // src/core/helper/accounts.ts and tests/helpers/liveVoiceHome.ts. Every other journey of the
+    // vault's follows its owners by a stand-in's `@journey-area` or by SIGN_IN_COMPUTER_PATHS.
+    paths: [
+      "src/core/pi/accountVaultCutOffs.ts",
+      "src/core/pi/accountVaultModelPool.ts",
+      "src/core/pi/accountVaultSettings.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "browser-door-call.spec.ts",
+      "device-setup.spec.ts",
+      "live-voice-sample.spec.ts",
+      "live-voice-sections.spec.ts",
+      "live-voice-style.spec.ts",
+      "live-voice-view.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // The dependency-wait stand-in reads the served prompt, not its builder (INF-10609).
+    paths: ["src/core/orchestrator/promptContext.ts"],
+    specs: ["dependency-wait.spec.ts"],
+    request: true,
+  },
+  {
+    // The feedback journey presses inside a card's body and refuses it after the card left;
+    // the running app alone joins it to what draws a press and what keeps that body (INF-20505).
+    paths: [
+      "src/renderer/src/app/cardActions.ts",
+      "src/renderer/src/app/predictedCards.ts",
+      "src/renderer/src/app/pressLedger.ts",
+      "src/renderer/src/app/stage/CardLayer.tsx",
+      "src/renderer/src/cards/stageSlots.ts",
+    ],
+    specs: ["card-action-feedback.spec.ts"],
+    request: true,
+  },
+  {
+    // The feedback journey reads task detail across the app's window bridge (INF-11732).
+    paths: ["src/core/tasks/taskDetail.ts"],
+    specs: ["card-action-feedback.spec.ts"],
+    request: true,
+  },
+  {
+    // The directions journey reads words drawn after the app loads its language (INF-10092).
+    paths: ["src/renderer/src/app/language.ts", "src/shared/i18n/start.ts", "src/shared/i18n/load.ts"],
+    specs: ["knowledge-directions.spec.ts"],
+    request: true,
+  },
+  {
+    // This journey hands the registry its batch record without naming the
+    // record's type, so no import reaches it from the file that owns the shape.
+    paths: ["src/shared/batches.ts"],
+    specs: ["batch-panel-controls.spec.ts"],
+    request: true,
+  },
+  {
+    // Both sign that computer in through a shared fixture, one import further than rule 14 reads.
+    paths: SIGN_IN_COMPUTER_PATHS,
+    specs: ["device-sign-ins.spec.ts", "device-custom-api.spec.ts"],
     request: true,
   },
 ];
@@ -416,13 +1031,46 @@ export function closureOf(
   return [...seen];
 }
 
+/**
+ * A built-in runbook's panel folder, such as Batches: product code kept beside
+ * its runbook's text, which the window mounts in frames like the app's own
+ * panels (docs/ui-plugins.md, "A folder that waits on a gate"; INF-16958).
+ */
+const RUNBOOK_PANELS = "resources/runbooks/*/panel/";
+
+/**
+ * The folders whose files draw what a journey reads on screen: the window's
+ * own code, the app's own panels, which the window mounts in frames though no
+ * journey imports them (docs/ui-plugins.md, "The app's own panels are
+ * ordinary folders"; INF-16956), and the built-in runbooks' panels. A `*`
+ * stands for one folder name (`inFolders`).
+ */
+export const SCREEN_FOLDERS = ["src/renderer/", "src/panels/", RUNBOOK_PANELS] as const;
+
+/**
+ * The folders whose diff the hook, sentence, drawn-hook and served-word rules
+ * (4, 5, 6 and 10) read: the product's source, and the built-in runbooks'
+ * panels, which no other rule reads.
+ */
+export const DIFF_FOLDERS = ["src/", RUNBOOK_PANELS] as const;
+
+/** The file lies under one of `folders`, where a `*` stands for one folder name. */
+export function inFolders(file: string, folders: readonly string[]): boolean {
+  return folders.some((folder) =>
+    new RegExp(`^${folder.replaceAll(".", "\\.").replaceAll("*", "[^/]+")}`).test(file),
+  );
+}
+
+/** A unit test beside the product, which draws and serves nothing a journey reads. */
+const isProductTest = (file: string) => /\.(?:test|spec)\.[^/]+$/.test(file);
+
 /** The `data-*` hooks and the sentences of two or more words a source diff adds or removes. */
 export function tokensOfDiff(diff: string): { hooks: Set<string>; sentences: Set<string> } {
   const hooks = new Set<string>();
   const sentences = new Set<string>();
   // Cancellation is per file: moving words between files still changes both owners.
   for (const part of diff.split(/^diff --git /m)) {
-    if (/^a\/src\/.*\.(?:test|spec)\.[^ ]+ /m.test(part)) continue;
+    if (isProductTest(part.match(/^a\/(\S+)/)?.[1] ?? "")) continue;
     const sides = [new Set<string>(), new Set<string>()];
     const phrases = [new Set<string>(), new Set<string>()];
     for (const line of part.split("\n")) {
@@ -453,7 +1101,7 @@ export function servedStrings(diff: string): Map<string, { added: string[]; remo
   const byFile = new Map<string, { added: string[]; removed: string[] }>();
   for (const part of diff.split(/^diff --git /m)) {
     const path = part.match(/a\/(\S+)/)?.[1];
-    if (!path?.startsWith("src/") || /\.(?:test|spec)\.[^ /]+$/.test(path)) continue;
+    if (!path || !inFolders(path, DIFF_FOLDERS) || isProductTest(path)) continue;
     const sides = { added: [] as string[], removed: [] as string[] };
     for (const line of part.split("\n")) {
       if (!/^[+-](?![+-])/.test(line)) continue;
@@ -548,8 +1196,7 @@ export function ownedHooks(
 ): Map<string, Set<string>> {
   const owned = new Map<string, Set<string>>();
   for (const file of changed) {
-    // A unit test beside the screen draws nothing a person sees.
-    if (!file.startsWith("src/renderer/") || /\.(?:test|spec)\.[^/]+$/.test(file)) continue;
+    if (!inFolders(file, SCREEN_FOLDERS) || isProductTest(file)) continue;
     const hooks = new Set<string>();
     for (const side of ["before", "after"] as const) {
       const text = (side === "before" ? readBefore?.(file) : read(file)) ?? "";
@@ -1055,8 +1702,8 @@ export function affected(base: string, head: string, { tree = false } = {}): Rea
   const changed = git(["diff", "--name-only", ...range])
     .split("\n")
     .filter(Boolean);
-  const sourceDiff = changed.some((file) => file.startsWith("src/"))
-    ? git(["diff", "-U0", ...range, "--", "src"])
+  const sourceDiff = changed.some((file) => inFolders(file, DIFF_FOLDERS))
+    ? git(["diff", "-U0", ...range, "--", ...DIFF_FOLDERS.map((folder) => `:(glob)${folder}**`)])
     : "";
   const specs = readdirSync(join(ROOT, E2E))
     .filter((file) => file.endsWith(".spec.ts"))
@@ -1107,15 +1754,26 @@ export function named(list: string): Reasons {
   return reasons;
 }
 
-function main(): void {
+export async function localMacAdvice(files: readonly string[], base: string): Promise<string[]> {
+  if (files.length === 0) return [];
+  const { needsMac } = await import("../tests/lint/e2eMacTag.ts");
+  const shellWord = (word: string) =>
+    /^[\w./-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
+  const commands = files.filter((file) => needsMac(readFileSync(join(ROOT, file), "utf8"), file))
+    .map((file) => `  node scripts/local-mac-journeys.ts ${shellWord(file)} --base ${shellWord(base)}`);
+  return commands.length ? ["On a Mac at the head you will push, run before pushing:", ...commands] : [];
+}
+
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const value = (flag: string, fallback: string) => {
     const at = args.indexOf(flag);
     return at >= 0 ? (args[at + 1] ?? fallback) : fallback;
   };
+  const base = value("--base", "origin/main");
   const chosen = args.includes("--named")
     ? named(value("--named", ""))
-    : affected(value("--base", "origin/main"), value("--head", "HEAD"));
+    : affected(base, value("--head", "HEAD"));
   const reasons = args.includes("--request") ? requested(chosen) : chosen;
   const files = [...reasons.keys()].sort();
   if (args.includes("--plan") || args.includes("--ran")) {
@@ -1125,7 +1783,12 @@ function main(): void {
     if (args.includes("--ran") && coverage.missing.length) process.exitCode = 1;
   } else if (args.includes("--json"))
     console.log(JSON.stringify(Object.fromEntries(files.map((file) => [file, reasons.get(file)])), null, 2));
-  else for (const file of files) console.log(relative(".", file));
+  else {
+    for (const file of files) console.log(relative(".", file));
+    // Stdout remains the file list for shell consumers; JSON stays machine-only.
+    if (args.includes("--request"))
+      for (const line of await localMacAdvice(files, base)) console.error(line);
+  }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main();

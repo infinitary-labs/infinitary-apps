@@ -7,7 +7,7 @@ import type { CrewmateSpec } from "../../src/core/orchestrator/crewSession";
 import { EMIT_CARD_TOOL } from "../../src/core/pi/cardTool";
 import { bindTool } from "../../src/core/session/tools";
 import type { StartedPlan } from "../../src/core/tasks/planChain";
-import { fakeCrewmate, intentOf, setup, tick } from "./crewHarness";
+import { fakeCrewmate, intentOf, type SetupExtras, setup, tick } from "./crewHarness";
 
 /** INF-7139's part 2, the captain's own request to Google, as its plan would declare it. */
 export const GOOGLE_REQUEST = {
@@ -47,7 +47,12 @@ export const SIGN_IN = {
     { on: "guard", moment: "merged", why: "a release that holds the guard" },
   ],
 };
-export const PRIVACY_REQUEST = { ...GOOGLE_REQUEST, prerequisites: ["privacy-page"] };
+/** Waits on the privacy page's merge, which every step that waits on work names (INF-14081's plan, part step-moment). */
+export const PRIVACY_REQUEST = {
+  ...GOOGLE_REQUEST,
+  prerequisites: ["privacy-page"],
+  at_merge: true as const,
+};
 export const CHAIN = { parts: [PRIVACY, GUARD, SIGN_IN], required_actions: [PRIVACY_REQUEST] };
 
 /** The step tasks one start_plan call answered. */
@@ -80,7 +85,7 @@ export const strip = (body: string) => {
   ].map((row) => ({
     number: Number(row[1]) || Number.POSITIVE_INFINITY,
     words: (row[2] ?? "").replace(
-      /<label class="inf-plan-careful">[\s\S]*?<\/label>(<p class="inf-plan-careful-why">[^<]*<\/p>)?/g,
+      /<label class="inf-plan-careful"[^>]*>[\s\S]*?<\/label><span class="inf-plan-careful-rest"[^>]*>[^<]*<\/span>(<p class="inf-plan-careful-why">[^<]*<\/p>)?/g,
       "",
     ),
   }));
@@ -100,9 +105,11 @@ export async function plannerWithPlanCard(
   prepare?: (
     h: ReturnType<typeof setup>,
   ) => Record<string, unknown> | undefined | Promise<Record<string, unknown> | undefined>,
+  extras: SetupExtras = {},
 ) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate, {
+    ...extras,
     classifier: {
       classify: async () =>
         ({ kind: "research", source: "classifier:test", version: "kc1" }) as const,
@@ -124,9 +131,14 @@ export async function plannerWithPlanCard(
       title: "Build the Gemini sign-in in three parts",
       body: "<p>Part 1 adds the guard. Part 2 is your request to Google. Part 3 adds the sign-in once Google answers.</p>",
       actions: [
-        { id: "abandon", label: "Abandon" },
-        { id: "defer", label: "Save and defer" },
-        { id: "build", label: "Approve and build", default: true },
+        { id: "abandon", label: "Abandon", follows: "Its author takes it from here." },
+        { id: "defer", label: "Save and defer", follows: "Its author takes it from here." },
+        {
+          id: "build",
+          label: "Approve and build",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
       ],
       ...fields,
     } as never);

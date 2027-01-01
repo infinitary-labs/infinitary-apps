@@ -100,7 +100,13 @@ function mount(lang: string, node: (props: PanelProps) => React.ReactNode): HTML
   const props = {
     id: "knowledge",
     reads: reads(),
-    rail: { collapsed: false, show: () => {}, summarize: () => {} },
+    rail: {
+      collapsed: false,
+      kept: null,
+      keep: async () => {},
+      show: () => {},
+      summarize: () => {},
+    },
     asks: { subscribe: () => () => {}, onFocus: () => () => {} },
     cards: { emit: async () => "" },
     card: { kept: { tab: "directions" }, keep: async () => {} },
@@ -125,7 +131,7 @@ test("an Everywhere direction carries no tag in the panel, while the others keep
   expect(tagOf(host, "harbor-release")).toBe("harbor");
   expect(
     host.querySelector('[data-knowledge-direction="secrets-storage"]')?.getAttribute("aria-label"),
-  ).toBe("Keep new secrets in Infinitary's Secrets. · Open Knowledge");
+  ).toBe("Keep new secrets in Infinitary's Secrets., Open Knowledge");
 });
 
 test("the Project filter lists Everywhere, First mate only, then the projects, in the window's language", async () => {

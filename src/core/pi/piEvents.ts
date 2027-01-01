@@ -1,5 +1,6 @@
 import { type AssistantMessage, isContextOverflow } from "@earendil-works/pi-ai";
-import { classifyBedrockCode, isOutOfCreditsRefusal } from "@shared/authFailure";
+import { classifyBedrockCode, spentRefusalOf } from "@shared/authFailure";
+import type { ReplyRefused } from "@shared/customReplyRules";
 import {
   type FmEvent,
   type FmUsage,
@@ -12,6 +13,8 @@ import { isMessageTooBig } from "@shared/plainProblem";
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
 import type { SessionEvent } from "../session/session";
 import { bedrockCode } from "./bedrock";
+import { customRefusalReason, customReplyRefusal } from "./customApiStream";
+import { openRouterFacts } from "./openRouterRefusal";
 import { reportedCountsOf } from "./usagePresence";
 
 const [COMPACTION_TOOL, RETRY_TOOL] = PROGRESS_TOOL_NAMES;
@@ -82,17 +85,18 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
       // event or the failure never becomes visible anywhere.
       const error = errorFromMessage(typed.message);
       if (error !== undefined) {
-        // xAI's 402 is the typed fact "the allowance is spent"; the reset is
-        // the host's to fill from the sign-in's own reading.
+        // The typed fact "the allowance is spent"; the reset is the host's to
+        // fill from the sign-in's own reading.
+        const spent = spentRefusalOf(provider, error);
         events.push({
           type: "turn_failed",
           taskId,
           ...(provider === BEDROCK_PROVIDER_ID
             ? classifyBedrockCode(bedrockCode(typed.message as AssistantMessage))
             : { error }),
-          ...(isOutOfCreditsRefusal(provider, error)
-            ? { cutOff: { class: "no_headroom" as const } }
-            : {}),
+          ...customFactsOf(typed.message),
+          ...openRouterFacts(typed.message as AssistantMessage),
+          ...(spent ? { cutOff: spent } : {}),
           // Pi's overflow reading misses a request too big for the Codex
           // client's connection (`isMessageTooBig`), which is the same limit.
           ...(isContextOverflow(typed.message as AssistantMessage) || isMessageTooBig(error)
@@ -124,7 +128,24 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
     }
     case "auto_retry_start": {
       const attempt = Number(typed.attempt);
+      // Pi numbers a run of retries from 1 and sends one auto_retry_end for
+      // the whole run, naming its last attempt. A later attempt starting is
+      // the earlier one's failure, so it ends that attempt's call here, or the
+      // call would stay open for the rest of the turn.
+      const earlier: FmEvent[] =
+        attempt > 1
+          ? [
+              {
+                type: "tool_end",
+                taskId,
+                callId: `${taskId}:retry:${attempt - 1}`,
+                toolName: RETRY_TOOL,
+                isError: true,
+              },
+            ]
+          : [];
       return [
+        ...earlier,
         { type: "tool_start", taskId, callId: `${taskId}:retry:${attempt}`, toolName: RETRY_TOOL },
       ];
     }
@@ -174,7 +195,7 @@ export function seatEventsFromPiEvent(
   if (type === "compaction_end" && !compact.aborted && !compact.errorMessage) {
     events.push({
       type: "context_compacted",
-      ...(compact.willRetry === true ? { turn: "goes-on" as const } : {}),
+      ...(compact.willRetry === true ? { turn: "goes-on" as const, retry: true as const } : {}),
     });
   }
   if (type !== "turn_end") return events;
@@ -204,6 +225,14 @@ function closingText(message: unknown): string | undefined {
     .join("\n")
     .trim();
   return text || undefined;
+}
+
+/** What a custom connection's failed turn carries beside its words. */
+function customFactsOf(message: unknown): { serverReason?: string; replyRefused?: ReplyRefused } {
+  if (!message || typeof message !== "object") return {};
+  const serverReason = customRefusalReason(message as AssistantMessage);
+  const replyRefused = customReplyRefusal(message as AssistantMessage);
+  return { ...(serverReason ? { serverReason } : {}), ...(replyRefused ? { replyRefused } : {}) };
 }
 
 function errorFromMessage(message: unknown): string | undefined {
@@ -383,10 +412,17 @@ export type ObservedRequest = {
   trimmed?: true;
   /** The output allowance it asked for, before Pi's clamp. */
   maxTokens?: number;
+  /**
+   * Set on a summary's first try, sent with less than the summary's whole
+   * allowance: a length stop on it says nothing about a try with all of it.
+   */
+  partialAllowance?: true;
   /** Set when it failed once the provider timeout it was sent with had passed. */
   timedOut?: true;
   /** Set when it failed as too large for the model's context window. */
   overflowed?: true;
+  /** Set when a refusal, not its size or an outage, is why it failed, read as a summary's (`readRefusal`). */
+  refused?: true;
   /** When it ended (epoch ms), once it did. */
   endedAt?: number;
   /** Its final message, once it ended; what its provider reported is `reportedCountsOf` it. */

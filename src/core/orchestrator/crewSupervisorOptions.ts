@@ -2,10 +2,11 @@ import type { AttachmentRef } from "@shared/attachments";
 import type { CutOff, CutOffClass } from "@shared/authFailure";
 import type { Card, CardAnswer, CardThread, TurnImage } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
-import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import type { ClaudeAccessSource, GatewayRefusal } from "@shared/claudeAccess";
 import type { ComputerReach } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
+import type { LeftoversReport } from "@shared/leftoverPrograms";
 import type { LoadRun } from "@shared/load";
 import type { RepoView } from "@shared/repos";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
@@ -57,19 +58,22 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { PrCiOverall } from "./changeChecks";
 import type { MergeGuard, PrOutcome } from "./changeMerge";
-import type { WatchedReading } from "./checkWatch";
+import type { CheckWatcherHost } from "./checkWatch";
 import type { CrewmateSpec } from "./crewSession";
 import type { RunBatchFacts } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
+import type { AccountHeldNews } from "./idleAccountHolds";
 import type { AccountServeability } from "./idleLadder";
 import type { PersonalBriefFacts } from "./intentBrief";
 import type { BoundJob } from "./jobWakes";
 import type { MainBranchReading } from "./mainCheckWake";
 import type { MergedStory } from "./mergedStory";
 import type { ProjectFilter } from "./projectFilter";
+import type { PurgedFolderHolds } from "./purgedFolders";
 import type { IdleRule, ReportSortRule } from "./reportSort";
 import type { RunReading } from "./runWatch";
 import type { TypedWake, WakeFacts } from "./wakes";
+import type { WatchRound } from "./watchRound";
 
 /** The account a resume binds (`reselectForResume`), with its writes kept apart. */
 export type ResumeAccount = {
@@ -175,8 +179,12 @@ export type FirstmateHooks = {
   askAgain?: (askId: string) => void;
   /** Watchdog pass over the Firstmate's own turn, on the shared tick (P4). */
   checkQuiet?: (now: number) => void;
+  /** The captain pressed Interrupt on the quiet card, which names its turn. */
+  interruptTurn?: (turnId: string) => void;
   /** A durable-inbox delivery poke for the firstmate lane, on the shared tick. */
   pokeInbox?: () => void;
+  /** Whether a command run for this captain's message still runs, or its answer waits unread. */
+  commandOpen?: (askId: string) => boolean;
   /**
    * A captain's message's work closed or the captain answered a card: the
    * first mate's answer check reads how each message stands, once it is
@@ -193,6 +201,7 @@ export type SignInHold = {
   providerId: string;
   class: CutOffClass;
   resetsAt?: number;
+  spendingLimit?: true;
 };
 
 /** The account-selection surface the supervisor consumes (AccountSelector). */
@@ -235,6 +244,25 @@ export type AccountAttachment = {
     model?: { provider: string; id: string },
     deviceId?: string | null,
   ): ResumeAccount | Promise<ResumeAccount>;
+  /**
+   * The account a started task carries on on once its own ran out
+   * (`AccountSelector.runOutTarget` on the selector of the computer the
+   * account lives on): another account of `piProviderId` serving `model`
+   * now with room, whose Use on allows the task's project. Both accounts are
+   * named by `accountKeyOn`. Undefined when none does.
+   */
+  runOutTarget?(
+    taskId: string,
+    piProviderId: string,
+    fromAccountKey: string,
+    model: string,
+  ): string | undefined;
+  /**
+   * Whether a hold on `model` is what leaves it no account for the task on
+   * the computer it runs on (absent or null, this Mac)
+   * (`AccountSelector.onlyHeld`). Absent, no model is held.
+   */
+  onlyHeld?(taskId: string, piProviderId: string, model: string, deviceId?: string | null): boolean;
   /** An account's label, on the computer the task runs on (absent or null, this Mac). */
   labelOf(accountId: string, deviceId?: string | null): string | undefined;
   /** An account's provider id, on the computer the task runs on (absent or null, this Mac). */
@@ -244,6 +272,11 @@ export type AccountAttachment = {
    * subscription: one of this Mac's by its id, a computer's by its key there.
    */
   accessOf?(accountId: string): ClaudeAccessSource | undefined;
+  /**
+   * The refusal of an address Claude Code's settings name that keeps this
+   * Mac's accounts for the provider from serving, when one stands.
+   */
+  gatewayRefusal?(piProviderId: string): GatewayRefusal | undefined;
   /**
    * What a pick reads of the accounts on the computer the task runs on
    * (absent or null, this Mac), as one comparable string - each account,
@@ -300,6 +333,16 @@ export type CrewSupervisorOptions = {
    */
   fileRules?: (repoId: string) => readonly Pick<ScheduleRecord, "name" | "source">[];
   /**
+   * The runbooks a repository's own folder brings, for the same line, which
+   * names each by its name and the project it arrives in.
+   */
+  projectRunbooks?: Pick<
+    import("../projectFiles/projectRunbooks").ProjectRunbooks,
+    "folderOf" | "projectOf"
+  >;
+  /** The panels a repository's own folder brings, for the same line, which names each by its title. */
+  projectPanels?: Pick<import("../projectFiles/projectPanels").ProjectPanels, "views">;
+  /**
    * The cancellable timer the home's limit on crewmate requests runs on
    * (`RequestLimit`), for deterministic checks. Absent, `setTimeout`.
    */
@@ -310,6 +353,13 @@ export type CrewSupervisorOptions = {
    * emit_card's answer. Absent, nothing names it.
    */
   captainPlaces?: import("../devices/captainPlaces").CaptainPlaceReads;
+  /**
+   * The captain's time zone with the offset in force at `at`
+   * (`timeZoneFact`), which a crewmate's turns name for the time rule
+   * (FI3-1006, `timeZoneNoteFor`). The home passes this computer's own zone;
+   * absent, no turn names one.
+   */
+  captainTimeZone?: (at: number) => string;
   /**
    * The reader check (docs/card-authoring.md, "The reader check"): asked
    * about a crewmate's own card once it is up, its answer added to the
@@ -323,7 +373,33 @@ export type CrewSupervisorOptions = {
   taskSelection?: (
     input: import("../storage/taskSelection").TaskSelectionInput,
   ) => Promise<import("../storage/taskSelection").TaskSelection>;
+  /**
+   * A review window's token use from the usage ledger (`UsageStore.windowUsage`),
+   * read off the main thread where the record process runs.
+   */
+  windowUsage?: import("../tasks/taskQuery").TaskQueryReach["windowUsage"];
+  /**
+   * One slice of the first mate's card search (`searchCards`), read in the
+   * record process; absent, the card store reads it in this one.
+   */
+  cardSlices?: import("../storage/cardSearch").CardSliceRead;
+  /** Where a later page of a kept text search's rows matched, from the same process. */
+  taskMatches?: (input: {
+    ids: string[];
+    text: string;
+  }) => Promise<Record<string, import("../storage/taskSearch").TaskMatch>>;
   automaticPlacement?: AutomaticPlacement;
+  /**
+   * What the end of a computer's own work hours reads (`HoursEnd`,
+   * docs/helper/computer-work-hours.md). Omitted, work already on a computer
+   * is never moved or paused for them.
+   */
+  hoursEnd?: {
+    /** Every computer that takes work, by id, null for the first mate's own. */
+    computers(): readonly (string | null)[];
+    /** The hours a computer takes work the app places, null for this one; undefined, any time. */
+    hoursOf(computerId: string | null): import("@shared/workHours").WorkHours | undefined;
+  };
   /**
    * Starts the process a program's script runs in (docs/programs.md).
    * Absent, a program is refused when it is filed.
@@ -342,12 +418,6 @@ export type CrewSupervisorOptions = {
   ) => Promise<{ text: string } | { failed: string }>;
   /** The app build every card observation is stamped with (docs/card-evidence.md). */
   build?: string;
-  /**
-   * Whether a runtime's switch serves its crewmates the bridged app tools as
-   * task commands on this build (`appToolCommandsOn`, docs/axi-commands.md,
-   * "The switch"); absent, every crewmate is served tools.
-   */
-  appToolCommands?: (backend: string) => boolean;
   /**
    * Each backend's session factory (the session contract): a crewmate is
    * the crewmate preset, opened by the factory of the backend its account
@@ -398,6 +468,13 @@ export type CrewSupervisorOptions = {
    * keeps its seeded skills under `disableRepositorySkills`: they are the app's.
    */
   policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
+  /**
+   * The policy of the computer a task runs on, source by source: the home's
+   * own for a task at the home, null for a computer that said nothing.
+   * Its install sources are judged as the home's are (docs/managed-policy.md,
+   * "Install sources").
+   */
+  computerPolicyOf?: (taskId: string) => import("@shared/managedPolicy").ManagedPolicy | null;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
   /**
@@ -406,8 +483,34 @@ export type CrewSupervisorOptions = {
    * and that computer's policy (docs/managed-policy.md, "Approval modes").
    */
   crewApproval?: (machineId: string) => import("@shared/approvalMode").CrewApproval;
+  mergeDecision?: import("./mergeDirections").MergeDecisionInputs;
+  /** The home's action gate, deciding one crewmate call on a computer (docs/action-gate.md). */
+  actionGate?: (
+    taskId: string,
+    machineId: string,
+    action: import("@shared/actionGate").GateAction,
+    signal?: AbortSignal,
+    approval?: import("@shared/approvalMode").CrewApproval,
+  ) => Promise<import("@shared/actionGate").GateVerdict>;
+  /**
+   * The hooks a task of this project runs under its effective policy -
+   * the organization's, then the person's turned-on hooks, none of those
+   * while Hooks is off - and the folder of the kept copies on this Mac
+   * (docs/hooks.md).
+   */
+  hooks?: {
+    runsFor: (
+      projectId: string | null,
+      policy?: import("@shared/managedPolicy").EffectivePolicy,
+    ) => import("@shared/hooks").HookRun[];
+    copies: () => string;
+  };
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
+  /** The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md). */
+  images?: import("../image/homeImages").HomeImages;
+  /** The crew's videos from a Grok subscription, from the Video generation list (docs/video-generation.md). */
+  videos?: import("../video/homeVideos").HomeVideos;
   /**
    * The version of the home's personal set a conversation on this Mac reads
    * (docs/personal-resources.md): its timeline names it, and the Info tab.
@@ -428,12 +531,53 @@ export type CrewSupervisorOptions = {
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   workspace: WorkspaceService;
+  /** The default branch the project's host names now (`branchProjectMergesInto`); the folder's own reading without it. */
+  hostDefaultBranch?: import("./projectBranch").HostDefaultBranch;
+  /**
+   * This computer's git endpoint's list of the branches each task created
+   * through it, which a move carries both ways (docs/forge.md, "Crew git
+   * through the app"). Absent, as in tests with no endpoint, a move carries none.
+   */
+  gitCreated?: Pick<
+    import("../forge/gitEndpoint/gitEndpoint").GitEndpoint,
+    "createdBy" | "carryCreated"
+  >;
+  prepareReturnedFiles?: <T>(taskId: string, restore: () => Promise<T>) => Promise<T>;
   repos: RepoRegistry;
+  /**
+   * The account a project records on its host, as a wait for its sign-in
+   * names it (docs/forge.md, "Several accounts on one host"): its sign-in's
+   * key and login where this computer holds it. Absent, as in tests with no
+   * code host, a wait names the host alone.
+   */
+  forgeAccountOf?: (host: string, user: string) => { key?: string; login?: string };
+  /**
+   * Whether the sign-in on a computer (null: the first mate's) opens a
+   * project now, for a task held on the organization that stopped it
+   * (`AutomaticPlacement.projectReading`). Absent, as in tests with no code
+   * host, such a task waits.
+   */
+  projectReading?: import("../placed/automaticPlacement").AutomaticPlacement["projectReading"];
+  /**
+   * Every sign-in the app holds on a code host, as the project rule reads
+   * them (`@shared/forgeAccounts`), which tells someone else's pull request
+   * from the captain's own (`pullIsTheirs`). Absent, as in tests with no code
+   * host, no pull request reads as someone else's.
+   */
+  forgeAccounts?: (host: string) => import("@shared/forgeAccounts").HeldAccount[];
+  /** Draws someone else's own story on a card about their pull request; absent, none is drawn. */
+  theirStories?: Pick<import("./theirStory").TheirStories, "draw">;
+  /** The new versions a card offers of what its own work changed; absent, no card offers one. */
+  newVersions?: import("./cardStackTypes").CardServiceHost["newVersions"];
   /** Resolve a project's contribution destination before starting code work, on either computer. */
   prepareContribution?: (taskId: string) => Promise<string | undefined>;
   /** The one task writer (task-system P0): every record change goes through it. */
   tasks: TaskService;
   taskTimeline?: import("../tasks/taskTimeline").TaskTimeline;
+  /** Where a task's time went, as its record's Timeline tab reads it (`startHomeTaskProtocol`). */
+  taskTime?: import("../tasks/taskQuery").TaskQueryReach["time"];
+  /** What a by-key task read has read off the main thread before its row (`startHomeTaskProtocol`). */
+  taskAhead?: import("../tasks/taskQuery").TaskQueryReach["ahead"];
   cardStore: CardStore;
   /**
    * Knowledge (docs/knowledge.md): present in every build. Applicable
@@ -443,6 +587,11 @@ export type CrewSupervisorOptions = {
    * Optional only for isolated callers that provide no Knowledge service.
    */
   knowledge?: KnowledgeService;
+  /**
+   * The agents' read-only query over the record's views (`sql`,
+   * docs/ui-plugins.md, "Agents' queries"). Absent, no crewmate is served it.
+   */
+  agentSql?: import("../sql/agentSql").AgentSql;
   /** The durable inbox: one lane per task, plus the firstmate lane. */
   inbox: InboxStore;
   /** Optional routing (D-7/D-18); absent defers to the runtime default. */
@@ -482,9 +631,25 @@ export type CrewSupervisorOptions = {
    */
   noteCutOff?: (accountId: string, cutOff: CutOff) => void;
   /**
-   * Whether each account serves, and the cut-off standing on it (the
-   * cut-off contract): a lane is held while a cut-off stands on its
-   * account, and the Firstmate hears the cut-off once and its end once.
+   * Holds an account as refused where it lives, by its key (`accountKeyOn`),
+   * or ends that refusal on the captain's word: the first mate read a
+   * crewmate's report as its provider's refusal (docs/inbox.md, "A refusal
+   * in a crewmate's report"). `label` names the account as its row does.
+   * `seat` says whether the first mate's own seat runs on the account,
+   * which a reading never holds: a seat on a truly refused account meets
+   * the refusal itself, and a wrong reading would stop the first mate too.
+   * Absent = no account is held that way.
+   */
+  refusals?: {
+    set: (accountKey: string, refused: boolean) => Promise<void>;
+    label: (accountKey: string) => string | undefined;
+    seat: (accountKey: string) => boolean;
+  };
+  /**
+   * Whether each account serves, the cut-off standing on it, and what its
+   * own settings and reading stop (docs/quota.md, "An account that takes no
+   * turn"): either holds the account's lanes, and the Firstmate hears the
+   * hold once and its end once.
    * Absent = no account is ever held.
    */
   serveability?: AccountServeability;
@@ -493,8 +658,9 @@ export type CrewSupervisorOptions = {
     taskId: string,
   ) => ReturnType<import("../storage/usageStore").UsageStore["latestForTask"]>;
   /**
-   * The task's newest ledger rows, newest first, as the quiet look reads its
-   * cache (`UsageStore.cacheReadings`); absent, no look goes.
+   * The newest ledger rows of the task's own conversation, newest first, as
+   * the quiet look reads its cache (`UsageStore.cacheReadings`); absent, no
+   * look goes.
    */
   cacheReadings?: (
     taskId: string,
@@ -506,6 +672,8 @@ export type CrewSupervisorOptions = {
    * held.
    */
   costLimits?: import("./costLimits").CostLimitFacts;
+  /** An account began to hold crew work that waits on it, once per hold (`AccountHolds`); absent, only the first mate hears. */
+  accountHeld?: (news: AccountHeldNews) => void;
   /** Records per-turn usage for burn tracking (D-18), per account. */
   recordUsage?: (input: {
     taskId: string;
@@ -519,6 +687,8 @@ export type CrewSupervisorOptions = {
     requestStartedAt?: number;
     /** The quiet look whose turn made it (`TaskRuntime.quietLook`). */
     quietLook?: number;
+    /** The task's session that made the request, for the usage report (`ModelSession.sessionId`). */
+    sessionId?: string;
   }) => void;
   paths: AppPaths;
   /**
@@ -541,6 +711,12 @@ export type CrewSupervisorOptions = {
   quotaGateRefValid?: (ref: string) => boolean;
   /** A task's running background jobs count as liveness (R2 + P4). */
   hasRunningJobs?: (taskId: string) => boolean;
+  /** The task moves to another account or model here: its waiting heavy runs keep their places (`LoadLine.accountMoved`). */
+  accountMoved?: (taskId: string) => void;
+  /** How many background jobs of a task run on this computer. */
+  runningJobCount?: (taskId: string) => number;
+  /** The free disk space at a folder, in bytes; the disk's own reading unless a test names one. */
+  freeBytes?: (dir: string) => number;
   /**
    * The app's job ends, over its saved job rows (`JobStore`), so a Claude
    * client's background tasks outlive a crash. Absent, the crew keeps its
@@ -573,12 +749,25 @@ export type CrewSupervisorOptions = {
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
   oldestLineJob?: (taskId: string, now: number) => BoundJob | undefined;
-  /** Kills a task's background jobs when the task ends (R2). */
-  killJobs?: (taskId: string) => void;
+  /**
+   * Kills a task's background jobs when the task ends (R2), and with
+   * `inLimit` its commands still inside their limit too (`JobManager.killForOwner`).
+   */
+  killJobs?: (taskId: string, also?: { inLimit: true }) => void;
+  /**
+   * The purge's hold on each folder a session it let go of may still write
+   * into, kept across a quit for the next start (docs/task-retention.md).
+   * Absent, a quit before such a session closes leaves that folder (tests).
+   */
+  purgedFolders?: Pick<PurgedFolderHolds, "hold" | "release">;
   /** What a closed task left running here, stopped at its close (docs/leftover-programs.md). */
   leftovers?: {
     begin(taskId: string, after?: Promise<unknown>): Promise<void>;
     settled(taskId: string): Promise<void>;
+    /** Ends the container of an open task that left this computer (`LeftoverPrograms.leave`). */
+    leave?(taskId: string): Promise<LeftoversReport | undefined>;
+    /** Runs what an open task registered in the cloud sandbox it left (`LeftoverPrograms.stopInLeft`). */
+    stopInLeft?(taskId: string): Promise<void>;
   };
   /**
    * Runs each part of a task's close, and each crewmate turn's end, as a
@@ -586,6 +775,9 @@ export type CrewSupervisorOptions = {
    * close" and "Work outside the pass"); absent, the work only runs.
    */
   step?: StepRunner;
+  /** Settles on an event-loop turn of its own (`src/core/ownTurns.ts`), for the sweep a task's close ends with. */
+  ownTurn?: () => Promise<void>;
+  sendDraftOnly?: import("./changeDelivery").ChangeDelivery["sendDraftOnly"];
   /**
    * Put the change in where the project lives (the forge seam), injected
    * beside check_pr_ci; a merge under the captain's kept approval passes
@@ -634,7 +826,8 @@ export type CrewSupervisorOptions = {
   /**
    * The pinned pull request by its number, for a kept approval's reconcile,
    * in the repository it pinned (`place`) when named. `mergeTask` asks the
-   * host how a merge it took and had not confirmed ended (`ForgePull.mergeTaskRefused`).
+   * host how a merge it took and had not confirmed ended (`ForgePull.mergeTaskFailed`,
+   * `ForgePull.mergeTaskRefused`).
    */
   readPull?: (
     taskId: string,
@@ -642,6 +835,8 @@ export type CrewSupervisorOptions = {
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
   ) => Promise<ForgePull | undefined>;
+  /** The pull requests open from the task's own branches (`SettleServiceHost.openPulls`). */
+  openPulls?: (taskId: string) => Promise<import("./openPulls").OpenPulls>;
   /** The merge card a pull request read merged outside the app can show, or why none (INF-3799). */
   mergedStory?: (taskId: string, pull: ForgePull) => MergedStory | undefined;
   removeQueuedApproval?: (
@@ -657,9 +852,16 @@ export type CrewSupervisorOptions = {
    * standing CI rule). Absent means the gate is not wired (tests, replay)
    * and a crewmate's completion card publishes unchecked, as before.
    */
-  checkCi?: (
-    taskId: string,
-  ) => Promise<PrCiOverall | { overall: PrCiOverall; recorded: boolean; problem?: string }>;
+  checkCi?: (taskId: string) => Promise<
+    | PrCiOverall
+    | {
+        overall: PrCiOverall;
+        recorded: boolean;
+        problem?: string;
+        blockedUnread?: true;
+        conflict?: { words: string };
+      }
+  >;
   /**
    * The crewmate's own pair where the project lives (git integration PR
    * 1.2): `open_change` offers the task's branch as a proposed change and
@@ -725,7 +927,19 @@ export type CrewSupervisorOptions = {
    * again when they finish. Absent means
    * nothing is watched and a standing watch never holds the idle ladder.
    */
-  readCheckWatch?: (taskId: string) => Promise<WatchedReading>;
+  readCheckWatch?: CheckWatcherHost["read"];
+  /**
+   * Whether another run of the task's project runs now
+   * (`ChangeChecks.othersRunning`), for the check watch and run watch while
+   * a watched run waits in its CI's queue. Absent means such a wait counts
+   * toward the watch's bound as any other.
+   */
+  othersRunning?: CheckWatcherHost["othersRunning"];
+  /**
+   * The line a look's check readings and run watch readings share
+   * (`ChangeChecks.turns`). Absent means each goes on as its answer lands.
+   */
+  readingTurns?: CheckWatcherHost["turns"];
   /**
    * The quiet refresh's comment reading (`PullComments.readTask`,
    * docs/forge.md "Comments on a pull request"): new comments on the task's
@@ -740,12 +954,26 @@ export type CrewSupervisorOptions = {
   readMainChecks?: (repoId: string) => Promise<MainBranchReading>;
   readRunWatch?: (taskId: string, runId: number) => Promise<RunReading>;
   /**
+   * The newer run that took a cancelled run's place (`ForgeWorkflows.newerRun`).
+   * Absent means a run watch tells every cancelled run.
+   */
+  readNewerRun?: (taskId: string, runId: number) => Promise<WorkflowRun | undefined>;
+  /**
+   * A round's batched reads, which both watches share (docs/forge.md, "Batched
+   * watch reads"). Absent means each watch reads its own run or version.
+   */
+  watchRound?: WatchRound;
+  /**
    * The batch of the captain's approved changes a watched run checks, read
    * from the project's batch record (`runBatchFacts`, INF-4574). Absent
    * means a run watch's wakes name no batch.
    */
   readRunBatch?: (taskId: string, run: WorkflowRun) => RunBatchFacts | undefined;
   stackDisposition?: import("../batches/batches").Batches["stackDisposition"];
+  /** A change's place in its project's batch line (`Batches.standing`); absent, none is read. */
+  batchStanding?: import("../batches/batches").Batches["standing"];
+  /** What the Batches panel shows, for the crew's and first mate's `tasks` query (`readBatches`). */
+  readBatches?: import("../tasks/taskQuery").TaskQueryReach["batches"];
   /**
    * Extra work on the shared 60s tick. Credential-health is the fourth
    * rider (quiet watchdog, R1 gates, inbox ladder, then this): proactive
@@ -777,6 +1005,8 @@ export type CrewSupervisorOptions = {
     /** The wake itself, run inside the store's own transaction. */
     effect?: () => void;
   }) => void;
+  /** Whether that record holds a report since then that left a program's part open (`heldPart`). */
+  heldPartSince?: (taskId: string, since: number) => boolean;
   /**
    * The personal workspace's live build loop (talk-to-personalize Step 4):
    * absent means a `personal-ui` spawn is refused as unavailable.
@@ -790,7 +1020,29 @@ export type CrewSupervisorOptions = {
   load?: {
     forTask: (taskId: string) => import("../placed/loadLine").TaskLoad;
     available: (machine: string) => boolean;
+    /**
+     * Whether that computer's System resource scheduler is on, so its crewmate
+     * reads the words on declaring a heavy run; absent reads on.
+     */
+    scheduled?: (machine: string) => boolean;
+    /** Whether that computer runs Windows, whose declared memory is committed memory; absent reads no. */
+    onWindows?: (machine: string) => boolean;
   };
+  /** The accounts a task may run at in a cloud sandbox, on the first mate's own computer; absent, none does. */
+  cloud?: Pick<
+    import("../environments/cloudSandboxes").CloudSandboxes,
+    "offered" | "asks" | "spent" | "allow"
+  >;
+  /** This computer's task containers; absent, a task whose commands run in one is refused here. */
+  environments?: Pick<
+    import("../environments/taskEnvironments").TaskEnvironments,
+    "open" | "refusal" | "bringHome" | "leaveCloud" | "deleteLeft"
+  >;
+  /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which a crewmate's answers wait for; absent, none waits.
+   */
+  onDisk?: () => Promise<void>;
   /**
    * The task channel (docs/axi-commands.md): a task granted its browser gets
    * `infinitary-browser-axi` in its shell. Absent, no crewmate has a browser.
@@ -806,6 +1058,7 @@ export type CrewSupervisorOptions = {
         files?: TaskFiles;
         stops?: import("../tasks/taskStops").TaskStopsCommand;
         feedback?: import("../feedback/feedbackCommand").TaskFeedback;
+        share?: import("../listings/shareCommand").TaskShare;
       },
     ) => TaskShell;
     grantAppTools?: (
@@ -820,6 +1073,14 @@ export type CrewSupervisorOptions = {
    * Feedback runbook's skill tells it how to use. Absent, none does.
    */
   feedback?: { forTask: (taskId: string) => import("../feedback/feedbackCommand").TaskFeedback };
+  /** Sharing a panel or runbook (docs/listing-share.md): every crewmate on this Mac with a task channel gets `infinitary-share-axi`. */
+  share?: {
+    forTask: (taskId: string) => import("../listings/shareCommand").TaskShare;
+    /** Draws a copied panel from made-up answers; undefined where this computer opens no window. */
+    previewPanel?: (
+      taskId: string,
+    ) => NonNullable<import("../session/tools").CrewmateToolDelegate["onPreviewPanel"]> | undefined;
+  };
   /**
    * Each task's registered stops (docs/leftover-programs.md): every crewmate
    * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.
@@ -849,6 +1110,8 @@ export type CrewSupervisorOptions = {
       connection: string | undefined,
       action: string,
     ) => IntegrationRule | undefined;
+    /** Every connection reference still kept (`IntegrationsService.standing`). */
+    standing?: { refs: () => ReadonlySet<string> };
   };
   /**
    * Metadata and exact requests, never values or authority; and a task's uses
@@ -899,10 +1162,11 @@ export type CrewSupervisorOptions = {
         turn?: (taskId: string, running: boolean) => void;
         /** The task's browser shows a page this computer serves with no saved start for it. */
         unstarted?: (taskId: string) => boolean;
-        /** The captain's click on a request card's saved sign-in. */
+        /** The captain's click on a request card's saved sign-in, by the site its button offered. */
         grantSavedSignIn?: (
           taskId: string,
           handle: TaskBrowserHandle,
+          offered: string,
         ) => Promise<TaskBrowserCommandResult>;
       }
     | undefined;
@@ -929,8 +1193,31 @@ export type CrewSupervisorOptions = {
    * recommendation, and a question the captain picked keeps their pick.
    */
   prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
+  /**
+   * Empties an open card's draft words and notes once a reply took them from
+   * the card's field, through the drafts' one writer (`CardDrafts.replied`).
+   */
+  emptyCardField?: (cardId: string) => void;
+  /**
+   * What the captain left on an open card's draft, read as its author puts
+   * it off, through the drafts' one writer (`CardDrafts.kept`).
+   */
+  keptCardDraft?: (cardId: string) => import("@shared/putOff").KeptCardDraft | undefined;
+  /** The drafts' one writer, for a card that ends while it holds what the captain has not sent (`EndedCards`). */
+  endedCardDrafts?: import("./cardDrafts").EndedDrafts;
+  /**
+   * A put-off card came back: what the captain left on it becomes the new
+   * opening's draft, through the drafts' one writer (`CardDrafts.giveBack`).
+   */
+  giveBackCardDraft?: (
+    cardId: string,
+    lifecycle: string | undefined,
+    draft: import("@shared/putOff").KeptCardDraft,
+  ) => void;
   presentationChanged?: () => void;
   crewSpeed?: (model: { provider: string; id: string }) => import("@shared/crewSpeed").CrewSpeed;
+  /** Whether the account's own list on this computer names Persistent for the model now (`ModelSlots.offersPersistent`). */
+  persistentOffered?: (accountId: string, model: { provider: string; id: string }) => boolean;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */
   modelName?: (model: { provider: string; id: string }) => string;
   /** One card's thread, whole, after any message lands on it (phase 1). */
@@ -953,7 +1240,12 @@ export type PersonalLiveDelegate = {
   beginLiveTask: (taskId: string) => void;
   endLiveTask: (taskId: string) => void;
   commitTurn: (taskId: string, message: string) => Promise<LiveTurnCommit>;
+  /** A live task's own write or edit tool is writing `path`, relative to the workspace. */
+  wrote: (taskId: string, path: string) => void;
   lint: (input: { id?: string }) => Promise<string>;
   place: (input: { id?: string; taskId: string }) => Promise<PanelPlaceResult>;
-  capture: (input: { id: string; taskId: string }) => Promise<PanelCaptureResult>;
+  capture: (
+    input: { id: string; taskId: string },
+    signal?: AbortSignal,
+  ) => Promise<PanelCaptureResult>;
 };

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, type Frame, type Page, test } from "@playwright/test";
 import { CARD_FILE_WORDS, cardFileSavedWords } from "../../src/renderer/src/cards/cardFileWords";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { MOVING_BOX } from "../helpers/mp4Fixture";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -15,7 +16,7 @@ import {
   CARD_FILES_VIEW_TITLE,
   cardFilesView,
 } from "./scenarios/cardFilesView";
-import { shownCard } from "./stack";
+import { crewCardReady, shownCard } from "./stack";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 const sha256 = (data: Buffer) => createHash("sha256").update(data).digest("hex");
@@ -43,8 +44,9 @@ async function viewFrame(page: Page): Promise<Frame> {
  * The viewer covers the window with the file's name, its page or time, zoom
  * for a PDF, Save to Downloads and Close; every control works by keys, Esc
  * hands focus back to the row, a recording plays only on the captain's own
- * press, and one that will not play says so and keeps Save. The file draws
- * in a frame of its own that reaches its one file and nothing else.
+ * press and through to its end, and one that will not play says so and
+ * keeps Save. The file draws in a frame of its own that reaches its one file
+ * and nothing else.
  */
 test("a card's PDF, recording, picture and sound open in the app's own viewer by keys, and nothing else does", async () => {
   const launched = await launchApp({ scenarios: [cardFilesView], withMockProvider: true });
@@ -54,6 +56,7 @@ test("a card's PDF, recording, picture and sound open in the app's own viewer by
     const input = promptInput(page);
     await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_FILES_VIEW_PROMPT_MARKER}`);
     await input.press("Enter");
+    await crewCardReady(page, CARD_FILES_VIEW_TITLE);
     await expect(cardBody(page, CARD_FILES_VIEW_TITLE).locator("body")).toBeVisible();
     const card = shownCard(page, CARD_FILES_VIEW_TITLE);
     await pressKey(card.getByRole("button", { name: CARD_FILE_WORDS.showAll }), "Enter");
@@ -71,7 +74,7 @@ test("a card's PDF, recording, picture and sound open in the app's own viewer by
     await pressKey(view(report.name), "Enter");
     await expect(viewer(page)).toBeVisible();
     await expect(viewer(page).locator("[data-file-viewer-name]")).toHaveText(report.name);
-    await expect(meta(page)).toContainText(`1 / ${report.pages} · `);
+    await expect(meta(page)).toContainText(`1 / ${report.pages}\u2003`);
     await expect(viewer(page).locator("[data-file-viewer-page]")).toHaveText(
       m.uiFileViewerPage({ page: "1", pages: String(report.pages) }),
     );
@@ -80,11 +83,11 @@ test("a card's PDF, recording, picture and sound open in the app's own viewer by
       .poll(() => frame.evaluate(() => document.querySelectorAll("[data-view-page]").length))
       .toBe(1);
     await page.keyboard.press("ArrowRight");
-    await expect(meta(page)).toContainText(`2 / ${report.pages} · `);
+    await expect(meta(page)).toContainText(`2 / ${report.pages}\u2003`);
     await page.keyboard.press("End");
-    await expect(meta(page)).toContainText(`${report.pages} / ${report.pages} · `);
+    await expect(meta(page)).toContainText(`${report.pages} / ${report.pages}\u2003`);
     await page.keyboard.press("Home");
-    await expect(meta(page)).toContainText(`1 / ${report.pages} · `);
+    await expect(meta(page)).toContainText(`1 / ${report.pages}\u2003`);
     const fitted = await zoomOf(page);
     await page.keyboard.press("+");
     await expect.poll(() => zoomOf(page)).toBeGreaterThan(fitted);
@@ -135,11 +138,25 @@ test("a card's PDF, recording, picture and sound open in the app's own viewer by
     await expect(player).toHaveAttribute("data-file-viewer-player", "playing");
     await page.keyboard.press(" ");
     await expect(player).toHaveAttribute("data-file-viewer-player", "paused");
+    const walkthrough = await viewFrame(page);
     expect(
-      await (await viewFrame(page)).evaluate(
+      await walkthrough.evaluate(
         () => document.querySelector<HTMLMediaElement>("[data-view-media]")?.loop,
       ),
     ).toBe(false);
+
+    // Section: Space again plays it on to its end, every picture of it shown,
+    // though they all lie past the file's first piece: a reported recording
+    // stopped about two seconds in, where its first piece ended.
+    await page.keyboard.press(" ");
+    await expect(player).toHaveAttribute("data-file-viewer-player", "ended");
+    await expect(viewer(page).locator("[data-file-viewer-time]")).toHaveText("0:03 / 0:03");
+    const pictures = await walkthrough.evaluate(
+      () =>
+        document.querySelector<HTMLVideoElement>("[data-view-media]")?.getVideoPlaybackQuality()
+          .totalVideoFrames,
+    );
+    expect(pictures).toBe(MOVING_BOX.frames);
     await page.keyboard.press("Escape");
     await expect(view(CARD_FILES_VIEW.walkthrough.name)).toBeFocused();
 
@@ -175,7 +192,7 @@ test("a card's PDF, recording, picture and sound open in the app's own viewer by
       .locator("[data-task-files] [data-card-file]")
       .filter({ hasText: report.name });
     await pressKey(tabRow.getByRole("button", { name: CARD_FILE_WORDS.view }), "Enter");
-    await expect(meta(page)).toContainText(`1 / ${report.pages} · `);
+    await expect(meta(page)).toContainText(`1 / ${report.pages}\u2003`);
     await page.keyboard.press("Escape");
     await expect(tabRow.getByRole("button", { name: CARD_FILE_WORDS.view })).toBeFocused();
   } finally {

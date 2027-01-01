@@ -7,7 +7,6 @@ import {
   type GitLabStub,
   startGitLabStub,
 } from "./e2e/gitlabStub";
-import { BUNDLED_NAMING } from "./helpers/namingRunbook";
 import { type FakeForge, insertDirectPrTask, setup } from "./helpers/prCiHarness";
 
 // Integration cohort (docs/test-cohorts.md): a real `git init` for the task's
@@ -123,7 +122,6 @@ describe("a GitLab job its project allows to fail (INF-4557)", () => {
       {
         token: async () => GITLAB_STUB_KEY,
         apiBaseUrl: gitlab.url,
-        namingRule: () => BUNDLED_NAMING,
       },
     );
     const { service, tasks, repos } = setup({ forgeFor: () => forge as unknown as FakeForge });
@@ -140,7 +138,7 @@ describe("a GitLab job its project allows to fail (INF-4557)", () => {
     if (!delivery?.checks) throw new Error("the checks were not recorded");
     expect(checkSnapshotSummary(delivery.checks)).toMatchObject({
       overall: "green",
-      words: "2 passed · 1 allowed to fail",
+      words: "2 passed\u20031 allowed to fail",
     });
     expect(await service.checks.readForOffer(task.id)).toEqual({
       overall: "green",

@@ -20,8 +20,9 @@ import { approvalModelRefusal, sessionPolicy } from "./sessionPolicy";
  * only runbooks the home sent, and it is refused while the home sent one
  * the computer's policy keeps off, or named none while that policy locks
  * one off. A crewmate on a model other than Claude's is refused exactly while
- * the computer's own policy keeps Full access out, whatever the home sent,
- * since only Claude's client enforces a stricter mode itself.
+ * the computer's own policy keeps Full access out and its home has no action
+ * gate to ask, whatever the home sent, since then only Claude's client
+ * enforces a stricter mode itself (docs/action-gate.md).
  *
  * A bounded check on the real function: every sent mode with and without
  * review rules, every sent set of three runbooks (one of each source) or
@@ -104,8 +105,12 @@ describe("a session's approval and runbooks under its computer's own policy", ()
                 const where = JSON.stringify({ sent, own });
 
                 const fullKeptOut = allowed !== null && !allowed.includes("full");
-                expect(approvalModelRefusal("claude", own), where).toBeUndefined();
-                expect(approvalModelRefusal("pi", own) !== undefined, where).toBe(fullKeptOut);
+                for (const gated of [false, true]) {
+                  expect(approvalModelRefusal("claude", own, gated), where).toBeUndefined();
+                  expect(approvalModelRefusal("pi", own, gated) !== undefined, where).toBe(
+                    fullKeptOut && !gated,
+                  );
+                }
 
                 const sentMode = approval?.mode ?? "full";
                 const rules = union(approval?.autoReview ?? NO_POLICY.autoReview, ownRules);
@@ -140,5 +145,20 @@ describe("a session's approval and runbooks under its computer's own policy", ()
                 expect(shaped.runbooks, where).toEqual(runbooks.filter((r) => !keptOff(r)));
               }
     expect(cases).toBe(7 * 9 * 9 * 3 * 2 * 27);
+  });
+
+  // INF-14675's approved plan, part 1, policy: a project's runbook comes from the same repository
+  // its skills do, so a work computer whose policy leaves those out refuses a session serving one.
+  it("keep a project's runbook off exactly while the computer's policy leaves out repository skills", () => {
+    const builtin: ServedRunbook = { id: "careful-change", source: "builtin" };
+    const project: ServedRunbook = { id: "release@repo-harbour", source: "project" };
+    const under = (disableRepositorySkills: boolean) =>
+      sessionPolicy({ runbooks: [builtin, project] }, { ...NO_POLICY, disableRepositorySkills });
+    expect(under(false)).toMatchObject({ runbooks: [builtin, project] });
+    expect(under(false).refusal).toBeUndefined();
+    expect(under(true)).toMatchObject({
+      runbooks: [builtin],
+      refusal: { kind: "kept-off", runbooks: [project] },
+    });
   });
 });

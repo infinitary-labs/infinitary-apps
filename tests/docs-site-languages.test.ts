@@ -88,12 +88,10 @@ describe("the docs site's languages check", () => {
   });
 
   it("refuses a page with no recorded source", () => {
-    const name = pageWith(/^source:/m);
-    const problems = problemsOf(
-      withPage(name, (text) => text.replace(/^source:\n(?: .*\n)*/m, "")),
-      name,
-    );
-    expect(problems.join("\n")).toContain("names no source");
+    const name = pageWith(/./);
+    const recorded = new Map(site.recorded);
+    expect(recorded.delete(`${language?.segment}/${name}`)).toBe(true);
+    expect(problemsOf({ ...site, recorded }, name).join("\n")).toContain("names no source");
   });
 
   const slips: { part: string; pattern: RegExp; edit: (text: string) => string }[] = [
@@ -170,6 +168,120 @@ describe("the docs site's languages check", () => {
     expect(problemsOf(drafted, name).join("\n")).toContain('"draft: true"');
   });
 
+  // The two pages that link the downloads page, in every shipped language: each translated
+  // link goes to its own language's downloads page, and one that returns to English's address is refused.
+  const DOWNLOAD_PAGES = ["install.md", "a-computer-with-no-screen.md"];
+
+  function replaceNth(
+    text: string,
+    pattern: RegExp,
+    n: number,
+    change: (match: string) => string,
+  ): string {
+    let seen = -1;
+    return text.replace(pattern, (match) => (++seen === n ? change(match) : match));
+  }
+
+  function downloadsLinkOf(segment: string): RegExp {
+    return new RegExp(`getinfinitary\\.com/${segment}/downloads/[^)\\s"]*`, "g");
+  }
+
+  // Checks one page of one language against its English page: the site's other pages stay out of the check.
+  function problemsOfPage(changed: SiteLanguages, tag: string, name: string): string[] {
+    const language = changed.languages.get(tag)!;
+    const pages = new Map([[name, language.pages.get(name) ?? ""]]);
+    const english = new Map([[name, changed.english.get(name) ?? ""]]);
+    return languageProblems({
+      ...changed,
+      english,
+      languages: new Map([[tag, { ...language, pages }]]),
+    });
+  }
+
+  it("passes each language's downloads links to its own downloads page", () => {
+    for (const [tag, language] of site.languages) {
+      const segment = language.segment;
+      for (const name of DOWNLOAD_PAGES) {
+        const text = language.pages.get(name) ?? "";
+        expect(text.match(downloadsLinkOf(segment)), `${segment}/${name}`).not.toBeNull();
+        expect(problemsOfPage(site, tag, name)).toEqual([]);
+      }
+    }
+  });
+
+  it("refuses each downloads link that returns to English's downloads address, alone", () => {
+    for (const [tag, language] of site.languages) {
+      const segment = language.segment;
+      for (const name of DOWNLOAD_PAGES) {
+        const text = language.pages.get(name) ?? "";
+        const links = [...text.matchAll(downloadsLinkOf(segment))].length;
+        expect(links).toBeGreaterThan(0);
+        for (let n = 0; n < links; n++) {
+          const returned = replaceNth(text, downloadsLinkOf(segment), n, (match) =>
+            match.replace(`/${segment}/downloads/`, "/downloads/"),
+          );
+          const other: SiteLanguages = {
+            ...site,
+            languages: new Map(site.languages).set(tag, {
+              ...language,
+              pages: new Map(language.pages).set(name, returned),
+            }),
+          };
+          const problems = problemsOfPage(other, tag, name);
+          expect(problems.join("\n"), `${segment}/${name} link ${n + 1}`).toContain(
+            "its links differ",
+          );
+        }
+      }
+    }
+  });
+
+  // No page links the privacy policy, so English gets the same link at the same place, to /privacy/;
+  // the refusal then names only the translated link that differs, to the untranslated /<segment>/privacy/.
+  it("refuses a downloads link that points at an untranslated page, alone", () => {
+    for (const [tag, language] of site.languages) {
+      const segment = language.segment;
+      for (const name of DOWNLOAD_PAGES) {
+        const text = language.pages.get(name) ?? "";
+        const english = site.english.get(name) ?? "";
+        const links = [...text.matchAll(downloadsLinkOf(segment))].length;
+        for (let n = 0; n < links; n++) {
+          const changed = replaceNth(text, downloadsLinkOf(segment), n, (match) =>
+            match.replace(`/${segment}/downloads/`, `/${segment}/privacy/`),
+          );
+          const englishPrivacy = replaceNth(
+            english,
+            /getinfinitary\.com\/downloads\/[^)\s"]*/g,
+            n,
+            (match) => match.replace("/downloads/", "/privacy/"),
+          );
+          const other: SiteLanguages = {
+            ...site,
+            english: new Map(site.english).set(name, englishPrivacy),
+            languages: new Map(site.languages).set(tag, {
+              ...language,
+              pages: new Map(language.pages).set(name, changed),
+            }),
+          };
+          const problems = problemsOfPage(other, tag, name);
+          expect(problems.join("\n"), `${segment}/${name} link ${n + 1}`).toContain(
+            `/${segment}/privacy/`,
+          );
+        }
+      }
+    }
+  });
+
+  // A file the site serves, such as an administrator's sample policy, is the same file in every language.
+  it("keeps a link to a file the site serves at its one address", () => {
+    const name = pageWith(/\]\(\/policy\/[^)]+\.[a-z]+\)/);
+    expect(problemsOf(site, name)).toEqual([]);
+    const moved = withPage(name, (text) =>
+      text.replace(/\]\(\/policy\/([^)]+)\)/, `](/${language?.segment}/policy/$1)`),
+    );
+    expect(problemsOf(moved, name).join("\n")).toContain("its links");
+  });
+
   it("refuses a changed nested frontmatter value, and keeps a worded field's own lines", () => {
     const name = pageWith(/^title:/m);
     const english = site.english.get(name) ?? "";
@@ -211,6 +323,7 @@ describe("the docs site's words", () => {
     english: new Map(),
     languages: new Map([["ar", { segment: "ar", pages: new Map() }]]),
     words: new Map(Object.entries(words)),
+    recorded: new Map(),
   });
   const complete = {
     en: wordsFor("en", true),

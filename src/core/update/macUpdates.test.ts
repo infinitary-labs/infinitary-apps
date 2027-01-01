@@ -2,15 +2,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { setCurrentLanguage } from "../../shared/i18n/current";
 import { type ManagedPolicy, PolicyLocked, policyOf, UNMANAGED } from "../../shared/managedPolicy";
 import type { UpdateChannel } from "../../shared/update";
 import { UPDATE_LATER, UPDATE_NOTICES, UPDATE_PROBLEMS } from "../../shared/updateWords";
+import { appPathsFor } from "../paths";
 import { type ChannelPolicy, channelPolicyOf } from "./channelLock";
 import {
   DIRECT_MAC_INSTALLATION,
   homebrewInstallationReceipt,
   parseMacInstallation,
 } from "./macInstallation";
+import { updateFailureRecordAt } from "./macUpdateFailures";
 import {
   createMacUpdateChecker,
   type MacUpdateDriver,
@@ -20,6 +23,7 @@ import {
   saveMacUpdateChannel,
 } from "./macUpdates";
 import { releaseSource } from "./releaseSource";
+import { UnsentWords } from "./unsentWords";
 import {
   buildUpdateTarget,
   FIRSTMATE_TAP,
@@ -51,6 +55,7 @@ function fixture(
   dataRoot = scratchDir("inf-mac-updates-"),
   work?: CrewWorkForUpdate,
   policy?: ChannelPolicy,
+  words?: UnsentWords,
 ) {
   const driver = {
     installation: { kind: "direct" as const },
@@ -64,7 +69,7 @@ function fixture(
     driver,
     releasesUrl: releaseSource.releasesUrl,
     openExternal: vi.fn(),
-    ...(work ? { saving: createUpdateSaving(work) } : {}),
+    ...(work || words ? { saving: createUpdateSaving(work, Date.now, words) } : {}),
     ...(policy ? { policy } : {}),
   });
   return { checker, driver, dataRoot };
@@ -115,6 +120,29 @@ describe("INF-640 Mac update consent and channel ownership", () => {
       expect(f.driver.install).not.toHaveBeenCalled();
     },
   );
+
+  // Intent: the approved plan for outside request #679. The first mate's facts
+  // carry the channel and its offer every turn, "with no network read per turn".
+  it("tells the followed channel and its found offer without asking the release source", async () => {
+    const f = fixture("0.5.0-alpha.9");
+    expect(f.checker.known()).toEqual({ channel: "alpha", offered: null });
+    expect(f.driver.check).not.toHaveBeenCalled();
+    await f.checker.getStatus();
+    expect(f.checker.known()).toEqual({ channel: "alpha", offered: "0.5.0-alpha.10" });
+    // The window beside a first mate that a command started saves the choice from its own process.
+    writeFileSync(
+      join(f.dataRoot, UPDATE_CHANNEL_MARKER),
+      JSON.stringify({ schemaVersion: 1, channel: "stable" }),
+    );
+    expect(f.checker.known()).toEqual({ channel: "stable", offered: null });
+    expect(f.driver.check).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers no version that is not newer than the running one", async () => {
+    const f = fixture("0.5.0-alpha.10");
+    await f.checker.getStatus();
+    expect(f.checker.known()).toEqual({ channel: "alpha", offered: null });
+  });
 
   it("keeps the explicit channel and saved work during the old-cask handover", async () => {
     const root = scratchDir("inf-mac-old-cask-");
@@ -447,6 +475,79 @@ describe("saving the crew's work before a Mac update", () => {
   });
 });
 
+// Intent (outside issue #3530, INF-23075): "an app update the person started
+// never replaces or restarts the app while a dictation is still recording or
+// its words are not yet safe". A window says it holds words from the moment a
+// dictation begins until they are sent or cleared.
+describe("words not yet sent as a Mac update is pressed", () => {
+  const WINDOW = 1;
+
+  it("installs nothing while a dictation that began during the save goes on, and goes on once its words are sent", async () => {
+    const words = new UnsentWords();
+    const { work, finish } = crewWork();
+    const f = fixture(undefined, undefined, work, undefined, words);
+    const pressed = f.checker.install();
+    await vi.waitFor(() => expect(work.save).toHaveBeenCalledTimes(1));
+    expect((await f.checker.getStatus()).work).toMatchObject({
+      state: "saving",
+      tasks: ["Release notes"],
+    });
+    words.say(WINDOW, true);
+    finish();
+    const { install } = f.driver;
+    await vi.waitFor(() =>
+      expect(work.release.mock.calls.length + install.mock.calls.length).toBeGreaterThan(0),
+    );
+    expect(install).not.toHaveBeenCalled();
+    // The crew's turns carry on while the update waits for the person.
+    expect(work.release).toHaveBeenCalledTimes(1);
+    expect((await f.checker.getStatus()).work).toEqual({ state: "saving", tasks: [], words: true });
+
+    words.say(WINDOW, false);
+    expect(await pressed).toEqual({ ok: true });
+    expect(work.save).toHaveBeenCalledTimes(2);
+    expect(install).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops no crew's work for an update pressed while words wait to be sent, and lets it go on Update later", async () => {
+    const words = new UnsentWords();
+    words.say(WINDOW, true);
+    const { work } = crewWork();
+    const f = fixture(undefined, undefined, work, undefined, words);
+    const pressed = f.checker.install();
+    await vi.waitFor(async () =>
+      expect((await f.checker.getStatus()).work).toEqual({
+        state: "saving",
+        tasks: [],
+        words: true,
+      }),
+    );
+    expect(await f.checker.later?.()).toMatchObject({ phase: "idle", updateAvailable: true });
+    expect(await pressed).toEqual({ ok: false, later: true, problem: UPDATE_LATER });
+    expect(work.save).not.toHaveBeenCalled();
+    expect(f.driver.install).not.toHaveBeenCalled();
+  });
+
+  it("asks again right before the copy quits, keeping what is staged until the words are sent", async () => {
+    const words = new UnsentWords();
+    const f = fixture(undefined, undefined, undefined, undefined, words);
+    // The driver asks once more when the update is staged, as the real one does (src/main/host/macUpdates.ts).
+    f.driver.install.mockImplementationOnce(async (_version, stillWanted) => {
+      words.say(WINDOW, true);
+      return stillWanted?.() === false ? "staged" : undefined;
+    });
+    const pressed = f.checker.install();
+    await vi.waitFor(async () =>
+      expect((await f.checker.getStatus()).work).toMatchObject({ words: true }),
+    );
+    expect(f.driver.install).toHaveBeenCalledTimes(1);
+    words.say(WINDOW, false);
+    expect(await pressed).toEqual({ ok: true });
+    expect(f.driver.install).toHaveBeenCalledTimes(2);
+    expect(f.driver.download).toHaveBeenCalledTimes(1);
+  });
+});
+
 // Captain's revised INF-643: keep Homebrew installation and updates alongside disk images.
 // INF-2073, the captain's direction A: Check for updates in Settings reads the feed now.
 describe("a pressed check on a direct Mac copy", () => {
@@ -546,6 +647,25 @@ describe("an offered update on a direct Mac copy", () => {
       problem: UPDATE_PROBLEMS.checkFailed,
       updateAvailable: false,
     });
+  });
+
+  // The ask: the update's problems read in the app's language. The window recognizes a failed
+  // check by its sentence, so that one leaves here as it is in every language.
+  it("words a failed install in the app's language, and keeps a failed check recognizable", async () => {
+    setCurrentLanguage("de");
+    try {
+      const f = clocked();
+      f.driver.check.mockRejectedValueOnce(new Error("offline"));
+      expect((await f.checker.checkNow()).problem).toBe("Updates could not be checked.");
+      f.driver.download.mockRejectedValueOnce(new Error("no such archive"));
+      expect(await f.checker.install()).toEqual({
+        ok: false,
+        problem:
+          "Das Update konnte nicht installiert werden. Versuche es erneut oder lade das Disk-Image von der Release-Seite herunter.",
+      });
+    } finally {
+      setCurrentLanguage("en");
+    }
   });
 
   it("installs the newest version, read when Update and restart is pressed", async () => {
@@ -804,6 +924,24 @@ describe("following the version of the computer this copy controls", () => {
     expect(f.driver.install).toHaveBeenCalledTimes(2);
   });
 
+  // The captain's "why would it not go through by itself?": the app tries a failed update again,
+  // and a try after an install that staged nothing must not reinstall an archive that may be gone.
+  it("downloads the version again when followed after an install that failed with nothing staged", async () => {
+    const f = following("0.8.3");
+    f.driver.install.mockRejectedValueOnce(
+      new Error("The operation couldn’t be completed. (SQRLZipArchiverErrorDomain error -1.)"),
+    );
+    expect(await f.follow("0.8.4")).toEqual({ ok: true });
+    expect((await f.installFollowed("0.8.4", () => true)).ok).toBe(false);
+    // The failed install's own error is written after it answers; reading the record
+    // waits for that write, so it lands before this test's scratch folder goes.
+    await updateFailureRecordAt(appPathsFor(f.dataRoot).updateFailureRecordPath).read();
+    expect(await f.follow("0.8.4")).toEqual({ ok: true });
+    expect(f.driver.download.mock.calls.map((call) => call[0].version)).toEqual(["0.8.4", "0.8.4"]);
+    expect(await f.installFollowed("0.8.4", () => true)).toEqual({ ok: true });
+    expect(f.driver.install).toHaveBeenCalledTimes(2);
+  });
+
   it("offers the channel's own newest again once it stops following", async () => {
     const f = following("0.8.3");
     expect(await f.follow("0.8.4-alpha.649")).toEqual({ ok: true });
@@ -919,6 +1057,7 @@ describe("a Mac copy whose organization locks the update channel", () => {
     });
     expect((await f.checker.getStatus()).channelLock).toBeUndefined();
     admin.lock("stable");
+    expect(f.checker.known()).toEqual({ channel: "stable", offered: null });
     expect(await f.checker.getStatus()).toMatchObject({
       channel: "stable",
       latestVersion: "0.4.1",

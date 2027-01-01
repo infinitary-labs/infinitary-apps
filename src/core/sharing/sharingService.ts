@@ -9,6 +9,7 @@ import {
 } from "@shared/diagnostics";
 import type { FmEvent } from "@shared/events";
 import { PolicyLocked } from "@shared/managedPolicy";
+import type { OutputReportOutcome, OutputReportSends } from "@shared/outputReport";
 import {
   DATA_TERMS,
   type DiagnosticRecord,
@@ -53,6 +54,10 @@ import { buildDiagnosticBody, type DiagnosticsConfig, type TelemetryClient } fro
  *   enablement calls (F4c: once, at that moment). It fires only under
  *   published terms, once ever, and `answerAsk` settles it; "not now" is a
  *   full answer and the app never asks again on its own.
+ *
+ * - The add count (docs/sharing.md, "The add count"). A finished add from the
+ *   public list tells the counter the item's id, once, while Diagnostics is
+ *   open. It is no event: it holds no install ID, and nothing of it is kept.
  *
  * - The administrator's policy. While `disableDiagnostics` holds
  *   (docs/managed-policy.md), Diagnostics is off whatever the switch says:
@@ -103,6 +108,8 @@ export type SharingServiceOptions = {
   decisions: DecisionBacklog;
   /** The beta's sender; absent today, so the backlog is a preview only. */
   contributionSender?: (records: Record<string, unknown>[]) => Promise<void>;
+  /** Tells the add counter one item's id; absent, this build counts no adds. */
+  addCounter?: (id: string) => Promise<void>;
   terms?: SharingTerms;
   now?: () => number;
   /** Mints an install ID; a random UUID. Injectable for tests only. */
@@ -121,6 +128,7 @@ export class SharingService {
   private readonly destination: string | null;
   private readonly decisions: DecisionBacklog;
   private readonly contributionSender: SharingServiceOptions["contributionSender"];
+  private readonly addCounter: SharingServiceOptions["addCounter"];
   private readonly terms: SharingTerms;
   private readonly now: () => number;
   private readonly newInstallId: () => string;
@@ -138,6 +146,7 @@ export class SharingService {
     this.destination = options.destination;
     this.decisions = options.decisions;
     this.contributionSender = options.contributionSender;
+    this.addCounter = options.addCounter;
     this.terms = options.terms ?? { published: DATA_TERMS.published, version: DATA_TERMS.version };
     this.now = options.now ?? (() => Date.now());
     this.newInstallId = options.newInstallId ?? randomUUID;
@@ -288,8 +297,9 @@ export class SharingService {
    * accepts it, which needs the person to have been told.
    */
   record(event: DiagnosticEvent): void {
-    // A phone's event goes only through `recordPhone`, under the phone's own ID.
-    if (isPhoneDiagnosticEvent(event.name)) return;
+    // A phone's event goes only through `recordPhone`, under the phone's own ID,
+    // and a report only through `sendReport`, under an ID of its own.
+    if (isPhoneDiagnosticEvent(event.name) || event.name === "output_reported") return;
     let state = this.state();
     if (FTUE_MILESTONES.includes(event.name)) {
       if (state.diagnostics.milestones.includes(event.name)) return;
@@ -351,6 +361,49 @@ export class SharingService {
       }),
     );
     this.flushDiagnostics();
+  }
+
+  /**
+   * Whether a report can go from here now (docs/sharing.md, "A report of a
+   * model's words"): never while the administrator's policy turns
+   * Diagnostics off, and nowhere from a build with no destination. The
+   * switch itself does not stop a report, since the person sends it.
+   */
+  reportSends(): OutputReportSends {
+    if (this.diagnosticsLocked()) return "off";
+    return this.destination === null ? "nowhere" : "yes";
+  }
+
+  /**
+   * A report the person sent from a phone's Report sheet: one body, built
+   * now under a random ID made for it alone, never an install ID, so it
+   * ties to no other event. It goes at once and is never kept to try again:
+   * the phone says it failed and the person may send it again. A sent
+   * report joins the viewer's sent list.
+   */
+  async sendReport(
+    event: Extract<DiagnosticEvent, { name: "output_reported" }>,
+  ): Promise<OutputReportOutcome> {
+    const sends = this.reportSends();
+    if (sends !== "yes") return sends;
+    const at = this.now();
+    const body = buildDiagnosticBody(this.telemetryConfig, event, this.newInstallId(), at);
+    if (!(await this.raw.send(body))) return "failed";
+    this.sentDiagnostics = [...this.sentDiagnostics, { at, name: event.name, body }].slice(
+      -DIAGNOSTICS_SENT_KEEP,
+    );
+    this.emit("inf:sharing", this.get());
+    return "sent";
+  }
+
+  /** Whether an add from the public list would be counted now. */
+  countsAdds(): boolean {
+    return this.addCounter !== undefined && this.open("diagnostics");
+  }
+
+  /** Counts one finished add, at once or never: nothing of it waits. */
+  countAdd(id: string): void {
+    if (this.countsAdds()) void this.addCounter?.(id);
   }
 
   /**

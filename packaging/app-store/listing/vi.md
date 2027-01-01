@@ -30,21 +30,19 @@ Từ điện thoại, bạn có thể:
 
 Công việc của bạn vẫn là của bạn. Tin nhắn và câu trả lời của bạn chỉ đến máy tính của chính bạn, qua một kết nối được mã hóa chỉ tin cậy khóa của máy tính đó. Để thẻ từ máy tính vẫn đến được với bạn khi ứng dụng đóng, điện thoại cũng đăng ký với dịch vụ chuyển tiếp thông báo của Infinitary, dịch vụ này chỉ chuyển đi những thẻ đã niêm phong mà nó không thể đọc. Ứng dụng không gửi gì đến nhà cung cấp AI, không cần tài khoản và không có quảng cáo.
 
+Một số thẻ có thể dùng camera hoặc micro của bạn khi thẻ đang mở, chẳng hạn một trò chơi nhỏ theo dõi chuyển động của bạn. Mỗi lần, bạn là người cho phép ngay trên thẻ, ứng dụng hiển thị suốt thời gian đang bật, và không có gì thẻ thấy hoặc nghe được gửi đi cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
+
 Bắt đầu: cài Infinitary trên máy tính Mac, Windows hoặc Linux của bạn từ getinfinitary.com, rồi mở Cài đặt, Thiết bị, Một điện thoại, và quét mã bằng ứng dụng này.
 
 Chưa có máy tính? Chạm Xem thử bản mẫu để dùng thử ứng dụng với công việc giả lập.
 
 ## What's New
 
-- Bật Vuốt để quyết định trong Cài đặt → Giao diện rồi vuốt thẻ để trả lời. Một dấu trang hiện lựa chọn của bạn trước khi bạn thả tay, và trong 4 giây, Hoàn tác lấy lại lần vuốt đó.
-- Bật Tailscale trong ứng dụng này ở Cài đặt → Thiết bị để tham gia mạng Tailscale của bạn mà không cần ứng dụng Tailscale, kể cả khi một VPN khác đang bật.
-- Tab Tệp mới của tác vụ gom mọi tệp, ảnh, bản ghi hình và đoạn âm thanh trên các thẻ của tác vụ đó.
-- Bảng hiển thị cho bạn tệp PDF hoặc video giờ mở được tệp đó trên iPhone và iPad.
-- Dán ảnh đã sao chép vào ô tin nhắn, vào câu trả lời của thẻ hoặc vào tab Thủy thủ của tác vụ.
-- Khi bạn tập trung vào một dự án, cuộc trò chuyện giờ cũng thu hẹp theo dự án đó.
-- Khi có hơn 48 thủy thủ cùng làm việc, họ tụ lại thành một thiên hà xoay chậm.
-- Ứng dụng giờ nói tiếng Nga và tiếng Việt, và hiển thị chữ tiếng Việt, tiếng Ba Lan, tiếng Séc và tiếng Thổ Nhĩ Kỳ bằng phông chữ riêng của ứng dụng.
-- Các tab Thủy thủ dài mở ngay lập tức, và tác vụ cùng thẻ vẫn nhanh khi kết nối chậm.
+- Đã sửa lỗi khiến ứng dụng có thể bị đơ khoảng một lần mỗi phút khi không thao tác.
+- Tìm và thêm sổ tay quy trình và bảng điều khiển được chia sẻ trong mục Cộng đồng của Cài đặt.
+- Tìm các tác vụ trước đây bằng từ ngữ trong tin nhắn, thẻ và báo cáo của chúng.
+- Khi bạn vuốt để trả lời thẻ hợp nhất, lựa chọn của bạn được giữ nguyên nếu chỉ trạng thái kiểm tra thay đổi.
+- Khi hủy ghi chú, phần văn bản được chọn trên thẻ sẽ không còn được tô sáng.
 
 Một số thay đổi cần phiên bản Infinitary mới nhất trên máy tính của bạn.
 

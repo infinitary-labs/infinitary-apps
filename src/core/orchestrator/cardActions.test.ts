@@ -9,12 +9,11 @@
  */
 
 import { cardAnswerer, type HostEffect, withAnythingElse } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import {
-  ASK_ROW_WORDS,
   allowFieldOf,
   INTEGRATION_APPROVAL_WORDS,
   type IntegrationApprovalChoice,
-  integrationApprovalsTitle,
   NOT_ALLOWED_WHY,
 } from "@shared/integrations";
 import type { IntegrationAllowance, IntegrationAsk, WriteAsk } from "@shared/writeAsk";
@@ -26,6 +25,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  reboot,
   type SetupExtras,
   setup,
   tick,
@@ -43,6 +43,7 @@ import { STANDING_YES_ACTION_ID } from "./cardYeses";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { integrationApprovalCard } from "./integrationApprovalCard";
 import { writeSentLine } from "./integrationAsks";
+import { renderWake } from "./wakes";
 
 fakeCrewTimersEachTest();
 
@@ -218,6 +219,87 @@ describe("a click on a card, as CardActions takes it", () => {
   });
 });
 
+// INF-19301: a stop after the captain's click on a crewmate's own card leaves
+// its one write told once at the next start, and never sent again.
+describe("a crewmate's own card's write over a stop", () => {
+  it.each([
+    { stop: "while it is sent", hold: true, says: "is unknown" },
+    { stop: "after its outcome is kept and before the crewmate hears", hold: false, says: "201" },
+  ])(
+    "tells the crewmate once at the next start what came of it when the app stops $stop",
+    async ({ hold, says }) => {
+      const calls: string[] = [];
+      let tasks: Harness["tasks"] | undefined;
+      // Takes the ask as the app's own sends do (`GithubGatewayService.sendAsk`).
+      const sendWriteAsk = vi.fn(async (taskId: string, askId: string): Promise<WriteAskSent> => {
+        const taken = tasks?.delivery.takeWriteAsk(taskId, askId, askId);
+        if (!taken || !("ask" in taken))
+          return { ok: false, call: "", place: "", outcome: { kind: "refused", why: "taken" } };
+        calls.push(askId);
+        if (hold) return new Promise<never>(() => {});
+        tasks?.delivery.recordWriteAskOutcome(taskId, askId, sent().outcome);
+        return { ...sent(), ask: taken.ask };
+      });
+      const h = await askedWrite({ sendWriteAsk });
+      tasks = h.tasks;
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      // The app is gone before the message is.
+      if (!hold)
+        vi.spyOn(h.supervisor.steer, "steerCrewmate").mockRejectedValueOnce(
+          new Error("the app stopped"),
+        );
+      h.supervisor.cardActions.act(h.cardId, "send");
+      await tick();
+      expect(calls).toEqual(["ask-1"]);
+      expect(h.tasks.delivery.withUntoldPresses().map((task) => task.id)).toEqual([h.taskId]);
+
+      const told: string[] = [];
+      const start = async () => {
+        const app = reboot(
+          { paths: h.paths, db: h.db, workspace: h.workspace },
+          async () => fakeCrewmate(),
+          { sendWriteAsk },
+        );
+        vi.spyOn(app.steer, "steerCrewmate").mockImplementation(async (task, body) => {
+          expect(task).toBe(h.taskId);
+          told.push(renderWake(body as Parameters<typeof renderWake>[0]));
+          return "queued" as never;
+        });
+        app.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+        await tick();
+        await app.disposeAll();
+      };
+      await start();
+      await start();
+      expect(told).toHaveLength(1);
+      expect(told[0]).toContain("ask ask-1 ");
+      expect(told[0]).toContain(says);
+      expect(sendWriteAsk).toHaveBeenCalledTimes(1);
+      expect(h.tasks.delivery.withUntoldPresses()).toEqual([]);
+      const ask = h.tasks.get(h.taskId)?.delivery?.writeAsks?.find((kept) => kept.id === "ask-1");
+      expect(ask?.outcome?.kind).toBe(hold ? "unknown" : "answered");
+    },
+  );
+
+  it("leaves nothing to tell at the next start once its task closed during the send", async () => {
+    let answer: (value: WriteAskSent) => void = () => {};
+    let tasks: Harness["tasks"] | undefined;
+    const sendWriteAsk = vi.fn((taskId: string, askId: string) => {
+      tasks?.delivery.takeWriteAsk(taskId, askId, askId);
+      return new Promise<WriteAskSent>((resolve) => {
+        answer = resolve;
+      });
+    });
+    const h = await askedWrite({ sendWriteAsk });
+    tasks = h.tasks;
+    h.supervisor.cardActions.act(h.cardId, "send");
+    h.tasks.close(h.taskId, { status: "dropped", reason: "cancelled", actor: "captain" });
+    answer(sent());
+    await tick();
+    expect(h.tasks.delivery.withUntoldPresses()).toEqual([]);
+  });
+});
+
 // INF-2993, the captain's picks: Allow for this task covers one place of one
 // action (adds and changes in one repository since INF-7339 piece 1), and
 // "Every ask that arrives while the card waits" joins that card (piece 2), so
@@ -347,6 +429,37 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
     expect(heard[0]).toContain('{"opened":"statuses"}');
   });
 
+  // The review of INF-14373 (finding sweep-runs-once-ask), from the plan's
+  // R9: under Ask first no outside change or send goes without the
+  // captain's click on it, so an allowance given on another card leaves a
+  // call kept under Ask first waiting on its own card.
+  it("leaves a waiting call kept under Ask first on its own card when an allowance on another card covers it", async () => {
+    const send = sendTaken();
+    const { h, crewmate, taskId } = await started(send);
+    const task = { id: taskId, title: "Open the proof pull request" };
+    const kept = {
+      ...integrationAsk("statuses", "/repos/octo/queue-proof-4ca5/statuses/0be4f05"),
+      once: true as const,
+    };
+    for (const ask of [integrationAsk("pulls", "/repos/octo/queue-proof-4ca5/pulls"), kept]) {
+      h.tasks.delivery.keepWriteAsk(taskId, ask);
+      h.supervisor.cards.put(integrationApprovalCard(ask, task));
+    }
+    await endTurn(crewmate, taskId, "The proof pull request waits on the captain's click.");
+
+    h.supervisor.cardActions.act("integration-ask-pulls", "task", "chrome", undefined, {
+      id: "gesture-0001",
+      offerId: h.supervisor.cards.get("integration-ask-pulls")?.offerId,
+    });
+    await tick();
+    await tick();
+
+    expect(ran(send)).toEqual(["pulls task"]);
+    expect(
+      h.supervisor.cards.get("integration-ask-statuses")?.actions.map((action) => action.id),
+    ).toEqual(["deny", "once"]);
+  });
+
   it("folds the asks that arrive while the card waits into it, and a row the captain unticks is refused while the allowed ones run", async () => {
     const send = sendTaken();
     const { h, crewmate, taskId } = await started(send);
@@ -371,7 +484,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
       "integration-ask-pr-a",
     ]);
     const folded = cards.find((card) => card.id === "integration-ask-pr-a");
-    expect(folded?.title).toBe(integrationApprovalsTitle(3, "GitHub"));
+    expect(folded?.title).toBe("Let “Open the proof…” take 3 actions on GitHub?");
     expect(folded?.actions.map((action) => action.label)).toEqual([
       INTEGRATION_APPROVAL_WORDS.deny,
       INTEGRATION_APPROVAL_WORDS.once,
@@ -380,7 +493,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
     ]);
     for (const ask of asks) expect(folded?.body).toContain(`data-inf-ask-row="${ask.id}"`);
     // The last revision marks the row that joined in it.
-    expect(folded?.body.split(ASK_ROW_WORDS.joined)).toHaveLength(2);
+    expect(folded?.body.split(m.secretsRowsJoined())).toHaveLength(2);
     const prompts = crewmate.promptCalls.length;
 
     expect(
@@ -661,7 +774,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
     await tick();
     expect(send).not.toHaveBeenCalled();
     expect(h.supervisor.cards.get("integration-ask-pr-a")?.title).toBe(
-      integrationApprovalsTitle(2, "GitHub"),
+      "Let “Open the proof…” take 2 actions on GitHub?",
     );
   });
 });
@@ -740,6 +853,7 @@ describe('Yes, and make it standing on a crewmate\'s kept write (docs/forge.md, 
     const h = await askedStanding(sendWriteAsk);
     const before = h.ops.length;
 
+    const clickedAt = Date.now();
     expect(h.supervisor.cardActions.act(h.card.id, STANDING_YES_ACTION_ID)).toEqual({});
     await tick();
 
@@ -749,10 +863,11 @@ describe('Yes, and make it standing on a crewmate\'s kept write (docs/forge.md, 
     expect(told).toHaveLength(1);
     expect(told[0]).toContain("sent the task's write, which where the project lives answered 201");
     expect(told[0]).toContain(`"${COVERS}"`);
-    expect(told[0]).toContain("app_change direction, op add, scope meter");
+    expect(told[0]).toContain("infinitary-app-axi change direction, op add, scope meter");
     expect(told[0]).toContain(`from ${h.card.id}`);
     // The click is the captain's words on that card, so the first mate's
-    // citation of it is heard there, for the card's own words and project.
+    // citation of it is heard there, for the card's own words and project,
+    // as of the click (outside request #3225).
     expect(
       h.supervisor.overrides.directionWords(h.card.id, undefined, undefined, {
         text: COVERS,
@@ -761,6 +876,7 @@ describe('Yes, and make it standing on a crewmate\'s kept write (docs/forge.md, 
     ).toEqual({
       ok: true,
       heard: { from: "card", card: h.card.id, title: "Post the reply on issue 141?" },
+      heardAt: clickedAt,
     });
     for (const saved of [
       { text: "Post anything on this project", scope: "meter" },

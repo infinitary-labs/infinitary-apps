@@ -25,7 +25,7 @@
 .fm-topology-pager,
 .fm-topology-legend {
   color: var(--fg-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-xs);
 }
 .fm-topology-switch,
@@ -119,7 +119,7 @@
   border-radius: var(--radius-s);
   background: var(--bg-0);
   color: var(--fg-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-xs);
   line-height: 1.3;
   white-space: nowrap;
@@ -136,7 +136,6 @@
   color: var(--warn);
 }
 .fm-topology-mark {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.2;
 }
@@ -190,6 +189,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* This computer in the reader's language is never cut, unlike a computer's own name: it may run
+   5px into the tile's 8px padding on each side, which Spanish and Russian need, then wrap.
+   Without its own width it would wrap at the text column and never use that room. */
+.fm-topology-stage[data-layout="map"] [data-says-this-computer] .fm-topology-name {
+  inline-size: max-content;
+  max-inline-size: calc(100% + 10px);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .fm-topology-state {
   text-align: center;

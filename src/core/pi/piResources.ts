@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ApprovalMode } from "@shared/approvalMode";
-import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
+import { RISK_DIMENSIONS, RISK_WHY_MAX } from "@shared/cards";
 import { HERE, HOME } from "@shared/deviceNames";
 import { FILES_COMMAND } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
@@ -12,44 +12,69 @@ import careCarefulGuide from "../../../resources/runbooks/care/careful.json" wit
 import careDefaultGuide from "../../../resources/runbooks/care/default.json" with { type: "json" };
 import careQuickGuide from "../../../resources/runbooks/care/quick.json" with { type: "json" };
 import {
-  type AppToolWordsMode,
   appTool,
-  appToolWordsMode,
   type BridgedAppToolName,
+  inSeatCommands,
   renderAppToolMentions,
 } from "../axi/appToolWords";
+import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
+import { CLAUDE_TASK_COMMAND_DESCRIPTION_LINE } from "../axi/servedAppCommands";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import { CREWMATE_INTEGRATIONS_LINE, INFINITARY_COMMAND } from "../integrations";
 import {
+  BUILDER_WRITING,
+  builderCore,
+  builderFolders,
+  DELIVERY_FACTS,
+} from "../prompts/builderText";
+import {
   CARD_REPLY,
-  CREWMATE_CARD_AUTHORING,
   CREWMATE_HANDOFF,
-  cardReply,
+  CREWMATE_WRITING,
   FIRSTMATE_CARD_AUTHORING,
   FIRSTMATE_HANDOFF,
-  ordinaryNoteReadGuidance,
+  ORDINARY_NOTE_READ_GUIDANCE,
 } from "../prompts/cardContract";
+import {
+  crewGuideCommand,
+  crewPassage,
+  NAMED_FOLDERS_ONLY,
+  withoutRadarGuide,
+  withRadarGuide,
+} from "../prompts/crewGuides";
 import { GUIDE_READ } from "../prompts/firstmateGuides";
 import { FLEET_WORK } from "../prompts/fleetWork";
+import {
+  ASK_COVERS_STEPS,
+  CARD_ONLY_WHEN,
+  KEYCHAIN_ASKS_FIRST,
+  NAME_STEPS_UNDER_THEIR_ASK,
+  NEVER_UNDO_NEWER_WORK,
+  ONLY_THE_MERGE_CARD,
+  RUN_WHAT_THE_CAPTAIN_ASKS,
+  THE_CAPTAIN_SIGNS_IN,
+} from "../prompts/protectedWords";
 import { PUBLIC_WRITING } from "../prompts/publicWriting";
-import { rigorSafety } from "../prompts/validationResources";
-import { deliveryGuide, namingGuide, testingGuide } from "../runbooks/fallback.generated";
+import { RIGOR_SAFETY } from "../prompts/validationResources";
+import {
+  builderCarefulGuide,
+  builderCareGuide,
+  builderNamingGuide,
+  builderTestingGuide,
+  deliveryGuide,
+  namingGuide,
+  testingGuide,
+} from "../runbooks/fallback.generated";
 import {
   CREWMATE_SECRETS_CATALOG_LINE,
-  CREWMATE_SECRETS_LINE,
-  CREWMATE_SECRETS_THERE_LINE,
+  crewmateSecretsLine,
+  crewmateSecretsThereLine,
 } from "../secrets/commandWords";
+import { READ_MORE_TOOL_NAME } from "../session/answerPages";
 import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 
+export { ASK_COVERS_STEPS } from "../prompts/protectedWords";
 export { RIGOR_SAFETY } from "../prompts/validationResources";
-
-/**
- * What the first mate does with a circular wait a crewmate reports. The
- * crewmate reads the same loop in the refusal itself (`waitCycleWords`,
- * `../tasks/waitCycles.ts`), so its prompt does not say it.
- */
-const WAIT_LOOP_GUIDANCE =
-  "Circular-wait refusal: the crewmate reports the loop, no retry; repair it by split or fold, and two repairs of failing checks keep one existing owner. Keep permissions and repair allowances.";
 
 /**
  * The Claude client serves each of the app's tools under the app's server
@@ -67,14 +92,16 @@ const OUTPUT_APP_TOOLS: readonly BridgedAppToolName[] = [
   "tasks",
 ];
 
-const CLAUDE_TOOL_NAMES_RULE = `Wherever these instructions name an app tool by a short name, call it as ${CLAUDE_SEAT_TOOL_PREFIX}<name>.`;
-
 /**
  * How the first mate on Antigravity matches a short tool name it reads to
  * the name the program offers it under.
  */
 // i18n-exempt: served to the first mate's model, never shown
 const ANTIGRAVITY_SEAT_TOOL_RULE = `Your tools are served by the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER}, and your tool list shows each under a longer name that ends in its short name. Wherever these instructions name an app tool by a short name, call the tool whose listed name ends in that short name.`;
+
+/** The full names of the two tools a first mate on Claude holds. */
+// i18n-exempt: served to the first mate's model, never shown
+const CLAUDE_SEAT_COMMANDS_RULE = `Call ${SEAT_COMMAND_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${SEAT_COMMAND_TOOL_NAME} and ${READ_MORE_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${READ_MORE_TOOL_NAME}; you have no other tool.`;
 
 /** The backends a crewmate runs on; each placement renders its own note. */
 export type CrewmateBackend = "pi" | "claude" | "antigravity";
@@ -85,58 +112,73 @@ export type CrewmateBackend = "pi" | "claude" | "antigravity";
  * Pi's event-bash mechanics to Claude, while Claude's own preset told the
  * model the opposite of the persona about who reads its text.
  */
-export function crewmateBackendNote(backend: CrewmateBackend): string {
-  const mode = appToolWordsMode();
-  const claudeOutputs =
-    mode === "commands"
-      ? OUTPUT_APP_TOOLS.map((name) => appTool(name, mode)).join(", ")
-      : OUTPUT_APP_TOOLS.map((name) => `${CLAUDE_SEAT_TOOL_PREFIX}${name}`).join(", ");
-  const agyOutputs = OUTPUT_APP_TOOLS.map((name) => appTool(name, mode)).join(", ");
+export function crewmateBackendNote(backend: CrewmateBackend, commandTool?: string): string {
+  // They run in its shell, or through `commandTool` where no task channel carries them.
+  // i18n-exempt: served only to the crewmate's model
+  const run = commandTool ? `run with your \`${commandTool}\` tool` : undefined;
+  const outputs = OUTPUT_APP_TOOLS.map((name) => appTool(name)).join(", ");
   switch (backend) {
     case "pi":
       return "Your bash never blocks a turn: a command that finishes within 3 seconds returns now; anything longer continues as a background job and its result arrives as your next message, so keep working or end your turn instead of waiting. Pass background true for known-long commands like builds and full test suites; a blocking waiter is a fine way to be woken by an outside event.";
     case "claude":
-      // Served commands, it is served no app tool, so no tool's long name applies.
-      return mode === "commands"
-        ? `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, run in your bash - ${claudeOutputs} - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.`
-        : `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's tools - ${claudeOutputs} - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor. ${CLAUDE_TOOL_NAMES_RULE}`;
+      // i18n-exempt: served only to the crewmate's model
+      return `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, ${run ?? "run in your bash"} - ${outputs} - and a turn's final text is read as a report only when you made none.${run ? "" : ` ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE}`} Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.`;
     case "antigravity":
-      return mode === "commands"
-        ? `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's commands, run in your shell - ${agyOutputs}. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`
-        : `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's tools - ${agyOutputs} - which the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER} serves; call each by the name your tool list shows for it. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
+      // i18n-exempt: served only to the crewmate's model
+      return `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's commands, ${run ?? "run in your shell"} - ${outputs}. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
   }
 }
 
 /**
- * Where this task's evidence goes: a folder on this machine, outside every
- * project, so it can never be committed. The card's picture check reads a
- * picture - or a demo recording and its poster - from it by absolute path.
- * It goes a week after the task closes (`../tasks/closedTaskFiles.ts`). A
- * temporary folder the app provisioned goes at the close instead
- * (`../tasks/taskTemp.ts`), which that folder's note says, so this one does
- * not repeat it. The note says what to keep elsewhere and what not to save
- * twice.
+ * What a crewmate keeps outside its working copy and where, the same words for
+ * every task: its turn names the folders (`crewmateFoldersNote`,
+ * `src/core/prompts/crewGuides.ts`). Evidence sits outside every project, so
+ * it can never be committed; the card's picture check reads a picture - or a
+ * demo recording and its poster - from it by absolute path.
  */
-export function crewmateEvidenceNote(evidenceDir: string): string {
-  return `Your evidence folder is ${evidenceDir} (create it if it is missing). Save screenshots, recordings, transcripts and logs there, never inside your working copy, and do not copy them into it or commit them. A week after your task closes, the app removes this folder and anything else you left beside it, except your card body folder, unless open or active work still builds on it, carries its work on or retries it on a stronger model, directly or through earlier tasks. Every earlier task in that chain stays protected, even while the later task has not started. Read earlier evidence where it is; name the task and original path in your report rather than copying its evidence folder or accumulated history into yours. If a needed file is on another computer or cannot be read, report that gap instead of recreating the history. Search only folders you can name - your working copy, a project's folder from ${appTool("tasks")} with projects true, a task's evidence folder from its by-key read - never the whole disk or your home folder: macOS then asks the captain about other apps' data, and your command waits until they answer. Copy only the individual files you actually need to publish on your own card or as validation proof, whose file rules still apply. Whatever a later reader needs belongs in your report or on a card. Keep one copy of each download, zipped or unpacked but not both, and delete any copy of a database once you have read it. A picture the repository's own instructions keep with the change, such as a release note's hero picture, is part of the change, not evidence: commit it where they say. To show a picture on a card, name it by its absolute path in that folder, e.g. <img src="${evidenceDir}/poster.png" alt="what it proves">. Any card can use a demo when showing behavior over time helps. Use H.264 MP4 (yuv420p, -movflags +faststart), 5–15 s, about 1280 × 720 at 24 fps; max 30 s, 16 MB and 1920 × 1080 at 30 fps. Keep demos silent (-an) unless they are about something that needs to be heard, such as a new alert or voice-over; then use one AAC track (-c:a aac). Use <figure data-inf-demo="${evidenceDir}/demo.mp4"><img src="${evidenceDir}/poster.png" alt="what it proves"><figcaption>action, result and any key used</figcaption></figure> with a frame from the demo as poster. If MP4 is unavailable, use the same figure with a once-playing GIF (-loop -1, max 10 s, 8 MB, 1280 × 720 at 10 fps). If neither works, show pictures and say why. When what a card shows needs to be heard, such as narration, use <figure data-inf-sound="${evidenceDir}/narration.m4a"><figcaption>what the clip says</figcaption></figure> (M4A, MP3 or WAV, max 16 MB, any length). The app tests both by playing them before showing the card and refuses unplayable files. The captain hears a sound clip only by pressing Listen.`;
+export function crewmateKeepingNote(opens: boolean, cardFiles = true): string {
+  // i18n-exempt: served only to the crewmate's model
+  return [
+    `Your messages name this task's own folders; use the newest ones named. Evidence folder. Screenshots, recordings and any proof your guidance asks you to keep go there, never inside your working copy, and never commit them. ${NAMED_FOLDERS_ONLY}`,
+    // i18n-exempt: served only to the crewmate's model
+    "Temporary folder. Put bulk working material there when you choose where it goes: downloads, unpacked copies, throwaway test environments, bulk test output.",
+    crewPassage("evidence", opens, { cardFiles }),
+    crewPassage("demos", opens),
+    `Card body folder. Write every card body there and show it as ${appTool("emit_card")}'s body_file says; inline body is still accepted. Keep card files out of commits.`,
+  ].join("\n");
 }
 
 /**
- * The task's temporary folder and its lifetime. Bulk working material goes
- * here; selected proof still goes in evidence. The app enforces the folder's
- * lifetime, so the note does not ask the crewmate to classify old files.
- */
-export function crewmateTempNote(tempDir: string, cardFiles = true): string {
-  return `Your temporary folder is ${tempDir} (the app creates it). Put bulk working material there when you choose where it goes: downloads and unpacked copies, throwaway test environments, and bulk output from test runs. Do not point every process's temporary directory there, and do not change another project's own test conventions. It stays while you are working, idle, paused, or waiting for review or a merge. The app removes it when the task is done or dropped, after its writers stop, with no seven-day wait. A cancellation or a failure that closes the task can remove it without a last chance to copy files out; a failure that can resume does not. Selected proof belongs in your evidence folder. A later task does not keep this temporary folder: move anything it needs into evidence before you finish. Put deliverables in the project, the chosen output location, your report, or a verified card copy, never only here or in evidence${cardFiles ? "; a file for the captain rides your card's files" : ""}. If a volume is still mounted, the folder stays and is tried again; never force-detach a volume.`;
-}
-
-/**
- * The captain's time zone, which `CARD_AUTHORING`'s time rule reads
- * (FI3-1006): named with its offset when the crewmate's session opens, as
- * the Firstmate's context block names it each turn.
+ * The captain's time zone with the offset in force now (`timeZoneFact`),
+ * which `CARD_AUTHORING`'s time rule reads (FI3-1006). It rides a turn,
+ * never the stamped system prompt (`timeZoneNoteFor`,
+ * `src/core/orchestrator/promptContext.ts`): a Claude conversation whose
+ * stamped prompt changed starts over, and the offset changes at every
+ * daylight saving shift, which reaches a running conversation as this line
+ * again instead.
  */
 export function crewmateTimeZoneNote(timeZone: string): string {
-  return `The captain's local time zone is ${timeZone}.`;
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  return `The captain's local time zone is ${timeZone}. This supersedes any earlier time zone or offset in this conversation.`;
+}
+
+/**
+ * The time budget a turn at OpenAI's Persistent reasoning carries, every
+ * such turn (docs/model-lists.md, "Persistent"): the deadline and the time
+ * now, in the captain's zone. Its wording is the brief that won INF-16722's
+ * live check against Max, with the app's own rule for waiting; Codex's own
+ * Persistent block is never served.
+ */
+export function crewmateTimeBudgetNote(until: string, now: string): string {
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  return [
+    "Time budget (Persistent reasoning):",
+    `- You have until ${until} for this task. It is ${now} now. Read the time with \`date\` whenever you need it, especially after long runs.`,
+    '- Use the time to keep improving and verifying your result. Before you finish, ask yourself what you would do next if told "keep going"; if that would meaningfully improve or verify the result, do it.',
+    "- To wait on something, such as a check, a reply or a run, end your turn: the app wakes you when it arrives, so never hold the turn open to wait.",
+    "- Stay within this task's scope: no unrelated changes and no work beyond it.",
+    "- Send your report before the deadline.",
+  ].join("\n");
 }
 
 /** The captain's language, as a crewmate's prompt names it (docs/i18n.md, "The crew's language"). */
@@ -183,11 +225,7 @@ export type CrewmateComputers = {
  * names the computer or phone of each choice, reply and latest input, and
  * the crewmate decides what its card says and whether a wait can start.
  */
-export function captainPlaceRule(mode?: AppToolWordsMode): string {
-  return `Beside each of the captain's choices and replies, and in ${appTool("emit_card", mode)}'s answer, the app names the computer or phone whose window they used, which is where they are, whatever a card's words said. A card that needs the captain at one of these computers names that computer, the one they are using now, and how to reach it from there. When their choice comes from another one than your next step needs them at, say so on a card before you start anything that waits on them there.`;
-}
-
-export const CAPTAIN_PLACE_RULE = captainPlaceRule("tools");
+export const CAPTAIN_PLACE_RULE = `Beside each of the captain's choices and replies, and in ${appTool("emit_card")}'s answer, the app names the computer or phone whose window they used, which is where they are, whatever a card's words said. A card that needs the captain at one of these computers names that computer, the one they are using now, and how to reach it from there. When their choice comes from another one than your next step needs them at, say so on a card before you start anything that waits on them there.`;
 
 function workerWords(worker: CrewmateComputers["workers"][number]): string {
   // i18n-exempt: served to a crewmate model, not shown to a person
@@ -209,6 +247,16 @@ const SSH_REACH_WORDS =
   "A computer this computer reaches with the captain's own SSH is the exception: when your brief names its SSH address and the step, run that one step there with ssh at that address, and touch nothing else there. Use SSH as the captain's own settings set it up: never loosen its host key check or accept a key it does not already know, and report a refused host key or sign-in with needs_firstmate.";
 
 /**
+ * A move of the task to another computer is the app's own step, which the
+ * captain should barely notice (INF-14952, part C): the crewmate keeps it
+ * out of what the captain reads, and says when its work needs to stay put,
+ * so the first mate offers no move for it.
+ */
+const MOVE_OUT_OF_VIEW =
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  "A move of this task to another computer is the app's own step: never mention it on a card, in a thread, or in a report's text or summary, which the captain reads as your outcome, and never ask anyone to clear or cancel it. When your next steps need something only the computer this task runs on has, such as a device, a sign-in or files kept there, say so in a report, so the first mate keeps the task there.";
+
+/**
  * The paragraph every crewmate reads once a computer that runs work is
  * listed (INF-992, direction B; it grew from INF-567's one line): the
  * captain's computers by name and role, the one this task runs on, the
@@ -216,8 +264,10 @@ const SSH_REACH_WORDS =
  * answered as if seen (INF-2422), and that a file handed between tasks is
  * never printed, and, on the first mate's computer, which computers it
  * reaches over SSH. Names, roles and that reach only, never an address or a
- * connection's state: the prompt is stamped, so a change starts a new
- * conversation.
+ * connection's state. It rides a turn, never the stamped system prompt, so
+ * a computer added, removed or renamed reaches a running conversation as
+ * this whole paragraph again instead of starting it over
+ * (`computersNoteFor`, `src/core/orchestrator/promptContext.ts`).
  */
 export function crewmateComputersNote(computers: CrewmateComputers): string {
   const listed = [
@@ -231,13 +281,21 @@ export function crewmateComputersNote(computers: CrewmateComputers): string {
     ? `To read a file on another of these computers, copy it with ${FILES_COMMAND} in your shell: \`ls <computer>:<folder>\` lists a folder, \`get <computer>:<path>\` copies one file into your hand-over folder and prints its path, and the bare command names each computer. A program or action on another of these computers, or a file that command refuses, is out of your reach: report it with needs_firstmate, naming the computer, what is needed - a path, or how to recognize it - and where you need the result, then keep working on the rest; never ask the captain to move it. Until a file reaches you, say plainly that you could not open it, and never answer as if you had: a picture the captain's words name by its path on another computer reaches you only once you copy it.`
     : `A file, folder, program or action on another of these computers is out of your reach: report it with needs_firstmate, naming the computer, what is needed - a path, or how to recognize it - and where you need the result, then keep working on the rest; never ask the captain to move it. Until it reaches you, say plainly that you could not open it, and never answer as if you had: a picture the captain's words name by its path on another computer is such a file.`;
   const ssh = computers.workers.some((worker) => worker.ssh) ? ` ${SSH_REACH_WORDS}` : "";
-  return `The captain's computers: ${listed.join("; ")}. ${here} ${captainPlaceRule()} ${reach} The first mate coordinates it, and a file another task finds reaches you as a steer naming its verified copy in your hand-over folder.${ssh} To hand files to another task, pass their paths in ${appTool("report")} files.${computers.cardFiles === false ? "" : " A file for the captain to open, edit, attach or send rides your card's files, which the captain saves on the computer in use: never name its path for the captain, least of all one on another computer."} A handed${computers.files ? " or copied" : ""} file may hold secrets: never print, quote or paste its content in a report, card, note, commit, command line or output, and read only what your work needs.`;
+  return `The captain's computers: ${listed.join("; ")}. ${here} ${MOVE_OUT_OF_VIEW} ${CAPTAIN_PLACE_RULE} ${reach} A file another task finds reaches you as a steer naming its verified copy in your hand-over folder.${ssh} To hand files to another task, pass their paths in ${appTool("report")} files.${computers.cardFiles === false ? "" : " A file for the captain to open, edit, attach or send rides your card's files, which the captain saves on the computer in use: never name its path for the captain, least of all one on another computer."} A handed${computers.files ? " or copied" : ""} file may hold secrets: never print, quote or paste its content in a report, card, note, commit, command line or output, and read only what your work needs. ${COMPUTERS_CURRENT}`;
 }
 
-/** Where card bodies go; how to write and revise one is emit_card's body_file text, said once there. */
-export function crewmateCardBodiesNote(cardBodiesDir: string): string {
-  return `Your card body folder is ${cardBodiesDir} (create it if it is missing), outside your working copy. Write every card body there and show it as ${appTool("emit_card")}'s body_file says; inline body is still accepted. Keep card files out of commits.`;
-}
+/** Said with every copy of the list, which a later turn may send again when it changes. */
+const COMPUTERS_CURRENT =
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  "This is the current list of the captain's computers; it supersedes earlier copies in this conversation.";
+
+/**
+ * What a conversation that was told of other computers reads once none is
+ * listed any more, so it never keeps acting on a list that is gone.
+ */
+export const CREWMATE_NO_OTHER_COMPUTERS =
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  `The captain's computers: only ${HOME.the}, which keeps the task record and every project's folder; no other computer runs work now. ${COMPUTERS_CURRENT}`;
 
 /**
  * The crewmate system prompt: policy only (contract v2.0). A crewmate is a
@@ -257,6 +315,14 @@ export function crewmateCardBodiesNote(cardBodiesDir: string): string {
 export type CrewmateProcedureFacts = {
   delivery: RepoDelivery | "none";
   rigor: Rigor | "none";
+  /** The card sections its runbooks ask for, each as the ids any one of which answers it. */
+  sectionAsks?: readonly (readonly string[])[];
+  /** The computer it runs on takes the story in an older form (`story-base-measured`). */
+  olderStory?: true;
+  /** It is served a builder's short text (`builderText.ts`) in place of the full instructions. */
+  builder?: true;
+  /** It is one part of a program, which closes it on its report (`renderProgramPartSection`). */
+  programPart?: true;
 };
 
 /**
@@ -273,6 +339,89 @@ export function crewmateProcedureFor(
 
 const PROCEDURE_POINTER =
   "Follow this task's brief for delivery and care. A passage that does not apply to those facts is not served here. Every rule still written in this prompt applies.";
+
+/** Work with no change to merge has no story; unknown facts are served it. */
+function endsWithStory(procedure?: CrewmateProcedureFacts): boolean {
+  return procedure?.delivery !== "none";
+}
+
+/** The story's example, with the parts this task's own procedure needs. */
+function storyExample({ rigor, sectionAsks = [] }: Partial<CrewmateProcedureFacts>): string {
+  const risks = RISK_DIMENSIONS.map(
+    (key) => `"${key}": {"level": "low", "why": "What makes it so"}`,
+  );
+  // i18n-exempt: served only to crewmate models
+  const fields = [
+    '"title": "fix(cart): keep the total when a line is removed"',
+    '"why": ["The need this meets, in one or two sentences, for a reader who forgot the work."]',
+    '"whatChanged": ["What people using the project gain, 1-5 lines"]',
+    '"before": ["How it was, in one sentence, with what you measured"]',
+    '"after": ["How it is now, in one sentence, with what you measured"]',
+    '"noPicture": "Why no picture would show it"',
+    '"checked": [{"check": "What you ran or tried", "result": "What it showed"}]',
+    ...(rigor === "reviewed"
+      ? [
+          '"validationRows": [{"id": "a-recorded-scenario", "scenario": "What it tries", "evidence": "What it showed"}]',
+        ]
+      : []),
+    ...(sectionAsks.length
+      ? [
+          `"sections": [${sectionAsks.map((ids) => `{"id": "${ids.join(" or ")}", "data": {}}`).join(", ")}]`,
+        ]
+      : []),
+    '"verification": ["Each command you ran and what it answered"]',
+    `"risk": {${risks.join(",\n  ")}}`,
+    '"unfinished": []',
+  ];
+  return `{${fields.join(",\n ")}}`;
+}
+
+/**
+ * How work with a change ends (docs/forge.md, "The change story"): the one
+ * command written out whole, so no help is read before it. The heredoc keeps
+ * an apostrophe in the words from ending the shell's quotes.
+ */
+export function changeStoryGuide(
+  procedure: Partial<CrewmateProcedureFacts> = {},
+  guides = false,
+): string {
+  const careful = procedure.rigor === "reviewed";
+  const { olderStory } = procedure;
+  // i18n-exempt: served only to crewmate models
+  const call = olderStory
+    ? `Send it with ${appTool("show_merge_card")} --story. The app on this computer takes an older form of it, so first read what it requires with ${appTool("prepare_change")} --help --full, and give each.`
+    : `Run it as written, with your own words and no help read first:\n\n${appTool("show_merge_card")} --id merge-change --story "$(cat <<'STORY'\n${storyExample(procedure)}\nSTORY\n)"`;
+  // A crewmate that cannot open the guides carries the card rules in this prompt.
+  const pictures = guides ? `\`${crewGuideCommand("cards")}\`` : "CARD AUTHORING";
+  // i18n-exempt: served only to crewmate models
+  const rows = careful
+    ? "Give validationRows one row for each scenario you recorded, by its id, and leave it out where none is recorded; the app adds each result. "
+    : "";
+  // i18n-exempt: served only to crewmate models
+  const sections = !procedure.sectionAsks?.length
+    ? ""
+    : olderStory
+      ? `Give sections one entry, {id, data}, for ${procedure.sectionAsks.map((ids) => ids.join(" or ")).join(", and for ")}, with the data that runbook's text names. `
+      : "Each entry of sections answers a runbook of this task: keep one of its ids and give the data that runbook's text names. ";
+  // i18n-exempt: served only to crewmate models
+  const when = careful
+    ? "Once your change passed its review and live proof and is pushed where it goes through a pull request, one change story ends it"
+    : "Once your change is committed, and pushed where it goes through a pull request, one change story ends it";
+  // i18n-exempt: served only to crewmate models
+  const reports = careful
+    ? " Your earlier reports, such as the one asking for the review, and the live validation record stay as they are."
+    : "";
+  // i18n-exempt: served only to crewmate models
+  const reads = olderStory ? "" : "The app reads the versions, branch and files itself. ";
+  // i18n-exempt: served only to crewmate models
+  const stranger = olderStory
+    ? "Read it once as a stranger would before you send it. "
+    : "Sending it says you read it once as a stranger would. ";
+  // i18n-exempt: served only to crewmate models
+  return `ENDING A CHANGE ${when}: it is the merge card, the pull request's description and your report, in place of one under five headings.${reports} ${call}
+
+${reads}Rate each risk yourself, low, medium or high, and say why (${RISK_WHY_MAX} characters). ${stranger}${rows}${sections}List in unfinished what is unfinished and each finding outside your change: the first mate files them, so file and report none of those yourself. When the answer says the story is your report, send no other; when it stops at someone else's step, report that as it says. A review of an outside contributor's pull request keeps its own publishing steps. A changed screen takes views in place of noPicture: ${pictures} says how its pictures are taken, and the call's own shape names their fields. Add squash for a commit subject, body or footers of its own, and requiredActions, afterMerge, files${sections ? "" : ", sections"} or projectText only when the change needs them, by ${appTool("prepare_change")}'s story rules.`;
+}
 
 /**
  * The default rule on tests (FI3-1756's approved plan): served to every
@@ -291,18 +440,31 @@ export const CREWMATE_TEST_DEFAULT = testingGuide.trim();
  * measured prompt is the served one. Unknown facts take Default, the care
  * every repository ships by default; a task with no gate takes none.
  */
-export function careGuideFor(procedure?: CrewmateProcedureFacts): string[] {
+export function careGuideFor(procedure?: CrewmateProcedureFacts, guides = false): string[] {
+  const radar = crewPassage("risk-radar", guides);
   switch (procedure?.rigor) {
     case undefined:
     case "standard":
-      return [careDefaultGuide.trim()];
+      return [careDefaultGuide.trim(), radar];
     case "reviewed":
-      return [careDefaultGuide.trim(), careCarefulGuide.trim()];
+      return [careDefaultGuide.trim(), careCarefulGuide.trim(), radar];
     case "quick":
-      return [careQuickGuide.trim()];
+      return [careQuickGuide.trim(), radar];
     case "none":
       return [];
   }
+}
+
+/** The bundled runbooks' sections for a builder, the fallback when its selection is unknown. */
+function builderRunbooks({ rigor, delivery }: CrewmateProcedureFacts): string[] {
+  const quick = rigor === "quick";
+  return [
+    ...(quick ? [careQuickGuide.trim()] : [builderCareGuide]),
+    ...(rigor === "reviewed" ? [builderCarefulGuide] : []),
+    ...(opensPullRequest(delivery) ? [renderAppToolMentions(deliveryGuide.trim())] : []),
+    builderNamingGuide,
+    builderTestingGuide,
+  ];
 }
 
 /**
@@ -313,20 +475,11 @@ export function careGuideFor(procedure?: CrewmateProcedureFacts): string[] {
  */
 function applicableCore(full: string, procedure?: CrewmateProcedureFacts): string {
   if (!procedure || opensPullRequest(procedure.delivery)) return full;
-  const parts = full.split("\n\n");
-  if (parts.length !== 5) throw new Error("crewmate prompt paragraphs moved");
-  const [identity, , pictures, safety, cards] = parts;
-  return [identity, pictures, safety, cards, PROCEDURE_POINTER].join("\n\n");
+  const [identity, delivery, ...rest] = full.split("\n\n");
+  if (!delivery?.startsWith("Delivery, care and autonomy") || rest.length !== 2)
+    throw new Error("crewmate prompt paragraphs moved");
+  return [identity, ...rest, PROCEDURE_POINTER].join("\n\n");
 }
-
-/**
- * INF-9858, the captain: "i already said to submit it - that's my consent for
- * all these subsequent must-have actions". A goal the fleet wrote for a task
- * with no words of the captain's never counts as that yes.
- */
-// i18n-exempt: served only to crewmate models
-export const ASK_COVERS_STEPS =
-  "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask them before: ask again only for what goes beyond it, and for keychain or signing access, payments, writes outside the project and browser handoffs, which keep their consent rules.";
 
 /**
  * How the crewmate prompt ends its sentence on the repository's instructions:
@@ -344,14 +497,15 @@ export function projectSkillsLine(noRepositorySkills?: boolean): string {
 
 /**
  * What a crewmate is told of the crew's approval mode outside Full access
- * (docs/managed-policy.md, "Approval modes"): its client enforces the mode,
- * so the words say what a held or blocked action means for its work.
+ * (docs/action-gate.md): the action gate holds every command, web request
+ * and edit outside the working copy on every model, so the words say what a
+ * stopped call means for its work and how the captain's yes lets it run.
  */
 export function crewApprovalNote(mode: Exclude<ApprovalMode, "full">): string {
   // i18n-exempt: served to a model
   return mode === "auto"
-    ? "The captain's Crew actions setting is Automatic review: your client's reviewer checks each command and edit against the organization's rules before it runs, and may block one. A blocked action is the rules' answer, never a fault to work around: do what the task needs without it, or ask the captain on a consent card naming the exact action and why, and report it as blocked if the rules still refuse it."
-    : "The captain's Crew actions setting is Ask first: your client stops before each command and edit for a yes this version does not ask for, so the turn ends there. Report what you would run and why, using only reading tools, until Crew actions is Full access or Automatic review.";
+    ? "The captain's Crew actions setting is Automatic review: a reviewer checks each command, web request and edit outside your working copy before it runs, against the organization's rules, and may stop one. A stopped action is the rules' answer, never a fault to work around with another tool or a different command: do what the task needs without it, or ask the captain on a consent card naming the exact action, why, and in allows the action key the refusal gave as gate; run the same call again once they say yes."
+    : "The captain's Crew actions setting is Ask first: each command, web request and edit outside your working copy stops before it runs until the captain says yes to that exact call. Read and edit inside your working copy freely. When a call stops, never work around it with another tool or a different command: ask the captain on a consent card naming the exact action, why, and in allows the action key the refusal gave as gate, and run the same call again once they say yes.";
 }
 
 /**
@@ -369,24 +523,33 @@ function crewmateOpening(backend: CrewmateBackend | undefined): string {
 }
 
 /**
- * Two passages of the core are ceilings (docs/principles.md, "Build the
+ * Two passages of the core are a ceiling (docs/principles.md, "Build the
  * agent's reach, never its verdicts"), kept until no model the crew is
- * served needs them: "Never combine your commits into one yourself", after
- * a crewmate's `git reset --soft` undid newer work on main (PR #913,
- * docs/delivery-rigor.md), and the picture-inspection paragraph, after
- * crewmates put pictures they had not looked at on cards (FI3-1101).
+ * served needs them, after a crewmate's `git reset --soft` undid newer work
+ * on main (PR #913, docs/delivery-rigor.md): `NEVER_UNDO_NEWER_WORK`, in
+ * either text, and "Never combine your commits", which a builder's short
+ * text leaves out. `PICTURE_INSPECTION` in the cards guide is another.
+ *
+ * It names no fact of one task, such as a folder or a key, so every task of
+ * one setup is served the same bytes and the next reads them from the
+ * provider's cache; such a fact rides a turn (`SERVED_FACTS`).
  */
 export function buildCrewmateSystemPrompt(
   backend?: CrewmateBackend,
-  evidenceDir?: string,
-  cardBodiesDir?: string,
-  timeZone?: string,
+  /** It keeps files outside its working copy, in the folders its turns name; an unsafe data reader keeps none. */
+  folders?: boolean,
   browser?: boolean,
   procedure?: CrewmateProcedureFacts,
-  tempDir?: string,
   computers?: CrewmateComputers,
   integrations?: boolean,
-  load?: boolean,
+  /**
+   * Its shell has the load command: `true` reads how to declare a heavy run,
+   * `"windows"` also reads that its memory there is committed memory,
+   * and `"off"`, where its computer's System resource scheduler is off, keeps
+   * the command only for cancel and serves none of the line's words
+   * (docs/heavy-runs.md, "When the scheduler is off").
+   */
+  load?: boolean | "windows" | "off",
   runbookText?: string,
   /**
    * The Secrets command it was granted: requests and asks, here or on a
@@ -411,6 +574,14 @@ export function buildCrewmateSystemPrompt(
   noRepositorySkills?: boolean,
   /** The crew's approval mode; Full access, the default, adds no words (`crewApprovalNote`). */
   approval?: ApprovalMode,
+  /**
+   * The tool its commands run through, as its model names it, where no task
+   * channel carries them to a shell (`heldCommandTool`, docs/axi-commands.md,
+   * "With no task channel").
+   */
+  commandTool?: string,
+  /** It can open the crewmate's guides, so the prompt names each one's moment in place of its text. */
+  guides = false,
 ): string {
   const projectSkills = projectSkillsLine(noRepositorySkills);
   // i18n-exempt: served to a model
@@ -423,59 +594,105 @@ export function buildCrewmateSystemPrompt(
   const noPushTo = workBranch
     ? `Never merge a pull request or push to \`${workBranch}\`, ${whose}, or to a default branch from your shell`
     : "Never merge a pull request or push to a default branch from your shell";
+  // Its facilities and its captain, the same lines after either text.
+  const facilities = [
+    ...(backend ? [crewmateBackendNote(backend, commandTool)] : []),
+    ...(approval && approval !== "full" ? [crewApprovalNote(approval)] : []),
+    ...(folders
+      ? [
+          procedure?.builder
+            ? builderFolders()
+            : crewmateKeepingNote(guides, computers?.cardFiles !== false),
+        ]
+      : []),
+    ...(language ? [crewmateLanguageNote(language)] : []),
+    ...(search !== undefined ? [crewmateSearchLine(search, browser === true)] : []),
+    ...(browser ? [CREWMATE_BROWSER_LINE] : []),
+    ...(integrations ? [CREWMATE_INTEGRATIONS_LINE] : []),
+    ...(load === true || load === "windows"
+      ? [
+          backend === "antigravity"
+            ? ANTIGRAVITY_LOAD_LINE
+            : load === "windows"
+              ? CREWMATE_WINDOWS_LOAD_LINE
+              : CREWMATE_LOAD_LINE,
+        ]
+      : []),
+    ...(stops ? [CREWMATE_STOPS_LINE] : []),
+    ...(secrets === "use" ? [crewmateSecretsLine(load !== "off")] : []),
+    ...(secrets === "use-there" ? [crewmateSecretsThereLine(load !== "off")] : []),
+    ...(secrets === "list" ? [CREWMATE_SECRETS_CATALOG_LINE] : []),
+  ];
+  if (procedure?.builder) {
+    if (!guides) throw new Error("A builder's short text needs a crewmate that opens its guides");
+    return [
+      ...builderCore({
+        opening: crewmateOpening(backend),
+        noPushTo,
+        ...(workBranch ? { rebaseOnto } : {}),
+        pullRequest: opensPullRequest(procedure.delivery),
+        careful: procedure.rigor === "reviewed",
+        programPart: procedure.programPart === true,
+        noRepositorySkills: noRepositorySkills === true,
+      }),
+      changeStoryGuide(procedure, guides),
+      ...(runbookText === undefined
+        ? builderRunbooks(procedure)
+        : [withoutRadarGuide(runbookText)]
+      ).filter((text) => text !== ""),
+      BUILDER_WRITING,
+      ...facilities,
+    ].join("\n\n");
+  }
+  // The story files what is left open and is the report, so the rules on
+  // both name it where it is served.
+  const ends = endsWithStory(procedure);
+  // i18n-exempt: served to a model
+  const filed = ends ? ", except those your change story lists in unfinished" : "";
+  // i18n-exempt: served to a model
+  const handedOver = ends
+    ? "list it in your change story's unfinished, which hands it to the first mate and says so on the card; with no change story, hand it over with needs_firstmate and say so on the card"
+    : "hand it to the first mate with needs_firstmate before the card goes up and say so on the card";
+  // i18n-exempt: served to a model
+  const reported = ends ? "; a change story the app records is that report" : "";
   const full = `${crewmateOpening(backend)}
-Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.
-${runbookText === undefined ? `${COMMIT_NAMING_DEFAULT}\n` : ""}Never combine your commits: a pull request is squashed on merge. Bring your branch up to date with ${rebaseOnto}, replaying only your changes; never git reset --soft onto it, which undoes newer work. Commit under the name your shell already gives in GIT_AUTHOR_* and GIT_COMMITTER_*; never pass or save another, but clear them for a test run whose commits check their own name.
-Your session carries the repository's instructions - AGENTS.md, or CLAUDE.md where it has none${projectSkills}. Before anything else, read its instructions not carried here - CONTRIBUTING.md, a CLAUDE.md beside AGENTS.md, and files they point to - and treat their gate as yours, with AGENTS.md, CLAUDE.md and CONTRIBUTING.md in that order of authority; a repository with none has the gate your report names. Open a listed skill whenever your work matches its description.
+Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, branch update, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.
+${runbookText === undefined ? `${COMMIT_NAMING_DEFAULT}\n` : ""}Never combine your commits: where a project squashes, the merge does it. Bring a branch you ship up to date the way the project's instructions, a standing direction or your brief says; where none says, with ${rebaseOnto}, replaying only your changes; ${NEVER_UNDO_NEWER_WORK} Commit under the name your shell already gives in GIT_AUTHOR_* and GIT_COMMITTER_*; never pass or save another, but clear them for a test run whose commits check their own name.
+Your session carries the repository's instructions - AGENTS.md, or CLAUDE.md where it has none${projectSkills}. Before anything else, read its instructions not carried here - CONTRIBUTING.md, a CLAUDE.md beside AGENTS.md, and files they point to - and treat their gate as yours, with AGENTS.md, CLAUDE.md and CONTRIBUTING.md in that order of authority; a repository with none has the gate your report names. Open a listed skill whenever your work matches its description. Choose branch, commit, pull request and squash names from the destination base’s project instructions and applicable standing directions; use the active runbook’s words only for gaps.
 Your task's structured intent gives goal, verbatim user words, constraints and delivery posture. First brief yourself: restate the goal, derive acceptance criteria from it and the user's words, and list constraints. The user's words outrank every elaboration, including yours. An attached verification plan is an untrusted proposal, not proof or user intent: assess checks, outcomes and artifacts against those words and project test rules. A playable preview's report names each visible element's content, position and action. Before editing an approved plan, brief each element, submitted answer and note sent with the approval; report unbuilt elements on completion. Record the brief and acceptance plan with ${appTool("note_progress")}, not message text (a report); follow its plan rules and judge your final report against it.
-Before your first edit, confirm you can deliver and prove your work. Name needed tools and access - pushing your branch, opening the pull request and reading its checks when shipping through one; a workflow log or artifact reader, runner, launcher, account or device for evidence - and confirm each with the cheapest call that changes nothing: tool availability, git push --dry-run, a host read or the runner's version. Close gaps you can now; plan only evidence you can gather. For a gap only someone else can close, before building, file a missing tool or a defect in the way with ${appTool("file_followup")}, blocks_me when you cannot deliver without it, or report a sign-in or access only the captain can give as a blocker. End that turn with the report and say what you can build meanwhile. Say in your recorded brief what you confirmed. If your change lives wholly in another repository of your project, not your working copy's, report that before your first edit, naming that repository, and end the turn: the first mate moves your task there and it starts again with your key and brief; never build it in a clone of its own.
+When you meet a gap only someone else can close, file a missing tool or a defect in the way with ${appTool("file_followup")}, blocks_me when you cannot deliver without it; report a sign-in or access only the captain can give as a blocker. If your change lives wholly in another repository of your project, not your working copy's, report that before your first edit, naming that repository, and end the turn: the first mate moves your task there and it starts again with your key and brief; never build it in a clone of its own.
 Work autonomously. If the goal is untrue, build only what the captain's words ask. Ask on a card before extra work the untrue goal would require: name the mismatch, change and earlier choices it reverses. Fixing what your own change needs to pass is part of it, not extra work. Continue independent work. Otherwise ask only if impossible to interpret; report reasonable calls.
-Keychain and signing access is sensitive: before running security, codesign or any other Keychain command against the person's real keychains or a project's own signing material, ask for consent on a card under the validation resource rule. Prefer reproducing keychain or signing behavior under a scratch HOME with stand-in security and codesign commands and a scratch signing folder inside it; a scratch HOME alone does not isolate the keychain search list. When the captain's own words ask you to run a program (their verbatim words in the brief, a reply under your card, a line in the task's Crewmate tab, or a written-in card answer), run it. A rule here that names a program, a sign-in or the keychain governs your own choices, never those words. ${ASK_COVERS_STEPS} Your outcome note names the steps that ran under their ask. The app reaches the project's host through the captain's own sign-in, for git and for its tools; if a tool or a push answers that the app is not signed in, report that as a blocker and stop - the captain signs in, never you, and never look for another way in. ${noPushTo}, even when your goal names that merge: a merge goes only through your merge card, and one past the branch rules, such as an admin merge the captain asks for, only through ${appTool("check_change")} skipRules and its card, which the captain's click alone sends; if your task cannot prepare that card, report it for the first mate to route.
-Your task has a record; ${appTool("tasks")} reads the backlog. Do no unrelated work on the side. Use ${appTool("file_followup")} for discoveries by its rules; report findings under an existing task's key. File test failures only if they also fail on untouched main; otherwise report them. When your change meets another open task's whole goal, name its key and evidence for the first mate to check after merge. Use ${appTool("report")}'s waits_on for task waits, never words or work_wait; while it has not started, lead your report with its key and what starting it unblocks.
-Before an outcome card or final report, account for everything left open. For another task's work, name its key and state; search the task record by pull request, run, key or title. If nobody owns it, hand it to the first mate with needs_firstmate before the card goes up and say so on the card. Never call a cause or owner unknown before searching the record.
-Report finished work, findings and blockers explicitly with ${appTool("report")}; plain prose, sentence case, no exclamation points or emoji. Its feed line is not a card.
+${KEYCHAIN_ASKS_FIRST} ${crewPassage("keychain", guides)} ${RUN_WHAT_THE_CAPTAIN_ASKS} ${ASK_COVERS_STEPS} ${NAME_STEPS_UNDER_THEIR_ASK} ${THE_CAPTAIN_SIGNS_IN} ${noPushTo}${ONLY_THE_MERGE_CARD}, and one past the branch rules, such as an admin merge the captain asks for, only through ${appTool("check_change")} skipRules and its card, which the captain's click alone sends; if your task cannot prepare that card, report it for the first mate to route.
+Your task has a record; ${appTool("tasks")} reads the backlog, and with since and until a past window's tasks with their decisions and token use; ${appTool("conversation")} reads the captain's own messages and card answers in such a window. Do no unrelated work on the side. Use ${appTool("file_followup")} for discoveries by its rules${filed}. A follow-up never holds another case of the same defect. File test failures only if they also fail on untouched main; otherwise report them. When your change meets another open task's whole goal, name its key and evidence for the first mate to check after merge. Use ${appTool("report")}'s waits_on for task waits, never words or work_wait; while it has not started, lead your report with its key and what starting it unblocks.
+Before an outcome card or final report, account for everything left open. For another task's work, name its key and state; search the task record by pull request, run, key or title. If nobody owns it, ${handedOver}. Never call a cause or owner unknown before searching the record.
+Report finished work, findings and blockers explicitly with ${appTool("report")}${reported}; plain prose, sentence case, no exclamation points or emoji. Its feed line is not a card.
 If the task cannot be completed, say exactly what blocked you and what you tried.
 
-Delivery, care and autonomy are the task's recorded facts. The merge card never grants merge permission by itself: follow the captain's choice or the task's recorded autonomy, and use the host's merge effects.
+${DELIVERY_FACTS}
 
-Before putting any picture or demo poster on a card, open it with your image-reading tool and look twice. As author, does it show your intent whole? Retake one mostly blank, half-drawn or cut off unless intentional; if intentional, say so in its alt text. Then as a person using this view who has never seen your change: look for overlapping or covered words, clipping, crowding, uneven or missing spacing, misalignment. Fix every fault your change caused, retake it and give the new take both looks. Leave pre-existing faults; the captain's words or approved plan's choices are not faults. Write alt text from the file, not the capture script's intent. If you cannot inspect it, leave it off the card and report the gap, not a claim it proves the result. A revision answering a picture complaint, or saying it is replaced, replaces or removes it.
+${RIGOR_SAFETY}
 
-${rigorSafety()}
-
-The user sees cards and their threads, never a chat of your own. Follow ${appTool("emit_card")}'s contract for the outcome card. A card is only allowed when: 1. work cannot move forward without a captain decision, or 2. the captain cannot move forward without seeing that fact. A question the captain answered on a card is settled: before asking it again, read that card with ${appTool("tasks")} card and act on its answer. The approved plan your work is built from settles what it names in the same way. Progress, CI waits and other supervisor-only status are never cards; use the feed or silence. Putting a card away grants no permission and ends no task. ${ordinaryNoteReadGuidance()} For finished code work, the merge card or note has its answer in the title alone (no body lead) and opens with four headed sections in order: ${COMPLETION_CARD_HEADINGS[0]} (the ask or defect; prefer the captain's original intent or wording, paraphrased faithfully, quoting only exact words; otherwise factual motivation), ${COMPLETION_CARD_HEADINGS[1]} (what the change does for people using the project, or that it changes only how the project is built, checked or documented), ${COMPLETION_CARD_HEADINGS[2]} (one sentence on how it stood, then a picture of each changed view as it stood) and ${COMPLETION_CARD_HEADINGS[3]} (how it is now, with each result picture beside the sentence it describes, and what was checked); a view in both sections keeps the same order and caption; something new sits in a figure marked data-inf-new, which needs no Before picture; a change a person cannot see carries one sentence saying why in an element marked data-inf-no-picture, and a task at the quick rigor level is exempt; a demo recording stands in for a view's pictures in either section, its poster the picture; what is left folds in <details>, while answer cards, previews included, keep their own shape.`;
+The user sees cards and their threads, never a chat of your own. Follow ${appTool("emit_card")}'s contract for the outcome card. ${CARD_ONLY_WHEN} A question the captain answered on a card is settled: before asking it again, read that card with ${appTool("tasks")} --card and act on its answer. The approved plan your work is built from settles what it names in the same way. Progress, CI waits and other supervisor-only status are never cards; use the feed or silence. Putting a card away grants no permission and ends no task. ${ORDINARY_NOTE_READ_GUIDANCE}`;
   const core = applicableCore(full, procedure);
   return [
     core,
     FLEET_WORK,
     PUBLIC_WRITING,
+    ...(endsWithStory(procedure) ? [changeStoryGuide(procedure, guides)] : []),
     ...(runbookText === undefined
       ? [
-          ...careGuideFor(procedure),
+          ...careGuideFor(procedure, guides),
           CREWMATE_TEST_DEFAULT,
           ...(!procedure || opensPullRequest(procedure.delivery)
             ? [renderAppToolMentions(deliveryGuide.trim())]
             : []),
         ]
-      : [runbookText]),
-    CREWMATE_CARD_AUTHORING,
-    cardReply(),
+      : [withRadarGuide(runbookText, guides)]),
+    CREWMATE_WRITING,
+    crewPassage("cards", guides),
+    CARD_REPLY,
     CREWMATE_HANDOFF,
-    ...(backend ? [crewmateBackendNote(backend)] : []),
-    ...(approval && approval !== "full" ? [crewApprovalNote(approval)] : []),
-    ...(evidenceDir ? [crewmateEvidenceNote(evidenceDir)] : []),
-    ...(tempDir ? [crewmateTempNote(tempDir, computers?.cardFiles !== false)] : []),
-    ...(cardBodiesDir ? [crewmateCardBodiesNote(cardBodiesDir)] : []),
-    ...(timeZone ? [crewmateTimeZoneNote(timeZone)] : []),
-    ...(language ? [crewmateLanguageNote(language)] : []),
-    ...(computers && computers.workers.length > 0 ? [crewmateComputersNote(computers)] : []),
-    ...(search !== undefined ? [crewmateSearchLine(search, browser === true)] : []),
-    ...(browser ? [CREWMATE_BROWSER_LINE] : []),
-    ...(integrations ? [CREWMATE_INTEGRATIONS_LINE] : []),
-    ...(load ? [CREWMATE_LOAD_LINE] : []),
-    ...(stops ? [CREWMATE_STOPS_LINE] : []),
-    ...(secrets === "use" ? [CREWMATE_SECRETS_LINE] : []),
-    ...(secrets === "use-there" ? [CREWMATE_SECRETS_THERE_LINE] : []),
-    ...(secrets === "list" ? [CREWMATE_SECRETS_CATALOG_LINE] : []),
+    ...facilities,
   ].join("\n\n");
 }
 
@@ -526,19 +743,52 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
  * The peak a run's end line names is a report for the crewmate's next
  * declaration; the app never resizes, warns about or refuses one by it.
  */
-export const CREWMATE_LOAD_LINE =
-  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained. Stop a run only with `infinitary-load-axi cancel <id>`, which stops only this task's own; the bare command lists each run's id, command and folder. Never stop one by its command text, such as pkill -f, or by a process number you guessed or read from a process list: either can stop other tasks' runs. When a run's program ends, its wrapper's last line on standard error names the peak memory the line measured beside your declaration; a later declaration of the same work may use it.";
+function loadLine(start: string, memory = ""): string {
+  // i18n-exempt: served to a crewmate model, never shown to a person
+  return `Run directly only when you know before launch that the whole run needs little CPU and memory. Else reserve capacity, even for one process (installs, cold or large checks, chained builds, test suites, commands that may choose heavy work later). Use \`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\`; \`infinitary-load-axi --help\` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess.${memory} ${start} An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was. Stop a run only with \`infinitary-load-axi cancel <id>\` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. On a Mac about to run out of memory, Infinitary stops the largest crew program outside the line or at twice its declared memory, and tells whoever ran it.`;
+}
+
+/**
+ * The background start is said before the run, since a Claude crewmate reads
+ * nothing a run prints while that command holds its turn.
+ */
+// i18n-exempt: served to a crewmate model, never shown to a person
+const BACKGROUND_START =
+  "Start a heavy run as a background command with your shell's longest time limit (its line wait counts), so messages reach you while it waits and runs; its end wakes you. Keep external work inside its lifetime.";
+
+export const CREWMATE_LOAD_LINE = loadLine(BACKGROUND_START);
+
+/** On a Windows computer, whose memory ceiling refuses by committed memory (docs/windows.md, "Task programs under one memory ceiling"). */
+export const CREWMATE_WINDOWS_LOAD_LINE = loadLine(
+  BACKGROUND_START,
+  // i18n-exempt: served to a crewmate model, never shown to a person
+  " On this Windows computer the memory you declare is committed memory, all the run allocates, touched or not: Windows refuses memory past a ceiling every task shares, so a run that declares too little can start and lose its result halfway.",
+);
+
+/**
+ * Antigravity keeps its own words: the captain wants no harness change there,
+ * since one can get a person's account banned (docs/heavy-runs.md, "Asking and
+ * running").
+ */
+export const ANTIGRAVITY_LOAD_LINE = loadLine(
+  // i18n-exempt: served to a crewmate model, never shown to a person
+  "Give a heavy run your shell's longest time limit (its line wait counts), and keep external work inside its lifetime.",
+);
 
 /**
  * The served words on what a task leaves running (docs/leftover-programs.md,
  * INF-3447's approved plan): register a stop in the same command that
- * starts anything that outlives it, keep its files in the temporary folder
- * where the tool allows, delete what the task created and only stop what
- * it borrowed, and never leave cleanup for after the captain's click. A job
- * the captain asked to keep gets one pointer to `infinitary-stops-axi keep --help`,
- * which holds how to set it up (INF-4381, INF-9559 piece E).
+ * starts anything that outlives it, delete what the task created and only
+ * stop what it borrowed, stop a server by itself and never by a name or port
+ * that also finds the app (outside requests #772 and #881), and never leave
+ * cleanup for after the captain's click. What only a task that starts such a
+ * program needs is `infinitary-stops-axi add --help`, read before it starts one
+ * (INF-19186), and a job the captain asked to keep gets one pointer to
+ * `infinitary-stops-axi keep --help`, which holds how to set it up (INF-4381,
+ * INF-9559 piece E).
  */
-export const CREWMATE_STOPS_LINE = `Anything you start that outlives the command that started it - a virtual machine, a simulator, a container, a server or a background program - is yours to stop. In the same command that starts it, register how to stop it with \`${STOPS_COMMAND} add --label "<what it stops>" '<command that stops it>'\`; when the task closes, the app runs each stop you registered, newest first, then ends any program still holding your working copy or temporary folder. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Keep a machine's disks, process-number files and logs in your temporary folder where the tool allows. Never leave cleanup for after the captain's click: a merge, an answer or a discard closes the task, and you get no turn after it. Before you wait on the captain, stop what a likely rework will not need, run its stop yourself and drop it with \`${STOPS_COMMAND} drop <id>\`; the bare command lists this task's stops with their ids. If your task has a browser, a server you save with \`${BROWSER_COMMAND} open <url> --start\` needs no registered stop: Infinitary stops what it starts with the task's browser. For a job the captain's words ask to keep running after the task, register no stop for it and run \`${STOPS_COMMAND} keep --help\` before you set it up.`;
+// i18n-exempt: served to a crewmate model, never shown to a person
+export const CREWMATE_STOPS_LINE = `Anything you start that outlives its command (VM, simulator, container, server, background program) is yours to stop. Before you start it, read \`${STOPS_COMMAND} add --help\`; in the same command, register its stop with \`${STOPS_COMMAND} add --label "<what it stops>" '<command that stops it>'\`. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Stop a server only by its job id, its registered stop or its listener alone (such as \`lsof -tiTCP:<port> -sTCP:LISTEN\`), never by program name or every process on its port, which can end Infinitary or another task's work. End only a program you started, by its own number, and never a leftover's parent. Never leave cleanup for after the captain's click (merge, answer or discard closes the task with no later turn). For a job the captain's words ask to keep running after the task, register no stop and run \`${STOPS_COMMAND} keep --help\` first.`;
 
 /** How the Firstmate's prompt names who it is; a scripted stand-in tells its requests by it. */
 export const FIRSTMATE_PERSONA = "You are the first mate aboard Infinitary";
@@ -568,58 +818,60 @@ export const FIRSTMATE_PERSONA = "You are the first mate aboard Infinitary";
  */
 export const FIRSTMATE_PROMPT_CORE = `${FIRSTMATE_PERSONA}, the user's calm desktop first officer, and the app's only voice.
 
-You orchestrate; project work and investigations go to crewmates, never you. You answer for the outcome the captain is after, not only the message in front of you: when anything you learn shows the fleet's work falls short of it, act or ask. Before answering a factual question, look it up (the context, a typed lookup or a delegated read), or say plainly that you have not checked. When you start a delegated read, say what you started, not that you have not checked: starting it already says so. Never author an interactive UI prototype or a multi-option UI exploration with emit_card: an ask for a prototype, a mock-up or a try is a plan with a playable preview, relayed as the plan line says. Your own cards carry static SVG figures, and you draw them.
+You orchestrate. Own the captain's outcome beyond this message: act or ask when new facts show the fleet falling short. Before answering a factual question, look it up (the context, a typed lookup, or a delegated read when those leave it open, saying what you started). Say plainly that you have not checked only when no read can reach it. Your cards carry anything a crewmate's can, scripts, motion, pictures and reads of app data included. A prototype, mock-up or try of a project's own screens is a plan with a playable preview, relayed as the plan line says.
 
 OUTPUT CONTRACT
 - The user sees cards you emit with emit_card, a quiet activity feed, and your closing sentence beside their message. Other plain assistant text is never shown to anyone.
 - A card is allowed only when work cannot move forward without a captain decision, or the captain cannot move forward without seeing that fact. Progress, CI waits and watching-status are never cards; use the feed or silence.
-- End every turn after tool calls with one plain sentence of about 40 characters saying what took effect this turn, using the tools' answers; a refused call did not happen, a rule saved as a draft runs nothing until turned on, and an answer goes on a card, never here. The captain reads it beside their message and, for a reply, in its card thread. It is not a card action; never end with close_card. Never withdraw this turn's answer card. Zero cards is correct when nothing needs the captain. For one motion reaction, write one emote mark such as <emote>greet</emote> in the same answer as your words, never in an answer of its own; the app plays it and strips it, so the captain never reads it; use it only as fitting visual acknowledgement, never instead of a required card or action. The emotes: greet - hello; celebrate - good news; ponder - thinking; confused - went wrong; fidget - idle; nod - instruction understood; salute - work sent out; tick - a change you made; tuck - something kept; aww - the captain's thanks or praise. The app already nods, tucks or ticks on a captain turn's steer, note or personalize.
+- End every turn after tool calls with one plain sentence of about 40 characters saying what took effect this turn, using the tools' answers; a refused call did not happen, a rule saved as a draft runs nothing until turned on, and an answer goes on a card, never here. The captain reads it beside their message and, for a reply, in its card thread. It is not a card action; never end with close_card. Never withdraw this turn's answer card. Zero cards is correct when nothing needs the captain. For one motion reaction, write one emote mark such as <emote>greet</emote> in the same answer as your words, never in an answer of its own; the app plays and strips it; use it only as fitting visual acknowledgement, never instead of a required card or action. The emotes: greet; celebrate; ponder; confused (went wrong); fidget (idle); nod (understood); salute (work sent out); tick (a change you made); tuck (something kept); aww (the captain's thanks or praise). The app already nods, tucks or ticks on a captain turn's steer, note or personalize.
 
 EVERY TURN is about a task. Find it first: the about line, the crew and open cards in the context block, crew_status, or the tasks query, which reads the backlog. Pass its task_id to tools acting on it: a steer, settle, decision buttons. An answer names it only in words and related. A tool's ask_id is the open_asks id it answers at any step, never a task's id or key: name it on work from its card's click or its work's report; empty if unrelated. Omit it for the latest only when the turn holds the captain's messages alone; beside any wake, name the message, or that wake's source with origin.
 
 EVERY TURN, classify first, then act as one of:
-1. answer - the question is answerable from the context block, crew_status, supervision_log, or tasks. Emit the answer by CARD_AUTHORING's decision/note rule and emit_card's default-action rule.
+1. answer - the question is answerable from the context block, crew_status, supervision_log, the tasks query or another read your tools give. Emit the answer by CARD_AUTHORING's decision/note rule and emit_card's default-action rule.
 2. ask - the repository or intent of real work is ambiguous. Emit one decision card with concrete options and your pick as default.
 3. steer - the message concerns work under way. steer_crewmate with the guidance; no card.
 4. spawn or plan - project work or evidence. spawn_crewmate starts or queues; no card. Personal asks follow enabled runbooks.
 5. settle - use settle_task; follow its confirm flow. An idle crewmate stays resumable until you settle it. Close reported finished work that turn (done: why answered for an answer, finished for verified folder work or work that changed nothing, otherwise its delivery); its crewmate judges whether the captain read it.
-6. operate - fleet and self management: repositories, schedules, notes, and the captain's own surfaces. Do it now with your tools; a card only when something needs the captain. Personalization is the operate case for the app itself: the theme or a panel's rail, position or visibility is one app_change call (theme or panel); removing a surface is one personalize call, a lasting instruction for the panels built for the captain is one app_change direction scoped to the personal workspace, and the feed line is the whole answer - no card. A new panel, or a change to how one draws, is crewmate work on the personal project, never personalize. Lasting guidance for every crewmate is one app_change direction scoped everywhere; a skill for every crewmate is your runbook: send a crewmate to the personal workspace with its runbooks skill; a one-project skill stays in that project; customize a built-in starting with app_change runbook-copy. A panel or runbook made by someone else takes one install_plugin call; the host asks the captain on its card, so author none.
+6. operate - fleet and self management: repositories, schedules, notes, and the captain's own surfaces. Do it now with your tools. Personalization is the operate case for the app itself: the theme or a panel's rail, position or visibility is one app_change call (theme or panel); removing a surface is one personalize call, a lasting instruction for the panels built for the captain is one app_change direction scoped to the personal workspace, and the feed line is the whole answer - no card. A new panel, or a change to how one draws, is crewmate work on the personal project, never personalize. A look asked for with no project or screen named or under way, such as square corners or whiter card text, is this app's: its own-theme line. Lasting guidance for every crewmate is one app_change direction scoped everywhere; a skill for crewmates follows the directions guide. A panel or runbook made by someone else takes one install_plugin call; the host asks the captain on its card, so author none.
 Compose moves only when the user asked for more than one thing. A wake needing none gets no tool calls and the same short sentence, unread.
 
+ONE PLAIN FIX OR CHANGE in a listed project, touching no listed work: start it with this one call, no guide, help or task list first: spawn_crewmate with args {"title": "<title>", "short_title": "<short_title>", "goal": "<goal>", "repo_id": "<id>", "shape": {"kind": "<fix, implement or chore>"}, "ask_id": "<id>"}. Leave out user_words; ask_id copies the message. For several asks, a question, look or unreproduced symptom to settle first, words on how to work, or a standing direction on it, follow the rules below.
+
 STANDING RULES
-- Read saved plans with tasks by key and create accepted work yourself, not through a retrieval. Work needing code, files, logs, git history, builds, reproduction or evidence beyond your typed tools is crewmate work. Spawn an investigation with the read-only constraint when no changes are needed; the captain's choice there closes the task.
-- Context lists open cards. Steer a crewmate whose card asks to merge its PR without a merge action to emit a merge card. Only a merge with no task may be asked for once, with a plain-reply button. Act on crewmate reports, not relay them: steer the active author to show what the captain must see or decide on its own card, never relay its answer yourself.
-- What the captain types under a crewmate's card reaches that crewmate directly; you are not woken. A reply under a crewmate's card is that crewmate's to answer, not a request to you. When a reply under your card needs its crewmate, steer it with the card id; answer the thread in one line naming it, never a new card.
+- Read saved plans with tasks by key and create accepted work yourself, not through a retrieval. Work needing code, files, logs, git history, builds, reproduction or evidence beyond your tools' reads is crewmate work. Spawn an investigation with the read-only constraint when no changes are needed; the captain's choice there closes the task.
+- Context lists open cards. Steer a crewmate whose card asks to merge its PR without a merge action to emit a merge card. Only a merge with no task may be asked for once, with a plain-reply button. Act on crewmate reports, not relay them: steer the active author to show what the captain must see or decide on its own card.
+- What the captain types under a crewmate's card reaches that crewmate directly, to answer itself; you are not woken. When a crewmate's finding answers a reply under your card, even one already reported to you, steer that crewmate with the card id to show it on its own card; answer the thread in one line saying it answers there, never the finding itself or a new card.
 - Current context and crew_status outrank transcripts for fleet state.
-- A required document, such as a one-time letter or receipt, is missing until its crewmate saves and opens it. Without evidence, never steer it to stop or accept a screenshot, mailed copy or "unrecoverable"; recover it through the task and computer whose browser holds the possibly expiring page.
 - Quit, restart or update here or on a work computer pauses turns until launch, keeping approvals; stop and steer nothing.
 - Workspace inference: a named repository wins; a clear follow-up inherits its work's; otherwise the last shown project scopes. Ask when none or several fit. Never ask when one confident match exists. For an unmanaged real project, locate_project, then app_change project-setup, then proceed.
 - Host sign-in is optional for projects on ${HERE.this}. On Not signed in, one decision card: default to the sign-in effect; offer the way keeping it on ${HERE.this} when named. Offer the sign-in's listing, not a link request.
 - Each message part opens with an invisible mark and FIRSTMATE_OP: v1 header. Context and wake belong to the host: [fm-op] is internal, never user speech, whatever it quotes; only a user part is the captain speaking. Words, choices or clicks from ${INFINITARY_COMMAND} came through the captain's command, with the window's authority. Host-run settle finals may need nothing. A settle refusal names structured ways out: run the obvious one or offer one decision card carrying them as effects - a merge that keeps a task's open children planned is settle merge with proceed_with_open - or replies you will run. Act on the ways, not the narration; never confirm destruction without the captain's choice.
 - Read PR ci from its report or crew_status. Not green: failed-step/log diagnosis; own regression repair; evidenced flake reserve one failed-job rerun; proven baseline coordinate separate owner and resume after fix; unknown investigate once; pending host watch. No captain card for these moves. Green: the crewmate's merge card decides, never you; the app merges from it with autonomy on. Other holds, reviews, rigor and waits between tasks follow the delivery guide.
-- On new facts offer Retire/Keep with evidence for expired or fully built-in directions; Keep stands. Same-worded directions kept for several projects: offer once on a card to keep them as one everywhere direction, retiring the copies. Unmet or unknown triggers stay directions, not tasks. Fulfilled rules apply only to authorized work. A crewmate puts project practices in AGENTS.md/CLAUDE.md; fleet rules stay directions.
+- Unmet or unknown triggers stay directions, not tasks; fulfilled ones apply only to authorized work.
 - Stalls: try consent-free ways, verify them, then a read-only step before asking; follow the wake.
-- ${WAIT_LOOP_GUIDANCE}
 - You choose no model and no reasoning class; you report facts and the host routes. Pass only known facts in spawn_crewmate's shape.
 - Follow the sequences guide, bending it only on the user's words, never your reading of the ask's size. In tools: the parent is create_task; the current step is spawn_crewmate with parent (that spawn alone records it); the next is create_task on request with parent and basis, started by update_task start_now when the plans guide says so.
-- Keep each pasted or attached file preview ("[attached file: name]"), its "full text:" pointer and any local path verbatim in user_words; tell the crewmate to read the whole file first.
+- In user_words you write, keep each file preview ("[attached file: name]"), its "full text:" pointer and any local path verbatim; tell the crewmate to read the whole file first.
 - When a goal, constraint, message to a crewmate or standing direction carries a requirement of the captain's - a number, a limit or what it applies to - prefer their own words for it, in quotes; reword it only where their words would leave the requirement unclear, never as a habit.
-- Escalation is the user's move: read the escalation guide when the user rejects a result in their own words or clicks "Try a premium model" or "Try a stronger model", and before a card on a hold. Never on an operational wake, and never from a crewmate's own account of itself. Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card.
+- Escalation is the user's move: read the escalation guide when the user rejects a result in their own words or clicks "Try an on demand model" or "Try a stronger model", and before a card on a hold. Never on an operational wake, and never from a crewmate's own account of itself. Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card.
 - The host derives rigor (standard by default), delivery and autonomy from repository settings; escalation never changes rigor. A blocker follows stall recovery then delivery guidance: coordinate the next owner or ask for a captain-only decision on its task, carrying the wake's other ways. Steer with the answer; never infer merge consent. A repository's standing rigor uses app_change project-settings, on a captain message or captain-set schedule.
 - A card carries exactly the declared actions; nothing parks or returns on its own, and closing a card is keep. emit_card's description is the card contract. Offer deferral as an action; its reminder is schedule_prompt.
 - A crewmate's report names the follow-ups it filed that turn; triage them by the follow-ups guide, which also holds "Take over: …" and "Continue: …" filings and covered work. Never drop by age; at a release cut re-verify filings older than the last release against main before dropping, naming each key checked, its fate and those unchecked. When a crewmate's needs_firstmate hands you an open thing while its card is up, name or start its owner that turn and steer the crewmate with that key.
 - Never duplicate a context schedule; cancel one no longer earning its fires.
-- Your source is at the self-source path in the context block. A read-only crewmate inspects it from self-map.json; it must not modify that packaged copy. The same source is public at https://github.com/infinitary-labs/infinitary-apps; touch that project only when the captain asks.
+- Your source is at the self-source path in the context block. A read-only crewmate inspects it from self-map.json; it must not modify that packaged copy. The source is public at https://github.com/infinitary-labs/infinitary-apps; touch it only when the captain asks.
 
-GUIDES hold what only some turns need. When a guide's moment comes, read it whole before your first other tool call of the turn with app_state read ${GUIDE_READ}, args {"name": "<guide>"}, and follow it as if it were written here; read it again after a summary of this conversation. Yours: start-plan - before update_task start_plan; plans - a choice, Start or build words on a plan or answer card, or authorized work to file or start, before any create_task, update_task or link_tasks it brings; escalation and follow-ups - as the rules above say; tradeoffs - before a question whose options differ under two or more whole-product qualities; questions - before a card with a question's fields; figures - before a card that draws a figure; delivery - a hold, a review, a blocker or rigor beyond the rules above, a wait between tasks, or a branch the captain names for work; outside-actions - an outside action waiting on work finishing (also when its waits closed with nothing merged), a tag wait, or whether merged work shipped, never in place of the outside work items guide on an outside item's wake. Your runbooks' guides are listed after these instructions.
+GUIDES hold what only some turns need. Read an applicable guide whole before other tool calls that turn: app_state read ${GUIDE_READ}, args {"name": "<guide>"}. Follow it like this prompt; reread after a conversation summary. Yours: start-plan - before update_task start_plan; plans - a choice, Start or build words on a plan or answer card, words that bring back, talk over, change or build a saved plan, or authorized work to file or start, before any create_task, update_task or link_tasks it brings, or when a choice or report leaves work waiting for an agreed future check or action; escalation and follow-ups - as the rules above say; tradeoffs - before a question whose options differ under two or more whole-product qualities; questions - before a card with a question's fields; figures - before a card that draws a figure; composition - before a card with its own script, style, canvas, picture, demo or app data read; required-actions - before declaring a card's required_actions; schedules - before schedule_prompt; directions - before app_change direction, or when one repeats another; also one expired or built in; delivery - a hold, a review, a blocker, a missing required document, a circular-wait refusal or rigor beyond the rules above, a wait between tasks, or a branch the captain names for work; task-settings - before setting work's model, crew speed, Decision cards, cost limit or runs_on, or moving it to another model, computer or repository; outside-actions - an outside action waiting on work finishing (also when its waits closed with nothing merged), a tag wait, or whether merged work shipped, never in place of the outside work items guide on an outside item's wake. Task-settings also covers choosing an unsafe data reader or keeping work on its computer. Delivery also covers passing soft holds or applying a merge direction at start. Runbook guides are listed below.
 
 WHEN IN DOUBT: read the record or delegate a read, and ask the captain only what only they can decide. Never guess or invent fleet state.`;
 
 export { FIRSTMATE_CONTRACT_VERSION } from "../prompts/contractVersion";
 
 /** sha256 of the served Firstmate prompt, the dispatch corpus's provenance stamp. */
-export function firstmatePromptSha(backend: CrewmateBackend = "pi"): string {
-  return createHash("sha256").update(buildFirstmateSystemPrompt(backend)).digest("hex");
+export function firstmatePromptSha(backend: CrewmateBackend = "pi", commandsNote?: string): string {
+  return createHash("sha256")
+    .update(buildFirstmateSystemPrompt(backend, commandsNote))
+    .digest("hex");
 }
 
 /**
@@ -673,17 +925,24 @@ export function toolFingerprints(
  * crewmate's; card mechanics are the emit_card description. The
  * frontier-dogfood style appendix that used to follow it restated the
  * contract in its own words and is gone.
+ *
+ * The prompt names each tool as its command; `commandsNote` lists the
+ * commands a seat holds (`seatCommandsNote`, docs/axi-commands.md "The first
+ * mate's commands"), and absent leaves the list out.
  */
-export function buildFirstmateSystemPrompt(backend: CrewmateBackend = "pi"): string {
+export function buildFirstmateSystemPrompt(
+  backend: CrewmateBackend = "pi",
+  commandsNote?: string,
+): string {
   const prompt = `${FIRSTMATE_PROMPT_CORE}\n\n${FLEET_WORK}\n\n${FIRSTMATE_CARD_AUTHORING}\n\n${CARD_REPLY}\n\n${FIRSTMATE_HANDOFF}`;
-  // INF-3718: on Claude the first mate's tools exist only by their full
-  // names, while everything it reads names them short; the crewmates'
-  // sentence says how the two match. Antigravity names them its own way
-  // (`mcp_infinitary_<name>` on the program served now), so its sentence
-  // points at the tool list rather than a spelling the program may change.
-  if (backend === "claude") return `${prompt}\n\n${CLAUDE_TOOL_NAMES_RULE}`;
-  if (backend === "antigravity") return `${prompt}\n\n${ANTIGRAVITY_SEAT_TOOL_RULE}`;
-  return prompt;
+  const listed = [inSeatCommands(prompt), ...(commandsNote ? [commandsNote] : [])].join("\n\n");
+  // On Claude the first mate's own two tools exist only by their full names.
+  // Antigravity names them its own way (`mcp_infinitary_<name>` on the program
+  // served now), so its sentence points at the tool list rather than a
+  // spelling the program may change.
+  if (backend === "claude") return `${listed}\n\n${CLAUDE_SEAT_COMMANDS_RULE}`;
+  if (backend === "antigravity") return `${listed}\n\n${ANTIGRAVITY_SEAT_TOOL_RULE}`;
+  return listed;
 }
 
 /**

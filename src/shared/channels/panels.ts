@@ -10,11 +10,9 @@ import { PANEL_KEPT_FILE_ID } from "../personal/keptFiles";
 import {
   panelIntegrationsRequestSchema,
   panelIntegrationsResponseSchema,
-  personalIdSchema,
   personalInvokeOptionsSchema,
   personalInvokeResultSchema,
   personalSnapshotSchema,
-  personalStoreRequestSchema,
   personalStoreResponseSchema,
 } from "../personal/manifest";
 import { panelMountsSchema } from "../personal/mounts";
@@ -25,9 +23,10 @@ import {
   panelLibrarySchema,
 } from "../personal/panelFiles";
 import { offPanelSchema, panelRemoveAnswerSchema } from "../personal/panelRemoval";
+import { personalIdSchema, personalStoreRequestSchema } from "../personal/storeRequest";
+import { actionNameSchema } from "../plugins/actionName";
 import { mediatedFetchCallSchema, mediatedFetchResultSchema } from "../plugins/fetch";
 import { frameMountAnswerSchema, frameMountRequestSchema } from "../plugins/frameDocument";
-import { actionNameSchema } from "../plugins/manifest";
 import { sqlAnswerSchema, sqlRequestSchema } from "../sql";
 import { type ChannelDeclaration, okSchema } from "./common";
 
@@ -157,11 +156,22 @@ export const panelChannels = {
     request: z.tuple([personalIdSchema]),
     response: z.boolean(),
   },
+  // The status mark's Allow on a panel from a project's own folder whose
+  // newer version asks for more (docs/project-files.md, "Panels"): puts up
+  // its add card, which only the captain's click answers. False when
+  // nothing of this panel asks.
+  "inf:plugins:allow": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personalIdSchema]),
+    response: z.boolean(),
+  },
   // Recovery reads metadata separately so an off inventory never mounts a panel.
   "inf:plugins:off-panels": {
     effect: "read",
     surface: "core",
-    reach: "home",
+    reach: "views",
     request: z.tuple([]),
     response: z.array(offPanelSchema),
   },
@@ -183,6 +193,17 @@ export const panelChannels = {
   // looks into each failing read not asked about before. False when nothing
   // was told: nothing is failing, or every failing read was asked already.
   "inf:plugins:ask-firstmate": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personalIdSchema]),
+    response: z.boolean(),
+  },
+  // The captain's first press in a panel's page, as the window that drew it
+  // counts the captain's gestures in a frame (docs/live-prototype-security.md,
+  // "Sound"): kept, so its pages may start sound from their next load on.
+  // False for a panel not served now or one pressed in before.
+  "inf:plugins:pressed": {
     effect: "change",
     surface: "core",
     reach: "views",

@@ -9,7 +9,8 @@ import { throughSchema } from "./through";
  * and what came back, newest first. A round is one act of the captain's - a
  * message to the first mate, a press of a card's own button, or a line typed
  * under a card - with what answered it. A choice a card's script made, a
- * card put aside or taken down, and anything an agent did alone are not
+ * card put aside or taken down, an interrupt from the first mate's quiet card
+ * that sent nothing from its field, and anything an agent did alone are not
  * rounds.
  */
 
@@ -64,7 +65,13 @@ export const conversationRoundSchema = z.discriminatedUnion("kind", [
     you: z.string(),
     /** The first mate's reply, as the strip keeps it; null while none was given. */
     reply: lastTurnReplySchema.nullable(),
+    /** The message's own id while an interrupt sets it aside, which Try again names; `id` is only the page's. */
+    askId: z.string().optional(),
     through: throughSchema.optional(),
+    /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+    spoken: z.literal(true).optional(),
+    /** The call's turn it was spoken in (docs/live-voice.md, "Turns"); absent from an older core. */
+    callTurn: z.string().optional(),
     /** The captain took the message back (docs/task-capture.md, "Taking back a message"). */
     takenBack: z.literal(true).optional(),
     /** The words of the message this one replaced, which the captain took back to send it. */
@@ -80,6 +87,8 @@ export const conversationRoundSchema = z.discriminatedUnion("kind", [
     card: conversationCardSchema,
     /** The button's words. */
     label: z.string(),
+    /** Pressed by voice on a call with the first mate (docs/live-voice.md). */
+    spoken: z.literal(true).optional(),
     /** The pictures the card's field sent with the choice. */
     sent: sentPicturesSchema.optional(),
     /** The text files it sent, by name and size. */
@@ -92,11 +101,15 @@ export const conversationRoundSchema = z.discriminatedUnion("kind", [
     card: conversationCardSchema,
     you: z.string(),
     answer: conversationAnswerSchema.nullable(),
+    /** Said on a call with the first mate (docs/live-voice.md), not typed. */
+    spoken: z.literal(true).optional(),
     /**
      * The first mate's reply line, for a line typed under its own card, which
      * is also a message (null while none was given); absent on any other line.
      */
     reply: lastTurnReplySchema.nullable().optional(),
+    /** That message's own id while an interrupt sets it aside, which Try again names. */
+    askId: z.string().optional(),
     /** The pictures the line sent. */
     sent: sentPicturesSchema.optional(),
     ...sentFilesFields,
@@ -153,10 +166,12 @@ export type StripRound = {
   id?: string;
   /** The card the round acted on. */
   card?: ConversationCard;
+  /** When it was recorded, where the page or the window's message says. */
+  at?: number;
 } & (
   | { kind: "message"; round: LastRound }
-  | { kind: "choice"; label: string }
-  | { kind: "reply"; you: string; files?: SentFile[] }
+  | { kind: "choice"; label: string; spoken?: true }
+  | { kind: "reply"; you: string; files?: SentFile[]; spoken?: true }
 );
 
 /** The conversation's newest page as the strip keeps it, with the message sequence it was read at. */
@@ -202,6 +217,7 @@ export function stripRounds(input: StripInput): StripRound[] {
     return {
       key: `m:${seq - i}`,
       kind: "message",
+      ...(said.sentAt !== undefined ? { at: said.sentAt } : {}),
       ...extra,
       round: {
         you: said.you,
@@ -209,6 +225,8 @@ export function stripRounds(input: StripInput): StripRound[] {
         ...(said.files ? { files: said.files } : {}),
         ...(said.words !== undefined ? { words: said.words } : {}),
         ...(said.through ? { through: said.through } : {}),
+        ...(said.spoken ? { spoken: true as const } : {}),
+        ...(said.callTurn ? { callTurn: said.callTurn } : {}),
         ...(said.askId ? { askId: said.askId } : {}),
         ...(said.sentAt !== undefined ? { sentAt: said.sentAt } : {}),
         ...(said.takenBack || savedTakenBack ? { takenBack: true as const } : {}),
@@ -220,16 +238,26 @@ export function stripRounds(input: StripInput): StripRound[] {
   for (const read of page?.rounds ?? []) {
     const card = read.kind === "message" ? {} : { card: read.card };
     if (read.kind === "choice") {
-      newest.push({ key: read.id, id: read.id, ...card, kind: "choice", label: read.label });
+      newest.push({
+        key: read.id,
+        id: read.id,
+        at: read.at,
+        ...card,
+        kind: "choice",
+        label: read.label,
+        ...(read.spoken ? { spoken: true as const } : {}),
+      });
       continue;
     }
     if (read.kind === "reply" && !sentAsMessage(read)) {
       newest.push({
         key: read.id,
         id: read.id,
+        at: read.at,
         ...card,
         kind: "reply",
         you: read.words ?? read.you,
+        ...(read.spoken ? { spoken: true as const } : {}),
         ...(read.files ? { files: read.files } : {}),
       });
       continue;
@@ -245,14 +273,18 @@ export function stripRounds(input: StripInput): StripRound[] {
     newest.push({
       key: read.id,
       id: read.id,
+      at: read.at,
       ...card,
       kind: "message",
       round: {
         you: read.you,
         reply: read.reply ?? null,
+        ...(read.askId !== undefined ? { askId: read.askId } : {}),
         ...(read.files ? { files: read.files } : {}),
         ...(read.words !== undefined ? { words: read.words } : {}),
         ...(read.kind === "message" && read.through ? { through: read.through } : {}),
+        ...(read.kind === "message" && read.spoken ? { spoken: true as const } : {}),
+        ...(read.kind === "message" && read.callTurn ? { callTurn: read.callTurn } : {}),
         ...(read.kind === "message" && read.takenBack ? { takenBack: true as const } : {}),
       },
     });

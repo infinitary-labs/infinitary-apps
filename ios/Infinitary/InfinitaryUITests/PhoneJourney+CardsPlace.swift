@@ -37,9 +37,9 @@ extension PhoneJourney {
         let more = try await home("place-card-more")
         let added = try XCTUnwrap(more["added"] as? String)
         let label = app.staticTexts["thread-count"]
-        let arrived = NSPredicate { _, _ in label.exists && label.label == "THREAD · \(count + 2)" }
+        let arrived = NSPredicate { _, _ in label.exists && label.label == "Thread\u{2003}\(count + 2)" }
         XCTAssertEqual(waitForPhonePredicate(arrived, object: nil, timeout: 20), .completed, app.debugDescription)
-        let counted = NSPredicate { _, _ in jump.exists && jump.label == "↓ 2 NEW" }
+        let counted = NSPredicate { _, _ in jump.exists && jump.label == "↓ 2 new" }
         XCTAssertEqual(waitForPhonePredicate(counted, object: nil, timeout: 10), .completed, app.debugDescription)
         waitForSteadyTarget(opening)
         XCTAssertEqual(opening.frame.minY, before.minY, accuracy: 1, "A new line moved the thread\n\(app.debugDescription)")
@@ -74,6 +74,9 @@ extension PhoneJourney {
             XCTAssertTrue(waitForInThread(latest, thread), "Answer \(exchange) is not in view\n\(app.debugDescription)")
             XCTAssertTrue(waitForPhonePress(latest), "Answer \(exchange) is not in view\n\(app.debugDescription)")
             XCTAssertFalse(jump.exists, "Answer \(exchange) was counted, not shown\n\(app.debugDescription)")
+            // Beside the card the last turn shows only in a focused box, so the box takes focus before the held read is
+            // let go, and the growth the step reads still comes after the answer is drawn.
+            focusBoxForLastTurn()
             _ = try await home("card-action-held")
             _ = try await home("release-card-action")
             let lastReply = app.descendants(matching: .any).matching(identifier: "last-turn-reply").firstMatch

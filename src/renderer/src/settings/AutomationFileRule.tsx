@@ -5,6 +5,7 @@ import type React from "react";
 import { useState } from "react";
 import { Button } from "../design";
 import { messageOf } from "./automationParts";
+import { ProjectFilesLink } from "./ProjectFilesLink";
 import { SettingError } from "./settingRows";
 
 /** A commit as Settings names it: its first seven characters. */
@@ -28,7 +29,10 @@ export function FileRuleSource({ rule }: { rule: AutomationRule }) {
           commit: shortCommit(source.commit),
         })}
       </span>
-      <span>{m.projectFilesSetup({ json: source.json, md: source.md })}</span>
+      <span>
+        {m.projectFilesSetup({ json: source.json, md: source.md })}{" "}
+        <ProjectFilesLink section="automations" />
+      </span>
     </div>
   );
 }
@@ -84,7 +88,7 @@ export function FileRulePending({
           <Side
             title={m.projectFilesBefore()}
             name={rule.name ?? ""}
-            when={automationWhenWords(rule.spec, rule.when)}
+            when={automationWhenWords(rule.spec, rule)}
             prompt={rule.prompt}
             data="before"
           />
@@ -102,7 +106,7 @@ export function FileRulePending({
         <Button
           type="button"
           variant="primary"
-          disabled={busy}
+          pending={busy}
           onClick={() => void apply()}
           data-automation-apply
         >
@@ -135,8 +139,8 @@ function Side({
         style={{
           whiteSpace: "pre-wrap",
           overflowWrap: "anywhere",
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--text-xs)",
+          fontFamily: "var(--font-ui)",
+          fontSize: "var(--text-sm)",
           color: "var(--fg-1)",
         }}
       >

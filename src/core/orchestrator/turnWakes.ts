@@ -9,8 +9,13 @@
 
 import type { RepetitionNotice, RepetitionOutcome } from "@shared/toolCompletion";
 import { updateResumedWords } from "@shared/updateWords";
+import { seatTool } from "../axi/appToolWords";
 import { type CrewmateRestart, crewmateRestartText } from "./crewSession";
-import { keptReportWords, sameAccountWords } from "./outageWakes";
+import type { InterruptedRun } from "./firstmateInterrupt";
+import { type LostQuestion, lostQuestionsText } from "./lostQuestions";
+import { keptReportWords, sameAccountWords, serverReasonWords } from "./outageWakes";
+import type { RestartStanding } from "./restartStanding";
+import type { RestartTold } from "./restartTold";
 import type { GuidanceUnfit, KindWords, TypedWake, WakeTask } from "./wakes";
 
 export type TurnFacts =
@@ -43,6 +48,8 @@ export type TurnFacts =
       crewmate: string;
       /** The failure, already capped for a wake. */
       error: string;
+      /** The server's own reason beside `error` (`serverReasonWords`). */
+      serverReason?: string;
       /** The headline of the report the turn made before it failed, kept on the record (INF-3165). */
       keptReport?: string;
       /** For a provider refusal: the other open tasks on the same account (`sameAccountWords`). */
@@ -53,6 +60,14 @@ export type TurnFacts =
        * for the restart the words offer.
        */
       conversationFull?: string;
+      /** Beside `conversationFull`: the provider refused to summarize it, rather than its length ending it. */
+      summaryRefused?: true;
+      /**
+       * Its model's window cannot hold the crewmate's instructions, tools and
+       * output limit (`turn_failed`'s `windowTooSmall`), so no new
+       * conversation can help, named by the task's key for the move the words offer.
+       */
+      windowTooSmall?: string;
     }
   | {
       /**
@@ -70,6 +85,10 @@ export type TurnFacts =
       kind: "task-failed";
       task: WakeTask;
       error: string;
+      /** The task's change had merged, so the record closed as that merge, not failed (#574). */
+      merged?: true;
+      /** The questions its close took down unanswered. */
+      questions?: LostQuestion[];
     }
   | {
       /** A task lane's guidance spent its attempts and was set aside. */
@@ -176,14 +195,28 @@ export type TurnFacts =
       kind: "turn-resumed";
       /**
        * `cost-limit`: the task passed its cost limit and the captain let it go on (docs/usage.md).
+       * `account`: its account was paused, or its allowance ran out with Keep going on credits off
+       * (docs/quota.md, "An account that takes no turn").
        * `time-limit`: one of the first mate's own time limits cut its last turn (`seat.ts`); only
        * the first mate's lane carries it.
+       * `provider`: the provider failed a turn the crewmate began by itself, such as after a
+       * background command ended; the row rides the provider-failure retry (docs/inbox.md).
+       * `interrupted`: the captain interrupted the first mate's last turn; only its lane carries it.
        */
-      stopped: "update" | "quit" | "cost-limit" | "time-limit";
+      stopped:
+        | "update"
+        | "quit"
+        | "cost-limit"
+        | "account"
+        | "time-limit"
+        | "provider"
+        | "interrupted";
       /** The computer that was updated, as Devices names it. */
       computer?: string;
       /** For `time-limit`: which of the seat's watched bounds cut the turn, and its length. */
       limit?: TurnTimeLimit;
+      /** For `interrupted`: what the turn was doing, and for how long. */
+      run?: InterruptedRun;
     }
   | {
       /**
@@ -201,6 +234,15 @@ export type TurnFacts =
       reviewRest?: true;
       /** Where the earlier conversation's transcript is saved, on the computer it runs on. */
       earlier?: string;
+      /** The turn that reads this may go on with work an earlier one was cut in (`carriesWorkOn`). */
+      carriesOn?: true;
+      /**
+       * The task's list and policies, read as the turn serving this row is
+       * composed (`CrewSessions.withStandingNow`); never queued or saved.
+       */
+      now?: RestartStanding;
+      /** The goal now and what the task was told since its brief, read and kept as `now` is. */
+      told?: RestartTold;
     };
 
 /**
@@ -242,6 +284,7 @@ export function conversationRestartWake(input: {
   brief?: string;
   reviewRest?: true;
   earlier?: string;
+  carriesOn?: true;
 }): TypedWake {
   const restart =
     input.restart.changed === "unopenable" ||
@@ -252,7 +295,11 @@ export function conversationRestartWake(input: {
     input.restart.changed === "moved" ||
     input.restart.changed === "computer"
       ? input.restart
-      : { from: input.restart.from, changed: [...input.restart.changed] };
+      : {
+          from: input.restart.from,
+          changed: [...input.restart.changed],
+          ...(input.restart.parts ? { parts: { ...input.restart.parts } } : {}),
+        };
   return {
     facts: {
       kind: "conversation-restart",
@@ -261,6 +308,7 @@ export function conversationRestartWake(input: {
       ...(input.brief ? { brief: input.brief } : {}),
       ...(input.brief && input.reviewRest ? { reviewRest: true as const } : {}),
       ...(input.earlier ? { earlier: input.earlier } : {}),
+      ...(input.carriesOn ? { carriesOn: true as const } : {}),
     },
     once: conversationRestartOnce(input.restart),
   };
@@ -286,7 +334,12 @@ export function repairReturnedText(
 }
 
 /** One of the first mate's watched time bounds: the whole turn's, or one model request's. */
-export type TurnTimeLimit = { bound: "turn" | "request"; ms: number };
+export type TurnTimeLimit = {
+  bound: "turn" | "request";
+  ms: number;
+  /** The app command the turn waited on when it was cut. */
+  waitedOn?: string;
+};
 
 function limitWords(limit: TurnTimeLimit | undefined): string {
   // i18n-exempt: a wake served to the first mate, not shown to a person
@@ -302,7 +355,37 @@ function limitWords(limit: TurnTimeLimit | undefined): string {
  */
 function timeLimitWords(limit: TurnTimeLimit | undefined): string {
   // i18n-exempt: a wake served to the first mate, not shown to a person
-  return `[fm-op] The app stopped your last turn when it ran past ${limitWords(limit)}; the captain did not stop it. A "[Request interrupted by user]" notice or a stopped tool call in that turn is the app's cut in the client's fixed words, so never tell the captain they stopped it. Before you repeat a step from that turn, check what already took effect - a card you showed, a crewmate you started, steered or interrupted - rather than doing it twice.`;
+  return `[fm-op] The app stopped your last turn when it ran past ${limitWords(limit)}${limit?.waitedOn ? ` while it waited on your command ${limit.waitedOn}` : ""}; the captain did not stop it. A "[Request interrupted by user]" notice or a stopped tool call in that turn is the app's cut in the client's fixed words, so never tell the captain they stopped it. Before you repeat a step from that turn, check what already took effect - a card you showed, a crewmate you started, steered or interrupted - rather than doing it twice.`;
+}
+
+function lengthWords(seconds: number): string {
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  if (seconds >= 120) return `${Math.round(seconds / 60)} minutes`;
+  return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
+}
+
+function interruptedOn(run: InterruptedRun): string {
+  const ran = lengthWords(run.seconds);
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  const whole = ` The whole turn had run for ${lengthWords(run.turnSeconds)}.`;
+  if (run.on === "opening")
+    // i18n-exempt: a wake served to the first mate, not shown to a person
+    return ` Your conversation was still opening, for ${ran}, and nothing in that turn had begun.`;
+  if (run.on === "model")
+    // i18n-exempt: a wake served to the first mate, not shown to a person
+    return ` It had waited on the model's reply for ${ran}.${whole}`;
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  return ` It was on your ${run.on === "command" ? "command" : "tool call"} ${run.name ?? "of an unknown name"}, which had run for ${ran}.${whole}`;
+}
+
+/**
+ * What the first mate reads first after the captain interrupted it, in the
+ * captain's own ask: they interrupted by hand, likely because the turn was
+ * stuck, and it should avoid getting stuck again.
+ */
+function interruptedWords(run: InterruptedRun | undefined): string {
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  return `[fm-op] The captain interrupted your last turn by hand, likely because it was stuck on a tool or something else.${run ? interruptedOn(run) : ""} Avoid getting stuck again: do not repeat what it was stuck on the same way; take a smaller or different step, or tell the captain what blocks you. The message that turn was on waits for the captain's Try again: unless it is in this turn, do not take it up. The interrupt undid nothing: before you repeat a step from that turn, check what already took effect - a card you showed, a crewmate you started, steered or interrupted - rather than doing it twice.`;
 }
 
 /** What a crewmate whose turn the app stopped part way checks before it carries on. */
@@ -334,18 +417,36 @@ function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
   return calls?.length ? ` It is inside ${callsList(calls)}.` : "";
 }
 
+type TurnFailedFacts = Extract<TurnFacts, { kind: "turn-failed" }>;
+
+/** What a failed crewmate turn's wake says the first mate can do next. */
+function turnFailedWays(facts: TurnFailedFacts): string {
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  if (facts.windowTooSmall)
+    return ` Its model's context window is too small for the crewmate's instructions, tools and output limit together, so a new conversation fails the same way and unstick restart cannot help: it needs a model with a larger context window. ${seatTool("update_task")} task ${facts.windowTooSmall} override_model_id moves it to the model the captain names; unless their words already name one, ask them on a card which model to move it to.`;
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  if (facts.conversationFull)
+    return ` ${facts.summaryRefused ? "The provider refuses to summarize its conversation" : "Its conversation is over the model's context limit"}, so it has to be replaced: whatever wakes it next, such as ${seatTool("steer_crewmate")}, starts it in a new conversation from its brief; ${seatTool("update_task")} task ${facts.conversationFull} unstick restart starts one now.`;
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  return " The crewmate is still steerable; you can retry, steer, or interrupt it.";
+}
+
 export const TURN_WORDS: KindWords<TurnFacts> = {
   "repair-returned": (facts) => repairReturnedText(facts),
   // i18n-exempt: a wake served to the first mate, not shown to a person
   "turn-failed": (facts) =>
-    `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}.${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${facts.conversationFull ? ` Its conversation is over the model's context limit, so it has to be replaced: whatever wakes it next, such as steer_crewmate, starts it in a new conversation from its brief; update_task task ${facts.conversationFull} unstick restart starts one now.` : " The crewmate is still steerable; you can retry, steer, or interrupt it."}`,
+    `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}.${serverReasonWords(facts.serverReason)}${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${turnFailedWays(facts)}`,
   "commit-failed": (facts) =>
     `[fm-op] the host could not commit the personal workspace at the end of ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}", so the task stays open and cannot close as finished. What it changed is saved in the workspace but not committed. Its crewmate's next report tries the commit again: steer it to look into the error and report again, or tell the captain. The error: ${facts.error}`,
   "task-failed": (facts) =>
-    `[fm-op] task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}`,
+    `${
+      facts.merged
+        ? `[fm-op] the session of task ${facts.task.id} "${facts.task.title}" failed after its change merged, so the task closed as merged, not failed. Whatever it still had to do after the merge is not done; you can spawn a follow-up for it. The failure: ${facts.error}`
+        : `[fm-op] task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}`
+    }${facts.questions?.length ? `\n${lostQuestionsText(facts.questions)}` : ""}`,
   "guidance-set-aside": (facts) =>
     // i18n-exempt: a wake served to the first mate, not shown to a person
-    `[fm-op] guidance for task ${facts.task.id} "${facts.task.title}" could not be delivered${afterAttempts(facts.attempts)} and was set aside: ${facts.excerpt}.${facts.stranded !== undefined ? ` It carried the captain's words under their kept merge approval, so that merge waits until the task's crewmate reads them: your next steer_crewmate message to this task puts back on its lane, ahead of your message, those its computer can take by the time it goes, so send it once the task can take messages again, and never send those words yourself.${facts.unfit === "bare" ? " Some of them, alone, are longer than one order to a computer that runs work can carry, so your message leaves them set aside while the task runs on such a computer: move_task it to this computer, whose orders have no such limit, before that message, or tell the captain their kept merge waits on words such a computer cannot take." : facts.unfit === "context" ? " Some of them were too long for one order to the computer the task runs on with what it carried beside them, such as pending answers listed beside them or the summary rule, or with the way that computer's link frames the order: your message puts back only those the order that would carry them then can take, as a steer into a turn running there carries the words alone, a prompt fits once less rides beside them, and that computer's link frames the order shorter once it speaks a shorter spelling or this app starts again and counts its orders from one, and leaves the rest set aside until a later message finds an order that fits; move_task it to this computer, whose orders have no such limit, if they must go sooner." : ""}` : ""} You can interrupt the task or spawn a follow-up.`,
+    `[fm-op] guidance for task ${facts.task.id} "${facts.task.title}" could not be delivered${afterAttempts(facts.attempts)} and was set aside: ${facts.excerpt}.${facts.stranded !== undefined ? ` It carried the captain's words under their kept merge approval, so that merge waits until the task's crewmate reads them: your next ${seatTool("steer_crewmate")} message to this task puts back on its lane, ahead of your message, those its computer can take by the time it goes, so send it once the task can take messages again, and never send those words yourself.${facts.unfit === "bare" ? ` Some of them, alone, are longer than one order to a computer that runs work can carry, so your message leaves them set aside while the task runs on such a computer: ${seatTool("move_task")} it to this computer, whose orders have no such limit, before that message, or tell the captain their kept merge waits on words such a computer cannot take.` : facts.unfit === "context" ? ` Some of them were too long for one order to the computer the task runs on with what it carried beside them, such as pending answers listed beside them or the summary rule, or with the way that computer's link frames the order: your message puts back only those the order that would carry them then can take, as a steer into a turn running there carries the words alone, a prompt fits once less rides beside them, and that computer's link frames the order shorter once it speaks a shorter spelling or this app starts again and counts its orders from one, and leaves the rest set aside until a later message finds an order that fits; ${seatTool("move_task")} it to this computer, whose orders have no such limit, if they must go sooner.` : ""}` : ""} You can interrupt the task or spawn a follow-up.`,
   "possible-repetition": (facts) =>
     `${POSSIBLE_REPETITION_OPENING}${facts.task.id} "${facts.task.title}": ${facts.notice.toolName} returned the same result ${facts.notice.count} times for the same arguments, and ${REPETITION_OUTCOME_WORDS[facts.notice.outcome]}. First/latest call references: ${JSON.stringify({ first: facts.notice.first, latest: facts.notice.latest })}. Elapsed: ${Math.max(0, facts.notice.latest.at - facts.notice.first.at)} ms. Latest available usage reading (not a total): ${JSON.stringify(facts.usage)}. Missing fields and cost are unknown, not zero. Inspect the task. Repeated tests, rereads and polling may be useful. Judge against the original task before steering or interrupting within its scope. This observation is not a loop verdict or an automatic stop.`,
   quiet: (facts) =>
@@ -362,7 +463,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
   "request-limit": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" asked ${facts.tool} twice in a row, and both times the app answered it after five minutes with no progress, last at: ${facts.step}. Its repeats will meet the same stuck step. Look at what that step reads before steering it to try again.`,
   "handover-failed": (facts) =>
-    `[fm-op] the files from ${facts.from} for your message to task ${facts.task.id} "${facts.task.title}" were not handed over: ${facts.error} ${handoverArrivedText(facts.arrived, facts.files)} Your message is kept, and its crewmate reads it with a line saying the files did not arrive; hand them again with steer_crewmate files_from if they are still needed.`,
+    `[fm-op] the files from ${facts.from} for your message to task ${facts.task.id} "${facts.task.title}" were not handed over: ${facts.error} ${handoverArrivedText(facts.arrived, facts.files)} Your message is kept, and its crewmate reads it with a line saying the files did not arrive; hand them again with ${seatTool("steer_crewmate")} files_from if they are still needed.`,
   "conversation-restart": (facts) =>
     crewmateRestartText({
       restart: facts.restart,
@@ -370,11 +471,21 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
       ...(facts.brief ? { brief: facts.brief } : {}),
       ...(facts.reviewRest ? { reviewRest: true as const } : {}),
       ...(facts.earlier ? { earlier: facts.earlier } : {}),
+      ...(facts.now ? { now: facts.now } : {}),
+      ...(facts.told ? { told: facts.told } : {}),
     }),
   "turn-resumed": (facts) =>
     facts.stopped === "time-limit"
       ? timeLimitWords(facts.limit)
-      : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
+      : facts.stopped === "interrupted"
+        ? interruptedWords(facts.run)
+        : facts.stopped === "provider"
+          ? // i18n-exempt: served to the crewmate, never shown to a person
+            `Your last turn, one you began by yourself (such as after a background command ended), failed at its provider; this turn is the app's retry. ${RESUME_CHECK}`
+          : facts.stopped === "account"
+            ? // i18n-exempt: served to the crewmate, never shown to a person
+              `Your last turn stopped at a safe point because its account was paused or had used up its allowance or the captain's spending budget on it, and it can go on now. ${RESUME_CHECK}`
+            : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
 };
 
 /** What of a failed hand-over reached the task (INF-3060). */

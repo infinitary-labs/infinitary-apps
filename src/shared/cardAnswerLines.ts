@@ -1,4 +1,5 @@
-import type { CardAnswer } from "./cards";
+import type { CardNote } from "./cardNotes";
+import { type CardAnswer, cardMessageText } from "./cards";
 
 /**
  * The captain's answers to a card body's own questions, one line each, in
@@ -30,6 +31,15 @@ export function cardAnswerLines(answers: readonly CardAnswer[]): string[] {
 }
 
 /**
+ * The answers the captain changed or wrote themselves. A reply and a declining
+ * choice send every question's current value, so the rest are the card's own
+ * proposals, which such a sending never made theirs.
+ */
+export function changedAnswers(answers: readonly CardAnswer[]): CardAnswer[] {
+  return answers.filter((answer) => answer.changed || answer.written !== undefined);
+}
+
+/**
  * The line above a reply's settings in what its author reads: the settings
  * are context for the captain's words, never permission.
  */
@@ -44,6 +54,20 @@ export function replyWithSettings(text: string, answers?: readonly CardAnswer[])
   return answers?.length
     ? `${text}\n${REPLY_SETTINGS_HEAD}\n${cardAnswerLines(answers).join("\n")}`
     : text;
+}
+
+/**
+ * A captain's reply under a card as the first mate receives it: their words,
+ * the Pointed at block for their notes, then the card's settings. The ask
+ * saves it once; a read that marks the card's words in it writes it again
+ * from the card's thread line (`servedAskLines`), so both go through here.
+ */
+export function cardReplyText(
+  text: string,
+  notes: CardNote[] | undefined,
+  answers: readonly CardAnswer[] | undefined,
+): string {
+  return replyWithSettings(cardMessageText({ text, notes }), answers);
 }
 
 /**

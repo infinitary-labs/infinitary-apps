@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { inLanguage } from "./i18n/current";
 import * as m from "./i18n/messages.generated.ts";
 import {
-  STARTED_BACKLOG_REASON,
   type TaskStatusInput,
   taskStatusLabel,
   taskStatusOf,
@@ -86,7 +85,13 @@ describe("one task status", () => {
   it("reads started work in the backlog as Backlog, marked started, with its wait", () => {
     const parked = read({ status: "active", activity: "idle", backlogSince: 9 });
     expect(parked).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
-    expect(taskStatusLabel(parked)).toBe(`Backlog · ${STARTED_BACKLOG_REASON}`);
+    expect(taskStatusLabel(parked)).toBe("Backlog\u2003Started. Its work waits for your Start");
+  });
+  // The captain, 2026-12-29: starting a saved plan reactivates its own task and builds nothing.
+  it("reads a saved plan as Backlog, waiting for the captain to reopen it", () => {
+    const saved = read({ status: "active", activity: "idle", backlogSince: 9, savedPlan: true });
+    expect(saved).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
+    expect(saved.reason).toBe("Saved until you reopen the plan");
   });
   // #357: a stop the crew declared names who stopped it and why on the tile.
   it("reads a crew stop as Backlog with who stopped it and why", () => {
@@ -97,14 +102,14 @@ describe("one task status", () => {
       backlogSince: 9,
       backlogStop: { by: "crewmate", why, until: "a maintainer replies" },
     });
-    expect(own).toMatchObject({ mark: "backlog", reason: `Stopped by its crewmate · ${why}` });
+    expect(own).toMatchObject({ mark: "backlog", reason: `Stopped by its crewmate: ${why}` });
     const review = read({
       status: "active",
       activity: "idle",
       backlogSince: 9,
       backlogStop: { by: "review", review: "INF-12", why, until: "a maintainer replies" },
     });
-    expect(review.reason).toBe(`Stopped by its review INF-12 · ${why}`);
+    expect(review.reason).toBe(`Stopped by its review INF-12: ${why}`);
   });
   it.each([
     [{}, "backlog", "Backlog"],
@@ -123,10 +128,24 @@ describe("one task status", () => {
   // Start off", since starting it means asking the first mate to work on it
   // (the captain's message 7874).
   it("reads a task handed to the first mate as Working with it, and one not yet handed as its Start", () => {
-    expect(taskStatusLabel(read({ firstmate: "handed" }))).toBe("Working · With your first mate");
-    expect(taskStatusLabel(read({ firstmate: "assigned" }))).toBe(
-      "Backlog · Your first mate does it when you press Start",
+    expect(taskStatusLabel(read({ firstmate: "handed" }))).toBe(
+      "Working\u2003With your first mate",
     );
+    expect(taskStatusLabel(read({ firstmate: "assigned" }))).toBe(
+      "Backlog\u2003Your first mate does it when you press Start",
+    );
+  });
+  // The task's goal (INF-11647, part waiting-model-move): "while it runs,
+  // the status reads Switching model"; a switch still waiting changes nothing.
+  it("reads a started task switching to another model as Working on the switch", () => {
+    const running = { status: "active", activity: "running" } as const;
+    const switching = { to: "GPT-6.1 Sol", running: "Grok 5", state: "switching" } as const;
+    expect(taskStatusLabel(read({ ...running, modelSwitch: switching }))).toBe(
+      "Working\u2003Switching model",
+    );
+    expect(
+      taskStatusLabel(read({ ...running, modelSwitch: { ...switching, state: "waiting" } })),
+    ).toBe(taskStatusLabel(read(running)));
   });
   it("preserves honest reasons without expanding the status vocabulary", () => {
     for (const [state, reason] of [
@@ -139,7 +158,7 @@ describe("one task status", () => {
     }
     expect(
       taskStatusLabel(read({ status: "active", workPosture: { state: "idle", reason: "checks" } })),
-    ).toBe("Idle · Waiting for checks");
+    ).toBe("Idle\u2003Waiting for checks");
   });
   it("puts closure then ready decisions then continuing work ahead of stale interruption", () => {
     expect(read({ status: "done", waitingCardId: "old", activity: "interrupted" }).mark).toBe(
@@ -192,10 +211,10 @@ describe("one task status", () => {
   it("marks only the checks watch and background work as a wait inside Working", () => {
     const checks = read({ status: "active", workPosture: { state: "active", reason: "checks" } });
     expect(checks).toMatchObject({ mark: "working", word: "Working", wait: "checks" });
-    expect(taskStatusLabel(checks)).toBe("Working · Waiting for checks");
+    expect(taskStatusLabel(checks)).toBe("Working\u2003Waiting for checks");
     const job = read({ status: "active", workPosture: { state: "active", reason: "job" } });
     expect(job).toMatchObject({ mark: "working", word: "Working", wait: "job" });
-    expect(taskStatusLabel(job)).toBe("Working · Background work continues");
+    expect(taskStatusLabel(job)).toBe("Working\u2003Background work continues");
     for (const reason of ["turn", "guidance", "settlement", "timed-wait"] as const)
       expect(
         read({ status: "active", workPosture: { state: "active", reason } }),
@@ -219,7 +238,7 @@ describe("one task status", () => {
     expect(one.waitsOn).toEqual(["INF-12"]);
     expect(read({ ...idle, blockedBy: ["INF-12"] }).since).toBeUndefined();
     const two = read({ ...idle, blockedBy: ["INF-12", "INF-13"], blockedSince: { "INF-12": 1 } });
-    expect(taskStatusLabel(two)).toBe("Idle · Waiting on 2 tasks");
+    expect(taskStatusLabel(two)).toBe("Idle\u2003Waiting on 2 tasks");
     expect(two.since).toBeUndefined();
     // A wait whose blocker the view cannot name keeps the posture's own words.
     expect(read({ ...idle, blockedBy: [] })).toMatchObject({ reason: "Blocked by another task" });
@@ -247,11 +266,11 @@ describe("one task status", () => {
   });
   it("says a parent's parts do the work, after a blocker or hold", () => {
     expect(taskStatusLabel(read({ children: { total: 3, closed: 1 } }))).toBe(
-      "Backlog · Its 3 parts do the work",
+      "Backlog\u2003Its 3 parts do the work",
     );
     expect(
       taskStatusLabel(read({ startPolicy: "when-ready", children: { total: 1, closed: 0 } })),
-    ).toBe("Queued · Its 1 part does the work");
+    ).toBe("Queued\u2003Its 1 part does the work");
     expect(
       read({ children: { total: 2, closed: 0 }, flags: { ...base.flags, held: true } }).reason,
     ).toBe("Held");
@@ -266,7 +285,7 @@ describe("one task status", () => {
   it("reads a parent's word from its parts' status, its own reason beside it", () => {
     const parent = { children: { total: 3, closed: 1 } };
     expect(taskStatusLabel(read({ ...parent, partsStatus: "working" }))).toBe(
-      "Working · Its 3 parts do the work",
+      "Working\u2003Its 3 parts do the work",
     );
     expect(
       read({
@@ -389,6 +408,92 @@ describe("one task status", () => {
 // Mac mini", "as Builder") reads in that language on the Tasks row, the Now
 // panel, the crew summary and the phone's Tasks. Each reads the task as
 // `presentTask` gives it, from the place the core sends (`TaskPlacement.taskPlace`).
+describe("a task's status, in the reader's language", () => {
+  // INF-17669: the status word and the reason beside it came out English in
+  // every window language, while the phone's already read in the person's.
+  const readings = () =>
+    [
+      read({}),
+      read({ startPolicy: "when-ready" }),
+      read({ flags: { ...base.flags, held: true } }),
+      read({ children: { total: 3, closed: 0 } }),
+      read({ status: "active", activity: "running" }),
+      read({ status: "active", activity: "interrupted" }),
+      read({
+        status: "active",
+        activity: "idle",
+        workPosture: { state: "idle", reason: "dependency" },
+        blockedBy: ["INF-1", "INF-2"],
+      }),
+      read({
+        status: "active",
+        activity: "running",
+        workPosture: { state: "active", reason: "checks", batch: "in-batch" },
+      }),
+      read({ status: "active", waitingCardId: "card", waitingCardMerges: true }),
+      read({ status: "done", closedReason: "answered" }),
+      read({ status: "dropped", closedReason: "failed" }),
+    ].map(taskStatusLabel);
+
+  it("reads every word and reason in German, Japanese and Arabic", () => {
+    expect(inLanguage("de", readings)).toEqual([
+      "Backlog\u2003Startet, wenn du auf „Starten“ drückst",
+      "Eingereiht\u2003Startet von selbst, sobald sie bereit ist",
+      "Backlog\u2003Zurückgehalten",
+      "Backlog\u2003Ihre 3 Teile erledigen die Arbeit",
+      "Arbeitet",
+      "Unterbrochen\u2003Die Arbeit wurde unterbrochen",
+      "Frei\u2003Wartet auf 2 Aufgaben",
+      "Arbeitet\u2003Wartet auf die Sammelprüfung",
+      "Wartet auf dich\u2003Wartet auf dein Zusammenführen",
+      "Fertig\u2003Beantwortet",
+      "Aufgegeben\u2003Fehlgeschlagen",
+    ]);
+    expect(inLanguage("ja", readings)).toEqual([
+      "バックログ\u2003「開始」を押すと開始",
+      "待機中\u2003準備ができると自動で開始",
+      "バックログ\u2003保留中",
+      "バックログ\u20033件のパートが作業を行います",
+      "作業中",
+      "中断\u2003作業が中断されました",
+      "アイドル\u20032件のタスク待ち",
+      "作業中\u2003一括チェックを待っています",
+      "あなた待ち\u2003あなたのマージを待っています",
+      "完了\u2003回答済み",
+      "取りやめ\u2003失敗",
+    ]);
+    expect(inLanguage("ar", readings)).toEqual([
+      "المهام المؤجلة\u2003تبدأ عندما تضغط «بدء»",
+      "في قائمة الانتظار\u2003تبدأ تلقائيًا عندما تجهز",
+      "المهام المؤجلة\u2003معلّقة",
+      "المهام المؤجلة\u2003يؤدي العمل 3 أجزاء تابعة لها",
+      "يعمل",
+      "منقطعة\u2003انقطع العمل",
+      "خامل\u2003بانتظار 2 مهمتين",
+      "يعمل\u2003في انتظار فحص الدفعة",
+      "بانتظارك\u2003في انتظار دمجك",
+      "اكتملت\u2003تمت الإجابة",
+      "أُسقطت\u2003فشلت",
+    ]);
+  });
+
+  it("keeps the English words in English", () => {
+    expect(inLanguage("en", readings)).toEqual([
+      "Backlog\u2003Starts when you press Start",
+      "Queued\u2003Starts by itself when ready",
+      "Backlog\u2003Held",
+      "Backlog\u2003Its 3 parts do the work",
+      "Working",
+      "Interrupted\u2003Work was interrupted",
+      "Idle\u2003Waiting on 2 tasks",
+      "Working\u2003Waiting for the batch check",
+      "Waiting on you\u2003Waiting for your merge",
+      "Done\u2003Answered",
+      "Dropped\u2003Failed",
+    ]);
+  });
+});
+
 describe("where a task runs, in the reader's language", () => {
   const builder: TaskPlace = {
     name: "Running as Builder",

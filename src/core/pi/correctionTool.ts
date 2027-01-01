@@ -16,38 +16,24 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
     parameters: Type.Object({
       op: stringEnum(["inspect", "offer", "ignore", "recover", "guide"]),
       inputId: Type.Integer(),
-      projectId: Type.Optional(
+      // The flagged correction-review wake names each reach's value and when it fits.
+      reach: Type.Optional(
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.String({
           description:
-            "On offer, the project a new instruction is for; a replacement keeps its kept direction's reach.",
+            "On offer, where the instruction applies. A replacement keeps its kept direction's reach unless this names another.",
         }),
       ),
+      // The flagged correction-review wake says what secondReach, directionId, untilTask,
+      // fileTask, expectedRevision and reply carry on an offer, so they are served bare.
+      secondReach: Type.Optional(Type.String()),
       text: Type.Optional(Type.String()),
-      directionId: Type.Optional(
-        // i18n-exempt: a parameter description served only to the first mate's model
-        Type.String({
-          description:
-            "On offer, the kept direction from inspect's keptDirections whose wording this replaces, instead of adding a second rule beside it.",
-        }),
-      ),
-      untilTask: Type.Optional(
-        Type.String({
-          description:
-            // i18n-exempt: served to the first mate, stays English
-            "On offer, the key of the open task whose finish retires the rule: the build, or a waiting task assigned to you that waits for its release or another event.",
-        }),
-      ),
-      expectedRevision: Type.Optional(
-        // i18n-exempt: a parameter description served only to the first mate's model
-        Type.Integer({ description: "On offer, that kept direction's current revision." }),
-      ),
+      directionId: Type.Optional(Type.String()),
+      untilTask: Type.Optional(Type.String()),
+      fileTask: Type.Optional(Type.String()),
+      expectedRevision: Type.Optional(Type.Integer()),
       affectedTaskIds: Type.Optional(Type.Array(Type.String())),
-      reply: Type.Optional(
-        Type.String({
-          description: "On offer, answer a wording reply on the same ordinary card.",
-        }),
-      ),
+      reply: Type.Optional(Type.String()),
       answersMessage: Type.Optional(
         Type.Integer({
           description:

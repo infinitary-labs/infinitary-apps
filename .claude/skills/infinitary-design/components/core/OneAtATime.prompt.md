@@ -9,7 +9,7 @@ A group in a list where one item at a time is in use: a provider whose accounts 
 ```
 **The group's name.**
 The first item's row names the group at the row's usual weight with "one at a time" under it in `--text-xs` mono `--fg-3`; each row after it names the group again in `--fg-3` at weight 400, so no row reads as a stray dot without a name.
-With none in use the caption reads "one at a time · none active".
+With none in use the caption reads "one at a time none active".
 
 **The rail.**
 A 2px `--line-2` line joins one 14px stop per item, drawn before the item's name; it starts at the first stop's middle and ends at the last's, crossing the rows' hairlines between them.
@@ -32,6 +32,7 @@ A hollow stop is a button named "{item}, not active", its rest label saying what
 
 **A lone item draws none of it.**
 With one item the row is drawn like any other: no caption, rail, stop or "not active"; there is nothing to choose between.
+A provider kept to one account (`oneAccount`, Antigravity as every build ships it) always has one item, so it never draws the group, and its row's menu offers no "Make active".
 
 **On the phone.**
 The same group reads the same way, read only: the caption, the rail and the stops, and no button.

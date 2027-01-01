@@ -4,9 +4,16 @@ import {
   type CrewActionsView,
   crewApprovalMode,
 } from "@shared/approvalMode";
+import type { HooksChange } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
+import type { ImageGenerationRow } from "@shared/imageGeneration";
+import type { ShareRequest } from "@shared/listingShare";
 import { PolicyLocked } from "@shared/managedPolicy";
+import { projectPanelItemOf } from "@shared/projectPanels";
+import { projectRunbookOf } from "@shared/runbooks";
+import type { CopyChangeRequest } from "@shared/sharedCopies";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
+import type { VideoGenerationChoice } from "@shared/videoGeneration";
 import {
   type SearchService,
   WEB_SEARCH_PLAN_PROVIDERS,
@@ -21,18 +28,27 @@ import { modelLookup } from "./pi/modelRuntime";
 
 /**
  * Settings' channels that only hand their arguments to one service and emit
- * nothing: the runbook switches (docs/runbooks.md), the personal-resource
+ * nothing of their own: the runbook switches and an added runbook's Remove
+ * (docs/runbooks.md), whose feed line the installer says, the personal-resource
  * switch, which sends the home's set to its computers when it turns on, and
  * the app's cost limit (docs/usage.md, "The cost limit"), the reporting
  * connection (docs/usage-report.md), the Crew actions pick
  * (docs/managed-policy.md, "Approval modes"), where long conversations summarize
- * (INF-6693) and the Web search list's switches (docs/web-search.md). The dispatcher
+ * (INF-6693), the Web search list's switches (docs/web-search.md), the Image
+ * generation list's (docs/image-generation.md) and the Video generation
+ * list's switch and model (docs/video-generation.md). The dispatcher
  * spreads them into its table, so it stays under the size check's ceiling.
  */
 export function plainSettingsChannels(
   services: Pick<
     CoreServices,
     | "runbooks"
+    | "removeRunbook"
+    | "startShare"
+    | "sharedCopies"
+    | "added"
+    | "projectFiles"
+    | "projectPanels"
     | "costLimit"
     | "settings"
     | "usage"
@@ -42,7 +58,12 @@ export function plainSettingsChannels(
     | "vault"
     | "deviceSignIns"
     | "webSearchKeys"
+    | "images"
+    | "videos"
     | "policy"
+    | "hooks"
+    | "cloudSandboxes"
+    | "repos"
   > &
     Partial<Pick<CoreServices, "placed" | "policy">>,
 ) {
@@ -55,6 +76,45 @@ export function plainSettingsChannels(
       services.runbooks.copy(id, copyId, name),
     "inf:settings:runbooks:set": (id: string, enabled: boolean) =>
       services.runbooks.set(id, enabled),
+    "inf:settings:runbooks:apply": async (id: string, commit: string) => {
+      const named = projectRunbookOf(id);
+      if (!named) throw new Error("This runbook is not available.");
+      await services.projectFiles.applyRunbook(named.repoId, id, commit);
+      return services.runbooks.list();
+    },
+    "inf:settings:project-panels:get": () =>
+      services.projectPanels.views(services.runbooks.projectsAllowed()),
+    "inf:settings:project-panels:set": (id: string, enabled: boolean) => {
+      services.projectPanels.set(id, enabled);
+      return services.projectPanels.views(services.runbooks.projectsAllowed());
+    },
+    "inf:settings:project-panels:apply": async (id: string, commit: string) => {
+      const named = projectPanelItemOf(id);
+      if (!named) throw new Error("This panel is not available.");
+      await services.projectFiles.applyPanel(named.repoId, id, commit);
+      return services.projectPanels.views(services.runbooks.projectsAllowed());
+    },
+    "inf:settings:share": (item: ShareRequest) => services.startShare(item),
+    "inf:settings:listings:mine": () => services.sharedCopies.made(),
+    "inf:settings:listings:copies": (fresh: boolean) => services.sharedCopies.view(fresh),
+    "inf:settings:listings:link": (request: CopyChangeRequest) =>
+      services.sharedCopies.change(request),
+    // The same removal as the first mate's, by the installer's queue (docs/runbooks.md, "Adding and removing").
+    "inf:settings:runbooks:remove": async (id: string) => {
+      await services.removeRunbook(id);
+      return services.runbooks.list();
+    },
+    // What was added from elsewhere (docs/personal-panels.md, "Updates and withdrawals").
+    "inf:settings:added-panels:get": () => services.added.panels(),
+    "inf:settings:added-panels:remove": async (id: string) => {
+      await services.added.removePanel(id);
+      return services.added.panels();
+    },
+    "inf:settings:added:update": (id: string) => services.added.update(id),
+    "inf:settings:added:turn-on": async (id: string) => {
+      await services.added.turnOn(id);
+      return { ok: true as const };
+    },
     "inf:settings:personal-resources:get": () =>
       !personalOff() && services.settings.getPersonalResourcesEnabled(),
     "inf:settings:personal-resources:set": (enabled: boolean) => {
@@ -86,6 +146,9 @@ export function plainSettingsChannels(
       services.settings.setCrewApprovalMode(pick);
       return crewActionsView(services);
     },
+    "inf:settings:hooks:get": () => services.hooks.view(),
+    "inf:settings:hooks:change": (change: HooksChange) => services.hooks.change(change),
+    "inf:settings:hooks:file": (id: string, sha256: string) => services.hooks.file(id, sha256),
     "inf:settings:summary-point:get": () => summaryPointView(services),
     "inf:settings:summary-point:set": (point: SummaryPoint) => {
       services.settings.setSummaryPoint(point);
@@ -95,6 +158,16 @@ export function plainSettingsChannels(
     "inf:settings:web-search:set": (row: WebSearchRow, allowed: boolean) => {
       services.settings.setWebSearchRow(row, allowed);
       return webSearchSettingsView(services);
+    },
+    "inf:settings:image-generation:get": () => services.images.view(),
+    "inf:settings:image-generation:set": (row: ImageGenerationRow, allowed: boolean) => {
+      services.settings.setImageGenerationRow(row, allowed);
+      return services.images.view();
+    },
+    "inf:settings:video-generation:get": () => services.videos.view(),
+    "inf:settings:video-generation:set": (change: VideoGenerationChoice) => {
+      services.settings.setVideoGeneration(change);
+      return services.videos.view();
     },
     "inf:settings:web-search:add": async (
       service: SearchService,

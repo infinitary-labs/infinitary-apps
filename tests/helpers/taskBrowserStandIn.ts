@@ -1,6 +1,11 @@
 import { join } from "node:path";
+import { englishOf } from "@shared/i18n/said";
+import type { TaskBrowserField } from "@shared/taskBrowser";
+import { onTestFinished } from "vitest";
+import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
+import type { ProjectServer } from "../../src/core/browser/projectServer";
 import {
   type BrowserReturned,
   type BrowserSlotFree,
@@ -11,18 +16,22 @@ import {
 import type { WebSignIns } from "../../src/core/browser/webSignIns";
 import type {
   HostBrowserCookies,
+  HostBrowserEngine,
   HostBrowserFrame,
   HostBrowserInput,
   HostBrowserInputAnswer,
   HostBrowserOpen,
   HostBrowserPage,
+  HostChosen,
   HostCookie,
+  HostDialogAnswer,
   HostEngineRefused,
   HostLoadOutcome,
   HostOriginStorage,
   HostPageStorage,
   HostTaskBrowser,
 } from "../../src/core/host";
+import { MAC_16GB } from "./computerSizes";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -279,9 +288,9 @@ export class FakePage implements HostBrowserPage {
   scroll = async (direction: "up" | "down" | "top" | "bottom") => {
     this.effects.push(`scroll ${direction}`);
   };
-  choose = async (target: number, option: string) => {
+  choose = async (target: number, option: string): Promise<HostChosen> => {
     this.effects.push(`choose ${target} ${option}`);
-    if (target !== 17) return { kind: "not-a-list" as const };
+    if (target !== 17) return { kind: "not-a-list" };
     return option === "Window"
       ? { kind: "chosen" as const }
       : { kind: "no-match" as const, options: ["Aisle", "Window"] };
@@ -301,6 +310,17 @@ export class FakePage implements HostBrowserPage {
       this.watcher = undefined;
     };
   };
+  /** The sharp still a resting page gives, or nothing as on Linux and Windows. */
+  stillAnswer: string | undefined;
+  /** How many stills it was asked for. */
+  stills = 0;
+  still = async () => {
+    this.stills += 1;
+    return this.stillAnswer;
+  };
+  /** The field that has its focus. */
+  focused: TaskBrowserField | null = null;
+  field = async () => this.focused;
   input = async (input: HostBrowserInput, options?: { carry?: boolean }) => {
     this.effects.push(`input ${input.kind} ${"type" in input ? input.type : ""}`.trim());
     this.carried.push(options?.carry === true);
@@ -326,10 +346,39 @@ export class FakePage implements HostBrowserPage {
   };
   /** Set to stand in for Chrome, whose own window shows a passkey's prompt; the built-in engine has none. */
   showWindow?: (shown: boolean) => Promise<void>;
+  /** Which engine draws it, on a browser's first page, as the host sets it; absent when the test names none. */
+  engine?: HostBrowserEngine;
   close = () => {
     this.closed = true;
     this.watcher = undefined;
+    // A page that goes ends its open dialog, as the real page's protocol does.
+    for (const end of this.dialogs) end();
+    this.dialogs.clear();
   };
+  /** The ends of the dialogs it holds open, which `close` and `endDialog` settle. */
+  private readonly dialogs = new Set<() => void>();
+  /**
+   * The page raises a dialog, as the engine's protocol reports one at the
+   * page's address: the core's answer, and `end` to close it unanswered, as
+   * the engine reports a dialog that closed on its own.
+   */
+  dialog(
+    kind: string,
+    message: string,
+    text = "",
+  ): { answer: Promise<HostDialogAnswer>; end: () => void } {
+    let end = (): void => undefined;
+    const ended = new Promise<void>((resolve) => {
+      end = () => {
+        this.dialogs.delete(end);
+        resolve();
+      };
+    });
+    this.dialogs.add(end);
+    const answer = this.opened.onDialog({ kind, message, url: this.current, text, ended });
+    void answer.then(() => this.dialogs.delete(end));
+    return { answer, end };
+  }
 }
 
 /** Let every step already started run to where it waits next. */
@@ -347,18 +396,30 @@ export function harness(
     now?: () => number;
     workingCopy?: string;
     chooseFiles?: HostTaskBrowser["chooseFiles"];
+    /** How the host opens an app link the captain allowed; a host that cannot when absent. */
+    openApp?: HostTaskBrowser["openApp"];
     serve?: TaskBrowsersOptions["serve"];
     privateSites?: TaskBrowsersOptions["privateSites"];
     /** Set when the host should open no page, as one that cannot start a browser. */
     refuseOpen?: () => boolean;
+    /** Awaited as each open the host was asked for begins: a test then decides when it finishes, or makes it fail. */
+    holdOpen?: () => Promise<void>;
     /** Whether the organization's policy keeps the browser in an installed Chrome or Edge. */
     installedOnly?: TaskBrowsersOptions["installedOnly"];
+    /** The organization's rules for the browser (docs/task-browser.md, "An organization's rules"); none when absent. */
+    rules?: TaskBrowsersOptions["rules"];
+    /** Whether an administrator turned task browsers off (docs/task-browser.md, "When an administrator turns task browsers off"); on when absent. */
+    disabled?: TaskBrowsersOptions["disabled"];
     /** Why no installed browser opens, as the host refuses an open that may use only one; one opens when absent. */
     installedRefusal?: HostEngineRefused;
+    /** Which engine the host says draws each browser's first page; none when absent. */
+    engine?: HostBrowserEngine;
     /** Where stopped pages are kept across a restart; none when absent. */
     keptPages?: TaskBrowsersOptions["kept"];
     /** What a loopback port answers; unknown, and so nothing, when absent. */
     probe?: TaskBrowsersOptions["probe"];
+    /** The loopback of a task's container; every task is in a working copy when absent. */
+    inside?: TaskBrowsersOptions["inside"];
     /** This run's name, so a test can start the browsers again after a restart. */
     session?: string;
     /** The pages' saved starts; none, so `--start` is refused, when absent. */
@@ -369,8 +430,14 @@ export function harness(
     audit?: TaskBrowsersOptions["audit"];
     /** Whether anything takes the audit events now; always when absent. */
     auditing?: TaskBrowsersOptions["auditing"];
+    /** The browsers' own clock in place of the one above, for a test about how long a wait is. */
+    timer?: TaskBrowsersOptions["timer"];
   } = {},
 ) {
+  const { signIns } = options;
+  // The list writes the sites its pages showed after their loads began: past the
+  // file's end, that would make its removed scratch folder again.
+  if (signIns) onTestFinished(async () => void (await signIns.shownSites()));
   const pages: FakePage[] = [];
   const notes: string[] = [];
   const changes: string[] = [];
@@ -392,28 +459,38 @@ export function harness(
   const kept: {
     cookies: FakeJar;
     store: FakeStore;
+    /** What sites stored inside other sites' pages: the storing origin, then the page's. */
+    embedded: [string, string][];
     /** Set to hold Remove all's emptying, as a real profile takes time, or to make it fail. */
     emptying?: () => Promise<void>;
-  } = { cookies: new FakeJar(), store: new FakeStore() };
+  } = { cookies: new FakeJar(), store: new FakeStore(), embedded: [] };
   const host: HostTaskBrowser = {
     open: async (input) => {
       unsignedAtOpen.push(guards.some((guard) => guard.unsigned.some((window) => window.open)));
       if (options.refuseOpen?.()) throw new Error("no browser could start");
+      await options.holdOpen?.();
       if (input.installedOnly && options.installedRefusal) throw options.installedRefusal;
       const page = input.kept ? new FakePage(input, kept.cookies, kept.store) : new FakePage(input);
+      if (options.engine) page.engine = options.engine;
       pages.push(page);
       return page;
     },
     ...(options.chooseFiles ? { chooseFiles: options.chooseFiles } : {}),
+    ...(options.openApp ? { openApp: options.openApp } : {}),
     kept: {
-      forget: async (pick, origins) => {
+      forget: async (pick, origins, shownIn) => {
         await kept.cookies.remove(pick(kept.cookies.cookies));
         for (const origin of origins) kept.store.origins.delete(origin);
+        // As Chrome does, which clears what a site kept in a page only for a page it is told of.
+        kept.embedded = kept.embedded.filter(
+          ([origin, page]) => !(origins.includes(origin) && shownIn.includes(page)),
+        );
       },
       forgetAll: async () => {
         await kept.emptying?.();
         await kept.cookies.remove([...kept.cookies.cookies]);
         kept.store.origins.clear();
+        kept.embedded = [];
       },
     },
   };
@@ -421,7 +498,8 @@ export function harness(
     host,
     ...(options.workingCopy ? { workingCopy: () => options.workingCopy } : {}),
     evidenceDir: (taskId) => join(evidence, taskId),
-    note: (taskId, text) => notes.push(`${taskId}: ${text}`),
+    note: (taskId, line) =>
+      notes.push(`${taskId}: ${typeof line === "string" ? line : englishOf(line)}`),
     onChange: (taskId) => {
       changes.push(taskId);
       options.onChange?.(taskId);
@@ -431,15 +509,19 @@ export function harness(
     onSlotFree: (taskId, wake) => slotFree.push({ taskId, free: wake }),
     // A unit test never reaches a real port: unknown changes nothing.
     probe: options.probe ?? (async () => "unknown"),
+    ...(options.inside ? { inside: options.inside } : {}),
     ...(options.keptPages ? { kept: options.keptPages } : {}),
     ...(options.starts ? { starts: options.starts } : {}),
     ...(options.session ? { session: options.session } : {}),
-    ...(options.max !== undefined ? { max: options.max } : {}),
+    // The common 16 GB computer's limit, whatever computer runs the test.
+    max: options.max ?? taskBrowserLimit(MAC_16GB),
     ...(options.signIns ? { signIns: options.signIns } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...(options.serve ? { serve: options.serve } : {}),
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),
     ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
+    ...(options.rules ? { rules: options.rules } : {}),
+    ...(options.disabled ? { disabled: options.disabled } : {}),
     ...(options.audit ? { audit: options.audit } : {}),
     ...(options.auditing ? { auditing: options.auditing } : {}),
     guard: async (guardOptions) => {
@@ -470,17 +552,19 @@ export function harness(
         },
       };
     },
-    timer: (ms, fn) => {
-      if (ms <= 1_000) {
-        queueMicrotask(fn);
-        return () => undefined;
-      }
-      const entry = { ms, fn, cancelled: false };
-      pending.push(entry);
-      return () => {
-        entry.cancelled = true;
-      };
-    },
+    timer:
+      options.timer ??
+      ((ms, fn) => {
+        if (ms <= 1_000) {
+          queueMicrotask(fn);
+          return () => undefined;
+        }
+        const entry = { ms, fn, cancelled: false };
+        pending.push(entry);
+        return () => {
+          entry.cancelled = true;
+        };
+      }),
   });
   const fire = (ms: number): void => {
     for (const entry of pending.splice(0)) {
@@ -521,4 +605,30 @@ export function openPopup(opener: FakePage, url: string): FakePage | undefined {
   page.current = url;
   popup.opened(page);
   return page;
+}
+
+/**
+ * Project folders served as the real server does (`serveProjectFolder`,
+ * src/core/browser/projectServer.ts): each on a loopback port of its own,
+ * with whether it was closed. One `refuse` says yes to is not served.
+ */
+export function folderServers(refuse: () => boolean = () => false) {
+  const served: { folder: string; origin: string; closed: boolean }[] = [];
+  const serve = async (folder: string): Promise<ProjectServer> => {
+    if (refuse()) throw new Error("no port to listen on");
+    const record = {
+      folder,
+      origin: `http://127.0.0.1:${41_000 + served.length}`,
+      closed: false,
+    };
+    served.push(record);
+    return {
+      folder,
+      origin: record.origin,
+      close: () => {
+        record.closed = true;
+      },
+    };
+  };
+  return { served, serve };
 }

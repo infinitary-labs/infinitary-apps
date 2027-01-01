@@ -3,7 +3,8 @@ import { accessSync, constants, statSync } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, join, posix, win32 } from "node:path";
-import { hostPlatformProfile } from "./platform";
+import { CLAUDE_PRIVACY_KEYS } from "./claude/claudePrivacyKeys";
+import { hostPlatform, hostPlatformProfile } from "./platform";
 
 /**
  * Finding a tool the person installed, from an app macOS opened from the
@@ -51,12 +52,29 @@ export function programFiles(
   return [bare, ...endings.map((ending) => `${bare}${ending.toLowerCase()}`)];
 }
 
-/** Whether program `name` is on the search path, as `programFiles` names its files. */
-export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: string): boolean {
+/** Every file program `name` may be on the search path, in the order a lookup tries them. */
+function searchPathFiles(name: string, env: NodeJS.ProcessEnv, platform: string): string[] {
   return (env.PATH ?? "")
     .split(platform === "win32" ? win32.delimiter : posix.delimiter)
     .filter(Boolean)
-    .some((dir) => programFiles(dir, name, env, platform).some(isExecutable));
+    .flatMap((dir) => programFiles(dir, name, env, platform));
+}
+
+/** Whether program `name` is on the search path, as `programFiles` names its files. */
+export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: string): boolean {
+  return searchPathFiles(name, env, platform).some(isExecutable);
+}
+
+/** `onSearchPath` without holding the thread while each file is checked. */
+export async function onSearchPathLater(
+  name: string,
+  env: NodeJS.ProcessEnv,
+  platform: string,
+): Promise<boolean> {
+  for (const file of searchPathFiles(name, env, platform)) {
+    if (await isExecutableLater(file)) return true;
+  }
+  return false;
 }
 
 export function findOnPath(name: string, env: NodeJS.ProcessEnv): string | undefined {
@@ -171,15 +189,33 @@ export function pathWithDir(dir: string, env: NodeJS.ProcessEnv): string {
 }
 
 /**
+ * The person's home folders, in the order worth looking in. On Windows the
+ * profile (`%USERPROFILE%`) comes first, since Windows' installers, Anthropic's
+ * for Claude Code among them, and Node's `homedir()` use it whatever HOME
+ * says; HOME follows when it names another folder, as Git for Windows, MSYS2
+ * and Cygwin users often set it. Elsewhere HOME is the home.
+ */
+export function homeFolders(env: NodeJS.ProcessEnv = process.env): string[] {
+  const home = env.HOME?.trim();
+  if (hostPlatform() !== "win32") return [home || homedir()];
+  const profile = env.USERPROFILE?.trim() || homedir();
+  return home && home.toLowerCase() !== profile.toLowerCase() ? [profile, home] : [profile];
+}
+
+/**
  * Where the installers put command-line programs on a Mac, worth a look
  * after PATH misses: Homebrew on Apple silicon, Homebrew and the official
- * installers on Intel, a hand install under the home directory, then
- * MacPorts. Generic on purpose - any locator and the host environment
- * (`hostEnv.ts`) read the same list.
+ * installers on Intel, a hand install under each home folder
+ * (`homeFolders`), then MacPorts. Generic on purpose - any locator and the
+ * host environment (`hostEnv.ts`) read the same list.
  */
 export function installerDirs(env: NodeJS.ProcessEnv = process.env): string[] {
-  const home = env.HOME?.trim() || homedir();
-  return ["/opt/homebrew/bin", "/usr/local/bin", join(home, ".local", "bin"), "/opt/local/bin"];
+  return [
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+    ...homeFolders(env).map((home) => join(home, ".local", "bin")),
+    "/opt/local/bin",
+  ];
 }
 
 /** How a login shell is asked: `-ilc` also reads the interactive startup files. */
@@ -195,24 +231,27 @@ export type LoginShellAnswer =
 const PATH_MARK = "__INFINITARY_LOGIN_PATH__";
 const KEY_MARK = "__INFINITARY_CLAUDE_KEY__";
 
+const CARRIED_CLAUDE_KEYS: readonly string[] = [
+  "CLAUDE_CODE_ENABLE_TELEMETRY",
+  "ANTHROPIC_CUSTOM_HEADERS",
+  ...CLAUDE_PRIVACY_KEYS,
+];
+
 /**
  * The shell's Claude Code keys the app carries - its reporting keys
- * (`docs/usage.md`, "A company's Claude Code setup") and a gateway's custom
- * headers (`docs/claude-client.md`) - and nothing else of its
- * environment: awk filters them inside the shell, so no other variable is
- * ever printed to the app.
+ * (`docs/usage.md`, "A company's Claude Code setup"), a gateway's custom
+ * headers and the switches that turn off what Claude Code sends home
+ * (`docs/claude-client.md`) - and nothing else of its environment: awk
+ * filters them inside the shell, so no other variable is ever printed to
+ * the app.
  * It runs before the search path's printf, so the ask's exit status stays
  * the printf's and a missing awk costs only these keys.
  */
-const CLAUDE_KEYS_COMMAND = `awk -v m='${KEY_MARK}' 'BEGIN{for(k in ENVIRON)if(k~/^OTEL_/||k=="CLAUDE_CODE_ENABLE_TELEMETRY"||k=="ANTHROPIC_CUSTOM_HEADERS")printf "%s%s=%s",m,k,ENVIRON[k]}' 2>/dev/null; `;
+const CLAUDE_KEYS_COMMAND = `awk -v m='${KEY_MARK}' 'BEGIN{for(k in ENVIRON)if(k~/^OTEL_/||${CARRIED_CLAUDE_KEYS.map((key) => `k=="${key}"`).join("||")})printf "%s%s=%s",m,k,ENVIRON[k]}' 2>/dev/null; `;
 
 /** A key the shell ask may carry (`CLAUDE_KEYS_COMMAND`). */
 export function isClaudeShellKey(key: string): boolean {
-  return (
-    key.startsWith("OTEL_") ||
-    key === "CLAUDE_CODE_ENABLE_TELEMETRY" ||
-    key === "ANTHROPIC_CUSTOM_HEADERS"
-  );
+  return key.startsWith("OTEL_") || CARRIED_CLAUDE_KEYS.includes(key);
 }
 
 /**

@@ -2,10 +2,19 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { scratchDir } from "../tests/helpers/scratchDirs.ts";
+import { completeMigrationOrder } from "./migration-list.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 
 const argument = process.argv[2];
 if (!argument) throw new Error("Pass an output JSON file outside the working copy");
+// --settings starts the computer on the Settings pages' data (tests/helpers/phoneSettings.ts).
+const settings = process.argv.slice(3).includes("--settings");
+// --call starts it with a live voice model picked (tests/helpers/phoneCall.ts).
+const call = process.argv.slice(3).includes("--call");
+// --browser starts it with the command process a crewmate's browser needs (tests/helpers/phoneBrowser.ts).
+const browser = process.argv.slice(3).includes("--browser");
+// --launch starts it on the store pictures' made-up work (tests/helpers/phoneLaunchWorld.ts).
+const launch = process.argv.slice(3).includes("--launch");
 const output = resolve(argument);
 if (output === REPO_ROOT || output.startsWith(REPO_ROOT + "/"))
   throw new Error("The test home's private control file must stay outside the working copy");
@@ -20,11 +29,16 @@ process.env.INFINITARY_LOCAL_CODESIGN_DIR = join(home, "signing-unused");
 // The homes and helpers it starts read an administrator policy only from a
 // folder no source is in, never this Mac's own (docs/managed-policy.md).
 process.env.INFINITARY_MANAGED_POLICY_DIR = join(root, "no-managed-policy");
+// GitHub's API at a closed local port: the core reads it at start, so a sign-in a part writes (the cards-merge
+// part's someone-else's card) reads as unavailable on each health tick and never reaches GitHub with an invented
+// token, whose refusal would raise a sign-in card on the phone's deck mid-step.
+process.env.INFINITARY_GITHUB_API_URL = "http://127.0.0.1:9";
+completeMigrationOrder(REPO_ROOT);
 const runner = await openModuleRunner();
 const { startPhoneHome } = await runner.import<typeof import("../tests/helpers/phoneHome")>(
   join(REPO_ROOT, "tests/helpers/phoneHome.ts"),
 );
-const fixture = await startPhoneHome(root);
+const fixture = await startPhoneHome(root, undefined, { settings, call, browser, launch });
 writeFileSync(output, JSON.stringify({ url: fixture.url, root }) + "\n", { mode: 0o600 });
 console.log("The disposable phone test home is ready.");
 let closing = false;

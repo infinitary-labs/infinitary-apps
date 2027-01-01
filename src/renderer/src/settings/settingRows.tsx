@@ -30,10 +30,8 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{
-        fontSize: "var(--text-xs)",
+        fontSize: "var(--text-sm)",
         fontWeight: 500,
-        letterSpacing: "var(--tracking-label)",
-        textTransform: "uppercase",
         color: SETTINGS_QUIET_TEXT,
         marginBottom: ROW_GAP,
       }}
@@ -46,6 +44,8 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
 export function SettingRow({
   id,
   title,
+  onTitle,
+  titleTag,
   description,
   detail,
   below,
@@ -56,6 +56,10 @@ export function SettingRow({
   /** A stable hook for the row, so a control with no visible label is findable. */
   id: string;
   title: string;
+  /** Makes the title a button, for a row whose item has a page of its own. */
+  onTitle?: (() => void) | undefined;
+  /** A short tag after the title, such as the first mate's computer's First mate. */
+  titleTag?: React.ReactNode;
   description: React.ReactNode;
   /** What the setting holds, when the words alone do not show it (a folder's path). */
   detail?: React.ReactNode;
@@ -69,9 +73,30 @@ export function SettingRow({
   controlOnTitle?: boolean;
   error?: string | null;
 }) {
-  const titleText = (
-    <div style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
+  const named = onTitle ? (
+    <button type="button" className="fm-setting-title" onClick={onTitle}>
       {title}
+    </button>
+  ) : (
+    title
+  );
+  const titleText = titleTag ? (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "var(--space-2)",
+        fontSize: "var(--text-base)",
+        color: "var(--fg-1)",
+        fontWeight: 500,
+      }}
+    >
+      {named}
+      {titleTag}
+    </div>
+  ) : (
+    <div style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
+      {named}
     </div>
   );
   return (
@@ -89,7 +114,9 @@ export function SettingRow({
         padding: "14px 18px",
       }}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
+      {/* A run with no break, such as a path or an address, wraps at the column's
+          edge; otherwise it runs under the control and past the row. */}
+      <div style={{ flex: 1, minWidth: 0, overflowWrap: "break-word" }}>
         {controlOnTitle ? (
           <div
             style={{
@@ -118,7 +145,13 @@ export function SettingRow({
   );
 }
 
-export function SettingError({ error, surface }: { error: string | null; surface?: string }) {
+export function SettingError({
+  error,
+  surface,
+}: {
+  error: string | null | undefined;
+  surface?: string;
+}) {
   const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (error) feedback.current?.scrollIntoView({ block: "nearest" });

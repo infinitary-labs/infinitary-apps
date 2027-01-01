@@ -1,14 +1,18 @@
 /// <reference types="vite/client" />
 import { readFileSync } from "node:fs";
+import { hostPlatform } from "@core/platform";
 import type { DataRefusal } from "@core/storage/dataFolderRefusal";
 import {
   SAVED_DATA_REFUSAL_MESSAGE,
   SAVED_DATA_REFUSAL_TITLE,
 } from "@core/storage/savedDataCompatibility";
+import { escapeHtml } from "@shared/cardBodyMarkup";
 import type { ResetAnswer } from "@shared/reset";
+import { BARS_TAKE_ROOM_ATTRIBUTE } from "@shared/scrollBars";
 import { app, BrowserWindow } from "electron";
 import colors from "../renderer/src/design/tokens/colors.css?raw";
 import effects from "../renderer/src/design/tokens/effects.css?raw";
+import scrollbars from "../renderer/src/design/tokens/scrollbars.css?raw";
 import spacing from "../renderer/src/design/tokens/spacing.css?raw";
 import typography from "../renderer/src/design/tokens/typography.css?raw";
 import { frameFontFiles } from "./frames/fontFiles";
@@ -22,6 +26,9 @@ const SAVED_DATA_REFUSAL: DataRefusal = {
   next: "You can close this window and use a compatible version.",
   offersReset: true,
 };
+
+/** In pixels: past it the words scroll, so the window stays on a small screen. */
+const TALLEST_REFUSAL = 600;
 
 /** A standalone, offline refusal: no preload, service bridge, or normal shell. */
 export async function showSavedDataRefusal(
@@ -59,11 +66,22 @@ export async function showDataRefusal(
   const html = standaloneDocument({
     title: "Infinitary",
     body: `<main aria-label="Saved work protection">
-    <h1>${refusal.title}</h1><p>${refusal.message}</p>
-    <p>${refusal.next}</p></main>`,
+    <h1>${escapeHtml(refusal.title)}</h1><p>${escapeHtml(refusal.message)}</p>
+    <p>${escapeHtml(refusal.next)}</p></main>`,
   });
   await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+  await fitWords(win);
   if (!hidden) win.show();
+}
+
+/** Grows the window until its words need no scroll bar, as a refusal naming a long path would. */
+async function fitWords(win: BrowserWindow): Promise<void> {
+  const needs: number = await win.webContents.executeJavaScript(
+    // i18n-exempt: a script the page runs
+    "document.fonts.ready.then(() => document.documentElement.scrollHeight)",
+  );
+  const [width = 0, height = 0] = win.getContentSize();
+  if (needs > height) win.setContentSize(width, Math.min(needs, TALLEST_REFUSAL));
 }
 
 /**
@@ -111,12 +129,14 @@ export function standaloneDocument(input: {
     fontFace("spacegrotesk-latin.woff2", "Space Grotesk", "300 700"),
     fontFace("jetbrainsmono-normal-latin.woff2", "JetBrains Mono", "100 800"),
   ].join("\n");
-  return `<!doctype html><html${input.theme === "light" ? ' data-theme="light"' : ""}><head><meta charset="utf-8">
+  // The page runs no script to read the bars (@shared/scrollBars): only a Mac's may hide.
+  const bars = hostPlatform() === "darwin" ? "" : ` ${BARS_TAKE_ROOM_ATTRIBUTE}`;
+  return `<!doctype html><html${input.theme === "light" ? ' data-theme="light"' : ""}${bars}><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">
-    <title>${input.title}</title><style>${colors}${spacing}${typography}${effects}${fonts}
+    <title>${input.title}</title><style>${colors}${spacing}${typography}${effects}${scrollbars}${fonts}
     body { margin: 0; padding: var(--space-7); color: var(--fg-2); }
     h1 { font-size: var(--text-lg); font-weight: var(--weight-medium); color: var(--fg-1); margin: 0 0 var(--space-5); }
-    p { margin: 0 0 var(--space-5); }
+    p { margin: 0 0 var(--space-5); overflow-wrap: anywhere; }
     ${input.css ?? ""}
     </style></head><body>${input.body}</body></html>`;
 }

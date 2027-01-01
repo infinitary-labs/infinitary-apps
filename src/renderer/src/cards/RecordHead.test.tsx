@@ -2,8 +2,12 @@
 // "Folded under the goal, closed, with their count in the fold's name").
 // The filing, plan-skip and words cases moved here from the record's frame
 // tests with the parts they read.
-import { taskCostWords } from "@shared/costLimit";
-import { DELIVERY_BASIS_WORDS, DELIVERY_FACTS_LABEL } from "@shared/deliveryFacts";
+import type { TaskCostView } from "@shared/costLimit";
+import { DELIVERY_BASIS_WORDS, deliveryFactsLabel } from "@shared/deliveryFacts";
+import { inLanguage } from "@shared/i18n/current";
+import { isPseudoLanguage } from "@shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
+import { said, saidLine } from "@shared/i18n/said";
 import type { TaskDetail } from "@shared/tasks";
 import { ElementType, parseDocument } from "htmlparser2";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -135,6 +139,16 @@ describe("the goal and the fold under it", () => {
     ).toBe(undefined);
   });
 
+  // INF-17646's plan, part followup-priority: a normal filing asks the first mate for no verdict,
+  // so once started its record does not say they have yet to give one.
+  it("leaves the first mate's line out of a started filing with no verdict", () => {
+    const html = goal(
+      task({ filing: { why: "The names repeat the date", originKey: "FI3-1", verdict: null } }),
+    );
+    expect(textOf(find(html, "data-record-filed-why"))).toBe("The names repeat the date");
+    expect(find(html, "data-record-filed-verdict")).toBeUndefined();
+  });
+
   it("keeps the first mate's declared plan-skip reason in the fold", () => {
     const html = goal(task({ skippedPlanBecause: "One title; inspect it" }));
     expect(textOf(find(html, "data-record-plan-skip"))).toBe("One title; inspect it");
@@ -166,12 +180,31 @@ describe("the head above the goal", () => {
     };
     const html = renderToStaticMarkup(
       <RecordAttention
-        detail={task({ status: "open", activity: null, filing })}
+        detail={task({ status: "open", activity: null, filing, crewFiling: { state: "unread" } })}
         onOpenChange={() => {}}
       />,
     );
     expect(textOf(find(html, "data-record-why"))).toBe(filing.why);
     expect(textOf(find(html, "data-record-verdict"))).toBe("Your first mate has not said yet.");
+  });
+
+  // INF-17646's plan, part followup-priority: nobody asks the first mate to
+  // judge a normal filing, so its record does not say they have yet to.
+  it("leaves the first mate's line out of a filing that waits for the captain's Start with no verdict", () => {
+    const filing = { why: "The names repeat the date", originKey: "FI3-1", verdict: null };
+    const html = renderToStaticMarkup(
+      <RecordAttention
+        detail={task({
+          status: "open",
+          activity: null,
+          filing,
+          crewFiling: { state: "yours" },
+        })}
+        onOpenChange={() => {}}
+      />,
+    );
+    expect(textOf(find(html, "data-record-why"))).toBe(filing.why);
+    expect(find(html, "data-record-verdict")).toBeUndefined();
   });
 
   it("puts a failure's sentence first and says nothing when nothing needs saying", () => {
@@ -187,6 +220,35 @@ describe("the head above the goal", () => {
     expect(renderToStaticMarkup(<RecordAttention detail={task()} onOpenChange={() => {}} />)).toBe(
       "",
     );
+  });
+
+  // The ask: a long Waiting on line shows a few and a press for the rest, on a failure's reason
+  // too, and the rows of facts under it say no more (docs/named-lists.md).
+  it("offers the rest of a long wait where the wait is said, and shortens the facts' keys", () => {
+    const blockedBy = [31, 32, 33, 34, 35].map((at) => `DEMO-${at}`);
+    const draw = (patch: Partial<TaskDetail>) =>
+      renderToStaticMarkup(
+        <RecordAttention detail={task({ blockedBy, ...patch })} onOpenChange={() => {}} />,
+      );
+    const title = find(draw({}), "data-record-attention-title");
+    expect(textOf(title)).toBe("Waiting on DEMO-31, DEMO-32, DEMO-33 and 2 moreShow all 5");
+    const waits = blockedBy.map((key) => ({
+      id: `dependency:${key}`,
+      kind: "dependency" as const,
+      label: key,
+      taskKeys: [key],
+      since: now - 60_000,
+    }));
+    const failed = draw({ activity: "interrupted", problem: "The connection dropped.", waits });
+    expect(textOf(find(failed, "data-record-attention-title"))).toBe("Work was interrupted");
+    expect(textOf(find(failed, "data-record-attention-guidance"))).toBe(
+      "The connection dropped. Waiting on DEMO-31, DEMO-32, DEMO-33 and 2 moreShow all 5",
+    );
+    const facts = renderToStaticMarkup(
+      <RecordRelations detail={task({ blockedBy })} parentKey={undefined} />,
+    );
+    expect(facts).toContain("DEMO-33");
+    expect(facts).not.toContain("DEMO-34");
   });
 
   // INF-3169's plan, piece 3: "the facts on the record" - each delivery fact
@@ -214,7 +276,7 @@ describe("the head above the goal", () => {
     expect(find(head, "data-record-delivery-facts")).toBeUndefined();
 
     const html = renderToStaticMarkup(<RecordDelivered detail={closed} />);
-    expect(textOf(find(html, "data-task-fact-label"))).toBe(DELIVERY_FACTS_LABEL);
+    expect(textOf(find(html, "data-task-fact-label"))).toBe(deliveryFactsLabel());
     const list = find(html, "data-record-delivery-facts");
     const rows = (list?.children ?? []).filter((node) => node.type === ElementType.Tag);
     expect(rows.map((row) => [row.attribs?.["data-record-delivery-fact"], textOf(row)])).toEqual(
@@ -239,6 +301,144 @@ describe("the head above the goal", () => {
     ).toMatch(/^Finished .*: The shoal is sounded\.$/);
   });
 
+  // INF-17311's goal: "In every language, a closed task record's line saying
+  // how it closed ... read in the window's language."
+  it("words how a merge closed in the window's language, its change still the link", () => {
+    const url = "https://github.com/demo/repo/pull/57";
+    const merged = task({
+      status: "done",
+      activity: null,
+      closedReason: "merged",
+      closedAt: now,
+      closing: { at: now, note: null },
+      delivery: { mode: "direct-pr", prNumber: 57, prUrl: url, ci: "green" },
+    });
+    const line = inLanguage("de", () =>
+      find(
+        renderToStaticMarkup(<RecordAttention detail={merged} onOpenChange={() => {}} />),
+        "data-record-context",
+      ),
+    );
+    expect(textOf(line)).toMatch(
+      /^Zusammengeführt .+ als Pull Request #57\. Die Überprüfungen waren erfolgreich\.$/,
+    );
+    const link = line?.children?.find((child) => child.attribs?.href);
+    expect([link?.attribs?.href, textOf(link)]).toEqual([url, "Pull Request #57"]);
+  });
+
+  // INF-17311's goal, as above. A short age in German ends in a period of its
+  // own (`46 Min.`), so a sentence that ended on it read `vor 46 Min..`.
+  it("ends the line in one period whichever way the language shortens the time", () => {
+    const at = now - 46 * 60_000;
+    const closes: Partial<TaskDetail>[] = [
+      { closedReason: "merged" },
+      {
+        closedReason: "finished",
+        closing: { at, onWord: true, note: "finished on the captain's word" },
+      },
+      {
+        closedReason: "superseded",
+        closing: {
+          at,
+          note: "Carried on by DEMO-51",
+          noteSaid: { m: "feedCarriedOnBy", a: { key: "DEMO-51" } },
+        },
+      },
+    ];
+    const lines = (language: string) =>
+      inLanguage(language, () =>
+        closes.map((close) =>
+          textOf(
+            find(
+              renderToStaticMarkup(
+                <RecordAttention
+                  detail={task({ status: "done", activity: null, closedAt: at, ...close })}
+                  onOpenChange={() => {}}
+                />,
+              ),
+              "data-record-context",
+            ),
+          ),
+        ),
+      );
+    expect(lines("de")).toEqual([
+      "Zusammengeführt (vor 46 Min.).",
+      "Abgeschlossen auf dein Wort hin (vor 46 Min.).",
+      "Fortgeführt von DEMO-51, vor 46 Min. geschlossen.",
+    ]);
+    for (const language of CATALOG_LANGUAGES)
+      if (!isPseudoLanguage(language))
+        for (const line of lines(language)) expect(line).toMatch(/[^.。][.。]$/);
+  });
+
+  // INF-17283: "In every language, the desktop task record's Delivered row
+  // and Pull requests row show their labels and their fixed words in that
+  // language." An older close's facts hold only the English it saved.
+  it("words the Delivered row's label and how each fact is known in the window's language", () => {
+    const facts = [
+      { basis: "checked" as const, text: "Pull request #55 merged" },
+      { basis: "stated" as const, text: "Result named by the first mate: 0.4.2 is out." },
+      { basis: "unread" as const, text: "Its working copy could not be read" },
+    ];
+    const closed = task({
+      status: "done",
+      activity: null,
+      closedReason: "finished",
+      closedAt: now,
+      closing: { at: now, note: null, facts },
+    });
+    const html = inLanguage("de", () => renderToStaticMarkup(<RecordDelivered detail={closed} />));
+    expect(textOf(find(html, "data-task-fact-label"))).toBe("Geliefert");
+    const list = find(html, "data-record-delivery-facts");
+    expect(list?.children?.map((row) => row.children?.map(textOf))).toEqual([
+      ["Pull request #55 merged", "Geprüft"],
+      ["Result named by the first mate: 0.4.2 is out.", "Wie angegeben"],
+      ["Its working copy could not be read", "Nicht gelesen"],
+    ]);
+  });
+
+  // Intent (INF-17293): "the sentences a task record's Delivered row lists
+  // read in the window's language, for closes saved from then on".
+  it("words a delivery fact in the window's language, the first mate's own words and an older close's line as saved", () => {
+    const facts = [
+      {
+        basis: "checked" as const,
+        ...saidLine(said("recordDeliveredOwnPullOpen", { change: "#55" })),
+      },
+      {
+        basis: "stated" as const,
+        ...saidLine(said("recordDeliveredResult", { evidence: "The meter reads on time." })),
+      },
+      { basis: "unread" as const, text: "Its working copy could not be read" },
+    ];
+    const closed = task({
+      status: "done",
+      activity: null,
+      closedReason: "finished",
+      closedAt: now,
+      closing: { at: now, note: null, facts },
+    });
+    const lines = (language: string) =>
+      inLanguage(language, () => {
+        const list = find(
+          renderToStaticMarkup(<RecordDelivered detail={closed} />),
+          "data-record-delivery-facts",
+        );
+        return (list?.children ?? [])
+          .filter((node) => node.type === ElementType.Tag)
+          .map((row) => textOf(row));
+      });
+    const starts = (words: string[]) => words.map((word) => expect.stringMatching(`^${word}`));
+    expect(lines("en")).toEqual(starts(facts.map((fact) => fact.text)));
+    expect(lines("de")).toEqual(
+      starts([
+        "Ihr eigener Pull Request #55 ist noch offen",
+        "Vom ersten Offizier genanntes Ergebnis: The meter reads on time.",
+        "Its working copy could not be read",
+      ]),
+    );
+  });
+
   // The approved cost-limit plan promises "$12 of $50" in the record.
   // The queue regression requires a compact cell, with its full explanation
   // still available to a person focusing the amount rather than a new row.
@@ -246,11 +446,31 @@ describe("the head above the goal", () => {
     const cost = { usd: 12, unpriced: 1, limit: { usd: 50 }, source: "project" as const };
     const html = renderToStaticMarkup(<RecordCost cost={cost} />);
     const amount = find(html, "data-record-cost");
-    const words = taskCostWords(cost);
-    expect(textOf(amount)).toBe(words.amount);
-    expect(amount?.attribs?.["aria-label"]).toBe(`${words.amount} · ${words.detail}`);
+    expect(textOf(amount)).toBe("$12 of $50");
+    expect(amount?.attribs?.["aria-label"]).toBe(
+      "$12 of $50, Estimated\u2003Includes all parts\u2003Project limit\u20031 unpriced response",
+    );
     expect(amount?.attribs?.tabindex).toBe("0");
     expect(amount?.attribs?.role).toBe("img");
+  });
+
+  // Intent (INF-17525): "the values under a task record's Load and Cost labels
+  // read in the window's language from the catalog".
+  it("words the spend and its explanation in the window's language", () => {
+    const spoken = (cost: TaskCostView) =>
+      inLanguage(
+        "de",
+        () =>
+          find(renderToStaticMarkup(<RecordCost cost={cost} />), "data-record-cost")?.attribs?.[
+            "aria-label"
+          ],
+      );
+    expect(spoken({ usd: 12.5, unpriced: 3, limit: { usd: 50 }, source: "app" })).toBe(
+      "12,50\u00a0$ von 50\u00a0$, Geschätzt\u2003Alle Teile eingerechnet\u2003Grenze der App\u20033 Antworten ohne Preis",
+    );
+    expect(spoken({ usd: 0, unpriced: 0, limit: { none: true }, source: "task" })).toBe(
+      "0\u00a0$\u2003Keine Grenze, Geschätzt\u2003Alle Teile eingerechnet\u2003Grenze der Aufgabe",
+    );
   });
 
   it("names a parent, what it waits on and holds up, and its parts as rows", () => {
@@ -278,6 +498,26 @@ describe("the head above the goal", () => {
         <RecordRelations detail={task({ parentId: "task-parent" })} parentKey={undefined} />,
       ),
     ).toBe("");
+  });
+
+  // Outside request #471: a plan was hard to read again from the work built on it.
+  it("names the plan it builds on by its title after Part of, unless that is its parent or is not found", () => {
+    const plan = { id: "plan", key: "DEMO-7", title: "Plan the import", cardId: "card-plan" };
+    const row = (patch: Partial<TaskDetail>, parentKey?: string) => {
+      const html = renderToStaticMarkup(
+        <RecordRelations detail={task(patch)} parentKey={parentKey} />,
+      );
+      return { html, button: html.match(/<button[^>]*data-record-fact="builds-on"[^>]*>([^<]*)/) };
+    };
+    const basis = { ref: "DEMO-7", verified: true, task: plan };
+    const shown = row({ parentId: "other", basis, blockedBy: ["DEMO-38"] }, "DEMO-1");
+    expect(shown.button?.[1]).toBe("Plan the import");
+    const at = shown.html.indexOf('data-record-fact="builds-on"');
+    expect(at).toBeGreaterThan(shown.html.indexOf('data-record-fact="parent"'));
+    expect(at).toBeLessThan(shown.html.indexOf('data-record-fact="blocked-by"'));
+    expect(row({ parentId: "plan", basis }, "DEMO-7").button).toBeNull();
+    expect(row({ basis: { ref: "DEMO-7", verified: false } }).html).toBe("");
+    expect(row({ basis: null }).html).toBe("");
   });
 
   // INF-6805: "there's no way to see children parts", and "the parts list

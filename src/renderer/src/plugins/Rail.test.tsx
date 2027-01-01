@@ -1,10 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { firstReads } from "../app/firstReads";
 import type { SidePanelContribution } from "./contributions";
 import { panelRail } from "./panelRail";
 import { createPanelSource } from "./panelSource";
 import { Rail } from "./Rail";
 import { railStore } from "./railStore";
+
+/** The window's held project focus, standing in where a test sets it; null is All projects. */
+const focus = vi.hoisted(() => ({ held: null as string | null }));
+vi.mock("../app/projectFocus", async (original) => ({
+  ...(await original<typeof import("../app/projectFocus")>()),
+  useHeldFocus: () => focus.held,
+}));
 
 /**
  * D5 rules 1 and 4 at the component level: an empty rail is an empty
@@ -39,6 +47,7 @@ function panel(
 }
 
 beforeEach(() => {
+  focus.held = null;
   railStore.reset();
   panelRail.forget("board");
 });
@@ -126,8 +135,7 @@ describe("Rail", () => {
     expect(html).toContain("three open");
     expect(html).toContain('data-panel-summary=""');
     expect(html).toContain(
-      // INF-8181's plan: the dot keeps the smallest space each side, not a mono space.
-      '<span data-panel-summary-part="" data-strong="" style="color:var(--fg-1)">2 waiting</span><span data-panel-summary-dot="" style="word-spacing:calc(var(--space-1) - 1ch)"> · </span><span data-panel-summary-part="">1 working</span>',
+      '<span data-panel-summary-part="" data-strong="" style="color:var(--fg-1)">2 waiting</span><span data-panel-summary-gap="">\u2003</span><span data-panel-summary-part="">1 working</span>',
     );
     railStore.toggleCollapsed("board");
     const open = renderToStaticMarkup(
@@ -143,6 +151,28 @@ describe("Rail", () => {
 
   // INF-8181's plan: a zero said on rest stays on the page for assistive
   // technology, out of sight, and the summary becomes a Tab stop whose rest reads it.
+  // The web page's first card on a phone's link: a page out of sight shares that link, so it starts after it.
+  it("starts a paired browser's panel page out of sight only after the first card, and one in sight at once", () => {
+    const draw = () =>
+      renderToStaticMarkup(
+        <Rail
+          side="left"
+          panels={[panel("board", "three open", { rail: { decides: false } })]}
+          theme="dark"
+        />,
+      );
+    try {
+      firstReads.start();
+      expect(draw()).toContain("three open");
+      railStore.toggleCollapsed("board");
+      expect(draw()).not.toContain("three open");
+      firstReads.firstCardShown();
+      expect(draw()).toContain("three open");
+    } finally {
+      firstReads.firstCardShown();
+    }
+  });
+
   it("leaves a part said on rest out of the line, on the page, with the summary a Tab stop", () => {
     railStore.toggleCollapsed("board");
     panelRail.summarize("board", [
@@ -216,6 +246,25 @@ describe("Rail", () => {
     expect(draw()).not.toContain("<section hidden");
     panelRail.show("board", false, true);
     expect(draw()).toContain('<section hidden="" data-side-panel="board"');
+  });
+
+  // INF-12223: under the project filter, a panel set to other projects
+  // leaves its rail as one its own code takes off does, its page still running, and
+  // comes back in place at one of its projects or All projects.
+  it("keeps a panel set to other projects off its rail under the project filter, still mounted", () => {
+    railStore.hydrate({ ...railStore.layout(), panelProjects: { board: ["proj-site"] } });
+    const draw = () =>
+      renderToStaticMarkup(
+        <Rail side="left" panels={[panel("board", "three open")]} theme="dark" />,
+      );
+    focus.held = "proj-api";
+    expect(draw()).toContain('<section hidden="" data-side-panel="board"');
+    expect(draw()).toContain("data-side-panel-off-rail");
+    expect(draw()).toContain("three open");
+    for (const held of ["proj-site", null]) {
+      focus.held = held;
+      expect(draw()).not.toContain("<section hidden");
+    }
   });
 
   it("attributes a third party's panel and never the host's own", () => {

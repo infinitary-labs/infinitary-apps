@@ -8,10 +8,11 @@ import { renderCommandHelp } from "./helpers/appToolCommandHelp";
 
 /**
  * Intent: INF-9584 part 4 (`replay-and-checks`).
- * One test per bridged task command proving that its `--help` and `<verb> --help`
- * carry every sentence of each underlying tool's description and field
+ * One test per bridged task command proving that each `<verb> --help --full`
+ * carries every sentence of each underlying tool's description and field
  * descriptions verbatim, including the protected and ledger rules homed on
- * those tools.
+ * those tools (INF-13056's approved plan moved every word there from
+ * `<command> --help`).
  */
 
 const TOOL_BY_NAME = new Map<string, (typeof CREWMATE_TOOLS)[number]>(
@@ -35,8 +36,19 @@ const COMMAND_KEY_RULES: Record<string, { verb: string; says: string }[]> = {
       verb: "emit",
       says: "settle discard drops the worktree unmerged; confirm true only when the body already says there are unmerged commits or uncommitted edits",
     },
+    // Card contract 4.22: without it a crewmate declares a second send for what the body asks.
+    {
+      verb: "emit",
+      says: "A footer button is the one send and carries every named field in the body",
+    },
   ],
   "infinitary-change-axi": [
+    // INF-2142's approved plan: a story is read by strangers, so its author reads it as one first.
+    { verb: "prepare", says: "write for a stranger" },
+    {
+      verb: "prepare",
+      says: "sending it declares you read it whole once as that stranger and it holds nothing personal or local",
+    },
     {
       verb: "check",
       says: "Judge readiness, flakes, settlement and when to stop from your delivery guidance, not a host count.",
@@ -54,10 +66,7 @@ describe("each bridged task command's help carries the rules its tools' descript
   for (const def of APP_TOOL_COMMANDS) {
     it(`${def.command} help carries every rule from its tools' descriptions`, async () => {
       const rendered = await renderCommandHelp(def.command);
-      const topDecoded = decode(rendered.topLevel) as {
-        tool?: string;
-        commands?: { command: string; description: string }[];
-      };
+      const topDecoded = decode(rendered.topLevel) as { tool?: string };
       expect(topDecoded.tool).toBe(def.command);
       expect(rendered.verbs).toHaveLength(def.verbs.length);
 
@@ -66,16 +75,14 @@ describe("each bridged task command's help carries the rules its tools' descript
         expect(tool, `${def.command} ${verb} -> ${toolName}`).toBeDefined();
         if (!tool) continue;
 
-        const topEntry = topDecoded.commands?.find((entry) => entry.command === verb);
-        expect(topEntry?.description, `${def.command} --help ${verb}`).toBe(tool.description);
-
         const verbEntry = rendered.verbs.find((entry) => entry.verb === verb);
         expect(verbEntry, `${def.command} ${verb} --help`).toBeDefined();
         if (!verbEntry) continue;
 
-        const verbDecoded = decode(verbEntry.text) as {
+        const verbDecoded = decode(verbEntry.full) as {
           description?: string;
-          flags?: Record<string, { description?: string }>;
+          required?: { description?: string }[];
+          optional?: { description?: string }[];
           fields?: { path: string; description: string }[];
         };
 
@@ -90,7 +97,7 @@ describe("each bridged task command's help carries the rules its tools' descript
         const fieldDescriptions = collectFieldDescriptions(
           tool.parameters as unknown as JsonSchema,
         );
-        const flagText = Object.values(verbDecoded.flags ?? {})
+        const flagText = [...(verbDecoded.required ?? []), ...(verbDecoded.optional ?? [])]
           .map((entry) => entry.description ?? "")
           .join("\n");
         const nestedText = (verbDecoded.fields ?? []).map((entry) => entry.description).join("\n");
@@ -108,7 +115,7 @@ describe("each bridged task command's help carries the rules its tools' descript
 
       for (const rule of COMMAND_KEY_RULES[def.command] ?? []) {
         const verbEntry = rendered.verbs.find((entry) => entry.verb === rule.verb);
-        expect(verbEntry?.text, `${def.command} ${rule.verb} key rule`).toContain(rule.says);
+        expect(verbEntry?.full, `${def.command} ${rule.verb} key rule`).toContain(rule.says);
       }
     });
   }

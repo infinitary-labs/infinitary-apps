@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase, rowsRead } from "../../../tests/helpers/database";
+import { statementsDuring } from "../../../tests/helpers/statementRuns";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { IdleLadder, type IdleLadderHost } from "../orchestrator/idleLadder";
 import { TaskEventStore } from "../storage/taskEventStore";
@@ -93,7 +94,7 @@ describe("task projection reads", () => {
         const children = vi.spyOn(tasks.graph, "children");
         let parsed: number;
         try {
-          expect(ladder.unansweredAsk(record)).toEqual(request);
+          expect(ladder.rungs.unansweredAsk(record)).toEqual(request);
           expect(tasks.graph.openChildren(record.id)).toEqual([]);
           parsed = parse.mock.calls.filter(
             ([value]) => typeof value === "string" && value.includes(retained),
@@ -115,7 +116,7 @@ describe("task projection reads", () => {
           status: "cancelled",
           createdAt: now,
         });
-        expect(ladder.unansweredAsk(record)).toBeUndefined();
+        expect(ladder.rungs.unansweredAsk(record)).toBeUndefined();
       });
     } finally {
       db.close();
@@ -142,13 +143,15 @@ describe("task projection reads", () => {
         const links = vi.spyOn(tasks.graph, "linksTo");
         try {
           for (let reader = 0; reader < 20; reader += 1) {
-            expect(ladder.unstartedWaits(record).map((task) => task.id)).toEqual(["dependency"]);
-            expect(ladder.underwayWaits(record)).toEqual([]);
+            expect(ladder.taskWaits.unstartedWaits(record).map((task) => task.id)).toEqual([
+              "dependency",
+            ]);
+            expect(ladder.taskWaits.underwayWaits(record)).toEqual([]);
           }
           expect(links.mock.calls.filter(([id]) => id === record.id)).toHaveLength(1);
           tasks.graph.unlink("dependency", "builder", "blocks", "firstmate");
-          expect(ladder.unstartedWaits(record)).toEqual([]);
-          expect(ladder.underwayWaits(record)).toEqual([]);
+          expect(ladder.taskWaits.unstartedWaits(record)).toEqual([]);
+          expect(ladder.taskWaits.underwayWaits(record)).toEqual([]);
         } finally {
           links.mockRestore();
         }
@@ -196,7 +199,7 @@ describe("task projection reads", () => {
         const parse = vi.spyOn(JSON, "parse");
         let decoded: number;
         try {
-          expect(ladder.heldOn(finding).map((task) => task.id)).toEqual(["active"]);
+          expect(ladder.taskWaits.heldOn(finding).map((task) => task.id)).toEqual(["active"]);
           decoded = parse.mock.calls.filter(
             ([value]) => typeof value === "string" && value.includes(retained),
           ).length;
@@ -385,21 +388,10 @@ describe("task projection reads", () => {
         now += 1_000;
         tasks.note("builder", `Ran check ${step} of the refresh fix.`, { news: false });
       }
-      const ran: { source: string; args: unknown[] }[] = [];
-      const statement = Object.getPrototypeOf(db.prepare("SELECT 1")) as {
-        get: (this: { source: string }, ...args: unknown[]) => unknown;
-      };
-      const { get } = statement;
-      statement.get = function (this: { source: string }, ...args: unknown[]) {
-        ran.push({ source: this.source, args });
-        return get.apply(this, args);
-      };
-      let latest: ReturnType<TaskService["restartObservation"]>;
-      try {
-        latest = tasks.restartObservation("builder");
-      } finally {
-        statement.get = get;
-      }
+      const { result: latest, runs } = statementsDuring(db, () =>
+        tasks.restartObservation("builder"),
+      );
+      const ran = runs.filter((run) => run.method === "get");
       expect(latest?.text).toBe("Carried on after the app reopened.");
       // The index whose rows are the restart notes alone, read from the schema the migration wrote.
       const restartIndexes = (

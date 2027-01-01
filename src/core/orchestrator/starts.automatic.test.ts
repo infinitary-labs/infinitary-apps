@@ -8,6 +8,8 @@
  */
 import { execFileSync } from "node:child_process";
 import type { FmEvent } from "@shared/events";
+import { inLanguage } from "@shared/i18n/current";
+import { wordSaid } from "@shared/i18n/said";
 import {
   AUTOMATIC_COMPUTER,
   type PlacementWait,
@@ -148,7 +150,7 @@ describe("the task graph (R1)", () => {
     });
     const starting = supervisor.starts.startQueuedNow(task.id);
     await comparing;
-    // As update_task does with runs_on this-mac, which a task not yet claimed accepts.
+    // As infinitary-task-axi update does with runs_on this-mac, which a task not yet claimed accepts.
     expect(supervisor.placement.runsOnRefusal(task.id, RUNS_ON_THIS_MAC)).toBeUndefined();
     tasks.updateFields(
       task.id,
@@ -292,8 +294,86 @@ describe("an Automatic wait in Activity", () => {
     const record = tasks.get(handle.taskId) as TaskRecord;
     expect(record.status).not.toBe("active");
     expect(tasks.starts.startAttemptOf(record.id)).toBeUndefined();
-    expect(queueWaitOf(record, [], [])?.line.startsWith(`${room.words} · `)).toBe(true);
+    expect(queueWaitOf(record, [], [])?.line.startsWith(`${room.words}\u2003`)).toBe(true);
     expect(ops.some((line) => line.includes("has not started yet"))).toBe(false);
+  });
+
+  // INF-7765: a room wait read in English on the tile, in Activity, on the
+  // timeline and in Details, whatever language the person chose; so did
+  // the line for a task that waits for the computer Automatic chose.
+  it("reads a wait in the person's chosen language on the tile, in Activity, on the timeline and in Details", async () => {
+    const dir = scratchDir("infinitary-automatic-language-");
+    execFileSync("git", ["-C", dir, "init", "--initial-branch=main"]);
+    execFileSync("git", ["-C", dir, "remote", "add", "origin", "https://github.com/o/ledger.git"]);
+    const room = compared({
+      rejections: ["cpu-busy", "memory-busy"],
+      capacity: { cpu: 0.2, memoryBytes: 1024 ** 3 },
+    });
+    const stale = compared({ rejections: ["resources-stale"] });
+    let wait = room;
+    const { supervisor, repos, tasks, events } = setup(fakeCrewmate(), {
+      automatic: { choose: async () => ({ wait }) },
+    });
+    const { repo } = await repos.setup({ kind: "adopt", path: dir, name: "ledger" });
+    repos.setRunsOn(repo.id, AUTOMATIC_COMPUTER);
+    // Started with Start now, so the note that it waits for a computer is written.
+    const task = seedTask(tasks, {
+      id: "footer",
+      title: "Fix the ledger footer",
+      repoId: repo.id,
+      status: "queued",
+    });
+    const notes = () =>
+      events.flatMap((event) =>
+        event.type === "firstmate_note" && event.taskId === task.id ? [event] : [],
+      );
+    const fact = { m: "placeSpareCpuMemoryWait" };
+    const german =
+      "Wartet auf einen passenden Computer mit freier Rechenleistung und freiem Arbeitsspeicher zum Starten. Bestehende Arbeit bleibt, wo sie begonnen hat.";
+
+    await supervisor.starts.startQueuedNow(task.id);
+    await tick();
+    const waiting = tasks.get(task.id) as TaskRecord;
+    expect(waiting.shape?.placement_wait?.said).toEqual(fact);
+    const tile = inLanguage("de", () => queueWaitOf(waiting, [], []))?.line;
+    expect(tile?.startsWith(`${german}\u2003seit `)).toBe(true);
+    expect(notes().map((note) => note.said)).toEqual([
+      { m: "placeTaskWait", a: { title: task.title, wait: fact } },
+    ]);
+    expect(inLanguage("de", () => notes().map((note) => note.said && wordSaid(note.said)))).toEqual(
+      [`„Fix the ledger footer“: ${german}`],
+    );
+    expect(
+      tasks.timeline(task.id).findLast((event) => event.text === room.words)?.data,
+    ).toMatchObject({ said: fact });
+    expect(inLanguage("de", () => supervisor.placement.runsOnFact(waiting)?.reason)).toBe(german);
+
+    // Automatic chose this computer, and its next comparison waits on another reason.
+    tasks.placement.commitPlacement(task.id, () =>
+      placementSnapshotSchema.parse({
+        version: 1,
+        at: Date.parse("2026-12-14T10:40:00Z"),
+        computerId: null,
+        computerName: "This computer",
+        physicalComputerId: "a".repeat(64),
+        orderId: "order-1",
+        demand: STANDARD,
+        model: { provider: "fm-mock", id: "mock-1" },
+        acceptedFallback: false,
+        requirements: { tools: [] },
+        candidateCount: 1,
+        candidates: [],
+      }),
+    );
+    wait = stale;
+    await supervisor.starts.dispatchQueuedTask(task.id);
+    expect(notes()[1]?.said).toEqual({
+      m: "placeTaskChosenComputerWait",
+      a: { title: task.title },
+    });
+    expect(inLanguage("de", () => wordSaid(notes()[1]?.said ?? { m: "" }))).toBe(
+      "„Fix the ledger footer“ wartet, bis der gewählte Computer die Vorbereitung bestätigt. Sie startet nirgendwo anders.",
+    );
   });
 
   // INF-67's R1: under load the quarter-second processor reading flickers,
@@ -382,7 +462,10 @@ describe("an Automatic wait in Activity", () => {
       broadcastEvent: (event) => {
         restartedEvents.push(event);
       },
-      automaticPlacement: { choose: async () => ({ wait }) } as unknown as AutomaticPlacement,
+      automaticPlacement: {
+        choose: async () => ({ wait }),
+        startRan: () => {},
+      } as unknown as AutomaticPlacement,
       machines: {} as CrewMachines,
       router: {} as unknown as import("../routing/router").Router,
     });
@@ -401,6 +484,46 @@ describe("an Automatic wait in Activity", () => {
     );
     expect(lines()).toEqual([`"Fix the ledger header": ${wait.words}`]);
     await restarted.disposeAll();
+  });
+
+  // Outside issue #929: a Mac short on memory takes one task at a time, and a
+  // start on the runtime default counts as that task until placement hears
+  // the start has run, so an untold one would hold every later task there.
+  it("tells placement a task's start has run, whether it waited or failed", async () => {
+    const dir = scratchDir("infinitary-automatic-ran-");
+    execFileSync("git", ["-C", dir, "init", "--initial-branch=main"]);
+    execFileSync("git", ["-C", dir, "remote", "add", "origin", "https://github.com/o/ledger.git"]);
+    const wait = compared({
+      rejections: ["memory-busy"],
+      capacity: { cpu: 5, memoryBytes: 0 },
+    });
+    const told: string[] = [];
+    let fails = false;
+    const { supervisor, repos, tasks } = setup(fakeCrewmate(), {
+      automatic: {
+        choose: async () => {
+          if (fails) throw new Error("The comparison failed.");
+          return { wait };
+        },
+        startRan: (taskId) => {
+          told.push(taskId);
+        },
+      },
+    });
+    const { repo } = await repos.setup({ kind: "adopt", path: dir, name: "ledger" });
+    repos.setRunsOn(repo.id, AUTOMATIC_COMPUTER);
+    const task = seedTask(tasks, {
+      id: "ran",
+      title: "Fix the ledger header",
+      repoId: repo.id,
+      status: "queued",
+      startPolicy: "when-ready",
+    });
+    await supervisor.starts.dispatchQueuedTask(task.id);
+    expect(told).toEqual([task.id]);
+    fails = true;
+    await supervisor.starts.dispatchQueuedTask(task.id).catch(() => undefined);
+    expect(told).toEqual([task.id, task.id]);
   });
 
   // INF-720, the captain's Fix 4: INF-653 and INF-665 waited 219 and 115
@@ -530,7 +653,7 @@ describe("an Automatic wait in Activity", () => {
     execFileSync("git", ["-C", dir, "init", "--initial-branch=main"]);
     execFileSync("git", ["-C", dir, "remote", "add", "origin", "https://github.com/o/ledger.git"]);
     const fable = "claude-fable-5-2";
-    const wait = { kind: "model" as const, words: placementNamedModelWait(fable) };
+    const wait = placementNamedModelWait(fable);
     // The commitment Automatic saved when this computer still served the model.
     const committed = placementSnapshotSchema.parse({
       version: 1,
@@ -634,7 +757,7 @@ describe("an Automatic wait in Activity", () => {
     expect(words).toContain("Mac mini runs on Intel (x64)");
     expect(words).toContain("held to this computer's Apple silicon (arm64)");
     expect(words).toContain(
-      `app_change project-settings for ${repo.id} with changes {"placementRequirements":{"chips":["arm64","x64"]}}`,
+      `infinitary-app-axi change project-settings for ${repo.id} with changes {"placementRequirements":{"chips":["arm64","x64"]}}`,
     );
 
     inbox.ack(heard().map((row) => row.id));

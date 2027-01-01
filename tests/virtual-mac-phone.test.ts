@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
+import { pathWithOwnPython } from "./helpers/ownPython";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-524 (the captain's approved plan INF-517): with PHONE_VIRTUAL_MAC set, both device gates
@@ -94,9 +95,15 @@ esac
 
 // scripts/test-phone.ts inside the guest: records how it was run, writes a result where
 // --evidence points, or with --both one per device beneath it as the real one does, marking
-// each device's lines itself, and fails when told to.
+// each device's lines itself, and fails when told to. scripts/phone-files.ts, which prepare
+// runs after its install, records its folder and whether git answers there, and fails when told to.
 const NODE = `#!/bin/bash
 state="$TART_STAND_IN"
+if [ "$1" = scripts/phone-files.ts ]; then
+  echo "$PWD $(git rev-parse --is-inside-work-tree 2>&1)" >> "$state/phone-files"
+  [ -e "$state/fail-phone-files" ] && exit 1
+  exit 0
+fi
 evidence="\${@: -1}"
 echo "$PWD $*" >> "$state/gates"
 printf '%s\\n' "\${PHONE_RECORDING:-}" >> "$state/recordings"
@@ -342,6 +349,8 @@ describe.skipIf(process.platform === "win32")("the phone check in a virtual Mac"
       // The guest installs the committed version, never the edit not yet committed.
       const guest = join(f.state, "vms", CLONE, "home", "job", "Application Support", "infinitary");
       expect(f.read("installs")).toBe(`${guest} install --frozen-lockfile {"name":"committed"}\n`);
+      // The archive holds no git, which the writing command reads to tell its files from committed ones.
+      expect(f.read("phone-files")).toBe(`${guest} true\n`);
 
       const iphone = await f.phone("gate", "iphone");
       expect(iphone.code, iphone.stdout).toBe(0);
@@ -367,6 +376,19 @@ describe.skipIf(process.platform === "win32")("the phone check in a virtual Mac"
       expect(remove.code, remove.stdout).toBe(0);
       expect(f.vms()).toEqual([IMAGE]);
       expect(existsSync(join(f.results, "iphone", "bundle.xcresult", "summary"))).toBe(true);
+    } finally {
+      f.close();
+    }
+  });
+  // Git holds no phone file, so a check must not start a build whose files were not written.
+  it("fails to start when the phone's generated files cannot be written", async () => {
+    const f = fixture();
+    try {
+      await f.commit();
+      writeFileSync(join(f.state, "fail-phone-files"), "");
+      const start = await f.phone("start", f.results);
+      expect(start.code, start.stdout).toBe(1);
+      expect((await f.phone("delete")).code).toBe(0);
     } finally {
       f.close();
     }
@@ -455,11 +477,12 @@ else: sys.exit(64)
 `,
       { mode: 0o755 },
     );
+    const path = pathWithOwnPython(`${bin}:${hostEnv().PATH}`);
     const run = async (mode: string) =>
       execute("bash", ["scripts/virtual-mac/guest-services.sh", mode], {
         env: {
           ...hostEnv(),
-          PATH: `${bin}:${hostEnv().PATH}`,
+          PATH: path,
           HOME: root,
           GUEST_SERVICES_STATE: state,
         },

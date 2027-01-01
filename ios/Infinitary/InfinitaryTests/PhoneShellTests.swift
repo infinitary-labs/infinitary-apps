@@ -4,7 +4,7 @@ import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
 
-/// INF-209: native three-state drawing, and the Mac-authored Activity key/age presentation.
+/// INF-209: native drawing of each state, and the Mac-authored Activity key/age presentation.
 /// Uses the disposable test home and simulator; no account, camera or signing operation.
 @MainActor final class PhoneShellTests: XCTestCase {
     func testCardFoldsThePanelOnlyBelowItsDockedReadingWidth() {
@@ -23,7 +23,7 @@ import XCTest
         XCTAssertNil(PhoneLayout.readingWidth("full"))
     }
 
-    func testNativeCharacterHasThreeDistinctReducedMotionPoses() throws {
+    func testNativeCharacterHasADistinctReducedMotionPosePerState() throws {
         var drawings = Set<Data>()
         for state in PhoneCharacter.State.allCases {
             for theme in [ColorScheme.light, .dark] {
@@ -39,7 +39,7 @@ import XCTest
             }
         }
         XCTAssertEqual(drawings.count, PhoneCharacter.State.allCases.count * 2,
-                       "Idle, listening and working must draw differently in each appearance")
+                       "Every state must draw differently in each appearance")
     }
 
     /// INF-589 item 1: the system draws the launch screen before any Swift runs, so its color must be the void the app opens onto.
@@ -76,6 +76,21 @@ import XCTest
         XCTAssertEqual(context.fields, ["pastCardId": "card-fm-phone-conversation"])
         context.card = nil
         XCTAssertEqual(context.fields, [:])
+    }
+
+    /// Outside request #471: hiding the plan a record's Builds on row opened asks Tasks for that record again, and hiding
+    /// a past card opened any other way asks for none.
+    func testHidingThePlanARecordOpenedReturnsToTheRecord() {
+        let context = PhoneMessageContext()
+        context.showPast("card-plan", from: "task-build")
+        XCTAssertEqual(context.pastCard, "card-plan")
+        context.hidPast("card-plan")
+        XCTAssertEqual(context.pointTask, .init(id: "task-build", record: true))
+        context.pointTask = nil
+        context.showPast("card-plan", from: "task-build")
+        context.showPast("card-note")
+        context.hidPast("card-note")
+        XCTAssertNil(context.pointTask)
     }
 
     /// INF-1533: the strip in the top bar has the same frames from launch through a change of appearance or type size,

@@ -1,1 +1,1 @@
-Your own AI studio
+Run a crew of AI agents on your computer and answer its cards from anywhere

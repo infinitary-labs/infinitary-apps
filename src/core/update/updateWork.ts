@@ -1,9 +1,11 @@
-import { formatList } from "@shared/i18n/format";
-import { type Said, said } from "@shared/i18n/said";
-import type { UpdateLetGo, UpdateStatus, UpdateWork } from "@shared/update";
+import type { UpdateStatus, UpdateWork } from "@shared/update";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 
-/** How a save for an update ended: `let-go` once it passed its limit (`UPDATE_SAVE_LIMIT_MS`). */
+/**
+ * How a save for an update ended; `let-go` only from a first mate older
+ * than the cut at the save's limit (`UPDATE_SAVE_LIMIT_MS`), whose own
+ * limit let its update go, read as Update later.
+ */
 export type UpdateSaveEnd = "saved" | "withdrawn" | "let-go";
 
 /**
@@ -15,14 +17,12 @@ export type UpdateSaveEnd = "saved" | "withdrawn" | "let-go";
 export type CrewWorkForUpdate = {
   /**
    * Stops every turn running here where nothing is lost, telling `waiting`
-   * which tasks' running work it waits for; `withdrawn` once `signal`
-   * aborts first, `let-go` once the save passed its limit. With `now`
-   * (Update now) each running turn is cut rather than waited for.
+   * which tasks' running work it waits for; past the save's limit it cuts
+   * each turn still running. `withdrawn` once `signal` aborts first.
    */
   save: (options: {
     signal: AbortSignal;
     waiting: (tasks: string[], until?: number) => void;
-    now?: boolean;
   }) => Promise<UpdateSaveEnd>;
   /**
    * The save's limit is counted where the work is, which says when it
@@ -35,19 +35,37 @@ export type CrewWorkForUpdate = {
   resuming: () => string[];
 };
 
+/**
+ * The words the end of this program would lose, in any window it answers
+ * (`UnsentWords`, docs/alpha.md, "Words not yet sent"): a dictation still
+ * recording or becoming words, and words written and not yet sent.
+ */
+export type WordsForUpdate = {
+  left: () => boolean;
+  /** Calls `sent` each time no window holds any longer; answers its stop. */
+  onSent: (sent: () => void) => () => void;
+};
+
 export type UpdateSaving = {
   status: () => UpdateWork | undefined;
   /**
-   * The last save's limit let the update go, until the next save starts;
-   * only while `target`, the version on offer, is the one that save was for.
+   * Waits until no window holds words not yet sent, then saves the crew's
+   * work for the update; false when Update later let the update go first.
+   * Words begun while the work was saved are waited for too, the crew
+   * carrying on meanwhile. Past its limit the save cuts what still runs and
+   * is saved. An update that follows another computer (`followed`) waits
+   * for no words here: it lets itself go and tries again by its own rule
+   * (./appFollowsHome.ts).
    */
-  letGo: (target: string | null | undefined) => UpdateLetGo | undefined;
+  save: (options?: { followed?: boolean }) => Promise<boolean>;
   /**
-   * Saves the crew's work for the update to `target`, or with `now` cuts it
-   * (Update now) once the last save let that same update go; false when
-   * Update later, or the save's limit, let the update go first.
+   * Asked right before this program ends, after the copy was replaced or
+   * handed over: true while no window holds words, and otherwise once the
+   * update waited and saved again; false when Update later let it go.
    */
-  save: (options?: { now?: boolean; target?: string | null }) => Promise<boolean>;
+  stillSaved: () => Promise<boolean>;
+  /** Whether a window holds words not yet sent now. */
+  wordsLeft: () => boolean;
   /** Update later: lets the update go while work is being saved; false when none is. */
   later: () => boolean;
   /** The update did not replace the copy after its work was saved: the work carries on. */
@@ -57,13 +75,84 @@ export type UpdateSaving = {
 export function createUpdateSaving(
   work: CrewWorkForUpdate | undefined,
   now: () => number = Date.now,
+  words?: WordsForUpdate,
 ): UpdateSaving {
-  let saving:
-    | { controller: AbortController; tasks: string[]; until: number | undefined }
-    | undefined;
+  type Saving = {
+    controller: AbortController;
+    tasks: string[];
+    until: number | undefined;
+    /** Waiting for words not yet sent, with no crew's work held. */
+    words: boolean;
+  };
+  let saving: Saving | undefined;
   // Saved and not let go: the copy is being replaced, and nothing resumes yet.
   let saved = false;
-  let letGo: (UpdateLetGo & { target: string | null | undefined }) | undefined;
+  const wordsLeft = () => words?.left() ?? false;
+
+  /** Resolves true once no window holds words, false once Update later lets the update go. */
+  function wordsSent(own: Saving): Promise<boolean> {
+    const { signal } = own.controller;
+    return new Promise((resolve) => {
+      const settle = () => {
+        if (!signal.aborted && wordsLeft()) return;
+        stop?.();
+        signal.removeEventListener("abort", settle);
+        resolve(!signal.aborted);
+      };
+      const stop = words?.onSent(settle);
+      signal.addEventListener("abort", settle);
+      settle();
+    });
+  }
+
+  async function saveWork(own: Saving): Promise<boolean> {
+    if (!work) return true;
+    // The crew counts the same limit from this same moment (`CrewUpdates.saveForUpdate`).
+    own.until = work.limitThere ? undefined : now() + UPDATE_SAVE_LIMIT_MS;
+    const outcome = await work.save({
+      signal: own.controller.signal,
+      waiting: (tasks, until) => {
+        own.tasks = tasks;
+        if (work.limitThere) own.until = until;
+      },
+    });
+    return outcome === "saved";
+  }
+
+  function release(): void {
+    saved = false;
+    work?.release();
+  }
+
+  async function save(options?: { followed?: boolean }): Promise<boolean> {
+    if (saving) return false;
+    const held = () => !options?.followed && wordsLeft();
+    const own: Saving = {
+      controller: new AbortController(),
+      tasks: [],
+      until: undefined,
+      words: false,
+    };
+    saving = own;
+    try {
+      for (;;) {
+        if (held()) {
+          own.words = true;
+          own.tasks = [];
+          own.until = undefined;
+          if (!(await wordsSent(own))) return false;
+          own.words = false;
+        }
+        saved = await saveWork(own);
+        if (!saved || !held()) return saved;
+        // Nobody knows how long the person writes: the crew carries on until they are done.
+        release();
+      }
+    } finally {
+      if (saving === own) saving = undefined;
+    }
+  }
+
   return {
     status: () => {
       if (saving)
@@ -71,42 +160,19 @@ export function createUpdateSaving(
           state: "saving",
           tasks: saving.tasks,
           ...(saving.until !== undefined ? { until: saving.until } : {}),
+          ...(saving.words ? { words: true as const } : {}),
         };
       if (saved || !work) return undefined;
       const tasks = work.resuming();
       return tasks.length > 0 ? { state: "resuming", tasks } : undefined;
     },
-    letGo: (target) => (letGo && letGo.target === target ? { tasks: letGo.tasks } : undefined),
-    save: async (options = {}) => {
-      if (!work) return true;
-      if (saving) return false;
-      // Update now is offered only after a save let this same update go.
-      const cut = options.now === true && letGo !== undefined && letGo.target === options.target;
-      // The crew counts the same limit from this same moment (`CrewUpdates.saveForUpdate`).
-      // A cut names none: it ends within a quit's settle time, never at that limit.
-      const own = {
-        controller: new AbortController(),
-        tasks: [] as string[],
-        until: work.limitThere || cut ? undefined : now() + UPDATE_SAVE_LIMIT_MS,
-      };
-      saving = own;
-      letGo = undefined;
-      try {
-        const outcome = await work.save({
-          signal: own.controller.signal,
-          waiting: (tasks, until) => {
-            own.tasks = tasks;
-            if (work.limitThere && !cut) own.until = until;
-          },
-          ...(cut ? { now: true } : {}),
-        });
-        if (outcome === "let-go") letGo = { tasks: own.tasks, target: options.target };
-        saved = outcome === "saved";
-        return saved;
-      } finally {
-        if (saving === own) saving = undefined;
-      }
+    save,
+    stillSaved: async () => {
+      if (!wordsLeft()) return true;
+      release();
+      return save();
     },
+    wordsLeft,
     later: () => {
       if (!saving) return false;
       saving.controller.abort();
@@ -114,66 +180,24 @@ export function createUpdateSaving(
       saving = undefined;
       return true;
     },
-    release: () => {
-      saved = false;
-      work?.release();
-    },
+    release,
   };
 }
 
 export function withUpdateWork(status: UpdateStatus, saving: UpdateSaving): UpdateStatus {
   const work = saving.status();
-  const letGo = saving.letGo(status.updateAvailable ? status.latestVersion : null);
-  return { ...status, ...(work ? { work } : {}), ...(letGo ? { letGo } : {}) };
+  return { ...status, ...(work ? { work } : {}) };
 }
 
-/**
- * The crew's save, saying in the feed (`note`) when its limit let the
- * update go, naming the tasks it still waited for then.
- */
-export function sayingLetGo(
-  work: CrewWorkForUpdate,
-  note: (fact: Said) => void,
-): CrewWorkForUpdate {
+/** The core's crew (`CrewUpdates`) as this computer's work for an update. */
+export function crewWorkFor(updates: {
+  saveForUpdate: CrewWorkForUpdate["save"];
+  releaseUpdate: () => void;
+  resumingAfterUpdate: () => string[];
+}): CrewWorkForUpdate {
   return {
-    ...work,
-    save: async (options) => {
-      let tasks: string[] = [];
-      const outcome = await work.save({
-        ...options,
-        waiting: (waiting, until) => {
-          tasks = waiting;
-          options.waiting(waiting, until);
-        },
-      });
-      if (outcome === "let-go") {
-        const minutes = String(UPDATE_SAVE_LIMIT_MS / 60_000);
-        note(
-          tasks.length > 0
-            ? said("updateLetGoFeed", { tasks: formatList(tasks), minutes })
-            : said("updateLetGoFeedUnnamed", { minutes }),
-        );
-      }
-      return outcome;
-    },
+    save: (options) => updates.saveForUpdate(options),
+    release: () => updates.releaseUpdate(),
+    resuming: () => updates.resumingAfterUpdate(),
   };
-}
-
-/** The core's crew (`CrewUpdates`) as this computer's work for an update, saying a let-go through `note`. */
-export function crewWorkFor(
-  updates: {
-    saveForUpdate: CrewWorkForUpdate["save"];
-    releaseUpdate: () => void;
-    resumingAfterUpdate: () => string[];
-  },
-  note: (fact: Said) => void,
-): CrewWorkForUpdate {
-  return sayingLetGo(
-    {
-      save: (options) => updates.saveForUpdate(options),
-      release: () => updates.releaseUpdate(),
-      resuming: () => updates.resumingAfterUpdate(),
-    },
-    note,
-  );
 }

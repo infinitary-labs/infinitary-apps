@@ -1,59 +1,94 @@
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { speaksInfinitaryNames } from "@shared/contractFeatures";
 import { preparedPublicationRemote } from "@shared/contributions";
-import { HERE } from "@shared/deviceNames";
+import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import { computerForgeName } from "@shared/deviceSetup";
 import type { FmEvent } from "@shared/events";
-import { forgeOf } from "@shared/forge";
-import * as m from "@shared/i18n/messages.generated";
-import { said, saidLine } from "@shared/i18n/said";
-import type { AwayCopy } from "@shared/placement";
+import type { UnremovedMounts } from "@shared/folderMounts";
+import { forgeOf, withoutSignIn } from "@shared/forge";
+import { englishOf, said, saidLine, saidPart } from "@shared/i18n/said";
+import { SaidError } from "@shared/i18n/saidError";
+import { moveOutOfReachSaid } from "@shared/recordBar";
 import {
   CHECKED_FILES_MAX_PER_ORDER,
-  PLACED_COPY_CHUNK_BYTES,
+  followProjectOrder,
+  movedAddressOrder,
   SOURCE_REF_FROM,
   type WorkingCopyBase,
   type WorkOrderChannel,
   type WorkOrderResponse,
   workOrders,
 } from "@shared/work";
-import type { BundledRef, CheckedOut, ReadableRef, Unpushed } from "@shared/workCopies";
+import type {
+  BundledRef,
+  CheckedOut,
+  OwnEarlierAt,
+  ReadableRef,
+  Unpushed,
+} from "@shared/workCopies";
+import { commitSchema } from "@shared/workIdentity";
 import {
   type CheckedFile,
   type ComputerCopiesSide,
+  CopyKeptThere,
   copyShapeOf,
   type FileCheck,
   retireCopy,
 } from "../computers/copies";
-import { type ClosedCopy, retireClosedCopy } from "../computers/copyClose";
+import {
+  type ClosedCopy,
+  notInPlace,
+  retireClosedCopy,
+  type StayingCopy,
+} from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
+import { runtimeRefusal } from "../environments/runtimeFacts";
 import { writePiece } from "../files/pieces";
+import { mountsSaid } from "../folderMounts";
 import { KeyedTurns } from "../keyedTurns";
 import { type AppPaths, crewmatePlacedDir } from "../paths";
 import { TaskService } from "../tasks/taskService";
-import { ARTIFACTS_FOLDER, artifactPath, OLDER_ARTIFACTS_FOLDER } from "../workspace/artifacts";
-import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
-import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
+import { bundleRef, commitOf, takeBundle } from "../workspace/bundles";
+import { CopyInUse } from "../workspace/copyInUse";
+import { changingCopy, copyReading, knownCopyReading } from "../workspace/copyReadings";
+import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
-import { defaultTaskBranch } from "../workspace/taskBranches";
+import { arrivingBranchTaken, type LandingCheck } from "../workspace/landingRehearsal";
+import type { MovedCopyEnd } from "../workspace/ownCopy";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import {
-  awayCopyRefFor,
+  defaultTaskBranch,
+  markTaskBranch,
+  taskOfBranch,
+  unmarkTaskBranch,
+} from "../workspace/taskBranches";
+import {
   checkedOutRefFor,
   type DependencyInstall,
   KEPT_REF_PREFIX,
   keptRefFor,
   keptRefsFor,
-  landingBranch,
   OLDER_KEPT_REF_PREFIX,
   sourceRefFor,
   type WorktreeAcquisition,
 } from "../workspace/workspaceService";
+import { AwayCopies } from "./awayCopies";
+import { PlacedArtifactWrites } from "./placedArtifactWrites";
+import { PlacedMoves } from "./placedMoves";
+import type { MoveCheckInput } from "./placedRehearsal";
+import { seedProject } from "./placedSeed";
 import { sendSourceFile } from "./sourceFiles";
 import { FOLLOWS_PROJECT_ADDRESS, type WorkDevices } from "./workDevices";
+import {
+  needWorkingBranch,
+  takesWorkingBranch,
+  workingCopyAccount,
+  workingCopyRunsIn,
+} from "./workingCopyAccount";
 
 /**
  * The home's side of a task's working copy on a computer that runs work
@@ -106,6 +141,8 @@ export type PlacedCopiesOptions = {
   /** A paired computer's name, as Devices lists it. */
   deviceName: (deviceId: string) => string;
   projectName: (repoId: string) => string | undefined;
+  /** A project's code-host account by its number (docs/forge.md, "Several accounts on one host"). */
+  projectAccount?: (repoId: string) => string | undefined;
   broadcastEvent: (event: FmEvent) => void;
   now: () => number;
   log: (line: string) => void;
@@ -115,8 +152,15 @@ export type PlacedCopiesOptions = {
    * (`PlacedSessions.closeThere`); a move names its own order.
    */
   closeThere: (deviceId: string, taskId: string, orderId?: string) => Promise<unknown>;
-  /** A copy a task left on a computer it moved off while out of reach is kept now (`keepAwayCopy`). */
+  /** What that computer holds for the task may be stops handed on, waiting for its place (`HandedAhead.waits`). */
+  stopsWait?: (deviceId: string, taskId: string) => boolean;
+  /** A copy a task left on a computer it moved off while out of reach is kept now (`AwayCopies.keep`). */
   awayCopyKept?: (taskId: string) => void;
+  /**
+   * A closed task's copy there stays, since its work could not be saved or
+   * that computer refused to remove it (`TaskClosing.tellCopyStays`).
+   */
+  closedCopyStays?: (taskId: string, copy: StayingCopy) => void;
   /** A closed task's work is saved home and its copy there removed (`retire`). */
   workHome?: (taskId: string) => void;
   /**
@@ -138,12 +182,25 @@ const HAVE_MAX = 64;
 
 /** A working copy there reads its unpushed commits (`working-copy-unpushed.md`). */
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
-/** A placed start uses the project's working branch (`working-branch-prepare.md`). */
-const WORKING_BRANCH_PREPARE = contractChange("working-branch-prepare");
+/** A working copy there moves the task's branch mark to a rebuilt branch (`working-copy-adopt-branch.md`). */
+const WORKING_COPY_ADOPT_BRANCH = contractChange("working-copy-adopt-branch");
+/** A review handoff reads the commits and paths since the reviewer's last read there (`review-since-read.md`). */
+const REVIEW_SINCE_READ = contractChange("review-since-read");
+const MERGE_FILE_STATS = contractChange("merge-file-stats");
+/** Approved versions a rebase replayed under a change, left out of its line count (`replayed-line-count.md`). */
+const REPLAYED_LINE_COUNT = contractChange("replayed-line-count");
+/** A batch version's own earlier versions of a change, counted as its own (`own-earlier-line-count.md`). */
+const OWN_EARLIER_LINE_COUNT = contractChange("own-earlier-line-count");
 /** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
 const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
+/** A retire there answers a copy in use as a fact (`working-copy-in-use.md`). */
+const WORKING_COPY_IN_USE = contractChange("working-copy-in-use");
+/** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
+const LOCAL_PROJECT_SEED = contractChange("local-project-seed");
 
 export class PreparationUnknown extends Error {}
+/** A project with no origin another computer could clone (`originOf`): its history crosses as a seed. */
+class NoOriginError extends Error {}
 export class PreparationFailed extends Error {}
 
 export class PlacedCopies {
@@ -160,12 +217,37 @@ export class PlacedCopies {
   private readonly retiredThere = new Set<string>();
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
-  /** Closed tasks whose copy the feed said stays there at its close: said once. */
-  private readonly saidKept = new Set<string>();
+  /** Working copies the feed said a program there is using, by computer and task: said once. */
+  private readonly saidInUse = new Set<string>();
+  /** Folders there the feed said are not their task's copy, by computer and task: said once. */
+  private readonly saidNotInPlace = new Set<string>();
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
-  constructor(private readonly options: PlacedCopiesOptions) {}
+  private readonly moves: PlacedMoves;
+  private readonly away: AwayCopies;
+  private readonly artifacts: PlacedArtifactWrites;
+
+  constructor(private readonly options: PlacedCopiesOptions) {
+    this.moves = new PlacedMoves(options, {
+      serial: (key, run) => this.serial(key, run),
+      ask: (deviceId, channel, args) => this.ask(deviceId, channel, args),
+      take: (deviceId, taskId, repoDir, ref, to) => this.take(deviceId, taskId, repoDir, ref, to),
+      download: (deviceId, taskId, ref, size, dir, file) =>
+        this.download(deviceId, taskId, ref, size, dir, file),
+      seed: (deviceId, taskId) => this.seed(deviceId, taskId),
+      movingOrigin: (deviceId, taskId, repoId) => this.movingOrigin(deviceId, taskId, repoId),
+    });
+    this.away = new AwayCopies(options, {
+      ask: (deviceId, channel, args) => this.ask(deviceId, channel, args),
+      take: (deviceId, taskId, repoDir, ref, to) => this.take(deviceId, taskId, repoDir, ref, to),
+      retireThere: (deviceId, order) => this.retireThere(deviceId, order),
+      listInUse: (deviceId, taskIds) => this.listInUse(deviceId, taskIds),
+    });
+    this.artifacts = new PlacedArtifactWrites(options, (deviceId, channel, args) =>
+      this.ask(deviceId, channel, args),
+    );
+  }
 
   /**
    * Asks the computer for the task's working copy: the project cloned there
@@ -190,13 +272,27 @@ export class PlacedCopies {
             name: this.options.projectName(repoId ?? "") ?? "the project",
           }
         : repoId && !base
-          ? await this.originOf(repoId)
+          ? await this.originOf(repoId).catch((caught: unknown) => {
+              if (caught instanceof NoOriginError) return undefined;
+              throw caught;
+            })
           : undefined;
+    // A project kept on this Mac alone, with no origin there to clone: its
+    // history crosses as a seed, as the default workspace's does, into a
+    // repository there kept for the project (docs/helper.md, "Its working copies").
+    const local = repoId && !base && !project ? repoId : undefined;
+    if (local && !listsChange(this.options.devices.version(deviceId)?.changes, LOCAL_PROJECT_SEED))
+      throw new ComputerBehindError(
+        // i18n-exempt: served to the first mate, which words it for the captain.
+        `${name} must be updated before it can run tasks of ${this.options.projectName(local) ?? "a project"}, which is kept on ${HERE.this} only.`,
+        deviceId,
+        LOCAL_PROJECT_SEED,
+      );
     const moved = committed?.origin && project && committed.origin !== project.origin;
     const orderId = committed?.orderId ?? `prepare:${taskId}:${this.options.now()}`;
     // A preparation receipt for the former address must not answer this request.
     const routeOrder = moved
-      ? `${orderId}:origin:${createHash("sha256").update(project.origin).digest("hex")}`
+      ? movedAddressOrder(orderId, createHash("sha256").update(project.origin).digest("hex"))
       : orderId;
     if (moved && !this.followsProjectAddress(deviceId))
       throw new ComputerBehindError(
@@ -211,20 +307,26 @@ export class PlacedCopies {
       );
     // A projectless builder starts from the home's workspace. Its reviewer
     // already has the builder's repository there, so sends no seed.
-    const seed = repoId || base ? undefined : await this.seed(deviceId, taskId);
+    const seed = local
+      ? await this.seed(deviceId, taskId, local)
+      : repoId || base
+        ? undefined
+        : await this.seed(deviceId, taskId);
     // The name the task's record holds, else the one this start chose; a
     // computer from before names were sent makes `fm/task-<id>`, and the
     // answer's branch is saved (docs/architecture.md, "A task's branch").
     const branch = this.options.tasks.get(taskId)?.branch || named || undefined;
     const from = repoId && !base ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined;
-    if (from && !this.takesWorkingBranch(deviceId))
-      throw new ComputerBehindError(
-        m.projectsWorkingBranchUpdate({ name, branch: from }),
-        deviceId,
-        WORKING_BRANCH_PREPARE,
-        // A working branch cleared meanwhile ends the wait: the start needs no update.
-        () => !!(repoId && this.options.workingBranch?.(repoId, taskId)?.trim()),
-      );
+    // A working branch cleared meanwhile ends the wait: the start needs no update.
+    needWorkingBranch(
+      this.options,
+      deviceId,
+      from,
+      name,
+      () => !!(repoId && this.options.workingBranch?.(repoId, taskId)?.trim()),
+    );
+    const account = project ? workingCopyAccount(this.options, deviceId, repoId) : {};
+    const runsIn = workingCopyRunsIn(this.options, deviceId, taskId);
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {
       answer = await this.ask(deviceId, "inf:working-copy:prepare", [
@@ -236,13 +338,16 @@ export class PlacedCopies {
                 project: {
                   origin: project.origin,
                   ...(project.pushOrigin ? { pushOrigin: project.pushOrigin } : {}),
+                  ...account,
                 },
               }
             : {}),
           ...(base ? { base } : {}),
           ...(seed ? { seed } : {}),
+          ...(local ? { local } : {}),
           ...(branch ? { branch } : {}),
           ...(from ? { workingBranch: from } : {}),
+          ...runsIn,
         },
       ]);
     } catch (caught) {
@@ -260,6 +365,9 @@ export class PlacedCopies {
     if ("refused" in answer && answer.refused === "preparation-failed") {
       if (committed)
         this.options.tasks.placement.releasePlacement(taskId, committed.orderId, "ended");
+      const notReady = answer.runtime && runtimeRefusal(answer.runtime, name);
+      if (notReady) throw new SaidError(notReady);
+      if (answer.block) throw new OrganizationBlocksError(answer.block);
       throw new PreparationFailed(answer.message);
     }
     if ("refused" in answer) {
@@ -322,13 +430,13 @@ export class PlacedCopies {
         deviceId,
         FOLLOWS_PROJECT_ADDRESS,
       );
-    const from = this.takesWorkingBranch(deviceId)
+    const from = takesWorkingBranch(this.options, deviceId)
       ? this.options.workingBranch?.(record.repoId, taskId)?.trim()
       : undefined;
     const answer = await this.ask(deviceId, "inf:working-copy:prepare", [
       {
         task: taskId,
-        orderId: `follow-project:${randomUUID()}`,
+        orderId: followProjectOrder(randomUUID()),
         project: { origin: withoutSignIn(origin) },
         branch: record.branch,
         ...(from ? { workingBranch: from } : {}),
@@ -343,8 +451,8 @@ export class PlacedCopies {
     return listsChange(this.options.devices.version(deviceId)?.changes, FOLLOWS_PROJECT_ADDRESS);
   }
 
-  private takesWorkingBranch(deviceId: string): boolean {
-    return listsChange(this.options.devices.version(deviceId)?.changes, WORKING_BRANCH_PREPARE);
+  findsReplays(deviceId: string): boolean {
+    return listsChange(this.options.devices.version(deviceId)?.changes, REPLAYED_LINE_COUNT);
   }
 
   /** Reads on the selected computer; never falls back to a stale branch at home. */
@@ -355,81 +463,69 @@ export class PlacedCopies {
     builtOn?: string,
     batchBases?: readonly string[],
     freshReading?: boolean,
+    /** The version a reviewer conversation last read; a computer without the change is not asked. */
+    since?: string,
+    fileStats?: true | { base: string },
+    /**
+     * Approved versions among this computer's last `commitsUnder`, and others
+     * of the project where it `findsReplays`; one that answered no
+     * `commitsUnder` is never sent any. Only one that `findsReplays` hears
+     * which of them merged; an older one counts from no version that lacks
+     * the default branch as the change took it.
+     */
+    countFrom?: readonly ApprovedVersion[],
+    /** Sent only to a computer that lists `own-earlier-line-count.md`. */
+    ownEarlier?: readonly OwnEarlierAt[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
-    const working = repoId ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined;
-    if (working && !this.takesWorkingBranch(deviceId))
+    const working =
+      typeof fileStats === "object"
+        ? fileStats.base
+        : repoId
+          ? this.options.workingBranch?.(repoId, taskId)?.trim()
+          : undefined;
+    if (
+      fileStats &&
+      !listsChange(this.options.devices.version(deviceId)?.changes, MERGE_FILE_STATS)
+    )
       throw new ComputerBehindError(
-        m.projectsWorkingBranchUpdate({ name: this.options.deviceName(deviceId), branch: working }),
+        "The computer cannot supply a metadata-only change reading.",
         deviceId,
-        WORKING_BRANCH_PREPARE,
+        MERGE_FILE_STATS,
       );
+    needWorkingBranch(this.options, deviceId, working, this.options.deviceName(deviceId));
+    const landed = this.findsReplays(deviceId)
+      ? (countFrom ?? []).flatMap(({ head, landed: merge }) =>
+          merge ? [{ version: head, merge }] : [],
+        )
+      : [];
     return this.ask(deviceId, "inf:working-copy:revision", [
       {
         task: taskId,
         ...(headSha ? { headSha } : {}),
         ...(builtOn ? { builtOn } : {}),
         ...(batchBases?.length ? { batchBases: [...batchBases] } : {}),
+        ...(countFrom?.length ? { countFrom: countFrom.map(({ head }) => head) } : {}),
+        ...(landed.length ? { landed } : {}),
+        ...(ownEarlier?.length &&
+        listsChange(this.options.devices.version(deviceId)?.changes, OWN_EARLIER_LINE_COUNT)
+          ? { ownEarlier: [...ownEarlier] }
+          : {}),
         ...(freshReading ? { freshReading } : {}),
         ...(working ? { workingBranch: working } : {}),
+        ...(fileStats ? { fileStats: true as const } : {}),
+        ...(since && listsChange(this.options.devices.version(deviceId)?.changes, REVIEW_SINCE_READ)
+          ? { since }
+          : {}),
       },
     ]);
   }
 
-  /**
-   * Sends this Mac's default workspace to that computer, as a bundle of only
-   * the commits it lacks, in pieces, and answers the commit it now holds
-   * for the task to start from (`inf:working-copy:seed`). Throws when it
-   * does not arrive whole.
-   */
-  private async seed(deviceId: string, taskId: string): Promise<string> {
-    const name = this.options.deviceName(deviceId);
-    try {
-      const repoDir = await this.options.homeRepo(null);
-      const sha = repoDir ? await commitOf(repoDir, "HEAD") : null;
-      if (!repoDir || !sha) throw new Error(`${HERE.This} has no workspace to send.`);
-      const asked = await this.ask(deviceId, "inf:working-copy:seed", [{ task: taskId, sha }]);
-      if (asked.outcome === "have") return sha;
-      const dir = crewmatePlacedDir(this.options.paths, taskId);
-      const file = join(dir, "seed.bundle");
-      try {
-        const made = await bundleRef(repoDir, "HEAD", asked.have ?? [], file);
-        if (!made.bundle || made.sha !== sha)
-          throw new Error("The workspace could not be bundled.");
-        const bytes = Buffer.alloc(PLACED_COPY_CHUNK_BYTES);
-        const fd = openSync(file, "r");
-        try {
-          let offset = 0;
-          while (offset < made.bundle.size) {
-            const read = readSync(fd, bytes, 0, bytes.length, offset);
-            if (read === 0) throw new Error("The bundle changed while it was being sent.");
-            const sent = await this.ask(deviceId, "inf:working-copy:seed", [
-              {
-                task: taskId,
-                sha,
-                piece: {
-                  size: made.bundle.size,
-                  sha256: made.bundle.sha256,
-                  offset,
-                  data: bytes.subarray(0, read).toString("base64"),
-                },
-              },
-            ]);
-            offset += read;
-            if (sent.outcome === "ready") return sha;
-          }
-        } finally {
-          closeSync(fd);
-        }
-        throw new Error("The workspace did not arrive whole.");
-      } finally {
-        await rm(file, { force: true });
-      }
-    } catch (caught) {
-      throw new Error(`${name} could not take ${HERE.this}'s workspace: ${messageOf(caught)}`, {
-        cause: caught,
-      });
-    }
+  /** `seedProject` through this Mac's options and connection to that computer. */
+  private seed(deviceId: string, taskId: string, repoId?: string): Promise<string> {
+    return seedProject(this.options, deviceId, taskId, repoId, (order) =>
+      this.ask(deviceId, "inf:working-copy:seed", [order]),
+    );
   }
 
   /**
@@ -456,7 +552,11 @@ export class PlacedCopies {
     return status.present ? (status.checkedOut ?? null) : null;
   }
 
-  /** Transfer starting work over the paired connection, not through the project's host. */
+  /**
+   * Transfer starting work over the paired connection, not through the
+   * project's host. `ref` is a ref here, or the commit its caller found the
+   * work at: a retire here can delete a branch while that computer is asked.
+   */
   async sourceRef(
     deviceId: string,
     taskId: string,
@@ -466,7 +566,16 @@ export class PlacedCopies {
   ): Promise<string> {
     const repoDir = await this.options.homeRepo(repoId);
     if (!repoDir) throw new Error("The source work has no repository here.");
-    const named = ref.startsWith("refs/") ? ref : `refs/heads/${ref}`;
+    const named =
+      ref.startsWith("refs/") || commitSchema.safeParse(ref).success ? ref : `refs/heads/${ref}`;
+    const there = this.options.deviceName(deviceId);
+    const whose = this.options.tasks.resolve(sourceId)?.key || sourceId;
+    const missing = () =>
+      new Error(
+        `${there} cannot get ${whose}'s work: its starting ref ${named} is missing on ${HERE.this}.`,
+      );
+    // Read before a stand-in is made from it, whose git error would name neither.
+    if (!(await commitOf(repoDir, named))) throw missing();
     const infinitary = speaksInfinitaryNames(
       this.options.devices.version(deviceId)?.contract ?? "",
     );
@@ -498,7 +607,12 @@ export class PlacedCopies {
         const parents = await git(repoDir, ["rev-parse", `${made.sha}^@`]);
         made = await bundleRef(repoDir, from, parents.split("\n").filter(Boolean), file);
       }
-      if (!made.sha || !made.bundle) throw new Error("The starting ref could not be bundled.");
+      // A ref given by name can go between the read above and the bundle.
+      if (!made.sha) throw missing();
+      if (!made.bundle)
+        throw new Error(
+          `${there} cannot get ${whose}'s work: its starting ref ${named} is at ${made.sha} on ${HERE.this}, but its bundle came out empty.`,
+        );
       await sendSourceFile(this.options.devices, deviceId, taskId, name, file);
       const to = sourceRefFor(taskId, sourceId, infinitary);
       const answer = await this.ask(deviceId, "inf:working-copy:source-ref", [
@@ -587,6 +701,7 @@ export class PlacedCopies {
         const other = branch !== undefined && branch !== record.branch;
         if (other && !this.sendsCheckedOut(deviceId))
           throw new Error("That computer needs an update to send another branch.");
+        if (!other && (await this.cameHome(deviceId, taskId, repoDir))) return repoDir;
         const ref = other ? checkedOutRefFor(taskId) : `refs/heads/${record.branch}`;
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
@@ -634,6 +749,8 @@ export class PlacedCopies {
       const head = await commitOf(repoDir, `refs/heads/${record.branch}`);
       if (!head) return undefined;
       const known = record.shape?.home_copy;
+      const owner = await taskOfBranch(repoDir, record.branch);
+      if (owner ? owner !== taskId : known?.sha !== head) return undefined;
       return {
         head,
         ...(known?.sha === head ? { at: known.at } : {}),
@@ -654,7 +771,62 @@ export class PlacedCopies {
     const deviceId = this.options.tasks.get(taskId)?.deviceId;
     if (!deviceId || !this.options.devices.inReach(deviceId) || !this.sendsCheckedOut(deviceId))
       return null;
-    return this.checkoutAt(deviceId, taskId);
+    return copyReading(taskId, checkoutOn(deviceId), () => this.checkoutAt(deviceId, taskId));
+  }
+
+  /**
+   * Whether the commit this call read as checked out there, on the task's own
+   * branch, already came home: its bundle would carry nothing. False unless
+   * this call has that reading, so a bring of any other caller always asks.
+   */
+  private async cameHome(deviceId: string, taskId: string, repoDir: string): Promise<boolean> {
+    const reading = knownCopyReading<CheckedOut | null>(taskId, checkoutOn(deviceId));
+    const there = await reading?.catch(() => null);
+    if (!there) return false;
+    return this.landing(taskId, async () => {
+      const record = this.options.tasks.get(taskId);
+      return (
+        record?.deviceId === deviceId &&
+        there.branch === record.branch &&
+        record.shape?.home_copy?.sha === there.head &&
+        (await commitOf(repoDir, `refs/heads/${there.branch}`)) === there.head &&
+        (await taskOfBranch(repoDir, there.branch)) === taskId
+      );
+    });
+  }
+
+  /**
+   * The task's work was rebuilt on `to`, which its working copy there has
+   * checked out: that computer moves the task's branch mark and own remote
+   * from `from` (`adoptTaskBranch`). Throws in words when that computer is
+   * out of reach or lacks the order.
+   */
+  async adoptBranchThere(taskId: string, from: string, to: string, restore = false): Promise<void> {
+    const deviceId = this.options.tasks.get(taskId)?.deviceId;
+    if (!deviceId) throw new Error("The task has no working copy on another computer.");
+    if (!this.options.devices.inReach(deviceId))
+      throw new Error("The computer holding the task's working copy is out of reach.");
+    if (!listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH))
+      throw new Error(
+        "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
+      );
+    await this.ask(deviceId, "inf:working-copy:adopt-branch", [
+      // Stamped per attempt: a computer answers an order id it already applied
+      // from memory, and the same move can be asked again after an undo.
+      {
+        orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
+        task: taskId,
+        from,
+        to,
+        ...(restore ? { restore } : {}),
+      },
+    ]);
+    // The home mirror's mark follows only a verified arrival on the new branch.
+    // Leaving it on the former branch would let a later move resume the wrong checkout.
+    const record = this.options.tasks.get(taskId);
+    const repoDir = record && (await this.options.homeRepo(record.repoId ?? null));
+    if (repoDir && existsSync(repoDir) && (await taskOfBranch(repoDir, from)) === taskId)
+      await unmarkTaskBranch(repoDir, from);
   }
 
   /**
@@ -704,6 +876,19 @@ export class PlacedCopies {
       };
     };
     return {
+      fileStats: async (taskId, head, base, batchBases) => {
+        const reading = await this.revision(
+          deviceId,
+          taskId,
+          head,
+          undefined,
+          batchBases,
+          false,
+          undefined,
+          base ? { base } : true,
+        );
+        return reading.headSha === head ? reading.fileStats : undefined;
+      },
       list: async () => (await this.options.heldThere?.(deviceId)) ?? [],
       status,
       shape: (taskId) =>
@@ -714,31 +899,47 @@ export class PlacedCopies {
             return record?.deviceId === deviceId && TaskService.isClosed(record);
           },
         }),
-      keep: async (taskId, options) =>
-        (
-          await this.ask(deviceId, "inf:working-copy:keep", [
-            {
-              orderId: `keep:${taskId}`,
-              task: taskId,
-              ...(options?.keepAlways && shaped() ? { always: true as const } : {}),
-            },
-          ])
-        ).kept,
+      keep: async (taskId, options) => {
+        const { kept, mounts } = await this.ask(deviceId, "inf:working-copy:keep", [
+          {
+            orderId: `keep:${taskId}`,
+            task: taskId,
+            ...(options?.keepAlways && shaped() ? { always: true as const } : {}),
+            sayMounts: true,
+          },
+        ]);
+        if (mounts) throw new CopyKeptThere(englishOf(mountsSaid(mounts)), mounts);
+        return kept;
+      },
       take: async (taskId, kept, repoDir) => {
         const sha = await this.take(deviceId, taskId, repoDir, "kept", keptRefFor(taskId));
         if (sha !== kept.sha) throw new Error("The kept work that arrived is not what was kept.");
       },
       retire: async (taskId, kept) => {
-        await this.ask(deviceId, "inf:working-copy:retire", [
-          { orderId: `retire:${taskId}`, task: taskId, kept },
-        ]);
+        let mounts: UnremovedMounts | undefined;
+        let left: true | undefined;
+        try {
+          ({ mounts, left } = await this.retireThere(deviceId, {
+            orderId: `retire:${taskId}`,
+            task: taskId,
+            kept,
+            sayMounts: true,
+          }));
+        } catch (caught) {
+          // A link that went proves nothing about the copy: the next contact tries again.
+          if (caught instanceof DeviceOutOfReachError || caught instanceof CopyInUse) throw caught;
+          throw new CopyKeptThere(messageOf(caught));
+        }
+        if (mounts) throw new CopyKeptThere(englishOf(mountsSaid(mounts)), mounts);
+        return left && "folder-left";
       },
       checkFiles: (taskId, files) => this.checkFiles(deviceId, taskId, files),
       discard: async (taskId) => {
         this.refuseDiscard(deviceId);
-        await this.ask(deviceId, "inf:working-copy:retire", [
+        const answer = await this.ask(deviceId, "inf:working-copy:retire", [
           { orderId: `discard:${taskId}`, task: taskId, kept: null, discard: true },
         ]);
+        return "left" in answer && answer.left ? "folder-left" : undefined;
       },
     };
   }
@@ -789,15 +990,13 @@ export class PlacedCopies {
    * the commit crosses as a bundle and is fetched here, and only then is
    * the working copy deleted there. A superseded attempt's work is saved
    * even when all of it merged, so the retry's brief names a kept ref that
-   * exists (`supersedeAttempt`). A copy whose save fails stays there and,
-   * with `noteKept`, the feed says so once, as a copy here does. Answers
-   * `waiting` while that computer is out of reach or a step failed: it is
-   * tried again the next time that computer is back.
+   * exists (`supersedeAttempt`). A copy whose save fails, that a program is
+   * using, or that the computer refuses to remove, stays there and is told
+   * once, as a copy here is (`closedCopyStays`). Answers `waiting` while
+   * that computer is out of reach, a step failed or something is mounted in
+   * the copy: it is tried again the next time that computer is back.
    */
-  retire(
-    taskId: string,
-    options: { noteKept?: boolean } = {},
-  ): Promise<ClosedCopy["outcome"] | "waiting"> {
+  retire(taskId: string): Promise<ClosedCopy["outcome"] | "in-use" | "waiting"> {
     return this.serial(taskId, async () => {
       const record = this.options.tasks.get(taskId);
       const deviceId = record?.deviceId;
@@ -808,7 +1007,6 @@ export class PlacedCopies {
       if (!this.options.devices.inReach(deviceId)) return "waiting";
       try {
         const repoDir = await this.options.homeRepo(record.repoId ?? null);
-        const noteKept = options.noteKept === true && !this.saidKept.has(taskId);
         const closed = await retireClosedCopy(
           this.options.tasks,
           taskId,
@@ -817,13 +1015,16 @@ export class PlacedCopies {
               keepAlways: record.closedReason === "superseded",
               home: async () => repoDir,
             }),
-          { noteKept, there: { deviceId, name: this.options.deviceName(deviceId) } },
+          {
+            stays: (copy) => this.options.closedCopyStays?.(taskId, copy),
+            there: { deviceId, name: this.options.deviceName(deviceId) },
+          },
         );
         if (closed.outcome === "kept") {
-          if (noteKept) this.saidKept.add(taskId);
           // i18n-exempt: the developer log
           this.options.log(`kept ${taskId}'s working copy there: ${closed.reason}`);
-          return "kept";
+          if (closed.mounts) return "waiting";
+          return closed.inUse ? "in-use" : "kept";
         }
         if (closed.outcome === "removed") await this.retiredHere(taskId, repoDir, record.branch);
         return closed.outcome;
@@ -899,6 +1100,17 @@ export class PlacedCopies {
     });
   }
 
+  /** The same for these tasks' copies that a program there is using. */
+  listInUse(deviceId: string, taskIds: readonly string[]): void {
+    this.sayInUse(
+      deviceId,
+      taskIds.map((taskId) => ({
+        taskId,
+        name: `"${this.options.tasks.get(taskId)?.title ?? taskId}"`,
+      })),
+    );
+  }
+
   /** A discard there needs that computer in reach and on `working-copy-shape.md`. */
   private refuseDiscard(deviceId: string): void {
     const name = this.options.deviceName(deviceId);
@@ -925,7 +1137,7 @@ export class PlacedCopies {
     // A task that waits to branch from this one starts now, not at the next tick.
     this.options.workHome?.(taskId);
     // This Mac's copy of the branch goes with it, as a local task's does.
-    if (repoDir && branch) await this.forgetBranch(repoDir, branch);
+    if (repoDir && branch) await this.forgetBranch(taskId, repoDir, branch);
     if (repoDir) await git(repoDir, ["update-ref", "-d", checkedOutRefFor(taskId)]).catch(() => {});
   }
 
@@ -938,6 +1150,8 @@ export class PlacedCopies {
    * that never merged comes here first, onto the task's kept ref in the
    * project it was cloned from, and only then are the working copy and the
    * task's folder removed there. One with nothing unmerged goes at once.
+   * Stops a closed task handed on there to one with no computer yet stay
+   * until that one has a place or closes (`HandedAhead`).
    * One whose work has nowhere to go here - no project here cloned from
    * where it came from, a task this Mac records elsewhere, a kept ref here
    * that holds other work - stays there, and the feed says so once. Out of
@@ -947,26 +1161,32 @@ export class PlacedCopies {
   retireLeftover(deviceId: string, taskId: string, folder?: string): Promise<void> {
     return this.serial(taskId, async () => {
       if (!this.options.devices.inReach(deviceId)) return;
+      // Stops handed on to a task with no computer yet wait there for its place.
+      if (this.options.stopsWait?.(deviceId, taskId)) return;
       const record = this.options.tasks.get(taskId);
       // Placed there again since: the record's own rule applies.
       if (record?.deviceId === deviceId) return;
       // A move to or from that computer removes what it left there itself
-      // (`retireMoved`): its work is the work that moved, never a leftover.
+      // (`retireMoved`): its copy is never a leftover.
       // A move made while it was out of reach left its copy there instead.
       const move = record?.shape?.computer_move;
       if (move && (move.to === deviceId || (move.from === deviceId && !move.away))) return;
       const left = record?.shape?.away_copies?.findLast((entry) => entry.from === deviceId);
       if (left) {
         if (left.kept?.removed !== undefined) return;
-        await this.keepAwayCopy(deviceId, taskId, left, folder).catch((caught: unknown) =>
-          this.options.log(`could not save what ${taskId} left there yet: ${messageOf(caught)}`),
-        );
-        if (record && TaskService.isClosed(record))
-          await this.dropAwayCopy(deviceId, taskId, folder).catch((caught: unknown) =>
-            this.options.log(
-              `could not remove what ${taskId} left there yet: ${messageOf(caught)}`,
-            ),
+        await this.away
+          .keep(deviceId, taskId, left, folder)
+          .catch((caught: unknown) =>
+            this.options.log(`could not save what ${taskId} left there yet: ${messageOf(caught)}`),
           );
+        if (record && TaskService.isClosed(record))
+          await this.away
+            .drop(deviceId, taskId, folder)
+            .catch((caught: unknown) =>
+              this.options.log(
+                `could not remove what ${taskId} left there yet: ${messageOf(caught)}`,
+              ),
+            );
         return;
       }
       try {
@@ -979,6 +1199,7 @@ export class PlacedCopies {
             taskId,
             status.origin,
             status.checkedOut?.branch,
+            status.local,
           ))
         )
           return;
@@ -992,67 +1213,6 @@ export class PlacedCopies {
   }
 
   /**
-   * The copy a task left on a computer it moved off while that computer was
-   * out of reach, now that it is back (docs/helper.md, "Moving a task off a
-   * computer that is out of reach"): its conversation there is closed for
-   * good, so that computer stops running the task; what its working copy
-   * holds that never merged is saved there as one commit and brought here,
-   * onto a ref of its own in the task's project (`awayCopyRefFor`); and
-   * the record notes the commit, the ref and the folder there, once. The
-   * working copy and the task's folder there stay as they are.
-   */
-  private async keepAwayCopy(
-    deviceId: string,
-    taskId: string,
-    left: AwayCopy,
-    folder: string | undefined,
-  ): Promise<void> {
-    if (left.kept) return;
-    const record = this.options.tasks.get(taskId);
-    if (!record) return;
-    await this.options.closeThere(deviceId, taskId, `left-close:${taskId}:${left.at}`);
-    const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
-    const kept: NonNullable<AwayCopy["kept"]> = { at: this.options.now() };
-    if (status.present) {
-      if (folder) kept.folder = folder;
-      const saved = (
-        await this.ask(deviceId, "inf:working-copy:keep", [
-          { orderId: `left-keep:${taskId}:${left.at}`, task: taskId },
-        ])
-      ).kept;
-      const repoDir = saved ? await this.options.homeRepo(record.repoId ?? null) : undefined;
-      // Work it saved that has nowhere to land here is not kept yet: the next contact tries again.
-      if (saved && !repoDir)
-        throw new Error(`${HERE.this} has no repository for its project to save it in`);
-      if (saved && repoDir) {
-        const ref = awayCopyRefFor(taskId, left.at);
-        const sha = await this.take(deviceId, taskId, repoDir, "kept", ref);
-        if (sha !== saved.sha) throw new Error("The kept work that arrived is not what was kept.");
-        kept.sha = sha;
-        kept.ref = ref;
-      }
-    }
-    const now = this.options.tasks.get(taskId);
-    const entries = now?.shape?.away_copies ?? [];
-    if (!now || !entries.some((entry) => entry.from === deviceId && entry.at === left.at)) return;
-    const name = this.options.deviceName(deviceId);
-    this.options.tasks.placement.setAwayCopies(
-      taskId,
-      entries.map((entry) =>
-        entry.from === deviceId && entry.at === left.at ? { ...entry, kept } : entry,
-      ),
-      {
-        text: kept.sha
-          ? `${name} is back: it stopped running this task, and the working copy it left there stays there; what it held that never merged is saved here at ${kept.ref}`
-          : status.present
-            ? `${name} is back: it stopped running this task, and the working copy it left there stays there; it held nothing that never merged`
-            : `${name} is back and stopped running this task; it holds no working copy of it`,
-      },
-    );
-    this.options.awayCopyKept?.(taskId);
-  }
-
-  /**
    * Removes the copy a task left on a computer it moved off while that
    * computer was out of reach (docs/helper.md, "Moving a task off a computer
    * that is out of reach"), before the task moves back there: its closed
@@ -1062,62 +1222,35 @@ export class PlacedCopies {
   removeAwayCopy(deviceId: string, taskId: string, folder?: string): Promise<void> {
     return this.serial(taskId, async () => {
       if (!this.options.devices.inReach(deviceId))
-        throw new Error(`${this.options.deviceName(deviceId)} is out of reach.`);
-      await this.dropAwayCopy(deviceId, taskId, folder);
+        throw new SaidError(moveOutOfReachSaid(this.options.deviceName(deviceId)));
+      await this.away.drop(deviceId, taskId, folder);
     });
   }
 
   /**
-   * The copy goes once its work is saved here (`keepAwayCopy`, first if it
-   * was not yet) and its conversation's record is brought home, since this
-   * Mac copied it last at a turn's end there and sessions are never pruned:
-   * the working copy is retired there against what was kept, then the
-   * task's folder there is removed, and the record notes when.
+   * Where a moving task's project comes from on `deviceId`: its prepared
+   * publication remote, else the origin it was cloned from where a forge
+   * holds it; none for a project kept here only, whose commits cross in a
+   * bundle. Throws when that computer is too old to push through a fork.
    */
-  private async dropAwayCopy(deviceId: string, taskId: string, folder?: string): Promise<void> {
-    const leftNow = () =>
-      this.options.tasks
-        .get(taskId)
-        ?.shape?.away_copies?.findLast((entry) => entry.from === deviceId);
-    const left = leftNow();
-    if (!left || left.kept?.removed !== undefined) return;
-    if (!left.kept) await this.keepAwayCopy(deviceId, taskId, left, folder);
-    const kept = leftNow()?.kept;
-    if (!kept) throw new Error("what it left there is not saved here yet");
-    await this.options.copyRecordThere(deviceId, taskId);
-    const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
-    if (status.present)
-      await this.ask(deviceId, "inf:working-copy:retire", [
-        { orderId: `left-retire:${taskId}:${left.at}`, task: taskId, kept: kept.sha ?? null },
-      ]);
-    await this.ask(deviceId, "inf:session:remove", [
-      { orderId: `left-remove:${taskId}:${left.at}`, task: taskId },
-    ]);
-    const entries = this.options.tasks.get(taskId)?.shape?.away_copies ?? [];
-    const name = this.options.deviceName(deviceId);
-    this.options.tasks.placement.setAwayCopies(
-      taskId,
-      entries.map((entry) =>
-        entry.from === deviceId && entry.at === left.at && entry.kept
-          ? { ...entry, kept: { ...entry.kept, removed: this.options.now() } }
-          : entry,
-      ),
-      {
-        text: kept.sha
-          ? `The working copy this task left on ${name} is removed there; what it held that never merged stays saved here at ${kept.ref}`
-          : `The working copy this task left on ${name} is removed there; it held nothing that never merged`,
-      },
-    );
+  private async movingOrigin(deviceId: string, taskId: string, repoId: string | null) {
+    const prepared = preparedPublicationRemote(this.options.tasks.get(taskId));
+    const origin =
+      prepared?.origin ??
+      (repoId
+        ? await this.originOf(repoId).then(
+            (found) => (forgeOf(found.origin).host ? found.origin : undefined),
+            () => undefined,
+          )
+        : undefined);
+    if (prepared?.pushOrigin && !this.options.devices.takesCurrentWork(deviceId))
+      throw new SaidError(
+        saidPart("crewmateMoveForkNeedsUpdate", { computer: this.options.deviceName(deviceId) }),
+      );
+    return { prepared, origin };
   }
 
-  /**
-   * Packs a task's work on the computer it runs on to move it elsewhere
-   * (docs/helper.md, "Moving a started task"): its conversation there is let
-   * go, its branch comes home as a bundle into `refs/heads/<branch>` of the
-   * task's repository here, and its pack is read into `pack` here, checked
-   * against the digest that computer gave. Answers the commit the checkout
-   * is at and the repository here.
-   */
+  /** Packs a task's work for a move to another computer (`PlacedMoves.moveOut`). */
   moveOut(
     deviceId: string,
     taskId: string,
@@ -1125,152 +1258,27 @@ export class PlacedCopies {
     pack: string,
     keep: readonly string[] = [],
   ): Promise<{ head: string; branch: string; repoDir: string }> {
-    return this.serial(taskId, async () => {
-      const record = this.options.tasks.get(taskId);
-      if (!record) throw new Error("The task has no record here.");
-      const repoDir = await this.options.homeRepo(record.repoId ?? null);
-      if (!repoDir) throw new Error(`${HERE.This} has no repository for this task's work.`);
-      const out = await this.ask(deviceId, "inf:working-copy:move-out", [
-        {
-          orderId: `move-out:${taskId}:${attempt}`,
-          task: taskId,
-          ...(keep.length ? { keep: [...keep] } : {}),
-        },
-      ]);
-      const ref = `refs/heads/${out.branch}`;
-      const sha = await this.take(deviceId, taskId, repoDir, "branch", ref);
-      if (!sha || !(await commitOf(repoDir, out.head)))
-        throw new Error("The task's commits did not arrive here.");
-      mkdirSync(join(pack, ".."), { recursive: true, mode: 0o700 });
-      await this.download(deviceId, taskId, "move", out.pack.size, join(pack, ".."), pack);
-      if ((await sha256Of(pack)) !== out.pack.sha256)
-        throw new Error("The moved work that arrived is not what was packed.");
-      return { head: out.head, branch: out.branch, repoDir };
-    });
+    return this.moves.moveOut(deviceId, taskId, attempt, pack, keep);
   }
 
-  /**
-   * Makes the working copy of a task that moves to that computer from the
-   * work packed here: a task with no project sends this Mac's workspace
-   * first, as its start does; the branch's commits that computer lacks
-   * cross as a bundle, the pack as a source file, and that computer makes
-   * the working copy at `head` and unpacks the work, checked against what
-   * left. Answers the working copy there.
-   */
+  /** A move's rehearsal on `deviceId` (`PlacedMoves.rehearseMoveIn`). */
+  rehearseMoveIn(deviceId: string, taskId: string, input: MoveCheckInput): Promise<LandingCheck> {
+    return this.moves.rehearseMoveIn(deviceId, taskId, input);
+  }
+
+  /** Makes the working copy of a task that moves to that computer (`PlacedMoves.moveIn`). */
   moveIn(
     deviceId: string,
     taskId: string,
     attempt: string,
     input: { repoId: string | null; head: string; branch: string; pack: string },
   ): Promise<PlacedCopy> {
-    return this.serial(taskId, async () => {
-      const repoDir = await this.options.homeRepo(input.repoId);
-      if (!repoDir) throw new Error(`${HERE.This} has no repository for this task's work.`);
-      // A project kept here only, or cloned from a folder of this Mac, has
-      // no origin that computer can clone: its commits all cross in the
-      // bundle, and its repository there starts on this one's branch at the
-      // commit the task's branch left it at.
-      const prepared = preparedPublicationRemote(this.options.tasks.get(taskId));
-      const origin =
-        prepared?.origin ??
-        (input.repoId
-          ? await this.originOf(input.repoId).then(
-              (found) => (forgeOf(found.origin).host ? found.origin : undefined),
-              () => undefined,
-            )
-          : undefined);
-      if (prepared?.pushOrigin && !this.options.devices.takesCurrentWork(deviceId))
-        throw new PreparationFailed(
-          `${this.options.deviceName(deviceId)} must be updated before it can push contributions through your fork.`,
-        );
-      const seed = input.repoId ? undefined : await this.seed(deviceId, taskId);
-      const base = {
-        task: taskId,
-        ...(origin
-          ? {
-              project: {
-                origin,
-                ...(prepared?.pushOrigin ? { pushOrigin: prepared.pushOrigin } : {}),
-              },
-            }
-          : input.repoId
-            ? {
-                project: {
-                  local: input.repoId,
-                  base: await integrationBase(
-                    repoDir,
-                    input.head,
-                    this.options.workingBranch?.(input.repoId, taskId),
-                  ),
-                },
-              }
-            : {}),
-        ...(seed ? { seed } : {}),
-        head: input.head,
-        branch: input.branch,
-      };
-      const asked = await this.ask(deviceId, "inf:working-copy:move-in", [
-        { orderId: `move-in:${taskId}:${attempt}:ask`, ...base },
-      ]);
-      if (asked.outcome !== "need") throw new Error("The moved work was not asked for.");
-      const dir = join(this.options.paths.crewmatesDir, taskId, "move");
-      const bundleFile = join(dir, `move-${attempt}.bundle`);
-      try {
-        const made = await bundleRef(repoDir, `refs/heads/${input.branch}`, asked.have, bundleFile);
-        if (made.sha !== input.head)
-          throw new Error("The task's branch here is not at the moved work's commit.");
-        let bundle: { name: string; size: number; sha256: string } | undefined;
-        if (made.bundle) {
-          const name = `move-${attempt}.bundle`;
-          await sendSourceFile(this.options.devices, deviceId, taskId, name, bundleFile);
-          bundle = { name, ...made.bundle };
-        }
-        const packName = `move-${attempt}.pack`;
-        await sendSourceFile(this.options.devices, deviceId, taskId, packName, input.pack);
-        const ready = await this.ask(deviceId, "inf:working-copy:move-in", [
-          {
-            orderId: `move-in:${taskId}:${attempt}`,
-            ...base,
-            ...(bundle ? { bundle } : {}),
-            pack: { name: packName, ...(await digestOf(input.pack)) },
-          },
-        ]);
-        if (ready.outcome !== "ready") throw new Error("The moved work was not taken there.");
-        return { cwd: ready.dir, branch: ready.branch };
-      } finally {
-        await rm(bundleFile, { force: true });
-      }
-    });
+    return this.moves.moveIn(deviceId, taskId, attempt, input);
   }
 
-  /**
-   * The working copy a task left on a computer it moved off, or a moved
-   * copy a move that did not finish made there: once the task's work is
-   * on the computer it runs on now, this one goes - its conversation there
-   * closed for good, what it holds kept there as one commit only so the
-   * copy can be removed, the copy removed, then the task's folder there.
-   * Nothing of it comes here: the work it holds is the work that moved.
-   * Throws while that computer is out of reach or a step fails.
-   */
-  retireMoved(deviceId: string, taskId: string): Promise<void> {
-    return this.serial(taskId, async () => {
-      if (!this.options.devices.inReach(deviceId))
-        throw new Error(`${this.options.deviceName(deviceId)} is out of reach.`);
-      await this.options.closeThere(deviceId, taskId, `move-close:${taskId}:${this.options.now()}`);
-      const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
-      if (status.present) {
-        const stamp = this.options.now();
-        const { kept } = await this.ask(deviceId, "inf:working-copy:keep", [
-          { orderId: `move-keep:${taskId}:${stamp}`, task: taskId },
-        ]);
-        await this.ask(deviceId, "inf:working-copy:retire", [
-          { orderId: `move-retire:${taskId}:${stamp}`, task: taskId, kept: kept?.sha ?? null },
-        ]);
-      }
-      await this.ask(deviceId, "inf:session:remove", [
-        { orderId: `move-remove:${taskId}:${this.options.now()}`, task: taskId },
-      ]);
-    });
+  /** Removes what a move left on the computer it left (`PlacedMoves.retireMoved`). */
+  retireMoved(deviceId: string, taskId: string, stay: number): Promise<MovedCopyEnd> {
+    return this.moves.retireMoved(deviceId, taskId, stay);
   }
 
   /**
@@ -1284,68 +1292,25 @@ export class PlacedCopies {
   }
 
   writesEvidenceFiles(deviceId: string): boolean {
-    return this.options.devices.takesCurrentWork(deviceId);
+    return this.artifacts.writesEvidenceFiles(deviceId);
   }
 
-  async writeEvidenceFile(
-    taskId: string,
-    deviceId: string,
-    name: string,
-    file: string,
-  ): Promise<string> {
-    if (!this.writesEvidenceFiles(deviceId))
-      throw new Error("That computer needs an update to receive evidence files.");
-    return sendSourceFile(this.options.devices, deviceId, taskId, name, file, undefined, true);
+  writeEvidenceFile(taskId: string, deviceId: string, name: string, file: string): Promise<string> {
+    return this.artifacts.writeEvidenceFile(taskId, deviceId, name, file);
   }
 
   /** Whether that computer writes a selection of an artifact's files beside the whole one. */
   writesArtifactParts(deviceId: string): boolean {
-    return this.options.devices.takesCurrentWork(deviceId);
+    return this.artifacts.writesArtifactParts(deviceId);
   }
 
-  /**
-   * Writes an artifact this Mac downloaded, or a selection of its files
-   * (`part`, only to a computer that `writesArtifactParts`), into the
-   * task's working copy there, in pieces, as this Mac writes one into its
-   * own; a file already there throws `EEXIST`, never written over. Answers
-   * where it is there, in the folder that computer's version writes it in.
-   */
-  async writeArtifact(
+  /** Writes a downloaded artifact into the task's working copy there (`PlacedArtifactWrites.writeArtifact`). */
+  writeArtifact(
     taskId: string,
     deviceId: string,
     artifact: { runId: number; artifactId: number; bytes: Uint8Array; part?: string },
   ): Promise<string> {
-    if (artifact.part !== undefined && !this.writesArtifactParts(deviceId))
-      throw new Error("That computer cannot write a selection of an artifact's files yet.");
-    const folder = speaksInfinitaryNames(this.options.devices.version(deviceId)?.contract ?? "")
-      ? ARTIFACTS_FOLDER
-      : OLDER_ARTIFACTS_FOLDER;
-    const path = artifactPath(artifact.runId, artifact.artifactId, folder, artifact.part);
-    const bytes = Buffer.from(artifact.bytes);
-    const sha256 = createHash("sha256").update(bytes).digest("hex");
-    let offset = 0;
-    do {
-      const piece = bytes.subarray(offset, offset + PLACED_COPY_CHUNK_BYTES);
-      const { outcome } = await this.ask(deviceId, "inf:working-copy:artifact", [
-        {
-          task: taskId,
-          runId: artifact.runId,
-          artifactId: artifact.artifactId,
-          ...(artifact.part !== undefined ? { part: artifact.part } : {}),
-          size: bytes.length,
-          sha256,
-          offset,
-          data: piece.toString("base64"),
-        },
-      ]);
-      offset += piece.length;
-      if (outcome === "exists")
-        throw Object.assign(new Error("The artifact is already in the working copy."), {
-          code: "EEXIST",
-        });
-      if (outcome === "written") return path;
-    } while (offset < bytes.length);
-    throw new Error("The artifact did not arrive whole.");
+    return this.artifacts.writeArtifact(taskId, deviceId, artifact);
   }
 
   /**
@@ -1368,17 +1333,57 @@ export class PlacedCopies {
     ]);
     const { sha, bundle } = made;
     if (!sha) return null;
+    const own =
+      ref === "branch" && to.startsWith("refs/heads/") ? to.slice("refs/heads/".length) : undefined;
+    const finish = async () => {
+      if (own) {
+        const record = this.options.tasks.get(taskId);
+        if (record?.branch !== own)
+          throw new Error("The arriving branch is not the task’s assigned branch.");
+        const old = await commitOf(repoDir, to);
+        if (await arrivingBranchTaken(repoDir, record, own))
+          throw new Error(`The branch ${own} is taken in this project; nothing was replaced.`);
+        if (old !== sha) {
+          const copies = await git(repoDir, ["worktree", "list", "--porcelain"]);
+          // i18n-exempt: Git’s porcelain output uses the literal field name branch in every locale.
+          if (copies.split("\n").includes(`branch ${to}`))
+            throw new Error(`The branch ${own} is checked out; nothing was replaced.`);
+        }
+        // Marked before it is written: a move back reading this branch meanwhile, or the
+        // next arrival after a quit or a failed mark, would take an unmarked one at the
+        // new commit for someone else's (`arrivingBranchTaken`).
+        const marked = (await taskOfBranch(repoDir, own)) === taskId;
+        await markTaskBranch(repoDir, own, taskId);
+        if (old !== sha)
+          try {
+            await git(repoDir, ["update-ref", to, sha, old ?? ""]);
+          } catch (refused) {
+            // Git refuses when someone else wrote the branch since it was read, and a mark left on theirs would let the next arrival replace it.
+            if (!marked)
+              await unmarkTaskBranch(repoDir, own).catch((caught) =>
+                this.options.log(
+                  // i18n-exempt: the developer log
+                  `could not take ${taskId}'s mark off ${own}: ${messageOf(caught)}`,
+                ),
+              );
+            throw refused;
+          }
+      } else if (
+        !bundle &&
+        (await commitOf(repoDir, to)) !== sha &&
+        !(await this.checkedOut(repoDir, to))
+      ) {
+        await git(repoDir, ["update-ref", to, sha]);
+      }
+      await landed?.(sha);
+    };
     if (!bundle) {
-      // This Mac has the commit already: only the ref moves.
-      await this.landing(taskId, async () => {
-        if ((await commitOf(repoDir, to)) !== sha && !(await this.checkedOut(repoDir, to)))
-          await git(repoDir, ["update-ref", to, sha]);
-        await landed?.(sha);
-      });
+      await this.landing(taskId, finish);
       return sha;
     }
     const dir = crewmatePlacedDir(this.options.paths, taskId);
     const file = join(dir, `${ref}.bundle`);
+    const receive = own ? `refs/infinitary/received/${randomUUID()}` : to;
     try {
       await this.download(deviceId, taskId, ref, bundle.size, dir, file);
       const from =
@@ -1386,10 +1391,11 @@ export class PlacedCopies {
           ? await bundledName(repoDir, file, taskId, ref, to)
           : `refs/heads/${branch}`;
       await this.landing(taskId, async () => {
-        await takeBundle(repoDir, file, bundle, from, to, sha);
-        await landed?.(sha);
+        await takeBundle(repoDir, file, bundle, from, receive, sha);
+        await finish();
       });
     } finally {
+      if (own) await git(repoDir, ["update-ref", "-d", receive]).catch(() => {});
       await rm(file, { force: true });
     }
     return sha;
@@ -1441,7 +1447,8 @@ export class PlacedCopies {
   private startedFrom(taskId: string): string[] {
     for (const event of [...this.options.tasks.timeline(taskId)].reverse()) {
       const base = (event.data as { base?: { sha?: unknown } } | null)?.base;
-      if (typeof base?.sha === "string" && /^[0-9a-f]{40}$/.test(base.sha)) return [base.sha];
+      const sha = commitSchema.safeParse(base?.sha);
+      if (sha.success) return [sha.data];
     }
     return [];
   }
@@ -1452,38 +1459,66 @@ export class PlacedCopies {
   }
 
   /** This Mac's copy of a retired task's branch; the kept ref holds what never merged. */
-  private async forgetBranch(repoDir: string, branch: string): Promise<void> {
+  private async forgetBranch(taskId: string, repoDir: string, branch: string): Promise<void> {
     const ref = `refs/heads/${branch}`;
-    if (!(await commitOf(repoDir, ref)) || (await this.checkedOut(repoDir, ref))) return;
-    await git(repoDir, ["update-ref", "-d", ref]).catch(() => {});
+    const head = await commitOf(repoDir, ref);
+    if (!head || (await this.checkedOut(repoDir, ref))) return;
+    const owner = await taskOfBranch(repoDir, branch);
+    const record = this.options.tasks.get(taskId);
+    if (
+      owner ? owner !== taskId : record?.branch !== branch || record.shape?.home_copy?.sha !== head
+    )
+      return;
+    await git(repoDir, ["branch", "-D", "--", branch]).catch(() => {});
   }
 
   /**
    * A leftover working copy there: its unmerged work kept there, brought
    * here and verified, then the copy deleted there. Answers whether it is
-   * gone; false when its work has nowhere to go here, which the feed says.
+   * gone; false when its work has nowhere to go here or a program there is
+   * using it, which the feed says.
    */
   private async retireLeftoverCopy(
     deviceId: string,
     taskId: string,
     origin: string | null | undefined,
     branch: string | null | undefined,
+    local?: string,
   ): Promise<boolean> {
     const retired = await retireCopy(this.copiesOn(deviceId), taskId, {
       home: async (kept) => {
-        const repoDir = await this.leftoverHome(taskId, origin);
+        const repoDir = await this.leftoverHome(taskId, origin, local);
         // A kept ref here that holds other work is never written over.
         const here = repoDir ? await commitOf(repoDir, keptRefFor(taskId)) : null;
-        return here === null || here === kept.sha ? repoDir : undefined;
+        if (!repoDir || here === null || here === kept.sha) return repoDir;
+        return (await this.buildsOn(deviceId, taskId, repoDir, here)) ? repoDir : undefined;
       },
     });
     if (retired.outcome === "nowhere") {
       this.sayLeftover(deviceId, taskId, branch);
       return false;
     }
+    if (retired.outcome === "kept" && retired.inUse) {
+      // i18n-exempt: the developer log
+      this.options.log(`kept ${taskId}'s working copy there, which is in use: ${retired.reason}`);
+      this.sayInUse(deviceId, [
+        { taskId, name: this.options.tasks.get(taskId)?.branch || branch || taskId },
+      ]);
+      return false;
+    }
     if (retired.outcome === "kept") throw new Error(retired.reason);
     if (retired.outcome === "removed" && retired.kept)
       this.options.log(`${taskId}'s leftover work there is saved here at ${keptRefFor(taskId)}`);
+    // The feed says it, since a leftover copy may have no task record here to note it on.
+    const place = `${deviceId}:${taskId}`;
+    if (retired.left && !this.saidNotInPlace.has(place)) {
+      this.saidNotInPlace.add(place);
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        ...saidLine(notInPlace({ name: this.options.deviceName(deviceId) })),
+        taskId,
+      });
+    }
     const placement = this.options.tasks.get(taskId)?.placement;
     if (placement)
       this.options.tasks.placement.releasePlacement(taskId, placement.snapshot.orderId, "ended");
@@ -1491,16 +1526,46 @@ export class PlacedCopies {
   }
 
   /**
+   * Whether the work kept there has `here`, the commit its kept ref holds on
+   * this Mac, among its ancestors. A copy that stayed because it was in use
+   * may have been edited since its work came here, and each save there is
+   * built on the one before, so the newer one loses nothing.
+   */
+  private async buildsOn(
+    deviceId: string,
+    taskId: string,
+    repoDir: string,
+    here: string,
+  ): Promise<boolean> {
+    const arrived = `refs/infinitary/received/${randomUUID()}`;
+    try {
+      const sha = await this.take(deviceId, taskId, repoDir, "kept", arrived);
+      if (!sha) return false;
+      return await git(repoDir, ["merge-base", "--is-ancestor", here, sha]).then(
+        () => true,
+        () => false,
+      );
+    } finally {
+      await git(repoDir, ["update-ref", "-d", arrived]).catch(() => {});
+    }
+  }
+
+  /**
    * Where a leftover working copy's work is kept here: the project cloned
-   * from where it came from, or this Mac's own local workspace for one of
-   * that computer's. None for a task this Mac records elsewhere, whose own
-   * work owns its kept ref here, or from a computer that does not say.
+   * from where it came from, the project kept on this Mac alone whose
+   * repository there it is in (`local`), or this Mac's own local workspace
+   * for one of that computer's. None for a task this Mac records elsewhere,
+   * whose own work owns its kept ref here, for a project this Mac no longer
+   * has, or from a computer that does not say.
    */
   private async leftoverHome(
     taskId: string,
     origin: string | null | undefined,
+    local?: string,
   ): Promise<string | undefined> {
     if (this.options.tasks.get(taskId) || origin === undefined) return undefined;
+    if (origin === null && local)
+      return this.options.projects().includes(local) ? this.options.homeRepo(local) : undefined;
     if (origin === null) return this.options.homeRepo(null);
     for (const repoId of this.options.projects()) {
       const repoDir = await this.options.homeRepo(repoId);
@@ -1528,6 +1593,41 @@ export class PlacedCopies {
     });
   }
 
+  /**
+   * Has the working copy deleted there; throws `CopyInUse` while a program
+   * there is using it, and answers its mounts when they keep it and
+   * `sayMounts` asked, and `left` when the folder there was not the task's
+   * copy.
+   */
+  private async retireThere(
+    deviceId: string,
+    order: { orderId: string; task: string; kept: string | null; sayMounts?: true },
+  ): Promise<{ mounts?: UnremovedMounts; left?: true }> {
+    const asks = listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_IN_USE);
+    const answer = await this.ask(deviceId, "inf:working-copy:retire", [
+      { ...order, ...(asks ? { tellInUse: true as const } : {}) },
+    ]);
+    if ("refused" in answer) throw new CopyInUse(answer.reason);
+    return answer;
+  }
+
+  /** Says once while this Mac runs that programs there are using these copies, which stay whole. */
+  private sayInUse(deviceId: string, copies: readonly { taskId: string; name: string }[]): void {
+    const fresh = copies.filter(({ taskId }) => !this.saidInUse.has(`${deviceId}:${taskId}`));
+    if (fresh.length === 0) return;
+    for (const { taskId } of fresh) this.saidInUse.add(`${deviceId}:${taskId}`);
+    this.options.broadcastEvent({
+      type: "firstmate_note",
+      ...saidLine(
+        said("feedComputerCopiesInUse", {
+          computer: this.options.deviceName(deviceId),
+          count: fresh.length,
+          names: fresh.map(({ name }) => name).join(", "),
+        }),
+      ),
+    });
+  }
+
   /** The project's origin, as that computer clones it: never a sign-in written into the address. */
   private async originOf(repoId: string): Promise<{ origin: string; name: string }> {
     const name = this.options.projectName(repoId) ?? "the project";
@@ -1540,8 +1640,7 @@ export class PlacedCopies {
         : repoDir && existsSync(repoDir)
           ? await git(repoDir, ["remote", "get-url", "origin"]).catch(() => "")
           : undefined;
-    if (!origin)
-      throw new Error(`${name} has no origin to clone it from, so it runs on ${HERE.this} only.`);
+    if (!origin) throw new NoOriginError(`${name} has no origin to clone it from.`);
     return { origin: withoutSignIn(origin), name };
   }
 
@@ -1550,8 +1649,11 @@ export class PlacedCopies {
     channel: C,
     args: unknown,
   ): Promise<WorkOrderResponse<C>> {
-    const raw = await this.options.devices.ask(deviceId, channel, args);
-    return workOrders[channel].response.parse(raw) as WorkOrderResponse<C>;
+    const send = async () => {
+      const raw = await this.options.devices.ask(deviceId, channel, args);
+      return workOrders[channel].response.parse(raw) as WorkOrderResponse<C>;
+    };
+    return leavesCopyAsItIs(channel) ? send() : changingCopy(taskNamedBy(args), send);
   }
 
   /** Seal the queues and wait for every admitted operation before SQLite closes. */
@@ -1574,6 +1676,19 @@ export class PlacedCopies {
   }
 }
 
+/** A call's name for its reading of the checkout on that computer: a moved task's is read anew. */
+const checkoutOn = (deviceId: string) => `checkout:${deviceId}`;
+
+/** A bundle is an order that writes, but only its own file and the project's ref of the branch. */
+const leavesCopyAsItIs = (channel: WorkOrderChannel) =>
+  workOrders[channel].effect === "read" || channel === "inf:working-copy:bundle";
+
+function taskNamedBy(args: unknown): string | undefined {
+  const order: unknown = Array.isArray(args) ? args[0] : undefined;
+  const task = order && typeof order === "object" && "task" in order ? order.task : undefined;
+  return typeof task === "string" ? task : undefined;
+}
+
 /**
  * The ref a bundle of that kind carries, as the computer names it: a kept
  * one under Infinitary's name or, from a computer not yet updated, under
@@ -1593,46 +1708,6 @@ async function bundledName(
   return keptRefsFor(taskId).find((name) => heads.includes(name)) ?? keptRefFor(taskId);
 }
 
-/**
- * Where a project's repository on another computer starts when it has no
- * origin there to clone: the branch a local merge lands in here
- * (`landingBranch`), at the commit the task's branch left it at, or the
- * task's commit when they share none.
- */
-async function integrationBase(
-  repoDir: string,
-  head: string,
-  workingBranch?: string | null,
-): Promise<{ branch: string; sha: string }> {
-  const named = workingBranch?.trim();
-  const branch = named
-    ? await landingBranch(repoDir, named)
-    : (await landingBranch(repoDir)) || "main";
-  const sha = await git(repoDir, ["merge-base", `refs/heads/${branch}`, head]).catch(() => head);
-  return { branch, sha };
-}
-
-/** An https address with any name or password taken out; any other address as it is. */
-export function withoutSignIn(origin: string): string {
-  try {
-    const url = new URL(origin);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return origin;
-    if (!url.username && !url.password) return origin;
-    url.username = "";
-    url.password = "";
-    return url.toString();
-  } catch {
-    return origin;
-  }
-}
-
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-async function digestOf(file: string): Promise<{ size: number; sha256: string }> {
-  return {
-    size: statSync(file).size,
-    sha256: await sha256Of(file),
-  };
 }

@@ -1,5 +1,6 @@
 import { CREW_HOVER } from "./hoverMeasures";
 import type { CrewmateFrame, OrbitFrame } from "./orbit";
+import { MASSIVE_FLEET } from "./orbitalPlanes";
 
 export { CREW_HOVER } from "./hoverMeasures";
 
@@ -9,7 +10,8 @@ export { CREW_HOVER } from "./hoverMeasures";
 // against the frames the orbit already hands the painter. Pure geometry in
 // screen pixels measured from the formation's centre; no clock, no DOM.
 
-type Target = Pick<CrewmateFrame, "id" | "x" | "y" | "size" | "depth" | "phase" | "unfold">;
+type Target = Pick<CrewmateFrame, "id" | "x" | "y" | "size" | "depth" | "phase" | "unfold"> &
+  Partial<Pick<CrewmateFrame, "web">>;
 
 /** A departing crewmate, or a spark not yet unfolded, is not there to point at. */
 const pointable = (c: Pick<CrewmateFrame, "phase" | "unfold">) =>
@@ -71,7 +73,10 @@ export function crewHit(
   for (const c of crew) {
     if (!pointable(c)) continue;
     const distance = Math.hypot(x - c.x * scale, y - c.y * scale);
-    const radius = crewHitRadius(c.size, scale);
+    // A light in the crew web sits a few px from its neighbours: its own small
+    // reach lets the pointer move from light to light.
+    const radius =
+      (c.web?.blend ?? 0) >= 0.5 ? MASSIVE_FLEET.nodes.hitPx * scale : crewHitRadius(c.size, scale);
     if (c.id === held) {
       heldDistance = distance;
       heldRadius = radius;
@@ -334,18 +339,53 @@ export function placeKeySummary(
     return { ...at, line: tie({ x: left ? card.left : card.right, y: middle }, 0, at, panel) };
   }
   const { within } = room;
-  const lead = CREW_HOVER.leadPx;
-  const x = clamp(
-    (key.left + key.right) / 2 - panel.width / 2,
-    within.left,
-    within.right - panel.width,
-  );
-  const under = { x, y: key.bottom + lead };
-  const over = { x, y: key.top - lead - panel.height };
+  const { under, over } = aroundKey(key, panel, room);
   const at = [under, over].find((place) => hasRoom(place, panel, room)) ?? {
-    x,
+    x: under.x,
     y: clamp(under.y, within.top, within.bottom - panel.height),
   };
   const centre = { x: (key.left + key.right) / 2, y: middle };
   return { ...at, line: tie(centre, (key.bottom - key.top) / 2, at, panel) };
+}
+
+/** Under a key's line and over it, the lead clear of it and centred on it. */
+function aroundKey(key: Box, panel: { width: number; height: number }, room: SummaryRoom) {
+  const lead = CREW_HOVER.leadPx;
+  const x = clamp(
+    (key.left + key.right) / 2 - panel.width / 2,
+    room.within.left,
+    room.within.right - panel.width,
+  );
+  return {
+    under: { x, y: key.bottom + lead },
+    over: { x, y: key.top - lead - panel.height },
+  };
+}
+
+/**
+ * The tallest summary `placeKeySummary` can place clear of the key and of
+ * everything it avoids, for a summary whose words can run longer than the
+ * window (a standing direction's); 0 where not even one pixel fits.
+ */
+export function keySummaryHeight(
+  key: Box,
+  card: Pick<Box, "left" | "right">,
+  width: number,
+  room: SummaryRoom,
+): number {
+  const fits = (height: number) => {
+    const panel = { width, height };
+    if (besideEdge(key, card, panel, room)) return true;
+    const { under, over } = aroundKey(key, panel, room);
+    return hasRoom(under, panel, room) || hasRoom(over, panel, room);
+  };
+  // A shorter summary fits wherever a taller one does, so halving finds the edge.
+  let low = 0;
+  let high = Math.max(0, Math.floor(room.within.bottom - room.within.top));
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle - 1;
+  }
+  return low;
 }

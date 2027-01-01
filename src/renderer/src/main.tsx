@@ -1,15 +1,23 @@
+import { tellOpening } from "@shared/browserOpening";
+import { followScrollBars } from "@shared/scrollBars";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { followAmbientMusic } from "./ambient/ambient";
 import { followCaretBlink } from "./app/caretBlink";
 import { followColorTheme } from "./app/colorTheme";
+import { firstReads } from "./app/firstReads";
 import { followFonts } from "./app/fonts";
 import { LanguageRoot } from "./app/LanguageRoot";
 import { documentLanguage, followLanguage } from "./app/language";
 import { hydratePreferences } from "./app/preferences";
 import { countPresses } from "./app/presses";
+import { startPrivateOnScreen } from "./app/privateOnScreen";
 import { useShellStore } from "./app/store";
 import { followUnsentWords } from "./app/unsentWords";
+import { followWebOpening } from "./app/webOpening";
+import { CallChipPage, isCallChipPage } from "./call/CallChipPage";
+import { followWindowParked } from "./character/parkedWindow";
+import { thisDesktop } from "./design/core/desktop";
 import { registerDesignFixtures } from "./design/fixtures";
 import { OverlayRoot } from "./overlay/OverlayRoot";
 import { isCardOverlayPage } from "./overlay/overlayPage";
@@ -28,6 +36,17 @@ if (!container) throw new Error("Renderer root element missing");
 countPresses();
 // The text cursor blinks only for a while after the last key or press (app/caretBlink.ts).
 followCaretBlink();
+// The shared scroll bar draws only where the system's bars take room (@shared/scrollBars).
+followScrollBars();
+// Personal details are hidden from the first frame, the window and the card
+// overlay alike, until the saved look says to show them (docs/private-details.md).
+startPrivateOnScreen(
+  () => !useShellStore.getState().privateDetailsShown,
+  (listener) =>
+    useShellStore.subscribe((state, previous) => {
+      if (state.privateDetailsShown !== previous.privateDetailsShown) listener();
+    }),
+);
 
 // The app's own UI is the first plugin (docs/ui-plugins.md); it registers
 // before the first render so every registry is populated when read.
@@ -35,9 +54,15 @@ registerBuiltinPlugin(pluginHost);
 // The card overlay's page draws the stack and the first mate's message box
 // (docs/card-overlay.md): no panel, no music, nothing else of the window's own.
 const overlay = isCardOverlayPage();
-if (!overlay) startWindow();
+// The call's chip over other apps draws the chip alone (docs/live-voice/chip-over-other-apps.md).
+const chip = isCallChipPage();
+if (!overlay && !chip) startWindow();
 
 function startWindow(): void {
+  // Before the panels start below, whose reads include the board.
+  if (thisDesktop().inBrowser) firstReads.start();
+  // The figures stop while the window is parked past a display's edge (character/motion.ts).
+  followWindowParked();
   // The core's snapshot mounts the captain's own panels and the ones he
   // added through the same host, each drawn in a frame of its own.
   // The app's own panels that wait on a gate - Knowledge, in an alpha or
@@ -61,7 +86,7 @@ function startWindow(): void {
 // its preload marked on the document, read before anything is worded and
 // followed after (docs/i18n.md, "The language choice"); only that language's
 // words load (docs/i18n.md, "The catalog").
-void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, computer]) => {
+const drawn = Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, computer]) => {
   // A language other than English loads its words before the first render.
   await followLanguage(
     computer,
@@ -97,6 +122,14 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, comp
           listener();
       }),
   );
+  if (chip) {
+    createRoot(container).render(
+      <React.StrictMode>
+        <CallChipPage />
+      </React.StrictMode>,
+    );
+    return;
+  }
   if (overlay) {
     createRoot(container).render(
       <React.StrictMode>
@@ -114,4 +147,11 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, comp
       <LanguageRoot />
     </React.StrictMode>,
   );
+  if (thisDesktop().inBrowser) followWebOpening();
 });
+if (thisDesktop().inBrowser)
+  drawn.catch((error: unknown) => {
+    // A part loaded on the way, such as a language's words, has no element whose error says it failed.
+    tellOpening({ t: "failed" });
+    throw error;
+  });

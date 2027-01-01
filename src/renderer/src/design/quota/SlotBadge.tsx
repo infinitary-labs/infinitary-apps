@@ -60,31 +60,41 @@ export function SlotBadge({ slot = "medium", style }: SlotBadgeProps) {
         display: "inline-flex",
         alignItems: "center",
         gap: 6,
-        fontFamily: "var(--font-mono)",
         fontSize: "var(--text-xs)",
         fontWeight: 500,
-        letterSpacing: "var(--tracking-label)",
-        textTransform: "uppercase",
         color: b.color,
         ...style,
       }}
     >
-      <span style={{ display: "inline-flex", gap: 2, alignItems: "flex-end" }}>
-        {[0, 1, 2, 3].map((i) => (
-          <span
-            key={i}
-            style={{
-              width: 3,
-              height: 4 + i * 2,
-              borderRadius: 1,
-              background: i < b.bars ? b.color : "var(--bg-3)",
-            }}
-          />
-        ))}
-      </span>
-      {b.label}
+      <SlotBars slot={slot} />
+      <span className="fm-slot-word">{b.label}</span>
     </span>
   );
+}
+
+/** The badge's bars alone, in its color: a menu row names the level beside them (the record's model menu). */
+export function SlotBars({ slot }: { slot: Slot }) {
+  const b = slotMeta[slot] || slotMeta.medium;
+  return (
+    <span aria-hidden="true" style={{ display: "inline-flex", gap: 2, alignItems: "flex-end" }}>
+      {[0, 1, 2, 3].map((i) => (
+        <span
+          key={i}
+          style={{
+            width: 3,
+            height: 4 + i * 2,
+            borderRadius: "calc(1px * var(--corners, 1))",
+            background: i < b.bars ? b.color : "var(--bg-3)",
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** A level's word as the badge says it: a menu row's label beside its bars. */
+export function slotWords(slot: Slot): string {
+  return (slotMeta[slot] || slotMeta.medium).label;
 }
 
 /** @deprecated Use SlotBadge. */

@@ -1,7 +1,10 @@
 import { HERE } from "@shared/deviceNames";
+import { inLanguage } from "@shared/i18n/current";
+import { wordSaid } from "@shared/i18n/said";
 import {
-  PLACEMENT_HELD_WAIT,
-  PLACEMENT_MODEL_WAIT,
+  HELD_ROOM_WAIT,
+  LEVELS_WAIT,
+  MODEL_WAIT,
   type PlacementRequirements,
   type PlacementWait,
   placementNamedModelWait,
@@ -105,6 +108,29 @@ describe("evaluatePlacement on a Mac in ordinary use", () => {
     expect(decision.candidates[0]?.rejections).toEqual([]);
     expect(decision.status).toBe("chosen");
     expect(decision.chosen?.computerId).toBeNull();
+  });
+
+  // INF-18976's goal: "It works on the home and every computer that runs work, each reporting its
+  // runtimes as typed facts", and "A missing runtime refuses the start".
+  it("starts a task in a container only where its runtime is ready", () => {
+    const at = (state: "available" | "unavailable") => ({
+      ...thisMac,
+      tools: { ...thisMac.tools, "container-runtime.podman": state },
+    });
+    const decide = (candidate: typeof thisMac) =>
+      evaluatePlacement({
+        requirements: resolvePlacementRequirements({
+          home: { system: "macos", chip: "arm64" },
+          workingCopy: true,
+          runsIn: "podman",
+        }),
+        candidates: [candidate],
+        reservations: [],
+      }).status;
+    expect(decide(at("available"))).toBe("chosen");
+    expect(decide(at("unavailable"))).not.toBe("chosen");
+    // An older computer says nothing of a runtime.
+    expect(decide(thisMac)).not.toBe("chosen");
   });
 });
 
@@ -222,6 +248,7 @@ describe("placementWait names the check that refused a start", () => {
   const waitFor = (
     candidates: PlacementCandidate[],
     reservations: PlacementReservation[] = [],
+    named?: string,
   ): PlacementWait => {
     const decision = evaluatePlacement({ requirements: standard, candidates, reservations });
     expect(decision.status).toBe("waiting");
@@ -230,8 +257,10 @@ describe("placementWait names the check that refused a start", () => {
         name: row.computerId === null ? HERE.This : "Mac mini",
         rejections: row.rejections,
         capacity: row.capacity,
+        levelsWait: row.model?.result.levelsWait,
       })),
       standard.demand,
+      named,
     );
   };
 
@@ -253,10 +282,9 @@ describe("placementWait names the check that refused a start", () => {
 
   it("names the room set aside for tasks that are starting when this Mac's own reading has room", () => {
     // FI3-1741's shape: two standard starts leave 0.8 of this Mac's 4.8 GiB.
-    expect(waitFor([thisMac], [starting("prepare:footer"), starting("prepare:totals")])).toEqual({
-      kind: "room",
-      words: PLACEMENT_HELD_WAIT,
-    });
+    expect(waitFor([thisMac], [starting("prepare:footer"), starting("prepare:totals")])).toEqual(
+      HELD_ROOM_WAIT,
+    );
   });
 
   it("names each computer's own reasons when none could take it for room alone", () => {
@@ -266,7 +294,7 @@ describe("placementWait names the check that refused a start", () => {
     };
     const { kind, words } = waitFor([stale, olderMacMini]);
     expect(kind).toBe("other");
-    expect(words).toContain(`${HERE.This}: resource reading was too old.`);
+    expect(words).toContain(`${HERE.This}: resource reading was too old`);
     expect(words).toContain("Mac mini: ");
   });
 
@@ -275,7 +303,111 @@ describe("placementWait names the check that refused a start", () => {
       ...thisMac,
       model: { ...(thisMac.model as RoutePreview), preferenceRank: Number.POSITIVE_INFINITY },
     };
-    expect(waitFor([noModel])).toEqual({ kind: "model", words: PLACEMENT_MODEL_WAIT });
+    expect(waitFor([noModel])).toEqual(MODEL_WAIT);
+  });
+
+  // The captain: with none of a person's placed models available, work waits and says why,
+  // though this computer could open on its runtime's own default.
+  it("waits for the person's own levels, over a runtime default, once every computer refused for them", () => {
+    const { result, ...preview } = thisMac.model as RoutePreview;
+    const { choice: _choice, ...unrouted } = result;
+    const levelsEmpty: PlacementCandidate = {
+      ...thisMac,
+      runtimeDefault: true,
+      model: { ...preview, result: { ...unrouted, levelsWait: true } },
+    };
+    expect(waitFor([levelsEmpty])).toEqual(LEVELS_WAIT);
+    // A computer that lacks the model for another reason keeps the plain words.
+    const elsewhere: PlacementCandidate = {
+      ...levelsEmpty,
+      computerId: "device-mini",
+      physicalComputerId: "b".repeat(64),
+      runtimeDefault: false,
+      model: { ...preview, result: unrouted },
+    };
+    expect(waitFor([levelsEmpty, elsewhere])).toEqual(MODEL_WAIT);
+  });
+
+  // INF-20903: the runtime's own default never takes work the person's levels leave no model for.
+  // A spent allowance is let through, since the start itself shows its card.
+  it("starts on the runtime default only where the person's own levels leave it a model or a spent allowance", () => {
+    const { result, ...preview } = thisMac.model as RoutePreview;
+    const { choice: _choice, ...unrouted } = result;
+    const refused = (extra: Partial<RoutePreview["result"]>) =>
+      evaluatePlacement({
+        requirements: standard,
+        candidates: [
+          {
+            ...thisMac,
+            runtimeDefault: true,
+            model: { ...preview, result: { ...unrouted, ...extra } },
+          },
+        ],
+        reservations: [],
+      }).candidates[0]?.rejections;
+    expect(refused({ ownLevels: true })).toEqual(["model-unavailable"]);
+    expect(refused({ runtimeModel: { provider: "local-lab", id: "llama-9" } })).toEqual([]);
+    expect(
+      refused({
+        ownLevels: true,
+        spent: { providers: ["anthropic-claude"], room: [], withRoom: [] },
+      }),
+    ).toEqual([]);
+  });
+
+  // INF-7765: a wait reads in the person's chosen language wherever it is
+  // shown, from the fact saved beside its English.
+  it("words the wait in the person's chosen language", () => {
+    const german = (wait: PlacementWait) =>
+      inLanguage("de", () => (wait.said ? wordSaid(wait.said) : undefined));
+    const stays = "Bestehende Arbeit bleibt, wo sie begonnen hat.";
+    expect(german(waitFor([busy({ idleFraction: 0 }), olderMacMini]))).toBe(
+      `Wartet auf einen passenden Computer mit freier Rechenleistung zum Starten. ${stays}`,
+    );
+    expect(
+      german(waitFor([thisMac], [starting("prepare:footer"), starting("prepare:totals")])),
+    ).toBe(`Wartet auf Platz, der für andere startende Aufgaben reserviert ist. ${stays}`);
+    const noModel: PlacementCandidate = {
+      ...thisMac,
+      model: { ...(thisMac.model as RoutePreview), preferenceRank: Number.POSITIVE_INFINITY },
+    };
+    expect(german(waitFor([noModel]))).toBe(
+      `Wartet auf einen Computer mit einem Modell, das diese Aufgabe übernehmen kann. ${stays}`,
+    );
+    expect(german(waitFor([noModel], [], "claude-fable-5-2"))).toBe(
+      `Wartet auf einen Computer, dessen Anmeldungen claude-fable-5-2 anbieten – das Modell, um das du gebeten hast. ${stays}`,
+    );
+    // No computer compared yet.
+    expect(german(placementWait([], standard.demand))).toBe(
+      `Wartet auf einen passenden Computer mit Platz zum Starten. ${stays}`,
+    );
+  });
+
+  // INF-13326: the wait naming each compared computer's own reasons reads in
+  // the person's language too, one item for each computer and reason, this
+  // computer in its own words and out of reach as the update reads it.
+  it("words each computer's own reasons in the person's chosen language", () => {
+    const wait = placementWait(
+      [
+        { name: "This Mac", here: true, rejections: ["resources-stale"], capacity: null },
+        {
+          name: "Mac mini",
+          rejections: ["out-of-reach", "memory-busy"],
+          updating: true,
+          restarting: true,
+          capacity: null,
+        },
+        { name: "Linux box", rejections: ["out-of-reach"], reach: "connecting", capacity: null },
+      ],
+      standard.demand,
+    );
+    expect(wait.kind).toBe("other");
+    expect(wait.words).toBe(
+      "This computer: resource reading was too old, Mac mini: restarting, Mac mini: not enough spare memory and Linux box: connecting",
+    );
+    expect(inLanguage("de", () => (wait.said ? wordSaid(wait.said) : undefined))).toBe(
+      "Dieser Computer: Ressourcenmessung war zu alt, Mac mini: wird neu gestartet, Mac mini: nicht genug freier Arbeitsspeicher und Linux box: verbindet",
+    );
   });
 });
 
@@ -311,8 +443,8 @@ describe("a computer refused for its connection", () => {
         ],
         { cpu: 0.5, memoryBytes: 2 * 1024 ** 3 },
       ).words;
-    expect(wait(true)).toContain("Mac mini: connecting.");
-    expect(wait(undefined)).toContain("Mac mini: out of reach.");
+    expect(wait(true)).toBe("Mac mini: connecting");
+    expect(wait(undefined)).toBe("Mac mini: out of reach");
   });
 });
 
@@ -1022,7 +1154,7 @@ describe("a model the captain named", () => {
       requirements.demand,
       fable,
     );
-    expect(wait).toEqual({ kind: "model", words: placementNamedModelWait(fable) });
+    expect(wait).toEqual(placementNamedModelWait(fable));
   });
 });
 
@@ -1086,6 +1218,22 @@ describe("signInHold when no computer took the task", () => {
           : thisMac.resources,
     });
     expect(hold([signedOut, busyMini])).toBeUndefined();
+  });
+
+  // Outside issue #1731: signed in, and the project's organization stops the sign-in.
+  it("waits on the organization that stops this computer's sign-in", () => {
+    const block = {
+      kind: "not-approved",
+      host: "github.com",
+      organization: "acme",
+      page: "https://github.com/settings/connections/applications/Ov23li7sdJT3pjNDf3E7",
+    } as const;
+    const { projectSignIn: _, ...signedIn } = signedOut;
+    expect(hold([{ ...signedIn, projectBlock: block }])).toEqual({
+      computerId: null,
+      host: "github.com",
+      block,
+    });
   });
 
   it("waits on no sign-in when the project answered unknown, as a slow host does", () => {

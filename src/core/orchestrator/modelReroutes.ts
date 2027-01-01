@@ -1,10 +1,9 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import { englishOf, said } from "@shared/i18n/said";
+import { englishOf, type Said, said } from "@shared/i18n/said";
 import { offeringKey } from "@shared/modelSlots";
 import type { PlacementWait } from "@shared/placement";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type { ComputerPool, ServedPool } from "../routing/computerPool";
-import type { RouteResult } from "../routing/router";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { briefCarriesPictures } from "./crewBrief";
@@ -12,6 +11,7 @@ import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { moveAccount } from "./moveAccount";
 import { keptOn } from "./reopenedOn";
+import { reviewAvoids } from "./reviewAvoids";
 import type { TaskMovesHost } from "./taskMoves";
 import { limitWaitFor } from "./useOnHold";
 
@@ -54,7 +54,7 @@ export type RerouteOutcome = "committed" | "stale" | "again";
 
 const UNREAD_ACCOUNTS_WAIT =
   // i18n-exempt: an internal outcome and error; no person reads it.
-  "This Mac's accounts have not said yet which models they serve, so its conversation waits.";
+  "Its computer's accounts have not said yet which models they serve, so its conversation waits.";
 
 /**
  * The account of a computer that runs work that serves `model` there,
@@ -115,7 +115,7 @@ export class ModelReroutes {
   /** Tasks whose Use on wait was said since they last opened or moved (`firstUseOnWait`). */
   private readonly useOnSaid = new Set<string>();
   /** What each task's newest wait for a model said (`modelWaitWords`). */
-  private readonly waitWords = new Map<string, ReturnType<typeof said>>();
+  private readonly waitWords = new Map<string, Said>();
   /**
    * Why each task waits for a model (`modelWaitCause`): no other model can
    * take it, its computer must be updated first, or this Mac's accounts have
@@ -186,7 +186,7 @@ export class ModelReroutes {
       !!routed &&
       !routed.named &&
       // A pool known to be empty: only a pin or a level holds it.
-      router.holdsAtALevel(routed.model, [], this.host.machineOf(taskId)) !== true;
+      router.holdsAtALevel(routed.model, { available: [] }) !== true;
     if (!may) {
       this.modelWaits.delete(taskId);
       this.failedOpens.delete(taskId);
@@ -209,7 +209,7 @@ export class ModelReroutes {
     if (!local && !pool) return true;
     const routed = this.reopensOn(taskId);
     if (!routed || routed.named) return true;
-    const kept = router.holdsAtALevel(routed.model, pool?.available, machine) === true;
+    const kept = router.holdsAtALevel(routed.model, pool ?? undefined) === true;
     if (!kept) this.host.refuseOpened(taskId, machine);
     return kept;
   }
@@ -270,7 +270,7 @@ export class ModelReroutes {
       // The newest model named and served - at the start or by a move - is kept.
       if (routed.named) return undefined;
       // Undefined: what this Mac's accounts serve is not read yet.
-      return router.holdsAtALevel(routed.model, on?.available, machine) === false
+      return router.holdsAtALevel(routed.model, on ?? undefined) === false
         ? routed.model
         : undefined;
     };
@@ -280,7 +280,7 @@ export class ModelReroutes {
       // until this Mac's accounts said what they serve: nothing opens on it
       // meanwhile, and the lane holds, saying nothing, until they have.
       const routed = this.reopensOn(taskId);
-      if (routed && router.holdsAtALevel(routed.model, pool?.available, machine) === undefined) {
+      if (routed && router.holdsAtALevel(routed.model, pool ?? undefined) === undefined) {
         this.modelWaits.set(taskId, this.modelsNow(taskId, machine));
         this.waitCauses.set(taskId, "unread");
         return "wait";
@@ -317,8 +317,7 @@ export class ModelReroutes {
       if (!record || !from) return undefined;
       // Routing again is no move to a model named: a name the start gave was not the newest choice.
       const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
-      const builder = shape.kind === "review" ? shape.basis : undefined;
-      const avoidProvider = builder ? router.servedProvider(builder) : undefined;
+      const avoids = reviewAvoids(router, { shape, parentId: record.parentId });
       const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
       const custom = isCustomApiProvider(from.provider);
       // Each model there is ranked on the account that would serve it now,
@@ -331,7 +330,7 @@ export class ModelReroutes {
       const prepare = (serving: ServedPool | undefined) =>
         router.prepare({
           ...(serving ? { pool: ranked(serving) } : {}),
-          ...(avoidProvider ? { avoidProvider } : {}),
+          ...avoids,
           images,
         });
       const prepared = await prepare(pool);
@@ -345,12 +344,10 @@ export class ModelReroutes {
         !passed.has(offeringKey(model)) &&
         failed?.has(offeringKey(model)) !== true;
       let useOnOnly = false; // The newest look found none as Use on alone keeps them out.
-      let approvalOnly: RouteResult["approvalOnly"]; // Or as the crew's approval mode alone does.
       const look = (on = prepared) => {
         const preview = router.preview(record.prompt, shape, { ...on, only, taskId });
         const choice = preview.result.choice;
         useOnOnly = !choice && preview.result.useOnOnly === true;
-        approvalOnly = choice ? undefined : preview.result.approvalOnly;
         if (!choice || preview.requiresReasoningWait) return undefined;
         if (offeringKey(choice) === offeringKey(from)) return undefined;
         return { preview, to: { provider: choice.provider, id: choice.id } };
@@ -481,12 +478,7 @@ export class ModelReroutes {
       }
       if (stale()) return "stale";
       if (!left(this.options.tasks.get(taskId))) return undefined;
-      const useOn =
-        (useOnOnly || approvalOnly) &&
-        limitWaitFor({ options: this.options }, record, {
-          ...(useOnOnly ? { useOnOnly } : {}),
-          ...(approvalOnly ? { approvalOnly } : {}),
-        });
+      const useOn = useOnOnly && limitWaitFor({ options: this.options }, record, { useOnOnly });
       this.waitForModel(taskId, from, machine, false, useOn);
       return "wait";
     });

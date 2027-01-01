@@ -143,8 +143,28 @@ describe("versioned phone delivery", () => {
     "1.2.3\n",
     "1.2.3; echo unsafe",
     "-1.2.3",
-  ])("refuses version %j before using release credentials", (value) => {
+  ])("refuses version %j before using release credentials", async (value) => {
     expect(() => releaseVersion(value)).toThrow();
+    const opened: string[] = [];
+    const watched = (env: Record<string, string>) =>
+      new Proxy<Record<string, string>>(env, {
+        get: (target, key: string) => {
+          if (/TOKEN|APP_STORE/.test(key)) opened.push(key);
+          return target[key];
+        },
+      });
+    // The workflow's first job, which every job holding Apple's key waits on.
+    expect(() =>
+      resolveRelease(
+        watched({ ...releaseEnv, APP_STORE_CONNECT_API_KEY: "test-key", PHONE_VERSION: value }),
+      ),
+    ).toThrow("version");
+    const { request, calls } = github([[201, {}]]);
+    await expect(tagRelease(watched({ ...tagEnv, PHONE_VERSION: value }), request)).rejects.toThrow(
+      "version",
+    );
+    expect(opened).toEqual([]);
+    expect(calls).toEqual([]);
   });
   it.each(["0.1", "10000.1", "1.100", "01.1", "1.0", "1.1\n"])(
     "refuses build %j rather than making an invalid Apple build",
@@ -622,11 +642,12 @@ describe("the dispatched workflow's gate", () => {
       }
       return ran;
     };
-    expect(executeGate("success")).toEqual(["release_request", "upload"]);
+    const checkouts = ["awake-checkout", "checkout"];
+    expect(executeGate("success")).toEqual([...checkouts, "release_request", "upload"]);
     // Either device fails the combined phone job; no failed, skipped, pending or cancelled check signs.
     for (const result of ["failure", "cancelled", "skipped", "pending"])
       expect(executeGate(result)).toEqual([]);
-    expect(executeGate("success", "release_request")).toEqual(["release_request"]);
+    expect(executeGate("success", "release_request")).toEqual([...checkouts, "release_request"]);
     const setup = job.steps.findIndex((step: { uses?: string }) =>
       step.uses?.startsWith("actions/setup-node@"),
     );
@@ -647,7 +668,7 @@ describe("the dispatched workflow's gate", () => {
     expect(call.uses).toBe("./.github/workflows/phone.yml");
     expect(call.secrets).toBeUndefined();
     expect(call.environment).toBeUndefined();
-    expect(call.permissions).toEqual({ contents: "read", actions: "read" });
+    expect(call.permissions).toEqual({ contents: "read", actions: "write" });
     const phone = yaml.load(readFileSync(call.uses, "utf8"));
     // A real merged source; a later main ref must not change the checked or signed tree.
     const source = "3835224557b6764d4455b13c1cee359fbb09b5f1";
@@ -775,13 +796,29 @@ describe("the TestFlight tag", () => {
     expect(job.permissions).toEqual({ contents: "write" });
     expect(job.environment).toBeUndefined();
     expect(workflow.permissions).toEqual({ contents: "read" });
-    expect(
-      Object.entries(workflow.jobs)
-        .filter(([, other]) =>
-          Object.values((other as { permissions?: object }).permissions ?? {}).includes("write"),
-        )
-        .map(([id]) => id),
-    ).toEqual(["tag"]);
+    const writers = (jobs: Record<string, { permissions?: object }>, top: object = {}) =>
+      Object.entries(jobs)
+        .filter(([, other]) => Object.values(other.permissions ?? top).includes("write"))
+        .map(([id]) => id);
+    // The phone call's grant names a write only because GitHub starts no job of a called
+    // workflow unless the grant covers every job's ask, and phone.yml's two jobs that
+    // replace an older request ask for actions: write. A call never runs either, on any branch, so
+    // the tag stays the one job of the release that can write.
+    expect(writers(workflow.jobs)).toEqual(["phone", "tag"]);
+    const phone = yaml.load(readFileSync(workflow.jobs.phone.uses, "utf8"));
+    const replacing = writers(phone.jobs, phone.permissions);
+    expect(replacing).toEqual(["replace-older-request", "replace-older-version"]);
+    // A release's call deals its checks into jobs, so that condition alone keeps neither from running.
+    const dealt = { request: { outputs: { jobs: '[{"key":"job-1"}]' } } };
+    for (const ref of ["refs/heads/main", "refs/heads/inf/release-from-a-branch"])
+      for (const id of replacing)
+        expect(
+          eligible(phone.jobs[id].if, {
+            github: { workflow: workflow.name, ref, run_attempt: "1" },
+            needs: dealt,
+          }),
+          `${id} on ${ref}`,
+        ).toBe(false);
     const needs = (mode: string, availability: string) => ({
       resolve: { result: "success", outputs: { mode } },
       availability: { result: availability },
@@ -891,9 +928,34 @@ describe("the TestFlight tag", () => {
     await expect(tagRelease(tagEnv, refused.request)).rejects.toThrow(
       "reading it answered HTTP 404",
     );
-    const denied = github([[403, {}]]);
-    await expect(tagRelease(tagEnv, denied.request)).rejects.toThrow("answered HTTP 403");
-    expect(denied.calls).toHaveLength(1);
+    const unanswered = github([
+      [403, {}],
+      [500, {}],
+    ]);
+    await expect(tagRelease(tagEnv, unanswered.request)).rejects.toThrow(
+      "answered HTTP 403, and reading it answered HTTP 500",
+    );
+  });
+
+  // A crash fix's six hours with testers need its upload's whole run to pass (docs/android/release-steps.md), so the
+  // rerun after the tag is made by hand passes, even while GitHub still refuses the token.
+  it("names the tag to make by hand when GitHub refuses the run's own token, and passes once it is made", async () => {
+    const missing = github([
+      [403, {}],
+      [404, {}],
+    ]);
+    const refusal = tagRelease(tagEnv, missing.request, "android-v");
+    await expect(refusal).rejects.toThrow(`may not tag ${tagSource}`);
+    await expect(refusal).rejects.toThrow(
+      "Make the tag android-v0.24.0 on that commit with a GitHub sign-in that may change workflow files, then run this failed job again",
+    );
+    const made = github([
+      [403, {}],
+      [200, { object: { type: "commit", sha: tagSource } }],
+    ]);
+    await expect(tagRelease(tagEnv, made.request, "android-v")).resolves.toBe(
+      `android-v0.24.0 already names ${tagSource}.`,
+    );
   });
 
   // Bounded check of the tag rule: whatever GitHub answers, the job's only write creates
@@ -939,10 +1001,12 @@ describe("the TestFlight tag", () => {
             () => true,
             () => false,
           );
+          // GitHub may refuse the run's token before it says that the tag exists.
+          const refused = create === "exists" || create === "forbidden";
           const expected =
             create === "created" ||
-            (create === "exists" && read === "source") ||
-            (create === "exists" &&
+            (refused && read === "source") ||
+            (refused &&
               read === "first build" &&
               (compare === "ahead" || compare === "behind" || compare === "identical"));
           const scenario = `${create}, ${read}, ${compare}`;

@@ -15,7 +15,7 @@ class SceneBoardOfTest {
     @Before fun words() {
         PhoneWords.source = object : PhoneWords.Source {
             override fun format(name: String, fills: List<Any>, count: Int?) = name
-            override fun list(items: List<String>) = items.joinToString()
+            override fun list(items: List<String>, or: Boolean) = items.joinToString()
         }
     }
 
@@ -37,5 +37,14 @@ class SceneBoardOfTest {
             SceneBoards.task("next", extra = arrayOf("status" to "open", "activity" to null, "startAttempt" to mapOf("phase" to "preparing", "since" to 1.0))),
         ))
         assertEquals("phoneWorkStateStarting", board.tasks.single().state)
+    }
+
+    /** Issue #1174: a task that only waits for a time, held or on its check-back, is idle in the scene. */
+    @Test
+    fun aTaskWaitingForATimeReadsIdle() {
+        val board = SceneBoards.board(1, listOf(
+            SceneBoards.task("waits", extra = arrayOf("activity" to "idle", "workPosture" to mapOf("state" to "active", "reason" to "timed-wait"))),
+        ))
+        assertEquals(false, PhoneSceneRoster.working(board.tasks.single()))
     }
 }

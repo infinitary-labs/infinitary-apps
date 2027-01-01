@@ -1,6 +1,10 @@
 import { z } from "zod";
+import { inLanguage } from "./i18n/current";
+import { SOURCE_LANGUAGE } from "./i18n/languages";
+import * as m from "./i18n/messages.generated";
+import { isNewerVersion } from "./semver";
 import { updateChannelSchema } from "./updateChannel";
-import { UPDATE_PROBLEMS } from "./updateWords";
+import { UPDATE_NOTICES, UPDATE_PROBLEMS } from "./updateWords";
 
 /** Which updates an installation is offered, in a module of its own the release's feed writer loads. */
 export { type UpdateChannel, updateChannelSchema } from "./updateChannel";
@@ -24,20 +28,40 @@ export const updateWorkSchema = z.object({
    * Absent from an older core, and from a save with no limit.
    */
   until: z.number().optional(),
+  /**
+   * Saving: the update waits until the words written or dictated in a window
+   * on the computer it updates are sent or cleared, with no crew's work held
+   * (docs/alpha.md, "Words not yet sent"). Absent otherwise, and from a core
+   * before `update-waits-for-words.md`.
+   */
+  words: z.literal(true).optional(),
 });
 export type UpdateWork = z.infer<typeof updateWorkSchema>;
 
 /**
- * An update its save let go at its limit (`UPDATE_SAVE_LIMIT_MS`; docs/alpha.md,
- * "Saving work before an update"): nothing was replaced, and each task whose
- * running work it still waited for then, by its title. Update now updates with
- * no wait, cutting that work, which carries on after the update.
+ * An update its save let go at its limit, naming each task whose running work
+ * it still waited for then. Only a copy from before the limit cut what still
+ * ran (`UPDATE_SAVE_LIMIT_MS`) sends it; nothing reads it, and its fields stay
+ * so a published shape keeps parsing (`update-save-limit.md`).
  */
 export const updateLetGoSchema = z.object({ tasks: z.array(z.string()) });
 export type UpdateLetGo = z.infer<typeof updateLetGoSchema>;
 
-/** How an install is asked: `now`, Update now, cuts running work instead of waiting for it. */
-export const updateInstallOptionsSchema = z.strictObject({ now: z.literal(true).optional() });
+/**
+ * How an install is asked. `now` comes only from a view from before the
+ * save's limit cut what still ran, and is read as a plain install.
+ */
+export const updateInstallOptionsSchema = z.strictObject({
+  now: z.literal(true).optional(),
+  /**
+   * The person ticked "From now on, install updates with no password" beside
+   * Install on this computer's own Version row (`linux-password-free-updates.md`):
+   * the system asks the password once to allow Infinitary's own updater,
+   * then this install and every later one runs it with none. Only this
+   * computer's own window sends it; a view's install never does.
+   */
+  allowPasswordFree: z.literal(true).optional(),
+});
 export type UpdateInstallOptions = z.infer<typeof updateInstallOptionsSchema>;
 
 export const updateStatusSchema = z.object({
@@ -55,6 +79,13 @@ export const updateStatusSchema = z.object({
    */
   upgradeCommand: z.string(),
   /**
+   * A Nix configuration, the system's or Home Manager's, installs this copy
+   * (`nix-configuration-copy.md`): the offered version comes from replacing
+   * the recipe there and rebuilding, so there is no command to run here.
+   * Absent for every other copy, and from an older core.
+   */
+  nixConfiguration: z.literal(true).optional(),
+  /**
    * Present when the app installs the offered version itself (a deb, an rpm
    * or an AppImage on Linux; docs/alpha.md "Updates on Linux").
    */
@@ -66,11 +97,21 @@ export const updateStatusSchema = z.object({
       restarts: z.boolean().optional(),
     })
     .optional(),
+  /**
+   * A deb or rpm whose package ships Infinitary's own updater
+   * (docs/linux-packages.md, "Updates with no password";
+   * `linux-password-free-updates.md`): `on` when this account may run it
+   * with no password now, and `line`, the one command that allows it at
+   * the computer, with no screen too. Absent for every other copy.
+   */
+  passwordFree: z.object({ on: z.boolean(), line: z.string() }).optional(),
   /** The local app owns a persistent choice, independently of the installed version. */
   channelChoice: z.boolean().optional(),
   phase: z.enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),
   percent: z.number().min(0).max(100).optional(),
+  /** What went wrong; the sentences code compares travel in English (`updateWorded` words them). */
   problem: z.string().optional(),
+  /** What a check that offered nothing newer found, in English; a window words it with `nothingNewerWords`. */
   notice: z.string().optional(),
   /**
    * When the release source last answered a check, in milliseconds since the
@@ -80,7 +121,7 @@ export const updateStatusSchema = z.object({
   checkedAt: z.number().optional(),
   /** The crew's work around this update, while there is any to save or resume. */
   work: updateWorkSchema.optional(),
-  /** The last update's save passed its limit and let it go, until the next install. */
+  /** Sent only by an older core (`updateLetGoSchema`). */
   letGo: updateLetGoSchema.optional(),
   /**
    * A copy run from source by `pnpm dev`'s starter (docs/alpha.md, "Updates
@@ -153,3 +194,22 @@ export type PresenceSettings = z.infer<typeof presenceSettingsSchema>;
  */
 export const checksUpdates = (status: UpdateStatus | null): boolean =>
   status?.problem !== UPDATE_PROBLEMS.unknownInstallation;
+
+type CheckedFacts = Pick<UpdateStatus, "currentVersion" | "channel" | "latestVersion" | "source">;
+
+/**
+ * What a check that offered nothing newer found, worded in the language
+ * spoken now from the status's own facts: a status is kept for hours, so it
+ * can outlive a language change.
+ */
+export function nothingNewerWords(status: CheckedFacts): string {
+  if (status.source) return m.updateSourceUpToDate({ branch: status.source.branch });
+  if (!status.latestVersion) return UPDATE_NOTICES.none;
+  return isNewerVersion(status.currentVersion, status.latestVersion)
+    ? UPDATE_NOTICES.ahead
+    : UPDATE_NOTICES.latest(status.channel);
+}
+
+/** The status's `notice`: the same words in English, for the first mate's own read of the status. */
+export const nothingNewerNotice = (status: CheckedFacts): string =>
+  inLanguage(SOURCE_LANGUAGE, () => nothingNewerWords(status));

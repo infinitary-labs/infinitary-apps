@@ -139,6 +139,68 @@ extension PhoneJourney {
         XCTAssertTrue(notice.waitForAbsence(timeout: 10), app.debugDescription)
     }
 
+    /// INF-18586: a queued task that waits for room offers Start now from its long press and from its record; each asks
+    /// once, naming the computer and what it is short of, Cancel sends nothing, and the confirm sends the Mac's
+    /// `start-anyway`. The home refuses each start, so the row still waits for the next step.
+    private func startAnyway() async throws {
+        let seeded = try await home("room-wait-fixture")
+        let id = try XCTUnwrap(seeded["id"] as? String)
+        let question = try XCTUnwrap(seeded["ask"] as? String)
+        let refusal = "This task changed on your computer. Look at it again."
+        let refuse = #"{"channel":"inf:task:run","words":"\#(refusal)"}"#
+        func sent() async throws -> Int {
+            let state = try await home("talk-state", method: "GET")
+            let writes = try XCTUnwrap(state["writes"] as? [[String: Any]])
+            return writes.filter { ($0["args"] as? [String]) == [id, "start-anyway"] }.count
+        }
+        let row = app.buttons["task-\(id)"]
+        XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
+        pressRow(row)
+        let start = moveEntry("Start now")
+        XCTAssertTrue(start.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(start.isEnabled, "Start now runs on a task that waits for room")
+        picture("task-moves-start-anyway")
+        tapOnPhone(start)
+        let ask = app.alerts.firstMatch
+        XCTAssertTrue(ask.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(ask.label, question, "The ask names the computer and what it is short of")
+        picture("task-start-anyway-ask")
+        _ = try await home("refuse-next-change", body: refuse)
+        tapOnPhone(ask.buttons["Start now"])
+        let notice = app.buttons["change-notice"]
+        XCTAssertTrue(notice.waitForPresence(timeout: 10), app.debugDescription)
+        let fromRow = try await sent()
+        XCTAssertEqual(fromRow, 1, "The row's Start now is the Mac's start-anyway")
+        tapOnPhone(notice)
+        XCTAssertTrue(notice.waitForAbsence(timeout: 10))
+        tapOnPhone(row)
+        let next = app.buttons["start-anyway"]
+        XCTAssertTrue(next.waitForPresence(timeout: 10), app.debugDescription)
+        let pressed = next.frame
+        tapOnPhone(next)
+        let asked = app.staticTexts["start-anyway-question"]
+        XCTAssertTrue(asked.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["start-anyway-cancel"].frame.intersects(pressed), "Cancel takes the pressed spot")
+        XCTAssertFalse(app.buttons["start-anyway-confirm"].frame.intersects(pressed), "A second tap there never starts the task")
+        XCTAssertEqual(asked.label, question, "The record asks in the same words")
+        picture("task-record-start-anyway")
+        tapOnPhone(app.buttons["start-anyway-cancel"])
+        XCTAssertTrue(asked.waitForAbsence(timeout: 10), app.debugDescription)
+        let afterCancel = try await sent()
+        XCTAssertEqual(afterCancel, 1, "Cancel sends nothing")
+        tapOnPhone(next)
+        XCTAssertTrue(asked.waitForPresence(timeout: 10), app.debugDescription)
+        _ = try await home("refuse-next-change", body: refuse)
+        tapOnPhone(app.buttons["start-anyway-confirm"])
+        XCTAssertTrue(app.staticTexts[refusal].waitForPresence(timeout: 10), app.debugDescription)
+        let fromRecord = try await sent()
+        XCTAssertEqual(fromRecord, 2, "The record's Start now is the Mac's start-anyway")
+        tapOnPhone(app.buttons["close-record"])
+        _ = try await home("room-wait-gone")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "group-queued").firstMatch.waitForAbsence(timeout: 10),
+                      "The queued group goes with its one task")
+    }
+
     /// One chip of the search's tag row, by the tag's name its label starts with.
     private func tagChip(_ name: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@", "tag-chip-", name)).firstMatch
@@ -165,6 +227,7 @@ extension PhoneJourney {
         XCTAssertTrue(app.buttons["tag-chip-all"].waitForPresence(timeout: 10))
         XCTAssertTrue(app.buttons["tag-chip-all"].isSelected, "Closing the search let go of feature")
         XCTAssertFalse(tagChip("feature").isSelected, "Closing the search let go of feature")
+        try await earlierWorkByItsWords(search)
         // The words open every group again, so the row is there to open whatever Backlog's fold was.
         focusForPhoneTyping(search, in: app)
         search.typeText("harbour")
@@ -174,6 +237,25 @@ extension PhoneJourney {
         XCTAssertTrue(tags.waitForPresence(timeout: 10), "The record shows a Tags row")
         XCTAssertEqual(tags.label, "feature")
         picture("task-record-tags")
+    }
+
+    /// INF-8383's plan, part 2: a word only a dropped task's report holds finds that task under Earlier, and its row says
+    /// where the word matched. Leaves the search open and empty, as it found it.
+    private func earlierWorkByItsWords(_ search: XCUIElement) async throws {
+        let seeded = try await home("earlier-report-fixture")
+        let word = try XCTUnwrap(seeded["word"] as? String)
+        let row = app.buttons["task-\(try XCTUnwrap(seeded["id"] as? String))"]
+        focusForPhoneTyping(search, in: app)
+        search.typeText(word)
+        XCTAssertTrue(row.waitForPresence(timeout: 20), "The report's word finds its dropped task\n\(app.debugDescription)")
+        XCTAssertTrue(row.label.contains(try XCTUnwrap(seeded["title"] as? String)), row.label)
+        let place = try XCTUnwrap(row.label.range(of: "In a report: "), "The row says where the word matched: \(row.label)")
+        XCTAssertTrue(row.label[place.upperBound...].contains(word), "The snippet holds the word: \(row.label)")
+        try await appearances("task-search-earlier", showing: row)
+        tapOnPhone(app.buttons["close-task-search"])
+        XCTAssertTrue(search.waitForAbsence(timeout: 10), app.debugDescription)
+        pullDownOnPhone(app.scrollViews["tasks-list"])
+        XCTAssertTrue(search.waitForPresence(timeout: 10), app.debugDescription)
     }
 
     /// INF-6075: a task row's long press, held three seconds. UIKit opens the row's menu only when its long-press timer
@@ -254,6 +336,7 @@ extension PhoneJourney {
         picture("tasks-backlog")
         let seeded = try await rowMoves()
         try await failedStartRecord(seeded)
+        try await startAnyway()
         pinRow("phone-work")
         pinDoneRow(try XCTUnwrap(seeded["done"] as? String))
         // INF-589 item 9: search waits above the list until it is pulled down, and Find a task opens it by key, as on the Mac.
@@ -336,6 +419,13 @@ extension PhoneJourney {
         focusForPhoneTyping(steerField, in: app); steerField.typeText(steer)
         // Both themes, for the change's hero picture (release-notes/pictures/).
         try await appearances("task-steer-photo", showing: app.buttons["steer-photo-chip"])
+        // The approved plan to open a waiting photo: the steer box's photo opens large and stays after closing.
+        openPhoneWaitingPhoto(app.buttons["steer-photo-chip"], app: app)
+        closePhoneWaitingPhotos(app: app)
+        XCTAssertEqual(app.buttons.matching(identifier: "steer-photo-chip").count, 1, "Closing the viewer keeps the photo in the steer box")
+        // The record is a sheet, so this also holds that a box in a sheet keeps its keys there.
+        try await openPhoneWaitingPhotoByKeys(steerField, chip: "steer-photo-chip")
+        XCTAssertEqual(steerField.value as? String, steer, "The keys that open a photo type nothing")
         // INF-2553: a steer the computer still holds already shows in the transcript, marked sending, and the box clears.
         _ = try await home("hold-card-action", body: #"{"channel":"inf:task:steer"}"#)
         tapOnPhone(app.buttons["steer-task"])
@@ -402,6 +492,7 @@ extension PhoneJourney {
         XCTAssertTrue(heading.waitForPresence(timeout: 10))
         XCTAssertTrue(noticed.hasSuffix(": " + heading.label), "The notice \(noticed) opens its own card, not \(heading.label)")
         XCTAssertTrue(app.buttons["tab-home"].isSelected)
+        focusBoxForLastTurn()
         XCTAssertTrue(app.staticTexts["last-turn-you"].waitForPresence(timeout: 10))
     }
 }

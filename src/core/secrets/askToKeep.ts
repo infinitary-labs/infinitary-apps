@@ -7,6 +7,7 @@ import {
   type SecretKeepInput,
   type SecretKeepOffer,
 } from "@shared/secrets";
+import type { SecretsStillLocked, SecretsUnlock } from "@shared/secretsUnlock";
 import { hostPlatform } from "../platform";
 import { secretAllowsWhere } from "./approvalCard";
 import { secretAskBody, secretAskCardId, secretAskTitle } from "./askCard";
@@ -21,6 +22,7 @@ import {
   validSecretAsk,
   type WaitingSecretAsk,
 } from "./asks";
+import { namedSecrets } from "./authority";
 import { SECRET_ASK_WORDS } from "./commandWords";
 import type { CustodySetup } from "./custody";
 import type { ProtectedSecrets } from "./protected";
@@ -34,7 +36,7 @@ type AskOwner = { protected: ProtectedSecrets };
  * first key needs (`CustodySetup`); a `still-` reading follows a press that
  * left it so. Each of these holds its step in Save's place.
  */
-type Standing = "locked" | "stillLocked" | CustodySetup | `still-${CustodySetup}`;
+type Standing = "locked" | CustodySetup | `still-${CustodySetup}`;
 type Trouble = Standing | "recovery" | "unavailable" | "stale";
 
 /** The store's own reading of what it lacks, from the card's step. */
@@ -53,7 +55,7 @@ async function standing(owner: AskOwner | undefined): Promise<Standing | undefin
 }
 
 /**
- * One of the controller's one-time passes (`SecretsSettings`' offers), as an
+ * One of the controller's one-time passes (`SecretOffers.passes`), as an
  * ask's card makes and spends them: an ask card's Keep is spent only by
  * `keep`, with the values the window sends (`ask` names the waiting ask).
  */
@@ -69,7 +71,7 @@ export type AskHost = {
   /** The controller's options (`SecretsSettingsOptions`, where each is described). */
   options: {
     open?: (initialize: boolean) => Promise<ProtectedSecrets>;
-    unlock?: () => Promise<boolean>;
+    unlock?: () => Promise<SecretsUnlock>;
     screen?: () => Promise<boolean>;
     homeName?: () => string | undefined;
     raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
@@ -85,10 +87,6 @@ export type AskHost = {
   /** The protected owner, opened (and set up, with `initialize`) when it is not open yet. */
   ready: (initialize?: boolean) => Promise<AskOwner | undefined>;
   now: () => number;
-  /** The owner open now, without opening one. */
-  owner: () => AskOwner | undefined;
-  /** Lets go of the open owner, as Unlock does, so the next read opens it again. */
-  letGo: () => void;
 };
 
 /**
@@ -252,8 +250,8 @@ export class SecretAsks {
    * spends, with the values; Don't save is an ordinary one-time pass.
    * While storage is locked and this computer can unlock it, Unlock is the
    * card's step: a warning heads the body saying what to do, and Unlock takes
-   * Save's place, fields and all, until storage opens (`stillLocked` after an
-   * Unlock that left it locked). A store lacking what a first key needs
+   * Save's place, fields and all, until storage opens (`still` is what an
+   * Unlock that left it locked came to). A store lacking what a first key needs
    * does the same with its own step (docs/secrets.md, "When the store needs
    * setting up"): Set up keyring, which makes the keyring through the
    * store's own prompt, or Check again with what to install, which runs no
@@ -261,11 +259,16 @@ export class SecretAsks {
    * a Save's own is `answered`: Save's answer already says it in the window
    * or phone that pressed it, so the body does not say it again.
    */
-  private async raiseAsk(ask: WaitingSecretAsk, trouble?: Trouble, answered = false) {
+  private async raiseAsk(
+    ask: WaitingSecretAsk,
+    trouble?: Trouble,
+    answered = false,
+    still?: SecretsStillLocked,
+  ) {
     const raise = (this.raises.get(ask.key) ?? 0) + 1;
     this.raises.set(ask.key, raise);
     const setup = setupOf(trouble);
-    const locked = trouble === "locked" || trouble === "stillLocked";
+    const locked = trouble === "locked";
     // Where the store's prompt has no screen, the card opens none: it says so instead.
     // The reading waits on systemctl, so it comes before the passes change, and
     // a raise that a newer one overtook meanwhile, or an ask that ended, raises nothing.
@@ -292,22 +295,21 @@ export class SecretAsks {
         place: "card",
         run: async () => {
           // With no store, Check again only reads it again: no prompt can help.
-          const unlocked = setup === "no-store" ? false : await this.host.options.unlock?.();
-          const owner = this.host.owner();
-          if (owner && owner.protected.availability !== "available") this.host.letGo();
-          const now = unlocked
-            ? undefined
-            : await standing(await this.host.ready().catch(() => undefined));
+          const unlocked =
+            setup === "no-store" ? "locked" : ((await this.host.options.unlock?.()) ?? "locked");
+          const now =
+            unlocked === "opened"
+              ? undefined
+              : await standing(await this.host.ready().catch(() => undefined));
           const current = this.asks.get(ask.key);
           if (!current) return;
           // The same reading after the press is said as still so; a new one as itself.
-          const still =
-            now === "locked" && locked
-              ? "stillLocked"
-              : now && now === setup
-                ? (`still-${now}` as const)
-                : now;
-          await this.raiseAsk(current, still);
+          await this.raiseAsk(
+            current,
+            now && now === setup ? (`still-${now}` as const) : now,
+            false,
+            locked && unlocked !== "opened" ? unlocked : undefined,
+          );
         },
       });
     const keep = unlock ? undefined : randomUUID();
@@ -329,7 +331,7 @@ export class SecretAsks {
       lock = words.setup(setup, trouble?.startsWith("still-") === true);
       if (!unlock && !answered) notice = lock.title;
     } else if (locked) {
-      lock = words.lock(trouble === "stillLocked", mac);
+      lock = words.lock(still, mac);
       // Where nothing can unlock it, the card says so and keeps Save, as before.
       if (!unlock && !answered) notice = lock.title;
     } else if (trouble && !answered)
@@ -478,14 +480,11 @@ export class SecretAsks {
               : state === "lost" || state === "tampered"
                 ? "recovery"
                 : "unavailable";
-        // As Unlock does: only an owner that is itself no longer open is let go,
-        // never one whose custody locked while its uses still wait or run.
-        if (owner && owner.protected.availability !== "available") this.host.letGo();
       } else {
         const metadata = await owner.protected.metadata();
         const taken = [
           ...metadata.map((entry) => entry.ref),
-          ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
+          ...namedSecrets(owner.protected.authority()),
           ...owner.protected.history().flatMap((item) => item.secrets),
         ];
         for (const field of ask.fields) {

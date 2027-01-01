@@ -30,23 +30,21 @@ Desde tu teléfono puedes:
 
 Tu trabajo sigue siendo tuyo. Tus mensajes y respuestas van solo a tu propia computadora, mediante una conexión cifrada que solo confía en la clave de tu computadora. Para que las tarjetas de tu computadora te lleguen con la app cerrada, el teléfono también se registra en el relé de notificaciones de Infinitary, que reenvía tarjetas selladas que no puede leer. No envía nada a proveedores de IA, no necesita cuenta y no muestra anuncios.
 
+Algunas tarjetas pueden usar tu cámara o tu micrófono mientras están abiertas, como un pequeño juego que sigue tus movimientos. Tú lo permites en la tarjeta cada vez, la app lo muestra mientras está activo, y nada de lo que la tarjeta ve u oye se envía hasta que presionas algo en ella.
+
 Para empezar: instala Infinitary en tu computadora Mac, Windows o Linux desde getinfinitary.com, abre Configuración, Dispositivos, Un teléfono, y escanea el código con esta app.
 
 ¿Aún no tienes computadora? Toca Ver un ejemplo para probar la app con trabajo inventado.
 
 ## What's New
 
-- En Configuración → Apariencia, activa «Deslizar para decidir» para responder tarjetas deslizándolas. Un marcapáginas muestra tu elección antes de soltar, y con Deshacer puedes anular un deslizamiento durante 4 segundos.
-- En Configuración → Dispositivos, activa «Tailscale en esta app» para unirte a tu red de Tailscale sin la app de Tailscale, incluso con otra VPN activa.
-- La nueva pestaña «Archivos» de una tarea reúne cada archivo, imagen, grabación y clip de sonido de sus tarjetas.
-- Un panel que te muestra un PDF o un vídeo ahora lo abre en tu iPhone y iPad.
-- Pega una imagen copiada en el cuadro de mensaje, en la respuesta a una tarjeta o en la pestaña «Tripulante» de una tarea.
-- Al centrarte en un proyecto, tu conversación ahora también se limita a ese proyecto.
-- Cuando hay más de 48 tripulantes trabajando a la vez, se reúnen en una galaxia que gira despacio.
-- La app ahora habla ruso y vietnamita, y muestra las letras del vietnamita, el polaco, el checo y el turco con su propia tipografía.
-- Las pestañas «Tripulante» largas se abren al instante, y las tareas y tarjetas siguen ágiles con una conexión lenta.
+- Corregimos un bloqueo que podía ocurrir aproximadamente una vez por minuto mientras la app estaba inactiva.
+- Encuentra y añade guías de trabajo y paneles compartidos en Comunidad, dentro de Ajustes.
+- Encuentra tareas anteriores buscando palabras en sus mensajes, tarjetas e informes.
+- Al deslizar para responder a una tarjeta de fusión, tu elección se conserva si solo cambia el estado de las comprobaciones.
+- Al cancelar una nota, se borra la selección de texto en la tarjeta.
 
-Algunos de estos cambios necesitan la versión más reciente de Infinitary en tu computadora.
+Algunos de estos cambios requieren la última versión de Infinitary en tu ordenador.
 
 ## URLs
 

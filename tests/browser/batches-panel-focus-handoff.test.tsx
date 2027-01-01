@@ -31,7 +31,7 @@ vi.mock("../../resources/runbooks/batches/panel/panel.css", () => ({ default: ""
  *
  * Layer: the panel component itself in a page, with the app's reads and the
  * control's answer as stand-ins the test orders; the journey
- * `tests/e2e/batch-panel.spec.ts` drives the same keys through the real app.
+ * `tests/e2e/batch-panel-controls.spec.ts` drives the same keys through the real app.
  */
 
 const REPO = "repo-1";
@@ -78,7 +78,15 @@ function checking(read: number, paused: number | null): PanelBatchRepo {
       queued: false,
       stale: false,
       fixKeys: [],
-      checks: { head: HEAD, at: read, passed: 1, failed: 0, running: 2, failedNames: [] },
+      checks: {
+        head: HEAD,
+        at: read,
+        passed: 1,
+        failed: 0,
+        cancelled: 0,
+        running: 2,
+        failedNames: [],
+      },
       repair: null,
       awaitsFix: false,
       passed: false,
@@ -104,6 +112,11 @@ function formed(read: number): PanelBatchRepo {
   const open = checking(read, null).open;
   if (!open) throw new Error("a checking project has an open batch");
   return { ...checking(read, null), line: [], open: { ...open, number: 32 } };
+}
+
+/** The project once Start now was answered, before its batch opened. */
+function starting(): PanelBatchRepo {
+  return { ...stopped(ago(1)), paused: null, starting: ago(1) };
 }
 
 type Asked = {
@@ -147,7 +160,13 @@ function mount() {
         return () => {};
       },
     },
-    rail: { collapsed: false, show: () => {}, summarize: () => {} },
+    rail: {
+      collapsed: false,
+      kept: null,
+      keep: async () => {},
+      show: () => {},
+      summarize: () => {},
+    },
     asks: { subscribe: () => () => {}, onFocus: () => () => {} },
     point: {
       openTask: async () => true,
@@ -186,7 +205,7 @@ function mount() {
     flushSync(() => deliver({ tasks }));
     await nextFrames();
   };
-  return { host, draw, drawTasks, answer, shownCards };
+  return { host, draw, drawTasks, answer, asked, shownCards };
 }
 
 const nextFrames = () =>
@@ -262,6 +281,64 @@ test("Start now hands the keyboard to the batch it formed when the line still dr
   await expect.poll(focused).toBe("open");
 });
 
+// Intent: the captain's report, "the button turned disabled, but i don't see the batch actually
+// starting": the panel says a saved start is under way, offers no second one, and says why one failed.
+test("Start now shows the batch starting, then hands the keyboard to the batch once it opens", async () => {
+  const { host, draw, answer } = mount();
+  await draw(stopped(NOW));
+  await press("start-now");
+  await answer("start-now", { ok: true });
+  await draw(starting());
+  expect(host.querySelector("[data-batches-starting]")?.textContent).toContain(
+    "The next batch is starting",
+  );
+  expect(stopOf("start-now")).toBeNull();
+  expect(host.querySelector("[data-batches-paused]")).toBeNull();
+  // The keyboard waits inside the panel while the batch forms.
+  expect(focused()).toBe("line");
+  await draw(formed(NOW));
+  await expect.poll(focused).toBe("open");
+});
+
+test("a Start now that failed says why and gives the keyboard back to Start now", async () => {
+  const { host, draw, answer } = mount();
+  const reason = "None of the changes in line could go in a batch, so no batch started.";
+  await draw({ ...stopped(NOW), startFailed: { at: ago(30), reason: "An earlier reason." } });
+  await press("start-now");
+  await answer("start-now", { ok: true });
+  await draw(starting());
+  expect(host.querySelector("[data-batches-start-failed]")).toBeNull();
+  await draw({ ...starting(), starting: undefined, startFailed: { at: NOW, reason } });
+  expect(host.querySelector("[data-batches-start-failed]")?.textContent).toContain(reason);
+  await expect.poll(focused).toBe("start-now");
+});
+
+// Intent: the Android Panels journey's flake (PanelsTabJourney.kt:208, "Resumed, the panel offers
+// Pause"): the phone drew Pause's paused value before Pause's answer came back, the journey tapped
+// the Resume that value drew, and the panel dropped that tap because Pause was still busy, so the
+// project stayed paused. A press on a control the panel draws is the captain's ask even while
+// another control's answer is on its way.
+test("a tap on Resume drawn before Pause's answer still asks the computer to resume", async () => {
+  const { draw, asked } = mount();
+  await draw(checking(ago(2), null));
+  const pause = stopOf("pause");
+  if (!pause) throw new Error("the panel draws no Pause");
+  await userEvent.click(pause);
+  await expect.poll(() => asked.map((ask) => ask.value.control)).toEqual(["pause"]);
+  await draw(checking(ago(1), NOW));
+  const resume = stopOf("resume");
+  if (!resume) throw new Error("the paused value draws no Resume");
+  await userEvent.click(resume);
+  await expect.poll(() => asked.map((ask) => ask.value.control)).toEqual(["pause", "resume"]);
+  const [paused, resumed] = asked;
+  paused?.answer({ ok: true });
+  await nextFrames();
+  expect(stopOf("resume")?.getAttribute("aria-busy")).toBe("true");
+  resumed?.answer({ ok: true });
+  await draw(checking(NOW, null));
+  await expect.poll(() => stopOf("pause")?.hasAttribute("disabled")).toBe(false);
+});
+
 test("a refused Resume keeps the keyboard on Resume and says why", async () => {
   const { host, draw, answer } = mount();
   await draw(checking(ago(2), ago(5)));
@@ -309,7 +386,15 @@ test("held batch states draw by who has the step and Review the fix brings its c
     open: {
       ...baseOpen,
       hold: { reason: "checks", at: ago(52), checks: [fullCheck], detail: null },
-      checks: { head: HEAD, at: NOW, passed: 77, failed: 1, running: 0, failedNames: [fullCheck] },
+      checks: {
+        head: HEAD,
+        at: NOW,
+        passed: 77,
+        failed: 1,
+        cancelled: 0,
+        running: 0,
+        failedNames: [fullCheck],
+      },
       ...over,
     },
   });
@@ -344,12 +429,20 @@ test("held batch states draw by who has the step and Review the fix brings its c
     heldRepo({
       passed: true,
       passedChecks: [fullCheck],
-      checks: { head: HEAD, at: NOW, passed: 73, failed: 1, running: 5, failedNames: [fullCheck] },
+      checks: {
+        head: HEAD,
+        at: NOW,
+        passed: 73,
+        failed: 1,
+        cancelled: 0,
+        running: 5,
+        failedNames: [fullCheck],
+      },
     }),
   );
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe("passed");
   expect(host.querySelector("[data-batches-checks]")?.textContent).toBe(
-    "73 passed · 1 failed · 5 running",
+    "73 passed\u20031 failed\u20035 running",
   );
   expect(host.querySelector(".fm-batches-panel-bar-failed")).not.toBeNull();
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
@@ -490,7 +583,7 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
   const { host, draw, drawTasks } = mount();
   const failed = [
     "Merge batch · Batch stopped because a confirm failed again",
-    "Merge batch · Install and run the Windows app (fresh Windows 11)",
+    "Merge batch · Install and run the Windows app (fresh Windows)",
     "Merge batch · App journeys (Linux; serial group 5/6)",
     "Merge batch · Unit tests (Linux; group 1/3)",
     "Merge batch · Confirm failed Unit tests (Linux; group 1/3)",
@@ -521,7 +614,15 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
       hold: { reason: "checks", at: ago(14), checks: failed, detail: null },
       fixKeys: ["INF-10144"],
       checkingFix: { taskId: "t-rep", key: "INF-10144", title: "Repair" },
-      checks: { head: HEAD, at: NOW, passed: 75, failed: 9, running, failedNames: failed },
+      checks: {
+        head: HEAD,
+        at: NOW,
+        passed: 75,
+        failed: 9,
+        cancelled: 0,
+        running,
+        failedNames: failed,
+      },
       repair,
     },
   });
@@ -551,14 +652,14 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
   // The waiting row keeps its title and controls and counts its changes, with no chip for any.
   expect(host.querySelector("[data-batches-line]")?.textContent).toContain("3 changes waiting");
   expect(host.querySelector("[data-batches-line-practice]")?.textContent).toBe(
-    "2 fit · 1 rebuilding · on held snapshot",
+    "2 fit\u20031 rebuilding\u2003on held snapshot",
   );
   expect(said).not.toContain(change("rebuild", 0).key);
 
   // A rerun of the failed jobs runs: the bar and its counts come back, the failed part red.
   await draw(held(4));
   expect(host.querySelector("[data-batches-checks]")?.textContent).toBe(
-    "75 passed · 9 failed · 4 running",
+    "75 passed\u20039 failed\u20034 running",
   );
   expect(host.querySelector(".fm-batches-panel-bar-failed")).not.toBeNull();
 });
@@ -566,7 +667,7 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
 // Intent: the captain's ask "why is the panel not showing that information any more? i need to
 // see" and their answer on INF-11002's card: bring back the waiting row's counts line, "adding
 // “not checked yet” so it sums to the total". The 20 changes are the captain's Dec 7 picture
-// that read 12 fit · 5 rebuilding (INF-10191): the 3 with no practice result count as not checked
+// that read 12 fit 5 rebuilding (INF-10191): the 3 with no practice result count as not checked
 // yet. A held batch's declared fix in line is never practiced, so it is named by its key.
 test("the waiting row counts every change once, so its parts add up to the changes waiting", async () => {
   const { host, draw } = mount();
@@ -582,7 +683,7 @@ test("the waiting row counts every change once, so its parts add up to the chang
     line: [...many(12, "fits", "fits"), ...many(5, "rebuild", "rebuilding"), ...many(3, "new")],
   });
   expect(host.querySelector("[data-batches-line]")?.textContent).toContain("20 changes waiting");
-  expect(counts()).toBe("12 fit · 5 rebuilding · 3 not checked yet");
+  expect(counts()).toBe("12 fit\u20035 rebuilding\u20033 not checked yet");
   // No chips: no waiting change's key shows in the panel.
   expect(host.textContent).not.toContain("MTR-rebuild-0");
 
@@ -599,9 +700,9 @@ test("the waiting row counts every change once, so its parts add up to the chang
       { ...change("fix", ago(5)), fix: true },
     ],
   });
-  expect(counts()).toBe("1 fits · 1 waiting on repair · fix MTR-fix");
+  expect(counts()).toBe("1 fits\u20031 waiting on repair\u2003fix MTR-fix");
 
-  // The captain's Dec 9 picture read 9 fit · 1 not checked yet: the tenth was a part practice
+  // The captain's Dec 9 picture read 9 fit 1 not checked yet: the tenth was a part practice
   // skipped because the change it is built on was out of line, then not yet brought onto that
   // change's new version (INF-11415). It names that change instead.
   await draw({
@@ -611,12 +712,51 @@ test("the waiting row counts every change once, so its parts add up to the chang
       { ...change("audit", ago(5)), afterKey: "MTR-pages", practiceWaitsKey: "MTR-pages" },
     ],
   });
-  expect(counts()).toBe("9 fit · 1 waits for MTR-pages");
+  expect(counts()).toBe("9 fit\u20031 waits for MTR-pages");
 
   // Nothing waiting while paused: the row stays for Resume and shows no counts.
   await draw({ ...stopped(ago(30)), line: [] });
   expect(host.querySelector("[data-batches-line]")).not.toBeNull();
   expect(host.querySelector("[data-batches-line-practice]")).toBeNull();
+});
+
+// Intent: the captain's ask "usually the waiting batch should show how many fits" (INF-11973),
+// on held batch #1142 marked stale after its repair sent changes back, whose row read 24 changes
+// waiting 23 not checked yet fix INF-11925. With the early run with that fix standing, the
+// row counts the line on the run's commit; with none, it names the batch the line waits for.
+test("the line behind a stale held batch counts on its early run, or names the batch it waits for", async () => {
+  const { host, draw } = mount();
+  const counts = () => host.querySelector("[data-batches-line-practice]")?.textContent;
+  const base = checking(NOW, null);
+  const open = base.open;
+  if (!open) throw new Error("a checking project has an open batch");
+  const stale = {
+    ...open,
+    number: 1142,
+    stale: true,
+    hold: { reason: "checks" as const, at: ago(200), checks: ["android"], detail: null },
+  };
+  const many = (count: number, extra: Partial<Change>): Change[] =>
+    Array.from({ length: count }, (_, at) => ({ ...change(`w-${at}`, ago(60 - at)), ...extra }));
+  const fix = { ...change("fix", ago(5)), fix: true };
+
+  await draw({
+    ...base,
+    open: stale,
+    practiceOnTrial: true,
+    line: [...many(22, { practice: "fits" }), ...many(1, { practiceClashes: true }), fix].map(
+      (each, at) => ({ ...each, taskId: `task-${at}`, key: `MTR-${at}` }),
+    ),
+  });
+  expect(host.querySelector("[data-batches-line]")?.textContent).toContain("24 changes waiting");
+  expect(counts()).toBe("22 fit\u20031 clashes\u2003fix MTR-23\u2003on early run");
+
+  await draw({
+    ...base,
+    open: stale,
+    line: [...many(23, { practiceWaitsBatch: true }), fix],
+  });
+  expect(counts()).toBe("23 wait for #1142’s repair\u2003fix MTR-fix");
 });
 
 // Intent: the captain's ask on INF-10855's picture of batch #895 - "did the checks already start
@@ -642,7 +782,7 @@ test("a held batch's early run with its fix says the checks run with it now, fai
       number: 895,
       hold: { reason: "checks", at: ago(97), checks: ["Browser tests (Linux)"], detail: null },
       fixKeys: ["INF-10806"],
-      checks: { head: run ? trialHead : HEAD, at: NOW, ...checks, failedNames: [] },
+      checks: { head: run ? trialHead : HEAD, at: NOW, ...checks, cancelled: 0, failedNames: [] },
       repair,
       checkingFix: run?.outcome === "running" ? fix : null,
       fixRun: run ? { ...fix, since: ago(31), ...run } : null,
@@ -668,7 +808,7 @@ test("a held batch's early run with its fix says the checks run with it now, fai
   expect(who()).toBe("The checks are running again with INF-10806’s fix.");
   expect(header()).toContain("checking fix 31m");
   expect(header()).not.toContain("repairing");
-  expect(caption()).toBe("61 passed · 22 running");
+  expect(caption()).toBe("61 passed\u200322 running");
   expect(host.querySelector(".fm-batches-panel-bar-failed")).toBeNull();
 
   // #895 as pictured: two failed while nine still run. The run stays named and active, and the
@@ -676,7 +816,7 @@ test("a held batch's early run with its fix says the checks run with it now, fai
   await draw(held({ passed: 72, failed: 2, running: 9 }, { outcome: "failed" }));
   expect(who()).toBe("The checks are running again with INF-10806’s fix, and some already failed.");
   expect(header()).toContain("checking fix 31m");
-  expect(caption()).toBe("72 passed · 2 failed · 9 running");
+  expect(caption()).toBe("72 passed\u20032 failed\u20039 running");
   expect(failedCount()?.textContent).toBe("2 failed");
   const bar = host.querySelector<HTMLElement>(".fm-batches-panel-bar-failed");
   expect(bar).not.toBeNull();

@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "660e0826e0708ebf"
-  "#give-a-standing-direction":
-    "87a5dc2d8117fff3"
-  "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
-  "#see-change-or-retire-a-direction":
-    "d371a93804d555ac"
-  "#tell-your-first-mate-about-yourself":
-    "9bd023e405ba11f3"
-  "#save-a-source":
-    "23ba43e1d418fb3e"
-  "#concepts-and-findings":
-    "2ed5abcb78e5f680"
-  "#open-knowledge":
-    "cd310fbaec38ff3e"
-  "#where-it-is-kept":
-    "092b0ef4921aa357"
 title: Connaissances
 description: Les consignes permanentes que garde votre second, ce que vous lui dites de vous et les sources que vous demandez à votre équipage d’enregistrer, et comment les lire, les changer ou les effacer.
 ---
@@ -29,8 +10,8 @@ Elles contiennent trois sortes de choses :
 - Le contexte personnel : ce que vous dites de vous à votre second.
 - Les sources enregistrées : des articles et des pages que vous avez demandé à votre équipage de garder, avec ce qu’ils disent.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="876" height="493" />
 
 ## Donner une consigne permanente {#give-a-standing-direction}
 
@@ -38,8 +19,11 @@ Dites à votre second, avec vos propres mots, comment vous voulez que quelque ch
 Par exemple, « désormais, demande-moi avant de fusionner quoi que ce soit dans website », ou « utilise Claude pour chaque tâche du projet docs ».
 Votre second décide quand vos mots sont faits pour durer, et les garde comme consigne.
 Il peut aussi en garder une à partir d’un choix que vous faites sur une carte, quand ce choix doit valoir pour le travail à venir.
-Quand vous corrigez votre équipage dans une réponse, votre second peut proposer, sur une carte intitulée **Garder ceci pour le travail à venir ?**, de garder votre correction pour le projet.
-Choisissez **Garder pour ce projet** ou **Juste cette fois**, ou répondez sur la carte pour changer d’abord la formulation.
+Quand vous corrigez votre équipage dans une réponse, votre second peut proposer, sur une carte intitulée **Garder ceci pour le travail à venir ?**, de garder votre correction là où elle convient : pour un projet, partout ou pour votre second uniquement.
+La carte demande pour l’endroit que votre second propose, comme **Garder pour Harbor**, et peut en proposer un autre, comme **Garder partout** ; la règle est gardée là où le dit le bouton sur lequel vous appuyez.
+La carte dit aussi que la règle est une consigne permanente gardée par l’app, pas une partie des documents du projet lui-même, et qui la suit.
+Quand une tâche écrit la même règle dans ces documents, la carte nomme cette tâche et dit si la consigne reste ou est retirée une fois la tâche fusionnée.
+Choisissez **Juste cette fois** pour ne rien garder, ou répondez sur la carte pour changer d’abord la formulation ou l’endroit, ou pour mettre plutôt la règle dans les documents du projet lui-même.
 Quand votre correction change une consigne que vous avez déjà, la carte montre la formulation actuelle à côté de la formulation proposée : les mots retirés sont barrés et les mots ajoutés sont surlignés.
 
 Quand vous voulez qu’une règle s’applique dès maintenant pendant qu’une tâche l’intègre à l’app, votre second peut la garder jusqu’à ce que ce travail soit livré : à la fusion de la tâche ou, si le changement vous arrive dans une version, dès qu’une version le contient.
@@ -51,6 +35,9 @@ Une consigne concerne l’un de ces cas, qui dit qui la lit :
 - **Partout** : votre second la lit, ainsi que chaque équipier dans chaque projet, y compris les projets que vous ajoutez plus tard.
 - **Second uniquement** : votre second la lit, et aucun équipier.
 - Un projet : votre second la lit, ainsi que chaque équipier sur les tâches de ce projet.
+
+Pour élargir une consigne gardée plus tôt, demandez-le à votre second avec vos propres mots, comme « garde cette règle partout ».
+Il déplace la consigne et garde son historique.
 
 Une règle sur la façon dont le code d’un projet est écrit, testé ou commité n’est pas gardée comme consigne.
 Votre second demande à un équipier de l’écrire dans les documents du projet lui-même, pour qu’elle reste avec le code.
@@ -76,6 +63,9 @@ Il liste jusqu’à quatre de vos consignes, les plus récentes en premier.
 À côté de chacune, il indique à qui la consigne s’adresse, comme le nom d’un projet ou **Second uniquement**.
 Une consigne **Partout** n’a aucun nom à côté, puisque tout le monde la lit.
 Cliquez sur une consigne pour la lire, ou sur le lien qui les compte, comme **Toutes les consignes (6)**, pour les voir toutes.
+
+Une carte qui nomme une consigne affiche son identifiant, comme `d:release-review`, sous forme de lien : placez-y le pointeur ou le clavier pour lire la consigne, ou cliquez dessus pour l’ouvrir dans **Connaissances**.
+Sur votre iPhone, iPad ou téléphone Android, touchez l’identifiant pour lire la consigne, puis **Ouvrir dans Connaissances** pour l’ouvrir dans **Accueil**.
 
 Pour changer ou retirer une consigne, dites-le à votre second, par exemple « arrête de me demander avant de fusionner dans website ».
 Connaissances n’a aucun bouton qui modifie lui-même une consigne.
@@ -138,6 +128,7 @@ Connaissances s’ouvre sur sa propre carte, avec quatre onglets :
 - **Graphe** : vos concepts, dessinés en trois dimensions.
   Une flèche pleine est une affirmation qu’un constat fait d’une idée vers une autre, et une ligne pointillée relie deux idées qui gagnent à être lues ensemble.
   Faites-le glisser pour le faire pivoter, ou utilisez les flèches pour choisir un concept et Entrée pour le lire.
+  Les boutons dans son coin le font pivoter, règlent le zoom et réinitialisent la vue.
 - **Concepts** : tous les concepts par nom, avec le nombre de constats de chacun.
 - **Constats** : tous les constats, les plus récents en premier.
   **Afficher** restreint la liste à **À revérifier** ou **Éléments divergents**.

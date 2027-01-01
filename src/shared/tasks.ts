@@ -1,17 +1,20 @@
 import { z } from "zod";
-import type { taskLifecycleOpSchema } from "./cards";
+import { linkKey } from "./boardDelta.ts";
 import { checkSnapshotSchema } from "./checkSnapshot";
 import { taskCostViewSchema } from "./costLimit";
+import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
 import { computerReachSchema } from "./devices";
+import { reportSecretMarkSchema } from "./hiddenSecrets";
 import { saidPartSchema, saidSchema } from "./i18n/said";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import { modelChoiceSchema } from "./modelChoice";
 import { modelReasonSchema } from "./modelReason";
 import { slotSchema } from "./modelSlots";
+import { effortSwitchViewSchema, modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
-import { placementSnapshotSchema } from "./placement";
+import { placementSnapshotSchema, roomStartSchema } from "./placement";
 import { reasoningSchema } from "./reasoning";
 import { repoDeliverySchema, repoKindSchema } from "./repos";
 import { captainActionSchema, requiredActionStatusSchema } from "./requiredActions";
@@ -20,9 +23,13 @@ import { riskAssessmentSchema } from "./risk";
 import { deliverableSchema } from "./routingPolicy";
 import { projectTagViewSchema, taskTagViewSchema } from "./tags";
 import { taskBrowserFactSchema } from "./taskBrowser";
+import { type TaskEventKind, taskEventKindSchema } from "./taskEventKinds";
 import { taskCardHoldsShape } from "./taskFiles";
+import type { taskLifecycleOpSchema } from "./taskLifecycleOps";
+import { taskMatchSchema } from "./taskMatch";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
+import { taskTimeSchema, unsplitTimeSchema } from "./taskTime";
 import { taskWaitSchema } from "./taskWaits";
 import { timelineReadingSchema } from "./timeline";
 import { workPostureSchema } from "./workPosture";
@@ -92,37 +99,7 @@ export function speaksAsFirstMatesComputer(actor: string | null | undefined): bo
   return actor === "host" || actor === "firstmate" || actor === "supervisor";
 }
 
-export const taskEventKindSchema = z.enum([
-  "created",
-  "ask",
-  "answered",
-  "briefed",
-  "dispatched",
-  "steered",
-  "progress",
-  "report",
-  "failed",
-  "card_raised",
-  "card_resolved",
-  "status",
-  "linked",
-  "unlinked",
-  "moved",
-  "pr_opened",
-  "ci",
-  "landed",
-  "merged",
-  "triaged",
-  "note",
-  "compacted",
-  "interrupted",
-  "decided",
-  "escalated",
-  "review",
-  "cap_reset",
-  "replied",
-]);
-export type TaskEventKind = z.infer<typeof taskEventKindSchema>;
+export { type TaskEventKind, taskEventKindSchema };
 
 /**
  * How a task's work reached its destination: one of the repository's
@@ -262,6 +239,47 @@ export const taskDeliveryViewSchema = z.object({
 });
 export type TaskDeliveryView = z.infer<typeof taskDeliveryViewSchema>;
 
+/**
+ * What a Tasks row's delivery keeps from a home with `board-rows-slim`
+ * (INF-15578's plan, part slim-board): the facts the crew summary, the peek
+ * and a phone's record draw from a row before the record's own read
+ * answers - the change, its checks and its review. Evidence, captain
+ * actions, review lines and check records stay on the record's read: on a
+ * copy of a real record they were 8.4 MB of a 22.0 MB board.
+ */
+export const BOARD_DELIVERY_FIELDS = [
+  "mode",
+  "prUrl",
+  "prNumber",
+  "changeLabel",
+  "headSha",
+  "ci",
+  "ciAt",
+  "checks",
+  "ciStartedAt",
+  "ciFinishedAt",
+  "runChecks",
+  "landedMode",
+  "reviewVerdict",
+  "reviewSha",
+  "reviewCovers",
+  "reviewSameFiles",
+  "reviewRisk",
+  "reviewFrom",
+] as const satisfies readonly (keyof TaskDeliveryView)[];
+
+/**
+ * The `BOARD_DELIVERY_FIELDS` a row of done or dropped work leaves off: the
+ * check readings, which every view draws only while the work is live
+ * (`deliveryOf` in `src/shared/taskFacts.ts`, `PhoneTaskFacts.delivery`). On
+ * a copy of a real record, done rows' readings were 2.6 MB of the 9.1 MB
+ * board left once goals and evidence went.
+ */
+export const LIVE_ONLY_DELIVERY_FIELDS = [
+  "checks",
+  "runChecks",
+] as const satisfies readonly (typeof BOARD_DELIVERY_FIELDS)[number][];
+
 /** Derived on read, never stored (design principle 4). */
 export const taskFlagsSchema = z.object({
   /** An uncleared `blocks` edge points at it. */
@@ -293,6 +311,12 @@ export type StartAttempt = z.infer<typeof startAttemptSchema>;
  */
 export const startNoticeSchema = z.object({
   reason: z.string(),
+  /**
+   * The start failed for want of room where the task runs, so the app starts
+   * it again by itself once a subscription there has room
+   * (docs/task-graph.md, "A start that found no room").
+   */
+  retries: z.literal(true).optional(),
 });
 export type StartNotice = z.infer<typeof startNoticeSchema>;
 
@@ -355,13 +379,18 @@ export const computerMoveViewSchema = z.object({
   to: z.string(),
   state: z.enum(["waiting", "moving", "retiring"]),
   waitingFor: z.array(z.string()),
+  /** `waitingFor`'s facts in the same order, for a window to word in its own language. */
+  waitingForSaid: z.array(saidSchema).optional(),
   problem: z.string().optional(),
+  /** The fact `problem` was worded from; absent for one saved before it kept its fact. */
+  problemSaid: saidSchema.optional(),
   /**
    * A waiting move whose computer went out of reach: what stays behind if
    * it moves without that computer now, in one line, and the destination
    * by device id or `this-mac` for that move. Absent otherwise.
    */
   leftBehind: z.string().optional(),
+  leftBehindSaid: saidSchema.optional(),
   toId: z.string().optional(),
   /**
    * What happens to messages to the task now: `wait` while the move holds
@@ -386,8 +415,17 @@ export const moveDestinationSchema = z.object({
   name: z.string(),
   /** Absent when it can take the task now. */
   unavailable: z.string().optional(),
+  /** The fact `unavailable` was worded from; absent from a home before it sent one for each reason. */
+  unavailableSaid: saidSchema.optional(),
 });
 export type MoveDestination = z.infer<typeof moveDestinationSchema>;
+
+/** A move refused, in the words an agent reads, and the fact a window words in its own language. */
+const moveRefusedSchema = z.object({
+  ok: z.literal(false),
+  text: z.string().min(1),
+  said: saidSchema.optional(),
+});
 
 /** Where a started task could move: where it runs now, and every other computer. */
 export const moveOptionsSchema = z.discriminatedUnion("ok", [
@@ -401,10 +439,18 @@ export const moveOptionsSchema = z.discriminatedUnion("ok", [
      * when that computer is in reach.
      */
     leftBehind: z.string().optional(),
+    leftBehindSaid: saidSchema.optional(),
   }),
-  z.object({ ok: z.literal(false), text: z.string().min(1) }),
+  moveRefusedSchema,
 ]);
 export type MoveOptions = z.infer<typeof moveOptionsSchema>;
+
+/** What a task's move, or its cancel, answers. */
+export const moveAnswerSchema = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), text: z.string() }),
+  moveRefusedSchema,
+]);
+export type MoveAnswer = z.infer<typeof moveAnswerSchema>;
 
 /**
  * A stop the crew declared (INF-10347's plan, part crew-stop): the task's
@@ -412,13 +458,41 @@ export type MoveOptions = z.infer<typeof moveOptionsSchema>;
  * it to the backlog with why it stopped and what it waits until. The host
  * keeps the words as written and acts on neither: only a recorded start
  * ends the stop.
+ *
+ * This is the stop as a task view carries it. It stays without `owner`: the view's
+ * schema is strict, so an older phone or window would refuse a view whose
+ * stop held a field it does not know, and no view reads the owner.
  */
-export const crewStopSchema = z.strictObject({
+export const crewStopViewSchema = z.strictObject({
   by: z.enum(["crewmate", "review"]),
   /** The review's key, when the review stopped the change it reads. */
   review: z.string().optional(),
   why: z.string(),
   until: z.string(),
+});
+export type CrewStopView = z.infer<typeof crewStopViewSchema>;
+
+/**
+ * What only the captain gives (INF-15889's plan, part owner-first): the one
+ * reason the first mate may leave standing work to the captain.
+ */
+export const CAPTAIN_GIVES = ["choice", "consent", "sign-in", "money", "device"] as const;
+export type CaptainGives = (typeof CAPTAIN_GIVES)[number];
+
+/** A captain outcome on standing work: what only the captain gives, and the card asking it. */
+export const captainPartSchema = z.strictObject({
+  gives: z.enum(CAPTAIN_GIVES),
+  card: z.string(),
+});
+export type CaptainPart = z.infer<typeof captainPartSchema>;
+
+/** The timeline ref of a captain outcome's line (`TaskStarts.declareCaptainPart`). */
+export const CAPTAIN_PART_REF = "captain-part";
+
+/** The stop as its saved line holds it. */
+export const crewStopSchema = crewStopViewSchema.extend({
+  /** A stop saved before owners were typed has none. */
+  owner: z.enum(CREW_STOP_OWNERS).optional(),
 });
 export type CrewStop = z.infer<typeof crewStopSchema>;
 
@@ -453,8 +527,39 @@ const taskViewShape = {
    */
   movable: z.literal(true).optional(),
   computerMove: computerMoveViewSchema.optional(),
+  /**
+   * A switch of started work to another model that waits for its
+   * crewmate's turn to end or runs now (docs/task-record.md, "Switching a
+   * started task to another model"). Absent otherwise, and on an older home.
+   */
+  modelSwitch: modelSwitchViewSchema.optional(),
+  /**
+   * Started work the record's model menu may switch (docs/task-record.md,
+   * "The model menu"): it runs on a model, and where it runs is in reach.
+   */
+  modelSwitchable: z.literal(true).optional(),
+  /**
+   * A change of started work's reasoning effort that waits for its
+   * crewmate's turn to end or reopens the conversation now
+   * (docs/task-record.md, "Changing a started task's effort"). Absent
+   * otherwise, and on an older home.
+   */
+  effortSwitch: effortSwitchViewSchema.optional(),
   kind: taskKindSchema,
   title: z.string(),
+  /**
+   * Its name in at most three words, as its title's author wrote it
+   * (docs/task-record.md, "A task's short title"). Absent when none was
+   * written, and on an older home: a reader uses `taskShortTitle`.
+   */
+  shortTitle: z.string().optional(),
+  /**
+   * The task's goal text. A home with `board-rows-slim` sends null on every
+   * row it sends as a Tasks row (the board, its pushes, search and key
+   * lookups, a record's parts), which keeps the published row shape, and the
+   * whole text on the record's own read (`inf:tasks:detail`); an older home
+   * sends it on every row.
+   */
   goal: z.string().nullable(),
   /** 0 urgent .. 3 low. */
   priority: z.number(),
@@ -495,11 +600,18 @@ const taskViewShape = {
   /**
    * Its parts: how many, how many closed, and the closed ones' ids in the
    * order they closed, oldest first. `closedIds` is absent on an older home.
+   * `tree` counts every task under it at any depth the same way, on a board
+   * row one of whose parts has parts of its own (the Tasks panel's count and
+   * bar, INF-13436's plan, the captain's choice "Count and bar read the
+   * whole tree"); absent on every other row, and from an older home.
    */
   children: z.object({
     total: z.number(),
     closed: z.number(),
     closedIds: z.array(z.string()).optional(),
+    tree: z
+      .object({ total: z.number(), closed: z.number(), closedIds: z.array(z.string()) })
+      .optional(),
   }),
   /**
    * The most pressing status among its open parts, on a backlog parent that
@@ -532,6 +644,11 @@ const taskViewShape = {
       into: z.string().optional(),
     })
     .nullable(),
+  /**
+   * On a Tasks row from a home with `board-rows-slim`, only the summary its
+   * rows draw (`BOARD_DELIVERY_FIELDS`): the change, its checks and its
+   * review. The record's own read carries the whole delivery.
+   */
   delivery: taskDeliveryViewSchema.nullable(),
   /**
    * The latest report's one-line headline: the summary its crewmate gave,
@@ -540,6 +657,13 @@ const taskViewShape = {
   outcomeSummary: z.string().nullable(),
   /** Reachable shown ready decision on a live task; not durable attention/holds. */
   waitingCardId: z.string().nullable(),
+  /**
+   * Its plan card away for its critique, or its reviewer's Review finding
+   * card away for advice (docs/delivery-rigor.md, "Critiquing a plan" and
+   * "Advising on review findings"): off the stack and not the captain's turn, though opening it
+   * brings it forward now (`inf:cards:show`). Absent otherwise.
+   */
+  awayCardId: z.string().optional(),
   /** A saved answer note ready for the captain’s explicit Done, even after reading it. */
   answerNoteId: z.string().optional(),
   answerSince: z.number().optional(),
@@ -556,6 +680,7 @@ const taskViewShape = {
     .object({
       "start-task": taskMoveAllowanceSchema,
       "start-again": taskMoveAllowanceSchema.optional(),
+      "start-anyway": taskMoveAllowanceSchema.optional(),
       "stop-task": taskMoveAllowanceSchema,
       "continue-task": taskMoveAllowanceSchema,
       "drop-task": taskMoveAllowanceSchema,
@@ -574,14 +699,15 @@ const taskViewShape = {
   requiredAction: requiredActionStatusSchema.optional(),
   /** Replacement key, including a stronger-model retry; absent when none replaced it. */
   replacedBy: z.string().optional(),
-  /** Origin key when a crewmate filed this row. Absent otherwise. */
+  /** Key of the task this row was found on: a crewmate filed it there, or the first mate for that task's change. Absent otherwise. */
   foundOn: z.string().optional(),
   /** Crew-filed, and the captain has not opened the record yet. */
   filingNew: z.boolean().optional(),
   /**
    * A crew filing waiting in the backlog (docs/task-graph.md, "The quiet
-   * ledger"), derived at read: `unread` before the first mate's verdict,
-   * `yours` after it, with that verdict. Absent on any other row, and from
+   * ledger"), derived at read: `unread` while the first mate owes it a
+   * reading, `yours` once it waits for the captain's Start, with the first
+   * mate's verdict when they gave one. Absent on any other row, and from
    * an older home.
    */
   crewFiling: z
@@ -596,8 +722,16 @@ const taskViewShape = {
     .object({
       line: z.string(),
       since: z.number().optional(),
+      /** When it starts, while a set start time is all it waits for; `line` says that time. */
+      starts: z.number().optional(),
       /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
       said: saidPartSchema.optional(),
+      /**
+       * It waits for a computer with room, and Start now starts it anyway:
+       * on this computer, by its own name, short of this. Absent on every
+       * other wait, while no computer is refused for room alone, and on an older home.
+       */
+      startNow: roomStartSchema.optional(),
     })
     .optional(),
   /**
@@ -611,7 +745,13 @@ const taskViewShape = {
    * until, as they wrote them. Absent when the captain or the first mate
    * moved it, and on an older home.
    */
-  backlogStop: crewStopSchema.optional(),
+  backlogStop: crewStopViewSchema.optional(),
+  /**
+   * It is a plan the captain saved, in the backlog: its start brings the
+   * plan's card back and builds nothing (docs/task-graph.md). Absent
+   * otherwise, and on an older home.
+   */
+  savedPlan: z.literal(true).optional(),
   /**
    * When the captain pinned it to the top of Tasks (INF-3127): it lists in
    * Pinned whatever its state. Absent while it is not pinned, and on an older home.
@@ -635,20 +775,9 @@ export interface TaskViewShape extends TaskViewFields {}
 export const taskViewSchema: z.ZodObject<TaskViewShape> = z.object(taskViewShape);
 export type TaskView = z.infer<typeof taskViewSchema>;
 
-/**
- * Open work that has never started. The record's Drop task is offered only
- * here, and the host refuses a drop that no longer matches.
- */
-export function isUnstartedWork(
-  task: Pick<TaskView, "kind" | "status" | "startedAt" | "activity">,
-): boolean {
-  return (
-    task.kind === "work" &&
-    task.status === "open" &&
-    task.startedAt == null &&
-    task.activity == null
-  );
-}
+/** A row a search of earlier work found (`inf:tasks:search`), with why; an older home sends no `match`. */
+export const foundTaskViewSchema = taskViewSchema.extend({ match: taskMatchSchema.optional() });
+export type FoundTaskView = z.infer<typeof foundTaskViewSchema>;
 
 /** One task a drop would name: a part, or a task waiting on this one. */
 export const dropEffectTaskSchema = z.object({
@@ -752,6 +881,14 @@ export type TaskBoard = z.infer<typeof taskBoardSchema>;
  */
 export const taskBoardReadSchema = z.object({ closed: z.boolean() });
 export type TaskBoardRead = z.infer<typeof taskBoardReadSchema>;
+
+/**
+ * How a reader asks `inf:tasks:search` (`board-rows-slim`): `board: true`
+ * also lists, first, the board's rows whose goal holds the text, for a
+ * reader that matched goals on board rows before they left the goal off.
+ */
+export const taskSearchReadSchema = z.strictObject({ board: z.literal(true).optional() });
+export type TaskSearchRead = z.infer<typeof taskSearchReadSchema>;
 
 /** Closed rows stay on the board this long after closing. */
 export const BOARD_RECENT_MS = 7 * 24 * 60 * 60 * 1000;
@@ -899,8 +1036,14 @@ export const taskCardRowSchema = z.strictObject({
   state: z.enum(["open", "closed"]),
   /** Open but taken off the Mac stack by the captain. */
   minimized: z.literal(true).optional(),
-  /** How a closed card ended (`pastCardEndingWords`); absent while it is open. */
+  /** How a closed card ended, in English (`endingSaid`'s); absent while it is open. */
   ending: z.string().optional(),
+  /**
+   * The fact `ending` was worded from (`pastCardEndingSaid`), which a window
+   * and the phone word in their own language; absent while it is open, and
+   * from an older home.
+   */
+  endingSaid: saidSchema.optional(),
   /** When it ended, or when an open card was raised. */
   at: z.number(),
   /**
@@ -915,11 +1058,25 @@ export type TaskCardRow = z.infer<typeof taskCardRowSchema>;
 const taskDetailObject = taskViewSchema.extend({
   cost: taskCostViewSchema.optional(),
   /**
+   * The key of the task it is part of (`parentId`), so its page names that
+   * task without reading its whole record. Absent on a task that is part of
+   * none, and from an older home.
+   */
+  parentKey: z.string().optional(),
+  /**
    * Its parts, each as its Tasks row reads it, in the order they were filed
    * (INF-6805's plan, item 1). Absent on a task with none, and from an
    * older home.
    */
   parts: z.array(taskViewSchema).optional(),
+  /**
+   * The open work under its finished parts, each as its Tasks row reads it:
+   * down each line from a finished part, the nearest open task. Its parts
+   * sentence counts these beside its open parts, as its status word reads
+   * them (INF-13436's plan). Absent when there is none, and from an older
+   * home.
+   */
+  partsUnderFinished: z.array(taskViewSchema).optional(),
   liveValidation: liveValidationSummarySchema.optional(),
   /** Current policies, separate from dispatch and published delivery history. */
   policies: effectiveTaskPoliciesSchema.nullable().optional(),
@@ -958,7 +1115,25 @@ const taskDetailObject = taskViewSchema.extend({
    * and whether it holds - done or reported - derived at read, never
    * stored. Null when no basis was named.
    */
-  basis: z.object({ ref: z.string(), verified: z.boolean() }).nullable(),
+  basis: z
+    .object({
+      ref: z.string(),
+      verified: z.boolean(),
+      /**
+       * The task the reference names now, for the record's Builds on row
+       * (`recordBuildsOn`), and its newest answered card, when it has one.
+       * Absent when the reference no longer resolves, and from an older home.
+       */
+      task: z
+        .object({
+          id: z.string(),
+          key: z.string(),
+          title: z.string(),
+          cardId: z.string().optional(),
+        })
+        .optional(),
+    })
+    .nullable(),
   /** Firstmate's declared reason for building without a plan, if any. */
   skippedPlanBecause: z.string().nullable(),
   /** The rendered brief the crewmate ran from. */
@@ -988,10 +1163,27 @@ const taskDetailObject = taskViewSchema.extend({
   cards: z.array(taskCardRowSchema),
   /** The whole timeline, as recorded. */
   events: z.array(taskEventViewSchema),
+  /** Where the task's saved reports hide a secret (docs/private-details.md, "Hidden secrets"). */
+  hiddenInReports: z.array(reportSecretMarkSchema).optional(),
   /** The timeline condensed for reading (the record's Activity; the popup audit, A8). */
   activityLog: z.array(taskActivityRowSchema),
   /** Every retained source, including evidence, opened read-only from its exact reference. */
   timeline: z.array(timelineReadingSchema).optional(),
+  /**
+   * Where the task's time went, worked out at this read from the records the
+   * app keeps (the Timeline tab, docs/task-record.md "Where a task's time
+   * went"), with all of its wait before a start as Waiting in line: the
+   * clock a view that does not know `splitTime` draws. Absent from an older
+   * home.
+   */
+  time: unsplitTimeSchema.optional(),
+  /**
+   * The same time with that wait told apart: other work held it, it waited
+   * for Start, or it stood in line. Beside `time` and not in it, since a
+   * view refuses a clock with a lane it does not know. Absent from an older
+   * home, where a view draws `time`.
+   */
+  splitTime: taskTimeSchema.optional(),
   /**
    * The last sentence the crewmate wrote in its session, with its time
    * (`CrewActions.said`): its Now line between its notes (INF-557). Absent
@@ -1005,7 +1197,8 @@ const taskDetailObject = taskViewSchema.extend({
   plan: taskPlanSchema.nullable(),
   /**
    * How a closed row closed: when, and the words recorded with the close
-   * (a drop's reason) when there were any beyond the reason's own word.
+   * (a drop's reason) when there were any beyond the reason's own word, with
+   * the fact they were worded from where the app wrote them (`noteSaid`).
    * A close as done adds the delivery facts it recorded (`facts`), and
    * `onWord` when the captain's own word asked it (INF-3169's plan, piece
    * 3); both are absent on any other close, and from an older home.
@@ -1014,6 +1207,7 @@ const taskDetailObject = taskViewSchema.extend({
     .object({
       at: z.number(),
       note: z.string().nullable(),
+      noteSaid: saidSchema.optional(),
       facts: z.array(recordDeliveryFactSchema).optional(),
       onWord: z.literal(true).optional(),
     })
@@ -1047,6 +1241,12 @@ const taskDetailObject = taskViewSchema.extend({
   issue: z.object({ number: z.number().int().positive(), url: z.string() }).optional(),
   /** Present only while Drop task applies. The footer confirms these lists. */
   dropEffects: dropEffectsSchema.optional(),
+  /**
+   * The cards still asking the captain that go down unanswered with an open
+   * task, oldest first, which Drop task's question names. Absent when none
+   * does, and from an older home (`task-detail-open-questions.md`).
+   */
+  openQuestions: z.array(z.object({ id: z.string(), title: z.string() })).optional(),
   /**
    * The task's own browser on this Mac, as the captain reads it
    * (docs/task-browser.md, "The view"); absent while it never had one, and
@@ -1091,23 +1291,6 @@ export const taskBoardDeltaSchema = z.object({
 export type TaskBoardDelta = z.infer<typeof taskBoardDeltaSchema>;
 
 /**
- * The board's canonical row order (creation, then id), which the core's
- * snapshot and a client's applied delta share so that the two are equal as
- * arrays, not only as sets.
- */
-export function sortBoardTasks(tasks: readonly TaskView[]): TaskView[] {
-  return [...tasks].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
-}
-
-function linkKey(link: TaskLinkView): string {
-  return `${link.fromId} ${link.toId} ${link.type}`;
-}
-
-export function sortBoardLinks(links: readonly TaskLinkView[]): TaskLinkView[] {
-  return [...links].sort((a, b) => linkKey(a).localeCompare(linkKey(b)));
-}
-
-/**
  * The delta from `prev` to `next`: by construction
  * `applyTaskBoardDelta(prev, diffTaskBoards(prev, next))` deep-equals
  * `next` (pinned in tasks.test.ts). A row is upserted when its serialized
@@ -1119,16 +1302,7 @@ export function sortBoardLinks(links: readonly TaskLinkView[]): TaskLinkView[] {
  * rows it rebuilt, not for the board.
  */
 export function diffTaskBoards(prev: TaskBoard, next: TaskBoard): TaskBoardDelta {
-  const before = new Map(prev.tasks.map((task) => [task.id, task]));
-  const upserts: TaskView[] = [];
-  const seen = new Set<string>();
-  for (const task of next.tasks) {
-    seen.add(task.id);
-    const was = before.get(task.id);
-    if (was === task) continue;
-    if (was === undefined || JSON.stringify(was) !== JSON.stringify(task)) upserts.push(task);
-  }
-  const removed = prev.tasks.filter((task) => !seen.has(task.id)).map((task) => task.id);
+  const { upserts, removed } = diffTaskRows(prev.tasks, next.tasks);
   let added: TaskLinkView[] = [];
   let removedLinks: TaskLinkView[] = [];
   if (prev.links !== next.links) {
@@ -1149,39 +1323,25 @@ export function diffTaskBoards(prev: TaskBoard, next: TaskBoard): TaskBoardDelta
 }
 
 /**
- * Applies a delta to the board a client holds. Returns the board unchanged
- * when the delta is older than it (a stale push), the next board when the
- * delta's base is the board's seq, and null on a gap - the one signal to
- * resync from a fresh snapshot rather than guess.
+ * Most pushes change a few rows in place, so both boards list the same ids in
+ * the same order: rows are compared by position while they line up, and only
+ * the rest, from the first row that moved, came or went, is looked up by id.
  */
-export function applyTaskBoardDelta(board: TaskBoard, delta: TaskBoardDelta): TaskBoard | null {
-  if (delta.seq <= board.seq) return board;
-  if (delta.baseSeq !== board.seq) return null;
-  const rows = new Map(board.tasks.map((task) => [task.id, task]));
-  for (const id of delta.removed) rows.delete(id);
-  for (const task of delta.upserts) rows.set(task.id, task);
-  const links = new Map(board.links.map((link) => [linkKey(link), link]));
-  for (const link of delta.links.removed) links.delete(linkKey(link));
-  for (const link of delta.links.added) links.set(linkKey(link), link);
-  const next: TaskBoard = {
-    seq: delta.seq,
-    at: delta.at,
-    projects: delta.projects,
-    tasks: sortBoardTasks([...rows.values()]),
-    links: sortBoardLinks([...links.values()]),
+function diffTaskRows(prev: readonly TaskView[], next: readonly TaskView[]) {
+  const upserts: TaskView[] = [];
+  const compare = (was: TaskView | undefined, task: TaskView) => {
+    if (was === task) return;
+    if (was === undefined || JSON.stringify(was) !== JSON.stringify(task)) upserts.push(task);
   };
-  // A board read without its closed rows stays so: a row the delta brings
-  // back, or takes off the whole board, is no longer one it left out.
-  if (board.closedLeftOut) {
-    const gone = new Set([...delta.removed, ...delta.upserts.map((task) => task.id)]);
-    const done: Record<string, string[]> = {};
-    for (const [projectId, ids] of Object.entries(board.closedLeftOut.done)) {
-      const left = ids.filter((id) => !gone.has(id));
-      if (left.length > 0) done[projectId] = left;
-    }
-    next.closedLeftOut = { done };
+  let at = 0;
+  for (; at < next.length && prev[at]?.id === next[at]?.id; at++)
+    compare(prev[at], next[at] as TaskView);
+  const before = new Map(prev.slice(at).map((task) => [task.id, task]));
+  for (const task of next.slice(at)) {
+    compare(before.get(task.id), task);
+    before.delete(task.id);
   }
-  return next;
+  return { upserts, removed: [...before.keys()] };
 }
 
 /**

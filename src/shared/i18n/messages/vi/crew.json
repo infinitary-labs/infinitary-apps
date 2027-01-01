@@ -1,7 +1,9 @@
 {
   "crewAPart": "Một phần",
   "crewFirstmateLabel": "Thuyền phó - {state}",
-  "crewModelNames": "Tên mô hình của thủy thủ đoàn",
+  "crewGatewayCannotStart": "Hiện không có tài khoản Claude nào bắt đầu được việc này. {refusal} {way}",
+  "crewLabelReview": "Rà soát: {name}",
+  "crewLabels": "Nhãn thủy thủ đoàn",
   "crewNextComputers": "Các máy tính tiếp theo",
   "crewNextProjects": "Các dự án tiếp theo",
   "crewOrbitLabel": "Thủy thủ đoàn - {working} đang làm, {idle} đang nghỉ",

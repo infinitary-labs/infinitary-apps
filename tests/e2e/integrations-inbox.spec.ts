@@ -89,12 +89,12 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
   const section = tab.locator("[data-inbox-section]");
   await expect(section).toHaveAttribute("data-inbox-section", "off");
   await expect(section).toContainText(INBOX_WORDS.intro);
-  await expect(section).toContainText(INBOX_WORDS.off);
   await expect(tab.locator('[data-integration-add="inbox"]')).toHaveCount(0);
   const toggle = section.getByRole("switch", { name: INBOX_WORDS.toggle });
   await focusOn(toggle);
   await pressKey(toggle, "Space");
   await expect(section).toHaveAttribute("data-inbox-section", "on");
+  await expect(section).toContainText(INBOX_WORDS.reach);
   const door = tab.locator("[data-inbox-door]");
   await expect(door).toBeVisible();
   await expect(door).toContainText(INBOX_WORDS.exampleNote);
@@ -215,10 +215,19 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
   await page.evaluate((id) => window.infinitary.automation.setState(id, "resume"), rule.id);
   await expect(ruleLine).toHaveAttribute("data-inbox-rule", "told");
 
+  const paused = () =>
+    page.evaluate(
+      async () =>
+        (await window.infinitary.integrations.list()).integrations.find(
+          (integration) => integration.kind === "inbox",
+        )?.paused === true,
+    );
   await focusOn(toggle);
   await pressKey(toggle, "Space");
   await expect(section).toHaveAttribute("data-inbox-section", "off");
   await expect(section.locator('[data-inbox-off="kept"]')).toContainText(INBOX_WORDS.offKept);
+  // The switch shows at the press; a script is judged by the state the home saved.
+  await expect.poll(paused).toBe(true);
   const noteLine = `${line} note "Confirm you have received this"`;
   const refused = await sh(noteLine, process.env.PATH ?? "");
   expect(refused.exitCode).not.toBe(0);
@@ -226,6 +235,7 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
 
   await pressKey(toggle, "Space");
   await expect(door).toBeVisible();
+  await expect.poll(paused).toBe(false);
   expect(await door.locator("[data-inbox-line]").textContent()).toBe(line);
   expect((await rules()).map((entry) => [entry.name, entry.state, entry.stopped ?? null])).toEqual([
     [INBOX_WORDS.ruleName, "enabled", null],
@@ -248,7 +258,9 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
   const confirm = remove.getByRole("button", { name: INBOX_WORDS.confirm });
   await focusOn(confirm);
   await pressKey(confirm, "Enter");
-  await expect(section.locator('[data-inbox-off="new"]')).toContainText(INBOX_WORDS.off);
+  // Off with nothing kept, it says nothing but what it does (INF-17677, candidate 19).
+  await expect(section).toHaveAttribute("data-inbox-section", "off");
+  await expect(section.locator("[data-inbox-off]")).toHaveCount(0);
   await expect(remove).toHaveCount(0);
   const gone = await sh(noteLine, process.env.PATH ?? "");
   expect(gone.exitCode).not.toBe(0);

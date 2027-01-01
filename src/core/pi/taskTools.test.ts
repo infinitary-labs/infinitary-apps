@@ -1,8 +1,14 @@
 import { readFileSync } from "node:fs";
+import { cardWords } from "@shared/cardWords";
 import { HOME } from "@shared/deviceNames";
 import { describe, expect, it, vi } from "vitest";
 import { CLAUDE_MCP_UNCONDITIONAL_TEXT_CHARACTERS } from "../../../tests/helpers/claudeMcpLimit";
-import { pageTaskField, readPagedTaskQuery } from "../../../tests/helpers/taskQueryText";
+import {
+  filledFields,
+  namedFields,
+  pageTaskField,
+  readPagedTaskQuery,
+} from "../../../tests/helpers/taskQueryText";
 import { renderIntentBrief } from "../orchestrator/intentBrief";
 import { bindTool } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
@@ -105,7 +111,7 @@ describe("task tools", () => {
 
   // Intent: INF-1177 piece 2 keeps the same declared facts when work is filed before it starts.
   it.each([true, false])(
-    "files ongoing %s and requested intelligence without a special kind",
+    "files ongoing %s and requested intelligence beside the declared kind",
     async (ongoing) => {
       const { delegate, byName } = toolset();
       await byName.get("create_task")?.execute("subject", {
@@ -114,9 +120,10 @@ describe("task tools", () => {
         user_words: "teach me chess",
         ongoing,
         intelligence: "high",
+        kind: "chore",
       });
       expect(delegate.plan).toHaveBeenCalledWith(
-        expect.objectContaining({ shape: { ongoing, intelligence: "high" } }),
+        expect.objectContaining({ shape: { ongoing, intelligence: "high", kind: "chore" } }),
       );
     },
   );
@@ -156,6 +163,7 @@ describe("task tools", () => {
       user_words: "fix it on release",
       repo_id: "repo-meter",
       into: "release",
+      kind: "fix",
     });
     expect(filed?.content[0]?.text).toBe(
       'Nothing was filed. into "release" is not a branch where meter lives.',
@@ -185,6 +193,7 @@ describe("task tools", () => {
       user_words: "fix it on hotfix",
       repo_id: "repo-meter",
       into: "hotfix",
+      kind: "fix",
     });
     expect(filed?.content[0]?.text).toBe(
       "Nothing was filed. into cannot be checked here. Leave into out.",
@@ -208,6 +217,7 @@ describe("task tools", () => {
       user_words: "fix it on hotfix",
       repo_id: "repo-meter",
       into: " hotfix ",
+      kind: "fix",
     });
     expect(delegate.plan).toHaveBeenCalledWith(
       expect.objectContaining({ shape: expect.objectContaining({ into: "hotfix" }) }),
@@ -224,6 +234,7 @@ describe("task tools", () => {
       blocked_by: ["SCR-2"],
       start_policy: "when-ready",
       priority: 1,
+      kind: "implement",
     });
     expect(delegate.plan).toHaveBeenCalledWith({
       title: "Write the ADR",
@@ -232,6 +243,7 @@ describe("task tools", () => {
       blockedBy: ["SCR-2"],
       startPolicy: "when-ready",
       priority: 1,
+      shape: { kind: "implement" },
     });
     expect(result?.content[0]?.text).toBe("Planned SCR-3");
     await expect(
@@ -241,9 +253,11 @@ describe("task tools", () => {
 
   // INF-143: declaration presence, not the words of the task, controls automatic admission.
   it("keeps safe drafting and explicitly independent automatic creation available", async () => {
-    const input = JSON.parse(
+    const recorded = JSON.parse(
       readFileSync("tests/fixtures/accepted-plan/inf143-early-starts.json", "utf8"),
     ).calls[0].args;
+    // The recording predates the refusal of a filing that names no kind (#3364).
+    const input = { ...recorded, kind: "implement" };
     const { delegate, byName } = toolset();
     const refused = await byName.get("create_task")?.execute("undeclared", input);
     expect(delegate.plan).not.toHaveBeenCalled();
@@ -271,7 +285,9 @@ describe("task tools", () => {
       });
       expect(refused).toHaveProperty("details.refusal.kind", "undeclared-prerequisites");
       // INF-461: the refusal points to the one home of what [] declares.
-      expect(refused?.content[0]?.text).toContain("as create_task's blocked_by says");
+      expect(refused?.content[0]?.text).toContain(
+        "as infinitary-task-axi create's blocked_by says",
+      );
       expect(delegate.update).not.toHaveBeenCalled();
       expect(delegate.startNow).not.toHaveBeenCalled();
     }
@@ -298,6 +314,7 @@ describe("task tools", () => {
       title: "Implement the meter",
       goal: "The meter shows the week",
       user_words: "add a weekly meter",
+      kind: "implement",
       constraints: [{ kind: "free", text: line }, { kind: "tests-required" }],
       delivery_note: "stack on top of PR 41",
     });
@@ -662,10 +679,10 @@ it("pages the large design record without losing the report, answers or offer", 
   expect(first.text).not.toContain("$ref");
   expect(first.text).not.toContain("$text");
   const reads = [first.text];
-  for (const omitted of parseTasksQueryText(first.text).omitted) {
-    reads.push(...(await pageTaskField((args) => tool.run(args), "182c1d82", omitted.field)));
+  for (const field of namedFields(first.text)) {
+    reads.push(...(await pageTaskField((args) => tool.run(args), "182c1d82", field)));
   }
-  expect(readPagedTaskQuery(reads)).toEqual(original);
+  expect(readPagedTaskQuery(reads)).toEqual(original.map(filledFields));
   expect(rows).toEqual(original);
   const row = readPagedTaskQuery(reads)[0]!;
   expect(row.outcome).toBe(original[0].outcome);
@@ -680,7 +697,7 @@ it("pages the large design record without losing the report, answers or offer", 
 });
 
 // INF-8684 fix 3: a by-key read is an overview. On the production INF-91 record its
-// brief, card and closing resolution are each named, one field read away, while its
+// brief, card and closing markup are each named, one field read away, while its
 // short fields - outcome and reports among them - are read at once.
 it("names a key read's long fields and keeps its short ones", async () => {
   const rows = JSON.parse(readFileSync("tests/fixtures/accepted-plan/inf91.json", "utf8"));
@@ -690,7 +707,9 @@ it("names a key read's long fields and keeps its short ones", async () => {
   expect(read.omitted.map((item) => item.field)).toEqual(["brief", "card", "resolution"]);
   expect(read.rows[0]?.outcome).toBe(rows[0].outcome);
   expect(read.rows[0]?.goal).toBe(rows[0].goal);
-  expect(overview.length).toBeLessThan(5_000);
+  // INF-17284: the closing resolution stays with its body as words; its markup passed a page.
+  expect(read.rows[0]?.resolution?.answers).toEqual(rows[0].resolution.answers);
+  expect(read.rows[0]?.resolution?.offer?.body).toBe(cardWords(rows[0].resolution.offer.body));
   const brief = await pageTaskField((args) => tool.run(args), "182c1d82", "brief");
   expect(brief).toHaveLength(1);
   expect(parseTasksFieldPage(brief[0]!)?.text).toBe(rows[0].brief);

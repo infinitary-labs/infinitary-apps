@@ -42,16 +42,29 @@ function bodyLines(lineHeight: number): number {
   return Math.max(0, bottom - top) / lineHeight;
 }
 
-/** Where the footer's count and Decline stand, and how many rows the buttons' row takes. */
+/**
+ * Where the footer's count and Decline stand, how many rows the buttons' row
+ * takes, and whether its buttons fit one row at their whole labels' widths.
+ */
 function footer() {
   const comment = part("[data-card-comment-row]") as HTMLElement;
   const actions = part("[data-card-actions]") as HTMLElement;
-  const tops = new Set([...actions.querySelectorAll("button")].map((b) => Math.round(box(b).top)));
+  const buttons = [...actions.querySelectorAll("button")];
+  const tops = new Set(buttons.map((b) => Math.round(box(b).top)));
   const field = comment.querySelector("[data-card-reply]") as HTMLElement;
+  const style = getComputedStyle(actions);
+  const room =
+    actions.clientWidth -
+    Number.parseFloat(style.paddingInlineStart) -
+    Number.parseFloat(style.paddingInlineEnd);
+  const oneRow =
+    buttons.reduce((sum, b) => sum + box(b).width, 0) +
+    Number.parseFloat(style.columnGap) * (buttons.length - 1);
   return {
     lifted: comment.querySelector("[data-card-declines]") !== null,
     countLifted: comment.querySelector("[data-card-footer-queue]") !== null,
     rows: tops.size,
+    fits: oneRow <= room + 0.5,
     field: box(field).width,
   };
 }
@@ -111,20 +124,29 @@ test("the issue's card gives its words the room: folded files, one-row asked lin
   expect(box(bubble).top).toBeLessThan(box(label).bottom);
   expect(box(bubble).left).toBeGreaterThan(box(label).right);
 
-  // Section: the body's words stop 12 px under the asked line, and its top edge fades only while scrolled.
+  // Section: the body's words stand 12 px under the asked line; scrolled, both go up together
+  // under the head, and the top edge fades only then.
   const body = shown("[data-card-body]") as HTMLElement;
+  const words = body.querySelector("[data-card-lead] + *") as HTMLElement;
   const asked = shown("[data-card-asked-row]") as HTMLElement;
-  expect(box(body).top - box(asked).bottom).toBeCloseTo(BODY_AIR, 0);
+  const head = shown("[data-card-head]") as HTMLElement;
+  expect(box(words).top - box(asked).bottom).toBeCloseTo(BODY_AIR, 0);
+  expect(box(body).top).toBeCloseTo(box(head).bottom, 0);
   expect(getComputedStyle(body).maskImage).toBe("none");
+  const from = box(asked).top;
   body.scrollTop = 30;
   await expect.poll(() => getComputedStyle(body).maskImage).not.toBe("none");
-  expect(box(body).top - box(asked).bottom).toBeCloseTo(BODY_AIR, 0);
+  expect(from - box(asked).top).toBeCloseTo(30, 0);
+  expect(box(words).top - box(asked).bottom).toBeCloseTo(BODY_AIR, 0);
+  expect(box(body).top).toBeCloseTo(box(head).bottom, 0);
   body.scrollTop = 0;
   await expect.poll(() => getComputedStyle(body).maskImage).toBe("none");
 
   const shownCard = (home["inf:cards:list"] as Card[]).find((each) => each.title === TITLE) as Card;
   // Section: across window widths the footer settles in one place and stays there a frame later;
-  // the narrowest keep the field its room, so their buttons wrap as before.
+  // the narrowest keep the field its room, so their buttons wrap as before. Beside the field the
+  // count and Decline leave the choices with Chat one row whenever those fit it; where they do
+  // not, the choices wrap onto another row rather than breaking their labels (INF-14504).
   const places = new Set<boolean>();
   for (let width = 480; width <= 1240; width += 40) {
     await page.viewport(width, 800);
@@ -135,22 +157,29 @@ test("the issue's card gives its words the room: folded files, one-row asked lin
     expect(footer(), `${width} wide`).toEqual(settled);
     places.add(settled.lifted);
     if (settled.lifted) {
-      expect(settled.rows, `${width} wide`).toBe(1);
+      if (settled.fits) expect(settled.rows, `${width} wide`).toBe(1);
       expect(settled.field, `${width} wide`).toBeGreaterThanOrEqual(FIELD_KEEPS);
     }
   }
   expect([...places].sort()).toEqual([false, true]);
 
-  // Section: in a window too short for the title, the title scrolls up under the head and the middle's top edge fades.
-  const middle = part("[data-card-middle]") as HTMLElement;
+  // Section: a window too short for the title and any words opens on the words, the title's name
+  // in the head's line, and gives the title back when it has the room.
   await page.viewport(1200, 640);
   await stageAtRest();
-  expect(getComputedStyle(middle).maskImage).toBe("none");
-  await page.viewport(1200, 520);
-  await stageAtRest();
-  await expect.poll(() => getComputedStyle(middle).maskImage).not.toBe("none");
+  expect(body.scrollTop).toBe(0);
+  // The tallest window the title gives way in: shorter still, the card's field and buttons need its last room.
+  for (let height = 620; height > 440 && !shown("[data-card-back-to-title]"); height -= 20) {
+    await page.viewport(1200, height);
+    await stageAtRest();
+    await frames(4);
+  }
+  expect(shown("[data-card-back-to-title]")?.textContent).toBe(TITLE);
+  expect(bodyLines(lineHeight)).toBeGreaterThanOrEqual(1);
   await page.viewport(1200, 800);
   await stageAtRest();
+  await expect.poll(() => body.scrollTop).toBe(0);
+  expect(shown("[data-card-back-to-title]")).toBeNull();
 
   // Section: with one choice the buttons fit one row, so the count and Decline stay on it; a short body keeps whole file rows.
   const short = {

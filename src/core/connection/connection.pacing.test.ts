@@ -1,70 +1,21 @@
 import { once } from "node:events";
-import { createServer as createPlainServer, connect as plainConnect, type Socket } from "node:net";
 import { Readable, Writable } from "node:stream";
 import { cardSchema } from "@shared/cards";
-import { FETCH_SOURCE_PATH } from "@shared/connection";
+import { CONNECTION_CLOSE, FETCH_SOURCE_PATH } from "@shared/connection";
 import type { DeviceGrant } from "@shared/devices";
-import { describe, expect, it } from "vitest";
+import type { CallLive } from "@shared/liveVoice";
+import type { TaskBoard } from "@shared/tasks";
+import { describe, expect, it, onTestFinished } from "vitest";
+import type { WebSocket } from "ws";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home, standInCore } from "../../../tests/helpers/connectionHome";
 import { pausedDevice } from "../../../tests/helpers/pausedDevice";
-import { fetchFromHome } from "../devices/dial";
+import { beatOnRunningTime } from "../../../tests/helpers/runningBeat";
+import { slowLink } from "../../../tests/helpers/slowLink";
+import { dialHome, fetchFromHome } from "../devices/dial";
 import type { CoreDispatch } from "../dispatcher";
-import type { ViewDeviceContact } from "./connection";
+import type { ConnectionOptions, ViewDeviceContact } from "./connection";
 import { FRAME_PARTS } from "./frameParts";
-
-/**
- * A link from a device to the home that carries the home's bytes down at
- * `bytesPerSec` and the device's up at once. It reads what the home writes as
- * fast as it comes, as a slow mobile link's carrier does, so the home's
- * writes wait here rather than in its own socket (docs/connection.md,
- * "Pacing and liveness").
- */
-async function slowLink(home: string, bytesPerSec: number) {
-  const [host, port] = home.split(":");
-  const ends = new Set<() => void>();
-  const server = createPlainServer((device: Socket) => {
-    const upstream = plainConnect({ host, port: Number(port) });
-    const held: Buffer[] = [];
-    device.pipe(upstream);
-    upstream.on("data", (chunk: Buffer) => held.push(chunk));
-    const step = 20;
-    const tick = setInterval(() => {
-      let budget = Math.ceil((bytesPerSec * step) / 1000);
-      while (budget > 0 && held.length) {
-        const chunk = held[0] as Buffer;
-        const part = chunk.subarray(0, budget);
-        device.write(part);
-        budget -= part.length;
-        if (part.length === chunk.length) held.shift();
-        else held[0] = chunk.subarray(part.length);
-      }
-    }, step);
-    const end = () => {
-      clearInterval(tick);
-      device.destroy();
-      upstream.destroy();
-      ends.delete(end);
-    };
-    ends.add(end);
-    for (const socket of [device, upstream]) {
-      socket.on("close", end);
-      socket.on("error", end);
-    }
-  });
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const address = server.address();
-  if (!address || typeof address === "string") throw new Error("The slow link did not listen");
-  return {
-    dial: { target: { address: `127.0.0.1:${address.port}` }, relay: null },
-    close: async () => {
-      for (const end of [...ends]) end();
-      server.close();
-      await once(server, "close");
-    },
-  };
-}
 
 /** A card whose body is about `bytes` long, as a long-running computer's grown record holds. */
 function heavyCard(bytes: number) {
@@ -83,6 +34,74 @@ function heavyCard(bytes: number) {
     offerId: "harbour-offer",
     seen: true,
   });
+}
+
+/**
+ * The card list the first mate's computer sent a window over a slow link when a click froze it: 94 cards, 2.41 MB in
+ * one push.
+ */
+function wholeCardList() {
+  return Array.from({ length: 94 }, (_, n) => ({
+    ...heavyCard(25_300),
+    id: `card-harbour-${n}`,
+    lifecycleId: `harbour-life-${n}`,
+    offerId: `harbour-offer-${n}`,
+  }));
+}
+
+type BeatEvery = NonNullable<ConnectionOptions["beatEvery"]>;
+
+/** The heartbeat's timer as the app runs it: an interval on the wall clock. */
+const beatOnWallClock: BeatEvery = (beat, ms) => {
+  const timer = setInterval(beat, ms);
+  return () => clearInterval(timer);
+};
+
+/**
+ * The app's heartbeat timer, an interval on the wall clock, that begins only once `start` is called, with a beat then,
+ * so a test chooses where in a device's exchange the beats fall rather than the time the home happened to start at.
+ */
+function wallClockFromStart() {
+  let begin = () => {};
+  const beatEvery: BeatEvery = (beat, ms) => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let stopped = false;
+    begin = () => {
+      if (stopped || timer) return;
+      timer = setInterval(beat, ms);
+      beat();
+    };
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  };
+  return { beatEvery, start: () => begin() };
+}
+
+/**
+ * A heartbeat timed by `beatEvery` that holds the whole worker for `ms` just after a beat, once `next` is called
+ * - after its ping is written and before anything has read it - as a long garbage collection does.
+ */
+function stallingBeat(beatEvery: BeatEvery, ms: number) {
+  let armed = false;
+  let held = 0;
+  return {
+    beatEvery: ((beat, every) =>
+      beatEvery(() => {
+        beat();
+        if (!armed) return;
+        armed = false;
+        setImmediate(() => {
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+          held++;
+        });
+      }, every)) as BeatEvery,
+    next: () => {
+      armed = true;
+    },
+    held: () => held,
+  };
 }
 
 // INF-2669: the home's ping waited behind everything it was sending, so a device on a slow link was cut while it
@@ -114,6 +133,80 @@ describe("pacing and liveness", () => {
       expect(received?.body).toBe(card.body);
       expect(heard).toEqual([{ deviceId: grant.deviceId, contact: "in-reach" }]);
       await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
+  // These devices run in the home's own worker, so a stall of it holds them with the home. On the wall clock the
+  // beat that comes as a stall ends has read nothing from the device since the last beat, not even the pong to a
+  // ping it had no time to read, and cuts it. The test homes beat on the time the worker ran
+  // (`tests/helpers/runningBeat.ts`), so the device answers first.
+  it("keeps a device on a slow link through stalls of their shared worker right after a heartbeat", async () => {
+    const stall = stallingBeat(beatOnRunningTime, 250);
+    const at = await home({
+      heartbeatMs: 100,
+      pieceBytes: 1024,
+      aheadTrips: 0,
+      beatEvery: stall.beatEvery,
+    });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 64 * 1024);
+    try {
+      // One stall while the welcome is still on its way down, one while the push is.
+      const device = await connectClient(grant, {
+        open: async () => {
+          const socket = await dialHome(grant, link.dial);
+          socket.once("open", stall.next);
+          return socket;
+        },
+      });
+      expect(stall.held()).toBe(1);
+      stall.next();
+      const card = heavyCard(20 * 1024);
+      at.events.emit("inf:cards", [card]);
+      const push = await Promise.race([
+        device.push((received) => received.channel === "inf:cards"),
+        device.closed.then((code) => {
+          throw new Error(`The home cut the device (${code}) before the push arrived`);
+        }),
+      ]);
+      expect(stall.held()).toBe(2);
+      const [received] = push.payload as { id: string; body: string }[];
+      expect(received?.body).toBe(card.body);
+      await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
+  it("fails a device's dial with the home's close when a heartbeat cuts it before its welcome", async () => {
+    // The same stall on the wall clock, as the app's own heartbeat runs. Its first beat falls as the home welcomes
+    // the device: the home has just read the hello, the device has nothing else on its way, and every piece of the
+    // welcome is still on the link. A beat anywhere else in the exchange may come while the device's hello or a pong
+    // is between the link and the home, which the beat after the stall then reads, so it keeps the device and the
+    // welcome arrives.
+    const clock = wallClockFromStart();
+    const stall = stallingBeat(clock.beatEvery, 250);
+    const at = await home({
+      heartbeatMs: 100,
+      pieceBytes: 1024,
+      aheadTrips: 0,
+      beatEvery: stall.beatEvery,
+    });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 64 * 1024);
+    at.connection.onViewDevice(({ contact }) => {
+      if (contact !== "in-reach") return;
+      stall.next();
+      clock.start();
+    });
+    try {
+      const dialing = connectClient(grant, { dial: link.dial });
+      await expect(dialing).rejects.toThrow(
+        "The home closed the connection (1006) before it was caught up",
+      );
+      expect(stall.held()).toBe(1);
     } finally {
       await link.close();
     }
@@ -189,6 +282,389 @@ describe("pacing and liveness", () => {
     } finally {
       await link.close();
     }
+  });
+
+  // INF-17557: on a phone call the voice waited seconds behind a long board or card list the home was sending. A move
+  // names a card such a list may bring, so it still comes after it, and a device that does not list the change reads
+  // everything in the order it was sent.
+  it.each([
+    {
+      device: "one that reads a call between parts",
+      changes: [FRAME_PARTS, "call-between-parts"],
+      beforeTheList: { answered: true, heard: ["audio", "audio"] },
+      heard: ["audio", "audio", "move"],
+    },
+    {
+      device: "an older one",
+      changes: [FRAME_PARTS],
+      beforeTheList: { answered: false, heard: [] },
+      heard: ["audio", "move", "audio"],
+    },
+  ])("sends a call to $device while a long card list goes", async (reads) => {
+    const callId = "call-1";
+    const core = standInCore();
+    const dispatch = (async (channel, args, actor, viewer) => {
+      if (channel !== "inf:call:start") return core.dispatch(channel, args, actor);
+      viewer?.hear?.({ kind: "audio", callId, pcm: "AAAA" });
+      viewer?.hear?.({ kind: "move", callId, moveId: "move-1", move: "cards.next" });
+      viewer?.hear?.({ kind: "audio", callId, pcm: "AAAA" });
+      return { started: true, callId };
+    }) as CoreDispatch;
+    const at = await home({ dispatch, heartbeatMs: 1_000, pieceBytes: 1024 });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 256 * 1024);
+    try {
+      const device = await connectClient(grant, { dial: link.dial, changes: reads.changes });
+      const heard = () => device.lives.map((live) => (live.payload as CallLive).kind);
+      let answered = false;
+      let beforeTheList: { answered: boolean; heard: string[] } | undefined;
+      const card = heavyCard(96 * 1024);
+      at.events.emit("inf:cards", [card]);
+      const pushed = device.push((received) => {
+        if (received.channel !== "inf:cards") return false;
+        beforeTheList ??= { answered, heard: heard() };
+        return true;
+      });
+      await device.invoke("inf:call:start", [{}]).then(() => {
+        answered = true;
+      });
+      const [list] = (await pushed).payload as { body: string }[];
+      expect(beforeTheList).toEqual(reads.beforeTheList);
+      expect(list?.body).toBe(card.body);
+      await expect.poll(heard).toEqual(reads.heard);
+      await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
+  // INF-23991: a window on a slow link froze for over a minute, since a click's answer waited 81 s
+  // behind the card list being sent at 36 KB/s, the rate measured then.
+  const CLICKS = [
+    { channel: "inf:cards:act", args: ["card-harbour-1", "go"], answer: {} },
+    {
+      channel: "inf:secrets:approvals",
+      args: [{ device: "macbook-air" }],
+      answer: { availability: "available", home: null, device: null, offered: false, waiting: [] },
+    },
+    {
+      channel: "inf:secrets:decide",
+      args: [
+        {
+          kind: "allow",
+          request: "use-1",
+          device: "macbook-air",
+          generation: 1,
+          nonce: "nonce-1",
+          signature: "signed",
+        },
+      ],
+      answer: { state: "executing" },
+    },
+  ] as const;
+  /** A home whose clicks are answered at once, and a device whose link slowed as its whole card list was pushed. */
+  async function clickedWhileTheListGoes(changes: string[]) {
+    const core = standInCore();
+    let instead: (() => unknown) | undefined;
+    const dispatch = (async (channel, args, actor) => {
+      const click = CLICKS.find((one) => one.channel === channel);
+      if (click && instead) return instead();
+      return click ? click.answer : core.dispatch(channel, args, actor);
+    }) as CoreDispatch;
+    const at = await home({ dispatch });
+    const link = await slowLink(at.at, 8 * 1024 * 1024);
+    onTestFinished(() => link.close());
+    // As a Mac's link pings its home.
+    const device = await connectClient(await at.join(), {
+      dial: link.dial,
+      changes,
+      pingMs: 10_000,
+    });
+    onTestFinished(() => device.close().then(() => {}));
+    // The rate its answers measure is the fast one, as on a link that slows under a window.
+    await device.invoke("inf:app:healthcheck", []);
+    link.slowTo(36_000);
+    const cards = wholeCardList();
+    expect(Buffer.byteLength(JSON.stringify(cards))).toBeGreaterThan(2_400_000);
+    at.events.emit("inf:cards", cards);
+    const arrived: string[] = [];
+    const listed = device
+      .push((push) => push.channel === "inf:cards")
+      .then((push) => {
+        arrived.push("card list");
+        return push;
+      });
+    const click = async (one: (typeof CLICKS)[number]) => {
+      const answer = await device
+        .invoke(one.channel, [...one.args])
+        .catch((error: Error) => error.message);
+      arrived.push(one.channel);
+      return answer;
+    };
+    return {
+      device,
+      arrived,
+      click,
+      cards,
+      answersInstead: (answer: () => unknown) => {
+        instead = answer;
+      },
+      /** Lets the rest of the list through at once, whole. */
+      restOfTheList: async () => {
+        link.slowTo(64 * 1024 * 1024);
+        const push = await listed;
+        expect((push.payload as { id: string }[]).map(({ id }) => id)).toEqual(
+          cards.map(({ id }) => id),
+        );
+        return push;
+      },
+    };
+  }
+
+  it("answers a click in under 2 seconds while a 2.41 MB card list goes at 36 KB/s, naming that list", async () => {
+    const at = await clickedWhileTheListGoes([FRAME_PARTS, "answers-between-parts"]);
+    for (const one of CLICKS) {
+      const asked = performance.now();
+      expect(await at.click(one)).toEqual(one.answer);
+      expect(performance.now() - asked, one.channel).toBeLessThan(2_000);
+    }
+    expect(at.arrived).toEqual(CLICKS.map(({ channel }) => channel));
+    const { seq } = await at.restOfTheList();
+    expect(at.device.passed).toEqual([seq, seq, seq]);
+  });
+
+  it.each([
+    {
+      which: "a click of a device that does not read one between parts",
+      changes: [FRAME_PARTS, "call-between-parts"],
+      click: CLICKS[0],
+      answer: () => ({}),
+    },
+    {
+      which: "a click that opens a card's browser",
+      click: CLICKS[0],
+      answer: () => ({
+        effect: {
+          kind: "open",
+          target: "browser",
+          browser: { taskId: "task-1", cardId: "card-harbour-1", session: "s", generation: 1 },
+        },
+      }),
+    },
+    // The list being sent may be the one that changed the card the refusal brings back.
+    {
+      which: "a refused choice",
+      click: CLICKS[0],
+      answer: () => ({ refusal: "Read its current card before confirming" }),
+    },
+    {
+      which: "a choice that failed",
+      click: CLICKS[0],
+      answer: () => {
+        throw new Error("That card is closed.");
+      },
+    },
+    {
+      which: "an Allow of a use that still waits",
+      click: CLICKS[2],
+      answer: () => ({ state: "waiting" }),
+    },
+    {
+      which: "an Allow whose lasting yes was not saved",
+      click: CLICKS[2],
+      answer: () => ({ state: "executing", notKept: "locked" }),
+    },
+  ])("answers $which after the card list being sent", async ({ changes, click, answer }) => {
+    const at = await clickedWhileTheListGoes(changes ?? [FRAME_PARTS, "answers-between-parts"]);
+    at.answersInstead(answer);
+    const clicked = at.click(click);
+    await at.restOfTheList();
+    await clicked;
+    expect(at.arrived).toEqual(["card list", click.channel]);
+    expect(at.device.passed).toEqual([]);
+  });
+
+  // INF-14289's review of #1487: a link that slowed after a fast spell still carries what the faster one sent ahead of
+  // an answer, in pieces a quarter of that window long, so the next pong waits a whole piece's time at the new rate.
+  // The device pings the home a third of a heartbeat apart, as a Mac's link and the phone do every 10 s against the
+  // home's 30 s, and its pings travel the other way at once. At 32 KiB a second the 96 KiB push takes about three
+  // seconds, six of these heartbeats, and pieces measured on the fast link are longer than two of them.
+  it("keeps a device that pings it while a link that slowed after a fast spell drains what went ahead", async () => {
+    const heartbeatMs = 500;
+    const at = await home({ heartbeatMs });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 256 * 1024 * 1024);
+    try {
+      const heard: ViewDeviceContact[] = [];
+      at.connection.onViewDevice((contact) => heard.push(contact));
+      const device = await connectClient(grant, { dial: link.dial, pingMs: heartbeatMs / 3 });
+      const cardsPushed = (card: ReturnType<typeof heavyCard>) => {
+        const after = device.pushes.at(-1)?.seq ?? 0;
+        at.events.emit("inf:cards", [card]);
+        return Promise.race([
+          device.push((push) => push.channel === "inf:cards" && push.seq > after),
+          device.closed.then((code) => {
+            throw new Error(`The home cut the device (${code}) before the push arrived`);
+          }),
+        ]);
+      };
+      // As long as the card list #1487's readings measured, one at a time: a newer card list replaces one still
+      // waiting, and measures nothing.
+      for (let n = 0; n < 3; n++) await cardsPushed(heavyCard(1_001_035));
+      link.slowTo(32 * 1024);
+      const card = heavyCard(96 * 1024);
+      const push = await cardsPushed(card);
+      const [received] = push.payload as { body: string }[];
+      expect(received?.body).toBe(card.body);
+      expect(heard).toEqual([{ deviceId: grant.deviceId, contact: "in-reach" }]);
+      await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
+  // INF-14357's report: after the home's process is held for a whole heartbeat, the beat that comes as it wakes ran
+  // before the home read what its devices sent while it was held, so it cut a device whose answer was waiting there.
+  // These devices share the home's worker, so the hold holds them too: the answering one writes its pong to the
+  // beat's ping and is then held, its pong unread as one that arrived while the home was held; the silent one stops
+  // reading at that beat and answers nothing.
+  it("keeps a device whose answer waited unread while the home was held for a heartbeat, and cuts a silent one", async () => {
+    const heartbeatMs = 250;
+    let beats = 0;
+    let atBeat: (() => void) | undefined;
+    const at = await home({
+      heartbeatMs,
+      beatEvery: (beat, every) =>
+        beatOnWallClock(() => {
+          beats++;
+          beat();
+          const run = atBeat;
+          atBeat = undefined;
+          run?.();
+        }, every),
+    });
+    const answering = await at.join("view", "Answering Mac");
+    const silent = await at.join("view", "Silent Mac");
+    const heard: ViewDeviceContact[] = [];
+    at.connection.onViewDevice((contact) => heard.push(contact));
+    let holdOnPing = false;
+    let heldUntilBeat = 0;
+    let pingsAfterHold = 0;
+    let heardTwoBeats = () => {};
+    const twoBeatsAfterHold = new Promise<void>((resolve) => {
+      heardTwoBeats = resolve;
+    });
+    const answeringDevice = await connectClient(answering, {
+      open: async () => {
+        const socket = await dialHome(answering);
+        // ws writes its pong before it emits `ping`.
+        socket.on("ping", () => {
+          if (heldUntilBeat > 0 && ++pingsAfterHold === 2) heardTwoBeats();
+          if (!holdOnPing) return;
+          holdOnPing = false;
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, heartbeatMs * 1.6);
+          heldUntilBeat = beats;
+        });
+        return socket;
+      },
+    });
+    let silentSocket: WebSocket | undefined;
+    const silentDevice = await connectClient(silent, {
+      open: async () => {
+        silentSocket = await dialHome(silent);
+        return silentSocket;
+      },
+    });
+    let silentGoneAtBeat = 0;
+    at.connection.onViewDevice(({ deviceId, contact }) => {
+      if (deviceId === silent.deviceId && contact === "gone") silentGoneAtBeat = beats;
+    });
+    atBeat = () => {
+      silentSocket?.pause();
+      holdOnPing = true;
+    };
+    await Promise.race([
+      twoBeatsAfterHold,
+      answeringDevice.closed.then((code) => {
+        throw new Error(`The home cut the answering device (${code}) after the hold`);
+      }),
+    ]);
+    expect(heard.filter((contact) => contact.deviceId === answering.deviceId)).toEqual([
+      { deviceId: answering.deviceId, contact: "in-reach" },
+    ]);
+    // Silent since the beat before the hold, it is cut by the first beat after it, the second of its silence.
+    expect(silentGoneAtBeat).toBe(heldUntilBeat + 1);
+    await answeringDevice.close();
+    silentSocket?.resume();
+    await silentDevice.closed;
+  });
+
+  // INF-15678: on a long record the window's reload asked the whole board several times at once, about 21.5 MB
+  // each, and the home cut it as behind on those answers, so it read everything again and was cut again, about
+  // twenty times a minute. Scaled down: three answers each three quarters of a 256 KiB limit, and a push behind them.
+  it("keeps a view that asks long reads together past the limit, and answers each whole", async () => {
+    const limit = 256 * 1024;
+    // Each id is 14 bytes in the answer's JSON, quoted and with its comma.
+    const done = Array.from(
+      { length: Math.floor((limit * 0.75) / 14) },
+      (_, i) => `task-${String(i).padStart(6, "0")}`,
+    );
+    const board: TaskBoard = {
+      seq: 1,
+      at: 1,
+      projects: [],
+      tasks: [],
+      links: [],
+      closedLeftOut: { done: { harbour: done } },
+    };
+    const core = standInCore();
+    let answered = 0;
+    const dispatch = (async (channel, args, actor) => {
+      if (channel !== "inf:tasks:board") return core.dispatch(channel, args, actor);
+      answered++;
+      return board;
+    }) as CoreDispatch;
+    const problems: string[] = [];
+    const at = await home({
+      dispatch,
+      maxBufferedBytes: limit,
+      onProblem: (text) => problems.push(text),
+    });
+    const grant = await at.join();
+    const device = await connectClient(grant);
+    const reads = [1, 2, 3].map(() => device.invoke("inf:tasks:board", []));
+    await expect.poll(() => answered).toBe(3);
+    at.events.emit("inf:models:changed", { ok: true });
+    const heard = await Promise.race([
+      device.closed.then((code) => ({ closed: code })),
+      Promise.all(reads).then((answers) => ({ answers })),
+    ]);
+    expect(problems).toEqual([]);
+    expect(heard).toEqual({ answers: [board, board, board] });
+    await device.push((pushed) => pushed.channel === "inf:models:changed");
+    await device.close();
+  });
+
+  // Answers count for nothing toward the limit, so a device is cut as behind only on what the home sends it
+  // unasked, such as these pushes. This heartbeat is too slow to cut it first; past the half the pacing lets go
+  // ahead, the pushes wait in its outbox.
+  it("cuts a device as behind on pushes it does not read, naming what waited", async () => {
+    const problems: string[] = [];
+    const at = await home({
+      heartbeatMs: 60_000,
+      maxBufferedBytes: 256 * 1024,
+      onProblem: (text) => problems.push(text),
+    });
+    const grant = await at.join();
+    const frozen = await pausedDevice(grant);
+    const text = "The pilot boat came in on the evening tide. ".repeat(800);
+    for (let i = 0; i < 40 && problems.length === 0; i++)
+      at.events.emit("inf:event", { type: "firstmate_reply", text });
+    expect(problems).toEqual([
+      expect.stringMatching(/^cut a view connection from a view device as behind: .*pushes/),
+    ]);
+    frozen.ws.resume();
+    expect(await frozen.closed).toBe(CONNECTION_CLOSE.behind);
   });
 
   it("still cuts a device that stops reading, though the home has more to send it", async () => {

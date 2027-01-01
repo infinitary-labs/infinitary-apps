@@ -13,6 +13,7 @@ import {
   type Sim,
 } from "./firstmatePainter";
 import { FirstmateMachine, type FirstmateState, type MachineSnapshot } from "./machine";
+import { figuresGiveBack, onFiguresSeenChange, releaseCanvas } from "./motion";
 import { onPixelRatioChange } from "./pixelRatio";
 import { stageNow } from "./stageClock";
 
@@ -130,6 +131,12 @@ export function FirstmateStill({
   const paint = useCallback(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    // Behind the stack or on a hidden page the canvas gives back its pixels
+    // and draws the same frame again on the first frame it is seen.
+    if (figuresGiveBack(true)) {
+      releaseCanvas(canvas);
+      return;
+    }
     if (!simRef.current || simRef.current.size !== size)
       simRef.current = createSim(size, canvas, readKick(), foldStarts);
     const sim = simRef.current;
@@ -209,6 +216,17 @@ export function FirstmateStill({
   // the pixel ratio: the kept frame comes back at the new sharpness rather
   // than stretched.
   useEffect(() => onPixelRatioChange(() => paint()), [paint]);
+
+  useEffect(
+    () =>
+      onFiguresSeenChange(true, () => {
+        const canvas = ref.current;
+        if (!canvas) return;
+        if (figuresGiveBack(true)) releaseCanvas(canvas);
+        else if (canvas.width === 0) paint();
+      }),
+    [paint],
+  );
 
   return (
     <canvas

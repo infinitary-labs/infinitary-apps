@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "./store";
-import { resetShell } from "./storeTestKit";
+import { resetShell, settle } from "./storeTestKit";
 
 describe("appearance saves", () => {
   const SAVED = {
@@ -18,6 +18,7 @@ describe("appearance saves", () => {
       documentElement: {
         style: { setProperty: (_name: string, value: string) => wash.push(value) },
         hasAttribute: () => false,
+        getAttribute: () => "opaque",
       },
     });
     vi.stubGlobal("window", {
@@ -113,19 +114,46 @@ describe("appearance saves", () => {
           answer = resolve;
         }),
     );
-    useShellStore.getState().setShowCrewModelNames(false);
+    useShellStore.getState().setCrewLabels("off");
     await vi.waitFor(() => expect(answer).toBeDefined());
     // An echo of an older look while the write is unanswered changes nothing shown.
     useShellStore.getState().applyAppearance(SAVED);
-    expect(useShellStore.getState().showCrewModelNames).toBe(false);
+    expect(useShellStore.getState().crewLabels).toBe("off");
     const painted = wash.length;
     answer({ ...SAVED, showCrewModelNames: false });
     // The shown look already matches the answer, so only the wash the settled
     // write paints says it has landed; the save settles some promise turns
     // after its answer, and a push sent before then still gives way.
     await vi.waitFor(() => expect(wash.length).toBeGreaterThan(painted));
-    expect(useShellStore.getState().showCrewModelNames).toBe(false);
+    expect(useShellStore.getState().crewLabels).toBe("off");
     useShellStore.getState().applyAppearance({ ...SAVED, theme: "light" });
-    expect(useShellStore.getState()).toMatchObject({ theme: "light", showCrewModelNames: true });
+    expect(useShellStore.getState()).toMatchObject({ theme: "light", crewLabels: "model" });
+  });
+
+  // The bug: a reset kept the saver's look, so a voice move test's look reached the card
+  // list test in the same worker, whose save then failed with no document to draw it on.
+  it("saves over no earlier look once the store is reset", async () => {
+    const { sent } = arrange(async (appearance) => appearance);
+    useShellStore.getState().applyAppearance({ ...SAVED, theme: "light", size: 150 });
+    resetShell();
+    useShellStore.getState().setCardView("list");
+    await settle();
+    expect(sent).toEqual([expect.objectContaining({ theme: "dark", size: 100, cardView: "list" })]);
+  });
+
+  // The approved plan for opening the first mate in a browser, part 4: a phone's browser has the
+  // iPhone app's one card at a time, and a wider window keeps the person's own view.
+  it("draws the stack alone on the phone layout and leaves the saved list for a wider window", async () => {
+    const { sent } = arrange(async (appearance) => appearance);
+    const { applyAppearance, setStackOnly, setTheme } = useShellStore.getState();
+    applyAppearance({ ...SAVED, cardView: "list" });
+    setStackOnly(true);
+    expect(useShellStore.getState().cardView).toBe("stack");
+    setTheme("light");
+    await settle();
+    expect(sent).toEqual([expect.objectContaining({ theme: "light", cardView: "list" })]);
+    expect(useShellStore.getState().cardView).toBe("stack");
+    setStackOnly(false);
+    expect(useShellStore.getState().cardView).toBe("list");
   });
 });

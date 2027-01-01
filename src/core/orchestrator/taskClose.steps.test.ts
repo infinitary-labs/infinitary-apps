@@ -27,9 +27,9 @@ const CLOSE_PARTS = [
   "close-cards",
   "close-asks",
   "close-broadcast",
-  "close-worktree",
   "close-children",
   "close-gates",
+  "close-worktree",
 ];
 
 describe("a task's close, timed for the freeze recorder", () => {

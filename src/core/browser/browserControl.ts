@@ -1,3 +1,5 @@
+import * as m from "@shared/i18n/messages.generated";
+import { said } from "@shared/i18n/said";
 import {
   FRESH_LOOK_WORDS,
   type TaskBrowserCommandResult,
@@ -14,15 +16,21 @@ import {
   onAllowedHttp,
   siteNamed,
   siteOf,
+  withoutFragment,
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import { type BrowserAnswer, heldRefusal, refused } from "./crewmateCommands";
+import { googleRefusalPageWords, onGoogleRefusal } from "./googleRefusal";
 import { askedAppWords, blockedPageWords } from "./pageNotices";
 import { signInSite } from "./webSignIns";
 
 /** How the crewmate's first look after the captain returned its browser opens. */
 export const RETURNED_NOTICE =
   "The captain returned control of this browser: this is a fresh look at the page as it is now, and refs from before are gone.";
+/** The same opening when the captain hid the page, which `HIDDEN_PAGE_WORDS` then says. */
+// i18n-exempt: a command answer served to the crewmate, not shown to a person
+const RETURNED_HIDDEN_NOTICE =
+  "The captain returned control of this browser, and refs from before are gone.";
 
 /**
  * Who holds a task's browser (docs/task-browser.md, "Taking control" and
@@ -72,7 +80,8 @@ export class BrowserControl {
     };
     browser.cancelIdle?.();
     browser.cancelIdle = undefined;
-    if (asked) this.core.options.note?.(taskId, `asked you to take over its browser at ${site}`);
+    if (asked)
+      this.core.options.note?.(taskId, said("recordNoteHostBrowserTakeOverAsked", { site }));
     this.core.options.onChange?.(taskId);
     await this.core.serial(taskId, async () => undefined);
     return { ok: true, handle: { session: this.core.session, generation: browser.generation } };
@@ -97,10 +106,7 @@ export class BrowserControl {
     browser.control = "crewmate";
     browser.request = undefined;
     this.core.touch(taskId, browser);
-    this.core.options.note?.(
-      taskId,
-      `withdrew its request for you to take over its browser at ${site}`,
-    );
+    this.core.options.note?.(taskId, said("recordNoteHostBrowserTakeOverWithdrawn", { site }));
     this.core.options.onChange?.(taskId);
     return {
       text: `Withdrew your request: the browser is yours again at ${site}, with its pages, history and sign-ins as they were. Close your request card with ${appTool("close_card")} if it is still up, and run ${browserCommand("snapshot")} to read the page.`,
@@ -130,20 +136,18 @@ export class BrowserControl {
         return { ok: false, text: "This browser stopped before you had control." };
       }
       if (browser.control === "captain") return { ok: true };
-      browser.control = "captain";
-      browser.told = undefined;
-      browser.askedApp = undefined;
-      // Until he returns it, a site his input reaches may write the clipboard (docs/task-browser.md, "Copy").
-      for (const entry of browser.pages) entry.page.allowCopies();
-      this.forget(browser);
-      // A sign-in the crewmate asked for happens in the kept profile, where it stays.
+      // A sign-in the crewmate asked for happens in the kept profile, where it stays. Its page is
+      // the captain's only once it is there: input that reached the page it replaces is lost.
       if (browser.request?.signIn && !browser.kept)
-        await this.core.grants.openForSignIn(taskId, browser);
-      else if (browser.kept) await this.core.grants.readKeepAs(taskId, browser);
+        await this.core.grants.openForSignIn(taskId, browser, () => this.give(taskId, browser));
+      else {
+        this.give(taskId, browser);
+        if (browser.kept) await this.core.grants.readKeepAs(taskId, browser);
+      }
       if (this.core.browsers.get(taskId) !== browser) {
         return { ok: false, text: "This browser stopped before you had control." };
       }
-      this.core.options.note?.(taskId, "you took control of its browser");
+      this.core.options.note?.(taskId, said("recordNoteHostBrowserControlTaken"));
       this.core.options.onChange?.(taskId);
       return { ok: true };
     });
@@ -173,10 +177,13 @@ export class BrowserControl {
     // A browser his own click started has no crewmate to go back to.
     if (browser.captains) {
       this.core.stop(taskId, "captain", true);
-      this.core.options.note?.(taskId, "you closed the page you opened in its browser");
+      this.core.options.note?.(taskId, said("recordNoteHostBrowserOwnPageClosed"));
       return { ok: true };
     }
     const shownSite = options.site ?? signInSite(siteOf(addressOf(browser, browser.current)));
+    for (const entry of browser.pages) entry.captainChooser = undefined;
+    // Cancelled before the page settles, which waits on a page a dialog holds.
+    this.core.dialogs.end(browser);
     return this.core.serial(taskId, async () => {
       if (this.core.browsers.get(taskId) !== browser || browser.control !== "captain") {
         return { ok: false, text: "This browser stopped before control went back." };
@@ -209,11 +216,20 @@ export class BrowserControl {
       // A page left on an address the browser refuses, such as a sign-in's
       // return to a program on this computer, says why in the first look.
       const block = this.core.pageBlockOf(browser);
+      const engine = browser.pages[0]?.page.engine;
+      const google = onGoogleRefusal(addressOf(browser, browser.current), engine);
       browser.request = undefined;
       browser.returns += 1;
+      // The newest return decides, after any move of its own to another profile.
+      for (const entry of browser.pages) {
+        entry.hidden = options.hidePage || undefined;
+        const address = withoutFragment(entry.page.url());
+        if (options.hidePage) browser.hiddenAddresses.add(address);
+        else browser.hiddenAddresses.delete(address);
+      }
       this.handBack(taskId, browser, {
-        notice: `${RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${moved ? `\n${moved}` : ""}`,
-        note: "you returned control of its browser",
+        notice: `${options.hidePage ? RETURNED_HIDDEN_NOTICE : RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords(engine)}` : ""}${moved ? `\n${moved}` : ""}`,
+        note: said("recordNoteHostBrowserControlReturned"),
         returned: {
           site: siteOf(addressOf(browser, browser.current)),
           ...(after ? { after } : {}),
@@ -241,6 +257,17 @@ export class BrowserControl {
     );
   }
 
+  /** The browser's page is the captain's from here, and every view hears it at once. */
+  private give(taskId: string, browser: Browser): void {
+    browser.control = "captain";
+    browser.told = undefined;
+    browser.askedApp = undefined;
+    // Until he returns it, a site his input reaches may write the clipboard (docs/task-browser.md, "Copy").
+    for (const entry of browser.pages) entry.page.allowCopies();
+    this.forget(browser);
+    this.core.options.onChange?.(taskId);
+  }
+
   /** Nothing the page said, or where it moved, while the captain held it reaches the crewmate. */
   private forget(browser: Browser): void {
     browser.notices.forget();
@@ -261,7 +288,7 @@ export class BrowserControl {
     const pending = browser.notices.notice;
     this.core.handBackBooks(taskId, browser);
     this.forget(browser);
-    browser.did = FRESH_LOOK_WORDS;
+    browser.did = browser.current.hidden ? m.cardBrowserNotRead() : FRESH_LOOK_WORDS;
     browser.freshLook = true;
     browser.notices.notice = pending ? `${pending}\n${back.notice}` : back.notice;
     this.core.touch(taskId, browser);

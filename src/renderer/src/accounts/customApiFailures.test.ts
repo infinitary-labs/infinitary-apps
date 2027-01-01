@@ -123,7 +123,7 @@ describe("where a custom connection's failure is told", () => {
     const profiles = [
       {
         id: "anthropic/claude-opus-5-5",
-        label: "Claude Opus 5.5 · anthropic",
+        label: "Claude Opus 5.5\u2003anthropic",
         protocol: "anthropic-messages" as const,
         cacheRetentions: ["none" as const],
       },
@@ -144,13 +144,30 @@ describe("where a custom connection's failure is told", () => {
     ).toEqual({
       at: "row",
       reasoning: true,
-      text: "The server refused the settings Claude Opus 5.5 · anthropic sends, and answered without them. It said: “thinking: Extra inputs are not permitted”",
+      text: "The server refused the settings Claude Opus 5.5\u2003anthropic sends, and answered without them. It said: “thinking: Extra inputs are not permitted”",
     });
     // A profile the form no longer lists is named by its id.
     expect(placeCustomApiFailure("server", { ...refused, profiles: [] })).toEqual({
       at: "row",
       reasoning: true,
       text: "The server refused the settings anthropic/claude-opus-5-5 sends, and answered without them.",
+    });
+  });
+
+  // Outside issue #1945: a server that refuses Short's marks answers the same request without them.
+  it("tells a refusal of the cache marks at the line's Cache retention field", () => {
+    const refused = { address, stage: "check" as const, status: 400, cacheRefused: true };
+    expect(
+      placeCustomApiFailure("server", { ...refused, reason: "cache_control: unknown field" }),
+    ).toEqual({
+      at: "row",
+      cache: true,
+      text: "The server refused the cache marks Short sends, and answered without them. It said: “cache_control: unknown field”",
+    });
+    expect(placeCustomApiFailure("server", refused)).toEqual({
+      at: "row",
+      cache: true,
+      text: "The server refused the cache marks Short sends, and answered without them.",
     });
   });
 

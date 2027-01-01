@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/subtle"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	"tailscale.com/client/local"
+	"tailscale.com/health"
 	"tailscale.com/ipn"
 	"tailscale.com/tsnet"
 )
@@ -58,6 +60,11 @@ type StatusEvent struct {
 	MagicDNSEnabled bool     `json:"magicDnsEnabled"`
 	HTTPSEnabled    bool     `json:"httpsEnabled"`
 	CertDomains     []string `json:"certDomains,omitempty"`
+	// LoginError is Tailscale's own last sign-in error while this device waits
+	// for sign-in with no sign-in link, such as its control service refusing
+	// the connection: the only word of why no link came. Tailscale keeps that
+	// error after a later attempt brings a link, so a link or Running drops it.
+	LoginError string `json:"loginError,omitempty"`
 }
 
 type forwardHeader struct {
@@ -69,16 +76,23 @@ type forwardHeader struct {
 // with Listen set, a listen on this device's tailnet port Listen held open
 // while the proxy connection stays open, each connection forwarded to
 // ForwardAddr on loopback under the same token, as incoming streams are.
+// Funnel makes that listen Tailscale's Funnel instead: connections from the
+// internet at this device's name, and none from its tailnet.
 type dialRequest struct {
 	Token       string `json:"token"`
 	Target      string `json:"target"`
 	Listen      int    `json:"listen,omitempty"`
+	Funnel      bool   `json:"funnel,omitempty"`
 	ForwardAddr string `json:"forwardAddr,omitempty"`
 }
 
 type dialResponse struct {
 	OK    bool   `json:"ok"`
 	Error string `json:"error,omitempty"`
+	// NotAllowed marks a funnel listen refused because this device's network
+	// does not allow Funnel, which only the person can change, on Tailscale's
+	// own page (PermissionPage).
+	NotAllowed bool `json:"notAllowed,omitempty"`
 	// A listen's answer: this device's Tailscale addresses and MagicDNS name, where it listens.
 	TailscaleIPs []string `json:"tailscaleIPs,omitempty"`
 	DNSName      string   `json:"dnsName,omitempty"`
@@ -102,7 +116,14 @@ type Bridge struct {
 	statusMu sync.Mutex
 	lastJSON string
 	lastAuth string
+	loginErr string
+	// funnelTurn holds one token while a funnel listen is open or the saved
+	// funnel setting is being cleared. Tailscale saves that setting with the
+	// device's state, so a new listen must not overlap an old one's cleanup.
+	funnelTurn chan struct{}
 }
+
+var errFunnelNotAllowed = errors.New("this Tailscale network does not allow Funnel for this device")
 
 // StartBridge starts tsnet, opens the local dial proxy and optional Tailscale listener,
 // and begins watching IPN status updates.
@@ -156,6 +177,8 @@ func StartBridge(cfg StartConfig, emit func(any)) (*Bridge, error) {
 		dialLn: dialLn,
 		ctx:    ctx,
 		cancel: cancel,
+
+		funnelTurn: make(chan struct{}, 1),
 	}
 
 	if cfg.ListenPort > 0 && cfg.ForwardAddr != "" {
@@ -204,13 +227,49 @@ func (b *Bridge) CertPair(ctx context.Context, domain string) (string, []byte, [
 	return target, certPEM, keyPEM, nil
 }
 
+// PermissionPage answers the page of Tailscale's own that allows feature for
+// this device's network, or none where it is allowed already. "serve" is the
+// feature `tailscale serve` asks about, whose page turns on what a certificate
+// needs with one press; "funnel" is the same for `tailscale funnel`.
+func (b *Bridge) PermissionPage(ctx context.Context, feature string) (string, error) {
+	answer, err := b.lc.QueryFeature(ctx, feature)
+	if err != nil {
+		return "", err
+	}
+	if answer.Complete {
+		return "", nil
+	}
+	return answer.URL, nil
+}
+
 // Logout signs this device out of its Tailscale network and immediately starts
 // interactive login so a fresh sign-in link is emitted without toggling off/on.
+//
+// Tailscale's Logout deletes the signed-in profile and switches to a new one
+// with default prefs, which drops the control server, hostname and
+// WantRunning that tsnet set at start. Without restoring them the next login
+// goes to Tailscale's default control server under the computer's own name.
 func (b *Bridge) Logout(ctx context.Context) error {
 	if err := b.lc.Logout(ctx); err != nil {
 		return err
 	}
+	prefs := ipn.NewPrefs()
+	prefs.Hostname = b.cfg.Hostname
+	prefs.WantRunning = true
+	prefs.ControlURL = b.controlURL()
+	if err := b.lc.Start(ctx, ipn.Options{UpdatePrefs: prefs}); err != nil {
+		return err
+	}
 	return b.lc.StartLoginInteractive(ctx)
+}
+
+// controlURL matches tsnet.Server's choice of control server, which falls
+// back to TS_CONTROL_URL when the config names none.
+func (b *Bridge) controlURL() string {
+	if b.cfg.ControlURL != "" {
+		return b.cfg.ControlURL
+	}
+	return os.Getenv("TS_CONTROL_URL")
 }
 
 // Close shuts down listeners and the tsnet server cleanly.
@@ -228,6 +287,12 @@ func (b *Bridge) Close() error {
 		_ = b.tsLn.Close()
 	}
 	_ = b.dialLn.Close()
+	// The cancelled context ends an open funnel listen, whose cleanup needs the
+	// server still running to save that Funnel is off.
+	select {
+	case b.funnelTurn <- struct{}{}:
+	case <-time.After(time.Second):
+	}
 	err := b.srv.Close()
 	b.wg.Wait()
 	return err
@@ -253,13 +318,12 @@ func (b *Bridge) acceptTailscale() {
 }
 
 func (b *Bridge) forwardIncoming(tsConn net.Conn) {
-	b.forwardTo(tsConn, b.cfg.ForwardAddr)
+	b.forwardTo(tsConn, b.cfg.ForwardAddr, b.lookupCaller(tsConn.RemoteAddr()))
 }
 
-func (b *Bridge) forwardTo(tsConn net.Conn, forwardAddr string) {
+func (b *Bridge) forwardTo(tsConn net.Conn, forwardAddr string, caller CallerFacts) {
 	defer tsConn.Close()
 
-	caller := b.lookupCaller(tsConn.RemoteAddr())
 	dialer := net.Dialer{Timeout: 5 * time.Second}
 	localConn, err := dialer.DialContext(b.ctx, "tcp", forwardAddr)
 	if err != nil {
@@ -383,18 +447,83 @@ func (b *Bridge) handleDialProxy(localConn net.Conn) {
 	pipeBoth(localConn, tsConn)
 }
 
-// handleListen listens on this device's tailnet at req.Listen until the proxy
-// connection that asked closes, forwarding each connection to req.ForwardAddr,
-// which must be on loopback, so a listen never sends a stream off this computer.
+// listenFunnel listens for connections from the internet at this device's name,
+// or fails with errFunnelNotAllowed where its network does not allow Funnel.
+// The caller holds funnelTurn.
+func (b *Bridge) listenFunnel(port int) (net.Listener, error) {
+	ctx, cancel := context.WithTimeout(b.ctx, 10*time.Second)
+	defer cancel()
+	st, err := b.lc.StatusWithoutPeers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// ListenFunnel waits for a running device without a limit.
+	if st.BackendState != "Running" || st.Self == nil {
+		return nil, errors.New("this device is not on its Tailscale network yet")
+	}
+	if err := ipn.CheckFunnelAccess(uint16(port), st.Self); err != nil {
+		return nil, fmt.Errorf("%w: %v", errFunnelNotAllowed, err)
+	}
+	// ListenFunnel turns the setting off again at Close only when it turned it
+	// on itself, so one left from a helper that was killed goes first.
+	if err := b.clearFunnel(ctx); err != nil {
+		return nil, err
+	}
+	return b.srv.ListenFunnel("tcp", fmt.Sprintf(":%d", port), tsnet.FunnelOnly())
+}
+
+// clearFunnel turns off every funnel saved with this device's state. The
+// caller holds funnelTurn.
+func (b *Bridge) clearFunnel(ctx context.Context) error {
+	cfg, err := b.lc.GetServeConfig(ctx)
+	if err != nil || cfg == nil || len(cfg.AllowFunnel) == 0 {
+		return err
+	}
+	cfg.AllowFunnel = nil
+	return b.lc.SetServeConfig(ctx, cfg)
+}
+
+// rawFunnelConn answers the stream under the TLS that ListenFunnel would
+// answer itself: Infinitary's door answers TLS with its own copy of the
+// certificate, as it does on the tailnet.
+func rawFunnelConn(conn net.Conn) net.Conn {
+	if t, ok := conn.(*tls.Conn); ok {
+		return t.NetConn()
+	}
+	return conn
+}
+
+// handleListen listens on this device's tailnet at req.Listen, or on the
+// internet with req.Funnel, until the proxy connection that asked closes,
+// forwarding each connection to req.ForwardAddr, which must be on loopback, so a
+// listen never sends a stream off this computer.
 func (b *Bridge) handleListen(localConn net.Conn, reader *bufio.Reader, req dialRequest) {
 	host, _, err := net.SplitHostPort(req.ForwardAddr)
 	if req.Listen > 65535 || err != nil || !isLoopbackHost(host) {
 		writeDialResponse(localConn, dialResponse{OK: false, Error: "listen needs a port and a loopback forwardAddr"})
 		return
 	}
-	ln, err := b.srv.Listen("tcp", fmt.Sprintf(":%d", req.Listen))
+	var ln net.Listener
+	if req.Funnel {
+		select {
+		case b.funnelTurn <- struct{}{}:
+			defer func() { <-b.funnelTurn }()
+		case <-b.ctx.Done():
+			return
+		case <-time.After(5 * time.Second):
+			writeDialResponse(localConn, dialResponse{OK: false, Error: "another funnel listen is still open"})
+			return
+		}
+		ln, err = b.listenFunnel(req.Listen)
+	} else {
+		ln, err = b.srv.Listen("tcp", fmt.Sprintf(":%d", req.Listen))
+	}
 	if err != nil {
-		writeDialResponse(localConn, dialResponse{OK: false, Error: err.Error()})
+		writeDialResponse(localConn, dialResponse{
+			OK:         false,
+			Error:      err.Error(),
+			NotAllowed: errors.Is(err, errFunnelNotAllowed),
+		})
 		return
 	}
 	defer ln.Close()
@@ -433,7 +562,12 @@ func (b *Bridge) handleListen(localConn net.Conn, reader *bufio.Reader, req dial
 		b.wg.Add(1)
 		go func(c net.Conn) {
 			defer b.wg.Done()
-			b.forwardTo(c, req.ForwardAddr)
+			if req.Funnel {
+				// A funnel connection's peer is Tailscale's relay, never who called.
+				b.forwardTo(rawFunnelConn(c), req.ForwardAddr, CallerFacts{})
+				return
+			}
+			b.forwardTo(c, req.ForwardAddr, b.lookupCaller(c.RemoteAddr()))
 		}(conn)
 	}
 }
@@ -474,11 +608,12 @@ func pipeBoth(a, b net.Conn) {
 
 func (b *Bridge) watchStatus() {
 	defer b.wg.Done()
+	funnelCleared := false
 	for {
 		if b.ctx.Err() != nil {
 			return
 		}
-		watcher, err := b.lc.WatchIPNBus(b.ctx, ipn.NotifyInitialState|ipn.NotifyInitialStatus)
+		watcher, err := b.lc.WatchIPNBus(b.ctx, ipn.NotifyInitialState|ipn.NotifyInitialStatus|ipn.NotifyInitialHealthState)
 		if err != nil {
 			if b.ctx.Err() != nil {
 				return
@@ -500,10 +635,31 @@ func (b *Bridge) watchStatus() {
 			if n.BrowseToURL != nil {
 				authURL = *n.BrowseToURL
 			}
-			ev, err := b.readStatus(b.ctx, authURL)
-			if err == nil {
-				b.publishStatus(ev, false)
+			// Tailscale sends its whole health state on every health change,
+			// so a state without the login warning clears the error.
+			if n.Health != nil {
+				b.statusMu.Lock()
+				b.loginErr = loginErrorOf(n.Health)
+				b.statusMu.Unlock()
 			}
+			ev, err := b.readStatus(b.ctx, authURL)
+			if err != nil {
+				continue
+			}
+			// A helper that was killed leaves its funnel saved as on. A listen
+			// already open cleared it, so a turn that is taken needs nothing.
+			if ev.BackendState == "Running" && !funnelCleared {
+				select {
+				case b.funnelTurn <- struct{}{}:
+					ctx, cancel := context.WithTimeout(b.ctx, 5*time.Second)
+					funnelCleared = b.clearFunnel(ctx) == nil
+					cancel()
+					<-b.funnelTurn
+				default:
+					funnelCleared = true
+				}
+			}
+			b.publishStatus(ev, false)
 		}
 	}
 }
@@ -523,12 +679,17 @@ func (b *Bridge) readStatus(ctx context.Context, browseURL string) (StatusEvent,
 		b.lastAuth = ""
 	}
 	authURL := b.lastAuth
+	loginErr := b.loginErr
+	if st.BackendState == "Running" || authURL != "" {
+		loginErr = ""
+	}
 	b.statusMu.Unlock()
 
 	ev := StatusEvent{
 		Event:        "status",
 		BackendState: st.BackendState,
 		AuthURL:      authURL,
+		LoginError:   loginErr,
 		CertDomains:  append([]string(nil), st.CertDomains...),
 		HTTPSEnabled: len(st.CertDomains) > 0,
 	}
@@ -559,6 +720,17 @@ func (b *Bridge) readStatus(ctx context.Context, browseURL string) (StatusEvent,
 		}
 	}
 	return ev, nil
+}
+
+// loginErrorOf reads the error behind Tailscale's login-state warning, which
+// it raises while logged out once a sign-in attempt failed. A cancelled
+// attempt raises the warning with an empty error, which reads as none.
+func loginErrorOf(state *health.State) string {
+	us, ok := state.Warnings[health.LoginStateWarnable.Code]
+	if !ok {
+		return ""
+	}
+	return us.Args[health.ArgError]
 }
 
 func formatIP(ip netip.Addr) string {

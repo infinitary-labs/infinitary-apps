@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { PressedBuildSettings } from "@shared/buildSettings";
 import { withAppDecline } from "@shared/cardDecline";
 import {
   CARD_OBSERVATION_NOTE_MAX,
@@ -21,6 +22,7 @@ import {
   cardQuestionsBytes,
   cardQuestionsSchema,
   cardSubmissionSchema,
+  discardsAsk,
 } from "@shared/cards";
 import { cutText } from "@shared/textCut";
 import { z } from "zod";
@@ -55,6 +57,8 @@ export type CardInteractionEvidence = {
   carried?: ChoiceCarriedRecord;
   /** The setting and repository behind an automatic choice (`source` `host`). */
   automatic?: CardObservationPayload<"action">["automatic"];
+  /** The settings the captain's own press set for the builds the approval files (`build-menu.md`). */
+  buildSettings?: PressedBuildSettings;
 };
 
 /** Why an offer came to exist, as its observation says. */
@@ -90,9 +94,11 @@ export class CardEvidence {
    * The lifecycle and offer a card write carries (docs/card-evidence.md). An
    * open card keeps its lifecycle, and its offer while nothing it shows has
    * changed; a card not on the stack starts a lifecycle - a reopen when its
-   * row already exists, linked to the one before.
+   * row already exists, linked to the one before. Every card write passes
+   * here, so it is where each discard is marked to ask first (`discardsAsk`).
    */
-  stamp(next: Card): Stamped {
+  stamp(written: Card): Stamped {
+    const next = { ...written, actions: discardsAsk(written.actions) };
     const previous = this.cards.get(next.id);
     if (previous?.lifecycleId && previous.offerId) {
       const same = offerFingerprint(previous) === offerFingerprint(next);
@@ -169,6 +175,7 @@ export class CardEvidence {
         meta: card.meta,
         ...(card.reviewTaskId ? { reviewTaskId: card.reviewTaskId } : {}),
         ...(card.model ? { model: card.model } : {}),
+        ...(card.modelEffort ? { modelEffort: card.modelEffort } : {}),
         ...(card.place ? { place: card.place } : {}),
         body: card.body,
         // What the captain is offered, the app's Decline included (INF-3108),
@@ -315,6 +322,7 @@ export class CardEvidence {
         precedingMessageId: this.host.cardStore.latestMessageId(shown.id),
         recognized: action !== undefined,
         label: action?.label ?? null,
+        ...(action?.labelSaid ? { labelSaid: action.labelSaid } : {}),
         closes: input.closes,
         keepsOpen: false,
         effect: action?.effect ?? null,
@@ -330,6 +338,7 @@ export class CardEvidence {
         ...(submission?.input ? { input: submission.input } : {}),
         ...(evidence?.carried ? { carried: evidence.carried } : {}),
         ...(evidence?.automatic ? { automatic: evidence.automatic } : {}),
+        ...(evidence?.buildSettings ? { buildSettings: evidence.buildSettings } : {}),
       },
     });
     return kept ? id : undefined;
@@ -508,6 +517,12 @@ export class CardEvidence {
   }
 }
 
+/** An identical re-emit (a thread reply included) keeps the offer's recorded writer. */
+export function withRevisionWriter(previous: Card, revised: Card): Card {
+  const kept = { ...revised, model: previous.model, modelEffort: previous.modelEffort };
+  return offerFingerprint(kept) === offerFingerprint(previous) ? kept : revised;
+}
+
 /**
  * What an offer shows, fingerprinted: the words, the body with every fact
  * the host appended, the actions in footer order, the pictures, the width,
@@ -529,6 +544,7 @@ function offerFingerprint(card: Card): string {
         card.width ?? null,
         ...(card.attachment ? [card.attachment] : []),
         ...(card.place ? [{ place: card.place }] : []),
+        ...(card.modelEffort ? [{ modelEffort: card.modelEffort }] : []),
         ...(card.risk ? [{ risk: card.risk }] : []),
         ...(card.requiredActions !== undefined ? [{ requiredActions: card.requiredActions }] : []),
         ...(card.afterMerge?.length ? [{ afterMerge: card.afterMerge }] : []),

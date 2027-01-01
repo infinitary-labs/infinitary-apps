@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "660e0826e0708ebf"
-  "#give-a-standing-direction":
-    "87a5dc2d8117fff3"
-  "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
-  "#see-change-or-retire-a-direction":
-    "d371a93804d555ac"
-  "#tell-your-first-mate-about-yourself":
-    "9bd023e405ba11f3"
-  "#save-a-source":
-    "23ba43e1d418fb3e"
-  "#concepts-and-findings":
-    "2ed5abcb78e5f680"
-  "#open-knowledge":
-    "cd310fbaec38ff3e"
-  "#where-it-is-kept":
-    "092b0ef4921aa357"
 title: Wissen
 description: Die Vorgaben, die dein erster Offizier festhält, was du ihm über dich erzählst und die Quellen, die deine Crew speichern soll – und wie du sie liest, änderst oder löschst.
 ---
@@ -29,8 +10,8 @@ Es umfasst drei Arten von Inhalten:
 - Persönlicher Kontext: was du deinem ersten Offizier über dich erzählst.
 - Gespeicherte Quellen: Artikel und Seiten, die deine Crew für dich aufbewahren soll, samt dem, was darin steht.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="876" height="493" />
 
 ## Eine dauerhafte Vorgabe machen {#give-a-standing-direction}
 
@@ -38,8 +19,11 @@ Sag deinem ersten Offizier in deinen eigenen Worten, wie etwas ab jetzt laufen s
 Zum Beispiel: „Frag mich ab jetzt, bevor du etwas in Website zusammenführst“ oder „Nimm für jede Aufgabe im Docs-Projekt Claude“.
 Dein erster Offizier entscheidet, wann deine Worte auf Dauer gemeint sind, und hält sie als Vorgabe fest.
 Er kann auch aus einer Wahl, die du auf einer Karte triffst, eine Vorgabe machen, wenn diese Wahl für spätere Arbeit gelten soll.
-Wenn du deine Crew in einer Antwort korrigierst, kann dein erster Offizier auf einer Karte mit dem Titel **Für künftige Arbeit behalten?** anbieten, deine Korrektur für das Projekt zu behalten.
-Wähle **Für dieses Projekt behalten** oder **Nur dieses Mal**, oder antworte auf der Karte, um die Formulierung vorher zu ändern.
+Wenn du deine Crew in einer Antwort korrigierst, kann dein erster Offizier auf einer Karte mit dem Titel **Für künftige Arbeit behalten?** anbieten, deine Korrektur dort zu behalten, wo sie passt: für ein Projekt, überall oder nur für deinen ersten Offizier.
+Die Karte fragt nach dem Ort, den dein erster Offizier vorschlägt, etwa **Für Harbor behalten**, und kann einen weiteren anbieten, etwa **Überall behalten**; die Regel gilt dort, wo es der Knopf sagt, den du drückst.
+Die Karte sagt auch, dass die Regel eine dauerhafte Vorgabe ist, die die App behält, nicht Teil der eigenen Dokumente des Projekts, und wer sie befolgt.
+Schreibt eine Aufgabe dieselbe Regel in diese Dokumente, nennt die Karte diese Aufgabe und sagt, ob die Vorgabe bleibt oder endet, sobald sie zusammengeführt ist.
+Wähle **Nur dieses Mal**, um nichts zu behalten, oder antworte auf der Karte, um vorher die Formulierung oder den Ort zu ändern oder die Regel stattdessen in die eigenen Dokumente des Projekts aufzunehmen.
 Ändert deine Korrektur eine Vorgabe, die du schon hast, zeigt die Karte die aktuelle Formulierung neben der vorgeschlagenen: Wörter, die wegfallen, sind durchgestrichen, und Wörter, die dazukommen, sind hervorgehoben.
 
 Willst du eine Regel ab sofort befolgt haben, während eine Aufgabe sie in die App einbaut, kann dein erster Offizier sie halten, bis diese Arbeit ausgeliefert ist: wenn die Aufgabe zusammengeführt ist oder, wenn die Änderung dich erst mit einer Version erreicht, sobald eine Version sie enthält.
@@ -51,6 +35,9 @@ Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 - **Überall**: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied in jedem Projekt, auch in Projekten, die du später hinzufügst.
 - **Nur erster Offizier**: Dein erster Offizier liest sie, und kein Crewmitglied.
 - Ein Projekt: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied bei den Aufgaben dieses Projekts.
+
+Um eine Vorgabe, die du früher behalten hast, auszuweiten, bitte deinen ersten Offizier in deinen eigenen Worten darum, etwa „behalte diese Regel überall“.
+Er verschiebt die Vorgabe und behält ihren Verlauf.
 
 Eine Regel dazu, wie der eigene Code eines Projekts geschrieben, getestet oder committet wird, wird nicht als Vorgabe festgehalten.
 Dein erster Offizier lässt ein Crewmitglied sie in die eigenen Dokumente des Projekts schreiben, damit sie beim Code bleibt.
@@ -76,6 +63,9 @@ Es listet bis zu vier deiner Vorgaben, die neueste zuerst.
 Neben jeder nennt es, für wen die Vorgabe gilt, etwa den Namen eines Projekts oder **Nur erster Offizier**.
 Neben einer Vorgabe für **Überall** steht kein Name, da alle sie lesen.
 Klick auf eine Vorgabe, um sie zu lesen, oder auf den Link, der sie zählt, etwa **Alle 6 Vorgaben**, um alle zu sehen.
+
+Eine Karte, die eine Vorgabe nennt, zeigt deren Kennung, etwa `d:release-review`, als Link: Geh mit dem Mauszeiger oder der Tastatur darauf, um die Vorgabe zu lesen, oder klick darauf, um sie in **Wissen** zu öffnen.
+Auf iPhone, iPad oder Android-Gerät tippst du auf die Kennung, um die Vorgabe zu lesen, und dann auf **In Wissen öffnen**, um sie in der **Übersicht** zu öffnen.
 
 Um eine Vorgabe zu ändern oder zurückzuziehen, sag es deinem ersten Offizier, etwa „Frag mich nicht mehr vor dem Zusammenführen in Website“.
 Wissen hat keine Schaltfläche, die eine Vorgabe selbst ändert.
@@ -138,6 +128,7 @@ Wissen öffnet sich auf einer eigenen Karte mit vier Tabs:
 - **Graph**: deine Begriffe, dreidimensional gezeichnet.
   Ein durchgezogener Pfeil ist eine Aussage, die eine Erkenntnis von einer Idee zu einer anderen macht, und eine gestrichelte Linie verbindet zwei Ideen, die man zusammen lesen sollte.
   Zieh, um ihn zu drehen, oder wähl mit den Pfeiltasten einen Begriff und lies ihn mit der Eingabetaste.
+  Die Schaltflächen in seiner Ecke drehen ihn, zoomen und setzen die Ansicht zurück.
 - **Begriffe**: jeder Begriff mit Namen, dazu, wie viele Erkenntnisse er hat.
 - **Erkenntnisse**: jede Erkenntnis, die neueste zuerst.
   **Anzeigen** begrenzt die Liste auf **Muss neu geprüft werden** oder **Widersprüchliche Belege**.

@@ -101,6 +101,8 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         public let line: String?
         public let note: String?
         public let empty: String?
+        /// While its computer's pick carries the warn mark: the pick's spoken name, its label and why.
+        public let marked: String?
         public let rows: [Row]
     }
     public struct Mark: Decodable, Sendable, Equatable {
@@ -109,6 +111,8 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
     }
     public let summary: String
     public let asOf: String?
+    /// With more than one computer, the pick's name: the page shows one computer's group at a time.
+    public let computers: String?
     public let groups: [Group]
     public let marks: [Mark]
     public let foot: String
@@ -207,6 +211,9 @@ public struct PhoneChoice: Decodable, Sendable, Equatable, Identifiable {
     public let value: String
     public let label: String
     public var id: String { value }
+
+    /// A choice the app words itself, such as one saved on this device only.
+    public init(value: String, label: String) { self.value = value; self.label = label }
 }
 
 /// Settings → Usage as the script answers it.
@@ -298,6 +305,13 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let value: String
         public let choices: [PhoneChoice]
     }
+    /// Whether work that merges on its own leaves a note, and what on and off do behind the row's info mark; absent for
+    /// the personal workspace and from an older computer.
+    public struct MergeNotes: Decodable, Sendable, Equatable {
+        public let title: String
+        public let info: String
+        public let on: Bool
+    }
     /// Who answers its crewmates' decision cards; absent for the personal workspace and from an older computer.
     public struct DecisionCards: Decodable, Sendable, Equatable {
         public let title: String
@@ -334,6 +348,7 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let personal: Bool
         public let delivery: Delivery
         public let asks: Asks
+        public let mergeNotes: MergeNotes?
         public let decisionCards: DecisionCards?
         public let rigor: Rigor
         public let cost: Cost?
@@ -353,6 +368,33 @@ public struct PhoneRunbooksPage: Decodable, Sendable, Equatable {
         public let description: String
         public let enabled: Bool
         public let error: String?
+        /// Where an added or a project's runbook comes from.
+        public let from: String?
+        /// What waits on the person, each its own line.
+        public let notes: [String]?
+        /// A project's runbook: the change waiting for Apply, at the commit shown.
+        public let apply: Apply?
+        /// An added runbook: its Update or Turn back on, and its Remove.
+        public let presses: [Press]?
+    }
+    /// A press on an added runbook's row, by its record's id; `ask` is the question that comes first.
+    public struct Press: Decodable, Sendable, Equatable, Identifiable {
+        public enum Kind: String, Decodable, Sendable { case update, turnOn = "turn-on", remove }
+        public struct Ask: Decodable, Sendable, Equatable {
+            public let question: String
+            public let confirm: String
+            public let keep: String
+        }
+        public let kind: Kind
+        public let id: String
+        public let label: String
+        public let ask: Ask?
+        /// What an Update that changed nothing says.
+        public let refused: String?
+    }
+    public struct Apply: Decodable, Sendable, Equatable {
+        public let commit: String
+        public let label: String
     }
     public struct Group: Decodable, Sendable, Equatable, Identifiable {
         public let id: String
@@ -364,4 +406,168 @@ public struct PhoneRunbooksPage: Decodable, Sendable, Equatable {
     public let lead: String
     public let groups: [Group]
     public let foot: String
+}
+
+/// Settings → Community as the script answers it: the switch between Find, Added and Mine, the side shown with one section
+/// per kind of item, each whole on its own, the project's pages under Find, and the page of the item opened.
+public struct PhoneCommunityPage: Decodable, Sendable, Equatable {
+    /// A set of choices under one name, such as the switch, and the one chosen.
+    public struct Choices: Decodable, Sendable, Equatable {
+        public let name: String
+        public let choices: [PhoneChoice]
+        public let value: String
+    }
+    /// The search field, one kind at a time once there is more than fits, and the order of the rows.
+    public struct Find: Decodable, Sendable, Equatable {
+        public let label: String
+        public let kinds: Choices?
+        public let order: Choices?
+    }
+    /// An item whose page opens: what its row knows of it, which the page is asked with.
+    public struct Open: Codable, Sendable, Equatable {
+        public let id: String
+        /// `runbook` or `panel`.
+        public let kind: String
+        public let name: String
+        public let author: String?
+    }
+    /// A shared panel's pictures by theme; none, and its name stands in their place.
+    public struct Pictures: Decodable, Sendable, Equatable {
+        public struct Theme: Decodable, Sendable, Equatable {
+            /// `dark` or `light`.
+            public let theme: String
+            public let sha256: String
+            public let width: Int
+            public let height: Int
+        }
+        public let alt: String
+        public let themes: [Theme]
+        /// What its page says under it.
+        public let caption: String?
+    }
+    /// A line that opens the text of a file or another item's page.
+    public struct Door: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let name: String
+        public let line: String?
+        public let file: String?
+        public let open: Open?
+    }
+    /// What opens the rest of a list: its first `shown` stand before the press.
+    public struct Rest: Decodable, Sendable, Equatable {
+        public let shown: Int
+        public let label: String
+    }
+    public struct Fact: Decodable, Sendable, Equatable, Identifiable {
+        public struct Address: Decodable, Sendable, Equatable {
+            public let label: String
+            public let url: String
+        }
+        public let id: String
+        public let term: String
+        public let lines: [String]?
+        public let doors: [Door]?
+        public let link: Address?
+        public let rest: Rest?
+    }
+    /// A shared item's own page.
+    public struct Item: Decodable, Sendable, Equatable {
+        public struct Part: Decodable, Sendable, Equatable, Identifiable {
+            public let id: String
+            public let label: String
+            public let facts: [Fact]
+            public let note: String?
+        }
+        public struct Report: Decodable, Sendable, Equatable {
+            public let label: String
+            public let name: String
+            public let url: String
+        }
+        public struct More: Decodable, Sendable, Equatable {
+            public let label: String
+            public let doors: [Door]
+            public let rest: Rest?
+        }
+        public let id: String
+        public let name: String
+        public let by: String?
+        public let line: String?
+        public let adds: String?
+        public let state: String?
+        public let error: String?
+        public let presses: [Press]
+        public let pictures: Pictures?
+        public let notice: Notice?
+        public let parts: [Part]
+        public let report: Report?
+        public let more: More?
+        /// The side it was opened from, which Back names.
+        public let back: String
+    }
+    /// A row's button; `ask` is the question that comes first.
+    public struct Press: Decodable, Sendable, Equatable {
+        public enum Kind: String, Decodable, Sendable { case add, update, turnOn = "turn-on", remove, share, takeBack = "take-back" }
+        public typealias Ask = PhoneRunbooksPage.Press.Ask
+        public let kind: Kind
+        public let id: String
+        /// `runbook` or `panel`.
+        public let item: String
+        public let label: String
+        /// What VoiceOver reads, naming the item.
+        public let name: String
+        public let ask: Ask?
+    }
+    public struct Row: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let name: String
+        public let lines: [String]
+        /// What stands in the place of a button.
+        public let state: String?
+        /// What is wrong with the item, or why its last press came to nothing.
+        public let error: String?
+        public let presses: [Press]
+        /// How often it was added and what it holds, each on its own.
+        public let facts: [String]?
+        /// A shared panel's, whose row is then a tile.
+        public let pictures: Pictures?
+        /// The page the row opens.
+        public let open: Open?
+    }
+    /// The rows a section leaves out: `alone` shows its kind alone, else that kind's next page follows.
+    public struct More: Decodable, Sendable, Equatable {
+        public let label: String
+        public let alone: Bool
+    }
+    public struct Section: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let label: String
+        public let empty: String?
+        public let rows: [Row]
+        public let more: More?
+    }
+    public struct Notice: Decodable, Sendable, Equatable {
+        public let text: String
+        public let retry: String?
+    }
+    public struct Link: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let title: String
+        public let line: String
+        public let url: String
+        public let name: String
+    }
+    public struct Links: Decodable, Sendable, Equatable {
+        public let label: String
+        public let open: String
+        public let rows: [Link]
+    }
+    public let summary: String
+    /// Absent on the sample, which has only the links.
+    public let sides: Choices?
+    public let find: Find?
+    public let notice: Notice?
+    public let none: String?
+    public let sections: [Section]
+    public let links: Links?
+    public let item: Item?
 }

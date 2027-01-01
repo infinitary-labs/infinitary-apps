@@ -6,10 +6,10 @@ import {
   holdState,
   leftOutNext as panelLeftOutNext,
   practiceSummary,
-  shortCheckName,
   stateFull,
   stateShort,
-  waitFull,
+  toneOf,
+  waitCells,
 } from "../../resources/runbooks/batches/panel/words";
 import {
   type BatchHoldFacts,
@@ -25,8 +25,10 @@ import {
   type MergeWays,
   mergeWayFor,
   type OpenBatch,
+  waitingUntilWords,
   waitsByItself,
 } from "./batches";
+import { inLanguage } from "./i18n/current";
 import type { PanelBatchRepo, PanelTaskRow } from "./personal/contracts";
 import { ownsBatches, type RepoView } from "./repos";
 
@@ -35,6 +37,28 @@ import { ownsBatches, type RepoView } from "./repos";
 // merge commit otherwise; a project that allows only squash merges is not offered them.
 
 const EVERY_WAY: MergeWays = { squash: true, rebase: true, merge: true };
+
+// Intent: a batch check's words are served to the crew, which reads English whatever the
+// captain's language (INF-16706, docs/i18n.md, "What stays English"), and a person keeps
+// reading the next batch's time in their own form.
+describe("when the next batch starts, as the batch check says it", () => {
+  const startsAt = new Date(2026, 11, 22, 14, 5).getTime();
+
+  it.each(["zh-Hant", "ar", "de"])("serves the time in English in %s", (tag) => {
+    expect(inLanguage(tag, () => waitingUntilWords(startsAt, "served"))).toBe(
+      "Waiting for the batch check; the next batch starts at 2:05 PM",
+    );
+  });
+
+  it("shows a person the time as their language writes it", () => {
+    expect(inLanguage("zh-Hant", () => waitingUntilWords(startsAt, "shown"))).toBe(
+      "Waiting for the batch check; the next batch starts at 下午2:05",
+    );
+    expect(inLanguage("de", () => waitingUntilWords(startsAt, "shown"))).toBe(
+      "Waiting for the batch check; the next batch starts at 14:05",
+    );
+  });
+});
 
 describe("the merge a batch takes, from what the project's host allows", () => {
   it("keeps one commit per change by a rebase merge where the project allows it", () => {
@@ -195,14 +219,9 @@ describe("who has a held batch's next step", () => {
     for (const state of others) expect(crewHolds(state)).toBe(false);
   });
 
-  // Intent: INF-9564 approved plan part 1: a failed check shows the part after its last " / ",
-  // and a passed rerun names how many other checks are still running or the app's next look.
-  it("shows a check's job name after the last ' / ' and words a passed rerun by running checks", () => {
-    expect(shortCheckName("Batch checks / Integration tests (Linux; group 2/2)")).toBe(
-      "Integration tests (Linux; group 2/2)",
-    );
-    expect(shortCheckName("CI / Batch / Unit tests")).toBe("Unit tests");
-    expect(shortCheckName("unit-tests")).toBe("unit-tests");
+  // Intent: INF-9564 approved plan part 1: a passed rerun names how many other checks are still
+  // running or the app's next look. A check's short name is `checkNames.test.ts`'s.
+  it("words a passed rerun by running checks", () => {
     const open = {
       number: 31,
       url: null,
@@ -577,8 +596,9 @@ describe("who a batch's commit can credit", () => {
 });
 
 // Intent: the approved plan's panel buttons for the captain's batch controls: Start now and Pause
-// under the waiting row, or Start now and Resume while paused; Stop under a checking batch, never a
-// held or merging one; Try again on a held batch; and no controls from a home before them.
+// under the waiting row, or Start now and Resume while paused; Stop under a batch whose checks run or
+// passed, never a held one or one in the host's merge queue; Try again on a held batch; and no
+// controls from a home before them.
 describe("the controls the Batches panel offers", () => {
   const change = {
     taskId: "t-legend",
@@ -632,10 +652,96 @@ describe("the controls the Batches panel offers", () => {
     );
   });
 
+  // Intent: outside issue #1941: a batch whose checks all passed and whose merge GitHub kept failing
+  // read "checking 3h 0m" for three hours. Once its checks passed it reads merging, its details
+  // say how many merges failed and the host's words for the last, and its dot asks for attention.
+  it("says merging, not checking, once a batch's checks passed, and how its merges failed", () => {
+    const said = "GitHub answered 502 to PUT /repos/acme/meter/pulls/31/merge-async: Server Error";
+    const merging = (tries: number) => ({ since: 61_000, tries, said: tries ? said : null });
+    const now = 61_000 + 5 * 60_000;
+    expect(stateShort(open({ merging: merging(0) }), now)).toBe("merging 5m");
+    expect(stateShort(open({ merging: merging(4) }), now)).toBe("merging 5m");
+    expect(stateFull(open({ merging: merging(0) }))).toMatch(
+      /^Checks passed; merging since [^.]+$/,
+    );
+    expect(stateFull(open({ merging: merging(1) }))).toMatch(
+      /^Checks passed; merging since .+\. The merge failed once where the project lives; the app keeps trying \(GitHub answered 502 to PUT \/repos\/acme\/meter\/pulls\/31\/merge-async: Server Error\)$/,
+    );
+    expect(stateFull(open({ merging: merging(4) }))).toMatch(
+      /^Checks passed; merging since .+\. The merge failed 4 times where the project lives; the app keeps trying \(GitHub answered 502 to PUT \/repos\/acme\/meter\/pulls\/31\/merge-async: Server Error\)$/,
+    );
+    expect(toneOf(open())).toBe("busy");
+    expect(toneOf(open({ merging: merging(0) }))).toBe("busy");
+    expect(toneOf(open({ merging: merging(4) }))).toBe("warn");
+    // Words a member's crewmate still owes come first: the batch waits on them, not the host.
+    const waits = [{ ...change, since: 61_000 }];
+    expect(stateShort(open({ merging: merging(4), waits }), now)).toBe("waits for INF-12 5m");
+    // Stop stays a way out of a merge that keeps failing.
+    expect(controlsOf(repo({ open: open({ merging: merging(4) }) }))).toEqual(["stop"]);
+  });
+
+  // Intent: outside issue #2971: for a merged version the app does not know, "hold the batch, say
+  // so to the person and the first mate, and offer a way out".
+  it("says a batch merged at a version nobody can name, and that Try again is the way out", () => {
+    const merged = open({
+      hold: {
+        reason: "merge-way",
+        at: 2_000,
+        checks: [],
+        detail: "Its pull request merged at a version the app does not know.",
+        mergedUnknown: true,
+      },
+    });
+    expect(stateFull(merged)).toMatch(
+      /^Held since .+: it merged where your project lives, at a version Infinitary does not know$/,
+    );
+    expect(holdSentence(merged, "setting")).toBe(
+      "Infinitary cannot tell which changes went in. Try again puts them back in line for a new pull request, without any already merged.",
+    );
+  });
+
+  // Intent: a defect found while fixing #1941: a batch held because the host never confirmed
+  // its merge, its pull request still open, read "the merge was refused" in the details card and
+  // under the batch. It reads as not confirmed; a merge the host did refuse still reads refused.
+  it("says a merge the host never confirmed was not confirmed, never refused", () => {
+    const unconfirmed = open({
+      hold: {
+        reason: "merge-way",
+        at: 2_000,
+        checks: [],
+        detail:
+          "GitHub did not confirm the merge and the pull request is still open there. Nothing was sent again: Try again sends a new merge.",
+        unconfirmed: true,
+      },
+    });
+    expect(stateFull(unconfirmed)).toMatch(
+      /^Held since .+: the merge was not confirmed where your project lives, and the pull request is still open$/,
+    );
+    expect(holdSentence(unconfirmed, "setting")).toBe(
+      "Where your project lives, the merge was not confirmed. Nothing was sent again: Try again sends a new merge.",
+    );
+    const refused = open({
+      hold: {
+        reason: "merge-way",
+        at: 2_000,
+        checks: [],
+        detail: "Commits must have verified signatures.",
+      },
+    });
+    expect(stateFull(refused)).toMatch(
+      /^Held since .+: the merge was refused \(Commits must have verified signatures\.\)$/,
+    );
+    expect(holdSentence(refused, "setting")).toBe(
+      "Where your project lives, the merge was refused.",
+    );
+  });
+
   it("offers Start now and Pause for changes in line, and Start now and Resume while paused", () => {
     expect(controlsOf(repo({ line: [waiting] }))).toEqual(["start-now", "pause"]);
     expect(controlsOf(repo({ line: [waiting], paused: 5_000 }))).toEqual(["start-now", "resume"]);
     expect(controlsOf(repo({ paused: 5_000 }))).toEqual(["resume"]);
+    // A start already under way is not offered again.
+    expect(controlsOf(repo({ line: [waiting], starting: 6_000 }))).toEqual(["pause"]);
   });
 
   it("offers Stop on a batch whose checks run, and Try again, never Stop, on a held one", () => {
@@ -663,9 +769,18 @@ describe("the controls the Batches panel offers", () => {
 // "adding “not checked yet” so it sums to the total": every waiting change is counted once,
 // in the part its state names, so the parts add up to the changes waiting. A change practice
 // skipped for another change is counted as waiting for that change, by its key, never as not
-// checked yet (the captain's ask "why is that one not checked?", INF-11415's answer). A bounded
-// check runs every line of up to five changes over the states a waiting change can be in, waiting
-// for one of two changes among them, with and without a held snapshot.
+// checked yet (the captain's ask "why is that one not checked?", INF-11415's answer). While the
+// held batch ahead is stale, a change clashing on its early run, or waiting for that batch with no
+// early run to count on, is counted apart (the captain's ask "usually the waiting batch should
+// show how many fits", INF-11973). A change its check left out is counted under its reason,
+// and a saved result ends with its age, which counts nothing (the captain's ask why "30+ changes
+// already fit" read "52 not checked yet", INF-17282's approved plan). A change whose own try ended
+// is counted by the change it clashes with or as one the batch cannot take, and one on try now
+// apart from those whose turn has not come (the captain's ask "why the 7 not checked stay not
+// checked for a long time?", INF-19268's approved plan). A bounded check runs every line of up to five changes over the
+// states a waiting change can be in on the default branch or a held snapshot, waiting for one of
+// two changes among them, and every line of up to four over those and the stale batch's states,
+// practiced on the default branch, a held snapshot or an early run, read live or as a saved result.
 describe("the Batches panel's waiting counts", () => {
   type State =
     | "fits"
@@ -674,8 +789,16 @@ describe("the Batches panel's waiting counts", () => {
     | "unchecked"
     | "fix"
     | "waits-INF-1"
-    | "waits-INF-2";
-  const STATES: readonly State[] = [
+    | "waits-INF-2"
+    | "clashes"
+    | "waits-batch"
+    | "clashes-main"
+    | "clashes-INF-1"
+    | "clashes-INF-2"
+    | "moved"
+    | "refused"
+    | "trying";
+  const SETTLED: readonly State[] = [
     "fits",
     "rebuilding",
     "waiting-repair",
@@ -684,6 +807,18 @@ describe("the Batches panel's waiting counts", () => {
     "waits-INF-1",
     "waits-INF-2",
   ];
+  const STATES: readonly State[] = [
+    ...SETTLED,
+    "clashes",
+    "waits-batch",
+    "clashes-main",
+    "clashes-INF-1",
+    "clashes-INF-2",
+    "moved",
+    "refused",
+    "trying",
+  ];
+  type On = "line" | "held" | "trial";
   // Each part's English words, by the state it counts; a fix is named by key, not counted.
   const PART: ReadonlyArray<[RegExp, State]> = [
     [/^(\d+) fits?$/, "fits"],
@@ -692,17 +827,43 @@ describe("the Batches panel's waiting counts", () => {
     [/^(\d+) not checked yet$/, "unchecked"],
     [/^(\d+) waits? for INF-1$/, "waits-INF-1"],
     [/^(\d+) waits? for INF-2$/, "waits-INF-2"],
+    [/^(\d+) clash(es)?$/, "clashes"],
+    [/^(\d+) waits? for #1142’s repair$/, "waits-batch"],
+    [/^(\d+) clash(?:es)? with main$/, "clashes-main"],
+    [/^(\d+) clash(?:es)? with INF-1$/, "clashes-INF-1"],
+    [/^(\d+) clash(?:es)? with INF-2$/, "clashes-INF-2"],
+    [/^(\d+) changed since approval$/, "moved"],
+    [/^(\d+) can’t join$/, "refused"],
+    [/^(\d+) being tried now$/, "trying"],
   ];
-  const lines = function* (max: number): Generator<State[]> {
+  const lines = function* (max: number, from: readonly State[]): Generator<State[]> {
     yield [];
     for (let size = 1; size <= max; size++)
-      for (let code = 0; code < STATES.length ** size; code++)
+      for (let code = 0; code < from.length ** size; code++)
         yield Array.from(
           { length: size },
-          (_, at) => STATES[Math.floor(code / STATES.length ** at) % STATES.length] as State,
+          (_, at) => from[Math.floor(code / from.length ** at) % from.length] as State,
         );
   };
-  const repoOf = (states: State[], practiceOnHeld: boolean): PanelBatchRepo => ({
+  const open: NonNullable<PanelBatchRepo["open"]> = {
+    number: 1142,
+    url: null,
+    head: "1".repeat(40),
+    since: 500,
+    members: [{ taskId: "t-held", key: "INF-99", title: "Held change" }],
+    hold: { reason: "checks", at: 600, checks: ["android"], detail: null },
+    queued: false,
+    stale: true,
+    fixKeys: [],
+    checks: null,
+    repair: null,
+    awaitsFix: false,
+    passed: false,
+    fixJoins: false,
+    checkingFix: null,
+  };
+  const CHECKED_AT = 700;
+  const repoOf = (states: State[], on: On, saved: boolean): PanelBatchRepo => ({
     repoId: "repo-meter",
     name: "meter",
     projectId: null,
@@ -710,7 +871,9 @@ describe("the Batches panel's waiting counts", () => {
     gap: 180,
     nextBatchAt: null,
     paused: null,
-    ...(practiceOnHeld ? { practiceOnHeld: true } : {}),
+    ...(on === "held" ? { practiceOnHeld: true } : {}),
+    ...(on === "trial" ? { practiceOnTrial: true } : {}),
+    ...(saved ? { practiceAt: CHECKED_AT } : {}),
     line: states.map((state, at) => ({
       taskId: `t-${at}`,
       key: `INF-${100 + at}`,
@@ -721,44 +884,209 @@ describe("the Batches panel's waiting counts", () => {
       ...(state === "fits" || state === "rebuilding" || state === "waiting-repair"
         ? { practice: state }
         : {}),
-      ...(state.startsWith("waits-") ? { practiceWaitsKey: state.slice("waits-".length) } : {}),
+      ...(state.startsWith("waits-INF") ? { practiceWaitsKey: state.slice("waits-".length) } : {}),
+      ...(state === "clashes" ? { practiceClashes: true } : {}),
+      ...(state === "waits-batch" ? { practiceWaitsBatch: true } : {}),
+      ...(state === "clashes-main" ? { practiceClashesWith: "main" } : {}),
+      ...(state.startsWith("clashes-INF")
+        ? { practiceClashesKey: state.slice("clashes-".length) }
+        : {}),
+      ...(state === "moved" ? { practiceMoved: true } : {}),
+      ...(state === "refused" ? { practiceRefused: "it changes nothing" } : {}),
+      ...(state === "trying" ? { practiceTrying: true } : {}),
     })),
-    open: null,
+    open,
     leftOut: [],
     finished: [],
   });
 
+  const countsOnce = (states: State[], on: On, saved: boolean) => {
+    const parts = practiceSummary(repoOf(states, on, saved), true, CHECKED_AT + 8 * 60_000);
+    const age = parts.at(-1) === "checked 8m ago" ? parts.pop() : undefined;
+    expect(age !== undefined).toBe(saved && states.length > 0);
+    const counted = new Map<State, number>();
+    const fixKeys: string[] = [];
+    let snapshot: On = "line";
+    for (const part of parts) {
+      const fix = /^fix (.+)$/.exec(part);
+      const matched = PART.find(([words]) => words.test(part));
+      if (fix?.[1]) fixKeys.push(...fix[1].split(", "));
+      else if (part === "on held snapshot") snapshot = "held";
+      else if (part === "on early run") snapshot = "trial";
+      else if (matched) {
+        const [words, state] = matched;
+        expect(counted.has(state), `${part} twice in ${parts.join(" · ")}`).toBe(false);
+        counted.set(state, Number(words.exec(part)?.[1]));
+      } else throw new Error(`an unknown part: ${part}`);
+    }
+    for (const state of STATES.filter((each) => each !== "fix"))
+      expect(counted.get(state) ?? 0).toBe(states.filter((each) => each === state).length);
+    expect(fixKeys).toEqual(
+      states.flatMap((state, at) => (state === "fix" ? [`INF-${100 + at}`] : [])),
+    );
+    const total = [...counted.values()].reduce((sum, count) => sum + count, 0);
+    expect(total + fixKeys.length).toBe(states.length);
+    expect(snapshot).toBe(states.length > 0 ? on : "line");
+  };
+
   it("counts each waiting change once, so the parts add up to the changes waiting", () => {
     let cases = 0;
-    for (const states of lines(5))
-      for (const onHeld of [false, true]) {
+    for (const states of lines(5, SETTLED))
+      for (const on of ["line", "held"] as const) {
         cases++;
-        const parts = practiceSummary(repoOf(states, onHeld));
-        const counted = new Map<State, number>();
-        const fixKeys: string[] = [];
-        let snapshot = false;
-        for (const part of parts) {
-          const fix = /^fix (.+)$/.exec(part);
-          const matched = PART.find(([words]) => words.test(part));
-          if (fix?.[1]) fixKeys.push(...fix[1].split(", "));
-          else if (part === "on held snapshot") snapshot = true;
-          else if (matched) {
-            const [words, state] = matched;
-            expect(counted.has(state), `${part} twice in ${parts.join(" · ")}`).toBe(false);
-            counted.set(state, Number(words.exec(part)?.[1]));
-          } else throw new Error(`an unknown part: ${part}`);
-        }
-        for (const state of STATES.filter((each) => each !== "fix"))
-          expect(counted.get(state) ?? 0).toBe(states.filter((each) => each === state).length);
-        expect(fixKeys).toEqual(
-          states.flatMap((state, at) => (state === "fix" ? [`INF-${100 + at}`] : [])),
-        );
-        const total = [...counted.values()].reduce((sum, count) => sum + count, 0);
-        expect(total + fixKeys.length).toBe(states.length);
-        expect(snapshot).toBe(onHeld && states.length > 0);
+        countsOnce(states, on, false);
       }
     // 1 + 7 + 49 + 343 + 2401 + 16807 lines, each with and without a held snapshot.
     expect(cases).toBe(39216);
+  });
+
+  it("counts each change once in every state, live or as a saved result with its age", () => {
+    let cases = 0;
+    for (const states of lines(4, STATES))
+      for (const on of ["line", "held", "trial"] as const)
+        for (const saved of [false, true]) {
+          cases++;
+          countsOnce(states, on, saved);
+        }
+    // 1 + 15 + 225 + 3375 + 50625 lines, each on the default branch, a held snapshot or an early
+    // run, live and saved.
+    expect(cases).toBe(325446);
+  });
+
+  it("writes each result's reasons in the approved words and order", () => {
+    const states: State[] = ["moved", "clashes-main", "fits", "unchecked", "clashes-main", "fits"];
+    const now = CHECKED_AT + 8 * 60_000;
+    expect(practiceSummary(repoOf(states, "held", true), true, now)).toEqual([
+      "2 fit",
+      "2 clash with main",
+      "1 changed since approval",
+      "1 not checked yet",
+      "on held snapshot",
+      "checked 8m ago",
+    ]);
+    const repo = repoOf(states, "line", true);
+    expect(repo.line.slice(0, 2).map((each) => waitCells(repo, each))).toMatchObject([
+      { state: "Changed since approval", joins: "Once approved again" },
+      { state: "Clashes with main", joins: "Once rebuilt" },
+    ]);
+    const tries: State[] = ["trying", "unchecked", "refused", "clashes-INF-1", "fits"];
+    const midway = repoOf(tries, "line", false);
+    expect(practiceSummary(midway)).toEqual([
+      "1 fits",
+      "1 clashes with INF-1",
+      "1 can’t join",
+      "1 being tried now",
+      "1 not checked yet",
+    ]);
+    expect(midway.line.map((each) => waitCells(midway, each))).toMatchObject([
+      { state: "Being tried now", joins: "After #1142" },
+      { state: "Not checked yet", joins: "After #1142" },
+      { state: "Can’t join: it changes nothing", joins: "" },
+      { state: "Clashes with INF-1", joins: "Once rebuilt" },
+      { state: "Fits", joins: "After #1142" },
+    ]);
+  });
+});
+
+// Intent: the captain's ask "usually the waiting batch should show how many fits" (INF-11973):
+// while the batch ahead is stale, each change says what it waits for, and the count names
+// that batch's repair while it is held, or its next combine while it is not.
+describe("the line behind a stale batch", () => {
+  const open: NonNullable<PanelBatchRepo["open"]> = {
+    number: 1142,
+    url: null,
+    head: "1".repeat(40),
+    since: 500,
+    members: [{ taskId: "t-held", key: "INF-99", title: "Held change" }],
+    hold: { reason: "checks", at: 600, checks: ["android"], detail: null },
+    queued: false,
+    stale: true,
+    fixKeys: [],
+    checks: null,
+    repair: null,
+    awaitsFix: false,
+    passed: false,
+    fixJoins: false,
+    checkingFix: null,
+  };
+  const repo = (next: Partial<PanelBatchRepo>): PanelBatchRepo => ({
+    repoId: "repo-meter",
+    name: "meter",
+    projectId: null,
+    place: "GitHub",
+    gap: 180,
+    nextBatchAt: null,
+    paused: null,
+    line: [],
+    open,
+    leftOut: [],
+    finished: [],
+    ...next,
+  });
+  const waiting = {
+    taskId: "t-audit",
+    key: "INF-10843",
+    title: "Audit each command",
+    at: 1_000,
+    afterKey: null,
+    fix: false,
+  };
+
+  it("names the batch's repair while it is held, and its next combine while it is not", () => {
+    const line = [
+      { ...waiting, practiceWaitsBatch: true },
+      { ...waiting, taskId: "t-2", practiceWaitsBatch: true },
+    ];
+    expect(practiceSummary(repo({ line }))).toEqual(["2 wait for #1142’s repair"]);
+    expect(waitCells(repo({ line }), line[0] as (typeof line)[number])).toMatchObject({
+      state: "Waits for #1142’s repair",
+      joins: "Once checked",
+    });
+    const combining = repo({ line, open: { ...open, hold: null } });
+    expect(practiceSummary(combining)).toEqual(["2 wait for #1142 to combine again"]);
+    expect(waitCells(combining, line[0] as (typeof line)[number])).toMatchObject({
+      state: "Waits for #1142 to combine again",
+      joins: "Once checked",
+    });
+  });
+
+  it("counts a change as not checked yet while the batch has no number to name", () => {
+    const line = [{ ...waiting, practiceWaitsBatch: true }];
+    expect(practiceSummary(repo({ line, open: { ...open, number: null } }))).toEqual([
+      "1 not checked yet",
+    ]);
+  });
+
+  it("says a change clashes on the early run and is rebuilt once that run is the batch", () => {
+    const line = [{ ...waiting, practiceClashes: true }];
+    expect(practiceSummary(repo({ line, practiceOnTrial: true }))).toEqual([
+      "1 clashes",
+      "on early run",
+    ]);
+    expect(waitCells(repo({ line }), line[0] as (typeof line)[number])).toMatchObject({
+      state: "Clashes on #1142’s early run",
+      joins: "Once rebuilt",
+    });
+  });
+
+  // Intent: a bug being fixed (docs/forge.md, "A held batch"): an approved fix waits for the next
+  // batch while a rule holds the passed version, so its row never says it joins the held one.
+  it("says a fix goes after the batch a rule holds, and into one held for its checks, a refused merge or awaiting a fix", () => {
+    const fix = { ...waiting, fix: true };
+    const joins = (next: Partial<typeof open>, paused?: number) =>
+      waitCells(repo({ open: { ...open, ...next }, ...(paused ? { paused } : {}) }), fix).joins;
+    const rules = { ...open.hold, reason: "rules" as const, at: 600, checks: [], detail: null };
+    expect(joins({ hold: rules })).toBe("After #1142");
+    expect(joins({ hold: rules }, 700)).toBe("Once you start or resume");
+    expect(joins({ hold: rules, fixJoins: true })).toBe("The held batch");
+    expect(joins({ hold: rules, awaitsFix: true })).toBe("The held batch");
+    expect(joins({ fixJoins: true })).toBe("The held batch");
+    const noWay = { ...rules, reason: "merge-way" as const };
+    expect(joins({ hold: noWay })).toBe("After #1142");
+    const refused = { ...noWay, detail: "Commits must have verified signatures." };
+    expect(joins({ hold: refused })).toBe("The held batch");
+    // An older home never sends whether a fix joins.
+    expect(joins({ hold: rules, fixJoins: undefined })).toBe("The held batch");
   });
 });
 
@@ -789,12 +1117,16 @@ describe("why a part built on another change waits, in the details card", () => 
   };
 
   it("names the change practice skipped it for", () => {
-    expect(waitFull(repo, { ...part, practiceWaitsKey: "INF-10842" })).toBe(
-      "Waits for INF-10842 before it is checked for the next batch",
-    );
+    expect(waitCells(repo, { ...part, practiceWaitsKey: "INF-10842" })).toMatchObject({
+      state: "Waits for INF-10842",
+      joins: "Once checked",
+    });
   });
 
   it("goes right behind the change it is built on before practice reads it", () => {
-    expect(waitFull(repo, part)).toBe("Goes right behind INF-10842, which it is built on");
+    expect(waitCells(repo, part)).toMatchObject({
+      state: "Not checked yet",
+      joins: "Right behind INF-10842",
+    });
   });
 });

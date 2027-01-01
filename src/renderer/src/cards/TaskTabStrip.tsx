@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { useEffect, useMemo, useRef } from "react";
@@ -31,7 +32,7 @@ export const TAB_STRIP_HEIGHT = 32;
  * arrows move focus between tabs and Enter or Space picks the focused one. A
  * task with nothing but Info draws nothing.
  *
- * Info, Cards, Files and Activity are the record's four views; Crewmate shows the
+ * Info, Timeline, Cards, Files and Activity are the record's five views; Crewmate shows the
  * crewmate's session and Browser the browser view, which replace each other
  * on the stage as one entry per task. Another page than the browser's current one is the
  * controller's to pick, as navigation is: it does nothing while the captain
@@ -57,10 +58,10 @@ export function TaskTabStrip({
   pagesOff?: string | null;
 }) {
   const role = useStageRole();
-  const { crewmate, cards, files, activity } = facts;
+  const { crewmate, cards, files, activity, timeline } = facts;
   const tabs = useMemo(
-    () => taskTabsOf(browser, { crewmate, cards, files, activity }),
-    [browser, crewmate, cards, files, activity],
+    () => taskTabsOf(browser, { crewmate, cards, files, activity, timeline }),
+    [browser, crewmate, cards, files, activity, timeline],
   );
   const selected = shownTabIndex(tabs, shown, browser);
   const current = browser?.state === "open" ? (browser.page ?? 1) : 1;
@@ -187,6 +188,7 @@ export function TaskTabStrip({
 /** The command that shows each tab, whose key its label names (docs/keyboard.md, "Key hints"). */
 const TAB_SHOW_COMMANDS: Record<TaskTab["kind"], TabCommand> = {
   info: "cards.show-info",
+  timeline: "cards.show-timeline",
   cards: "cards.show-cards",
   files: "cards.show-files",
   activity: "cards.show-activity",
@@ -224,7 +226,7 @@ function StripTab({
   } = useCommandKeys(command);
   const named =
     tab.kind === "cards" || tab.kind === "files" ? `${tab.label} ${tab.count}` : tab.label;
-  const rest = useRestLabel(off ? `${named} · ${off}` : named, { keys });
+  const rest = useRestLabel(off ? `${named}${FACT_GAP}${off}` : named, { keys });
   return (
     <button
       {...rest}

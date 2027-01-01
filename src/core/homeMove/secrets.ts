@@ -1,13 +1,15 @@
 import { createHash } from "node:crypto";
+import { askedFromAView } from "../askedFromAView";
 import { makeApproverKey, readApproverKey } from "../secrets/approverKey";
-import type { ApprovalDevice } from "../secrets/authority";
+import type { ApprovalDevice, StandbyLockEntry } from "../secrets/authority";
 import { sealApprovers } from "../secrets/carriedApprovers";
+import { sealLocks } from "../secrets/carriedLocks";
 import type { SecretCustody } from "../secrets/custody";
+import type { MoveWindow } from "../secrets/moveApproval";
 import type { RecoveryFiles } from "../secrets/recoveryArchive";
 import type { SecretsSettings } from "../secrets/settings";
 import {
   readSealedSecrets,
-  readStandbyLocks,
   type SealedSecrets,
   sealKeyTo,
   writeSealedHere,
@@ -25,6 +27,7 @@ export type MoveSealer = {
       home: string,
       lock: { device: string; key: string; pq?: string },
       devices: ApprovalDevice[],
+      locks: StandbyLockEntry[],
     ) => T,
   ) => Promise<T | "unavailable">;
 };
@@ -91,9 +94,11 @@ function moveMade(move: string): string {
  * Seals the Secrets for a move (docs/devices.md, "Secrets in a move"), after
  * the stop and before the record's last pass: the protected owner spends the
  * captain's pass and hands the archive's fresh key, which is sealed to the
- * one lock the captain confirmed and again to each copy's lock, in the file
- * the copies' Secrets already live in. The approving devices go beside the
- * values, sealed for that one lock. Answers whether it was written.
+ * one lock the captain confirmed and again to each copy's lock the owner's
+ * record holds, in the file the copies' Secrets already live in. The
+ * approving devices go beside the values, sealed for that one lock, and the
+ * copies' locks beside them, which the new home seals to again. Answers
+ * whether it was written.
  */
 export async function sealSecretsForMove(
   userData: string,
@@ -102,24 +107,24 @@ export async function sealSecretsForMove(
   now: number,
   approvers: MoveApprovers = {},
 ): Promise<boolean> {
-  const locks = readStandbyLocks(userData).locks;
   const sealed = await owner.sealForMove(
     move,
-    (files, home, lock, devices): SealedSecrets => ({
-      format: 1,
-      source: home,
-      made: moveMade(move),
-      at: now,
-      archive: files.archive.toString("base64"),
-      keys: [
-        ...locks
-          .filter((each) => each.device !== lock.device)
-          .slice(0, 63)
-          .map((each) => sealKeyTo(each, files.archive, files.key)),
-        sealKeyTo(lock, files.archive, files.key),
-      ],
-      ...sealedApprovers(files, lock.key, devices, approvers),
-    }),
+    (files, home, lock, devices, locks): SealedSecrets => {
+      const copies = locks.filter((each) => each.device !== lock.device).slice(0, 63);
+      return {
+        format: 1,
+        source: home,
+        made: moveMade(move),
+        at: now,
+        archive: files.archive.toString("base64"),
+        keys: [
+          ...copies.map((each) => sealKeyTo(each, files.archive, files.key)),
+          sealKeyTo(lock, files.archive, files.key),
+        ],
+        ...sealedApprovers(files, lock.key, devices, approvers),
+        locks: sealLocks(files, copies),
+      };
+    },
   );
   if (sealed === "unavailable") return false;
   writeSealedSecrets(userData, sealed);
@@ -154,6 +159,7 @@ export function moveSecretsHost(
   speaks: (deviceId: string) => boolean,
   approver?: SecretCustody,
   hybrid?: (deviceId: string) => boolean,
+  askingWindow?: () => MoveWindow | undefined,
 ): NonNullable<OutgoingHost["moveSecrets"]> {
   return {
     speaks,
@@ -161,11 +167,27 @@ export function moveSecretsHost(
     approvers: approver ? "here" : "devices",
     ready: async () => {
       if (!secrets.shown() || (await secrets.sealedState()) === undefined) return "closed";
-      return (await (await secrets.moveOwner())?.canConfirm()) ? "ready" : "no-confirm";
+      const owner = await secrets.moveOwner();
+      if (askedFromAView()) {
+        const window = askingWindow?.();
+        return window?.active() && owner?.approvers().some((d) => d.paired === window.paired)
+          ? "sign"
+          : "no-approver";
+      }
+      return (await owner?.canConfirm()) ? "ready" : "no-confirm";
     },
-    confirm: async (move, lock, name) =>
-      (await secrets.moveOwner())?.confirmMove(move, lock, HOME_MOVE_WORDS.secretsReason(name)) ??
-      "unavailable",
+    confirm: async (move, lock, name) => {
+      const owner = await secrets.moveOwner();
+      const window = askingWindow?.();
+      return (
+        owner?.confirmMove(
+          move,
+          lock,
+          HOME_MOVE_WORDS.secretsReason(name),
+          window ? { window, name } : undefined,
+        ) ?? "unavailable"
+      );
+    },
     seal: async (move, self) => {
       const owner = await secrets.moveOwner();
       if (!owner) return false;

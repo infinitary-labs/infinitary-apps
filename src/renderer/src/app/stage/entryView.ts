@@ -1,11 +1,7 @@
+import { ALLOW_LINES_HIDDEN, allowMenu } from "@shared/allowMenu";
 import type { CardNote } from "@shared/cardNotes";
-import {
-  type Card,
-  type CardMessage,
-  cardTakesReplies,
-  splitSettleFacts,
-  takesTaskFacts,
-} from "@shared/cards";
+import { takesTaskFacts } from "@shared/cardStanding";
+import { type Card, type CardMessage, cardTakesReplies, splitSettleFacts } from "@shared/cards";
 import type { DefaultCardSize } from "@shared/preferences";
 import { secretKeepFields } from "@shared/secrets";
 import { dockedCardOf } from "../../cards/browserRequest";
@@ -19,7 +15,8 @@ import {
 } from "../../cards/cardGeometry";
 import type { PastRead } from "../../cards/PastCard";
 import type { Unprepared } from "../../cards/stageMarks";
-import { threadPlacement } from "../../cards/threadGeometry";
+import { THREAD_CARD_MAX, threadPlacement } from "../../cards/threadGeometry";
+import { phoneCardWidth } from "../../phone/phoneLayout";
 import type { ShellLayout } from "../shellLayout";
 import { isHeldEntry, type StackEntry } from "../stack";
 
@@ -52,8 +49,8 @@ export type EntryView = {
    * opens the thread").
    */
   chatFirst?: true;
-  /** The thread's home while it is open; `none` with no thread. */
-  home: "beside" | "in-place" | "none";
+  /** The thread's home while it is open; `none` with no thread. `below` is the phone layout's, after the body. */
+  home: "beside" | "in-place" | "below" | "none";
   folded: boolean;
   /** The card column's width. */
   card: number;
@@ -77,6 +74,8 @@ export type EntryView = {
 
 export type ViewFacts = {
   layout: ShellLayout;
+  /** The phone layout: every entry as wide as its column, its thread under its body. */
+  phone?: boolean;
   threads: Record<string, CardMessage[]>;
   replyNotes?: Record<string, CardNote[]>;
   closedThreadIds: string[];
@@ -120,16 +119,37 @@ export function entryView(
   const collapsed =
     !pastCard && !ended && replyable && there && facts.closedThreadIds.includes(entry.id);
   const threadOpen = pastCard ? pastCard.messages.length > 0 : replyable && there && !collapsed;
+  if (facts.phone) {
+    const card = phoneCardWidth(facts.layout.windowWidth);
+    const request = facts.cards ? dockedCardOf(facts.cards, entry)?.card : undefined;
+    const browser = request !== undefined || entry.browserTaskId !== undefined;
+    // Nothing collapses a thread that takes no room beside the card.
+    const open = pastCard ? pastCard.messages.length > 0 : replyable && there;
+    return {
+      replyable,
+      threadOpen: open,
+      collapsed: browser,
+      ...(chatFirst && !open ? { chatFirst } : {}),
+      home: open ? "below" : "none",
+      folded: false,
+      card,
+      thread: 0,
+      width: card,
+      ...(request ? { request: { cardId: request.id, open: false } } : {}),
+      ...(browser && !request ? { crewColumn: true } : {}),
+      ...(past !== undefined ? { past } : {}),
+    };
+  }
   const sized = {
     width: openingCardWidth(pastCard?.width ?? entry.width, facts.defaultCardSize),
     dragged: facts.cardDrags[entry.id] ?? (entry.conversation ? CONVERSATION_WIDTH : undefined),
   };
-  const { windowWidth, railsWidth } = facts.layout;
+  const { windowWidth, railsWidth, panelsWidth } = facts.layout;
   const request = facts.cards ? dockedCardOf(facts.cards, entry)?.card : undefined;
   if (request || entry.browserTaskId) {
     const at = requestPlacement(
       windowWidth,
-      railsWidth,
+      maximized ? panelsWidth : railsWidth,
       sized,
       request ? facts.requestColumns?.[request.id] : (facts.requestColumns?.[entry.id] ?? "folded"),
       maximized,
@@ -147,7 +167,7 @@ export function entryView(
     };
   }
   if (maximized) {
-    const at = maximizedPlacement(windowWidth, railsWidth, threadOpen);
+    const at = maximizedPlacement(windowWidth, panelsWidth, threadOpen);
     return {
       replyable,
       threadOpen,
@@ -185,6 +205,51 @@ export function entryView(
   };
 }
 
+/** What an entry gives up so the docked panels come back: its thread, its width, or both. */
+export type PanelsBack = { thread: boolean; regular: boolean };
+
+/**
+ * What `entry`, shown as `view`, gives up so the docks it folds come back
+ * for a panel asked into sight (docs/keyboard.md, "A panel's commands"):
+ * the moves of the Show panels edge tabs, its thread collapsed into its foot,
+ * then its width returned to regular, only as far as the docks need. Null
+ * while it folds nothing, while it is maximized, or where even both moves
+ * would leave the docks folded, so it never gives up anything for nothing.
+ */
+export function panelsBack(
+  entry: StackEntry,
+  past: PastRead | null | undefined,
+  facts: ViewFacts,
+  view: EntryView,
+): PanelsBack | null {
+  if (!view.folded || view.maximized) return null;
+  let given = facts;
+  let thread = false;
+  if (view.threadOpen) {
+    // A browser view's docked column folds to its latest line under the
+    // page; a card's thread collapses into its foot.
+    const shut: ViewFacts =
+      view.request || view.crewColumn
+        ? {
+            ...facts,
+            requestColumns: {
+              ...facts.requestColumns,
+              [view.request?.cardId ?? entry.id]: "folded",
+            },
+          }
+        : { ...facts, closedThreadIds: [...facts.closedThreadIds, entry.id] };
+    const alone = entryView(entry, past, shut);
+    // A past or ended card's thread cannot collapse, so it gives nothing up.
+    if (!alone.threadOpen) {
+      given = shut;
+      thread = true;
+      if (!alone.folded) return { thread, regular: false };
+    }
+  }
+  const regular = { ...given, cardDrags: { ...given.cardDrags, [entry.id]: THREAD_CARD_MAX } };
+  return entryView(entry, past, regular).folded ? null : { thread, regular: true };
+}
+
 /**
  * Why the stage does not prepare `entry` while the captain reads, or null
  * when it may (FI3-596's approved settings, FI3-871's held preparation): an
@@ -216,12 +281,14 @@ export function factStripOf(card: Pick<Card, "body" | "actions" | "reviewTaskId"
 }
 
 /**
- * The document a card's body frame draws: its body less the fact strip. The
+ * The document a card's body frame draws: its body less the fact strip, and
+ * less the lines about each yes where the footer's menu says them. The
  * host rewrites the strip as its facts come in - the lines a change adds, a
  * check's age - while that frame has nothing new to draw, so the stage's draw
  * key names this, never the whole body; else the card would wait for a
  * drawing that never comes and its update would never count as seen (INF-3429).
  */
 export function drawnBody(card: Pick<Card, "body" | "actions" | "reviewTaskId" | "risk">): string {
-  return factStripOf(card)?.body ?? card.body;
+  const body = factStripOf(card)?.body ?? card.body;
+  return allowMenu(card.actions) ? `${body}<style>${ALLOW_LINES_HIDDEN}</style>` : body;
 }

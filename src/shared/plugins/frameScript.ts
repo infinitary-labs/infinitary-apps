@@ -1,8 +1,23 @@
-import { CARD_QUESTION_LABEL_MAX, CARD_QUESTIONS_MAX_BYTES, CARD_WRITTEN_MAX } from "../cards";
-import { OWN_SPELLING, SPELLINGS } from "../codeNames";
-import { TYPING_CONTROL_SELECTOR } from "../keyboardOffer";
-import { KNOWLEDGE_ID_IN_TEXT } from "../knowledge";
 import {
+  CARD_ANSWER_NAME_MAX,
+  CARD_MAX_ANSWERS,
+  CARD_QUESTION_LABEL_MAX,
+  CARD_QUESTIONS_MAX_BYTES,
+  CARD_WRITTEN_MAX,
+  LAST_QUESTION_ANSWER,
+  OPENED_TEXT_ANSWER,
+} from "../cardAnswers";
+import { OWN_SPELLING, SPELLINGS } from "../codeNames";
+import { FACT_GAP } from "../factGap";
+import { TYPING_CONTROL_SELECTOR } from "../keyboardOffer";
+import {
+  DIRECTION_ID_IN_TEXT,
+  DIRECTION_REVISION_MARK,
+  KNOWLEDGE_ID_IN_TEXT,
+} from "../knowledgeReadArgs";
+import { COMPOSER_COUNT_FROM } from "../limitBand";
+import {
+  FRAME_LINK_HREF_MAX,
   LOCALHOST_SUFFIX,
   LOOPBACK_HOSTS,
   URL_CLOSERS,
@@ -12,6 +27,10 @@ import {
 import { TASK_KEY_IN_TEXT } from "../taskKeys";
 import { FRAME_BRIDGE_VERSION, FRAME_LOG_NAME_MAX } from "./bridge";
 import { FRAME_ANNOTATION_SCRIPT } from "./frameAnnotationScript";
+import { FRAME_CAPTURE_SCRIPT } from "./frameCaptureScript";
+import { FRAME_COMPARE_SCRIPT } from "./frameCompareScript";
+import { FRAME_COPY_SCRIPT } from "./frameCopyScript";
+import { FRAME_DRAWN_SCRIPT } from "./frameDrawnScript";
 import { FRAME_EXPAND_SCRIPT } from "./frameExpandScript";
 import { FRAME_FIND_SCRIPT } from "./frameFindScript";
 import { FRAME_FORM_SCRIPT } from "./frameFormScript";
@@ -20,8 +39,12 @@ import { FRAME_KEYBOARD_SCRIPT } from "./frameKeyboardScript";
 import { FRAME_LINK_SCRIPT } from "./frameLinkScript";
 import { FRAME_PICTURE_SCRIPT } from "./framePictureScript";
 import { FRAME_PRESS_SCRIPT } from "./framePressScript";
+import { FRAME_PRIVATE_SCRIPT } from "./framePrivateScript";
+import { FRAME_SCROLL_BAR_SCRIPT } from "./frameScrollBarScript";
+import { FRAME_SECTION_SCRIPT } from "./frameSectionScript";
 import { FRAME_SOUND_SCRIPT } from "./frameSoundScript";
 import { FRAME_VISUAL_SCRIPT } from "./frameVisualScript";
+import { CLASSIC_WEBRTC_GUARD } from "./frameWebRtc";
 import { READ_VALUE_DECODER } from "./readTransfer";
 
 /**
@@ -81,8 +104,9 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  *   `inf-expanded` event (docs/card-authoring.md, "A part full screen").
  * - `inf.stage(name, value, apply?)` - a JSON snapshot staged under a name
  *   beside the body's own form (inline decisions, contract 4.22). It joins
- *   the form's answers, the card's unsent draft included, and is submitted
- *   only with them. `apply(value)` sets the preview's own controls to a
+ *   the form's answers and is submitted only with them; the card's unsent
+ *   draft takes it once the captain moves it, never as the page staged it
+ *   by itself. `apply(value)` sets the preview's own controls to a
  *   snapshot, as the captain would; the bridge calls it for another
  *   window's setting and one restored at the body's birth, and sends only
  *   what the preview stages back, so a preview that gave none, or whose
@@ -139,13 +163,16 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  *
  * The bridge's own drawing of a card body's pictures - a picture's Tab
  * stop, a demo's Play button, a diagram as a picture - is
- * `FRAME_PICTURE_SCRIPT` (./framePictureScript.ts).
+ * `FRAME_PICTURE_SCRIPT` (./framePictureScript.ts), and a Before and After
+ * pair drawn as one picture split by a line is `FRAME_COMPARE_SCRIPT`
+ * (./frameCompareScript.ts).
  *
  * A card body's TASK KEYS and KNOWLEDGE REFERENCES are the bridge's to link
  * once the host names them (`tasks`, `entries`): `FRAME_LINK_SCRIPT`
  * (./frameLinkScript.ts) posts the one-way `task` and `entry` messages. Its
  * ADDRESSES written as words are linked once a card's host says so
- * (`addresses` on `keys`), and open as any link does.
+ * (`addresses` on `keys`), and open as any link does; the host's `sites`
+ * names the Private sites whose plain http addresses link too.
  *
  * A finger's PRESS held from 0.12 s up, and in Point at any press on a part,
  * acts on its own release: `FRAME_PRESS_SCRIPT` (./framePressScript.ts)
@@ -153,6 +180,17 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  * browser's own press handling swallows still acts, and drops the browser's
  * own click for a press it already clicked. A phone's host says `press-moved` when its own scroller
  * or swipe took the press, which then does nothing of its own.
+ *
+ * A block of exact text to take out of the app, marked `data-inf-copy`,
+ * gets the bridge's own Copy in its corner: `FRAME_COPY_SCRIPT`
+ * (./frameCopyScript.ts) copies the block's shown text, as plain text, on a
+ * person's press alone, and asks the host with the one-way `copy` only where
+ * the browser refused.
+ *
+ * A card's CAMERA AND MICROPHONE are the web's own calls, which the bridge
+ * answers once the host says it offers them (`capture` on `keys`):
+ * `FRAME_CAPTURE_SCRIPT` (./frameCaptureScript.ts) asks with the `capture`
+ * verb, and hears a change of permission or devices as `capture`.
  *
  * A card body's KEYBOARD is the bridge's to complete once the host says
  * which of its keys it hears (`keys`): `FRAME_KEYBOARD_SCRIPT`
@@ -198,16 +236,29 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  * change with it - `src/main/security/frameBridgeHash.test.ts` pins the pair.
  * The fragments spliced in (./frame*Script.ts) are part of that text, so a
  * change to any of them moves the hash too.
+ *
+ * It opens with the frame's WebRTC guard (./frameWebRtc.ts), so a frame's
+ * realm has no `RTCPeerConnection` from its first script on, and a frame a
+ * body makes and runs the bridge in loses it there as well.
  */
 
-export const FRAME_BRIDGE_SCRIPT = `(function () {
+export const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var VERSION = ${FRAME_BRIDGE_VERSION};
   var LABEL_MAX = ${CARD_QUESTION_LABEL_MAX};
+  var ANSWERS_MAX = ${CARD_MAX_ANSWERS};
+  var NAME_MAX = ${CARD_ANSWER_NAME_MAX};
+  var OPENED = ${JSON.stringify(OPENED_TEXT_ANSWER)};
+  var LAST_QUESTION = ${JSON.stringify(LAST_QUESTION_ANSWER)};
   var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
   var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
+  var WRITTEN_COUNT_FROM = ${Math.ceil(COMPOSER_COUNT_FROM * CARD_WRITTEN_MAX)};
+  ${FRAME_DRAWN_SCRIPT}
   ${FRAME_ANNOTATION_SCRIPT}
   ${FRAME_FIND_SCRIPT}
+  ${FRAME_SECTION_SCRIPT}
   ${FRAME_VISUAL_SCRIPT}
+  ${FRAME_PRIVATE_SCRIPT}
+${FRAME_SCROLL_BAR_SCRIPT}
   var nextId = 1;
   var pending = {};
   var subscriptions = {};
@@ -223,18 +274,20 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
-  var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
+  var form = { on: false, locked: false, fill: null, late: [], filling: false, applying: false, acted: false, settings: new Map(), staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, opened: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null };
+  var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${DIRECTION_ID_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
+  var DIRECTION_REVISION_MARK = ${JSON.stringify(DIRECTION_REVISION_MARK)};
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
   var ADDRESS_TRAILING = ${JSON.stringify(URL_TRAILING_PUNCTUATION)};
   var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
   var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
   var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
+  var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
-  var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false };
+  var addresses = { on: false, sites: [] };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, capture: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
   // A hook in another spelling of the app's code names - Firstmate 3000's
@@ -337,6 +390,7 @@ ${FRAME_HOLD_SCRIPT}
     var next = document.createElement("template");
     next.innerHTML = html;
     morphChildren(document.body, next.content);
+    cutFacts();
   }
 ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   document.addEventListener("DOMContentLoaded", function () {
@@ -401,6 +455,19 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
     }
   }
+  // Android's WebView (Chromium 133) keeps a copy of each accessibility node
+  // it has handed out, and an element that held nothing and is given its first
+  // content does not clear its parent's copy: TalkBack keeps reading the parent
+  // as empty while the content is on screen. Any change to aria-hidden makes
+  // Chromium drop the element's whole accessibility subtree and build it again
+  // from the document; "false" hides nothing, and the attribute is back as it
+  // was before anything draws.
+  function rebuildAccessibility(element) {
+    var was = element.getAttribute("aria-hidden");
+    element.setAttribute("aria-hidden", "false");
+    if (was === null) element.removeAttribute("aria-hidden");
+    else element.setAttribute("aria-hidden", was);
+  }
   function bridgeError(code, message) {
     var error = new Error(message);
     error.name = "FrameBridgeError";
@@ -416,12 +483,24 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       post(message);
     });
   }
+${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sender gone since has no source, and counts as another's.
+  function ownWindow(source) {
+    for (var at = source; at; at = at.parent) {
+      if (at === window) return true;
+      if (at === at.parent) return false;
+    }
+    return false;
+  }
   window.addEventListener("message", function (event) {
+    // Another card or a panel wrote to this document: nothing in it may hear that, so this listens in the capture phase, ahead of the document's own (docs/live-prototype-security.md, "Camera and microphone").
+    if (event.isTrusted && event.source !== parent && !ownWindow(event.source)) event.stopImmediatePropagation();
     if (event.source !== parent) return;
     var data = event.data;
     if (!data || data.fm !== VERSION || typeof data.type !== "string") return;
     if (data.type === "initialize") {
       if (data.document !== documentId) return;
+      // A host says what this document may use before it initializes it.
+      capture.tell();
       var born = document.readyState === "loading"
         ? new Promise(function (resolve) { document.addEventListener("DOMContentLoaded", resolve, { once: true }); })
         : Promise.resolve();
@@ -431,6 +510,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       // after the page's load event, which waits for every picture
       // (INF-1562).
       var latePictures = data.latePictures === true;
+      var rebuild = data.rebuildAccessibility === true;
       born.then(function () {
         capFigures();
         if (document.body) document.body.getBoundingClientRect();
@@ -438,6 +518,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       }).then(function () {
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           initialized = true;
+          if (rebuild) {
+            rebuildsFills = true;
+            rebuildAccessibility(document.documentElement);
+            // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
+            sizeWatch.takeRecords();
+          }
           resize();
         }); });
       });
@@ -457,6 +543,10 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         subscription.value = receiveReadValue(subscription.value, data);
         subscription.onValue(subscription.value);
       }
+    } else if (data.type === "capture") {
+      if (data.document !== documentId) return;
+      if (data.permissions) setPermissions(data.permissions);
+      if (data.devicesChanged === true) devicesChanged();
     } else if (data.type === "ping") {
       post({ type: "pong", seq: data.seq });
     } else if (data.type === "state") {
@@ -475,8 +565,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startForm);
       else startForm();
     } else if (data.type === "fill") {
-      // Another window's change to the draft: applied to the body on screen.
-      if (form.on && !form.locked && Array.isArray(data.answers)) fillForm(data.answers, true);
+      // Another window's change to the draft: applied to the body on screen,
+      // and to one whose form has not started, such as a held page, as it starts.
+      if (form.locked || !Array.isArray(data.answers)) return;
+      if (form.on) fillForm(data.answers, true);
+      else form.late = form.late.concat(data.answers);
     } else if (data.type === "tasks") {
       var known = {};
       var any = false;
@@ -484,8 +577,15 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         if (typeof key === "string") { known[key] = true; any = true; }
       });
       keys.known = any ? known : null;
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      else linkWords();
+      rewriteLinks();
+    } else if (data.type === "sites") {
+      addresses.sites = (Array.isArray(data.sites) ? data.sites : []).filter(function (site) { return typeof site === "string"; });
+      if (document.readyState === "loading") return;
+      if (unlinkClosed()) {
+        sizeWatch.takeRecords();
+        keyWatch.takeRecords();
+      }
+      rewriteLinks();
     } else if (data.type === "lit") {
       keys.lit = typeof data.key === "string" ? data.key : null;
       markLit();
@@ -494,33 +594,31 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       var some = false;
       (Array.isArray(data.entries) ? data.entries : []).forEach(function (entry) {
         if (entry && typeof entry.id === "string" && typeof entry.label === "string") {
-          named[entry.id] = { label: entry.label, tone: entry.tone === "ok" || entry.tone === "warn" ? entry.tone : "none" };
+          var direction = entry.direction && typeof entry.direction === "object" ? String(entry.direction.revision || "") : null;
+          named[entry.id + (direction ? "@" + direction : "")] = { label: entry.label, tone: entry.tone === "ok" || entry.tone === "warn" ? entry.tone : "none", direction: direction };
           some = true;
         }
       });
       entries.known = some ? named : null;
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      else {
-        refreshEntries();
-        linkWords();
-      }
+      if (document.readyState !== "loading") refreshEntries();
+      rewriteLinks();
     } else if (data.type === "keys") {
       caps.pictures = data.pictures === true;
       caps.escape = data.escape === true;
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
+      caps.capture = data.capture === true;
+      if (data.captureSound === true && capture.asksForSound) capture.asksForSound();
       addresses.on = data.addresses === true;
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
-        if (addresses.on) document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      } else {
-        tagPictures();
-        if (addresses.on) linkWords();
-      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
+      else tagPictures();
+      rewriteLinks();
     } else if (data.type === "expanded") {
       var back = expandable()[data.index];
       var detail;
       try { detail = back && JSON.parse(data.state); } catch (e) { return; }
+      // What the captain moved in the part's full-screen copy is theirs here too.
+      form.acted = true;
       if (back) back.dispatchEvent(new CustomEvent("inf-expanded", { detail: detail }));
     } else if (data.type === "focus") {
       returnFocus();
@@ -557,10 +655,10 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || !Number.isSafeInteger(data.start)) return;
       var stamp = document.querySelector("[data-inf-revision-offer]");
       if (!stamp || stamp.getAttribute("data-inf-revision-offer") !== data.offerId) return;
-      var targets = document.querySelectorAll('[data-inf-target="' + data.start + '"]');
-      var target = targets.length === 1 ? targets[0] : null;
+      var target = annotationAt(data.start);
       if (!target) { post({ type: "revealed", seq: data.seq, offerId: data.offerId }); return; }
-      var ancestor = target.parentElement;
+      var held = data.span ? annotationRange(target, data.span) : null;
+      var ancestor = held ? held.startContainer.parentElement : target.parentElement;
       while (ancestor) { if (ancestor.tagName === "DETAILS") ancestor.open = true; ancestor = ancestor.parentElement; }
       resize();
       requestAnimationFrame(function () {
@@ -588,6 +686,9 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "find-mark") {
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1 || !Number.isSafeInteger(data.mark) || data.mark < 1) return;
       markFind(data);
+    } else if (data.type === "find-section") {
+      if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1 || typeof data.key !== "string") return;
+      findSection(data);
     } else if (data.type === "question") {
       if (!Number.isSafeInteger(data.seq) || data.seq < 1) return;
       stepQuestion(data.step === -1 ? -1 : 1, data.unpicked === true, data.wrap === true, data.restart === true, data.keyboard === true, data.seq);
@@ -611,6 +712,10 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       var box = document.documentElement.style;
       box.setProperty("--inf-inset-width", Math.max(0, Number(data.width) || 0) + "px");
       box.setProperty("--inf-inset-height", Math.max(0, Number(data.height) || 0) + "px");
+    } else if (data.type === "facts-cut") {
+      factsCut = data.cut === true;
+      cutFacts();
+      resize();
     } else if (data.type === "text-scale") {
       // A phone's Text Size changed while this page shows: its own rule reads the factor (docs/ios.md, "Text size").
       if (typeof data.scale === "number" && isFinite(data.scale) && data.scale > 0) {
@@ -626,9 +731,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       visualEnd(false, true);
       if (typeof data.html === "string") refreshMarkup(data.html);
     } else if (data.type === "theme") {
+      // The message also carries the window's privacy, which moves on every Esc; the look and inf.onTheme change only
+      // when the theme or the color sheet does (docs/card-authoring.md).
+      var changed = data.theme !== theme;
       theme = data.theme;
-      document.documentElement.setAttribute("data-theme", theme);
-      if (document.body) document.body.setAttribute("data-theme", theme);
+      if (document.documentElement.getAttribute("data-theme") !== theme) document.documentElement.setAttribute("data-theme", theme);
+      if (document.body && document.body.getAttribute("data-theme") !== theme) document.body.setAttribute("data-theme", theme);
       // The window's color theme (docs/themes.md): one sheet, last in the head, over the birth rule.
       if (typeof data.colors === "string") {
         var sheet = document.getElementById("inf-color-theme");
@@ -636,12 +744,17 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
           sheet = document.createElement("style");
           sheet.id = "inf-color-theme";
         }
-        if (sheet.textContent !== data.colors) sheet.textContent = data.colors;
+        if (sheet.textContent !== data.colors) {
+          sheet.textContent = data.colors;
+          changed = true;
+        }
         if (document.head && sheet.parentNode !== document.head) document.head.appendChild(sheet);
       }
-      themeListeners.slice().forEach(function (listener) { listener(theme); });
+      if (changed) themeListeners.slice().forEach(function (listener) { listener(theme); });
+      // The window's choice on personal details rides with its look (FRAME_PRIVATE_SCRIPT).
+      privateSet(data.private);
     }
-  });
+  }, true);
   var fm = {
     version: VERSION,
     get theme() { return theme; },
@@ -687,6 +800,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     data: function (src) {
       return request("data", { src: String(src) });
     },
+    // A binary file the card's own body names (docs/card-authoring.md, "Code
+    // and binary files by reference"): its bytes, as an ArrayBuffer the
+    // script owns.
+    bytes: function (src) {
+      return request("bytes", { src: String(src) });
+    },
     onStore: function (listener) {
       storeListeners.push(listener);
       return function () {
@@ -722,8 +841,8 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       `window.${spelling}Action = function (id) { fm.action(id).catch(function () {}); };`,
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
-${FRAME_PRESS_SCRIPT}
-  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+${FRAME_COMPARE_SCRIPT}${FRAME_PRESS_SCRIPT}
+${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
@@ -795,7 +914,7 @@ ${FRAME_PRESS_SCRIPT}
     var draft = target && target.closest ? target.closest("[data-inf-draft]") : null;
     if (draft) {
       event.preventDefault();
-      post({ type: "draft", text: draft.getAttribute("data-inf-draft") });
+      post({ type: "draft", text: draft.getAttribute("data-inf-draft"), starter: draft.getAttribute("data-welcome-starter") || undefined });
       return;
     }
     var log = target && target.closest ? target.closest("[data-inf-log]") : null;
@@ -824,7 +943,10 @@ ${FRAME_PRESS_SCRIPT}
     var link = target && target.closest ? target.closest("a[href]") : null;
     if (link) {
       event.preventDefault();
-      post({ type: "link", href: link.getAttribute("href") });
+      var href = link.getAttribute("href") || "";
+      // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
+      if (href.length > ADDRESS_MAX) return;
+      post({ type: "link", href: href });
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
@@ -861,12 +983,109 @@ ${FRAME_PRESS_SCRIPT}
       if (more >= 0) openPicture(groupPictures(target)[more]);
     }
   });
+  // A middle press fires auxclick, never click, and the sandbox (no allow-popups) blocks the browser's
+  // own new tab, so without this a middle click on a web link does nothing (#1623). Only a web link
+  // opens this way; the controls the click handler takes first keep their own press.
+  document.addEventListener("auxclick", function (event) {
+    if (event.button !== 1) return;
+    var target = event.target;
+    if (!target || !target.closest || target.closest("[data-inf-action], [data-inf-draft], [data-inf-log]")
+      || keyLink(target) || entryLink(target)) return;
+    var link = target.closest("a[href]");
+    if (!link) return;
+    event.preventDefault();
+    var href = link.getAttribute("href") || "";
+    if (href.length > ADDRESS_MAX) return;
+    post({ type: "link", href: href });
+  });
 ${FRAME_FORM_SCRIPT}
   var lastReported = "";
   var resizeQueued = false;
   var liveChange = false;
-  function reading(height, width) {
-    return height + ":" + width + ":" + initialized + ":" + (hold !== null);
+  // Whether the page scrolls a list of its own, as it says itself.
+  function scrollsItself() {
+    return document.querySelector("[data-inf-scrolls]") !== null;
+  }
+  function reading(height, width, line) {
+    return height + ":" + width + ":" + line + ":" + initialized + ":" + (hold !== null) + ":" + scrollsItself();
+  }
+  // A card the window cuts off gives its body the lines its facts would take:
+  // the stylesheet's [data-inf-facts-cut] rules keep them on one, the change's
+  // name shortened. Its whole name and its project's read on the name's rest,
+  // for the pointer, and on a line its focus shows. Facts that fit on one line
+  // whole stay whole.
+  var factsCut = false;
+  function cutFacts() {
+    var root = document.documentElement;
+    var line = document.querySelector("body > .inf-facts > .inf-foot-line");
+    if (!line || (!factsCut && !root.hasAttribute("data-inf-facts-cut"))) return;
+    root.removeAttribute("data-inf-facts-cut");
+    var change = line.querySelector('.inf-foot-ref > [data-fact="change"]');
+    var whole = line.querySelector(".inf-foot-whole");
+    // The strip gives the line all its width as a flex basis, which outranks a width.
+    line.style.flex = "none";
+    line.style.width = "max-content";
+    var cut = factsCut && line.getBoundingClientRect().width > line.parentElement.getBoundingClientRect().width + 0.5;
+    line.style.flex = "";
+    line.style.width = "";
+    if (change && cut) {
+      var project = line.querySelector('.inf-foot-ref > [data-fact="project"]');
+      var words = (project ? project.textContent + ${JSON.stringify(FACT_GAP)} : "") + change.textContent;
+      change.title = words;
+      if (!change.querySelector("a")) change.tabIndex = 0;
+      if (!whole) {
+        whole = document.createElement("span");
+        whole.className = "inf-foot-rest inf-foot-whole";
+        whole.setAttribute("aria-hidden", "true");
+        whole.setAttribute("data-rest", "change");
+        line.appendChild(whole);
+      }
+      if (whole.textContent !== words) whole.textContent = words;
+      // The least the name keeps beside the states, before it takes a line of its own.
+      change.style.width = "max-content";
+      var least = Math.min(120, Math.ceil(change.getBoundingClientRect().width));
+      change.style.width = "";
+      change.style.setProperty("--inf-foot-change", least + "px");
+    } else {
+      if (whole) whole.remove();
+      if (change) {
+        change.removeAttribute("title");
+        change.removeAttribute("tabindex");
+        change.removeAttribute("style");
+      }
+    }
+    if (!line.getAttribute("style")) line.removeAttribute("style");
+    if (cut) root.setAttribute("data-inf-facts-cut", "");
+    // These edits are no change of the page.
+    sizeWatch.takeRecords();
+  }
+  // The width a card's facts take on one line, their page's own edges with
+  // them, so the window can tell whether every fact fits beside the buttons.
+  // Laid out at that width for the moment of the reading: a state cut by an
+  // ellipsis or wrapped to a second line reads whole. None for facts that say
+  // why something needs the captain, which take lines of their own.
+  function factsLine() {
+    var strip = document.querySelector("body > .inf-facts:only-child");
+    if (!strip || !strip.querySelector(".inf-foot-line")) return undefined;
+    if (strip.querySelector(".inf-foot-line ~ *")) return undefined;
+    // Both widths are read exactly: clientWidth is rounded, so a sum from it
+    // moves with the width the window gives, which follows this answer, and the
+    // two would never settle.
+    var edges = document.documentElement.getBoundingClientRect().width - strip.getBoundingClientRect().width;
+    var kept = strip.style.width;
+    var root = document.documentElement;
+    var cut = root.hasAttribute("data-inf-facts-cut");
+    root.removeAttribute("data-inf-facts-cut");
+    strip.style.width = "max-content";
+    // 1 px to spare: the window may lay the frame out a fraction narrower than
+    // it was asked for, and the line's end would wrap out of sight.
+    var line = Math.ceil(strip.getBoundingClientRect().width + edges) + 1;
+    strip.style.width = kept;
+    if (cut) root.setAttribute("data-inf-facts-cut", "");
+    if (!strip.getAttribute("style")) strip.removeAttribute("style");
+    // The reading's own two edits are no change of the page.
+    sizeWatch.takeRecords();
+    return line;
   }
   function resize() {
     if (resizeQueued) return;
@@ -875,13 +1094,16 @@ ${FRAME_FORM_SCRIPT}
       resizeQueued = false;
       capFigures();
       if (!document.body) return;
+      cutFacts();
       refreshSteps();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;
-      var read = reading(height, width);
+      var line = factsLine();
+      var read = reading(height, width, line);
       if (read === lastReported) return;
       lastReported = read;
-      var message = { type: "resize", height: height, width: width, initialized: initialized, live: liveChange };
+      var message = { type: "resize", height: height, width: width, initialized: initialized, live: liveChange, scrolls: scrollsItself() };
+      if (line !== undefined) message.line = line;
       // A held page's drawing: prepared, its own behavior not started.
       if (hold) message.held = true;
       post(message);
@@ -901,11 +1123,24 @@ ${FRAME_FORM_SCRIPT}
     sizeWatch.takeRecords();
     var height = document.body.getBoundingClientRect().height;
     var width = document.documentElement.clientWidth;
-    lastReported = reading(height, width);
+    var line = factsLine();
+    lastReported = reading(height, width, line);
     liveChange = false;
-    post({ type: "resize", height: height, width: width, initialized: true, live: false });
+    var message = { type: "resize", height: height, width: width, initialized: true, live: false, scrolls: scrollsItself() };
+    if (line !== undefined) message.line = line;
+    post(message);
   }
-  var sizeWatch = new MutationObserver(function () {
+  // From the first drawing on, for a host that asked for the rebuild.
+  var rebuildsFills = false;
+  // Words replaced in one step, such as a ticking clock's, are no first content.
+  function firstContent(record) {
+    return record.addedNodes.length > 0 && !record.removedNodes.length && !record.previousSibling && !record.nextSibling;
+  }
+  var sizeWatch = new MutationObserver(function (records) {
+    if (rebuildsFills && records.some(firstContent)) {
+      rebuildAccessibility(document.documentElement);
+      sizeWatch.takeRecords();
+    }
     if (initialized && !settling) liveChange = true;
     resize();
   });
@@ -972,7 +1207,36 @@ ${FRAME_KEYBOARD_SCRIPT}
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
   }
   window.addEventListener("keydown", framePressed, true);
-  post({ type: "ready", reuseReads: true });
+  // The captain's own presses, on a channel no script of the body's can speak on: the page takes the first one, sent
+  // here before the body runs (framePress.ts). A Tab may move focus on to the next frame, unless it is kept here.
+  // In a scope of its own: one more name in this script's could replace a function another part calls.
+  (function () {
+    var presses = new MessageChannel();
+    var say = MessagePort.prototype.postMessage;
+    var later = window.setTimeout;
+    var keyOf = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "key").get;
+    var stampOf = Object.getOwnPropertyDescriptor(Event.prototype, "timeStamp").get;
+    var wallClock = Date.now;
+    var clock = performance.now.bind(performance);
+    var queue = window.queueMicrotask;
+    var scripted = false;
+    // With the wall-clock time of the event, which a busy frame says late, and whether a script brought it about.
+    function tell(word, event, byScript) { apply(say, presses.port1, [[word, wallClock() - (clock() - apply(stampOf, event, [])), byScript === true]]); }
+    presses.port1.onmessage = function (event) { tell("said", event); };
+    window.addEventListener("pointerdown", function (event) { if (event.isTrusted) tell("press", event); }, true);
+    window.addEventListener("keydown", function (event) { if (!event.isTrusted) return; if (apply(keyOf, event, []) !== "Tab") tell("key", event); else {
+      tell("tab", event);
+      later(function () { if (event.defaultPrevented) tell("kept", event); });
+    } }, true);
+    window.addEventListener("focusin", function (event) { if (event.isTrusted) tell("kept", event); }, true);
+    // A microtask runs between two listeners only when no script is running, so one still waiting at the second listener
+    // means a script moved this focus and the captain did not.
+    window.addEventListener("focus", function () { scripted = true; apply(queue, window, [function () { scripted = false; }]); }, true);
+    ["focus", "blur"].forEach(function (type) {
+      window.addEventListener(type, function (event) { if (event.isTrusted && apply(targetOf, event, []) === window) tell(type, event, scripted); }, true);
+    });
+    parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
+  })();
 })();`;
 
 /**
@@ -980,4 +1244,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-H4Cr2pxy1WxS/ALS2+baYQil5JKS7Db4r3qcMqxsc78=";
+export const FRAME_BRIDGE_SHA256 = "sha256-vE+KLMXvz8UKkyb68hhCKFkXdKJSlun8hE0vZj18ApQ=";

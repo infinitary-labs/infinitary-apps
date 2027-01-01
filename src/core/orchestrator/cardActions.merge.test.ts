@@ -7,6 +7,8 @@
  * Each case drives a real CrewSupervisor through the crew harness
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  */
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { DECLINE_ACTION_ID, DECLINE_LABEL } from "@shared/cardLeave";
 import { opensSettings } from "@shared/cardShellClicks";
 import {
@@ -15,6 +17,7 @@ import {
   type CardEffect,
   cardPresentation,
 } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import {
   answersPastBound,
@@ -45,6 +48,31 @@ import { MERGE_CHECKS_HOLD_REASON } from "./mergeAuthorization";
 fakeCrewTimersEachTest();
 
 describe("CrewSupervisor", () => {
+  it("rejects a stale merge control for a send-only offer even after the draft is ready", () => {
+    const { supervisor, tasks } = setup(fakeCrewmate());
+    seedTask(tasks, { id: "draft", title: "Send the meter for review", status: "idle" });
+    const id = supervisor.addFirstmateCard({
+      taskId: "draft",
+      requiredActions: [],
+      title: "Meter change",
+      body: "<p>The meter is ready.</p>",
+      actions: [{ id: "merge", label: "Merge", default: true, effect: SETTLE_MERGE }],
+    });
+    const shown = supervisor.cards.shown(id)!;
+    tasks.delivery.recordPermissionRecords("draft", {
+      completionOffers: [
+        {
+          cardId: id,
+          offerId: shown.offerId!,
+          headSha: "a".repeat(40),
+          sendRound: "draft-1",
+          at: 100,
+        },
+      ],
+    });
+    expect(() => supervisor.cardActions.act(id, "merge")).toThrow("This action changed");
+    expect(tasks.get("draft")?.delivery?.mergeAuthorization).toBeUndefined();
+  });
   it("says a git or GitHub failure plainly in the feed and hands the Firstmate the raw words", async () => {
     const signedOut =
       "fatal: could not read Username for 'https://github.com': terminal prompts disabled";
@@ -192,6 +220,56 @@ describe("CrewSupervisor", () => {
     expect(crewmate.promptCalls.some((text) => text.includes("the user chose"))).toBe(false);
     expect(ops.some((line) => line.includes("the user chose"))).toBe(false);
   });
+
+  // #2613: after a takeover the merge failed in git's own words once the click had been taken.
+  it.each([
+    { project: "a clone with no branch of the task's", cloned: true },
+    // A project with no remote starts empty after a takeover, with no git in it.
+    { project: "an empty folder without git", cloned: false },
+  ])(
+    "refuses the click in plain words and keeps the card when the task's folder is gone and its project is $project",
+    async ({ cloned }) => {
+      const crewmate = fakeCrewmate();
+      const { supervisor, workspace, tasks, specs, cards } = setup(crewmate);
+      (workspace.taskWorkStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+        dirty: false,
+        unlandedCommits: 1,
+      });
+      const { taskId } = await supervisor.intake.commission({
+        title: "Ship it",
+        intent: intentOf("done work"),
+        shape: { rigor_ask: "quick" },
+      });
+      await tick();
+      vi.spyOn(supervisor.facts, "taskAutonomy").mockReturnValue(false);
+      specs[0]?.onCard?.({
+        requiredActions: [],
+        title: "The meter fix is done",
+        body: completionBody("<p>The work is ready to land.</p>"),
+        actions: [
+          { id: "land", label: "Land locally", default: true, effect: SETTLE_MERGE },
+          { id: "discard", label: "Discard", danger: true, effect: SETTLE_DISCARD },
+        ],
+      });
+      crewmate.finishPrompt();
+      await tick();
+      const shown = cards().find((card) => card.title.includes("is done")) as Card;
+      const record = tasks.get(taskId);
+      const repo = record?.repoDir as string;
+      mkdirSync(cloned ? join(repo, ".git") : repo, { recursive: true });
+      if (cloned) writeFileSync(join(repo, ".git", "HEAD"), "ref: refs/heads/main\n");
+      rmSync(record?.worktreeDir as string, { recursive: true, force: true });
+
+      expect(() => supervisor.cardActions.act(shown.id, "merge")).toThrow(
+        m.mergeRefusedBranchGone({ branch: record?.branch as string }),
+      );
+      await tick();
+
+      expect(workspace.landTaskWork).not.toHaveBeenCalled();
+      expect(cards().find((card) => card.id === shown.id)?.status).toBe("ready");
+      expect(tasks.get(taskId)?.status).toBe("active");
+    },
+  );
 
   it("merges a direct-PR card on GitHub without locally landing or steering", async () => {
     const crewmate = fakeCrewmate();
@@ -664,12 +742,12 @@ describe("the task graph (R1)", () => {
       body: "<p>The first attempt could not finish.</p>",
       actions: [
         { id: "retry", label: "Try again", default: true },
-        { id: "premium", label: "Try a premium model" },
+        { id: "premium", label: "Try an on demand model" },
       ],
     });
     await tick();
     expect(cards().find((card) => card.id === id)?.actions).toMatchObject([
-      { label: "Try a premium model" },
+      { label: "Try an on demand model" },
       { label: "Try again", default: true },
       { id: DECLINE_ACTION_ID },
     ]);
@@ -702,7 +780,7 @@ describe("the task graph (R1)", () => {
     expect(cards().find((card) => card.id === id)).toBeUndefined();
     expect(ops.slice(before)).toEqual([
       expect.stringContaining(
-        `[user]\nTry a premium model\nChoice on card "The build is blocked" (${id}) on task ${taskId}.`,
+        `[user]\nTry an on demand model\nChoice on card "The build is blocked" (${id}) on task ${taskId}.`,
       ),
     ]);
     expect(clicks).toContainEqual({ origin: "captain", ref: taskId });
@@ -711,12 +789,12 @@ describe("the task graph (R1)", () => {
       title: "The build is still blocked",
       body: "<p>Retry?</p>",
       taskId,
-      actions: [{ id: "premium", label: "Try a premium model", default: true }],
+      actions: [{ id: "premium", label: "Try an on demand model", default: true }],
     });
     supervisor.cardActions.act(scripted, "premium", "frame");
     await tick();
     expect(clicks.at(-1)).toEqual({ origin: "agent", ref: taskId });
-    expect(ops.at(-1)).toContain('[fm-op] a script chose "Try a premium model"');
+    expect(ops.at(-1)).toContain('[fm-op] a script chose "Try an on demand model"');
   });
 
   it("the sweep closes a decision row whose card is off the stack, and brings nothing back", async () => {
@@ -855,7 +933,16 @@ describe("decision actions", () => {
     expect(card.actions).toEqual([
       { id: "mock-clock", label: "Mock the clock", variant: "secondary" },
       { id: "await-queue", label: "Await the queue", variant: "primary", default: true },
-      { id: DECLINE_ACTION_ID, label: DECLINE_LABEL, variant: "ghost", declines: true },
+      {
+        id: DECLINE_ACTION_ID,
+        label: DECLINE_LABEL,
+        labelSaid: { m: "cardDecline" },
+        follows:
+          "Says no to every choice and closes this card. None of them starts; words you type say why.",
+        followsSaid: { m: "cardFollowsDecline" },
+        variant: "ghost",
+        declines: true,
+      },
     ]);
   });
 
@@ -920,6 +1007,7 @@ describe("decision actions", () => {
     expect(resolved?.data).toEqual({
       cardId,
       action: "mock-clock",
+      how: "chose",
       answers,
       observation: choice?.id,
     });

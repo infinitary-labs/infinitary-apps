@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { CARDS_DELTA_CHANNEL } from "@shared/cardChanges";
 import { channelIn, type Spelling } from "@shared/codeNames";
 import { type ConnectionCursor, REPLACED_PUSH_CHANNEL } from "@shared/connection";
 
@@ -12,6 +13,12 @@ export type JournalEntry = {
   readonly channel: string;
   readonly frame: string;
 };
+
+/**
+ * A push with its frame's length in UTF-8 bytes, measured once when it is
+ * recorded: a whole list runs to megabytes, and measuring reads all of it.
+ */
+export type RecordedPush = JournalEntry & { readonly bytes: number };
 
 export type JournalLimits = {
   /** The most pushes kept for catch-up. */
@@ -38,7 +45,7 @@ export class EventJournal {
   readonly epoch = randomUUID();
   private head = 0;
   private bytes = 0;
-  private readonly kept: JournalEntry[] = [];
+  private readonly kept: RecordedPush[] = [];
 
   constructor(private readonly limits: JournalLimits = DEFAULT_JOURNAL_LIMITS) {}
 
@@ -52,21 +59,23 @@ export class EventJournal {
    * the earlier pushes included: a cursor behind it reloads, and one at it
    * still has nothing to catch up on.
    */
-  record(frameOf: (seq: number) => string, channel = "", keep = true): JournalEntry {
-    const entry = { seq: ++this.head, channel, frame: frameOf(this.head) };
+  record(frameOf: (seq: number) => string, channel = "", keep = true): RecordedPush {
+    const seq = ++this.head;
+    const frame = frameOf(seq);
+    const entry = { seq, channel, frame, bytes: Buffer.byteLength(frame) };
     if (!keep) {
       this.kept.length = 0;
       this.bytes = 0;
       return entry;
     }
     this.kept.push(entry);
-    this.bytes += Buffer.byteLength(entry.frame);
+    this.bytes += entry.bytes;
     while (
       this.kept.length > 1 &&
       (this.kept.length > this.limits.entries || this.bytes > this.limits.bytes)
     ) {
       const dropped = this.kept.shift();
-      if (dropped) this.bytes -= Buffer.byteLength(dropped.frame);
+      if (dropped) this.bytes -= dropped.bytes;
     }
     return entry;
   }
@@ -95,21 +104,32 @@ export class EventJournal {
 
 /**
  * The pushes whose every one carries a whole list, each with the channels it
- * replaces: the card list replaces every earlier card list, and the whole
- * board every earlier board and every change to one. A replay sends only
+ * replaces: the card list replaces every earlier card list and every change
+ * to one, and the whole board every earlier board and every change to one.
+ * The journal keeps each card list whole, so only an outbox holds a change
+ * to one. A replay sends only
  * what the newest of each leaves (docs/connection.md, "Catching up").
  */
 export const WHOLE_LISTS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ["inf:cards", new Set(["inf:cards"])],
+  ["inf:cards", new Set(["inf:cards", CARDS_DELTA_CHANNEL])],
   ["inf:tasks", new Set(["inf:tasks", "inf:tasks:delta"])],
 ]);
 
 /** One push of a replay, or the empty push standing in for a whole list a later one replaces. */
-export type ReplayEntry = { readonly entry: JournalEntry; readonly replaced: boolean };
+export type ReplayEntry = {
+  readonly entry: JournalEntry;
+  readonly replaced: boolean;
+  /** For a replaced one, the number of the whole list that carries what it did. */
+  readonly by?: number;
+};
 
-/** The empty push that stands in for a replaced whole list, numbered as it was. */
-export function replacedFrame(seq: number, channel = REPLACED_PUSH_CHANNEL): string {
-  return JSON.stringify({ t: "push", seq, channel, payload: null });
+/**
+ * The empty push that stands in for a replaced whole list, numbered as it
+ * was; `by` names the list that replaced it, to a device that reads it
+ * (`answers-between-parts.md`).
+ */
+export function replacedFrame(seq: number, channel = REPLACED_PUSH_CHANNEL, by?: number): string {
+  return JSON.stringify({ t: "push", seq, channel, payload: null, by });
 }
 
 /**
@@ -126,10 +146,10 @@ export function replayOf(missed: readonly JournalEntry[]): ReplayEntry[] {
   for (const [whole, seq] of newest)
     for (const channel of WHOLE_LISTS.get(whole) ?? [])
       replacedBefore.set(channel, Math.max(seq, replacedBefore.get(channel) ?? 0));
-  return missed.map((entry) => ({
-    entry,
-    replaced: entry.seq < (replacedBefore.get(entry.channel) ?? 0),
-  }));
+  return missed.map((entry) => {
+    const by = replacedBefore.get(entry.channel) ?? 0;
+    return entry.seq < by ? { entry, replaced: true, by } : { entry, replaced: false };
+  });
 }
 
 /** The bytes a replay sends, before any respelling or projection for one device. */

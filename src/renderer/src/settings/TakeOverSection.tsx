@@ -1,9 +1,11 @@
 import type { SteppedDown, TakeOverOffer } from "@shared/devices";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { useState } from "react";
 import { Button } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { takeOverWhy } from "../devices/FirstMateSwitcher";
+import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
 import { joinedWhen } from "./devicesWords";
 import { ROW_GAP, SECTION_GAP, SectionLabel } from "./settingRows";
 
@@ -94,6 +96,14 @@ export function TakeOverSectionView({ alone = false, ...row }: TakeOverSectionVi
   );
 }
 
+/** The question in this computer's own system's words: what its Take over then asks. */
+function takeOverAsk(): string {
+  const desktop = thisDesktop();
+  if (desktop.windows) return m.settingsTakeOverAskWindows();
+  if (desktop.linux) return m.settingsTakeOverAskLinux();
+  return m.settingsTakeOverAsk();
+}
+
 /**
  * Take over's row: why it is offered, every other copy, and the button,
  * which asks in place. The section holds it, and so does a kept first
@@ -148,9 +158,7 @@ export function TakeOverRowView({
         )}
         {asking && (
           <>
-            <span className="fm-devices-question">
-              {thisDesktop().windows ? m.settingsTakeOverAskWindows() : m.settingsTakeOverAsk()}
-            </span>
+            <span className="fm-devices-question">{takeOverAsk()}</span>
             <span className="fm-devices-question">{m.settingsTakeOverAfter({ name })}</span>
           </>
         )}
@@ -254,7 +262,7 @@ export function TwoHomesNote({ name, other }: { name: string; other: string | nu
 
 /**
  * Two first mates answer with this one's number (docs/devices.md, "Two homes
- * with one number"), on the home's Devices: merges, pushes and secret uses
+ * with one number"), in Devices: merges, pushes and secret uses
  * wait until the captain keeps one. Keep this one gives it the next number,
  * so the other steps down once it hears it; Keep the other steps this one
  * down to it.
@@ -266,6 +274,8 @@ export function KeepHomeQuestion({
   other: { deviceId: string; name: string };
   localOnly?: boolean;
 }) {
+  const home = useFirstMateName();
+  const here = useHereAs();
   const [keeping, setKeeping] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const keep = (choice: string) => {
@@ -279,22 +289,25 @@ export function KeepHomeQuestion({
   };
   return (
     <KeepHomeQuestionView
+      home={home}
       other={other.name}
       localOnly={localOnly === true}
       keeping={keeping}
-      said={said}
+      said={said && here(said)}
       onKeep={(here) => keep(here ? "here" : other.deviceId)}
     />
   );
 }
 
 export function KeepHomeQuestionView({
+  home,
   other,
   keeping,
   said,
   localOnly,
   onKeep,
 }: {
+  home?: string | null;
   other: string;
   keeping: string | null;
   said: string | null;
@@ -308,7 +321,9 @@ export function KeepHomeQuestionView({
         <div className="fm-devices-row">
           <span className="fm-devices-dot" data-tone="danger" />
           <span className="fm-devices-text">
-            <span className="fm-devices-name">{m.settingsKeepHomeSay({ other })}</span>
+            <span className="fm-devices-name">
+              {home ? m.settingsKeepHomeBoth({ home, other }) : m.settingsKeepHomeSay({ other })}
+            </span>
             <span className="fm-devices-question">{m.settingsKeepHomeWaits()}</span>
             {said && (
               <span className="fm-devices-question" role="status" data-keep-home-said="">
@@ -334,7 +349,7 @@ export function KeepHomeQuestionView({
             pending={keeping === "here"}
             onClick={() => onKeep(true)}
           >
-            {m.settingsKeepHomeHere()}
+            {home ? m.settingsKeepHomeOther({ other: home }) : m.settingsKeepHomeHere()}
           </Button>
         </div>
       </div>
@@ -345,8 +360,8 @@ export function KeepHomeQuestionView({
 /**
  * This Mac was the first mate's computer until a computer that kept a copy
  * took over (docs/devices.md, "An old home that returns"), under Controlling:
- * what it saved after that copy, which never reached it. Its record stays
- * set aside on this Mac.
+ * what it saved after that copy, which never reached it. Its record was set
+ * aside on this Mac, until a person removes it (`SetAsideRow`).
  */
 export function SteppedDownNote({ steppedDown, now }: { steppedDown: SteppedDown; now: number }) {
   return (
@@ -381,7 +396,9 @@ export function SteppedDownNote({ steppedDown, now }: { steppedDown: SteppedDown
               <span className="fm-devices-text">
                 <span className="fm-devices-name">{line.task}</span>
                 <span className="fm-devices-detail">
-                  {line.text} · {joinedWhen(line.at, now)}
+                  {line.text}
+                  {FACT_GAP}
+                  {joinedWhen(line.at, now)}
                 </span>
               </span>
             </div>

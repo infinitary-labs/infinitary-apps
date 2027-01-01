@@ -1,5 +1,6 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { writeNodeStandIn } from "./nodeStandIn";
 
 export type StandInTailscaleConfig = {
   /** Initial backendState emitted after start ("NeedsLogin" | "Running"). */
@@ -13,6 +14,8 @@ export type StandInTailscaleConfig = {
   magicDnsEnabled?: boolean;
   httpsEnabled?: boolean;
   certDomains?: string[];
+  /** The certificate and key a cert request answers, as PEM text; absent, words no server can load. */
+  certificate?: { cert: string; key: string };
   /** Optional TCP port on 127.0.0.1 where the stand-in listens to simulate incoming Tailscale peer connections. */
   peerListenFile?: string;
   /** Caller metadata attached to every simulated incoming peer connection. */
@@ -23,9 +26,18 @@ export type StandInTailscaleConfig = {
     displayName?: string;
     tailscaleIP?: string;
   };
-  /** Optional file path; once created (or when signInAfterMs elapses), stand-in transitions from NeedsLogin to Running. */
+  /**
+   * Optional file path; once created (or when signInAfterMs elapses), the sign-in ends: the
+   * stand-in goes from NeedsLogin through Starting to Running, as Tailscale does.
+   */
   signInTriggerFile?: string;
   signInAfterMs?: number;
+  /** Optional file path; until it is created, a sign-in that ended waits at Starting. */
+  startedTriggerFile?: string;
+  /** The page a `permission` request answers while `httpsEnabled` is false; absent, none. */
+  permissionPage?: string;
+  /** Optional file path; once created, a network with `httpsEnabled` false has HTTPS certificates on. */
+  httpsTriggerFile?: string;
   /** Optional target redirect map for outgoing dial proxy: target -> "127.0.0.1:port". */
   dialMap?: Record<string, string>;
   /** Optional file path where the stand-in writes its own process PID on startup. */
@@ -36,6 +48,27 @@ export type StandInTailscaleConfig = {
    * stand-in binds for it. A port not named is refused.
    */
   listenMap?: Record<string, string>;
+  /**
+   * The same for a listen any device on the internet reaches (Tailscale's
+   * Funnel), whose connections name no caller. A port not named is refused.
+   */
+  funnelMap?: Record<string, string>;
+  /** Optional file path; until it is created, the network does not allow Funnel. */
+  funnelAllowedFile?: string;
+  /** The page a `permission` request for `funnel` answers until it is allowed; absent, none. */
+  funnelPage?: string;
+  /**
+   * Status lines the real helper printed (`tests/fixtures/tailscale-status/`),
+   * sent as they are after each start's `ready`, in place of the stand-in's
+   * own status.
+   */
+  statusLines?: string[];
+  /**
+   * Crashes as the helper's Go runtime does, once for each time `triggerFile`
+   * is created: writes `dumpBytes` of goroutine stacks to stderr in one
+   * blocking write, then exits with code 2.
+   */
+  crash?: { triggerFile: string; dumpBytes: number };
 };
 
 /**
@@ -57,6 +90,10 @@ export function writeTailscaleStandIn(dir: string, config: StandInTailscaleConfi
     magicDnsEnabled: config.magicDnsEnabled ?? true,
     httpsEnabled: config.httpsEnabled ?? true,
     certDomains: config.certDomains ?? ["infinitary-studio.tail1234.ts.net"],
+    certificate: config.certificate ?? {
+      cert: "-----BEGIN CERTIFICATE-----\nSTANDIN\n-----END CERTIFICATE-----\n",
+      key: "-----BEGIN PRIVATE KEY-----\nSTANDIN\n-----END PRIVATE KEY-----\n",
+    },
     peerListenFile: config.peerListenFile ?? "",
     caller: config.caller ?? {
       nodeName: "alex-iphone",
@@ -67,19 +104,47 @@ export function writeTailscaleStandIn(dir: string, config: StandInTailscaleConfi
     },
     signInTriggerFile: config.signInTriggerFile ?? "",
     signInAfterMs: config.signInAfterMs ?? 0,
+    startedTriggerFile: config.startedTriggerFile ?? "",
+    permissionPage: config.permissionPage ?? "",
+    httpsTriggerFile: config.httpsTriggerFile ?? "",
     dialMap: config.dialMap ?? {},
     pidFile: config.pidFile ?? "",
     listenMap: config.listenMap ?? {},
+    funnelMap: config.funnelMap ?? {},
+    funnelAllowedFile: config.funnelAllowedFile ?? "",
+    funnelPage: config.funnelPage ?? "",
+    statusLines: config.statusLines ?? [],
+    crash: config.crash ?? null,
   });
 
-  const source = `#!${process.execPath}
-import { existsSync, writeFileSync } from "node:fs";
+  const source = `import { existsSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { createConnection, createServer } from "node:net";
 import { createInterface } from "node:readline";
+import { spawn } from "node:child_process";
 
 const cfg = ${cfgJson};
+if (process.argv[2] === "hold") {
+  // The helper's \`hold\`: the command runs until this one's input closes.
+  const held = spawn(process.argv[3], process.argv.slice(4), { stdio: ["ignore", "inherit", "inherit"] });
+  held.once("exit", (code) => process.exit(code ?? 0));
+  held.once("error", () => process.exit(1));
+  process.stdin.resume();
+  process.stdin.once("end", () => held.kill("SIGKILL"));
+  await new Promise(() => {});
+}
+const funnelAllowed = () => !cfg.funnelAllowedFile || existsSync(cfg.funnelAllowedFile);
 if (cfg.pidFile) {
   writeFileSync(cfg.pidFile, String(process.pid), "utf8");
+}
+
+if (cfg.crash) {
+  setInterval(() => {
+    if (!existsSync(cfg.crash.triggerFile)) return;
+    rmSync(cfg.crash.triggerFile);
+    const dump = Buffer.alloc(cfg.crash.dumpBytes, "goroutine 1 [running]:\\n");
+    for (let at = 0; at < dump.length; ) at += writeSync(2, dump, at);
+    process.exit(2);
+  }, 50);
 }
 
 function emit(obj) {
@@ -93,6 +158,7 @@ let forwardAddr = "";
 let dialServer = null;
 let peerServer = null;
 let pollTimer = null;
+let httpsTimer = null;
 
 function statusEvent() {
   const running = state === "Running";
@@ -114,10 +180,31 @@ function statusEvent() {
   };
 }
 
+function signedIn() {
+  state = "Starting";
+  emit(statusEvent());
+  if (!cfg.startedTriggerFile) return started();
+  pollTimer = setInterval(() => {
+    if (!existsSync(cfg.startedTriggerFile)) return;
+    clearInterval(pollTimer);
+    pollTimer = null;
+    started();
+  }, 50);
+}
+
+function started() {
+  state = "Running";
+  emit(statusEvent());
+}
+
 // A listen held open by its proxy connection, as the helper's own: each
 // connection heard is forwarded to the asker's loopback channel with its token.
 function listenFor(control, req) {
-  const at = cfg.listenMap[String(req.listen)];
+  if (req.funnel && !funnelAllowed()) {
+    control.end(JSON.stringify({ ok: false, error: "Funnel not available", notAllowed: true }) + "\\n");
+    return;
+  }
+  const at = (req.funnel ? cfg.funnelMap : cfg.listenMap)[String(req.listen)];
   if (!at) {
     control.end(JSON.stringify({ ok: false, error: "listen not mapped" }) + "\\n");
     return;
@@ -126,7 +213,7 @@ function listenFor(control, req) {
     const [fHost, fPortStr] = req.forwardAddr.split(":");
     const fwd = createConnection({ host: fHost, port: Number(fPortStr) });
     fwd.once("connect", () => {
-      fwd.write(JSON.stringify({ token: req.token, caller: cfg.caller }) + "\\n");
+      fwd.write(JSON.stringify({ token: req.token, caller: req.funnel ? {} : cfg.caller }) + "\\n");
       peerSock.pipe(fwd);
       fwd.pipe(peerSock);
     });
@@ -187,7 +274,11 @@ function startServers(cmd) {
   dialServer.listen(0, "127.0.0.1", () => {
     const addr = dialServer.address();
     emit({ event: "ready", id: cmd.id, dialAddr: "127.0.0.1:" + addr.port });
-    emit(statusEvent());
+    if (cfg.statusLines.length > 0) {
+      for (const line of cfg.statusLines) process.stdout.write(line + "\\n");
+    } else {
+      emit(statusEvent());
+    }
 
     if (cfg.peerListenFile && forwardAddr) {
       peerServer = createServer((peerSock) => {
@@ -207,27 +298,34 @@ function startServers(cmd) {
       });
     }
 
+    // Tailscale tells each device of its network's change as it happens.
+    if (!cfg.httpsEnabled && cfg.httpsTriggerFile) {
+      httpsTimer = setInterval(() => {
+        if (!existsSync(cfg.httpsTriggerFile)) return;
+        clearInterval(httpsTimer);
+        cfg.httpsEnabled = true;
+        emit(statusEvent());
+      }, 50);
+    }
+
     if (state === "NeedsLogin") {
       if (cfg.signInTriggerFile) {
         pollTimer = setInterval(() => {
           if (existsSync(cfg.signInTriggerFile)) {
             clearInterval(pollTimer);
             pollTimer = null;
-            state = "Running";
-            emit(statusEvent());
+            signedIn();
           }
         }, 50);
       } else if (cfg.signInAfterMs > 0) {
-        pollTimer = setTimeout(() => {
-          state = "Running";
-          emit(statusEvent());
-        }, cfg.signInAfterMs);
+        pollTimer = setTimeout(signedIn, cfg.signInAfterMs);
       }
     }
   });
 }
 
 function shutdown() {
+  if (httpsTimer) clearInterval(httpsTimer);
   if (pollTimer) { clearInterval(pollTimer); clearTimeout(pollTimer); }
   try { dialServer?.close(); } catch {}
   try { peerServer?.close(); } catch {}
@@ -249,10 +347,15 @@ rl.on("line", (line) => {
         event: "cert",
         id: cmd.id,
         domain: cmd.domain || cfg.certDomains[0] || cfg.dnsName,
-        certPem: "-----BEGIN CERTIFICATE-----\\nSTANDIN\\n-----END CERTIFICATE-----\\n",
-        keyPem: "-----BEGIN PRIVATE KEY-----\\nSTANDIN\\n-----END PRIVATE KEY-----\\n",
+        certPem: cfg.certificate.cert,
+        keyPem: cfg.certificate.key,
       });
     }
+  } else if (cmd.cmd === "permission") {
+    const url = cmd.feature === "funnel"
+      ? (funnelAllowed() ? "" : cfg.funnelPage)
+      : (cfg.httpsEnabled ? "" : cfg.permissionPage);
+    emit({ event: "permission", id: cmd.id, url });
   } else if (cmd.cmd === "logout") {
     state = "NeedsLogin";
     emit({ event: "logout", id: cmd.id, ok: true });
@@ -264,7 +367,6 @@ rl.on("line", (line) => {
 rl.on("close", shutdown);
 `;
 
-  writeFileSync(scriptPath, source, "utf8");
-  chmodSync(scriptPath, 0o755);
+  writeNodeStandIn(scriptPath, source);
   return scriptPath;
 }

@@ -64,6 +64,35 @@ extension PhoneJourney {
         XCTAssertEqual(unasked["pages"] as? Int, 0)
         XCTAssertEqual(unasked["kept"] as? Bool, true)
         picture("google-notice")
+
+        // Issue 2439: before the account connects, the notice takes another client file in place of the kept one.
+        let replace = app.buttons["google-replace-client"]
+        waitForSteadyTarget(replace)
+        // The follow-up to that fix: a person who has not connected cannot tell what a client file is, so the line under
+        // the buttons says it.
+        let about = app.staticTexts["google-client-about"]
+        // A line cut off by the screen's foot can already be pressed, so its foot is read too.
+        func wholeLineShows() -> Bool { about.isHittable && about.frame.maxY <= app.frame.maxY - 40 }
+        for _ in 0..<6 where !wholeLineShows() { app.swipeUp(velocity: .fast); waitForSteadyTarget(replace) }
+        XCTAssertTrue(wholeLineShows(), app.debugDescription)
+        picture("google-notice-client")
+        tapOnPhone(replace, repeatDiscarded: false)
+        XCTAssertTrue(file.waitForPresence(timeout: 10), app.debugDescription)
+        focusForPhoneTyping(file, in: app)
+        file.typeText(clientFile)
+        tapOnPhone(keep, repeatDiscarded: false)
+        XCTAssertTrue(accept.waitForPresence(timeout: 10), app.debugDescription)
+        // And it removes the file: the computer keeps none, and the setup opens for another.
+        let remove = app.buttons["google-remove-client"]
+        waitForSteadyTarget(remove)
+        tapOnPhone(remove, repeatDiscarded: false)
+        XCTAssertTrue(file.waitForPresence(timeout: 20), app.debugDescription)
+        let removed = try await home("google-state", method: "GET")
+        XCTAssertEqual(removed["kept"] as? Bool, false)
+        focusForPhoneTyping(file, in: app)
+        file.typeText(clientFile)
+        tapOnPhone(keep, repeatDiscarded: false)
+        XCTAssertTrue(accept.waitForPresence(timeout: 10), app.debugDescription)
         // INF-7009, the captain's answer 2a ("Keep Gmail and Calendar; Drive waits for a new sign-in"): this first
         // sign-in leaves Drive unticked on Google's page.
         _ = try await home("google-without-drive")
@@ -196,6 +225,53 @@ extension PhoneJourney {
         XCTAssertTrue(cleared.waitForPresence(timeout: 60), app.debugDescription)
         XCTAssertEqual(cleared.label, "Calendar is on.")
         picture("google-service-cleared")
+
+        // INF-14501's approved plan, part 2: another Google account is its own row, set up with the client its own
+        // person made; signing it out asks first, saying the other accounts' saved content goes too, and leaves the
+        // first row signed in.
+        let second = try await home("google-second-account")
+        let secondWho = try XCTUnwrap(second["account"] as? String)
+        let add = app.buttons["google-add-account"]
+        XCTAssertTrue(add.waitForPresence(timeout: 20), app.debugDescription)
+        waitForSteadyTarget(add)
+        tapOnPhone(add, repeatDiscarded: false)
+        XCTAssertTrue(file.waitForPresence(timeout: 10), app.debugDescription)
+        focusForPhoneTyping(file, in: app)
+        file.typeText(try XCTUnwrap(second["file"] as? String))
+        tapOnPhone(keep, repeatDiscarded: false)
+        XCTAssertTrue(accept.waitForPresence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(accept)
+        tapOnPhone(accept, repeatDiscarded: false)
+        XCTAssertTrue(paste.waitForPresence(timeout: 20), app.debugDescription)
+        let secondApproved = try await home("google-approve")
+        focusForPhoneTyping(paste, in: app)
+        paste.typeText(try XCTUnwrap(secondApproved["address"] as? String))
+        tapOnPhone(app.buttons["google-paste-send"], repeatDiscarded: false)
+        // The computer keeps the sign-in on its own time after the paste, so the read waits for it.
+        let rows = try await readPhoneUntil(30, read: {
+            try await home("google-state", method: "GET")["rows"] as? [[String: Any]] ?? []
+        }) { $0.count == 2 }
+        XCTAssertEqual(rows.map { $0["account"] as? String }, [who, secondWho])
+        let secondId = try XCTUnwrap(rows.last?["id"] as? String)
+        let secondRow = app.descendants(matching: .any)["google-row-\(secondId)"]
+        XCTAssertTrue(secondRow.waitForPresence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(secondRow.staticTexts["google-account"].label.contains(secondWho), app.debugDescription)
+        picture("google-two-accounts")
+        let secondOut = secondRow.buttons["google-sign-out"]
+        waitForSteadyTarget(secondOut)
+        tapOnPhone(secondOut, repeatDiscarded: false)
+        let secondConfirm = app.buttons["google-sign-out-confirm"].firstMatch
+        XCTAssertTrue(secondConfirm.waitForPresence(timeout: 10), app.debugDescription)
+        // XCTest refuses an identifier this long, so the line is matched by its label.
+        let othersLine = "Removing \(secondWho) also deletes the Google content your first mate and crew read through your other Google accounts."
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", othersLine)).firstMatch.exists,
+                      app.debugDescription)
+        picture("google-remove-others")
+        tapOnPhone(secondConfirm, repeatDiscarded: false)
+        XCTAssertTrue(secondRow.waitForAbsence(timeout: 20), app.debugDescription)
+        let first = try await home("google-state", method: "GET")
+        XCTAssertEqual((first["rows"] as? [[String: Any]])?.map { $0["account"] as? String }, [who])
+        XCTAssertTrue(account.label.contains(who), account.label)
 
         let signOut = app.buttons["google-sign-out"]
         waitForSteadyTarget(signOut)

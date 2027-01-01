@@ -8,14 +8,20 @@ import {
   STALE_MOVE_CARD,
 } from "../workspace/repositoryMove";
 
-type MoveServices = Pick<CoreServices, "repos" | "tasks" | "scheduler">;
+type MoveServices = Pick<CoreServices, "repos" | "tasks" | "scheduler"> &
+  Partial<Pick<CoreServices, "projectRunbooks" | "projectPanels">>;
 
-function impactOf(services: Pick<MoveServices, "tasks" | "scheduler">, move: RepositoryMove) {
+function impactOf(
+  services: Pick<MoveServices, "tasks" | "scheduler" | "projectRunbooks" | "projectPanels">,
+  move: RepositoryMove,
+) {
   return moveImpact(move, {
     tasksJoining: (joining) => services.tasks.tasksJoining(joining),
     automationsAbout: (projectId) =>
       services.scheduler.rules().filter((rule) => rule.projectId === projectId).length,
     fileRulesOf: (repoId) => services.scheduler.fileRules(repoId).length,
+    runbooksOf: (repoId) => services.projectRunbooks?.countOf(repoId) ?? 0,
+    panelsOf: (repoId) => services.projectPanels?.countOf(repoId) ?? 0,
   });
 }
 
@@ -60,6 +66,8 @@ export function moveRepositories(
     },
   );
   if (!joined) throw new Error("The move did not finish.");
+  // Listeners read the projects as they stand, so they hear of the move only once it has committed.
+  services.repos.namesMoved();
   return {
     project: { id: joined.id, key: joined.key, name: joined.name },
     repos: move.repos.map(({ id, name }) => ({ id, name })),

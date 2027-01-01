@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { LimitUse } from "./near-limit.ts";
 import { PHONE_DEVICE_START_MS, PHONE_JOB_BUDGET_MS, recordedPartMs } from "./phone-deadlines.ts";
 import type { PhoneHinge } from "./phone-hinge.ts";
 
@@ -85,7 +86,7 @@ export type PhoneDevice = "iphone" | "ipad" | "duo";
 /** A row of PHONE_PARTS: the part's name, the journey test or app-hosted class it runs, whether it chooses a library
  * photo, the devices beyond the iPhone it runs on with the reason each needs it, and, where the Duo is one of them,
  * the hinge the Duo starts the part with. `keys` marks a part that presses a key through its test home on any device,
- * a key XCTest's typist sends no event for, such as Escape. */
+ * a key XCTest's typist sends no event for, such as Escape, or one an open UIKit menu takes only from an attached keyboard. */
 export type PhonePartRow = { name: string; photos: boolean; mac?: boolean; keys?: boolean } & ({ test: string } | { suite: string }) &
   ({ devices?: undefined } | { devices: readonly Exclude<PhoneDevice, "iphone">[]; why: string; hinge?: PhoneHinge });
 export const PHONE_PARTS = [
@@ -102,12 +103,16 @@ export const PHONE_PARTS = [
   { name: "task-updates-finish-short", test: "testTaskListFamilyFinishesToFit", photos: false },
   { name: "talk-drafts", test: "testDraftsAcrossHomes", photos: false },
   { name: "cards-merge", test: "testMergeCard", photos: false },
+  // The asked line, readiness, what was seen, the pager's ring, ended and closed cards and a dropped connection: which cards the stack holds.
+  { name: "cards-stack", test: "testCardStack", photos: false },
   // INF-7850 part 2: a card's files as rows with Open, read from the computer with progress and Cancel into the system viewer.
   { name: "cards-files", test: "testCardFiles", photos: false, devices: ["ipad"], why: "the iPad shows the system viewer and its share sheet in a layout of its own, the share sheet as a popover" },
   // INF-9315 part files-place-phone: a task record's Files tab, what its cards hold gathered newest card first.
   { name: "task-files", test: "testTaskFiles", photos: false, devices: ["ipad"], why: "the iPad presents the system viewer and the full-screen picture viewer in layouts of their own" },
   { name: "cards-form", test: "testCardForm", photos: false },
   { name: "cards-media", test: "testCardMediaAndBody", photos: false },
+  // INF-17658: a card's code uses the camera and microphone behind the card's own row, over WebKit's stand-in devices.
+  { name: "cards-capture", test: "testCardCapture", photos: false },
   // INF-1183: joining a home by its address, against the Mac's own sshd beside the test home.
   { name: "address", test: "testJoinByAddress", photos: false, devices: ["ipad"], why: "the iPad's number keyboard opens as a pop-up panel that takes the next field's tap" },
   // INF-2095: the pager pick journey launches fresh, so it needs a simulator no other journey joined first.
@@ -118,11 +123,13 @@ export const PHONE_PARTS = [
   { name: "cards-top-bar", test: "testCardTopBar", photos: false },
   // INF-6865: a long card revised in place into folded sections while read at its end still scrolls to its choices.
   { name: "cards-revised-scroll", test: "testRevisedCardScrollsToItsChoices", photos: false },
+  // INF-20685: a long note scrolled to its end, slowly and by a fast swipe, with and without a row under the top bar.
+  { name: "cards-end", test: "testCardEnd", photos: false },
   // INF-2820 piece 2: the phone's own project focus, picked from Filter, narrows Tasks, its tag row, Activity and messages.
   { name: "project-filter", test: "testProjectFilter", photos: false, keys: true, devices: ["ipad"], why: "on its side the iPad keeps the release note's hero pair, Tasks narrowed under the focus row beside the wide layout's sidebar" },
   // INF-2820 piece 3: the phone's project focus holds other projects' cards off Home until All projects or a notice's tap.
   { name: "project-filter-cards", test: "testProjectFilterCards", photos: false },
-  // INF-7344: started work only someone outside can move, and the captain's own put-off, list last in Working under sub-lines.
+  // INF-7344: started work only someone outside can move, and the captain's own put-off, list last in Working under sub-lines, and Your asks lists them under the message that started them (INF-16976).
   { name: "tasks-rest", test: "testTasksRestAtWorkingsEnd", photos: false, devices: ["ipad"], why: "the iPad's wider Tasks list lays out each sub-line and its rows at its own width" },
   // INF-7472: the first mate stays where the captain dragged the crew scene as each card closes.
   { name: "scene-drift", test: "testFirstMateStaysWhereDraggedAfterCards", photos: false },
@@ -132,7 +139,7 @@ export const PHONE_PARTS = [
   { name: "cards-reader", test: "testReaderCardUnsafeLine", photos: false },
   // The plain edges beside Home's shown card stand at its height after a page turn, a swipe and a pick from the menu.
   { name: "cards-edges", test: "testCardRowEdges", photos: false },
-  { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 160 pt decide cap and popover menu on wide screens" },
+  { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, keys: true, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 120 pt decide cap and popover menu on wide screens" },
   // INF-3124: a thread read from its start keeps its place as new lines arrive.
   { name: "cards-place", test: "testThreadKeepsItsPlace", photos: false },
   // INF-3296: notes on a card's parts and selected words, queued and sent as one reply.
@@ -143,12 +150,20 @@ export const PHONE_PARTS = [
   { name: "cards-secret", test: "testSecretAskKeptFromPhone", photos: false },
   { name: "cards-secret-bring", test: "testSecretBringFromPhone", photos: false, devices: ["ipad"], why: "an iPad with a keyboard reaches a bring card's tick rows by Tab, ticks with Space and brings with Return" },
   // INF-5445 piece 2: a card's picks and words shared with every other screen through the test home's real core.
-  { name: "cards-drafts", test: "testCardDrafts", photos: false },
+  { name: "cards-drafts", test: "testCardDrafts", photos: false, devices: ["ipad"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the iPad's wide layout" },
   // A rule's run card: its rows drawn, a pick kept on its row when an earlier row leaves and cleared when its row's own
   // card changes, and Send my picks answering each row's own card (docs/automation.md, "A run's card").
   { name: "cards-run", test: "testRunCard", photos: false },
   // INF-5531 piece 2: a crewmate's card reads live app data through the panels' reads while it is open, and stops once ended.
   { name: "cards-reads", test: "testCardLiveReads", photos: false },
+  // A standing direction's id in a card opens its words beside the link, and Open in Knowledge opens it on Home.
+  { name: "cards-directions", test: "testCardDirections", photos: false, keys: true, devices: ["ipad"], why: "the iPad lays the words out beside a link in its wide card, and a keyboard's Tab, Return and Escape reach, open and close them" },
+  // INF-14427's share-phones part: a card shared from its menu, a vote and a note from its link, and End link.
+  { name: "cards-share", test: "testCardShare", photos: false, devices: ["ipad"], why: "the iPad shows the system share sheet as a popover from Create link, which iOS refuses to show without a place to point at" },
+  // Outside request #501: a tap on Copy puts a card's whole block of text to take out on the device's clipboard.
+  { name: "cards-copy", test: "testCardBlockCopy", photos: false },
+  // The note of a finished change offers a new version of the shared runbook it changed, on the home that lists it as shared.
+  { name: "cards-new-version", test: "testCardOffersNewVersion", photos: false },
   // INF-2568: the message box and a card's reply with the keyboard up; each launches fresh and the merge fixture runs once a home.
   { name: "keyboard-pinned", test: "testKeyboardOverPinnedCard", photos: false, devices: ["ipad"], why: "the iPad's keyboard and its taller suggestion row, upright and turned, over the message box and a reply" },
   { name: "keyboard-scrolling", test: "testKeyboardOverScrollingCard", photos: false, devices: ["ipad"], why: "a card that scrolls on the iPhone fits whole above the iPad's keyboard (INF-2737 held back a phone release)" },
@@ -163,6 +178,10 @@ export const PHONE_PARTS = [
   // INF-3563: Settings' pages on a home that holds accounts, rules, usage, projects and runbooks: what each shows,
   // what the phone may change, and the keys that reach it.
   { name: "settings-pages", test: "testSettingsPages", photos: false, devices: ["ipad"], why: "the project amount field gets the iPad's numbers-and-punctuation keyboard in place of its pop-up number pad" },
+  // INF-19239's plan: Settings' Community with Find, Added and Mine, on the same home's public list and made runbooks.
+  { name: "settings-community", test: "testSettingsCommunity", photos: false, devices: ["ipad"], why: "the switch and each row's buttons lay out at the width of the iPad's Settings sheet" },
+  // INF-19745's plan, part phone-pages: Find's orders and a shared item's own page, on that same list.
+  { name: "settings-items", test: "testSettingsItems", photos: false, devices: ["ipad"], why: "an item's page and its picture lay out at the width of the iPad's Settings sheet" },
   // INF-3675 piece 4: the phone in each catalog language, Arabic right to left, Apple's pseudo-languages on Settings →
   // Appearance and its Language row opening iOS Settings by keys.
   { name: "languages", test: "testLanguages", photos: false },
@@ -173,15 +192,23 @@ export const PHONE_PARTS = [
   // INF-3830 pieces 2 and 3: the computer's panels on the Panels tab, from a fixture panel on the test home's real core,
   // with a panel's title-row buttons, its cards on Home and its taps that open a task (one part since INF-4241).
   { name: "panels", test: "testPanelsTab", photos: false, devices: ["ipad"], why: "turned, Panels is the wide layout sidebar's third choice beside the stage" },
+  // INF-19387: a collapsed panel's header says its page's short parts, never an old state, at the largest text and in Arabic.
+  { name: "panels-folded", test: "testFoldedPanels", photos: false, devices: ["ipad"], why: "an iPad's wider row has room for parts an iPhone's leaves out" },
   // INF-4241 piece 8: the layout in the Duo's flat poses, the hinge moved inside the part, and a device
   // that never folds showing no Split at the fold.
-  { name: "fold", test: "testLayoutFollowsTheFold", photos: false, devices: ["duo"], hinge: "closed", why: "the open Duo gives the card room in both poses, shows panels by key and remembers the choice, keeps both split frames stable through turns, and preserves the closed and unsplit layouts" },
+  { name: "fold", test: "testLayoutFollowsTheFold", photos: false, devices: ["duo"], hinge: "closed", why: "the open Duo gives the card room in both poses, shows panels by key and remembers the choice, keeps both split frames stable through turns, preserves the closed and unsplit layouts, and opens a record in the Tasks panel's place, whose way back points right in Arabic" },
   // INF-4207 piece 9: Take over from the phone, against a computer that keeps a copy beside the test home
   // (tests/helpers/phoneTakeOver.ts); it confirms with Face ID and then follows the home at number 2.
   { name: "take-over", test: "testTakeOverFromThePhone", photos: false },
+  // Outside request #1382: a person signs in to a site in a task's browser from the phone and gives it back. The test
+  // home drives the Google Chrome installed on its computer (tests/helpers/phoneBrowser.ts); each take asks for Face ID.
+  { name: "browser", test: "testSignInFromTheTasksBrowser", photos: false, keys: true, devices: ["ipad"], why: "the page is laid out for the iPad's own room, and a keyboard's Command-L types an address" },
   // Outside request #386: the phone answers a move's reach check through the test home's real core, and while out of
   // reach takes another address, kept only where the computer's own key answered (tests/helpers/phoneMoveReach.ts).
   { name: "move-reach", test: "testMoveReachFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "Your computer opens as the iPad's own sheet, where Reach it at another address opens its field in the computer's row and is driven by keys" },
+  // A call with the first mate: the test home's stand-in voice (tests/helpers/phoneCall.ts) hears the phone's test tone
+  // and the card in front, and each end of the call says why on the phone.
+  { name: "call", test: "testCallTheFirstMate", photos: false, devices: ["ipad"], why: "the call's row sits in the box beside the wide layout's sidebar, its chip stands over the whole workspace, and a keyboard's keys start, mute and end it" },
   // INF-4794: card pushes, from the one-sentence ask through a sealed card push the test home's real sender posts
   // to its stand-in relay, which the simulator delivers with the relay's words (a simulated push runs no
   // notification part), to the tap that brings Infinitary back.
@@ -201,18 +228,28 @@ export const PHONE_PARTS = [
   // INF-7521's plan, parts 2 and 3: what the captain sent, small in each place the phone draws it and large in its
   // viewer, as reads of each picture are held back, fail or find its saved copy gone.
   { name: "sent-rows", test: "testSentPicturesAndFiles", photos: false },
-  // INF-9620 part 2: Tailscale in this app under Settings -> Devices with a stand-in Tailscale backend.
+  // INF-9620 part 2: Tailscale in this app on Settings' computer page with a stand-in Tailscale backend.
   { name: "tailscale", test: "testTailscaleInApp", photos: false, keys: true },
+  // INF-18846: every screen opened, and two rested under a working crew's updates, on a home of real size.
+  { name: "big-home", test: "testBigHome", photos: false, devices: ["ipad"], why: "the iPad's wide layout draws Tasks, a card and Panels at its own width, over more rows at once" },
   // The Crewmate tab's steer box takes a library photo (the plan to hand a whole set of pictures to a running task,
   // part 4), so the part that steers a task runs with the parts that choose one.
-  { name: "talk-tasks", test: "testTasksAndSteer", photos: true, devices: ["ipad"], why: "turned, Home's stage and Tasks sit beside the wide layout's sidebar, and the strip comes back from nowhere upright" },
-  { name: "cards-carried", test: "testCardChoiceCarries", photos: true },
-  { name: "talk-compose", test: "testComposeAndSend", photos: true, devices: ["ipad"], why: "the composer turned beside the wide layout's sidebar, and the iPad's own photo picker" },
+  { name: "talk-tasks", test: "testTasksAndSteer", photos: true, keys: true, devices: ["ipad"], why: "turned, Home's stage and Tasks sit beside the wide layout's sidebar, and the strip comes back from nowhere upright" },
+  { name: "cards-carried", test: "testCardChoiceCarries", photos: true, keys: true },
+  { name: "talk-compose", test: "testComposeAndSend", photos: true, keys: true, devices: ["ipad"], why: "the composer turned beside the wide layout's sidebar, and the iPad's own photo picker" },
   // The last part runs every test no other part names: the app-hosted tests and any new one that
   // needs no fresh app, since its simulator already holds the character journey's join.
   { name: "rest", test: "testCharacterAndPastChoices", photos: true, devices: ["ipad"], why: "the iPad's own photo picker, an approval enrolled as iPad, and Settings' Your computer page and its alert drawn over the scene" },
 ] as const satisfies readonly PhonePartRow[];
 export type PhonePart = (typeof PHONE_PARTS)[number]["name"];
+
+/** What an affected request runs once on the iPhone for a file nearly every part owns (SHARED_FILE_OWNERS): one part for
+ * each main surface - joining and reading, sending, a card's form, swipe and merge, the card stack, Panels, a task's
+ * record and Settings - 35 recorded minutes in all. The full run checks the rest. */
+export const PHONE_CORE_PARTS = [
+  "join-read", "talk-compose", "cards-form", "cards-swipe", "cards-merge", "cards-stack", "panels", "task-files",
+  "settings-pages",
+] as const satisfies readonly PhonePart[];
 
 export function partDevices(name: string): PhoneDevice[] {
   const part: PhonePartRow | undefined = PHONE_PARTS.find((each) => each.name === name);
@@ -255,6 +292,14 @@ export function phoneExecutionArguments(grades: boolean, allowanceSeconds: numbe
     "-default-test-execution-time-allowance", allowance,
     "-maximum-test-execution-time-allowance", allowance,
   ])];
+}
+
+/** INF-19681: what each case that passed used of its time limit, from xcodebuild's own "Test Case" lines. XCTest rounds
+ * an allowance up to whole minutes, so a part's 371 seconds stop its test at 420. */
+export function phoneLimitUses(part: string, output: string, allowanceSeconds: number): LimitUse[] {
+  const limitMs = Math.ceil(allowanceSeconds / 60) * 60_000;
+  return [...output.matchAll(/^Test Case '-\[(\w+\.\w+ \w+)\]' passed \((\d+(?:\.\d+)?) seconds\)/gm)]
+    .map(([, test, seconds]) => ({ test: `${part}, ${test}`, usedMs: Number(seconds) * 1000, limitMs }));
 }
 
 /** INF-1541 piece 1 (the captain's choice "The test code skips Apple's animation wait and checks each target itself"):
@@ -376,6 +421,39 @@ export function macTestFilter(part: string, tests: readonly string[] = []): stri
   return ["--filter", tests.length ? tests.map((test) => `^${swiftName(test)}$`).join("|") : `^${swiftName(identifier!)}/`];
 }
 
+/** INF-16773's fix 2: the `swift test` filter that runs only the named package suites (target/suite), as `swift test`
+ * names a test Target.Suite/test. */
+export function packageTestFilter(suites: readonly string[]): string[] {
+  if (!suites.length || suites.some((suite) => !/^\w+\/\w+$/.test(suite)))
+    throw new Error(`Package tests are named as target/suite: ${suites.join(", ")}`);
+  return ["--filter", suites.map((suite) => `^${suite.replace("/", "\\.")}/`).join("|")];
+}
+
+/** Whether `swift test` started each named package suite: a Swift Testing suite's "Suite <name> started." line, or an
+ * XCTest class's "Test Suite '<name>' started" line. A filter that matches nothing passes with neither (INF-2625). */
+export function packageTestsStarted(suites: readonly string[], output: string): boolean {
+  return suites.every((suite) => {
+    const name = suite.split("/").at(-1)!;
+    return new RegExp(`\\bSuite "?${name}"? started\\.`).test(output) || output.includes(`Test Suite '${name}' started at `);
+  });
+}
+
+/** What a `swift test` run's output shows as started and not ended: its tests, then the suites still open, since Swift
+ * Testing's lines name a test without its suite. Tests of one name in two suites are counted, never merged. */
+export function packageTestsRunning(output: string): { tests: string[]; suites: string[] } {
+  const open = { Test: new Map<string, number>(), Suite: new Map<string, number>() };
+  const count = (kind: keyof typeof open, name: string, by: number) => open[kind].set(name, (open[kind].get(name) ?? 0) + by);
+  for (const line of output.split("\n")) {
+    const xctest = /^Test Case '(-\[\w+\.\w+ \w+\])' (started|passed|failed|skipped)\b/.exec(line);
+    if (xctest) count("Test", xctest[1]!, xctest[2] === "started" ? 1 : -1);
+    // A test is `name()`, `name(label:)` or a quoted title. "Test run" and "Test case passing ..." lines are neither.
+    const testing = /^\S+ (?:(Test) (".*"|\S+\))|(Suite) (".*"|\S+))(?: with \d+ test cases?)? (started\.|passed after|failed after|skipped)/.exec(line);
+    if (testing) count((testing[1] ?? testing[3]) as keyof typeof open, (testing[2] ?? testing[4])!, testing[5] === "started." ? 1 : -1);
+  }
+  const names = (counts: Map<string, number>) => [...counts].flatMap(([name, left]) => Array<string>(Math.max(left, 0)).fill(name));
+  return { tests: names(open.Test), suites: names(open.Suite) };
+}
+
 /** Whether a part drives the app through a UI journey test, rather than running an app-hosted class alone. */
 export function partRunsJourney(name: string): boolean {
   const part = PHONE_PARTS.find((each) => each.name === name);
@@ -424,6 +502,30 @@ export function phoneTestsStarted(part: string, output: string, tests: readonly 
     return output.includes(`Test Case '-[${target}.${suite} ${method}]' started.`);
   };
   return (tests.length ? tests.every(started) : partTestStarted(part, output)) && tools.every(started);
+}
+
+/** INF-12060: the XCTest cases a selection runs, each as xcodebuild's "Test Case" lines name it
+ * (`-[InfinitaryUITests.PhoneJourney testPanelFiles]`), when each of its entries names one test method. A selection of
+ * a class, or of everything but what it skips, has none: which cases it runs is known only as they start. */
+export function phoneSelectedCases(selection: readonly string[]): string[] | undefined {
+  const methods = selection.map((arg) => /^-only-testing:(\w+)\/(\w+)\/(test\w+)$/.exec(arg));
+  if (!methods.length || methods.some((method) => !method)) return undefined;
+  return methods.map((method) => `-[${method![1]}.${method![2]} ${method![3]}]`);
+}
+
+/** Hears xcodebuild's lines, and `ended` settles once each of `cases` has printed that it passed, failed or was
+ * skipped; until then a selected test may still be running, or about to run in a test program started again. */
+export function phoneCasesEnded(cases: readonly string[]): { receive: (line: string) => void; ended: Promise<void> } {
+  const left = new Set(cases);
+  let end!: () => void;
+  const ended = new Promise<void>((resolve) => { end = resolve; });
+  return {
+    ended,
+    receive: (line) => {
+      const finished = /^Test Case '(-\[\w+\.\w+ \w+\])' (?:passed|failed|skipped) \(/.exec(line);
+      if (finished && left.delete(finished[1]!) && !left.size) end();
+    },
+  };
 }
 
 /** Every device's parts in start order: each part on the slower iPad first, then on the iPhone, and each only on the
@@ -587,17 +689,23 @@ export type PhonePassEnd = { outcome: "passed" | "stopped" | "failed"; ms: numbe
  * ones it never started.
  * INF-7175: every gate, full or not, also keeps the minutes of each ordinary pass that ran to its end, failed ones
  * included as a full gate counts them, as `PHONE_PASS_TIMES` in part-times.json's shape, so the jobs a check of every
- * part was dealt into together give the record none of them holds alone (`joinPhonePassTimes`). */
+ * part was dealt into together give the record none of them holds alone (`joinPhonePassTimes`). INF-7181: and the
+ * same passes' work as `PHONE_PASS_WORK`, null for a pass that read none, which part-work.json leaves out
+ * (`joinPhonePassWork`). */
 export function endPhoneGate(jobs: readonly PhoneJob[], ends: readonly (PhonePassEnd | undefined)[], evidence: string): void {
   const ended = (outcome: PhonePassEnd["outcome"]) => jobs.filter((_, index) => ends[index]?.outcome === outcome).map(phonePassName);
   const [failed, stopped] = [ended("failed"), ended("stopped")];
   const unstarted = jobs.filter((_, index) => !ends[index]).map(phonePassName);
   const passTimes: PhonePassTimes = {};
+  const passWork: PhonePassWork = {};
   for (const [index, job] of jobs.entries()) {
     const end = ends[index];
-    if (job.round === 1 && end && end.outcome !== "stopped") (passTimes[job.part] ??= {})[job.device] = end.ms;
+    if (job.round !== 1 || !end || end.outcome === "stopped") continue;
+    (passTimes[job.part] ??= {})[job.device] = end.ms;
+    (passWork[job.part] ??= {})[job.device] = end.work ?? null;
   }
   writeFileSync(join(evidence, PHONE_PASS_TIMES), `${JSON.stringify(passTimes, null, 2)}\n`);
+  writeFileSync(join(evidence, PHONE_PASS_WORK), `${JSON.stringify(passWork, null, 2)}\n`);
   const devices = [...new Set(jobs.map((job) => job.device))];
   const everyPart = devices.length > 0 && devices.every((device) => devicePartNames(device).every((name) =>
     jobs.some((job) => job.device === device && job.part === name && job.round === 1)));
@@ -606,7 +714,7 @@ export function endPhoneGate(jobs: readonly PhoneJob[], ends: readonly (PhonePas
     for (const [index, job] of jobs.entries()) if (job.round === 1) (times[job.part] ??= {})[job.device] = ends[index]!.ms;
     writeFileSync(join(evidence, "part-times.json"), `${JSON.stringify(times, null, 2)}\n`);
     // INF-4326: and the work each part made, in scripts/phone-work.json's shape, from which a new record is taken.
-    const work: Record<string, Partial<Record<PhoneDevice, PhoneWork>>> = {};
+    const work: PhonePartWork = {};
     for (const [index, job] of jobs.entries()) {
       const made = ends[index]!.work;
       if (job.round === 1 && made) (work[job.part] ??= {})[job.device] = made;
@@ -621,20 +729,47 @@ export function endPhoneGate(jobs: readonly PhoneJob[], ends: readonly (PhonePas
 /** The file each gate keeps its ordinary passes' minutes in, beside a full gate's part-times.json (`endPhoneGate`). */
 export const PHONE_PASS_TIMES = "pass-times.json";
 
-/** INF-7175: the part-times.json one full gate of `devices` writes (`endPhoneGate`), joined from the pass times its
- * dealt jobs kept: every part each device's row of PHONE_PARTS names, in the order that gate lists them, with its
- * ordinary pass's milliseconds. The devices come from the dealing, not from what was kept, so a job whose times never
- * arrived still counts. `missing` names each of those passes no job kept a time for; the record is whole when it
- * names none. */
-export function joinPhonePassTimes(devices: readonly PhoneDevice[], kept: readonly PhonePassTimes[]): { times: PhonePassTimes; missing: string[] } {
-  const times: PhonePassTimes = {};
+/** The file each gate keeps the same passes' work in (`endPhoneGate`, INF-7181). */
+export const PHONE_PASS_WORK = "pass-work.json";
+
+/** A full gate's part-work.json as it reads, scripts/phone-work.json's shape: each part's work on each device it ran
+ * on, a pass that read no work left out. */
+export type PhonePartWork = Record<string, Partial<Record<PhoneDevice, PhoneWork>>>;
+
+/** A gate's pass-work.json: each ordinary pass that ran to its end, with its work, or null when it read none, so a
+ * pass that ran stays apart from one that did not. */
+export type PhonePassWork = Record<string, Partial<Record<PhoneDevice, PhoneWork | null>>>;
+
+/** INF-7175: one record a full gate of `devices` writes (`endPhoneGate`), joined from what its dealt jobs' gates kept
+ * of their ordinary passes: every part each device's row of PHONE_PARTS names, in the order that gate lists them, each
+ * kept value that `joins` lets into the record. The devices come from the dealing, not from what was kept, so a job
+ * whose record never arrived still counts. `missing` names each of those passes no job kept; the record is whole when
+ * it names none. The record takes its values in pass order, as that gate adds them, never part by part: a part whose
+ * first pass stays out of it comes where its first joined pass does. */
+function joinPhonePassRecords<Value, Joined extends Value>(devices: readonly PhoneDevice[],
+  kept: readonly Record<string, Partial<Record<PhoneDevice, Value>>>[], joins: (value: Value) => value is Joined,
+): { joined: Record<string, Partial<Record<PhoneDevice, Joined>>>; missing: string[] } {
+  const joined: Record<string, Partial<Record<PhoneDevice, Joined>>> = {};
   const missing: string[] = [];
   for (const pass of phonePasses([...devices], { parts: PHONE_PARTS.map(({ name }) => name) })) {
-    const ms = kept.map((each) => each[pass.part]?.[pass.device]).find((each) => typeof each === "number");
-    if (ms === undefined) missing.push(phonePassName(pass));
-    else (times[pass.part] ??= {})[pass.device] = ms;
+    const value = kept.map((each) => each[pass.part]?.[pass.device]).find((each) => each !== undefined);
+    if (value === undefined) missing.push(phonePassName(pass));
+    else if (joins(value)) (joined[pass.part] ??= {})[pass.device] = value;
   }
-  return { times, missing };
+  return { joined, missing };
+}
+
+/** The part-times.json one full gate of `devices` writes, joined from the pass times its dealt jobs kept. */
+export function joinPhonePassTimes(devices: readonly PhoneDevice[], kept: readonly PhonePassTimes[]): { times: PhonePassTimes; missing: string[] } {
+  const { joined, missing } = joinPhonePassRecords(devices, kept, (ms): ms is number => typeof ms === "number");
+  return { times: joined, missing };
+}
+
+/** INF-7181: the part-work.json one full gate of `devices` writes, joined from the pass work its dealt jobs kept; a
+ * pass that ran and read no work counts as kept and stays out of it, as that gate leaves it out. */
+export function joinPhonePassWork(devices: readonly PhoneDevice[], kept: readonly PhonePassWork[]): { work: PhonePartWork; missing: string[] } {
+  const { joined, missing } = joinPhonePassRecords(devices, kept, (made): made is PhoneWork => made !== null);
+  return { work: joined, missing };
 }
 
 /** INF-4496's fix 2: a rerun of a failed phone job runs only the passes that did not pass in an earlier attempt of
@@ -660,9 +795,24 @@ export function phonePassesLeft(jobs: readonly PhoneJob[], passed: readonly stri
   return jobs.filter((job) => !passed.includes(phonePassName(job)));
 }
 
+/** The record's name for the phone's Swift package tests, which a gate that runs them keeps beside its passes once they
+ * passed. No pass is named so (`phonePassName` starts with a device), so a reader of passes never matches it. */
+export const PHONE_PACKAGE_TESTS_PASS = "swift package tests";
+
+/** What a gate's attempt runs, given the record of its run's earlier attempts: the passes left, and the Swift package
+ * tests when this gate runs them and no earlier attempt passed them. A rerun whose every pass already passed still runs
+ * failed package tests, so it cannot end green without them; a record from before the package tests were kept names no
+ * such pass, so they run again. */
+export function phoneAttemptWork(jobs: readonly PhoneJob[], passed: readonly string[], runsPackageTests: boolean):
+  { left: PhoneJob[]; packageTests: boolean } {
+  return { left: phonePassesLeft(jobs, passed), packageTests: runsPackageTests && !passed.includes(PHONE_PACKAGE_TESTS_PASS) };
+}
+
+/** Keeps the record of every pass the run has passed, and the package tests when this attempt passed them. */
 export function keepPhonePasses(path: string, earlier: readonly string[], jobs: readonly PhoneJob[],
-  ends: readonly (PhonePassEnd | undefined)[]): void {
+  ends: readonly (PhonePassEnd | undefined)[], packageTestsPassed = false): void {
   const passed = jobs.filter((_, index) => ends[index]?.outcome === "passed").map(phonePassName);
+  if (packageTestsPassed) passed.push(PHONE_PACKAGE_TESTS_PASS);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify({ passed: [...new Set([...earlier, ...passed])] }, null, 2)}\n`);
 }

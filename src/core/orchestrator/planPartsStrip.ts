@@ -1,17 +1,31 @@
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "@shared/cardHeadings";
-import { type Said, type SaidPart, said, saidMark, saidPart } from "@shared/i18n/said";
-import { isAnswerPart, type PlanNeed, type PlanPart } from "@shared/planParts";
+import { FACT_GAP } from "@shared/factGap";
+import {
+  type Said,
+  type SaidPart,
+  type SaidSentence,
+  said,
+  saidMark,
+  saidPart,
+  saidSentence,
+  saidTitle,
+} from "@shared/i18n/said";
+import { isAnswerPart, type PlanNeed, type PlanPart, type PlanTagWait } from "@shared/planParts";
 import type { RequiredAction } from "@shared/requiredActions";
-import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { parseDocument } from "htmlparser2";
 import type { TaskRecord } from "../storage/taskRecords";
 import {
   CAREFUL_TICKS_NAME,
   drawsCarefulTicks,
   needWaitsForMerge,
+  type PlanBranches,
+  partInto,
+  partPolicies,
   partRepoId,
+  type WorkPlace,
 } from "../tasks/planChain";
 import { TaskGraph } from "../tasks/taskGraph";
+import { blockerCleared } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -27,7 +41,10 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
  * batched pull requests an approved need in the same project starts it at
  * that approval, once that need's own chain carries every other approved
  * need (`TaskGraph.approvedBase`). A part's or step's outside event
- * (`waits_for`) is one more wait, read in its `why` words. A step's card shows
+ * (`waits_for`) is one more wait, read in its `why` words, and so is its tag
+ * wait (`moment` tag), after which no approval starts the part. A part going
+ * into a branch other than its project's own names it, with the branch a new
+ * one is made from. A step's card shows
  * once every task it waits on is done and its event came (`captainActionReady`). Each line is a saved fact
  * (`saidMark`), so the Mac and the phone word it in their own language. A
  * plan whose every part and step starts at the captain's approval gets its
@@ -51,6 +68,9 @@ export function planPartsStrip(
   { tasks, repos }: Pick<CrewSupervisorOptions, "tasks" | "repos">,
   planId: string,
   input: { body?: string; planParts?: PlanPart[]; requiredActions?: RequiredAction[] },
+  now: ReadonlyMap<string, NowStep> = new Map(),
+  /** The branches the parts name, as checked for this card; a part going into its project's own shows none. */
+  branches: PlanBranches = new Map(),
 ): string {
   const parts = input.planParts ?? [];
   if (!parts.length) return "";
@@ -61,16 +81,14 @@ export function planPartsStrip(
   const ticks = drawsCarefulTicks(parts);
   const line = (fact: Said, attributes = "") => saidMark(fact, "p", attributes);
   const repoOf = (part: PlanPart) => partRepoId(repos, part, planRepo);
+  const placeOf = (part: PlanPart): WorkPlace => ({
+    repo: repoOf(part),
+    into: partInto(branches, part),
+  });
   // Each row is numbered, so a part names another by its number.
   const named = (id: string) => ({ part: String([...byId.keys()].indexOf(id) + 1) });
-  const policiesOf = (part: PlanPart) => {
-    if (isAnswerPart(part)) return null;
-    const repoId = repoOf(part);
-    return effectiveTaskPolicies(
-      { kind: "work", status: "open", shape: {} },
-      repoId ? repos.get(repoId) : undefined,
-    );
-  };
+  const policiesOf = (part: PlanPart) =>
+    partPolicies(repos, part, planRepo, partInto(branches, part));
   // What clears a wait on an existing task, read as the graph reads it.
   const taskDone = (ref: string): { said: SaidPart; change?: TaskRecord } => {
     const task = tasks.resolve(ref) as TaskRecord;
@@ -87,13 +105,17 @@ export function planPartsStrip(
     if (steps.has(need.on)) return undefined;
     const other = byId.get(need.on);
     if (other)
-      return policiesOf(other) && !needWaitsForMerge(need, repoOf(other), repoOf(from))
+      return policiesOf(other) && !needWaitsForMerge(need, placeOf(other), placeOf(from))
         ? { key: `part:${other.id}`, part: other }
         : undefined;
     const task = tasks.resolve(need.on) as TaskRecord;
     return !task.delivery?.captainAction &&
       tasks.policiesOf(task) &&
-      !needWaitsForMerge(need, task.repoId ?? undefined, repoOf(from))
+      !needWaitsForMerge(
+        need,
+        { repo: task.repoId ?? undefined, into: task.shape?.into },
+        placeOf(from),
+      )
       ? { key: `task:${task.id}`, task }
       : undefined;
   };
@@ -153,9 +175,26 @@ export function planPartsStrip(
   };
   const startOf = (waits: Wait[]) => Math.max(0, ...waits.map((wait) => wait.at));
 
+  // startPlan files a part's or step's tag wait as the side-effect tag moment, which holds it
+  // after its other waits until a tag holds their merged work: one more wait, drawn as an
+  // event's, on one row for every part and step that waits for a tag of the same expression.
+  function tagWait(wait: PlanTagWait, needs: SaidPart[], waits: Wait[]): void {
+    const words = tagNeed(wait);
+    if (!words) return;
+    needs.push(words);
+    waits.push(
+      outside(
+        `tag:${wait.moment_tag ?? ""}`,
+        saidMark(words as Said),
+        startOf(waits) + EVENT_AFTER,
+      ),
+    );
+  }
+
   function partRow(part: PlanPart): ChartRow {
     const at = parts.indexOf(part);
-    const batched = policiesOf(part)?.delivery.value === "queue-pr";
+    // A part that waits for a tag is a side-effect task, so no approval starts it.
+    const batched = part.moment !== "tag" && policiesOf(part)?.delivery.value === "queue-pr";
     const approvals: Approval[] = [];
     const waits: Wait[] = [];
     // Each wait drawn at an approval, with where it clears once merged instead.
@@ -190,7 +229,7 @@ export function planPartsStrip(
       }
       const { said: done, change } = taskDone(need.on);
       // The graph clears a finished task's wait before it files the part.
-      const cleared = TaskService.blockerCleared(tasks.resolve(need.on) as TaskRecord);
+      const cleared = blockerCleared(tasks.resolve(need.on) as TaskRecord);
       const approval = change && batched && !cleared ? approvalOf(need, part) : undefined;
       const words =
         change && approval
@@ -252,6 +291,7 @@ export function planPartsStrip(
         ),
       );
     }
+    tagWait(part, needs, waits);
     const starts = list(
       said("planPartStartsAtApproval"),
       (need) => said("planPartStartsAfter", { need }),
@@ -269,12 +309,20 @@ export function planPartsStrip(
         : isAnswerPart(part)
           ? line(said("planPartAnswers"))
           : "";
+    const branch = branches.get(part.id);
+    const into = branch?.into
+      ? line(
+          branch.newFrom
+            ? said("planPartIntoNew", { branch: branch.into, from: branch.newFrom })
+            : said("planPartInto", { branch: branch.into }),
+        )
+      : "";
     return {
       key: partKey(part.id),
       id: part.id,
       number: String(at + 1),
       label: `<strong>${escapeCardText(part.title)}</strong>`,
-      lines: `${starts}${onlyIf}${plans}${ticks && !isAnswerPart(part) ? carefulTick(part, String(at + 1)) : ""}`,
+      lines: `${starts}${into}${onlyIf}${plans}${ticks && !isAnswerPart(part) ? carefulTick(part, String(at + 1)) : ""}`,
       start: startOf(waits),
       waits,
       order: PLAN_ROWS + at,
@@ -296,7 +344,7 @@ export function planPartsStrip(
           : saidPart("planNeedPartDone", named(part.id));
       }
       const words = taskDone(ref).said;
-      const cleared = TaskService.blockerCleared(tasks.resolve(ref) as TaskRecord);
+      const cleared = blockerCleared(tasks.resolve(ref) as TaskRecord);
       // The key a part's wait on the same task's merge draws, so both share its row.
       waits.push(outside(`task:${ref}:merged`, saidMark(words as Said), cleared ? 0 : 1));
       return words;
@@ -312,17 +360,22 @@ export function planPartsStrip(
         ),
       );
     }
+    tagWait(step, needs, waits);
     return {
       key: stepKey(step.id),
       id: step.id,
       number: saidMark(said("planStepYou")),
       label: `<strong>${escapeCardText(step.title)}</strong>`,
-      lines: `${list(
-        said("planStepAsksAtApproval"),
-        (need) => said("planStepAsksAfter", { need }),
-        said("planStepAsksAfterAll"),
-        needs,
-      )}${onlyIfLine(step.when)}`,
+      lines: `${
+        now.has(step.id)
+          ? line(said(NOW_STEP_WORDS[now.get(step.id) as NowStep]))
+          : list(
+              said("planStepAsksAtApproval"),
+              (need) => said("planStepAsksAfter", { need }),
+              said("planStepAsksAfterAll"),
+              needs,
+            )
+      }${onlyIfLine(step.when)}`,
       start: startOf(waits),
       waits,
       order: PLAN_ROWS + parts.length + [...steps.keys()].indexOf(step.id),
@@ -503,24 +556,40 @@ function rowItem(row: ChartRow, track: string): string {
  * A plan card's body as the host shows it (INF-7986's plan): the author's
  * words and questions, then when each part and step starts, then on a card
  * that merges nothing the steps only the captain can do, then the author's
- * folded sections. A card that declares no parts keeps its body as written,
- * unless one of its steps carries a `when` or a `waits_for`: then the host
- * draws the steps itself, so the captain reads each condition and outside
- * event before approving, the event in the words the chart's step row uses.
+ * folded sections. A card that declares no parts draws its steps the same
+ * way when it keeps them for the plan's approval (`answer`), when one is
+ * filed now (`stepsNow`), or when one carries a `when`, a `waits_for`, a
+ * tag wait or `at_merge`, so the captain reads under the body when each asks them, in the
+ * words the chart's step row uses (INF-13003, finding 3: a step kept for
+ * approval drew only its title at the top, and the captain asked where its
+ * command was). Any other card that declares no parts keeps its body as
+ * written.
  */
 export function planCardBody(
   options: Pick<CrewSupervisorOptions, "tasks" | "repos">,
   planId: string,
-  input: { body: string; planParts?: PlanPart[]; requiredActions?: RequiredAction[] },
+  input: {
+    body: string;
+    planParts?: PlanPart[];
+    requiredActions?: RequiredAction[];
+    stepsNow?: readonly string[];
+  },
   merges: boolean,
+  answer = false,
+  branches?: PlanBranches,
 ): string {
   const declared = input.requiredActions ?? [];
+  const when = { now: nowSteps(options.tasks, planId, declared, input.stepsNow), kept: answer };
   if (!input.planParts?.length)
-    return merges || !declared.some((step) => step.when || step.waits_for)
+    return merges ||
+      !declared.length ||
+      (!answer &&
+        !when.now.size &&
+        !declared.some((step) => step.when || step.waits_for || step.moment || step.at_merge))
       ? input.body
-      : placePlanStrips(input.body, planStepsPanel(declared, input.body, true));
-  const parts = planPartsStrip(options, planId, input);
-  const steps = merges ? "" : planStepsPanel(declared, input.body);
+      : placePlanStrips(input.body, planStepsPanel(declared, input.body, true, when));
+  const parts = planPartsStrip(options, planId, input, when.now, branches);
+  const steps = merges ? "" : planStepsPanel(declared, input.body, false, when);
   return placePlanStrips(input.body, `${parts}${steps}`);
 }
 
@@ -557,22 +626,112 @@ export function placePlanStrips(body: string, strips: string): string {
  * their own lead for a body holding this one (`data-inf-plan-steps`). A
  * step's `when` reads in the words of the body's options it names. With
  * `events`, on a card with no parts and so no chart, a step's outside event
- * (`waits_for`) reads here as its chart row would read it.
+ * (`waits_for`) and tag wait read here as its chart row would read them, and
+ * a step kept for the plan's approval (`kept`) says when it asks. A step
+ * filed now (`now`) says where its own card stands (`nowSteps`). A step that runs in the
+ * captain's terminal shows its command under a fold, so what it would run is
+ * never hidden; Copy and Run in Terminal stay on its own card.
  */
 export function planStepsPanel(
   steps: readonly RequiredAction[],
   body = "",
   events = false,
+  {
+    now = new Map<string, NowStep>(),
+    kept = false,
+  }: { now?: ReadonlyMap<string, NowStep>; kept?: boolean } = {},
 ): string {
   if (!steps.length) return "";
   const labels = choiceLabels(body);
+  const asks = (step: RequiredAction): string => {
+    const filed = now.get(step.id);
+    if (filed) return saidMark(said(NOW_STEP_WORDS[filed]), "p");
+    const waits = events ? stepWaitsLine(step) : "";
+    if (waits || !kept || !events) return waits;
+    return saidMark(
+      said(step.prerequisites.length ? "planStepAtApprovalAfterWork" : "planStepAtApproval"),
+      "p",
+    );
+  };
+  const command = (step: RequiredAction): string =>
+    step.terminal
+      ? `<details><summary>${saidMark(said("planStepCommand"))}</summary><pre class="inf-mono">${escapeCardText(step.terminal.command)}</pre></details>`
+      : "";
   const items = steps
     .map(
       (step) =>
-        `<li><span>${escapeCardText(`${step.title} · ${step.target}`)}</span><p>${escapeCardText(step.consequence)}</p>${step.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: step.whyOnlyYou }), "p") : ""}${events && step.waits_for ? saidMark(said("planStepAsksAfter", { need: saidPart("planNeedEvent", { event: step.waits_for.why }) }), "p") : ""}${onlyIf(step.when, labels)}</li>`,
+        `<li><span>${escapeCardText(`${step.title}${FACT_GAP}${step.target}`)}</span><p>${escapeCardText(step.consequence)}</p>${step.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: step.whyOnlyYou }), "p") : ""}${asks(step)}${onlyIf(step.when, labels)}${command(step)}</li>`,
     )
     .join("");
   return `<section class="inf-plan-steps" data-inf-plan-steps>${saidMark(said("cardCaptainStepsLead"), "p", 'class="inf-plan-steps-k"')}<ul>${items}</ul></section>`;
+}
+
+/** Where a step filed now stands, as the card that declared it says. */
+export type NowStep = "up" | "after-work" | "closed";
+
+const NOW_STEP_WORDS = {
+  up: "planStepCardUpNow",
+  "after-work": "planStepCardUpAfterWork",
+  closed: "planStepClosed",
+} as const;
+
+/**
+ * Each step marked now, read from the record as the card is drawn: closed
+ * when its task from this source already closed, which no revision files
+ * again (`keepPlanSteps`); after its work while a prerequisite is not done,
+ * since its card is held until then (`presentRequiredAction`); else up.
+ */
+function nowSteps(
+  tasks: Pick<TaskService, "listWithRequirementFrom" | "resolve">,
+  sourceId: string,
+  steps: readonly RequiredAction[],
+  stepsNow: readonly string[] | undefined,
+): Map<string, NowStep> {
+  const out = new Map<string, NowStep>();
+  if (!stepsNow?.length) return out;
+  const held = tasks.listWithRequirementFrom(sourceId, []);
+  for (const step of steps) {
+    if (!stepsNow.includes(step.id)) continue;
+    const rows = held.filter((row) =>
+      row.delivery?.captainAction?.requirements.some(
+        (requirement) => requirement.source === sourceId && requirement.action.id === step.id,
+      ),
+    );
+    const waiting = step.prerequisites.some((ref) => {
+      const task = tasks.resolve(ref);
+      return task !== undefined && !blockerCleared(task);
+    });
+    out.set(
+      step.id,
+      rows.length && rows.every((row) => TaskService.isClosed(row))
+        ? "closed"
+        : waiting
+          ? "after-work"
+          : "up",
+    );
+  }
+  return out;
+}
+
+/** A part's or step's tag wait in the words its row names it, or undefined when it waits for none. */
+function tagNeed(wait: PlanTagWait): SaidPart | undefined {
+  if (wait.moment !== "tag") return undefined;
+  return wait.moment_tag
+    ? saidPart("planNeedTagMatching", { expression: wait.moment_tag })
+    : saidPart("planNeedTag");
+}
+
+/** A step's outside event and tag wait on a card with no chart, as its chart row would read them. */
+function stepWaitsLine(step: RequiredAction): string {
+  const needs = [
+    ...(step.waits_for ? [saidPart("planNeedEvent", { event: step.waits_for.why })] : []),
+    ...[tagNeed(step)].filter((need): need is SaidPart => need !== undefined),
+  ];
+  const [one] = needs;
+  if (!one) return "";
+  return needs.length === 1
+    ? saidMark(said("planStepAsksAfter", { need: one }), "p")
+    : `${saidMark(said("planStepAsksAfterAll"), "p")}<ul>${needs.map((need) => `<li>${saidMark(need as Said)}</li>`).join("")}</ul>`;
 }
 
 /** The hidden words the ticks' group is labelled by: the question's prompt. */
@@ -583,7 +742,13 @@ function carefulTick(part: PlanPart, number: string): string {
   const why = part.review
     ? `<p class="inf-plan-careful-why">${escapeCardText(part.review)}</p>`
     : "";
-  return `<label class="inf-plan-careful"><input type="checkbox" name="${CAREFUL_TICKS_NAME}" value="${escapeCardText(part.id)}"${recommended}> ${saidMark(said("planPartCareful", { part: number }))}</label>${why}`;
+  const follows: SaidSentence = [said("planPartCarefulFollows")];
+  const restId = `inf-plan-careful-rest-${number}`;
+  // The title is the pointer's; the keyboard's focus shows the same words on a line under the
+  // tick, which describes it to a screen reader while hidden too.
+  // i18n-exempt: element attributes; the words come from the catalog
+  const rest = saidSentence(follows, "span", `class="inf-plan-careful-rest" id="${restId}" hidden`);
+  return `<label class="inf-plan-careful"${saidTitle(follows)}><input type="checkbox" name="${CAREFUL_TICKS_NAME}" value="${escapeCardText(part.id)}"${recommended} aria-describedby="${restId}"> ${saidMark(said("planPartCareful", { part: number }))}</label>${rest}${why}`;
 }
 
 /**

@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "660e0826e0708ebf"
-  "#give-a-standing-direction":
-    "87a5dc2d8117fff3"
-  "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
-  "#see-change-or-retire-a-direction":
-    "d371a93804d555ac"
-  "#tell-your-first-mate-about-yourself":
-    "9bd023e405ba11f3"
-  "#save-a-source":
-    "23ba43e1d418fb3e"
-  "#concepts-and-findings":
-    "2ed5abcb78e5f680"
-  "#open-knowledge":
-    "cd310fbaec38ff3e"
-  "#where-it-is-kept":
-    "092b0ef4921aa357"
 title: Kiến thức
 description: Các chỉ dẫn cố định mà thuyền phó giữ, những gì bạn kể với nó về bản thân, và các nguồn bạn nhờ thủy thủ đoàn lưu lại, cùng cách đọc, thay đổi hoặc xóa chúng.
 ---
@@ -29,8 +10,8 @@ Nó chứa ba loại:
 - Ngữ cảnh cá nhân: những gì bạn kể với thuyền phó về bản thân.
 - Nguồn đã lưu: các bài viết và trang bạn đã nhờ thủy thủ đoàn giữ lại, cùng nội dung của chúng.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="876" height="493" />
 
 ## Đưa ra một chỉ dẫn cố định {#give-a-standing-direction}
 
@@ -38,8 +19,11 @@ Hãy nói với thuyền phó, bằng lời của chính bạn, bạn muốn m�
 Chẳng hạn, “từ nay, hãy hỏi tôi trước khi gộp bất cứ thứ gì trong website”, hoặc “dùng Claude cho mọi tác vụ trong dự án docs”.
 Thuyền phó quyết định khi nào lời bạn nói được dùng lâu dài, và giữ chúng thành một chỉ dẫn.
 Nó cũng có thể giữ một chỉ dẫn từ một lựa chọn bạn đưa ra trên thẻ, khi lựa chọn đó nên áp dụng cho công việc về sau.
-Khi bạn chỉnh thủy thủ đoàn trong một câu trả lời, thuyền phó có thể đề nghị, trên một thẻ có tiêu đề **Giữ điều này cho công việc sau này?**, giữ chỉnh sửa của bạn cho dự án.
-Chọn **Giữ cho dự án này** hoặc **Chỉ lần này**, hoặc trả lời trên thẻ để đổi cách viết trước.
+Khi bạn chỉnh thủy thủ đoàn trong một câu trả lời, thuyền phó có thể đề nghị, trên một thẻ có tiêu đề **Giữ điều này cho công việc sau này?**, giữ chỉnh sửa của bạn ở nơi phù hợp: cho một dự án, ở mọi nơi, hoặc chỉ cho thuyền phó.
+Thẻ hỏi về nơi thuyền phó đề xuất, chẳng hạn **Giữ cho Harbor**, và có thể đưa thêm một nơi nữa, chẳng hạn **Giữ ở mọi nơi**; quy tắc được giữ ở nơi nút bạn bấm cho biết.
+Thẻ cũng cho biết quy tắc là một chỉ dẫn cố định do ứng dụng giữ, không phải một phần tài liệu riêng của dự án, và ai làm theo nó.
+Khi một tác vụ đang viết cùng quy tắc đó vào các tài liệu ấy, thẻ nêu tên tác vụ và cho biết chỉ dẫn vẫn còn hay ngừng dùng sau khi tác vụ được gộp.
+Chọn **Chỉ lần này** để không giữ gì, hoặc trả lời trên thẻ để đổi cách viết hay nơi giữ trước, hoặc để đưa quy tắc vào tài liệu riêng của dự án thay vào đó.
 Khi chỉnh sửa của bạn thay đổi một chỉ dẫn bạn đã có, thẻ hiện cách viết hiện tại bên cạnh cách viết đề xuất: những từ bị bỏ có gạch ngang, còn những từ được thêm được tô sáng.
 
 Khi bạn muốn một quy tắc được theo ngay trong lúc một tác vụ đưa nó vào ứng dụng, thuyền phó có thể giữ nó cho đến khi công việc đó đến tay bạn: khi tác vụ được gộp, hoặc nếu thay đổi đến với bạn qua một bản phát hành, khi một bản phát hành chứa nó.
@@ -51,6 +35,9 @@ Một chỉ dẫn dành cho một trong các loại sau, và loại đó cho bi�
 - **Mọi nơi**: thuyền phó đọc nó, và mọi thủy thủ trong mọi dự án cũng đọc, kể cả các dự án bạn thêm sau này.
 - **Chỉ thuyền phó**: thuyền phó đọc nó, và không thủy thủ nào đọc.
 - Một dự án: thuyền phó đọc nó, và mọi thủy thủ làm tác vụ của dự án đó cũng đọc.
+
+Để mở rộng một chỉ dẫn bạn đã giữ trước đó, hãy nhờ thuyền phó bằng lời của bạn, chẳng hạn “giữ quy tắc đó ở mọi nơi”.
+Nó chuyển chỉ dẫn và giữ lại lịch sử của chỉ dẫn.
 
 Một quy tắc về cách viết, kiểm thử hoặc commit mã của chính một dự án không được giữ thành chỉ dẫn.
 Thuyền phó nhờ một thủy thủ viết nó vào tài liệu riêng của dự án, để nó đi cùng mã.
@@ -76,6 +63,9 @@ Bảng liệt kê tối đa bốn chỉ dẫn của bạn, mới nhất trước
 Bên cạnh mỗi chỉ dẫn, bảng ghi chỉ dẫn đó dành cho ai, chẳng hạn tên một dự án hoặc **Chỉ thuyền phó**.
 Một chỉ dẫn **Mọi nơi** không có tên bên cạnh, vì ai cũng đọc nó.
 Nhấn vào một chỉ dẫn để đọc nó, hoặc vào liên kết đếm chúng, chẳng hạn **Tất cả 6 chỉ dẫn**, để xem tất cả.
+
+Thẻ nhắc đến một chỉ dẫn hiển thị mã của chỉ dẫn đó, chẳng hạn `d:release-review`, dưới dạng liên kết: đặt con trỏ hoặc bàn phím lên đó để đọc chỉ dẫn, hoặc nhấn vào để mở chỉ dẫn trong **Kiến thức**.
+Trên iPhone, iPad hoặc điện thoại Android, chạm vào mã để đọc chỉ dẫn, rồi nhấn **Mở trong Kiến thức** để mở chỉ dẫn đó ở **Trang chủ**.
 
 Để thay đổi hoặc ngừng dùng một chỉ dẫn, hãy nói với thuyền phó, chẳng hạn “đừng hỏi tôi trước khi gộp trong website nữa”.
 Kiến thức không có nút nào tự thay đổi một chỉ dẫn.
@@ -138,6 +128,7 @@ Kiến thức mở trên thẻ riêng của nó, với bốn thẻ mục:
 - **Đồ thị**: các khái niệm của bạn, được vẽ trong ba chiều.
   Một mũi tên liền là một nhận định mà một phát hiện đưa ra từ ý tưởng này đến ý tưởng khác, và một đường nét đứt nối hai ý tưởng đáng đọc cùng nhau.
   Kéo để xoay nó, hoặc dùng các phím mũi tên để chọn một khái niệm và Enter để đọc nó.
+  Các nút ở góc của nó dùng để xoay, thu phóng và đặt lại góc nhìn.
 - **Khái niệm**: mọi khái niệm theo tên, cùng số phát hiện của mỗi khái niệm.
 - **Phát hiện**: mọi phát hiện, mới nhất trước.
   **Hiển thị** thu hẹp danh sách về **Cần kiểm tra lại** hoặc **Bằng chứng khác nhau**.

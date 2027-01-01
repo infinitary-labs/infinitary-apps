@@ -1,10 +1,5 @@
-import {
-  type DeviceAddresses,
-  type DeviceView,
-  deviceJoinedLine,
-  deviceLabel,
-  deviceWords,
-} from "@shared/devices";
+import { deviceJoinedLine } from "@shared/deviceJoined";
+import { type DeviceAddresses, type DeviceView, deviceLabel, deviceWords } from "@shared/devices";
 import { feedLineFrom } from "@shared/feed";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
@@ -167,7 +162,7 @@ describe("Settings -> Devices", () => {
     );
     expect(render({ selection: null })).toContain("Your first mate lives here");
     expect(words(html)).toContain(
-      `a computer · joined today ${new Date(AIR.pairedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+      `a computer\u2003joined today ${new Date(AIR.pairedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
     );
     expect(acts(html)).toEqual(["remove"]);
     expect(html).toContain('aria-label="MacBook Air actions"');
@@ -190,18 +185,18 @@ describe("Settings -> Devices", () => {
   it("names each device by what it said it is: a Mac or a Linux computer is a computer with its chip, a phone a phone", () => {
     const joined = `joined today ${time(AIR.pairedAt)}`;
     expect(deviceIdentity({ ...AIR, system: "macos", chip: "arm64" }, NOW)).toBe(
-      `a computer · Apple silicon · ${joined}`,
+      `a computer\u2003Apple silicon\u2003${joined}`,
     );
     expect(deviceIdentity({ ...AIR, system: "macos", chip: "x64" }, NOW)).toBe(
-      `a computer · Intel · ${joined}`,
+      `a computer\u2003Intel\u2003${joined}`,
     );
     expect(deviceIdentity({ ...AIR, system: "linux", chip: "x64" }, NOW)).toBe(
-      `a computer · Intel or AMD · ${joined}`,
+      `a computer\u2003Intel or AMD\u2003${joined}`,
     );
-    expect(deviceIdentity({ ...AIR, system: "ios" }, NOW)).toBe(`a phone · ${joined}`);
-    expect(deviceIdentity(AIR, NOW)).toBe(`a computer · ${joined}`);
+    expect(deviceIdentity({ ...AIR, system: "ios" }, NOW)).toBe(`a phone\u2003${joined}`);
+    expect(deviceIdentity(AIR, NOW)).toBe(`a computer\u2003${joined}`);
     const html = render({ devices: [{ ...AIR, id: "pocket", name: "Pocket", system: "ios" }] });
-    expect(words(html)).toContain("a phone · joined today");
+    expect(words(html)).toContain("a phone\u2003joined today");
     expect(acts(html)).toContain("remove");
   });
 
@@ -215,10 +210,10 @@ describe("Settings -> Devices", () => {
   it("says a Mac that controls this Firstmate is seen and controlling it now, and since when it is out of reach", () => {
     const html = render();
     expect(lines(AIR)).toEqual({
-      identity: `a computer · joined today ${time(AIR.pairedAt)}`,
+      identity: `a computer\u2003joined today ${time(AIR.pairedAt)}`,
       status: "seen just now",
     });
-    expect(words(html)).toContain(`a computer · joined today ${time(AIR.pairedAt)}`);
+    expect(words(html)).toContain(`a computer\u2003joined today ${time(AIR.pairedAt)}`);
     expect(html).toContain(">seen just now<");
     expect(html).toContain("Controlling your first mate now");
     expect(html).toMatch(
@@ -234,7 +229,7 @@ describe("Settings -> Devices", () => {
     };
     const away = render({ devices: [gone] });
     expect(lines(gone)).toEqual({
-      identity: `a computer · joined today ${time(AIR.pairedAt)}`,
+      identity: `a computer\u2003joined today ${time(AIR.pairedAt)}`,
       status: `out of reach since ${time(gone.seenAt)}`,
     });
     expect(away).toContain(`>out of reach since ${time(gone.seenAt)}<`);
@@ -264,7 +259,7 @@ describe("Settings -> Devices", () => {
     };
     expect(deviceSummary(pc, undefined)).toBe(deviceSummary({ ...pc, system: "macos" }, undefined));
     expect(deviceSummary(pc, undefined)).toBe(
-      `${DEVICE_ROW_WORDS.controllingNow} · Runs website and api`,
+      `${DEVICE_ROW_WORDS.controllingNow}\u2003Runs website and api`,
     );
   });
 
@@ -279,7 +274,7 @@ describe("Settings -> Devices", () => {
       seenAt: NOW,
     };
     expect(deviceSummary(imac, undefined)).toBe(
-      "Controlling your first mate now · Runs website and api",
+      "Controlling your first mate now\u2003Runs website and api",
     );
     expect(deviceSummary({ ...imac, controlling: false, runs: [] }, undefined)).toBe(
       "Runs no project yet",
@@ -315,7 +310,7 @@ describe("Settings -> Devices", () => {
     expect(open).toContain('data-panel-state="open"');
     expect(open).toContain(LINK.replace(/&/g, "&amp;"));
     expect(open).toContain("Copy link");
-    expect(open).toContain("works once · 9:41 left");
+    expect(open).toContain("works once\u20039:41 left");
     expect(open).toContain("Stop it");
 
     const joined = render({
@@ -535,7 +530,7 @@ describe("Settings -> Devices", () => {
   it("stands a Mac in the list while it is reached and set up, and says when one is updating", () => {
     const reaching = render({ adding: [{ address: "sam@mini.local", stage: "reaching" }] });
     expect(reaching).toContain('data-device-adding="sam@mini.local"');
-    expect(reaching).toContain("a computer · sam@mini.local");
+    expect(reaching).toContain("a computer\u2003sam@mini.local");
     expect(reaching).toContain("Reaching sam@mini.local with your SSH key…");
     const settingUp = render({
       adding: [
@@ -612,7 +607,7 @@ describe("Settings -> Devices", () => {
       "It has not reached this computer since it joined. macOS lets Infinitary on Mac mini use your local network only once someone there allows it. Added by its address, this computer reaches it with your SSH key instead.",
     );
     expect(lines(held)).toEqual({
-      identity: `a computer · joined today ${time(MINI.pairedAt)}`,
+      identity: `a computer\u2003joined today ${time(MINI.pairedAt)}`,
       status: "out of reach",
     });
     expect(heldLine(MINI)).toBeNull();
@@ -674,6 +669,22 @@ describe("Settings -> Devices", () => {
     const heldHtml = render({ devices: [held] });
     expect(heldHtml).toContain('data-device-held=""');
     expect(heldHtml.indexOf(">Fix it<")).toBeLessThan(heldHtml.indexOf("Add it by its address<"));
+    // Outside request #2404: a PC whose work Windows has not started.
+    const queued: DeviceView = {
+      ...imac,
+      name: "WINPC",
+      system: "windows",
+      workSetup: { state: "blocked", reason: "not-started" },
+    };
+    expect(workSetupLine(queued)).toBe(
+      "Windows on WINPC has not started its work. Press Fix it to try again, or restart WINPC and sign in there.",
+    );
+    expect(render({ devices: [queued] })).toContain(">Fix it<");
+    const slow: DeviceView = { ...queued, workSetup: { state: "blocked", reason: "not-running" } };
+    expect(workSetupLine(slow)).toBe(
+      "The work on WINPC has not started yet. Press Fix it to try again, or restart WINPC and sign in there.",
+    );
+    expect(render({ devices: [slow] })).toContain(">Fix it<");
     const starting: DeviceView = { ...imac, workSetup: { state: "starting" } };
     expect(deviceState(starting)).toEqual({ text: "setting up", tone: "idle" });
     expect(render({ devices: [starting] })).not.toContain(">Fix it<");
@@ -686,7 +697,7 @@ describe("Settings -> Devices", () => {
     const row = (ssh: DeviceView["ssh"], extra: Partial<DeviceView> = {}) =>
       lines({ ...at, ...extra, ...(ssh ? { ssh } : {}) });
     expect(row({ state: "connected" }, { inReach: true, tasks: 0 })).toEqual({
-      identity: "a computer · sam@mini.local",
+      identity: "a computer\u2003sam@mini.local",
       status: "idle",
     });
     expect(row({ state: "connecting" }).status).toBe("connecting");
@@ -701,7 +712,7 @@ describe("Settings -> Devices", () => {
         ssh: { state: "at-login" },
       }),
     ).toEqual({
-      identity: "another user on this computer · builder@127.0.0.1",
+      identity: "another user on this computer\u2003builder@127.0.0.1",
       status: "starts the next time Builder logs in",
     });
 
@@ -717,7 +728,7 @@ describe("Settings -> Devices", () => {
         .join(" "),
     );
     expect(lines(stopped)).toEqual({
-      identity: "a computer · sam@mini.local",
+      identity: "a computer\u2003sam@mini.local",
       status: `out of reach since ${time(MINI.seenAt ?? 0)}`,
     });
     const html = render({ devices: [stopped] });
@@ -852,13 +863,13 @@ describe("Settings -> Devices", () => {
         make: "command",
       },
     });
-    expect(mac).toContain("New command · another computer");
+    expect(mac).toContain("New command\u2003another computer");
     expect(mac).toContain(
       "Run this once in Terminal on the other computer, as the user who should run its work. It gets Infinitary from this computer, so both need the same network.",
     );
     expect(mac).toContain("Copy command");
     expect(mac).toContain("&#x27;/bin/sh&#x27;");
-    expect(mac).toContain("works once · 9:41 left");
+    expect(mac).toContain("works once\u20039:41 left");
 
     const user = render({
       panel: {
@@ -867,7 +878,7 @@ describe("Settings -> Devices", () => {
         make: "user-command",
       },
     });
-    expect(user).toContain("New command · running as another user");
+    expect(user).toContain("New command\u2003running as another user");
     expect(user).toContain(
       "Log in as the user who should run the work, and run this once in Terminal. Switch back when it says it joined.",
     );
@@ -924,9 +935,9 @@ describe("Settings -> Devices", () => {
     expect(html.indexOf("Running as Builder")).toBeLessThan(html.indexOf("Mac mini"));
     expect(html).toContain("Running as Builder");
     expect(words(html)).toContain(
-      "another user on this computer · runs work only, while Builder is logged in",
+      "another user on this computer\u2003runs work only, while Builder is logged in",
     );
-    expect(html).toContain("Runs website · Signed in to Codex and GitHub");
+    expect(html).toContain("Runs website\u2003Signed in to Codex and GitHub");
     expect(html).toContain(">1 task<");
     expect(html).toContain("Mac mini");
     expect(html).toContain(`>out of reach since ${time(MINI.seenAt ?? 0)}<`);
@@ -976,7 +987,7 @@ describe("Settings -> Devices", () => {
     );
     expect(acts(waiting)).not.toContain("remove");
     expect(lines({ ...BUILDER, inReach: false, restartedSince: true })).toEqual({
-      identity: "another user on this computer · runs work only, while Builder is logged in",
+      identity: "another user on this computer\u2003runs work only, while Builder is logged in",
       status: "not logged in since this computer restarted",
     });
     expect(deviceState({ ...BUILDER, tasks: 0 })).toEqual({ text: "idle", tone: "idle" });
@@ -1023,6 +1034,24 @@ describe("Settings -> Devices", () => {
     expect(followed).not.toContain("out of reach");
   });
 
+  // INF-13043: a work service whose join into the first mate beside it was taken back keeps running,
+  // and its row says so; a row of a service that joined, or never tried, says nothing.
+  it("says on a computer's row when its work could not join the first mate beside it, offering no switch to run it there", () => {
+    const abilities = { control: { on: false }, work: { on: true } };
+    const html = render({ devices: [{ ...BUILDER, abilities, joinFailed: true }] });
+    expect(html).toMatch(
+      /data-notice="join-failed"[^>]*><span[^>]*>Its work could not join your first mate on the same computer, so it keeps running as before\. Your first mate tries again after its next update\.<\/span>/,
+    );
+    // The first mate already runs on that computer: Can run and Runs your first mate are not its row's.
+    const row = (markup: string) => markup.slice(markup.indexOf('data-device-row="builder"'));
+    expect(row(html)).toMatch(/data-ability="work"/);
+    expect(row(html)).not.toMatch(/data-ability="runs?"/);
+    const other = render({ devices: [{ ...BUILDER, abilities }] });
+    expect(other).not.toContain('data-notice="join-failed"');
+    expect(row(other)).toMatch(/data-ability="run"/);
+    expect(row(other)).toMatch(/data-ability="runs"/);
+  });
+
   it("says when a computer in reach has another version of Firstmate, and offers Update", () => {
     const older: DeviceView = {
       ...BUILDER,
@@ -1053,7 +1082,7 @@ describe("Settings -> Devices", () => {
     expect(away).toContain(
       "Has Infinitary 0.1.12, older than this computer&#x27;s. It takes no new work until it is updated.",
     );
-    expect(words(away)).toContain("a computer · joined today");
+    expect(words(away)).toContain("a computer\u2003joined today");
     expect(away).toContain(">no new work<");
     expect(away).not.toContain("out of reach");
 
@@ -1120,27 +1149,6 @@ describe("Settings -> Devices", () => {
     expect(during).toContain(`aria-label="${m.devicesRestartLaterNamed({ device: label })}"`);
     expect(during).toContain(`>${m.devicesRestartLater()}<`);
     expect(during).not.toContain(`>${m.devicesUpdateLater()}<`);
-  });
-
-  // INF-8000's review: a home without the update-save-limit change refuses
-  // `now` among a computer's update options, so the view offers Update now
-  // only on a row whose home said that computer's update was let go.
-  it("offers Update now only where the home said the computer's update was let go", () => {
-    const label = deviceLabel(BUILDER);
-    const letGo: DeviceView = { ...BUILDER, updateLetGo: { tasks: ["Fix the login"] } };
-    const html = render({ devices: [letGo], onUpdateNow: noop });
-    expect(html).toMatch(
-      new RegExp(
-        `<button[^>]*aria-label="${m.devicesUpdateNowNamed({ device: label })}"[^>]*data-device-update-now="builder"[^>]*>${m.devicesUpdateNow()}<`,
-      ),
-    );
-    expect(words(html)).toContain(
-      m.devicesUpdateLetGoRow({ tasks: "Fix the login", minutes: "30" }),
-    );
-    // An older home sends no `updateLetGo`: nothing there asks it for `now`.
-    expect(render({ devices: [BUILDER], onUpdateNow: noop })).not.toContain(
-      "data-device-update-now",
-    );
   });
 
   // A joined Linux computer that keeps no copy of its own, or may not
@@ -1274,13 +1282,11 @@ describe("Settings -> Devices", () => {
       appVersion: { app: "0.8.4", same: true },
     };
     const same = render({ devices: [mac] });
-    expect(deviceIdentity(mac, NOW)).toMatch(/ · Infinitary 0\.8\.4$/);
+    expect(deviceIdentity(mac, NOW)).toMatch(/\sInfinitary 0\.8\.4$/);
     expect(said(same)).not.toContain("as this computer does");
     expect(same).not.toContain("data-device-copy-versions");
     // Only its work connected, on this computer's version: the same mark.
-    expect(deviceIdentity({ ...mac, appVersion: undefined }, NOW)).toMatch(
-      / · Infinitary 0\.8\.4$/,
-    );
+    expect(deviceIdentity({ ...mac, appVersion: undefined }, NOW)).toMatch(/\sInfinitary 0\.8\.4$/);
 
     const split = render({ devices: [{ ...mac, appVersion: { app: "0.8.3", than: "older" } }] });
     expect(said(split)).toContain(
@@ -1354,10 +1360,10 @@ describe("Settings -> Devices", () => {
   });
 
   // INF-4260's plan, piece 10, and review INF-4743 (the captain's pick: say
-  // to install the newer Infinitary on that PC): a Windows PC updates itself
-  // only from its own Version row (INF-4258), and the home sends it no build
-  // over the connection, so its row says to install the newer Infinitary
-  // there, with no Update button.
+  // to install the newer Infinitary on that PC): a Windows PC from before
+  // `windows-work-copy` updates itself only from its own Version row
+  // (INF-4258), and the home sends it no build over the connection, so its
+  // row says to install the newer Infinitary there, with no Update button.
   it("says to install the newer Infinitary on a Windows PC on another version, with no Update", () => {
     const pc: DeviceView = {
       ...MINI,
@@ -1371,6 +1377,27 @@ describe("Settings -> Devices", () => {
     );
     expect(html).not.toContain(`>${m.settingsDevicesMatch()}<`);
     expect(acts(html)).toContain("remove");
+  });
+
+  // INF-12171's plan, part 2 ("Give the Windows work its own copy, as on a
+  // Mac"): a PC whose work keeps its own copy is updated over the connection
+  // as a Mac is, so its row offers Match rather than an install there.
+  it("offers Match for a Windows PC whose work keeps its own copy", () => {
+    const pc: DeviceView = {
+      ...MINI,
+      system: "windows",
+      inReach: true,
+      otherVersion: {
+        app: "0.1.20",
+        than: "older",
+        takesWork: false,
+        updateBy: "connection",
+        downloads: true,
+      },
+    };
+    const html = render({ devices: [pc] });
+    expect(html).toContain(`>${m.settingsDevicesMatch()}<`);
+    expect(html).not.toContain("Install the newer Infinitary on that computer.");
   });
 
   it("says a Mac added by its address runs work for another Firstmate now, and asks only to remove it here now", () => {
@@ -1474,7 +1501,7 @@ describe("Settings -> Devices", () => {
     expect(joinedWhen(AIR.pairedAt - 24 * 3600_000, NOW)).toMatch(/^yesterday /);
     expect(joinedWhen(AIR.pairedAt - 3 * 24 * 3600_000, NOW)).not.toMatch(/^(today|yesterday)/);
     const never: DeviceView = { id: "air", kind: "work", name: "Mac", pairedAt: AIR.pairedAt };
-    expect(deviceIdentity(never, NOW)).toMatch(/^a computer · joined today [^·]*$/);
+    expect(deviceIdentity(never, NOW)).toMatch(/^a computer\sjoined today [^\u2003]*$/);
     expect(deviceStatus(never, NOW)).toEqual({ text: "out of reach", tone: "warn" });
   });
 

@@ -1,7 +1,8 @@
 import type { ChangePresentation } from "@shared/changePresentation";
 import { overridePasses } from "@shared/holds";
+import { runWithCarried } from "@shared/liveValidation";
 import { appTool } from "../axi/appToolWords";
-import { verifyKeptValidationEvidenceSync } from "../pi/validationEvidence";
+import { verifyKeptValidationRunsSync } from "../pi/validationEvidence";
 import type { TaskService } from "../tasks/taskService";
 import {
   carefulRepairValidation,
@@ -96,11 +97,13 @@ export class StoryValidation {
     const repair = carefulRepairValidation(record, story.head);
     const approval = currentCarefulApproval(record);
     if (repair && approval) {
-      const evidence =
-        delivery?.liveValidation?.runs
+      const state = delivery?.liveValidation;
+      const runs = new Set(
+        state?.runs
           .filter((run) => run.revision === approval.proofRevision || run.head === story.head)
-          .flatMap((run) => run.evidence) ?? [];
-      verifyKeptValidationEvidenceSync(evidence, this.mediaDir(taskId), taskId);
+          .flatMap((run) => runWithCarried(state, run)),
+      );
+      verifyKeptValidationRunsSync([...runs], this.mediaDir(taskId), taskId);
     }
     if (this.repairValidationRequired(taskId, story.head) && !current?.verdict && !repair)
       throw new Error(

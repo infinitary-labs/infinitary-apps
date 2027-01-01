@@ -8,9 +8,13 @@ import {
   readdirSync,
   readSync,
 } from "node:fs";
-import { mkdir, readFile, realpath, rename, rm } from "node:fs/promises";
-import { isAbsolute, join, relative } from "node:path";
-import { forgeOf, type KnownForgeHost } from "@shared/forge";
+import { mkdir, readdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative } from "node:path";
+import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
+import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
+import type { ProjectBlock } from "@shared/projectBlocks";
+import type { ContainerRuntime, RuntimeFact } from "@shared/runsIn";
+import { cutText } from "@shared/textCut";
 import {
   PLACED_COPY_CHUNK_BYTES,
   placedTaskIdSchema,
@@ -19,15 +23,33 @@ import {
   type WorkOrderResponse,
   worktreesDirOf,
 } from "@shared/work";
-import type { BundledRef, ReadableRef } from "@shared/workCopies";
+import type { BundledRef, OwnEarlierAt, ReadableRef } from "@shared/workCopies";
+import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
+import { z } from "zod";
+import { SaidError } from "../../shared/i18n/saidError";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
+import { runtimeRefusal } from "../environments/runtimeFacts";
 import { writePiece } from "../files/pieces";
+import { FolderHoldsMount, mountRefusal } from "../folderMounts";
+import type { GitEndpoint } from "../forge/gitEndpoint/gitEndpoint";
+import type { KeyOwner } from "../forge/gitEndpoint/keys";
+import { isRepository } from "../forge/gitEndpoint/openGitRoute";
 import { KeyedTurns } from "../keyedTurns";
+import type { RestingTaskFilesOptions } from "../tasks/restingTaskFiles";
+import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
 import { writeArtifact } from "../workspace/artifacts";
+import { keepAwayCopies, letGoOf } from "../workspace/awayCopies";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
-import { cloneProject } from "../workspace/clone";
+import { changeFileStats } from "../workspace/changeFileStats";
+import { seededReviewBase } from "../workspace/changeReading";
+import { cloneProject, objectFormatOf, originAnswers } from "../workspace/clone";
 import { copyKeeper } from "../workspace/copyKeeper";
-import { forgeAuthRequired } from "../workspace/forgeAuth";
+import {
+  ForgeAuthRequiredError,
+  forgeAuthRequired,
+  OrganizationBlocksError,
+  projectRefused,
+} from "../workspace/forgeAuth";
 import {
   checkoutOf,
   git,
@@ -35,7 +57,22 @@ import {
   renamedFrom,
   unpushedPast,
 } from "../workspace/git";
+import { mayBeInside } from "../workspace/insideCopy";
+import { diskFreeBytes, spaceSaid } from "../workspace/landingRehearsal";
+import { clearOtherFormat, initRepository } from "../workspace/objectFormat";
+import { copyToCleanUp, type FolderLeft, removeLeftBranch } from "../workspace/ownCopy";
+import { sameProject } from "../workspace/repoFolders";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import { branchOfTask, defaultTaskBranch, taskBranches } from "../workspace/taskBranches";
+import {
+  bindCloneRemote,
+  bringTaskBranch,
+  forgetReplacedClone,
+  forgetTaskClone,
+  giveToClone,
+  strayCloneTips,
+} from "../workspace/taskClone";
+import { taskCloneAt } from "../workspace/taskCloneFile";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
 import {
   type DependencyInstall,
@@ -49,6 +86,32 @@ import {
   type WorkspaceService,
   type WorkspaceServiceOptions,
 } from "../workspace/workspaceService";
+import { pathExists } from "../workspace/worktreeLink";
+import { ProjectAccounts } from "./projectAccounts";
+
+/** A clone's folder name here, by the origin it was cloned from. */
+function cloneKey(origin: string): string {
+  return createHash("sha256").update(origin).digest("hex").slice(0, 16);
+}
+
+/** A rehearsal's refusal: its fact with that fact's English, or a raw error's words, cut to what its answer carries. */
+function refusedThere(
+  kind: (typeof LANDING_REFUSED_THERE)[number],
+  { text, said }: { text: string; said?: SaidPart | undefined },
+): WorkOrderResponse<"inf:working-copy:move-check"> {
+  return { outcome: "refused", kind, text: cutText(text, 2000), ...(said ? { said } : {}) };
+}
+
+function errorWords(caught: unknown): string {
+  return caught instanceof Error ? caught.message : String(caught);
+}
+
+/** `dir`, or its nearest folder that exists, whose disk a working copy there goes on. */
+function existingParent(dir: string): string {
+  let at = dir;
+  while (!existsSync(at) && dirname(at) !== at) at = dirname(at);
+  return at;
+}
 
 function checkPushOrigin(project: { origin: string; pushOrigin?: string } | undefined): void {
   if (project?.pushOrigin) {
@@ -73,7 +136,7 @@ function checkPushOrigin(project: { origin: string; pushOrigin?: string } | unde
 /**
  * The working copies a computer that runs work keeps for its home
  * (docs/helper.md, "Its working copies"), the one writer over `repos/`,
- * `worktrees/`, `worktree-pool/`, `worktree-trash/`, `default-workspace/`,
+ * `worktrees/`, `worktree-pool/`, `worktree-seeds/`, `worktree-trash/`, `default-workspace/`,
  * `bundles/` and `artifacts/` in its data folder.
  *
  * A project is cloned here once, from where it lives, with this computer's
@@ -102,12 +165,47 @@ export type WorkingCopiesOptions = Pick<WorkspaceServiceOptions, "pnpm" | "pool"
    * live (`../helper/forges.ts`), which its git answers that host with.
    */
   signedInTo?: (host: string) => boolean;
+  /** Whether it holds its own sign-in to the account with this number on a host. */
+  signedInAs?: (host: string, account: string) => boolean;
   /**
    * The hosts other than github.com this computer signs in to, each with its
    * kind, so a refused clone there reads as that host's sign-in being needed.
    */
   knownHosts?: () => readonly KnownForgeHost[];
+  /** The work mode's record of the account each project uses; one of its own when absent. */
+  projectAccounts?: ProjectAccounts;
+  /** What a project's host names as stopping this computer's own sign-in, by `account` where one is named, from it. */
+  projectBlock?: (origin: string, account?: string) => Promise<ProjectBlock | undefined>;
+  /** The free disk space where working copies go, in bytes; the disk's own reading unless named. */
+  freeBytes?: (dir: string) => number;
+  /**
+   * This computer's git endpoint's list of the branches each task created
+   * through it, which a move carries both ways (`packWork`'s `created`).
+   * Absent, as with no endpoint, a move carries none.
+   */
+  gitCreated?: Pick<GitEndpoint, "createdBy" | "createdBranchesOf" | "carryCreated">;
+  /** What a container runtime here says of itself, needed only for a task that runs in one. */
+  runtimeFact?: (runtime: ContainerRuntime) => Promise<RuntimeFact>;
 };
+
+/** The runtime a task's commands run in cannot hold its container here, with what it said. */
+export class RuntimeNotReady extends SaidError {
+  constructor(
+    said: SaidPart,
+    readonly fact: RuntimeFact,
+  ) {
+    super(said);
+  }
+}
+
+const branchNoteSchema = z.object({
+  branch: z.string().min(1),
+  origin: z.string().optional(),
+  workingBranch: z.string().min(1).optional(),
+  /** The host's number for the account the project uses (`forge-accounts`). */
+  account: z.string().min(1).optional(),
+});
+type BranchNote = z.infer<typeof branchNoteSchema>;
 
 /** A slow or silent remote must not hold the home's start for long. */
 const FETCH_TIMEOUT_MS = 2 * 60 * 1000;
@@ -121,44 +219,77 @@ export class WorkingCopies {
   private readonly bundlesDir: string;
   private readonly artifactsDir: string;
   private readonly workspace: WorkspaceService;
+  private readonly trashDir: string;
   private readonly fetchTimeoutMs: number;
+  private readonly freeBytes: (dir: string) => number;
   /** One clone of a project at a time. */
   private readonly cloning = new Map<string, Promise<{ dir: string; cloned: boolean }>>();
   /** One change to a task's working copy at a time, in order. */
   private readonly chains = new KeyedTurns();
   private readonly arriving = new Map<string, Arriving>();
+  /** Tasks whose commands run in a container, as the order making their copy said. */
+  private readonly contained = new Set<string>();
   private readonly signedInTo: (host: string) => boolean;
+  private readonly projectBlock: WorkingCopiesOptions["projectBlock"];
+  private readonly gitCreated: WorkingCopiesOptions["gitCreated"];
+  private readonly runtimeFact: WorkingCopiesOptions["runtimeFact"];
+  private readonly signedInAs: (host: string, account: string) => boolean;
+  /** A clone's requests are made before any task's note names the project's account. */
+  private readonly projectAccounts: ProjectAccounts;
   private readonly knownHosts: () => readonly KnownForgeHost[];
   /** Tasks whose branch is left in a repository here with no folder, as last found (`findLeftovers`). */
   private readonly leftoverTasks = new Set<string>();
+  /**
+   * The tasks whose folder here a cleanup left because it is not their copy,
+   * so the roster no longer lists one the home would retire at each contact.
+   */
+  private readonly notCopies = new Set<string>();
   private readonly defaultWorkspaceDir: string;
+  /**
+   * Each task's branch and its project's working branch as the home named
+   * them, one 0600 file per task: what the git endpoint lets that task's
+   * push move (`docs/forge.md`, "Crew git through the app"). The branch mark
+   * in a repository's settings is the crew's to write, so the endpoint never
+   * reads it.
+   */
+  private readonly branchesDir: string;
 
   constructor(dataDir: string, options: WorkingCopiesOptions = {}) {
     this.signedInTo = options.signedInTo ?? (() => false);
+    this.gitCreated = options.gitCreated;
+    this.runtimeFact = options.runtimeFact;
+    this.projectBlock = options.projectBlock;
+    this.signedInAs = options.signedInAs ?? (() => true);
     this.knownHosts = options.knownHosts ?? (() => []);
+    this.projectAccounts = options.projectAccounts ?? new ProjectAccounts(this.knownHosts);
     this.worktreesDir = worktreesDirOf(dataDir);
     this.reposDir = join(dataDir, "repos");
     this.defaultWorkspaceDir = join(dataDir, "default-workspace");
+    this.branchesDir = join(dataDir, "task-branches");
     this.bundlesDir = join(dataDir, "bundles");
     this.artifactsDir = join(dataDir, "artifacts");
     this.fetchTimeoutMs = options.fetchTimeoutMs ?? FETCH_TIMEOUT_MS;
-    // No naming rule here: the naming runbook lives at the home, and a
-    // commit this computer makes is a kept save the home reads, never a
-    // change it publishes.
+    this.freeBytes = options.freeBytes ?? diskFreeBytes;
+    this.trashDir = join(dataDir, "worktree-trash");
     this.workspace = copyKeeper(
       {
         worktreesDir: this.worktreesDir,
-        worktreeTrashDir: join(dataDir, "worktree-trash"),
+        worktreeTrashDir: this.trashDir,
         worktreePoolDir: join(dataDir, "worktree-pool"),
+        worktreeSeedsDir: join(dataDir, "worktree-seeds"),
         defaultWorkspaceDir: this.defaultWorkspaceDir,
       },
       {
         ...(options.pnpm ? { pnpm: options.pnpm } : {}),
-        namingRule: () => null,
         knownHosts: this.knownHosts,
         pool: options.pool ?? {},
         fetchTimeoutMs: this.fetchTimeoutMs,
+        ownClone: (task) => this.contained.has(task),
       },
+    );
+    keepAwayCopies(
+      this.worktreesDir,
+      async (dir) => (await this.branchNote(basename(dir))) !== undefined,
     );
   }
 
@@ -182,6 +313,157 @@ export class WorkingCopies {
       if ((caught as NodeJS.ErrnoException).code === "ENOENT") return false;
       throw caught;
     }
+  }
+
+  /** Whether the task has a working copy here to retire: its folder, or its branch left with none. */
+  holdsCopy(task: string): boolean {
+    const folder = this.has(task);
+    if (!folder) this.notCopies.delete(task);
+    return (folder && !this.notCopies.has(task)) || this.leftover(task);
+  }
+
+  /**
+   * What still needs the task's data folder: its own working copy (`copy`),
+   * or, with another folder in the place of its clone, a copy inside its
+   * container (`inside`). That data names the container, and the next start
+   * destroys one nothing names, with work only it may hold. The folder is
+   * read each time: a retire answered from memory after a restart notes
+   * nothing in `notCopies`.
+   */
+  needsTaskData(task: string): Promise<"copy" | "inside" | undefined> {
+    return this.serial(task, async () => {
+      if (!this.has(task)) return undefined;
+      if (!(await this.copyToGo(task)).left) return "copy";
+      return (await mayBeInside(task)) ? "inside" : undefined;
+    });
+  }
+
+  /** The branch the home named for the task's working copy here, or null without one. */
+  async branchOf(task: string): Promise<string | null> {
+    return (await this.branchNote(task))?.branch ?? null;
+  }
+
+  /** The branches the task created through this computer's git endpoint, in every repository. */
+  createdBranches(task: string): string[] {
+    return this.gitCreated?.createdBranchesOf(task) ?? [];
+  }
+
+  /** The account the task's project uses, as the home named it; absent while its host held one. */
+  async accountOfTask(task: string): Promise<string | undefined> {
+    return (await this.branchNote(task))?.account;
+  }
+
+  /**
+   * The project a request through this computer's git endpoint is made for
+   * (`AccountFor`): a task's own project, else the project the home named
+   * at this repository; `undefined` when none is, so the host's first
+   * account serves it.
+   */
+  async accountFor(
+    owner: KeyOwner,
+    host: string,
+    repository: string,
+  ): Promise<{ account?: string } | undefined> {
+    const of = (account: string | undefined) => (account ? { account } : {});
+    if (owner.kind === "task" || owner.kind === "cleanup") {
+      const note = await this.branchNote(owner.taskId);
+      // A task's fork and its project are on one host and use one account.
+      if (note?.origin && forgeOf(note.origin).host === host.toLowerCase()) return of(note.account);
+    }
+    const named = this.projectAccounts.at(host, repository);
+    if (named) return named;
+    const names = await readdir(this.branchesDir).catch(() => [] as string[]);
+    for (const name of names) {
+      const note = await this.branchNote(name.replace(/\.json$/, ""));
+      if (note?.origin && isRepository(note.origin, host, repository)) return of(note.account);
+    }
+    return undefined;
+  }
+
+  /** The working branches the home named for this computer's tasks in one repository on a host. */
+  async workingBranchesOf(host: string, repository: string): Promise<string[]> {
+    const names = await readdir(this.branchesDir).catch(() => [] as string[]);
+    const notes = await Promise.all(
+      names.map((name) => this.branchNote(name.replace(/\.json$/, ""))),
+    );
+    return notes.flatMap((note) =>
+      note?.workingBranch && isRepository(note.origin, host, repository)
+        ? [note.workingBranch]
+        : [],
+    );
+  }
+
+  /** The organization that stops this computer's git from a project, asked with the account that git used. */
+  private async blockOf(origin: string): Promise<ProjectBlock | undefined> {
+    const { host, owner, name } = forgeOf(origin, this.knownHosts());
+    if (!host || !owner || !name) return undefined;
+    const project = await this.accountFor({ kind: "fetch" }, host, `${owner}/${name}`);
+    return this.projectBlock?.(origin, project?.account);
+  }
+
+  /**
+   * Notes the account the home named for a project, so its clone's
+   * requests use it; a project that names an account this computer holds
+   * no sign-in to waits for that sign-in here, never using another.
+   */
+  private requireAccount(project: { origin: string; account?: string }): void {
+    this.projectAccounts.name(project.origin, project.account);
+    const where = forgeOf(project.origin, this.knownHosts());
+    if (
+      project.account &&
+      where.host &&
+      this.signedInTo(where.host) &&
+      !this.signedInAs(where.host, project.account)
+    ) {
+      const place = forgePlace(where) ?? where.host;
+      throw new ForgeAuthRequiredError(
+        `${place} requires this computer's sign-in to the account this project uses.`,
+        where.host,
+        place,
+      );
+    }
+  }
+
+  private async branchNote(task: string): Promise<BranchNote | undefined> {
+    if (!placedTaskIdSchema.safeParse(task).success) return undefined;
+    const text = await readFile(join(this.branchesDir, `${task}.json`), "utf8").catch(() => "");
+    const parsed = branchNoteSchema.safeParse(text ? JSON.parse(text) : undefined);
+    return parsed.success ? parsed.data : undefined;
+  }
+
+  /**
+   * Whether the task's copy in `repoDir` is the project's at `origin`: by the
+   * address its last prepare or follow noted, else the one its repository was
+   * cloned from, never where the copy pushes now, which a start would change.
+   */
+  private async isCopyOf(task: string, repoDir: string, origin: string): Promise<boolean> {
+    const from =
+      (await this.branchNote(task))?.origin ??
+      (await git(repoDir, ["config", "--get", "remote.origin.url"]).catch(() => ""));
+    return sameProject(from, origin, this.knownHosts());
+  }
+
+  private async noteBranch(task: string, note: BranchNote): Promise<void> {
+    await mkdir(this.branchesDir, { recursive: true, mode: 0o700 });
+    const file = join(this.branchesDir, `${checked(task)}.json`);
+    await writeFile(`${file}.tmp`, JSON.stringify(note), { mode: 0o600 });
+    await rename(`${file}.tmp`, file);
+  }
+
+  private forgetBranch(task: string): Promise<void> {
+    return rm(join(this.branchesDir, `${checked(task)}.json`), { force: true });
+  }
+
+  /** How this computer frees a resting task's files (`RestingTaskFiles`): the same owners as the home's. */
+  restingFiles(): Pick<
+    RestingTaskFilesOptions,
+    "cleanCheckout" | "trashDir" | "deleteInBackground"
+  > {
+    return {
+      cleanCheckout: (work) => this.workspace.cleanCheckout(work),
+      trashDir: this.trashDir,
+      deleteInBackground: (dir) => this.workspace.deleteInBackground(dir),
+    };
   }
 
   dir(task: string): string {
@@ -234,24 +516,36 @@ export class WorkingCopies {
    * The task's working copy, made now or found as it was
    * (`inf:working-copy:prepare`). A clone the host refuses for want of this
    * computer's own sign-in throws `ForgeAuthRequiredError`, which the
-   * order's answer carries home typed (`SessionHost`).
+   * order's answer carries home typed (`SessionHost`). A start reuses only a
+   * copy of its own project's repository: one left from before the task moved
+   * to another project is saved and removed for a new one
+   * (`WorkspaceService.createTaskWorktree`).
    */
   prepare(
     task: string,
-    project: { origin: string; pushOrigin?: string } | undefined,
+    project: { origin: string; pushOrigin?: string; account?: string } | undefined,
     seed?: string,
     base?: WorkingCopyBase,
     branch?: string,
     workingBranch?: string,
+    local?: string,
+    runsIn?: ContainerRuntime,
+    /** The order follows its started task's project to a new address (`followsProjectAddress`). */
+    follows = false,
   ): Promise<PreparedCopy> {
     return this.serial(task, async () => {
+      await this.holdsContainer(task, runsIn);
       if (base?.task === task) throw new Error("A working copy must be separate from its source.");
       const source = base ? await this.workspaceOf(base.task) : undefined;
       if (base && !source) throw new Error("The source task has no working copy here.");
       checkPushOrigin(project);
+      if (project) this.requireAccount(project);
       if (project && !base) {
         const existing = await this.workspaceOf(task);
-        if (existing?.branch && (!branch || branch === existing.branch)) {
+        const fits = !runsIn || (existing && taskCloneAt(existing.cwd));
+        const itsProject =
+          follows || (existing && (await this.isCopyOf(task, existing.repoDir, project.origin)));
+        if (existing?.branch && fits && itsProject && (!branch || branch === existing.branch)) {
           const read = (key: string) => git(existing.cwd, ["config", "--get", key]).catch(() => "");
           const routed = async () => {
             const fetch = (await read(`branch.${existing.branch}.remote`)) || "origin";
@@ -277,24 +571,44 @@ export class WorkingCopies {
           };
           if (!(await routed().catch(() => false))) {
             await inheritWorktreeRemotes(existing.repoDir, existing.cwd, project, existing.branch);
+            await bindCloneRemote(existing.cwd, project, existing.branch);
             if (!(await routed()))
               throw new Error(
                 "The working copy's fetch and push do not use the approved project route.",
               );
           }
           await this.forgetSavedNames(existing.repoDir);
+          // A copy made before branches were noted here keeps the one it was made on.
+          if (branch || !(await this.branchNote(task)))
+            await this.noteBranch(task, {
+              branch: branch ?? existing.branch,
+              origin: project.origin,
+              ...(workingBranch ? { workingBranch } : {}),
+              ...(project.account ? { account: project.account } : {}),
+            });
           return { dir: existing.cwd, branch: existing.branch, cloned: false };
         }
       }
+      if (local && (project || base || !seed))
+        throw new Error("A project kept on the home starts only from the commit the home sent.");
       const repo = source
         ? { dir: source.repoDir, cloned: false }
         : project
           ? await this.cloneOf(project.origin)
-          : undefined;
+          : local && seed
+            ? { dir: await this.localProject(local, seed), cloned: false }
+            : undefined;
       if (repo) await this.forgetSavedNames(repo.dir);
-      // Ordinary projectless work starts from the home's seeded workspace.
+      // Ordinary projectless work starts from the home's seeded workspace,
+      // and a project the home keeps on itself from the commit it sent.
       // A review instead uses its builder's local repository and exact commit.
-      const startAt = !base && !project && seed ? await this.seededBase(seed) : undefined;
+      const startAt =
+        local && seed && repo
+          ? await this.seededProjectBase(repo.dir, seed)
+          : !base && !project && seed
+            ? await this.seededBase(seed)
+            : undefined;
+      this.notCopies.delete(task);
       const made = await this.workspace.createTaskWorktree(
         checked(task),
         repo?.dir,
@@ -304,6 +618,13 @@ export class WorkingCopies {
         workingBranch,
       );
       const host = project ? forgeOf(project.origin).host : null;
+      if (made.branch)
+        await this.noteBranch(task, {
+          branch: made.branch,
+          ...(project ? { origin: project.origin } : {}),
+          ...(workingBranch ? { workingBranch } : {}),
+          ...(project?.account ? { account: project.account } : {}),
+        });
       return {
         dir: made.cwd,
         branch: made.branch,
@@ -315,29 +636,57 @@ export class WorkingCopies {
     });
   }
 
+  /** Notes what the task's commands run in, refusing a runtime that is not ready before anything is made for it. */
+  private async holdsContainer(task: string, runsIn: ContainerRuntime | undefined): Promise<void> {
+    if (!runsIn) {
+      this.contained.delete(task);
+      return;
+    }
+    if (!this.runtimeFact) throw new Error(`Nothing here can ask ${runsIn} how it is.`);
+    const fact = await this.runtimeFact(runsIn);
+    const refused = runtimeRefusal(fact, null);
+    if (refused) throw new RuntimeNotReady(refused, fact);
+    this.contained.add(task);
+  }
+
   /**
    * The home's default workspace as this computer keeps it
    * (`inf:working-copy:seed`): the commit named is asked for first, then the
    * bundle's pieces gather outside the working copy and, once whole and
    * matching its digest, are fetched into `SEEDED_REF` of this computer's
-   * own default workspace, never its checked-out branch.
+   * own default workspace, never its checked-out branch. That workspace is
+   * kept in the object format the commit is written in, which the home's
+   * git chose and this computer's may not have.
    */
   seed(
     request: WorkOrderRequest<"inf:working-copy:seed">[0],
   ): Promise<WorkOrderResponse<"inf:working-copy:seed">> {
-    const { task, sha, piece } = request;
+    const { task, sha, piece, project } = request;
     return this.serial(`${task}:seed`, async () => {
-      const repo = await this.workspace.ensureDefaultRepo();
+      const repo = project
+        ? await this.localProject(project.local, sha)
+        : await this.workspace.ensureDefaultRepo(objectFormatOf(sha));
+      if (project) await git(repo, ["check-ref-format", "--branch", project.branch]);
+      const settle = async () => {
+        if (project) await this.seedBranch(repo, project.branch, sha);
+      };
       if (!piece) {
         const seeded = await commitOf(repo, SEEDED_REF);
-        if (seeded === sha) return { outcome: "have" as const };
+        if (seeded === sha) {
+          await settle();
+          return { outcome: "have" as const };
+        }
         // What it holds may be under Firstmate 3000's name, from before an update.
         const held = seeded ?? (await commitOf(repo, OLDER_SEEDED_REF));
         // Held already, say as a part of an earlier one: only the ref moves.
         if (await commitOf(repo, sha)) {
           await git(repo, ["update-ref", SEEDED_REF, sha]);
+          await settle();
           return { outcome: "have" as const };
         }
+        // A project's repository here also holds its tasks' branches, whose
+        // commits a task merged there already holds, so it names them too.
+        if (project) return { outcome: "need" as const, have: await this.tips(repo) };
         return { outcome: "need" as const, ...(held ? { have: [held] } : {}) };
       }
       const file = join(this.bundlesDir, `${checked(task)}-seed.bundle`);
@@ -352,15 +701,30 @@ export class WorkingCopies {
           repo,
           file,
           { size: piece.size, sha256: piece.sha256 },
-          "HEAD",
+          project ? `refs/heads/${project.branch}` : "HEAD",
           SEEDED_REF,
           sha,
         );
       } finally {
         await rm(file, { force: true });
       }
+      await settle();
       return { outcome: "ready" as const };
     });
+  }
+
+  /** The newest commits this repository's branches and seed stand at, as many as an answer holds. */
+  private async tips(repoDir: string): Promise<string[]> {
+    const tips = await git(repoDir, [
+      "for-each-ref",
+      "--count=64",
+      "--sort=-committerdate",
+      "--format=%(objectname)",
+      "refs/heads",
+      "refs/remotes",
+      SEEDED_REF,
+    ]);
+    return [...new Set(tips.split("\n").filter(Boolean))].slice(0, 64);
   }
 
   /** Where a seeded task starts: the commit the home sent, which must be here. */
@@ -369,6 +733,40 @@ export class WorkingCopies {
     if ((await commitOf(repo, SEEDED_REF)) !== seed)
       throw new Error("The home's workspace did not arrive here before the working copy.");
     return { sha: seed, ref: `main (${seed.slice(0, 7)})`, fetch: "none" };
+  }
+
+  /**
+   * A project's branch here follows the commit the home sent, as its branch
+   * there stands, so a review here measures a task's change from where it
+   * meets that branch (`reviewDiffBase`) and not from an older commit; the
+   * repository's HEAD names it once, as a clone's names its default branch.
+   * A branch a working copy has checked out is left as it is: moving it
+   * would change that copy's files under the crewmate.
+   */
+  private async seedBranch(repoDir: string, branch: string, sha: string): Promise<void> {
+    const ref = `refs/heads/${branch}`;
+    const listed = await git(repoDir, ["worktree", "list", "--porcelain"]).catch(() => "");
+    // i18n-exempt: a line of git's worktree list, not words a person reads.
+    if (!listed.split("\n").includes(`branch ${ref}`)) await git(repoDir, ["update-ref", ref, sha]);
+    if (!(await git(repoDir, ["rev-parse", "--verify", "--quiet", "HEAD"]).catch(() => "")))
+      await git(repoDir, ["symbolic-ref", "HEAD", ref]);
+  }
+
+  /**
+   * Where a task of a project the home keeps on itself starts: the commit
+   * the home sent, which must be here. Two tasks of the project may seed it
+   * one after the other, each moving `SEEDED_REF`, so the commit is checked
+   * as held rather than as the ref's (`seed` keeps the branch on it).
+   */
+  private async seededProjectBase(repoDir: string, seed: string): Promise<DispatchBase> {
+    if (!(await commitOf(repoDir, seed)))
+      throw new Error("The home's project did not arrive here before the working copy.");
+    const branch = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
+      () => "",
+    );
+    const at = branch ? await commitOf(repoDir, `refs/heads/${branch}`) : null;
+    const short = seed.slice(0, 7);
+    return { sha: seed, ref: at === seed ? `${branch} (${short})` : short, fetch: "none" };
   }
 
   /** The working copy's dependencies, as a new one's are installed at the home. */
@@ -390,7 +788,13 @@ export class WorkingCopies {
    * repository outside `repos/`, such as the default workspace, keeps its own.
    */
   private async forgetSavedNames(repoDir: string): Promise<void> {
-    const within = relative(await realpath(this.reposDir), await realpath(repoDir));
+    // The first clone makes `repos/`: a computer that ran only work with no project has none.
+    const repos = await realpath(this.reposDir).catch((caught: NodeJS.ErrnoException) => {
+      if (caught.code === "ENOENT") return null;
+      throw caught;
+    });
+    if (!repos) return;
+    const within = relative(repos, await realpath(repoDir));
     if (!within || within.startsWith("..") || isAbsolute(within)) return;
     const saved = await git(repoDir, [
       "config",
@@ -406,12 +810,20 @@ export class WorkingCopies {
   /**
    * The project's clone here: made once per origin, as a bare repository
    * that knows only `origin`'s default branch, under a temporary name that
-   * becomes its own only once it is whole.
+   * becomes its own only once it is whole. A clone deleted while the app
+   * runs, as removing a project's copies by hand does, is made again: the
+   * remembered one is forgotten only while it is still the one remembered,
+   * so starts racing past the same deletion share one new clone.
    */
   private cloneOf(origin: string): Promise<{ dir: string; cloned: boolean }> {
-    const key = createHash("sha256").update(origin).digest("hex").slice(0, 16);
+    const key = cloneKey(origin);
     const known = this.cloning.get(key);
-    if (known) return known.then(({ dir }) => ({ dir, cloned: false }));
+    if (known)
+      return known.then(({ dir }) => {
+        if (existsSync(dir)) return { dir, cloned: false };
+        if (this.cloning.get(key) === known) this.cloning.delete(key);
+        return this.cloneOf(origin);
+      });
     const run = this.cloneOnce(origin, join(this.reposDir, key));
     this.cloning.set(key, run);
     run.catch(() => this.cloning.delete(key));
@@ -420,16 +832,31 @@ export class WorkingCopies {
 
   /**
    * The repository here for a project the home keeps only on itself: empty
-   * at first, so the home's bundle carries every commit a moved task needs.
+   * at first, so the home's bundle carries every commit a moved task needs,
+   * and made in the object format `commit`, one of the project's, is written
+   * in, as a bundle fetches only into a repository of its own format. One a
+   * move that failed before left in the other format is made again while it
+   * still holds no ref (INF-15853), one move of the project at a time.
    */
-  private async localProject(repoId: string): Promise<string> {
+  private async localProject(repoId: string, commit: string): Promise<string> {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(repoId)) throw new Error(`No project is named ${repoId}.`);
     const dir = join(this.reposDir, `local-${repoId}`);
-    if (!existsSync(dir)) {
-      await mkdir(this.reposDir, { recursive: true, mode: 0o700 });
-      await git(this.reposDir, ["init", "--quiet", "--bare", dir]);
-    }
-    return dir;
+    const format = objectFormatOf(commit);
+    return this.serial(`local-project:${repoId}`, async () => {
+      if (existsSync(dir))
+        await clearOtherFormat(
+          dir,
+          format,
+          // i18n-exempt: an error's subject, which reaches Error in clearOtherFormat
+          "The repository here for this project",
+          async () => false,
+        );
+      if (!existsSync(dir)) {
+        await mkdir(this.reposDir, { recursive: true, mode: 0o700 });
+        await initRepository(dir, format, "bare");
+      }
+      return dir;
+    });
   }
 
   /**
@@ -447,7 +874,7 @@ export class WorkingCopies {
   }
 
   private async cloneOnce(origin: string, dir: string): Promise<{ dir: string; cloned: boolean }> {
-    if (existsSync(dir)) {
+    if (await pathExists(dir)) {
       // The address the clone saved, not as this computer's git rewrites it
       // (`url.<base>.insteadOf`): a rule that fetches SSH addresses over
       // HTTPS would otherwise refuse every clone of an SSH project.
@@ -468,7 +895,12 @@ export class WorkingCopies {
       return { dir, cloned: true };
     } catch (caught) {
       await rm(making, { recursive: true, force: true }).catch(() => undefined);
-      throw forgeAuthRequired(origin, caught, this.knownHosts()) ?? caught;
+      const signIn = forgeAuthRequired(origin, caught, this.knownHosts());
+      if (signIn) throw signIn;
+      const block = projectRefused(origin, caught, this.knownHosts())
+        ? await this.blockOf(origin).catch(() => undefined)
+        : undefined;
+      throw block ? new OrganizationBlocksError(block) : caught;
     }
   }
 
@@ -483,13 +915,21 @@ export class WorkingCopies {
     freshReading?: boolean,
     /** As the order's `workingBranch`: the review measures from it. */
     workingBranch?: string,
+    /** As the order's `since`: the version a reviewer conversation last read. */
+    since?: string,
+    fileStats?: true,
+    /** As the order's `countFrom` and `landed`: approved versions the line count leaves out, beside `builtOn`. */
+    countFrom: readonly ApprovedVersion[] = [],
+    /** As the order's `ownEarlier`: batch versions' own earlier versions the line count counts. */
+    ownEarlier: readonly OwnEarlierAt[] = [],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) throw new Error("The source task has no working copy here.");
     const head = headSha ?? (await this.workspace.branchHead(workspace.repoDir, workspace.branch));
     if (!head) throw new Error("The task has no committed revision here.");
     // A task that followed its project to a new address reads that address's
-    // default branch; the clone's own origin stays the former one's.
+    // default branch; the clone's own origin stays the former one's. One with
+    // no project reads the commit the home sent.
     const base =
       (await this.workspace.routedReviewBase(workspace.repoDir, workspace.branch, workingBranch)) ??
       (workingBranch
@@ -498,7 +938,11 @@ export class WorkingCopies {
             workingBranch,
             freshReading === true,
           )
-        : undefined);
+        : await seededReviewBase(workspace.repoDir, head));
+    if (fileStats) {
+      const files = await changeFileStats(workspace.repoDir, base, head, batchBases);
+      return { headSha: head, changedFiles: files.map((f) => f.path), fileStats: files };
+    }
     const from = await this.workspace.builtOnAt(workspace.repoDir, builtOn, head, base);
     const changedFiles = await this.workspace.reviewChangedFiles(
       workspace.repoDir,
@@ -518,18 +962,29 @@ export class WorkingCopies {
     const changeLines = await this.workspace.changeLines(
       workspace.repoDir,
       head,
-      from,
+      [...countFrom, ...(from ? [{ head: from }] : [])],
       base,
       batchBases,
+      ownEarlier,
     );
+    // A count that leaves out approved versions too is a merge card's, which no review reads.
+    const onBatch =
+      changeLines && batchBases?.length && !countFrom.length
+        ? await this.workspace.changeOnBatch(workspace.repoDir, head, changeLines, from, base)
+        : undefined;
+    const commitsUnder = await this.workspace.commitsUnder(workspace.repoDir, head, base);
+    const sinceRead = since ? await this.workspace.sinceRead(workspace.repoDir, since, head) : null;
     return {
       headSha: head,
       ...(from ? { builtOn: from } : {}),
       ...(base ? { base } : {}),
       changedFiles,
+      ...(onBatch ? { onBatch } : {}),
       ...(changeReading ? { changeReading } : {}),
       ...(filesTree ? { filesTree } : {}),
+      commitsUnder,
       ...(changeLines ? { changeLines } : {}),
+      ...(sinceRead ? { since: sinceRead } : {}),
     };
   }
 
@@ -542,27 +997,46 @@ export class WorkingCopies {
     task: string,
     pushed?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:status">> {
+    try {
+      return await this.copyStatus(task, pushed);
+    } catch (caught) {
+      const { workspace, left } = await this.copyToGo(task);
+      if (!left) throw caught;
+      // Named as there, so a cleanup asks for it and hears that it stands.
+      const held = workspace && (await this.workspace.taskWorkStatus(workspace));
+      return {
+        present: true,
+        dirty: false,
+        unlandedCommits: held?.unlandedCommits ?? 0,
+        ...(workspace ? await this.originOf(workspace.repoDir) : {}),
+        folder: left,
+      };
+    }
+  }
+
+  /**
+   * `status` of the folder read as the task's copy, for the removal of this
+   * computer (`cleanUp`), which keeps what this refuses: a folder with no
+   * history, or any other in the place of a task's own clone. A person's
+   * worktree in the place of an ordinary working copy is read as the copy.
+   */
+  async copyStatus(
+    task: string,
+    pushed?: string,
+  ): Promise<WorkOrderResponse<"inf:working-copy:status">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) {
       const left = await this.leftoverOf(task);
       if (!left) return { present: false, dirty: false, unlandedCommits: 0 };
-      const origin = await git(left.repoDir, ["config", "--get", "remote.origin.url"]).catch(
-        () => "",
-      );
       return {
         present: true,
         ...(await this.workspace.taskWorkStatus(left)),
-        origin: origin || null,
+        ...(await this.originOf(left.repoDir)),
         folder: null,
         leftoverBranch: left.branch,
       };
     }
     const held = await this.workspace.taskWorkStatus(workspace, { strict: true });
-    // As the clone saved it, which the home matches against its own
-    // project's saved address; each computer's git may rewrite it differently.
-    const origin = await git(workspace.repoDir, ["config", "--get", "remote.origin.url"]).catch(
-      () => "",
-    );
     // The checkout itself, as the home's own working copy reads it for a
     // story: the task's branch, or another the crewmate checked out (INF-2490),
     // with what is left to commit there, read in the same answer, and the
@@ -575,13 +1049,34 @@ export class WorkingCopies {
     return {
       present: true,
       ...held,
-      origin: origin || null,
+      ...(await this.originOf(workspace.repoDir)),
       folder: workspace.cwd,
       ...(checkedOut
         ? { checkedOut: { ...checkedOut, ...(former.length ? { renamedFrom: former } : {}) } }
         : {}),
       ...(unpushed ? { unpushed } : {}),
     };
+  }
+
+  /**
+   * Where the project was cloned from, as the clone saved it, which the
+   * home matches against its own project's saved address; each computer's
+   * git may rewrite it differently.
+   */
+  private async originOf(repoDir: string): Promise<{ origin: string | null; local?: string }> {
+    const origin = await git(repoDir, ["config", "--get", "remote.origin.url"]).catch(() => "");
+    return { origin: origin || null, ...this.localOf(repoDir) };
+  }
+
+  /** The project the home keeps on itself whose repository here this is (`localProject`), as `status` names it. */
+  private localOf(repoDir: string): { local?: string } {
+    // By name, not by path: git may answer the repository through a link
+    // (a temporary folder on macOS) that this computer's own path does not take.
+    const inRepos = basename(dirname(repoDir)) === basename(this.reposDir);
+    const local = inRepos
+      ? /^local-([A-Za-z0-9_-]{1,64})$/.exec(basename(repoDir))?.[1]
+      : undefined;
+    return local ? { local } : {};
   }
 
   /**
@@ -596,13 +1091,16 @@ export class WorkingCopies {
     branch?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:bundle">> {
     return this.serial(task, async () => {
-      const workspace = await this.copyOf(task);
+      // Kept work is in the repository the cleanup saved it in, whatever folder stands here.
+      const workspace =
+        ref === "kept" ? (await this.copyToGo(task)).workspace : await this.copyOf(task);
       if (!workspace) return { sha: null };
       // Another branch the crewmate checked out to deliver (INF-2490).
       if (ref === "branch" && branch !== undefined)
         await git(workspace.repoDir, ["check-ref-format", "--branch", branch]);
       const own = branch ?? workspace.branch;
       if (ref === "branch" && !own) return { sha: null };
+      if (ref === "branch" && own === workspace.branch) await bringTaskBranch(workspace.cwd);
       const name =
         ref === "branch"
           ? `refs/heads/${own}`
@@ -637,12 +1135,14 @@ export class WorkingCopies {
    */
   keep(task: string, always = false): Promise<WorkOrderResponse<"inf:working-copy:keep">> {
     return this.serial(task, async () => {
-      const workspace = await this.copyOf(task);
+      const { workspace } = await this.copyToGo(task);
       if (!workspace) return { kept: null };
-      const kept = await this.workspace.keepUnlandedWork(
-        workspace,
-        always ? { keepAlways: true } : {},
-      );
+      const kept = await this.workspace
+        .keepUnlandedWork(workspace, always ? { keepAlways: true } : {})
+        .catch(async (caught: unknown) => {
+          // As the home's own save: what is mounted there can be why it could not read.
+          throw (await mountRefusal(workspace.cwd)) ?? caught;
+        });
       if (kept) return { kept };
       // Nothing is unmerged now, say once the default branch took the
       // task's commits, but work an earlier keep saved here comes home first.
@@ -653,16 +1153,41 @@ export class WorkingCopies {
   }
 
   /**
+   * The task's work was rebuilt on `to`, which its working copy here has
+   * checked out (`inf:working-copy:adopt-branch`): the mark and the task's
+   * own remote move to it from `from` (`adoptTaskBranch`); `restore`
+   * undoes a move the home's record did not take.
+   */
+  adoptBranch(task: string, from: string, to: string, restore = false): Promise<void> {
+    return this.serial(task, async () => {
+      if (!this.has(task)) throw new Error("No working copy is here for this task.");
+      const workspace = await this.workspace.workspaceAt(checked(task));
+      if (!workspace?.cwd) throw new Error("No working copy is here for this task.");
+      await adoptTaskBranch({
+        repoDir: workspace.repoDir,
+        cwd: workspace.cwd,
+        taskId: task,
+        from,
+        to,
+        restore,
+      });
+      const note = await this.branchNote(task);
+      if (note) await this.noteBranch(task, { ...note, branch: restore ? from : to });
+    });
+  }
+
+  /**
    * Deletes the task's working copy once the home holds its kept work
    * (`inf:working-copy:retire`): `kept` must be the commit the kept ref
    * points at here and hold every commit of the checkout and the branch
    * that never merged, and with none, nothing may be unmerged. The copy goes
    * to the pool or the trash as the home's does, its branch and kept ref
-   * go, and so do its bundles.
+   * go, and so do its bundles. A folder there that is not the task's copy
+   * stands, and the answer says so.
    */
-  retire(task: string, kept: string | null): Promise<void> {
+  retire(task: string, kept: string | null): Promise<FolderLeft> {
     return this.serial(task, async () => {
-      const workspace = await this.copyOf(task);
+      const { workspace, left } = await this.copyToGo(task);
       if (workspace) {
         const keptName = await keptRefHere(workspace.repoDir, task);
         const here = keptName ? await commitOf(workspace.repoDir, keptName) : null;
@@ -689,9 +1214,23 @@ export class WorkingCopies {
           for (const name of keptRefsFor(task))
             await git(workspace.repoDir, ["update-ref", "-d", name]).catch(() => {});
       }
-      for (const ref of ["branch", "kept", "move"] as const)
-        await rm(this.bundleFile(task, ref), { force: true });
+      return this.forgetRetired(task, left, left ? forgetReplacedClone : forgetTaskClone);
     });
+  }
+
+  /** Drops what this computer keeps beside a copy that is gone, or that `left` stands in the place of. */
+  private async forgetRetired(
+    task: string,
+    left: string | undefined,
+    forget: typeof forgetTaskClone,
+  ): Promise<FolderLeft> {
+    await forget(this.dir(task));
+    await this.forgetBranch(task);
+    for (const ref of ["branch", "kept", "move"] as const)
+      await rm(this.bundleFile(task, ref), { force: true });
+    if (!left) return undefined;
+    this.notCopies.add(task);
+    return "folder-left";
   }
 
   /**
@@ -699,16 +1238,15 @@ export class WorkingCopies {
    * `inf:working-copy:retire`): the folder, its branch and its kept ref go
    * with whatever they hold, never saved.
    */
-  discard(task: string): Promise<void> {
+  discard(task: string): Promise<FolderLeft> {
     return this.serial(task, async () => {
-      const workspace = await this.copyOf(task);
+      const { workspace, left } = await this.copyToGo(task);
       if (workspace) {
         await this.removeCopy(workspace);
         for (const name of keptRefsFor(task))
           await git(workspace.repoDir, ["update-ref", "-d", name]).catch(() => {});
       }
-      for (const ref of ["branch", "kept", "move"] as const)
-        await rm(this.bundleFile(task, ref), { force: true });
+      return this.forgetRetired(task, left, forgetTaskClone);
     });
   }
 
@@ -740,12 +1278,14 @@ export class WorkingCopies {
       const workspace = await this.workspaceOf(task);
       if (!workspace) throw new Error("No working copy is here for this task.");
       const branch = workspace.branch || (await branchOfTask(workspace.repoDir, task));
+      await bringTaskBranch(workspace.cwd, { whole: true });
       const { manifest, pack } = await packWork(
         workspace.cwd,
         branch,
         folders,
         this.bundleFile(task, "move"),
         keep,
+        this.gitCreated?.createdBy(task),
       );
       return { head: manifest.head, branch, pack };
     });
@@ -766,31 +1306,21 @@ export class WorkingCopies {
   ): Promise<WorkOrderResponse<"inf:working-copy:move-in">> {
     const { task, project, seed, head } = request;
     return this.serial(task, async () => {
+      await this.holdsContainer(task, request.runsIn);
       const remote = project && "origin" in project && project.pushOrigin ? project : undefined;
       checkPushOrigin(remote);
+      if (project && "origin" in project) this.requireAccount(project);
 
       const repoDir = !project
         ? await this.workspace.ensureDefaultRepo()
         : "origin" in project
           ? (await this.cloneOf(project.origin)).dir
-          : await this.localProject(project.local);
+          : await this.localProject(project.local, project.base.sha);
       if (seed && (await commitOf(repoDir, SEEDED_REF)) !== seed)
         throw new Error("The home's workspace did not arrive here before the moved work.");
       if (!request.pack) {
         if (await commitOf(repoDir, head)) return { outcome: "need" as const, have: [head] };
-        const tips = await git(repoDir, [
-          "for-each-ref",
-          "--count=64",
-          "--sort=-committerdate",
-          "--format=%(objectname)",
-          "refs/heads",
-          "refs/remotes",
-          SEEDED_REF,
-        ]);
-        return {
-          outcome: "need" as const,
-          have: [...new Set(tips.split("\n").filter(Boolean))].slice(0, 64),
-        };
+        return { outcome: "need" as const, have: await this.tips(repoDir) };
       }
       const branch = request.branch || defaultTaskBranch(checked(task));
       if (request.bundle && files.bundle && !(await commitOf(repoDir, head))) {
@@ -811,6 +1341,7 @@ export class WorkingCopies {
       if (this.has(task)) {
         dir = this.dir(task);
         if (remote) await inheritWorktreeRemotes(repoDir, dir, remote, branch);
+        await bindCloneRemote(dir, remote, branch);
       } else {
         dir = (
           await this.workspace.createTaskWorktree(
@@ -818,14 +1349,91 @@ export class WorkingCopies {
             repoDir,
             { headSha: head },
             remote,
-            branch,
+            { moving: branch },
           )
         ).cwd;
       }
-      await unpackWork(dir, pack, folders, request.pack);
+      const arrived = await unpackWork(dir, pack, folders, request.pack);
+      if (arrived.created) this.gitCreated?.carryCreated(task, arrived.created);
+      await this.noteBranch(task, {
+        branch,
+        ...(project && "origin" in project ? { origin: project.origin } : {}),
+        ...(project && "origin" in project && project.account ? { account: project.account } : {}),
+      });
       if (files.bundle) await rm(files.bundle, { force: true });
       await rm(pack, { force: true });
       return { outcome: "ready" as const, dir, branch };
+    });
+  }
+
+  /**
+   * A move's rehearsal (`inf:working-copy:move-check`, docs/helper.md, "A
+   * move's rehearsal"): what `moveIn` would refuse here, read before the
+   * computer the task leaves lets anything go, changing nothing - no clone,
+   * repository, branch, folder or file is made or moved. A repository it
+   * would clone must answer where the project lives; one it would make
+   * empty refuses nothing. A folder of the task already here passes only as
+   * a working copy at `head`, the one `moveIn` unpacks into, unless `leftGoes`:
+   * the copy the task left here, folder or branch alone, is removed before `moveIn`.
+   */
+  rehearseMoveIn(
+    request: WorkOrderRequest<"inf:working-copy:move-check">[0],
+  ): Promise<WorkOrderResponse<"inf:working-copy:move-check">> {
+    const { task, project, head, branch, needBytes, leftGoes } = request;
+    return this.serial(task, async () => {
+      const remote = project && "origin" in project && project.pushOrigin ? project : undefined;
+      try {
+        checkPushOrigin(remote);
+      } catch (caught) {
+        return refusedThere("repository", { text: errorWords(caught) });
+      }
+      const space = existingParent(this.worktreesDir);
+      const free = this.freeBytes(space);
+      if (free < needBytes) return refusedThere("space", saidLine(spaceSaid(free, needBytes)));
+      let repoDir: string | undefined;
+      if (!project) {
+        repoDir = existsSync(join(this.defaultWorkspaceDir, ".git"))
+          ? this.defaultWorkspaceDir
+          : undefined;
+      } else if ("origin" in project) {
+        const clone = join(this.reposDir, cloneKey(project.origin));
+        if (existsSync(clone)) {
+          const url = await git(clone, ["config", "--get-all", "remote.origin.url"]).catch(
+            () => "",
+          );
+          if (url !== project.origin)
+            return refusedThere("repository", saidLine(saidPart("crewmateMoveRefusedOtherOrigin")));
+          repoDir = clone;
+        } else {
+          try {
+            await originAnswers(project.origin, space, this.fetchTimeoutMs);
+          } catch {
+            return refusedThere("repository", saidLine(saidPart("crewmateMoveRefusedUnreachable")));
+          }
+        }
+      } else {
+        const local = join(this.reposDir, `local-${project.local}`);
+        repoDir = existsSync(local) ? local : undefined;
+      }
+      // The copy it left goes with its folder and branch (`retire`) before `moveIn`.
+      if (leftGoes && (this.has(task) || (await this.leftoverOf(task))))
+        return { outcome: "takes" as const };
+      if (this.has(task)) {
+        // `moveIn` unpacks only into a working copy at the moved commit.
+        const at = await git(this.dir(task), ["rev-parse", "HEAD"]).catch(() => undefined);
+        return at && (!head || at === head)
+          ? { outcome: "takes" as const }
+          : refusedThere("path", saidLine(saidPart("crewmateMoveRefusedFolder")));
+      }
+      const read = await this.workspace.rehearseMovingWorktree(
+        checked(task),
+        repoDir,
+        head,
+        branch,
+      );
+      if (read.refused) return refusedThere(read.refused.kind, read.refused);
+      if (read.unread) return { outcome: "unread" as const, ...read.unread };
+      return { outcome: "takes" as const };
     });
   }
 
@@ -839,6 +1447,7 @@ export class WorkingCopies {
       if (!workspace) throw new Error("The destination task has no working copy.");
       if ((await commitOf(workspace.repoDir, input.to)) !== input.sha)
         await takeBundle(workspace.repoDir, file, input, input.from, input.to, input.sha);
+      await giveToClone(workspace.cwd, [input.to]);
       await rm(file, { force: true });
       return { ref: input.to };
     });
@@ -887,15 +1496,49 @@ export class WorkingCopies {
     return (await this.workspaceOf(task)) ?? (await this.leftoverOf(task));
   }
 
-  /** A task branch with no folder in a repository here; its copy has no folder (`cwd` empty). */
+  /**
+   * What a cleanup may save from and remove: the task's working copy, or its
+   * task branch left with no folder. A folder there that is not the task's
+   * copy is `left`, and the task has its branch at most.
+   */
+  private async copyToGo(
+    task: string,
+  ): Promise<{ workspace: TaskWorkspace | null; left?: string }> {
+    let unread: unknown;
+    const found = await this.workspaceOf(task).catch((caught: unknown) => {
+      if (caught instanceof FolderHoldsMount) throw caught;
+      unread = caught;
+      return null;
+    });
+    if (!found && unread === undefined) return { workspace: await this.leftoverOf(task) };
+    const branch = await this.taskBranchHere(task);
+    // The task's repository is the one its branch is in, where the folder names only its own.
+    const repoDir = branch?.repoDir ?? found?.repoDir ?? "";
+    const cwd = this.dir(task);
+    const { left } = await copyToCleanUp({ taskId: task, cwd, branch: "", ...found, repoDir });
+    if (left) return { workspace: branch, left };
+    if (!found) throw unread;
+    return { workspace: found };
+  }
+
+  /** A task branch with no folder of the task's in a repository here (`cwd` empty). */
   private async leftoverOf(task: string): Promise<TaskWorkspace | null> {
-    if (this.has(task)) return null;
+    return this.has(task) ? null : this.taskBranchHere(task);
+  }
+
+  /**
+   * The task's branch, with what its own clone brought home off it
+   * (`strays`); those alone, once the branch is gone.
+   */
+  private async taskBranchHere(task: string): Promise<TaskWorkspace | null> {
+    const strays = await strayCloneTips(this.dir(task));
     for (const repoDir of this.repoDirs()) {
       const found = (await taskBranches(repoDir)).find((entry) => entry.taskId === task);
-      if (found) return { taskId: task, cwd: "", branch: found.branch, repoDir };
+      if (found) return { taskId: task, cwd: "", branch: found.branch, repoDir, strays };
     }
     this.leftoverTasks.delete(task);
-    return null;
+    const clone = strays.length > 0 ? taskCloneAt(this.dir(task)) : undefined;
+    return clone ? { taskId: task, cwd: "", branch: "", repoDir: clone.repoDir, strays } : null;
   }
 
   /**
@@ -903,15 +1546,13 @@ export class WorkingCopies {
    * `removeTaskWorktree` leaves a copy with none alone, so it goes here.
    */
   private async removeCopy(workspace: TaskWorkspace): Promise<void> {
+    await letGoOf(this.dir(workspace.taskId));
     if (workspace.cwd) await this.workspace.removeTaskWorktree(workspace);
     else if (
       workspace.branch &&
       (await commitOf(workspace.repoDir, `refs/heads/${workspace.branch}`))
-    ) {
-      // A folder removed without git leaves its bookkeeping, which holds the branch.
-      await git(workspace.repoDir, ["worktree", "prune"]);
-      await git(workspace.repoDir, ["branch", "-D", workspace.branch]);
-    }
+    )
+      await removeLeftBranch(workspace.repoDir, workspace.branch);
     this.leftoverTasks.delete(workspace.taskId);
   }
 
@@ -933,7 +1574,8 @@ export class WorkingCopies {
     if (!this.has(task)) return null;
     const workspace = await this.workspace.workspaceAt(checked(task));
     // The empty folder a failed `worktree add` can leave holds nothing: it
-    // goes, as the home's own does.
+    // goes, as the home's own does. A mount that hides the checkout is
+    // refused there, so every consumer hears of it instead of the history.
     if (!workspace && (await this.workspace.removeEmptyWorktreeDir(checked(task)))) return null;
     if (!workspace)
       throw new Error(

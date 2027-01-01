@@ -31,8 +31,6 @@ export function runUpdateStep(action: UpdateStepAction, command?: string): Promi
       return checkForUpdates();
     case "install":
       return installOfferedUpdate();
-    case "now":
-      return installOfferedUpdate({ now: true });
     case "later":
       return updateLater();
     case "release":
@@ -183,15 +181,7 @@ function StepButton({
   }, [copied]);
   const checkKeys = useCommandKeys("updates.check");
   const laterKeys = useCommandKeys("updates.later");
-  const nowKeys = useCommandKeys("updates.now");
-  const keys =
-    button.action === "check"
-      ? checkKeys
-      : button.action === "later"
-        ? laterKeys
-        : button.action === "now"
-          ? nowKeys
-          : {};
+  const keys = button.action === "check" ? checkKeys : button.action === "later" ? laterKeys : {};
   return (
     <Button
       variant={variant}
@@ -235,6 +225,8 @@ export function UpdateStepButtons({
       data-update-buttons=""
       style={{
         display: "flex",
+        // French, German and Russian labels are wider together than the 340px notice.
+        flexWrap: "wrap",
         justifyContent: "flex-end",
         alignItems: "center",
         gap: "var(--space-2)",

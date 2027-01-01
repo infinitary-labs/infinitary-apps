@@ -1,5 +1,6 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { isOneActiveProvider } from "@shared/providers";
+import { clientSetup } from "../accounts/clientSetup";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import type { CoreServices } from "../coreServices";
 import { accountKeyOn } from "../placed/placedAccounts";
@@ -7,6 +8,9 @@ import { accountKeyOn } from "../placed/placedAccounts";
 type AccountHandlers = {
   [C in Extract<
     CoreInvokeChannel,
+    | "inf:auth:missing-clients"
+    | "inf:auth:install-client"
+    | "inf:accounts:try-again"
     | "inf:accounts:remove"
     | "inf:accounts:rename"
     | "inf:accounts:set-enabled"
@@ -28,7 +32,7 @@ type AccountHandlers = {
  * work it is for (`computer-account-settings`), by its request's index:
  * the dispatcher reads that computer's own accounts or sign-ins for its trail.
  */
-export const CHANGES_THERE: Partial<Record<string, number>> = {
+const CHANGES_THERE: Partial<Record<string, number>> = {
   "inf:accounts:keep-going": 2,
   "inf:accounts:allowance-reader": 2,
   "inf:accounts:use-on": 2,
@@ -37,9 +41,26 @@ export const CHANGES_THERE: Partial<Record<string, number>> = {
   "inf:accounts:set-enabled": 2,
   "inf:accounts:pin": 2,
   "inf:accounts:remove": 1,
+  "inf:accounts:try-again": 1,
+  "inf:models:check": 1,
   "inf:forges:commit-identity": 3,
   "inf:forges:sign-out": 1,
 };
+
+/** The computer a request's argument names: by its id, or as its options' `deviceId`. */
+export function requestTarget(argument: unknown): string | undefined {
+  const named =
+    typeof argument === "string"
+      ? argument
+      : (argument as { deviceId?: unknown } | null | undefined)?.deviceId;
+  return typeof named === "string" ? named : undefined;
+}
+
+/** The computer such a change is for. */
+export function changeThere(channel: string, args: readonly unknown[]): string | undefined {
+  const index = CHANGES_THERE[channel];
+  return index === undefined ? undefined : requestTarget(args[index]);
+}
 
 /**
  * An account's own settings and its disconnect, on the computer that holds
@@ -49,9 +70,19 @@ export const CHANGES_THERE: Partial<Record<string, number>> = {
  */
 export function accountHandlers(services: CoreServices): AccountHandlers {
   const at = (deviceId: string | undefined) => services.computerPort.at(deviceId ?? null).signIns;
+  const setupClients = clientSetup(services);
   return {
+    "inf:auth:missing-clients": setupClients.missing,
+    "inf:auth:install-client": setupClients.install,
+    "inf:accounts:try-again": async (accountId, deviceId) => {
+      await at(deviceId).set({ kind: "refusal", accountId, refused: false });
+      return { ok: true as const };
+    },
     "inf:accounts:remove": async (accountId, deviceId) => {
+      const change = await services.moveBeforeDisconnect(accountKeyOn(deviceId ?? null, accountId));
       await at(deviceId).set({ kind: "remove", accountId });
+      if (change)
+        services.firstmate.notifyOp({ facts: { kind: "claude-disconnected", ...change } }, "agent");
       return { ok: true as const };
     },
     "inf:accounts:rename": async (accountId, label, deviceId) => {

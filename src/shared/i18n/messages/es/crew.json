@@ -1,7 +1,9 @@
 {
   "crewAPart": "Una parte",
   "crewFirstmateLabel": "Primer oficial - {state}",
-  "crewModelNames": "Nombres de los modelos de la tripulación",
+  "crewGatewayCannotStart": "Ninguna cuenta de Claude puede empezar esto ahora. {refusal} {way}",
+  "crewLabelReview": "Revisión: {name}",
+  "crewLabels": "Etiquetas de la tripulación",
   "crewNextComputers": "Computadoras siguientes",
   "crewNextProjects": "Proyectos siguientes",
   "crewOrbitLabel": "Tripulación - {working} trabajando, {idle} en reposo",

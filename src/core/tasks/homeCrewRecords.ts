@@ -1,8 +1,10 @@
 import { ROUTED_SEARCH } from "@shared/webSearch";
 import { createCrewmateTranscriptResolver } from "../observe/transcriptSource";
-import { type AppPaths, crewmateSessionsDir } from "../paths";
+import { type AppPaths, crewmateCaptainWordsFile, crewmateSessionsDir } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
+import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
 import { claudeStoreDirOf } from "../quota/homeQuota";
 import { CrewActions } from "./crewActions";
 import { CrewTranscripts } from "./crewTranscript";
@@ -44,21 +46,36 @@ export function startHomeCrewRecords({
   const crewActions = new CrewActions({
     recordDirOf,
     currentSession: (record) => crewmateTranscript(record).path,
-    // The routed `web_search` keeps no task event of its own, so it reads
-    // as the crewmate's action, naming the search that answered.
-    appTools: new Set(
-      CREWMATE_TOOLS.map((tool) => tool.name).filter((name) => name !== ROUTED_SEARCH.tool),
-    ),
+    appTools: crewmateAppTools(),
   });
   const timeline = new TaskTimeline({
     tasks,
     modelLabel,
     cards,
     actions: (record) => crewActions.sourced(record),
+    actionsAhead: (record) => crewActions.ahead(record),
   });
   const crewTranscripts = new CrewTranscripts({
     recordDirOf,
     currentSession: (record) => crewmateTranscript(record).path,
+    keptWordsOf: (taskId) => crewmateCaptainWordsFile(paths, taskId),
   });
   return { crewmateTranscript, crewActions, timeline, crewTranscripts };
+}
+
+/**
+ * The crewmate tools whose calls are already the task's events, so the
+ * Activity reader skips them. The routed `web_search`, `generate_image` and
+ * `generate_video` keep no task event of their own, so each reads as the crewmate's action
+ * once it is answered.
+ */
+export function crewmateAppTools(): ReadonlySet<string> {
+  return new Set(
+    CREWMATE_TOOLS.map((tool) => tool.name).filter(
+      (name) =>
+        name !== ROUTED_SEARCH.tool &&
+        name !== GENERATE_IMAGE_TOOL_NAME &&
+        name !== GENERATE_VIDEO_TOOL_NAME,
+    ),
+  );
 }

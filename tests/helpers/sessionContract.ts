@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { GateAction } from "@shared/actionGate";
 import { isAuthFailureMessage } from "@shared/authFailure";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,6 +22,8 @@ import {
 import { TICK_PERIOD_MS } from "../../src/core/orchestrator/ticker";
 import { type AppPaths, appPathsFor, crewmateSessionsDir } from "../../src/core/paths";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
+import { actionKey } from "../../src/core/policy/actionOrder";
+import type { ActionGateAsk } from "../../src/core/policy/gateCall";
 import { requestTimeoutErrorMessage, turnTimeoutErrorMessage } from "../../src/core/session/bounds";
 import { questionSessionSpec } from "../../src/core/session/questionSession";
 import {
@@ -149,6 +152,12 @@ export type SessionContractHarness = {
   roles?: readonly ContractRole[];
   /** A fresh world per case. */
   world: () => Promise<ContractWorld>;
+  /**
+   * The coding set's shell tool as this backend's model names it, for the
+   * action gate's case; a world that cannot ask its model for it leaves the
+   * case out.
+   */
+  shell?: string;
   /**
    * The crewmate's session stops safely (`ModelSession.stopSafely`); a
    * conversation held on another computer does not yet, and its owner cuts
@@ -352,6 +361,7 @@ function seatOn(
       binding: world.binding,
       model: world.model,
       tools: options.tools ?? [contractTool()],
+      commands: [],
       instructions: SERVED,
       ...(options.resume ? { resume: options.resume } : {}),
     }),
@@ -369,7 +379,7 @@ function crewPaths(world: ContractWorld): AppPaths {
  * its record under the crew's dir), serving the contract tool in place of
  * the callbacks a task binds.
  */
-function crewmateOn(
+export function crewmateOn(
   world: ContractWorld,
   options: { tools?: BoundTool[]; resumeToken?: string; fenced?: boolean } = {},
 ): SessionSpec {
@@ -380,6 +390,7 @@ function crewmateOn(
       machineId: machineOf(world),
       cwd: world.homeDir,
       model: world.model,
+      appCommandTool: true,
       ...(options.resumeToken ? { resumeToken: options.resumeToken } : {}),
       ...(options.fenced ? { fenced: true } : {}),
     },
@@ -682,7 +693,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
         expect(second?.system).not.toContain(SERVED.text);
         session.dispose();
         await session.closed();
-        const stamp = firstmateContractStamp([contractTool()], harness.backend);
+        const stamp = firstmateContractStamp([contractTool()], [], harness.backend);
         const recorded = {
           version: stamp.version,
           prompt_sha: stamp.promptSha,
@@ -985,6 +996,44 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(failures(events)).toEqual([]);
         });
 
+        // INF-10838's brief: "One action gate that every crewmate tool call passes,
+        // on every model"; "A block returns its reason and a do-not-work-around instruction".
+        (harness.shell ? it : it.skip)(
+          "asks the action gate before a shell command outside Full access, and a stopped one never runs",
+          async () => {
+            const marker = join(world.homeDir, "gate-ran.txt");
+            const asked: GateAction[] = [];
+            const actionGate: ActionGateAsk = async (action) => {
+              asked.push(action);
+              return {
+                run: false,
+                step: "ask",
+                key: actionKey(action),
+                text: "Stopped by the contract's gate. Do not work around it.",
+              };
+            };
+            world.answer({
+              tool: harness.shell ?? "",
+              args: { command: `touch '${marker}'` },
+              answer: "left",
+            });
+            const session = await open({
+              ...crewmateOn(world),
+              approval: () => ({ mode: "ask" }),
+              actionGate,
+            });
+            const events = recorder(session);
+            await session.prompt(QUESTION);
+            expect(existsSync(marker)).toBe(false);
+            expect(asked).toEqual([
+              expect.objectContaining({ runtime: harness.backend, tool: harness.shell }),
+            ]);
+            expect(asked[0]?.input).toContain("gate-ran.txt");
+            expect(world.served()[1]?.said).toContain("Stopped by the contract's gate.");
+            expect(failures(events)).toEqual([]);
+          },
+        );
+
         (harness.backend === "antigravity" ? it.skip : it)(
           "folds a steer sent while a tool runs into the running turn",
           async () => {
@@ -1156,7 +1205,9 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           await session.prompt(QUESTION);
           const [request] = world.served();
           expect(request?.system).toContain("Rivets are counted in pairs.");
-          expect(request?.system).toContain(join(world.homeDir, "AGENTS.md"));
+          // Named without its folder, which would keep the next task from sharing the prompt's bytes.
+          expect(request?.system).toContain("AGENTS.md");
+          expect(request?.system).not.toContain(join(world.homeDir, "AGENTS.md"));
           expect(`${request?.system}${request?.said}`).not.toContain("Rivets are counted alone.");
         });
 

@@ -13,6 +13,7 @@ import Testing
     /// One computer with Secrets set up and open. It offers to enroll a key only when it does not already hold
     /// that key for that device, and says which key it holds for the device a phone names.
     @MainActor final class Home: SecretsHome {
+        let computerName = "Studio Mac mini"
         var enrolled: (device: String, key: String)?
         /// The uses waiting now, each as SecretsSettings.approvals describes it.
         var waiting: [[String: Any]] = []
@@ -185,17 +186,17 @@ import Testing
     /// INF-3042: real Secrets receipt states distinguish acceptance from waiting, refusal and uncertainty.
     @Test func onlyTheRequestedDecisionIsAccepted() {
         for state in ["executing", "completed"] {
-            #expect(PhoneSecrets.Outcome(state: state, allowing: true) == .accepted)
-            if case .refused = PhoneSecrets.Outcome(state: state, allowing: false) {} else { Issue.record("A running use cannot be denied") }
+            #expect(PhoneSecrets.Outcome(state: state, allowing: true, computer: "Studio Mac mini") == .accepted)
+            if case .refused = PhoneSecrets.Outcome(state: state, allowing: false, computer: "Studio Mac mini") {} else { Issue.record("A running use cannot be denied") }
         }
-        #expect(PhoneSecrets.Outcome(state: "denied", allowing: false) == .accepted)
+        #expect(PhoneSecrets.Outcome(state: "denied", allowing: false, computer: "Studio Mac mini") == .accepted)
         for allowing in [true, false] {
-            #expect(PhoneSecrets.Outcome(state: "waiting", allowing: allowing) == .stillWaiting)
+            #expect(PhoneSecrets.Outcome(state: "waiting", allowing: allowing, computer: "Studio Mac mini") == .stillWaiting)
             for state in ["unavailable", "expired", "cancelled", "invalidated", "unknown"] {
-                if case .refused = PhoneSecrets.Outcome(state: state, allowing: allowing) {} else { Issue.record("A refused or uncertain receipt is not acceptance") }
+                if case .refused = PhoneSecrets.Outcome(state: state, allowing: allowing, computer: "Studio Mac mini") {} else { Issue.record("A refused or uncertain receipt is not acceptance") }
             }
         }
-        if case .refused = PhoneSecrets.Outcome(state: "denied", allowing: true) {} else { Issue.record("Denied is not Allow") }
+        if case .refused = PhoneSecrets.Outcome(state: "denied", allowing: true, computer: "Studio Mac mini") {} else { Issue.record("Denied is not Allow") }
     }
 
     @Test func settingUpOnceUnlockedKeepsTheEnrolledKey() async throws {
@@ -533,6 +534,47 @@ import Testing
         #expect(secrets.choice("allow-task:e7f9", for: older) == .onComputer)
     }
 
+    /// INF-17632 ("the user should only need to grant permissions, never doing manual mechanical steps themselves"): a
+    /// card that hands a kept secret to a connection for good has one Allow, which an enrolled phone signs as one use
+    /// under a confirmation saying it is for every start; a phone not enrolled says where to set up. The row is as the computer sends a give's.
+    @Test func aHandOverToAConnectionIsSignedOnThePhone() async throws {
+        let keychain = ApprovalStorageTests.Keychain()
+        let kept = try ApprovalKey.create(on: .simulator, in: keychain)
+        let home = Home()
+        home.enrolled = (kept.device, kept.publicKey)
+        let card = "card-secrets-use-7f3a"
+        home.waiting = [[
+            "request": "7f3a", "card": card, "digest": "digest-7f3a", "expires": 1792900300000,
+            "nonce": "nonce-7f3a", "reason": "The notes service needs its key", "recipient": "Notes",
+            "task": "Connect the notes",
+            "secrets": [["ref": "notes", "label": "Notes key", "version": 1, "environment": ""]],
+            "facts": [],
+        ]]
+        home.formats = [PhoneDecision.rowsFormat, PhoneDecision.taskFormat]
+        let secrets = Self.secrets(home, keychain)
+        await secrets.read()
+        let use = try #require(secrets.use(card: card))
+        let choice = secrets.choice("allow-give:4d1c", for: use)
+        #expect(choice == .allowGive)
+        #expect(choice.question(use) == "Allow the connection or service shown in Infinitary to keep this secret and use it with no further question.")
+        #expect(choice.notice(computer: "Mac mini") == nil)
+        #expect(try await secrets.decide(choice, use, card: card, pass: "allow-give:4d1c", answers: []) == .accepted)
+        let sent = try #require(home.decided.last)
+        #expect(sent["kind"] as? String == "allow")
+        #expect(sent["request"] as? String == "7f3a")
+        let message = PhoneDecision.message(home: "c41a5779-70bc-400b-929d-19f4c4ed06ea", device: kept.device, generation: 1,
+            request: "7f3a", digest: "digest-7f3a", nonce: "nonce-7f3a", expires: 1792900300000)
+        let key = try P256.Signing.PublicKey(derRepresentation: try #require(Data(base64Encoded: kept.publicKey)))
+        let signed = try #require(sent["signature"] as? String)
+        let signature = try P256.Signing.ECDSASignature(derRepresentation: try #require(Data(base64Encoded: signed)))
+        #expect(key.isValidSignature(signature, for: Data(message.utf8)))
+
+        home.enrolled = nil
+        await secrets.read()
+        let unset = try #require(secrets.use(card: card))
+        #expect(secrets.choice("allow-give:4d1c", for: unset) == .setUpFirst)
+    }
+
     /// INF-9917, grown from outside report #347 ("on the phone without naming which device"): a computer that cannot
     /// confirm the person can neither allow nor set this phone up, so the line under a use and a press of Allow once
     /// name the phones and Macs that can, never that computer; with none, the computer's card says so and the phone
@@ -547,7 +589,7 @@ import Testing
             "task": "Deploy the site",
             "secrets": [["ref": "website-staging", "label": "Website deployment", "version": 1, "environment": "Staging",
                          "name": "Website deployment"]],
-            "facts": [["name": "Program", "value": "/bin/sh · nothing you run can change it · fingerprint f338dc2ba973"]],
+            "facts": [["name": "Program", "value": "/bin/sh\u{2003}nothing you run can change it\u{2003}fingerprint f338dc2ba973"]],
         ]]
         home.approvers = ["Kun’s iPad", "Studio Mac"]
         let phone = Self.secrets(home, ApprovalStorageTests.Keychain())
@@ -580,7 +622,7 @@ import Testing
             "task": "Deploy the site",
             "secrets": [["ref": "website-staging", "label": "Website deployment", "version": 1, "environment": "Staging",
                          "name": "Website deployment"]],
-            "facts": [["name": "Program", "value": "/bin/sh · nothing you run can change it · fingerprint f338dc2ba973"]],
+            "facts": [["name": "Program", "value": "/bin/sh\u{2003}nothing you run can change it\u{2003}fingerprint f338dc2ba973"]],
         ] }
         let passes = ["allow-once:5d1f0c9e-2b7a-4c55-9a43-0e6f2d8b1a77", "deny:9b3e7f12-61d4-4f0a-8c2e-3a5b7d9e0f14"]
         let always = "allow-always:c2a8e4f6-0b1d-4e3f-9a7c-5d6e8f0a1b23"

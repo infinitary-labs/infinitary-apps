@@ -61,6 +61,15 @@ export function resetDeps(services: CoreServices): ResetPrepareDeps {
   // dispatcher over services that carry no paths reads nothing yet.
   const dataDir = () => services.paths.userData;
   return {
+    // Absent from services built without them, as some tests build them.
+    ...(services.cardLinks
+      ? {
+          cardLinks: {
+            openCount: () => services.cardLinks.openCount(),
+            endAll: () => services.cardLinks.endAll(),
+          },
+        }
+      : {}),
     devices: () => services.computers.list(),
     removeDevice: (id) => services.devices.remove(id),
     // A computer none of whose connections is up now cannot hear its removal:
@@ -95,7 +104,12 @@ export function resetDeps(services: CoreServices): ResetPrepareDeps {
         actor: "captain",
       }),
     leftoversSettled: (id) => services.leftovers.settled(id),
-    worktreesSettled: () => services.workspace.poolSettled(),
+    // Each closed task's copy is saved before it reaches the pool, that of
+    // one closed just before the reset included.
+    worktreesSettled: async () => {
+      await services.supervisor.settling.closing.workspacesRetired();
+      await services.workspace.poolSettled();
+    },
     keptJobs: () => services.keptRunning.list().jobs,
     removeKeptJob: (id) => services.keptRunning.remove(id),
     // Projects the app cloned live in its folder and go with it; one it

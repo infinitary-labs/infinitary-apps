@@ -1,7 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { type NotesHttpServer, type StandInEra, serveNotesHttp } from "./mcpStandIn";
+import {
+  type NotesBook,
+  type NotesHttpServer,
+  type StandInEra,
+  serveNotesHttp,
+} from "./mcpStandIn";
 
 /**
  * A stand-in MCP server that asks for a sign-in, for the sign-in's tests
@@ -26,6 +31,12 @@ export type SignInStandInOptions = {
   lifetime?: number;
   /** Addresses the sign-in's document names in place of its own, as a hostile or broken one might. */
   endpoints?: { token?: string };
+  /**
+   * The token address on a host of its own, another port on this computer,
+   * as X's, Box's and Google's sign-ins put theirs on another host than the
+   * sign-in page; the page's host then answers no trade.
+   */
+  tokenElsewhere?: boolean;
   /** The sign-in gives each app a key of its own and takes it this way at its token address (RFC 7591 §3.2.1). */
   clientAuth?: "client_secret_basic" | "client_secret_post";
   /** The server refuses every key, even one the sign-in just issued. */
@@ -42,6 +53,21 @@ export type SignInStandInOptions = {
   ownApp?: { id: string; redirect: string; secret?: string; scopes?: readonly string[] };
   /** The scopes the server's document lists, named by no 401, as Slack's server answers. */
   listed?: readonly string[];
+  /** The scope the token answer grants, whatever the page was asked for. */
+  grant?: string;
+  /**
+   * Only requests for this method need a key, and every other answers
+   * without one: a server that refuses only its tool calls (#1613).
+   */
+  gate?: "tools/call" | "tools/list";
+  /**
+   * Where the server's own document is, named only by its 401s; nothing
+   * answers at the well-known address, so only a sign-in that heard the 401
+   * finds it.
+   */
+  documentAt?: string;
+  /** Characters in each one-time code, as an identity service's that carries its answer inside the code (#2030). */
+  codeLength?: number;
 };
 
 type Client = { id: string; redirects: string[]; secret?: string; scopes?: readonly string[] };
@@ -62,6 +88,10 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   url: string;
   /** The sign-in's own address, another than the server's. */
   issuer: string;
+  /** The token address the sign-in's document names. */
+  tokenAddress: string;
+  /** The host each request to the token address was sent to, in order. */
+  tokenHosts: string[];
   /** Every client that registered, by id. */
   clients: Map<string, Client>;
   /** The scope each sign-in page was asked for, in order, empty when it named none. */
@@ -78,12 +108,24 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   access: Set<string>;
   /** The lasting keys the sign-in still renews. */
   lasting: Set<string>;
+  /** The client each key, access or lasting, was issued to: each sign-in registers a client of its own. */
+  issuedTo: Map<string, string>;
   /**
    * Sees each request to the server, with the access key it carries if any;
    * true keeps it unanswered for the test to answer later, as a server slow
    * to answer one connection.
    */
   hold?: (bearer: string | undefined, reply: ServerResponse) => boolean;
+  /**
+   * Sees each request's method before the server's own answer, with the
+   * client its access key was issued to, or none when the server takes no
+   * key it carries; a status answers it there, a 401 as the sign-in's own
+   * does, as a server that takes a sign-in and then fails its lists.
+   */
+  meets?: (
+    method: string | undefined,
+    client: string | undefined,
+  ) => number | undefined | Promise<number | undefined>;
   /** The person's browser: open the page, answer it as the person would, and follow the way back. */
   browse: (page: string, answer?: "approve" | "decline") => Promise<string>;
   /** Every access key ends, as when they run out early. */
@@ -108,11 +150,18 @@ function json(reply: ServerResponse, status: number, body: unknown) {
   reply.end(JSON.stringify(body));
 }
 
-export function serveSignInNotes(
+/** The notes server behind the sign-in; `book` is what its book holds beside the sample notes, such as `noHints`. */
+export async function serveSignInNotes(
   era: StandInEra,
   options: SignInStandInOptions = {},
+  book: Partial<NotesBook> = {},
 ): Promise<SignInStandIn> {
-  return serveSignIn((guard) => serveNotesHttp(era, undefined, guard), options);
+  const stand = await serveSignIn(
+    (guard, bodyGuard) => serveNotesHttp(era, undefined, guard, undefined, bodyGuard),
+    options,
+  );
+  Object.assign(stand.notes.book, book);
+  return stand;
 }
 
 /**
@@ -121,7 +170,14 @@ export function serveSignInNotes(
  * the server answers the rest (`slackStandIn.ts` serves Slack's tools).
  */
 export async function serveSignIn<Server extends SignedInServer>(
-  serve: (guard: (request: IncomingMessage, reply: ServerResponse) => boolean) => Promise<Server>,
+  serve: (
+    guard: (request: IncomingMessage, reply: ServerResponse) => boolean,
+    bodyGuard: (
+      reply: ServerResponse,
+      body: unknown,
+      bearer: string | undefined,
+    ) => Promise<boolean>,
+  ) => Promise<Server>,
   options: SignInStandInOptions = {},
 ): Promise<SignInStandIn<Server>> {
   const clients = new Map<string, Client>();
@@ -136,6 +192,7 @@ export async function serveSignIn<Server extends SignedInServer>(
   const codes = new Map<string, Code>();
   const access = new Set<string>();
   const lasting = new Set<string>();
+  const issuedTo = new Map<string, string>();
   const renewals: string[] = [];
   const renewalsAsked: string[] = [];
   const revoked: string[] = [];
@@ -143,26 +200,31 @@ export async function serveSignIn<Server extends SignedInServer>(
   let notesOrigin = "";
   let documentsAsked = 0;
   let issuer = "";
+  let tokenAddress = "";
+  const tokenHosts: string[] = [];
 
-  const issue = (code: Pick<Code, "scope">, refresh?: string) => {
+  const issue = (code: Pick<Code, "client" | "scope">, refresh?: string) => {
     const accessToken = token();
     access.add(accessToken);
+    issuedTo.set(accessToken, code.client);
     let refreshToken = refresh;
     if (!refreshToken || options.rotate) {
       if (refreshToken) lasting.delete(refreshToken);
       refreshToken = token();
       lasting.add(refreshToken);
+      issuedTo.set(refreshToken, code.client);
     }
+    const scope = options.grant ?? code.scope;
     return {
       access_token: accessToken,
       token_type: "Bearer",
       expires_in: options.lifetime ?? 3600,
       ...(refresh && !options.rotate ? {} : { refresh_token: refreshToken }),
-      ...(code.scope ? { scope: code.scope } : {}),
+      ...(scope ? { scope } : {}),
     };
   };
 
-  const signIn = createServer((request, reply) => {
+  const answer = (side: "page" | "token") => (request: IncomingMessage, reply: ServerResponse) => {
     void (async () => {
       const url = new URL(request.url ?? "/", issuer);
       const raw = request.method === "POST" ? await read(request) : "";
@@ -173,7 +235,7 @@ export async function serveSignIn<Server extends SignedInServer>(
         json(reply, 200, {
           issuer,
           authorization_endpoint: `${issuer}/authorize`,
-          token_endpoint: options.endpoints?.token ?? `${issuer}/token`,
+          token_endpoint: options.endpoints?.token ?? tokenAddress,
           revocation_endpoint: `${issuer}/revoke`,
           ...(options.register === false ? {} : { registration_endpoint: `${issuer}/register` }),
           response_types_supported: ["code"],
@@ -231,7 +293,7 @@ export async function serveSignIn<Server extends SignedInServer>(
         else if (url.searchParams.get("answer") === "decline")
           back.searchParams.set("error", "access_denied");
         else {
-          const code = token();
+          const code = token().padEnd(options.codeLength ?? 0, "c");
           const resource = url.searchParams.get("resource");
           const scope = url.searchParams.get("scope");
           codes.set(code, {
@@ -246,7 +308,12 @@ export async function serveSignIn<Server extends SignedInServer>(
         reply.writeHead(302, { location: back.href }).end();
         return;
       }
-      if (request.method === "POST" && url.pathname === "/token") {
+      if (
+        request.method === "POST" &&
+        url.pathname === "/token" &&
+        (side === "token" || !options.tokenElsewhere)
+      ) {
+        tokenHosts.push(request.headers.host ?? "");
         const basic = /^Basic (.+)$/.exec(request.headers.authorization ?? "")?.[1];
         const [basicId, basicSecret] = basic
           ? Buffer.from(basic, "base64").toString("utf8").split(":")
@@ -289,7 +356,7 @@ export async function serveSignIn<Server extends SignedInServer>(
             return;
           }
           renewals.push(refresh);
-          json(reply, 200, issue({ scope: SCOPE }, refresh));
+          json(reply, 200, issue({ client, scope: SCOPE }, refresh));
           return;
         }
         json(reply, 400, { error: "unsupported_grant_type" });
@@ -305,35 +372,70 @@ export async function serveSignIn<Server extends SignedInServer>(
       }
       reply.writeHead(404).end();
     })();
-  });
+  };
+  const signIn = createServer(answer("page"));
   await new Promise<void>((resolve) => signIn.listen(0, "127.0.0.1", resolve));
   issuer = `http://127.0.0.1:${(signIn.address() as AddressInfo).port}`;
+  const tokenSide = options.tokenElsewhere ? createServer(answer("token")) : undefined;
+  if (tokenSide) await new Promise<void>((resolve) => tokenSide.listen(0, "127.0.0.1", resolve));
+  tokenAddress = tokenSide
+    ? `http://127.0.0.1:${(tokenSide.address() as AddressInfo).port}/token`
+    : `${issuer}/token`;
 
-  const notes = await serve((request, reply) => {
-    const url = new URL(request.url ?? "/", notesOrigin);
-    if (url.pathname === "/.well-known/oauth-protected-resource/mcp") {
-      json(reply, 200, {
-        resource: `${notesOrigin}/mcp`,
-        authorization_servers: [issuer],
-        scopes_supported: options.listed ? [...options.listed] : SCOPE.split(" "),
-      });
-      return true;
-    }
-    const bearer = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
-    if (standIn.hold?.(bearer, reply)) return true;
-    if (bearer && access.has(bearer) && !options.refuseKeys) return false;
+  const documentPath = options.documentAt ?? "/.well-known/oauth-protected-resource/mcp";
+  const keyed = (bearer: string | undefined) =>
+    bearer !== undefined && access.has(bearer) && !options.refuseKeys;
+  const refuse = (reply: ServerResponse) => {
     reply.writeHead(401, {
-      "www-authenticate": `Bearer resource_metadata="${notesOrigin}/.well-known/oauth-protected-resource/mcp"${options.listed ? "" : `, scope="${SCOPE}"`}`,
+      "www-authenticate": `Bearer resource_metadata="${notesOrigin}${documentPath}"${options.listed ? "" : `, scope="${SCOPE}"`}`,
     });
     reply.end();
-    return true;
-  });
+  };
+  const notes = await serve(
+    (request, reply) => {
+      const url = new URL(request.url ?? "/", notesOrigin);
+      if (url.pathname === documentPath) {
+        json(reply, 200, {
+          resource: `${notesOrigin}/mcp`,
+          authorization_servers: [issuer],
+          scopes_supported: options.listed ? [...options.listed] : SCOPE.split(" "),
+        });
+        return true;
+      }
+      if (options.documentAt && url.pathname.startsWith("/.well-known/")) {
+        reply.writeHead(404).end();
+        return true;
+      }
+      const bearer = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
+      if (standIn.hold?.(bearer, reply)) return true;
+      // One with a body goes on to where its method is read.
+      if (keyed(bearer) || options.gate || (standIn.meets && request.method === "POST"))
+        return false;
+      refuse(reply);
+      return true;
+    },
+    async (reply, body, bearer) => {
+      const method =
+        body && typeof body === "object" && "method" in body ? String(body.method) : undefined;
+      const status = await standIn.meets?.(
+        method,
+        bearer !== undefined && keyed(bearer) ? issuedTo.get(bearer) : undefined,
+      );
+      const passes = keyed(bearer) || (options.gate !== undefined && method !== options.gate);
+      if (status === undefined && passes) return false;
+      if (status === undefined || status === 401) refuse(reply);
+      else reply.writeHead(status).end();
+      return true;
+    },
+  );
   notesOrigin = new URL(notes.url).origin;
 
   const standIn: SignInStandIn<Server> = {
     notes,
     url: notes.url,
     issuer,
+    tokenAddress,
+    tokenHosts,
     clients,
     scopesAsked,
     renewals,
@@ -344,6 +446,7 @@ export async function serveSignIn<Server extends SignedInServer>(
     },
     access,
     lasting,
+    issuedTo,
     browse: async (page, answer = "approve") => {
       const opened = new URL(page);
       if (answer === "decline") opened.searchParams.set("answer", "decline");
@@ -359,8 +462,10 @@ export async function serveSignIn<Server extends SignedInServer>(
     },
     close: async () => {
       await notes.close();
-      signIn.closeAllConnections();
-      await new Promise<void>((resolve) => signIn.close(() => resolve()));
+      for (const server of tokenSide ? [signIn, tokenSide] : [signIn]) {
+        server.closeAllConnections();
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
     },
   };
   return standIn;

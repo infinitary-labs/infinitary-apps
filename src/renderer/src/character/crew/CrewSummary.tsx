@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { PINNED_MARK_LABEL } from "@shared/taskPin";
 import { taskStatusLabel } from "@shared/taskPresentation";
@@ -45,7 +46,7 @@ export function CrewSummary({ taskId, facts }: { taskId: string; facts: CrewFact
   // Where another computer runs it, after the project, as its Tasks row says it.
   const project = [useProjectName(facts.task.projectId), facts.task.place?.where]
     .filter(Boolean)
-    .join(" · ");
+    .join(FACT_GAP);
   return (
     <div className="fm-crew-summary" data-crew-summary={taskId} role="status">
       <div className="head">
@@ -70,9 +71,9 @@ export function CrewSummary({ taskId, facts }: { taskId: string; facts: CrewFact
       {facts.task.reviewOf && <Reviewing builderId={facts.task.reviewOf} />}
       {facts.task.parentId && <PartOf parentId={facts.task.parentId} />}
       {(blocked?.length ?? 0) > 0 && <BlockedBy keys={blocked} />}
-      {facts.task.program && <ProgramParts programId={taskId} />}
       <TaskFactRows
         facts={shown}
+        lead={facts.task.program && <ProgramParts programId={taskId} />}
         withTask
         project={project}
         afterProject={
@@ -173,7 +174,7 @@ function ProgramParts({ programId }: { programId: string }) {
   if (total === 0) return null;
   const counts = partsCountWords(finished, running.length, waiting);
   return (
-    <div className="fm-task-facts parts" data-crew-program-parts="">
+    <div className="parts" data-crew-program-parts="">
       <div className="row">
         <div className="label" data-task-fact-label="">
           {m.crewSummaryParts()}

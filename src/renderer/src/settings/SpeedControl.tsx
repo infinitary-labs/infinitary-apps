@@ -1,14 +1,14 @@
-import {
-  CREW_SPEEDS,
-  type CrewSpeed,
-  SPEED_ALLOWANCE_WARNING,
-  SPEED_NAMES,
-  SPEED_SCOPE,
-} from "@shared/crewSpeed";
+import { type CrewSpeed, SPEED_NAMES } from "@shared/crewSpeed";
 import * as m from "@shared/i18n/messages.generated";
 import { offeringKey, type SlotModelView } from "@shared/modelSlots";
-import { useEffect, useRef, useState } from "react";
-import { focusWithRing } from "../design/focus";
+import { catalogEntry, type SpeedOffer, speedOfferFor } from "@shared/providers";
+import { useState } from "react";
+
+/** Each provider's cost line, by the catalog message its speed offer names. */
+const COST_LINES: Record<SpeedOffer["costMessage"], () => string> = {
+  codex: () => m.settingsSpeedCostCodex(),
+  grok: () => m.settingsSpeedCostGrok(),
+};
 
 /** One speed choice for the whole offering, never one for each intelligence level. */
 export function SpeedControl({
@@ -18,45 +18,32 @@ export function SpeedControl({
   model: SlotModelView;
   onSave?: (key: string, speed: CrewSpeed) => Promise<boolean>;
 }) {
-  const [saving, setSaving] = useState(false);
+  const [saves, setSaves] = useState(0);
   const [error, setError] = useState(false);
-  const select = useRef<HTMLSelectElement>(null);
-  const restore = useRef(false);
-  useEffect(() => {
-    if (!saving && restore.current) {
-      restore.current = false;
-      if (select.current) focusWithRing(select.current);
-    }
-  }, [saving]);
-  if (model.provider !== "openai-codex") return null;
+  const offer = speedOfferFor(model.provider);
+  if (!offer) return null;
+  const provider = catalogEntry(model.provider)?.name ?? model.providerLabel;
   const chosen = model.speed ?? "standard";
   const offered = model.speeds;
+  const speeds: CrewSpeed[] = ["standard", ...offer.speeds];
   const save = async (speed: CrewSpeed) => {
-    if (saving) return;
-    restore.current = document.activeElement === select.current;
-    setSaving(true);
     setError(false);
-    try {
-      setError(!(await onSave?.(offeringKey(model), speed)));
-    } catch {
-      setError(true);
-    } finally {
-      setSaving(false);
-    }
+    setSaves((count) => count + 1);
+    const made = await onSave?.(offeringKey(model), speed);
+    setSaves((count) => count - 1);
+    setError(!made);
   };
   return (
     <div className="fm-models-speed">
       <label>
         <span>{m.settingsSpeedCrewSpeed()}</span>
         <select
-          ref={select}
           aria-label={m.settingsSpeedLabel({ model: model.label })}
-          aria-busy={saving}
-          disabled={saving}
+          aria-busy={saves > 0}
           value={chosen}
           onChange={(event) => void save(event.currentTarget.value as CrewSpeed)}
         >
-          {CREW_SPEEDS.map((speed) => (
+          {speeds.map((speed) => (
             <option
               key={speed}
               value={speed}
@@ -71,9 +58,17 @@ export function SpeedControl({
           ))}
         </select>
       </label>
-      <p>{SPEED_ALLOWANCE_WARNING}</p>
-      <p>{SPEED_SCOPE}</p>
-      <p>{offered ? m.settingsSpeedShared() : m.settingsSpeedUnknown()}</p>
+      <p>{COST_LINES[offer.costMessage]()}</p>
+      <p>{m.settingsSpeedScope()}</p>
+      <p>
+        {offer.availability === "replies"
+          ? model.servedSpeed
+            ? m.settingsSpeedLastServed({ provider, speed: SPEED_NAMES[model.servedSpeed] })
+            : m.settingsSpeedRepliesUnknown({ provider })
+          : offered
+            ? m.settingsSpeedShared()
+            : m.settingsSpeedUnknown()}
+      </p>
       {error && <p role="alert">{m.settingsSpeedSaveFailed()}</p>}
     </div>
   );

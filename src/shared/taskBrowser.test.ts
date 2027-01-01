@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CAPTAIN_CAPTION,
+  heldHttpOffer,
   OWN_CAPTION,
   RETURNED_CAPTION,
   SIGN_IN_CAPTION,
@@ -25,10 +26,10 @@ describe("the browser view's foot line", () => {
     expect(signInCaption(OPEN, false)).toBe(SIGN_IN_CAPTION);
     expect(signInCaption({ ...OPEN, returned: true }, false)).toBe(RETURNED_CAPTION);
     expect(signInCaption({ ...OPEN, returned: true, saved: ["aurora.example"] }, false)).toBe(
-      "signed in on aurora.example · kept on this computer",
+      "signed in on aurora.example, kept on this computer",
     );
     expect(signInCaption({ ...OPEN, saved: ["aurora.example", "bank.example"] }, false)).toBe(
-      "signed in on aurora.example and bank.example · kept on this computer",
+      "signed in on aurora.example and bank.example, kept on this computer",
     );
     expect(signInCaption({ ...OPEN, saved: ["aurora.example"] }, true)).toBe(CAPTAIN_CAPTION);
   });
@@ -42,7 +43,7 @@ describe("the browser view's foot line", () => {
       "what you signed in to here stays on this computer",
     );
     expect(signInCaption({ ...OPEN, kept: true, saved: ["aurora.example"] }, false)).toBe(
-      "signed in on aurora.example · kept on this computer",
+      "signed in on aurora.example, kept on this computer",
     );
     expect(signInCaption({ ...OPEN, kept: true, own: true }, true)).toBe(OWN_CAPTION);
   });
@@ -62,7 +63,7 @@ describe("the browser view's foot line", () => {
       "Your aurora.example sign-in stays on Mac mini. Later tasks:",
     );
     expect(signInCaption({ ...OPEN, saved: ["aurora.example"] }, false, place)).toBe(
-      "signed in on aurora.example · kept on Mac mini",
+      "signed in on aurora.example, kept on Mac mini",
     );
   });
 
@@ -77,5 +78,22 @@ describe("the browser view's foot line", () => {
     expect(
       signInCaption({ ...OPEN, kept: true }, true, signInPlace(OPEN, { this: "MacBook Pro" })),
     ).toBe("what you sign in to here stays on MacBook Pro");
+  });
+});
+
+/**
+ * Intent: the approved plan's part "browser-native rules": the organization's
+ * http lock (`disableBrowserHttpOverride`) hides Open over http from the view.
+ */
+describe("Open over http on a page that rests on plain http", () => {
+  const held = { ...OPEN, url: "http://neverssl.com/online", blocked: "insecure" as const };
+
+  it("is offered for the page's own address", () => {
+    expect(heldHttpOffer(held)).toBe("http://neverssl.com/online");
+  });
+
+  it("is not offered once the organization removed it, nor on a page over https", () => {
+    expect(heldHttpOffer({ ...held, httpLocked: true })).toBeUndefined();
+    expect(heldHttpOffer(OPEN)).toBeUndefined();
   });
 });

@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Synchronization
 
 /// INF-3830 piece 2: the captain's panels on the phone (docs/ios.md, "Panels"). The computer answers its panels
 /// (`inf:plugins:personal:list`) and its layout (`inf:shell:preferences`); the phone draws the ones a rail on the
@@ -10,6 +11,8 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     public struct Server: Decodable, Sendable, Equatable { public let actions: [String] }
     public struct Stopped: Decodable, Sendable, Equatable { public let reason: String }
     public struct Paused: Decodable, Sendable, Equatable { public let asked: Bool }
+    /// The project whose repository's own folder brings a panel (docs/project-files.md, "Panels").
+    public struct Project: Decodable, Sendable, Equatable { public let id: String; public let name: String }
     /// An integration call that waits on the captain's approval card ("asking") or that they turned down ("declined").
     public struct IntegrationAsk: Decodable, Sendable, Equatable {
         public let integration: String
@@ -37,8 +40,9 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     /// "personal" for the captain's own, "installed" for an added plugin's, "app" for one of the app's own
     /// (`PhoneAppPanelList`).
     public let source: String
-    /// An added plugin's name, the header's owner word; nil for the captain's own.
+    /// An added plugin's name, or a project panel's project's, the header's owner word; nil for the captain's own.
     public let by: String?
+    /// The title the computer serves, its manifest's English for one of the app's own; the phone shows `shownTitle`.
     public let title: String
     public let placement: Placement
     public let order: Int
@@ -58,6 +62,13 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     public let paused: Paused?
     public let integrationAsks: [IntegrationAsk]?
     public let failing: [FailingRead]?
+    /// A panel from a project's own folder; an older computer sends none.
+    public let project: Project?
+    /// A newer version of a project's panel asks to read or do more: the mark offers Allow.
+    public let asksMore: Bool?
+    /// The captain has pressed in its page before, on the computer or a phone (docs/live-prototype-security.md, "Sound"):
+    /// its pages may start sound with no tap of their own. An older computer sends none.
+    public let pressed: Bool?
     /// Piece 3: its card views (`cards/<view>.tsx`), the cards its manifest names, and the buttons the app draws in its
     /// header. A computer that lists none leaves them empty.
     public let cardViews: [String]?
@@ -67,12 +78,25 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     /// added it), from the captain's panel list and the app panel list alike. A computer that lists none leaves it empty.
     public let actions: [String]?
 
+    /// Its page can change what the phone shows while nobody sees it: it says whether it shows, or puts a card on Home.
+    public var actsOutOfSight: Bool { ownPresence || !(cardViews ?? []).isEmpty }
+
+    /// Whether its page has a use for this push: one of the reads it declares hears it (`PhonePanelRequest.readPushes`),
+    /// or it is a change to the panel's own store. A page is handed no other.
+    public func hears(_ push: PhonePanelPush) -> Bool {
+        if push.channel == PhonePanelPush.store { return push.payload["extensionId"].text == id }
+        return (sql.isEmpty ? reads : reads + ["sql"]).contains { PhonePanelRequest.readPushes[$0]?.contains(push.channel) == true }
+    }
+
     /// One of the app's own panels, whose files come from `inf:plugins:app-panel-files`.
     public var isApp: Bool { source == PhoneAppPanelList.source }
     /// What `inf:plugins:files` names it by, or "app" for one of the app's own.
     public var filesSource: String { isApp ? PhoneAppPanelList.source : source == "installed" ? "installed" : "yours" }
     /// The header's owner word: an added plugin's name; none for the captain's own or the app's own, as on the desktop.
     public var owner: String? { isApp ? nil : by }
+    /// Its title as the phone names it: one of the app's own in the phone's language, as the desktop words it
+    /// (`PhonePanelWords.appTitle`), or the computer's English for one this phone has no words for; any other as served.
+    public var shownTitle: String { isApp ? PhonePanelWords.appTitle(id) ?? title : title }
     /// What the status mark by its name says, most urgent first, as the desktop's `panelStatusSections` orders it.
     public var statusSections: [PhonePanelStatus] {
         var sections: [PhonePanelStatus] = []
@@ -83,10 +107,19 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
         if !asking.isEmpty { sections.append(.asking(asking)) }
         // Not while a task builds it, as the desktop's `framedCode` holds it back.
         if let paused, running != true { sections.append(.paused(asked: paused.asked)) }
+        if asksMore == true, let project { sections.append(.more(project: project.name)) }
         let declined = asks.filter { $0.state == "declined" }
         if !declined.isEmpty { sections.append(.declined(declined)) }
         return sections
     }
+    /// Its page is drawn with sound handed down, as the desktop draws a panel the captain has pressed in
+    /// (docs/live-prototype-security.md, "Sound"): only a panel of the captain's own or one added, never one of its cards
+    /// on Home, which keep the tap rule on every load, as the app's own panels do.
+    public func playsUntapped(card: Bool) -> Bool { pressed == true && !card && !isApp }
+    /// The captain's tap in its page goes to the computer as the panel's press (`inf:plugins:pressed`): a panel of the
+    /// captain's own or one added, not pressed in yet, on a computer that keeps presses (`panel-pressed-once`). A tap in
+    /// one of its cards on Home or in one of the app's own panels is no press, as on the desktop.
+    public func sendsPress(card: Bool, kept: Bool) -> Bool { kept && pressed != true && !card && !isApp }
     /// The granted settings its page is handed (docs/ios.md, "Panels"): those that live with the first mate
     /// (`PhonePanelRequest.sharedChanges`), and none unless `on`, the computer takes a panel's change from a view and
     /// this phone may change (`ReadOnlySession.panelChangesOn`). A window's own look and the first mate's computer's
@@ -95,9 +128,14 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
         on ? (actions ?? []).filter(PhonePanelRequest.sharedChanges.contains) : []
     }
     /// The header's buttons as the desktop's `PanelHeaderButtons` draws them: one that puts up a card in both header
-    /// states, one that asks the panel only while it shows its body.
+    /// states, one that asks the panel only while it shows its body. One of the app's own is named in the phone's
+    /// language, as the desktop words it (`PhonePanelWords.appHeaderLabel`), or by the computer's English for one this
+    /// phone has no words for; any other panel's as served.
     public func headerButtons(folded: Bool) -> [PhonePanelHeaderButton] {
-        (header ?? []).filter { !folded || $0.emits != nil }
+        (header ?? []).filter { !folded || $0.emits != nil }.map { button in
+            guard isApp, let label = PhonePanelWords.appHeaderLabel(panel: id, button: button.id) else { return button }
+            return PhonePanelHeaderButton(id: button.id, icon: button.icon, label: label, emits: button.emits, data: button.data)
+        }
     }
 }
 
@@ -107,13 +145,14 @@ public enum PhonePanelStatus: Sendable, Equatable {
     case failing([PhonePanel.FailingRead])
     case asking([PhonePanel.IntegrationAsk])
     case paused(asked: Bool)
+    case more(project: String)
     case declined([PhonePanel.IntegrationAsk])
 
     /// The mark's tone: the desktop's warn for work stopped or failing, the captain's for a call waiting on them, idle else.
     public var tone: String {
         switch self {
         case .stopped, .failing: "warn"
-        case .asking: "captain"
+        case .asking, .more: "captain"
         case .paused, .declined: "idle"
         }
     }
@@ -123,6 +162,7 @@ public enum PhonePanelStatus: Sendable, Equatable {
         case .failing: "failing"
         case .asking: "asking"
         case .paused: "paused"
+        case .more: "more"
         case .declined: "declined"
         }
     }
@@ -155,7 +195,8 @@ public struct PhonePanelHeaderButton: Decodable, Sendable, Equatable, Identifiab
     public var symbol: String { Self.symbols[icon] ?? "circle" }
 }
 
-/// The part of the computer's layout the phone reads: which panels its rails hide and where each one sits.
+/// The part of the computer's layout the phone reads: which panels its rails hide, where each one sits and the projects
+/// each one shows in.
 public struct PhonePanelLayout: Decodable, Sendable, Equatable {
     public struct Arrangement: Decodable, Sendable, Equatable {
         public struct Side: Decodable, Sendable, Equatable { public let top: [String]; public let bottom: [String] }
@@ -167,10 +208,14 @@ public struct PhonePanelLayout: Decodable, Sendable, Equatable {
     public let placements: [String: PhonePanel.Placement]
     public let panelOrder: [String]?
     public let arrangement: Arrangement?
+    /// Each panel's projects by panel id (`Layout.panelProjects`, docs/project-focus.md, "Panels and the focus"); a panel
+    /// with no entry is on All projects, and so is every panel of a computer that sends none.
+    public let panelProjects: [String: [String]]
 
     public init(hiddenPanels: [String: Bool] = [:], placements: [String: PhonePanel.Placement] = [:],
-                panelOrder: [String]? = nil, arrangement: Arrangement? = nil) {
+                panelOrder: [String]? = nil, arrangement: Arrangement? = nil, panelProjects: [String: [String]] = [:]) {
         self.hiddenPanels = hiddenPanels; self.placements = placements; self.panelOrder = panelOrder; self.arrangement = arrangement
+        self.panelProjects = panelProjects
     }
 
     public init(from decoder: Decoder) throws {
@@ -179,9 +224,10 @@ public struct PhonePanelLayout: Decodable, Sendable, Equatable {
         placements = try container.decodeIfPresent([String: PhonePanel.Placement].self, forKey: .placements) ?? [:]
         panelOrder = try container.decodeIfPresent([String].self, forKey: .panelOrder)
         arrangement = try container.decodeIfPresent(Arrangement.self, forKey: .arrangement)
+        panelProjects = try container.decodeIfPresent([String: [String]].self, forKey: .panelProjects) ?? [:]
     }
 
-    private enum CodingKeys: String, CodingKey { case hiddenPanels, placements, panelOrder, arrangement }
+    private enum CodingKeys: String, CodingKey { case hiddenPanels, placements, panelOrder, arrangement, panelProjects }
 
     public static func of(preferences: PhoneJSON) -> PhonePanelLayout {
         guard case .object(let fields) = preferences, let layout = fields["layout"],
@@ -193,7 +239,7 @@ public struct PhonePanelLayout: Decodable, Sendable, Equatable {
 
 /// The rails' order as one column: the desktop's `arrangePanels` (src/shared/panelArrangement.ts), read left top,
 /// left bottom, right top, right bottom. The phone holds no rails of its own, so it reads the order the computer's
-/// rails draw; PhonePanelOrderTests replays the desktop's own reading of the same layouts.
+/// rails draw; PhonePanelsTests replays the desktop's own reading of the same layouts.
 public enum PhonePanelOrder {
     public struct Panel: Sendable { public let id: String; public let preferred: PhonePanel.Placement; public let order: Int
         public init(id: String, preferred: PhonePanel.Placement, order: Int) { self.id = id; self.preferred = preferred; self.order = order }
@@ -239,6 +285,28 @@ public enum PhonePanelOrder {
         let order = column(layout, panels.map { Panel(id: $0.id, preferred: $0.placement, order: $0.order) })
         return order.compactMap { byID[$0] }
     }
+
+    /// The desktop's `panelShowsIn` (src/shared/panelProjects.ts): a panel not hidden shows with no focus, on All projects
+    /// (no list), or when its list holds the focus. The focus is the held one (`PhoneProjectFocus.held`), so an archived or
+    /// removed project's id in a list matches nothing.
+    public static func showsIn(hidden: Bool, projects: [String]?, focus: String?) -> Bool {
+        if hidden { return false }
+        guard let focus, let projects else { return true }
+        return projects.contains(focus)
+    }
+
+    /// The panels of `shown` the focus leaves in the column, in its order, as the computer's rails draw them under the
+    /// same focus.
+    public static func inFocus(_ shown: [PhonePanel], layout: PhonePanelLayout, focus: String?) -> [PhonePanel] {
+        shown.filter { !offForFocus($0.id, layout: layout, focus: focus) }
+    }
+
+    /// The desktop's `offForFocus`: the focus alone keeps the panel out of the column. One the computer hides is hidden,
+    /// not off for the focus.
+    public static func offForFocus(_ id: String, layout: PhonePanelLayout, focus: String?) -> Bool {
+        let hidden = layout.hiddenPanels[id] == true
+        return !hidden && !showsIn(hidden: hidden, projects: layout.panelProjects[id], focus: focus)
+    }
 }
 
 /// The computer's panels as the phone holds them: the list, decoded leniently so one panel the phone cannot read
@@ -278,9 +346,30 @@ public enum PhoneAppPanelList {
 
 /// One of the computer's pushes a panel's page hears (`PhonePanelRequest.pushes`).
 public struct PhonePanelPush: Sendable, Equatable {
+    /// The channel of a change to a panel's store, which names its panel (`extensionId`).
+    static let store = "inf:plugins:db"
+
     public let channel: String
     public let payload: PhoneJSON
+    private let text = Text()
     public init(channel: String, payload: PhoneJSON) { self.channel = channel; self.payload = payload }
+
+    public static func == (one: Self, other: Self) -> Bool { one.channel == other.channel && one.payload == other.payload }
+
+    /// The push as JSON, written once however many pages are handed it. A card list takes tens of milliseconds, so never
+    /// on the main thread (`PhonePanelHandover`).
+    var written: String {
+        text.made.withLock { made in
+            if let made { return made }
+            let fields = PhoneJSON.object(["channel": .string(channel), "payload": payload])
+            // Every value came from JSON, so none fails to be written.
+            let written = String(decoding: (try? JSONEncoder().encode(fields)) ?? Data("null".utf8), as: UTF8.self)
+            made = written
+            return written
+        }
+    }
+
+    private final class Text: Sendable { let made = Mutex<String?>(nil) }
 }
 
 /// One file the phone serves a panel's frame: its bytes and the `sha256-<base64>` pin its import map carries.

@@ -5,7 +5,13 @@ import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type PolicyIo, type PolicyPlaces, readPolicySources, systemPolicyIo } from "./readPolicy";
+import {
+  type PolicyIo,
+  type PolicyPlaces,
+  readLocalPolicy,
+  readPolicySources,
+  systemPolicyIo,
+} from "./readPolicy";
 
 // The approved enterprise controls plan's reader on Windows
 // (docs/managed-policy.md, "Sources"): a policy key read with Windows' own
@@ -19,7 +25,10 @@ import { type PolicyIo, type PolicyPlaces, readPolicySources, systemPolicyIo } f
 // refuses, never by blocking the running account, so a cancelled run leaves
 // the PC as it was; the real block makes reg.exe exit 1 with "Registry
 // editing has been disabled by your administrator", as the stand-in does.
-// Only Windows has either.
+// Only Windows has either. An unreadable key says why, as Settings shows it
+// (docs/managed-policy.md, "Sources"): a known value of the wrong type is not
+// policy and names that value's key, and a key whose rights refuse the read
+// is refused.
 
 const REG = "C:\\Windows\\System32\\reg.exe";
 const POWERSHELL = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
@@ -123,6 +132,27 @@ const APPROVAL_READ = {
   unknownKeys: [],
   unknownValues: [{ key: "allowedApprovalModes", value: "yolo" }],
 };
+
+/**
+ * The key the template's "Read the policy from an address" set to Disabled
+ * leaves, which its words in Infinitary.adml say reads no address while the
+ * other policies apply: Group Policy deletes the address and the minutes
+ * and empties the keys' list subkey, which it leaves in place, here beside
+ * two switches.
+ */
+function setDisabledAddress(key: string): void {
+  setValue(key, "disableBrowser", "REG_DWORD", "1");
+  setValue(key, "disableRemoteAccess", "REG_DWORD", "0");
+  execFileSync(REG, ["add", `HKCU\\${key}\\policyKeys`, "/f", "/reg:64"]);
+}
+
+/** What `setDisabledAddress` reads as: its switches, and no address. */
+const DISABLED_ADDRESS_READ = {
+  state: "read",
+  values: { disableBrowser: true, disableRemoteAccess: false },
+  unknownKeys: [],
+  unknownValues: [],
+} as const;
 
 /** Denies or allows this account reading the key's values, as an administrator's rights might. */
 function refuseReading(key: string, refuse: boolean): void {
@@ -240,6 +270,15 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     ]);
   });
 
+  it("reads the key the template's Disabled address leaves as its switches and no address", async () => {
+    const { key, location } = throwawayKey();
+    setDisabledAddress(key);
+    expect(await readLocalPolicy(placesFor(key), systemPolicyIo())).toEqual({
+      sources: [{ kind: "windows-user", location, ...DISABLED_ADDRESS_READ }],
+      addresses: [],
+    });
+  });
+
   it("reads a list subkey with a value that is not numbered as unreadable", async () => {
     const { key } = throwawayKey();
     setValue(`${key}\\allowRemoteAccess`, "first", "REG_SZ", "phones");
@@ -262,7 +301,7 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
   it.each([
     ["a REG_SZ", "REG_SZ", "1"],
     ["a REG_DWORD other than 0 or 1", "REG_DWORD", "2"],
-  ])("reads a known value that is %s as unreadable", async (_, type, data) => {
+  ])("reads a known value that is %s as unreadable, not policy", async (_, type, data) => {
     const { key, location } = throwawayKey();
     setValue(key, "disableBrowser", type, data);
     expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([
@@ -273,6 +312,8 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         values: {},
         unknownKeys: [],
         unknownValues: [],
+        problem: "not-policy",
+        problemKey: "disableBrowser",
       },
     ]);
   });
@@ -328,6 +369,15 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         ]);
       });
 
+      it("reads the key the template's Disabled address leaves as its switches and no address", async () => {
+        const { key, location } = throwawayKey();
+        setDisabledAddress(key);
+        expect(await readLocalPolicy(placesFor(key), regRefusedIo(mode))).toEqual({
+          sources: [{ kind: "windows-user", location, ...DISABLED_ADDRESS_READ }],
+          addresses: [],
+        });
+      });
+
       it("reads a one-item REG_MULTI_SZ as a list of one", async () => {
         const { key, location } = throwawayKey();
         setValue(key, "allowRemoteAccess", "REG_MULTI_SZ", "phones");
@@ -343,7 +393,7 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         ]);
       });
 
-      it("reads a known value of the wrong type as unreadable", async () => {
+      it("reads a known value of the wrong type as unreadable, not policy", async () => {
         const { key, location } = throwawayKey();
         setValue(key, "disableBrowser", "REG_SZ", "1");
         expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
@@ -354,6 +404,8 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
             values: {},
             unknownKeys: [],
             unknownValues: [],
+            problem: "not-policy",
+            problemKey: "disableBrowser",
           },
         ]);
       });
@@ -387,7 +439,7 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         expect(await readPolicySources(placesFor(noPoliciesKey()), regRefusedIo(mode))).toEqual([]);
       });
 
-      it("reads a key whose rights refuse it as unreadable", async () => {
+      it("reads a key whose rights refuse it as unreadable, refused", async () => {
         const { key, location } = throwawayKey();
         setValue(key, "disableBrowser", "REG_DWORD", "0");
         refuseReading(key, true);
@@ -400,6 +452,7 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
               values: {},
               unknownKeys: [],
               unknownValues: [],
+              problem: "refused",
             },
           ]);
         } finally {
@@ -409,7 +462,7 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     },
   );
 
-  it("reads a key whose rights refuse the read as unreadable", async () => {
+  it("reads a key whose rights refuse the read as unreadable, refused", async () => {
     const { key, location } = throwawayKey();
     setValue(key, "disableBrowser", "REG_DWORD", "0");
     refuseReading(key, true);
@@ -422,6 +475,7 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
           values: {},
           unknownKeys: [],
           unknownValues: [],
+          problem: "refused",
         },
       ]);
     } finally {

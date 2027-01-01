@@ -1,16 +1,26 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { thisComputerSize } from "@core/browser/browserLimit";
 import { readPanelGraph } from "@core/personal/panelGraph";
+import { FRAME_PRIVATE_ATTRIBUTE } from "@shared/plugins/bridge";
 import {
   PANEL_CONFIG_ID,
   PANEL_ROOT_ID,
   type PanelMountRequest,
 } from "@shared/plugins/frameDocument";
 import { FRAME_BRIDGE_SCRIPT, FRAME_BRIDGE_SHA256 } from "@shared/plugins/frameScript";
+import { MODULE_WEBRTC_GUARD } from "@shared/plugins/frameWebRtc";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { bytesHash, FrameMountRegistry, type PanelSources, scriptHash } from "./frameMounts";
+import {
+  bytesHash,
+  FrameMountRegistry,
+  PANEL_MOUNT_CAP,
+  type PanelSources,
+  scriptHash,
+} from "./frameMounts";
 import { answerFrameRequest } from "./frameProtocol";
+import { panelMountLimit } from "./panelMountLimit";
 
 /**
  * The frame realm's half in the shell (one plugin vehicle, Phase A item 4):
@@ -146,17 +156,20 @@ describe("a panel mount", () => {
     const body = served?.body ?? "";
     const { text, map } = importMapOf(body);
     // Every lib file by its baked pin, and the mount's own modules by the
-    // hashes of the bytes read now - nothing else, and no non-module file.
+    // hashes of the bytes read now, each opening with the frame's WebRTC
+    // guard (INF-14701) - nothing else, and no non-module file.
     expect(map.integrity).toEqual({
       "app-frame://lib/boot.mjs": libPins["boot.mjs"],
       "app-frame://lib/react.mjs": libPins["react.mjs"],
       "app-frame://lib/chunks/react-a.mjs": libPins["chunks/react-a.mjs"],
       "app-frame://lib/builtin/activity/panel.mjs": libPins["builtin/activity/panel.mjs"],
       "app-frame://panel-p1/panel.mjs": bytesHash(
-        new TextEncoder().encode("import './lib/rows.mjs'; export default () => null;"),
+        new TextEncoder().encode(
+          `${MODULE_WEBRTC_GUARD}import './lib/rows.mjs'; export default () => null;`,
+        ),
       ),
       "app-frame://panel-p1/lib/rows.mjs": bytesHash(
-        new TextEncoder().encode("export const rows = [];"),
+        new TextEncoder().encode(`${MODULE_WEBRTC_GUARD}export const rows = [];`),
       ),
     });
     // The policy runs the bridge and this import map by hash, and modules
@@ -243,6 +256,15 @@ describe("a panel mount", () => {
         .sort(),
     );
     expect(mounts.panelFile("b1", "panel.mjs")).toBeUndefined();
+  });
+
+  // A panel's page is born hiding personal details, as a card's page is (docs/private-details.md).
+  it("serves a panel's page born hiding personal details", async () => {
+    const mounts = new FrameMountRegistry({ newId: () => "b1", panels: sources() });
+    await mounts.mountPanel(builtinRequest);
+    expect(mounts.panelDocument("b1")?.body).toMatch(
+      new RegExp(`<html [^>]*${FRAME_PRIVATE_ATTRIBUTE}[ >]`),
+    );
   });
 
   it("draws one of the captain's own panels, and a draft of it, each only from its own graph (INF-2205 piece C)", async () => {
@@ -361,6 +383,23 @@ describe("a panel mount", () => {
     expect(() => capped.mount({ ...base, template: { html: "<p>x</p>" } })).not.toThrow();
   });
 
+  // A default registry sizes its limit from the computer's memory
+  // (panelMountLimit), never below 32, so without an option set it holds
+  // more panels than the fixed sixteen the cap allowed before.
+  it("holds more than sixteen panel mounts on a default registry", async () => {
+    let n = 0;
+    const mounts = new FrameMountRegistry({ newId: () => `p${n++}`, panels: sources() });
+    expect(PANEL_MOUNT_CAP).toBeGreaterThan(16);
+    expect(PANEL_MOUNT_CAP).toBe(panelMountLimit(thisComputerSize()));
+    for (let i = 0; i < 20; i += 1) {
+      await expect(mounts.mountPanel(builtinRequest), `mount ${i + 1}`).resolves.toEqual({
+        mountId: `p${i}`,
+        url: `app-frame://panel-p${i}/`,
+      });
+    }
+    expect(mounts.size).toBe(20);
+  });
+
   // INF-7113's approved plan, Part 2 (the captain picked "draw"): a window
   // on another version from its first mate draws the first mate's panels
   // from the first mate's panel library, served at that version's own host.
@@ -409,7 +448,7 @@ describe("a panel mount", () => {
       [`app-frame://${FIRST_MATE_LIB_HOST}/chunks/react-b.mjs`]: pin("chunks/react-b.mjs"),
       "app-frame://panel-x1/panel.mjs": bytesHash(
         new TextEncoder().encode(
-          "import R from 'app-frame://lib/react.mjs'; export default () => R;",
+          `${MODULE_WEBRTC_GUARD}import R from 'app-frame://lib/react.mjs'; export default () => R;`,
         ),
       ),
     });
@@ -571,7 +610,7 @@ describe("the frame scheme's panel and lib hosts", () => {
     expect(document.headers.get("content-security-policy")).toBe(mounts.panelDocument("one")?.csp);
     const module = await answerFrameRequest("app-frame://panel-one/panel.mjs", hosts(mounts), read);
     expect(module.status).toBe(200);
-    expect(await module.text()).toBe("export default 1;");
+    expect(await module.text()).toBe(`${MODULE_WEBRTC_GUARD}export default 1;`);
     for (const url of [
       "app-frame://panel-two/panel.mjs",
       "app-frame://panel-one/other.mjs",

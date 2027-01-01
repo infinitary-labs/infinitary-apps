@@ -4,6 +4,7 @@ import revealsCss from "../../design/reveals.css?raw";
 import colorsCss from "../../design/tokens/colors.css?raw";
 import effectsCss from "../../design/tokens/effects.css?raw";
 import fontsCss from "../../design/tokens/fonts.css?raw";
+import scrollbarsCss from "../../design/tokens/scrollbars.css?raw";
 import spacingCss from "../../design/tokens/spacing.css?raw";
 import typographyCss from "../../design/tokens/typography.css?raw";
 
@@ -41,6 +42,9 @@ export function hasAppRelativeFontUrl(css: string): boolean {
   return css.includes(FONT_ASSET_PREFIX);
 }
 
+/** The block a second read of a card opens it with: an adviser's on a finding card, a critic's on a plan card. */
+const OUTCOME_BLOCK = ":is(.inf-review-advice-block, .inf-plan-critique-block)";
+
 export const FRAME_BASE_STYLE = `
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -58,7 +62,7 @@ export const FRAME_BASE_STYLE = `
   h3, h4 { font-size: var(--text-base); }
   h4 { color: var(--fg-2); }
   h5 { font-size: var(--text-sm); }
-  h6 { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+  h6 { font-size: var(--text-sm); color: var(--fg-3); }
   p, ul, ol, pre, blockquote, figure, dl, table, details { margin: 0 0 var(--space-2); }
   figcaption { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-1); }
   /* A quote reads as the captain's words do in the task record: a hairline at its start. */
@@ -67,10 +71,16 @@ export const FRAME_BASE_STYLE = `
   /* The lit quote: the one passage a card asks the reader to notice, such as the captain's own
      message on the app's unanswered-message notice, with an optional micro label above it. */
   blockquote.inf-lit {
-    padding: var(--space-2) var(--space-3); border-inline-start: 2px solid var(--accent);
-    background: var(--accent-dim); border-radius: var(--radius-s); color: var(--fg-1);
+    position: relative; padding: var(--space-2) var(--space-3); padding-inline-start: calc(var(--space-3) + 2px);
+    border: 0; background: var(--accent-dim); border-radius: var(--radius-s); color: var(--fg-1);
   }
-  .inf-quote-k { display: block; font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
+  /* An accent edge on a rounded box is a straight bar that stops a corner's radius short of each
+     end, so the corners never bend it (design skill readme, "Accent edges"). */
+  blockquote.inf-lit::before {
+    content: ""; position: absolute; inset-block: var(--radius-s); inset-inline-start: 0; width: 2px;
+    background: var(--accent);
+  }
+  .inf-quote-k { display: block; font-size: var(--text-sm); color: var(--fg-3); margin-bottom: 2px; }
   /* Old and new wording of one passage (src/shared/wordingMarks.ts): side by side while each
      keeps 20rem, stacked on a narrower card; removed words struck on the danger tint, added
      words on the ok tint, the tints the crew's edit lines use. Spaces stay as written. Only a
@@ -95,13 +105,15 @@ export const FRAME_BASE_STYLE = `
   }
   summary::-webkit-details-marker { display: none; }
   summary::before {
-    content: ""; flex: none; border-left: 5px solid var(--fg-3);
+    content: ""; flex: none; border-inline-start: 5px solid var(--fg-3);
     border-top: 4px solid transparent; border-bottom: 4px solid transparent;
     transition: transform var(--dur-fast) var(--ease-out);
   }
-  summary:hover::before { border-left-color: var(--fg-1); }
+  summary:hover::before { border-inline-start-color: var(--fg-1); }
   details[open] > summary { margin-bottom: var(--space-2); }
+  /* Right to left, the closed triangle points left, so it turns the other way to point down. */
   details[open] > summary::before { transform: rotate(90deg); }
+  details[open] > summary:dir(rtl)::before { transform: rotate(-90deg); }
   details > :last-child { margin-bottom: 0; }
   svg { max-width: 100%; height: auto; color: var(--fg-2); fill: currentColor; font-family: var(--font-ui); font-size: var(--text-sm); }
   /* Inherited fill closes an open bend into a triangle. Leave intentional
@@ -159,7 +171,103 @@ export const FRAME_BASE_STYLE = `
     background: var(--bg-1); border: 1px solid var(--line-1); border-radius: var(--radius-s);
     cursor: zoom-in;
   }
-  .inf-pictures > figcaption { order: 1; flex: 0 0 100%; margin: 0 0 var(--space-2); }
+  /* The strip's pictures each keep --space-2 below them; the caption takes half of it back, to sit --space-1 under them. */
+  .inf-pictures > figcaption { order: 1; flex: 0 0 100%; margin: calc(-1 * var(--space-1)) 0 0; }
+  .inf-pictures:where(:has(> figcaption)) { margin-bottom: var(--space-2); }
+  /* A caption belongs to its own figure: --space-5 before what follows, so its words are never as near the next picture.
+     :where keeps each selector as weak as the margin it replaces, so an author's own sheet still wins. Figures in an
+     .inf-row stand side by side, centered, and uneven margins would set them off that line. */
+  figure:where(:has(> figcaption):not(:last-child, .inf-row > *)),
+  .inf-pictures:where(:has(> figcaption):not(:last-child, .inf-row > *)) { margin-bottom: var(--space-5); }
+  /* A picture offered as an option (docs/card-authoring.md "Pictures offered as options"): one outlined box, opening with
+     its caption as a heading row, the option's number in a neutral square. Every box keeps the same margin, the last of a
+     grid included, so boxes side by side stand equally tall. */
+  .inf-option { margin: 0 0 var(--space-5); border: 1px solid var(--line-1); border-radius: var(--radius-m); overflow: hidden; }
+  body > .inf-option:last-child { margin-bottom: var(--space-2); }
+  /* The words hang beside the number, whose own --space-1 and the space typed after it make up --space-2; a mark wider
+     than its square only pushes the first line along. */
+  .inf-option > figcaption {
+    --inf-option-mark: 22px;
+    max-width: none; margin: 0; padding: var(--space-2); border-bottom: 1px solid var(--line-1); color: var(--fg-1);
+    padding-inline-start: calc(2 * var(--space-2) + var(--inf-option-mark)); text-indent: calc(-1 * (var(--space-2) + var(--inf-option-mark)));
+  }
+  .inf-option > figcaption > b:first-child {
+    display: inline-block; box-sizing: border-box; min-width: var(--inf-option-mark); margin-inline-end: var(--space-1); padding: 0 var(--space-1);
+    text-align: center; text-indent: 0; font-family: var(--font-mono); font-weight: 500; line-height: 20px;
+    background: var(--bg-3); border: 1px solid var(--line-2); border-radius: var(--radius-s);
+  }
+  .inf-option:not(.inf-pictures) > img { margin: 0 auto; }
+  .inf-option > [data-inf-demo-play] { margin: var(--space-2); }
+  .inf-option.inf-pictures > figcaption { order: -3; margin-bottom: var(--space-2); }
+  /* The box clips its corners, and with them a ring drawn on the picture inside it, so the box wears the ring. */
+  .inf-option:has(> :is(img, svg):focus-visible) { box-shadow: var(--focus-ring); }
+  /* A Before and After pair (docs/card-authoring.md "Before and After
+     pictures"): the bridge draws a marked pair as one picture split by a
+     line, under a header of Before, its Slider and Side by side switch and
+     After. Its words are drawn from data-inf-word, so the body's text holds
+     none of them. One value, --inf-compare-split, moves the line: Before's
+     clip and the line's transform read it, so a move lays nothing out. */
+  .inf-compare { box-sizing: border-box; min-width: 0; margin: 0 0 var(--space-2); border: 1px solid var(--line-1); border-radius: var(--radius-m); overflow: hidden; }
+  [data-inf-compare-cell] { padding: 0; }
+  :is([data-inf-compare-cell], .inf-option) > .inf-compare { margin: 0; border: 0; border-radius: 0; }
+  .inf-compare-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--line-1); color: var(--fg-1); font-weight: 500;
+  }
+  [data-inf-compare-label]::before, .inf-compare-switch [data-inf-word]::before, .inf-compare-ends::before { content: attr(data-inf-word); }
+  [data-inf-compare-label="after"] { justify-self: end; }
+  .inf-compare-switch {
+    display: inline-flex; gap: var(--space-1); padding: 2px;
+    background: var(--bg-0); border: 1px solid var(--line-1); border-radius: var(--radius-pill);
+  }
+  .inf-compare-switch button {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-color: var(--line-1);
+    border-radius: var(--radius-pill); font-size: var(--text-xs); line-height: 1; color: var(--fg-3); white-space: nowrap;
+  }
+  .inf-compare-switch button[aria-checked="true"] { color: var(--accent); background: var(--accent-dim); border-color: var(--accent); }
+  .inf-compare-stage {
+    --inf-compare-split: 50%;
+    position: relative; margin: 0 auto; max-width: 100%; overflow: hidden; background: var(--bg-1);
+    cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  }
+  .inf-compare-stage[hidden], .inf-compare-columns[hidden], .inf-compare-ends[hidden] { display: none; }
+  .inf-compare-stage:focus-visible { box-shadow: var(--focus-ring-inset); }
+  /* Where one picture is shorter, a hatch shows the rest of its side, and its words say where it ends. */
+  .inf-compare-layer { position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 7px, var(--line-1) 7px 8px), var(--bg-1); }
+  .inf-compare-layer[data-inf-compare-side="before"] { z-index: 2; clip-path: inset(0 calc(100% - var(--inf-compare-split)) 0 0); }
+  .inf-compare-layer[data-inf-compare-side="before"]:dir(rtl) { clip-path: inset(0 0 0 calc(100% - var(--inf-compare-split))); }
+  .inf-compare-layer[data-inf-compare-side="after"] { z-index: 1; }
+  .inf-compare-layer > img {
+    position: absolute; top: 0; inset-inline-start: 0; max-width: none; max-height: none; margin: 0;
+    background: none; pointer-events: none; -webkit-user-drag: none;
+  }
+  .inf-compare-ends {
+    position: absolute; inset-inline-start: var(--space-2); margin-top: var(--space-1);
+    font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap;
+  }
+  .inf-compare-layer[data-inf-compare-side="after"] > .inf-compare-ends { inset-inline-start: auto; inset-inline-end: var(--space-2); }
+  .inf-compare-line { position: absolute; inset: 0; z-index: 3; transform: translateX(var(--inf-compare-split)); pointer-events: none; }
+  .inf-compare-line:dir(rtl) { transform: translateX(calc(var(--inf-compare-split) * -1)); }
+  .inf-compare-line::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
+    background: var(--accent); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  }
+  .inf-compare-line:dir(rtl)::before { left: auto; right: -1px; }
+  .inf-compare-grip {
+    position: absolute; top: 50%; left: -14px; width: 28px; height: 28px; margin-top: -14px; box-sizing: border-box;
+    border-radius: 50%; background: var(--bg-2); border: 1.5px solid var(--accent); box-shadow: var(--shadow-1);
+  }
+  .inf-compare-line:dir(rtl) .inf-compare-grip { left: auto; right: -14px; }
+  .inf-compare-grip::before, .inf-compare-grip::after {
+    content: ""; position: absolute; top: 50%; width: 5px; height: 5px; margin-top: -3.5px;
+    border: solid var(--accent); border-width: 0 0 1.5px 1.5px;
+  }
+  .inf-compare-grip::before { left: 6px; transform: rotate(45deg); }
+  .inf-compare-grip::after { right: 6px; transform: rotate(-135deg); }
+  .inf-compare-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .inf-compare-columns > div { min-width: 0; padding: var(--space-2); }
+  .inf-compare-columns > div + div { border-inline-start: 1px solid var(--line-1); }
+  .inf-compare-columns img { margin: 0; }
   /* A demo (docs/card-authoring.md "Demo recordings"): its poster shows like
      any picture, and the bridge draws one Play button under it, with the
      recording's length, which opens the viewer playing it. Nothing in the
@@ -178,6 +286,7 @@ export const FRAME_BASE_STYLE = `
      its caption; a press plays it in the card's sound strip under the body.
      Nothing in the body plays. */
   figure[data-inf-sound] { margin: var(--space-2) 0; }
+  figure[data-inf-sound]:where(:has(> figcaption):not(:last-child, .inf-row > *)) { margin-bottom: var(--space-5); }
   figure[data-inf-sound] > figcaption { margin-top: var(--space-1); }
   [data-inf-sound-play] {
     display: flex; align-items: center; gap: var(--space-2); width: max-content;
@@ -188,16 +297,45 @@ export const FRAME_BASE_STYLE = `
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
   }
+  /* Text to take out of the app as written (docs/card-authoring.md "Text to
+     take out"): a block marked data-inf-copy sits in a box, and the bridge
+     floats one Copy into its top-right corner, ahead of its text, so the text
+     wraps beside it and never under it. The word is the button's ::before,
+     never its text, so the block's own text holds no Copy. */
+  [data-inf-copy]:not(button) {
+    display: flow-root; margin: var(--space-2) 0; padding: var(--space-2) var(--space-3);
+    background: var(--bg-1); border: 1px solid var(--line-1); border-radius: var(--radius-m);
+  }
+  /* Authors also write a marked block as raw lines with no paragraphs or
+     breaks (a <div> holding an email as typed); its line breaks are the text's
+     own, so it keeps them as a <pre> does, and Copy, which copies what shows,
+     keeps them too. A block built from paragraphs, <br> or other blocks keeps
+     normal whitespace, or the newlines between its tags would show as extra
+     lines. */
+  [data-inf-copy]:not(button, pre):not(:has(> :is(p, div, pre, br, ul, ol, dl, table, blockquote, figure, details, h1, h2, h3, h4, h5, h6, hr, section))) {
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  [data-inf-copy]:not(button) > :first-child + * { margin-top: 0; }
+  [data-inf-copy]:not(button) > :last-child { margin-bottom: 0; }
+  [data-inf-copy-button] {
+    float: inline-end; margin-block: 0 var(--space-1); margin-inline: var(--space-2) calc(-1 * var(--space-1));
+    padding: 1px var(--space-2); font-size: var(--text-xs); color: var(--fg-2); background: var(--bg-2);
+    border-color: var(--line-1); user-select: none; -webkit-user-select: none;
+  }
+  [data-inf-copy-button]::before { content: attr(data-inf-word); }
+  [data-inf-copy-button][data-inf-copied] { color: var(--ok); }
   /* Something new (card pictures, contract v4.69): a figure marked
-     data-inf-new carries a mono New tag over its first corner, so a picture
+     data-inf-new carries a New tag over its first corner, so a picture
      with no before reads as new, never as an omission. */
   [data-inf-new] { position: relative; }
   [data-inf-new]::before {
-    content: "New"; position: absolute; top: var(--space-1); left: var(--space-1); z-index: 1;
+    content: "New"; position: absolute; top: var(--space-1); inset-inline-start: var(--space-1); z-index: 1;
     padding: 1px var(--space-1); pointer-events: none;
-    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-1);
+    font-family: var(--font-ui); font-size: var(--text-xs); color: var(--fg-1);
     background: var(--accent-dim); border: 1px solid var(--accent); border-radius: var(--radius-s);
   }
+  /* An option's number holds the first corner. */
+  .inf-option[data-inf-new]::before { inset-inline: auto var(--space-1); }
   /* One picture per theme (the startup note's hero pairs, docs/release-notes.md):
      an element marked data-inf-theme shows only while the frame is in that
      theme, so a dark and a light picture of one view swap when the theme does. */
@@ -206,7 +344,7 @@ export const FRAME_BASE_STYLE = `
   /* An ask to keep a secret (docs/secrets.md): its line saying where to type
      the values is for a window or phone that draws no field; this one does. */
   [data-inf-secret-elsewhere] { display: none; }
-  ul, ol { padding-left: var(--space-4); }
+  ul, ol { padding-inline-start: var(--space-4); }
   li + li { margin-top: var(--space-1); }
   a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   /* A task key the bridge linked (FI3-594) reads as a link in the words around it, in
@@ -225,8 +363,9 @@ export const FRAME_BASE_STYLE = `
      ok for checked with evidence, warn for one to recheck or with differing evidence. */
   a[data-inf-entry] { cursor: pointer; border-radius: var(--radius-s); font-family: var(--font-mono); white-space: nowrap; }
   a[data-inf-entry]:hover { background: var(--bg-3); }
-  a[data-inf-entry]::before {
-    content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 4px 1px 1px;
+  /* A standing direction has no standing to mark, so its id is a link and nothing more. */
+  a[data-inf-entry]:not([data-inf-direction])::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 1px; margin-inline: 1px 4px;
     border-radius: 50%; background: var(--fg-3); vertical-align: middle;
   }
   a[data-inf-entry][data-inf-standing="ok"]::before { background: var(--ok); }
@@ -248,7 +387,7 @@ export const FRAME_BASE_STYLE = `
   /* Its hairline parts it from a body above; beside a card's buttons it stands alone. */
   * + .inf-facts { border-top: 1px solid var(--line-1); padding-top: var(--space-2); margin: var(--space-3) 0 0; }
   .inf-fact { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
-  .inf-fact-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; white-space: nowrap; }
+  .inf-fact-k { font-size: var(--text-sm); color: var(--fg-3); white-space: nowrap; }
   .inf-fact-v { font-size: var(--text-sm); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* A pull request reads as every pull request link the app draws: underlined only while rested on. */
   .inf-fact-v a { text-decoration: none; }
@@ -276,7 +415,7 @@ export const FRAME_BASE_STYLE = `
   .inf-foot-state { box-sizing: content-box; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; margin: 0 -3px; font-size: var(--text-sm); color: var(--fg-2); white-space: nowrap; border-radius: var(--radius-s); }
   /* What fails or warns reads first: it is sorted first and takes the primary text color. */
   .inf-foot-state[data-level="problem"], .inf-foot-state[data-level="warn"] { color: var(--fg-1); font-weight: 500; }
-  .inf-foot-state .inf-fact-dot { margin-right: 6px; }
+  .inf-foot-state .inf-fact-dot { margin-inline-end: 6px; }
   /* Words that stand without a label, such as no checks, start the state with a capital. */
   .inf-foot-alone .inf-foot-v { display: inline-block; }
   .inf-foot-alone .inf-foot-v::first-letter { text-transform: uppercase; }
@@ -287,25 +426,38 @@ export const FRAME_BASE_STYLE = `
      takes the row under the states without widening them, so the reference stays put. */
   .inf-foot-rest { display: none; order: 1; flex: none; width: 0; min-width: 100%; font-size: var(--text-xs); color: var(--fg-3); overflow-wrap: anywhere; }
   .inf-foot-state:focus-visible + .inf-foot-rest, .inf-foot-state:has(:focus-visible) + .inf-foot-rest { display: block; }
-  .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
+  .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
+  .inf-foot-ref a, .inf-foot-ref [data-fact="lines"] { font-family: var(--font-mono); }
   .inf-foot-ref > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .inf-facts > .inf-foot-needs { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; padding-left: var(--space-4); }
+  /* On a card its window cuts off, the facts take one line (docs/card-authoring.md,
+     "The fact strip"): the change's name gives way, and with less than 120px left
+     for it the reference takes a line of its own. The name reads left to right in
+     every language, so its end is what a right-to-left card shortens. */
+  html[data-inf-facts-cut] .inf-foot-states { display: contents; }
+  html[data-inf-facts-cut] .inf-foot-ref { flex: 1 1 min-content; flex-wrap: nowrap; justify-content: flex-end; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact] { flex: none; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="project"] { display: none; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="into"] { flex: 0 1 auto; min-width: 0; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="change"] { flex: 1 1 auto; width: var(--inf-foot-change, 120px); max-width: max-content; min-width: 0; border-radius: var(--radius-s); direction: ltr; }
+  .inf-foot-ref:has([data-fact="change"]:focus-visible, [data-fact="change"] :focus-visible) ~ .inf-foot-whole { display: block; }
+  .inf-facts > .inf-foot-needs { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; padding-inline-start: var(--space-4); }
   /* Why a state needs the captain, such as the batch's own words, wrapped whole (INF-3208). */
   .inf-foot-why { margin: 0; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-foot-why a { white-space: nowrap; }
+  .inf-foot-why details { border: 0; padding: 0; margin: var(--space-1) 0 0; }
   /* A failed check: the verdict, never broken, then the name on the same line, cut by
      an ellipsis; an open row shows the whole name. */
   .inf-foot-needs > .inf-check-verdict { min-width: 0; max-width: none; margin: 0; padding: 0; border: 0; font-size: var(--text-sm); }
   .inf-foot-needs > details.inf-check-verdict > summary { max-width: none; border-radius: var(--radius-s); display: grid; grid-template-columns: auto max-content minmax(0, 1fr); align-items: center; gap: var(--space-2); font-weight: 400; padding: 0 var(--space-1); margin: 0 calc(-1 * var(--space-1)); }
   .inf-foot-needs > details.inf-check-verdict[open] > summary { margin-bottom: var(--space-1); }
-  .inf-foot-needs > p.inf-check-verdict { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-2); padding-left: 13px; }
+  .inf-foot-needs > p.inf-check-verdict { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-2); padding-inline-start: 13px; }
   .inf-foot-needs .inf-check-v { color: var(--fg-1); white-space: nowrap; }
   .inf-foot-needs .inf-check-verdict .inf-check-name { min-width: 0; font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .inf-foot-needs details.inf-check-verdict[open] .inf-check-name { white-space: normal; overflow-wrap: anywhere; }
-  .inf-foot-needs .inf-check-evidence { margin: 0 0 0 13px; color: var(--fg-2); max-width: 76ch; }
-  .inf-foot-needs > .inf-check-outside { min-width: 0; margin: -2px 0 0 13px; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
+  .inf-foot-needs .inf-check-evidence { margin: 0; margin-inline-start: 13px; color: var(--fg-2); max-width: 76ch; }
+  .inf-foot-needs > .inf-check-outside { min-width: 0; margin: -2px 0 0; margin-inline-start: 13px; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-followups { margin: var(--space-3) 0 0; }
-  .inf-followups-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
+  .inf-followups-k { font-size: var(--text-sm); color: var(--fg-3); margin-bottom: 2px; }
   /* A row stays one line while the title keeps at least 8em beside the word;
      on a narrower card, such as a phone's, only the word moves to a line of
      its own under the title, at the row's end, since the longest words run
@@ -319,7 +471,7 @@ export const FRAME_BASE_STYLE = `
      each row's words beside a track, a bar where it starts, and each wait a dashed line drawn row by row, so the rows
      touch with no gap and every line's place is the row's own: --inf-gantt-y is the middle of a row's first line. */
   .inf-plan-parts { margin: var(--space-3) 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
-  .inf-plan-parts-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: var(--space-1); }
+  .inf-plan-parts-k { font-size: var(--text-sm); color: var(--fg-3); margin-bottom: var(--space-1); }
   /* The plain list, drawn for a plan whose every part and step starts at approval and saved before the chart on a past card: two columns. */
   .inf-plan-parts ol:not(.inf-gantt-rows) { list-style: none; margin: 0; padding: 0; }
   .inf-plan-parts ol:not(.inf-gantt-rows) > li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); align-items: baseline; }
@@ -329,7 +481,7 @@ export const FRAME_BASE_STYLE = `
   .inf-gantt-rows > li { --inf-gantt-y: calc(var(--space-1) + 0.75em); grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding: var(--space-1) 0; line-height: 1.5; }
   .inf-gantt-rows > li + li { border-top: 1px solid var(--line-1); }
   .inf-gantt-rows .inf-plan-part-n { line-height: calc(1.5 * var(--text-base)); }
-  [data-inf-plan-step] > .inf-plan-part-n { color: var(--captain); text-transform: uppercase; }
+  [data-inf-plan-step] > .inf-plan-part-n { color: var(--captain); }
   .inf-plan-parts strong { color: var(--fg-1); font-weight: 500; }
   .inf-gantt-rows > li > div > strong { display: block; }
   .inf-plan-parts p { margin: 0; font-size: var(--text-sm); color: var(--fg-2); }
@@ -366,21 +518,48 @@ export const FRAME_BASE_STYLE = `
   .inf-plan-steps li > span { color: var(--fg-1); }
   /* A part's careful review tick, under its start and condition lines, and the planner's reason for recommending it. */
   .inf-plan-parts .inf-plan-careful { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
+  .inf-plan-parts .inf-plan-careful-rest { padding-inline-start: calc(13px + var(--space-2)); font-size: var(--text-xs); color: var(--fg-3); }
+  .inf-plan-parts .inf-plan-careful:has(:focus-visible) + .inf-plan-careful-rest { display: block; }
   .inf-plan-parts .inf-plan-careful-why { padding-inline-start: calc(13px + var(--space-2)); color: var(--fg-3); }
-  .inf-fact-dot { vertical-align: -1px; margin-right: var(--space-1); }
+  .inf-fact-dot { vertical-align: -1px; margin-inline-end: var(--space-1); }
+  /* The Critique line of a plan card saved before the Critique block: the body's last line. */
+  .inf-plan-critique { max-width: none; margin: var(--space-4) 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line-1); font-size: var(--text-sm); color: var(--fg-2); }
+  /* What an adviser or a critic concluded (outcomeBlock), opening the card: the headline leads, and everything under it lines up with its words. Orange marks something to weigh, not an error. */
+  ${OUTCOME_BLOCK} { --inf-outcome-dot: 14px; container-type: inline-size; margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--line-2); border-radius: var(--radius-m); background: var(--bg-1); }
+  ${OUTCOME_BLOCK}[data-state="warn"] { border-color: var(--warn); }
+  ${OUTCOME_BLOCK} > * + * { margin: var(--space-2) 0 0; margin-inline-start: calc(var(--inf-outcome-dot) + var(--space-2)); }
+  [data-inf-outcome-head] { display: flex; gap: var(--space-2); font-size: var(--text-md); font-weight: 600; line-height: 1.35; color: var(--fg-1); }
+  [data-inf-outcome-head] > svg { flex: none; width: var(--inf-outcome-dot); height: var(--inf-outcome-dot); margin: calc((1lh - var(--inf-outcome-dot)) / 2) 0 0; }
+  ${OUTCOME_BLOCK} dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--space-3); }
+  ${OUTCOME_BLOCK} dl > div { display: contents; }
+  ${OUTCOME_BLOCK} dt { font-size: var(--text-sm); line-height: calc(var(--text-base) * var(--leading-body)); color: var(--fg-3); }
+  ${OUTCOME_BLOCK} dd { margin: 0; color: var(--fg-1); }
+  ${OUTCOME_BLOCK} dd p { margin: 2px 0 var(--space-1); color: var(--fg-2); }
+  ${OUTCOME_BLOCK} > .inf-muted { font-size: var(--text-sm); }
+  ${OUTCOME_BLOCK} details { padding: 0; border: 0; background: none; font-size: var(--text-sm); }
+  ${OUTCOME_BLOCK} summary { padding: 0; font-weight: 500; color: var(--fg-2); }
+  ${OUTCOME_BLOCK} details > :not(summary) { margin: var(--space-2) 0 0; }
+  ${OUTCOME_BLOCK} [data-inf-outcome-part] { font-weight: 500; color: var(--fg-1); }
+  @container (max-width: 420px) {
+    ${OUTCOME_BLOCK} > * + * { margin-inline-start: 0; }
+    ${OUTCOME_BLOCK} :is(dl, dl > div) { display: block; }
+    ${OUTCOME_BLOCK} dl > div + div { margin-top: var(--space-1); }
+    ${OUTCOME_BLOCK} :is(dt, dd) { display: inline; }
+    ${OUTCOME_BLOCK} dt { margin-inline-end: var(--space-2); }
+  }
   /* The rounds a cap counts, after a cell's words (factRoundsSvg), and the word held once the cap stands. */
-  .inf-fact-rounds { vertical-align: -1px; margin-left: var(--space-2); }
-  .inf-fact-held { color: var(--danger); margin-left: var(--space-1); }
+  .inf-fact-rounds { vertical-align: -1px; margin-inline-start: var(--space-2); }
+  .inf-fact-held { color: var(--danger); margin-inline-start: var(--space-1); }
   /* What a card's button sends where the project lives, drawn by the host (FI3-1571). */
   .inf-call { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
-  .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
+  .inf-call-k { font-size: var(--text-sm); color: var(--fg-3); margin-bottom: 2px; }
   .inf-call-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); overflow-wrap: anywhere; }
   .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .inf-call ul { margin: var(--space-1) 0 0; }
   .inf-call li[data-inf-skip="check"] { color: var(--warn); }
   .inf-call-gap details { border: 0; padding: 0; margin: var(--space-2) 0 0; }
-  .inf-call-gap fieldset label + details { margin: var(--space-1) 0 var(--space-2) var(--space-5); }
-  .inf-call-gap dt { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-top: var(--space-2); }
+  .inf-call-gap fieldset label + details { margin: var(--space-1) 0 var(--space-2); margin-inline-start: var(--space-5); }
+  .inf-call-gap dt { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-2); }
   .inf-call-gap dd { margin: var(--space-1) 0 0; color: var(--fg-2); }
   .inf-call-gap dd.inf-mono { color: var(--fg-1); }
   .inf-call p { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
@@ -389,9 +568,15 @@ export const FRAME_BASE_STYLE = `
      comes; an unticked row loses its bar and is struck through, and a tally under the
      rows counts the ticked ones as boxes change. */
   .inf-asks { list-style: none; margin: var(--space-3) 0; padding: 0; counter-reset: inf-runs inf-out inf-all; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  .inf-ask { counter-increment: inf-runs inf-all; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-left: 3px solid var(--ok); border-radius: var(--radius-m); background: var(--bg-1); transition: opacity var(--dur-med) ease, border-color var(--dur-med) ease; }
-  .inf-ask:has(input:not(:checked)) { counter-increment: inf-out inf-all; border-left-color: var(--line-2); background: transparent; }
-  .inf-ask-removes { border-left-color: var(--warn); }
+  .inf-ask { --inf-ask-edge: var(--ok); position: relative; counter-increment: inf-runs inf-all; margin: 0; padding: var(--space-2) var(--space-3); padding-inline-start: calc(var(--space-3) + 2px); border: 1px solid var(--line-1); border-radius: var(--radius-m); background: var(--bg-1); transition: opacity var(--dur-med) ease; }
+  /* The row's 3px edge lies over its hairline along the straight part of its leading side and stops where
+     the corners begin, so it never bends (design skill readme, "Accent edges"). */
+  .inf-ask::before, .inf-build::before {
+    content: ""; position: absolute; inset-block: calc(var(--radius-m) - 1px); inset-inline-start: -1px; width: 3px;
+    background: var(--inf-ask-edge); transition: background-color var(--dur-med) ease;
+  }
+  .inf-ask:has(input:not(:checked)) { --inf-ask-edge: var(--line-2); counter-increment: inf-out inf-all; background: transparent; }
+  .inf-ask-removes { --inf-ask-edge: var(--warn); }
   .inf-ask-removes .inf-ask-name { color: var(--warn); }
   /* A grid, not a one-line flex row: the joined tag and the Allow box cannot shrink, so beside them on one line
      the request took the whole shortfall and drew one character per line on a phone. The tag sits under the
@@ -405,7 +590,25 @@ export const FRAME_BASE_STYLE = `
   .inf-ask-input { box-sizing: border-box; width: 100%; max-width: none; margin: var(--space-2) 0 0; padding: var(--space-1) var(--space-2); background: var(--bg-0); border-radius: var(--radius-s); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); white-space: pre-wrap; overflow-wrap: anywhere; }
   dl.inf-ask-input { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
   .inf-ask-input dt { color: var(--fg-3); }
+  /* A check's uses and cost are sentences, not a call's input (INF-18616). */
+  .inf-check-list .inf-ask-input { font-family: var(--font-ui); }
+  .inf-check-list .inf-asks { max-width: none; }
   .inf-ask-input dd { margin: 0; overflow-wrap: anywhere; }
+  /* Fields inside a field, and a list's items, step in behind a hairline. */
+  .inf-ask-input dl { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); margin: 0; }
+  ul.inf-ask-input, .inf-ask-input ul { list-style: none; }
+  .inf-ask-input ul { margin: 0; padding: 0; }
+  .inf-ask-input li { margin: 0; }
+  .inf-ask-input :is(dd, li) > dl { padding-inline-start: var(--space-2); border-inline-start: 1px solid var(--line-1); }
+  .inf-ask-input li + li:has(> :is(dl, ul)) { margin-top: var(--space-1); }
+  /* A long value shows its first two lines and opens in place, its opener in the interface's face. */
+  .inf-ask-long { border: 0; padding: 0; margin: 0; }
+  .inf-ask-long > summary { display: block; }
+  .inf-ask-long > summary::before { content: none; }
+  .inf-ask-start { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--fg-1); }
+  /* An inline block takes no line through from an unticked row: its opener still works. */
+  :is(.inf-ask-all, .inf-ask-less) { display: inline-block; font-family: var(--font-ui); color: var(--accent); }
+  .inf-ask-long:not([open]) .inf-ask-less, .inf-ask-long[open] :is(.inf-ask-start, .inf-ask-all) { display: none; }
   /* A consent card's rows (ConsentDialog.prompt.md, "On a card"): what is added, a label beside
      each value; a panel's permission lines under its name; one quiet line under the rows and
      Full details folded below it, borderless. */
@@ -432,7 +635,7 @@ export const FRAME_BASE_STYLE = `
   .inf-asks-tally::before { content: counter(inf-runs) attr(data-of) counter(inf-all) attr(data-ticked); white-space: pre; }
   /* A reader's Build row: the task it would file from an open issue, its brief whole and
      one choice of when to start it, outside the tally since it has no tick. */
-  .inf-build { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-left: 3px solid var(--accent); border-radius: var(--radius-m); background: var(--bg-1); }
+  .inf-build { --inf-ask-edge: var(--accent); position: relative; margin: 0; padding: var(--space-2) var(--space-3); padding-inline-start: calc(var(--space-3) + 2px); border: 1px solid var(--line-1); border-radius: var(--radius-m); background: var(--bg-1); }
   .inf-build-facts { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--fg-2); }
   .inf-build-choice { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; }
   .inf-build-choice legend { font-size: var(--text-sm); }
@@ -443,14 +646,14 @@ export const FRAME_BASE_STYLE = `
   .inf-asks-buttons dd { margin: 0; color: var(--fg-2); }
   .inf-asks-buttons > div { display: contents; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: left; }
+  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: start; }
   th { color: var(--fg-1); font-weight: 500; }
   input, select, textarea {
     font-family: var(--font-ui); font-size: var(--text-base); color: var(--fg-1);
-    background: var(--surface-input); border: 1px solid var(--line-1);
+    background: var(--surface-input); border: 1px solid var(--field-line, var(--line-1));
     border-radius: var(--radius-m); padding: var(--space-2) var(--space-3); outline: none;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--line-2); box-shadow: var(--focus-ring); }
+  input:focus, select:focus, textarea:focus { border-color: var(--field-line, var(--line-2)); box-shadow: var(--focus-ring); }
   /* Questions in the body (inline decisions, contract 4.22): a fieldset is
      one question, its legend the ask and each option a row of its own. The
      author may present a question however it reads best; these rules only
@@ -482,10 +685,12 @@ export const FRAME_BASE_STYLE = `
   label > textarea, label > select, label > input:not([type="radio"], [type="checkbox"], [type="range"]) {
     display: block; margin-top: var(--space-1);
   }
+  /* A shared card's page hides a select behind its vote buttons; the rule above would otherwise outrank its hidden. */
+  label > select[hidden] { display: none; }
   label[data-inf-recommended-label]::after, label[data-inf-default-label]::after, [data-inf-recommendation] {
     content: "Recommended"; display: inline-block; color: var(--accent);
     background: var(--accent-dim); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   [data-inf-recommendation] { margin-top: var(--space-1); }
   /* On a question the captain may skip (INF-4425), the author's pick is its
@@ -498,20 +703,37 @@ export const FRAME_BASE_STYLE = `
     appearance: none; box-sizing: border-box; width: 13px; height: 13px;
     border: 1.5px solid var(--accent); border-radius: 50%; background: transparent;
   }
-  input[data-inf-default-ring][type="checkbox"] { border-radius: 3px; }
+  input[data-inf-default-ring][type="checkbox"] { border-radius: calc(3px * var(--corners, 1)); }
   /* What the code does now (data-inf-current, INF-3598): the same pill in
      outline only, leading the option's words, while Recommended follows them;
      each pill stays whole on its line. */
   label[data-inf-current-label]::before, [data-inf-as-built] {
     content: "${AS_BUILT_WORDS}"; display: inline-block; color: var(--fg-2);
     border: 1px solid var(--line-2); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   label[data-inf-current-label]::before { margin-inline-end: var(--space-1); white-space: nowrap; }
   label:is([data-inf-recommended-label], [data-inf-default-label])::after {
     margin-inline-start: var(--space-2); white-space: nowrap;
   }
-  [data-inf-as-built] { margin-top: var(--space-1); margin-right: var(--space-1); }
+  [data-inf-as-built] { margin-top: var(--space-1); margin-inline-end: var(--space-1); }
+  /* What advice on the card picked and what the card recommended before
+     (tagAdvice): each an empty element drawn from its own words, after the
+     option's. The app's Recommended leads them, so the label's or mark's own
+     pill gives way to it. */
+  [data-inf-advice-tag]::before, [data-inf-advice-pick], [data-inf-advice-was] {
+    content: attr(data-inf-words); display: inline-block; white-space: nowrap; margin-inline-start: var(--space-2);
+    color: var(--fg-2); border: 1px solid var(--line-2); border-radius: var(--radius-pill);
+    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+  [data-inf-advice-tag="pick"]::before, [data-inf-advice-pick] { color: var(--fg-1); background: var(--bg-3); border-color: var(--fg-3); }
+  [data-inf-advice-tag="recommended"]::before { display: none; }
+  :is(label[data-inf-recommended-label], label[data-inf-default-label], [data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-advice-tag="recommended"]::before {
+    content: "Recommended"; display: inline-block; color: var(--accent); background: var(--accent-dim); border-color: transparent;
+  }
+  :is(label[data-inf-default-label], [data-inf-tradeoff-default]) [data-inf-advice-tag="recommended"]::before { content: "${DEFAULT_WORDS}"; }
+  label:has(> [data-inf-advice-tag])::after { content: none; }
+  :is([data-inf-advice-pick], [data-inf-advice-was]) { margin: var(--space-1) var(--space-1) 0 0; white-space: normal; }
   /* The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"),
      drawn from the author's table marked data-inf-tradeoff: each option one
      mark that a press picks, the question's own option picked with it. Two
@@ -535,10 +757,10 @@ export const FRAME_BASE_STYLE = `
   }
   [data-inf-tradeoff-ring] {
     display: inline-block; box-sizing: border-box; width: 11px; height: 11px; margin-inline-end: var(--space-1);
-    border: 1.5px solid var(--line-2); border-radius: 50%; vertical-align: -1px;
+    border: 1.5px solid var(--field-line, var(--line-2)); border-radius: 50%; vertical-align: -1px;
   }
   [data-inf-tradeoff-picked] [data-inf-tradeoff-ring] { border: 3.5px solid var(--accent); }
-  [data-inf-tradeoff-ring="box"] { position: relative; border-radius: 3px; }
+  [data-inf-tradeoff-ring="box"] { position: relative; border-radius: calc(3px * var(--corners, 1)); }
   [data-inf-tradeoff-picked] [data-inf-tradeoff-ring="box"] { border: 1.5px solid var(--accent); background: var(--accent); }
   [data-inf-tradeoff-picked] [data-inf-tradeoff-ring="box"]::after {
     content: ""; position: absolute; inset-inline-start: 2.5px; inset-block-start: 0.5px; width: 3px; height: 5.5px;
@@ -547,14 +769,15 @@ export const FRAME_BASE_STYLE = `
   [data-inf-tradeoff-current] [data-inf-tradeoff-words]::before {
     content: "${AS_BUILT_WORDS}"; display: inline-block; margin-inline-end: var(--space-1); white-space: nowrap;
     color: var(--fg-2); border: 1px solid var(--line-2); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-words]::after {
     content: "Recommended"; display: inline-block; margin-inline-start: var(--space-2); white-space: nowrap;
     color: var(--accent); background: var(--accent-dim); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   [data-inf-tradeoff-default] [data-inf-tradeoff-words]::after { content: "${DEFAULT_WORDS}"; }
+  [data-inf-tradeoff-pick] [data-inf-tradeoff-words]:has(> [data-inf-advice-tag])::after { content: none; }
   [data-inf-tradeoff-chart="radar"] {
     display: grid; gap: var(--space-2);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
@@ -565,7 +788,7 @@ export const FRAME_BASE_STYLE = `
   [data-inf-tradeoff-chart="radar"] svg { display: block; max-width: 100%; height: auto; overflow: visible; }
   [data-inf-tradeoff-chart="radar"] p { margin: 0; align-self: stretch; }
   [data-inf-tradeoff-chart] text {
-    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; fill: var(--fg-3);
+    font-family: var(--font-ui); font-size: 11px; fill: var(--fg-3);
   }
   [data-inf-tradeoff-grid] { fill: none; stroke: var(--line-1); }
   [data-inf-tradeoff-shape] {
@@ -577,7 +800,7 @@ export const FRAME_BASE_STYLE = `
   }
   :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-dot] { fill: var(--accent); }
   [data-inf-tradeoff-axis] {
-    font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; color: var(--fg-3);
+    font-family: var(--font-ui); font-size: var(--text-xs); color: var(--fg-3);
   }
   [data-inf-tradeoff-axis="up"]::before { content: "\\2191\\00a0"; }
   [data-inf-tradeoff-axis="across"] { text-align: end; }
@@ -594,7 +817,7 @@ export const FRAME_BASE_STYLE = `
   [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] {
     padding: var(--space-1) var(--space-2); font-size: var(--text-sm); overflow-wrap: break-word;
   }
-  [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after {
+  [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after, [data-inf-tradeoff-cell] [data-inf-advice-tag]::before {
     white-space: normal; max-width: 100%;
   }
   /* A narrow plane's cells are too slim for a pill or a ring: a tag becomes
@@ -603,12 +826,13 @@ export const FRAME_BASE_STYLE = `
   [data-inf-tradeoff-plane] { container-type: inline-size; }
   @container (max-width: 480px) {
     [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] { padding: var(--space-1); }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after {
+    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after, [data-inf-tradeoff-cell] [data-inf-advice-tag]::before {
       padding: 0; border: 0; background: none; font-size: 10px;
     }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before { display: inline; white-space: nowrap; }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-ring] { display: none; }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after { display: block; margin: 0; }
+    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after, [data-inf-tradeoff-cell] [data-inf-advice-tag]:not([data-inf-advice-tag="recommended"])::before,
+    [data-inf-tradeoff-cell] :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-advice-tag="recommended"]::before { display: block; margin: 0; background: none; }
   }
   [data-inf-tradeoff-recommended][data-inf-tradeoff-pick], [data-inf-tradeoff-default][data-inf-tradeoff-pick] { border-color: var(--accent-dim); }
   [data-inf-tradeoff-pick][data-inf-tradeoff-picked] { border-color: var(--accent); color: var(--fg-1); }
@@ -621,19 +845,34 @@ export const FRAME_BASE_STYLE = `
      the row's words, or full width under a select. */
   textarea[data-inf-write-in-field] {
     display: block; min-height: 0; max-height: calc(3lh + 2 * var(--space-1) + 2px);
-    margin: var(--space-1) 0 0 calc(13px + var(--space-2)); width: calc(100% - 13px - var(--space-2));
+    margin: var(--space-1) 0 0; margin-inline-start: calc(13px + var(--space-2)); width: calc(100% - 13px - var(--space-2));
     padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--leading-body);
     resize: none; field-sizing: content;
   }
-  textarea[data-inf-write-in-field="select"] { margin-left: 0; width: 100%; }
+  textarea[data-inf-write-in-field="select"] { margin-inline-start: 0; width: 100%; }
   textarea[data-inf-write-in-field][hidden] { display: none; }
+  textarea[data-inf-write-in-field][aria-invalid="true"] { border-color: var(--warn); }
+  /* Its count from 80% of the limit, above the field at its end edge; past the limit, the warning. */
+  [data-inf-write-in-count] {
+    display: block; margin: var(--space-1) 0 0; text-align: end; line-height: var(--leading-body);
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3);
+  }
+  [data-inf-write-in-count][data-inf-band="over"] { color: var(--warn); }
+  [data-inf-write-in-count][hidden] { display: none; }
   button, [data-inf-action] {
     font-family: var(--font-ui); font-size: var(--text-sm); font-weight: 500;
     color: var(--fg-1); background: transparent; border: 1px solid var(--line-2);
     border-radius: var(--radius-m); padding: var(--space-1) var(--space-3); cursor: pointer;
     transition: background var(--dur-fast) var(--ease-out);
   }
-  button:hover, [data-inf-action]:hover { background: var(--bg-3); }
+  /* A tab takes no corners from the button above: an author's underline under its words
+     would bend up at both ends (design skill readme, "Accent edges"). */
+  [role="tab"] { border-radius: 0; }
+  /* A disabled button, such as one in a past card's body, dims as the
+     card's disabled footer buttons do and takes no hover. :where keeps the
+     hover rule's specificity, so an author's own hover still wins. */
+  button:where(:not(:disabled)):hover, [data-inf-action]:where(:not(:disabled)):hover { background: var(--bg-3); }
+  button:disabled { color: var(--fg-3); border-color: var(--line-1); cursor: default; }
   :focus-visible { outline: none; box-shadow: var(--focus-ring); }
 `;
 
@@ -646,6 +885,7 @@ export function frameStylesheet(): string {
     typographyCss,
     spacingCss,
     effectsCss,
+    scrollbarsCss,
     revealsCss,
     frameFontFaces(),
     FRAME_BASE_STYLE,
@@ -704,6 +944,7 @@ export function panelStylesheet(autoHeight = false): string {
     typographyCss,
     spacingCss,
     effectsCss,
+    scrollbarsCss,
     revealsCss,
     frameFontFaces(),
     PANEL_BASE_STYLE,

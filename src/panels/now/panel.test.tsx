@@ -1,4 +1,9 @@
-import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import type {
+  PanelFoundTask,
+  PanelProject,
+  PanelTaskBoard,
+  PanelTaskRow,
+} from "@infinitary/contracts";
 import { PanelExpandChevron } from "@infinitary/ui";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -49,7 +54,7 @@ function board(): PanelTaskBoard {
 function group(
   name: "backlog" | "landed" | "earlier",
   open: boolean,
-  row = task(),
+  row: PanelFoundTask = task(),
   litTaskId: string | null = null,
 ): string {
   return renderToStaticMarkup(
@@ -84,7 +89,7 @@ describe("the earlier group", () => {
   it("is labelled earlier, has no expand control, and is open", () => {
     const html = group("earlier", true, earlierTask);
     expect(html).toContain('data-now-group="earlier"');
-    expect(html).toContain(">earlier<");
+    expect(html).toContain(">Earlier<");
     expect(html).not.toContain("aria-expanded");
     expect(html).not.toContain("data-now-caret");
     expect(html).toContain('data-now-row="t9"');
@@ -95,10 +100,27 @@ describe("the earlier group", () => {
     // The status is in the name too: the keyboard and a screen reader get
     // what the pointer reads in the row's tooltip.
     expect(html).toContain(
-      'aria-label="FI3-81 · Investigate idle answer-task cleanup · firstmate-3000 · Done"',
+      'aria-label="FI3-81, Investigate idle answer-task cleanup, firstmate-3000, Done"',
     );
     expect(html).toContain("data-now-dot");
     expect(html).toContain('data-now-status="done"');
+  });
+
+  // INF-8383's approved plan, part 2: "Each found row shows one muted line
+  // saying where the words matched, with the snippet." The title's own match
+  // is on the row already.
+  it("says under the title where the words matched, and nothing for a match the title shows", () => {
+    const inReport = group("earlier", true, {
+      ...earlierTask,
+      match: { in: "report", ref: "7", snippet: "…idle rows close themselves" },
+    });
+    expect(inReport).toContain(
+      '<span data-now-match="">In a report <bdi>…idle rows close themselves</bdi></span>',
+    );
+    expect(inReport).toContain(', Done, In a report: …idle rows close themselves"');
+    expect(group("earlier", true, { ...earlierTask, match: { in: "title" } })).not.toContain(
+      "data-now-match",
+    );
   });
 });
 

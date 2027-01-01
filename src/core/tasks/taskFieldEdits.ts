@@ -1,16 +1,11 @@
-import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
+import { decisionCardsFor } from "@shared/decisionCards";
 import { fixedHoldWords } from "@shared/holds";
+import { type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
+import { savedPick } from "@shared/modelSlots";
 import { placementRequirementsSchema } from "@shared/placement";
-import { reasoningWordInEnglish } from "@shared/reasoning";
 import { tagExpressionRefusal } from "@shared/tagExpression";
-import {
-  POLICY_DELIVERY_WORDS,
-  POLICY_MERGING_WORDS,
-  POLICY_SOURCE_WORDS,
-} from "@shared/taskPolicies";
-import { taskTitleRefusal } from "@shared/taskTitle";
+import { savedShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
-import { RIGOR_WORDS } from "@shared/vocabulary";
 import { amendBriefGoal } from "../orchestrator/intentBrief";
 import { KIND_SOURCE } from "../routing/kindClassifier";
 import { tierFor } from "../routing/policy";
@@ -18,9 +13,25 @@ import type { ProjectStore } from "../storage/projectStore";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskRecord, TaskStore } from "../storage/taskRecords";
 import type { TaskReferenceKind } from "../storage/taskReferenceStore";
+import {
+  changeWords,
+  decisionCardsChange,
+  deliveryChange,
+  fieldEditSaid,
+  mergingChange,
+  reasoningChange,
+  rigorChange,
+} from "./fieldChanges";
 import { refuseApartFromParent } from "./projectMove";
-import { waitingStep } from "./queueWait";
+import { eventStartWait, waitingStep } from "./queueWait";
 import { repositoryName } from "./repositoryMove";
+import {
+  isSideEffectWait,
+  MOMENT_TAG_WITHOUT_TAG,
+  MOMENT_WITHOUT_SIDE_EFFECT,
+  momentMissingRefusal,
+  UPDATE_MOMENT_FIELDS,
+} from "./sideEffectMoment";
 import { TaskGraphRefusal } from "./taskGraph";
 import { MERGE_FROM_BESIDE_BRANCH_FROM, referenceRefusal } from "./taskRelationships";
 import type { TaskService, UpdateTaskPatch } from "./taskService";
@@ -69,20 +80,6 @@ export const MERGE_FROM_START_AT_APPROVAL =
   "A task that combines others starts only once each has closed, so it takes no start_at_approval: clear one or the other.";
 
 /**
- * The refusal when a moment is named on work that is not a side-effect task
- * (docs/task-graph.md, "A side-effect task"): filing and editing refuse it
- * in the same words.
- */
-// i18n-exempt: served to the first mate, never shown to a person
-export const MOMENT_WITHOUT_SIDE_EFFECT =
-  "moment applies only to a side-effect task: set side_effect too, or leave moment out.";
-
-/** Why moment_tag was refused on a task whose moment is not a tag. */
-// i18n-exempt: served to the first mate, never shown to a person
-export const MOMENT_TAG_WITHOUT_TAG =
-  "moment_tag applies only to a side-effect task whose moment is tag: set moment tag too, or leave moment_tag out.";
-
-/**
  * The refusal when needs_merge names a task that is not one of the task's
  * own blocked_by, or the one its start_at_approval names: filing and
  * editing refuse it in the same words.
@@ -127,11 +124,20 @@ export function updateTaskFields(
   // A new title is its author's words: past the room it is refused whole, never cut.
   const titleRefused = patch.title !== undefined ? taskTitleRefusal(patch.title) : undefined;
   if (titleRefused) throw new TaskGraphRefusal(titleRefused);
+  const shortRefused = patch.shortTitle ? shortTitleRefusal(patch.shortTitle) : undefined;
+  if (shortRefused) throw new TaskGraphRefusal(shortRefused);
   const at = writer.now();
   const run = writer.write((): string[] => {
     let record = writer.mustGet(id);
     const changes: string[] = [];
-    const from = patch.direction?.trim() ? `, from ${cutText(patch.direction.trim(), 80)}` : "";
+    // The note's list beside the tool answer's English, item for item.
+    const items: SaidPart[] = [];
+    const direction = patch.direction?.trim() ? cutText(patch.direction.trim(), 80) : undefined;
+    const from = direction ? `, from ${direction}` : "";
+    const change = (part: SaidPart, cited = false) => {
+      items.push(part);
+      changes.push(changeWords(part, cited ? from : ""));
+    };
     if (patch.correctRequiredAction) {
       const action = record.delivery?.captainAction;
       if (
@@ -155,16 +161,17 @@ export function updateTaskFields(
         }),
         updatedAt: at,
       });
+      const line = saidLine(said("recordNoteTaskConfirmationCorrected"));
       writer.addEvent({
         taskId: id,
         at,
         actor,
         kind: "note",
-        text: "The captain corrected the earlier confirmation. This does not reverse work that already continued.",
-        data: { previous: action },
+        text: line.text,
+        data: { previous: action, said: line.said },
         feed: true,
       });
-      changes.push("required action reopened; previous confirmation kept in history");
+      change(saidPart("recordChangeActionReopened"));
       record = writer.mustGet(id);
     }
     const unmoved = record;
@@ -182,13 +189,13 @@ export function updateTaskFields(
       throw new TaskGraphRefusal(`Unknown project "${patch.project}".`);
     if (project && project.id !== record.projectId) {
       const moved = service.moveToProject(id, project.id, actor, patch.repository);
-      if (moved.key !== record.key) changes.push(`moved to ${project.name} as ${moved.key}`);
+      if (moved.key !== record.key)
+        change(saidPart("recordChangeMovedToProject", { project: project.name, key: moved.key }));
       record = writer.mustGet(id);
     } else if (patch.repository !== undefined) {
       // Another repository of its own project: its key stays.
       const moved = service.moveWithinProject(id, patch.repository, actor);
-      // i18n-exempt: a tool answer served to the first mate, not shown to a person
-      if (moved) changes.push(`moved to the ${moved} repository`);
+      if (moved) change(saidPart("recordChangeMovedToRepository", { repository: moved }));
       record = writer.mustGet(id);
     }
     if (patch.parent !== undefined) {
@@ -196,7 +203,11 @@ export function updateTaskFields(
       if (patch.parent.trim() && !parent)
         throw new TaskGraphRefusal(`Unknown parent "${patch.parent}".`);
       service.setParent(id, parent?.id ?? null, actor);
-      changes.push(parent ? `parent ${keyOrId(parent)}` : "parent cleared");
+      change(
+        parent
+          ? saidPart("recordChangeParent", { key: keyOrId(parent) })
+          : saidPart("recordChangeParentCleared"),
+      );
       record = writer.mustGet(id);
     }
     // After the parent edit, so one update may move a part and clear or
@@ -291,9 +302,15 @@ export function updateTaskFields(
         "A model can only be named on open work that no crewmate has taken.",
       );
     }
-    if (patch.reasoning !== undefined && (record.status !== "open" || record.kind !== "work")) {
+    // Started work takes it too: every reopen reads the task's own effort,
+    // and the crew reopens a running conversation at it when its turn ends
+    // (`EffortSwitches`).
+    if (
+      patch.reasoning !== undefined &&
+      (record.kind !== "work" || record.status === "done" || record.status === "dropped")
+    ) {
       throw new TaskGraphRefusal(
-        "A reasoning effort can only be named on open work that no crewmate has taken.",
+        "A reasoning effort can only be named on work that is open or started, never on finished or dropped work or on a question, decision or operation.",
       );
     }
 
@@ -325,7 +342,7 @@ export function updateTaskFields(
           ? placementRequirementsSchema.parse(patch.placementRequirements)
           : undefined,
       );
-      changes.push("computer requirements updated");
+      change(saidPart("recordChangeComputerRequirements"));
     }
     if (patch.basis !== undefined) {
       const basis = patch.basis.trim() ? service.resolve(patch.basis.trim()) : undefined;
@@ -335,7 +352,7 @@ export function updateTaskFields(
       const ref = basis ? keyOrId(basis) : undefined;
       if (ref !== record.shape?.basis) {
         referenceEdits.push(["basis", ref, basis]);
-        changes.push(ref ? `basis ${ref}` : "basis cleared");
+        change(ref ? saidPart("recordChangeBasis", { ref }) : saidPart("recordChangeBasisCleared"));
       }
     }
     if (patch.resultSchema !== undefined) {
@@ -344,7 +361,11 @@ export function updateTaskFields(
         "result_schema",
         patch.resultSchema || undefined,
       );
-      changes.push(patch.resultSchema ? "result shape set" : "result shape cleared");
+      change(
+        saidPart(
+          patch.resultSchema ? "recordChangeResultShapeSet" : "recordChangeResultShapeCleared",
+        ),
+      );
     }
     if (patch.internalStep !== undefined) {
       // Marking a step the host marked records the first mate's own
@@ -358,7 +379,11 @@ export function updateTaskFields(
           "internal_step",
           patch.internalStep ? true : undefined,
         );
-        changes.push(patch.internalStep ? "marked an internal step" : "internal step cleared");
+        change(
+          saidPart(
+            patch.internalStep ? "recordChangeInternalStep" : "recordChangeInternalStepCleared",
+          ),
+        );
       }
     }
     if (patch.branchFrom !== undefined) {
@@ -369,7 +394,11 @@ export function updateTaskFields(
           branchFrom,
           branchFrom ? service.resolve(branchFrom) : undefined,
         ]);
-        changes.push(branchFrom ? `branches from ${branchFrom}` : "branch_from cleared");
+        change(
+          branchFrom
+            ? saidPart("recordChangeBranchesFrom", { ref: branchFrom })
+            : saidPart("recordChangeBranchFromCleared"),
+        );
       }
     }
     if (patch.mergeFrom !== undefined) {
@@ -381,8 +410,11 @@ export function updateTaskFields(
           "merge_from",
           keys.length ? keys : undefined,
         );
-        // i18n-exempt: the update's answer served to the first mate, never shown to a person
-        changes.push(keys.length ? `combines ${keys.join(", ")}` : "merge_from cleared");
+        change(
+          keys.length
+            ? saidPart("recordChangeCombines", { keys: keys.join(", ") })
+            : saidPart("recordChangeMergeFromCleared"),
+        );
       }
     }
     if (patch.startAtApproval !== undefined) {
@@ -402,7 +434,11 @@ export function updateTaskFields(
       const current = update.shape ?? record.shape;
       if (mark !== current?.start_at_approval) {
         update.shape = withShapeKey(current, "start_at_approval", mark);
-        changes.push(mark ? `starts at ${mark}'s approval` : "start_at_approval cleared");
+        change(
+          mark
+            ? saidPart("recordChangeStartsAtApproval", { key: mark })
+            : saidPart("recordChangeStartAtApprovalCleared"),
+        );
       }
     }
     if (patch.sideEffect !== undefined) {
@@ -412,8 +448,7 @@ export function updateTaskFields(
         throw new TaskGraphRefusal(SIDE_EFFECT_START_AT_APPROVAL);
       if (mark !== current?.side_effect) {
         update.shape = withShapeKey(current, "side_effect", mark);
-        // i18n-exempt: served to the first mate's tool, never shown to a person
-        changes.push(mark ? "side-effect task" : "side_effect cleared");
+        change(saidPart(mark ? "recordChangeSideEffect" : "recordChangeSideEffectCleared"));
       }
       // A moment belongs to the mark, so clearing the mark clears it.
       if (!mark && patch.moment === undefined && update.shape?.side_effect_moment)
@@ -422,10 +457,14 @@ export function updateTaskFields(
     if (patch.moment !== undefined) {
       const current = update.shape ?? record.shape;
       if (!current?.side_effect) throw new TaskGraphRefusal(MOMENT_WITHOUT_SIDE_EFFECT);
-      if (patch.moment !== (current.side_effect_moment ?? "merge")) {
+      // An explicit merge is saved too, so a reader tells it from a moment never named.
+      if (patch.moment !== current.side_effect_moment) {
         update.shape = withShapeKey(current, "side_effect_moment", patch.moment);
-        // i18n-exempt: served to the first mate's tool, never shown to a person
-        changes.push(`starts at the ${patch.moment}`);
+        change(
+          saidPart(
+            patch.moment === "tag" ? "recordChangeStartsAtTag" : "recordChangeStartsAtMerge",
+          ),
+        );
       }
     }
     if (patch.momentTag !== undefined) {
@@ -437,9 +476,31 @@ export function updateTaskFields(
       if (refused) throw new TaskGraphRefusal(refused);
       if (expression !== current?.side_effect_tag) {
         update.shape = withShapeKey(current, "side_effect_tag", expression);
-        // i18n-exempt: served to the first mate's tool, never shown to a person
-        changes.push(expression ? `waits for a tag matching ${expression}` : "moment_tag cleared");
+        change(
+          expression
+            ? saidPart("recordChangeWaitsForTag", { expression })
+            : saidPart("recordChangeMomentTagCleared"),
+        );
       }
+    }
+    // Marking work a side-effect task declares an outside action, so it names its moment too.
+    if (patch.sideEffect === true && !record.shape?.side_effect) {
+      const unsaid = momentMissingRefusal(
+        // i18n-exempt: served to the first mate's tool, never shown to a person
+        "This side-effect task",
+        {
+          moment: (update.shape ?? record.shape)?.side_effect_moment,
+          event:
+            eventStartWait(record) !== undefined ||
+            record.delivery?.captainAction?.requirements.some((entry) => entry.action.waits_for) ===
+              true,
+        },
+        writer.links
+          .listTo(id, "blocks")
+          .some((link) => isSideEffectWait(writer.resolve(link.fromId))),
+        UPDATE_MOMENT_FIELDS,
+      );
+      if (unsaid) throw new TaskGraphRefusal(unsaid);
     }
     // An expression belongs to the tag moment, so leaving that moment clears it.
     if (
@@ -460,25 +521,28 @@ export function updateTaskFields(
       const before = current?.needs_merge ?? [];
       if (keys.join("\n") !== before.join("\n")) {
         update.shape = withShapeKey(current, "needs_merge", keys.length ? keys : undefined);
-        changes.push(`needs_merge ${keys.length ? keys.join(", ") : "[]"}`);
+        change(saidPart("recordChangeNeedsMerge", { keys: keys.length ? keys.join(", ") : "[]" }));
       }
     }
-    const branch = patch.branch?.trim() || undefined;
+    const branch = patch.branch || undefined;
     if (patch.branch !== undefined && branch !== record.shape?.branch) {
       update.shape = withShapeKey(update.shape ?? record.shape, "branch", branch);
-      changes.push(branch ? `branch ${branch}` : "branch name cleared");
+      change(
+        branch ? saidPart("recordChangeBranch", { branch }) : saidPart("recordChangeBranchCleared"),
+      );
     }
     const into = patch.into?.trim() || undefined;
     if (patch.into !== undefined && into !== record.shape?.into) {
       update.shape = withShapeKey(update.shape ?? record.shape, "into", into);
-      // i18n-exempt: served to the first mate's tool, never shown to a person
-      changes.push(into ? `goes into ${into}` : "into cleared");
+      change(
+        into ? saidPart("recordChangeGoesInto", { into }) : saidPart("recordChangeIntoCleared"),
+      );
     }
     if (patch.programBound !== undefined) {
       const current = update.shape ?? record.shape;
       if (current?.program && current.program.bound !== patch.programBound) {
         update.shape = { ...current, program: { ...current.program, bound: patch.programBound } };
-        changes.push(`bound ${patch.programBound}`);
+        change(saidPart("recordChangeBound", { bound: String(patch.programBound) }));
       }
     }
     if (patch.speed !== undefined) {
@@ -487,19 +551,29 @@ export function updateTaskFields(
         "override_speed",
         patch.speed === null ? undefined : patch.speed,
       );
-      const words =
-        patch.speed === null ? "crew speed follows the model default" : `crew speed ${patch.speed}`;
-      changes.push(`${words}${from}`);
+      change(
+        patch.speed === null
+          ? saidPart("recordChangeSpeedDefault")
+          : saidPart("recordChangeSpeed", { speed: patch.speed }),
+        true,
+      );
     }
     if (patch.reasoning !== undefined) {
-      const reasoning = patch.reasoning ?? undefined;
+      // Persistent is kept as Max with its mark, so a version that knows no Persistent runs Max.
+      const saved = patch.reasoning ? savedPick(patch.reasoning) : undefined;
       const current = update.shape ?? record.shape;
-      if (reasoning !== current?.override_reasoning) {
-        update.shape = withShapeKey(current, "override_reasoning", reasoning || undefined);
-        const words = reasoning
-          ? `reasoning ${reasoningWordInEnglish({ level: reasoning }).toLowerCase()}`
-          : "reasoning follows Models";
-        changes.push(`${words}${from}`);
+      const wasPersistent =
+        current?.override_persistent === true && current.override_reasoning === "max";
+      if (
+        saved?.level !== current?.override_reasoning ||
+        (saved?.persistent ?? false) !== wasPersistent
+      ) {
+        let shape = withShapeKey(current, "override_reasoning", saved?.level);
+        shape = withShapeKey(shape, "override_persistent", saved?.persistent ? true : undefined);
+        // Naming Persistent anew starts a new time budget; any other effort ends it.
+        shape = withShapeKey(shape, "persistent_since", undefined);
+        update.shape = shape;
+        change(reasoningChange(saved), true);
       }
     }
     if (patch.model !== undefined) {
@@ -520,7 +594,10 @@ export function updateTaskFields(
             ? { ...shape, kind_source: "none" }
             : shape;
         update.difficulty = tierFor(update.shape).bucket ?? null;
-        changes.push(`${model ? `model ${model}` : "model cleared"}${from}`);
+        change(
+          model ? saidPart("recordChangeModel", { model }) : saidPart("recordChangeModelCleared"),
+          true,
+        );
       }
     }
     if (patch.runsOn !== undefined) {
@@ -528,7 +605,10 @@ export function updateTaskFields(
       const current = update.shape ?? record.shape;
       if (ask !== current?.runs_on_ask) {
         update.shape = withShapeKey(current, "runs_on_ask", ask || undefined);
-        changes.push(`Runs on: ${patch.runsOn.words}${from}`);
+        change(
+          patch.runsOn.said ?? saidPart("recordChangeRunsOnWords", { words: patch.runsOn.words }),
+          true,
+        );
       }
     }
     // Decision cards (docs/fleet.md, "Decision cards") follow a task of any
@@ -547,10 +627,7 @@ export function updateTaskFields(
       const own = shape.policies ?? { revision: 0 };
       update.shape = { ...shape, policies: { ...own, decisionCards } };
       const next = decisionCardsFor({ task: decisionCards, repo });
-      changes.push(
-        // i18n-exempt: the update_task answer the first mate reads, in the English of every policy line here
-        `Decision cards: ${DECISION_CARDS_ENGLISH[next.value]} (${POLICY_SOURCE_WORDS[next.source]})${from}`,
-      );
+      change(decisionCardsChange(next.value, next.source), true);
     }
     if (Object.keys(mergePolicies).length > 0) {
       if (service.isClosed(record) || !service.policiesOf(record)) {
@@ -564,19 +641,22 @@ export function updateTaskFields(
         ...mergePolicies,
         revision: (shape.policies?.revision ?? 0) + 1,
       };
+      // A direction cited at start stands only beside the autonomy edit it came
+      // with: the captain's own words, or a reset, set it without one.
+      if (mergePolicies.autonomy !== undefined && mergePolicies.autonomyDirection === undefined)
+        delete policies.autonomyDirection;
       update.shape = { ...shape, policies };
       const next = service.policiesOf({ ...record, shape: update.shape });
       if (!next) throw new TaskGraphRefusal("This task has no delivery policies.");
       for (const key of ["delivery", "autonomy", "rigor"] as const) {
         if (mergePolicies[key] === undefined) continue;
-        const value =
+        change(
           key === "delivery"
-            ? POLICY_DELIVERY_WORDS[next.delivery.value]
+            ? deliveryChange(next.delivery.value, next.delivery.source)
             : key === "autonomy"
-              ? POLICY_MERGING_WORDS[next.autonomy.value ? "on" : "off"]
-              : RIGOR_WORDS[next.rigor.value];
-        changes.push(
-          `${key === "autonomy" ? "Merging" : key === "rigor" ? "Rigor" : "Delivery"}: ${value} (${POLICY_SOURCE_WORDS[next[key].source]})${from}`,
+              ? mergingChange(next.autonomy.value, next.autonomy.source)
+              : rigorChange(next.rigor.value, next.rigor.source),
+          true,
         );
       }
       // Cancel pending attempts in this same transaction. The revision also
@@ -609,7 +689,21 @@ export function updateTaskFields(
     }
     if (patch.title !== undefined && patch.title !== record.title) {
       update.title = patch.title;
-      changes.push(`title "${patch.title}"`);
+      change(saidPart("recordChangeTitle", { title: patch.title }));
+    }
+    const shortTitle =
+      patch.shortTitle !== undefined
+        ? (savedShortTitle(patch.shortTitle) ?? null)
+        : "title" in update
+          ? null
+          : (record.shortTitle ?? null);
+    if (shortTitle !== (record.shortTitle ?? null)) {
+      update.shortTitle = shortTitle;
+      change(
+        shortTitle
+          ? saidPart("recordChangeShortTitle", { title: shortTitle })
+          : saidPart("recordChangeShortTitleCleared"),
+      );
     }
     if (
       patch.goal !== undefined &&
@@ -630,21 +724,29 @@ export function updateTaskFields(
           record.intent?.userWords,
         );
       }
-      changes.push(patch.goal ? `goal "${patch.goal}"` : "goal cleared");
+      change(
+        patch.goal
+          ? saidPart("recordChangeGoal", { goal: patch.goal })
+          : saidPart("recordChangeGoalCleared"),
+      );
     }
     if (patch.priority !== undefined && patch.priority !== record.priority) {
       update.priority = patch.priority;
-      changes.push(`priority ${patch.priority}`);
+      change(saidPart("recordChangePriority", { priority: String(patch.priority) }));
     }
     if (patch.startPolicy !== undefined && patch.startPolicy !== record.startPolicy) {
       update.startPolicy = patch.startPolicy;
-      changes.push(`start policy ${patch.startPolicy}`);
+      change(saidPart("recordChangeStartPolicy", { policy: patch.startPolicy }));
     }
     if (patch.verdict !== undefined) {
       const verdict = cutText(patch.verdict?.trim() ?? "", 280) || null;
       if (verdict !== (record.verdict ?? null)) {
         update.verdict = verdict;
-        changes.push(verdict ? `verdict "${verdict}"` : "verdict cleared");
+        change(
+          verdict
+            ? saidPart("recordChangeVerdict", { verdict })
+            : saidPart("recordChangeVerdictCleared"),
+        );
       }
     }
     if (changes.length === 0) return changes;
@@ -673,14 +775,22 @@ export function updateTaskFields(
       if (ref) recordReference(writer, writer.mustGet(id), kind, ref, target, actor, at);
       else writer.references.delete(id, kind);
     }
+    // A verdict is the first mate's own words; any other edit names its changes.
+    const line = update.verdict
+      ? { text: update.verdict }
+      : saidLine(fieldEditSaid(items, direction) ?? said("recordNoteTaskUpdated", { changes: "" }));
     writer.addEvent({
       taskId: id,
       at,
       actor,
       kind: "note",
-      text: update.verdict ? update.verdict : `updated: ${changes.join(", ")}`,
+      text: line.text,
       data: {
         changes: patch,
+        // `changes` is the whole patch, which can carry the start policy the
+        // task already had; this marks an edit that moved it
+        // (`TaskEventStore.startMoves`).
+        ...("startPolicy" in update ? { startPolicyChanged: true } : {}),
         ...(("goal" in update || "prompt" in update || "intent" in update) &&
         writer.store.specifications.exists()
           ? {
@@ -690,6 +800,7 @@ export function updateTaskFields(
           : {}),
         ...(update.verdict ? { ledger: "verdict" } : {}),
         news: true,
+        ...("said" in line ? { said: line.said } : {}),
       },
       feed: Boolean(update.verdict || patch.policies || patch.runsOn),
     });

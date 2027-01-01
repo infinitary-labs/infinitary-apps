@@ -1,6 +1,8 @@
 import type { WorkShape } from "@shared/routingPolicy";
 import type { AppDatabase } from "./db";
+import { indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
+import { READER_TASKS_SQL } from "./views";
 
 /** Each remaining shape field's typed owner; the composed WorkShape remains a compatible read. */
 export const CONTRACT_FIELDS = [
@@ -30,10 +32,17 @@ export const PLACEMENT_FIELDS = [
   "placement_wait",
   "start_wait_since",
   "computer_move",
+  "line_kept",
+  "hours_watch",
+  "wait_move",
+  "line_places",
+  "model_switch",
+  "effort_switch",
   "move_cancel",
   "home_copy",
   "away_copies",
   "start_at_approval",
+  "start_after",
   "needs_merge",
   "side_effect",
   "side_effect_moment",
@@ -44,14 +53,18 @@ export const ROUTING_FIELDS = [
   "kind",
   "premium_ask",
   "override_model_id",
+  "level_ask",
   "review_model",
   "override_speed",
   "override_reasoning",
+  "override_persistent",
+  "persistent_since",
   "escalation",
   "kind_source",
   "kind_detail",
   "rigor",
   "autonomy",
+  "autonomy_direction",
 ] as const satisfies readonly (keyof WorkShape)[];
 
 export type TaskContract = Pick<WorkShape, (typeof CONTRACT_FIELDS)[number]>;
@@ -112,6 +125,15 @@ export class TaskOwnedShapeStore {
   }
 
   /**
+   * The unsafe data readers' task ids, from their contract rows alone,
+   * composing no record (`TaskGraph.readerHeld`).
+   */
+  readerTasks(): string[] {
+    if (!this.exists()) return [];
+    return prepared(this.db, READER_TASKS_SQL).pluck().all() as string[];
+  }
+
+  /**
    * The tasks whose move off this computer waits for its safe pause, except
    * one asked while it was out of reach, which leaves it as it is, through
    * the sparse `task_placement_requests_computer_move` index and composing no
@@ -130,6 +152,22 @@ export class TaskOwnedShapeStore {
     )
       .pluck()
       .all(computerId) as string[];
+  }
+
+  /** The operations, a release among them, done since a moment, newest first, from their contract rows. */
+  operationsDoneSince(since: number, limit: number): string[] {
+    if (!this.exists()) return [];
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT t.id FROM tasks AS t ${indexedBy(this.db, "tasks_closed_at")}
+       CROSS JOIN task_contracts AS c ON c.task_id = t.id
+       WHERE t.closed_at >= ? AND t.status = 'done'
+       AND json_extract(c.value_json, '$.deliverable') = 'operation'
+       ORDER BY t.closed_at DESC LIMIT ?`,
+    )
+      .pluck()
+      .all(since, limit) as string[];
   }
 
   private set(

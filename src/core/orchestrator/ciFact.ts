@@ -1,4 +1,7 @@
 import { currentCheckSummary } from "@shared/checkSnapshot";
+import { FACT_GAP } from "@shared/factGap";
+import { inLanguage } from "@shared/i18n/current";
+import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import type { TaskDelivery } from "../storage/taskRecords";
 
 /**
@@ -10,6 +13,11 @@ import type { TaskDelivery } from "../storage/taskRecords";
  */
 export type CiReadingFact = {
   overall: "green" | "red" | "pending" | "no-pr" | "merged" | "none";
+  /**
+   * The reading's words in English whatever the captain's language, since
+   * only models read this fact (docs/i18n.md, "What stays English"); a
+   * person's views word the same reading in theirs.
+   */
   checksWords?: string;
   /** When the reading was taken, ISO 8601. */
   readAt: string;
@@ -25,7 +33,7 @@ export function ciFactOf(
 ): CiReadingFact | undefined {
   if (!delivery || (!delivery.ci && !delivery.checks) || delivery.ciAt === undefined)
     return undefined;
-  const observed = currentCheckSummary(delivery);
+  const observed = inLanguage(SOURCE_LANGUAGE, () => currentCheckSummary(delivery));
   return {
     overall: observed?.overall ?? delivery.ci!,
     ...(observed ? { checksWords: observed.words } : {}),
@@ -37,8 +45,12 @@ export function ciFactOf(
   };
 }
 
-/** A wake's words for the reading; the merge's own recheck is named so a stale one is not trusted. */
+/**
+ * A wake's words for the reading; the merge's own recheck is named so a stale
+ * one is not trusted. Its counts take commas: a model reads the space between
+ * them as one, so "its batch" and "1 passed" would run together.
+ */
 export function ciFactWords(fact: CiReadingFact): string {
   const head = fact.head ? `, head ${fact.head.slice(0, 7)}` : "";
-  return ` The app's recorded checks: ${fact.checksWords ?? fact.overall} (read ${fact.ageMinutes} min ago${head}); a merge rechecks them fresh.`;
+  return ` The app's recorded checks: ${(fact.checksWords ?? fact.overall).replaceAll(FACT_GAP, ", ")} (read ${fact.ageMinutes} min ago${head}); a merge rechecks them fresh.`;
 }

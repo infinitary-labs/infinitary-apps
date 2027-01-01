@@ -1,16 +1,17 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel } from "@shared/update";
 import { WINDOWS_HAND_OVER_WORDS } from "@shared/updateWords";
 import { powerShellWord } from "../devices/joinCommand";
-import { windowsPowerShell } from "../storage/ownerOnly";
+import { windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
 import type { BuildDownload } from "./releaseBuilds";
 import { UPDATE_CHANNEL_MARKER } from "./updateChannels";
 import {
-  downloadChecked,
+  downloadUpdate,
   readChannelMarker,
   rememberUpdateChannel,
   restoreChannelMarker,
@@ -33,8 +34,9 @@ import {
  * Version row (`takeWindowsHandOverResult`).
  *
  * Nothing here checks who published the installer yet: until the Windows
- * package is signed, an update trusts the download site and its checksum,
- * as a Linux package does.
+ * package is signed, an update trusts only the checksum our download host
+ * published, as a Linux package does, whichever place sent the file
+ * (./updateSource.ts).
  */
 
 export type WindowsInstallation = {
@@ -98,10 +100,14 @@ const literal = powerShellWord;
  * missing its program or its app, or one that shows none in time, is said
  * in a message with where to download the installer, which opens next. It
  * is plain PowerShell, compiling nothing, so a computer that refuses code
- * compiled as it runs still updates.
+ * compiled as it runs still updates. An update let go after the hand-over
+ * started takes its `wanted` file away: that hand-over then installs, puts
+ * back and opens nothing, whenever this program ends.
  */
 export function windowsHandOverScript(values: {
   pid: number;
+  /** The file that stands while this hand-over's update is still wanted. */
+  wanted: string;
   installer: string;
   executable: string;
   /** The data folder the copy was opened on, absent for the person's own. */
@@ -115,12 +121,20 @@ export function windowsHandOverScript(values: {
   waitSeconds?: number;
   /** How long a copy it opens has to show its window; two minutes but in its own check. */
   readySeconds?: number;
+  /**
+   * Run once the installer ends, whatever it answered: Task Scheduler's
+   * start of the work's entry on a PC whose work keeps its own copy, which an
+   * installer that could not ask PowerShell for each program's path stops by
+   * name with the window (docs/helper.md, "A Windows PC's own copy").
+   */
+  afterInstall?: readonly string[];
 }): string {
   const wait = values.waitSeconds ?? WINDOWS_SHUTDOWN_WAIT_SECONDS;
   const ready = values.readySeconds ?? WINDOWS_REOPEN_READY_SECONDS;
   // i18n-exempt: a PowerShell script Windows runs, never shown to a person
   return [
     "$ErrorActionPreference = 'Stop'",
+    `$wanted = ${literal(values.wanted)}`,
     `$exe = ${literal(values.executable)}`,
     `$dataDir = ${literal(values.dataDir ?? "")}`,
     `$result = ${literal(values.resultFile)}`,
@@ -243,13 +257,18 @@ export function windowsHandOverScript(values: {
     "  if (-not (OpenedAgain $before)) { Recover }",
     "}",
     `$old = Get-Process -Id ${values.pid} -ErrorAction SilentlyContinue`,
-    `if ($old -and -not $old.WaitForExit(${wait * 1000})) { PutChannelBack; Say 'shutdown-timeout'; $old.WaitForExit(); Reopen; exit }`,
+    "function LetGo { -not (Test-Path -LiteralPath $wanted) }",
+    `if ($old -and -not $old.WaitForExit(${wait * 1000})) { if (LetGo) { exit }; PutChannelBack; Say 'shutdown-timeout'; $old.WaitForExit(); if (-not (LetGo)) { Reopen }; exit }`,
+    "if (LetGo) { exit }",
     "$beforeInstall = @(OnThisFolder | ForEach-Object { $_.Id })",
     "$info = New-Object System.Diagnostics.ProcessStartInfo",
     `$info.FileName = ${literal(values.installer)}`,
     `$info.Arguments = ${literal(values.dataDir ? "--updated /S" : "--updated /S --force-run")}`,
     "$info.UseShellExecute = $false",
     "try { $installer = [System.Diagnostics.Process]::Start($info); $installer.WaitForExit(); $code = $installer.ExitCode } catch { $code = -1 }",
+    ...(values.afterInstall
+      ? [`try { & ${values.afterInstall.map(literal).join(" ")} *> $null } catch {}`]
+      : []),
     // The installer's own --force-run opens the person's own folder; a
     // fresh window there shows it did, and none gets the recovery message.
     "if ($code -eq 0) { if ($dataDir) { Reopen } elseif (-not (OpenedAgain $beforeInstall)) { Recover }; exit }",
@@ -347,26 +366,50 @@ export type WindowsInstallerOptions = {
   executable: string;
   /** The data folder this copy was opened on (`--user-data-dir`), absent for the person's own. */
   openedOn?: string;
+  /** What the hand-over runs once the installer ends (`windowsHandOverScript`), read as it starts. */
+  afterInstall?: () => readonly string[] | null;
   spawnImpl?: typeof spawn;
 };
+
+/** Installs one build, asking its update twice on the way whether to go on. */
+export type WindowsInstaller = (
+  plan: WindowsInstallPlan,
+  /**
+   * Runs once the download is checked and before anything is replaced or
+   * handed over (docs/alpha.md, "Saving work before an update"); a throw
+   * there replaces nothing.
+   */
+  beforeReplace?: () => Promise<void>,
+  /**
+   * Runs once the copy is handed over, right before this program ends
+   * (docs/alpha.md, "Words not yet sent"); a throw there leaves it running
+   * and lets the hand-over go, so nothing is installed when it ends later.
+   */
+  beforeEnd?: () => Promise<void>,
+) => Promise<void>;
 
 /**
  * The installer an update notice runs. It answers once the installer was
  * handed over and this program is ending; it throws, having replaced
  * nothing, when the download or the hand-over failed.
  */
-export function createWindowsInstaller(
-  options: WindowsInstallerOptions,
-): (plan: WindowsInstallPlan, beforeReplace?: () => Promise<void>) => Promise<void> {
+export function createWindowsInstaller(options: WindowsInstallerOptions): WindowsInstaller {
   const spawnImpl = options.spawnImpl ?? spawn;
   const folder = join(options.dataRoot, WINDOWS_UPDATES_FOLDER);
+  const resultFile = join(options.dataRoot, WINDOWS_HAND_OVER_RESULT);
   // The installer an earlier update ran is still there, held while it
   // opened this copy; gone by now, or at the next update.
   const leftover = rm(folder, { recursive: true, force: true }).catch(() => undefined);
 
-  function handOver(file: string, plan: WindowsInstallPlan, earlier: string | null): Promise<void> {
+  function handOver(
+    file: string,
+    wanted: string,
+    plan: WindowsInstallPlan,
+    earlier: string | null,
+  ): Promise<void> {
     return new Promise((resolve, reject) => {
       const env = options.env();
+      const afterInstall = options.afterInstall?.() ?? null;
       let child: ReturnType<typeof spawn>;
       try {
         child = spawnImpl(
@@ -374,17 +417,19 @@ export function createWindowsInstaller(
           ["-NoProfile", "-NonInteractive", "-Command", RUN_INSTALLER_SCRIPT],
           {
             env: {
-              ...env,
+              ...windowsPowerShellEnv(env),
               INFINITARY_UPDATE_HAND_OVER: Buffer.from(
                 windowsHandOverScript({
                   pid: options.pid ?? process.pid,
+                  wanted,
                   installer: file,
                   executable: options.executable,
                   ...(options.openedOn ? { dataDir: options.openedOn } : {}),
-                  resultFile: join(options.dataRoot, WINDOWS_HAND_OVER_RESULT),
+                  resultFile,
                   result: { from: options.currentVersion, to: plan.version },
                   marker: { file: join(options.dataRoot, UPDATE_CHANNEL_MARKER), earlier },
                   page: plan.page,
+                  ...(afterInstall ? { afterInstall } : {}),
                 }),
                 "utf16le",
               ).toString("base64"),
@@ -404,22 +449,22 @@ export function createWindowsInstaller(
     });
   }
 
-  // `beforeReplace` runs once the download is checked and before the
-  // installer is handed over (docs/alpha.md, "Saving work before an
-  // update"); a throw there hands nothing over.
-  return async (plan, beforeReplace) => {
+  return async (plan, beforeReplace, beforeEnd) => {
     await leftover;
     await rm(folder, { recursive: true, force: true });
     await mkdir(folder, { recursive: true });
     const file = join(folder, basename(new URL(plan.download.url).pathname));
+    // Named for this hand-over alone, so one let go never takes a later one's for its own.
+    const wanted = join(folder, `${randomUUID()}.wanted`);
     // The new copy follows the channel it came from, as on Linux. The marker
     // is written before the hand-over, since the installer runs after this
-    // program ends: a marker that cannot be written hands nothing over, and
-    // a hand-over that fails puts the earlier marker back, or says it could not.
+    // program ends: a marker that cannot be written hands nothing over, and a
+    // hand-over that fails or is let go puts the earlier marker back, or says
+    // it could not.
     let earlier: string | null = null;
     let remembered = false;
     try {
-      await downloadChecked(options.fetchImpl, plan.download, file);
+      await downloadUpdate(options.fetchImpl, plan.download, file);
       await beforeReplace?.();
       try {
         earlier = await readChannelMarker(options.dataRoot);
@@ -428,8 +473,15 @@ export function createWindowsInstaller(
         throw new UpdateInstallProblem(m.updateChannelNotRecorded());
       }
       remembered = true;
-      await handOver(file, plan, earlier);
+      await writeFile(wanted, "");
+      await handOver(file, wanted, plan, earlier);
+      // The hand-over installs nothing while this program runs. Past `WINDOWS_SHUTDOWN_WAIT_SECONDS`
+      // it gives this update up, and opens this copy again once this program ends.
+      await beforeEnd?.();
     } catch (caught) {
+      // First and by itself: a virus scanner still holding the installer would stop the folder's removal.
+      await rm(wanted, { force: true }).catch(() => undefined);
+      await rm(resultFile, { force: true }).catch(() => undefined);
       await rm(folder, { recursive: true, force: true }).catch(() => undefined);
       if (remembered) {
         try {

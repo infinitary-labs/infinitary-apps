@@ -10,6 +10,7 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { cardPressedClosed } from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -114,7 +115,8 @@ describe("CrewSupervisor", () => {
           expect(cardStore.observations(id).filter((entry) => entry.kind === "exit")).toMatchObject(
             [{ actor: "host", payload: { reason: "task-retired", note: reason } }],
           );
-          expect(supervisor.cardActions.act(id, "port")).toEqual({});
+          // Outside issue #2901: a late press on a card its task's end closed is refused, never dropped unsaid.
+          expect(() => supervisor.cardActions.act(id, "port")).toThrow(cardPressedClosed());
         }
         expect(cardStore.history(ids[0] as string)).toHaveLength(1);
         expect(cardStore.messages(ids[1] as string).at(-1)?.text).toBe("Check the hinge first.");
@@ -677,9 +679,9 @@ describe("CrewSupervisor", () => {
   });
 
   // FI3-1812 re-review W1: an effort named while the working copy is being
-  // prepared is never recorded and then lost. The task is already active, so
-  // the edit is refused in words, and the crewmate opens at what the record
-  // holds when its session opens.
+  // prepared is never recorded and then lost. Started work takes the edit
+  // (outside request #1964, part 2), and the crewmate opens at what the
+  // record holds when its session opens.
   it("never records a reasoning effort named while the working copy is being prepared without opening at it", async () => {
     const { supervisor, tasks, sessionSpecs, workspace, paths } = setup(fakeCrewmate(), {
       reasoningChoice: () => "low",
@@ -709,11 +711,9 @@ describe("CrewSupervisor", () => {
       intent: intentOf("build from this plan"),
     });
     await tick();
-    expect(refusals).toEqual([
-      "A reasoning effort can only be named on open work that no crewmate has taken.",
-    ]);
-    expect(tasks.get(taskId)?.shape).not.toHaveProperty("override_reasoning");
-    expect(sessionSpecs[0]?.thinking).toEqual({ level: "low" });
+    expect(refusals).toEqual([]);
+    expect(tasks.get(taskId)?.shape?.override_reasoning).toBe("xhigh");
+    expect(sessionSpecs[0]?.thinking).toEqual({ level: "xhigh" });
   });
 
   it("records the reasoning the crewmate's session opened at beside its model", async () => {

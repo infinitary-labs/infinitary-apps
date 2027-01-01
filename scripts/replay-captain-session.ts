@@ -53,6 +53,7 @@ import {
   meetsTarget,
   type Regression,
 } from "./interaction-metrics.ts";
+import { completeMigrationOrder } from "./migration-list.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { RECORDED_TABLE_NAMES, readRecordedTables, scrubRecording } from "./recorded-tables.ts";
 import type { ReplaySources, SessionReport } from "./replay/engine.ts";
@@ -251,6 +252,7 @@ export type Engine = {
 
 /** The engine through a module runner that stays open for the whole run. */
 export async function loadEngine(): Promise<Engine> {
+  completeMigrationOrder(REPO_ROOT);
   const runner = await openModuleRunner();
   const module = await runner.import<Engine>(ENGINE_PATH);
   return {
@@ -327,7 +329,9 @@ const BASELINE_NOTE =
   "The replay gate's committed scores (docs/replay-harness.md). Updated only by a PR that explains every change; regenerate with pnpm replay:gate --write-baseline.";
 
 export function summarize(report: ReplayReport): string {
-  const lines = [`code: ${report.code.head ?? "unknown"}${report.code.dirty ? " (dirty)" : ""}`];
+  const lines = [
+    `code: ${report.code.head ?? "unknown"}${report.code.dirty ? " (dirty)" : ""}`,
+  ];
   for (const session of report.sessions) {
     const f = session.fidelity;
     const delivered = f.recorded_thread_replies - f.skipped_thread_replies;
@@ -527,15 +531,15 @@ export async function run(argv: string[], deps: RunDeps): Promise<number> {
   } finally {
     await engine.close?.();
   }
-  const current = Object.fromEntries(reports.map((session) => [session.session, session.metrics]));
+  const scores = Object.fromEntries(reports.map((session) => [session.session, session.metrics]));
 
   let baseline: ReplayReport["baseline"] = null;
   if (args.baseline && args.writeBaseline) {
-    const file: BaselineFile = { note: BASELINE_NOTE, sessions: baselineFrom(current) };
+    const file: BaselineFile = { note: BASELINE_NOTE, sessions: baselineFrom(scores) };
     writeFileSync(args.baseline, `${JSON.stringify(file, null, 2)}\n`);
     deps.stderr(`wrote baseline ${args.baseline}\n`);
   } else if (args.baseline) {
-    const regressions = compareToBaseline(current, readBaseline(args.baseline).sessions);
+    const regressions = compareToBaseline(scores, readBaseline(args.baseline).sessions);
     baseline = {
       path: relative(process.cwd(), resolve(args.baseline)) || args.baseline,
       pass: regressions.length === 0,
@@ -558,7 +562,7 @@ export async function run(argv: string[], deps: RunDeps): Promise<number> {
   if (args.out) writeFileSync(args.out, json);
   else deps.stdout(json);
   deps.stderr(`${summarize(report)}\n`);
-  return baseline && !baseline.pass ? 1 : 0;
+  return baseline?.pass === false ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

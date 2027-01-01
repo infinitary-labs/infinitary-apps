@@ -153,12 +153,16 @@ function loopbackFollowed(address: string): boolean {
  * The fetch every request to one server goes through. `roots` are the
  * certificate authorities an https address is checked against, the normal
  * roots unless its caller trusts more, as the usage report's connection
- * trusts the computer's list.
+ * trusts the computer's list. `identify` names Infinitary in a User-Agent
+ * the request does not already carry: the MCP client asks for it, while the
+ * Slack, X and usage-report requests that share this fetch send what they
+ * did before.
  */
 export function guardedMcpFetch(
   destination: CustomApiDestination,
   resolve: McpResolver = lookupAll,
   roots: () => readonly string[] = () => normalRoots,
+  identify = false,
 ): McpFetch {
   const origin = new URL(destination.baseUrl).origin;
   return async (input, init = {}) => {
@@ -184,7 +188,30 @@ export function guardedMcpFetch(
           "The server redirected the request elsewhere; add the address it ends at instead.",
         ),
       roots(),
+      identify,
     );
+  };
+}
+
+/**
+ * The fetch a known service's event looks reach its web API through
+ * (Slack's and X's): the guarded fetch of the API's address, held to the
+ * network class its row was added under, which refuses any address outside
+ * `base`, or one carrying a user name or password, before it is sent.
+ * `service` names the service in the refusal.
+ */
+export function heldApiFetch(
+  base: string,
+  network: CustomNetworkMode,
+  service: string,
+  resolve?: McpResolver,
+): McpFetch {
+  const guarded = guardedMcpFetch(holdMcpDestination(base, network), resolve);
+  return (input, init) => {
+    const url = new URL(typeof input === "string" ? input : input.href);
+    if (!url.href.startsWith(base) || url.username || url.password)
+      throw new McpAddressError(`Infinitary reaches only ${base} for ${service}'s events.`);
+    return guarded(url, init);
   };
 }
 
@@ -214,6 +241,8 @@ export function guardedSignInFetch(
         new McpAddressError(
           `The sign-in at ${url.hostname} answered with a redirect, which Infinitary does not follow.`,
         ),
+      normalRoots,
+      true,
     );
   };
 }
@@ -275,10 +304,14 @@ function sendPinned(
   addresses: readonly string[],
   redirected: () => McpAddressError,
   roots: readonly string[] = normalRoots,
+  identify = false,
 ): Promise<Response> {
   return (async () => {
     const address = addresses[0] as string;
     const headers: Record<string, string> = Object.fromEntries(new Headers(init.headers));
+    // Node's request sends none, and a firewall in front of a server may refuse a request with
+    // no User-Agent before the server can answer with its sign-in.
+    if (identify && !("user-agent" in headers)) headers["user-agent"] = "infinitary";
     const body =
       init.body === undefined || init.body === null
         ? undefined

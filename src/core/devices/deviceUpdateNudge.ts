@@ -29,10 +29,12 @@ import {
 } from "@shared/deviceUpdateNudge";
 import type { FmEvent } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
-import type {
-  PackageUpdateAddressQuestion,
-  RemoteLoginConfirmQuestion,
-  RemoteLoginPasswordQuestion,
+import {
+  type PackageUpdateAddressQuestion,
+  type RemoteLoginConfirmQuestion,
+  type RemoteLoginLine,
+  type RemoteLoginPasswordQuestion,
+  remoteLoginLineFacts,
 } from "@shared/remoteLogin";
 import { RemoteLoginRefusedError } from "./remoteLogin";
 
@@ -140,7 +142,10 @@ export class DeviceUpdateNudge {
         !version?.app ||
         !follow ||
         !appBehind(device, version) ||
-        (follow.step !== "cannot" && follow.step !== "failed")
+        (follow.step !== "cannot" && follow.step !== "failed") ||
+        // It follows by itself once this computer takes its own update, which
+        // this computer's Version row already offers; its row says so.
+        (follow.step === "cannot" && follow.reason === "home-first")
       )
         continue;
       seen.add(device.id);
@@ -223,7 +228,6 @@ export class DeviceUpdateNudge {
       packageLine: device.packageLine,
       packageLineUbuntu: device.packageLineUbuntu,
       refusal: this.refusals.get(deviceId),
-      letGo: device.updateLetGo?.tasks,
     };
     const gap = deviceUpdateGap(facts);
     // An update by itself under way: what it answers decides whether the card goes up.
@@ -249,7 +253,6 @@ export class DeviceUpdateNudge {
       facts.packageLine,
       facts.packageLineUbuntu,
       facts.refusal ?? [],
-      facts.letGo ?? null,
     ]);
     if (!forced && (this.raised.get(deviceId) === signature || this.remembered(id, gap, deviceId)))
       return;
@@ -296,7 +299,6 @@ export class DeviceUpdateNudge {
       commit,
       refusal: this.refusals.get(deviceId)?.map((line) => line.text),
       allowed,
-      letGo: device.updateLetGo?.tasks,
     };
     const gap = sourceMatchGap(facts);
     const chosen = this.options.cards.chosenAction(id);
@@ -306,7 +308,7 @@ export class DeviceUpdateNudge {
       return;
     }
     // An allowed computer's card comes back only to offer a match that did not go through again.
-    const signature = JSON.stringify([gap, allowed, facts.refusal ?? [], facts.letGo ?? null]);
+    const signature = JSON.stringify([gap, allowed, facts.refusal ?? []]);
     if (!forced && (this.raised.get(deviceId) === signature || this.remembered(id, gap, deviceId)))
       return;
     const first = this.gaps.get(deviceId) !== gap;
@@ -351,14 +353,11 @@ export class DeviceUpdateNudge {
     this.refusals.delete(deviceId);
     this.raised.delete(deviceId);
     this.options.cards.withdraw(deviceUpdateCardId(deviceId), "it is being updated by itself");
-    const settled = (refusal?: readonly string[]) => {
+    const settled = (refusal?: readonly RemoteLoginLine[]) => {
       this.updating.delete(deviceId);
       // An update over the connection handed its refusal over as it went (`refusedWith`).
       if (refusal && !this.refusals.has(deviceId))
-        this.refusals.set(
-          deviceId,
-          refusal.map((text) => ({ text })),
-        );
+        this.refusals.set(deviceId, refusal.map(remoteLoginLineFacts));
       this.refresh(deviceId, refusal !== undefined);
     };
     this.options.update(deviceId).then(
@@ -366,7 +365,7 @@ export class DeviceUpdateNudge {
       (error: unknown) =>
         settled(
           error instanceof RemoteLoginRefusedError
-            ? error.lines
+            ? error.said
             : [error instanceof Error ? error.message : String(error)],
         ),
     );

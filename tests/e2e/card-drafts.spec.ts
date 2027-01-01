@@ -9,10 +9,9 @@ import {
   POINT_AT,
   queuedNotesWords,
 } from "../../src/shared/cardNotes";
-import { COMPUTER } from "../../src/shared/deviceNames";
 import { scratchDir } from "../helpers/scratchDirs";
-import { chooseWhereFirstMateLives } from "./firstLaunch";
 import { cardBody, cardBodyElement } from "./frames";
+import { joinAsView } from "./joinView";
 import { type LaunchedApp, launchApp } from "./launch";
 import { startMockProvider } from "./mockProvider";
 import { readSavedData } from "./savedData";
@@ -75,21 +74,6 @@ const harbour = (page: Page, name: string) =>
 const tide = (page: Page) =>
   cardBody(page, TITLE).getByRole("checkbox", { name: "Keep the tide table", exact: true });
 
-/** The second app joins the first with the link its Devices tab makes. */
-async function join(home: LaunchedApp): Promise<LaunchedApp> {
-  const invite = await home.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
-  const view = await launchApp({ env: AIR_ENV });
-  const { page } = view;
-  await expect(page.locator('[data-first-run-gate="open"]')).toBeVisible();
-  await chooseWhereFirstMateLives(page, "running");
-  await page.locator("[data-join-chip]").click();
-  await page.getByLabel(`The link from your other ${COMPUTER.one}`).fill(invite.link);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Control it from here" }).click();
-  await expect(page.locator("[data-remote-control]")).toHaveAttribute("data-freshness", "live");
-  return view;
-}
-
 test("a card's unsent picks and words follow the captain between windows and across restarts", async () => {
   // Five launches: the first mate's computer twice and the Mac that controls it three times.
   test.setTimeout(240_000);
@@ -99,7 +83,7 @@ test("a card's unsent picks and words follow the captain between windows and acr
   let pro = await launchApp({ userDataDir: homeDir, reuseMockProvider: provider, env: PRO_ENV });
   let air: LaunchedApp | undefined;
   try {
-    air = await join(pro);
+    air = await joinAsView(pro, AIR_ENV);
     const view = air.page;
     await showCard(view, TITLE);
     await showCard(pro.page, TITLE);
@@ -202,4 +186,54 @@ test("a card's unsent picks and words follow the captain between windows and acr
   expect(kept.answers.find((answer) => answer.name === "harbour")?.values).toEqual(["south"]);
   expect(kept.answers.find((answer) => answer.name === "tide")?.values).toEqual(["yes"]);
   expect(kept.drafts).toEqual([]);
+});
+
+const LAMP_ID = "harbour-lamp";
+const LAMP_TITLE = "Set the harbour lamp";
+const BRIGHTER = "Brighter";
+
+/**
+ * A press through `clickInBody` counts as the captain's own act, as a real
+ * one does: the draft keeps a preview setting only once they moved it, never
+ * one the page staged by itself (INF-21585), so a journey that presses a
+ * preview's control finds the setting in the draft (INF-23231).
+ *
+ * Promised result: the draft saved at the first mate's computer holds the
+ * setting the press staged. Data: one first mate card whose page stages a
+ * lamp level as it opens and again on each press. Completion signal: that
+ * draft's answers. Platform prerequisites: none beyond a desktop. Shared
+ * resources: none; the app has its own data folder.
+ */
+test("a setting pressed in a card's preview reaches its saved draft", async () => {
+  const userDataDir = scratchDir("infinitary-card-draft-setting-");
+  const db = openDatabase(userDataDir);
+  try {
+    new CardStore(db).upsert({
+      id: LAMP_ID,
+      author: "firstmate",
+      meta: "firstmate",
+      title: LAMP_TITLE,
+      priority: 20,
+      status: "ready",
+      createdAt: Date.now(),
+      body: `<button type="button">${BRIGHTER}</button> <output>1</output><script>const lamp = document.querySelector("output"); const show = (level) => { lamp.value = String(level); inf.stage("lamp", { level }, (saved) => show(saved.level)); }; document.querySelector("button").onclick = () => show(Number(lamp.value) + 1); show(1);</script>`,
+      actions: [{ id: "use", label: "Use this lamp", default: true }],
+    });
+  } finally {
+    db.close();
+  }
+  const { page, close } = await launchApp({ userDataDir });
+  try {
+    await showCard(page, LAMP_TITLE);
+    const body = cardBody(page, LAMP_TITLE);
+    await clickInBody(body.getByRole("button", { name: BRIGHTER, exact: true }));
+    await expect(body.locator("output")).toHaveText("2");
+    await expect
+      .poll(() =>
+        readSavedData(userDataDir, (saved) => new CardDrafts(saved, () => {}).of(LAMP_ID).answers),
+      )
+      .toMatchObject([{ name: "lamp", values: ['{"level":2}'] }]);
+  } finally {
+    await close();
+  }
 });

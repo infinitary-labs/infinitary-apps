@@ -29,6 +29,8 @@ const TALL_SRC = `data:image/svg+xml,${encodeURIComponent(
 const SMALL_SRC = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200"><rect width="100%" height="100%" fill="navy"/></svg>`,
 )}`;
+// Two unbroken names side by side make a table wider than a Full card.
+const UNBROKEN = "4c7e2a91d05b3f68e1a9c2d7b4f0e6a3c8d1b5f2".repeat(2);
 const READING_BODY =
   `<p>I recommend the second plan: it keeps billing and login in one release, so people sign in once and see one set of changes.</p>` +
   `<figure aria-label="Two plans"><svg viewBox="0 0 ${DRAWING} 120" width="100%"><rect x="0" y="20" width="340" height="80"/></svg></figure>` +
@@ -44,10 +46,15 @@ const READING_BODY =
   `<div class="inf-panel"><pre data-paneled>${"pnpm release --plan two ".repeat(12)}</pre></div>` +
   `<details open><summary>Earlier plans</summary><section><table data-nested><tr><th>Plan</th><th>Ships</th></tr><tr><td>One</td><td>Monday</td></tr></table></section></details>` +
   `<section class="inf-panel"><pre data-sectioned>${"pnpm release --plan one ".repeat(12)}</pre></section>` +
-  `<section><table data-in-section><tr><th>Plan</th><th>Ships</th></tr><tr><td>Three</td><td>Friday</td></tr></table></section>`;
+  `<section><table data-in-section><tr><th>Plan</th><th>Ships</th></tr><tr><td>Three</td><td>Friday</td></tr></table></section>` +
+  `<table data-own-width><tr><th>Before</th><th>After</th></tr><tr><td><code>${UNBROKEN}</code></td><td><code>${UNBROKEN}</code></td></tr></table>`;
 // The first mate's revision after the captain saw the card: a new paragraph and a
-// new table, each drawn with a change bar.
-const REVISED_BODY = `${READING_BODY}<p data-new>Login ships with billing.</p><table data-new><tr><td>Login</td><td>Tuesday</td></tr></table>`;
+// new table and two new figures, each drawn with a change bar. The figures'
+// drawing and picture break out of the column, so the bar sits beside them.
+const REVISED_BODY =
+  `${READING_BODY}<p data-new>Login ships with billing.</p><table data-new><tr><td>Login</td><td>Tuesday</td></tr></table>` +
+  `<figure data-new><svg viewBox="0 0 ${DRAWING} 120" width="100%"><rect x="0" y="20" width="340" height="80"/></svg></figure>` +
+  `<figure data-new><img src="${PICTURE_SRC}" alt="The revised release calendar" width="${PICTURE}" height="400"></figure>`;
 const PREVIEW_BODY = `<style>.page { display: grid; grid-template-columns: 200px 1fr; }</style><div class="page"><nav>Releases</nav><p>Release page</p></div>`;
 
 /** An element's box across the frame: its left edge, its width, and how far its centre is from the frame's. */
@@ -55,7 +62,7 @@ type Across = { left: number; width: number; offCentre: number };
 type Read = {
   boxes: Record<string, Across>;
   marked: string | null;
-  /** Each change bar's right edge less its new part's left edge: at most 0 when the bar sits beside it. */
+  /** Each change bar's right edge less the left edge of its new part or of a drawing in it, whichever reaches further out: at most 0 when the bar sits beside it. */
   barOverlap: number[];
   size: string;
   zoom: string;
@@ -81,7 +88,13 @@ function readBody(selectors: string[]): Read {
       const part = [...document.querySelectorAll("[data-inf-changed]")].find(
         (changed) => getComputedStyle(changed).getPropertyValue("anchor-name") === anchor,
       ) as Element;
-      return bar.getBoundingClientRect().right - part.getBoundingClientRect().left;
+      const left = Math.min(
+        part.getBoundingClientRect().left,
+        ...[...part.querySelectorAll("svg, img")].map(
+          (drawing) => drawing.getBoundingClientRect().left,
+        ),
+      );
+      return bar.getBoundingClientRect().right - left;
     }),
     size: getComputedStyle(document.querySelector("p") as Element).fontSize,
     zoom: getComputedStyle(document.documentElement).zoom,
@@ -131,7 +144,7 @@ test("a maximized card in a wide window centres its text and drawing and widens 
   const stage = await read(READING, "p", "svg");
   // On the stage the body still starts at its left edge.
   expect(stage.marked).toBe(null);
-  expect(stage.barOverlap).toHaveLength(2);
+  expect(stage.barOverlap).toHaveLength(4);
   expect(stage.boxes.svg?.left).toBe(stage.boxes.p?.left);
 
   await maximize();
@@ -158,6 +171,7 @@ test("a maximized card in a wide window centres its text and drawing and widens 
     "section.inf-panel",
     "pre[data-sectioned]",
     "table[data-in-section]",
+    "table[data-own-width]",
   );
   const {
     p: text,
@@ -208,8 +222,12 @@ test("a maximized card in a wide window centres its text and drawing and widens 
   const inSection = wide.boxes["table[data-in-section]"] as Across;
   expect(inSection.width).toBeGreaterThanOrEqual(CARD_SIZES.full);
   expect(inSection.offCentre).toBeLessThanOrEqual(1);
-  // Each change bar sits beside its new part, the table that breaks out of the column too.
-  expect(wide.barOverlap).toHaveLength(2);
+  // A table wider than a Full card takes its own width, centred.
+  const ownWidth = wide.boxes["table[data-own-width]"] as Across;
+  expect(ownWidth.width).toBeGreaterThan(CARD_SIZES.full);
+  expect(ownWidth.offCentre).toBeLessThanOrEqual(1);
+  // Each change bar sits beside its new part, the table, drawing and picture that break out of the column too.
+  expect(wide.barOverlap).toHaveLength(4);
   for (const overlap of wide.barOverlap) expect(overlap).toBeLessThanOrEqual(0);
   expect(wide.size).toBe(stage.size);
   expect(wide.zoom).toBe(stage.zoom);

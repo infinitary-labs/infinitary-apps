@@ -18,6 +18,7 @@ export function startHomeQuestions({
   paths,
   standIns,
   settings,
+  secrets,
   vault,
   auth,
   routing,
@@ -25,24 +26,32 @@ export function startHomeQuestions({
   sessionFactories,
   noteCutOff,
   recordUsage,
+  mergeUseOff,
   broadcastEvent,
 }: {
   paths: DecisionOptions["paths"];
   standIns: DecisionOptions["standIns"];
   settings: DecisionOptions["settings"] & ProgramOptions["settings"];
+  secrets: DecisionOptions["secrets"];
   vault: DecisionOptions["vault"];
   auth: Pick<PiAuthService, "modelRuntime">;
   routing: Pick<
     HomeRouting,
-    "decisionServedModels" | "capabilityFor" | "decisionNamedModels" | "accounts"
+    | "decisionServedModels"
+    | "capabilityFor"
+    | "decisionNamedModels"
+    | "accounts"
+    | "availableModels"
+    | "slots"
   >;
   quota: Pick<QuotaService, "latestModels">;
   sessionFactories: SessionFactories;
   noteCutOff: DecisionOptions["adapted"]["noteCutOff"];
+  mergeUseOff?: () => void;
   recordUsage: DecisionOptions["recordUsage"] & ProgramOptions["recordUsage"];
   broadcastEvent: (event: FmEvent) => void;
 }) {
-  const { decisionServedModels, capabilityFor, decisionNamedModels, accounts } = routing;
+  const { decisionServedModels, capabilityFor, decisionNamedModels, accounts, slots } = routing;
   // The decision models (decisions/homeDecisions.ts): typed, bounded questions for any module.
   const questionModels = {
     availableModels: () => decisionServedModels(),
@@ -54,14 +63,21 @@ export function startHomeQuestions({
   };
   const selectQuestionAccount = (taskId: string, piProviderId: string) =>
     accounts.selectForSpawn(taskId, piProviderId);
-  const decisions = startHomeDecisions({
+  const levelsWait = () => slots.routable(routing.availableModels()).rung === "waiting";
+  const { decisions, moveKeys: moveDecisionKeys } = startHomeDecisions({
     paths,
     standIns,
     settings,
+    secrets,
     vault,
     baseRuntime: auth.modelRuntime,
-    adapted: { ...questionModels, namedModels: () => decisionNamedModels() },
+    adapted: {
+      ...questionModels,
+      namedModels: () => decisionNamedModels(),
+      levelsWait,
+    },
     selectAccount: selectQuestionAccount,
+    mergeUseOff,
     recordUsage,
     onNote: (text) => broadcastEvent({ type: "firstmate_note", text }),
   });
@@ -73,10 +89,11 @@ export function startHomeQuestions({
     vault,
     baseRuntime: auth.modelRuntime,
     models: questionModels,
+    levelsWait,
     selectAccount: selectQuestionAccount,
     recordUsage,
   });
   // The class's first consumer (S7a): what a spawn IS, so the captain's table can route it.
   const classifier = new DecisionKindClassifier(decisions);
-  return { decisions, programQuestions, classifier };
+  return { decisions, moveDecisionKeys, programQuestions, classifier };
 }

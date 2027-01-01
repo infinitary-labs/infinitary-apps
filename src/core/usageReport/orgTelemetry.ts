@@ -8,7 +8,7 @@ import {
   type AuditBody,
   type AuditEvent,
 } from "@shared/auditEvents";
-import { isAuthFailureMessage, isOutOfCreditsRefusal } from "@shared/authFailure";
+import { isAuthFailureMessage, spentRefusalOf } from "@shared/authFailure";
 import type { FmEvent } from "@shared/events";
 import { MANAGED_POLICY_KEYS, type ManagedPolicy, POLICY_KEY_RULES } from "@shared/managedPolicy";
 import { cutText } from "@shared/textCut";
@@ -17,6 +17,7 @@ import { REFUSAL_LASTS_MS, truthy } from "../claude/claudeReporting";
 import type { ProcessGone } from "../host";
 import { redactObserveText } from "../observe/redact";
 import type { ModelSession, SessionFactories, SessionFactory } from "../session/session";
+import { shortCallId } from "../session/shortCallId";
 import { type AuditRecord, orgAuditBodies } from "./auditFormats";
 import { type CollectorAnswer, CollectorConnections, hostOf } from "./collectorConnections";
 import { ManagedSpool, type SpoolAnswer } from "./managedSpool";
@@ -225,6 +226,7 @@ export class OrgTelemetry {
         ? { description: cutText(body.description, AUDIT_FILE_MAX) }
         : {}),
       ...("folder" in body ? { folder: cutText(body.folder, AUDIT_FILE_MAX) } : {}),
+      ...("callId" in body ? { callId: shortCallId(body.callId) } : {}),
       id: randomUUID(),
       at: this.now(),
       task: this.taskOf(owner),
@@ -613,9 +615,10 @@ export function turnFailureKind(
   if (event.contextOverflow) return "context_overflow";
   if (event.refused) return "refused";
   if (event.bypassWithheld) return "bypass_withheld";
+  if (event.replyRefused) return "reply_refused";
   if (event.cut) return event.unexpected ? "computer_ended" : "computer_stopped";
   if (isAuthFailureMessage(event.error)) return "signed_out";
-  if (isOutOfCreditsRefusal(provider, event.error)) return "no_headroom";
+  if (spentRefusalOf(provider, event.error)) return "no_headroom";
   return "provider_error";
 }
 

@@ -2,7 +2,6 @@ import { mkdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path";
 import { HERE } from "@shared/deviceNames";
 import type { InvokeRequest, WorkInvokeChannel } from "@shared/ipc";
-import { withAppToolWords } from "../axi/appToolWords";
 import { type FilePiece, writePiece } from "../files/pieces";
 import { isIntegrationAnswer } from "../integrations";
 import { cardMutationText } from "../orchestrator/cardMutationText";
@@ -19,7 +18,7 @@ import type { PlacedSession } from "./placedSession";
  * The callbacks a crewmate's conversation on a computer that runs work asks
  * of the home (docs/helper.md, "Work requests"): each done here exactly as
  * for a crewmate of this Mac, by the callbacks its session was opened with,
- * once its non-repeatable change is marked begun (`PlacedLedger.begin`).
+ * once its non-repeatable change is marked begun on disk (`PlacedLedger.begin`).
  * What a card shows or a report hands on arrives as files, kept under the
  * task's own folders here.
  */
@@ -36,6 +35,8 @@ export type CallbackReach = {
   browsers(): PlacedBrowserSink | undefined;
   takesSharedCards(deviceId: string): boolean;
   takesCheckDeclarations(deviceId: string): boolean;
+  /** Whether a crewmate there is told a short read watches only its own runs (`read-workflow-watch.md`). */
+  asksRunWatch(deviceId: string): boolean;
 };
 
 export type CallingTask = {
@@ -46,18 +47,7 @@ export type CallingTask = {
   live(): Promise<PlacedSession>;
 };
 
-/** Its refusals speak in the words the task's conversation names the app's tools in. */
-export function answerCall(
-  reach: CallbackReach,
-  placed: CallingTask,
-  channel: WorkInvokeChannel,
-  request: Record<string, unknown>,
-): Promise<unknown> {
-  const words = reach.host()?.appToolWordsOf?.(placed.task) ?? "tools";
-  return withAppToolWords(words, () => answerInWords(reach, placed, channel, request));
-}
-
-async function answerInWords(
+export async function answerCall(
   reach: CallbackReach,
   placed: CallingTask,
   channel: WorkInvokeChannel,
@@ -97,7 +87,7 @@ async function answerInWords(
       const { event } = request as InvokeRequest<"inf:work:browser-event">[0];
       const browsers = reach.browsers();
       if (!browsers) throw new NotHeldHere(`${HERE.This} is still starting.`);
-      placed.ledger.begin(channel, request);
+      await placed.ledger.begin(channel, request);
       browsers.heardEvent(placed.deviceId, placed.task, event);
       return { ok: true };
     }
@@ -105,7 +95,7 @@ async function answerInWords(
       break;
   }
   const session = await placed.live();
-  placed.ledger.begin(channel, request);
+  await placed.ledger.begin(channel, request);
   const callbacks = session.callbacks;
   const missing = (): never => {
     throw new Error("That tool is not this task's.");
@@ -147,6 +137,21 @@ async function answerInWords(
       const { model } = request as InvokeRequest<"inf:work:speed">[0];
       return (await callbacks?.requestedSpeed?.(model)) ?? "standard";
     }
+    case "inf:work:persistent-note": {
+      const { model, selection } = request as InvokeRequest<"inf:work:persistent-note">[0];
+      callbacks?.onPersistent?.(model, selection);
+      return { ok: true };
+    }
+    case "inf:work:persistent": {
+      const { model } = request as InvokeRequest<"inf:work:persistent">[0];
+      return (await callbacks?.persistent?.(model)) ?? null;
+    }
+    // A call nobody here can decide does not run.
+    case "inf:work:action-gate": {
+      const { action, approval } = request as InvokeRequest<"inf:work:action-gate">[0];
+      const gate = callbacks?.actionGate ?? missing();
+      return await gate(action, undefined, approval);
+    }
     // The list as it stands; a session served no search here hears every row off.
     case "inf:work:web-search-choice":
       return (
@@ -176,6 +181,29 @@ async function answerInWords(
       });
       return { ok: true };
     }
+    // The switch as it stands; a session served no picture tool here hears it off.
+    case "inf:work:image-choice":
+      return callbacks?.imageChoice?.() ?? { choice: { codex: false } };
+    case "inf:work:image-usage": {
+      const { accountId, model, usage } = request as InvokeRequest<"inf:work:image-usage">[0];
+      callbacks?.onImageUsage?.({ accountId, model, usage });
+      return { ok: true };
+    }
+    // The switch as it stands; a session served no video tool here hears it off.
+    case "inf:work:video-choice":
+      return callbacks?.videoChoice?.() ?? { grok: false, model: "full" };
+    case "inf:work:video-usage": {
+      const { accountId, model, usage } = request as InvokeRequest<"inf:work:video-usage">[0];
+      callbacks?.onVideoUsage?.({ accountId, model, usage });
+      return { ok: true };
+    }
+    // A crewmate there without the change is still told a short read watches its
+    // run and cannot ask with watch, so its short read asks for it.
+    case "inf:work:read-workflow": {
+      const { input } = request as InvokeRequest<"inf:work:read-workflow">[0];
+      if (input.jobId === undefined && !reach.asksRunWatch(placed.deviceId)) input.watch = true;
+      break;
+    }
     case "inf:work:check-change": {
       if (!reach.takesCheckDeclarations(placed.deviceId))
         return {
@@ -200,6 +228,7 @@ async function answerInWords(
         input.input,
         undefined,
         input.reason,
+        input.replaces,
       );
     }
     case "inf:work:ask-integrations-ahead": {
@@ -245,10 +274,15 @@ async function answerInWords(
 }
 
 /** A report a turn gave before this Mac restarted, given to the turn this Mac follows now. */
-export async function replayReport(session: PlacedSession, line: CallLine): Promise<void> {
+export async function replayReport(
+  session: PlacedSession,
+  line: CallLine,
+  task: string,
+  host: Pick<PlacedHost, "reportReplayed"> | undefined,
+): Promise<void> {
   if (!line.report) return;
   session.followReport();
-  const { text, summary, declared } = line.report;
+  const { text, summary, declared, heard } = line.report;
   try {
     await session.callbacks?.onReport?.(
       text,
@@ -257,7 +291,10 @@ export async function replayReport(session: PlacedSession, line: CallLine): Prom
     );
   } catch {
     // Refused again now: it was refused or answered then, and the crewmate read that.
+    return;
   }
+  // Taken again, the report read the verdict known now, which may be one written after it.
+  host?.reportReplayed?.(task, heard ?? undefined);
 }
 
 /**

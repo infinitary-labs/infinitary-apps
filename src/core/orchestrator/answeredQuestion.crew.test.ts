@@ -8,6 +8,7 @@ import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { type Card, withAnythingElse } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import {
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -27,8 +28,18 @@ const QUESTION = {
   title: "Review of INF-6521: one question waits",
   body: `<p>The change keeps words the captain placed.</p><fieldset><legend>Keep the words?</legend><label><input type="radio" name="placed-kept-words" value="fix-now" data-inf-recommended> Fix the words now</label><label><input type="radio" name="placed-kept-words" value="leave"> Leave as built</label><label><input type="radio" name="placed-kept-words" value="other" data-inf-write-in> Something else</label></fieldset>`,
   actions: [
-    { id: "send", label: "Send my answer", default: true },
-    { id: "not-now", label: "Not now", declines: true as const },
+    {
+      id: "send",
+      label: "Send my answer",
+      follows: "Its author takes it from here.",
+      default: true,
+    },
+    {
+      id: "not-now",
+      label: "Not now",
+      follows: "Its author takes it from here.",
+      declines: true as const,
+    },
   ],
 };
 const ANSWERS = [
@@ -105,6 +116,7 @@ describe("a question the captain already answered, through the crew", () => {
         shape: { kind: "review", kind_source: "host:review", basis: taskId },
       });
       const card = supervisor.cards.emitCrewmateCard("review-1", { ...QUESTION, id: "a" }, "m");
+      supervisor.cards.closeOut({ kind: "crewmate", taskId: "review-1" }, "report");
       if (!up)
         supervisor.cards.resolve(supervisor.cards.shown(card) as Card, "send", "send", ANSWERS);
       crewmate.emit({ type: "assistant_delta", taskId, text: "Pushed the fix." });
@@ -121,6 +133,48 @@ describe("a question the captain already answered, through the crew", () => {
     },
   );
 
+  // INF-1879: putting a card aside changes what is visible, not who owes
+  // the choice or whether the first mate reads a finished outcome once.
+  it.each(["decision", "note"] as const)(
+    "preserves the captain's turn for a put-aside %s",
+    async (kind) => {
+      const crewmate = fakeCrewmate();
+      const { supervisor, specs, tasks, ops, sorts } = setup(crewmate);
+      const { taskId } = await supervisor.intake.commission({
+        title: "Keep placed words",
+        intent: intentOf("keep the words I placed"),
+      });
+      await tick();
+      const id = supervisor.cards.emitCrewmateCard(
+        taskId,
+        kind === "decision"
+          ? QUESTION
+          : {
+              title: "The placed words are kept",
+              body: "<p>The task keeps the words beside their finding.</p>",
+              actions: [],
+            },
+        "Keep placed words",
+      );
+      supervisor.cards.closeOut({ kind: "crewmate", taskId }, "report");
+      supervisor.cards.setMinimized(id, true);
+      await specs[0]?.onReport?.("The placed words are kept.", undefined, { finished: true });
+      await endTurn(crewmate, taskId);
+      expect(sorts.at(-1)?.rule).toBe(kind === "decision" ? "captain-card" : "answer-up");
+      if (kind === "decision") {
+        const record = tasks.get(taskId);
+        if (!record) throw new Error("Missing builder");
+        expect(supervisor.postures.workPosture(record)).toEqual({
+          state: "idle",
+          reason: "captain",
+        });
+      } else {
+        expect(ops.at(-1)).toContain("note is put aside");
+        expect(ops.at(-1)).not.toContain("on the captain's screen");
+      }
+    },
+  );
+
   // INF-9684 part 3 (#597): Decline on a crewmate card settles the question
   // through the real CrewSupervisor and emit_card tool, quoting typed words.
   it("refuses a repeated question after captain Decline with typed words and allows asks_again", async () => {
@@ -129,8 +183,13 @@ describe("a question the captain already answered, through the crew", () => {
       title: QUESTION.title,
       body: QUESTION.body,
       actions: [
-        { id: "send", label: "Send my answer", default: true },
-        { id: "skip", label: "Skip it" },
+        {
+          id: "send",
+          label: "Send my answer",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
+        { id: "skip", label: "Skip it", follows: "Its author takes it from here." },
       ],
     };
     await h.emitCard.run({ ...card, id: "a" });

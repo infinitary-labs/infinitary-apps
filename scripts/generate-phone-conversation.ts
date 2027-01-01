@@ -1,9 +1,8 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
-import { staleGeneratedFile } from "./github-errors.ts";
-import { ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
+import { ANDROID_APP_FIXTURES, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
 /**
  * INF-6366: the phone's strip and Conversation read the computer's conversation (`inf:conversation:thread`) and
@@ -11,10 +10,17 @@ import { ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
  * acts are written by their real owners - the capture side for messages, the card service for presses and lines -
  * so the phone package's tests replay real readings (`PhoneConversationTests`). `takeBack` is a second conversation
  * where a message was replaced before any turn read it and the replacement was then taken back (INF-6763's plan,
- * part 3; `PhoneTakeBackTests`). `sent` is a third, where the captain sent a long paste with a message and pictures
- * and a paste on lines under a card (INF-7521's plan, parts 2 and 3; `PhoneSentTests`).
+ * part 3; `PhoneTakeBackTests`). `interrupted` is one whose newest message lost its turn to an interrupt and waits for
+ * Try again (docs/composer.md, "Interrupting your first mate"; `PhoneFirstmateTurnTests`). `sent` is another, where the captain sent a long paste with a message and pictures
+ * and a paste on lines under a card (INF-7521's plan, parts 2 and 3; `PhoneSentTests`). `notePressed` is the first
+ * conversation as a phone reads it on each side of the captain's Got it on a note, for the Android Conversation that
+ * reads again when the strip's page changes (INF-13078; `PhoneSessionStripTest`, `PhoneScreensTest`). The journeys'
+ * own reply-reading rounds (`seedReplyReading`), a long question and a message that sent only a picture, are the
+ * last, which only the Android app's screen tests replay (`PhoneScreensTest`), so they are written to its test
+ * resources alone.
  */
 const OUT = join(REPO_ROOT, "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneConversation.generated.json");
+const REPLY_READING = `${ANDROID_APP_FIXTURES}/PhoneReplyReading.generated.json`;
 
 const runner = await openModuleRunner();
 try {
@@ -30,6 +36,7 @@ try {
   const { transcriptLines } = await runner.import<typeof import("../src/core/tasks/crewTranscript.ts")>(at("src/core/tasks/crewTranscript.ts"));
   const { sentFilesOf } = await runner.import<typeof import("../src/shared/attachments.ts")>(at("src/shared/attachments.ts"));
   const { readConversation } = await runner.import<typeof import("../src/core/storage/conversationRead.ts")>(at("src/core/storage/conversationRead.ts"));
+  const { seedReplyReading } = await runner.import<typeof import("../tests/helpers/replyReading.ts")>(at("tests/helpers/replyReading.ts"));
   const { inLanguage } = await runner.import<typeof import("../src/shared/i18n/current.ts")>(at("src/shared/i18n/current.ts"));
   const { SOURCE_LANGUAGE } = await runner.import<typeof import("../src/shared/i18n/languages.ts")>(at("src/shared/i18n/languages.ts"));
   const m = await runner.import<typeof import("../src/shared/i18n/messages.generated.ts")>(at("src/shared/i18n/messages.generated.ts"));
@@ -100,7 +107,12 @@ try {
     tick();
     const note = cards.addFirstmateCard({ title: "Usage this week", body: "<p>Light so far.</p>", actions: [] });
     tick();
+    // A phone's reads: the cards, the strip's two rounds and the sheet's page of the default size. The press sends no
+    // message, so the last turn is the same on both sides.
+    const asPhoneReads = () => ({ cards: cards.snapshot(), strip: readConversation(db, { limit: 2 }), page: readConversation(db) });
+    const beforePress = { lastTurn: tasks.capture.lastTurn(), ...asPhoneReads() };
     cards.pressNote(cards.shown(note) as Card);
+    const afterPress = asPhoneReads();
     // A card still waiting on the captain: it is no round, and the Cards view lists it from the cards the phone holds.
     crewCard("waiting", "Which project goes first?");
     message("ask-2", "also remind me to check usage on friday", {
@@ -128,6 +140,11 @@ try {
     });
     tick(10_000);
     back.capture.takeBack("ask-edit");
+    // The line `FirstmateStop` saves for the message whose turn it ended.
+    const cutDb = freshDatabase();
+    const cut = new TaskService({ db: cutDb, strict: true, now: () => clock });
+    cut.capture.openAsk({ id: "ask-hung", text: "chart the open tasks", at: clock });
+    cut.capture.setAskReply("ask-hung", { text: inLanguage(SOURCE_LANGUAGE, () => m.shellLastTurnInterrupted()), interrupted: true });
     // The kept copies go to a folder of the run's own, whose place the reading never names but a preview's pointer does.
     const kept = mkdtempSync(join(tmpdir(), "phone-conversation-"));
     initOverflowDir(join(kept, "overflow"));
@@ -215,7 +232,10 @@ try {
       strip: readConversation(db, { limit: 2 }),
       cards: cards.snapshot(),
       takeBack: { lastTurn: back.capture.lastTurn(), strip: readConversation(backDb, { limit: 2 }) },
+      interrupted: { lastTurn: cut.capture.lastTurn(), strip: readConversation(cutDb, { limit: 2 }) },
       sent,
+      // Last, so the stable stand-ins numbered by first appearance above stay as they were.
+      notePressed: { before: beforePress, after: afterPress },
     };
     // The core draws card ids and offer ids at random; each gets a stable stand-in, the same one wherever it recurs.
     const stable = new Map<string, string>();
@@ -231,13 +251,14 @@ try {
         if (!stable.has(id)) stable.set(id, `00000000-0000-4000-8000-${String(stable.size + 1).padStart(12, "0")}`);
         return stable.get(id)!;
       });
-    if (process.argv.includes("--check")) {
-      let current = "";
-      try { current = readFileSync(OUT, "utf8"); } catch {}
-      if (current !== text) throw staleGeneratedFile(OUT, "node scripts/generate-phone-conversation.ts");
-    } else writeFileSync(OUT, text);
+    writeFileSync(OUT, text);
     // The Android kit's tests replay the same readings (docs/android-build.md, "Generated files").
-    keepGenerated(`${ANDROID_KIT_FIXTURES}/PhoneConversation.generated.json`, text, "node scripts/generate-phone-conversation.ts");
+    keepGenerated(`${ANDROID_KIT_FIXTURES}/PhoneConversation.generated.json`, text);
+    const readingDb = freshDatabase();
+    const readingTasks = new TaskService({ db: readingDb, strict: true, now: () => clock });
+    seedReplyReading(readingTasks);
+    const replyReading = { lastTurn: readingTasks.capture.lastTurn(), page: readConversation(readingDb) };
+    keepGenerated(REPLY_READING, `${JSON.stringify(replyReading, null, 2)}\n`);
   } finally {
     Date.now = realNow;
   }

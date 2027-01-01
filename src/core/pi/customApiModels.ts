@@ -10,14 +10,18 @@ import type {
 import { getBuiltinModels, getBuiltinProviders } from "@earendil-works/pi-ai/providers/all";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import {
+  CUSTOM_REMOVED_REQUEST_KEYS,
   type CustomCapabilityProfile,
   type CustomModelCost,
+  type CustomRequestFields,
   type CustomStatedReasoning,
   customUnprofiledRetentions,
 } from "@shared/customApi";
+import { FACT_GAP } from "@shared/factGap";
 import { CustomApiError } from "./customApiPolicy";
 import type { CustomApiProtocol, CustomModelLimits } from "./customApiProtocol";
 import { createCatalogRuntime, withHonestReasoning } from "./modelRuntime";
+import { isOpenRouterAddress } from "./openRouterApp";
 
 /** No provider URL heuristics, credentials or ambient configuration enter a custom request. */
 export const CUSTOM_PI_BASE = "http://firstmate-custom.invalid/v1";
@@ -29,6 +33,13 @@ export type CustomCapabilities = {
   thinkingLevelMap?: ThinkingLevelMap;
   compat: OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat;
   cacheRetentions: CacheRetention[];
+  /**
+   * The lifetime Long asks for on a Responses profile with explicit cache
+   * mode, in place of Pi's 30 minutes, which OpenAI already gives without
+   * asking. Absent on a snapshot saved before it, so a line sends no cache
+   * option at Long, as its check did, until it is saved again.
+   */
+  longCacheTtl?: "12h";
 };
 
 const chatPolicy: OpenAICompletionsCompat = {
@@ -65,15 +76,24 @@ const messagesPolicy: AnthropicMessagesCompat = {
 };
 
 /**
- * What a model may ask for. A profile's snapshot says it; a Messages model with
- * no profile may use Pi's short cache, the one setting its adapter always honors.
+ * What a model may ask for. A profile's snapshot says it; a model with no
+ * profile may use the short cache where its protocol has a way to ask for it.
+ * A Chat line whose reasoning was found or stated is one with no profile, and
+ * its snapshot's own list is not read: snapshots saved before Chat offered
+ * Short say none, and changing them would cost every such line its check.
  */
 export function customCacheRetentions(
   protocol: CustomApiProtocol,
-  capabilities?: Pick<CustomCapabilities, "cacheRetentions">,
+  capabilities?: Pick<CustomCapabilities, "cacheRetentions" | "profile">,
 ): CacheRetention[] {
-  if (capabilities) return capabilities.cacheRetentions;
-  return customUnprofiledRetentions(protocol);
+  if (!capabilities || (protocol === "openai-completions" && !isCatalogProfile(capabilities)))
+    return customUnprofiledRetentions(protocol);
+  return capabilities.cacheRetentions;
+}
+
+/** Whether a snapshot came from a catalog profile, not from reasoning a file stated or Find found. */
+export function isCatalogProfile({ profile }: Pick<CustomCapabilities, "profile">): boolean {
+  return profile !== STATED_PROFILE && !profile.startsWith(DISCOVERED_PROFILE);
 }
 
 /**
@@ -199,7 +219,7 @@ export function customCapabilityProfiles(
     return [
       {
         id,
-        label: `${model.name.replace(/^[^:]+:\s*/, "")} · ${model.provider}`,
+        label: `${model.name.replace(/^[^:]+:\s*/, "")}${FACT_GAP}${model.provider}`,
         protocol: model.api as CustomApiProtocol,
         cacheRetentions: snapshot.cacheRetentions,
         ...catalogSizes(model),
@@ -243,21 +263,13 @@ export function customCapabilities(
   return snapshot;
 }
 
-function isOpenRouterAddress(address: string): boolean {
-  try {
-    const host = new URL(address).hostname.toLowerCase();
-    return host === "openrouter.ai" || host.endsWith(".openrouter.ai");
-  } catch {
-    return false;
-  }
-}
-
 /**
  * The reasoning a connection file states for a model with no profile, in a
  * profile's own snapshot shape, so the check, the model menu and the actual
  * request read it the same way. Only the reasoning and history settings the
- * file names change the app's own request policy; the server's short cache
- * is offered on the formats whose adapter honors it, never the long one.
+ * file names change the app's own request policy. The snapshot is part of the
+ * line's check, so its cache list stays as it was first saved, and
+ * `customCacheRetentions` says what a Chat line may ask for.
  */
 export function customStatedCapabilities(
   protocol: CustomApiProtocol,
@@ -271,7 +283,7 @@ export function customStatedCapabilities(
           { ...chatPolicy, supportsReasoningEffort: true }
         : responsesPolicy;
   const capabilities: CustomCapabilities = {
-    profile: stated.discovered ? `discovered:${stated.discovered}` : STATED_PROFILE,
+    profile: stated.discovered ? `${DISCOVERED_PROFILE}${stated.discovered}` : STATED_PROFILE,
     reasoning: true,
     ...(stated.thinkingLevelMap ? { thinkingLevelMap: { ...stated.thinkingLevelMap } } : {}),
     compat: { ...base, ...stated.compat } as CustomCapabilities["compat"],
@@ -295,6 +307,8 @@ export function isUnprofiledCustomModel(model: { baseUrl: string; reasoning: boo
 
 /** The profile name a file's stated reasoning is saved under; no catalog profile has it. */
 export const STATED_PROFILE = "connection-file";
+/** What the profile name of reasoning Find found starts with, before the way it found. */
+const DISCOVERED_PROFILE = "discovered:";
 
 function snapshotOf(source: Model<CustomApiProtocol>, profile: string): CustomCapabilities {
   const protocol = source.api;
@@ -324,12 +338,17 @@ function snapshotOf(source: Model<CustomApiProtocol>, profile: string): CustomCa
     cacheRetentions.push("short");
   // Pi defaults this compatibility flag to true; an explicit false restricts the profile.
   if (compat.supportsLongCacheRetention !== false) cacheRetentions.push("long");
+  const explicitLong =
+    protocol === "openai-responses" &&
+    cacheRetentions.includes("long") &&
+    (compat as OpenAIResponsesCompat).supportsExplicitPromptCacheMode === true;
   return {
     profile,
     reasoning: true,
     ...(source.thinkingLevelMap ? { thinkingLevelMap: { ...source.thinkingLevelMap } } : {}),
     compat,
     cacheRetentions,
+    ...(explicitLong ? { longCacheTtl: "12h" as const } : {}),
   };
 }
 
@@ -358,6 +377,18 @@ export function customModelCost(
   };
 }
 
+/**
+ * A saved connection may still hold a key the request policy owns (a file's
+ * sampling fields could set it before the reader dropped it). Pi merges
+ * sampling fields over the cache field it builds itself, so dropping it here
+ * keeps the person's cache choice the only one on the wire.
+ */
+function withoutRemovedKeys(params: Record<string, unknown>) {
+  const kept = structuredClone(params);
+  for (const key of CUSTOM_REMOVED_REQUEST_KEYS) delete kept[key];
+  return kept;
+}
+
 /** The same definition serves checks, the model menu and actual requests. */
 export function customPiModel(input: {
   protocol: CustomApiProtocol;
@@ -365,11 +396,17 @@ export function customPiModel(input: {
   limits: CustomModelLimits;
   readsPictures?: boolean;
   capabilities?: CustomCapabilities;
+  requestFields?: CustomRequestFields;
   provider?: string;
   name?: string;
   cost?: Model<CustomApiProtocol>["cost"];
 }): Model<CustomApiProtocol> {
   const compat = input.capabilities?.compat;
+  const fields = input.requestFields;
+  // Pi sends these on Chat and Responses only; Messages ignores them.
+  const sampled = input.protocol !== "anthropic-messages" ? fields : undefined;
+  const maxTokensField =
+    input.protocol === "openai-completions" ? fields?.maxTokensField : undefined;
   return {
     id: input.model,
     name: input.name ?? input.model,
@@ -389,6 +426,25 @@ export function customPiModel(input: {
       cacheRead: Number.NaN,
       cacheWrite: Number.NaN,
     },
+    ...(sampled?.samplingParams
+      ? { samplingParams: withoutRemovedKeys(sampled.samplingParams) }
+      : {}),
+    ...(sampled?.samplingParamsByThinkingLevel
+      ? {
+          samplingParamsByThinkingLevel: Object.fromEntries(
+            Object.entries(sampled.samplingParamsByThinkingLevel).map(([level, params]) => [
+              level,
+              withoutRemovedKeys(params),
+            ]),
+          ),
+        }
+      : {}),
+    // A profile's strict-tool flag never reaches a custom address. Pi marks
+    // only the tools that prefer strict sampling (read, edit, write) strict and
+    // every other tool non-strict, so each crew request mixes both, which some
+    // routers refuse ("Cannot use strict tool with non-strict tool in the same
+    // request"). Forced here, not in the saved snapshot, so connections saved
+    // earlier need no new Save.
     compat:
       input.protocol === "anthropic-messages"
         ? {
@@ -398,15 +454,24 @@ export function customPiModel(input: {
         : input.protocol === "openai-completions"
           ? {
               ...(input.capabilities ? compat : chatPolicy),
+              // How Pi asks a server in front of Claude to cache, sent only
+              // when the line's retention is not None. Added here, not in the
+              // saved snapshot, for the same reason as the strict flag.
+              ...(input.capabilities && isCatalogProfile(input.capabilities)
+                ? {}
+                : { cacheControlFormat: "anthropic" as const }),
+              ...(maxTokensField ? { maxTokensField } : {}),
               supportsStore: false,
               supportsUsageInStreaming: true,
               supportsFinishReason: true,
+              supportsStrictMode: false,
               supportsOpenAIGrammarTools: false,
               sendSessionAffinityHeaders: false,
             }
           : {
               ...(input.capabilities ? compat : responsesPolicy),
               supportsMaxOutputTokens: true,
+              supportsStrictMode: false,
               supportsAdditionalTools: false,
               supportsToolSearch: false,
               supportsOpenAIGrammarTools: false,

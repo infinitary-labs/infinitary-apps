@@ -8,6 +8,7 @@ import {
   resetLayout,
   stepPanel,
 } from "@shared/panelArrangement";
+import { panelProjectsOf, withPanelProjects } from "@shared/panelProjects";
 import type { RailSide, RailY } from "@shared/plugins/manifest";
 import {
   DEFAULT_LAYOUT,
@@ -37,7 +38,7 @@ import { useSyncExternalStore } from "react";
  * missing key means that default. Only the captain's own clicks are
  * persisted from here - a collapse toggle, the whisper's reveal, a Hide or
  * Show, a panel moved by its header or in Settings → Panels, a More pick,
- * Reset to defaults and the project focus.
+ * Reset to defaults, the project focus and a panel's projects.
  *
  * The arrangement (INF-2344) is the one saved record of where every panel
  * sits; a move here is computed over it with the panels this window has
@@ -95,6 +96,13 @@ function copyLayout(next: Layout): Layout {
     ...(next.arrangement ? { arrangement: copyArrangement(next.arrangement) } : {}),
     ...(next.morePick ? { morePick: next.morePick } : {}),
     ...(next.focusedProjectId ? { focusedProjectId: next.focusedProjectId } : {}),
+    ...(next.panelProjects
+      ? {
+          panelProjects: Object.fromEntries(
+            Object.entries(next.panelProjects).map(([id, projects]) => [id, [...projects]]),
+          ),
+        }
+      : {}),
   };
 }
 
@@ -112,6 +120,17 @@ function arrange(arrangement: PanelArrangement, moved: string, picked = false): 
 
 function current(): Layout {
   return layout ?? DEFAULT_LAYOUT;
+}
+
+/**
+ * One panel collapsed or expanded, its key moved to the end of the record.
+ * The keys' order is what says which expand is the newest: it is saved with
+ * the record, where a field of its own would make an older build, which reads
+ * the `layout` row strictly, drop every collapse choice.
+ */
+function withCollapsed(from: Layout, panelId: string, collapsed: boolean): Layout {
+  const { [panelId]: _was, ...others } = from.collapsedPanels;
+  return { ...from, collapsedPanels: { ...others, [panelId]: collapsed } };
 }
 
 export const railStore = {
@@ -138,6 +157,11 @@ export const railStore = {
     const stored = current().collapsedPanels;
     if (Object.hasOwn(stored, panelId)) return stored[panelId] === true;
     return DEFAULT_COLLAPSED_PANELS.has(panelId);
+  },
+  /** The one of these panels expanded by hand last (`withCollapsed`). */
+  newestExpanded(panelIds: readonly string[]): string | undefined {
+    const stored = current().collapsedPanels;
+    return Object.keys(stored).findLast((id) => stored[id] === false && panelIds.includes(id));
   },
   /** Where every panel sits, given the panels this window has registered. */
   arrangement(known: readonly ArrangedPanel[]): PanelArrangement {
@@ -181,13 +205,13 @@ export const railStore = {
     notify();
   },
   expand(panelId: string): void {
-    layout = { ...current(), collapsedPanels: { ...current().collapsedPanels, [panelId]: false } };
+    layout = withCollapsed(current(), panelId, false);
     persist(layout);
     notify();
   },
   toggleCollapsed(panelId: string): void {
     const next = !railStore.isCollapsed(panelId);
-    layout = { ...current(), collapsedPanels: { ...current().collapsedPanels, [panelId]: next } };
+    layout = withCollapsed(current(), panelId, next);
     persist(layout);
     notify();
   },
@@ -201,9 +225,8 @@ export const railStore = {
     const hidden = { ...current().hiddenPanels };
     delete hidden[panelId];
     layout = {
-      ...current(),
+      ...withCollapsed(current(), panelId, false),
       hiddenPanels: hidden,
-      collapsedPanels: { ...current().collapsedPanels, [panelId]: false },
     };
     persist(layout);
     notify();
@@ -265,6 +288,20 @@ export const railStore = {
     if (railStore.focusedProject() === projectId) return;
     const { focusedProjectId: _was, ...rest } = current();
     layout = projectId === null ? rest : { ...rest, focusedProjectId: projectId };
+    persist(layout);
+    notify();
+  },
+  /** The projects a panel shows in, or undefined for All projects (`src/shared/panelProjects.ts`). */
+  projectsOf(panelId: string): readonly string[] | undefined {
+    return panelProjectsOf(current(), panelId);
+  },
+  /**
+   * The captain's own Save in a panel's projects picker (Settings → Panels):
+   * a list of project ids, or null for All projects. Saved with the layout,
+   * so the core's one writer keeps it.
+   */
+  setProjects(panelId: string, projects: readonly string[] | null): void {
+    layout = withPanelProjects(current(), panelId, projects);
     persist(layout);
     notify();
   },

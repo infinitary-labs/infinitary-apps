@@ -1,7 +1,10 @@
 import type { CardMessage } from "@shared/cards";
+import { setCurrentLanguage } from "@shared/i18n/current";
+import { said as fact, saidList } from "@shared/i18n/said";
 import type { MouseEvent, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import type { ThreadLine } from "../app/pressLedger";
 import { CardThread, LatestLine, MessageList, settingsRows } from "./CardThread";
 import { threadWaitLine } from "./useThreadWait";
 
@@ -13,7 +16,7 @@ describe("card thread working state", () => {
     expect(active).toContain('data-thread-working="" aria-busy="true"');
     expect(active).toContain("color:var(--fg-3)");
     expect(active).toMatch(
-      /<div data-thread-working=""[^>]*><span style="font-family:var\(--font-mono\)[^"]*">working<\/span><\/div>/,
+      /<div data-thread-working=""[^>]*><span style="font-family:var\(--font-ui\)[^"]*">working<\/span><\/div>/,
     );
     expect(active).not.toContain("<canvas");
     expect(idle).not.toContain("data-thread-working");
@@ -166,6 +169,39 @@ describe("an ended card's thread", () => {
   });
 });
 
+// INF-16972: a revision's line is saved in English beside the fact it was
+// worded from, so a thread written before a language change follows it.
+describe("a revision's line after a language change", () => {
+  afterEach(() => setCurrentLanguage("en"));
+  const revised: CardMessage = {
+    id: 4,
+    cardId: "c",
+    who: "host",
+    text: "Changed the title and the choices",
+    said: fact("cardRevisionLineChanged", {
+      parts: saidList(["cardRevisionLineTitle", "cardRevisionLineChoices"]),
+    }),
+    at: 1,
+  };
+
+  it("reads in the window's language in the thread and its collapsed cue", () => {
+    setCurrentLanguage("de");
+    const row = renderToStaticMarkup(<MessageList messages={[revised]} />);
+    expect(row).toContain("Titel und Auswahl geändert");
+    expect(row).not.toContain("Changed the title");
+    const cue = renderToStaticMarkup(
+      <LatestLine cardId="c" messages={[revised]} onOpen={() => {}} />,
+    );
+    expect(cue).toContain(">Titel und Auswahl geändert<");
+  });
+
+  it("shows a line saved before as it was saved", () => {
+    setCurrentLanguage("de");
+    const saved: CardMessage = { id: 5, cardId: "c", who: "host", text: "Changed “Checks”", at: 1 };
+    expect(renderToStaticMarkup(<MessageList messages={[saved]} />)).toContain("Changed “Checks”");
+  });
+});
+
 describe("card thread reply settings", () => {
   it("shows his words alone, with the settings as one collapsed line under them", () => {
     const markup = renderToStaticMarkup(
@@ -194,7 +230,7 @@ describe("card thread reply settings", () => {
     expect(markup).toMatch(
       /<button type="button" data-thread-settings-toggle="" aria-expanded="false" aria-controls="[^"]+">/,
     );
-    expect(markup).toContain("settings · 2 values");
+    expect(markup).toContain("Settings\u20032 values");
     // Collapsed by default: the panel is not drawn until he opens it.
     expect(markup).not.toContain("data-thread-settings=");
   });
@@ -341,7 +377,7 @@ describe("a thread collapsed into its card (FI3-1130)", () => {
     expect(markup).toMatch(/^<button type="button" data-thread-cue="c"/);
     expect(markup).toContain('aria-label="Show thread, 3 messages"');
     expect(markup).toContain('aria-keyshortcuts="Meta+\\"');
-    expect(markup).toMatch(/data-thread-cue-who="" style="color:var\(--accent\)">crew</);
+    expect(markup).toMatch(/data-thread-cue-who="" style="color:var\(--accent\)">Crew</);
     expect(markup).toContain(">Done in the preview. The headings read Fixes, Features, Other.<");
     expect(markup).toContain('data-thread-cue-state="">3 messages<');
     // Its chevron points right, toward where the thread opens.
@@ -365,12 +401,12 @@ describe("a thread collapsed into its card (FI3-1130)", () => {
     expect(host).toContain(
       'data-thread-cue-said="" data-quiet="">revised: fixes now lead the page<',
     );
-    expect(host).toMatch(/style="color:var\(--fg-3\)">app</);
+    expect(host).toMatch(/style="color:var\(--fg-3\)">App</);
     const one = renderToStaticMarkup(
       <LatestLine cardId="c" messages={thread.slice(0, 1)} onOpen={() => {}} />,
     );
     expect(one).toContain('aria-label="Show thread, 1 message"');
-    expect(one).toMatch(/style="color:var\(--captain\)">you</);
+    expect(one).toMatch(/style="color:var\(--captain\)">You</);
     expect(renderToStaticMarkup(<LatestLine cardId="c" messages={[]} onOpen={() => {}} />)).toBe(
       "",
     );
@@ -406,4 +442,39 @@ describe("a thread collapsed into its card (FI3-1130)", () => {
     expect(held).not.toContain("can each fix link to its pull request?");
     expect(held).toContain('data-thread-cue-state="">4 messages<');
   });
+
+  // The approved plan's "drawn within one frame": a reply on its way says what it carries, never a blank line.
+  it.each([
+    ["pictures", { pictures: true as const }, "A picture"],
+    ["a file", { files: [{ name: "chart.pdf", bytes: 3 }] }, "chart.pdf"],
+    [
+      "a note",
+      {
+        notes: [
+          {
+            start: 0,
+            key: "p1",
+            kind: "paragraph",
+            excerpt: "Fri 6 to Sun 8",
+            line: 3,
+            comment: "Too early",
+          },
+        ],
+      },
+      "Too early",
+    ],
+    ["answers", { answers: [{ name: "harbour", values: ["north"], changed: true }] }, "1 value"],
+  ] as [string, Partial<ThreadLine>, string][])(
+    "names %s sent with no words, in the thread and collapsed",
+    (_carried, carries, words) => {
+      const line = { ...said(-1, "captain", ""), sending: true as const, ...carries };
+      const cue = renderToStaticMarkup(
+        <LatestLine cardId="c" messages={[line]} onOpen={() => {}} />,
+      );
+      expect(cue.match(/data-thread-cue-said="">([^<]*)</)?.[1]).toContain(words);
+      const open = renderToStaticMarkup(<MessageList messages={[line]} />);
+      expect(open).toContain(words);
+      expect(open).toMatch(/data-thread-sending=""[^>]*>Sending…</);
+    },
+  );
 });

@@ -1,3 +1,182 @@
+diff --git a/dist/chunks/cli-api.B0Pz1_R7.js b/dist/chunks/cli-api.B0Pz1_R7.js
+--- a/dist/chunks/cli-api.B0Pz1_R7.js
++++ b/dist/chunks/cli-api.B0Pz1_R7.js
+@@ -20,7 +20,7 @@
+ import { T as Traces } from './traces.DT5aQ62U.js';
+ import { createDebug } from 'obug';
+ import { h as hash, R as RandomSequencer, i as isBrowserEnabled, r as resolveConfig, g as getCoverageProvider, b as resolveApiServerConfig } from './coverage.DM_a_rWm.js';
+-import { rm, readFile, writeFile, rename, stat, unlink, mkdir, copyFile } from 'node:fs/promises';
++import { rm, readFile, writeFile, rename, stat, unlink, mkdir, copyFile, rmdir } from 'node:fs/promises';
+ import c from 'tinyrainbow';
+ import { VitestModuleEvaluator } from '#module-evaluator';
+ import { ModuleRunner } from 'vite/module-runner';
+@@ -2050,21 +2050,20 @@
+ 			this.cleanupListeners.forEach((fn) => fn());
+ 			if (this.outputStream.isTTY) this.outputStream.write(SHOW_CURSOR);
+ 		};
+-		const onExit = (signal, exitCode) => {
+-			cleanup();
+-			// Interrupted signals don't set exit code automatically.
+-			// Use same exit code as node: https://nodejs.org/api/process.html#signal-events
+-			if (process.exitCode === void 0) process.exitCode = exitCode !== void 0 ? 128 + exitCode : Number(signal);
+-			// Timeout to flush stderr
+-			setTimeout(() => process.exit(), 1);
++		let stopping = false;
++		const stop = (_signal, exitCode) => {
++			if (stopping) return;
++			stopping = true;
++			process.exitCode ||= 128 + exitCode;
++			// Cancellation stops and awaits the workers before close removes their files.
++			void this.ctx.cancelCurrentRun("process-signal").then(() => this.ctx.exit(true), () => this.ctx.exit(true));
+ 		};
+-		process.once("SIGINT", onExit);
+-		process.once("SIGTERM", onExit);
+-		process.once("exit", onExit);
++		const signals = ["SIGHUP", "SIGINT", "SIGTERM"];
++		for (const signal of signals) process.on(signal, stop);
++		process.once("exit", cleanup);
+ 		this.ctx.onClose(() => {
+-			process.off("SIGINT", onExit);
+-			process.off("SIGTERM", onExit);
+-			process.off("exit", onExit);
++			for (const signal of signals) process.off(signal, stop);
++			process.off("exit", cleanup);
+ 			cleanup();
+ 		});
+ 	}
+@@ -3123,6 +3122,9 @@
+ /** @experimental */
+ class ForksPoolWorker {
+ 	name = "forks";
++	// Infinitary (INF-15027): each worker reports its resident memory after a file,
++	// which getMemoryLimit holds a shared worker to (vmForks keeps its heap reading).
++	reportMemory = "rss";
+ 	cacheFs = true;
+ 	entrypoint;
+ 	execArgv;
+@@ -3562,9 +3564,9 @@
+ 		return this.schedule();
+ 	}
+-	async cancel() {
++	async cancel(stopping = false) {
+ 		// Force exit if previous cancel is still on-going
+ 		// for example when user does 'CTRL+c' twice in row
+-		const force = this._isCancelling;
++		const force = stopping || this._isCancelling;
+ 		// Set flag to prevent new tasks from being queued
+ 		this._isCancelling = true;
+ 		const pendingTasks = this.queue.splice(0);
+@@ -3665,6 +3667,12 @@
+ 	if (keys1.length !== keys2.length) return false;
+ 	for (const key of keys1) if (!keys2.includes(key) || !deepEqual(obj1[key], obj2[key])) return false;
+ 	return true;
++}
++
++// Global setup runs after these paths are chosen. Use the same owner names
++// as its sweep, so an uncatchable stop leaves only recoverable run roots.
++function ownedTmpDir() {
++	return join(tmpdir(), "infinitary-runs", `vitest-${process.pid}-${nanoid()}`);
+ }
+ 
+ const suppressWarningsPath = resolve(rootDir, "./suppress-warnings.cjs");
+@@ -3686,7 +3694,7 @@
+ 	const sequencer = new Sequencer(ctx);
+ 	let browserPool;
+ 	async function executeTests(method, specs, invalidates) {
+-		ctx.onCancel(() => pool.cancel());
++		ctx.onCancel((reason) => pool.cancel(reason === "process-signal"));
+ 		if (ctx.config.shard) {
+ 			if (!ctx.config.passWithNoTests && ctx.config.shard.count > specs.length) throw new Error(`--shard <count> must be a smaller than count of test files. Resolved ${specs.length} test files for --shard=${ctx.config.shard.index}/${ctx.config.shard.count}.`);
+ 			specs = await sequencer.shard(Array.from(specs));
+@@ -3837,6 +3845,11 @@
+ 	return Math.max(numCpus - 1, 1);
+ }
+ function getMemoryLimit(config, pool) {
++	// Infinitary (INF-15027): a forks worker shared across files (isolate: false) keeps
++	// what each file leaves, so it is replaced before its next file once its resident
++	// memory passes an explicit vmMemoryLimit, as Vitest replaces a vm pool's worker.
++	// With no explicit limit the forks pool never replaces one, as published.
++	if (pool === "forks") return config.vmMemoryLimit ? stringToBytes(config.vmMemoryLimit, nodeos.totalmem()) : null;
+ 	if (pool !== "vmForks" && pool !== "vmThreads") return null;
+ 	const memory = nodeos.totalmem();
+ 	const limit = getWorkerMemoryLimit(config);
+@@ -10704,7 +10717,7 @@
+ 		this.options = options;
+ 		this.vitest = vitest;
+ 		this.globalConfig = vitest.config;
+-		this.tmpDir = tmpDir || join(tmpdir(), nanoid());
++		this.tmpDir = tmpDir || ownedTmpDir();
+ 	}
+ 	/**
+ 	* The unique hash of this project. This value is consistent between the reruns.
+@@ -11058,7 +11071,8 @@
+ 	}
+ 	async clearTmpDir() {
+ 		try {
+-			await rm(this.tmpDir, { recursive: true });
++			await rm(this.tmpDir, { recursive: true, force: true });
++			await rmdir(path.dirname(this.tmpDir));
+ 		} catch {}
+ 	}
+ 	/** @internal */
+@@ -13084,7 +13098,7 @@
+ 	/** @internal */ _resolver;
+ 	/** @internal */ _fetcher;
+ 	/** @internal */ _fsCache;
+-	/** @internal */ _tmpDir = join(tmpdir(), nanoid());
++	/** @internal */ _tmpDir = ownedTmpDir();
+ 	/** @internal */ _traces;
+ 	isFirstRun = true;
+ 	restartsCount = 0;
+diff --git a/dist/chunks/init.k9zZ9sLh.js b/dist/chunks/init.k9zZ9sLh.js
+index e7e3cab12561dbd3cce1af69aae0a2c60d870506..368523d3d9c2dfe4bef0d5e8b390d809f5b96241 100644
+--- a/dist/chunks/init.k9zZ9sLh.js
++++ b/dist/chunks/init.k9zZ9sLh.js	
+@@ -196,6 +196,8 @@ function createImportMetaEnvProxy() {
+ const __vitest_worker_response__ = true;
+ const memoryUsage = process.memoryUsage.bind(process);
+ let reportMemory = false;
++// Infinitary (INF-15027): "rss" is the forks pool's reading (cli-api's ForksPoolWorker).
++const usedMemory = () => reportMemory === "rss" ? process.memoryUsage.rss() : memoryUsage().heapUsed;
+ let traces;
+ /** @experimental */
+ function init(worker) {
+@@ -265,7 +267,7 @@ function init(worker) {
+ 						type: "testfileFinished",
+ 						__vitest_worker_response__,
+ 						error: serializeError(error),
+-						usedMemory: reportMemory ? memoryUsage().heapUsed : void 0
++						usedMemory: reportMemory ? usedMemory() : void 0
+ 					});
+ 				}
+ 				isRunning = true;
+@@ -285,7 +287,7 @@ function init(worker) {
+ 						type: "testfileFinished",
+ 						__vitest_worker_response__,
+ 						error: await runPromise,
+-						usedMemory: reportMemory ? memoryUsage().heapUsed : void 0
++						usedMemory: reportMemory ? usedMemory() : void 0
+ 					});
+ 				} finally {
+ 					runPromise = void 0;
+@@ -309,7 +311,7 @@ function init(worker) {
+ 						type: "testfileFinished",
+ 						__vitest_worker_response__,
+ 						error: serializeError(error),
+-						usedMemory: reportMemory ? memoryUsage().heapUsed : void 0
++						usedMemory: reportMemory ? usedMemory() : void 0
+ 					});
+ 				}
+ 				isRunning = true;
+@@ -329,7 +331,7 @@ function init(worker) {
+ 						type: "testfileFinished",
+ 						__vitest_worker_response__,
+ 						error: await runPromise,
+-						usedMemory: reportMemory ? memoryUsage().heapUsed : void 0
++						usedMemory: reportMemory ? usedMemory() : void 0
+ 					});
+ 				} finally {
+ 					runPromise = void 0;
 diff --git a/dist/chunks/test.DNmyFkvJ.js b/dist/chunks/test.DNmyFkvJ.js
 index 5e59edbaa734215b8c920201c4ec23a65afe872d..57199e664cb2af0d37e6eb41952a7118c7f9e6f3 100644
 --- a/dist/chunks/test.DNmyFkvJ.js

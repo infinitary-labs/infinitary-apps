@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "660e0826e0708ebf"
-  "#give-a-standing-direction":
-    "87a5dc2d8117fff3"
-  "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
-  "#see-change-or-retire-a-direction":
-    "d371a93804d555ac"
-  "#tell-your-first-mate-about-yourself":
-    "9bd023e405ba11f3"
-  "#save-a-source":
-    "23ba43e1d418fb3e"
-  "#concepts-and-findings":
-    "2ed5abcb78e5f680"
-  "#open-knowledge":
-    "cd310fbaec38ff3e"
-  "#where-it-is-kept":
-    "092b0ef4921aa357"
 title: Conhecimento
 description: As diretrizes permanentes que seu imediato guarda, o que você conta a ele sobre você e as fontes que você pede para sua tripulação salvar, e como lê-las, mudá-las ou apagá-las.
 ---
@@ -29,8 +10,8 @@ Ele guarda três tipos de coisa:
 - Contexto pessoal: o que você conta ao seu imediato sobre você.
 - Fontes salvas: artigos e páginas que você pediu para sua tripulação guardar, com o que eles dizem.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="876" height="493" />
 
 ## Dar uma diretriz permanente {#give-a-standing-direction}
 
@@ -38,8 +19,11 @@ Diga ao seu imediato, com as suas palavras, como você quer que algo seja feito 
 Por exemplo, “daqui em diante, me pergunte antes de mesclar qualquer coisa em website” ou “use o Claude em todas as tarefas do projeto docs”.
 Seu imediato decide quando suas palavras são para durar e as guarda como uma diretriz.
 Ele também pode guardar uma a partir de uma escolha que você faz em um cartão, quando essa escolha deve valer para trabalhos futuros.
-Quando você corrige sua tripulação em uma resposta, seu imediato pode oferecer, em um cartão com o título **Guardar isto para trabalhos futuros?**, guardar sua correção para o projeto.
-Escolha **Guardar para este projeto** ou **Só desta vez**, ou responda no cartão para mudar a redação antes.
+Quando você corrige sua tripulação em uma resposta, seu imediato pode oferecer, em um cartão com o título **Guardar isto para trabalhos futuros?**, guardar sua correção onde ela se encaixa: para um projeto, em todo lugar ou só para o seu imediato.
+O cartão pergunta pelo lugar que seu imediato propõe, como **Guardar para Harbor**, e pode oferecer outro, como **Guardar em todo lugar**; a regra fica guardada onde diz o botão que você apertar.
+O cartão também diz que a regra é uma diretriz permanente que o app guarda, não parte dos documentos do próprio projeto, e quem a segue.
+Quando uma tarefa está escrevendo a mesma regra nesses documentos, o cartão nomeia essa tarefa e diz se a diretriz continua ou é encerrada quando ela for mesclada.
+Escolha **Só desta vez** para não guardar nada, ou responda no cartão para mudar antes a redação ou o lugar, ou, em vez disso, para colocar a regra nos documentos do próprio projeto.
 Quando sua correção muda uma diretriz que você já tem, o cartão mostra a redação atual ao lado da proposta: as palavras removidas aparecem riscadas e as adicionadas, destacadas.
 
 Quando você quer que uma regra valha já enquanto uma tarefa a incorpora ao app, seu imediato pode guardá-la até esse trabalho ser entregue: quando a tarefa for mesclada ou, se a mudança chega a você numa versão, quando uma versão a contiver.
@@ -51,6 +35,9 @@ Uma diretriz é para uma destas opções, que diz quem a lê:
 - **Em todo lugar**: seu imediato a lê, e também cada tripulante em cada projeto, inclusive os projetos que você adicionar depois.
 - **Só o imediato**: seu imediato a lê, e nenhum tripulante.
 - Um projeto: seu imediato a lê, e também todo tripulante nas tarefas desse projeto.
+
+Para ampliar uma diretriz que você guardou antes, peça ao seu imediato com as suas palavras, como “guarde essa regra em todo lugar”.
+Ele move a diretriz e mantém o histórico dela.
 
 Uma regra sobre como o código do próprio projeto é escrito, testado ou enviado em commit não é guardada como diretriz.
 Seu imediato pede a um tripulante que a escreva nos documentos do próprio projeto, para que ela fique junto do código.
@@ -76,6 +63,9 @@ Ele lista até quatro das suas diretrizes, das mais novas para as mais antigas.
 Ao lado de cada uma, ele diz para quem a diretriz é, como o nome de um projeto ou **Só o imediato**.
 Uma diretriz de **Em todo lugar** não tem nome ao lado, já que todos a leem.
 Clique em uma diretriz para lê-la, ou no link que as conta, como **Todas as diretrizes (6)**, para ver todas.
+
+Um cartão que cita uma diretriz mostra o identificador dela, como `d:release-review`, como link: coloque o ponteiro ou o teclado sobre ele para ler a diretriz, ou clique nele para abri-la em **Conhecimento**.
+No iPhone, iPad ou celular Android, toque no identificador para ler a diretriz e depois em **Abrir em Conhecimento** para abri-la em **Início**.
 
 Para mudar ou desativar uma diretriz, diga ao seu imediato, como “pare de me perguntar antes de mesclar em website”.
 O Conhecimento não tem nenhum botão que mude uma diretriz por si só.
@@ -138,6 +128,7 @@ O Conhecimento se abre no próprio cartão, com quatro abas:
 - **Grafo**: seus conceitos, desenhados em três dimensões.
   Uma seta contínua é uma afirmação que uma constatação faz de uma ideia para outra, e uma linha tracejada liga duas ideias que vale a pena ler juntas.
   Arraste para girá-lo, ou use as setas do teclado para escolher um conceito e Enter para lê-lo.
+  Os botões no canto dele giram o grafo, ajustam o zoom e redefinem a visualização.
 - **Conceitos**: todos os conceitos por nome, com quantas constatações cada um tem.
 - **Constatações**: todas as constatações, das mais novas para as mais antigas.
   **Mostrar** filtra a lista para **Precisa ser verificada de novo** ou **Evidências divergentes**.

@@ -1,6 +1,13 @@
 import { readyPresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
-import { demonstrated, gapPermission, latestValidationRun } from "@shared/liveValidation";
+import {
+  demonstrated,
+  gapPermission,
+  latestValidationRun,
+  observationEvidence,
+  runWithCarried,
+  validationEffectActsAt,
+} from "@shared/liveValidation";
 import {
   LIVE_VALIDATION_RESULT_WORDS,
   type LiveValidationSummary,
@@ -244,8 +251,11 @@ export function carefulRepairValidation(
   const initial = liveValidationSummary(
     {
       ...state,
-      runs: state.runs.filter(
-        (run) => run.revision === approval.proofRevision && run.head === approval.proofHead,
+      runs: runWithCarried(
+        state,
+        state.runs.find(
+          (run) => run.revision === approval.proofRevision && run.head === approval.proofHead,
+        ),
       ),
       reviews: state.reviews.filter((review) => review.at <= approval.at),
     },
@@ -304,7 +314,7 @@ export function carefulRepairValidation(
             reason: [observed.actual, observed.reason, ...observed.unproven, ...observed.standIns]
               .filter(Boolean)
               .join("\n"),
-            evidence: repair?.evidence.filter((item) => observed.evidence.includes(item.id)) ?? [],
+            evidence: observationEvidence(state, repair, observed),
           }
         : { ...row, result: m.mergeRepairValidationEarlier({ result: row.result }) };
     }),
@@ -325,7 +335,9 @@ export function routineRepairReviewDeferred(record: TaskRecord, head: string): b
   if (
     live?.permissions.some(
       (item) =>
-        item.request.kind === "effect" && item.request.head === head && item.state === "requested",
+        item.request.kind === "effect" &&
+        validationEffectActsAt(item, head) &&
+        item.state === "requested",
     )
   )
     return false;

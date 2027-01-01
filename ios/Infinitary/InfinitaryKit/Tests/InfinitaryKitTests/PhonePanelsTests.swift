@@ -31,6 +31,51 @@ struct PhonePanelsTests {
         }
     }
 
+    /// INF-12223's phone piece, the captain's "only related panels would show": the desktop's own reading of which panels
+    /// its rails keep under a project focus (`panelShowsIn` and `offForFocus`, src/shared/panelProjects.ts).
+    private struct ProjectsReading: Decodable {
+        struct Case: Decodable { let hidden: Bool; let projects: [String]?; let focus: String?; let shows: Bool }
+        struct Panel: Decodable { let id: String; let preferred: PhonePanel.Placement; let order: Int }
+        struct Column: Decodable { let focus: String?; let column: [String] }
+        let rule: [Case]
+        let layout: PhonePanelLayout
+        let panels: [Panel]
+        let columns: [Column]
+    }
+
+    private func projectsReading() throws -> ProjectsReading {
+        let url = try #require(Bundle.module.url(forResource: "PhonePanelProjects.generated", withExtension: "json", subdirectory: "Fixtures"))
+        return try JSONDecoder().decode(ProjectsReading.self, from: Data(contentsOf: url))
+    }
+
+    /// Every case of hidden, a panel's projects (none for All projects, one, two, or an archived project's) and the focus
+    /// (All projects or one of three projects) reads as the desktop's rule reads it.
+    @Test func aPanelShowsUnderAFocusAsOnTheComputer() throws {
+        let rule = try projectsReading().rule
+        #expect(rule.count == 40)
+        for reading in rule {
+            #expect(PhonePanelOrder.showsIn(hidden: reading.hidden, projects: reading.projects, focus: reading.focus) == reading.shows,
+                    "hidden \(reading.hidden), projects \(reading.projects ?? []), focus \(reading.focus ?? "All projects")")
+        }
+    }
+
+    /// One layout of the computer's, with its panels' projects, read as the column under each focus: a panel set to other
+    /// projects leaves, a panel on All projects stays, a hidden panel stays out, and the rest keep the rails' order.
+    @Test func theColumnUnderAFocusReadsAsTheComputersRails() throws {
+        let reading = try projectsReading()
+        #expect(reading.columns.count == 4)
+        let listed = PhoneJSON.object(["extensions": .array(try reading.panels.map { entry in
+            guard case .object(var fields) = try panel(entry.id, order: entry.order) else { throw PhonePanelFailure.unreadable }
+            fields["placement"] = .object(["x": .string(entry.preferred.x), "y": .string(entry.preferred.y)])
+            return .object(fields)
+        })])
+        let shown = PhonePanelOrder.shown(PhonePanelList.decode(listed), layout: reading.layout)
+        for column in reading.columns {
+            #expect(PhonePanelOrder.inFocus(shown, layout: reading.layout, focus: column.focus).map(\.id) == column.column,
+                    "focus \(column.focus ?? "All projects")")
+        }
+    }
+
     private func panel(_ id: String, present: Bool = true, built: Bool = true, by: String? = nil, order: Int = 100) throws -> PhoneJSON {
         try PhoneJSON.read([
             "id": id, "source": by == nil ? "personal" : "installed", "by": by ?? NSNull(), "title": id.capitalized,
@@ -95,6 +140,62 @@ struct PhonePanelsTests {
         entry["running"] = .bool(false)
         let idle = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
         #expect(idle.statusSections.map(\.key) == ["paused"])
+    }
+
+    /// INF-14683 (done when: "iPhone and Android Panels tabs draw it with the project's name as owner"): a panel from a
+    /// project's own folder names its project in the header, and a newer version asking for more puts a captain-toned
+    /// "more" section after paused work, as the desktop's `panelStatusSections` does; an older computer sends neither field.
+    @Test func aProjectPanelNamesItsProjectAndAsksForMore() throws {
+        guard case .object(var entry) = try panel("deploys-1a2b3c4d", by: "Shop") else { Issue.record("no panel"); return }
+        entry["project"] = try PhoneJSON.read(["id": "proj-1", "name": "Shop"] as [String: Any])
+        entry["paused"] = try PhoneJSON.read(["api": 1, "serves": [2], "asked": false] as [String: Any])
+        entry["asksMore"] = .bool(true)
+        let decoded = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+        #expect(decoded.owner == "Shop")
+        #expect(decoded.project == PhonePanel.Project(id: "proj-1", name: "Shop"))
+        #expect(decoded.statusSections.map(\.key) == ["paused", "more"])
+        #expect(decoded.statusSections.map(\.tone) == ["idle", "captain"])
+        guard case .more(let project) = decoded.statusSections[1] else { Issue.record("no more section"); return }
+        #expect(project == "Shop")
+        // A plugin's panel that says asksMore without a project draws no section: only a project panel can ask.
+        entry["project"] = nil
+        entry["paused"] = nil
+        let plugin = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+        #expect(plugin.statusSections.isEmpty)
+    }
+
+    /// The phone part of a panel's kept press (docs/live-prototype-security.md, "Sound"): a panel the captain has pressed
+    /// in once may start sound on its later pages with no tap, as on the desktop, and the phone's own tap in a panel not
+    /// pressed yet is sent to the computer as its press.
+    ///
+    /// Formal verification, exhaustive check over a bounded space. The rule, in one sentence: a page plays with no tap
+    /// only for a panel of the captain's own or one added that the computer serves as pressed, never one of its cards on
+    /// Home or one of the app's own panels, and a tap sends the press only for such a panel not pressed yet, on a computer
+    /// that keeps presses. Every source (the captain's own, added, the app's own), with and without `pressed`, drawn as the
+    /// panel or as one of its cards, on a computer that keeps presses and one that does not.
+    @Test func aPressedPanelPlaysUntappedAndAnUnpressedOneSendsItsTap() throws {
+        let plays: Set<String> = ["personal pressed panel", "installed pressed panel"]
+        let sends: Set<String> = ["personal unpressed panel keeps", "installed unpressed panel keeps"]
+        var cases = 0
+        for source in ["personal", "installed", PhoneAppPanelList.source] {
+            for pressed in [false, true] {
+                guard case .object(var entry) = try panel("phone-tally") else { Issue.record("no panel"); return }
+                entry["source"] = .string(source)
+                if pressed { entry["pressed"] = .bool(true) }
+                let decoded = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+                #expect(decoded.pressed == (pressed ? true : nil))
+                for card in [false, true] {
+                    let drawn = "\(source) \(pressed ? "pressed" : "unpressed") \(card ? "card" : "panel")"
+                    #expect(decoded.playsUntapped(card: card) == plays.contains(drawn), "\(drawn)")
+                    for kept in [false, true] {
+                        let asked = "\(drawn)\(kept ? " keeps" : "")"
+                        #expect(decoded.sendsPress(card: card, kept: kept) == sends.contains(asked), "\(asked)")
+                        cases += 1
+                    }
+                }
+            }
+        }
+        #expect(cases == 24)
     }
 
     @Test func aLibraryFileThatFailsItsPinIsRefused() throws {

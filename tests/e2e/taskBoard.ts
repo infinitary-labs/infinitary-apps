@@ -59,14 +59,14 @@ export function boardTile(page: Page, key: string, panel = BOARD_PANEL): Locator
 
 /**
  * One of the board's views as its button: `board`, `backlog`, `landed`
- * (Done · 7d) or `earlier` (while Find has words); `aria-pressed` says
+ * (Done, 7d) or `earlier` (while Find has words); `aria-pressed` says
  * which is shown.
  */
 export function boardViewTab(page: Page, view: string, panel = BOARD_PANEL): Locator {
   return boardEntry(page, panel).locator(`[data-board-view-tab="${view}"]`);
 }
 
-/** The count a view's button says: a lane's whole count, as text ("60", "3 · 1 new", "50+"). */
+/** The count a view's button says: a lane's whole count, as text ("60", "3 1 new", "50+"). */
 export function boardViewCount(page: Page, view: string, panel = BOARD_PANEL): Locator {
   return boardEntry(page, panel).locator(`[data-board-view-count="${view}"]`);
 }
@@ -157,6 +157,28 @@ export async function pressInBoard(control: Locator): Promise<void> {
   await control.evaluate((element) => (element as HTMLElement).click());
 }
 
+/** One of Your asks' lines on the shown board: a task's by its key under the ask `askId`. */
+export function askTaskLine(page: Page, askId: string, key: string, panel = BOARD_PANEL): Locator {
+  return boardEntry(page, panel).locator(
+    `[data-board-ask="${askId}"] [data-board-ask-key="${key}"]`,
+  );
+}
+
+/** The "N done" line under the ask `askId` on the shown board. */
+export function askFoldLine(page: Page, askId: string, panel = BOARD_PANEL): Locator {
+  return boardEntry(page, panel).locator(`[data-board-ask-line="${askId}:done"]`);
+}
+
+/** The Your asks line that holds the keyboard's focus, by its handle (`ask:task` or `ask:done`). */
+export async function focusedAskLine(page: Page, panel = BOARD_PANEL): Promise<string | null> {
+  if ((await boardEntry(page, panel).count()) === 0 || !(await boardHoldsFocus(page, panel))) {
+    return null;
+  }
+  return boardEntry(page, panel).evaluate(
+    (board) => board.ownerDocument.activeElement?.getAttribute("data-board-ask-line") ?? null,
+  );
+}
+
 /** The Tasks header's Open task board, expanded or collapsed. */
 export function openBoardButton(page: Page, panel = BOARD_PANEL): Locator {
   return page.locator(`[data-side-panel="${panel}"] [data-panel-header-button="board"] button`);
@@ -185,6 +207,7 @@ export function boardConfirm(page: Page, key: string, panel = BOARD_PANEL) {
   );
   return {
     card,
+    text: card.locator("[data-board-confirm-text]"),
     cancel: card.locator('[data-board-confirm-act="cancel"] button'),
     go: card.locator('[data-board-confirm-act="go"] button'),
   };

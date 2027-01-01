@@ -105,15 +105,34 @@ const ALL_ON = {
   restrictLoopbackMcp: true,
   disableDiagnostics: true,
   disableUsageConnection: true,
+  disableCardSharing: true,
   disablePersonalResources: true,
   disableClaudePluginSkills: true,
   disableRepositorySkills: true,
   disableBuiltInBrowserEngine: true,
+  disableSecretsWithoutAsking: true,
+  // An unreadable address allows no kind of remote connection (docs/managed-policy.md).
+  allowRemoteAccess: [],
+  requireLocalApproval: true,
+  // INF-11292's plan, part organization-hooks: an unreadable address keeps only the organization's hooks and adds none.
+  allowManagedHooksOnly: true,
+  hooks: {},
   // An unreadable address leaves only the ask approval mode and adds no review rule.
   allowedApprovalModes: [],
+  // An unreadable address allows adding runbooks and panels from nowhere (docs/managed-policy.md, "Install sources").
+  allowedInstallSources: [],
   autoReview: { environment: [], allow: [], soft_deny: [], hard_deny: [] },
   updateChannel: "stable",
   runbooks: {},
+  // An unreadable source counts as an empty MCP allowlist, kept as one list every server must match.
+  allowedMcpServers: [[]],
+  deniedMcpTools: [],
+  // An unreadable address lets the crew's browser open no site (docs/managed-policy.md).
+  browserAllowedUrls: [],
+  browserBlockedUrls: [],
+  browserRequestHeaders: [],
+  disableBrowserDownloads: true,
+  disableBrowserHttpOverride: true,
 };
 
 /** The one address source of a policy. */
@@ -345,6 +364,7 @@ async function workCommand(args: readonly string[], dataDir: string, policyDir: 
     },
     launcher: { executable: process.execPath, args: [] },
     serviceManager: null,
+    homeDir: scratchDir("infinitary-policy-work-user-"),
     backgroundEnv: {},
     env: { INFINITARY_MANAGED_POLICY_DIR: policyDir },
     stdin: new PassThrough(),
@@ -480,7 +500,9 @@ describe("a computer's own Stable lock, checked as an update arrives", () => {
     });
     expect(await check()).toBe(true);
 
-    expect(server.seen.map((seen) => seen.headers["user-agent"])).toEqual(Array(4).fill(VERSION));
+    expect(server.seen.map((seen) => seen.headers["user-agent"])).toEqual(
+      new Array(4).fill(VERSION),
+    );
     expect(readdirSync(at.kept)).toEqual([]);
   });
 

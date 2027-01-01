@@ -6,15 +6,16 @@ import type { Slot } from "./modelSlots";
  * What a gate holding queued work waits on, read from typed facts alone -
  * the gate and the work's own ask - never from words (`holdOf` in
  * src/core/tasks/taskDetail.ts; docs/task-record.md, "A held task says why"):
- * - `premium`: the captain asked for premium, and the work waits for a
- *   premium model with allowance rather than starting lower (P7 + R1);
+ * - `premium`: the captain asked for an on demand model, and the work waits
+ *   for one with allowance rather than starting lower (P7 + R1);
  * - `retry`: a stronger-model retry of `from` waits the same way for its
  *   own level (S4);
  *   either one carries its gate's `cause` when no allowance reset can end
  *   the wait (`LevelWaitCause`);
  * - `level`: Firstmate set it to start once a model at a level has allowance;
  * - `plan`: Firstmate set it to start once a provider's allowance is back;
- * - `time`: Firstmate set it to start at a moment (epoch ms).
+ * - `time`: it is set to start at a moment (epoch ms), by Firstmate or by the
+ *   captain's approval of its plan, so its words name neither.
  */
 export type TaskHold =
   | { kind: "premium"; cause?: LevelWaitCause }
@@ -66,7 +67,7 @@ export function taskHoldWords(hold: TaskHold): TaskHoldWords {
     case "premium":
       return {
         title: levelTitle("premium", hold.cause),
-        text: `You asked for premium, and ${hold.cause ? unservedLevel("premium", hold.cause) : "no premium model has allowance now. It starts by itself once one does."} ${SOONER}`,
+        text: `You asked for ${levelModel("premium")}, and ${hold.cause ? unservedLevel("premium", hold.cause) : `none of your ${levelModels("premium")} has allowance now. It starts by itself once one does.`} ${SOONER}`,
       };
     case "retry":
       return {
@@ -89,7 +90,7 @@ export function taskHoldWords(hold: TaskHold): TaskHoldWords {
       const time = formatTime(at, { hour: "numeric", minute: "2-digit" });
       return {
         title: "Waiting for its start time",
-        text: `Your first mate set it to start on ${day} at ${time}. It starts by itself then.`,
+        text: `It is set to start on ${day} at ${time}. It starts by itself then.`,
       };
     }
   }

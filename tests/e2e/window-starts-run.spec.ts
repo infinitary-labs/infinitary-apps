@@ -1,16 +1,35 @@
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import type { TaskDetail } from "@shared/tasks";
 import electronPath from "electron";
+import { joinHome } from "../../src/core/helper/join";
 import { STOPPED_RUN_WAIT_MS } from "../../src/core/helper/lock";
 import { HOST_CARD_PRIORITY } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SAVED_DATA_REFUSAL_TITLE } from "../../src/core/storage/savedDataCompatibility";
 import { LET_GO_JOB_ARG, START_HERE_ARG } from "../../src/main/besideRun";
-import { RUN_MARKER, RunMarkerSchema, windowProfileDir } from "../../src/main/runCommand";
+import {
+  RUN_MARKER,
+  RUN_WORDS,
+  RunMarkerSchema,
+  windowProfileDir,
+} from "../../src/main/runCommand";
 import { TOLD_THE_PERSON } from "../../src/main/runReopen";
 import { COMMAND_STOP_WORDS } from "../../src/renderer/src/settings/commandStopWords";
 import { runLabelOf } from "../../src/shared/codeNames";
@@ -31,10 +50,15 @@ import {
   type LaunchedApp,
   launchApp,
 } from "./launch";
+import { resizeWindow } from "./layout";
 import { writeMockClaudeClient } from "./mockClaudeClient";
 import { mockModelsJson } from "./mockModels";
 import { SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
+import { windowShot } from "./pictures";
 import { promptInput } from "./prompt";
+import { activityFrame, expandDock } from "./rails";
+import { joinByLink, untilWelcomed } from "./replacedPage";
+import { CREW_THROUGH_PROXY_MARKER, crewThroughProxy } from "./scenarios/crewThroughProxy";
 import {
   HELD_MOVE_TURN_MARKER,
   HELD_MOVE_TURN_REPORT,
@@ -48,6 +72,7 @@ import {
 import { settingRow, settingsSection } from "./settings";
 import { showCard, shownCard } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
+import { virtualMacSwitches } from "./virtualMac";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -186,11 +211,11 @@ test("the window starts the command in the background, quits alone, and stops it
       expect(standIn.runs(LABEL)).toHaveLength(1);
       first = commandPid(userDataDir);
       expect(standIn.runs(LABEL)).toEqual([first]);
-      expect(await page.evaluate(() => window.infinitary.devices.thisMac())).toEqual({
-        role: "home",
-        left: null,
-        byCommand: true,
-      });
+      const { caughtUp, ...mac } = await page.evaluate(() => window.infinitary.devices.thisMac());
+      expect(mac).toEqual({ role: "home", left: null, byCommand: true });
+      // A command welcoming the window only after the ten seconds it waits makes it read everything
+      // once (docs/run.md, "The window opened beside it"), which a slow computer's start can take.
+      expect([undefined, 1]).toContain(caughtUp);
 
       // Section: Settings → General offers Stop, and Start at login is the command's.
       await openGeneral(opened);
@@ -289,6 +314,116 @@ test("the window starts the command in the background, quits alone, and stops it
 });
 
 /**
+ * The approved plan for a stop signal nobody asked for (docs/run.md, "A stop nobody asked for"):
+ * a program that stops everything on a port stopped Infinitary with it, and it stayed down.
+ * Promised result: after a stop signal the app did not ask for, the run ends with 143, its service
+ * manager starts it again and the window beside it joins the new one; the first mate hears once of
+ * each stop, with the turn it cut; the third within an hour stays stopped, the window says why, and
+ * Start it here starts it again. Data: the throwaway data folder above, and a crewmate whose first
+ * step the mock provider holds open (heldMoveTurn). Completion: the service manager's record of
+ * each run and exit, the first mate's requests, Activity and the notice.
+ */
+test("a stop signal nobody asked for is followed by a new start, and the third in an hour stays stopped", async () => {
+  test.setTimeout(300_000);
+  const provider = await startMockProvider({ scenarios: [heldMoveTurn] });
+  try {
+    const userDataDir = seededDataDir(provider.port);
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    standIn = serviceManagerStandIn(homeDir);
+    const manager = standIn;
+    const env = { ...manager.env, INFINITARY_WINDOW_STARTS_RUN: "1" };
+    const title = `${HELD_MOVE_TURN_MARKER} on the release checklist`;
+    const opened = await launchApp({ userDataDir, homeDir, env });
+    try {
+      const { page } = opened;
+      await resizeWindow(opened.app, page, { width: 1280, height: 900 });
+      await showCard(page, CARD_TITLE);
+
+      // Section: a crewmate's turn runs, and another program signals the run.
+      const input = promptInput(page);
+      await expect(input).toBeEnabled();
+      await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+      await input.press("Enter");
+      await expect.poll(() => provider.heldRequests(), { timeout: 60_000 }).toBeGreaterThan(0);
+      const signalled = async (run: number) => {
+        await expect
+          .poll(() => (existsSync(join(userDataDir, RUN_MARKER)) ? commandPid(userDataDir) : 0), {
+            timeout: 60_000,
+          })
+          .toBe(manager.runs(LABEL)[run - 1]);
+        // Each run says so once its first mate has started. The notice and the card below cannot tell
+        // for a run Start it here began, since that press takes the notice away at once, and a signal
+        // that comes before Electron is ready ends the run as a quit does, with 0.
+        await expect
+          .poll(
+            () =>
+              manager
+                .said(LABEL)
+                .split("\n")
+                .filter((line) => line === RUN_WORDS.started).length,
+            { timeout: 60_000 },
+          )
+          .toBe(run);
+        await expect(noticeOver(page)).toHaveCount(0, { timeout: 60_000 });
+        await expect(shownCard(page, CARD_TITLE)).toBeVisible({ timeout: 60_000 });
+        const pid = manager.runs(LABEL)[run - 1] ?? 0;
+        expect(await manager.signal(LABEL, "SIGTERM", pid)).toBe("sent");
+        await expect.poll(() => manager.exits(LABEL).length, { timeout: 60_000 }).toBe(run);
+      };
+      await signalled(1);
+      expect(manager.exits(LABEL)).toEqual([143]);
+
+      // Section: the service manager starts it again, and the first mate hears what was cut.
+      await expect.poll(() => manager.runs(LABEL).length, { timeout: 60_000 }).toBe(2);
+      const STOP_WORDS = "A stop signal (SIGTERM) ended Infinitary on this computer";
+      const told = () =>
+        provider
+          .requestBodies()
+          .filter((body) => body.includes(STOP_WORDS))
+          .at(-1) ?? "";
+      await expect.poll(told, { timeout: 60_000 }).toContain("It was number 1 within an hour");
+      expect(told()).toMatch(
+        /It cut these turns, whose guidance runs again by itself: [^.]*on the release checklist/,
+      );
+      await expandDock(page, "activity");
+      await expect(activityFrame(page).getByText(m.feedStopUnasked())).toBeVisible({
+        timeout: 60_000,
+      });
+
+      // Section: the second comes back too; the third stays stopped, and the window says why.
+      await signalled(2);
+      await expect.poll(() => manager.runs(LABEL).length, { timeout: 60_000 }).toBe(3);
+      await signalled(3);
+      expect(manager.exits(LABEL)).toEqual([143, 143, 0]);
+      await expect(noticeOver(page)).toHaveAttribute("data-command-stopped", "stopped", {
+        timeout: 60_000,
+      });
+      await expect(noticeOver(page).getByRole("alertdialog")).toContainText(
+        m.commandNoticeWindowHeld(),
+      );
+      await windowShot(page, test.info().outputPath("held-after-three-stops.png"));
+      expect(manager.running(LABEL)).toBe(false);
+      expect(manager.runs(LABEL)).toHaveLength(3);
+
+      // Section: Start it here starts it, and the count starts anew.
+      await pressKey(
+        noticeOver(page).getByRole("button", { name: COMMAND_NOTICE_WORDS.startHere }),
+        "Enter",
+      );
+      await expect.poll(() => manager.runs(LABEL).length, { timeout: 60_000 }).toBe(4);
+      await signalled(4);
+      expect(manager.exits(LABEL)).toEqual([143, 143, 0, 143]);
+      await expect.poll(() => manager.runs(LABEL).length, { timeout: 60_000 }).toBe(5);
+      await expect(noticeOver(page)).toHaveCount(0, { timeout: 60_000 });
+    } finally {
+      await opened.close();
+    }
+  } finally {
+    await provider.close();
+  }
+});
+
+/**
  * The captain's answer on the review of the window-first launch ("Check the service manager
  * first, then open once there"): where this user's systemd cannot be asked, as in a container
  * with no user manager, a window launch asks no start and runs its own first mate in that one
@@ -347,8 +482,8 @@ test("a window whose user systemd cannot be asked runs its own first mate in one
  * start), the service manager starts it again, and the window joins the new
  * one and shows its card. Data: the throwaway data folder above, its command frozen with
  * SIGSTOP (the stand-in for one stuck on its way to answering), and a
- * one-second answer wait. Completion: the service manager's record of a
- * second run, the frozen run gone, and the card with no notice.
+ * one-second answer wait for the window over it. Completion: the service
+ * manager's record of a second run, the frozen run gone, and the card with no notice.
  */
 test("Restart it ends a command that does not answer and the window joins the one started again", async () => {
   test.setTimeout(240_000);
@@ -360,9 +495,14 @@ test("Restart it ends a command that does not answer and the window joins the on
     const env = {
       ...standIn.env,
       INFINITARY_WINDOW_STARTS_RUN: "1",
-      INFINITARY_RUN_ANSWER_WAIT_MS: "1000",
     };
     const open = () => launchApp({ userDataDir, homeDir, env });
+    // Only the window over the frozen command waits one second for an answer. The first launch
+    // opens beside the run it has just started, which notes itself before it opens its door: past
+    // a wait that short the window says that run is not answering, and once it welcomes the window
+    // the window starts over, replacing the page the launch is still reading.
+    const openOverFrozen = () =>
+      launchApp({ userDataDir, homeDir, env: { ...env, INFINITARY_RUN_ANSWER_WAIT_MS: "1000" } });
 
     // Section: the window starts the command, then quits; the command is frozen.
     let opened = await open();
@@ -376,7 +516,7 @@ test("Restart it ends a command that does not answer and the window joins the on
     await freeze(userDataDir, standIn, first);
 
     // Section: the window opened again says its first mate is not answering, and Restart it restarts it.
-    opened = await open();
+    opened = await openOverFrozen();
     try {
       const { page } = opened;
       await expect(noticeOver(page)).toHaveAttribute("data-command-stopped", "stopped", {
@@ -410,13 +550,14 @@ test("Restart it ends a command that does not answer and the window joins the on
  * started again with Start it here opens beside the command the job started again, as its own,
  * whether that command already noted that it holds the data folder or holds its lock and has not
  * noted it yet; the card is usable, and the service manager starts and stops nothing more. Data:
- * the throwaway data folder above, its command frozen with SIGSTOP, a one-second answer wait, and
- * a file the development build's command waits on before it notes that it holds the folder. An
- * isolated window never starts itself again: the development build notes the start it asks for in
- * a file, and the journey starts that. The frozen run is signalled only through the supervisor that
- * started it, while it is still that run. Completion: the service manager's record of each run,
- * exit and start or stop asked of it, the command's note, the folder's lock, the start's own end
- * and what it said, the window's ownership of the command, and the card with no notice.
+ * the throwaway data folder above, its command frozen with SIGSTOP, a one-second answer wait for
+ * the window over it, and a file the development build's command waits on before it notes that it
+ * holds the folder. An isolated window never starts itself again: the development build notes the
+ * start it asks for in a file, and the journey starts that. The frozen run is signalled only
+ * through the supervisor that started it, while it is still that run. Completion: the service
+ * manager's record of each run, exit and start or stop asked of it, the command's note, the
+ * folder's lock, the start's own end and what it said, the window's ownership of the command, and
+ * the card with no notice.
  */
 test("Start it here ends a command that does not answer and opens beside the one its job started again", async () => {
   test.setTimeout(420_000);
@@ -446,11 +587,16 @@ test("Start it here ends a command that does not answer and opens beside the one
     const env = {
       ...standIn.env,
       INFINITARY_WINDOW_STARTS_RUN: "1",
-      INFINITARY_RUN_ANSWER_WAIT_MS: "1000",
       INFINITARY_RUN_NOTE_HOLD: hold,
       INFINITARY_RELAUNCH_NOTE: relaunchNote,
     };
     const open = (args: string[] = []) => launchApp({ userDataDir, homeDir, env, args });
+    // Only the window over the frozen command waits one second for an answer. Every other launch
+    // opens beside a run its job has just started, which notes itself before it opens its door: past
+    // a wait that short the window says that run is not answering, and once it welcomes the window
+    // the window starts over, replacing the page the launch is still reading.
+    const openOverFrozen = () =>
+      launchApp({ userDataDir, homeDir, env: { ...env, INFINITARY_RUN_ANSWER_WAIT_MS: "1000" } });
     const gone = join(standIn.dir, "state", `${LABEL}.gone`);
     const noted = () =>
       existsSync(join(userDataDir, RUN_MARKER)) ? commandPid(userDataDir) : null;
@@ -504,7 +650,7 @@ test("Start it here ends a command that does not answer and opens beside the one
 
     // Section: Start it here ends the frozen command by force; the window starts again, which an
     // isolated window does by ending, and the job starts the command again.
-    opened = await open();
+    opened = await openOverFrozen();
     try {
       const { page } = opened;
       const windowEnded = new Promise<void>((resolve) =>
@@ -655,7 +801,9 @@ function launcherSwitch(arg: string): boolean {
       "--enable-gpu-benchmarking",
       "--disable-lcd-text",
       "--disable-gpu",
-    ].includes(arg) || /^--(inspect|remote-debugging-port|force-device-scale-factor)=/.test(arg)
+      ...virtualMacSwitches(),
+    ].includes(arg) ||
+    /^--(inspect|remote-debugging-port|force-device-scale-factor|host-resolver-rules)=/.test(arg)
   );
 }
 
@@ -688,7 +836,7 @@ test("Start it here on saved data from a newer version asks the background job n
     const env = { ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" };
 
     // Section: the window registers the job, which starts the command; the window quits and the
-    // command is stopped through its supervisor, leaving the job registered.
+    // command is stopped as its service manager stops it, leaving the job registered.
     let opened = await launchApp({ userDataDir, homeDir, env });
     let first: number;
     try {
@@ -697,7 +845,7 @@ test("Start it here on saved data from a newer version asks the background job n
     } finally {
       await opened.close();
     }
-    expect(await standIn.signal(LABEL, "SIGTERM", first)).toBe("sent");
+    expect(await standIn.stop(LABEL, first)).toBe("sent");
     await expect.poll(() => standIn?.running(LABEL), { timeout: 60_000 }).toBe(false);
     await expect.poll(() => existsSync(join(userDataDir, RUN_MARKER))).toBe(false);
 
@@ -746,10 +894,7 @@ test("Start it here on a folder joined to another computer opens the view and as
     const name = { INFINITARY_DEVICE_NAME: "MacBook Air" };
     const view = await launchApp({ userDataDir, homeDir, env: name });
     opened.push(view);
-    // Joining starts the window over, so its answer may never return to this page.
-    await view.page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(view.page, invite.link);
     await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
       "in-reach",
@@ -774,7 +919,7 @@ test("Start it here on a folder joined to another computer opens the view and as
     );
     await again.close();
     opened.pop();
-    // Whatever a view asks of its own, it asks no job to stop.
+    // With no run agent in place, whatever a view asks of its own, it asks no job to stop.
     const stopped = standIn
       .asks()
       .slice(before.length)
@@ -782,6 +927,205 @@ test("Start it here on a folder joined to another computer opens the view and as
     expect(stopped).toEqual([]);
   } finally {
     for (const app of opened.reverse()) await app.close();
+  }
+});
+
+/**
+ * The files that start the run at this user's login once Start at login is on: a Mac's agent in
+ * ~/Library/LaunchAgents, or Linux's user unit and the link its login reads.
+ */
+function loginEntries(homeDir: string): string[] {
+  if (process.platform !== "linux")
+    return [join(homeDir, "Library", "LaunchAgents", `${LABEL}.plist`)];
+  const units = join(homeDir, ".config", "systemd", "user");
+  return [join(units, `${LABEL}.service`), join(units, "default.target.wants", `${LABEL}.service`)];
+}
+
+/** Each login entry as it is now, to put back as a later login would find it. */
+function keptEntries(homeDir: string): (() => void)[] {
+  return loginEntries(homeDir).map((file) => {
+    const link = lstatSync(file).isSymbolicLink() ? readlinkSync(file) : null;
+    const text = link === null ? readFileSync(file, "utf8") : null;
+    return () => {
+      mkdirSync(join(file, ".."), { recursive: true });
+      if (link !== null) symlinkSync(link, file);
+      else writeFileSync(file, text as string);
+    };
+  });
+}
+
+/**
+ * This user's login, as the service manager starts the run's entry then: in this user's own
+ * environment, the hermetic one every launch here has, with the home that holds the entry.
+ */
+async function logIn(
+  standIn: ServiceManagerStandIn,
+  folders: { userDataDir: string; homeDir: string },
+  extra: Record<string, string> = {},
+): Promise<void> {
+  const words =
+    process.platform === "linux"
+      ? ["--user", "start", LABEL]
+      : [
+          "bootstrap",
+          `gui/${userInfo().uid}`,
+          join(folders.homeDir, "Library", "LaunchAgents", `${LABEL}.plist`),
+        ];
+  const env = {
+    ...hermeticEnv({ ...folders, loopbackPort: String(await claimedPort()) }),
+    ...extra,
+  };
+  const program = join(standIn.dir, process.platform === "linux" ? "systemctl" : "launchctl");
+  expect(spawnSync(program, words, { env }).status).toBe(0);
+}
+
+/**
+ * Outside report #1385 and INF-6068's order: with Start at login on, this computer was added to
+ * another computer's first mate by its address while the window was closed, as a home's command
+ * adds it. The run's login entry stayed, and its run, which has nothing to run beside the view,
+ * ended with 1 at every login and its service manager started it again every ten seconds. Now the
+ * window that opens as that home's view lets the entry go, and a run the entry still starts once
+ * that window has opened as the view (as an earlier version left it) ends once with 0, taking the
+ * entry away, and nothing starts it again. Completion:
+ * the entry's files, the stand-in's asks, runs and exits (it starts a failed run again after 1 s).
+ */
+test("a computer added by its address while closed lets the run's Start at login entry go, from the view and from the run", async () => {
+  test.setTimeout(360_000);
+  const opened: LaunchedApp[] = [];
+  try {
+    const home = await launchApp({
+      env: { INFINITARY_DEVICE_NAME: "MacBook Pro", INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" },
+    });
+    opened.push(home);
+    const userDataDir = scratchDir("infinitary-window-starts-run-added-");
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    standIn = serviceManagerStandIn(homeDir);
+    const env = {
+      ...standIn.env,
+      INFINITARY_WINDOW_STARTS_RUN: "1",
+      INFINITARY_DEVICE_NAME: "Mac mini",
+      INFINITARY_HELPER_DATA_DIR: join(userDataDir, "work"),
+    };
+
+    // Section: this computer's own first mate, in the command its window started, starts at login.
+    const own = await launchApp({ userDataDir, homeDir, env });
+    opened.push(own);
+    // General reads Start at login only once, so it opens once the command answers the window.
+    await untilWelcomed(own.page);
+    await openGeneral(own);
+    const login = settingRow(own.page, "start-at-login").getByRole("switch");
+    await expect(login).toBeEnabled();
+    await focusOn(login);
+    await pressKey(login, "Space");
+    await expect(login).toHaveAttribute("aria-checked", "true");
+    await expect.poll(() => loginEntries(homeDir).every((file) => existsSync(file))).toBe(true);
+    const entriesBack = keptEntries(homeDir);
+    await own.close();
+    opened.pop();
+    // Logged out: the command ends with every other job.
+    standIn.stopAll();
+    const ranBefore = standIn.runs(LABEL).length;
+
+    // Section: the home adds this computer by its address while nothing of it runs.
+    const joined = await joinHome({
+      text: (await home.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" })))
+        .link,
+      dataDir: join(userDataDir, "work"),
+      io: { say: () => {}, ask: async () => "yes" },
+      device: { name: "Mac mini", user: { name: userInfo().username, uid: userInfo().uid } },
+      timeoutMs: 10_000,
+    });
+    if (!joined.ok) throw new Error(joined.reason);
+
+    // Section: the window opens as that home's view and lets the run's entry go.
+    const asked = standIn.asks().length;
+    const view = await launchApp({ userDataDir, homeDir, env });
+    opened.push(view);
+    await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+    );
+    await expect.poll(() => loginEntries(homeDir).some((file) => existsSync(file))).toBe(false);
+    const letGo = standIn
+      .asks()
+      .slice(asked)
+      .filter((ask) => /\b(bootout|stop)\b/.test(ask) && ask.includes(LABEL));
+    expect(letGo.length).toBeGreaterThan(0);
+    await view.close();
+    opened.pop();
+    expect(standIn.runs(LABEL)).toHaveLength(ranBefore);
+
+    // Section: a login with the entry still in place after the window opened as the view, as an
+    // earlier version left it: its run ends once with 0 and takes the entry away, and nothing
+    // starts it again.
+    for (const putBack of entriesBack) putBack();
+    await logIn(standIn, { userDataDir, homeDir });
+    await expect
+      .poll(() => standIn?.exits(LABEL).slice(ranBefore), { timeout: 60_000 })
+      .toEqual([0]);
+    expect(loginEntries(homeDir).some((file) => existsSync(file))).toBe(false);
+    // Long past the stand-in's 1 s wait before it starts a failed run again.
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+    expect(standIn.runs(LABEL)).toHaveLength(ranBefore + 1);
+    expect(standIn.running(LABEL)).toBe(false);
+  } finally {
+    for (const app of opened.reverse()) await app.close();
+  }
+});
+
+/**
+ * The captain's answer on the review of #480's fix (refresh-now): a Linux install whose run systemd
+ * keeps starting got the new out-of-memory policy only once its window started the run itself.
+ * Now the run its own unit starts brings that unit up to this version and has systemd read it,
+ * without a restart. Data: the unit this window writes, with the `OOMPolicy=continue` line taken
+ * out, which is the unit the version before it wrote. Completion: the unit file and the stand-in's
+ * asks after the login.
+ */
+test("a run started at login brings an earlier version's unit up to this version without a restart", async () => {
+  test.skip(
+    process.platform !== "linux",
+    "only a Linux run's unit carries an out-of-memory policy",
+  );
+  test.setTimeout(240_000);
+  const provider = await startMockProvider();
+  try {
+    const userDataDir = seededDataDir(provider.port);
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    standIn = serviceManagerStandIn(homeDir);
+    const env = { ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" };
+    const unit = join(homeDir, ".config", "systemd", "user", `${LABEL}.service`);
+
+    // Section: the window writes the run's unit and starts it, then the person logs out.
+    const opened = await launchApp({ userDataDir, homeDir, env });
+    try {
+      await expect
+        .poll(() => existsSync(join(userDataDir, RUN_MARKER)), { timeout: 60_000 })
+        .toBe(true);
+    } finally {
+      await opened.close();
+    }
+    standIn.stopAll();
+    const current = readFileSync(unit, "utf8");
+    expect(current).toContain("OOMPolicy=continue\n");
+    // e2e-fixture: mutation -- the unit as the version before this one wrote it, which a login finds.
+    writeFileSync(unit, current.replace("OOMPolicy=continue\n", ""));
+    const asked = standIn.asks().length;
+
+    // Section: at the next login systemd starts the run under that unit, and the run refreshes it.
+    await logIn(standIn, { userDataDir, homeDir }, env);
+    await expect.poll(() => readFileSync(unit, "utf8"), { timeout: 60_000 }).toBe(current);
+    await expect
+      .poll(() => standIn?.asks().slice(asked), { timeout: 30_000 })
+      .toContain("--user daemon-reload");
+    expect(
+      standIn
+        .asks()
+        .slice(asked)
+        .filter((ask) => /\b(restart|stop)\b/.test(ask)),
+    ).toEqual([]);
+    expect(standIn.running(LABEL)).toBe(true);
+  } finally {
+    await provider.close();
   }
 });
 
@@ -927,5 +1271,59 @@ test("a task keeps running while the window quits, and the window opened again f
     }
   } finally {
     await provider.close();
+  }
+});
+
+// infinitary-labs/infinitary-apps#2149: Infinitary opened with a proxy in its environment, and a crewmate's
+// curl went out without it. The proxy is a server of this journey's own, named with a password;
+// the page's address leads nowhere, so only a request sent to the proxy is answered.
+// Completion: the request the proxy received, and no password in what the service manager holds.
+test("a crewmate's command uses the proxy the window was opened with", async () => {
+  test.setTimeout(240_000);
+  const page = "http://page.example.invalid/hello";
+  const asked: { url: string; signIn: string }[] = [];
+  const proxy = createServer((request, response) => {
+    const signIn = (request.headers["proxy-authorization"] ?? "").replace(/^Basic /, "");
+    asked.push({ url: request.url ?? "", signIn: Buffer.from(signIn, "base64").toString() });
+    response.end("hello");
+  });
+  await new Promise<void>((done) => proxy.listen(0, "127.0.0.1", done));
+  const { port } = proxy.address() as AddressInfo;
+  const provider = await startMockProvider({ scenarios: [crewThroughProxy(page)] });
+  try {
+    const userDataDir = seededDataDir(provider.port);
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    standIn = serviceManagerStandIn(homeDir);
+    standIn.withoutProxyNames();
+    const opened = await launchApp({
+      userDataDir,
+      homeDir,
+      env: {
+        ...standIn.env,
+        INFINITARY_WINDOW_STARTS_RUN: "1",
+        // curl reads the small spelling alone for a plain http address.
+        http_proxy: `http://dev:s3cret@127.0.0.1:${port}`,
+      },
+    });
+    try {
+      await showCard(opened.page, CARD_TITLE);
+      const input = promptInput(opened.page);
+      await expect(input).toBeEnabled();
+      await input.fill(`${SPAWN_PROMPT_MARKER} ${CREW_THROUGH_PROXY_MARKER}`);
+      await input.press("Enter");
+      await expect
+        .poll(() => asked.filter((each) => each.url === page), { timeout: 60_000 })
+        .toEqual([{ url: page, signIn: "dev:s3cret" }]);
+      const definition =
+        process.platform === "linux"
+          ? join(homeDir, ".config", "systemd", "user", `${LABEL}.service`)
+          : join(userDataDir, "run-agent.plist");
+      expect(readFileSync(definition, "utf8")).not.toContain("s3cret");
+    } finally {
+      await opened.close();
+    }
+  } finally {
+    await provider.close();
+    await new Promise((done) => proxy.close(done));
   }
 });

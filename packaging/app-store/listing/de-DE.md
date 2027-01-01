@@ -30,23 +30,21 @@ Auf deinem Telefon kannst du:
 
 Deine Arbeit bleibt deine. Deine Nachrichten und Antworten gehen nur an deinen eigenen Computer, über eine verschlüsselte Verbindung, die nur dem Schlüssel deines Computers vertraut. Damit dich die Karten deines Computers auch bei geschlossener App erreichen, meldet sich das Telefon außerdem beim Benachrichtigungs-Relay von Infinitary an, das versiegelte Karten weiterleitet, die es nicht lesen kann. Es sendet nichts an KI-Anbieter, braucht kein Konto und zeigt keine Werbung.
 
+Manche Karten können deine Kamera oder dein Mikrofon verwenden, solange sie geöffnet sind, etwa ein kleines Spiel, das deinen Bewegungen folgt. Du erlaubst es jedes Mal auf der Karte, die App zeigt es an, solange es an ist, und nichts, was die Karte sieht oder hört, wird gesendet, bis du etwas in ihr drückst.
+
 So startest du: Installiere Infinitary auf deinem Mac-, Windows- oder Linux-Computer von getinfinitary.com, öffne dann Einstellungen, Geräte, Ein Telefon und scanne den Code mit dieser App.
 
 Noch kein Computer? Tippe auf Ein Beispiel ansehen, um die App mit erfundener Arbeit auszuprobieren.
 
 ## What's New
 
-- Schalte unter Einstellungen → Erscheinungsbild „Wischen zum Entscheiden“ ein, um Karten mit einem Wisch zu beantworten. Ein Lesezeichen nennt deine Wahl, bevor du loslässt, und mit „Rückgängig“ nimmst du einen Wisch 4 Sekunden lang zurück.
-- Schalte unter Einstellungen → Geräte „Tailscale in dieser App“ ein, um deinem Tailscale-Netzwerk ohne die Tailscale-App beizutreten, auch während ein anderes VPN aktiv ist.
-- Der neue Tab „Dateien“ einer Aufgabe sammelt jede Datei, jedes Bild, jede Aufnahme und jeden Tonclip ihrer Karten.
-- Ein Panel, das dir ein PDF oder ein Video zeigt, öffnet es jetzt auf deinem iPhone und iPad.
-- Füge ein kopiertes Bild in das Nachrichtenfeld, in die Antwort auf eine Karte oder in den Tab „Crewmitglied“ einer Aufgabe ein.
-- Wenn du dich auf ein Projekt konzentrierst, beschränkt sich jetzt auch deine Unterhaltung auf dieses Projekt.
-- Sind mehr als 48 Crewmitglieder gleichzeitig unterwegs, sammeln sie sich zu einer langsam drehenden Galaxie.
-- Die App spricht jetzt Russisch und Vietnamesisch und zeigt vietnamesische, polnische, tschechische und türkische Buchstaben in ihrer eigenen Schrift.
-- Lange Tabs „Crewmitglied“ öffnen sich sofort, und Aufgaben und Karten bleiben auch über eine langsame Verbindung schnell.
+- Die App friert im Leerlauf nicht mehr etwa einmal pro Minute ein.
+- Finde geteilte Runbooks und Panels im Bereich „Community“ in den Einstellungen und füge sie hinzu.
+- Finde frühere Aufgaben anhand von Wörtern in ihren Nachrichten, Karten und Berichten.
+- Wenn du per Wischgeste auf eine Merge-Karte antwortest, bleibt deine Auswahl erhalten, solange sich nur der Status der Prüfungen ändert.
+- Wenn du eine Notiz abbrichst, wird die Textauswahl auf der Karte aufgehoben.
 
-Manches davon braucht die neueste Version von Infinitary auf deinem Computer.
+Einige dieser Änderungen erfordern die neueste Version von Infinitary auf deinem Computer.
 
 ## URLs
 

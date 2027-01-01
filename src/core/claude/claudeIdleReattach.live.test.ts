@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { basename, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { liveSwitch } from "../../../tests/helpers/closedRun";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
@@ -32,16 +33,16 @@ import { createClaudeSessionFactory } from "./session";
  * tools with callbacks that only answer - against Anthropic.
  *
  * OPT-IN ONLY (`INFINITARY_CLAUDE_REATTACH_LIVE=1`), never in CI: it spends
- * about a dozen turns of the person's plan and waits past the 5-minute
+ * about a dozen turns of the person's plan and waits past the one-minute
  * let-go. It never starts a sign-in. `INFINITARY_CLAUDE_REATTACH_OUT` names
  * a file for the readings. The hermetic twin is
  * `claudeIdleReattach.integration.test.ts`.
  */
 
-const LIVE = process.env.INFINITARY_CLAUDE_REATTACH_LIVE === "1";
+const LIVE = liveSwitch("INFINITARY_CLAUDE_REATTACH_LIVE");
 const OUT = process.env.INFINITARY_CLAUDE_REATTACH_OUT;
-/** Past the app's 5-minute let-go, well inside the client's one-hour cache marks. */
-const WAIT_MS = 6 * 60 * 1000;
+/** Past the app's let-go and its next 15 s look, well inside the client's one-hour cache marks. */
+const WAIT_MS = 2 * 60 * 1000;
 const MODEL = "claude-opus-5-5";
 const CODE_WORD = "TEAL-HINGE";
 vi.setConfig({ testTimeout: 20 * 60 * 1000 });

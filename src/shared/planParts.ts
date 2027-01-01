@@ -1,7 +1,9 @@
 import { z } from "zod";
+import type { PressedBuildSettings } from "./buildSettings";
 import { type PlanEvent, planEventSchema } from "./planEvent";
 import { isAnswerKind, KINDS_BY_DELIVERABLE } from "./routingPolicy";
-import { TASK_TITLE_MAX } from "./taskTitle";
+import { shortTitleRefusal, TASK_TITLE_MAX } from "./taskTitle";
+import { workingBranchSchema } from "./workingBranch";
 
 /**
  * A plan's parts and what each needs (docs/task-graph.md, "An approved
@@ -41,6 +43,19 @@ export { type PlanEvent, planEventSchema };
 export const PLAN_PART_GOAL_MAX = 2000;
 
 /**
+ * The tag wait a part or step names on a plan card (docs/task-graph.md, "A
+ * part or step that waits for a tag"): the fields update_task sets on filed
+ * work, `moment` tag and the optional `moment_tag` expression, which
+ * start_plan files as the side-effect task's tag moment, so it is the one
+ * tag wait every task takes, never a kind of its own.
+ */
+export const planTagWaitShape = {
+  moment: z.literal("tag").optional(),
+  moment_tag: z.string().trim().min(1).max(200).optional(),
+};
+export type PlanTagWait = { moment?: "tag" | undefined; moment_tag?: string | undefined };
+
+/**
  * What a part delivers, read from the routing kinds (docs/task-graph.md, "An
  * approved plan's chain"): a change kind ships through the project's
  * delivery, and an answer kind files with the read-only constraint, so it
@@ -59,9 +74,23 @@ export function isAnswerPart(part: { kind?: PlanPartKind | undefined }): boolean
   return isAnswerKind(part.kind);
 }
 
+/**
+ * A part's short title, refused past its room as an author's title is, with
+ * the room and its length named (docs/task-record.md, "A task's short title").
+ */
+const shortTitleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .superRefine((shortTitle, context) => {
+    const refused = shortTitleRefusal(shortTitle);
+    if (refused) context.addIssue({ code: "custom", message: refused });
+  });
+
 export const planPartSchema = z.object({
   id: partIdSchema,
   title: z.string().trim().min(1).max(TASK_TITLE_MAX),
+  short_title: shortTitleSchema.optional(),
   goal: z.string().trim().min(1).max(PLAN_PART_GOAL_MAX),
   /** The project's name or id; the plan's own when absent. */
   repo: z.string().trim().min(1).max(200).optional(),
@@ -99,6 +128,19 @@ export const planPartSchema = z.object({
   review: z.string().trim().min(1).max(300).optional(),
   /** The part starts only once this event came, and its needs are met. */
   waits_for: planEventSchema.optional(),
+  ...planTagWaitShape,
+  /**
+   * The branch the part's task starts from and its change goes into, filed as
+   * the task's own `into` (docs/forge.md, "A task's own branch"); the
+   * project's own when absent.
+   */
+  into: workingBranchSchema.optional(),
+  /**
+   * `into` is not a branch yet: starting the plan makes it from the project's
+   * own branch. Said rather than guessed, so a misspelled branch is refused
+   * instead of made.
+   */
+  into_new: z.literal(true).optional(),
 });
 export type PlanPart = z.infer<typeof planPartSchema>;
 
@@ -112,20 +154,38 @@ export const planPartsSchema = z.array(planPartSchema);
 /**
  * The first mate's reading of words sent with the approval, applied to the
  * declaration in the same write: drop or include a part or step, replace a part's
- * needs or outside event, or change its title, goal, project or kind.
+ * needs or outside event, change its title, goal, project, kind or branch, or
+ * set one build apart from the settings the approval's button put on every
+ * build. Strict, so a field no change takes is refused, never dropped while
+ * the answer says the plan was filed.
  */
-export const planChangeSchema = z.object({
+export const planChangeSchema = z.strictObject({
   id: planRefSchema,
   drop: z.literal(true).optional(),
   /** Files a part or step whose `when` the captain's answers did not meet. */
   include: z.literal(true).optional(),
   title: z.string().trim().min(1).max(TASK_TITLE_MAX).optional(),
+  short_title: shortTitleSchema.optional(),
   goal: z.string().trim().min(1).max(PLAN_PART_GOAL_MAX).optional(),
   repo: z.string().trim().min(1).max(200).optional(),
   kind: planPartKindSchema.optional(),
   needs: z.array(planNeedSchema).max(20).optional(),
   /** Sets the part's outside event, or with null files it without one. */
   waits_for: planEventSchema.nullable().optional(),
+  /** Sets the branch the part goes into, or with null files it into its project's own. */
+  into: workingBranchSchema.nullable().optional(),
+  into_new: z.literal(true).optional(),
+  /**
+   * The words sent about this one build, over what the approval's button set
+   * on every build (docs/task-graph.md, "Settings picked at approval"): the
+   * setting named, or null for as usual. `autonomy` only narrows, since a
+   * merge on its own takes the captain's words on update_task.
+   */
+  runs_on: z.string().trim().min(1).max(256).nullable().optional(),
+  start_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  override_model_id: z.string().trim().min(1).max(256).nullable().optional(),
+  priority: z.number().int().min(0).max(3).nullable().optional(),
+  autonomy: z.literal(false).nullable().optional(),
 });
 export type PlanChange = z.infer<typeof planChangeSchema>;
 export const planChangesSchema = z.array(planChangeSchema).max(40);
@@ -148,6 +208,8 @@ export type PlanChain = {
     tasks: Record<string, string>;
     changes: PlanChange[];
     parts: PlanPart[];
+    /** What the approval's button set on every build, absent while nothing was picked. */
+    settings?: PressedBuildSettings;
   };
   /** The first mate heard once that the approved plan is not filed. */
   remindedAt?: number;

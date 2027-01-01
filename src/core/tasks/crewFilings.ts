@@ -1,7 +1,11 @@
+import type { GateRecord } from "@shared/actionGate";
+import { said, saidLine } from "@shared/i18n/said";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { PlanItem } from "@shared/taskPlan";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { type FilingPriority, filedPriority } from "./filingPriority";
+import { markersRefusal, TaskMarkerRefusal } from "./taskMarkers";
 import { RUN_NOTE_KEY } from "./taskOrigin";
 import type { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
@@ -20,12 +24,16 @@ export type FileFollowupInput = {
   id: string;
   originId: string;
   title: string;
+  /** The crewmate's short title, let through `shortTitleRefusal`. */
+  shortTitle?: string;
   goal: string;
   why: string;
   /** The rendered brief the follow-up runs from when dispatched. */
   prompt: string;
   /** The discovered work must land before the origin can finish. */
   blocksOrigin?: boolean;
+  /** What its crewmate asked for; `filedPriority` decides what is saved. */
+  priority?: FilingPriority;
   actor?: TaskEventActor;
   /** The follow-up is a test failure, so `testPath` is required. */
   testFailure?: boolean;
@@ -33,6 +41,8 @@ export type FileFollowupInput = {
   testPath?: string;
   /** The shape it is filed with, such as a reader's Build row's (docs/agents-reach.md, "A reader's offer rows"); absent, it is sorted when it starts. */
   shape?: WorkShape;
+  /** Strings later work finds it by, checked by `markersRefusal` (docs/task-record.md, "A task's markers"). */
+  markers?: readonly string[];
 };
 
 export type FileFollowupResult = {
@@ -94,6 +104,28 @@ export class CrewFilings {
   }
 
   /**
+   * One action gate verdict (docs/action-gate.md, "The record"): a host
+   * note off the feed, its typed facts under `data.actionGate`, which an
+   * audit export reads. It leaves the task's updated time alone, so a busy
+   * crewmate's calls never move the board.
+   */
+  noteActionVerdict(id: string, record: GateRecord, text: string): void {
+    const run = this.writer.write(() => {
+      if (!this.writer.store.get(id)) return;
+      this.writer.addEvent({
+        taskId: id,
+        at: this.writer.now(),
+        actor: "host",
+        kind: "note",
+        text,
+        data: { actionGate: { ...record } },
+        feed: false,
+      });
+    });
+    run();
+  }
+
+  /**
    * A follow-up the crewmate found (design section 7, `file_followup`): a
    * task of its own, discovered-from its origin, open and on request - the
    * Firstmate decides when it runs. It is deliberately NOT a child of the
@@ -108,6 +140,9 @@ export class CrewFilings {
     if (input.testFailure && !testPath) {
       throw new Error("test_path is required when the follow-up is a test failure.");
     }
+    const markersRefused = input.markers ? markersRefusal(input.markers) : undefined;
+    // i18n-exempt: served to the model as a tool answer
+    if (markersRefused) throw new TaskMarkerRefusal(`Nothing was filed. ${markersRefused}`);
     const run = this.writer.write((): FileFollowupResult => {
       if (testPath) {
         const existing = this.writer.store.openByTestPath(testPath);
@@ -132,6 +167,7 @@ export class CrewFilings {
         id: input.id,
         kind: "work",
         title: input.title,
+        ...(input.shortTitle ? { shortTitle: input.shortTitle } : {}),
         goal: input.goal,
         prompt: input.prompt,
         repoId: origin.repoId,
@@ -139,6 +175,10 @@ export class CrewFilings {
         // relationship. A child would gate the origin's close.
         projectId: origin.projectId,
         startPolicy: "on-request",
+        priority: filedPriority(origin, {
+          ...(input.priority ? { asked: input.priority } : {}),
+          ...(input.blocksOrigin ? { blocksOrigin: true } : {}),
+        }),
         actor,
         createdAt: at,
         ...(shape ? { shape } : {}),
@@ -146,23 +186,37 @@ export class CrewFilings {
       if (testPath) this.writer.patch(record.id, { testPath });
       if (lead) this.tasks.capture.saveOrigin(record.id, lead, marked);
       this.tasks.graph.insertLink(record.id, origin.id, "discovered-from", actor, at);
+      const line = saidLine(
+        said("recordNoteTaskFiledWhileWorking", {
+          title: origin.title,
+          key: keyOrId(origin),
+          why: input.why,
+        }),
+      );
       this.writer.addEvent({
         taskId: record.id,
         at,
         actor,
         kind: "note",
-        text: `filed while working on "${origin.title}" (${keyOrId(origin)}): ${input.why}`,
+        text: line.text,
         data: {
           why: input.why,
           originId: origin.id,
           news: true,
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
+          said: line.said,
         },
         ref: origin.id,
         feed: false,
       });
       if (input.blocksOrigin)
         this.tasks.graph.insertLink(record.id, origin.id, "blocks", actor, at, true);
+      if (input.markers?.length)
+        this.tasks.replaceMarkers(
+          record.id,
+          input.markers,
+          actor === "firstmate" ? "firstmate" : "crewmate",
+        );
       return { record: this.writer.mustGet(record.id), duplicate: false };
     });
     return run();
@@ -173,9 +227,9 @@ export class CrewFilings {
    * actor is not a crewmate is not a filing the ledger counts.
    */
   crewFilingOrigin(id: string): TaskRecord | undefined {
-    const link = this.writer.links
-      .listFrom(id, "discovered-from")
-      .find((edge) => edge.actor === "crewmate");
+    const link = this.tasks.graph
+      .linksFrom(id)
+      .find((edge) => edge.type === "discovered-from" && edge.actor === "crewmate");
     return link ? this.writer.store.get(link.toId) : undefined;
   }
 

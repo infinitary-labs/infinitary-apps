@@ -457,6 +457,7 @@ async function main(): Promise<number> {
       // which is the one model this run was pointed at; a Claude one binds
       // the machine's default login, which is its one account.
       selectAccount: () => (claude ? "claude" : undefined),
+      managed: () => false,
       flagshipAccountId: () => null,
       runtimeFor: async () => {
         if (!baseRuntime) throw new Error("No Pi runtime on a Claude binding.");
@@ -506,9 +507,9 @@ async function main(): Promise<number> {
           ? {
               keys: {
                 has: () => true,
-                read: () => nativeKey,
-                set: () => {},
-                remove: () => {},
+                model: (row, create) => create(row, nativeKey),
+                set: async () => {},
+                remove: async () => {},
               },
               createNative: (row) =>
                 new JevDecisionModel({

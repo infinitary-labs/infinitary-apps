@@ -1,9 +1,24 @@
-import { currentCheckState, currentCheckSummary } from "./checkSnapshot";
+import {
+  currentCheckState,
+  currentCheckStateSaid,
+  currentCheckSummary,
+  currentCheckTally,
+} from "./checkSnapshot";
 import { type ChecksSpan, checksSpanOf, runChecksSpanOf } from "./checksSpan";
 import type { FactDotState } from "./factDot";
+import { FACT_GAP } from "./factGap";
+import { wordedLine } from "./i18n/said.ts";
 import { type ModelChoice, type ModelChoiceCandidate, modelChoiceLine } from "./modelChoice";
 import { type ModelReason, modelReasonLine } from "./modelReason";
 import type { Slot } from "./modelSlots";
+import {
+  couldNotTake,
+  kindWords,
+  levelNote,
+  modelNote,
+  otherModelNote,
+  resetWhen,
+} from "./modelWhy";
 import { type Reasoning, reasoningNote } from "./reasoning";
 import {
   browserDriverOf,
@@ -22,15 +37,19 @@ import type {
   TaskActivityRow,
   TaskDeliveryView,
   TaskEventKind,
+  TaskPullRequest,
   TaskView,
 } from "./tasks";
 import type { TaskWait } from "./taskWaits";
 import {
+  CHECK_SAID,
   CHECK_WORDS,
+  CHECKS_NOT_READ_SAID,
   CHECKS_NOT_READ_WORDS,
   PULL_REQUEST_WORDS,
   REVIEW_EARLIER_WORDS,
   REVIEW_WORDS,
+  RUN_CHECK_SAID,
   RUN_CHECK_WORDS,
   reviewCarriedWords,
   reviewSameFilesWords,
@@ -115,18 +134,46 @@ export type TaskDelivery = {
   review: TaskReview | null;
 };
 
-/** The record's Why this model: the captain's words for what decided, and the comparison. */
+/** A model the Why this model drawing names, with why it did or did not take the work. */
+export type TaskWhyModel = ModelChoiceCandidate & {
+  name: string;
+  /** Why it did not take the work, or what else the decision weighed for it. */
+  note: string | null;
+  /** It could not take the work, so the drawing dims it. */
+  dimmed: boolean;
+};
+
+/**
+ * The record's Why this model (INF-1714), drawn as kind, then difficulty,
+ * then model (INF-11730, the captain's drawing A): each step from the
+ * decision's saved facts, and the sentence it replaces as its label.
+ */
 export type TaskModelWhy = {
   /** What chose the model or its level (`modelReasonLine`). */
   line: string | null;
   /** How the allowance decided between models (`modelChoiceLine`). */
   choice: string | null;
+  /** The sentence the drawing replaced, its accessible name (the captain's "drop it"). */
+  label: string | null;
   /** No comparison was saved and the captain's own choice did not decide (before INF-1714). */
   unrecorded: boolean;
+  /**
+   * The kind of work in words: null when the record cannot say, `used`
+   * false when a named model skipped it.
+   */
+  kind: { used: true; word: string; note: string | null } | { used: false } | null;
+  /** The level asked for and the level served, and why; `used` false as for the kind. */
+  level: { used: true; asked: Slot; served: Slot; note: string } | { used: false } | null;
+  /** Why the chosen model. */
+  model: { note: string | null };
   /** The compared models, named, ranked as decided; null when none was saved. */
   comparison: {
     floorPercent: number;
-    candidates: (ModelChoiceCandidate & { name: string })[];
+    candidates: TaskWhyModel[];
+    /** The models at a tried level that could not take the work; empty when none was saved as such. */
+    dropped: TaskWhyModel[];
+    /** How many offered models sat at no level; null when the decision did not save it. */
+    unplaced: number | null;
   } | null;
 };
 
@@ -201,23 +248,43 @@ function modelWhyOf(
   task: Pick<TaskFactsInput, "modelReason" | "modelChoice">,
   modelName: (model: string) => string,
 ): TaskModelWhy | null {
-  const line = task.modelReason ? modelReasonLine(task.modelReason) : null;
+  const reason = task.modelReason;
+  const line = reason ? modelReasonLine(reason) : null;
   const choice = task.modelChoice;
   // A model the captain named or pinned is said by the line alone.
   const compared = choice && choice.decidedBy !== "named" && choice.decidedBy !== "pinned";
   if (!line && !compared) return null;
-  const own = task.modelReason?.named || task.modelReason?.pinned;
+  const own = reason?.named || reason?.pinned;
+  // A named model skips the kind and the level; a pin outranks them, so
+  // both still say what the work asked for.
+  const named = reason?.rule === "R0" && reason.named === true;
+  const kind = reason ? kindWords(reason) : null;
+  const choiceLine = compared ? modelChoiceLine(choice, modelName) : null;
+  const label = [line ? `${line}.` : null, choiceLine].filter(Boolean).join(" ");
+  const weighed = (candidate: ModelChoiceCandidate): TaskWhyModel => ({
+    ...candidate,
+    name: modelName(candidate.model),
+    note: compared ? otherModelNote(candidate, choice, resetWhen) : null,
+    dimmed: couldNotTake(candidate),
+  });
   return {
     line,
     unrecorded: !choice && !own,
-    choice: compared ? modelChoiceLine(choice, modelName) : null,
+    choice: choiceLine,
+    label: label || null,
+    kind: named ? { used: false } : kind ? { used: true, ...kind } : null,
+    level: named
+      ? { used: false }
+      : reason
+        ? { used: true, asked: reason.asked, served: reason.served, note: levelNote(reason) }
+        : null,
+    model: { note: modelNote(reason, choice, modelName) },
     comparison: compared
       ? {
           floorPercent: choice.floorPercent,
-          candidates: choice.candidates.map((candidate) => ({
-            ...candidate,
-            name: modelName(candidate.model),
-          })),
+          candidates: choice.candidates.map(weighed),
+          dropped: (choice.dropped ?? []).map(weighed),
+          unplaced: choice.unplaced ?? null,
         }
       : null,
   };
@@ -259,12 +326,20 @@ function pullRequestLinesOf(delivery: TaskView["delivery"]): {
   const pullRequests = pulls.map((pull) => ({
     number: pull.number,
     url: pull.url ?? null,
-    words: pull.merged
-      ? PULL_REQUEST_WORDS.merged
-      : `${PULL_REQUEST_WORDS.checks} ${pull.ci && pull.ci !== "no-pr" ? CHECK_WORDS[pull.ci] : CHECKS_NOT_READ_WORDS}`,
+    words: pull.merged ? PULL_REQUEST_WORDS.merged : pullChecksWords(pull.ci),
     closes: Boolean(pull.closes),
   }));
   return { pullRequests };
+}
+
+/**
+ * An unmerged pull request's checks as last read. A merged reading on one is
+ * an earlier pull request's from the same branch (`taskPullRequestsOf`); only
+ * a home from before that filter sends it.
+ */
+function pullChecksWords(ci: TaskPullRequest["ci"]): string {
+  const { checks } = PULL_REQUEST_WORDS;
+  return ci === undefined || ci === "no-pr" ? checks.unread : checks[ci];
 }
 
 /** The rows a crewmate's own work writes: a note, a report, a card, a pull request, its checks. */
@@ -360,11 +435,15 @@ export function taskChangeOf(facts: NonNullable<TaskView["delivery"]>): TaskChan
   };
 }
 
+const runWords = (state: RunChecks["state"]) =>
+  wordedLine({ text: RUN_CHECK_WORDS[state], said: RUN_CHECK_SAID[state] });
+
 /**
  * The change and its checks while the work is live; a closed task says them
  * once, on its closing line (the record's A10), and keeps only a review's
- * verdict. Null when there is nothing to say. The words are the merge
- * card's (`CHECK_WORDS`), a change no reading reached yet `not read yet`.
+ * verdict. Null when there is nothing to say. The checks' words are the merge
+ * card's (`CHECK_WORDS`) in the process's own language, a change no reading
+ * reached yet `not read yet`.
  * With no change, the checks are the newest run the task started by hand
  * and the app watched (INF-594), when it has one.
  */
@@ -376,21 +455,28 @@ function deliveryOf(task: Pick<TaskView, "status" | "delivery">): TaskDelivery |
   const ci = facts.ci ?? "no-pr";
   const observed = currentCheckSummary(facts);
   const ciWords = ci === "no-pr" ? CHECKS_NOT_READ_WORDS : CHECK_WORDS[ci];
+  const ciSaid = ci === "no-pr" ? CHECKS_NOT_READ_SAID : CHECK_SAID[ci];
   const checks =
     live && (observed || change || ci !== "no-pr")
       ? {
           ...(observed?.problem ? { problem: observed.problem } : {}),
           dot: observed?.dot ?? CHECKS_DOT[ci],
-          words: observed?.words ?? ciWords,
-          state: currentCheckState(facts) ?? ciWords,
+          words: wordedLine({
+            text: observed?.words ?? ciWords,
+            said: currentCheckTally(facts) ?? ciSaid,
+          }),
+          state: wordedLine({
+            text: currentCheckState(facts) ?? ciWords,
+            said: currentCheckStateSaid(facts) ?? ciSaid,
+          }),
           at: facts.ciAt ?? null,
           span: checksSpanOf(facts),
         }
       : live && facts.runChecks
         ? {
             dot: RUN_CHECKS_DOT[facts.runChecks.state],
-            words: RUN_CHECK_WORDS[facts.runChecks.state],
-            state: RUN_CHECK_WORDS[facts.runChecks.state],
+            words: runWords(facts.runChecks.state),
+            state: runWords(facts.runChecks.state),
             at: facts.runChecks.at,
             span: runChecksSpanOf(facts.runChecks),
           }
@@ -403,7 +489,7 @@ function deliveryOf(task: Pick<TaskView, "status" | "delivery">): TaskDelivery |
   const review = facts.reviewVerdict
     ? {
         dot: earlier ? ("warn" as const) : REVIEW_DOT[facts.reviewVerdict],
-        words: `${earlier ? REVIEW_EARLIER_WORDS : carried ? reviewCarriedWords(carried.key) : REVIEW_WORDS[facts.reviewVerdict]}${facts.reviewSha ? ` ${facts.reviewSha.slice(0, 7)}` : ""}${!earlier && facts.reviewSameFiles ? ` · ${reviewSameFilesWords()}` : ""}${facts.reviewRisk ? ` · risk ${facts.reviewRisk}` : ""}`,
+        words: `${earlier ? REVIEW_EARLIER_WORDS : carried ? reviewCarriedWords(carried.key) : REVIEW_WORDS[facts.reviewVerdict]}${facts.reviewSha ? ` ${facts.reviewSha.slice(0, 7)}` : ""}${!earlier && facts.reviewSameFiles ? `${FACT_GAP}${reviewSameFilesWords()}` : ""}${facts.reviewRisk ? `, risk ${facts.reviewRisk}` : ""}`,
       }
     : null;
   return change || checks || review ? { change, checks, review } : null;

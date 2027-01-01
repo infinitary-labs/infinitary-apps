@@ -1,7 +1,16 @@
-import { existsSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { RUN_AGENT_ENV } from "@core/helper/background";
+import { stopRequested } from "@core/helper/unaskedStop";
 import { RUN_STOP_FOR_FILE } from "@core/helper/windowsTask";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir, socketScratchDir } from "../../tests/helpers/scratchDirs";
@@ -18,6 +27,8 @@ import {
   holdCommandPipe,
   holderIsWindow,
   keepsStarterBesideGrant,
+  lastUnaskedStop,
+  lockHeldByAnother,
   lockHolder,
   lockHolderKind,
   markRunning,
@@ -27,10 +38,12 @@ import {
   programIdentity,
   programWords,
   RUN_MARKER,
+  type RunEnd,
   runCommand,
   runningByCommand,
   runOptions,
   stopRunningCommand,
+  unaskedTimes,
   windowAnswerAsked,
   windowAnswerAsker,
   windowAnswerFile,
@@ -142,6 +155,53 @@ describe("a window opened beside a run", () => {
     expect(signalled).toEqual([4242]);
   });
 
+  // The spec of a stop signal nobody asked for: "Every stop the app asks for writes that request
+  // first: Settings' Stop, which signals nothing when it cannot write".
+  it.skipIf(process.platform === "win32")(
+    "writes Stop's request before it signals, and signals nothing when it cannot write",
+    () => {
+      const dataDir = scratchDir("infinitary-run-marker-");
+      const run = { pid: 4242, startedAt: "2026-10-25T17:00:00.000Z" };
+      markRunning(dataDir, run.pid, new Date(run.startedAt), undefined, true);
+      symlinkSync(`${hostname()}-4242`, join(dataDir, "SingletonLock"));
+      const askedAtSignal: boolean[] = [];
+      const signal = () => void askedAtSignal.push(stopRequested(dataDir, run));
+      expect(stopRunningCommand(dataDir, () => true, signal)).toBe(true);
+      expect(askedAtSignal).toEqual([true]);
+      // A folder in the request's place takes no file.
+      const request = join(dataDir, RUN_STOP_FOR_FILE);
+      rmSync(request);
+      mkdirSync(join(request, "in-the-way"), { recursive: true });
+      expect(() => stopRunningCommand(dataDir, () => true, signal)).toThrow(
+        "Infinitary could not ask your first mate to stop, so it still runs.",
+      );
+      expect(askedAtSignal).toEqual([true]);
+    },
+  );
+
+  // The same spec: "The third unasked stop within an hour" counts over runs that ended some other
+  // way in between, and "The next start tells the first mate once".
+  it("keeps the unasked stops that count through every other end, and the one to tell only until a start could tell it", () => {
+    const dataDir = scratchDir("infinitary-run-marker-");
+    const run = (end?: RunEnd) => markRunning(dataDir, 4242, new Date())(end);
+    const stop = { signal: "SIGTERM", at: 1_000, count: 1, held: false };
+    run({ reason: "signal", exitCode: 143, lines: [], unasked: stop, unaskedTimes: [1_000] });
+    expect(lastUnaskedStop(dataDir)).toMatchObject(stop);
+    run({ reason: "start-failed", exitCode: 1, lines: [] });
+    expect([lastUnaskedStop(dataDir), unaskedTimes(dataDir)]).toMatchObject([stop, [1_000]]);
+    run({ reason: "updated", exitCode: 75, lines: [] });
+    expect([lastUnaskedStop(dataDir), unaskedTimes(dataDir)]).toEqual([null, [1_000]]);
+    run({
+      reason: "signal",
+      exitCode: 0,
+      lines: [],
+      unasked: { ...stop, count: 3, held: true },
+      unaskedTimes: [],
+    });
+    run();
+    expect(unaskedTimes(dataDir)).toEqual([]);
+  });
+
   // The review of INF-4930: a window reopened while a grant waits in the work folder keeps its
   // starter, and follows along stopping the command, only beside the command its own agent started.
   it("keeps its starter beside a grant only while the command running is its own agent's", () => {
@@ -211,6 +271,23 @@ describe("a window opened beside a run", () => {
     markRunning(earlier, 4242, new Date("2026-10-25T17:00:00Z"), undefined, true);
     symlinkSync(`${hostname()}-4242`, join(earlier, "SingletonLock"));
     expect(commandHolding(earlier, reused).running).toBe(true);
+  });
+
+  // INF-19546 point 5, for outside issue #2897: Chromium for Linux leaves its lock link naming this
+  // process when it could not make the socket, and that is nobody else running.
+  it("tells a lock another program holds from one this program could not take", () => {
+    const folder = scratchDir("infinitary-run-lock-holder-");
+    const link = join(folder, "SingletonLock");
+    const naming = (pid: number) => {
+      rmSync(link, { force: true });
+      symlinkSync(`${hostname()}-${pid}`, link);
+      return lockHeldByAnother(folder);
+    };
+    expect(lockHeldByAnother(folder)).toBe(false);
+    expect(naming(process.pid)).toBe(false);
+    expect(naming(process.ppid)).toBe(true);
+    // No Mac or Linux kernel gives a process this number.
+    expect(naming(99_999_999)).toBe(false);
   });
 
   // The review of INF-5409: the open window reads the run by the same identity its startup does.
@@ -951,10 +1028,12 @@ describe("a window opened beside a run", () => {
   // window the person uses comes forward, a minimized refusal restored, a closed last window on a
   // Mac opened again, and the refused launch ends once that window answered. A window that takes
   // the lock after the launch's own ask is asked itself and is the one that comes forward.
+  // Outside issue #1168: a window there but hidden comes forward shown, as the top bar's icon shows
+  // it, while a test run's window, kept hidden (e2e runs are windowless), stays hidden.
   it("hands a refused launch to the window that holds the lock, which comes forward and answers", async () => {
     const dataDir = scratchDir("infinitary-window-handoff-");
-    type Win = { minimized: boolean; restored: number; focused: number };
-    const windowProgram = (open: Win[], reopen: (() => void) | null) => {
+    type Win = { minimized: boolean; visible: boolean; restored: number; focused: number };
+    const windowProgram = (open: Win[], reopen: (() => void) | null, keptHidden = false) => {
       const asked = new Set<string>();
       const written = new Map<string, number | null>();
       const made: (() => void)[] = [];
@@ -972,11 +1051,15 @@ describe("a window opened beside a run", () => {
                     win.minimized = false;
                     win.restored += 1;
                   },
+                  show: () => {
+                    win.visible = true;
+                  },
                   focus: () => {
                     win.focused += 1;
                   },
                 })),
                 reopen,
+                keptHidden,
               ),
             shown: () => open.length > 0,
             whenMade: (then) => void made.push(then),
@@ -1002,7 +1085,7 @@ describe("a window opened beside a run", () => {
     };
 
     // A refusal shown minimized in place of the main window: restored, focused, and it answers.
-    const refusal: Win = { minimized: true, restored: 0, focused: 0 };
+    const refusal: Win = { minimized: true, visible: true, restored: 0, focused: 0 };
     const refusing = windowProgram([refusal], null);
     const first = launch("0123456789abcdef", { current: () => refusing });
     expect(first.request()).toBe(false);
@@ -1018,8 +1101,36 @@ describe("a window opened beside a run", () => {
         everyMs: 20,
       }),
     ).toBe("window");
-    expect(refusal).toEqual({ minimized: false, restored: 1, focused: 1 });
+    expect(refusal).toEqual({ minimized: false, visible: true, restored: 1, focused: 1 });
     expect(first.asks()).toBe(1);
+
+    // A Linux window made while the app worked closed to the top bar's icon, never shown, as under
+    // Wayland where it never painted while hidden: the launch shows it, then focuses it.
+    const unseen: Win = { minimized: false, visible: false, restored: 0, focused: 0 };
+    const unseenProgram = windowProgram([unseen], () => {});
+    const shown = launch("3123456789abcdef", { current: () => unseenProgram });
+    expect(shown.request()).toBe(false);
+    expect(
+      await lockHolderKind({
+        running: () => false,
+        answered: () => existsSync(join(dataDir, windowAnswerFile("3123456789abcdef"))),
+        holder: () => 4545,
+        asked: 4545,
+        windowHolder: async () => null,
+        lockFree: shown.request,
+        readEveryMs: 100,
+        everyMs: 20,
+      }),
+    ).toBe("window");
+    expect(unseen).toEqual({ minimized: false, visible: true, restored: 0, focused: 1 });
+
+    // A test run's window, kept hidden, takes the focus and stays hidden.
+    const testRun: Win = { minimized: false, visible: false, restored: 0, focused: 0 };
+    windowProgram([testRun], null, true).secondInstance({
+      windowAnswers: "4123456789abcdef",
+      asker: process.pid,
+    });
+    expect(testRun).toEqual({ minimized: false, visible: false, restored: 0, focused: 1 });
 
     // A Mac app kept working with its last window closed: the ask opens one again, and the launch
     // ends only once that window is there and answered.
@@ -1028,7 +1139,7 @@ describe("a window opened beside a run", () => {
     const closed = windowProgram(opened, () => {
       reopened += 1;
       setTimeout(() => {
-        opened.push({ minimized: false, restored: 0, focused: 0 });
+        opened.push({ minimized: false, visible: true, restored: 0, focused: 0 });
         closed.made.shift()?.();
       }, 150);
     });
@@ -1055,7 +1166,7 @@ describe("a window opened beside a run", () => {
 
     // The launch's own ask reached a command, which ignores it; a window takes the lock from it
     // before the next look, is asked, and is the window that comes forward.
-    const taking: Win = { minimized: false, restored: 0, focused: 0 };
+    const taking: Win = { minimized: false, visible: true, restored: 0, focused: 0 };
     const takingProgram = windowProgram([taking], null);
     let holder = 5151;
     let program: ReturnType<typeof windowProgram> | null = null;
@@ -1077,7 +1188,7 @@ describe("a window opened beside a run", () => {
         everyMs: 20,
       }),
     ).toBe("window");
-    expect(taking).toEqual({ minimized: false, restored: 0, focused: 1 });
+    expect(taking).toEqual({ minimized: false, visible: true, restored: 0, focused: 1 });
     expect(third.asks()).toBe(2);
   });
 
@@ -1276,5 +1387,36 @@ describe("following the installed app", () => {
     expect(updated).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(180_000);
     expect(updated).toHaveBeenCalledTimes(1);
+  });
+
+  // INF-20987: once the installed program is another file than the one running, the running
+  // one gives way, exactly once, and never while the installed one is there or out of place.
+  it("gives way once, at the first reading of another program, over every order of 6 readings", () => {
+    vi.useFakeTimers();
+    const kinds = ["running", "new", null] as const;
+    let cases = 0;
+    for (let order = 0; order < kinds.length ** 6; order += 1) {
+      const readings = Array.from(
+        { length: 6 },
+        (_, at) => kinds[Math.floor(order / kinds.length ** at) % kinds.length] ?? null,
+      );
+      let read = 0;
+      const gaveWayAt: number[] = [];
+      const stop = followInstalledProgram({
+        path: "/Applications/Infinitary.app/Contents/MacOS/Infinitary",
+        running: "running",
+        every: 1_000,
+        forMs: 5_000,
+        identity: () => readings[read++] ?? null,
+        updated: () => gaveWayAt.push(read),
+      });
+      vi.advanceTimersByTime(10_000);
+      stop();
+      // Five readings fit in the 5 s it follows; the sixth is past them.
+      const first = readings.slice(0, 5).indexOf("new");
+      expect(gaveWayAt, JSON.stringify(readings)).toEqual(first < 0 ? [] : [first + 1]);
+      cases += 1;
+    }
+    expect(cases).toBe(729);
   });
 });

@@ -1,8 +1,14 @@
 import { z } from "zod";
+import { browsersViewSchema } from "./browsers";
+import { callAskSchema, sharedCallSchema } from "./callShare";
+import { captureEndedSchema } from "./capture";
 import { cardDraftSchema } from "./cardDrafts";
+import { cardLinkInputCountsSchema } from "./cardLinkInput";
+import { cardLinksViewSchema } from "./cardLinks";
 import { cardOverlaySchema } from "./cardOverlay";
 import { cardsSnapshotSchema, cardThreadSchema } from "./cards";
 import { activityChannels } from "./channels/activity";
+import { callChannels } from "./channels/call";
 import { cardChannels } from "./channels/cards";
 import { type ChannelDeclaration, okSchema } from "./channels/common";
 import { deviceChannels } from "./channels/devices";
@@ -13,6 +19,7 @@ import { panelChannels } from "./channels/panels";
 import { secretsChannels } from "./channels/secrets";
 import { settingsChannels } from "./channels/settings";
 import {
+  parkedWindowSchema,
   presenceSchema,
   shellChannels,
   windowFenceSchema,
@@ -32,6 +39,7 @@ import {
 import { dictationSettingsSchema } from "./dictation";
 import { fmEventSchema } from "./events";
 import { firstMatesViewSchema } from "./firstMates";
+import { firstmateTurnSchema } from "./firstmateTurn";
 import { forgesViewSchema } from "./forges";
 import { homeMoveProgressSchema } from "./homeMove";
 import { integrationsViewSchema } from "./integrations";
@@ -45,17 +53,20 @@ import {
 } from "./keyboard";
 import { keymapSnapshotSchema, nextKeysSchema } from "./keymap";
 import { keyRemindersSchema } from "./keyReminders";
+import { callLiveSchema, callNowSchema } from "./liveVoice";
 import { managedPolicySchema } from "./managedPolicy";
 import { nearbyMacsViewSchema } from "./nearbyMacs";
 import { lendAskSchema, lentDraftSchema } from "./overlayDraft";
 import { appPanelsSchema } from "./personal/appPanels";
 import { personalSnapshotSchema, personalStoreChangeSchema } from "./personal/manifest";
 import { shellPreferencesSchema } from "./preferences";
+import { privateSitesViewSchema } from "./privateSites";
 import { authNoticeSchema, authPromptSchema } from "./providers";
 import { quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
 import { computerResourcesSchema } from "./resources";
 import { sharingViewSchema } from "./sharing";
+import { SIGN_IN_PAGE_MAX } from "./signInAddress";
 import { deviceSignInEventSchema, deviceSignInsSchema } from "./signIns";
 import { standbyViewsSchema } from "./standby";
 import { deviceTailscaleSchema, tailscaleStatusSchema } from "./tailscale";
@@ -97,46 +108,7 @@ import { voiceDownloadProgressSchema } from "./voice";
  *   the window and a view are refused them.
  */
 
-/**
- * The version of THIS contract - the channel set, their schemas, the surface
- * split, and the connection's envelope around them (src/shared/connection.ts).
- * Only a major change edits this line, for anything a client compiled
- * against an older contract could not survive: its major is the number of
- * the one `major-<N>.md` in `src/shared/contract-changes/`. An additive
- * change (a new channel, a new optional field) adds a file of its own there
- * and moves no number, and a feature that needs the other side to have it
- * waits for its name (docs/contract.md, "The version rule";
- * `src/core/connection/contractChanges.ts`, whose test holds this line to
- * the folder). Reported by `inf:app:healthcheck` and the connection's
- * welcome, and published with every core shape in docs/contract.json, so a
- * client can refuse or degrade on a mismatch instead of failing one call at
- * a time.
- */
-export const PROTOCOL_VERSION = "16.0.0";
-
-/**
- * The version rule's window for a computer that runs work (docs/contract.md):
- * a home answers every request of such a computer only on its own major (the
- * previous-major allowance is zero), because the home updates it over the
- * connection from the same release. One of any other major, older or newer,
- * is answered its reads only until it is updated.
- */
-export const PROTOCOL_MAJORS_BEHIND = 0;
-
-/**
- * The view floor (docs/contract.md, "The version rule"; INF-1649): the oldest
- * major a view - a phone, or a computer with Infinitary open that controls
- * this home - may still change things from. A view updates on its own
- * schedule, a phone through TestFlight or App Review, so a home keeps
- * answering every request of a view from the floor up to its own major.
- * Only a major that breaks what views send or read moves it, to that major;
- * the major's file says which it did (`Views: keep` or `Views: break`,
- * src/shared/contract-changes/README.md), and
- * `src/core/connection/contractChanges.test.ts` holds this line to it.
- * A view says its own floor in its hello (`viewFloor`), so a newer view
- * keeps changing things on an older home its floor reaches.
- */
-export const VIEW_FLOOR = 15;
+export { PROTOCOL_MAJORS_BEHIND, PROTOCOL_VERSION, VIEW_FLOOR } from "./protocolVersion";
 
 /**
  * What this home serves beyond its channel set, by name, so a client hides
@@ -178,6 +150,7 @@ type InvokeContract = typeof healthcheckChannels &
   typeof signInChannels &
   typeof modelChannels &
   typeof upkeepChannels &
+  typeof callChannels &
   typeof knowledgeChannels &
   typeof taskChannels &
   typeof settingsChannels &
@@ -196,6 +169,7 @@ export const invokeContract: InvokeContract = {
   ...signInChannels,
   ...modelChannels,
   ...upkeepChannels,
+  ...callChannels,
   ...knowledgeChannels,
   ...taskChannels,
   ...settingsChannels,
@@ -237,7 +211,7 @@ export const HOST_INVOKE_CHANNELS = INVOKE_CHANNELS.filter(
  * ChannelReach): one rule for every view, whatever started its first mate
  * (docs/connection.md, "Requests").
  */
-type ViewInvokeChannel = {
+export type ViewInvokeChannel = {
   [C in CoreInvokeChannel]: (typeof invokeContract)[C]["reach"] extends "views" ? C : never;
 }[CoreInvokeChannel];
 
@@ -259,12 +233,24 @@ export function isWorkInvokeChannel(channel: CoreInvokeChannel): channel is Work
 export const WORK_INVOKE_CHANNELS = CORE_INVOKE_CHANNELS.filter(isWorkInvokeChannel);
 
 /**
+ * What only the person at this computer answers, in its own window
+ * (docs/managed-policy.md, "A yes on this computer"): a command never
+ * reaches them, as the crew's programs run commands.
+ */
+export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
+  "inf:local-yes:answer",
+  "inf:local-yes:end",
+]);
+
+/**
  * Core channels only the window's own program asks, never its page nor the
  * captain's command: Join by its address's link, which stays in the main
  * process (docs/view.md, "Joining by its address"), and a reset's undoing
  * and a reset asked by a computer that controls this one, which each only
  * follow the system's own confirmation (docs/reset.md), and setting up an
- * approving device confirmed on such a computer (docs/secrets.md). The desktop adapter
+ * approving device confirmed on such a computer (docs/secrets.md), a Copy
+ * value the window beside a command writes (`window-secret-copy.md`), and an
+ * SSH run’s grant and receipt (docs/required-actions.md). The desktop adapter
  * serves the page none of them (`src/main/ipc/index.ts`), and
  * `infinitary-axi` reaches none (`commandReaches`).
  */
@@ -273,7 +259,9 @@ export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Cor
   "inf:app:reset-prepare",
   "inf:secrets:paired-copy",
   "inf:home-reset:start",
+  "inf:admin-step:home",
   "inf:secrets:enroll-confirm",
+  "inf:own-window:secret-copy",
 ]);
 
 /**
@@ -348,7 +336,7 @@ const recordedKeySchema = z.object({
 export type RecordedKey = z.infer<typeof recordedKeySchema>;
 
 /** A page to open in a browser, by its address (`inf:app:open-page`). */
-export const openPageSchema = z.object({ url: z.string().min(1).max(4096) }).strict();
+export const openPageSchema = z.object({ url: z.string().min(1).max(SIGN_IN_PAGE_MAX) }).strict();
 
 /** A return's id, as the first mate's computer names a waiting sign-in's (src/core/signInReturns.ts). */
 export const signInReturnIdSchema = z.string().min(1).max(64);
@@ -360,7 +348,7 @@ export const signInReturnIdSchema = z.string().min(1).max(64);
  */
 export const signInPageSchema = z
   .object({
-    url: z.string().min(1).max(4096),
+    url: z.string().min(1).max(SIGN_IN_PAGE_MAX),
     id: signInReturnIdSchema,
     port: z.number().int().min(1).max(65_535),
   })
@@ -372,7 +360,14 @@ export const signInEndedSchema = z.object({ id: signInReturnIdSchema }).strict()
 /** Push channels (main to renderer). Payloads are validated in the preload. */
 export const pushContract = {
   "inf:secrets:changed": { payload: z.object({}), surface: "core" },
+  /** What the public list says of an added panel or runbook changed: Settings reads its rows again. */
+  "inf:settings:added:changed": { payload: z.object({}), surface: "core" },
   "inf:event": { payload: fmEventSchema, surface: "core" },
+  // The turn a window can interrupt, whole, whenever it reads differently.
+  "inf:firstmate:turn": {
+    payload: z.object({ turn: firstmateTurnSchema.nullable() }),
+    surface: "core",
+  },
   // Desktop transport only: the core and paired computers keep individual events.
   "inf:events": { payload: z.array(fmEventSchema), surface: "host" },
   "inf:cards": { payload: cardsSnapshotSchema, surface: "core" },
@@ -411,10 +406,19 @@ export const pushContract = {
   "inf:shell:preferences": { payload: shellPreferencesSchema, surface: "core" },
   // The two switches, whole, after every write (roadmap 1.4).
   "inf:sharing": { payload: sharingViewSchema, surface: "core" },
+  // Cards shared as links and the allowance, whole, after every change (docs/card-links.md).
+  "inf:card-links": { payload: cardLinksViewSchema, surface: "core" },
+  // Which cards have votes and notes from their links, and how many, whole, after every change; never the words.
+  "inf:card-link-input": { payload: cardLinkInputCountsSchema, surface: "core" },
   // The release notes the app showed, whole, after a new one is shown.
   "inf:release-notes": { payload: releaseNotesViewSchema, surface: "core" },
+  // The captain's Private sites list, whole, after every change at the home: a
+  // card opens plain http to a name it covers (docs/task-browser.md, "Private sites").
+  "inf:browser:private-sites": { payload: privateSitesViewSchema, surface: "core" },
   // The sign-ins where projects live, whole, after every change (PR 1.2).
   "inf:forges": { payload: forgesViewSchema, surface: "core" },
+  // The call on now and the device it is on, whole, at its start and its end (docs/live-voice/a-call-on-another-device.md).
+  "inf:call:now": { payload: callNowSchema, surface: "core" },
   // The integrations, whole, after every change to one or to a sign-in it reads.
   "inf:integrations": { payload: integrationsViewSchema, surface: "core" },
   // The whisper model download the renderer drives; the shell serves it.
@@ -423,6 +427,8 @@ export const pushContract = {
   // reads of a computer that runs work (docs/devices.md, "Your devices").
   "inf:computers:presence": { payload: z.array(computerPresenceSchema), surface: "core" },
   "inf:devices": { payload: z.array(deviceViewSchema), surface: "core" },
+  // The paired browsers and where one finds this computer, whole, after any change (docs/browser-door.md).
+  "inf:browsers": { payload: browsersViewSchema, surface: "core" },
   "inf:computers:resources": { payload: computerResourcesSchema, surface: "core" },
   // Where devices find this Mac, whole, after it reads differently - the
   // captain's choice, or this Mac's network moving (docs/devices.md).
@@ -468,24 +474,37 @@ export const pushContract = {
   "inf:keyboard:next": { payload: nextKeysSchema, surface: "host" },
   // The card overlay's switch and key changed (docs/card-overlay.md).
   "inf:overlay:settings": { payload: cardOverlaySchema, surface: "host" },
+  // The call another page of this program holds now, or null once none does (docs/live-voice.md).
+  "inf:call:shared": { payload: sharedCallSchema.nullable(), surface: "host" },
+  // To the page holding the call: what another page, or the mute key, asks of it.
+  "inf:call:asked": { payload: callAskSchema, surface: "host" },
   // The overlay's panel is going: its page settles its unsent words, then asks to hide.
   "inf:overlay:leave": { payload: z.object({}), surface: "host" },
   // The overlay is opening: the window lends its unsent message by answering `inf:composer:lent`.
   "inf:composer:lend-ask": { payload: lendAskSchema, surface: "host" },
   // The overlay went: the message it was lent comes back, taken only while the window's box is as it lent it.
   "inf:composer:hand-back": { payload: lentDraftSchema, surface: "host" },
-  // The overlay went with words no window lent for: a window with an empty box takes them (`inf:composer:take-kept`).
+  // Words are kept - the overlay went with words no window lent for, or a window typed in as they came
+  // gave them back: a window with an empty box takes them (`inf:composer:take-kept`).
   "inf:composer:kept": { payload: z.object({}), surface: "host" },
   // The window filled the screen or stopped filling it.
   "inf:window:state": { payload: windowStateSchema, surface: "host" },
+  // The window was parked past a display's edge or came back (src/main/parkedWindow.ts).
+  "inf:window:parked": { payload: parkedWindowSchema, surface: "host" },
   // Someone came back to this computer or left it (src/main/presence.ts).
   "inf:window:presence": { payload: presenceSchema, surface: "host" },
+  // A card's capture in this window ended here: the computer locked or slept, or another window started one.
+  "inf:capture:ended": { payload: captureEndedSchema, surface: "host" },
   // The fence the window asked for, behind every push it was sent before it.
   "inf:window:fence": { payload: windowFenceSchema, surface: "host" },
   // One picture of a watched task's page, to whoever watches it alone: a
   // window here, or a connection as a `live` frame, never numbered or kept
   // (docs/task-browser.md, "The view"; docs/connection.md, "Live pushes").
   "inf:browser:frame": { payload: taskBrowserFrameSchema, surface: "core" },
+  // A call's state, the voice's speech and its words, to the window or
+  // connection that started it alone, unnumbered and never kept
+  // (docs/live-voice.md, "Audio").
+  "inf:call:live": { payload: callLiveSchema, surface: "core" },
   // A page the first mate would open in a browser for a view's request,
   // such as a sign-in's, or any page when a command started it and nobody
   // sits at its computer: each computer that controls it opens the page
@@ -501,6 +520,10 @@ export const pushContract = {
   // program untouched in the moments before says nobody is at its computer
   // until its next touch (`inf:window:someone-here`; docs/phone-push.md).
   "inf:window:captain-on-phone": { payload: z.strictObject({}), surface: "core" },
+  // A change is made, but the first mate's disk did not confirm its save (docs/composer.md,
+  // "Recall and a failed send"): told to every window and phone for work a card's press
+  // started, and by a window's own link for a change that window asked.
+  "inf:save:unconfirmed": { payload: z.strictObject({}), surface: "core" },
   ...ownWindowPushes,
 } as const;
 

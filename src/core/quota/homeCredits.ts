@@ -1,6 +1,11 @@
 import { saidLine } from "@shared/i18n/said";
 import { AutoSavedResets, type SavedResetModels } from "../codex/autoSavedResets";
-import { SavedResets, savedResetReach, takesSavedReset } from "../codex/savedResets";
+import {
+  lateSavedResetCalls,
+  SavedResets,
+  savedResetReach,
+  takesSavedReset,
+} from "../codex/savedResets";
 import type { ComputerPort } from "../computers/computers";
 import type { CoreServices } from "../coreServices";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
@@ -106,8 +111,8 @@ export function startHomeCredits(options: {
     note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     now: Date.now,
   });
-  const onSpentAt = (piProviders: string[], deviceId?: string) => {
-    creditsCards.spentAt(piProviders, deviceId);
+  const onSpentAt = (piProviders: string[], deviceId?: string, accountId?: string) => {
+    creditsCards.spentAt(piProviders, deviceId, accountId);
     // i18n-exempt: a fact served to the decision model, not shown to a person
     void autoSavedResets.spentAt(piProviders, "crew task", deviceId);
   };
@@ -128,5 +133,29 @@ export function startHomeCredits(options: {
     onCreditsAt,
     savedResetsSpent,
     onDeviceCredits,
+  };
+}
+
+/**
+ * `startHomeCredits`' calls for the quota, routing and devices built before
+ * it: until `attach`, a spent allowance or a reading sets nothing off and a
+ * saved-reset use is refused as still starting.
+ */
+export function lateHomeCredits() {
+  let started: ReturnType<typeof startHomeCredits> | undefined;
+  const setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"] = async (...args) =>
+    started?.setKeepGoingOnCredits(...args);
+  return {
+    onSpentAt: (piProviders: string[], deviceId?: string, accountId?: string): void =>
+      started?.onSpentAt(piProviders, deviceId, accountId),
+    onCreditsAt: (piProviders: string[], deviceId?: string): void =>
+      started?.onCreditsAt(piProviders, deviceId),
+    savedResetsSpent: (accountId: string): void => started?.savedResetsSpent(accountId),
+    onDeviceCredits: (deviceId: string): void => started?.onDeviceCredits(deviceId),
+    setKeepGoingOnCredits,
+    ...lateSavedResetCalls(() => started?.savedResets),
+    attach: (credits: ReturnType<typeof startHomeCredits>): void => {
+      started = credits;
+    },
   };
 }

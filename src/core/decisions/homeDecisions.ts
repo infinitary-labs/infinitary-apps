@@ -1,4 +1,6 @@
 import { mkdir } from "node:fs/promises";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
+import type { DecisionModelCatalogRow } from "@shared/decisions";
 import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -6,6 +8,8 @@ import { DECISION_PROVIDERS, decisionModelsOf } from "../pi/decisionModels";
 import type { ModelRuntime } from "../pi/types";
 import type { StandIns } from "../standIns";
 import type { SettingsStore } from "../storage/settingsStore";
+import { decisionProviderReading } from "./decisionCatalog";
+import { type DecisionKeysDeps, decisionKeys } from "./decisionKeys";
 import {
   AdaptedDecisionModel,
   type AdaptedDecisionModelOptions,
@@ -43,26 +47,42 @@ export function startHomeDecisions(options: {
     | "setDecisionUses"
     | "getDecisionRefusals"
     | "setDecisionRefusals"
+    | "getDecisionKeys"
+    | "readDecisionKeys"
+    | "setDecisionKey"
   >;
-  vault: Pick<AccountVault, "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew">;
+  /** Secrets, where the user's own keys for native models live. */
+  secrets: DecisionKeysDeps["secrets"];
+  vault: Pick<
+    AccountVault,
+    "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew" | "spendingLimits"
+  >;
   baseRuntime: ModelRuntime;
   adapted: Pick<
     AdaptedDecisionModelOptions,
-    "availableModels" | "namedModels" | "capabilityFor" | "quotaModels" | "sessions" | "noteCutOff"
+    | "availableModels"
+    | "namedModels"
+    | "levelsWait"
+    | "capabilityFor"
+    | "quotaModels"
+    | "sessions"
+    | "noteCutOff"
   >;
   /** AccountSelector.selectForSpawn, so the burn is attributable. */
   selectAccount: (
     taskId: string,
     piProviderId: string,
   ) => string | undefined | Promise<string | undefined>;
+  mergeUseOff?: () => void;
   recordUsage: NonNullable<DecisionModelsOptions["recordUsage"]>;
   onNote: (text: string) => void;
-}): DecisionModels {
+}): { decisions: DecisionModels; moveKeys: () => Promise<void> } {
   const { paths, standIns, settings, vault, baseRuntime, selectAccount } = options;
   const adaptedDecisionModel = new AdaptedDecisionModel({
     homeDir: paths.firstmateHomeDir,
     ...options.adapted,
     selectAccount,
+    managed: (provider) => vault.list(provider).length > 0,
     flagshipAccountId: () => settings.getFirstmateAccount(),
     runtimeFor: (accountId) => vault.runtimeFor(accountId),
     baseRuntime,
@@ -76,18 +96,61 @@ export function startHomeDecisions(options: {
   });
   // The native option (S7b): OFF by default and off by construction. The
   // factory is what a decision would need to reach a second endpoint, and
-  // it only ever builds a client from the user's OWN key, stored in its own
-  // 0700 directory - never from an environment variable, never from any
-  // ambient config, the same rule that keeps the app out of ~/.pi.
-  const decisionKeys = new DecisionKeyStore(paths.userData);
+  // it only ever builds a client from the user's OWN key, kept in Secrets
+  // (or, in a run without Secrets, its own 0700 directory) - never from an
+  // environment variable, never from any ambient config, the same rule that
+  // keeps the app out of ~/.pi.
+  //
+  // Dev/e2e stand-ins for each native model's address, read once by both the
+  // broker, which records where the key goes, and the client, which posts
+  // there; a packaged app sets none, so its real address cannot be redirected.
+  const nativeEndpoints: Record<string, string | undefined> = {
+    jev: standIns.jevUrl,
+    gemini: standIns.geminiUrl,
+  };
+  const createNative = (row: DecisionModelCatalogRow, key: string) => {
+    const endpoint = nativeEndpoints[row.id];
+    const options = { row, key: () => key, ...(endpoint ? { endpoint } : {}) };
+    return row.id === "gemini" ? new GeminiDecisionModel(options) : new JevDecisionModel(options);
+  };
+  const keys = decisionKeys({
+    secrets: options.secrets,
+    files: new DecisionKeyStore(paths.userData),
+    settings,
+    endpoint: (row) => nativeEndpoints[row.id] ?? row.endpoint,
+    gives: {
+      create: createNative,
+      on: (id) => decisions.approved(id),
+      turnedOn: (id) => decisions.turnedOn(id),
+      replaced: (id) => decisions.keyReplaced(id),
+    },
+  });
   // Dev/e2e stand-ins for each provider's decision address; a packaged app sets none.
   const decisionsBaseUrls: Record<string, string | undefined> = {
     openrouter: standIns.openRouterDecisionsBaseUrl,
     [OPENCODE_GO_PROVIDER_ID]: standIns.openCodeGoDecisionsBaseUrl,
   };
-  return new DecisionModels({
+  const readings = () =>
+    DECISION_PROVIDERS.map((provider) =>
+      decisionProviderReading(
+        provider,
+        vault.list(provider).map((account) => ({
+          enabled: account.enabled,
+          connected: vault.connectedSync(account.id),
+        })),
+        [
+          ...new Map(
+            [baseRuntime, ...vault.piModelRuntimes()]
+              .flatMap((runtime) => decisionModelsOf(runtime, provider))
+              .map((model) => [model.id, model]),
+          ).values(),
+        ],
+      ),
+    );
+  const decisions = new DecisionModels({
+    mergeUseOff: options.mergeUseOff,
     settings,
-    keys: decisionKeys,
+    keys,
     adapted: adaptedDecisionModel,
     pinState: (offering) => adaptedDecisionModel.pinState(offering),
     providers: {
@@ -96,22 +159,10 @@ export function startHomeDecisions(options: {
         set: (next) => settings.setDecisionRefusals(next),
       },
       // A provider is offered only while one of its accounts is enabled and
-      // signed in, and only with the models its Pi catalog lists.
-      signedIn: () =>
-        DECISION_PROVIDERS.flatMap((provider) => {
-          const signedIn = vault
-            .list(provider)
-            .some((account) => account.enabled && vault.connectedSync(account.id) === true);
-          if (!signedIn) return [];
-          const models = [
-            ...new Map(
-              [baseRuntime, ...vault.piModelRuntimes()]
-                .flatMap((runtime) => decisionModelsOf(runtime, provider))
-                .map((model) => [model.id, model]),
-            ).values(),
-          ];
-          return models.length ? [{ provider, models }] : [];
-        }),
+      // signed in, and only with the models its Pi catalog lists; the list
+      // names every provider either way, from the same reading.
+      signedIn: () => readings().flatMap((reading) => (reading.offered ? [reading.offered] : [])),
+      catalog: () => readings().map((reading) => reading.entry),
       create: (provider, model) => {
         const baseUrl = decisionsBaseUrls[provider];
         return new ProviderDecisionModel({
@@ -120,28 +171,21 @@ export function startHomeDecisions(options: {
           selectAccount: (taskId) => selectAccount(taskId, provider),
           runtimeFor: (accountId) => vault.runtimeFor(accountId),
           onUnauthorized: (accountId) => vault.renew(accountId, "vendor_rejected"),
+          ...(provider === OPENROUTER_PROVIDER_ID
+            ? {
+                onRefused: (accountId: string, status: number, body: string | undefined) =>
+                  vault.spendingLimits.refused(accountId, status, body),
+              }
+            : {}),
           ...(baseUrl ? { baseUrl } : {}),
         });
       },
     },
-    createNative: (row, key) =>
-      row.id === "gemini"
-        ? new GeminiDecisionModel({
-            row,
-            key: () => key,
-            ...(standIns.geminiUrl ? { endpoint: standIns.geminiUrl } : {}),
-          })
-        : new JevDecisionModel({
-            row,
-            key: () => key,
-            // Dev/e2e only, exactly like the quota sensor's overrides: a
-            // packaged app never reads it, so the real endpoint cannot be
-            // redirected in a build anyone runs.
-            ...(standIns.jevUrl ? { endpoint: standIns.jevUrl } : {}),
-          }),
+    createNative,
     recordUsage: options.recordUsage,
     onNote: options.onNote,
   });
+  return { decisions, moveKeys: () => keys.move() };
 }
 
 // The decision models' readers the composition root wires (docs/automation.md, "The event

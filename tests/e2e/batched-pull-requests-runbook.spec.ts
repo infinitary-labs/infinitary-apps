@@ -11,7 +11,7 @@ import { launchApp } from "./launch";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { projectLine, projectSettings } from "./projects";
 import { readSavedData } from "./savedData";
-import { settingRow } from "./settings";
+import { settingRow, settingsSection } from "./settings";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -81,12 +81,15 @@ test("batched pull requests appear in a project's settings only once their runbo
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await openProject();
     const row = projectSettings(page, "repo-meterlab");
+    /** The info mark beside Where changes go, which says what it does with or without batches. */
+    const does = (batches: boolean) =>
+      row.getByRole("img", { name: PROJECT_POLICY_WORDS.delivery(batches), exact: true });
     await expect(choices()).toHaveCount(2);
     await expect(
       row.getByRole("radio", { name: PROJECT_DELIVERY_WORDS["direct-pr"], exact: true }),
     ).toBeChecked();
-    await expect(row).toContainText(PROJECT_POLICY_WORDS.delivery(false));
-    await expect(row).not.toContainText(PROJECT_POLICY_WORDS.delivery(true));
+    await expect(does(false)).toBeVisible();
+    await expect(does(true)).toHaveCount(0);
     await expect(
       row.getByRole("radio", { name: PROJECT_DELIVERY_WORDS["queue-pr"], exact: true }),
     ).toHaveCount(0);
@@ -122,7 +125,7 @@ test("batched pull requests appear in a project's settings only once their runbo
     await openProject();
     await expect(choices()).toHaveCount(3);
     await expect(choices().nth(2)).toHaveAccessibleName(PROJECT_DELIVERY_WORDS["queue-pr"]);
-    await expect(row).toContainText(PROJECT_POLICY_WORDS.delivery(true));
+    await expect(does(true)).toBeVisible();
     const pullRequests = row.getByRole("radio", {
       name: PROJECT_DELIVERY_WORDS["direct-pr"],
       exact: true,
@@ -139,9 +142,12 @@ test("batched pull requests appear in a project's settings only once their runbo
     const again = settingRow(page, "runbook-batches").getByRole("switch");
     await focusOn(again);
     await pressKey(again, "Space");
-    await expect(page.locator('[data-settings-error="runbooks"]')).toContainText(
-      offerInUse(BATCHED_PULL_REQUESTS_OFFER, [PROJECT]),
-    );
+    // Found by role, never by the page foot's hook: the page may say a refusal at its foot or in
+    // the runbook's own row, and must say it once.
+    const refusal = settingsSection(page, "runbooks").getByRole("alert");
+    await expect(refusal).toHaveCount(1);
+    await expect(refusal).toBeVisible();
+    await expect(refusal).toContainText(offerInUse(BATCHED_PULL_REQUESTS_OFFER, [PROJECT]));
     await expect(again).toHaveAttribute("aria-checked", "true");
     const saved = await page.evaluate(() => window.infinitary.settings.getRunbooks());
     expect(saved.find((book) => book.id === "batches")?.enabled).toBe(true);

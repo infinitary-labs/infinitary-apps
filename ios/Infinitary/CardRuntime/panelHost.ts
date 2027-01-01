@@ -1,8 +1,7 @@
-import {
-  INSTALLED_PLUGIN_PREFIX,
-  PERSONAL_PLUGIN_PREFIX,
-  type PanelIntegrationsRequest,
-} from "../../../src/shared/personal/manifest";
+import { setCurrentLanguage } from "../../../src/shared/i18n/current";
+import type { PanelIntegrationsRequest } from "../../../src/shared/personal/manifest";
+import { INSTALLED_PLUGIN_PREFIX, PERSONAL_PLUGIN_PREFIX } from "../../../src/shared/personal/storeRequest";
+import { BUILTIN_PLUGIN_ID } from "../../../src/shared/plugins/appPlugin";
 import type { MediatedFetchCall, MediatedFetchResult } from "../../../src/shared/plugins/fetch";
 import { FRAME_SANDBOX, panelFrameCsp } from "../../../src/shared/plugins/containment";
 import {
@@ -25,12 +24,16 @@ import {
 } from "../../../src/shared/plugins/panelActionIds";
 import { PANEL_DRAFT_MAX } from "../../../src/shared/personal/contracts";
 import { PANEL_KEPT_FILE_ID } from "../../../src/shared/personal/keptFiles";
-import { settingsShowSchema } from "../../../src/shared/showActions";
-import { panelCardEmitSchema, panelCardIdSchema, panelCardKeptSchema } from "../../../src/shared/plugins/panelCards";
+import { settingsShowSchema } from "../../../src/shared/settingsShow";
+import { panelCardEmitSchema, panelCardIdSchema, panelCardKeptSchema } from "../../../src/shared/plugins/panelCardEmit";
+import { panelSummaryOf } from "../../../src/shared/plugins/panelSummary";
 import { FrameController } from "../../../src/renderer/src/plugins/frames/frameController";
 import { panelStylesheet } from "../../../src/renderer/src/plugins/frames/frameStylesheet";
 import { FRAME_BRIDGE_VERSION } from "../../../src/shared/plugins/bridge";
 import { changesSettings, panelPageActions, type PhonePagePanel, phonePanelChanges } from "./panelActions";
+import { pageScheme } from "./pageScheme";
+import { panelSettling } from "./panelSettling";
+import { personPress } from "./personPress";
 import { phonePanelStore, phoneReads } from "./phoneReads";
 import { phonePressRule } from "./pressRule";
 import { phoneTextRule, textScale } from "./textSize";
@@ -46,7 +49,7 @@ import { type PhoneColorTheme, phoneThemeRule } from "./themeRule";
  * Piece 3: the same page draws one of the panel's cards on Home (`cards/<view>.mjs`, the desktop's `FramedCard`), and
  * either page puts up, closes and lists the panel's cards and points at a task, each answered by native code, which
  * holds the cards and opens the task. A card comes to the front, and a task opens, only from the captain's own tap in
- * the page, read as the card host reads one (cardHost.ts): the page has focus and the browser's own user activation.
+ * the page, read as the card host reads one (personPress.ts).
  *
  * `files.show` on the captain's own panel with background work, from its page or its card, asks native code to open a
  * file that work kept, again only from the captain's own tap: native code reads it from the computer into the system
@@ -60,10 +63,11 @@ declare global {
       theme(value: FrameTheme, colorTheme?: PhoneColorTheme): void;
       state(value: { collapsed: boolean; shown: boolean; asks?: Record<string, number>; focusedProjectId?: string | null }): void;
       card(value: { data: unknown; kept: unknown; revision: number }): void;
-      push(channel: string, payload: unknown): void;
-      /** A replay's pushes, in order, handed over at once so the panel's reads run once for them all. */
+      /** The computer's pushes, in order, handed over at once so the panel's reads run once for them all. */
       pushes(list: { channel: string; payload: unknown }[]): void;
       resync(): void;
+      /** Answers `settled` with this mark once the page has drawn all it was handed before it (`panelSettling`). */
+      settle(mark: number): void;
       textScale(value: number): void;
       pressMoved(): void;
     };
@@ -72,6 +76,7 @@ declare global {
 
 /** What native code hands the page: the panel as the computer lists it, and the pins of every file it may load. */
 type Input = {
+  language?: string;
   mount: string;
   theme: FrameTheme;
   /** The phone's color theme on that base (`phoneThemeRule`). */
@@ -90,7 +95,29 @@ type Input = {
   cardViews: string[];
   /** Set when the page draws one of its cards on Home: the card, as `FramedCard` mounts it. */
   card?: { id: string; view: string; title: string; height: "content" | "fill"; data: unknown; kept: unknown; revision: number };
+  /**
+   * Set on Android (docs/android.md, "Panels"): the https site the page's hosts are served under, since a System WebView
+   * frame at a custom scheme runs no module script (a module needs CORS, which only http and https carry). Each
+   * `app-frame://<host>/` is then served at `https://<host>.<site>/`, and each library and panel file the panel's code
+   * imports by its `app-frame://` address is mapped there. Unset, the page uses the desktop's scheme as the iPhone serves it.
+   */
+  site?: string;
+  /**
+   * Set on Android, whose WebView can keep an element as an accessibility service first read it, still empty: the
+   * panel's document has its accessibility tree rebuilt as it fills (docs/android/words-drawn-after-an-empty-read.md).
+   */
+  rebuildsAccessibility?: boolean;
 };
+
+/** An `app-frame://<host>/` address where [site] serves it, or unchanged with no site. */
+function onSite(text: string, site: string | undefined): string {
+  return site ? text.replace(/app-frame:\/\/([a-z0-9-]+)\//g, (_match, host: string) => `https://${host}.${site}/`) : text;
+}
+
+/** A frame policy where [site] serves it: each host on the site, and the bare scheme as every host of the site. */
+function cspOnSite(csp: string, site: string | undefined): string {
+  return site ? onSite(csp, site).replace(/app-frame:(?=[\s;]|$)/g, `https://*.${site}`) : csp;
+}
 
 /**
  * The plugin id the frame controller passes on with a fetch: the captain's own panel's, an added plugin's, or, for one of
@@ -98,10 +125,9 @@ type Input = {
  * may take.
  */
 function pluginIdOf(panel: Input["panel"]): string {
-  if (panel.source === "app") return APP_PLUGIN_ID;
+  if (panel.source === "app") return BUILTIN_PLUGIN_ID;
   return `${panel.source === "installed" ? INSTALLED_PLUGIN_PREFIX : PERSONAL_PLUGIN_PREFIX}${panel.id}`;
 }
-const APP_PLUGIN_ID = "firstmate";
 
 /** The page's one way to native code; the card page declares its own handler on the same `window.webkit`. */
 const native = (message: unknown) =>
@@ -109,11 +135,15 @@ const native = (message: unknown) =>
 /** Asks the computer through native code, which passes only the channels the phone may ask for panels. */
 const ask = (channel: string, args: unknown[]) => native({ type: "ask", channel, args });
 
+/** The page's reads and store asks, watched so native code hears once the panel has drawn their answers. */
+const settling = panelSettling(ask);
 /** The panel's reads, under the desktop's executor and catalog (phoneReads.ts). */
-const reads = phoneReads(ask);
+const reads = phoneReads(settling.ask);
 
 let frame: HTMLIFrameElement | undefined;
 let controller: FrameController | undefined;
+/** Resolves once the panel's document is born: until then its frame answers nothing. */
+let born: Promise<void> = Promise.resolve();
 let input: Input;
 /** The panel's task moves and setting changes, made at each mount from what it was granted. */
 let changes: ReturnType<typeof phonePanelChanges> | undefined;
@@ -150,10 +180,10 @@ function shownOf(value: unknown): boolean | undefined {
   return undefined;
 }
 
-/** The captain's own tap holds this page, read as the card host reads one: the page has focus and the browser's own activation. */
-const pressed = () => document.hasFocus() && navigator.userActivation.isActive;
-/** The same check as the gate a window's panel actions take (`panelSettings`, `panelTasks`). */
-const tapped = async () => pressed();
+/** The captain's own press in this page, the gate a window's panel actions take too (`panelSettings`, `panelTasks`). */
+const pressed = () => personPress(native);
+/** Settles once each card put up so far has its press read, so the card asks reach native code in the panel's own order. */
+let cardsRead: Promise<unknown> = Promise.resolve();
 
 /** Why `cards.emit` refused, in the words the desktop's host gives at the call (`emitPanelCard`). */
 function emitRefusal(error: { issues: { path: PropertyKey[]; message: string }[] }): Error {
@@ -171,15 +201,20 @@ async function onCardAction(id: string, value: unknown): Promise<unknown> {
       if (!input.cardViews.includes(parsed.data.view)) {
         throw new Error(`cards.emit: "${parsed.data.view}" is not one of this panel's card views; write cards/${parsed.data.view}.tsx`);
       }
-      return native({ type: "cards", op: "emit", card: parsed.data, front: pressed() });
+      const read = Promise.all([cardsRead, pressed()]);
+      cardsRead = read;
+      const [, front] = await read;
+      return native({ type: "cards", op: "emit", card: parsed.data, front });
     }
     case "cards.close": {
       const parsed = panelCardIdSchema.safeParse((value as { id?: unknown } | null)?.id);
       if (!parsed.success) throw new Error("cards.close: name the card by its id");
+      await cardsRead;
       await native({ type: "cards", op: "close", id: parsed.data });
       return undefined;
     }
     case "cards.open":
+      await cardsRead;
       return native({ type: "cards", op: "open" });
     case "card.keep": {
       if (!input.card) throw new Error("card.keep: only a card's own page keeps a place");
@@ -206,7 +241,7 @@ async function onPointAction(id: string, value: unknown): Promise<unknown> {
     case PANEL_DRAFT_ACTION: {
       const parsed = panelDraftSchema.safeParse(arg?.text);
       if (!parsed.success) throw new Error(`point.draft: words on one line, at most ${PANEL_DRAFT_MAX} characters`);
-      if (!pressed()) return false;
+      if (!(await pressed())) return false;
       return native({ type: "point", op: "draft", text: parsed.data });
     }
     case PANEL_OPEN_SETTINGS_ACTION: {
@@ -214,15 +249,15 @@ async function onPointAction(id: string, value: unknown): Promise<unknown> {
       if (!parsed.success) {
         throw new Error("point.openSettings: a Settings section's id, and an item of at most 128 characters on one line");
       }
-      if (!pressed()) return false;
+      if (!(await pressed())) return false;
       return native({ type: "point", op: "settings", section: parsed.data.section, ...(parsed.data.item ? { item: parsed.data.item } : {}) });
     }
     case "point.openTask":
     case "point.openRecord":
-      if (typeof arg?.taskId !== "string" || !pressed()) return false;
+      if (typeof arg?.taskId !== "string" || !(await pressed())) return false;
       return native({ type: "point", op: id === "point.openTask" ? "task" : "record", taskId: arg.taskId });
     case "point.showCard":
-      if (typeof arg?.cardId !== "string" || !pressed()) return false;
+      if (typeof arg?.cardId !== "string" || !(await pressed())) return false;
       return native({ type: "point", op: "card", cardId: arg.cardId });
     case "point.peekTask":
     case PANEL_LINE_PEEK_ACTION:
@@ -247,7 +282,7 @@ async function onAction(id: string, value: unknown): Promise<unknown> {
     const fileId = (value as { id?: unknown } | null)?.id;
     if (typeof fileId !== "string" || !PANEL_KEPT_FILE_ID.test(fileId)) throw new Error("files.show: a kept file's id");
     // The viewer covers the screen: only the captain's own tap in this page opens it.
-    if (!pressed()) return false;
+    if (!(await pressed())) return false;
     return (await native({ type: "files", op: "show", id: fileId })) === true;
   }
   if (id === PANEL_INTEGRATIONS_ACTION && panel.source !== "app") return ask("inf:plugins:integrations", [panel.id, value as PanelIntegrationsRequest]);
@@ -260,8 +295,16 @@ async function onAction(id: string, value: unknown): Promise<unknown> {
     void native({ type: "shown", shown }).catch(() => {});
     return undefined;
   }
-  // The header's summary is drawn by the computer's rail; the phone's header is the title alone.
-  if (id === "rail.summarize") return undefined;
+  if (id === "rail.summarize") {
+    // Native code draws the parts in the folded header. The feed line a part may name is read on rest, which a phone has not.
+    const parts = (panelSummaryOf(value) ?? []).map((part) => {
+      if (!("line" in part)) return part;
+      const { feed: _feed, ...line } = part;
+      return line;
+    });
+    void native({ type: "summary", parts }).catch(() => {});
+    return undefined;
+  }
   throw new Error(`"${id}" is not something a panel can do on this phone yet.`);
 }
 
@@ -272,8 +315,9 @@ window.addEventListener("message", (event: MessageEvent) => {
 
 window.phonePanel = {
   async mount(value) {
+    setCurrentLanguage(value.language ?? "en");
     input = value;
-    changes = phonePanelChanges(value.panel, tapped, ask);
+    changes = phonePanelChanges(value.panel, pressed, ask);
     focusedProjectId = value.focusedProjectId ?? null;
     scale = textScale(value.textScale);
     const { panel, mount, card } = value;
@@ -283,12 +327,22 @@ window.phonePanel = {
     const entry = card ? `cards/${card.view}.mjs` : "panel.mjs";
     if (!value.files[entry]) throw new Error(`This panel's code has no entry: ${entry}`);
     // The import map pins every module the frame may load, as the desktop's mount does (`FrameMountRegistry.mountPanel`).
+    const site = value.site;
+    const at = (url: string) => onSite(url, site);
     const integrity: Record<string, string> = {};
-    for (const [path, pin] of Object.entries(value.lib)) integrity[frameLibUrl(path)] = pin;
-    for (const [path, pin] of Object.entries(value.files)) integrity[`${panelMountUrl(mount)}${path}`] = pin;
-    const importMap = scriptSafeJson({ imports: {}, integrity });
+    for (const [path, pin] of Object.entries(value.lib)) integrity[at(frameLibUrl(path))] = pin;
+    for (const [path, pin] of Object.entries(value.files)) integrity[at(`${panelMountUrl(mount)}${path}`)] = pin;
+    // The panel's code names the library and its own files by the desktop's addresses; on a site each resolves there. An
+    // import map matches an address at a scheme other than http or https only whole, never by its prefix, so each file
+    // has its own entry.
+    const imports: Record<string, string> = {};
+    if (site) {
+      for (const path of Object.keys(value.lib)) imports[frameLibUrl(path)] = at(frameLibUrl(path));
+      for (const path of Object.keys(value.files)) imports[`${panelMountUrl(mount)}${path}`] = at(`${panelMountUrl(mount)}${path}`);
+    }
+    const importMap = scriptSafeJson({ imports, integrity });
     const [hash] = await native({ type: "hash", scripts: [importMap] }) as string[];
-    const csp = panelFrameCsp([hash!], panelMountHost(mount));
+    const csp = cspOnSite(panelFrameCsp([hash!], panelMountHost(mount)), site);
     const config: PanelFrameConfig = {
       id: panel.id, reads: panel.reads as PanelFrameConfig["reads"], sql: panel.sql as PanelFrameConfig["sql"],
       ...(card ? { card: { id: card.id } } : {}),
@@ -296,20 +350,24 @@ window.phonePanel = {
       ...(changesSettings(panel) ? { settings: true } : {}),
     };
     const fill = card ? card.height === "fill" : panel.size === "fill";
-    const body = buildPanelDocument({
-      csp, theme: value.theme, title: card ? card.title : panel.title, style: `${panelStylesheet(!fill)}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`, importMap,
-      config: { ...config, module: `${panelMountUrl(mount)}${entry}` }, bootIntegrity: boot,
+    const built = buildPanelDocument({
+      csp, theme: value.theme, title: card ? card.title : panel.title, style: `${onSite(panelStylesheet(!fill), site)}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`, importMap,
+      config: { ...config, module: at(`${panelMountUrl(mount)}${entry}`) }, bootIntegrity: boot,
     });
+    // Only the boot script's own address moves: the import map keeps the desktop's addresses as its keys.
+    const boots = `src="${frameLibUrl(FRAME_LIB_BOOT)}"`;
+    const body = site ? built.replace(boots, `src="${at(frameLibUrl(FRAME_LIB_BOOT))}"`) : built;
     await native({ type: "document", body, csp });
     state = { collapsed: value.collapsed, shown: true, asks: {} };
-    // INF-3830: WebKit gives a frame whose color-scheme differs from its page a black backing.
-    document.documentElement.style.colorScheme = value.theme;
-    const store = phonePanelStore(ask, reads);
+    pageScheme(value.theme);
+    const store = phonePanelStore(settling.ask, reads);
     frame = document.createElement("iframe");
     frame.title = card ? card.title : panel.title;
     frame.setAttribute("sandbox", FRAME_SANDBOX);
     // A content panel starts at the card frame's height (cardHost.ts) until its page reports its own.
     frame.style.cssText = `display:block;width:100%;height:${fill ? "100%" : "48px"};border:0;background:transparent`;
+    let onBorn = () => {};
+    born = new Promise<void>((done) => { onBorn = done; });
     controller = new FrameController(
       {
         pluginId: pluginIdOf(panel),
@@ -322,11 +380,13 @@ window.phonePanel = {
           frame.style.height = `${Math.max(0, Math.ceil(height))}px`;
           void native({ type: "height", height: Math.max(0, Math.ceil(height)) }).catch(() => {});
         },
+        onBorn: () => onBorn(),
         onDrawn: (height) => { sendScale(); void native({ type: "drawn", height: Math.max(0, Math.ceil(height)) }).catch(() => {}); },
         onUnresponsive: () => { void native({ type: "unresponsive" }).catch(() => {}); },
         onSteady: () => { void native({ type: "steady" }).catch(() => {}); },
         store: { extensionId: panel.id },
         state: viewState() as never,
+        rebuildsAccessibility: value.rebuildsAccessibility,
       },
       value.theme,
       {
@@ -341,11 +401,11 @@ window.phonePanel = {
     // The rule rides every later theme message too, as the computer's frames carry it.
     controller.setTheme(value.theme, phoneThemeRule(value.theme, value.colorTheme));
     controller.expectDocument();
-    frame.src = panelMountUrl(mount);
+    frame.src = at(panelMountUrl(mount));
     document.body.replaceChildren(frame);
   },
   theme(value, colorTheme) {
-    document.documentElement.style.colorScheme = value;
+    pageScheme(value);
     controller?.setTheme(value, phoneThemeRule(value, colorTheme));
   },
   state(value) {
@@ -358,9 +418,14 @@ window.phonePanel = {
     input = { ...input, card: { ...input.card, ...value } };
     controller?.setState(viewState() as never);
   },
-  push(channel, payload) { reads.push(channel, payload); },
   pushes(list) { for (const { channel, payload } of list) reads.push(channel, payload); },
   resync() { reads.resync(); },
+  settle(mark) {
+    void born
+      .then(() => settling.settled(async () => (await controller?.heard()) === true))
+      .then((settled) => (settled ? native({ type: "settled", mark }) : undefined))
+      .catch(() => {});
+  },
   // The device's Text Size changed while the panel shows: it redraws at it in place.
   textScale(value) { scale = textScale(value); sendScale(); },
   // The finger on the panel moved on the screen as the column's scroller takes it: the press does nothing.

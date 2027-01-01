@@ -26,6 +26,7 @@ export function storyFixture(): ChangePresentation {
     taskId: "ab12cd34",
     revision: 1,
     title: "One saved story",
+    squash: { subject: "fix: ship it", body: "The publication recovers." },
     base: original,
     head: original,
     destination: {
@@ -54,11 +55,24 @@ export function storyFixture(): ChangePresentation {
     projectText: "",
   };
 }
+export function publishedStory(story: ChangePresentation, number: number) {
+  const region = presentationMarkdown(story, new Map(), "passed");
+  return {
+    revision: story.revision,
+    head: story.head,
+    state: "confirmed" as const,
+    region,
+    regionHash: createHash("sha256").update(region).digest("hex"),
+    contentHash: presentationContentHash(story),
+    number,
+  };
+}
 /** The task with that story published on its open pull request #23, its work computer asleep. */
 export async function saved(
   kind: "github" | "gitlab" = "github",
   checkedOut?: CheckedOut,
   prepareContribution?: (taskId: string) => Promise<string | undefined>,
+  seed: Parameters<typeof insertDirectPrTask>[2] = {},
 ) {
   const bringBranchHome = vi.fn(async (): Promise<string> => {
     throw new Error("Work computer is asleep");
@@ -69,18 +83,13 @@ export async function saved(
     ...(prepareContribution ? { prepareContribution } : {}),
     ...(kind === "gitlab" ? { forge: new FakeForge({ kind, place: "GitLab" }) } : {}),
   });
-  await insertDirectPrTask(at.tasks, at.repos, { deviceId: "sleeping-work-computer" });
+  await insertDirectPrTask(at.tasks, at.repos, {
+    deviceId: "sleeping-work-computer",
+    ...seed,
+  });
   const story = storyFixture();
-  const region = presentationMarkdown(story, new Map(), "passed");
-  const published = {
-    revision: 1,
-    head: original,
-    state: "confirmed" as const,
-    region,
-    regionHash: createHash("sha256").update(region).digest("hex"),
-    contentHash: presentationContentHash(story),
-    number: 23,
-  };
+  const published = { ...publishedStory(story, 23), title: at.forge.change?.title };
+  const region = published.region;
   at.tasks.delivery.updateChangePresentation("ab12cd34", () => ({
     revisions: [story],
     receipts: [],

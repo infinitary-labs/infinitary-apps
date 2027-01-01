@@ -1,4 +1,7 @@
+import { type Said, said, saidPart } from "@shared/i18n/said";
 import type { IntegrationAllowance } from "@shared/writeAsk";
+import { type IntegrationYeses, scopeOf } from "../yeses/integrationYeses";
+import type { ActionSource } from "../yeses/outsideYeses";
 import type { IntegrationAskStore } from "./askStore";
 import type { IntegrationActionSpec, IntegrationAnswer } from "./binding";
 import {
@@ -6,11 +9,9 @@ import {
   type InsideJobInput,
   type InsideJobModels,
   jobYeses,
-  type ScreenedCall,
   screenedRequest,
   screenInsideJob,
 } from "./insideJob";
-import { type IntegrationYeses, scopeOf } from "./yeses";
 
 /**
  * The integrations service's side of a request inside a job (INF-7339 piece
@@ -50,7 +51,7 @@ export async function screenCall(
   if (!host.asks || !models.allowsUse(INSIDE_JOB_USE)) return undefined;
   if (typeof reason !== "string" || !reason.trim()) return undefined;
   if (declined(host.asks, taskId, ref, spec.name)) return undefined;
-  const request = screenedRequest(scopeOf(spec, input), input as ScreenedCall);
+  const request = screenedRequest(scopeOf(spec, input));
   if (!request) return undefined;
   const yeses = jobYeses(host.yeses.taskYeses(taskId, ref, spec));
   if (yeses.length === 0) return undefined;
@@ -91,23 +92,59 @@ function declined(
   );
 }
 
+/** How a call that needed no click ended, as its timeline line closes. */
+function endedPart(name: string, answer: IntegrationAnswer, unknown: true | undefined) {
+  if (unknown) return saidPart("recordNoteHostJobCallUnknown");
+  if (answer.confirm) return saidPart("recordNoteHostJobCallAsks", { connection: name });
+  return saidPart(answer.refused ? "recordNoteHostJobCallRefused" : "recordNoteHostJobCallRan");
+}
+
+/** Each saved yes as the person met it: its rule in Settings, or the button they pressed. */
+const SAVED_YES = {
+  always: "recordNoteYesSettings",
+  group: "recordNoteYesSettings",
+  place: "integrationsAskAlwaysHere",
+  task: "integrationsAskTask",
+} as const;
+
+/**
+ * The task's timeline line for a change or send a saved yes let run with no
+ * card, naming that yes. Undefined for a read, and where the place asks the
+ * person itself (`place-asks`), which is no yes of theirs.
+ */
+export function savedYesLine(
+  yes: ActionSource,
+  at: { spec: IntegrationActionSpec; view: { name: string } },
+  input: unknown,
+  answer: IntegrationAnswer,
+  unknown: true | undefined,
+): Said | undefined {
+  if (yes === "place-asks" || yes === "reader" || at.spec.effect === "reads") return undefined;
+  return said("recordNoteSavedYes", {
+    yes: saidPart(SAVED_YES[yes]),
+    action: at.spec.name,
+    connection: at.view.name,
+    words: scopeOf(at.spec, input).words,
+    ended: endedPart(at.view.name, answer, unknown),
+  });
+}
+
 /** The task's timeline line for a placed call: the request, the yes's card and lines, and how it ended. */
 export function placedLine(
   placed: PlacedCall & { spec: { name: string }; view: { name: string } },
   answer: IntegrationAnswer,
   unknown: true | undefined,
-): string {
+): Said {
   const { request, yes } = placed;
-  const action = placed.spec.name;
   const name = placed.view.name;
-  // i18n-exempt: a timeline line in the record's English, as the allowance's own line is
-  const ended = unknown
-    ? "it was sent once without a card and its outcome is unknown; it is not sent again."
-    : answer.confirm
-      ? `${name} stopped to ask first, so it waits for the captain's card.`
-      : answer.refused
-        ? "it was refused and nothing ran."
-        : "it ran once without a card.";
-  // i18n-exempt: a timeline line in the record's English, as the allowance's own line is
-  return `A decision model placed ${action} on ${name} (${request.method} ${request.project} ${request.path}) inside the job the captain allowed on card ${yes.card} for ${yes.words}; ${ended}`;
+  return said("recordNoteHostJobCallPlaced", {
+    action: placed.spec.name,
+    connection: name,
+    method: request.method,
+    project: request.project,
+    path: request.path,
+    card: yes.card,
+    words: yes.words,
+    ended: endedPart(name, answer, unknown),
+  });
 }

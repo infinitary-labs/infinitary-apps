@@ -10,6 +10,7 @@ import {
   automationZoneOf,
   automationZoneWords,
 } from "@shared/automationWords";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectView } from "@shared/tasks";
 import type React from "react";
@@ -17,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, GroupedChecks, IconButton, Input } from "../design";
 import { focusWithRing } from "../design/focus";
 import { FileRulePending, FileRuleSource } from "./AutomationFileRule";
+import { WatchPreview } from "./AutomationWatchPreview";
 import {
   Facts,
   FIELD_STYLE,
@@ -30,7 +32,9 @@ import {
   useWhere,
 } from "./automationParts";
 import {
+  ANSWER_CHANGED,
   AUTOMATION_MIN_MINUTES,
+  automationCostWords,
   eventRunsWords,
   hereZone,
   knownZones,
@@ -88,22 +92,29 @@ export function PreviewBody({
   if (!prompt.trim()) return <span style={NOTE_STYLE}>{m.settingsAutomationWritePrompt()}</span>;
   const dates = shown?.dates ?? null;
   if (spec.kind !== "event" && dates === null) return null;
+  const watch =
+    spec.kind === "event" && spec.event === ANSWER_CHANGED ? (
+      <WatchPreview spec={spec} projectId={projectId} />
+    ) : null;
   return (
-    <Facts
-      preview
-      facts={reviewFacts(
-        {
-          spec,
-          dates: dates ?? [],
-          prompt: previewPrompt(spec, prompt, dates ?? [], Date.now()),
-          projectId,
-          listened,
-        },
-        projects,
-        where,
-        { zoneNote: true },
-      )}
-    />
+    <>
+      <Facts
+        preview
+        facts={reviewFacts(
+          {
+            spec,
+            dates: dates ?? [],
+            prompt: previewPrompt(spec, prompt, dates ?? [], Date.now()),
+            projectId,
+            listened,
+          },
+          projects,
+          where,
+          { zoneNote: true },
+        )}
+      />
+      {watch}
+    </>
   );
 }
 
@@ -121,19 +132,24 @@ export function AutomationSetup({
   initial,
   rule,
   projects,
-  onSaved,
-  onDeleted,
+  onSave,
+  onDelete,
+  onApplied,
 }: {
   initial: RuleForm;
   rule: AutomationRule | undefined;
   projects: readonly ProjectView[];
-  onSaved: (rule: AutomationRule) => void;
-  onDeleted: () => void;
+  /** Rejects with why it was not saved, which the form says; `when` is its event's words. */
+  onSave: (request: AutomationSave, when: string | undefined) => Promise<void>;
+  onDelete?: (() => void) | undefined;
+  /** A file rule's change was applied: the rule as it stands, or null when it is gone. */
+  onApplied?: ((rule: AutomationRule | null) => void) | undefined;
 }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [review, setReview] = useState<Review | null>(null);
-  const [busy, setBusy] = useState(false);
+  // The press the form waits on.
+  const [busy, setBusy] = useState<"save" | "review" | "turn-on" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const promptRef = useRef<HTMLTextAreaElement>(null);
@@ -149,9 +165,10 @@ export function AutomationSetup({
   const listened = listenable.find((one) => one.value === form.event);
   // A new rule and a draft are saved as drafts and turned on after a review.
   const drafting = rule === undefined || rule.state === "draft";
-  // A stopped rule saves unchanged to listen to what is picked under When.
+  // A rule whose connection was lost saves unchanged to listen to what is picked under When; one
+  // Use on keeps out has nothing an unchanged save would change, so it needs an edit first.
   const changed = JSON.stringify(form) !== JSON.stringify(initial);
-  const saveable = drafting || changed || rule?.stopped !== undefined;
+  const saveable = drafting || changed || initial.reconnect;
   // A rule from a repository's files changes only in that file (docs/project-files.md).
   const fromFile = rule?.source !== undefined;
   const set = <K extends keyof RuleForm>(key: K, value: RuleForm[K]) => {
@@ -184,32 +201,26 @@ export function AutomationSetup({
   const shown = dates !== null && dates.key === schedule ? dates : null;
   const shownDates = shown ? shown.dates : null;
 
-  const run = async (work: () => Promise<void>) => {
-    setBusy(true);
+  const run = async (press: NonNullable<typeof busy>, work: () => Promise<void>) => {
+    setBusy(press);
     setError(null);
     try {
       await work();
     } catch (caught) {
       setError(messageOf(caught));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
   const save = () =>
-    run(async () => {
+    run("save", async () => {
       if (!saveable) return;
       const request = saveOf(form);
       if (typeof request === "string") throw new Error(request);
-      onSaved(await window.infinitary.automation.save(request));
-    });
-  const remove = () =>
-    run(async () => {
-      if (!rule) return;
-      await window.infinitary.automation.delete(rule.id);
-      onDeleted();
+      await onSave(request, listened?.when);
     });
   const openReview = () =>
-    run(async () => {
+    run("review", async () => {
       const request = saveOf(form, true);
       if (typeof request === "string") throw new Error(request);
       const { dates: next } = await window.infinitary.automation.preview(
@@ -228,9 +239,9 @@ export function AutomationSetup({
     setBackToEnable((count) => count + 1);
   };
   const turnOn = () =>
-    run(async () => {
+    run("turn-on", async () => {
       if (!review) return;
-      onSaved(await window.infinitary.automation.save(review.save));
+      await onSave(review.save, listened?.when);
     });
 
   // A detail goes in at the caret, and the caret lands after it in the prompt.
@@ -253,7 +264,7 @@ export function AutomationSetup({
         listened={listened}
         projects={projects}
         where={where}
-        busy={busy}
+        busy={busy === "turn-on"}
         error={error}
         onTurnOn={() => void turnOn()}
         onBack={closeReview}
@@ -265,7 +276,7 @@ export function AutomationSetup({
     typeof spec === "string"
       ? spec
       : spec.kind === "event"
-        ? eventRunsWords(listened?.every)
+        ? (automationCostWords(spec, listened) ?? eventRunsWords(listened?.every))
         : shownDates === null
           ? ""
           : shown?.refused
@@ -275,8 +286,13 @@ export function AutomationSetup({
               : m.settingsAutomationPreviewNext({
                   dates: shownDates
                     .map((at) => automationDateWords(at, automationZoneOf(spec)))
-                    .join(" · "),
+                    .join(FACT_GAP),
                 });
+  // A clock rule's cost sits under its next runs; a watch's is its caption.
+  const cost =
+    typeof spec === "string" || spec.kind === "event" || shown?.refused
+      ? null
+      : automationCostWords(spec, listened);
   const calendar = form.kind === "daily" || form.kind === "weekly";
   return (
     <form
@@ -290,10 +306,7 @@ export function AutomationSetup({
       {rule && fromFile && (
         <>
           <FileRuleSource rule={rule} />
-          <FileRulePending
-            rule={rule}
-            onApplied={(applied) => (applied ? onSaved(applied) : onDeleted())}
-          />
+          <FileRulePending rule={rule} onApplied={(applied) => onApplied?.(applied)} />
         </>
       )}
       <fieldset disabled={fromFile} style={fromFile ? READ_ONLY_FIELDS_STYLE : FIELDS_STYLE}>
@@ -351,6 +364,7 @@ export function AutomationSetup({
           where={where}
           calendar={calendar}
           caption={caption}
+          cost={cost}
         />
         <div style={FIELD_STYLE}>
           <label htmlFor="automation-prompt" style={LABEL_STYLE}>
@@ -404,14 +418,21 @@ export function AutomationSetup({
               ref={enableRef}
               type="button"
               variant="primary"
-              disabled={busy}
+              disabled={busy !== null}
+              pending={busy === "review"}
               onClick={() => void openReview()}
               data-automation-enable
             >
               {m.settingsAutomationEnable()}
             </Button>
             {!fromFile && (
-              <Button type="submit" variant="secondary" disabled={busy} data-automation-save>
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={busy !== null}
+                pending={busy === "save"}
+                data-automation-save
+              >
                 {m.settingsAutomationSaveDraft()}
               </Button>
             )}
@@ -421,7 +442,8 @@ export function AutomationSetup({
             <Button
               type="submit"
               variant="primary"
-              disabled={busy || !saveable}
+              disabled={busy !== null || !saveable}
+              pending={busy === "save"}
               data-automation-save
             >
               {m.settingsAutomationSave()}
@@ -430,7 +452,7 @@ export function AutomationSetup({
               <Button
                 type="button"
                 variant="ghost"
-                disabled={busy}
+                disabled={busy !== null}
                 onClick={() => {
                   setForm(initial);
                   // The button hides once nothing differs, so focus moves to the first field, not the page body.
@@ -448,8 +470,10 @@ export function AutomationSetup({
           !fromFile &&
           (confirmDelete ? (
             <DeleteForGood
-              busy={busy}
-              onDelete={() => void remove()}
+              onDelete={() => {
+                setConfirmDelete(false);
+                onDelete?.();
+              }}
               onCancel={(refocus) => {
                 setConfirmDelete(false);
                 if (refocus) requestAnimationFrame(() => deleteRef.current?.focus());
@@ -460,7 +484,6 @@ export function AutomationSetup({
               ref={deleteRef}
               type="button"
               variant="ghost"
-              disabled={busy}
               onClick={() => setConfirmDelete(true)}
               data-automation-delete
             >
@@ -474,11 +497,9 @@ export function AutomationSetup({
 
 /** Delete's one question: it takes the keyboard, and Escape or leaving it takes it back. */
 function DeleteForGood({
-  busy,
   onDelete,
   onCancel,
 }: {
-  busy: boolean;
   onDelete: () => void;
   onCancel: (refocus: boolean) => void;
 }) {
@@ -491,7 +512,6 @@ function DeleteForGood({
       ref={ref}
       type="button"
       variant="danger"
-      disabled={busy}
       onClick={onDelete}
       onKeyDown={(event) => {
         // Escape here answers the question, never closes Settings.
@@ -511,7 +531,8 @@ function DeleteForGood({
 /**
  * When, as one group: the kind and its parameters on one line with the time
  * zone, the weekdays, an event's filters and Only if, and one caption that
- * says what is missing, else the next runs, else how often Infinitary looks.
+ * says what is missing, else the next runs, else how often Infinitary looks,
+ * with a clock rule's first mate turns under it.
  */
 function When({
   form,
@@ -522,6 +543,7 @@ function When({
   where,
   calendar,
   caption,
+  cost,
 }: {
   form: RuleForm;
   setForm: (form: RuleForm) => void;
@@ -531,6 +553,7 @@ function When({
   where: string | null;
   calendar: boolean;
   caption: string;
+  cost: string | null;
 }) {
   return (
     <fieldset
@@ -660,15 +683,33 @@ function When({
               style={{ ...FIELD_STYLE, ...LABEL_STYLE }}
             >
               {field.label}
-              <Input
-                id={`automation-filter-${field.name}`}
-                aria-label={field.label}
-                placeholder={field.defaultValue}
-                value={form.filter[field.name] ?? ""}
-                onChange={(event) =>
-                  set("filter", { ...form.filter, [field.name]: event.target.value })
-                }
-              />
+              {field.choices ? (
+                <select
+                  id={`automation-filter-${field.name}`}
+                  aria-label={field.label}
+                  value={form.filter[field.name] || field.defaultValue || ""}
+                  onChange={(event) =>
+                    set("filter", { ...form.filter, [field.name]: event.target.value })
+                  }
+                  style={SELECT_STYLE}
+                >
+                  {field.choices.map((choice) => (
+                    <option key={choice.value} value={choice.value}>
+                      {choice.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  id={`automation-filter-${field.name}`}
+                  aria-label={field.label}
+                  placeholder={field.defaultValue}
+                  value={form.filter[field.name] ?? ""}
+                  onChange={(event) =>
+                    set("filter", { ...form.filter, [field.name]: event.target.value })
+                  }
+                />
+              )}
             </label>
           ))}
         </div>
@@ -689,6 +730,11 @@ function When({
       <span data-automation-when-caption aria-live="polite" style={NOTE_STYLE}>
         {caption}
       </span>
+      {cost && (
+        <span data-automation-when-cost aria-live="polite" style={NOTE_STYLE}>
+          {cost}
+        </span>
+      )}
     </fieldset>
   );
 }
@@ -883,7 +929,8 @@ function ReviewPanel({
           ref={turnOnRef}
           type="button"
           variant="primary"
-          disabled={busy || !reviewCanTurnOn(review.spec, review.dates)}
+          disabled={!reviewCanTurnOn(review.spec, review.dates)}
+          pending={busy}
           onClick={onTurnOn}
           data-automation-turn-on
         >

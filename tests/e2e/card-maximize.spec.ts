@@ -4,7 +4,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import {
-  FIND_LABEL,
+  CARD_MENU_LABEL,
   MAXIMIZE_LABEL,
   PUT_ASIDE_LABEL,
   RESTORE_LABEL,
@@ -203,12 +203,16 @@ test("a card maximizes into the window and comes back with its page, answers, re
       // INF-1879 places the one minus after Maximize, retaining the whole focus round.
       await pressKey(sizeControl(page, PUT_ASIDE_LABEL), "Shift+Tab");
       await expect(sizeControl(page, RESTORE_LABEL)).toBeFocused();
-      // Find in this card's magnifying glass stands just before Maximize.
+      // The card's ⋯ menu, holding Find in this card and Share, stands just before Maximize (INF-15064).
       await page.keyboard.press("Shift+Tab");
-      await expect(sizeControl(page, FIND_LABEL)).toBeFocused();
-      // Point at leads a replyable card's head, before Find (INF-9039).
+      await expect(sizeControl(page, CARD_MENU_LABEL)).toBeFocused();
+      // Point at leads a replyable card's head, before the menu (INF-9039).
       await page.keyboard.press("Shift+Tab");
       await expect(sizeControl(page, POINT_AT)).toBeFocused();
+      // Read past its title, the card's head holds the title's name, which goes back to it (INF-23114).
+      const backToTitle = shownEntry(page).locator("[data-card-back-to-title]");
+      await page.keyboard.press("Shift+Tab");
+      await expect(backToTitle).toBeFocused();
       await page.keyboard.press("Shift+Tab");
       await expect
         .poll(() =>
@@ -216,9 +220,11 @@ test("a card maximizes into the window and comes back with its page, answers, re
         )
         .toBe(true);
       await page.keyboard.press("Tab");
+      await expect(backToTitle).toBeFocused();
+      await page.keyboard.press("Tab");
       await expect(sizeControl(page, POINT_AT)).toBeFocused();
       await page.keyboard.press("Tab");
-      await expect(sizeControl(page, FIND_LABEL)).toBeFocused();
+      await expect(sizeControl(page, CARD_MENU_LABEL)).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sizeControl(page, RESTORE_LABEL)).toBeFocused();
       await page.keyboard.press("Tab");

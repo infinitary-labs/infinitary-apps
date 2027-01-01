@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs";
+import { mountRefusal } from "../folderMounts";
 import type { TaskRecord } from "../storage/taskRecords";
+import { changeFileStats } from "../workspace/changeFileStats";
 import { git, gitFailure } from "../workspace/git";
+import { copyToCleanUp, type FolderLeft, removeLeftBranch } from "../workspace/ownCopy";
+import { forgetReplacedClone, forgetTaskClone } from "../workspace/taskClone";
 import type { TaskWorkspace, WorkspaceService } from "../workspace/workspaceService";
 import { type ComputerCopiesSide, checkKeptFile, copyShapeOf, refuseUnkeptWork } from "./copies";
 
@@ -31,7 +35,12 @@ export function recordedCopy(
 /** What the home's side reads and changes of its own working copies. */
 export type HomeCopiesWorkspace = Pick<
   WorkspaceService,
-  "listWorktreeDirs" | "taskWorkStatus" | "keepUnlandedWork" | "removeTaskWorktree"
+  | "listWorktreeDirs"
+  | "taskWorkStatus"
+  | "keepUnlandedWork"
+  | "removeTaskWorktree"
+  | "routedReviewBase"
+  | "workingReviewBase"
 >;
 
 /**
@@ -49,6 +58,18 @@ export function homeCopies(
     const found = await workspaceOf(taskId);
     if (!found) throw new Error("The task has no working copy here.");
     return found;
+  };
+  // Asked at each step, since a person can put a folder in the copy's place between two.
+  const toCleanUp = async (taskId: string) => copyToCleanUp(await copy(taskId));
+  const remove = async (
+    found: TaskWorkspace,
+    left: string | undefined,
+    forget: typeof forgetTaskClone,
+  ) => {
+    const stands = await removeCopy(workspace, found);
+    // Only now: the save before this reads what the clone that stood there brought home.
+    if (left) await forget(left);
+    return stands ?? (left ? "folder-left" : undefined);
   };
   const status: ComputerCopiesSide["status"] = async (taskId) => {
     const found = await workspaceOf(taskId);
@@ -69,20 +90,28 @@ export function homeCopies(
     };
   };
   return {
+    async fileStats(taskId, head, branch, batchBases) {
+      const found = await copy(taskId);
+      const base =
+        (await workspace.routedReviewBase(found.repoDir, found.branch, branch)) ??
+        (branch ? await workspace.workingReviewBase(found.repoDir, branch, false) : undefined);
+      return changeFileStats(found.repoDir, base, head, batchBases);
+    },
     list: async () => workspace.listWorktreeDirs(),
     status,
     shape: (taskId) => copyShapeOf(taskId, { status, closed }),
     keep: async (taskId, options) => {
-      const found = await copy(taskId);
+      const { copy: found } = await toCleanUp(taskId);
       try {
         return await workspace.keepUnlandedWork(found, options);
       } catch (caught) {
-        throw new Error(gitFailure(caught));
+        // A disk mounted on the copy itself hides the checkout the save reads.
+        throw (await mountRefusal(found.cwd)) ?? new Error(gitFailure(caught));
       }
     },
     take: async () => {},
     retire: async (taskId, kept) => {
-      const found = await copy(taskId);
+      const { copy: found, left } = await toCleanUp(taskId);
       // A folder already gone holds no edits, and its branch is still read;
       // one on disk must read whole, or nothing proves it holds no work.
       refuseUnkeptWork(
@@ -91,9 +120,12 @@ export function homeCopies(
           kept,
         }),
       );
-      await removeCopy(workspace, found);
+      return remove(found, left, forgetReplacedClone);
     },
-    discard: async (taskId) => removeCopy(workspace, await copy(taskId)),
+    discard: async (taskId) => {
+      const { copy: found, left } = await toCleanUp(taskId);
+      return remove(found, left, forgetTaskClone);
+    },
     checkFiles: async (taskId, files) => {
       const found = await workspaceOf(taskId);
       const root = found?.cwd && existsSync(found.cwd) ? found.cwd : undefined;
@@ -110,16 +142,11 @@ export function homeCopies(
 async function removeCopy(
   workspace: Pick<WorkspaceService, "removeTaskWorktree">,
   found: TaskWorkspace,
-): Promise<void> {
-  if (found.cwd) {
-    await workspace.removeTaskWorktree(found);
-    return;
-  }
-  if (found.branch && (await branchThere(found.repoDir, found.branch))) {
-    // A folder removed without git leaves its bookkeeping, which holds the branch.
-    await git(found.repoDir, ["worktree", "prune"]);
-    await git(found.repoDir, ["branch", "-D", found.branch]);
-  }
+): Promise<FolderLeft> {
+  if (found.cwd) return workspace.removeTaskWorktree(found);
+  if (found.branch && (await branchThere(found.repoDir, found.branch)))
+    await removeLeftBranch(found.repoDir, found.branch);
+  return undefined;
 }
 
 async function branchThere(repoDir: string, branch: string): Promise<boolean> {

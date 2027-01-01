@@ -144,7 +144,7 @@ describe("Google as an integration", () => {
         .slice(before)
         .map((call) => call.tool)
         .sort(),
-    ).toEqual(signInProbe(true).sort());
+    ).toEqual(signInProbe(google.knobs.consent.grant).sort());
   });
 
   it("signs in once on a loopback address with PKCE, asking every Gmail and Calendar permission, and shows one row", async () => {
@@ -196,6 +196,14 @@ describe("Google as an integration", () => {
           ...["create_document", "append_to_document", "replace_in_document"].map(changeAllowed),
           readAllowed("read_sheet"),
           ...["create_spreadsheet", "update_cells", "append_rows"].map(changeAllowed),
+          ...[
+            "search_chat_conversations",
+            "list_chat_members",
+            "list_chat_messages",
+            "search_chat_messages",
+          ].map(readAllowed),
+          // Issue #1071, "Treat sending a message like a Slack post: ask first".
+          expect.objectContaining({ name: "send_chat_message", effect: "sends", rule: "ask" }),
         ],
         events: [
           expect.objectContaining({ name: "message_received", label: "A message arrives" }),
@@ -206,10 +214,19 @@ describe("Google as an integration", () => {
             every: 5,
             filters: [{ name: "calendar", label: "Calendar", defaultValue: "primary" }],
           }),
+          // Outside request #422: a Google read's answer is watched inside the shared five minutes.
+          expect.objectContaining({
+            name: "answer_changed",
+            label: "Its answer changes",
+            every: 5,
+          }),
         ],
       }),
     ]);
-    expect(view.addable).toEqual([]);
+    // Google stays offered for another account (INF-14501's plan, part 2), whose own client is not set up yet.
+    expect(view.addable).toEqual([
+      { kind: "google", name: "Google", client: { kept: false, runClient: true } },
+    ]);
     // Nothing is pasted, so the row has no key fields.
     expect(view.integrations[0]?.secrets).toBeUndefined();
 
@@ -753,14 +770,22 @@ describe("Google as an integration", () => {
       fencedListReminder(GOOGLE_DATA_FENCE),
     ]);
 
-    // A refusal is the app's and Google's own words, so it stays as it is.
+    // INF-18841: Google's own words in a refusal can repeat what it holds, so they are marked and
+    // go as an answer's do; the app's words beside them stay outside the marks, as advice.
     const refused = await integrations
       .forTask("task-1")
       .call("Google", "read_message", { id: "18c0ffee00000000" }, undefined, CALL_REASON);
-    expect(refused).toEqual({
-      text: "Gmail refused: Requested entity was not found.",
-      refused: "refused",
+    expect(refused.refused).toBe("refused");
+    const [said, ...more] = fencedSpans(refused.text);
+    expect(more).toEqual([]);
+    expect(said).toMatchObject({
+      label: GOOGLE_DATA_FENCE,
+      at: clock.now,
+      closed: true,
+      words: "Requested entity was not found.",
     });
+    expect(refused.text.slice(0, said?.start)).toBe("Gmail refused: ");
+    expect(refused.text.slice(said?.end)).toBe(`\n${fencedListReminder(GOOGLE_DATA_FENCE)}`);
   });
 
   it("calls a send unknown when Gmail took it and then dropped the connection or failed, and never sends it again", async () => {
@@ -791,11 +816,15 @@ describe("Google as an integration", () => {
     const asks = tasks.get("task-1")?.delivery?.writeAsks ?? [];
     const send = asks.find((ask) => ask.kind === "integration" && ask.action === "send_message");
     const draft = asks.find((ask) => ask.kind === "integration" && ask.action === "draft_message");
-    google.knobs.afterTaking.push("drop", 500);
+    // The send's own draft is taken and answered; then the send, and the other draft, are not.
+    google.knobs.afterTaking.push("answer", "drop", 500);
 
     expect((await integrations.sendAsk("task-1", send?.id ?? "")).outcome).toEqual({
       kind: "unknown",
-      why: "Google's send_message has an unknown outcome: Could not reach Gmail. The change may have happened.\nDo not repeat this call; read Google to check what happened first.",
+      // Where the email was says how to tell whether it went (issue #3301: a send goes out of a draft).
+      why: expect.stringMatching(
+        /^Google's send_message has an unknown outcome: The email was a draft at https:\/\/mail\.google\.com\/mail\/u\/0\/#drafts\/[0-9a-f]{16}, and is still there if it was not sent\. Could not reach Gmail\. The change may have happened\.\nDo not repeat this call; read Google to check what happened first\.$/,
+      ),
     });
     expect((await integrations.sendAsk("task-1", draft?.id ?? "")).outcome).toEqual({
       kind: "unknown",
@@ -906,7 +935,7 @@ describe("Google as an integration", () => {
   });
 
   it("keeps a request on the Google account it was asked for through a renewal and a new sign-in, never on another account (INF-947)", async () => {
-    const { google, clock, tasks, integrations } = await signedIn();
+    const { google, clock, tasks, integrations, dir } = await signedIn();
     const id = google.deliver(ARRIVING);
     const crew = integrations.forTask("task-1");
     const label = async () => {
@@ -939,11 +968,14 @@ describe("Google as an integration", () => {
     expect((await integrations.sendAsk("task-1", renewed)).outcome).toEqual({ kind: "ran" });
     expect(modified()).toHaveLength(1);
 
-    // Signed in as someone else under the same row, the request is not theirs to send.
+    // Signed in as someone else under the same row, the request is not theirs to send. Signing in
+    // again as a different account now offers a row of its own (INF-14501's plan, part 2), so
+    // another account's sign-in reaches the row's id as an earlier build saved it.
     const asked = await label();
-    google.knobs.account = "ada.park.studio@gmail.com";
-    await integrations.signIn("google", NOTICE_ACCEPTED);
-    allowIntegrationReads(integrations);
+    const store = new GoogleSignInStore(dir);
+    const saved = store.read();
+    if (!saved) throw new Error("the row's sign-in must be saved");
+    store.write({ ...saved, account: "ada.park.studio@gmail.com" });
     expect(integrations.view().integrations[0]).toMatchObject({
       id: "google",
       account: "ada.park.studio@gmail.com",
@@ -994,6 +1026,7 @@ describe("Google as an integration", () => {
       driveMcp: "https://drivemcp.googleapis.com/mcp/v1",
       docsMcp: "https://docsmcp.googleapis.com/mcp/v1",
       sheetsMcp: "https://sheetsmcp.googleapis.com/mcp/v1",
+      chatMcp: "https://chatmcp.googleapis.com/mcp/v1",
     });
   });
 
@@ -1154,7 +1187,12 @@ describe("Google's sign-in kept in Secrets", () => {
       now: () => Date.UTC(2026, 9, 22, 16),
       changed: () => {},
     });
-    await expect(binding.signIn?.(new AbortController().signal, () => true)).rejects.toThrow(
+    const signIn = binding.signIn?.(
+      new AbortController().signal,
+      () => true,
+      new AbortController().signal,
+    );
+    await expect(signIn).rejects.toThrow(
       "Google keeps its sign-in in Secrets, which this computer does not offer.",
     );
     expect(google.revoked).toHaveLength(1);
@@ -1531,6 +1569,26 @@ describe("Calendar on the shared Google row", () => {
       "Calendar polling proof",
       JSON.stringify({ initial, changed: next, cancelled, resync, resumed }),
     );
+  });
+
+  it("watches a Calendar read's answer and tells only the event a later answer added (outside request #422)", async () => {
+    const { google, integrations } = await signedIn();
+    google.calendar.change(STUDIO_CALENDAR, SHOOT_EVENT);
+    const filter = {
+      read: "list_events",
+      input: JSON.stringify({ calendar: STUDIO_CALENDAR, max: 10 }),
+    };
+    const look = (cursor: string | null) =>
+      integrations.look("google", "answer_changed", cursor, filter);
+    const placed = await look(null);
+    expect(placed.items).toEqual([]);
+    expect((await look(placed.cursor)).items).toEqual([]);
+    google.calendar.change(STUDIO_CALENDAR, { ...SHOOT_EVENT, summary: "Lighting ready" });
+    const changed = await look(placed.cursor);
+    expect(changed.items).toHaveLength(1);
+    expect(outside(changed.items[0]?.summary ?? "")).toContain("Lighting ready");
+    expect(outside(changed.items[0]?.summary ?? "")).not.toContain(SHOOT_EVENT.summary);
+    expect((await look(changed.cursor)).items).toEqual([]);
   });
 
   it("asks Calendar to add and remove guests when the guest list is replaced", async () => {

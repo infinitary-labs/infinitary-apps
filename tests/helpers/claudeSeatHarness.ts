@@ -1,10 +1,13 @@
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
+import { SEAT_COMMAND_TOOL_NAME, seatServing } from "../../src/core/axi/seatCommands";
+import { seatCommandWords } from "../../src/core/axi/seatRegistry";
 import { type ResolveClaudeSettings, resolveSettings } from "../../src/core/claude/claudeAccess";
 import type { ClaudeRateLimit } from "../../src/core/claude/claudeEvents";
-import { locateClaudeTranscript } from "../../src/core/claude/claudeTranscript";
+import { locateClaudeTranscriptAsync } from "../../src/core/claude/claudeTranscript";
 import { createClaudeSessionFactory } from "../../src/core/claude/session";
+import { JobManager } from "../../src/core/jobs/jobManager";
 import { TICK_PERIOD_MS } from "../../src/core/orchestrator/ticker";
 import { appPathsFor } from "../../src/core/paths";
 import type { ModelSession, SessionFactory } from "../../src/core/session/session";
@@ -19,7 +22,7 @@ import {
 } from "./anthropicDialect";
 import { entriesOf } from "./claudeQueue";
 import { scratchDir } from "./scratchDirs";
-import type { ScriptedArgs, ScriptedCall } from "./scriptedCalls";
+import { appCommandLine, type ScriptedArgs, type ScriptedCall } from "./scriptedCalls";
 import { type SeatTestSpec, seatSpec } from "./seatSession";
 
 /**
@@ -32,17 +35,20 @@ import { type SeatTestSpec, seatSpec } from "./seatSession";
  * sign-in starts, nothing is billed, and nothing reaches the network.
  */
 
+/** One of the first mate's tools called as its command, or a test's own tool the request offers. */
 export function answerTool<N extends ScriptedCall["name"]>(
   request: StubRequest,
   res: ServerResponse,
   name: N,
   args: ScriptedArgs<N>,
 ): void {
+  const offered = request.body.tools?.some((tool) => tool.name === `mcp__infinitary__${name}`);
+  const command = offered ? undefined : appCommandLine({ name, args }, true);
   beginAnthropicStream(res, 42, request.n);
   writeAnthropicToolUse(res, 0, {
     id: `toolu_${request.n}`,
-    name: `mcp__infinitary__${name}`,
-    args,
+    name: `mcp__infinitary__${command ? SEAT_COMMAND_TOOL_NAME : name}`,
+    args: command ? { command } : args,
   });
   finishAnthropicStream(res, "tool_use", 7);
 }
@@ -68,7 +74,7 @@ const READ_EVERY_MS = 25;
  *
  * The client makes its project folder and transcript only when it first
  * writes, after the wait began, and then writes in bursts. So the wait reads
- * the transcript where `locateClaudeTranscript` finds it, again every few
+ * the transcript where `locateClaudeTranscriptAsync` finds it, again every few
  * milliseconds, until the line is there. A watch on the folders lost lines
  * both ways: one recursive watch on `projects` read a new transcript before
  * watching it on Linux under Node 24.21 (INF-802), and on macOS a folder's
@@ -96,15 +102,16 @@ export function clientTranscript(
       done = true;
       clearTimeout(timer);
     };
-    const found = () => {
-      const file = locateClaudeTranscript({ configDir: b.configDir, cwd: b.cwd, sessionId });
-      if (!file) return false;
-      return holds(entriesOf(readFileSync(file, "utf8")));
-    };
-    const look = () => {
+    const look = async () => {
       if (done) return;
       try {
-        if (!found()) {
+        const file = await locateClaudeTranscriptAsync({
+          configDir: b.configDir,
+          cwd: b.cwd,
+          sessionId,
+        });
+        if (done) return;
+        if (!file || !holds(entriesOf(readFileSync(file, "utf8")))) {
           timer = setTimeout(look, READ_EVERY_MS);
           return;
         }
@@ -150,6 +157,14 @@ export type ClaudeSeatBox = {
   drained: (work: Promise<void>) => void;
 };
 
+/** The seat with its first mate tools behind the command tool, as the agent serves them; a test's own tools stay beside it. */
+export function seatAsCommands(spec: SeatTestSpec): SeatTestSpec {
+  if (!spec.tools.some((tool) => seatCommandWords(tool.name) !== undefined)) return spec;
+  const own = spec.tools.filter((tool) => seatCommandWords(tool.name) === undefined);
+  const served = seatServing(spec.tools, undefined);
+  return { ...spec, tools: [...own, ...served.tools], commands: served.commands };
+}
+
 /** Every box's writers, until `seatBoxesFlushed` stops them and sees their stamps land. */
 const boxedCleanups: (() => Promise<void>)[] = [];
 
@@ -174,6 +189,41 @@ export function claudePolicyClient(policy: Settings): string {
   writeFileSync(
     path,
     `#!/bin/sh\nexec '${sdkBundledClaudeClient()}' --managed-settings '${JSON.stringify(policy)}' "$@"\n`,
+  );
+  chmodSync(path, 0o755);
+  return path;
+}
+
+/**
+ * The SDK's own client as a Claude organization's sign-in runs it: one that
+ * applies the organization's server-managed policy from its own copy,
+ * `remote-settings.json` in its configuration folder, at start.
+ * `_CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL` has it take the local stub for
+ * Anthropic's own address, which such a sign-in needs, and every outside
+ * address goes to a closed local port, so its own fetch of the policy fails
+ * and it keeps its copy (INF-12340's reproduction of #877). It also keeps a
+ * copy of the limits its organization puts on the client's features
+ * (`policy-limits.json`), none, as such a sign-in does after its first
+ * start; without one the client waits up to 5 s for them at every start
+ * (read from the SDK's 2.1.234 client). With `saves`, it
+ * saves that policy as its copy as it starts, after the app's read, as its
+ * first fetch does.
+ */
+export function claudeOrganizationClient(saves?: Settings): string {
+  const path = join(scratchDir("infinitary-claude-organization-client-"), "claude");
+  writeFileSync(
+    path,
+    [
+      "#!/bin/sh",
+      "export _CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL=1",
+      "export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 NO_PROXY=127.0.0.1,localhost",
+      `printf '%s' '{"restrictions":{}}' > "$CLAUDE_CONFIG_DIR/policy-limits.json"`,
+      ...(saves
+        ? [`printf '%s' '${JSON.stringify(saves)}' > "$CLAUDE_CONFIG_DIR/remote-settings.json"`]
+        : []),
+      `exec '${sdkBundledClaudeClient()}' "$@"`,
+      "",
+    ].join("\n"),
   );
   chmodSync(path, 0o755);
   return path;
@@ -230,8 +280,11 @@ export function claudeSeatBox(api: StubApi, client?: string, policy?: Settings):
   const logs: string[] = [];
   // The boxed client keeps its config (and so its transcripts) in HOME/.claude.
   const configDir = join(home, ".claude");
+  const jobs = new JobManager({ onExit: () => {}, belowUi: false });
+  releases.push(() => jobs.disposeAll());
   const rawSessions = createClaudeSessionFactory({
     configDir,
+    runBash: (input) => jobs.run(input),
     records: (recordDir) => {
       if (recordDir !== claudeDir) throw new Error(`the seat's record is not in ${recordDir}`);
       return store;
@@ -276,7 +329,8 @@ export function claudeSeatBox(api: StubApi, client?: string, policy?: Settings):
       return session;
     },
   };
-  const factory = (spec: SeatTestSpec) => sessions.open(seatSpec({ ...spec, claudeDir }));
+  const factory = (spec: SeatTestSpec) =>
+    sessions.open(seatSpec({ ...seatAsCommands(spec), claudeDir }));
   return {
     home,
     cwd,

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { hideShownPrivate, revealPrivate } from "../app/privateOnScreen";
 import {
   FirstmateModelRow,
   FirstmateModelSelect,
@@ -15,10 +16,10 @@ import { FirstmateAccountSelect } from "./SubscriptionsTab";
 describe("Firstmate model options", () => {
   it("names the catalog provider, never the machinery id", () => {
     const claude = { provider: "anthropic-claude", id: "opus" };
-    expect(firstmateModelOptionLabel(claude)).toBe("Claude · opus");
+    expect(firstmateModelOptionLabel(claude)).toBe("Claude\u2003opus");
     expect(firstmateModelOptionLabel(claude)).not.toMatch(/anthropic-claude/i);
     expect(firstmateModelOptionLabel({ provider: "openai-codex", id: "gpt-5.5" })).toBe(
-      "Codex · gpt-5.5",
+      "Codex\u2003gpt-5.5",
     );
   });
 
@@ -58,7 +59,7 @@ describe("Firstmate model options", () => {
       <FirstmateModelSelect chosen={pin} available={null} onChange={() => {}} />,
     );
     expect(loading).toContain('value="openai-codex/gpt-5.5"');
-    expect(loading).toContain("Codex · gpt-5.5");
+    expect(loading).toContain("Codex\u2003gpt-5.5");
     expect(loading).not.toContain("cannot run your first mate");
 
     const loaded = renderToStaticMarkup(
@@ -98,9 +99,9 @@ describe("Firstmate model options", () => {
 describe("the Firstmate picker's by-name path (docs/model-lists.md)", () => {
   const listed = { provider: "openai-codex", id: "gpt-6-sol" };
   const unlisted = [
-    { provider: "openai-codex", id: "gpt-5.6-sol", label: "Codex · GPT-5.6 Sol" },
+    { provider: "openai-codex", id: "gpt-5.6-sol", label: "Codex\u2003GPT-5.6 Sol" },
     // A provider this build no longer offers: it runs no Firstmate.
-    { provider: "cursor", id: "composer-2", label: "cursor · composer-2" },
+    { provider: "cursor", id: "composer-2", label: "cursor\u2003composer-2" },
   ];
 
   it("offers another model by name only when a Firstmate-capable one is unlisted", () => {
@@ -155,9 +156,36 @@ describe("Firstmate account picker", () => {
     { id: "acct_cx3", label: "Old team", unavailable: "paused" },
   ];
   const select = (chosen: string | null) => (
-    <FirstmateAccountSelect choices={choices} chosen={chosen} saving={false} onChoose={() => {}} />
+    <FirstmateAccountSelect choices={choices} chosen={chosen} onChoose={() => {}} />
   );
   const render = (chosen: string | null) => renderToStaticMarkup(select(chosen));
+
+  // docs/private-details.md, "Stand-ins": a native list's option, which no bar can cover, names an account by its
+  // stand-in until a press shows it.
+  it("names accounts labelled by their emails by two numbered stand-ins until they are shown", () => {
+    const emails = ["sam@studio.example", "sam.rivera@example.com"];
+    const byEmail = emails.map((label, index) => ({ id: `acct_claude_${index}`, label }));
+    const options = () =>
+      [
+        ...renderToStaticMarkup(
+          <FirstmateAccountSelect choices={byEmail} chosen="acct_claude_0" onChoose={() => {}} />,
+        ).matchAll(/<option[^>]*>([^<]*)<\/option>/g),
+      ].map((match) => match[1]);
+    // A detail keeps the number the window first drew it with, so other files run in this worker may have taken 1.
+    const hidden = options();
+    expect(hidden).toEqual([
+      expect.stringMatching(/^Email \d+$/),
+      expect.stringMatching(/^Email \d+$/),
+    ]);
+    expect(hidden[0]).not.toBe(hidden[1]);
+    revealPrivate(emails);
+    try {
+      expect(options()).toEqual(emails);
+    } finally {
+      hideShownPrivate();
+    }
+    expect(options()).toEqual(hidden);
+  });
 
   it("sits beside the model's dropdown in the one Firstmate row, which names both", () => {
     const html = renderToStaticMarkup(
@@ -182,7 +210,7 @@ describe("Firstmate account picker", () => {
     expect(html).not.toContain('aria-label="First mate account"');
     expect(html).not.toContain("First mate model and account");
     expect(firstmateSeatDescription()).toBe(
-      "The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment.",
+      "The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment.",
     );
   });
 
@@ -209,7 +237,7 @@ describe("Firstmate account picker", () => {
 
   it("lists an account that cannot run Firstmate with why, and never lets it be picked", () => {
     const html = render("acct_cx1");
-    expect(html).toMatch(/<option value="acct_cx3" disabled="">Old team · paused<\/option>/);
+    expect(html).toMatch(/<option value="acct_cx3" disabled="">Old team\u2003paused<\/option>/);
   });
 
   it("says nothing is chosen yet rather than showing the first account as chosen", () => {

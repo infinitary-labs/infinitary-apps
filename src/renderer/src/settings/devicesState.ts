@@ -1,10 +1,11 @@
 import type { AbilityChoice, DeviceAbility } from "@shared/deviceAbilities";
-import { deviceJoinedOnlySaid } from "@shared/deviceJoined";
+import { deviceJoinedLine, deviceJoinedSaid } from "@shared/deviceJoined";
 import type { DeviceAddresses, DeviceInvite, DeviceRemoveWhen, DeviceView } from "@shared/devices";
-import { deviceJoinedLine, deviceRunsWork } from "@shared/devices";
+import { deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { Said } from "@shared/i18n/said";
 import type { NearbyMacsView } from "@shared/nearbyMacs";
+import type { ComputerDirected } from "@shared/placement";
 import {
   type RemoteLoginAddAnswer,
   type RemoteLoginConfirmQuestion,
@@ -17,6 +18,7 @@ import {
 import type { DeviceSignIns } from "@shared/signIns";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { create } from "zustand";
+import type { DeviceEdits } from "./devicesSave";
 import type { AddingMac, DevicePanelMake } from "./devicesWords";
 import type { Tailnets } from "./deviceTailnet";
 
@@ -121,9 +123,7 @@ export function joinedPanel(
   return {
     state: "joined",
     line: deviceJoinedLine(event),
-    ...(event.can && !event.again
-      ? { said: deviceJoinedOnlySaid({ ...event, can: event.can }) }
-      : {}),
+    said: deviceJoinedSaid(event),
     // One that found this Mac again keeps the projects it ran.
     work: takesWork && !event.again,
     deviceId: event.deviceId,
@@ -371,8 +371,8 @@ export const useAddTry = create<AddTryStore>((set, get) => ({
   shown: () => set({ outcome: null }),
 }));
 
-/** Which click is under way: making a link or a command, or removing a device. */
-export type Busy = "link" | "remove" | "carry" | null;
+/** Which click is under way for the whole tab: making a link or a command. */
+export type Busy = "link" | null;
 
 /**
  * Carry its tasks on's question (docs/devices.md, "Joined again"): asked
@@ -386,6 +386,8 @@ export type PackageLineShown = { line: string; ubuntu?: true };
 
 export type DevicesTabViewProps = {
   devices: DeviceView[];
+  /** What the standing directions said of each computer; absent before the home answers. */
+  directions?: readonly ComputerDirected[];
   /** What each computer that runs work last said of its sign-ins. */
   signIns: DeviceSignIns[];
   addresses: DeviceAddresses | null;
@@ -444,6 +446,12 @@ export type DevicesTabViewProps = {
   updating: string[];
   updateCopy?: Record<string, RemoteLoginCopy>;
   busy: Busy;
+  /** A row's presses only the home can judge, while it does: each its act and the device's id. */
+  working?: readonly string[];
+  /** The devices as the home has them, where `devices` draws a press over them. */
+  savedDevices?: readonly DeviceView[];
+  /** What a row saves; absent where the tab is only drawn. */
+  edits?: DeviceEdits;
   problem: string | null;
   onAddMac: () => void;
   onCancelAddress: () => void;
@@ -498,13 +506,6 @@ export type DevicesTabViewProps = {
    * where it cannot be asked.
    */
   onUpdateLater?: (deviceId: string) => void;
-  /**
-   * Update now: updates a computer whose last update's save passed its
-   * limit and let it go, cutting its running work rather than waiting
-   * (docs/devices.md, "Saving work before an update"); absent where it
-   * cannot be asked.
-   */
-  onUpdateNow?: (deviceId: string) => void;
   /**
    * Restart Infinitary on a computer that runs work (docs/devices.md,
    * "Restarting"); absent where it cannot be asked.

@@ -1,5 +1,14 @@
 import { HERE } from "@shared/deviceNames";
-import { memo, type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import {
+  memo,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import { useAnyCallOn } from "../call/callController";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
 import { builtInProject } from "../character/crew/crewGroups";
@@ -9,6 +18,7 @@ import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
 import { requestStageClearedFidget } from "../character/emoteSignal";
 import { FirstmateStill } from "../character/FirstmateStill";
 import { motionToken } from "../design/motion";
+import { useStageCovered } from "../phone/phoneStore";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
 import { useCardUp } from "./LastTurn";
 import { useProjectFocus } from "./projectFocus";
@@ -84,10 +94,13 @@ function observeCrewSummaryRoom(changed: () => void): () => void {
 }
 
 /**
- * Whether the first mate listens: hold-to-talk is recording, or the main
- * message has a draft. Only whether, so typing never re-renders the stage.
+ * Whether the first mate listens: a call is on, hold-to-talk is recording,
+ * or the main message has a draft. Only whether, so typing never re-renders the stage.
  */
-export const useListening = () => useShellStore((s) => s.recording || s.inputText.length > 0);
+export const useListening = () => {
+  const onCall = useAnyCallOn();
+  return useShellStore((s) => s.recording || s.inputText.length > 0) || onCall;
+};
 
 /** The keystroke count, read by the character's own frame: typing never renders the stage. */
 const readKick = () => useShellStore.getState().kick;
@@ -139,8 +152,12 @@ export const HomeMate = memo(function HomeMate() {
   const firstmateBusy = useShellStore((s) => s.firstmateBusy);
   const firstmateFolding = useShellStore((s) => s.firstmateFolding);
   const firstmateFoldStarts = useShellStore((s) => s.firstmateFoldStarts);
-  const showCards = useCardUp();
-  const { names, facts } = useCrewBoard();
+  const cardUp = useCardUp();
+  // A phone page over the stage hides the scene as a card does, so nothing under it keeps drawing.
+  const covered = useStageCovered();
+  const showCards = cardUp || covered;
+  const crewLabels = useShellStore((s) => s.crewLabels);
+  const { names, facts } = useCrewBoard(crewLabels);
   // The project in light (docs/project-focus.md): the pill a pointer or the
   // keyboard rests on in the open row, else the focus; All projects lights all.
   const { focus, rest } = useProjectFocus();
@@ -152,13 +169,14 @@ export const HomeMate = memo(function HomeMate() {
     }),
     [litProject, facts],
   );
-  // Grouping the crew animation by project (docs/crew-orbits.md, "Grouping
-  // by project"): the focused project, not a rest, picks the middle.
+  // Grouping the crew animation by project or not at all (docs/crew-orbits.md,
+  // "Grouping the crew"): by project, the focused project, not a rest, picks
+  // the middle.
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const projects = useBoardProjects();
   const grouping = useMemo(
     () =>
-      crewGrouping === "project"
+      crewGrouping !== "computer"
         ? {
             grouping: crewGrouping,
             projects: projects.map((project) => ({
@@ -173,8 +191,14 @@ export const HomeMate = memo(function HomeMate() {
     [crewGrouping, projects, facts, focus],
   );
   useEffect(() => orbit.setGrouping(grouping), [orbit, grouping]);
+  // The crew web places a massive fleet by project (docs/crew-orbits.md, "The massive fleet").
+  useEffect(() => {
+    const projectOf = new Map<string, string>();
+    for (const [taskId, fact] of Object.entries(facts))
+      if (fact?.task.projectId) projectOf.set(taskId, fact.task.projectId);
+    orbit.setProjectOf(projectOf);
+  }, [orbit, facts]);
   const openRecord = useShellStore((s) => s.openRecord);
-  const showNames = useShellStore((s) => s.showCrewModelNames);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the
   // core has read the record, and only for the words not yet taught.
@@ -193,7 +217,10 @@ export const HomeMate = memo(function HomeMate() {
     [recordRead, workingTaught, idleTaught, noteCrewWord],
   );
   const frameRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  // Before paint: the figures' first frame seen draws their pictures again
+  // (character/motion.ts, releaseCanvas), so it runs ahead of the frame the
+  // fade back in starts on.
+  useLayoutEffect(() => {
     if (!showCards) {
       setCharacterBehindCards(false);
       return;
@@ -226,7 +253,8 @@ export const HomeMate = memo(function HomeMate() {
     showCrew ? (
       <CrewOrbit
         model={orbit}
-        names={showNames ? names : undefined}
+        names={names}
+        labelsInMono={crewLabels === "key"}
         facts={facts}
         onOpen={openRecord}
         summaryRoom={crewSummaryRoom}

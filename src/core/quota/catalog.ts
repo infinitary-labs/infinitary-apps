@@ -81,10 +81,18 @@ export function heldReadingNote(heldReadingAt: number, nowMs: number): string {
  * catalog model? Conservative on purpose: the slug's normalized tokens must
  * appear contiguously inside the model id's ("fable" in claude-fable-5;
  * "opus" in claude-opus-4-5). A vendor codename that matches nothing falls
- * back to the account-wide scope rather than a guessed narrowing.
+ * back to the account-wide scope rather than a guessed narrowing. A slug
+ * of several families joined by "+" (an Antigravity group's limit,
+ * `groupWindowId`, "claude+gpt") applies when any one of them does.
  */
 export function scopeAppliesToModel(scope: string, modelId: string): boolean {
-  const slug = scope.replace(/^model:/, "");
+  return scope
+    .replace(/^model:/, "")
+    .split("+")
+    .some((slug) => slugAppliesToModel(slug, modelId));
+}
+
+function slugAppliesToModel(slug: string, modelId: string): boolean {
   const tokens = (value: string) =>
     value.toLowerCase().replace(/[._:]/g, "-").split("-").filter(Boolean);
   const slugTokens = tokens(slug);
@@ -115,6 +123,20 @@ function modelScope(
   return view.allModels;
 }
 
+/** The model group whose own limit bounds `modelId`, as the window names it ("opus"), when one does. */
+export function modelLimitOf(
+  provider: QuotaProviderView,
+  nowMs: number,
+  modelId: string,
+): string | undefined {
+  const row = routingRow(provider, nowMs);
+  const scope = row && modelScope(row, nowMs, modelId)?.scope;
+  // i18n-exempt: part of a name served to the first mate, never shown to a person
+  return scope?.startsWith("model:")
+    ? scope.slice("model:".length).split("+").join(" and ")
+    : undefined;
+}
+
 /** When the least headroom resets, or when the last spent bound with a known future reset does. */
 export function limitingResetOf(
   provider: QuotaProviderView,
@@ -124,7 +146,14 @@ export function limitingResetOf(
   const row = routingRow(provider, nowMs);
   if (!row) return undefined;
   const scope = modelScope(row, nowMs, modelId);
-  if (!scope) return undefined;
+  return scope ? scopeResetOf(row, scope, nowMs) : undefined;
+}
+
+function scopeResetOf(
+  row: QuotaProviderView,
+  scope: ScopeSignals,
+  nowMs: number,
+): number | undefined {
   if (scope.effectivePercentRemaining !== undefined && scope.effectivePercentRemaining <= 0) {
     const bounds = new Set(scope.boundedBy);
     let latest: number | undefined;
@@ -143,6 +172,42 @@ export function limitingResetOf(
     return latest;
   }
   return row.windows.find((window) => window.id === scope.limitingWindowId)?.resetsAtMs;
+}
+
+/**
+ * Each model group's limits for an account whose every limit names its
+ * models, so it has no account-wide number: the reading's own label for each
+ * ("session (Gemini)", "weekly (Gemini)", as its Settings row names them),
+ * since a spent five-hour limit and a spent week are different facts. A group
+ * with a limit nobody could read says nothing, as routing reads it.
+ */
+export function modelGroupLimits(
+  provider: QuotaProviderView,
+  nowMs: number,
+): { id: string; label: string; percent: number; resetsAtMs?: number }[] {
+  const row = routingRow(provider, nowMs);
+  if (!row) return [];
+  const view = providerScopes(row, nowMs);
+  if (view.allModels) return [];
+  return view.scopes.flatMap((scope) => {
+    if (!scope.scope.startsWith("model:") || scope.effectivePercentRemaining === undefined)
+      return [];
+    const bounds = new Set(scope.boundedBy);
+    return row.windows.flatMap(({ id, label, percentRemaining, resetsAtMs }) =>
+      bounds.has(id) && percentRemaining !== undefined
+        ? [
+            {
+              id,
+              label,
+              percent: percentRemaining,
+              ...(resetsAtMs !== undefined && Number.isFinite(resetsAtMs) && resetsAtMs > nowMs
+                ? { resetsAtMs }
+                : {}),
+            },
+          ]
+        : [],
+    );
+  });
 }
 
 /**

@@ -73,7 +73,14 @@ import {
   reviewedTier,
 } from "./scenarios/reviewedTier";
 import { settingsSection } from "./settings";
-import { closeEndedCard, factsStrip, showCard, shownCard } from "./stack";
+import {
+  closeEndedCard,
+  crewCardReady,
+  expectCardSeen,
+  factsStrip,
+  showCard,
+  shownCard,
+} from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -315,6 +322,10 @@ test("the captain's words pass a soft hold once on the record, a fixed limit ref
     github.setChecks(FAILED);
     await builderReads(builder.id, reviewed, "red");
     await showCard(page, MOCK_REVIEW_ASK_CARD_TITLE);
+    // The cap card stays up, ended, after the reviewer withdraws it only for
+    // a captain who had seen it; on a slow Mac the window can record the
+    // sighting late.
+    await expectCardSeen(page, MOCK_REVIEW_ASK_CARD_TITLE);
     await regionShot(shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE), out("1-review-cap-card.png"));
 
     // The captain's own words, typed: the first mate declares the override
@@ -364,7 +375,7 @@ test("the captain's words pass a soft hold once on the record, a fixed limit ref
     await closeEndedCard(page, MOCK_REVIEW_ASK_CARD_TITLE);
     await regionShot(dockRegion(page, "activity"), out("1-override-feed-line.png"));
 
-    await cardTitled(REACH_STOP_CARD_TITLE);
+    await crewCardReady(page, REACH_STOP_CARD_TITLE);
     await showCard(page, REACH_STOP_CARD_TITLE);
     const facts = factsStrip(cardBody(page, REACH_STOP_CARD_TITLE));
     await expect(facts.override).toHaveText(overrideCellWords(REACH_STOP_HOLDS));

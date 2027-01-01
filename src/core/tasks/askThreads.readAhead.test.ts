@@ -1,7 +1,9 @@
 import type Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { outsideCensus } from "../../../tests/helpers/statementCheck";
+import { statementsDuring } from "../../../tests/helpers/statementRuns";
 import { askEndingOf } from "../orchestrator/askEnding";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
@@ -113,24 +115,7 @@ const KINDS = Object.keys(HOPS) as Hop[];
 
 /** Each statement the reads in `read` ran, by its text, as SQLite runs it. */
 function statementsRun(db: Database.Database, read: () => void): string[] {
-  const statement = Object.getPrototypeOf(db.prepare("SELECT 1")) as Database.Statement;
-  const { get, all } = statement;
-  const sources: string[] = [];
-  statement.get = function (...args: unknown[]) {
-    sources.push(this.source);
-    return get.apply(this, args as never);
-  };
-  statement.all = function (...args: unknown[]) {
-    sources.push(this.source);
-    return all.apply(this, args as never);
-  };
-  try {
-    read();
-  } finally {
-    statement.get = get;
-    statement.all = all;
-  }
-  return sources;
+  return statementsDuring(db, read).runs.map((run) => run.source);
 }
 
 /** The reads the walk makes for one task alone, which the read-ahead replaces. */
@@ -203,9 +188,31 @@ describe("the open threads read ahead", () => {
     }
   });
 
+  // INF-19716: a message's other work was read for how it was raised, though the walk asks that
+  // only of a task holding an origin (`ownOrigin`), and most work holds none.
+  it("reads how work was raised only for the work that holds an origin", () => {
+    const f = fixture();
+    try {
+      outsideCensus(() => {
+        seedTask(f.tasks, { id: "root", title: "Plan the release", status: "running" });
+        f.message("m-root", "root");
+        HOPS.part(f, "root", "plain-part");
+        HOPS.report(f, "root", "passed-on");
+      });
+      const { runs } = statementsDuring(f.db, () => f.ending.openThreads());
+      const raised = runs
+        .filter((run) => run.source.startsWith("SELECT id, shape_json FROM"))
+        .flatMap((run) => JSON.parse(String(run.args[0])) as string[]);
+      expect(raised).toContain("passed-on");
+      expect(raised).not.toContain("plain-part");
+    } finally {
+      f.db.close();
+    }
+  });
+
   // Bounded check: every chain of up to three hops of every kind, each chain
   // its own message, all read ahead in one projection.
-  it("returns each message's own thread for every chain of up to three links", () => {
+  it("returns each message's own thread for every chain of up to three links", async () => {
     const f = fixture();
     const chains: Hop[][] = [];
     const extend = (chain: Hop[]): void => {
@@ -214,26 +221,29 @@ describe("the open threads read ahead", () => {
     };
     extend([]);
     try {
-      outsideCensus(() =>
-        chains.forEach((chain, index) => {
+      for (const [index, chain] of chains.entries()) {
+        outsideCensus(() => {
           const ids = [0, ...chain.map((_, hop) => hop + 1)].map((at) => `c${index}-t${at}`);
           seedTask(f.tasks, { id: ids[0] as string, title: `Chain ${index}`, status: "running" });
           f.message(`c${index}`, ids[0] as string);
           chain.forEach((hop, at) => {
             HOPS[hop](f, ids[at] as string, ids[at + 1] as string);
           });
-        }),
-      );
+        });
+        await freeSpentMemory();
+      }
       const threads = f.ending.openThreads();
       expect(threads.filter((thread) => /^c\d+$/.test(thread.ask.id))).toHaveLength(
         KINDS.length + KINDS.length ** 2 + KINDS.length ** 3,
       );
-      for (const thread of threads)
+      for (const thread of threads) {
         expect(thread, thread.ask.id).toEqual(f.ending.thread(thread.ask.id));
+        await freeSpentMemory();
+      }
     } finally {
       f.db.close();
     }
-  });
+  }, 70_000);
 
   it("reads escalations through the escalation index", () => {
     const f = fixture();

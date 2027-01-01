@@ -1,5 +1,6 @@
 The top bar's project pill: one pill, centred in the bar, that focuses the window on one project and opens into a row of project pills centred on the bar (`docs/project-focus.md`).
 It shows only while there are two projects or more; Scratch and the app's own workspace count only while each has a task the Tasks panel lists.
+The bar's left group stops 12px short of the pill at rest, so its words never run under it: the line that names another computer gives up its room first, its name cut short.
 
 **The pill at rest.**
 A 26px pill with `--radius-pill`, a `--line-1` border and no fill; its name at `--text-sm` weight 500 in `--fg-2`, All projects or the focused project's name.
@@ -7,7 +8,7 @@ After the name its counts in mono `--text-xs` `--fg-3`: the waiting ring in `--a
 Last, a chevron pointing right in `--fg-3`, because the projects open to the right of All projects.
 Its rest label reads the name and its three counts in words, waiting on you, working and idle, with the key of Focus on a project.
 Focused on a project, the pill has an `--accent-dim` fill and an `--accent` border, the one accent in the bar, with a 22px icon button × beside it, Show all projects.
-After that, a quiet mono `--text-xs` `--fg-3` tail, "2 waiting elsewhere", counts what waits on the captain in other projects; it shows only above zero, and a press opens the row.
+After that, a quiet `--text-xs` `--fg-3` tail, "2 waiting elsewhere", counts what waits on the captain in other projects; it shows only above zero, and a press opens the row.
 
 **The open row.**
 A radio group, "Focus on a project": All projects, then one pill per project in the task board's order, 6px apart, each with its counts.

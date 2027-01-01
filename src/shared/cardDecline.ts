@@ -1,5 +1,6 @@
-import { DECLINE_ACTION_ID, DECLINE_LABEL } from "./cardLeave.ts";
-import { type Card, type CardAction, cardPresentation, mergeEffectOf } from "./cards.ts";
+import { mergeEffectOf } from "./cardActionEffects.ts";
+import { buttonLabel, DECLINE, DECLINE_ACTION_ID } from "./cardLeave.ts";
+import { type Card, type CardAction, cardPresentation } from "./cards.ts";
 
 /**
  * The app's Decline on a decision (INF-3108): a first mate's or crewmate's
@@ -15,7 +16,12 @@ export function appDeclineOf(card: Pick<Card, "author" | "actions">): CardAction
     (action) => action.declines || action.id === DECLINE_ACTION_ID || mergeEffectOf(action),
   );
   if (ownWayOut) return undefined;
-  return { id: DECLINE_ACTION_ID, label: DECLINE_LABEL, variant: "ghost", declines: true };
+  return {
+    id: DECLINE_ACTION_ID,
+    ...buttonLabel(DECLINE),
+    variant: "ghost",
+    declines: true,
+  };
 }
 
 /** The card as shown, with the app's Decline when it takes one (`appDeclineOf`). */

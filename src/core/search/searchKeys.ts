@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
 import {
   isSearchService,
+  SEARCH_SERVICES,
   type SearchService,
   WEB_SEARCH_SOURCE_NAMES,
   type WebSearchAddProblem,
@@ -10,6 +11,7 @@ import {
 import type { IntegrationKeys } from "../integrations/secrets";
 import type { SecretBroker } from "../secrets/brokers";
 import { canonical, sha256 } from "../secrets/custody";
+import type { KeyPlace } from "../secrets/keyPlaces";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type KeyedOutcome, keyedSearch } from "./keyedSearch";
 
@@ -54,11 +56,13 @@ export type SearchKeys = {
  * `web-search` consumer, which the crew's catalog never lists, and spent
  * only through this broker, which sends it to that service's own address
  * alone. Adding the service with its key is the person's consent to that
- * use, as signing in is to a sign-in's, so a search asks nothing; each one
- * is a line in Secrets' Use history. The settings keep only the reference.
+ * use, as signing in is to a sign-in's, so a search asks nothing; Secrets'
+ * Use history lists the newest ones and counts older ones by day
+ * (docs/secrets.md, "History"). The settings keep only the reference.
  */
 export function searchKeys(deps: SearchKeysDeps): SearchKeys {
   deps.keys.registerBroker(searchBroker(deps));
+  deps.keys.registerPlace?.(searchPlace(deps));
   return {
     canKeep: () => deps.keys.shown(),
     async add(service, key) {
@@ -105,6 +109,65 @@ export function searchKeys(deps: SearchKeysDeps): SearchKeys {
       if (outcome.refused) deps.settings.markWebSearchKey(service, ref, true);
       else if (outcome.searched) deps.settings.markWebSearchKey(service, ref, false);
       return outcome;
+    },
+  };
+}
+
+/** The search a given key is tried with: it says nothing of the person or their work. */
+// i18n-exempt: sent to the search service, never shown
+const TRY_QUERY = "weather";
+
+/**
+ * A kept secret given as a service's key (docs/secrets.md, "The other places
+ * a key goes"). One search tries it, since neither service has a check that
+ * spends nothing; a limited key is not kept, as nothing shows it works.
+ */
+function searchPlace(deps: SearchKeysDeps): KeyPlace {
+  const refOf = (service: SearchService) =>
+    deps.settings.getWebSearchKeys().find((each) => each.service === service)?.ref;
+  return {
+    id: "web-search",
+    // i18n-exempt: served to the asking agent, which reads English
+    takes: `name, a search service: ${SEARCH_SERVICES.join(" or ")}`,
+    reads: ["name"],
+    find({ name }) {
+      const service = SEARCH_SERVICES.find((each) => each === name);
+      // i18n-exempt: served to the asking agent, which reads English
+      if (!service) return { refused: "it needs one of its services as name" };
+      const url = deps.urls[service];
+      const label = WEB_SEARCH_SOURCE_NAMES[service];
+      return {
+        name: label,
+        field: m.accountsCustomApiKeyLabel(),
+        sentTo: [new URL(url).origin],
+        adds: !refOf(service),
+        replaces: Boolean(refOf(service)),
+        at: () => ({ service, url, key: refOf(service) ?? null }),
+        async give({ value, keep }) {
+          const tried = await keyedSearch(
+            service,
+            { url, query: TRY_QUERY, key: value.toString("utf8") },
+            deps.fetch ? { fetch: deps.fetch } : {},
+          );
+          // i18n-exempt: never shown; a give that throws says only that the service did not take the key
+          if (!tried.searched) throw new Error("The service did not take the key.");
+          const replaced = deps.settings.addWebSearchService(
+            service,
+            await keep(m.settingsWebSearchKeyLabel({ service: label }), WEB_SEARCH_CONSUMER),
+          );
+          if (replaced) await deps.keys.forgetHidden(replaced).catch(() => false);
+        },
+      };
+    },
+    holding: (refs) =>
+      deps.settings
+        .getWebSearchKeys()
+        .filter((each) => refs.includes(each.ref))
+        .map((each) => WEB_SEARCH_SOURCE_NAMES[each.service]),
+    replaced(refs) {
+      // The refusal was of the earlier value.
+      for (const each of deps.settings.getWebSearchKeys())
+        if (refs.includes(each.ref)) deps.settings.markWebSearchKey(each.service, each.ref, false);
     },
   };
 }

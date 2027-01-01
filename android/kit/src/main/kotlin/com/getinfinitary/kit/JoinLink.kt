@@ -26,6 +26,14 @@ data class JoinLink(
 
     fun trying(first: String): JoinLink = copy(first = first)
 
+    /** The address its person typed at the link's own port, as a route; throws when it is not one. */
+    fun typedAddress(host: String): String {
+        val port = addresses[0].substringAfterLast(':')
+        val address = "$host:$port"
+        url(address, PhoneContract.pairPath)
+        return address
+    }
+
     companion object {
         private val keyShape = Regex("^[A-Za-z0-9_-]{43}$")
         private val addressShape = Regex("^(?:\\[[0-9a-fA-F:.]+\\]|[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}):[0-9]{1,5}$")
@@ -94,7 +102,7 @@ data class JoinLink(
                     bytes.write(char.toString().toByteArray(Charsets.UTF_8)); index += 1
                 }
             }
-            return bytes.toString(Charsets.UTF_8)
+            return bytes.toString(Charsets.UTF_8.name())
         }
     }
 }

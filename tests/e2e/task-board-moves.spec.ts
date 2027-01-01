@@ -6,8 +6,8 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { taskStatusStartedInBacklog } from "../../src/shared/i18n/messages.generated";
 import { dropConfirmLead, dropPartsLine, dropWaitingLine } from "../../src/shared/recordDrop";
-import { STARTED_BACKLOG_REASON } from "../../src/shared/taskPresentation";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
@@ -316,7 +316,7 @@ test("the task board moves tasks by drag and by menu, asking on the tile and wri
       await expect(boardLive(page)).toHaveAttribute("data-board-live", "said");
       await pressInBoard(boardViewTab(page, "backlog"));
       await expect.poll(() => laneKeys(page, "backlog")).toContain("FM3K-8");
-      await expect(boardTile(page, "FM3K-8")).toContainText(STARTED_BACKLOG_REASON);
+      await expect(boardTile(page, "FM3K-8")).toContainText(taskStatusStartedInBacklog());
       await expect(boardTile(page, "FM3K-8").locator("[data-board-wait-since]")).toBeVisible();
       await pressKey(boardTile(page, "FM3K-8"), "Space");
       await expect(boardMenu(page, "FM3K-8").entry("queue")).toHaveAttribute(
@@ -384,7 +384,7 @@ test("the task board moves tasks by drag and by menu, asking on the tile and wri
       await dragTile(page, "FM3K-11", "drop");
       const byTray = boardConfirm(page, "FM3K-11");
       await expect(byTray.card).toHaveAttribute("data-board-confirm", "drop-task");
-      await expect(byTray.card.locator("p")).toHaveText(
+      await expect(byTray.text).toHaveText(
         `${dropConfirmLead("FM3K-11")} ${dropWaitingLine([{ key: "FM3K-14" }])}`,
       );
       await pressInBoard(byTray.go);
@@ -398,7 +398,7 @@ test("the task board moves tasks by drag and by menu, asking on the tile and wri
 
       await backlogMenu("FM3K-12", "drop");
       const byMenu = boardConfirm(page, "FM3K-12");
-      await expect(byMenu.card.locator("p")).toHaveText(dropConfirmLead("FM3K-12"));
+      await expect(byMenu.text).toHaveText(dropConfirmLead("FM3K-12"));
       await pressInBoard(byMenu.go);
       await expect.poll(async () => (await detail(page, "drop-menu")).status).toBe("dropped");
       await expect.poll(() => laneKeys(page, "backlog")).not.toContain("FM3K-12");
@@ -423,7 +423,7 @@ test("the task board moves tasks by drag and by menu, asking on the tile and wri
       await pressInBoard(parentDrop);
       const byParent = boardConfirm(page, "FM3K-6");
       await expect(byParent.card).toHaveAttribute("data-board-confirm", "drop-task");
-      await expect(byParent.card.locator("p")).toHaveText(
+      await expect(byParent.text).toHaveText(
         `${dropConfirmLead("FM3K-6")} ${dropPartsLine([{ key: "FM3K-7", title: "Part" }])}`,
       );
       expect((await detail(page, "parent")).status).toBe("open");

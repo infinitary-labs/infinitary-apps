@@ -5,7 +5,9 @@ import { FirstMates, PRIMARY } from "@core/devices/firstMates";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { lockFolder } from "@core/helper/lock";
+import { restClock } from "@core/restClock";
 import { readTakeOverAsk, writeHomeReach } from "@core/standby/takeOver";
+import { PRIVATE_NETWORK_LOOK_MS } from "@core/tailscale/privateNetwork";
 import type { CardDraft } from "@shared/cardDrafts";
 import type { Card } from "@shared/cards";
 import { deviceGrantSchema } from "@shared/devices";
@@ -19,7 +21,7 @@ import {
   type ShellPreferences,
 } from "@shared/preferences";
 import type { StandbyViews } from "@shared/standby";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { disposableCustody } from "../../tests/helpers/disposableCustody";
 import { ownCards } from "../../tests/helpers/firstMatesOwnWords";
 import { keptCopy } from "../../tests/helpers/keptCopy";
@@ -27,7 +29,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
 import type { ShellOptions } from "./shell";
-import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
+import { viewTakeOverWords } from "./view/viewTakeOver";
 
 /**
  * Several first mates kept on one computer (docs/view.md, "Several first
@@ -41,8 +43,8 @@ stopEachTest();
 
 describe("several first mates on one computer", () => {
   /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
-  function used(work?: ShellOptions["work"]) {
-    const air = shell(undefined, work);
+  function used(work?: ShellOptions["work"], more?: Partial<ShellOptions>) {
+    const air = shell(undefined, work, more);
     // The stand-in core's own answers, but for a first mate that already did something.
     air.own.dispatch.mockImplementation(async (channel) =>
       channel === "inf:app:first-run"
@@ -51,6 +53,33 @@ describe("several first mates on one computer", () => {
     );
     return air;
   }
+
+  // Several first mates share one computer's dictation, not the one currently shown (docs/view.md).
+  it("keeps the microphone and model with the running local first mate while showing another", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const air = used();
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    expect(air.shell.showsAnother()).toBe(true);
+    expect(air.shell.dictationEnabled()).toBe(true);
+    for (const channel of [
+      "inf:voice:status",
+      "inf:voice:ensure-model",
+      "inf:voice:primed",
+      "inf:settings:dictation:get",
+      "inf:settings:dictation:set",
+    ] as const) {
+      const args =
+        channel === "inf:settings:dictation:set" ? [{ enabled: false, key: "ControlRight" }] : [];
+      await air.shell.dispatch(channel, args);
+      expect(
+        air.own.dispatch.mock.calls.some(([asked]) => asked === channel),
+        channel,
+      ).toBe(true);
+      expect(pro.asked).not.toContain(channel);
+    }
+  });
 
   it("joins another first mate beside its own, which keeps running, and switches between them", async () => {
     const pro = await otherMac({}, { joinsFromAnotherMac: true });
@@ -150,6 +179,50 @@ describe("several first mates on one computer", () => {
     expect(await air.shell.dispatch("inf:shell:preferences", [])).toEqual(
       air.shell.preferences.get(),
     );
+  });
+
+  // INF-9857: a panel's settings.current went whole to the shown first mate's link, which read
+  // the look lines from the look it keeps (MacBook Pro's Light at 125%), not the one the window draws.
+  it("reads a panel's look lines as the window draws them while another first mate is shown, and asks the shown one the rest", async () => {
+    const pro = await otherMac();
+    pro.stage.notifications = false;
+    const air = used();
+    // Its own first mate's look differs from MacBook Pro's and its panels are off, so each line
+    // shows whose look answered it.
+    const own: ShellPreferences = {
+      appearance: { ...DEFAULT_SHELL_PREFERENCES.appearance, size: 110, washStrength: 60 },
+      layout: DEFAULT_LAYOUT,
+      panels: { enabled: false, offReason: "captain" },
+    };
+    vi.spyOn(air.own.core.services.preferences, "get").mockReturnValue(own);
+    const answered = air.own.dispatch.getMockImplementation();
+    if (!answered) throw new Error("used() answers for its own first mate");
+    air.own.dispatch.mockImplementation(async (channel, ...rest) =>
+      channel === "inf:settings:appearance:get" ? own.appearance : answered(channel, ...rest),
+    );
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    await air.until(() => air.pushes.some((push) => push.channel === "inf:shell:preferences"));
+
+    const read = await air.shell.dispatch("inf:settings:current", [
+      ["theme", "window-size", "window-wash", "panels-switch", "notifications"],
+    ]);
+    expect(read).toEqual({
+      theme: { theme: "dark" },
+      "window-size": { size: 110 },
+      "window-wash": { strength: 60 },
+      // The panels switch stays the shown first mate's, as the window draws it.
+      "panels-switch": { enabled: true },
+      notifications: { enabled: false },
+    });
+    const panelReads = () => pro.asked.filter((each) => each === "inf:settings:current").length;
+    expect(panelReads()).toBe(1);
+    // Look lines alone ask the shown first mate nothing.
+    expect(
+      await air.shell.dispatch("inf:settings:current", [["theme", "crew-model-names"]]),
+    ).toEqual({ theme: { theme: "dark" }, "crew-model-names": { visible: true } });
+    expect(panelReads()).toBe(1);
   });
 
   it("says whether a join keeps the others, as the join then does: not at an untouched first launch, and once its own first mate was used", async () => {
@@ -419,7 +492,7 @@ describe("several first mates on one computer", () => {
   });
 
   // The approved plan for outside request #341: "With several first mates, the list shows
-  // 'MacBook Pro · this computer takes work for it · cannot control it', with no way to switch to it."
+  // 'MacBook Pro this computer takes work for it cannot control it', with no way to switch to it."
   it("reads a first mate not shown that turned off this computer's control as one it cannot control", async () => {
     const pro = await otherMac({}, { joinsFromAnotherMac: true });
     const studio = await otherMac();
@@ -475,8 +548,8 @@ describe("several first mates on one computer", () => {
       joinedDir,
       { dataDir: workDir },
       {
-        // Off a Windows PC, Take over confirms with the approver's Touch ID or password, never
-        // this computer's own confirmation (docs/devices.md, "Taking over").
+        // The approver's Touch ID or password confirms Take over: always on a Mac, and on
+        // another system that has no confirmation of its own (docs/devices.md, "Taking over").
         approver: () => ({
           custody: disposableCustody(),
           authentication: { available: async () => true, confirm: async () => true },
@@ -516,7 +589,10 @@ describe("several first mates on one computer", () => {
     await air.until(() => readTakeOverAsk(workDir) !== null);
     expect(air.shell.firstMatesView().shown).toBe(studioId);
     await air.shell.dispose();
-    await expect(click).resolves.toEqual({ ok: false, text: VIEW_TAKE_OVER_WORDS.stoppedWaiting });
+    await expect(click).resolves.toEqual({
+      ok: false,
+      text: viewTakeOverWords(process.platform).stoppedWaiting,
+    });
   });
 
   // The review of INF-9962 (F16), from docs/devices.md, "Taking over": the row of the first mate
@@ -561,7 +637,10 @@ describe("several first mates on one computer", () => {
     const click = air.shell.takeOver(PRIMARY);
     await air.until(() => readTakeOverAsk(workDir) !== null);
     await air.shell.dispose();
-    await expect(click).resolves.toEqual({ ok: false, text: VIEW_TAKE_OVER_WORDS.stoppedWaiting });
+    await expect(click).resolves.toEqual({
+      ok: false,
+      text: viewTakeOverWords(process.platform).stoppedWaiting,
+    });
   });
 
   // The captain's choice on INF-9801's review (F10): Update app pressed on this computer's row
@@ -601,6 +680,32 @@ describe("several first mates on one computer", () => {
     expect(pro.windowAnswers).toEqual([
       { id: "off", answer: { ok: true, result: expect.objectContaining({ enabled: false }) } },
     ]);
+  });
+
+  // Intent: beside its own core, whose looks keep the process's rest clock stepping, the window's
+  // look at this computer's private network rides that clock instead of a timer of its own
+  // (docs/architecture.md, "The rest clock").
+  it("tells a first mate it controls of a new private-network address from a look on the rest clock beside its own core", async () => {
+    const onClock: Array<() => void> = [];
+    const join = restClock.every;
+    const joins = vi.spyOn(restClock, "every").mockImplementation((everyMs, run) => {
+      if (everyMs === PRIVATE_NETWORK_LOOK_MS) onClock.push(run);
+      return join(everyMs, run);
+    });
+    onTestFinished(() => joins.mockRestore());
+    let onApp = false;
+    const pro = await otherMac();
+    const air = used(undefined, { privateNetwork: () => onApp });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const reports = () => pro.asked.filter((channel) => channel === "inf:view:tailscale").length;
+    // Its welcome says this computer's Tailscale standing once.
+    await air.until(() => reports() === 1);
+
+    onApp = true;
+    for (const look of onClock) look();
+    await air.until(() => reports() === 2);
   });
 
   // The plan's piece 2: "Its cards post here under that first mate's own Notifications switch,

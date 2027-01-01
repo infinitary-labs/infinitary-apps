@@ -9,7 +9,7 @@
       "picture": {
         "dark": "crew-animation-switch-dark.webp",
         "light": "crew-animation-switch-light.webp",
-        "alt": "Settings → Appearance with the Crew animation switch on, above Crew model names"
+        "alt": "Settings → Appearance with the Crew animation switch on, above the crew label and grouping rows"
       },
       "docsSite": ["settings"],
       "provenance": { "origin": "change" }

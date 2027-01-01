@@ -1,31 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "090669ea089c0625"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "6c6452e7d2e1708f"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "e44dfffb4ce90467"
-  "#settings-from-a-projects-files":
-    "0a8db2ad1713381e"
-  "#the-accounts-a-project-uses":
-    "a5e960276b4c3c6e"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---
@@ -44,12 +17,16 @@ Vous pouvez ajouter un projet de deux façons.
   Lorsque votre demande nomme un travail à faire, la carte de configuration met ce travail en tête, replie les réglages suggérés sur une ligne et démarre lorsque vous appuyez sur **Démarrer**.
   Lorsqu’il n’y a pas encore de travail à lancer, la carte nomme le projet et ses réglages, et rien n’est ajouté tant que vous n’appuyez pas sur **Ajouter un projet**.
 - **Ajoutez-le vous-même.**
-  Ouvrez **Réglages → Projets** et utilisez la ligne **Ajouter un projet** au pied de la liste.
+  Ouvrez **Réglages → Projets** et appuyez sur **Ajouter un projet** au pied de la liste.
 
-La ligne **Ajouter un projet** a quatre boutons :
+**Ajouter un projet** ouvre une ligne de quatre boutons :
 
-1. **Dossier sur cet ordinateur** ajoute un dossier que vous avez déjà.
+1. **Dossier sur cet ordinateur** ajoute un dossier que vous avez déjà sur l’ordinateur où vit votre second.
+   Sur un ordinateur qui contrôle votre second, l’option nomme l’ordinateur de votre second, comme **Dossier sur Mac mini**, et prend le chemin du dossier là-bas.
    Si le dossier n’utilise pas encore git, Infinitary y initialise git avec un premier commit vide.
+   Pour chaque autre ordinateur qui exécute le travail de votre second, la ligne a aussi un bouton comme **Dossier sur Studio Mac** : tapez le chemin du dossier là-bas, et Infinitary copie le dossier dans votre dossier de projets avec chaque branche, chaque tag et chaque modification pas encore commitée.
+   Les fichiers que git ignore, comme `.env`, restent sur place, et le dossier sur cet ordinateur reste tel quel et ne reçoit rien du travail de votre équipage ; dans une fenêtre sur cet ordinateur, **Dossier sur cet ordinateur** fait la même copie depuis son sélecteur de dossiers.
+   Pour un dossier qui n’utilise pas git, ses fichiers forment le premier commit de la copie, et seuls les fichiers que nomme son `.gitignore` restent sur place.
 2. **Dépôt GitHub**, **Dépôt GitLab** ou **Dépôt Bitbucket** clone un projet depuis l’endroit où il est hébergé.
    Choisissez-le dans **Vos dépôts GitHub**, utilisez **Trouver un dépôt** pour chercher, ou collez son lien.
    Avec beaucoup de dépôts, certains peuvent ne pas avoir été vérifiés, et la liste le signale ; collez un lien pour en ajouter un qui manque.
@@ -87,19 +64,43 @@ Les changements d’un projet Bitbucket sont proposés en demandes de tirage, co
 La description d’une demande de tirage Bitbucket porte le récit sous forme de texte, et ses images restent sur la carte.
 Un projet Bitbucket peut aussi choisir les demandes de tirage groupées, et ses fusions suivent les stratégies et la file de fusion de sa branche principale sur bitbucket.org.
 Sur un projet Bitbucket, votre équipage peut aussi lire les pipelines du projet et le journal d’une étape, déposer un fichier de version dans ses Downloads et se réveiller à chaque nouveau commentaire sur sa demande de tirage, comme sur GitHub et GitLab ; Bitbucket ne propose pas de télécharger les artefacts d’un pipeline.
-Votre connexion reste sur cet ordinateur.
+Votre connexion reste sur l’ordinateur où vit votre second.
 
 Si une connexion cesse de fonctionner, une carte vous demande de vous reconnecter.
 Le travail qui en a besoin attend que vous le fassiez.
 
-Dans **Réglages → Intégrations**, ouvrez **Identité des commits** sur une connexion GitHub ou GitLab pour choisir le nom et l’adresse e-mail des nouveaux commits des tâches.
+### Une organisation qui bloque Infinitary {#an-organization-that-blocks-infinitary}
+
+Une organisation GitHub peut limiter les apps qui ouvrent ses projets privés, et GitHub les cache à Infinitary jusqu’à ce que l’organisation l’approuve.
+Quand GitHub nomme l’organisation, **Ajouter un projet** et votre second la nomment aussi, et une tâche qui ne peut pas démarrer attend sur une carte qui la nomme.
+Il y a deux façons de continuer :
+
+- L’un des propriétaires de l’organisation approuve Infinitary sur sa page GitHub, vers laquelle la carte renvoie.
+  Un membre peut le leur demander sur la même page.
+- Vous choisissez **Utiliser GitHub CLI** dans **Réglages → Intégrations**, sur l’ordinateur où la tâche s’exécute.
+  Infinitary ne demande sa connexion à GitHub CLI qu’une fois que vous l’avez choisi.
+
+Si l’organisation exige plutôt son authentification unique, la carte renvoie vers cette page sur GitHub.
+La tâche démarre d’elle-même dès que GitHub ouvre le projet.
+
+### Plusieurs comptes sur un même hébergeur de code {#several-accounts-on-one-host}
+
+Vous pouvez vous connecter à GitHub, GitLab, GitHub Enterprise ou Bitbucket avec plus d’un compte, et chaque projet utilise exactement l’un d’eux pour tout : cloner, pousser, ses demandes de tirage et le nom que portent ses commits.
+Avec deux comptes ou plus sur un hébergeur, **Ajouter un projet** propose un choix **Compte** qui liste les projets de ce compte, et la page d’un projet dans **Réglages → Projets** a un réglage **Compte**.
+Un lien collé, un dossier ajouté ou une adresse modifiée utilise le compte qui peut l’ouvrir, ou parmi ceux-là celui qui peut pousser ; s’il en reste plus d’un, choisissez-en un dans **Compte**, puis ajoutez-le à nouveau.
+Les projets ajoutés avant le deuxième compte gardent le compte qu’ils utilisaient.
+Si le compte d’un projet est déconnecté ou perd son accès, ses tâches attendent sur une carte qui nomme le compte et l’ordinateur, et n’utilisent jamais un autre compte.
+
+Dans **Réglages → Intégrations**, appuyez sur **Modifier** à côté de **Commits au nom de**, sous une connexion dans le groupe d’un ordinateur, pour choisir le nom et l’adresse e-mail des nouveaux commits des tâches sur cet ordinateur.
 Choisissez **Utiliser les réglages de Git** pour conserver le comportement par défaut.
+Si aucun des deux ne donne de nom, les nouveaux commits portent l’adresse de commit privée que GitHub ou GitLab attribue à votre compte, qui vous les rattache sans montrer votre e-mail ; **Commits au nom de** l’affiche.
+Sur un GitHub Enterprise Server, cette adresse peut ne pas être rattachée à votre compte.
 Votre connexion et les commits précédents ne changent pas.
 
 ## Plusieurs dépôts dans un même projet {#several-repositories-in-one-project}
 
 Un projet commence avec un seul dépôt et peut en contenir d’autres.
-Sa page les liste sous **Dépôts**, avec un onglet pour chacun.
+Sa page a un onglet pour chacun, puis **Projet entier** pour ce qu’ils partagent.
 
 Vous pouvez ajouter un dépôt à un projet de deux façons.
 
@@ -129,6 +130,18 @@ Ses tâches le suivent, et chaque tâche garde sa clé.
 Un projet qui se retrouve sans dépôt quitte la liste : les tâches qui lui restent, ses étiquettes et ses automatisations rejoignent l’autre projet, et sa clé ne sert plus jamais.
 Pour réunir deux projets, déplacez les dépôts de l’un dans l’autre.
 
+## Déplacer le dossier d’un projet {#move-a-projects-folder}
+
+Un projet peut suivre son dossier vers un nouvel emplacement sur l’ordinateur où vit votre second.
+
+1. Déplacez ou renommez d’abord le dossier vous-même.
+   Le changer dans les réglages ne déplace jamais de fichiers.
+2. Ouvrez le projet dans **Réglages → Projets** et saisissez le nouvel emplacement dans **Dossier**.
+3. Appuyez sur **Enregistrer les détails**.
+
+Ses tâches ouvertes le suivent, avec leurs commits et leurs modifications pas encore validées, et un équipier en plein travail continue.
+Indiquez le dossier déplacé, pas une autre copie du projet : si le dossier ne contient pas le travail d’une tâche commencée, Infinitary nomme cette tâche et ne change rien.
+
 ## Étiquettes {#tags}
 
 Chaque projet garde sa propre liste d’étiquettes, comme bogue, fonctionnalité ou idée.
@@ -152,6 +165,40 @@ Pour étiqueter une tâche et retrouver des tâches par étiquette, voir [Tâche
 Votre équipage ne travaille jamais directement dans le dossier de votre projet.
 Chaque équipier travaille dans sa propre copie de travail de votre projet, sur sa propre branche.
 Vos fichiers restent tels quels jusqu’à ce que vous fusionniez un changement.
+
+Sur la page du projet, dans **Réglages → Projets**, **S’exécute dans** choisit où votre équipage exécute ses commandes : **Copie de travail**, le choix par défaut, ou un conteneur local avec **Docker**, **Podman** ou **Apple container**.
+Dans un conteneur, les commandes atteignent le réseau ainsi que la copie et les dossiers de la tâche, pas les autres fichiers de votre ordinateur.
+Installez vous-même l’app de conteneurs et gardez-la lancée sur chaque ordinateur qui exécute les tâches du projet, sinon ces tâches ne démarrent pas.
+Antigravity exécute ses commandes sur l’ordinateur lui-même, il ne prend donc aucune tâche dans un tel projet.
+Sur un Mac avec puce Apple, la liste propose aussi une machine virtuelle Linux ou macOS avec **Tart**, que vous installez vous-même. Celle sous macOS contient Xcode.
+La première machine virtuelle d’un ordinateur télécharge son système, souvent des dizaines de gigaoctets, et macOS autorise au plus deux machines virtuelles macOS à la fois sur un Mac.
+Une tâche déjà commencée reste où elle est quand vous changez ce réglage.
+
+### Sandbox cloud {#cloud-sandboxes}
+
+Une sandbox cloud exécute les commandes de votre équipage sur les ordinateurs d’un fournisseur, avec votre propre compte chez lui.
+Connectez E2B, boat.dev ou Agent37 une seule fois dans **Réglages → Intégrations**, et n’importe lequel de vos projets peut l’utiliser (voir [comment en connecter un](/fr/integrations/#cloud-sandboxes)).
+
+Pour y envoyer toutes les nouvelles tâches d’un projet, choisissez **Sandbox cloud** sous **S’exécute sur**, sur la page du projet dans **Réglages → Projets**.
+Pour envoyer une seule tâche, dites-le à votre second avant qu’elle commence, par exemple « exécute la correction de la doc dans une sandbox cloud ».
+Quand vous approuvez un plan, le menu à côté du bouton la propose aussi, sous **Ordinateur**.
+
+Quand vous choisissez **Sandbox cloud** pour un projet, Infinitary nomme les fournisseurs à qui son code serait envoyé et qui facturent votre compte chez eux tant qu’une sandbox tourne.
+Il n’y envoie rien avant que vous appuyiez sur **Autoriser**, et un fournisseur connecté plus tard demande son propre accord.
+Quand une seule tâche est la première à y aller, c’est une carte qui demande.
+Elle indique la limite mensuelle et le nombre approximatif de tâches qu’elle couvre.
+**Autoriser** vaut aussi pour les tâches suivantes du projet, et **Exécuter sur un ordinateur** lance la tâche sur un ordinateur.
+Une nouvelle tâche va au premier de ces fournisseurs, dans votre ordre, dont la clé fonctionne et dont la limite mensuelle laisse de la place.
+Une tâche qu’aucun fournisseur ne peut prendre attend, par exemple quand la limite mensuelle est atteinte ou que le fournisseur est en pause, et ne s’exécute jamais sur un ordinateur à la place.
+Ses détails disent pourquoi elle attend, puis quel fournisseur l’exécute et ce qu’elle a coûté jusqu’ici.
+Une tâche commencée reste chez son fournisseur jusqu’à ce que vous l’en sortiez.
+Pour cela, appuyez sur **Déplacer vers un ordinateur** dans sa fiche, ou dites-le à votre second.
+Ses fichiers et ses commits arrivent sur l’ordinateur où vit votre second, la sandbox est supprimée une fois qu’ils sont arrivés, et la même conversation continue là.
+Quand un équipier dit qu’il manque à sa sandbox quelque chose dont le travail a besoin, comme Xcode, une carte demande s’il faut déplacer la tâche.
+
+La clé API reste dans [Secrets](/fr/secrets/), sur l’ordinateur où vit votre second, c’est donc cet ordinateur qui exécute ces tâches.
+Pour l’instant, ce doit être un Mac ou un ordinateur Linux.
+Les modèles Antigravity ne peuvent pas y travailler.
 
 ## Se concentrer sur un projet {#focus-on-one-project}
 
@@ -196,19 +243,21 @@ Laissez-la vide pour utiliser la branche par défaut du projet.
 Un nom qui n'est pas une branche là où le projet vit est refusé, et le travail ne part pas d'une autre branche.
 Une demande de fusion que vous visez vers une autre branche y reste visée.
 Quand vous nommez une branche pour un seul travail, cette tâche part de cette branche et sa modification y va.
+Un plan que vous approuvez peut en nommer une pour chaque partie : la carte du plan l'affiche sous cette partie, et approuver le plan crée une branche que le plan dit nouvelle.
 Cette modification ouvre sa propre demande de fusion et est fusionnée seule quand vous l'approuvez, même quand le projet fusionne par lots.
-Les détails de la tâche et sa carte de fusion nomment cette branche.
+Les détails de la tâche nomment cette branche, et chaque carte de fusion nomme la branche où va sa modification.
 **Où vont les modifications** propose :
 
 - **demandes de tirage** : chaque changement est proposé en demande de tirage sur GitHub, GitLab ou Bitbucket.
 - **demandes de tirage groupées** : vos changements approuvés sont réunis en une seule demande de tirage groupée, un commit pour chaque changement, et fusionnés une fois ses vérifications réussies.
-- **fusion locale** : le changement est fusionné dans le projet sur cet ordinateur, sans demande de tirage.
+- **fusion locale** : le changement est fusionné dans le projet sur l’ordinateur où vit votre second, sans demande de tirage.
 
-Un projet qui n’existe que sur cet ordinateur ne propose que **fusion locale**.
+Un projet qui n’existe que sur l’ordinateur où vit votre second ne propose que **fusion locale**.
 
 Quand un changement est prêt, son équipier vous apporte une carte de fusion.
 Le bouton de la carte dit ce qu’il fait, comme **Fusionner la demande de tirage**, **Fusionner la branche** ou **Fusionner dans le prochain lot**.
 Si les vérifications sont encore en cours, le bouton indique **Fusionner une fois les vérifications réussies**, et Infinitary fusionne dès qu’elles réussissent.
+Sur GitHub, les exécutions de workflow qui comptent pour une demande de tirage sont celles qu’elle a lancées et celles que des commits poussés vers sa propre branche ont lancées ; une exécution lancée à la main ou selon un horaire ne retient pas sa fusion et ne l’autorise pas non plus.
 
 Sur un projet en demandes de tirage groupées, le panneau **Lots** vous laisse gérer ses lots à la main, et votre second fait de même quand vous le lui demandez.
 **Démarrer maintenant** lance le lot en attente avant la fin de l’attente entre les lots.
@@ -218,23 +267,51 @@ Ces boutons fonctionnent de la même façon dans la fenêtre d’Infinitary sur 
 Ses vérifications encore en cours là où se trouve le projet sont annulées, sauf sur Bitbucket Data Center, dont les vérifications sont lancées par un autre service.
 **Réessayer** apparaît en premier sur un lot retenu lorsqu’un réglage bloque la fusion, qu’aucune réparation n’y travaille ou que rien ne le fait avancer (sa réparation s’est arrêtée, aucune vérification ne tourne et aucune correction n’est en route) ; il recombine le lot et relance toutes les vérifications.
 Quand rien ne fait avancer un lot retenu, votre second l’apprend une fois et le relance : il relance la réparation, réessaie le lot ou vous dit ce qui le bloque.
+Quand une correction approuvée s’arrête en chemin vers un lot retenu, parce que leur combinaison a échoué ou que rien n’a bougé pendant cinq minutes, votre second et la réparation l’apprennent une fois, avec la raison.
 Un lot attend les vérifications que lance sa propre demande de tirage, même quand la branche de chacune de ses modifications n’en a lancé aucune.
 Quand un lot attend deux heures sans qu’aucune vérification ne commence, votre second l’apprend une fois et propose une issue, comme désactiver **Exiger les vérifications des demandes de tirage** pour un projet dont les demandes de tirage ne lancent aucune vérification.
+Une fois les vérifications d’un lot réussies, le panneau **Lots** indique **fusion** au lieu de **vérification**.
+Si la fusion échoue là où se trouve le projet, par exemple pendant une panne de ce côté, Infinitary réessaie à chaque passage, et les détails du lot indiquent combien d’essais ont échoué et la dernière réponse reçue.
+Quand un lot dont les vérifications ont réussi n’est toujours pas fusionné une demi-heure plus tard, votre second l’apprend une fois et vous indique l’issue qui convient, comme attendre, arrêter le lot et le relancer, ou le fusionner vous-même là où se trouve le projet.
+Si la demande de tirage d’un lot est fusionnée là où se trouve le projet, à la main ou depuis une file de fusion, pendant qu’Infinitary combine une version plus récente, les modifications qu’elle portait sont enregistrées comme fusionnées et les autres reviennent dans la file avec leurs approbations ; quand Infinitary ne connaît pas la version fusionnée, le lot est retenu et **Réessayer** remet ses modifications dans la file pour une nouvelle demande de tirage.
 Pendant qu’une réparation travaille ou qu’un correctif attend votre approbation, le panneau **Lots** affiche seulement l’état (avec **Examiner le correctif** ou **Ouvrir sa carte** quand une carte vous attend), et les actions manuelles restent dans **Réglages → Projets** sous **Intervenir vous-même**.
 Le panneau dit ce qui se passe, comme **en réparation depuis 14 min** ou **vous attend depuis 14 min**, qui a la prochaine étape et la dernière ligne du compte rendu de la réparation, et n’affiche sa barre de vérifications que pendant que des vérifications tournent.
 Sous les modifications en attente, une ligne compte combien sont prêtes pour le prochain lot, en reconstruction, en attente d’une réparation, en attente d’une autre modification sur laquelle elles sont construites (nommée par sa clé) ou pas encore vérifiées, et nomme le correctif d’un lot retenu qui y attend, de sorte que les nombres font le total des modifications en attente.
-Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, liste chaque vérification échouée, le correctif et les modifications du lot, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
+Cette ligne dit aussi combien sont en conflit avec une autre modification ou avec la branche où va votre travail, ne peuvent pas être intégrées telles qu’approuvées, sont en cours d’essai, ou modifiées depuis que vous les avez approuvées.
+Le résultat de chaque modification s’affiche dès que son propre essai se termine, et reste jusqu’à la fin de son essai suivant.
+Les nombres restent après un redémarrage et après la fusion d’un lot : la ligne se termine alors par l’ancienneté de la vérification, comme **vérifié il y a 8 min**, jusqu’à ce qu’une nouvelle la remplace.
+Pendant que les vérifications d’un lot retenu tournent à nouveau avec son correctif, cette ligne compte les modifications en attente sur la version de cette exécution, marquée **sur exécution anticipée**, et ne demande à aucune modification de se reconstruire avant que cette exécution devienne la version du lot ; sans une telle exécution, elle dit combien attendent la réparation du lot.
+Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, dit quelle vérification a échoué en premier et combien d’autres ensuite, qui s’en occupe et avec quel correctif, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
+**Vérifications** et **Modifications** sont repliées dessous avec leur nombre, et les listes plus longues montrent cinq lignes jusqu’à ce que vous demandiez le reste.
 
 Quand les vérifications de votre projet réécrivent ses fichiers générés sur un lot (les fichiers que son `.gitattributes` marque `linguist-generated`), un changement qui n'entre en conflit avec le lot que dans de tels fichiers y entre quand même.
 Ces fichiers gardent la copie du lot, le lot les réécrit, et la description de la demande de tirage groupée les nomme.
 
 **Demander avant de fusionner** décide qui fusionne.
-Il est activé pour un nouveau projet, si bien que le travail terminé attend votre feu vert.
+Cette option est activée pour tout nouveau projet.
+Lors d’une proposition de fusion, le modèle compare la carte et la liste des fichiers modifiés à vos directives permanentes, sans lire le diff.
+Il lit aussi le dessin du risque de la carte, si bien qu’une directive peut citer ses notes, par exemple « fusionne sans demander un changement noté faible partout » ou « demande-moi d’abord pour tout changement noté élevé en Annulation » ; une note que l’équipier a omise ne compte jamais comme faible.
+Il lit d’abord ce que chaque directive dit elle-même de la fusion : une directive sur la façon de travailler, comme l’ordre de vos captures d’écran, n’autorise donc aucune fusion.
+Si une directive qui laisse fusionner des changements sans vous couvre ce changement, l’application fusionne la version proposée et indique la directive suivie.
+Si vos directives disent de vous demander, ou interdisent à l’application de fusionner ce changement, la fusion attend votre clic.
+Une directive qui interdit certaines fusions, comme « ne fusionne jamais toi-même les changements de facturation », les retient aussi dans un projet qui fusionne de lui-même, et un changement vous y attend également quand le modèle de décision ne peut pas dire si cette directive le couvre.
+Quand une réparation modifie un travail que vous avez déjà approuvé, comme le correctif d’un lot bloqué reconstruit sur un travail plus récent, sa nouvelle carte de fusion est comparée à vos directives de la même façon, si bien qu’un correctif qu’elles couvrent fusionne sans votre clic.
+Si aucune directive ne tranche, le réglage du projet s’applique.
+Votre second peut aussi régler une tâche pour qu’elle fusionne d’elle-même dès son démarrage, quand une de vos directives cite ce type de travail, comme le correctif d’un lot bloqué ; sa carte de fusion attend quand même votre clic quand cette directive ne dit pas que des changements peuvent être fusionnés sans vous ou dit de demander pour ce changement, que ses notes de risque ne respectent pas cette directive, que le modèle de décision n’a pas de lecture claire de cette directive, ou qu’une autre directive interdit la fusion ; une fois la carte affichée, un changement ultérieur de cette directive n’arrête pas la fusion, mais une nouvelle directive qui l’interdit l’arrête.
+Si vous ajoutez ou modifiez une directive pendant qu’une fusion approuvée par l’une d’elles attend encore, le modèle relit cette même version : la fusion continue si une directive l’autorise toujours, sinon elle vous attend, et la tâche indique quelle directive a changé.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
+
+**Afficher une note quand un travail fusionne seul** est activé pour chaque projet.
+Activé, un travail qui fusionne sans votre clic vous laisse une note sur ce qui a changé.
+Désactivé, il n’en laisse aucune : la fusion apparaît dans **Activité**, et l’historique de sa tâche garde la note.
+Ce qui échoue ou a besoin de vous arrive toujours en carte, tout comme une note que l’équipier vous demande de lire.
 
 **Les fusions demandent une revue** s’active d’elle-même quand les règles du projet, ou sa première demande de tirage, montrent qu’une fusion attend la revue d’une personne, et vous pouvez aussi l’activer ou la désactiver vous-même.
 Tant qu’elle est activée, chaque demande de tirage s’ouvre en brouillon, et **Envoyer en revue** sur sa carte la marque comme prête pour la revue.
+La fusion attend ensuite qu’Infinitary lise une approbation, même si l’hébergeur du projet n’en exige aucune, sauf si vous cliquez sur **Fusionner sans approbation**.
 Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’ouvre pas tant que vous ne désactivez pas cette option.
+
+Même si ce réglage est désactivé, vous pouvez envoyer un brouillon existant de la tâche en revue sans approuver sa fusion.
 
 **Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
 **Me demander**, le réglage par défaut, vous attend sur chaque carte.
@@ -253,32 +330,14 @@ Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteu
 
 ## Réglages depuis les fichiers d’un projet {#settings-from-a-projects-files}
 
-Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les vérifications des demandes de tirage** et sa **Branche de travail** dans `.infinitary/settings.json` sur sa branche par défaut.
-
-```json
-{
-  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
-  "scope": "The website and its blog.",
-  "rigor": "reviewed",
-  "requireChecks": true,
-  "workingBranch": "staging"
-}
-```
-
-`rigor` vaut `quick`, `standard` ou `reviewed`, pour **Rapide**, **Par défaut** ou **Minutieux**.
-`workingBranch` nomme la branche où va le nouveau travail, comme le fait **Branche de travail**, tandis que le fichier lui-même reste lu sur la branche par défaut.
-
-- Un réglage que le fichier nomme apparaît sur la page du projet dans **Réglages → Projets** avec le fichier et la version dont il vient, et ne change que dans le fichier.
-- Un réglage que le fichier omet reste modifiable dans les Réglages, et retirer un réglage du fichier rend la valeur que les Réglages ont gardée.
-- Dans un projet de plusieurs dépôts, chaque fichier ne règle que son propre dépôt.
-- Une modification que tu as fusionnée toi-même s’applique dès qu’elle est sur la branche par défaut.
-  Si elle y arrive depuis la branche de travail en un seul commit écrasé, elle attend **Appliquer** à la place.
-  Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
-- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision** et la limite de coût restent dans les Réglages.
+Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les vérifications des demandes de tirage** et sa **Branche de travail** dans `.infinitary/settings.json` sur sa branche par défaut, pour que tous ceux qui y travaillent les partagent.
+Un réglage que le fichier nomme apparaît sur la page du projet avec le fichier et la version dont il vient, et ne change que dans le fichier.
+Une modification qu’Infinitary n’a pas fusionnée attend **Appliquer** sur la page du projet.
+Voir [Fichiers du projet](/fr/project-files/) pour chaque réglage, un exemple et ce qui reste dans les Réglages.
 
 ## Les comptes d’un projet {#the-accounts-a-project-uses}
 
-Dès qu’un compte est limité avec **Utiliser pour**, la page d’un projet dans **Réglages → Projets** affiche une ligne **Comptes** : les comptes sur lesquels son travail peut tourner, sur cet ordinateur et sur vos autres ordinateurs.
+Dès qu’un compte est limité avec **Utiliser pour**, la page d’un projet dans **Réglages → Projets** affiche une ligne **Comptes** : les comptes sur lesquels son travail peut tourner, sur l’ordinateur où vit votre second et sur vos autres ordinateurs.
 Pour la modifier, ouvrez le menu du compte dans **Réglages → Intelligence** et choisissez **Utiliser pour** ; voir [Choisir ce que fait chaque compte](/fr/subscriptions-and-quota/#choose-which-account-does-what).
 Si aucun compte ne peut faire tourner le projet, son travail attend qu’un compte le puisse.
 

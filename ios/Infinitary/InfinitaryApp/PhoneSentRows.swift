@@ -45,7 +45,7 @@ struct PhoneSentPictureRow: View {
         .accessibilityIdentifier("sent-pictures")
         // Read once the row is drawn, which a lazy list does only as it comes into view, and again each time the
         // computer comes back in reach, for a picture whose read failed while it was away.
-        .task(id: Reading(sent: sent, inReach: session?.contact == "in-reach")) { await read() }
+        .task(id: sent) { await session?.follow { await read() } }
         .sheet(isPresented: Binding(get: { open != nil }, set: { if !$0 { open = nil } }), onDismiss: {
             gone.formUnion(closing)
             for index in closing { shown[index] = nil }
@@ -63,7 +63,7 @@ struct PhoneSentPictureRow: View {
         if gone.contains(index) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(name).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
-                Text(PhoneMessages.sentPictureGone()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted).lineLimit(2)
+                Text(PhoneMessages.sentPictureGone()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).lineLimit(2)
             }
             .padding(.horizontal, PhoneTheme.space2)
             .frame(width: Self.height * 2, height: Self.height, alignment: .leading)
@@ -142,7 +142,6 @@ struct PhoneSentPictureRow: View {
         return UIImage(cgImage: image, scale: scale, orientation: .up)
     }
 
-    private struct Reading: Equatable { let sent: PhoneSentPictures; let inReach: Bool }
 
     static func name(_ name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -1,7 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AuditBody, AuditEvent } from "@shared/auditEvents";
+import { browserRulesOf } from "@shared/browserRules";
+import { englishOf } from "@shared/i18n/said";
 import type { WorkInvokeChannel } from "@shared/ipc";
+import {
+  type BrowserRuleValues,
+  browserRuleValues,
+  browserRuleValuesSchema,
+  NO_POLICY,
+  strictestBrowserRules,
+  UNKNOWN_HOME_BROWSER_RULES,
+} from "@shared/managedPolicy";
 import type { TaskBrowserCommandResult } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
 import {
@@ -11,22 +21,28 @@ import {
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
+import { HomeAnswers } from "../browser/homeAnswers";
 import { keptPagesIn } from "../browser/keptPages";
+import { type BrowserWatchWants, type PagePicture, PLAIN_WATCH } from "../browser/pagePictures";
 import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
 import { WebSignIns } from "../browser/webSignIns";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { writePrivate } from "../devices/identity";
+import type { TaskEnvironments } from "../environments/taskEnvironments";
 import type { TaskFiles } from "../files/taskFiles";
-import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
-import type { LoadLine } from "../placed/loadLine";
+import type { JobStop } from "../jobs/jobManager";
+import type { LoadLine, TaskLoad } from "../placed/loadLine";
 import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { keepsThere, taskStopsCommand } from "../tasks/taskStops";
+import { taskCloneAt } from "../workspace/taskCloneFile";
 
 /**
  * The browsers of the tasks a computer that runs work holds
@@ -78,8 +94,14 @@ export type ComputerBrowsersOptions = {
   /** This computer's folder for the tasks' keys, emptied when the channel opens and closes. */
   keysDir: string;
   load?: LoadLine;
+  /** The containers of this computer's tasks, where their pages are served. */
+  environments?: Pick<TaskEnvironments, "enterOf" | "loopback">;
+  /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
+  stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
   answering?: (shell: string) => void;
+  /** Where a crewmate's shell that names itself is kept (`AxiChannelOptions.shellGroups`). */
+  shellGroups?: Pick<import("../placed/shellGroups").ShellGroups, "add">;
   /** Where a task's pictures go: its evidence folder here. */
   evidenceDir: (task: string) => string;
   /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
@@ -94,6 +116,8 @@ export type ComputerBrowsersOptions = {
   tell: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
   /** Asked until the home answers, under one call id (`HomeLink.ask`). */
   ask: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
+  /** Starts the process that holds a guard's connections to this computer's own servers (`HostCapabilities.localDialProcess`). */
+  localDialProcess?: HostChildSpawner;
   /** How a guard resolves a name; the system's resolver when absent. */
   lookup?: GuardLookup;
   /** Where this computer keeps its list of signed-in sites; with none, it keeps none. */
@@ -118,6 +142,8 @@ export type ComputerBrowsersOptions = {
    * for the home's (docs/audit-stream.md).
    */
   audit?: ComputerAudit;
+  /** This computer's size, which sets how many task browsers it runs at once; read from it when absent. */
+  size?: ComputerSize;
   log: (line: string) => void;
 };
 
@@ -139,6 +165,11 @@ const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
 const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
+/** A home that answers its own browser keys beside its engine key (`home-browser-rules.md`). */
+const HOME_BROWSER_RULES = contractChange("home-browser-rules");
+
+/** The home's last answer to `inf:work:browser-policy`, saved here. */
+type HomeKey = { installedOnly: boolean; rules?: BrowserRuleValues | null };
 /** A home that takes a browser's audit events (`audit-events.md`). */
 const AUDIT_EVENTS = contractChange("audit-events");
 /** A home that takes the shell commands' audit events too (`audit-shell-commands.md`). */
@@ -151,9 +182,12 @@ export class ComputerBrowsers {
   private readonly watching = new Map<string, Watching>();
   /** A fact being told per task, and whether it changed again meanwhile. */
   private readonly telling = new Map<string, { again: boolean }>();
-  /** A picture being sent per task, and the newest one that came meanwhile. */
-  private readonly sending = new Map<string, { next?: HostBrowserFrame }>();
+  /** A picture being sent per kind and task, and the newest one that came meanwhile. */
+  private readonly sending = new Map<string, { next?: PagePicture }>();
   private closed = false;
+  private homeKeyRead = false;
+  private homeKeyHeld: HomeKey | undefined;
+  private readonly homeKeyAnswers = new HomeAnswers();
   private readonly unsubscribePolicy: (() => void) | undefined;
   private readonly unsubscribeShell: (() => void) | undefined;
   readonly browsers: TaskBrowsers;
@@ -170,13 +204,27 @@ export class ComputerBrowsers {
           throw new Error("No browser engine.");
         },
       },
+      max: taskBrowserLimit(options.size ?? thisComputerSize()),
       disabled,
       installedOnly: (task) => this.installedOnly(task),
+      inside: async (task) => options.environments?.loopback(task),
+      // The organization's browser rules here are the strictest of this
+      // computer's own and its home's (docs/managed-policy.md).
+      rules: () =>
+        browserRulesOf(
+          strictestBrowserRules(
+            browserRuleValues(options.policy?.current().effective ?? NO_POLICY),
+            this.homeRules(),
+          ),
+        ),
       evidenceDir: options.evidenceDir,
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),
-      // What happens to a task's browser is news on its record at the home.
-      note: (task, text) => this.event(task, { kind: "note", text }),
+      ...(options.localDialProcess ? { localDialProcess: options.localDialProcess } : {}),
+      // What happens to a task's browser is news on its record at the home,
+      // which hears its English: the event carries words alone.
+      note: (task, line) =>
+        this.event(task, { kind: "note", text: typeof line === "string" ? line : englishOf(line) }),
       // Sent to this computer's own managed setup, and to the home's from
       // a home that takes it; an older one hears nothing.
       ...(options.audit
@@ -228,16 +276,25 @@ export class ComputerBrowsers {
       ...(options.taskFolder
         ? {
             kept: keptPagesIn(options.taskFolder),
-            starts: new PageStarts({ folderOf: options.taskFolder }),
+            starts: new PageStarts({
+              folderOf: options.taskFolder,
+              enterOf: (task) => options.environments?.enterOf(task),
+              inside: async (task) => options.environments?.loopback(task),
+            }),
           }
         : {}),
       ...(options.signInsDir ? { signIns: new WebSignIns(options.signInsDir) } : {}),
       // The home's private sites list, included by every admitted work peer
       // and lent as each page opens; out of reach keeps the last read (none at first).
-      privateSites: async (task) =>
-        workRequests["inf:work:private-sites"].response.parse(
-          await options.tell("inf:work:private-sites", [{ task }]),
-        ).sites,
+      // The home's browser keys are read beside it, so a page is checked
+      // against the home's rules as they stand now.
+      privateSites: async (task) => {
+        const [said] = await Promise.all([
+          options.tell("inf:work:private-sites", [{ task }]),
+          this.askHome(task),
+        ]);
+        return workRequests["inf:work:private-sites"].response.parse(said).sites;
+      },
     });
     this.unsubscribePolicy = options.policy?.subscribe(() => this.policyChanged());
     // The shell commands this computer's own sessions ran, for the home's
@@ -276,54 +333,116 @@ export class ComputerBrowsers {
    * or else its home's, read live as the browser opens; true wins. A home
    * known to lack the change has no such key. While the home does not
    * answer, or before it said its changes since a restart, its last answer
-   * saved here stands, and a home that never answered counts as on.
+   * saved here stands, and a home that never answered counts as on. The
+   * same answer carries the home's browser keys (`homeRules`).
    */
   private async installedOnly(task: string): Promise<boolean> {
-    if ((await this.options.installedOnly?.()) === true) return true;
-    const changes = this.options.homeChanges?.() ?? null;
-    if (changes !== null && !listsChange(changes, MANAGED_BROWSER_ENGINE)) {
-      // An older home has no such key: kept as its answer, so a restart while it is away is not a home never heard.
-      this.keepHomeKey(false);
-      return false;
-    }
-    if (changes !== null) {
-      const answer = await this.options
-        .tell("inf:work:browser-policy", [{ task }])
-        .then((said) => workRequests["inf:work:browser-policy"].response.parse(said).installedOnly)
-        .catch(() => undefined);
-      if (answer !== undefined) {
-        this.keepHomeKey(answer);
-        return answer;
-      }
-    }
-    return this.homeKey() ?? true;
+    const own = (await this.options.installedOnly?.()) === true;
+    const answer = await this.askHome(task);
+    return own || (answer ?? this.homeKey()?.installedOnly ?? true);
   }
 
-  /** The home's last answer saved here for this grant, or undefined when it never answered. */
-  private homeKey(): boolean | undefined {
+  /**
+   * Asks the home its browser keys for a task and keeps its answer: the
+   * engine key, and the five browser keys of a home that lists
+   * `home-browser-rules`, null for an older home. Undefined while the home
+   * has not said its changes since a restart or does not answer.
+   */
+  private async askHome(task: string): Promise<boolean | undefined> {
+    const changes = this.options.homeChanges?.() ?? null;
+    if (changes === null) return undefined;
+    if (!listsChange(changes, MANAGED_BROWSER_ENGINE)) {
+      // An older home has no such key: kept as its answer, so a restart while it is away is not a home never heard.
+      this.keepHomeKey({ installedOnly: false, rules: null });
+      return false;
+    }
+    try {
+      await this.homeKeyAnswers.newest(
+        task,
+        async () =>
+          workRequests["inf:work:browser-policy"].response.parse(
+            await this.options.tell("inf:work:browser-policy", [{ task }]),
+          ),
+        (said) =>
+          this.keepHomeKey({
+            installedOnly: said.installedOnly,
+            rules: listsChange(changes, HOME_BROWSER_RULES)
+              ? (said.rules ?? UNKNOWN_HOME_BROWSER_RULES)
+              : null,
+          }),
+      );
+    } catch {
+      return undefined;
+    }
+    return this.homeKey()?.installedOnly;
+  }
+
+  /**
+   * The home's browser keys a task's browser here follows beside this
+   * computer's own: none from a home known to lack them, its last answer
+   * saved here otherwise, and every address refused while it never
+   * answered, as its engine key counts as on.
+   */
+  private homeRules(): BrowserRuleValues | null {
+    const changes = this.options.homeChanges?.() ?? null;
+    if (changes !== null && !listsChange(changes, HOME_BROWSER_RULES)) return null;
+    const kept = this.homeKey();
+    return kept?.rules === undefined ? UNKNOWN_HOME_BROWSER_RULES : kept.rules;
+  }
+
+  /**
+   * The home's policy changed: asked again for an open task, or else for the
+   * one last asked for, whose browser may be starting on the answer before the
+   * change, so its browser keys hold here without waiting for the next open.
+   */
+  private async homePolicyChanged(): Promise<void> {
+    this.homeKeyAnswers.changed();
+    const task =
+      [...this.known].find((each) => this.browsers.fact(each)?.state === "open") ??
+      this.homeKeyAnswers.askedFor;
+    if (task === undefined) return;
+    if ((await this.askHome(task)) !== undefined) this.policyChanged();
+  }
+
+  /**
+   * The home's last answer saved here for this grant, or undefined when it
+   * never answered; `rules` is undefined when it never answered its browser
+   * keys. Read from the file once, then kept in memory, since every request
+   * a page makes reads it.
+   */
+  private homeKey(): HomeKey | undefined {
+    if (this.homeKeyRead) return this.homeKeyHeld;
+    this.homeKeyRead = true;
     const { homeKeyFile: file, homeDevice: device } = this.options;
     if (!file || !device) return undefined;
     try {
       const kept = JSON.parse(readFileSync(file, "utf8")) as {
         device?: unknown;
         installedOnly?: unknown;
+        rules?: unknown;
       };
-      return kept.device === device && typeof kept.installedOnly === "boolean"
-        ? kept.installedOnly
-        : undefined;
+      if (kept.device !== device || typeof kept.installedOnly !== "boolean") return undefined;
+      const rules = kept.rules === null ? null : browserRuleValuesSchema.safeParse(kept.rules).data;
+      this.homeKeyHeld = {
+        installedOnly: kept.installedOnly,
+        ...(rules !== undefined ? { rules } : {}),
+      };
     } catch {
-      return undefined;
+      // No saved answer: the home never answered.
     }
+    return this.homeKeyHeld;
   }
 
-  private keepHomeKey(installedOnly: boolean): void {
+  private keepHomeKey(key: Required<HomeKey>): void {
+    const before = this.homeKey();
+    this.homeKeyHeld = key;
     const { homeKeyFile: file, homeDevice: device } = this.options;
-    if (!file || !device || this.homeKey() === installedOnly) return;
+    if (!file || !device || JSON.stringify(before) === JSON.stringify(key)) return;
     try {
-      writePrivate(file, `${JSON.stringify({ version: 1, device, installedOnly })}\n`);
+      writePrivate(file, `${JSON.stringify({ version: 1, device, ...key })}\n`);
     } catch (error) {
       // i18n-exempt: a log line, never shown to a person
-      this.options.log(`could not keep the home's browser engine key: ${String(error)}`);
+      this.options.log(`could not keep the home's browser keys: ${String(error)}`);
     }
   }
 
@@ -339,10 +458,20 @@ export class ComputerBrowsers {
       version: options.version,
       keysDir: options.keysDir,
       ...(options.answering ? { answering: options.answering } : {}),
+      ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     });
     return new ComputerBrowsers(options, channel, disabled, (value) => {
       homeDisabled = value;
     });
+  }
+
+  /** A task's load command here, whose cancel also stops its own background jobs here. */
+  private loadFor(task: string, line: LoadLine): TaskLoad {
+    const stopJob = this.options.stopJob;
+    return {
+      ...line.forTask(task),
+      ...(stopJob ? { stopJob: (jobId: string) => stopJob(task, jobId) } : {}),
+    };
   }
 
   /**
@@ -370,7 +499,7 @@ export class ComputerBrowsers {
     const browser =
       this.keepsBrowserEngine() && tools.browser ? this.browsers.forTask(task) : undefined;
     const shell = this.channel.grant(task, {
-      ...(tools.load && this.options.load ? { load: this.options.load.forTask(task) } : {}),
+      ...(tools.load && this.options.load ? { load: this.loadFor(task, this.options.load) } : {}),
       ...(browser ? { browser } : {}),
       ...(tools.integrations ? { integrations: tools.integrations } : {}),
       ...(tools.files ? { files: tools.files } : {}),
@@ -384,6 +513,7 @@ export class ComputerBrowsers {
               Date.now,
               this.options.leftBehind,
               keepsThere(tools.keeps),
+              Boolean(taskCloneAt(this.options.workingCopy?.(task) ?? "")),
             ),
           }
         : {}),
@@ -444,6 +574,7 @@ export class ComputerBrowsers {
         const [{ disabled }] = request as BrowserOrderRequest<"inf:task-browser:policy">;
         this.setHomeDisabled(disabled);
         this.policyChanged();
+        void this.homePolicyChanged();
         return { ok: true };
       }
       case "inf:task-browser:facts":
@@ -457,8 +588,10 @@ export class ComputerBrowsers {
           ),
         };
       case "inf:task-browser:watch": {
-        const [{ task, watching }] = request as BrowserOrderRequest<"inf:task-browser:watch">;
-        if (watching && !this.disabled()) this.watch(task);
+        const [{ task, watching, paced, plain }] =
+          request as BrowserOrderRequest<"inf:task-browser:watch">;
+        if (watching && !this.disabled())
+          this.watch(task, paced ? { plain: plain === true, paced } : PLAIN_WATCH);
         else this.unwatch(task);
         return { ok: true };
       }
@@ -469,8 +602,9 @@ export class ComputerBrowsers {
         return { ok: true };
       }
       case "inf:task-browser:input": {
-        const [{ task, input, here }] = request as BrowserOrderRequest<"inf:task-browser:input">;
-        browsers.captainAt(task, here === true);
+        const [{ task, input, here, dialogs }] =
+          request as BrowserOrderRequest<"inf:task-browser:input">;
+        browsers.captainAt(task, here === true, dialogs === true);
         return browsers.captainInput(task, input);
       }
       case "inf:task-browser:places": {
@@ -478,8 +612,9 @@ export class ComputerBrowsers {
         return browsers.places(task);
       }
       case "inf:task-browser:take": {
-        const [{ task, handle, here }] = request as BrowserOrderRequest<"inf:task-browser:take">;
-        browsers.captainAt(task, here === true);
+        const [{ task, handle, here, dialogs }] =
+          request as BrowserOrderRequest<"inf:task-browser:take">;
+        browsers.captainAt(task, here === true, dialogs === true);
         return browsers.takeControl(task, handle);
       }
       case "inf:task-browser:ask": {
@@ -489,12 +624,12 @@ export class ComputerBrowsers {
         return browsers.answerAsk(task, handle, id, answer);
       }
       case "inf:task-browser:return": {
-        const [{ task, handle, rule }] = request as BrowserOrderRequest<"inf:task-browser:return">;
-        return browsers.returnControl(
-          task,
-          handle,
-          rule ? { site: rule.site, automatic: rule.automatic } : {},
-        );
+        const [{ task, handle, rule, hidePage }] =
+          request as BrowserOrderRequest<"inf:task-browser:return">;
+        return browsers.returnControl(task, handle, {
+          ...(rule ? { site: rule.site, automatic: rule.automatic } : {}),
+          ...(hidePage ? { hidePage } : {}),
+        });
       }
       case "inf:task-browser:stop": {
         const [{ task }] = request as BrowserOrderRequest<"inf:task-browser:stop">;
@@ -523,8 +658,9 @@ export class ComputerBrowsers {
       case "inf:task-browser:sign-out":
         return { ok: true };
       case "inf:task-browser:use-sign-in": {
-        const [{ task, handle }] = request as BrowserOrderRequest<"inf:task-browser:use-sign-in">;
-        return browsers.grantSavedSignIn(task, handle);
+        const [{ task, handle, offered }] =
+          request as BrowserOrderRequest<"inf:task-browser:use-sign-in">;
+        return browsers.grantSavedSignIn(task, handle, offered);
       }
       case "inf:task-browser:sign-in-failed": {
         const [{ task, site }] = request as BrowserOrderRequest<"inf:task-browser:sign-in-failed">;
@@ -558,10 +694,11 @@ export class ComputerBrowsers {
     }
   }
 
-  private watch(task: string): void {
-    if (this.watching.has(task)) return;
-    const sink: BrowserFrameSink = (frame) => this.sendFrame(task, frame);
-    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink) });
+  private watch(task: string, wants: BrowserWatchWants): void {
+    // The same sink keeps the room a view gave the page when what they want changes.
+    const sink: BrowserFrameSink =
+      this.watching.get(task)?.sink ?? ((picture, paced) => this.sendFrame(task, picture, paced));
+    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink, wants) });
   }
 
   private unwatch(task: string): void {
@@ -572,27 +709,29 @@ export class ComputerBrowsers {
   }
 
   /**
-   * One picture home, while the captain watches: one at a time per task,
+   * One picture home, while the captain watches: one at a time per task and
+   * kind, so the stream never takes the place of a paced picture,
    * and only the newest of those that came meanwhile, so a slow connection
    * shows the page as it is now rather than as it was.
    */
-  private sendFrame(task: string, frame: HostBrowserFrame): void {
-    const sending = this.sending.get(task);
+  private sendFrame(task: string, frame: PagePicture, paced?: true): void {
+    const slot = `${paced ? "paced" : "plain"} ${task}`;
+    const sending = this.sending.get(slot);
     if (sending) {
       sending.next = frame;
       return;
     }
-    const state: { next?: HostBrowserFrame } = {};
-    this.sending.set(task, state);
-    const send = (picture: HostBrowserFrame): void => {
+    const state: { next?: PagePicture } = {};
+    this.sending.set(slot, state);
+    const send = (picture: PagePicture): void => {
       void this.options
-        .tell("inf:work:browser-frame", [{ task, frame: picture }])
+        .tell("inf:work:browser-frame", [{ task, frame: picture, ...(paced ? { paced } : {}) }])
         .catch(() => undefined)
         .finally(() => {
           const next = state.next;
           state.next = undefined;
           if (next && this.watching.has(task)) send(next);
-          else this.sending.delete(task);
+          else this.sending.delete(slot);
         });
     };
     send(frame);

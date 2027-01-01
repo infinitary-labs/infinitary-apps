@@ -1,15 +1,4 @@
 ---
-source:
-  start:
-    "0f902e32a5ab69d0"
-  "#how-a-move-works":
-    "62a27c54262907d7"
-  "#what-comes-over":
-    "0829cfda17c5cae8"
-  "#what-stays-behind":
-    "4eed20695967ace0"
-  "#turning-the-runbook-off":
-    "d002a2c2bec3efe5"
 title: Migrer depuis kunchenguid/firstmate
 description: Importez vos projets, tâches en attente, préférences permanentes et fichiers de secrets depuis un dossier kunchenguid/firstmate vers Infinitary sans modifier ce dossier.
 ---
@@ -48,6 +37,35 @@ Si vous n’avez pas indiqué de dossier, votre second vous demande son chemin e
 - **Dossiers sur d’autres ordinateurs** : les dossiers distants accessibles par SSH sont mentionnés sans être lus ; ajoutez cet ordinateur dans [Vos autres ordinateurs](/fr/your-other-computers/) pour le migrer aussi.
 
 Arrêter `kunchenguid/firstmate` ou supprimer son dossier reste toujours votre propre étape une fois les travaux en cours terminés.
+
+## Ce qui remplace vos anciennes commandes {#what-replaces-your-old-commands}
+
+Infinitary n’exécute pas les commandes de `kunchenguid/firstmate`.
+La plupart n’ont plus d’utilité ici, et pour le reste, vous le demandez à votre second avec vos propres mots.
+Si vous en envoyez une par habitude, votre second vous dit quoi faire à la place.
+
+| Ancienne commande | Dans Infinitary |
+| --- | --- |
+| `/bearings` | Ouvrez **Tâches** pour voir ce qui est en cours, ce qui vous attend et ce qui vient ensuite, ou demandez à votre second où en sont les choses. |
+| `/ahoy` | Inutile : votre pile de cartes vous montre déjà une décision à la fois. |
+| `/afk` | Inutile : le travail continue en votre absence, et les cartes arrivent dans l’[app du téléphone](/fr/iphone-and-ipad/). |
+| `/quiet` | Inutile : seules les cartes qui ont besoin de vous vous parviennent. |
+| `/stow` | Inutile : votre conversation et vos tâches sont conservées. Pour garder une préférence, dites-la à votre second avec vos propres mots. |
+| `/lavish-url` | Inutile : chaque [carte](/fr/cards-and-decisions/) est déjà l’équivalent d’un artefact Lavish. |
+| `/updatefirstmate` | Inutile : Infinitary cherche lui-même ses mises à jour, et Réglages → **Général** [les affiche](/fr/update-and-remove/). |
+
+## Projets d’une organisation qui limite les apps {#projects-in-an-organization-that-limits-apps}
+
+Une organisation GitHub peut limiter les apps qui ouvrent ses projets privés, et GitHub les cache à Infinitary jusqu’à ce que l’organisation l’approuve.
+La carte de la migration regroupe ces projets par organisation : la question ne vous est posée qu’une fois pour chacune, quel que soit son nombre de projets.
+Il y a deux façons de continuer :
+
+- L’un des propriétaires de l’organisation approuve Infinitary sur sa page GitHub.
+  Un membre peut le leur demander sur la même page.
+- Vous choisissez **Utiliser GitHub CLI** dans Réglages → **Intégrations**, sur l’ordinateur où les projets s’exécutent.
+
+Tant que GitHub n’ouvre pas un projet, son travail reste dans `kunchenguid/firstmate`, qui continue de fonctionner.
+Pour l’authentification unique et pour une tâche qui ne peut pas démarrer, voir [Une organisation qui bloque Infinitary](/fr/projects/#an-organization-that-blocks-infinitary).
 
 ## Désactiver le guide {#turning-the-runbook-off}
 

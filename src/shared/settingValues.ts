@@ -4,6 +4,7 @@ import type { OwnList } from "./ownList";
 import {
   type Appearance,
   ambientStyleIn,
+  crewLabelsOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   type ShellPreferences,
@@ -34,25 +35,34 @@ export const themeChoiceValue = (c: unknown) => {
 };
 /**
  * A person's own color themes by id and name, from the one list every window
- * shows, each with the colors the app moved in it, so the answer to a save
- * names them. Each theme is read whole only on demand (the `theme.own-theme` read).
+ * shows, each with its look and what the app moved in it, so the answer to a
+ * save names them. Each theme is read whole only on demand (the `theme.own-theme` read).
  */
 export const ownColorThemesValue = (c: unknown) => ({
   saved: (c as OwnList).themes.map((own) => {
     const moved = themeOf(own.id, [own])?.moved ?? [];
-    return { id: own.id, name: own.name, ...(moved.length > 0 ? { moved } : {}) };
+    return {
+      id: own.id,
+      name: own.name,
+      ...(own.look ? { look: own.look } : {}),
+      ...(moved.length > 0 ? { moved } : {}),
+    };
   }),
 });
 export const fontsValue = (c: unknown) => ({ fonts: look(c).fonts ?? {} });
 export const washValue = (c: unknown) => ({ strength: look(c).washStrength ?? DEFAULT_WASH });
 export const sizeValue = (c: unknown) => ({ size: look(c).size ?? DEFAULT_SIZE });
+/** Whether crew labels show at all, whatever they show: the older switch's value, kept for panels. */
 export const crewModelNamesValue = (c: unknown) => ({
-  visible: look(c).showCrewModelNames ?? true,
+  visible: crewLabelsOf(look(c)) !== "off",
 });
 export const showCrewValue = (c: unknown) => ({ visible: look(c).showCrew ?? true });
+export const crewLabelsValue = (c: unknown) => ({ label: crewLabelsOf(look(c)) });
+
 export const crewGroupingValue = (c: unknown) => ({
   grouping: look(c).crewGrouping ?? ("computer" as const),
 });
+export const cardViewValue = (c: unknown) => ({ view: look(c).cardView ?? "stack" });
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
 export const ambientMusicValue = (c: unknown) => ({
   on: look(c).ambientMusic ?? false,

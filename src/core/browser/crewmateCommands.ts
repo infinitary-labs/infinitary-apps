@@ -1,7 +1,9 @@
 import { mkdir } from "node:fs/promises";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
+import { said } from "@shared/i18n/said";
 import { FRESH_LOOK_WORDS } from "@shared/taskBrowser";
-import { FORM_RESEND, type HostLoadOutcome } from "../host";
+import { CLIENT_CERTIFICATE_REFUSED, FORM_RESEND, type HostLoadOutcome } from "../host";
 import { KEY_HIDDEN } from "../keyFormats";
 import { auditSender } from "./browserAudit";
 import { browserPolicyRefusal } from "./browserPolicy";
@@ -17,6 +19,7 @@ import {
   shown,
   signedIn,
   siteOf,
+  TASK_BROWSER_COMMAND_MS,
   titleOf,
 } from "./browserRecord";
 import { changesOf } from "./changes";
@@ -25,6 +28,7 @@ import { checkOpenable } from "./destinations";
 import type { DiagnosticsList } from "./diagnostics";
 import { crewmateEngineRefusal } from "./engineRefusal";
 import { captureFileName, writePicture } from "./evidenceFiles";
+import { pageKeyRule } from "./keyShapes";
 import {
   HIDDEN_VALUE_WORDS,
   keysHidden,
@@ -37,8 +41,11 @@ import {
   type RefEntry,
   type RefStanding,
   refusedRefWords,
+  typedHidden,
+  unreadKeyOn,
+  unreadTypedOn,
 } from "./outline";
-import { clip, guardRefusalLead } from "./pageNotices";
+import { clip, guardRefusalLead, refusalWords } from "./pageNotices";
 import { foundWords, nextBlock, type WindowAsk, windowOf } from "./window";
 
 /**
@@ -48,8 +55,6 @@ import { foundWords, nextBlock, type WindowAsk, windowOf } from "./window";
  * with. `PageActions` acts on a page and answers the same way.
  */
 
-/** How long one command may take before its answer says it did not finish. */
-export const TASK_BROWSER_COMMAND_MS = 30_000;
 /** How long `wait_for` waits for its words. */
 const TASK_BROWSER_WAIT_MS = 10_000;
 export const WAIT_POLL_MS = 250;
@@ -57,6 +62,10 @@ export const WAIT_POLL_MS = 250;
 export const TOP: WindowAsk = { kind: "top" };
 /** How much of a picture's reason the captain's timeline line quotes. */
 const CAPTURE_REASON_SHOWN = 120;
+
+/** The bring that moves a hidden key into Secrets (docs/secrets.md, "Bringing a key a website shows"). */
+// i18n-exempt: served to a crewmate model, not shown to a person
+const BRING_PAGE_KEY = `infinitary-secrets-axi bring --from '{"source":{"page":"<the ref on its line>"},"secrets":[{"name":"<name to keep>"}]}' --reason '<why>' --id <bring>`;
 
 const REF_IN_OUTLINE = new RegExp(` \\[${REF_PATTERN}\\]`);
 
@@ -66,11 +75,25 @@ const REF_IN_OUTLINE = new RegExp(` \\[${REF_PATTERN}\\]`);
  */
 const WITHHELD_WORDS = `What reads ${HIDDEN_VALUE_WORDS} holds a password, or text you did not type yourself since the captain handed this page back, which may be theirs - card details, a code: it is never read out.`;
 
+/** What a refused picture names a field by when no outline line answers for it. */
+// i18n-exempt: only a crewmate reads it
+const UNREAD_FIELD_WORDS =
+  "a field your outline does not list, which holds text or may, as a number or date typed in part, since the page hides it from screen readers or shows a dialog over it";
+
 /**
- * Under an outline that hid a key in a known format (docs/task-browser.md,
- * "A signed-in page"): what it is, and what to do when the task needs it.
+ * Under an outline that hid a key, in a known format or shaped like one
+ * (docs/task-browser.md, "A signed-in page"): what it is, and what to do
+ * when the task needs it.
  */
-export const KEYS_HIDDEN_WORDS = `What reads ${KEY_HIDDEN} is a key the page shows, which may be one the captain just made: on a page that may show their account it is never read out. If the task needs that key, ask the captain on a card to put it where it goes.`;
+export const KEYS_HIDDEN_WORDS = `What reads ${KEY_HIDDEN} is a key the page shows, or words shaped like one, such as a long code or id, which may be one the captain just made: on a page that may show their account it is never read out. If the task needs it, keep it in Secrets without reading it: run ${BRING_PAGE_KEY}, and the captain's press moves it. A page that gives its key only through its own Copy button cannot be moved this way: ask the captain on a card.`;
+
+/**
+ * What the crewmate reads in place of a page the captain hid at Return
+ * control (docs/task-browser.md, "Hiding the page").
+ */
+// i18n-exempt: a command answer served to the crewmate, not shown to a person
+export const HIDDEN_PAGE_WORDS =
+  "The captain kept this page from you when returning control. Open the page you need, go back, or reload it.";
 
 /**
  * The facts a page answer opens with (docs/task-browser.md, "What a
@@ -131,6 +154,25 @@ export type BrowserAnswer = {
 /** A refusal: the words say why nothing was done, and what to do instead. */
 export function refused(text: string): BrowserAnswer {
   return { text, refused: "refused" };
+}
+
+/** What a command answers when its crewmate's stop came before it finished. */
+export function stoppedFirst(begun: boolean): BrowserAnswer {
+  return refused(
+    begun
+      ? // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        "Your stop ended this command: this task's browser stopped before it finished."
+      : // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        "Your stop came first, so this command was not run.",
+  );
+}
+
+/** What the stop itself answers when it ended an open whose browser had not opened yet. */
+export function stoppedOpening(): BrowserAnswer {
+  return {
+    // i18n-exempt: a command answer served to the crewmate, not shown to a person
+    text: `Stopped the open that was still running, so no browser is open for this task. ${browserCommand("open <url>")} opens a fresh one.`,
+  };
 }
 
 /** A refusal because of who holds the browser, typed so nothing reads its words. */
@@ -326,9 +368,14 @@ export async function answer(
 ): Promise<BrowserAnswer> {
   const notice = browser.notices.take().trim();
   const entry = browser.current;
-  const outline = outlinePage(await entry.page.nodes(), entry.refs, outlineOptions(browser));
+  const nodes = entry.hidden ? [] : await entry.page.nodes();
+  await browser.notices.settled();
   // A load's words are read once the page is, so a download it became has started by then.
   const lead = typeof leadWords === "function" ? leadWords() : leadWords;
+  // Read after the page: Chrome says a load stopped before it says that load
+  // brought the hidden page back.
+  if (entry.hidden) return hiddenAnswer(browser, notice, lead);
+  const outline = outlinePage(nodes, entry.refs, outlineOptions(browser));
   const window = windowOf(outline.lines, ask);
   const samePage = action?.entry === entry && action.refs === entry.refs;
   const head = pageHead(browser);
@@ -378,6 +425,28 @@ export async function answer(
   };
 }
 
+/** `answer` on a page the captain hid: where it is and what the browser itself has to say, and nothing the page shows. */
+function hiddenAnswer(browser: Browser, notice: string, lead: string): BrowserAnswer {
+  const entry = browser.current;
+  const head = pageHead(browser);
+  // i18n-exempt: a command answer served to the crewmate, not shown to a person
+  const did = lead || "Did not read the page.";
+  entry.moved = undefined;
+  const errors = browser.notices.errors.length;
+  const rest = [
+    ...(notice ? [notice] : []),
+    ...browser.notices.pageNotes.splice(0),
+    ...browser.notices.drain(true),
+    HIDDEN_PAGE_WORDS,
+  ];
+  return {
+    text: [...head.lines, `refs: ${refsOf(entry.refs)}`, `did: ${did}`, ...rest].join("\n"),
+    page: factsOf(browser, did, errors),
+    body: [...(head.also ? [head.also] : []), ...rest].join("\n"),
+    next: [],
+  };
+}
+
 /** A load's lead words: what it did, or why the page did not load, in the crewmate's words. */
 function loadLead(browser: Browser, outcome: HostLoadOutcome, done: string, href: string): string {
   if (outcome.ok) {
@@ -388,6 +457,14 @@ function loadLead(browser: Browser, outcome: HostLoadOutcome, done: string, href
   const notices = browser.notices;
   const host = siteOf(href);
   const hostname = hostnameOf(href);
+  // A site that ends the connection over it gives a code of its own choosing.
+  const asked = refusalWords({ kind: "client-certificate", url: href });
+  if (outcome.code === CLIENT_CERTIFICATE_REFUSED || notices.refusals.includes(asked)) {
+    const others = notices.refusals.filter((line) => line !== asked);
+    notices.refusals.splice(0, notices.refusals.length, ...others);
+    // i18n-exempt: a command answer served to the crewmate, not shown to a person
+    return `The page did not open: ${host}, or where it led, asked for a client certificate, which this browser never offers. If the task needs this site, say so in your report.`;
+  }
   if (/^ERR_CERT_|^ERR_SSL_/.test(outcome.code)) {
     // The lead says it; the refusals below need not say it again.
     const own = notices.refusals.filter((line) => !line.startsWith(`${host}:`));
@@ -470,10 +547,13 @@ export class CrewmateCommands {
       const entry = browser.current;
       browser.did = go === "reload" ? "reloaded the page" : `went ${go}`;
       return this.guarded(taskId, browser, "move the page", async () => {
+        entry.reloading = go === "reload" || undefined;
         const outcome = await loadOwn(
           entry,
           go === "reload" ? entry.page.reload() : entry.page.history(go),
-        );
+        ).finally(() => {
+          entry.reloading = undefined;
+        });
         if (!outcome.ok && outcome.code === FORM_RESEND) browser.did = "did not resend a form";
         const done = go === "reload" ? "Reloaded the page." : `Went ${go}.`;
         return answer(browser, () =>
@@ -484,7 +564,11 @@ export class CrewmateCommands {
     // The list as it stands now: one the captain just allowed opens at once.
     await this.core.readSites(taskId);
     if (cancelled()) return browserPolicyRefusal();
-    const check = checkOpenable(input.url as string, (host) => this.core.listed(host));
+    const check = checkOpenable(
+      input.url as string,
+      (host) => this.core.listed(host),
+      this.core.rules(),
+    );
     if (!check.ok) {
       auditSender(this.core.options)?.(taskId, {
         name: "browser.page",
@@ -502,14 +586,17 @@ export class CrewmateCommands {
       if (this.core.full()) {
         this.core.waiting.add(taskId);
         return refused(
-          `${NUMBER_WORDS[this.core.max] ?? this.core.max} task browsers are already open on ${HERE.this}, the most it runs at once. This task's opens once one of them closes: try again later, or carry on without it.`,
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          this.core.max === 1
+            ? `One task browser is already open on ${HERE.this}, the most it runs at once. This task's opens once it closes: try again later, or carry on without it.`
+            : `${NUMBER_WORDS[this.core.max] ?? this.core.max} task browsers are already open on ${HERE.this}, the most it runs at once. This task's opens once one of them closes: try again later, or carry on without it.`,
         );
       }
       const why = this.core.stopped.get(taskId);
       browser = await this.core.start(
         taskId,
         check.url.href,
-        `opened its browser at ${check.url.origin}`,
+        said("recordNoteHostBrowserOpened", { origin: check.url.origin }),
         { cancelled },
       );
       if (!browser) {
@@ -539,6 +626,8 @@ export class CrewmateCommands {
       const inProfile = await this.core.grants.openIn(taskId, opened, href);
       if (cancelled()) return browserPolicyRefusal();
       const outcome = inProfile ?? (await loadOwn(opened.current, opened.current.page.load(href)));
+      // A browser that stopped ends its load, which can read as one that finished.
+      if (this.core.browsers.get(taskId) !== opened) return this.noBrowser(taskId);
       return answer(opened, () => `${fresh}${loadLead(opened, outcome, `Opened ${href}.`, href)}`);
     });
   }
@@ -591,17 +680,19 @@ export class CrewmateCommands {
       );
     }
     // Its first read after the captain handed the page back is its fresh look.
-    browser.did = browser.freshLook
-      ? FRESH_LOOK_WORDS
-      : waitFor
-        ? `waited for ${quoted(clip(waitFor, DID_NAME_MAX))}`
-        : ref
-          ? "read a passage"
-          : find
-            ? `looked for ${quoted(clip(find, DID_NAME_MAX))}`
-            : from
-              ? `read from line ${from}`
-              : "read the page";
+    browser.did = browser.current.hidden
+      ? m.cardBrowserNotRead()
+      : browser.freshLook
+        ? FRESH_LOOK_WORDS
+        : waitFor
+          ? `waited for ${quoted(clip(waitFor, DID_NAME_MAX))}`
+          : ref
+            ? "read a passage"
+            : find
+              ? `looked for ${quoted(clip(find, DID_NAME_MAX))}`
+              : from
+                ? `read from line ${from}`
+                : "read the page";
     const full = input.full === true ? { full: true as const } : {};
     const asked: WindowAsk = find
       ? { kind: "find", words: find, ...(from ? { from } : {}) }
@@ -615,6 +706,8 @@ export class CrewmateCommands {
         let found = false;
         for (let poll = 0; poll <= polls; poll += 1) {
           const entry = browser.current;
+          // Saying the words did not appear would be untrue: a hidden page is not looked at.
+          if (entry.hidden) return answer(browser, "", asked);
           const outline = outlinePage(
             await entry.page.nodes(),
             entry.refs,
@@ -650,6 +743,7 @@ export class CrewmateCommands {
   async capture(taskId: string, input: BrowserCaptureInput): Promise<BrowserAnswer> {
     const browser = this.core.browsers.get(taskId);
     if (!browser) return this.noBrowser(taskId);
+    if (browser.current.hidden) return refused(HIDDEN_PAGE_WORDS);
     let entry: RefEntry | undefined;
     if (input.ref) {
       if (input.fullPage) return invalid("Give an element's ref or the whole page, not both.");
@@ -673,21 +767,35 @@ export class CrewmateCommands {
     return this.guarded(taskId, browser, "photograph the page", async () => {
       if (signedIn(browser)) {
         // A picture would show the typed text, or a key, the outline holds back.
-        const { withheld, keys } = outlinePage(
-          await browser.current.page.nodes(),
-          browser.current.refs,
-          outlineOptions(browser),
-        );
-        if (withheld.length > 0) {
+        const notTaken = (why: string): BrowserAnswer => {
           browser.did = "did not photograph the page";
-          return refused(
-            `${browser.notices.take()}Did not photograph the page: it holds text you did not type yourself since the captain handed it back, which may be theirs - ${clip(withheld.join(", "))}. A picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says what is filled without its text, or ask the captain on a card.`,
+          return refused(`${browser.notices.take()}Did not photograph the page: ${why}`);
+        };
+        const nodes = await browser.current.page.nodes();
+        const { refs } = browser.current;
+        const { withheld, keys } = outlinePage(nodes, refs, outlineOptions(browser));
+        const unread = unreadTypedOn(nodes, refs);
+        if (unread === "some") withheld.push(UNREAD_FIELD_WORDS);
+        if (withheld.length > 0) {
+          return notTaken(
+            `it holds text you did not type yourself since the captain handed it back, which may be theirs - ${clip(withheld.join(", "))}. A picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says what is filled without its text, or ask the captain on a card.`,
+          );
+        }
+        if (unread === "unknown") {
+          // i18n-exempt: only a crewmate reads it
+          return notTaken(
+            `the browser did not say whether a field on it holds text that may be the captain's. Run ${browserCommand("screenshot")} once more, or read the page with ${browserCommand("snapshot")} instead.`,
           );
         }
         if (keys) {
-          browser.did = "did not photograph the page";
-          return refused(
-            `${browser.notices.take()}Did not photograph the page: it shows a key, which reads as ${KEY_HIDDEN} in your answers, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
+          return notTaken(
+            `it shows a key, which reads as ${KEY_HIDDEN} in your answers, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says how to keep that key in Secrets, or ask the captain on a card.`,
+          );
+        }
+        if (unreadKeyOn(nodes)) {
+          // i18n-exempt: only a crewmate reads it
+          return notTaken(
+            `it shows a key your outline does not list, since the page hides it from screen readers or shows a dialog over it, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
           );
         }
       }
@@ -709,9 +817,15 @@ export class CrewmateCommands {
           ? "the whole page"
           : "the visible page";
       if (signedIn(browser) && reason) {
+        const shown = {
+          site: siteOf(addressOf(browser, browser.current)),
+          reason: clip(reason, CAPTURE_REASON_SHOWN),
+        };
         this.core.options.note?.(
           taskId,
-          `photographed its browser's page at ${siteOf(addressOf(browser, browser.current))} ${browser.returns > 0 ? "after you returned control" : "while it used your saved sign-in"}: ${clip(reason, CAPTURE_REASON_SHOWN)}`,
+          browser.returns > 0
+            ? said("recordNoteHostBrowserPhotographedAfterReturn", shown)
+            : said("recordNoteHostBrowserPhotographedSignedIn", shown),
         );
       }
       const notice = browser.notices.take();
@@ -860,15 +974,18 @@ export class CrewmateCommands {
     const entry = browser.current.refs.resolve(ref);
     if (!entry) return refused(this.refusedRef(taskId, browser, ref));
     const options = outlineOptions(browser);
-    const page = await browser.current.page.nodes();
+    const read = await browser.current.page.nodes();
+    const page = options.typedOnly ? typedHidden(read, browser.current.refs).nodes : read;
     const nodes = options.hideKeys ? keysHidden(page).nodes : page;
-    const node = nodes.find((item) => item.target === entry.target);
-    if (!node) {
+    const at = page.findIndex((item) => item.target === entry.target);
+    const node = nodes[at];
+    const onPage = page[at];
+    if (!node || !onPage) {
       return refused(
         `${labelOf(entry)} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
       );
     }
-    const passage = passageOf(node, browser.current.refs, options);
+    const passage = passageOf(onPage, browser.current.refs, options, pageKeyRule(page));
     if (passage.hidden) {
       return answer(browser, `${labelOf(entry)} ${HIDDEN_VALUE_WORDS}.`, {
         kind: "around",

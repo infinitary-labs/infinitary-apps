@@ -4,6 +4,7 @@ import {
   type SentPictureOwner,
   type SentPictureRead,
 } from "@shared/attachments";
+import type { CardResolutionHow } from "@shared/cardLeave";
 import {
   type CardAnswer,
   type CardDecisionContext,
@@ -12,9 +13,12 @@ import {
 } from "@shared/cards";
 import type { ConversationPage, ConversationPageRequest } from "@shared/conversation";
 import { reportSummary } from "@shared/feed";
+import { englishOf, said, saidLine } from "@shared/i18n/said";
 import type { LastTurn, LastTurnReply } from "@shared/lastTurn";
+import type { ConversationWindowInput } from "@shared/reviewWindow";
+import { taskChangeOf } from "@shared/taskFacts";
 import { savedTaskTitle } from "@shared/taskTitle";
-import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
+import { messageThroughNow, THROUGH_THE_VOICE, throughNow } from "../askedFromTheCommand";
 import {
   type AskDelivery,
   type DeliveryEntry,
@@ -31,22 +35,29 @@ import {
   type AskTypedUnder,
   askReceipt,
 } from "../storage/askStore";
+import { ORIGIN_CARD_KEY } from "../storage/choiceLine";
 import { readConversation } from "../storage/conversationRead";
+import { readConversationWindow } from "../storage/conversationWindow";
 import { steerReceipt } from "../storage/sentFiles";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
 import type { TaskCoverageFields, TaskRecord } from "../storage/taskRecords";
+import type { TaskReferenceKind } from "../storage/taskReferenceFields";
 import { AskThreads, CARRIED_VIA, type ThreadCoverage } from "./askThreads";
+import { capturedGate, liveGate, liveGates } from "./taskHolds";
 import {
   type AutomationOrigin,
   automationLead,
   HOST_MARK_KEY,
   ORIGIN_NOTE_KEY,
   originAbout,
-  originNoteText,
+  originNoteSaid,
   RUN_NOTE_KEY,
   type SavedOrigin,
+  STARTED_RUN_KEY,
+  sameRun,
   savedOriginOf,
   savedRunOf,
+  startedRunOf,
   type TaskOriginLine,
 } from "./taskOrigin";
 import type { TaskService } from "./taskService";
@@ -71,6 +82,10 @@ export type OpenAskInput = {
   typedUnder?: AskTypedUnder;
   /** The message this one replaces: taken back in the same write that saves this one. */
   correctionOf?: string;
+  /** Spoken on a call with the first mate (docs/live-voice.md). */
+  spoken?: true;
+  /** The call's turn it was spoken in (docs/live-voice.md, "Turns"). */
+  callTurn?: string;
 };
 
 /**
@@ -173,11 +188,16 @@ export class TaskCapture {
    * line and what the captain already allowed (`sameWorkLineage`) read it.
    */
   handedOver(taskId: string): string[] {
+    return this.workFrom(taskId, ["retry-of", "branch-source"]);
+  }
+
+  /** The tasks this one took over (`replaced-by`), then those its references of these kinds name. */
+  private workFrom(taskId: string, kinds: readonly TaskReferenceKind[]): string[] {
     return [
       ...this.writer.links.listTo(taskId, "replaced-by").map((link) => link.fromId),
       ...this.writer.references
         .list(taskId)
-        .filter((entry) => entry.kind === "retry-of" || entry.kind === "branch-source")
+        .filter((entry) => kinds.includes(entry.kind))
         .flatMap((entry) => this.tasks.graph.referenceTarget(entry)?.id ?? []),
     ];
   }
@@ -215,13 +235,10 @@ export class TaskCapture {
             .listFrom(taskId, "discovered-from")
             .filter((link) => link.actor !== "host" || filedBy.has(link.toId))
             .filter((link) => link.actor !== "crewmate" || !crewFound(taskId))
+            .filter((link) => this.tasks.graph.namedFound(taskId, link.toId) === undefined)
             .map((link) => link.toId);
         },
-        foundOn: (taskId) =>
-          this.writer.links
-            .listFrom(taskId, "discovered-from")
-            .filter((link) => link.actor === "crewmate" && crewFound(taskId))
-            .map((link) => link.toId),
+        foundOn: (taskId) => this.foundOn(taskId),
         // The app files a merge's step and links it to that merge in one
         // write (`TaskDeliveries.activateAfterMergeSteps`).
         filedAtMerge: (taskId) => this.tasks.graph.mergesThatFiled(taskId).length > 0,
@@ -290,12 +307,57 @@ export class TaskCapture {
   }
 
   /**
+   * The automation run that started this task's work: the newest run that
+   * started it after its origin was saved (`saveStartedRun`), else the run
+   * its work came from (`automationRun`).
+   */
+  startingRun(id: string): AutomationOrigin | undefined {
+    return this.startedRun(id) ?? this.automationRun(id);
+  }
+
+  private startedRun(id: string): AutomationOrigin | undefined {
+    // The merge question reads this for every approved change on each pass: only the notes that
+    // hold a started run are decoded, never the task's whole history.
+    for (const event of this.writer.events.newestWithObject(id, "note", STARTED_RUN_KEY)) {
+      const run = startedRunOf(event);
+      if (run) return run;
+    }
+    return undefined;
+  }
+
+  /**
+   * Keep the automation run that started a task whose origin was already
+   * saved, such as a backlog task a nightly sweep starts; a start by the run
+   * its work already came from adds nothing.
+   */
+  saveStartedRun(taskId: string, run: AutomationOrigin): void {
+    this.writer.write(() => {
+      this.writer.mustGet(taskId);
+      const current = this.startingRun(taskId);
+      if (current && sameRun(current, run)) return;
+      const line = run.name
+        ? said("automationStartedTask", { name: run.name })
+        : said("automationStartedTaskUnnamed");
+      this.writer.addEvent({
+        taskId,
+        at: this.writer.now(),
+        actor: "host",
+        kind: "note",
+        text: englishOf(line),
+        data: { [STARTED_RUN_KEY]: run, said: line },
+        feed: false,
+      });
+    })();
+  }
+
+  /**
    * The one lookup rule notes, a run's history and the lead share. A
    * program's part, which the program files with no note, comes from its
    * program's run.
    */
   private savedRun(id: string): { run: AutomationOrigin; at: number } | undefined {
-    for (const event of this.writer.events.listFor(id)) {
+    const event = this.writer.events.firstRunNote(id);
+    if (event) {
       const run = savedRunOf(event);
       if (run) return { run, at: event.at };
     }
@@ -309,9 +371,17 @@ export class TaskCapture {
    * Start again's fresh row keeps the run its dropped task kept, and the
    * host's mark stays the host's: saved on the fresh row when Start again
    * files it, never read back through a `replaced-by` link, which a carrier
-   * an existing task closed into also has.
+   * an existing task closed into also has. The run that started the dropped
+   * task is carried too, after its origin, so the fresh row's change is
+   * still offered under that run.
    */
   carryStartAgain(fromId: string, toId: string): void {
+    this.carryOrigin(fromId, toId);
+    const started = this.startedRun(fromId);
+    if (started) this.saveStartedRun(toId, started);
+  }
+
+  private carryOrigin(fromId: string, toId: string): void {
     this.writer.write(() => {
       const run = this.automationRun(fromId);
       const marked = this.hostMarked(fromId);
@@ -319,15 +389,18 @@ export class TaskCapture {
       const origin = this.savedOrigin(fromId) ?? run;
       if (!origin || (!run && !marked)) return;
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
+      const line = saidLine(originNoteSaid(origin, reporter?.key || reporter?.title));
       this.writer.addEvent({
         taskId: toId,
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: originNoteText(origin, reporter?.key || reporter?.title),
+        text: line.text,
         data: {
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
           ...(marked ? { [HOST_MARK_KEY]: true } : {}),
+          ...(origin.kind === "chose" ? { [ORIGIN_CARD_KEY]: origin.cardId } : {}),
+          said: line.said,
         },
         feed: false,
       });
@@ -393,11 +466,61 @@ export class TaskCapture {
 
   /** The task whose crewmate's report this task's work came from, when it saved one (INF-2326). */
   reportOrigin(id: string): string | undefined {
-    for (const event of this.writer.events.listFor(id)) {
+    for (const event of this.writer.events.listOriginEvents(id)) {
       const saved = savedOriginOf(event);
       if (saved) return saved.kind === "report" ? saved.taskId : undefined;
     }
     return undefined;
+  }
+
+  /**
+   * Whether this task came, however many steps back, out of a task that put
+   * up a change of its own: filed after that task's report, or found by its
+   * crewmate outside that work. A report or a find of a change is about the
+   * change, no longer about what the automation run it keeps
+   * (`automationRunKept`) had found. A task that replaces or retries the one
+   * it was filed from does the same work, so that one's change is its own.
+   * A task Start again made came from what its dropped task came from, and a
+   * program's part from what its program did: it is a step of that work.
+   */
+  cameFromAChange(id: string): boolean {
+    const seen = new Set<string>();
+    const walk = (taskId: string): boolean => {
+      if (seen.has(taskId)) return false;
+      seen.add(taskId);
+      const reporter = this.reportOrigin(taskId);
+      const from = [...(reporter ? [reporter] : []), ...this.foundOn(taskId)];
+      const sameWork = new Set(this.workFrom(taskId, ["retry-of"]));
+      if (from.some((source) => (!sameWork.has(source) && this.ownChange(source)) || walk(source)))
+        return true;
+      const [task, dropped] = this.tasks.graph.startAgainLine(taskId);
+      if (dropped && walk(dropped.id)) return true;
+      return !!task?.shape?.program_part && !!task.parentId && walk(task.parentId);
+    };
+    return walk(id);
+  }
+
+  /**
+   * The tasks this one was found on: whose crewmate found it outside their own
+   * work (`file_followup`), never a program it started for it, or whose change
+   * the first mate named when filing it (`TaskGraph.namedFound`).
+   */
+  private foundOn(id: string): string[] {
+    const crewFound = !this.writer.store.get(id)?.shape?.program;
+    return this.writer.links
+      .listFrom(id, "discovered-from")
+      .filter(
+        (link) =>
+          (link.actor === "crewmate" && crewFound) ||
+          this.tasks.graph.namedFound(id, link.toId) === true,
+      )
+      .map((link) => link.toId);
+  }
+
+  /** Whether a task put up a change of its own, never one it only selected to check (`checkTarget`). */
+  private ownChange(id: string): boolean {
+    const delivery = this.writer.store.get(id)?.delivery;
+    return !!delivery && !delivery.checkTarget && taskChangeOf(delivery) !== null;
   }
 
   /**
@@ -413,16 +536,18 @@ export class TaskCapture {
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
       // A report's work keeps the run its reporter came from beside it.
       const run = origin.kind === "report" ? this.automationRun(origin.taskId) : undefined;
+      const line = saidLine(originNoteSaid(origin, reporter?.key || reporter?.title));
       this.writer.addEvent({
         taskId,
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: originNoteText(origin, reporter?.key || reporter?.title),
+        text: line.text,
         data: {
           [ORIGIN_NOTE_KEY]: origin,
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
           ...(hostMarked ? { [HOST_MARK_KEY]: true } : {}),
+          said: line.said,
         },
         feed: false,
       });
@@ -568,10 +693,12 @@ export class TaskCapture {
    * The captain's pictures, in message order, each copy once: each message's,
    * and those a choice on the task's card carried (`choice-attachments.md`).
    */
-  pictures(id: string): AttachmentRef[] {
+  pictures(
+    id: string,
+    events: readonly TaskEvent[] = this.writer.events.listFor(id),
+  ): AttachmentRef[] {
     const seen = new Set<string>();
-    return this.writer.events
-      .listFor(id)
+    return events
       .flatMap((event) => {
         if (event.kind === "card_resolved") {
           const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
@@ -588,6 +715,19 @@ export class TaskCapture {
         seen.add(ref.id);
         return true;
       });
+  }
+
+  /** A page of the followed messages not taken back, newest first, with their ids and times (`AskStore.listFollowedPage`). */
+  followedAsksPage(
+    after: Pick<AskRecord, "id" | "at"> | null,
+    limit: number,
+  ): Pick<AskRecord, "id" | "at">[] {
+    return this.writer.asks.listFollowedPage(after, limit);
+  }
+
+  /** One message's words (`AskStore.textOf`). */
+  askTextOf(id: string): string | undefined {
+    return this.writer.asks.textOf(id);
   }
 
   listAsks(): AskRecord[] {
@@ -614,13 +754,18 @@ export class TaskCapture {
     return readConversation(this.writer.db, request);
   }
 
+  /** The captain's rounds in a review window, newest first (`readConversationWindow`). */
+  conversationWindow(input: ConversationWindowInput): ConversationPage {
+    return readConversationWindow(this.writer.db, input);
+  }
+
   /** One picture the captain sent, by the record that sent it (`inf:pictures:sent`). */
   sentPicture(owner: SentPictureOwner, number: number): SentPictureRead {
     return readSentPicture(this.writer.db, owner, number);
   }
 
-  /** The Firstmate's reply line beside a message, kept for the next launch. */
-  setAskReply(askId: string, reply: LastTurnReply): void {
+  /** The Firstmate's reply line beside a message, kept for the next launch; null takes it away. */
+  setAskReply(askId: string, reply: LastTurnReply | null): void {
     this.writer.write(() => this.writer.asks.setReply(askId, reply))();
   }
 
@@ -643,9 +788,7 @@ export class TaskCapture {
       status: record.status,
       activity: record.activity,
       parentId: record.parentId,
-      gate: record.gate
-        ? { kind: record.gate.kind, ...(record.gate.ref ? { ref: record.gate.ref } : {}) }
-        : null,
+      gate: capturedGate(record),
       delivery: delivery
         ? {
             mode: delivery.mode,
@@ -690,15 +833,14 @@ export class TaskCapture {
         (record) =>
           (record.kind === "decision" ||
             (record.kind === "operation" && !record.delivery?.captainAction)) &&
-          record.gate?.kind === "captain" &&
-          record.gate.ref === cardId,
+          liveGates(record).decision?.ref === cardId,
       );
     if (waiting) return waiting;
     // A chosen card may leave its own operation awaiting a verified effect.
     // The immutable raised-event ref retains that identity after its captain gate clears.
-    const id = this.writer.events.latestTaskForRef("card_raised", cardId);
+    const id = this.writer.cardRaisedOn(cardId);
     const pending = id ? this.writer.store.get(id) : undefined;
-    return pending?.status === "open" && pending.kind === "operation" && !pending.gate
+    return pending?.status === "open" && pending.kind === "operation" && !liveGate(pending)
       ? pending
       : undefined;
   }
@@ -739,6 +881,7 @@ export class TaskCapture {
 
   /** A captain turn begins: the ask row exists before the agent runs. */
   openAsk(input: OpenAskInput): AskRecord {
+    const through = messageThroughNow();
     const record: AskRecord = {
       id: input.id,
       at: input.at ?? this.writer.now(),
@@ -765,7 +908,10 @@ export class TaskCapture {
       answeredAt: null,
       crewmateAskedAt: null,
       // A message the captain's own command sent says so (INF-3898 piece 2).
-      ...(throughNow() ? { through: THROUGH_THE_COMMAND } : {}),
+      ...(through ? { through } : {}),
+      // A call's voice answering a card says its words, like a message said on the call.
+      ...(input.spoken || throughNow() === THROUGH_THE_VOICE ? { spoken: true as const } : {}),
+      ...(input.callTurn ? { callTurn: input.callTurn } : {}),
       ...(input.typedUnder ? { typedUnder: input.typedUnder } : {}),
       ...(input.correctionOf ? { correctionOf: input.correctionOf } : {}),
     };
@@ -1095,6 +1241,13 @@ export class TaskCapture {
     return run();
   }
 
+  /** A host card's own row follows its card's title as rows join it; a first mate's decision row keeps its own. */
+  retitleHostCardTask(id: string, title: string): void {
+    const row = this.writer.store.get(id);
+    if (row?.kind !== "operation" || row.title === title) return;
+    this.writer.write(() => this.writer.patch(id, { title, updatedAt: this.writer.now() }))();
+  }
+
   fileDecision(input: FileDecisionInput): TaskRecord {
     const at = this.writer.now();
     const actor = input.actor ?? "firstmate";
@@ -1127,7 +1280,7 @@ export class TaskCapture {
 
   /** The task a card was raised on, if any (a revision keeps its row). */
   taskForCard(cardId: string): TaskRecord | undefined {
-    const taskId = this.writer.events.latestTaskForRef("card_raised", cardId);
+    const taskId = this.writer.cardRaisedOn(cardId);
     return taskId ? this.writer.store.get(taskId) : undefined;
   }
 
@@ -1247,7 +1400,7 @@ export class TaskCapture {
     id: string,
     handoff: { taskId: string } | { cardId: string; action: string },
   ): void {
-    this.tasks.note(id, "Its result was handed on.", {
+    this.tasks.note(id, said("recordNoteTaskResultHandedOn"), {
       news: false,
       feed: false,
       data: { resultHandoff: handoff, journal: true },
@@ -1269,7 +1422,7 @@ export class TaskCapture {
    * from (INF-4526).
    */
   recordStartedFromCard(id: string, start: { cardId: string; reply: number }): void {
-    this.tasks.note(id, "Started from your reply under a card.", {
+    this.tasks.note(id, said("recordNoteTaskStartedFromReply"), {
       news: false,
       feed: false,
       data: { startedFromCard: start, journal: true },
@@ -1293,9 +1446,17 @@ export class TaskCapture {
       cardId: string;
       title: string;
       action: string;
+      /**
+       * How the card ended (`CardResolved`): its readers go by this, never by
+       * `action`, which a declared choice may spell like an app ending.
+       * Events saved before it existed carry none.
+       */
+      how?: CardResolutionHow;
       actor?: TaskEventActor;
       /** The captain's answers to the body's own questions (contract 4.22). */
       answers?: CardAnswer[];
+      /** The card asked a permission of its own crewmate's (`asksPermission`); `besidesPermissions` says who else reads the answer. */
+      permission?: true;
       /**
        * The card evidence's observation of the same choice or close: the
        * explicit alias the unified timeline folds this event into.
@@ -1318,7 +1479,9 @@ export class TaskCapture {
         data: {
           cardId: input.cardId,
           action: input.action,
+          ...(input.how ? { how: input.how } : {}),
           ...(input.answers ? { answers: input.answers } : {}),
+          ...(input.permission ? { permission: true } : {}),
           ...(input.observation ? { observation: input.observation } : {}),
           ...(input.carried ? { carried: input.carried } : {}),
         },

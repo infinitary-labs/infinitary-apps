@@ -29,7 +29,7 @@ describe("the work notice", () => {
       workSetup: { state: "blocked", reason: "local-network" },
     });
     expect(text).toBe(
-      "This computer's work has not reached MacBook Pro: macOS has not let Infinitary use your local network. Allow it in System Settings › Privacy & Security › Local Network, then try again.",
+      "The work this computer runs for MacBook Pro in the background has not reached it: macOS has not let Infinitary use your local network. Allow it in System Settings › Privacy & Security › Local Network, then try again.",
     );
     const html = renderToStaticMarkup(
       <WorkSetupNoticeView
@@ -45,6 +45,31 @@ describe("the work notice", () => {
     expect(html.match(/<button/g)).toHaveLength(2);
     expect(html).toContain(`>${m.viewWorkNotNow()}<`);
     expect(html).toContain(`>${m.viewWorkTryAgain()}<`);
+  });
+
+  // The captain's report on INF-13093: the notice read as if the window had not
+  // reached the computer it plainly controlled.
+  it("says the window reaches the other computer while its work in the background has not", () => {
+    expect(
+      workSetupNoticeText({ ...VIEW, workSetup: { state: "blocked", reason: "not-reached" } }),
+    ).toBe(
+      "This window reaches MacBook Pro, but the work this computer runs for it in the background has not reached it.",
+    );
+  });
+
+  // Outside request #2404: the notice said the work ran in the background, or blamed macOS.
+  it("says Windows has not started the work, with a way on", () => {
+    expect(
+      workSetupNoticeText({ ...VIEW, workSetup: { state: "blocked", reason: "not-started" } }),
+    ).toBe(
+      "This computer does not run work for MacBook Pro yet: Windows has not started it. Try again, or restart this computer and sign in.",
+    );
+    // The home found no run and does not know why: it never says the work runs, nor names Windows.
+    expect(
+      workSetupNoticeText({ ...VIEW, workSetup: { state: "blocked", reason: "not-running" } }),
+    ).toBe(
+      "This computer does not run work for MacBook Pro yet: that work has not started. Try again, or restart this computer and sign in.",
+    );
   });
 
   it("shows nothing while the work starts or runs, or on this computer's own first mate", () => {

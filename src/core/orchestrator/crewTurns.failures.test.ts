@@ -13,7 +13,6 @@ import {
   claudeAccessRefusedText,
 } from "@shared/claudeAccess";
 import { NEEDS_REAUTH_CONSEQUENCE } from "@shared/credentialHealth";
-import { PLAIN_PROBLEM_FALLBACK } from "@shared/plainProblem";
 import { CLAUDE_PROVIDER_ID, COPILOT_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -41,6 +40,8 @@ import { recentFeed, taskFeedLine } from "../tasks/taskFeed";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { QUEUED_GUIDANCE_LINE } from "./crewTurns";
 import { PROVIDER_SIGN_IN_TITLE } from "./hostCards";
+import type { AccountServeability } from "./idleAccountHolds";
+import { crewRefusedArg } from "./refusedAccounts";
 import { renderWake } from "./wakes";
 
 fakeCrewTimersEachTest();
@@ -267,7 +268,7 @@ describe("CrewSupervisor", () => {
     expect(moved.promptCalls.join("\n")).toContain("the release run finished");
     expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
       "captain",
-      "the captain moved it from Copilot to GPT-6.1 Sol on Codex",
+      "you switched it from gpt-5.1 to GPT-6.1 Sol on Codex",
     ]);
     await tick();
     expect(cards().find((entry) => entry.id === `card-auth-${taskId}`)).toBeUndefined();
@@ -747,6 +748,77 @@ describe("CrewSupervisor", () => {
     },
   );
 
+  // Outside issue #2408: a crewmate's card asked for a sign-in the address would refuse again.
+  it("names the address that refused on the crewmate's card, with Try again, and Sign in until a reading is accepted", async () => {
+    const crewmate = {
+      ...fakeCrewmate(),
+      controlProfile: { ...PI_CONTROL_PROFILE, backgroundWork: "client", failureSignals: "typed" },
+      modelRef: () => ({ provider: CLAUDE_PROVIDER_ID, id: "claude-opus" }),
+    } satisfies FakeCrewmate;
+    const gateway = { source: "claude-settings", said: "Only our own key works here." } as const;
+    let standing: ReturnType<AccountServeability["cutOff"]>;
+    const ended: [string, boolean][] = [];
+    const { supervisor, cards } = setup(crewmate, {
+      accounts: {
+        selectForSpawn: () => "acct_claude",
+        reselectForResume: () => ({ changed: false }),
+        labelOf: () => "Personal",
+      },
+      refusals: {
+        set: async (accountKey, refused) => void ended.push([accountKey, refused]),
+        label: () => "Personal",
+        seat: () => false,
+      },
+      serveability: {
+        cutOff: () => standing,
+        modelHeld: () => undefined,
+        providerName: () => "Claude",
+      },
+      noteCutOff: (_accountId, cutOff) => {
+        standing = {
+          class: cutOff.class,
+          since: 1,
+          ...(cutOff.gateway ? { gateway: cutOff.gateway } : {}),
+        };
+      },
+      routedModel: { provider: CLAUDE_PROVIDER_ID, id: "claude-opus" },
+    });
+    const { taskId } = await supervisor.intake.commission({ title: "t", intent: intentOf("work") });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    crewmate.emit({
+      type: "turn_failed",
+      taskId,
+      error: "Failed to reach Claude.",
+      cutOff: { class: "signed_out", gateway },
+    });
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    const card = () => cards().find((shown) => shown.id === `card-auth-${taskId}`);
+    await vi.waitFor(() => expect(card()).toBeDefined());
+    expect(card()?.title).toBe("The address Claude goes through refused the request");
+    expect(card()?.body).toContain("The address in your Claude Code settings refused the request");
+    expect(card()?.body).toContain(gateway.said);
+    expect(card()?.body).not.toContain("sign in again");
+    const effects = () => card()?.actions.map(({ label, effect }) => [label, effect]);
+    const tryAgain = [
+      "Try again",
+      { kind: "host", op: "try-again", arg: crewRefusedArg("acct_claude") },
+    ];
+    expect(effects()).toEqual([
+      tryAgain,
+      ["Sign in", { kind: "host", op: "restore-account", arg: "acct_claude" }],
+    ]);
+
+    // An allowance reading Anthropic accepted: the open card says so in place.
+    if (standing) standing = { ...standing, gateway: { ...gateway, accepted: true } };
+    supervisor.reconcileCutOffs();
+    await vi.waitFor(() => expect(effects()).toEqual([tryAgain]));
+    expect(card()?.body).not.toContain("Anthropic");
+
+    supervisor.cardActions.act(`card-auth-${taskId}`, "try-again");
+    await vi.waitFor(() => expect(ended).toEqual([["acct_claude", false]]));
+  });
+
   it("never reads a sign-in from a typed backend's words, and keeps other cut-offs on the provider-failure path", async () => {
     const crewmate = {
       ...fakeCrewmate(),
@@ -782,7 +854,9 @@ describe("CrewSupervisor", () => {
         { class: "no_headroom", resetsAt: 1_800_000_000_000 },
         "Problem: your plan's allowance ran out - it comes back when it resets",
       ],
-      [{ class: "refused" }, `Problem: ${PLAIN_PROBLEM_FALLBACK}`],
+      // INF-14709: a refusal stands on its account, whose wake tells the first
+      // mate once (`AccountHolds.checkCutOffs`), so nobody is asked to try again.
+      [{ class: "refused" }, "Problem: something went wrong - your first mate is told"],
     ] as const) {
       await supervisor.steer.steerCrewmate(taskId, "again");
       await tick();
@@ -815,7 +889,7 @@ describe("CrewSupervisor", () => {
       failureSignals: "typed",
     });
     expect(taskFeedLine(tasks.get(taskId) as TaskRecord, closed as TaskEvent)?.text).toBe(
-      `Failed: ${PLAIN_PROBLEM_FALLBACK}`,
+      "Failed: something went wrong - your first mate is told",
     );
   });
 });

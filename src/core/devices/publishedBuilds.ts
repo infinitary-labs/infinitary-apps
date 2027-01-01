@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import {
   createReadStream,
-  createWriteStream,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -12,21 +11,21 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { Readable, Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
+import { Readable } from "node:stream";
 import type { DeviceChip } from "@shared/devices";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl } from "../update/releaseSource";
 import { buildDownloadUrl, INFINITARY_TAP, publicTagFor, TAP_REPO } from "../update/updateChannels";
+import { downloadUpdate, UpdateChecksumProblem } from "../update/updateDownload";
 import { LINUX_APP_FILE } from "./farSystems";
 
 /**
  * The Firstmate published for another system, at this computer's own
  * version (docs/devices.md, "Infinitary for another system"): a Mac's
- * universal zip, or Linux's AppImage or Ubuntu package on x64 or arm64,
- * from this version's release on the public tap. Its SHA-256 is the one the
- * tap's builds file names for this
+ * universal zip, a Windows x64 app zip, or Linux's AppImage or Ubuntu
+ * package on x64 or arm64, from this version's release on the public tap.
+ * Its SHA-256 is the one the tap's builds file names for this
  * version (`infinitary-builds.json`), written after the release fetched
  * every file back and checked it; a version the file no longer names is
  * checked against the `.sha256` its release publishes beside the file. The
@@ -40,14 +39,17 @@ import { LINUX_APP_FILE } from "./farSystems";
 export type PublishedKind = "zip" | "appimage" | "deb";
 
 /**
- * What is looked up: a kind kept here, or a Linux system package whose
- * download only the builds file names (`downloadFor`), with no file of its own here.
+ * What is looked up: a kind kept here, or a download only looked up
+ * (`downloadFor`), with no file of its own here: a Linux system package, or
+ * the Windows installer a window following its home's version runs.
  */
-export type PublishedWant = {
-  system: "macos" | "linux";
-  chip: DeviceChip;
-  kind: PublishedKind | SystemPackageKind;
-};
+export type PublishedWant =
+  | {
+      system: "macos" | "linux" | "windows";
+      chip: DeviceChip;
+      kind: PublishedKind | SystemPackageKind;
+    }
+  | { system: "windows"; chip: DeviceChip; kind: "exe" };
 
 /** A published build kept here, its bytes checked against `sha256`. */
 export type PublishedBuild = { path: string; sha256: string };
@@ -96,9 +98,13 @@ const LINUX_ASSET_NAMES: Record<
   },
 };
 
-/** The name each kind's file has on a release (`electron-builder.yml`, `electron-builder.linux.yml`). */
+/** The name each kind's file has on a release (`electron-builder.yml`, `electron-builder.linux.yml`, `electron-builder.win.yml`). */
 export function publishedAssetName(version: string, want: PublishedWant): string | null {
   if (want.kind === "zip" && want.system === "macos") return `Infinitary-${version}-universal.zip`;
+  if (want.kind === "zip" && want.system === "windows" && want.chip === "x64")
+    return `Infinitary-${version}-windows-x64.zip`;
+  if (want.kind === "exe" && want.chip === "x64")
+    return `Infinitary-${version}-windows-x64-setup.exe`;
   if (
     want.system === "linux" &&
     (want.chip === "x64" || want.chip === "arm64") &&
@@ -113,6 +119,7 @@ export function publishedAssetName(version: string, want: PublishedWant): string
 function keptName(want: PublishedWant): string {
   if (want.kind === "appimage") return LINUX_APP_FILE;
   if (want.kind === "deb") return "infinitary.deb";
+  if (want.kind === "exe") return "Infinitary-setup.exe";
   return "Infinitary.zip";
 }
 
@@ -170,7 +177,7 @@ export class PublishedBuilds {
       return { path, sha256: published.sha256 };
     mkdirSync(folder, { recursive: true, mode: 0o700 });
     rmSync(recorded, { force: true });
-    await this.download(published.url, `${path}.part`, published.sha256);
+    await this.download(published, `${path}.part`);
     renameSync(`${path}.part`, path);
     writeFileSync(recorded, `${published.sha256}\n`, { mode: 0o600 });
     this.forgetOtherVersions();
@@ -258,47 +265,24 @@ export class PublishedBuilds {
     return response.text();
   }
 
-  /** Downloads `url` to `file`, refusing bytes whose SHA-256 is not `sha256`. */
-  private async download(url: string, file: string, sha256: string): Promise<void> {
-    let response: Response;
+  /**
+   * Downloads the build to `file`, from our host or GitHub's copy of it
+   * (`downloadUpdate`), refusing bytes whose SHA-256 is not the published one.
+   */
+  private async download(published: { url: string; sha256: string }, file: string): Promise<void> {
     try {
-      response = await this.fetchImpl(url, { headers: HEADERS, redirect: "follow" });
-    } catch {
-      throw new PublishedBuildError("unreachable", "The download could not be reached.");
-    }
-    if (response.status === 404 || !response.body)
-      throw new PublishedBuildError("none", `The release has no ${url.split("/").at(-1)}.`);
-    if (!response.ok)
-      throw new PublishedBuildError("unreachable", `The download answered ${response.status}.`);
-    const hash = createHash("sha256");
-    const max = this.options.maxBytes ?? MAX_BYTES;
-    let size = 0;
-    const counting = new Transform({
-      transform(chunk: Buffer, _encoding, done) {
-        size += chunk.length;
-        if (size > max) {
-          done(new Error("The download is larger than any build."));
-          return;
-        }
-        hash.update(chunk);
-        done(null, chunk);
-      },
-    });
-    try {
-      await pipeline(
-        Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0]),
-        counting,
-        createWriteStream(file, { mode: 0o600 }),
-      );
-    } catch {
-      rmSync(file, { force: true });
-      throw new PublishedBuildError("unreachable", "The download stopped before it finished.");
-    }
-    if (hash.digest("hex") !== sha256) {
-      rmSync(file, { force: true });
+      await downloadUpdate(this.fetchImpl, published, file, {
+        maxBytes: this.options.maxBytes ?? MAX_BYTES,
+      });
+    } catch (error) {
+      if (error instanceof UpdateChecksumProblem)
+        throw new PublishedBuildError(
+          "mismatch",
+          "The download did not match its published checksum.",
+        );
       throw new PublishedBuildError(
-        "mismatch",
-        "The download did not match its published checksum.",
+        "unreachable",
+        `The download did not finish: ${(error as Error).message}`,
       );
     }
   }

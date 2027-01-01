@@ -1,5 +1,4 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import type { OutgoingHomeMove } from "./outgoing";
 
 type HomeMoveHandlers = {
@@ -14,10 +13,12 @@ const NO_MOVE = "This first mate cannot move to another computer.";
 /** Settings -> Devices' requests about moving the first mate (docs/devices.md, "Moving the first mate"). */
 export function homeMoveHandlers(
   move: OutgoingHomeMove | undefined,
-  remoteOff: () => boolean,
+  /** The organization's refusal while it keeps another computer's work closed, or null. */
+  remoteRefused: () => string | null,
 ): HomeMoveHandlers {
   const mayMove = () => {
-    if (remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
+    const refused = remoteRefused();
+    if (refused) throw new Error(refused);
   };
   return {
     "inf:home-move:ready": (deviceId, leave, address) => {
@@ -25,10 +26,13 @@ export function homeMoveHandlers(
       if (!move) throw new Error(NO_MOVE);
       return move.ready(deviceId, leave, address, { devices: true });
     },
-    "inf:home-move:start": (deviceId, leave, address) => {
+    "inf:home-move:start": (deviceId, leave, address, startAtLogin) => {
       mayMove();
-      return move ? move.start(deviceId, leave, address) : { ok: false, text: NO_MOVE };
+      return move
+        ? move.start(deviceId, leave, address ?? undefined, startAtLogin)
+        : { ok: false, text: NO_MOVE };
     },
+    "inf:home-move:now": () => move?.now() ?? move?.ended() ?? null,
     "inf:home-move:cancel": () => (move ? move.cancel() : { ok: false, text: NO_MOVE }),
     "inf:home-move:start-here": () => (move ? move.startHere() : { ok: false, text: NO_MOVE }),
     "inf:home-move:look-for-space": (deviceId, line) => {

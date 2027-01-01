@@ -1,8 +1,11 @@
 import { getBuiltinProviders } from "@earendil-works/pi-ai/providers/all";
 import {
+  CUSTOM_REMOVED_REQUEST_KEYS,
+  CUSTOM_RESERVED_REQUEST_KEYS,
   CUSTOM_THINKING_LEVELS,
   type CustomCompaction,
   type CustomModelCost,
+  type CustomRequestFields,
   type CustomStatedReasoning,
   customCacheRetentionSchema,
   customProtocolSchema,
@@ -195,7 +198,10 @@ function definitionOf(
     )
       warn("model-address", raw.baseUrl !== undefined ? "baseUrl" : "api", id);
     if (raw.headers !== undefined) warn("model-headers", "headers", id);
-    if (raw.samplingParams !== undefined || raw.samplingParamsByThinkingLevel !== undefined)
+    if (
+      protocol === "anthropic-messages" &&
+      (raw.samplingParams !== undefined || raw.samplingParamsByThinkingLevel !== undefined)
+    )
       warn(
         "sampling",
         raw.samplingParams !== undefined ? "samplingParams" : "samplingParamsByThinkingLevel",
@@ -203,7 +209,7 @@ function definitionOf(
       );
     const modelOwn = objectOr(raw.infinitary);
     for (const key of Object.keys(modelOwn))
-      if (!["cacheRetention", "reasoningProfile", "compaction"].includes(key))
+      if (!["cacheRetention", "reasoningProfile", "compaction", "provider"].includes(key))
         warn("unused", `infinitary.${key}`, id);
     const context = positive(raw.contextWindow);
     const output = positive(raw.maxTokens);
@@ -211,21 +217,36 @@ function definitionOf(
     const cost = costOf(raw.cost, (key) => warn("unused", key, id));
     const retention = customCacheRetentionSchema.optional().safeParse(modelOwn.cacheRetention);
     if (!retention.success) throw new Invalid();
-    const cacheRetention = retention.data;
     if (modelOwn.reasoningProfile !== undefined && typeof modelOwn.reasoningProfile !== "string")
       throw new Invalid();
     const reasoningProfile = (modelOwn.reasoningProfile as string | undefined)?.slice(0, 512);
+    if (modelOwn.provider !== undefined && typeof modelOwn.provider !== "string")
+      throw new Invalid();
+    const providerName = ((modelOwn.provider as string | undefined) ?? "").trim();
+    const { maxTokensField, cacheControlFormat, ...compat }: Json = {
+      ...providerCompat,
+      ...objectOr(raw.compat),
+    };
+    const requestFields = requestFieldsOf(protocol, maxTokensField, raw, (key) =>
+      warn("unused", key, id),
+    );
+    if (maxTokensField !== undefined && !requestFields?.maxTokensField)
+      compat.maxTokensField = maxTokensField;
+    // Pi's own mark format for Claude behind a Chat gateway. Pi caches short
+    // wherever the file names it, so the same file does here too unless the
+    // model says otherwise. A named profile decides its own format.
+    const marks =
+      cacheControlFormat === "anthropic" && protocol === "openai-completions" && !reasoningProfile;
+    if (cacheControlFormat !== undefined && !marks) compat.cacheControlFormat = cacheControlFormat;
+    const cacheRetention = retention.data ?? (marks ? "short" : undefined);
     const statedReasoning =
       raw.reasoning === true && !reasoningProfile
-        ? reasoningOf(raw.thinkingLevelMap, { ...providerCompat, ...objectOr(raw.compat) }, (key) =>
-            warn("unused", key, id),
-          )
+        ? reasoningOf(raw.thinkingLevelMap, compat, (key) => warn("unused", key, id))
         : undefined;
     if (!statedReasoning) {
       if (raw.thinkingLevelMap !== undefined && !reasoningProfile)
         warn("unused", "thinkingLevelMap", id);
-      for (const key of Object.keys({ ...providerCompat, ...objectOr(raw.compat) }))
-        warn("unused", `compat.${key}`, id);
+      for (const key of Object.keys(compat)) warn("unused", `compat.${key}`, id);
     }
     const own = compactionOf(modelOwn.compaction);
     const kept = { ...compaction, ...own };
@@ -243,9 +264,11 @@ function definitionOf(
       input,
       ...(label ? { name: cutText(label, 128) } : {}),
       ...(cost ? { cost } : {}),
+      ...(providerName ? { providerName: cutText(providerName, 64) } : {}),
       ...(cacheRetention ? { cacheRetention } : {}),
       ...(reasoningProfile ? { reasoningProfile } : {}),
       ...(statedReasoning ? { statedReasoning } : {}),
+      ...(requestFields ? { requestFields } : {}),
       ...(own ? { compaction: own } : {}),
     };
   });
@@ -260,6 +283,58 @@ function definitionOf(
     ...(compaction ? { compaction } : {}),
     models,
   };
+}
+
+/**
+ * Pi's `compat.maxTokensField` (Chat only) and `samplingParams` and
+ * `samplingParamsByThinkingLevel` (Chat and Responses), kept as Pi sends them.
+ * A key the request policy owns is dropped and named, so one bad key never
+ * refuses the model.
+ */
+function requestFieldsOf(
+  protocol: CustomFileDefinition["protocol"],
+  maxTokensField: unknown,
+  raw: Json,
+  unused: (key: string) => void,
+): CustomRequestFields | undefined {
+  const fields: CustomRequestFields = {};
+  if (protocol === "openai-completions" && maxTokensField !== undefined) {
+    if (maxTokensField !== "max_tokens" && maxTokensField !== "max_completion_tokens")
+      throw new Invalid();
+    fields.maxTokensField = maxTokensField;
+  }
+  if (protocol !== "anthropic-messages") {
+    const unreserved = (value: unknown, path: string): Json | undefined => {
+      if (value === undefined) return undefined;
+      if (!isObject(value)) throw new Invalid();
+      const kept: Json = {};
+      for (const [key, param] of Object.entries(value)) {
+        if (
+          ([...CUSTOM_RESERVED_REQUEST_KEYS, ...CUSTOM_REMOVED_REQUEST_KEYS] as string[]).includes(
+            key,
+          )
+        )
+          unused(`${path}.${key}`);
+        else kept[key] = param;
+      }
+      return Object.keys(kept).length ? kept : undefined;
+    };
+    const params = unreserved(raw.samplingParams, "samplingParams");
+    if (params) fields.samplingParams = params as CustomRequestFields["samplingParams"];
+    if (raw.samplingParamsByThinkingLevel !== undefined) {
+      if (!isObject(raw.samplingParamsByThinkingLevel)) throw new Invalid();
+      const levels: NonNullable<CustomRequestFields["samplingParamsByThinkingLevel"]> = {};
+      for (const [level, value] of Object.entries(raw.samplingParamsByThinkingLevel)) {
+        if (!(CUSTOM_THINKING_LEVELS as readonly string[]).includes(level)) throw new Invalid();
+        const kept = unreserved(value, `samplingParamsByThinkingLevel.${level}`);
+        if (kept)
+          levels[level as (typeof CUSTOM_THINKING_LEVELS)[number]] =
+            kept as CustomRequestFields["samplingParams"];
+      }
+      if (Object.keys(levels).length) fields.samplingParamsByThinkingLevel = levels;
+    }
+  }
+  return Object.keys(fields).length ? fields : undefined;
 }
 
 function objectOr(value: unknown): Json {

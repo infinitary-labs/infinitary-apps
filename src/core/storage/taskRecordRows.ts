@@ -1,6 +1,7 @@
 import type { CommittedPlacement } from "@shared/placement";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
+import { oneRequest } from "./changeProjection";
 import { composeDelivery, type EvidenceRow, type PermissionRow } from "./taskDeliveryStore";
 import { type TaskExecution, withTurn } from "./taskExecutionStore";
 import { withPolicies } from "./taskPolicyStore";
@@ -77,6 +78,7 @@ export type Row = {
   verdict?: string | null;
   start_notice?: string | null;
   pinned_at?: number | null;
+  short_title?: string | null;
 };
 
 /** A shape as it is read: the stored fields, and each reference under its older field. */
@@ -167,6 +169,7 @@ export function composed(
           recoveryAt: execution.recoveryAt,
           startNotice: execution.startNotice,
           backlogSince: execution.backlogSince,
+          runsIn: execution.runsIn,
         }
       : {}),
     ...(delivery
@@ -189,7 +192,7 @@ export function composed(
           "landedAt",
         )
       : history;
-    return execution ? withTurn(saved, execution.turn) : saved;
+    return oneRequest(execution ? withTurn(saved, execution.turn) : saved);
   });
 }
 
@@ -276,5 +279,6 @@ export function fromRow(row: Row): TaskRecord {
     verdict: row.verdict ?? null,
     startNotice: row.start_notice ?? null,
     pinnedAt: row.pinned_at ?? null,
+    shortTitle: row.short_title ?? null,
   };
 }

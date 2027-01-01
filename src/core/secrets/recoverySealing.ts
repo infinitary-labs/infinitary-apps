@@ -1,13 +1,17 @@
+import * as m from "@shared/i18n/messages.generated";
+import { askedFromAView, askingView } from "../askedFromAView";
 import type { FreshAuthentication, LocalApprovals } from "./approvals";
-import type { ProtectedAuthority } from "./authority";
+import type { ProtectedAuthority, StandbyLockEntry } from "./authority";
 import type { MoveSeal } from "./carriedApprovers";
 import type { UseJournal } from "./journal";
+import { approveMove, type MoveWindow } from "./moveApproval";
 import {
   clearRecovery,
   type RecoveryContents,
   type RecoveryFiles,
   sealRecovery,
 } from "./recoveryArchive";
+import { approveRecovery, type RecoveryWindow, writeBackup } from "./recoveryWindow";
 import type { SecretVault } from "./vault";
 
 export type RecoverySave = "saved" | "partial" | "cancelled" | "unavailable";
@@ -34,7 +38,7 @@ export class RecoverySealing {
    * here and spent by the first seal that asks, whatever it names.
    */
   private movePass:
-    | { move: string; lock: { device: string; key: string; pq?: string } }
+    | { move: string; revision?: number; lock: { device: string; key: string; pq?: string } }
     | undefined;
 
   constructor(
@@ -56,21 +60,31 @@ export class RecoverySealing {
    * Fresh confirmation covers one export, not later uses or a reusable grant.
    */
   async backupRecovery(
-    write: (files: RecoveryFiles) => Promise<RecoverySave>,
+    destination: ((files: RecoveryFiles) => Promise<RecoverySave>) | RecoveryWindow,
   ): Promise<RecoveryBackup> {
     return this.host.change(async () => {
       const ready = this.ready;
       if (!ready || !(await this.host.current())) return "unavailable";
-      let confirmed = false;
-      try {
-        confirmed =
-          (await this.host.authentication?.confirm(
-            "Save an encrypted Secrets recovery archive and its separate recovery key.",
-          )) === true;
-      } catch {
-        // Failed or cancelled native confirmation authorizes no export.
+      let write: (files: RecoveryFiles) => Promise<RecoverySave>;
+      if (typeof destination !== "function") {
+        const signed = await approveRecovery(
+          destination,
+          "backup-recovery",
+          () => ready.authority.authority,
+          this.host.now,
+        );
+        if (!signed) return "refused";
+        write = (files) => writeBackup(destination, signed.id, files);
+      } else {
+        write = destination;
+        let confirmed = false;
+        try {
+          confirmed = (await this.host.authentication?.confirm(m.secretsLocalBackup())) === true;
+        } catch {
+          // Failed or cancelled native confirmation authorizes no export.
+        }
+        if (!confirmed) return "refused";
       }
-      if (!confirmed) return "refused";
       if (!(await this.host.current())) return "unavailable";
       const contents = await this.recoveryContents(ready);
       if (!contents) return "unavailable";
@@ -105,39 +119,15 @@ export class RecoverySealing {
       createdAt: this.host.now(),
       sourceHome: ready.authority.authority.home,
       values: [],
-      // A build that predates runs elsewhere, brings or copies reads an
-      // archive strictly, so the computer a use ran on, the tool a bring read
-      // and the mark of a copy stay with this home's own history.
-      history: structuredClone(ready.journal.history()).map(
-        ({ computer: _, brought: __, copied: ___, ...item }) => item,
-      ),
+      // A build that predates runs elsewhere, brings, copies, project yeses or
+      // counted lines reads an archive strictly, so the computer a use ran on,
+      // the tool a bring read, the marks of a copy and of a use its project's
+      // yes covered, and each counted line stay with this home's own history.
+      history: structuredClone(ready.journal.history())
+        .filter((item) => !item.counted)
+        .map(({ computer: _, brought: __, copied: ___, forProject: ____, ...item }) => item),
     };
-    try {
-      const entries = await ready.vault.recoveryEntries();
-      if (!entries) throw new Error("Secrets could not be listed.");
-      for (const entry of entries) {
-        const opened = await ready.vault.open(entry.ref);
-        try {
-          if (!opened || opened.entry.revision !== entry.revision)
-            throw new Error("A secret changed while it was read.");
-          contents.values.push({
-            ref: entry.ref,
-            label: entry.label,
-            discoverable: entry.discoverable,
-            ...(entry.environment !== undefined ? { environment: entry.environment } : {}),
-            ...(entry.forProgram ? { forProgram: true as const } : {}),
-            ...(entry.consumer ? { consumer: entry.consumer } : {}),
-            value: opened.value.toString("base64"),
-          });
-        } finally {
-          opened?.value.fill(0);
-        }
-      }
-      return contents;
-    } catch {
-      clearRecovery(contents);
-      return undefined;
-    }
+    return collectRecoveryValues(ready.vault, contents);
   }
 
   /**
@@ -159,22 +149,36 @@ export class RecoverySealing {
   /**
    * The values sealed for the computers that keep a copy (docs/devices.md,
    * "Secrets on a computer that keeps a copy"): a recovery archive under a
-   * fresh key, handed with this home's id to `seal`, which seals that key to
-   * each computer's own lock and keeps only what it returns. The captain
-   * confirmed each lock on its own computer; no confirmation is asked here,
-   * and the archive and key are cleared once `seal` returns.
+   * fresh key, handed with this home's id and the locks this owner's record
+   * holds to `seal`, which seals that key to each of those locks and keeps
+   * only what it returns. No caller names a lock: the captain confirmed each
+   * on its own computer, no confirmation is asked here, and the archive and
+   * key are cleared once `seal` returns.
    */
-  sealForStandbys<T>(seal: (files: RecoveryFiles, home: string) => T): Promise<T | "unavailable"> {
+  sealForStandbys<T>(
+    seal: (files: RecoveryFiles, home: string, locks: StandbyLockEntry[]) => T,
+  ): Promise<T | "unavailable"> {
+    return this.sealArchive(seal, false);
+  }
+
+  /** `unsetAsNone` is a move's: a record not yet holding the list carries no copy's lock. */
+  private sealArchive<T>(
+    seal: (files: RecoveryFiles, home: string, locks: StandbyLockEntry[]) => T,
+    unsetAsNone: boolean,
+  ): Promise<T | "unavailable"> {
     return this.host.change(async () => {
       const ready = this.ready;
       if (!ready || !(await this.host.current())) return "unavailable";
+      const locks = ready.authority.authority.standbyLocks ?? (unsetAsNone ? [] : undefined);
+      // Unset until the locks of the record's file that count are saved here (`ConfirmedLocks`).
+      if (!locks) return "unavailable";
       const contents = await this.recoveryContents(ready);
       if (!contents) return "unavailable";
       let files: RecoveryFiles | undefined;
       try {
         if (!(await this.host.current())) return "unavailable";
         files = sealRecovery(contents);
-        return seal(files, ready.authority.authority.home);
+        return seal(files, ready.authority.authority.home, locks);
       } catch {
         return "unavailable";
       } finally {
@@ -186,7 +190,7 @@ export class RecoverySealing {
   }
 
   /**
-   * The captain's fresh confirmation, on this computer, that the Secrets go
+   * The captain's fresh confirmation, where Move now was pressed, that the Secrets go
    * with the first mate's move to another computer (docs/devices.md,
    * "Secrets in a move"). A yes gives one pass, bound to the move and the
    * destination's lock, which `sealForMove` spends; a later ask replaces it.
@@ -195,9 +199,29 @@ export class RecoverySealing {
     move: string,
     lock: { device: string; key: string; pq?: string },
     reason: string,
+    remote?: { window: MoveWindow; name: string },
   ): Promise<"confirmed" | "refused" | "unavailable"> {
     this.movePass = undefined;
     if (!this.ready || this.host.stopped()) return "unavailable";
+    if (askedFromAView()) {
+      // Never fall through to the source's native prompt, even when the requesting view disappears.
+      if (!remote || remote.window.paired !== askingView()) return "refused";
+      // Keep the same public lock across the round trip, even if the caller reuses its object.
+      const destination = { ...lock };
+      const { authority } = this.ready;
+      const revision = await approveMove(
+        remote.window,
+        () => authority.authority,
+        this.host.now,
+        move,
+        destination,
+        remote.name,
+      );
+      if (revision === undefined || this.host.stopped() || !(await this.host.current()))
+        return "refused";
+      this.movePass = { move, lock: destination, revision };
+      return "confirmed";
+    }
     if (!(await this.ready.local.available())) return "unavailable";
     // No way to confirm here is no answer at all, never the captain's no.
     if (!(await this.host.canConfirm())) return "unavailable";
@@ -226,14 +250,53 @@ export class RecoverySealing {
    * `seal` the archive under a fresh key and the one lock the captain
    * confirmed, as `sealForStandbys` hands the copies' archive, with the
    * approving devices this home holds now, which the move may carry
-   * ("Approving devices in a move"). No file or caller names that lock.
+   * ("Approving devices in a move"), and the copies' confirmed locks. No
+   * file or caller names a lock.
    */
   sealForMove<T>(move: string, seal: MoveSeal<T>): Promise<T | "unavailable"> {
     const pass = this.movePass;
     this.movePass = undefined;
     if (!pass || pass.move !== move) return Promise.resolve("unavailable");
-    return this.sealForStandbys((files, home) =>
-      seal(files, home, pass.lock, this.ready?.authority.authority.devices ?? []),
-    );
+    return this.sealArchive((files, home, locks) => {
+      const authority = this.ready?.authority.authority;
+      // An enrollment changed since the signature: never carry a different set of approvers.
+      if (pass.revision !== undefined && authority?.revision !== pass.revision)
+        return "unavailable" as const;
+      return seal(files, home, pass.lock, authority?.devices ?? [], locks);
+    }, true);
+  }
+}
+
+/** Both the archive and a confirmed keyring copy must carry every intact value. */
+export async function collectRecoveryValues(
+  vault: SecretVault,
+  contents: RecoveryContents,
+): Promise<RecoveryContents | undefined> {
+  try {
+    const entries = await vault.recoveryEntries();
+    if (!entries) throw new Error("Secrets could not be listed.");
+    for (const entry of entries) {
+      const opened = await vault.open(entry.ref);
+      try {
+        if (!opened || opened.entry.revision !== entry.revision)
+          throw new Error("A secret changed while it was read.");
+        contents.values.push({
+          ref: entry.ref,
+          label: entry.label,
+          discoverable: entry.discoverable,
+          ...(entry.environment !== undefined ? { environment: entry.environment } : {}),
+          ...(entry.forProgram ? { forProgram: true as const } : {}),
+          ...(entry.consumer ? { consumer: entry.consumer } : {}),
+          ...(entry.source ? { source: entry.source } : {}),
+          value: opened.value.toString("base64"),
+        });
+      } finally {
+        opened?.value.fill(0);
+      }
+    }
+    return contents;
+  } catch {
+    clearRecovery(contents);
+    return undefined;
   }
 }

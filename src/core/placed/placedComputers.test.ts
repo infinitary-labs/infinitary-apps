@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceView } from "@shared/devices";
 import { englishOf } from "@shared/i18n/said";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   adoptHere,
   commit,
@@ -11,11 +11,13 @@ import {
   model,
   PROVIDER,
   placedWorldHooks,
+  stops,
   world,
 } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { Computers } from "../devices/computers";
 import { removeFromHome } from "../helper/fromHome";
+import { WorkingCopies } from "../helper/workingCopies";
 import { SettingsStore } from "../storage/settingsStore";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { KeptFilesElsewhere } from "../tasks/keptFilesElsewhere";
@@ -135,6 +137,41 @@ describe("leftovers on a computer that runs work", () => {
     expect(feed(home).filter((line) => line.includes("leftover"))).toEqual([]);
   });
 
+  // Outside report #3591: a cleanup leaves a folder that is not the task's own copy and says so.
+  it("leaves a folder with no git in a purged task's place there, and says so once", async () => {
+    const at = await world();
+    const home = at.home();
+    model([{ text: "Started on the footer." }]);
+    await at.start("t-purged");
+    await expect.poll(() => home.tasks.get("t-purged")?.activity).toBe("idle");
+    const work = at.folders("t-purged").work;
+    renameSync(work, join(scratchDir("infinitary-moved-copy-"), "moved"));
+    mkdirSync(work);
+    writeFileSync(join(work, "plan.txt"), "typed by hand\n");
+    // Asked last at each contact, after anything the feed says of the folder.
+    const removals = vi.spyOn(WorkingCopies.prototype, "needsTaskData");
+    onTestFinished(() => removals.mockRestore());
+
+    await home.supervisor.purgeAllTasks();
+
+    const said = () => feed(home).filter((line) => line.includes("working copy"));
+    await expect
+      .poll(said)
+      .toEqual([
+        "working copy on Mac mini not in its place - the folder there is not marked as this task's, so it was left as it is",
+      ]);
+    await expect.poll(() => at.holds().tasks).toEqual([]);
+
+    // The folder still stands at the next contact, which goes over it again.
+    const before = removals.mock.calls.length;
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+    await home.listen();
+    await expect.poll(() => removals.mock.calls.length).toBeGreaterThan(before);
+    expect(said()).toHaveLength(1);
+    expect(readFileSync(join(work, "plan.txt"), "utf8")).toBe("typed by hand\n");
+  });
+
   it("brings a purged task's work home to the project its clone there was made from, though each computer's git rewrites that address its own way", async () => {
     const project = await gitProject();
     const forge = join(project.origin, "..");
@@ -250,6 +287,8 @@ describe("removing a computer that runs work", () => {
   function devicesOf(
     at: Awaited<ReturnType<typeof world>>,
     removeThere?: (device: DeviceView) => Promise<boolean>,
+    /** Runs once its work is home, just before it is taken off the list. */
+    broughtHome?: () => Promise<void>,
   ) {
     const home = at.home();
     const pushed: DeviceView[][] = [];
@@ -260,13 +299,17 @@ describe("removing a computer that runs work", () => {
       tasks: home.tasks,
       repos: home.repos,
       stopTasks: (deviceId) => home.supervisor.sessions.stopTasksOn(deviceId),
-      bringHome: (deviceId) => home.placed.bringHome(deviceId),
+      bringHome: async (deviceId) => {
+        await home.placed.bringHome(deviceId);
+        await broughtHome?.();
+      },
       ...(removeThere ? { removeThere } : {}),
       emit: (list) => pushed.push(list),
       onProblem: (line) => problems.push(typeof line === "string" ? line : englishOf(line)),
       now,
       bootedAt: () => 0,
     });
+    stops.push(() => computers.dispose());
     return { computers, pushed, problems };
   }
 
@@ -311,6 +354,20 @@ describe("removing a computer that runs work", () => {
     await expect.poll(() => existsSync(join(at.dataDir, "repos"))).toBe(false);
     expect(existsSync(work)).toBe(false);
     expect(existsSync(join(at.dataDir, "home.json"))).toBe(false);
+    // It heard it on its connection, so the home no longer listens for it.
+    await expect.poll(() => at.pairing().any()).toBe(false);
+  });
+
+  it("hears it was removed the next time it dials when its connection was lost as it was removed, with nothing else paired", async () => {
+    const { at, home } = await busyComputer();
+    const { computers } = devicesOf(at, undefined, () => home.drop());
+    await computers.remove(at.deviceId);
+    expect(at.pairing().list()).toEqual([]);
+    // Listening starts again only for what pairing still waits on.
+    await home.listen();
+    await expect
+      .poll(() => existsSync(join(at.dataDir, "home.json")), { timeout: 8_000 })
+      .toBe(false);
   });
 
   it("refuses connected removal without falsifying retirement, and retries successfully after work history is repaired", async () => {
@@ -629,6 +686,25 @@ describe("a closed task's files on a computer that runs work", () => {
     ).toHaveLength(1);
   });
 
+  // Outside report #3591: a cleanup leaves a folder that is not the task's own copy and says so.
+  it("leaves a folder with no git in a moved task's place there, and answers that it stands", async () => {
+    const at = await world();
+    const home = at.home();
+    model([{ text: "Started on the footer." }]);
+    await at.start("t-swapped");
+    await expect.poll(() => home.tasks.get("t-swapped")?.activity).toBe("idle");
+    const work = at.folders("t-swapped").work;
+    renameSync(work, join(scratchDir("infinitary-moved-copy-"), "moved"));
+    mkdirSync(work);
+    writeFileSync(join(work, "plan.txt"), "typed by hand\n");
+
+    expect(await home.placed.retireMoved(at.deviceId, "t-swapped", 1_797_600_000_000)).toEqual({
+      stands: true,
+    });
+
+    expect(readFileSync(join(work, "plan.txt"), "utf8")).toBe("typed by hand\n");
+  });
+
   // The re-review of INF-3447's piece 1: the close before a moved task's
   // working copy there is retired is the same close order as any other -
   // it carries when the task started and its report goes on the timeline
@@ -659,12 +735,20 @@ describe("a closed task's files on a computer that runs work", () => {
           : answer;
       });
 
-    await home.placed.retireMoved(at.deviceId, "t-moved");
+    // The move it retires, as its record's `computer_move.at` names it on each try.
+    const moveAt = 1_797_600_000_000;
+    await home.placed.retireMoved(at.deviceId, "t-moved", moveAt);
     const closes = asked.mock.calls
       .filter(([, channel]) => channel === "inf:session:close")
       .map(([, , request]) => (request as unknown[])[0]);
+    // The task is still open, so the close keeps its kept jobs running there (INF-15290).
     expect(closes).toEqual([
-      { orderId: expect.stringMatching(/^move-close:t-moved:/), task: "t-moved", startedAt },
+      {
+        orderId: `move-close:t-moved:${moveAt}`,
+        task: "t-moved",
+        startedAt,
+        keeps: "keep",
+      },
     ]);
     expect(
       home.tasks

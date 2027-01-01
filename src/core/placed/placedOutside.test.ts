@@ -1,11 +1,13 @@
 import { randomBytes } from "node:crypto";
 import {
   chmodSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -15,7 +17,7 @@ import type { AddressInfo } from "node:net";
 import { dirname, join, relative } from "node:path";
 import type { Card } from "@shared/cards";
 import { FILES_COMMAND } from "@shared/files";
-import { AHEAD_CARD_WORDS, GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
+import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { secretBringRows } from "@shared/secretBring";
@@ -36,19 +38,26 @@ import {
   stops,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { hitLine, placeOfHit, scanFor } from "../../../tests/helpers/plantedWords";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import {
+  type Answered,
+  collectEach,
+  keptBy,
+  shellAnswer,
+  shellCommand,
+} from "../../../tests/helpers/shellAnswers";
 import { renderFilesReply } from "../axi/fileCommands";
 import { renderIntegrationReply } from "../axi/integrationCommands";
-import type { ChannelReply } from "../axi/protocol";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
+import { type LocalityChallenge, placeLocalityChallenge } from "../devices/locality";
+import { ABILITIES_FILE, LIST_FILE } from "../devices/pairingRecords";
 import { CardFileReads } from "../files/cardFileReads";
 import { saveIntoDownloads } from "../files/downloadsSave";
 import * as hostEnvironment from "../hostEnv";
 import { CREWMATE_INTEGRATIONS_LINE, INTEGRATIONS_COMMAND } from "../integrations";
 import { READ_HOUR_MS } from "../integrations/outsideReads";
-import { renderWake } from "../orchestrator/wakes";
 import { crewmatePlacedDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
-import { backgroundJobReceipt } from "../pi/bashWords";
 import { CREWMATE_STOPS_LINE } from "../pi/piResources";
 import type { SecretAskEnded } from "../secrets/asks";
 import { type SecretBringEnded, SecretBrings } from "../secrets/bring";
@@ -279,7 +288,7 @@ describe("the integrations command on a computer that runs work", () => {
     ]);
     expect(answers[0]?.output).toContain(kept[0]?.id);
     const card = home.supervisor.cards.snapshot().find((one) => one.taskId === "t-ahead");
-    expect(card?.title).toBe(AHEAD_CARD_WORDS.title("GitHub"));
+    expect(card?.title).toBe("Let “website” use GitHub?");
     expect(github.seen).toEqual([]);
   });
 
@@ -417,16 +426,22 @@ describe("the files command between this Mac and a computer that runs work", () 
 
   /**
    * A computer that runs work as another macOS user on this Mac, as the world joins it, with this
-   * Mac's files command over a scratch home folder.
+   * Mac's files command over a scratch home folder. `unlisted`: the devices list does not have it
+   * on this Mac, so the home asks it, through the folder `shared` leaves.
    */
-  async function withFiles() {
+  async function withFiles(options: { unlisted?: boolean; shared?: () => LocalityChallenge } = {}) {
     const homeFolder = realpathSync(scratchDir("infinitary-files-home-folder-"));
     mkdirSync(join(homeFolder, "Documents"));
     mkdirSync(join(homeFolder, "Projects"));
     const at = await world(undefined, {
       jobs: true,
       taskChannel: entry,
-      files: { home: homeFolder, name: "MacBook Pro" },
+      files: {
+        home: homeFolder,
+        name: "MacBook Pro",
+        ...(options.shared ? { shared: options.shared } : {}),
+      },
+      ...(options.unlisted ? { unlisted: true } : {}),
     });
     return { at, home: at.home(), homeFolder };
   }
@@ -464,7 +479,8 @@ describe("the files command between this Mac and a computer that runs work", () 
       `${FILES_COMMAND} get home:${join(home.paths.accountsDir, "registry.json")}`,
       `${FILES_COMMAND} get home:~/Documents/letter.txt`,
     ]);
-    expect(systemOf(api.requests[requests])).toContain(
+    // The computers paragraph rides the first turn, never the stamped prompt (INF-13309 finding 6).
+    expect(firstTurnOf(api.requests[requests])).toContain(
       `To read a file on another of these computers, copy it with ${FILES_COMMAND} in your shell`,
     );
     expect(computers?.output).toContain("MacBook Pro");
@@ -506,6 +522,77 @@ describe("the files command between this Mac and a computer that runs work", () 
     // Each was read on that computer, as its own user, never by this Mac's own reader.
     expect(existsSync(join(home.paths.userData, "file-reach", "set-aside"))).toBe(false);
     expect(readdirSync(join(at.dataDir, "file-reach"))).toEqual([]);
+  });
+
+  // docs/files/another-user.md, "How the home knows": the folder listed, nothing there, and an answer that says neither.
+  describe("for a task whose computer the home asks where it runs", () => {
+    const PRIVATE =
+      "is in a private folder - Desktop, Documents, Library or ~/.ssh - which the files command never copies for another user on the same computer.";
+    const NEITHER =
+      "Nothing was read: the computer where your first mate lives could not check with";
+    /** Every computer here is on one disk, so what another one does not have is taken away before it looks. */
+    const notThere = () => {
+      const left = placeLocalityChallenge();
+      left.dispose();
+      return left;
+    };
+    /** Its file in the folder's place, which no computer lists. */
+    const notFolder = () => {
+      const left = placeLocalityChallenge();
+      return { ...left, folder: left.path };
+    };
+
+    it.each([
+      {
+        where: "as another user on this Mac",
+        leave: placeLocalityChallenge,
+        names: "MacBook Pro",
+        letter: PRIVATE,
+        clips: "copied:",
+        readHere: false,
+      },
+      {
+        where: "on a computer of its own",
+        leave: notThere,
+        names: "MacBook Pro",
+        letter: "copied:",
+        clips: "copied:",
+        readHere: true,
+      },
+      {
+        where: "on a computer that does not say which",
+        leave: notFolder,
+        names: NEITHER,
+        letter: NEITHER,
+        clips: NEITHER,
+        readHere: false,
+      },
+    ])("reads this Mac's files $where as far as that task may", async (is) => {
+      let looks = 0;
+      const { at, home, homeFolder } = await withFiles({
+        unlisted: true,
+        shared: () => {
+          looks += 1;
+          return is.leave();
+        },
+      });
+      writeFileSync(join(homeFolder, "Projects", "clips.csv"), "clip,length\nintro,12\n");
+      writeFileSync(join(homeFolder, "Documents", "letter.txt"), "dear");
+      const [computers, letter, clips] = await runThere(at, "t-where", [
+        FILES_COMMAND,
+        `${FILES_COMMAND} get home:~/Documents/letter.txt`,
+        `${FILES_COMMAND} get home:~/Projects/clips.csv`,
+      ]);
+      expect(looks).toBe(3);
+      expect(computers?.output).toContain(is.names);
+      expect(letter?.output).toContain(is.letter);
+      expect(clips?.output).toContain(is.clips);
+      const copied = [is.letter, is.clips].filter((words) => words === "copied:");
+      expect([letter, clips].filter((answer) => answer?.exit === 0)).toHaveLength(copied.length);
+      const handover = join(at.folders("t-where").temp, "handover");
+      expect(existsSync(handover) ? readdirSync(handover) : []).toHaveLength(copied.length);
+      expect(existsSync(join(home.paths.userData, "file-reach", "set-aside"))).toBe(is.readHere);
+    });
   });
 
   it("copies a file from the computer that runs work for a task on this Mac, piece by piece over the connection", async () => {
@@ -1032,16 +1119,18 @@ describe("Google content on a computer that runs work", () => {
   }
 
   /**
-   * A crewmate on the computer runs one integrations command from its shell
+   * A crewmate on the computer runs integrations commands from its shell
    * there, through this Mac's Google sign-in, and reports on what it heard;
-   * answers what the command printed.
+   * answers what the first command printed. Each command is its own shell
+   * call: joined with &&, a first answer kept past the shell's limit lets
+   * the second start only to be refused as busy, and it is never run again.
    */
   async function runThere(
     at: Awaited<ReturnType<typeof world>>,
     taskId: string,
-    command: string,
+    ...commands: string[]
   ): Promise<string> {
-    const answers = collectEach([command], INTEGRATIONS_KEPT, "Lena's message is answered.");
+    const answers = collectEach(commands, INTEGRATIONS_KEPT, "Lena's message is answered.");
     await at.start(taskId, "Answer Lena.");
     await expect
       .poll(() => at.home().tasks.get(taskId)?.outcome)
@@ -1109,9 +1198,118 @@ describe("Google content on a computer that runs work", () => {
     expect(existsSync(path)).toBe(false);
   });
 
+  // INF-17555: a saved attachment that cannot be removed holds up none of the conversation's words,
+  // on the computer that runs it too, and is tried again later.
+  it("replaces the words while a saved attachment there cannot be removed, and later asks for that file alone", async () => {
+    const { google, at, home, outsideData } = await withGoogle();
+    const id = google.deliver({
+      ...LENA,
+      attachment: {
+        name: "invoice-2214.pdf",
+        type: "application/pdf",
+        size: 9,
+        bytes: Buffer.from("made-up 1"),
+      },
+    });
+    await runThere(
+      at,
+      "t-lena",
+      `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}'`,
+      `${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+    );
+    const { sessions: there, temp } = at.folders("t-lena");
+    const here = crewmateSessionsDir(home.paths, "t-lena");
+    await expect.poll(() => filesHolding(here, LENA.subject)).not.toEqual([]);
+    const [file = "missing"] = readdirSync(join(temp, "handover"));
+    const attachment = join(temp, "handover", file);
+    // Stands in on every system for a file another program holds open: a folder with something in it is not removed.
+    rmSync(attachment);
+    mkdirSync(attachment);
+    writeFileSync(join(attachment, "held"), "made-up bytes");
+
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(filesHolding(there, LENA.subject)).toEqual([]);
+    expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    expect(filesHolding(here, NOTE)).not.toEqual([]);
+
+    const asked = vi.spyOn(home.devices, "ask");
+    const cleanUps = () =>
+      asked.mock.calls.flatMap(([, channel, args]) =>
+        channel === "inf:session:delete-outside" ? [args] : [],
+      );
+    await outsideData.sweep();
+    expect(existsSync(attachment)).toBe(true);
+    rmSync(attachment, { recursive: true });
+    writeFileSync(attachment, "made-up bytes");
+    await outsideData.sweep();
+    expect(existsSync(attachment)).toBe(false);
+    // Nothing is left to ask for.
+    await outsideData.sweep();
+    expect(cleanUps()).toMatchObject([
+      [{ files: [file], filesOnly: true }],
+      [{ files: [file], filesOnly: true }],
+    ]);
+  });
+
+  // INF-18496's review of INF-17555: an unreadable list "holds no device, yet loses none", so a
+  // saved attachment due then "is tried again later" too, once the list reads again.
+  it.each([LIST_FILE, ABILITIES_FILE])(
+    "keeps the words and a saved attachment there to remove later while %s cannot be read",
+    async (unreadable) => {
+      const { google, at } = await withGoogle();
+      const id = google.deliver({
+        ...LENA,
+        attachment: {
+          name: "invoice-2214.pdf",
+          type: "application/pdf",
+          size: 9,
+          bytes: Buffer.from("made-up 1"),
+        },
+      });
+      await runThere(
+        at,
+        "t-lena",
+        `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}'`,
+        `${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+      );
+      const { sessions: there, temp } = at.folders("t-lena");
+      const handover = join(temp, "handover");
+      expect(readdirSync(handover)).toHaveLength(1);
+      const devices = join(at.home().paths.userData, "devices");
+      // A computer that controls too, with Can take work off, is listed by its narrower kind.
+      await at.restartHome(() => {
+        const list = join(devices, LIST_FILE);
+        writeFileSync(list, readFileSync(list, "utf8").replace(/"kind": "work"/, '"kind": "mac"'));
+      });
+      expect(at.pairing().setAbility(at.deviceId, "work", false)).toEqual({ ok: true });
+      const file = join(devices, unreadable);
+      const saved = readFileSync(file, "utf8");
+
+      await at.restartHome(() => writeFileSync(file, saved.slice(0, saved.length >> 1)));
+      expect(await at.home().outsideData?.deleteNow()).toMatchObject({
+        conversations: 0,
+        elsewhere: [{ conversations: 1, until: "reach" }],
+      });
+      expect(readdirSync(handover)).toHaveLength(1);
+      expect(filesHolding(there, LENA.subject)).not.toEqual([]);
+
+      await at.restartHome(() => writeFileSync(file, saved));
+      await expect.poll(() => at.home().devices.inReach(at.deviceId)).toBe(true);
+      await expect
+        .poll(async () => {
+          await at.home().outsideData?.sweep();
+          return [...readdirSync(handover), ...filesHolding(there, LENA.subject)];
+        })
+        .toEqual([]);
+    },
+  );
+
   it("replaces what it read there and in this Mac's copy on the captain's delete, counts it, and its next turn reads the note", async () => {
     // The current work major includes deletion without the retired minor name.
-    const { at, home, outsideData, there, here, calls } = await readThere([]);
+    const { at, home, outsideData, there, here, calls } = await readThere([
+      "placed-project-address",
+      "app-tool-commands",
+    ]);
 
     expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
     // Replaced on the computer, in this Mac's copy of its record and in the
@@ -1186,6 +1384,62 @@ describe("Google content on a computer that runs work", () => {
     expect(existsSync(outside)).toBe(false);
   });
 
+  const lock = (root: string, files: readonly string[], mode: number) => {
+    for (const file of files) chmodSync(join(root, file), mode);
+  };
+
+  // Windows holds a file with no permission bits to take away.
+  it.skipIf(process.platform === "win32")(
+    "waits for a file that computer could not read, with nothing of it in this Mac's copy to tell by",
+    async () => {
+      const { at, home, outsideData, there, here } = await readThere();
+      const locked = filesHolding(there, LENA.subject);
+      lock(there, locked, 0o000);
+      for (const file of filesHolding(here, LENA.subject)) writeFileSync(join(here, file), "");
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+
+      lock(there, locked, 0o600);
+      expect(filesHolding(there, LENA.subject)).toEqual(locked);
+      await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+      expect(filesHolding(there, LENA.subject)).toEqual([]);
+      expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "copies home whole a file of this Mac's copy it cannot read, though that computer no longer names it",
+    async () => {
+      const { at, home, outsideData, there, here } = await readThere();
+      // The conversation itself is named on every pass, by its call; an output saved beside it
+      // only while it still holds the words.
+      const [conversation = ""] = filesHolding(there, LENA.subject);
+      const [words = ""] =
+        /\[\[google-data fence=.*\[\[\/google-data fence=[^\]]*\]\]/.exec(
+          readFileSync(join(there, conversation), "utf8"),
+        ) ?? [];
+      expect(words).toContain(LENA.subject);
+      for (const root of [there, here]) writeFileSync(join(root, "output.txt"), words);
+
+      const ask = home.devices.ask.bind(home.devices);
+      const asked = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+        if (args[1] === "inf:session:copy") throw new Error("The connection dropped.");
+        return ask(...args);
+      });
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+      asked.mockRestore();
+      expect(readFileSync(join(there, "output.txt"), "utf8")).toBe(NOTE);
+      expect(readFileSync(join(here, "output.txt"), "utf8")).toBe(words);
+
+      await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
+      lock(here, ["output.txt"], 0o000);
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+      lock(here, ["output.txt"], 0o600);
+      expect(readFileSync(join(here, "output.txt"), "utf8")).toBe(NOTE);
+      expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    },
+  );
+
   it("goes on its own 30 days after it was read, there too", async () => {
     const { outsideData, there, here } = await readThere();
     const kept = GOOGLE_DATA_KEPT.days * DAY;
@@ -1198,6 +1452,113 @@ describe("Google content on a computer that runs work", () => {
     expect(filesHolding(there, LENA.subject)).toEqual([]);
     expect(filesHolding(there, NOTE)).not.toEqual([]);
     expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+  });
+
+  // INF-17915: "Google or X content past its days, or deleted by the person,
+  // also goes from the long command output ... saved in live places".
+  it("goes from the output a long command there saved, on the captain's delete, with the rest of that output kept", async () => {
+    const { google, at, home, outsideData } = await withGoogle();
+    const id = google.deliver(LENA);
+    await runThere(
+      at,
+      "t-lena",
+      `echo "Building the October invoices."; ${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}'; seq 1 40000`,
+    );
+    const outputs = join(at.folders("t-lena").root, "command-output");
+    expect(filesHolding(outputs, LENA.subject)).toHaveLength(1);
+
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+    expect(filesHolding(outputs, LENA.subject)).toEqual([]);
+    expect(filesHolding(outputs, `Building the October invoices.\n${NOTE}`)).toHaveLength(1);
+    expect(filesHolding(outputs, "\n1\n2\n3\n")).toHaveLength(1);
+    expect(home.placed.cleaningOutputs()).toHaveLength(1);
+  });
+
+  // INF-18841: "one list in the code names every place the crew uses now that
+  // keeps Google or X content ... and one check fails when such content is left
+  // in a live place the list does not name". Both computers are searched whole.
+  it("is saved there and here only in places on the one list, and in none of them after the captain's delete", async () => {
+    const { google, at, home, outsideData } = await withGoogle();
+    const words = ["zqthere", "zqattached"];
+    const id = google.deliver({
+      ...LENA,
+      text: "Hi Ada, zqthere is due by Nov 4.",
+      attachment: {
+        name: "invoice-2214.txt",
+        type: "text/plain",
+        size: 0,
+        bytes: Buffer.from("The file says zqattached."),
+      },
+    });
+    const callGoogle = (action: string, input: object) =>
+      `${INTEGRATIONS_COMMAND} call Google ${action} '${JSON.stringify(input)}' --reason '${REASON}'`;
+    await runThere(
+      at,
+      "t-lena",
+      `${callGoogle("save_attachment", { id, part: "1" })}; ${callGoogle("read_message", { id })}; seq 1 40000; ${callGoogle("read_message", { id })}`,
+    );
+    const there = at.dataDir;
+    const hits = () => [
+      ...scanFor([home.paths.userData], words).map((hit) => ({
+        ...hit,
+        place: placeOfHit(hit, {
+          tasks: home.paths.crewmatesDir,
+          kept: home.paths.keptFilesDir,
+          claude: [],
+          data: home.paths.userData,
+        }),
+      })),
+      ...scanFor([there], words).map((hit) => ({
+        ...hit,
+        place: placeOfHit(hit, {
+          tasks: join(there, "tasks"),
+          kept: join(there, "kept-files"),
+          claude: [],
+          data: there,
+        }),
+      })),
+    ];
+    // The record comes home once the turn there ended.
+    await expect
+      .poll(() => [...new Set(hits().map(({ place }) => place))].sort())
+      .toEqual(["command-output", "crew-conversation", "placed-answers", "saved-file"]);
+
+    await outsideData.deleteNow();
+    expect(hits().map(hitLine)).toEqual([]);
+  });
+
+  // INF-20701 limits Delete to the live record, including when a worker holds an old copy.
+  it("counts only the live task on Delete and leaves the worker's set-aside copy byte for byte", async () => {
+    const { google, at, outsideData } = await withGoogle();
+    const id = google.deliver({
+      ...LENA,
+      attachment: {
+        name: "invoice-2214.pdf",
+        type: "application/pdf",
+        size: 9,
+        bytes: Buffer.from("made-up 1"),
+      },
+    });
+    await runThere(
+      at,
+      "t-lena",
+      `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}'`,
+      `${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+    );
+    const aside = join(dirname(at.dataDir), "moved-away", "move-1", "crewmates", "t-closed");
+    const live = at.folders("t-lena");
+    cpSync(live.sessions, join(aside, "sessions"), { recursive: true });
+    cpSync(join(live.temp, "handover"), join(aside, "temp", "handover"), { recursive: true });
+    const handedOver = join(aside, "temp", "handover", "00112233445566aa-brief.pdf");
+    writeFileSync(handedOver, "from the captain");
+    expect(filesHolding(aside, LENA.subject)).not.toEqual([]);
+
+    const before = join(scratchDir("infinitary-placed-aside-before-delete-"), "copy");
+    cpSync(aside, before, { recursive: true });
+
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+    expect(sameFiles(aside, before)).toEqual({ missing: [], differing: [] });
+    expect(sameFiles(before, aside).missing).toEqual([]);
   });
 
   it("counts a computer on an older major as unreachable until updated, then replaces its content", async () => {
@@ -1284,134 +1645,17 @@ async function standInGitHub() {
   return { base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, seen };
 }
 
-/** The model runs one command in its shell, in the foreground. */
-function shellCommand(command: string) {
-  return { name: "bash", args: { command, description: "Reach the integrations" } };
-}
-
 function systemOf(request: StubRequest | undefined): string {
   return (request?.body.system ?? []).map((block) => block.text ?? "").join("\n");
 }
 
-/** What the shell answered the model's last command, as its next request carries it. */
-function shellAnswer(request: StubRequest | undefined): Answered {
-  const content = request?.body.messages?.at(-1)?.content;
-  const result = Array.isArray(content)
-    ? (content as { type?: string; content?: unknown }[]).findLast(
-        (block) => block.type === "tool_result",
-      )?.content
-    : undefined;
-  return answerOf(textOf(result));
-}
-
-type Answered = { exit: number; output: string };
-
-/** A command's answer in the bash tool's words: `exit <code>`, then what it printed. */
-function answerOf(text: string): Answered {
-  const [first = "", ...rest] = text.split("\n");
-  return { exit: Number(/^exit (\d+)$/.exec(first)?.[1] ?? Number.NaN), output: rest.join("\n") };
-}
-
-/** What the model's request told it last: the shell's answer to its command, or a wake's words. */
-function lastHeard(request: StubRequest): string {
-  const content = request.body.messages?.at(-1)?.content;
-  if (!Array.isArray(content)) return textOf(content);
-  return (content as { type?: string; text?: string; content?: unknown }[])
-    .map((block) => (block.type === "tool_result" ? textOf(block.content) : (block.text ?? "")))
-    .join("\n");
-}
-
-function textOf(content: unknown): string {
+/** The text of a request's first message: the turn that opened the conversation. */
+function firstTurnOf(request: StubRequest | undefined): string {
+  const content = request?.body.messages?.[0]?.content;
   if (typeof content === "string") return content;
-  if (!Array.isArray(content)) return "";
-  return (content as { text?: string }[]).map((block) => block.text ?? "").join("");
-}
-
-/** Stands for the part of a composer's words a reader looks for around them. */
-const HOLE = "\u0000";
-
-/** The job a shell's answer is the receipt for, read in the bash tool's own words; none when it finished. */
-function jobOf(heard: string): string | undefined {
-  const [before = "", after = ""] = backgroundJobReceipt(HOLE).split(HOLE);
-  const end = heard.startsWith(before) ? heard.indexOf(after, before.length) : -1;
-  return end < 0 ? undefined : heard.slice(before.length, end);
-}
-
-/**
- * How job `job` ended, read from its exit wake in the renderer's own words
- * (`renderWake`): the exit it names and its output's tail; none while the
- * job still runs.
- */
-function jobEnd(heard: string, job: string): Answered | undefined {
-  const wake = (exitCode: number, tail?: string) =>
-    renderWake({
-      facts: {
-        kind: "job-exit",
-        to: "crewmate",
-        jobId: job,
-        command: HOLE,
-        exitCode,
-        durationMs: 0,
-        ...(tail === undefined ? {} : { tail }),
-      },
-    });
-  // The words before the command and between it and the exit, then those
-  // between the run's time and the output's tail.
-  const [opening = "", toExit = ""] = sharedStart(wake(0), wake(1)).split(HOLE);
-  const [toTail = ""] = wake(0, HOLE)
-    .slice(sharedStart(wake(0, HOLE), wake(0)).length)
-    .split(HOLE);
-  const at = heard.indexOf(opening);
-  if (at < 0) return undefined;
-  const exit = heard.indexOf(toExit, at + opening.length);
-  const rest = exit < 0 ? "" : heard.slice(exit + toExit.length);
-  const tail = rest.indexOf(toTail);
-  return {
-    exit: Number.parseInt(rest, 10),
-    output: tail < 0 ? "" : rest.slice(tail + toTail.length),
-  };
-}
-
-function sharedStart(a: string, b: string): string {
-  let at = 0;
-  while (at < a.length && a[at] === b[at]) at += 1;
-  return a.slice(0, at);
-}
-
-/**
- * A task command's words for an answer kept past the shell's limit, which
- * its bare command reads: what any of its commands prints when its answer
- * is kept (`running`), or when it came while a kept one still runs (the
- * `busy` refusal), in the words of the renderer that prints them.
- */
-function keptBy(
-  bare: string,
-  render: (command: string, reply: ChannelReply<never>, help: string[]) => string,
-): { bare: string; kept: (heard: string) => boolean } {
-  // A command's name as its words print it, plain, so the printed form quotes nothing new.
-  const any = "anycommand";
-  let busy = "";
-  try {
-    render(any, { kind: "busy", command: any }, []);
-  } catch (error) {
-    busy = (error as Error).message;
-  }
-  if (!busy) throw new Error(`${bare} prints a busy reply rather than refusing it.`);
-  const running = render(any, { kind: "running", command: any }, []).trimEnd();
-  const shapes = [running, busy].map((words) => words.split(any).filter(Boolean));
-  return {
-    bare,
-    kept: (heard) =>
-      shapes.some((pieces) => {
-        let at = 0;
-        for (const piece of pieces) {
-          at = heard.indexOf(piece, at);
-          if (at < 0) return false;
-          at += piece.length;
-        }
-        return true;
-      }),
-  };
+  return Array.isArray(content)
+    ? (content as { text?: string }[]).map((block) => block.text ?? "").join("\n")
+    : "";
 }
 
 const INTEGRATIONS_KEPT = keptBy(INTEGRATIONS_COMMAND, renderIntegrationReply);
@@ -1430,48 +1674,6 @@ const SECRETS_KEPT = {
     }
   },
 };
-
-/**
- * A crewmate on the computer that runs work runs each command from its
- * shell there, one after another, then ends its turn with `done`; what it
- * returns fills with how each command answered. A command whose answer is
- * kept past the shell's limit is collected as the product tells it to, by
- * the bare command, and a background job's receipt waits for the job's
- * end, which carries the command's exit and output. On a loaded computer
- * any command can outlast the shell's 3 s limit, so a case never depends
- * on that limit holding (INF-1534, INF-4283; the journeys' stand-ins do the
- * same, INF-1141).
- */
-function collectEach(
-  commands: readonly string[],
-  tool: { bare: string; kept: (heard: string) => boolean },
-  done: string,
-): Answered[] {
-  const answers: Answered[] = [];
-  let job: string | undefined;
-  const run = (command: string) => ({ tools: [shellCommand(command)] });
-  const waiting = { text: "Waiting for the answer." };
-  model((request, index) => {
-    if (index === 0) return run(commands[0] ?? tool.bare);
-    if (answers.length === commands.length) return { text: done };
-    const heard = lastHeard(request);
-    let answer: Answered | undefined;
-    if (job !== undefined) {
-      answer = jobEnd(heard, job);
-      if (!answer) return waiting;
-      job = undefined;
-    } else {
-      job = jobOf(heard);
-      if (job !== undefined) return waiting;
-      answer = answerOf(heard);
-    }
-    if (tool.kept(answer.output)) return run(tool.bare);
-    answers.push(answer);
-    const next = commands[answers.length];
-    return next ? run(next) : { text: done };
-  });
-  return answers;
-}
 
 function filesHolding(root: string, text: string | Buffer): string[] {
   const found: string[] = [];

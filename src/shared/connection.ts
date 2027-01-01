@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { browserFrameKeySchema } from "./browserFrames";
 import {
   automaticStartupSchema,
   deviceChipSchema,
@@ -11,6 +12,7 @@ import {
   foundToolsSchema,
   KEY_TEXT_PATTERN,
 } from "./devices";
+import { localYesRefusalSchema } from "./localYes";
 
 export type { FoundTools } from "./devices";
 
@@ -306,7 +308,8 @@ const versionSchema = z.string().regex(/^\d+\.\d+\.\d+$/);
  * The channel of the push a replay sends in place of one a later whole list
  * in the same replay replaces (docs/connection.md, "Catching up"): numbered
  * as that push was, with a null payload, so a device's numbering stays whole and
- * it reads nothing from it. A device that knows no such channel ignores it,
+ * it reads no list from it, only the number of the list that replaced it
+ * where the push names one (`by`, `answers-between-parts`). A device that knows no such channel ignores it,
  * as it does any push it does not read.
  */
 export const REPLACED_PUSH_CHANNEL = "inf:replaced";
@@ -409,6 +412,12 @@ const invokeFrameSchema = z.object({
    * docs/connection.md, "A read the view already holds"). Absent, the home answers whole.
    */
   held: z.string().min(1).max(64).optional(),
+  /**
+   * A view's own id for a request that sends a message, which it asks about when the connection
+   * drops before the answer comes (`request-outcomes`; docs/connection.md, "A message whose
+   * answer was lost"). Absent, nothing is kept of the request.
+   */
+  once: z.string().uuid().optional(),
 });
 
 /**
@@ -435,12 +444,28 @@ const resultFrameSchemas = [
     value: z.unknown().optional(),
     /** The answer the read named by its digest stands, and no value crosses (`held-answers`). */
     held: z.literal(true).optional(),
+    /** The change is made, but the home's disk did not confirm its save (`save-unconfirmed`). */
+    unconfirmed: z.literal(true).optional(),
+    /**
+     * The newest numbered push this answer went ahead of, so what it changed may still be on its
+     * way until that push arrives (`answers-between-parts`).
+     */
+    after: z.number().int().positive().optional(),
   }),
   z.object({
     t: z.literal("result"),
     id: requestIdSchema,
     ok: z.literal(false),
     error: z.string(),
+    /** The order waits for, or was refused by, the person at the computer that answered (`local-yes`). */
+    refusal: localYesRefusalSchema.optional(),
+    /** The task the order names has no conversation open on the computer that answered (`conversation-not-open`). */
+    notOpen: z.literal(true).optional(),
+    /**
+     * Only to an `outcome` question: the request it names never arrived and will not be carried
+     * out, or it was, and its answer is no longer kept (`request-outcomes`).
+     */
+    missed: z.enum(["never", "forgotten"]).optional(),
   }),
 ] as const;
 
@@ -454,7 +479,9 @@ const resultFrameSchemas = [
  * `CATCH_UP_SHOWN` sends one `shown` once its catch-up shows. A view whose
  * home lists `message-picture-sets` sends a request longer than a frame as
  * `stage` frames, one per long string, then the request naming each by its
- * key (docs/connection.md, "A request longer than a frame").
+ * key (docs/connection.md, "A request longer than a frame"). One whose home
+ * lists `request-outcomes` asks with `outcome` what became of a request it
+ * named, answered with one `result` as a request is.
  */
 export const clientFrameSchema = z.union([
   z.discriminatedUnion("t", [
@@ -552,6 +579,8 @@ export const clientFrameSchema = z.union([
       key: z.string().min(1).max(64),
       text: z.string(),
     }),
+    /** What became of request `of`, named `once` on an earlier connection (`request-outcomes`). */
+    z.object({ t: z.literal("outcome"), id: requestIdSchema, of: z.string().uuid() }),
   ]),
   ...resultFrameSchemas,
 ]);
@@ -611,6 +640,19 @@ export const homeFrameSchema = z.union([
      */
     takesWork: z.boolean().optional(),
     /**
+     * For a paired browser: the key its frame paths carry on the browser door
+     * (docs/browser-door.md, "Frames"), said before any push so a card it
+     * draws already loads from them. Absent for a device, and where the home
+     * serves no frames.
+     */
+    frameKey: browserFrameKeySchema.optional(),
+    /**
+     * For a computer that runs work: the home's own app version, which an
+     * update that waits for a yes there names beside its own (`local-yes`).
+     * Absent for a view, and on a home from before.
+     */
+    appVersion: z.string().min(1).max(64).optional(),
+    /**
      * For a computer that runs work: whether it runs on the home's own Mac,
      * as the home found where it joined from (`onThisMac` on its list), which
      * decides the priority its work runs at (docs/helper.md, "In the
@@ -640,6 +682,17 @@ export const homeFrameSchema = z.union([
     seq: z.number().int().positive(),
     channel: z.string(),
     payload: z.unknown(),
+    /**
+     * On an `inf:event` push whose event changes what Activity holds
+     * (`changesFeed`, `src/shared/feedRule.ts`), from a home with
+     * `feed-push-stamp`; absent on every other push.
+     */
+    changesFeed: z.literal(true).optional(),
+    /**
+     * On an `inf:replaced` push: the number of the later whole list that carries what it did, so
+     * a device waiting for this one waits for that (`answers-between-parts`).
+     */
+    by: z.number().int().positive().optional(),
   }),
   /**
    * A push for this connection alone, such as a picture of a task's page it

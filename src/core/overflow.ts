@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   fileSizeWords,
   PASTED_TEXT_NAME,
@@ -9,6 +10,7 @@ import {
   stripControlChars,
 } from "@shared/attachments";
 import { cutText, cutTextEnd } from "@shared/textCut";
+import { removePastRefusals } from "./removePastRefusals";
 
 /**
  * The shared message-length ceiling (captain decision, 2026-09-04, following
@@ -21,6 +23,8 @@ import { cutText, cutTextEnd } from "@shared/textCut";
  */
 export const MESSAGE_EXCERPT_LIMIT = 10_000;
 
+const FALLBACK_DIR_NAME = "infinitary-overflow";
+
 let overflowDir: string | undefined;
 
 /**
@@ -32,8 +36,9 @@ export function initOverflowDir(dir: string): void {
   overflowDir = dir;
 }
 
-function dirFor(): string {
-  return overflowDir ?? join(tmpdir(), "infinitary-overflow");
+/** The folder long texts are written to: the app's own, or the system's temporary one before boot. */
+export function overflowRoot(): string {
+  return overflowDir ?? join(tmpdir(), FALLBACK_DIR_NAME);
 }
 
 /**
@@ -55,14 +60,21 @@ export function capWithOverflow(
     keep?: "head" | "tail";
     force?: boolean;
     onFile?: (path: string) => void;
+    /** Name the file by its text, so capping the same text again writes that one file again. */
+    byContent?: boolean;
     /** Return the text as long as the capped one would be, writing no file. */
     measure?: boolean;
   } = {},
 ): string {
   const { limit = MESSAGE_EXCERPT_LIMIT, keep = "head" } = opts;
   if (text.length <= limit && !opts.force) return text;
-  const dir = dirFor();
-  const file = join(dir, `${tag}-${opts.measure ? "00000000" : randomUUID().slice(0, 8)}.txt`);
+  const dir = overflowRoot();
+  const id = opts.byContent
+    ? createHash("sha256").update(text).digest("hex").slice(0, 32)
+    : opts.measure
+      ? "00000000"
+      : randomUUID().slice(0, 8);
+  const file = join(dir, `${tag}-${id}.txt`);
   if (!opts.measure) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(file, text, { encoding: "utf8", mode: 0o600 });
@@ -77,15 +89,61 @@ export function capWithOverflow(
 /**
  * A stable overflow path for a caller that spills incrementally (a job's
  * live stdout/stderr) instead of once at the end. `id` should be unique per
- * source (a job id) so repeated calls target the same file.
+ * source (a job id) so repeated calls target the same file. `dir` stands in
+ * for the app's own folder, for a text kept with its task.
  */
-export function overflowFilePath(tag: string, id: string): string {
-  return join(dirFor(), `${tag}-${id}.txt`);
+export function overflowFilePath(tag: string, id: string, dir = overflowRoot()): string {
+  return join(dir, `${tag}-${id}.txt`);
 }
 
 export function appendOverflow(file: string, chunk: string): void {
-  mkdirSync(dirFor(), { recursive: true });
-  appendFileSync(file, chunk, "utf8");
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  appendFileSync(file, chunk, { encoding: "utf8", mode: 0o600 });
+}
+
+/** What a text the captain pasted or dropped is named by, whose message names it by its sha256 too. */
+export const PASTED_TEXT_TAG = "pasted-text";
+
+/** What a long command output's file is named by, before its job's id. */
+export const JOB_OUTPUT_TAG = "job-output";
+
+/**
+ * Removes the command output that earlier versions wrote to the system's
+ * temporary folder on a computer that runs work. No file there says whose
+ * task it was, so a purge cannot pick them out, and nothing writes there
+ * now (docs/task-retention.md, "Long texts in the overflow folder").
+ */
+export async function removeEarlierCommandOutput(): Promise<void> {
+  const dir = join(tmpdir(), FALLBACK_DIR_NAME);
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
+  }
+  for (const name of names)
+    if (name.startsWith(`${JOB_OUTPUT_TAG}-`)) await rm(join(dir, name), { force: true });
+}
+
+/**
+ * The Settings purge's removal of every file here: each holds words of a
+ * task, a message or a command's output, and the purge takes every record
+ * that names one (docs/task-retention.md, "Long texts in the overflow
+ * folder"). Only the files listed as it starts go, so one written for a
+ * message sent while they go stays. Each is tried; the answer is the refusals.
+ */
+export async function removeOverflowFiles(): Promise<unknown[]> {
+  const dir = overflowRoot();
+  const refusals: unknown[] = [];
+  let names: string[] = [];
+  try {
+    names = await readdir(dir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") refusals.push(error);
+  }
+  for (const name of names) refusals.push(...(await removePastRefusals(join(dir, name))));
+  return refusals;
 }
 
 /**
@@ -191,6 +249,45 @@ export function withKeptFiles(
   return [text, block].filter(Boolean).join("\n\n");
 }
 
+export type TextHandover = { name: string; savedPath: string; deliveredPath: string };
+
+/** A generated spill name survives a move to a different computer's overflow directory. */
+export function rebindTextPointers(text: string, handovers: readonly TextHandover[]): string {
+  if (!handovers.length) return text;
+  const byPath = new Map(handovers.map((file) => [file.savedPath, file.deliveredPath]));
+  const byName = new Map<string, string | null>();
+  for (const file of handovers) {
+    for (const name of [file.name, file.savedPath.split(/[/\\]/).at(-1) ?? ""]) {
+      const previous = byName.get(name);
+      byName.set(
+        name,
+        previous === undefined || previous === file.deliveredPath ? file.deliveredPath : null,
+      );
+    }
+  }
+  const oldSpill = new RegExp(
+    String.raw`^(?:/|[a-zA-Z]:[/\\]|\\\\)(?:[^\r\n]*[/\\])?overflow[/\\](${PASTED_TEXT_TAG}-[0-9a-f]{8}\.txt)$`,
+  );
+  const reconnect = (line: string, label: string, path: string, suffix = "") => {
+    const spill = oldSpill.exec(path)?.[1];
+    const delivered = byPath.get(path) ?? (spill ? byName.get(spill) : undefined);
+    return delivered ? `${label}${delivered}${suffix}` : line;
+  };
+  // Only the labeled legacy form has annotations; parentheses in a bare path can be filename characters.
+  return text
+    .replace(
+      /^(\[truncated \d+ (?:more|earlier) characters; full text: )([^\r\n]+)(\])$/gm,
+      reconnect,
+    )
+    .replace(/^(full text: )([^\r\n]+)$/gm, (line, label: string, path: string) =>
+      reconnect(line, label, path),
+    )
+    .replace(
+      /^(\[attached file: [^\]\r\n]+\](?:[^\r\n]*? |\r?\n)full text: )([^\r\n]+?)( \([^()/\\\r\n]*\))?$/gm,
+      reconnect,
+    );
+}
+
 export function withPastedFiles(
   text: string,
   files: readonly { text: string; name?: string }[] = [],
@@ -202,7 +299,7 @@ export function withPastedFiles(
     text,
     ...files.map((file) => {
       const name = file.name ? safeDisplayName(file.name) : "";
-      const capped = capWithOverflow(file.text, "pasted-text", {
+      const capped = capWithOverflow(file.text, PASTED_TEXT_TAG, {
         limit: preview,
         force: true,
         onFile: (path) =>

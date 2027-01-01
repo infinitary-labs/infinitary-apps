@@ -11,15 +11,17 @@ import { zstdCompressSync } from "node:zlib";
 import { frameServedInput } from "@shared/servedFrame";
 import { encode } from "@toon-format/toon";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderAppToolReply } from "../src/core/axi/appToolCommands";
 import { CORRECTION_QUESTION } from "../src/core/decisions/correctionQuestion";
 import { renderAdapterInstruction, renderAdapterState } from "../src/core/decisions/decisionModel";
 import {
   ANSWER_MISSING_ENDED_OPENING,
   ANSWER_MISSING_OPENING,
 } from "../src/core/orchestrator/captainWakes";
-import { DELIVERY_COMPLETE } from "../src/core/orchestrator/contextDelivery";
+import { DELIVERY_CHANGES, DELIVERY_COMPLETE } from "../src/core/orchestrator/contextDelivery";
 import { BUILD_IN_PLACE_OPENING } from "../src/core/orchestrator/intentBrief";
 import { WELCOME_WAKE_WORDS } from "../src/core/orchestrator/noticeWakes";
+import { IN_TURN } from "../src/core/orchestrator/openWork";
 import { FINISHED_REPORT_WORDS } from "../src/core/orchestrator/reportWakes";
 import { renderWake } from "../src/core/orchestrator/wakes";
 import { EMIT_CARD_TOOL_NAME, SAVED_STORY_RULE } from "../src/core/pi/cardTool";
@@ -56,6 +58,7 @@ import {
   THREAD_REVISE_ANSWER,
   THREAD_REVISE_REPLY,
 } from "./e2e/crewScripts";
+import { MOCK_RISK } from "./e2e/mockCardFields";
 import { MOCK_MODEL_ID } from "./e2e/mockModels";
 import {
   ANSWER_PROMPT_MARKER,
@@ -63,7 +66,6 @@ import {
   AUTONOMY_ASK_MARKER,
   CANCEL_PROMPT_MARKER,
   CARD_FETCH_PROBE_PATH,
-  CLASSIFY_CHORE_MARKER,
   CLAUDE_CREW_MODEL,
   DISCARD_PROMPT_MARKER,
   FAIL_AUTH_PROMPT_MARKER,
@@ -73,6 +75,7 @@ import {
   FM_SEAT_STEERED_TITLE,
   isReplyCheck,
   LAND_PROMPT_MARKER,
+  LOOKUP_ASK_MARKER,
   MERGE_PROMPT_MARKER,
   MOCK_ANSWER_TEXT,
   MOCK_ANSWER_TITLE,
@@ -82,7 +85,6 @@ import {
   MOCK_FM_DONE_TEXT,
   MOCK_FM_NOD_TEXT,
   MOCK_FOLLOWUP_TITLE,
-  MOCK_RISK,
   type MockProviderServer,
   REACT_PROMPT_MARKER,
   RETRIEVAL_TASK_GOAL,
@@ -104,6 +106,7 @@ import {
   THREAD_TREE_PARENT_KEY,
   THREAD_TREE_PROMPT_MARKER,
 } from "./e2e/mockProvider";
+import { providerMessages, providerToolCalls } from "./e2e/providerRequest";
 import { panelPlaceHeld } from "./e2e/scenarios/panelPlaceHeld";
 import {
   MOCK_THREAD_HANDOFF_REPORT,
@@ -183,18 +186,22 @@ type Sent = {
   system?: string;
   /** The request's messages in its dialect's own shape. */
   messages: unknown[];
-  /** Tool names the request serves (Anthropic dialect). */
+  /** Tool names the request serves. */
   tools?: string[];
   stream?: boolean;
   zstd?: boolean;
+  /** The client's own name, as its User-Agent header carries it. */
+  userAgent?: string;
 };
 
 function bodyOf(dialect: Dialect, sent: Sent): string {
   const stream = sent.stream ?? true;
+  const functions = (sent.tools ?? []).map((name) => ({ name, description: name, parameters: {} }));
   if (dialect === "responses")
     return JSON.stringify({
       model: MOCK_MODEL_ID,
       stream,
+      ...(sent.tools ? { tools: functions.map((fn) => ({ type: "function", ...fn })) } : {}),
       instructions: sent.system ?? "You are a crewmate.",
       input: sent.messages,
     });
@@ -213,6 +220,7 @@ function bodyOf(dialect: Dialect, sent: Sent): string {
   return JSON.stringify({
     model: MOCK_MODEL_ID,
     stream,
+    ...(sent.tools ? { tools: functions.map((fn) => ({ type: "function", function: fn })) } : {}),
     messages: [{ role: "system", content: sent.system ?? "You are a crewmate." }, ...sent.messages],
   });
 }
@@ -225,6 +233,7 @@ function post(dialect: Dialect, sent: Sent): Promise<Response> {
     headers: {
       "Content-Type": "application/json",
       ...(sent.zstd ? { "Content-Encoding": "zstd" } : {}),
+      ...(sent.userAgent ? { "User-Agent": sent.userAgent } : {}),
     },
     body: sent.zstd ? zstdCompressSync(Buffer.from(body)) : body,
   });
@@ -244,6 +253,17 @@ function user(dialect: Dialect, text: string) {
   if (dialect === "chat") return { role: "user", content: text };
   if (dialect === "responses") return { role: "user", content: [{ type: "input_text", text }] };
   return { role: "user", content: [{ type: "text", text }] };
+}
+
+/** The User-Agent the SDK's co-released Claude client sends with each request. */
+const CLAUDE_CLIENT_AGENT = "claude-cli/2.1.234 (external, sdk-ts)";
+
+/** The reply check the app asks about the captain's `words`, as its decision model sends it. */
+function check(dialect: Dialect, words: string): Sent {
+  return {
+    system: renderAdapterInstruction(CORRECTION_QUESTION),
+    messages: [user(dialect, renderAdapterState({ facts: { latest_captain_reply: words } }))],
+  };
 }
 
 /** A tool call as an earlier leg carries it on the wire: the served name and whatever arguments were sent. */
@@ -323,6 +343,10 @@ function nextRequest(provider: MockProviderServer): Promise<void> {
     });
   }).finally(() => stop());
 }
+
+/** A first answer's call: the server's own mark, so a reopened app's calls repeat no earlier id, then its place. */
+const ownId = (kind: "call" | "toolu", index: number) =>
+  expect.stringMatching(new RegExp(`^${kind}_[0-9a-f]{8}-1_${index + 1}$`));
 
 describe("the stand-in's own paths", () => {
   it("answers Claude's reachability check, counts card fetches and refuses any other path", async () => {
@@ -426,7 +450,7 @@ describe("each wire carries a text turn and a tool turn the way its client reads
             tool_calls: [
               {
                 index,
-                id: `call_1_${index + 1}`,
+                id: ownId("call", index),
                 type: "function",
                 function: { name: call.name, arguments: "" },
               },
@@ -506,7 +530,7 @@ describe("each wire carries a text turn and a tool turn the way its client reads
     const item = (index: number) => ({
       type: "function_call",
       id: `fc_1_${index + 1}`,
-      call_id: `call_1_${index + 1}`,
+      call_id: ownId("call", index),
       name: CALLS[index]?.name,
     });
     expect(events.slice(1, 4).map(({ data }) => data)).toEqual([
@@ -585,7 +609,7 @@ describe("each wire carries a text turn and a tool turn the way its client reads
     expect(events[1]?.data).toEqual({
       type: "content_block_start",
       index: 0,
-      content_block: { type: "tool_use", id: "toolu_1_1", name: "note_progress", input: {} },
+      content_block: { type: "tool_use", id: ownId("toolu", 0), name: "note_progress", input: {} },
     });
     expect((events.at(-2)!.data as { delta: unknown }).delta).toEqual({
       stop_reason: "tool_use",
@@ -786,7 +810,7 @@ describe("the first mate's failures", () => {
     expect((await firstmate("hello")).text).toBe(MOCK_FM_CHAT_TEXT);
   });
 
-  it("cuts the first mate's Claude seat with each class's typed refusal, and only that seat", async () => {
+  it("cuts the first mate's Claude seat with each class's typed refusal, a lost sign-in on every request the Claude client signs, and nothing else", async () => {
     const provider = await start();
     const claudeTurn = () =>
       post("anthropic", {
@@ -797,6 +821,15 @@ describe("the first mate's failures", () => {
     const signedOut = await claudeTurn();
     expect(signedOut.status).toBe(401);
     expect((await signedOut.json()).error.type).toBe("authentication_error");
+    // INF-11953: the reply check the Claude client asks on the same login was
+    // served, and the app read it as the login accepted again: the seat's
+    // pause ended and paused once more. A lost sign-in refuses it too.
+    const checkOnLogin = await post("anthropic", {
+      ...check("anthropic", "count the fenders"),
+      userAgent: CLAUDE_CLIENT_AGENT,
+    });
+    expect(checkOnLogin.status).toBe(401);
+    expect((await checkOnLogin.json()).error.type).toBe("authentication_error");
     const resetsAt = Date.UTC(2026, 10, 5, 18, 0);
     provider.cutClaudeSeat({ class: "no_headroom", resetsAt });
     const limited = await claudeTurn();
@@ -825,7 +858,20 @@ describe("the first mate holding its turn open for a steer", () => {
     tools: [`${CLAUDE_SEAT_TOOL_PREFIX}crew_status`, `${CLAUDE_SEAT_TOOL_PREFIX}emit_card`],
     messages,
   });
-  const look = user("anthropic", turn(FM_SEAT_HOLD_MARKER));
+  /** The captain's words as the app serves them into the held turn, after their context. */
+  const served = (words: string, context: Record<string, unknown>) =>
+    user(
+      "anthropic",
+      frameServedInput([
+        { kind: "context", body: `[fm-op] context (not the user)\n${encode(context)}` },
+        { kind: "user", origin: "captain", body: `[user]\n${words}` },
+      ]).text,
+    );
+  // The two messages' rows as a seat journey served them: the look in its
+  // turn's whole context, the steer in a context of the one row it changed.
+  const lookRow = { ask_id: "da4ba1ad", sent: "2026-12-11T09:00:42.331Z", state: IN_TURN };
+  const steerRow = { ask_id: "f0e1612c", sent: "2026-12-11T09:00:42.394Z", state: IN_TURN };
+  const look = served(FM_SEAT_HOLD_MARKER, { delivery: DELIVERY_COMPLETE, open_asks: [lookRow] });
   const status: SentCall = { name: `${CLAUDE_SEAT_TOOL_PREFIX}crew_status`, args: {} };
 
   it("looks at the crew, holds the next leg open, and looks again once released", async () => {
@@ -843,14 +889,24 @@ describe("the first mate holding its turn open for a steer", () => {
     expect(provider.heldFirstmate()).toBe(0);
   });
 
-  it("answers the steer with its card, then closes the loop", async () => {
+  // The phone's rest part: a card naming only the steer left the look to the
+  // answer check's retry, whose missed-message notice took the crew's place on
+  // Home (testCharacterAndPastChoices).
+  it("answers the steer with its card naming both held messages, then closes the loop", async () => {
     await start();
-    const steer = user("anthropic", turn(FM_SEAT_STEER_WORD));
+    const steer = served(FM_SEAT_STEER_WORD, {
+      delivery: DELIVERY_CHANGES,
+      open_asks: { changed: [steerRow] },
+    });
     const card = await ask("anthropic", sent(look, ...loop("anthropic", [status]), steer));
     expect(card.calls).toEqual([
       {
         name: `${CLAUDE_SEAT_TOOL_PREFIX}emit_card`,
-        args: { title: FM_SEAT_STEERED_TITLE, body: expect.any(String) },
+        args: {
+          title: FM_SEAT_STEERED_TITLE,
+          body: expect.any(String),
+          ask_id: ["da4ba1ad", "f0e1612c"],
+        },
       },
     ]);
     const done = await ask(
@@ -859,13 +915,35 @@ describe("the first mate holding its turn open for a steer", () => {
     );
     expect(done).toMatchObject({ calls: [], text: "Done." });
   });
+
+  // The phone's past-card message follows the held character turn in the same conversation.
+  it("emits the requested answer card after an earlier held turn", async () => {
+    await start();
+    const steer = served(FM_SEAT_STEER_WORD, { delivery: DELIVERY_COMPLETE });
+    const message = served(`Keep this reference and ${ANSWER_PROMPT_MARKER}`, {
+      delivery: DELIVERY_COMPLETE,
+    });
+    const answer = await ask(
+      "anthropic",
+      sent(
+        look,
+        ...loop("anthropic", [status]),
+        steer,
+        ...loop("anthropic", [{ name: "emit_card", args: {} }]),
+        message,
+      ),
+    );
+    expect(answer.calls).toMatchObject([
+      { name: `${CLAUDE_SEAT_TOOL_PREFIX}emit_card`, args: { title: MOCK_ANSWER_TITLE } },
+    ]);
+  });
 });
 
 describe("the kind classifier", () => {
   it.each([
     [RETRIEVAL_TASK_GOAL, "retrieval"],
     [SEQ_REPRODUCE_GOAL, "reproduce"],
-    [CLASSIFY_CHORE_MARKER, "chore"],
+    [LOOKUP_ASK_MARKER, "retrieval"],
     [MOCK_FOLLOWUP_TITLE, "research"],
     ["Fix the gauge", "unclear"],
   ])("sorts %j as %s", async (work, kind) => {
@@ -883,10 +961,6 @@ describe("the reply check", () => {
   // captain message on the person's own model, reached the journeys' scripted
   // turns; they answered it with tools that session lacks, and it shifted the
   // requests they read by position. The stand-in answers it on its own.
-  const check = (dialect: Dialect, words: string): Sent => ({
-    system: renderAdapterInstruction(CORRECTION_QUESTION),
-    messages: [user(dialect, renderAdapterState({ facts: { latest_captain_reply: words } }))],
-  });
   const replyCheckAnswer = (text: string | undefined, asked: string[], name: string): Scenario =>
     Object.assign(
       () => () => {
@@ -1137,8 +1211,17 @@ describe("the first mate's spawn", () => {
       goal: 'Complete the task "fix the meterlab gauge" and report the outcome.',
       user_words: "commission a crewmate: fix the meterlab gauge",
       repo_id: "repo-meter",
-      shape: { rigor_ask: "quick" },
+      shape: { kind: "implement", rigor_ask: "quick" },
+      leave_merging_to_project: true,
     });
+  });
+
+  // A spawn that asks who merges leaves that question open; every other spawn
+  // leaves merging to the project (START_DIRECTION_UNSET).
+  it("leaves merging open only on a spawn that asks who merges", async () => {
+    expect(await spawned(`gauge ${AUTONOMY_ASK_MARKER}`)).not.toHaveProperty(
+      "leave_merging_to_project",
+    );
   });
 
   it.each([
@@ -1314,8 +1397,17 @@ describe("the crewmate that keeps a thread", () => {
           title: THREAD_CARD_TITLE,
           body: expect.any(String),
           actions: [
-            { id: "mock-clock", label: "Mock the clock" },
-            { id: "await-queue", label: "Await the queue", default: true },
+            {
+              id: "mock-clock",
+              label: "Mock the clock",
+              follows: "Mock the clock goes to its author.",
+            },
+            {
+              id: "await-queue",
+              label: "Await the queue",
+              default: true,
+              follows: "Await the queue goes to its author.",
+            },
           ],
         },
       },
@@ -1494,8 +1586,17 @@ describe("the Claude crewmate", () => {
           title: MOCK_CLAUDE_CARD_TITLE,
           body: expect.any(String),
           actions: [
-            { id: "port", label: "Inspect the port hatch", default: true },
-            { id: "starboard", label: "Inspect the starboard hatch" },
+            {
+              id: "port",
+              label: "Inspect the port hatch",
+              default: true,
+              follows: "Inspect the port hatch goes to its author.",
+            },
+            {
+              id: "starboard",
+              label: "Inspect the starboard hatch",
+              follows: "Inspect the starboard hatch goes to its author.",
+            },
           ],
         },
       },
@@ -1602,6 +1703,90 @@ describe.each(["chat", "responses", "anthropic"] as const)(
     it("does not replay an older report handoff on a later captain turn", async () => {
       const answer = await askThread([report(), user(dialect, "What happened?")], true);
       expect(names(answer)).not.toContain("settle_task");
+    });
+  },
+);
+
+// Intent: INF-15557's ask, "Give the scripted stand-in model one translation that writes each
+// scripted typed call as the command line the session is served". Pi runs the shell calls of one
+// answer at once and gives each three seconds, so a batch of commands sent whole showed its second
+// card first and handed the script "still answering" for an answer (journey run 51891451928).
+describe.each(["chat", "responses"] as const)(
+  "a script's batch of app commands, over Pi's %s wire",
+  (dialect) => {
+    it("runs in the script's order, each answer waited for, and reads as the one batch it was", async () => {
+      const heard: { calls: string[]; results: string[] }[] = [];
+      const twoCards: Scenario = () => (request) => {
+        const calls = providerToolCalls(request.body).map((call) => String(call.args.title));
+        const results = providerMessages(request.body)
+          .filter((message) => message.role === "tool")
+          .map((message) => message.text);
+        heard.push({ calls, results });
+        return calls.length > 0
+          ? { text: "Shown." }
+          : {
+              calls: ["First", "Second"].map((title) => ({
+                name: "emit_card" as const,
+                args: { title, body: "<p>Read.</p>" },
+              })),
+            };
+      };
+      await start([twoCards]);
+      const card = "infinitary-card-axi";
+      const ran: string[] = [];
+      /** A crewmate's shell in which the first card takes longer than the shell waits. */
+      const shell = (command: string) => {
+        ran.push(
+          command.startsWith(`${card} emit`) ? (/First|Second/.exec(command)?.[0] ?? "") : command,
+        );
+        if (ran.length === 1)
+          return renderAppToolReply(card, "emit", { kind: "running", command: "emit" }, []);
+        const text =
+          command === card ? "Card shown: First (card-1)" : "Card shown: Second (card-2)";
+        return command === card
+          ? renderAppToolReply(
+              card,
+              card,
+              { kind: "earlier", command: "emit", answer: { text } },
+              [],
+            )
+          : renderAppToolReply(card, "emit", { kind: "answer", answer: { text } }, []);
+      };
+      const messages: unknown[] = [user(dialect, "Show two cards.")];
+      let closing = "";
+      for (let leg = 0; leg < 6 && !closing; leg++) {
+        const answer = await ask(dialect, { messages, tools: ["bash"] });
+        closing = answer.text;
+        const ids = answer.events.flatMap(({ data }) => {
+          const payload = data as Record<string, any>;
+          const started = payload.choices?.[0]?.delta?.tool_calls?.[0]?.id;
+          if (started) return [started as string];
+          return payload.type === "response.output_item.done"
+            ? [payload.item.call_id as string]
+            : [];
+        });
+        answer.calls.forEach((call, index) => {
+          const [made, result] = loop(
+            dialect,
+            [call],
+            `exit 0\n${shell(call.args.command)}`,
+          ) as unknown as [Record<string, any>, Record<string, any>];
+          const id = ids[index];
+          if (dialect === "chat") made.tool_calls[0].id = id;
+          else made.call_id = id;
+          result[dialect === "chat" ? "tool_call_id" : "call_id"] = id;
+          messages.push(made, result);
+        });
+      }
+      expect(closing).toBe("Shown.");
+      expect(ran).toEqual(["First", card, "Second"]);
+      expect(heard).toEqual([
+        { calls: [], results: [] },
+        {
+          calls: ["First", "Second"],
+          results: ["Card shown: First (card-1)", "Card shown: Second (card-2)"],
+        },
+      ]);
     });
   },
 );

@@ -72,7 +72,7 @@ extension PhoneJourney {
         XCTAssertTrue(cardHeading(settingsTitle).waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
         // Its hidden field and staged setting count as picked (INF-8777).
-        XCTAssertTrue(app.staticTexts["2 of 2 picked · 1 changed"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["2 of 2 picked, 1 changed"].waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertFalse(count.exists || previous.exists || next.exists, app.debugDescription)
         // A native shortcut would give the WebView first responder even when there is no question to focus.
         let reply = keyboardInput("card-reply")
@@ -86,24 +86,24 @@ extension PhoneJourney {
 
         // INF-4425, the captain: "change the pill to "default" in such cases ... and footer says "2 defaults"?". Data: the
         // phone home's `default-card`, one required question and a select the captain may skip with Friday marked.
-        // Completion: the select's line reads Default: Friday and the count 1 to answer · 1 default, as on the Mac.
+        // Completion: the select's line reads Default: Friday and the count 1 to answer, 1 default, as on the Mac.
         let defaults = try await home("default-card")
         let defaultTitle = try XCTUnwrap(defaults["title"] as? String)
         let defaultLine = try XCTUnwrap(defaults["defaultLine"] as? String)
         XCTAssertTrue(cardHeading(defaultTitle).waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
         XCTAssertTrue(app.webViews.staticTexts[defaultLine].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
-        waitForCount("1 to answer · 1 default")
+        waitForCount("1 to answer, 1 default")
         picture("card-questions-default")
 
         // INF-8777's approved plan: the same card with a drawing of its own asks its questions the same way, so its
-        // select still reads Default: Friday and the count 1 to answer · 1 default.
+        // select still reads Default: Friday and the count 1 to answer, 1 default.
         let previewDefaults = try await home("preview-default-card")
         let previewDefaultTitle = try XCTUnwrap(previewDefaults["title"] as? String)
         XCTAssertTrue(cardHeading(previewDefaultTitle).waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
         XCTAssertTrue(app.webViews.staticTexts[defaultLine].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
-        waitForCount("1 to answer · 1 default")
+        waitForCount("1 to answer, 1 default")
         picture("preview-card-questions-default")
 
         // INF-7092's approved plan: Google's question shows its choices as footer buttons in Google's own labels, checked
@@ -215,16 +215,9 @@ extension PhoneJourney {
         waitUntilEnabled(addProjects)
         reveal(addProjects)
         tapOnPhone(addProjects)
-        var batchResult: [String: Any] = [:]
-        let deadline = Date().addingTimeInterval(20)
-        while Date() < deadline {
-            let state = try await home("batch-setup-result", method: "GET")
-            if state["done"] as? Bool == true {
-                batchResult = state
-                break
-            }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
+        let batchResult = try await readPhoneUntil(20, read: {
+            try await home("batch-setup-result", method: "GET")
+        }) { $0["done"] as? Bool == true }
         XCTAssertEqual(batchResult["done"] as? Bool, true, "Batch setup never finished: \(batchResult)")
         let addedRepos = try XCTUnwrap(batchResult["repos"] as? [[String: Any]])
         XCTAssertEqual(addedRepos.count, 1, "Expected only the ticked project to be added: \(addedRepos)")
@@ -241,7 +234,7 @@ extension PhoneJourney {
     /// The count's first part (3 to answer while required questions wait, INF-4425); later parts follow it after a dot.
     private func waitForCount(_ words: String) {
         let count = app.buttons["card-answers"]
-        let read = NSPredicate { _, _ in count.exists && (count.label == words || count.label.hasPrefix(words + " · ")) }
+        let read = NSPredicate { _, _ in count.exists && (count.label == words || count.label.hasPrefix(words + ", ")) }
         XCTAssertEqual(waitForPhonePredicate(read, object: nil, timeout: 10), .completed,
                        "The count never read \(words): \(count.exists ? count.label : "missing")")
     }

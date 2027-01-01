@@ -12,7 +12,8 @@ See `docs/saved-data-compatibility.md` for the guard.
 
 ## What a fresh install shows
 
-The null state is unchanged - the character greets, the pill sits below - except for one caption under the character while **no model can answer the first mate**: "Welcome aboard Infinitary, Captain", then the first mate's own line.
+The null state is unchanged - the character greets - except that the message box waits hidden, and for one caption while **no model can answer the first mate**.
+The caption stands under the character: "Welcome aboard Infinitary, Captain", then the first mate's own line.
 That line reads "I'm your first mate.
 I'll help you manage the rest of the crew."
 Under it the first mate asks where it lives before anything opens (the captain's approval of INF-6207, "ask first"): "Where should I live?
@@ -28,13 +29,32 @@ Three equal cards follow in one row, each a button whose line says how that setu
 Tab reaches each card, the arrow keys move between them, and Enter or Space opens one; a narrow stage stacks them.
 `tests/browser/first-launch-choices.test.tsx` drives the cards by keys, the commands route to the paste box, and Where I live back.
 Under the cards, "You can move me to another computer later, in Settings → Devices." says the move after setup stays the fallback (`docs/devices.md`).
+An organization's remote access policy (`disableRemoteAccess`, or an `allowRemoteAccess` list; `docs/managed-policy.md`, "Remote access by kind") leaves only the cards whose kind it allows (`gateChoicesOpen`, `src/renderer/src/app/firstRunGateWords.ts`).
+Another computer and One already running both need `computer-windows`, since each ends with this app as another first mate's window, which the shell refuses while that kind is closed (`src/main/shellJoin.ts`); the move-later line needs `work-computers`, which moving the first mate takes.
+In place of whatever the policy took away, a line under the cards names what it allows, worded as Settings → Devices words it (`remotePolicyLine`): with remote access off, This computer is the one card, and the line reads "Set by your organization · Connections from other devices: Off.
+Only this computer's window and command line reach your first mate."
+The cards left keep a third of the row each, centred.
+A gate up for a fresh check leaves out One already running's group the same way, with the same line.
+The cards wait for the policy's first read, so none shows and then goes; a read that fails limits nothing, since the shell still refuses each join.
+A policy that closes the opened choice while the gate is up brings the cards back.
+`tests/browser/first-launch-remote-off.test.tsx` draws the gate on a home booted with remote access off.
 An opened choice shows "‹ Where I live" above it, which returns to the three cards; a gate that closes and comes back asks afresh.
 A subscription that is connected and still cannot answer keeps the older heading, "Set up your first mate on this computer", and its remaining-need line, and opens on This computer, where that account shows.
 A computer that controls another's first mate, and a fresh check (below), ask nothing: they show their chips at once.
 The same provider chip row the Intelligence tab has sits under This computer, in catalog order, one group.
 Sign-in happens right there: a chip runs the provider's own flow (Pi's select, a browser bounce or a device code, a pasted key) through the same aside the tab renders, anchored under the row.
-While a sign-in step is up (`data-sign-in-step`), the band takes the held input's room, the input is hidden, and a window under 720 pixels tall hides the heading, so a code step fits the smallest window without scrolling (INF-842).
-The input is disabled meanwhile, with its own line ("connect a subscription first") and at full opacity so the line reads over a bright desktop, and hold-to-talk is ignored in the same state.
+Until the sign-in's first step comes back, the band says "Connecting Claude" with a Cancel under it, and a step that says the provider is opening has Cancel too.
+An add whose first step has not come within a minute (`FIRST_STEP_MS`, `src/renderer/src/accounts/signInFlight.ts`) ends there, in Settings → Intelligence too: the band says the provider did not answer, so its sign-in never started, with Try again, and the home is asked to stop whatever may still run.
+`tests/browser/first-launch-connecting.test.tsx` drives both Cancels against a home that never answers, and `signInFlight.test.ts` the limit.
+While the gate is up the input is hidden, since nobody can type yet, and the band takes its room, so every line of a step shows (INF-17677).
+The band is wider than the input, so in a short window its foot comes down less than the input's (`--gate-floor`, `app/firstRunGate.css`), which keeps it off the side panels at the window's foot.
+It wears a mark, `data-gate-up`, that the styles read (`docs/renderer.md`, "Styles that follow a state").
+The input comes back when the gate closes, with any words already in it.
+A card takes the stage from the gate, so the input then shows, disabled, and its own line ("connect a subscription first") says why nobody can type.
+The last turn of a gate that reopens over a conversation comes down to the hidden input's foot (`--last-turn-foot`), and the band ends above it.
+This computer's step says "Connect a subscription to begin" over its chips.
+While a sign-in step is up (`data-sign-in-step`), it sits at the band's foot, and a window under 720 pixels tall hides the heading, so a code step fits the smallest window without scrolling (INF-842).
+The input is disabled meanwhile, and hold-to-talk is ignored in the same state.
 Before the window's first read of the gate settles, nobody knows yet whether it is up, so a send waits (`mainSendWaits`, `src/renderer/src/app/composer.ts`): words sent in that moment would reach a first mate that cannot answer and skip the stage greeting.
 The input itself is open and focused from the window's first frame, so letters typed at launch stay in it (`docs/composer.md`, "At launch"); when the read says the gate is up, the input is held from then on with those words in it, and a send pressed meanwhile is dropped.
 The input keeps its usual hint at full strength, as the gated input does, so nothing fades in or out when the gate's caption arrives.
@@ -47,7 +67,7 @@ When the gate is up only because the custom connection the first mate was chosen
 That happens after an upgrade whose check profile is new, which makes every saved check an earlier version's (`docs/custom-api.md`, "Protocol and storage profile").
 The core says so as `freshCheck` on `inf:app:first-run`: the enabled connection holding the first mate's chosen model, and its models whose saved check no longer counts.
 The caption names the connection ("Check Operator gateway again to begin"), then one sentence on the models the check covers and that checking may use billable tokens, then a primary **Check again**.
-The words live in `src/renderer/src/app/firstRunGateWords.ts`, and the input reads "check your connection first" (`GATED_CHECK_PLACEHOLDER`).
+The words live in `src/renderer/src/app/firstRunGateWords.ts`, and the input reads "check your connection first" (`shellPromptCheckConnection`).
 **Check again** runs the check right there (`inf:accounts:custom:recheck`); a failure takes the sentence's place above the button, and a passing check closes the gate without a restart.
 A short window keeps that sentence, since it says what the check may cost before it is pressed, and the band scrolls.
 The provider chips stay below it for a person who would rather connect a subscription, and a Mac that controls another's first mate runs the same check there.
@@ -57,8 +77,12 @@ A person with only Claude on this Mac completes the first launch on it: the Clau
 
 The gate is **derived, never flagged**: `FirstRunService` (`src/core/ firstRun.ts`) reads it as "no routable model can answer the first mate" - its provider's role and an account the seat can stand on (`Flagship.servesFirstmate`), the exact pre-flight `resolveModel` (`firstmateModelPick.ts`) performs before a session can be built.
 The routing ladder it reads walks only the providers that can answer the first mate (`ModelSlots.firstmateRoutable`), so Antigravity, which runs crewmates only, never hides another subscription with its starter levels: an Antigravity account beside an OpenRouter key closes the gate on the key alone.
+It keeps its fallback whoever set the levels, so accounts the person set aside still let the first mate answer while the crew's work waits (`docs/routing.md`, "The fallback").
 It is true on a fresh install, false the moment an account that can serve the first mate signs in - Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in (or a custom provider in the app's `models.json` exists, which is how dev and every other e2e run, or the dev-only local seat of `docs/local-orchestrator.md` is set) - and true again if the last such account is ever removed or cannot run (a Claude login with no Claude Code, which the stage names).
-A provider outside the catalog counts only when the app's `models.json` defines it or the app's auth file saves its key (`PiAuthService.customProviderModels`): Pi also serves a built-in provider whose key it finds in the process environment, such as `OPENAI_API_KEY`, and a Windows app keeps its whole environment (`hostEnv.ts`), so such a key, which outlives an uninstall and a data wipe, never closes the gate on its own.
+A provider outside the catalog counts only when the app's `models.json` defines it or the app's auth file saves its key (`PiAuthService.customProviderModels`).
+Pi alone would also serve a built-in provider whose key it finds in the process environment, such as `OPENAI_API_KEY`.
+A Windows app keeps its whole environment (`hostEnv.ts`), and such a key outlives an uninstall and a data wipe.
+So every runtime takes keys from its own store (`keepKeysInTheStore`, `src/core/pi/modelRuntime.ts`), and a key on the computer never closes the gate on its own.
 A seat that is only paused - its account refused, signed out or out of allowance by a typed cut-off the vault holds (`Flagship.standsOnCutOff`) - keeps the gate down: the pause card speaks for it, the input stays open, and the captain's words wait on the inbox (`docs/architecture.md` §16.8).
 The renderer reads it over `inf:app:first-run` (a core channel on the frozen `app` namespace; `window.infinitary.app.firstRun`), at boot, on every quota push (one follows each account change), on every model change, and after the gate's own sign-in or fresh check; `FirstRunGate` (`src/renderer/src/app/FirstRunGate.tsx`) draws it and dissolves over `--dur-slow` when it closes.
 
@@ -96,7 +120,16 @@ Continue runs seven steps in a list under "Setting up your first mate on studio"
    This computer joined it from its own first launch as a Mac that runs work, and that first mate's "Finish setting up" card for this computer (`docs/devices.md`) waits while no subscription answers it, so the subscription step shows first; once one answers, the stage greeting is recorded and the card follows it.
 
 The first five are one core request, `inf:devices:home-at`, asked again with each answer as Join by its address asks (`src/core/devices/homeAt.ts`, `docs/devices.md`, "Setting the first mate up from a first launch").
-A stop marks its step and says what stopped it and what to try (`homeAtRefusalLines`, `src/shared/homeAt.ts`), with **Ask again**, **Set it up with commands** and **Back** (to the address form, its fields kept), and a footer such as "4 more steps not started · nothing changed on studio", or that the first mate keeps running there once it started; once an account was made or the Ubuntu package went in, neither the footer nor the stop's own words say nothing changed, and the stop ends with Ask again or the commands instead.
+A stop marks its step and says what stopped it and what to try (`homeAtRefusalLines`,
+`src/shared/homeAt.ts`),
+with **Ask again**,
+**Set it up with commands** and **Back** (to the address form,
+its fields kept),
+and a footer such as "4 more steps not started nothing changed on studio",
+or that the first mate keeps running there once it started;
+once an account was made or the Ubuntu package went in,
+neither the footer nor the stop's own words say nothing changed,
+and the stop ends with Ask again or the commands instead.
 The Ubuntu package's install asks for that account's password with the install question, as Settings' add does; the `infinitary` account made after a root sign-in has no password, so a password question there stops as the key not taken.
 After it started, connecting is always tried, and Ask again tries it again; when it fails, a computer with no private-network address, a firewall that may keep it out, or a port that did not answer says so, with the one command to run there where there is one; a Linux account that does not linger shows the administrator's `loginctl enable-linger` line with its Copy.
 Cancel stops at the next step: before step 5 the copy sent is deleted and nothing was started there; pressed during step 5 or after it, the first mate keeps running there, the stop says so without connecting, and Ask again connects to it.
@@ -118,7 +151,7 @@ The first-run steps themselves (the gate shown, the first sign-in, the first tur
 The captain's approved plan on INF-9573 (2026-12-05) replaces the five-page “How we work” welcome card for new profiles with an empty-stage greeting, so a new person's first card is the answer to their own ask rather than arriving behind a welcome card.
 On an eligible new profile, the host commits no How we work card: when a usable model closes the gate, `FirstRunService` records `welcomeState: "consumed"`, `welcomedAt`, and `greetingState: "stage"` (`src/shared/firstRun.ts`).
 
-While the gate is closed, `greetingState` is `"stage"`, no captain message has been accepted (`firstTurnAt === null`), and no card is up (`showsStageGreeting`), the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`, `src/renderer/src/app/StageGreeting.tsx`), and on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`, `ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`):
+While the gate is closed, `greetingState` is `"stage"`, no captain message has been accepted (`firstTurnAt === null`), and no card is up (`showsStageGreeting`), the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`, `src/renderer/src/app/StageGreeting.tsx`), on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`, `ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`), and on Android on the empty Home stage (`StageGreeting`, `android/app/src/main/kotlin/com/getinfinitary/app/StageGreeting.kt`):
 
 - Heading: “What should we work on first?”
 - Line: “Tell me in the message box.”
@@ -131,6 +164,7 @@ While the gate is closed, `greetingState` is `"stage"`, no captain message has b
   - **Find something out** drafts “Find out ” in the message box.
 - Under the four starters, behind a thin `--line-1` divider, sits the quieter `kunchenguid/firstmate` line from INF-9450: “Used kunchenguid/firstmate in a terminal before?” with **Move my projects over** (`startFirstmateMove`, `src/renderer/src/settings/firstmateMove.ts`), which opens the folder picker on the first mate's computer and drafts “Move my projects over from the kunchenguid/firstmate folder at `<path>`” (or the words alone in a view or on iPhone/iPad).
 
+The saved welcome card draws the folder and migration starters with `data-welcome-starter`; only a welcome body can route that typed draft to the picker.
 Every starter press drafts through `beginDraft`, sends nothing, and is refused while the message box is held (`mainMessageRefusal`).
 Focus stays in the message box; Tab reaches each starter and Enter or Space activates it.
 The greeting fits the smallest window without clipping or overlapping the message box, and leaves immediately at the first accepted message (`markFirstTurn` / `noteCaptainTurn`).
@@ -175,7 +209,7 @@ Reconciliation never overwrites authored changes.
 Obsolete typed welcome inbox requests are retired before draining; unrelated work and legacy cards remain intact.
 
 The input's hint follows the record: the gated line while the gate is up; “give your first mate a task, or press/hold right ⌥ to talk” from creation until the captain's first accepted turn; then the standard hint.
-`src/shared/firstRun.ts` is the one home of the unchanged strings and hint rule.
+`src/shared/firstRun.ts` holds the record and when the first-run hint shows (`isFirstRunHint`); the hints themselves are catalog messages in the captain's language, picked by `inputPlaceholder` (`docs/composer.md`, "Growth and reflow").
 
 ## The first turn
 
@@ -199,6 +233,7 @@ The clock runs only while the crew can be seen (`figuresSeen` in `character/moti
 - **When it counts.**
   Only when shown in full: 6 s at full strength (fade in `--dur-med`, out `--dur-slow`) with the stage visible - the home view, no card over it, the window not hidden, someone at the computer.
   Any interruption (the crewmate closes or leaves, its color changes, a card opens, the summary opens on it, the window is hidden, nobody is at the computer or the clock stalls) cancels the showing, writes nothing, and the word is offered again on the next crewmate that qualifies.
+  A window parked past a display's edge counts as hidden here (`docs/renderer.md`).
   A crewmate idle for an instant before it is closed shows nothing and teaches nothing.
   The two words are independent.
 - **Record.**
@@ -225,7 +260,9 @@ Its record keeps the note's sentences in English as its answer, without the pane
 
 It is a first-mate note committed with its completed answer through `CardService.addRecordedFirstmateNote`, the regular width, and one button, Got it, on Command-1.
 It takes a reply, which the first mate answers (docs/card-threads.md, "Who answers a card").
-It promises no system notification, and follows the standing notification rule like any note.
+Like the startup note, it is marked as Infinitary's own (`Card.appNote`; `docs/release-notes.md`, "The startup note").
+Its arrival makes no notification on the computer, in a view or on a paired phone (#656).
+The first mate's answer to a reply under it notifies as under any card.
 
 - **When.**
   On the first `task_started` the app broadcasts, of any kind of work, after the event reached every window (`createEventSeam`'s `attachFirstLaunch`, `FirstRunService.noteCrewmateStarted`).
@@ -259,6 +296,7 @@ The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12:
   An empty outline a panel wide and 88 px tall, above Activity, with a plus over "Create your own panel" and "Tell your first mate what this should show", and a small Hide in its corner.
   It is the app's own chrome, not a panel: no title row, chevron or attribution, no rail slot, no manifest (`src/renderer/src/plugins/CreatePanelSlot.tsx`; its look is the design skill's `components/panel/Panel.prompt.md`).
   It docks the left rail as a panel does, and reserves card room as an expanded panel does, so a wide card never covers it.
+  A maximized card keeps no room for it: with no panel expanded the rails fold under the card and it takes the window (`ShellLayout.panelsWidth`, `docs/renderer.md`).
 - **When it shows.**
   While four typed facts hold (`showsCreatePanelSlot`, `src/shared/createPanelSlot.ts`): three of the captain's crewmates have finished their tasks, their panels are on, no panel of their own exists, and they have not hidden it.
   An installed panel, by someone else, is not one of their own.
@@ -300,7 +338,7 @@ The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12:
   With no provider to name, it lists the ones that can serve the first mate: Codex, Grok, Claude, Kimi Code, Copilot or OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.
   It never quotes the failure: Pi's own text names its terminal sign-in and paths into the app's files, so the raw text stays on the turn's records.
 - A failed session create (no model, a broken store) ends the ask the turn opened, as a failed question task, instead of stranding it until the next boot files it.
-- The Intelligence tab's "as of · Refresh" header meta renders only once a quota snapshot has providers; an empty tab says nothing about when.
+- The Intelligence tab's "as of Refresh" header meta renders only once a quota snapshot has providers; an empty tab says nothing about when.
 
 ## Account model catalogs
 

@@ -2,6 +2,7 @@ import type { ActionActor, ActionName } from "@shared/actions";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnFailureReason, TurnTrigger } from "@shared/diagnostics";
 import type { FmEvent, FmUsage } from "@shared/events";
+import type { FirstmateTurnView } from "@shared/firstmateTurn";
 import type { ForgeSignInState } from "@shared/forges";
 import type { ModelSlotsView } from "@shared/modelSlots";
 import type { ModelsCatalogView, QuotaSnapshotView, Slot } from "@shared/quota";
@@ -11,6 +12,7 @@ import type { IntegrationsService } from "../integrations";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { AppPaths } from "../paths";
 import type { AppToolsDelegate } from "../pi/appTools";
+import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { PersonalizeDelegate } from "../pi/personalizeTool";
 import type { SecretAskReach } from "../pi/secretTools";
 import type { ModelRuntime } from "../pi/types";
@@ -28,21 +30,37 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import type { Flagship } from "./flagship";
+import type { LetWait } from "./heartbeatHandoffs";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
+import type { ReportHold } from "./routineWakes";
 
 export type FirstmateAgentOptions = {
+  /** The default branch the project's host names now (`branchProjectMergesInto`); the folder's own reading without it. */
+  hostDefaultBranch?: import("./projectBranch").HostDefaultBranch;
   paths: AppPaths;
   /**
    * Runs each turn's end as a named step for the freeze recorder
    * (docs/freeze-recorder.md, "Work outside the pass"); absent, it only runs.
    */
   step?: StepRunner;
+  /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which each of its tools' answers waits for; absent, none waits.
+   */
+  onDisk?: () => Promise<void>;
+  /**
+   * Run the answer check on an event-loop turn of its own (`runOnOwnTurn`) once
+   * its wait ends; absent, it runs from the wait's own timer.
+   */
+  ownTurn?: (run: () => void) => () => void;
   /** Live running app versions; null means not known, never the available update. */
   computerVersions?: () => RunningComputerVersion[];
   /** The home's system (`host.app.platform`), whose settings an offered card names; a Mac's unless named. */
   platform?: string;
   /** The window's installed keys (`HostCapabilities.installedKeys`), for the `keyboard.keys` read. */
   installedKeys?: AppToolsDelegate["installedKeys"];
+  /** A computer's low disk by open task, for the `computers.largest-tasks` read. */
+  lowDiskTasks?: AppToolsDelegate["lowDiskTasks"];
   /**
    * Only the replay harness and the developer evaluations set this: the
    * answer-delivery check judges nothing, so a replayed turn is never given a
@@ -105,6 +123,12 @@ export type FirstmateAgentOptions = {
   localOrchestrator?: LocalOrchestratorSeat;
   availableModels: () => { provider: string; id: string }[];
   /**
+   * Whether nothing but a key set on the computer could ever have served a
+   * provider (`onlyComputerKeyServed`, modelRuntime.ts), so a pick saved on it
+   * was never the person's. Omitted means every saved pick is theirs (tests).
+   */
+  onlyComputerKeyServed?: (providerId: string) => boolean;
+  /**
    * The listed part of that pool (docs/model-lists.md): what the fallbacks
    * that fall through every slot may pick when nothing else answers, so an
    * unslotted catalog's first id - an old model nobody chose - never
@@ -120,7 +144,7 @@ export type FirstmateAgentOptions = {
   offeredModels?: () => Pick<ModelSlotsView, "models" | "byName">;
   /**
    * Whether routing stands on the person's own placements
-   * (`ModelSlots.routable().rung`) or a fallback rung when nothing placed is
+   * (`ModelSlots.routable().rung`), waits for one, or stands on a fallback rung when nothing placed is
    * available; omitted reads as placed (tests).
    */
   routingRung?: () => RoutingRung;
@@ -134,6 +158,12 @@ export type FirstmateAgentOptions = {
   modelName?: (ref: { provider: string; id: string }) => string;
   quotaModels: () => ModelsCatalogView | undefined;
   quotaLine: () => string;
+  /**
+   * The quota line's typed state - which accounts it names, which have run out, are held or
+   * on credits, and each reader offer and limit refusal - so the line goes again only when
+   * that moves and never for a percentage alone (INF-16819); omitted, the line decides.
+   */
+  quotaState?: () => unknown;
   repos: RepoRegistry;
   supervisor: CrewSupervisor;
   /** The one task writer: asks, the filed kinds, the index (task-system P1). */
@@ -143,8 +173,15 @@ export type FirstmateAgentOptions = {
    * says how much is saved, never a saved word; absent, its tools and context are exactly as before.
    */
   knowledge?: KnowledgeService;
+  /** The agents' read-only query over the record's views, served as `infinitary-task-axi sql`. */
+  agentSql?: import("../sql/agentSql").AgentSql;
   /** The cron-prompt scheduler (R3); absent = no scheduling tools. */
   scheduler?: import("./scheduler").Scheduler;
+  /**
+   * Saves the heartbeat rows the first mate lets wait. Asked each time the tools are built, and
+   * undefined while no Heartbeat runbook is on, when no row ever comes: no let_wait then.
+   */
+  letRowsWait?: () => ((waits: LetWait[]) => string) | undefined;
   /** Injectable project lookup (G-2); defaults to the real disk locator. */
   locateProject?: (name: string) => string | Promise<string>;
   /**
@@ -161,6 +198,8 @@ export type FirstmateAgentOptions = {
      */
     signInOn: (
       host: string,
+      /** The host's number for the account the project records; absent while its host held one. */
+      account?: string,
     ) => { name: string; login: string | null; state: ForgeSignInState } | null | undefined;
   };
   /**
@@ -170,14 +209,31 @@ export type FirstmateAgentOptions = {
    */
   integrations?: IntegrationsService;
   /**
-   * Asking the captain to keep a secret (docs/secrets.md, "Asking to keep a
-   * secret"): the `ask_secret` tool. Absent in tests that do not exercise it.
+   * Asking the captain to keep a secret, or to give one to a connection
+   * (docs/secrets.md): the `ask_secret` and `give_secret` tools. Absent in
+   * tests that do not exercise them.
    */
   secretAsks?: SecretAskReach;
   broadcastEvent: (event: FmEvent) => void;
+  /** The turn a window can interrupt reads differently, null once none runs. Absent in tests of anything else. */
+  turnTold?: (turn: FirstmateTurnView | null) => void;
   /** Synchronous acceptance witness; applies to main input and card-thread turns alike. */
   onCaptainTurnAccepted?: () => void;
   correctionCase?: (request: CorrectionCaseRequest) => Promise<unknown>;
+  /**
+   * Hands the first mate's words to a live call as the reply beside message
+   * `askId` (`Calls.say`); whether a spoken request took them. Late-bound:
+   * calls are built after the first mate.
+   */
+  sayOnCall?: (askId: string, words: string) => boolean;
+  /**
+   * The host's decoder and font loader a first mate card's demo, sound clip
+   * or font from a task's evidence folder is checked through, as a
+   * crewmate's (docs/card-authoring.md "Demo recordings"); absent, a card
+   * naming one is refused.
+   */
+  mediaProbe?: MediaProbe;
+  typefaceProbe?: TypefaceProbe;
   /** The Firstmate agent's packaged source tree, named for delegated source tasks. */
   selfSourceDir: string;
   selfSourceFacts?: () => import("../selfSource/resolve").SelfSourceFacts;
@@ -190,6 +246,13 @@ export type FirstmateAgentOptions = {
    * captain's turn waits for a fresh check.
    */
   selfSourceStamp?: () => string;
+  /**
+   * Settles on a main-thread turn of its own (`afterDueTimers`): a turn's
+   * crew rows are then read on such turns before the one that serves its
+   * context (`./contextReadAhead`). Without it the context reads everything
+   * in the turn that serves it, and no wait joins turn order.
+   */
+  mainThreadTurn?: () => Promise<void>;
   /**
    * A typed cut-off the seat's turn observed, recorded on its bound account
    * (`AccountVault.noteCutOff`), the same fact crew turns record.
@@ -204,7 +267,13 @@ export type FirstmateAgentOptions = {
     wokenBy?: string;
     /** A request no accounting reader had a record for, kept for Observe alone (`FmEvent` `observed`). */
     observed?: true;
+    /** The seat's session that made the request, for the usage report (`ModelSession.sessionId`). */
+    sessionId?: string;
+    /** When the request began: a prompt cache's lifetime counts from there. */
+    requestStartedAt?: number;
   }) => void;
+  /** When the conversation's last request began, for a late turn's cut; absent, no turn is late. */
+  lastRequestAt?: () => number | undefined;
   /**
    * The supervision outcome store's query side (design B): powers the
    * supervision_log tool and the context block's recent-outcomes lines;
@@ -229,10 +298,11 @@ export type FirstmateAgentOptions = {
   /**
    * Records a task the first mate started with spawn_crewmate's
    * `repairs_batch` as the repair of its project's held batch
-   * (docs/forge.md, "A held batch"); answers why not in words, or nothing.
+   * (docs/forge.md, "A held batch"), saved before it answers, so it commits
+   * with the task's row; answers why not in words, or nothing.
    * Absent = nothing is recorded.
    */
-  markBatchRepair?: (taskId: string) => Promise<string | undefined>;
+  markBatchRepair?: (taskId: string) => string | undefined;
   /**
    * Talk-to-personalize Step 1: the preferences writer and the personal
    * surfaces behind the `personalize` tool and the context block's "your
@@ -251,6 +321,8 @@ export type FirstmateAgentOptions = {
    * id. Absent = app_change answers with the line alone.
    */
   proposeProject?: (value: unknown) => Promise<{ text: string; cardId?: string }>;
+  /** A setting's own card, whose press changes it (`SettingPressCards.propose`). */
+  proposeSetting?: (action: ActionName, value: unknown) => { text: string; cardId: string };
   changeProject?: (
     action: ActionName,
     value: unknown,
@@ -275,6 +347,11 @@ export type FirstmateAgentOptions = {
    * without a real-time wait.
    */
   coalesceMs?: number;
+  /**
+   * How long routine reports wait while the first mate is busy
+   * (`routineWakes.ts`); defaults to `REPORT_HOLD`. Null holds none.
+   */
+  reportHold?: ReportHold | null;
 };
 
 export type FirstmateTurnOutcome =
@@ -286,6 +363,7 @@ type PersonalizeOptions = Pick<
   | "personal"
   | "removePersonal"
   | "uninstallPlugin"
+  | "forgetPress"
   | "personalWorkspaceDir"
   | "runbookOwnsLayout"
   | "gates"

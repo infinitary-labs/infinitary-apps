@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   askedOn,
   completionBody,
+  endTurn,
   type FakeCrewmate,
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -29,8 +30,11 @@ import {
 import { deferred } from "../../../tests/helpers/deferred";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { cardReader } from "../decisions/cardReader";
+import { EMIT_CARD_TOOL } from "../pi/cardTool";
+import { bindTool } from "../session/tools";
 import { seedTask } from "../tasks/seedTask";
 import type { TaskService } from "../tasks/taskService";
+import type { CrewmateSpec } from "./crewSession";
 import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
 
 fakeCrewTimersEachTest();
@@ -161,7 +165,7 @@ describe("CrewSupervisor", () => {
     expect(supervisor.cards.snapshot()).toEqual([]);
   });
 
-  it("close_card removes a card from the snapshot and fails loudly on a second close", async () => {
+  it("close_card removes a card from the snapshot and a second close answers that nothing more is needed", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, cards, cardStore } = setup(crewmate);
     const id = supervisor.addFirstmateCard({
@@ -178,7 +182,10 @@ describe("CrewSupervisor", () => {
     expect(cards().find((card) => card.id === id)).toBeUndefined();
     expect(cardStore.chosenAction(id)).toBe("prototype superseded");
 
-    expect(() => supervisor.closeCard(id, { kind: "firstmate" })).toThrow(/already closed/);
+    expect(supervisor.closeCard(id, { kind: "firstmate" })).toBe(
+      `Card "${id}" is already closed, so nothing more is needed to close it.`,
+    );
+    expect(cardStore.chosenAction(id)).toBe("prototype superseded");
     expect(() => supervisor.closeCard("card-fm-missing", { kind: "firstmate" })).toThrow(
       /Unknown card/,
     );
@@ -223,6 +230,11 @@ describe("CrewSupervisor", () => {
     await tick();
     expect(cards().find((card) => card.id === owned.id)).toBeUndefined();
     expect(supervisor.facts.crewStatus(ownerId)[0]?.status).not.toBe("completed");
+
+    // A crewmate closing its card again hears the first mate's answer.
+    expect(specs[0]?.onCloseCard?.({ cardId: owned.id, reason: "again" })).toBe(
+      `Card "${owned.id}" is already closed, so nothing more is needed to close it.`,
+    );
   });
 
   /**
@@ -248,17 +260,100 @@ describe("CrewSupervisor", () => {
     expect(() =>
       supervisor.closeCard(owned.id, { kind: "firstmate" }, "answered by the captain"),
     ).toThrow(/not yours to close/);
+    // INF-13256 piece 3: a note shows no Decline, so the refusal names none to use.
+    expect(() => supervisor.closeCard(owned.id, { kind: "firstmate" })).toThrow(
+      /it has no Decline/,
+    );
+    expect(() => supervisor.closeCard(owned.id, { kind: "firstmate" })).not.toThrow(
+      /Decline ends it/,
+    );
     await tick();
     expect(cards().find((card) => card.id === owned.id)).toBeDefined();
     expect(cardStore.chosenAction(owned.id)).toBeUndefined();
     expect(supervisor.facts.crewStatus(ownerId)[0]?.status).not.toBe("completed");
   });
 
+  // #3161: a card's "Send my answers" and its "Not now" each carried a discard,
+  // so either press ended the task and dropped its branch unasked.
+  it("refuses the reported card whose answers and Not now both discard, and shows it once neither does", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, specs, cards } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Chart the harbour",
+      intent: intentOf("chart"),
+    });
+    await tick();
+    const emitCard = bindTool(EMIT_CARD_TOOL, specs[0] as CrewmateSpec);
+    const emit = (send?: typeof SETTLE_DISCARD, notNow?: typeof SETTLE_DISCARD) =>
+      emitCard.run({
+        title: "The harbour chart needs a depth unit",
+        id: "depth-unit",
+        asking: true,
+        body: `<p>The chart is half drawn, and I need one choice from you to finish it.</p>
+<fieldset><legend>Which depth unit should the chart use?</legend>
+<label><input type="radio" name="depth-unit" value="metres" required data-inf-recommended> Metres</label>
+<label><input type="radio" name="depth-unit" value="fathoms"> Fathoms</label>
+<label><input type="radio" name="depth-unit" value="else" data-inf-write-in> Something else</label></fieldset>`,
+        actions: [
+          {
+            id: "send",
+            label: "Send my answers",
+            follows: "Its author takes it from here.",
+            default: true,
+            ...(send && { effect: send }),
+          },
+          {
+            id: "not-now",
+            label: "Not now",
+            follows: "Its author takes it from here.",
+            ...(notNow && { effect: notNow }),
+          },
+        ],
+      } as never);
+    await expect(emit(SETTLE_DISCARD, SETTLE_DISCARD)).rejects.toThrow(
+      /2 actions carry settle discard \(send, not-now\).*put settle discard on one button of its own/,
+    );
+    await expect(emit(SETTLE_DISCARD)).rejects.toThrow(/sending the answers would end the task/);
+    await emit();
+    await endTurn(crewmate, taskId);
+    expect(cards().map((card) => card.title)).toEqual(["The harbour chart needs a depth unit"]);
+  });
+
+  // #3161: the crew's four honest discard cards on record share this shape - one
+  // discard, last and the default, beside a harmless choice, asking nothing.
+  it.each([
+    ["Measure first: costs a test run", "Drop it: nothing is built yet"],
+    ["Keep it open", "Drop my branch"],
+    ["Keep it and bring it up to date", "Discard PR #673"],
+    ["Keep it", "Discard the working copy"],
+  ])("shows an honest discard beside %s, which asks first", async (keep, drop) => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, specs, cards } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Fix the window",
+      intent: intentOf("fix it"),
+    });
+    await tick();
+    await bindTool(EMIT_CARD_TOOL, specs[0] as CrewmateSpec).run({
+      title: "The default branch already has this fix",
+      id: "redundant",
+      asking: true,
+      body: "<p>The default branch already fixes this the same way, so my branch adds nothing.</p>",
+      actions: [
+        { id: "keep", label: keep, follows: "Its author takes it from here." },
+        { id: "drop", label: drop, default: true, effect: SETTLE_DISCARD },
+      ],
+    } as never);
+    await endTurn(crewmate, taskId);
+    const asks = cards()[0]?.actions.map(({ id, confirmDiscard }) => [id, confirmDiscard]);
+    expect(asks?.filter(([, marked]) => marked)).toEqual([["drop", true]]);
+  });
+
   it.each(["land", "merge-pr", "discard"] as const)(
     "%s: the settle effect receipts the card before work, excludes duplicate settles through cleanup, and reports completion",
     async (action) => {
       const operation = deferred<void>();
-      const cleanup = deferred<void>();
+      const cleanup = deferred<undefined>();
       const mergePullRequest = vi.fn(() =>
         operation.promise.then(() => ({ ok: true, text: "Change #9 is in on GitHub." })),
       );
@@ -328,10 +423,11 @@ describe("CrewSupervisor", () => {
       expect(workspace.taskWorkStatus).not.toHaveBeenCalled();
       operation.resolve();
       await vi.waitFor(() => expect(workspace.removeTaskWorktree).toHaveBeenCalledTimes(1));
+      // The task is closed by now, its working copy still going (docs/task-record.md, "After the close answers").
       expect(await supervisor.settling.settle.settleTask("receipt", "discard")).toContain(
-        "already in progress",
+        "its working copy is still being saved and removed",
       );
-      cleanup.resolve();
+      cleanup.resolve(undefined);
       await vi.waitFor(() =>
         expect(tasks.timeline("receipt").at(-1)).toMatchObject(
           action === "discard"
@@ -340,12 +436,12 @@ describe("CrewSupervisor", () => {
         ),
       );
       expect(cardStore.chosenAction(first)).toBe(action); // Receipt is never rewritten as success.
-      // A merge writes its line as it closes the task, a moment before the settle lets the task go.
       await vi.waitFor(async () =>
-        expect(await supervisor.settling.settle.settleTask("receipt", "discard")).not.toContain(
-          "in progress",
+        expect(await supervisor.settling.settle.settleTask("receipt", "discard")).not.toMatch(
+          /in progress|still being saved/,
         ),
       );
+      expect(workspace.removeTaskWorktree).toHaveBeenCalledTimes(1);
       // The merge went in and left no card behind (INF-2913).
       await vi.waitFor(() => expect(cards()).toEqual([]));
     },
@@ -1386,10 +1482,11 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
     asked.resolve({
       "clear-sentences": answer("fails"),
       // A reading no model could answer says nothing.
-      "effect-stated": answer("unclear", "failed"),
+      oriented: answer("unclear", "failed"),
+      "next-step": answer("fails"),
     });
     expect(await shown).toBe(
-      `card-${taskId}-done Reader check: the card is up; the decision model read it as not passing clear sentences. If you agree, revise it once under the same id; if not, leave it as it is.`,
+      `card-${taskId}-done Reader check: the card is up; the decision model read it as not passing clear sentences and next step. If you agree, revise it once under the same id; if not, leave it as it is.`,
     );
 
     on = false;

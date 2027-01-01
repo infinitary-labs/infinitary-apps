@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { workRequests } from "@shared/work";
 import { describe, expect, it } from "vitest";
@@ -8,14 +11,28 @@ import { answerCall, type CallbackReach, type CallingTask } from "../placed/plac
 import type { CrewmateToolDelegate } from "./tools";
 
 const TASK = "task-crossing";
-const EVERY_CHANGE = ["followup-build-rows", "report-waits-on", "tasks-tag", "tasks-side-effect"];
+const EVERY_CHANGE = [
+  "followup-build-rows",
+  "report-waits-on",
+  "tasks-tag",
+  "tasks-side-effect",
+  "tasks-batches",
+  "task-markers",
+  "check-list-card",
+  "read-many-runs",
+];
 
 /**
  * A computer that runs work, asking a home over the wire: each request is
  * parsed by its declared schema as the connection parses it, then answered
  * by the home's own `answerCall` with the home's callbacks.
  */
-function crossing(home: Partial<CrewmateToolDelegate>, homeChanges: readonly string[]) {
+function crossing(
+  home: Partial<CrewmateToolDelegate>,
+  homeChanges: readonly string[],
+  // A stand-in home that takes each proof piece, for a report that sends proof before it.
+  takesMedia = false,
+) {
   const asked: WorkInvokeChannel[] = [];
   const placed = {
     task: TASK,
@@ -27,10 +44,14 @@ function crossing(home: Partial<CrewmateToolDelegate>, homeChanges: readonly str
     task: TASK,
     call: async (channel, fields) => {
       asked.push(channel);
+      if (takesMedia && channel === "inf:work:media") return undefined as never;
       const [request] = workRequests[channel as keyof typeof workRequests].request.parse([
         { task: TASK, ...fields },
       ]);
-      const home = { host: () => undefined } as unknown as CallbackReach;
+      const home = {
+        host: () => undefined,
+        asksRunWatch: () => true,
+      } as unknown as CallbackReach;
       return answerCall(home, placed, channel, request as Record<string, unknown>);
     },
     withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
@@ -39,6 +60,7 @@ function crossing(home: Partial<CrewmateToolDelegate>, homeChanges: readonly str
   const tasks = new PlacedTasks(scratchDir("infinitary-tool-crossing-"));
   return {
     asked,
+    tasks,
     computer: toolCallbacks(asks, tasks.ensure(TASK), { tasks, homeChanges: () => homeChanges }),
   };
 }
@@ -66,6 +88,66 @@ describe("a crewmate tool on a computer that runs work", () => {
     };
 
     expect(await computer.onFollowup?.(followup)).toBe("Filed INF-9120.");
+    expect(heard).toEqual([followup]);
+  });
+
+  // INF-13224's plan, part task-short-title: a follow-up or program filed on a
+  // computer that runs work keeps the short title its crewmate wrote.
+  it("brings a follow-up's and a program's short title to the home", async () => {
+    const heard: unknown[] = [];
+    const { computer } = crossing(
+      {
+        onFollowup: (input) => {
+          heard.push(input);
+          return "Filed INF-9121.";
+        },
+        onStartProgram: (input) => {
+          heard.push(input);
+          return "Started program INF-9122.";
+        },
+      },
+      EVERY_CHANGE,
+    );
+    const followup = {
+      title: "Name the meter's unit in its label",
+      shortTitle: "Meter unit",
+      goal: "The meter's label names its unit.",
+      why: "The label shows a bare number.",
+    };
+    const program = {
+      title: "Cap each renderer",
+      shortTitle: "Renderer caps",
+      goal: "Cap the result each renderer draws at 4 KiB.",
+      script: 'return await task("Cap the meter.");',
+      bound: 1,
+    };
+
+    expect(await computer.onFollowup?.(followup)).toBe("Filed INF-9121.");
+    expect(await computer.onStartProgram?.(program)).toBe("Started program INF-9122.");
+    expect(heard).toEqual([followup, program]);
+  });
+
+  // INF-17646's plan, part followup-priority: a crewmate on a computer that
+  // runs work sets its filing's priority as one at home does.
+  it("brings a follow-up's priority to the home", async () => {
+    const heard: unknown[] = [];
+    const { computer } = crossing(
+      {
+        onFollowup: (input) => {
+          heard.push(input);
+          return "Filed INF-9123.";
+        },
+      },
+      EVERY_CHANGE,
+    );
+    const followup = {
+      title: "Keep the export when the disk fills",
+      goal: "A full disk stops the export with its pages kept.",
+      why: "The person loses the whole export.",
+      priority: "high" as const,
+    };
+
+    expect(await computer.onFollowup?.(followup)).toBe("Filed INF-9123.");
     expect(heard).toEqual([followup]);
   });
 
@@ -113,6 +195,32 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(heard).toEqual([{ key: "INF-8730", tag: "^desktop-v" }]);
   });
 
+  // INF-18616: a home that dropped the list would ask about its first check
+  // alone, under a body that names them all, which is #1331 again.
+  it("brings a card's list of checks to the home, and refuses it to a home that would drop it", async () => {
+    const card = {
+      title: "May I run these two checks?",
+      body: "<p>Each reaches your own account.</p>",
+      actions: [{ id: "approve", label: "Approve", default: true }],
+      validationDecision: { request: "ask-claude", action: "approve", checks: ["ask-codex"] },
+    };
+    const heard: unknown[] = [];
+    const takesCard = {
+      onCard: (shown: { validationDecision?: unknown }) => {
+        heard.push(shown.validationDecision);
+        return "card-1";
+      },
+    };
+    await crossing(takesCard, EVERY_CHANGE).computer.onCard?.(card);
+    expect(heard).toEqual([card.validationDecision]);
+
+    const older = crossing(takesCard, []);
+    await expect(Promise.resolve().then(() => older.computer.onCard?.(card))).rejects.toThrow(
+      "asks about one check on a card",
+    );
+    expect(older.asked).toEqual([]);
+  });
+
   // INF-9156: the side_effect filter crosses whole, so the home lists only waiting tasks.
   it("brings a tasks query's side_effect filter to the home's tasks", async () => {
     const heard: unknown[] = [];
@@ -128,6 +236,39 @@ describe("a crewmate tool on a computer that runs work", () => {
 
     await computer.onQueryTasks?.({ status: "open", side_effect: true });
     expect(heard).toEqual([{ status: "open", side_effect: true }]);
+  });
+
+  // INF-16593's plan, part task-markers: a follow-up's markers and the tasks
+  // tool's marker filters cross whole, so the home files and lists by them.
+  it("brings a follow-up's markers and a tasks query's marker filters to the home", async () => {
+    const heard: unknown[] = [];
+    const { computer } = crossing(
+      {
+        onFollowup: (input) => {
+          heard.push(input);
+          return "Filed INF-16702.";
+        },
+        onQueryTasks: (input) => {
+          heard.push(input);
+          return { rows: [], total: 0 };
+        },
+      },
+      EVERY_CHANGE,
+    );
+
+    await computer.onFollowup?.({
+      title: "Count long presses once",
+      goal: "A long press counts once.",
+      why: "Issue 2065",
+      markers: ["item:2065"],
+    });
+    await computer.onQueryTasks?.({ marker: "item:2065" });
+    await computer.onQueryTasks?.({ marker_prefix: "item:", status: "live" });
+    expect(heard).toEqual([
+      expect.objectContaining({ markers: ["item:2065"] }),
+      { marker: "item:2065" },
+      { marker_prefix: "item:", status: "live" },
+    ]);
   });
 
   // docs/helper.md, "A crewmate tool there": a binding's members cross by
@@ -187,6 +328,30 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(heard).toEqual([{ cardId: "card-3f2a", reason: "The release shipped." }]);
   });
 
+  // INF-18531's approved plan, part read-together; read-many-runs.md: an
+  // older home would answer the first run alone.
+  it("brings every run of a read of several to the home, and refuses it to an older home in words", async () => {
+    const heard: unknown[] = [];
+    const home = {
+      onReadWorkflow: async (input: unknown) => {
+        heard.push(input);
+        return "=== run 51 ===";
+      },
+    };
+    const now = crossing(home, EVERY_CHANGE);
+    expect(await now.computer.onReadWorkflow?.({ runId: [51, 52] })).toBe("=== run 51 ===");
+    // `created` names the branches the task made there (`read-workflow-watch.md`): none here.
+    expect(heard).toEqual([{ runId: 51, runIds: [51, 52], created: [] }]);
+
+    const older = crossing(home, []);
+    expect(await older.computer.onReadWorkflow?.({ runId: [51, 52] })).toBe(
+      "Refused: the computer where your first mate lives runs an older Infinitary that reads one workflow run at a time. Nothing was read; give one run id a call.",
+    );
+    expect(older.asked).toEqual([]);
+    await older.computer.onReadWorkflow?.({ runId: [53] });
+    expect(heard.at(-1)).toEqual({ runId: 53, created: [] });
+  });
+
   // fenced-reader.md: an unsafe data reader held on a computer that runs work
   // is served integrations, use_integration and web_read there, each asked of
   // the home, which answers under the reader's own rules.
@@ -238,7 +403,29 @@ describe("a crewmate tool on a computer that runs work", () => {
     ]);
   });
 
-  // followup-build-rows.md, followup-offer.md, report-waits-on.md, tasks-tag.md, tasks-side-effect.md: a home without
+  // The approved plan for reading the batches (INF-20846): a crewmate on another computer asks the
+  // home, and the answer arrives as the home wrote it.
+  it("brings a read of the batches to the home, and its lines back whole", async () => {
+    const heard: unknown[] = [];
+    const lines = [
+      { project: "MTR, meter", part: "Open batch #31 (1 change)", text: "Changes: MTR-12" },
+      { project: "", part: "", text: "No project merges in batches." },
+    ];
+    const { computer } = crossing(
+      {
+        onQueryTasks: (input) => {
+          heard.push(input);
+          return { rows: [], total: 0, batches: lines };
+        },
+      },
+      EVERY_CHANGE,
+    );
+    const read = await computer.onQueryTasks?.({ batches: true, project: "MTR", key: "MTR-12" });
+    expect(heard).toEqual([{ batches: true, project: "MTR", key: "MTR-12" }]);
+    expect(read?.batches).toEqual(lines);
+  });
+
+  // followup-build-rows.md, followup-offer.md, report-waits-on.md, tasks-tag.md, tasks-side-effect.md, tasks-batches.md: a home without
   // the change would drop the field and act as if it were never given.
   it("refuses each newly carried field to an older home without asking it", async () => {
     const { computer, asked } = crossing(
@@ -261,7 +448,7 @@ describe("a crewmate tool on a computer that runs work", () => {
       "Refused: the computer where your first mate lives runs an older Infinitary that does not take this follow-up's issue or offer. Nothing was filed.",
     );
     expect(await computer.onReport?.("Blocked.", undefined, { waitsOn: ["INF-8802"] })).toBe(
-      "Refused: the computer where your first mate lives runs an older Infinitary that cannot keep a report's waits_on. Nothing was reported; report again without waits_on and name the tasks in your text.",
+      "Refused: the computer where your first mate lives runs an older Infinitary that cannot keep a infinitary-task-axi report's waits_on. Nothing was reported; infinitary-task-axi report again without waits_on and name the tasks in your text.",
     );
     await expect(
       Promise.resolve().then(() => computer.onQueryTasks?.({ key: "INF-8730", tag: "^desktop-v" })),
@@ -273,11 +460,92 @@ describe("a crewmate tool on a computer that runs work", () => {
     ).rejects.toThrow(
       "the computer where your first mate lives runs an older Infinitary that cannot list tasks by side_effect.",
     );
+    await expect(
+      Promise.resolve().then(() => computer.onQueryTasks?.({ batches: true })),
+    ).rejects.toThrow(
+      "the computer where your first mate lives runs an older Infinitary that cannot read the batches yet. Update Infinitary there, or read one change's task with tasks and its key.",
+    );
+    expect(
+      await computer.onFollowup?.({
+        title: "Reproduce",
+        goal: "Done",
+        why: "Issue",
+        markers: ["item:412"],
+      }),
+    ).toBe(
+      "Refused: the computer where your first mate lives runs an older Infinitary that does not take this follow-up's markers. Nothing was filed.",
+    );
+    await expect(
+      Promise.resolve().then(() => computer.onQueryTasks?.({ marker_prefix: "item:" })),
+    ).rejects.toThrow(
+      "the computer where your first mate lives runs an older Infinitary that cannot list tasks by marker.",
+    );
     expect(asked).toEqual([]);
 
     expect(await computer.onFollowup?.({ title: "Reproduce", goal: "Done", why: "Issue" })).toBe(
       "Filed.",
     );
     expect(asked).toEqual(["inf:work:followup"]);
+  });
+
+  // Issue #2231: an older home reads only BOM-less UTF-8, so it must hear nothing of a transcript with a mark.
+  describe("a kept transcript with a byte order mark", () => {
+    const text = "guest proof: exit 0\r\n";
+    const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")]);
+    const run = (bytes: Buffer, tasks: PlacedTasks) => {
+      const sha = createHash("sha256").update(bytes).digest("hex");
+      const file = `${TASK}-${sha}.txt`;
+      const cards = tasks.folders(TASK).cards;
+      mkdirSync(cards, { recursive: true });
+      writeFileSync(join(cards, file), bytes);
+      return {
+        kind: "run" as const,
+        id: "run-1",
+        head: "a".repeat(40),
+        scenarioRevision: 1,
+        completion: "complete" as const,
+        verdict: "go" as const,
+        reason: "Kept transcript crossing",
+        observations: [],
+        evidence: [{ id: "t", description: "t", file, bytes: bytes.length, digest: sha }],
+      };
+    };
+    const report = async (bytes: Buffer, changes: readonly string[]) => {
+      const heard: unknown[][] = [];
+      const { computer, tasks, asked } = crossing(
+        {
+          onReport: (...args) => {
+            heard.push(args.slice(0, 1));
+            return "Report kept.";
+          },
+        },
+        changes,
+        true,
+      );
+      const answer = await computer.onReport?.("Done.", undefined, {
+        validation: run(bytes, tasks),
+      } as never);
+      return { answer, asked, heard };
+    };
+    it("is refused before anything is sent when the home is older", async () => {
+      const { answer, asked, heard } = await report(utf16, []);
+      expect(answer).toMatch(
+        /older Infinitary that cannot verify a transcript that starts with a byte order mark/,
+      );
+      expect(asked).toEqual([]);
+      expect(heard).toEqual([]);
+    });
+    it("still goes to an older home without the mark", async () => {
+      const { answer, asked, heard } = await report(Buffer.from(text), []);
+      expect(answer).toBe("Report kept.");
+      expect(asked).toEqual(["inf:work:media", "inf:work:report"]);
+      expect(heard).toEqual([["Done."]]);
+    });
+    it("goes to a home that verifies the mark", async () => {
+      const { answer, asked, heard } = await report(utf16, ["transcript-byte-order-marks"]);
+      expect(answer).toBe("Report kept.");
+      expect(asked).toEqual(["inf:work:media", "inf:work:report"]);
+      expect(heard).toEqual([["Done."]]);
+    });
   });
 });

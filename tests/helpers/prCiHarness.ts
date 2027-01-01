@@ -16,6 +16,7 @@ import {
   ForgeWriteError,
   type MergeAnswer,
 } from "../../src/core/forge";
+import type { ChangeDeliveryOptions } from "../../src/core/orchestrator/changeContext";
 import {
   type ChangeDelivery,
   createChangeDelivery,
@@ -28,10 +29,8 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { MergeWay } from "../../src/shared/batches";
 import type { KnownForgeHost } from "../../src/shared/forge";
-import type { NamingRule } from "../../src/shared/runbooks";
 import type { CheckedOut as CheckedOutReading } from "../../src/shared/workCopies";
 import { freshDatabase } from "./database";
-import { BUNDLED_NAMING } from "./namingRunbook";
 import { scratchDir } from "./scratchDirs";
 import { seedDelivery } from "./taskDelivery";
 
@@ -162,6 +161,7 @@ export class FakeForge implements Forge {
       }));
     return { items };
   }
+  mergeAnswer?: MergeAnswer;
   async putIn(
     change: ForgeChange,
     headSha: string,
@@ -169,7 +169,7 @@ export class FakeForge implements Forge {
   ): Promise<MergeAnswer | undefined> {
     this.calls.push(`putIn ${change.branch} ${headSha}`);
     if (this.fail.putIn) throw this.fail.putIn;
-    return undefined;
+    return this.mergeAnswer;
   }
   async close(change: ForgeChange) {
     this.calls.push(`close ${change.branch}`);
@@ -204,20 +204,24 @@ export function setup(
     onNote?: (text: string) => void;
     /** The steer to a task's crewmate, as the app wires it to the inbox. */
     steer?: (taskId: string, wake: TypedWake) => void;
-    /** Check commit names against real git rather than skipping the check. */
+    /** Resolve the actual Git range, including its target branch and any held repair base. */
     realRange?: boolean;
     prepareContribution?: (taskId: string) => Promise<string | undefined>;
     bringBranchHome?: (taskId: string) => Promise<string | undefined>;
     /** The branch a placed task's working copy has checked out there, wired as the app wires it. */
     checkedOut?: CheckedOut;
+    /** The computer's move of a placed task's branch mark (`ChangeDeliveryOptions`' `adoptBranch`). */
+    adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
     /** Enterprise forge hosts registered with the app. */
     knownHosts?: () => readonly KnownForgeHost[];
     /** One forge per project, by its origin, where a test names more than one project. */
     forgeFor?: (repo: { origin?: string | null } | undefined) => FakeForge;
-    /** The active naming runbook's rule, as the app reads it; the bundled one, on by default, unless a test names another. */
-    namingRule?: () => NamingRule | null;
     /** The line and open batch of projects that get batches of the person's own, read late as the app wires it. */
     batches?: () => Batches | undefined;
+    /** The app's sign-ins on a host, which decide whose a pull request is. */
+    forgeAccounts?: ChangeDeliveryOptions["forgeAccounts"];
+    /** Keeps the story someone else's description holds. */
+    theirStories?: ChangeDeliveryOptions["theirStories"];
   } = {},
 ): PrCiHarness {
   const db = freshDatabase();
@@ -228,9 +232,7 @@ export function setup(
   });
   const forge = options.forge ?? new FakeForge();
   const readHead = vi.fn(async () => forge.change?.headSha ?? "");
-  const namingRule = options.namingRule ?? (() => BUNDLED_NAMING);
   const presentations: ChangePresentations = new ChangePresentations({
-    namingRule,
     tasks,
     mediaDir: () => paths,
     head: readHead,
@@ -239,19 +241,21 @@ export function setup(
       : {}),
   });
   const service: ChangeDelivery = createChangeDelivery({
-    namingRule,
     tasks,
     repos,
     forgeFor: options.forgeFor ?? (() => forge),
     presentations,
     ...(options.prepareContribution ? { prepareContribution: options.prepareContribution } : {}),
     ...(options.checkedOut ? { checkedOut: options.checkedOut } : {}),
+    ...(options.adoptBranch ? { adoptBranch: options.adoptBranch } : {}),
     ...(options.bringBranchHome ? { bringBranchHome: options.bringBranchHome } : {}),
     ...(options.realRange ? {} : { validateRange: async () => {} }),
     ...(options.now ? { now: options.now } : {}),
     ...(options.onNote ? { onNote: options.onNote } : {}),
     ...(options.steer ? { steer: options.steer } : {}),
     ...(options.batches ? { batches: options.batches } : {}),
+    ...(options.forgeAccounts ? { forgeAccounts: options.forgeAccounts } : {}),
+    ...(options.theirStories ? { theirStories: options.theirStories } : {}),
     proofDir: (taskId) => join(paths, "proof", taskId),
   });
   return { db, tasks, repos, service, forge, paths, presentations, readHead };

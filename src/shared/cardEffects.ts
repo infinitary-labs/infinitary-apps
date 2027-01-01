@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mergeEffectOf } from "./cardActionEffects.ts";
 import { deviceAbilitySchema } from "./deviceAbilities.ts";
 import { deviceMakeSchema } from "./deviceArrival.ts";
 import { HOST_OPS } from "./hostOps.ts";
@@ -105,7 +106,10 @@ export const signInOnSchema = z.object({
 export const forgeSignInOnSchema = z.object({
   deviceId: z.string().min(1).max(64),
   host: z.string().min(1).max(253),
+  /** The host's number for the one account the waiting work uses, which signs in beside any other there. */
+  account: z.string().min(1).max(100).optional(),
 });
+export type ForgeSignInOn = z.infer<typeof forgeSignInOnSchema>;
 
 /**
  * The exact place in Settings a host card's button opens, beside what the
@@ -114,10 +118,9 @@ export const forgeSignInOnSchema = z.object({
  * Integrations), `item` what that section shows on arrival, as a panel's
  * `point.openSettings` names it (a project's id in Projects, a computer's in
  * Devices, a page in Secrets, `kept:<id>` in Automation, `inbox` in
- * Integrations), and `phone` asks Devices to make a phone's link on
- * arrival. `fromHome` says the act there is only on the first mate's own
- * computer, as Settings shows it: a computer that controls the first mate
- * keeps the card up and says where to choose it. Each is optional, so a
+ * Integrations, `budget:<account id>` for its budget sheet in Intelligence), and `phone` asks Devices to make a phone's link on
+ * arrival. `fromHome` keeps an act on the first mate's own
+ * computer until both ends support its Settings controls in a view. Each is optional, so a
  * view from before opens the target's section as it did. An agent's card
  * carries only `section` and `item`, and only a place the shared list names
  * (`src/shared/settingsPlaces.ts`): one row Settings lands on, its control
@@ -141,13 +144,15 @@ export const settingsPlaceShape = {
  * over its task's browser - that browser's view with the captain in control (`browser`,
  * docs/task-browser.md "Asking for help"), the card's own attachment naming which browser. With
  * `savedSignIn` the browser gets the captain's saved sign-in for its site instead and goes back to
- * its crewmate ("Signed-in sites"); only the host adds that action.
+ * its crewmate ("Signed-in sites"); only the host adds that action, with `savedSite`, the kept
+ * sign-in its button offered, so the click uses that one or none.
  */
 export const openEffectSchema = z.object({
   kind: z.literal("open"),
   target: z.enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
   folder: z.literal(true).optional(), // A Choose folder button on projects (docs/fleet.md)
   savedSignIn: z.literal(true).optional(),
+  savedSite: z.string().min(1).max(260).optional(),
   signIn: z.string().min(1).max(253).optional(),
   make: deviceMakeSchema.optional(),
   remove: z.string().min(1).max(64).optional(),
@@ -172,8 +177,8 @@ export const openEffectSchema = z.object({
       on: z.boolean(),
     })
     .optional(),
-  // Update now on the card the host raises when a computer's update by itself
-  // was let go at its save's limit (docs/devices.md, "Saving work before an update").
+  // Only on a card saved while a let-go update offered Update now, before the
+  // save's limit cut what still ran; Devices reads it as `update`.
   updateNow: z.string().min(1).max(64).optional(),
   // Settings -> Devices turns built-in Tailscale on or off on arrival; older views ignore it.
   tailscale: z.boolean().optional(),
@@ -195,39 +200,6 @@ export const openEffectSchema = z.object({
 export type OpenEffect = z.infer<typeof openEffectSchema>;
 
 export { HOST_OPS };
-
-/**
- * The host ops the task record's footer and the task board run, on one
- * task. `drop-task` is the footer's own, and `queue-task` and
- * `unqueue-task` the board's (src/shared/taskQueue.ts): none is a card host
- * effect.
- */
-export const TASK_LIFECYCLE_OPS = [
-  "answer-done",
-  "dismiss-question",
-  "start-task",
-  "start-again",
-  "stop-task",
-  "continue-task",
-  "drop-task",
-  "queue-task",
-  "unqueue-task",
-  "show-card",
-] as const;
-export const taskLifecycleOpSchema = z.enum(TASK_LIFECYCLE_OPS);
-export type TaskLifecycleOp = z.infer<typeof taskLifecycleOpSchema>;
-
-/**
- * The graph effects the captain reviewed before Drop task. The host
- * recomputes the same lists and writes only when they still match.
- * `parts` is empty when the drop may proceed: open parts are refused.
- */
-export const dropTaskReviewSchema = z.object({
-  parts: z.array(z.string().min(1).max(64)).max(64),
-  waiting: z.array(z.string().min(1).max(64)).max(64),
-  underway: z.array(z.string().min(1).max(64)).max(64),
-});
-export type DropTaskReview = z.infer<typeof dropTaskReviewSchema>;
 
 /**
  * Where a move on `inf:task:run` came from when a panel made it on the
@@ -262,3 +234,8 @@ export const agentEffectSchema = z.discriminatedUnion("kind", [
   openEffectSchema,
 ]);
 export type AgentEffect = z.infer<typeof agentEffectSchema>;
+
+/** Whether a card's actions hold a merge, and so make it a merge decision. */
+export function isMergeDecision(actions: readonly { effect?: unknown }[]): boolean {
+  return actions.some((action) => mergeEffectOf(action) !== undefined);
+}

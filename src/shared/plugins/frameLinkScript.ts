@@ -40,24 +40,52 @@
  * with the words each reference is read by and the mark its standing takes
  * - and the bridge wraps each where text writes it in `<a data-inf-entry>`
  * (role link, in the tab order), and posts the one-way `entry` message on a
- * click or Enter. A reference only opens: it has no rest.
+ * click or Enter. A concept or a finding only opens: it has no rest.
+ *
+ * A STANDING DIRECTION's id (`d:d-k0ymxe`) is such a reference too
+ * (docs/knowledge.md, "Directions a card names"), marked `data-inf-direction`
+ * with the revision its host line read, if one did. It rests, leaves and lets
+ * go as a task key does, on `entry` messages of its own, and takes no dot and
+ * no title: the window draws its words, which the document is never told.
  *
  * Its ADDRESSES written as words are linked on a card's mount alone, once the
  * host's `keys` message says `addresses` (INF-7045): each https address, and
- * each http one to this computer, that src/shared/linkify.ts counts and the
- * safe opener takes, becomes `<a href data-inf-address>` with the address as
- * written for its words, its trailing punctuation left outside. Addresses
- * link first, so a key inside an address stays part of it, and where keys do
- * (the same skip list, a choice's label included), at load and again whenever
- * the document changes. A press on one is any link's: the bridge's click
- * handler posts `link`, and the host opens it only from the captain's own
- * press.
+ * each http one to this computer or to a name the captain's Private sites
+ * list covers - the host's `sites` message, sent again on every change - that
+ * src/shared/linkify.ts counts and the safe opener takes, and that the
+ * bridge's `link` message can carry
+ * (`ADDRESS_MAX`), becomes `<a href data-inf-address>` with the address as
+ * written for its words, its trailing punctuation left outside. An address
+ * longer than that stays words, and a link the author already wrote with
+ * such an address is unwrapped to its words, so a press never posts a
+ * message the bridge drops. When a `sites` message takes a name off the
+ * list, each address the bridge linked that no longer opens goes back to its
+ * words (`unlinkClosed`); an author's own link stays, and the window's gate
+ * refuses it on a press. Addresses link first, so a key inside an address
+ * stays part of it, and where keys do (the same skip list, a choice's label
+ * included). A press on one is any link's: the bridge's click handler posts
+ * `link`, and the host opens it only from the captain's own press.
+ *
+ * Nothing is linked or unwrapped until the browser has read the whole body
+ * (`rewriteLinks`), and it is done again whenever the document changes.
  */
 export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     return target && target.closest ? target.closest("a[data-inf-task]") : null;
   }
   function entryLink(target) {
     return target && target.closest ? target.closest("a[data-inf-entry]") : null;
+  }
+  function restLink(target) {
+    return keyLink(target) || (target && target.closest ? target.closest("a[data-inf-direction]") : null);
+  }
+  // What the host named for this id here: a direction at the revision its host line read, else the id alone.
+  function entryNamed(id, within) {
+    if (!entries.known) return null;
+    var own = Object.prototype.hasOwnProperty;
+    var line = within && within.closest("[" + DIRECTION_REVISION_MARK + "]");
+    var read = line ? id + "@" + line.getAttribute(DIRECTION_REVISION_MARK) : "";
+    if (read && own.call(entries.known, read)) return entries.known[read];
+    return own.call(entries.known, id) ? entries.known[id] : null;
   }
   // The address the words start with, its trailing punctuation and any
   // closing bracket it did not open left out (linkify's trimTrailingUrlPunctuation).
@@ -79,14 +107,45 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     }
     return depth < 0;
   }
-  // The safe opener's rule (linkify's isSafeCardHref): an address it would refuse stays words.
+  // The safe opener's rule (linkify's isSafeCardHref, listsPrivateSite and
+  // isWrittenOutHost), and the bridge's length cap: an address either would refuse stays words.
   function opens(address) {
+    if (address.length > ADDRESS_MAX) return false;
     var url;
     try { url = new URL(address); } catch (e) { return false; }
     if (url.protocol === "https:") return true;
     if (url.protocol !== "http:") return false;
     var host = url.hostname.toLowerCase();
-    return LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX;
+    if (LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX) return true;
+    return !writtenOut(host) && listed(host);
+  }
+  function listed(hostname) {
+    var host = hostname.toLowerCase().replace(/\\.$/, "");
+    if (host.length === 0) return false;
+    for (var i = 0; i < addresses.sites.length; i++) {
+      var site = addresses.sites[i];
+      if (site.charAt(0) === "." ? host.slice(-site.length) === site : host === site) return true;
+    }
+    return false;
+  }
+  function writtenOut(hostname) {
+    var host = hostname.toLowerCase().replace(/\\.$/, "");
+    if (host.indexOf(":") >= 0 || host.charAt(0) === "[") return true;
+    var last = host.slice(host.lastIndexOf(".") + 1);
+    return /^[0-9]+$/.test(last) || /^0x[0-9a-f]*$/.test(last);
+  }
+  // Each address the bridge linked that no longer opens goes back to its words; answers whether any did.
+  function unlinkClosed() {
+    if (!document.body) return false;
+    var changed = false;
+    document.querySelectorAll("a[data-inf-address]").forEach(function (link) {
+      if (opens(link.getAttribute("href") || "")) return;
+      var parent = link.parentNode;
+      if (!parent) return;
+      parent.replaceChild(document.createTextNode(link.textContent || ""), link);
+      changed = true;
+    });
+    return changed;
   }
   // Links the addresses in a text node; answers the text nodes left around them.
   function linkAddresses(node) {
@@ -121,7 +180,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     KEY_IN_TEXT.lastIndex = 0;
     while ((match = KEY_IN_TEXT.exec(text))) {
       var task = keys.known && keys.known[match[0]];
-      var entry = !task && entries.known && Object.prototype.hasOwnProperty.call(entries.known, match[0]) ? entries.known[match[0]] : null;
+      var entry = !task ? entryNamed(match[0], node.parentElement) : null;
       if (!task && !entry) continue;
       parts = parts || document.createDocumentFragment();
       if (match.index > at) parts.appendChild(document.createTextNode(text.slice(at, match.index)));
@@ -134,7 +193,8 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
       link.setAttribute("data-inf-entry", match[0]);
       link.setAttribute("data-inf-standing", entry.tone);
       link.setAttribute("aria-label", entry.label);
-      link.setAttribute("title", entry.label);
+      if (entry.direction === null) link.setAttribute("title", entry.label);
+      else link.setAttribute("data-inf-direction", entry.direction);
       link.setAttribute("role", "link");
       link.setAttribute("tabindex", "0");
       link.textContent = match[0];
@@ -170,7 +230,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     var changed = false;
     document.querySelectorAll("a[data-inf-entry]").forEach(function (link) {
       var id = link.getAttribute("data-inf-entry");
-      var entry = Object.prototype.hasOwnProperty.call(entries.known, id) ? entries.known[id] : null;
+      var entry = entryNamed(id, link);
       if (!entry) return;
       if (link.getAttribute("data-inf-standing") !== entry.tone) {
         link.setAttribute("data-inf-standing", entry.tone);
@@ -178,7 +238,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
       }
       if (link.getAttribute("aria-label") !== entry.label) {
         link.setAttribute("aria-label", entry.label);
-        link.setAttribute("title", entry.label);
+        if (entry.direction === null) link.setAttribute("title", entry.label);
         changed = true;
       }
     });
@@ -204,7 +264,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (var node = walker.nextNode(); node; node = walker.nextNode()) {
       var words = node.nodeValue;
-      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0)) continue;
+      if (!(named && (words.indexOf("-") >= 0 || words.indexOf("d:") >= 0)) && !(addresses.on && words.indexOf("://") >= 0)) continue;
       if (!node.parentElement || node.parentElement.closest(UNLINKED)) continue;
       found.push(node);
     }
@@ -221,16 +281,45 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     keyWatch.takeRecords();
     resize();
   }
+  // An author link longer than the bridge can carry becomes its own words, so it never looks openable.
+  function flattenLongLinks() {
+    if (!document.body) return false;
+    var changed = false;
+    document.querySelectorAll("a[href]").forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      if (href.length <= ADDRESS_MAX) return;
+      var parent = link.parentNode;
+      if (!parent) return;
+      while (link.firstChild) parent.insertBefore(link.firstChild, link);
+      parent.removeChild(link);
+      changed = true;
+    });
+    return changed;
+  }
+  // The browser can pause anywhere in the body it is reading, even inside a word, and goes on filling the node it paused in:
+  // moving that node drops the words still to come, and splitting its text links a cut address or key. So links wait for the whole body.
+  function rewriteLinks() {
+    if (document.readyState === "loading") return;
+    if (flattenLongLinks()) {
+      keyWatch.takeRecords();
+      sizeWatch.takeRecords();
+    }
+    linkWords();
+  }
   var keyWatch = new MutationObserver(function () {
-    if (keys.known || entries.known || addresses.on) linkWords();
+    rewriteLinks();
     tagPictures();
     if (decorateDemos()) {
       // A demo the body's own script added: its button is part of that change.
       keyWatch.takeRecords();
     }
   });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorateDemos, { once: true });
-  else decorateDemos();
+  function decorateBody() {
+    rewriteLinks();
+    decorateDemos();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorateBody, { once: true });
+  else decorateBody();
   keyWatch.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   function keyOf(link) {
     return link.getAttribute("data-inf-task");
@@ -240,24 +329,38 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     return link.getAttribute("data-inf-key-part") === "project" ? "project" : "number";
   }
   function sameKey(one, other) {
-    return !!one && !!other && one !== other && keyOf(one) === keyOf(other) && one.parentNode === other.parentNode;
+    return !!one && !!other && one !== other && !!keyOf(one) && keyOf(one) === keyOf(other) && one.parentNode === other.parentNode;
   }
   function openKey(link) {
     post({ type: "task", gesture: "open", key: keyOf(link), part: partOf(link) });
   }
+  function postEntry(link, gesture, box) {
+    var message = { type: "entry", gesture: gesture, id: link.getAttribute("data-inf-entry") };
+    var revision = Number(link.getAttribute("data-inf-direction"));
+    if (revision) message.revision = revision;
+    if (box) message.box = box;
+    post(message);
+  }
+  // A phone has no pointer to rest: a direction's press carries its place, so its words open beside the link.
   function openEntry(link) {
-    post({ type: "entry", id: link.getAttribute("data-inf-entry") });
+    postEntry(link, "open", link.hasAttribute("data-inf-direction") ? boxOf(link) : undefined);
+  }
+  function boxOf(link) {
+    var at = link.getBoundingClientRect();
+    return { top: at.top, right: at.right, bottom: at.bottom, left: at.left };
   }
   function leaveKey() {
     var link = keys.rested;
     if (!link) return;
     keys.rested = null;
-    post({ type: "task", gesture: "leave", key: keyOf(link) });
+    if (keyLink(link)) post({ type: "task", gesture: "leave", key: keyOf(link) });
+    else postEntry(link, "leave");
   }
   function restKey(link) {
     keys.rested = link;
-    var box = link.getBoundingClientRect();
-    post({ type: "task", gesture: "rest", key: keyOf(link), part: partOf(link), box: { top: box.top, right: box.right, bottom: box.bottom, left: box.left } });
+    var box = boxOf(link);
+    if (keyLink(link)) post({ type: "task", gesture: "rest", key: keyOf(link), part: partOf(link), box: box });
+    else postEntry(link, "rest", box);
   }
   function quietKey() {
     if (!keys.rested) return false;
@@ -266,7 +369,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     return true;
   }
   document.addEventListener("pointerover", function (event) {
-    var link = keyLink(event.target);
+    var link = restLink(event.target);
     // Coming in from outside the frame: the host has let go of whatever
     // rested, and the pointer has left any key it was asked to keep quiet.
     if (!event.relatedTarget) keys.quiet = null;
@@ -276,7 +379,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     restKey(link);
   });
   document.addEventListener("pointerout", function (event) {
-    var link = keyLink(event.target);
+    var link = restLink(event.target);
     if (!link || (event.relatedTarget && link.contains(event.relatedTarget))) return;
     if (link === keys.quiet) keys.quiet = null;
     // Onto the key's other part, whose pointerover rests there instead.
@@ -284,7 +387,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     if (link === keys.rested) leaveKey();
   });
   document.addEventListener("pointerdown", function (event) {
-    if (keyLink(event.target)) quietKey();
+    if (restLink(event.target)) quietKey();
   }, true);
   var quieted = null;
   document.addEventListener("keydown", function (event) {

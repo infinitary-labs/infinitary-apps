@@ -1,8 +1,9 @@
 import { join } from "node:path";
+import { MAC_WINDOW_BUTTONS } from "@shared/macWindowButtons";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { checksUpdates } from "@shared/update";
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, screen } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { installAppMenu, resetAllKeysAfterAsking } from "./appMenu";
 import { followWindowMenu } from "./browserMenu";
@@ -11,14 +12,17 @@ import { broadcast } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import type { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
+import { followParkedWindow } from "./parkedWindow";
 import { followPresence } from "./presence";
 import { followRendererRecovery } from "./rendererRecovery";
+import { bringWindowForward } from "./runCommand";
 import { assertSecurityBaseline, REQUIRED_WEB_PREFERENCES } from "./security/baseline";
 import { lockdownNavigation } from "./security/navigation";
 import type { RendererSourceOptions } from "./security/rendererSource";
 import type { Shell } from "./shell";
+import { showWhenReady } from "./showWhenReady";
 import { followWindowState } from "./windowControls";
-import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
+import { followWindowMaterial, mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
 import { followWindowSize } from "./windowSize";
 import {
   appWindows,
@@ -27,6 +31,7 @@ import {
   markMainWindow,
   openMainWindows,
 } from "./windows";
+import type { WindowWaits } from "./windowWaits";
 
 /**
  * The app's main window (docs/translucent-window.md, docs/keyboard.md): how
@@ -56,6 +61,8 @@ export type MainWindowStart = {
   /** What every app page learns from its preload's argv before its first paint. */
   pageArguments: () => string[];
   keyReminders: KeyReminderStore;
+  /** Notes when the window's page stops answering (docs/freeze-recorder.md, "A window's own waits"). */
+  waits: Pick<WindowWaits, "watchPage">;
 };
 
 function createMainWindow(start: MainWindowStart): BrowserWindow {
@@ -69,6 +76,7 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     isRelease,
     pageArguments,
     keyReminders,
+    waits,
   } = start;
   const windowMaterial = mainWindowMaterial({
     platform: hostPlatform(),
@@ -84,17 +92,18 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     // (docs/translucent-window.md); every other window is the opaque void.
     ...material,
     show: false,
-    // A Mac's window buttons sit inset in the top bar's left; on any other
-    // desktop the window has no system frame or menu bar, and the top bar
-    // draws its own buttons at its right (./windowControls.ts).
+    // A Mac's window buttons sit inset in the top bar's left, on its line;
+    // on any other desktop the window has no system frame or menu bar, and
+    // the top bar draws its own buttons at its right (./windowControls.ts).
     ...(desktop.windowControls === "system"
-      ? { titleBarStyle: "hiddenInset" as const }
+      ? { titleBarStyle: "hiddenInset" as const, trafficLightPosition: MAC_WINDOW_BUTTONS }
       : { frame: false }),
     webPreferences: {
       preload: join(mainDir, "../preload/index.cjs"),
       // Empty share data spends activation locally, then fails validation
-      // before any browser/OS request (frameActivation.ts). Enable it only
-      // for the app window, never task browsers or the media probe.
+      // before any browser/OS request (frameActivation.ts, src/preload/index.ts).
+      // Enable it only for the app's own windows, this and the card overlay,
+      // never task browsers or the media probe.
       enableBlinkFeatures: "WebShare",
       // The page learns the material from its preload's argv, before its
       // first paint (src/shared/windowMaterial.ts), and the rest the same way.
@@ -104,11 +113,17 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     },
   });
 
+  const chromiumPlatform = app.commandLine.getSwitchValue("ozone-platform");
   launchMarks.mark("windowCreated");
   followRendererRecovery(win.webContents);
+  waits.watchPage(win.webContents);
   followWindowSize(win, shell.preferences);
+  if (windowMaterial.kind === "translucent") followWindowMaterial(win, shell.preferences);
   if (desktop.windowControls === "app") followWindowState(win);
   followPresence(win);
+  followParkedWindow(win, screen, chromiumPlatform, (parked) => {
+    if (!win.webContents.isDestroyed()) win.webContents.send("inf:window:parked", parked);
+  });
   followWindowMenu(win);
   const { panel: panelCommand, ...pageCommands } = shellCommands(win);
   followWindowCommands(
@@ -123,15 +138,11 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     (id) => keyReminders?.pressed(id, shell.keymap.bindings()),
     () => keyReminders?.letterCommandRan(),
   );
-  win.once("ready-to-show", () => {
-    // Its first frame: Electron says a hidden window is ready to show once its page first painted.
-    launchMarks.mark("firstFrame");
-    // E2E runs (isolated userData) stay hidden: the tests only need the
-    // page, DOM, and IPC, and a flashing window disrupts the desktop.
-    if (!hideWindow) {
-      win.show();
-    }
-  });
+  // Its first frame: Electron says a hidden window is ready to show once its page first painted.
+  win.once("ready-to-show", () => launchMarks.mark("firstFrame"));
+  // E2E runs (isolated userData) stay hidden: the tests only need the
+  // page, DOM, and IPC, and a flashing window disrupts the desktop.
+  if (!hideWindow) showWhenReady(win, chromiumPlatform);
 
   win.webContents.once("did-finish-load", () => {
     void assertSecurityBaseline(win, isDev);
@@ -247,15 +258,7 @@ export function openMainWindow(start: MainWindowStart): {
   // closing it kept Firstmate working (design skill readme, "Linux
   // desktop conventions"). A development run quits instead, unless
   // `pnpm dev`'s starter started it as the daily app.
-  const reopen = () => {
-    const shown = openMainWindows()[0];
-    if (shown) {
-      if (shown.isMinimized()) shown.restore();
-      shown.show();
-      shown.focus();
-      return;
-    }
-    followFront(createMainWindow(start));
-  };
+  const reopen = () =>
+    bringWindowForward(openMainWindows(), () => followFront(createMainWindow(start)));
   return { reopen, followReleaseNotes };
 }

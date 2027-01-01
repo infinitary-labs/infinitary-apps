@@ -34,6 +34,14 @@ public struct PhoneIntent: Sendable, Equatable, Identifiable {
         case steer(task: String, text: String, before: Int)
         /// Take back the newest message (INF-6763's plan): the strip reads it Reverted, its words struck.
         case takeBack(ask: String)
+
+        /// The card a press answers and the opening it was made on: a choice, or a note's own button.
+        var press: (card: String, lifecycle: String?)? {
+            switch self {
+            case let .choose(card, lifecycle, _), let .close(card, lifecycle, _): return (card, lifecycle)
+            default: return nil
+            }
+        }
     }
 
     /// `sent` waits on the home's result; `accepted` on the snapshot that holds the change; `unknown` lost its result
@@ -366,7 +374,7 @@ extension PhoneCard {
     func minimizing(_ minimized: Bool) -> PhoneCard {
         guard case .object(var value) = value else { return self }
         if minimized { value["minimized"] = .bool(true) } else { value.removeValue(forKey: "minimized") }
-        return PhoneCard(trusted: .object(value))
+        return PhoneCard(trusted: .object(value), worded: worded)
     }
 }
 
@@ -375,7 +383,7 @@ extension PhoneCard {
     func seeing() -> PhoneCard {
         guard case .object(var value) = value else { return self }
         value["currentUpdateSeen"] = .bool(true)
-        return PhoneCard(trusted: .object(value))
+        return PhoneCard(trusted: .object(value), worded: worded)
     }
 }
 

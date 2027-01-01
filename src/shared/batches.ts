@@ -1,6 +1,25 @@
 import { z } from "zod";
-import { formatTime } from "./i18n/format.ts";
+import type { NamedCheck } from "./checkNames.ts";
+import { formatTime, servedDateTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
+import { type Said, said, saidSchema } from "./i18n/said.ts";
+
+export { BATCH_BRANCH_PREFIX } from "./batchBranchName.ts";
+export {
+  type BatchHoldFacts,
+  type BatchHoldOpen,
+  type BatchHoldRow,
+  type BatchHoldState,
+  batchHoldFactsOf,
+  batchHoldState,
+  batchRepairOf,
+  crewHolds,
+  type LeftOutFacts,
+  type LeftOutNext,
+  leftOutNext,
+  waitsByItself,
+} from "./batchNextStep.ts";
+export { creditable } from "./creditable.ts";
 
 /**
  * Batches of your own (docs/forge.md, "Batches of your own"): one person's
@@ -8,9 +27,6 @@ import * as m from "./i18n/messages.generated.ts";
  * These are the shapes of the local record `Batches` keeps on the project's
  * row; nothing here is written where the project lives.
  */
-
-/** Every batch branch the app pushes starts with this, so a person and a rule can name them. */
-export const BATCH_BRANCH_PREFIX = "infinitary-batch/";
 
 /** An approved change, as the line holds it: a pushed branch at the approved version. */
 export const batchChangeSchema = z.object({
@@ -20,12 +36,26 @@ export const batchChangeSchema = z.object({
   head: z.string(),
   /** The kept approval that put this version in line, not a later approval at the same head. */
   approval: z.string().optional(),
-  /** The change's checked title: its commit's subject in a batch. */
+  /** The change's presentation title. */
   title: z.string(),
-  /** The commit's body: the story's What changed and any breaking footer. */
+  /** Absent for a change whose commit carries its presentation title. */
+  squashSubject: z.string().optional(),
+  /** The commit body, distinct from the pull request description. */
   body: z.string(),
   /** When it was approved (epoch ms): the line's order. */
   at: z.number(),
+  /**
+   * When this version last joined the line (epoch ms), which can be long after `at`: a version
+   * repaired under a kept approval joins only once its checks pass. Absent on entries saved
+   * before it was kept, whose time is unknown.
+   */
+  admitted: z.number().optional(),
+  /**
+   * This version came back after the task's crewmate was told to rebuild an earlier one, so it
+   * goes behind the changes already waiting (docs/forge.md, "A change rebuilt while it waits").
+   * An older app ignores it and orders it by `at`.
+   */
+  rebuilt: z.literal(true).optional(),
   /** Its own pull request, where it has one; closed with a link once the batch merges. */
   number: z.number().int().positive().optional(),
   /**
@@ -76,13 +106,19 @@ export const batchChangeSchema = z.object({
    */
   heldBase: z.string().optional(),
   /**
-   * The open batch's version this change was rebuilt on while that batch
-   * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
-   * changes, by task and approved version, that version carries. It goes
-   * right behind those changes, carried as its own difference from `head`,
-   * never whole; once any of them is neither ahead of it at that version nor
+   * The batch or practice version this change was built on (docs/forge.md,
+   * "A change rebuilt on an open batch"): the one a pass offered it, or the
+   * nearest its branch holds of those the record names, an older or ended
+   * batch's included, as a combine read it (`readFrom`,
+   * `src/core/batches/versionsUnder.ts`); and the changes, by task and
+   * approved version, that version carries in commit order. It goes behind
+   * the other changes among them, carried as its own difference from `head`,
+   * never whole; once any of those is neither ahead of it at that version nor
    * merged at it, that difference still goes while it combines, and the
-   * change is left out for its crewmate to rebuild only when it clashes.
+   * change is left out for its crewmate to rebuild when it clashes. This
+   * change's own earlier version may be among them: it never waits for that
+   * one, whose files in `head` go with it (`ownWork`,
+   * `src/core/batches/ownEarlier.ts`).
    */
   onBatch: z
     .object({
@@ -138,10 +174,27 @@ export const batchHoldSchema = z.object({
   /** The batch's version the hold is about. */
   head: z.string(),
   reason: z.enum(["checks", "merge-way", "rules"]),
-  /** The failed checks' names, as the host reads them. */
+  /**
+   * The names of every check that did not pass, as the host reads them: the failed ones first,
+   * in the order they ended, then the cancelled ones, which `notRun` names.
+   */
   checks: z.array(z.string()),
   /** The host's own words for a merge it refused. */
   detail: z.string().optional(),
+  /**
+   * The host never said how the merge sent at `head` ended, and its pull request is still
+   * open there (`BATCH_WORDS.unconfirmed`): neither merged nor refused, so the Batches panel
+   * and Settings say the merge was not confirmed. Absent on every other hold, and on one
+   * kept before it was recorded, which reads as refused.
+   */
+  unconfirmed: z.literal(true).optional(),
+  /**
+   * The host merged the batch's pull request at a version the record never kept
+   * (`BatchMerges.finish`), so nothing says which changes it carried: no change is recorded
+   * merged and nothing is sent to that pull request. Try again puts the changes back in line for
+   * a new one. Beside `merge-way`, so an older app reads the hold as a refused merge.
+   */
+  mergedUnknown: z.literal(true).optional(),
   /**
    * The checks of the held version that were cancelled, skipped or still
    * unfinished when last read: none of them ran to an end on its changes.
@@ -150,8 +203,33 @@ export const batchHoldSchema = z.object({
    * it was recorded.
    */
   notRun: z.array(z.string()).optional(),
+  /** Of `notRun`, the checks the project skipped: nothing cut them short. Absent with none. */
+  skipped: z.array(z.string()).optional(),
+  /**
+   * The check that failed before every other, by the host's own times. Absent where `notRun` is
+   * not known, none failed, or the host does not say which was first.
+   */
+  firstFailed: z.string().optional(),
+  /**
+   * What the last finished batch ran and this one, the first under another batch branch name, did
+   * not (docs/forge.md, "A project's batch branch name"): each workflow or job that never
+   * started and each check that was skipped, by its name. `branch` is the held
+   * batch's, and `before` the name the last one's was made from. Their rows are among `checks`,
+   * so the hold is answered as any other. An older app shows only those rows.
+   */
+  notStarted: z
+    .object({ checks: z.array(z.string()), branch: z.string(), before: z.string() })
+    .optional(),
 });
 export type BatchHold = z.infer<typeof batchHoldSchema>;
+
+/** What did not run on a held batch's newly named branch, where that is all that holds it. */
+export function onlyNotStarted(
+  hold: Pick<BatchHold, "checks" | "notStarted"> | undefined,
+): BatchHold["notStarted"] {
+  const missing = hold?.notStarted;
+  return missing && new Set(hold.checks).size === missing.checks.length ? missing : undefined;
+}
 
 /**
  * A held batch's early run with its declared fix (docs/forge.md, "A held batch"):
@@ -180,6 +258,9 @@ export const batchTrialSchema = z.object({
   pushed: z.number().optional(),
   /** The checks that failed at `head` as last read; gone once they read otherwise. */
   failed: z.array(z.string()).optional(),
+  /** Beside `failed`, what a hold's own say (`BatchHold.notRun`, `firstFailed`). */
+  notRun: z.array(z.string()).optional(),
+  firstFailed: z.string().optional(),
   /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
   passed: z.literal(true).optional(),
   /**
@@ -313,6 +394,8 @@ export const openBatchSchema = z.object({
    * last task whose `check_change` batch declaration answered the hold. Kept
    * while that task is open and the batch is, through a combine on the same
    * pull request, so a later hold names it; the app judges nothing from it.
+   * One just started waits in `BatchAsks.repair`, and a project's row reads it
+   * here already (`withFiledRepair`).
    */
   repair: z.string().optional(),
   /**
@@ -331,6 +414,56 @@ export const openBatchSchema = z.object({
    * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
    */
   waits: z.array(z.object({ taskId: z.string(), since: z.number() })).optional(),
+  /**
+   * Its checks passed at `head` with nothing holding it, since `since` (docs/forge.md, "A batch
+   * whose checks passed"): the panel says merging, not checking. `tries` counts the merges the
+   * host failed with a passing error since then, each tried again at the next pass, and `said`
+   * is the host's words for the last. A reading that is pending or failed again, or a fresh
+   * hold, ends it; a mark at another version is stale (`mergingAt`).
+   */
+  merging: z
+    .object({
+      head: z.string(),
+      since: z.number(),
+      tries: z.number().int().positive().optional(),
+      said: z.string().optional(),
+    })
+    .optional(),
+  /**
+   * Each version its branch carried while it stayed open - its own and its early runs'
+   * (`repairSet.fixes[].trial`) - that the record no longer names with the changes it was first
+   * saved with, and those changes: one the branch has left, and `head` itself once a change left
+   * `members` (`keptBatchVersions`, `src/core/batches/branchVersions.ts`). A change approved on
+   * one that did not carry it is read from it when its repair is declared after the batch is
+   * combined again (docs/delivery-rigor.md, "Repairs"). A new batch, on a branch of its own,
+   * starts without it, and the record keeps these versions as ended ones (`endedVersions`); an
+   * older app drops it on its next save.
+   */
+  earlier: z
+    .array(
+      z.object({
+        head: z.string(),
+        members: z.array(z.object({ taskId: z.string(), head: z.string() })),
+      }),
+    )
+    .optional(),
+  /**
+   * For each of `earlier`, and for the batch's own version once a change it carried left the held
+   * batch, its changes' commits there and the generated commit on top of them, in commit order: the
+   * host may merge a version the app has already combined over, and only this names the commits that
+   * landed then (`atMergedVersion`, `src/core/batches/mergedVersion.ts`). Apart from `earlier`, whose readers compare its members
+   * whole, and without the changes' bodies, which no receipt reads. Absent on a batch saved before
+   * it was kept, whose commits are read by their titles.
+   */
+  earlierCommits: z
+    .array(
+      z.object({
+        head: z.string(),
+        generated: z.string().optional(),
+        members: z.array(batchMemberSchema.omit({ body: true })),
+      }),
+    )
+    .optional(),
 });
 export type OpenBatch = z.infer<typeof openBatchSchema>;
 
@@ -355,6 +488,16 @@ export function mergeWait(
   if (!open || open.hold || sent?.result || sent?.pending === undefined || sent.head !== open.head)
     return undefined;
   return { head: sent.head, pending: sent.pending };
+}
+
+/**
+ * Since when the open batch's checks have passed at the version it holds now, with nothing
+ * holding it, and how its merges went since (`OpenBatch.merging`); undefined otherwise.
+ */
+export function mergingAt(open: OpenBatch | undefined): OpenBatch["merging"] {
+  const merging = open?.merging;
+  if (!open || open.hold || !merging || merging.head !== open.head) return undefined;
+  return merging;
 }
 
 /** A member of a merged batch: its own commit on the default branch, where it could be read. */
@@ -386,6 +529,11 @@ export type BatchReceipt = z.infer<typeof batchReceiptSchema>;
 export const batchSendBackSchema = z.object({
   taskId: z.string(),
   head: z.string(),
+  /**
+   * The change's title as its batch held it, so a batch that closes once its changes were sent
+   * back still names them among the batches that ended. Absent from an older home.
+   */
+  title: z.string().optional(),
   reason: z.string(),
   at: z.number(),
   number: z.number().int().positive().optional(),
@@ -396,6 +544,8 @@ export const batchSendBackSchema = z.object({
    * absent where its hold kept no such list, so they are not known.
    */
   notRun: z.array(z.string()).optional(),
+  /** Of `notRun`, the checks the project skipped there (`BatchHold.skipped`). */
+  skipped: z.array(z.string()).optional(),
 });
 export type BatchSendBack = z.infer<typeof batchSendBackSchema>;
 
@@ -481,8 +631,9 @@ export type FinishedBatch = z.infer<typeof finishedBatchSchema>;
 
 /**
  * One crewmate told to rebuild its change (`BatchRecord.rebuilds`): on an
- * open batch's version, or, while it waited in line, on a practice version
- * of the next batch or the default branch (`practice`).
+ * open batch's version, or, while it waited in line or its own checks still
+ * ran, on a practice version of the next batch or the default branch
+ * (`practice`).
  */
 export const batchRebuildSchema = z.object({
   taskId: z.string(),
@@ -497,14 +648,22 @@ export const batchRebuildSchema = z.object({
   members: z.array(z.object({ taskId: z.string(), head: z.string() })),
   at: z.number(),
   /**
-   * Told while the change waited in line, on a practice version of the next
-   * batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
-   * practice version just ahead of it, published at the ref `branch`, which
-   * is no branch of the project (`BatchRecord.practiced`), and `members`
-   * the changes it carries, the open batch's first. With no members, it was
-   * told to bring the change up to date with the default branch at `on`.
+   * Told while the change waited in line, or its own checks still ran before
+   * it was in line, on a practice version of the next batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
+   * practice version carrying every waiting change that fits, published at
+   * the ref `branch`, which is no branch of the project
+   * (`BatchRecord.practiced`), and `members` the changes it carries, the
+   * open batch's first. With no members, it was told to bring the change up
+   * to date with the default branch at `on`.
    */
   practice: z.literal(true).optional(),
+  /**
+   * The tasks among a practice tell's `members` whose own edits clash with the change's: the
+   * instruction ends only when one of these leaves or changes, since the rebuilt version goes as
+   * its own difference whatever becomes of the rest. Absent when no
+   * such clash was read, or on a tell saved before it was kept: every member holds it then. An older app ignores it and may tell the change once more.
+   */
+  settles: z.array(z.string()).optional(),
   /** Only a historical base for a repair already in flight; no outstanding instruction. */
   retired: z.literal(true).optional(),
   /** Only this kept approval, not a later click at the same version, declined its old rebuild. */
@@ -533,6 +692,96 @@ export const batchRebuildSchema = z.object({
 });
 export type BatchRebuild = z.infer<typeof batchRebuildSchema>;
 
+/**
+ * What the last check of the changes in line read, kept after each change's own try (docs/forge.md,
+ * "The Batches panel"), saved so the panel's counts outlive an app restart and the batch it was made
+ * on. Only the panel reads it: no rebuild is told from it.
+ */
+export const batchCheckedSchema = z.object({
+  /** When it was last read (epoch ms). */
+  at: z.number(),
+  /** The open batch's or early run's version it was made on; null on the branch work goes into. */
+  onto: z.string().nullable(),
+  /** `onto` was held then. */
+  held: z.boolean(),
+  /** `onto` was a stale held batch's early run. */
+  trial: z.literal(true).optional(),
+  /** The branch work goes into, kept only while an entry clashes with it. */
+  branch: z.string().optional(),
+  entries: z.array(
+    z.object({
+      taskId: z.string(),
+      head: z.string(),
+      /**
+       * A `PracticeLineState`. Open here, since a record that fails to parse reads as no batch
+       * at all: a state a newer build saved is only an entry this one does not show.
+       */
+      state: z.string(),
+      ahead: z.string().optional(),
+      /** Why the batch cannot take it, in the English a left-out reason has. */
+      reason: z.string().optional(),
+    }),
+  ),
+});
+export type BatchChecked = z.infer<typeof batchCheckedSchema>;
+
+/**
+ * A combined batch from just before its push until the app knows how that push ended
+ * (docs/forge.md, "A push that is cut"): the branch, the version and what the combine carried, so
+ * a push cut at its time limit, or by the app closing, is read back and carried on, or sent
+ * again, instead of combined again. An older app drops it and combines again.
+ */
+export const batchPushingSchema = z.object({
+  branch: z.string(),
+  origin: z.string().nullable(),
+  head: z.string(),
+  base: z.string(),
+  /** The version the branch had where the project lives, or null for a new branch. */
+  expected: z.string().nullable(),
+  /** When it was combined (epoch ms), which the project's batch gap counts from. */
+  at: z.number(),
+  /** The open batch combined again, rather than a new batch from the line. */
+  again: z.literal(true).optional(),
+  members: z.array(batchMemberSchema),
+  /** Each change the combine left out, with why, as `Combined.leftOut` (src/core/batches/combine.ts). */
+  leftOut: z.array(
+    z.object({
+      change: batchChangeSchema,
+      reason: z.string(),
+      ahead: z.string().optional(),
+      clash: z.literal(true).optional(),
+      stackFrom: z.string().optional(),
+      stackMain: z.object({ branch: z.string(), head: z.string() }).optional(),
+      stackLanded: z.literal(true).optional(),
+      alone: z.literal(true).optional(),
+      behind: z.literal(true).optional(),
+      stacked: z.literal(true).optional(),
+    }),
+  ),
+  waiting: z.array(batchChangeSchema).optional(),
+});
+export type BatchPushing = z.infer<typeof batchPushingSchema>;
+
+/**
+ * A combine someone asked for that has not reached its push yet (docs/forge.md, "Batches of your
+ * own"): Try again on the batch held at `head`, the combine a send-back asks of the rest of that
+ * batch, or the batch whose pull request was closed to replace a merge the host waited on, whose
+ * `members` go up again. Saved with the answer that asked for it, so the combine can offer its
+ * turn and start over, and the next pass still carries it out after the app closed. The save
+ * that records the push's result ends it (`combined`), as does a later answer that holds the
+ * batch for a fix or a declared pass. An older app drops it.
+ */
+export const batchGoesUpSchema = z.object({
+  join: z.enum(["retry", "fixes", "line"]),
+  /** The batch branch it combines again; for `line`, the one that was closed. */
+  branch: z.string(),
+  /** The held version Try again or the send-back answered. */
+  head: z.string().optional(),
+  /** The closed batch's own changes, which alone go up while new batches are paused. */
+  members: z.array(z.string()).optional(),
+});
+export type BatchGoesUp = z.infer<typeof batchGoesUpSchema>;
+
 const batchRecordShape = z.object({
   line: z.array(batchChangeSchema),
   open: openBatchSchema.optional(),
@@ -546,6 +795,23 @@ const batchRecordShape = z.object({
    * batch while a declared fix is outstanding.
    */
   repairSet: batchRepairSetSchema.optional(),
+  /**
+   * What each version the record still names outside the open batch carried, in
+   * commit order: one that held, in `repairSet.held` or verified for a fix
+   * (`heldBase`, `fixes[].base`), and one of an ended batch that a change left
+   * unmerged (`endedVersions[].tasks`), whether it held or not. A change built
+   * on it takes its own earlier version's files from there and none of a change
+   * that left (docs/forge.md, "A held batch"). `Batches.save` alone writes it;
+   * an older app drops it on its next save.
+   */
+  heldCarried: z
+    .array(
+      z.object({
+        head: z.string(),
+        members: z.array(z.object({ taskId: z.string(), head: z.string() })),
+      }),
+    )
+    .optional(),
   /** Legacy read-only field mapped into `repairSet` on read. */
   fixes: z.array(z.string()).optional(),
   /** Every send-back of an open task's change, oldest first (`BatchSendBack`). */
@@ -571,6 +837,19 @@ const batchRecordShape = z.object({
   /** The batches that ended within `FINISHED_BATCH_KEPT_MS`, oldest first. */
   finished: z.array(finishedBatchSchema).optional(),
   /**
+   * Each version the branch of a batch that has ended carried, its own and its early runs'
+   * (`openBatchVersions`, `src/core/batches/branchVersions.ts`), the first ended first: `at` is
+   * when that batch merged, closed or moved to another branch, and each stays for
+   * `ENDED_VERSIONS_KEPT_MS` after it. `tasks` are those whose change it carried at a version
+   * that had not merged by then: it is never such a change's base, since that change's own files
+   * are already in it. A change approved on one is read from it when its repair is declared
+   * after that end (docs/delivery-rigor.md, "Repairs"). An older app drops the list on its next
+   * save.
+   */
+  endedVersions: z
+    .array(z.object({ head: z.string(), at: z.number(), tasks: z.array(z.string()) }))
+    .optional(),
+  /**
    * The last open batch version each task's crewmate was told to rebuild
    * its change on (docs/forge.md, "A change rebuilt on an open batch"), at
    * the version that clashed, with the changes that batch version carries:
@@ -588,18 +867,54 @@ const batchRecordShape = z.object({
   /**
    * The workflows the project's last finished batch reading ran, each by the host's id for
    * it and the event that started it (docs/forge.md, "A batch's own workflows"): a later
-   * batch version stays pending until each has a run there, or `BATCH_WORKFLOWS_WAIT_MS`
-   * after its push. An older app ignores it.
+   * batch version stays pending until each has a run there, or `WORKFLOWS_WAIT_MS`
+   * after its push. `skipped` names the checks of it that reading only skipped, absent for none
+   * and where it was saved before they were kept. An older app ignores both.
    */
   workflows: z
-    .array(z.object({ workflow: z.number(), event: z.string(), name: z.string() }))
+    .array(
+      z.object({
+        workflow: z.number(),
+        event: z.string(),
+        name: z.string(),
+        skipped: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  /**
+   * The jobs that reading ran, by names their CI gives them on any branch, where no check names
+   * its workflow: a GitLab job, a Bitbucket Pipelines step, a GitHub check no workflow owns. Read
+   * only by a batch under another name than that one's. Absent for none, and where it was saved
+   * before they were kept. An older app drops them.
+   */
+  jobs: z.array(z.string()).optional(),
+  /**
+   * The batch branch name that reading's batch was made from, absent for the app's own: a batch
+   * under another name holds on a workflow or job that never starts and on a check skipped there alone,
+   * since a rule on the old name may be all that kept it from running. An older app drops it, and
+   * then waits and reads on without it.
+   */
+  workflowsOn: z.string().optional(),
+  /**
+   * Each batch branch this home was about to push under a name of the project's own, saved
+   * before its push until the host was read without it: a teammate may use the same words, so
+   * only a branch named here is a batch's, and the leftover look removes no other. `origin` is
+   * the address it went to. An older app drops the list, and then removes none of them.
+   */
+  ownBranches: z
+    .array(z.object({ branch: z.string(), origin: z.string().nullable(), at: z.number() }))
     .optional(),
   /**
    * The refs, outside the project's branches, where the app published a
    * practice version for a crewmate to rebuild on, until it deletes each
-   * once no told rebuild names it.
+   * once no told rebuild names it, and the one the waiting batch's commits
+   * are sent to ahead of its start, until no change waits.
    */
   practiced: z.array(z.string()).optional(),
+  /** What the last check of the line read, written after each change's try. An older app ignores it. */
+  checked: batchCheckedSchema.optional(),
+  pushing: batchPushingSchema.optional(),
+  goesUp: batchGoesUpSchema.optional(),
 });
 /**
  * An interface, not an alias, with the schema typed by it, so the IPC contract that embeds a
@@ -831,6 +1146,70 @@ export const batchControlSchema = z.discriminatedUnion("control", [
 export type BatchControl = z.infer<typeof batchControlSchema>;
 export const BATCH_CONTROLS = ["start-now", "pause", "resume", "stop"] as const;
 
+/** A control saved until a turn at the project's batches carries it out; Stop is answered by its own turn. */
+export const batchAskSchema = z.object({
+  control: z.enum(["start-now", "pause", "resume"]),
+  /** When it was asked (epoch ms): a pause counts from it. */
+  at: z.number(),
+  /** The first mate asked, so it hears of a start that fails. */
+  wake: z.literal(true).optional(),
+});
+export type BatchAsk = z.infer<typeof batchAskSchema>;
+
+/**
+ * A project's saved batch controls (docs/forge.md, "Batch controls") and the repair last filed
+ * for its held batch ("A held batch"), kept apart from `BatchRecord`: a pass saves the record it
+ * read whole, so one written there while it runs would be lost. An older app ignores them.
+ */
+export const batchAsksSchema = z.object({
+  /** In the order they were asked. */
+  waiting: z.array(batchAskSchema),
+  /** The last Start now that started no batch, until a batch opens or a control is asked again. */
+  failed: z
+    .object({
+      at: z.number(),
+      /** Why, in English, or as the host or git said it. */
+      reason: z.string(),
+      /** The app's own words for why, which a view says in the captain's language. */
+      said: saidSchema.optional(),
+    })
+    .optional(),
+  /** The task filed as the open batch's repair, until a turn puts it in that batch's `repair`. */
+  repair: z
+    .object({
+      taskId: z.string(),
+      /** The batch it was filed for, whose branch no later batch has. */
+      branch: z.string(),
+      /** When it was filed (epoch ms). */
+      at: z.number(),
+    })
+    .optional(),
+});
+export type BatchAsks = z.infer<typeof batchAsksSchema>;
+
+/** The open batch's repair once the filed one is in its record; a filing for another batch counts for nothing. */
+export function repairNow(open: OpenBatch, asks: BatchAsks | undefined): string | undefined {
+  return asks?.repair?.branch === open.branch ? asks.repair.taskId : open.repair;
+}
+
+/** The record as it stands once a filed repair is in it: what every reader of a project gets. */
+export function withFiledRepair(record: BatchRecord, asks: BatchAsks | undefined): BatchRecord {
+  const { open } = record;
+  const repair = open && repairNow(open, asks);
+  return !repair || repair === open.repair ? record : { ...record, open: { ...open, repair } };
+}
+
+/** The pause as it stands once every waiting ask is carried out: what every reader shows. */
+export function pauseAfter(
+  record: Pick<BatchRecord, "paused"> | undefined,
+  asks: BatchAsks | undefined,
+): BatchRecord["paused"] {
+  let paused = record?.paused;
+  for (const ask of asks?.waiting ?? [])
+    paused = ask.control === "pause" ? (paused ?? { at: ask.at }) : undefined;
+  return paused;
+}
+
 /**
  * When the project's next batch may form under its gap (epoch ms), or
  * undefined when one may form at once: no gap, or no batch formed yet.
@@ -866,11 +1245,23 @@ export type BatchDeclaration = z.infer<typeof batchDeclarationSchema>;
  */
 export type BatchStatus = {
   kind: "waiting" | "in-batch" | "paused" | "passed" | "failed";
+  /** Served to the crew, so in English with the next batch's time in the served locale. */
   words: string;
   /** The batch's pull request. */
   link?: string;
   /** Left out of its batch, rather than failed by its batch's checks; its words say why. */
   leftOut?: true;
+  /**
+   * What a person reads in `words`' place where its batch's checks failed: `words` names every
+   * check for the crew.
+   */
+  checks?: NamedCheck;
+  /**
+   * When the next batch starts, epoch ms, while the change waits in line under
+   * the project's batch gap: a person's card words this time in their own form
+   * (`waitingUntilSaid`).
+   */
+  startsAt?: number;
 };
 
 /**
@@ -880,6 +1271,15 @@ export type BatchStatus = {
  * value is the name saved readings and paired views already know it by.
  */
 export const BATCH_CHECK = "infinitary/queue";
+
+/**
+ * Whether a check carries the batch check's name: the app's own one, or one
+ * with a bracketed suffix that the team queue an earlier Infinitary shipped
+ * left on the host. Neither is one of the change's own checks.
+ */
+export function isBatchCheckName(name: string): boolean {
+  return name === BATCH_CHECK || name.startsWith(`${BATCH_CHECK} [`);
+}
 
 /** What an approved change's batch check says while it waits in line. */
 export const BATCH_WAITING_WORDS = "Waiting for the batch check";
@@ -895,6 +1295,8 @@ export type BatchCheckFact = {
   words?: string;
   link?: string;
   leftOut?: true;
+  checks?: NamedCheck;
+  startsAt?: number;
   /**
    * Every time the task's change was sent back from its batch, at any
    * version, oldest first: a version not in line yet carries them too.
@@ -903,7 +1305,10 @@ export type BatchCheckFact = {
 };
 
 /** A send-back as the merge card names it: the batch's pull request as its host labels it. */
-export type BatchSendBackFact = Pick<BatchSendBack, "head" | "reason" | "at" | "notRun"> & {
+export type BatchSendBackFact = Pick<
+  BatchSendBack,
+  "head" | "reason" | "at" | "notRun" | "skipped"
+> & {
   change?: string;
   link?: string;
 };
@@ -920,11 +1325,14 @@ export const BATCH_STATUS_WORDS = {
   /** A change in line while the project's batch gap runs: the time its next batch starts. */
   waitingUntil: (time: string) => `${BATCH_WAITING_WORDS}; the next batch starts at ${time}`,
   batch: "In a batch; its checks are running",
-  held: (reason: BatchHold["reason"], notCarried?: boolean) =>
+  held: (reason: BatchHold["reason"], notCarried?: boolean, mergedUnknown?: boolean) =>
     reason === "rules"
       ? "Its batch is held by a rule where the project lives, such as a required review"
       : reason === "merge-way"
-        ? "Its batch is held because it could not be merged where the project lives"
+        ? mergedUnknown
+          ? // i18n-exempt: a batch check's status words are served to models, which read English.
+            "Its batch is held because it merged where the project lives at a version the app does not know"
+          : "Its batch is held because it could not be merged where the project lives"
         : notCarried
           ? // i18n-exempt: a batch check's status words are served to models, which read English.
             "Its batch is held because a change could not be carried"
@@ -941,6 +1349,28 @@ export const BATCH_STATUS_WORDS = {
   waitsFor: (task: string) =>
     `In a batch whose checks passed; it waits for ${task}, whose crewmate has not yet answered the captain's newer words`,
 } as const;
+
+const TIME_OF_DAY: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
+
+/**
+ * A change's batch check while it waits in line until the next batch starts
+ * at `startsAt`. The crew reads the time in the served locale whatever the
+ * captain's language (docs/i18n.md, "What stays English"); a person's card
+ * reads it in their own form, as the computer or their language writes it.
+ */
+export function waitingUntilWords(startsAt: number, reader: "served" | "shown"): string {
+  return BATCH_STATUS_WORDS.waitingUntil(
+    reader === "served" ? servedDateTime(startsAt, TIME_OF_DAY) : formatTime(startsAt, TIME_OF_DAY),
+  );
+}
+
+/**
+ * The same wait as a person's merge card says it: a fact each window words
+ * in its own language, the time in its own form.
+ */
+export function waitingUntilSaid(startsAt: number): Said {
+  return said("settleBatchWaitingUntil", { time: { time: startsAt } });
+}
 
 /**
  * Whether a project's allowed merges can keep one commit per change. A
@@ -978,43 +1408,6 @@ export function mergeWayFor(
   return undefined;
 }
 
-/**
- * Whether an address can belong to someone who could be credited: not the
- * app's own (`infinitary@localhost`), with a dot after the `@`, not under a
- * name reserved for examples, tests or a local network (RFC 2606, RFC 6761,
- * RFC 6762), such as the stand-in names a test or an unset git writes, and
- * not a known AI model's or bot's (`MODEL_ADDRESSES`), since the captain
- * chose that a batch's commit credits people, never a model.
- */
-export function creditable(email: string): boolean {
-  const address = email.toLowerCase();
-  const at = address.lastIndexOf("@");
-  const domain = address.slice(at + 1);
-  if (at < 1 || !domain.includes(".")) return false;
-  if (RESERVED_DOMAINS.includes(domain)) return false;
-  if (MODEL_ADDRESSES.includes(address)) return false;
-  // GitHub's address for an app's bot account, such as `github-actions[bot]`, and for Copilot.
-  const local = address.slice(0, at);
-  if (
-    domain === "users.noreply.github.com" &&
-    (local.endsWith("[bot]") || /^(\d+\+)?copilot$/.test(local))
-  )
-    return false;
-  return !RESERVED_ENDINGS.some((ending) => domain.endsWith(ending));
-}
-
-/** The addresses AI coding tools write in a commit's `Co-authored-by` line or as its author. */
-const MODEL_ADDRESSES: readonly string[] = ["noreply@anthropic.com", "cursoragent@cursor.com"];
-
-const RESERVED_DOMAINS: readonly string[] = ["example.com", "example.net", "example.org"];
-const RESERVED_ENDINGS: readonly string[] = [
-  ".example",
-  ".invalid",
-  ".local",
-  ".localhost",
-  ".test",
-];
-
 /** A credited person as a `Co-authored-by` value. */
 export function creditValue(person: CreditPerson): string {
   return `${person.name} <${person.email}>`;
@@ -1037,9 +1430,9 @@ export function creditTrailer(credit: BatchCredit | undefined, everyone = false)
  * footer.
  */
 export function withCredit(words: string, trailer: string): string {
-  const trimmed = words.trim();
-  if (!trailer) return trimmed;
-  return trimmed ? `${trimmed}\n\n${trailer}` : trailer;
+  if (!trailer || !words) return words || trailer;
+  const separator = words.endsWith("\n\n") ? "" : words.endsWith("\n") ? "\n" : "\n\n";
+  return `${words}${separator}${trailer}`;
 }
 
 /**
@@ -1074,7 +1467,8 @@ export const BATCH_GAP_WORDS = {
 /**
  * The open batch's checks as the app's last pass read them (docs/forge.md,
  * "The Batches panel"): counted by state at the batch's version, with the
- * failed ones' names. It is kept in memory alone, so after a restart it is
+ * failed ones' names. A skipped check, or one that neither passed nor failed,
+ * is counted nowhere. It is kept in memory alone, so after a restart it is
  * not read until the next pass.
  */
 export const batchChecksReadingSchema = z.object({
@@ -1083,10 +1477,23 @@ export const batchChecksReadingSchema = z.object({
   /** When the pass read it (epoch ms). */
   at: z.number(),
   passed: z.number().int().nonnegative(),
+  /** Checks that failed, each name once; every one that did not pass while `cancelled` is absent. */
   failed: z.number().int().nonnegative(),
+  /**
+   * Checks cancelled before they finished that failed in no other run. Absent where the reading
+   * was incomplete, and from an older home: failed and cancelled are not told apart.
+   */
+  cancelled: z.number().int().nonnegative().optional(),
   /** Checks that are queued or running. */
   running: z.number().int().nonnegative(),
-  /** The failed checks' names, as the host reads them. */
+  /**
+   * Of `running`, the checks its CI has not started, waiting in its own
+   * queue (`@shared/checkSnapshot`'s `queued`), and since when the first of
+   * them waited. Absent with none, and from an older home.
+   */
+  queued: z.number().int().nonnegative().optional(),
+  queuedSince: z.number().optional(),
+  /** The names `failed` counts, as the host reads them. */
   failedNames: z.array(z.string()),
 });
 export type BatchChecksReading = z.infer<typeof batchChecksReadingSchema>;
@@ -1122,8 +1529,22 @@ export const batchesViewSchema = z.object({
        * as `head` and `stopped` below: a home from before batch controls sends none.
        */
       paused: z.number().nullable().optional(),
+      /** Since when a Start now waits for its batch to open; absent with none, and from an older home. */
+      starting: z.number().optional(),
+      /** The last Start now, when it started no batch, and why. */
+      startFailed: z.object({ at: z.number(), reason: z.string() }).optional(),
       /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
       practiceOnHeld: z.boolean().optional(),
+      /**
+       * Waiting-line practice ran against the early run's commit of the stale held batch ahead,
+       * which tells no rebuild until that commit is the batch's version.
+       */
+      practiceOnTrial: z.boolean().optional(),
+      /**
+       * When what `line` reads was last read (epoch ms), while that is a saved result: this app
+       * run has checked nothing on the batch as it is now.
+       */
+      practiceAt: z.number().optional(),
       line: z.array(
         batchTaskSchema.extend({
           at: z.number(),
@@ -1140,6 +1561,23 @@ export const batchesViewSchema = z.object({
            * practice skipped it for, with no `practice` result of its own.
            */
           practiceWaitsKey: z.string().optional(),
+          /** It clashes on the early run's commit (`practiceOnTrial`), with no `practice` result of its own. */
+          practiceClashes: z.boolean().optional(),
+          /**
+           * Practice has no reading for it because the open batch ahead is stale with no early run
+           * to count on: it waits for that batch's repair, or for it to combine again.
+           */
+          practiceWaitsBatch: z.boolean().optional(),
+          /** The branch work goes into, which it clashes with while no crewmate rebuilds it. */
+          practiceClashesWith: z.string().optional(),
+          /** Key of the change ahead it clashes with while no crewmate rebuilds it. */
+          practiceClashesKey: z.string().optional(),
+          /** Its first try is under way: it has no result to show yet. */
+          practiceTrying: z.boolean().optional(),
+          /** Why the batch cannot take it as approved, in the words `leftOut` says a reason in. */
+          practiceRefused: z.string().optional(),
+          /** Its pushed branch is no longer at the approved version. */
+          practiceMoved: z.boolean().optional(),
         }),
       ),
       open: z
@@ -1155,7 +1593,18 @@ export const batchesViewSchema = z.object({
               reason: z.enum(["checks", "merge-way", "rules"]),
               at: z.number(),
               checks: z.array(z.string()),
+              /**
+               * Of `checks`, the ones cancelled before they finished; the rest failed. Absent where
+               * it is not known which is which, and from an older home.
+               */
+              cancelled: z.array(z.string()).optional(),
+              /** The check that failed first (`BatchHold.firstFailed`); absent where it is not known. */
+              firstFailed: z.string().optional(),
               detail: z.string().nullable(),
+              /** The host did not confirm its merge (`BatchHold.unconfirmed`); absent otherwise, and from an older home. */
+              unconfirmed: z.literal(true).optional(),
+              /** The host merged it at a version the app does not know (`BatchHold.mergedUnknown`); absent otherwise, and from an older home. */
+              mergedUnknown: z.literal(true).optional(),
             })
             .nullable(),
           /** In the host's own merge queue at its version. */
@@ -1169,6 +1618,18 @@ export const batchesViewSchema = z.object({
            * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
            */
           waits: z.array(batchTaskSchema.extend({ since: z.number() })).optional(),
+          /**
+           * Its checks passed at its version with nothing holding it (`mergingAt`): since when,
+           * how many merges the host failed since, and the host's words for the last. Absent
+           * while its checks run or it is held, and from an older home.
+           */
+          merging: z
+            .object({
+              since: z.number(),
+              tries: z.number().int().nonnegative(),
+              said: z.string().nullable(),
+            })
+            .optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**
@@ -1248,259 +1709,3 @@ export type BatchesView = z.infer<typeof batchesViewSchema>;
 export type BatchesRepoView = BatchesView["repos"][number];
 /** The task repairing an open batch's hold, as `batches.list` gives it. */
 export type BatchRepairView = NonNullable<NonNullable<BatchesRepoView["open"]>["repair"]>;
-
-/**
- * Who has a held batch's next step (docs/forge.md, "A held batch"), by the
- * facts the app holds: the crew while something moves the batch - its
- * recorded repair, or a batch of one's own crewmate, works or waits on
- * something that ends by itself, a check of it still runs, or a declared fix
- * joins at the next pass - or a rerun declaration names every check the hold
- * names now; the captain while that repair's task waits on a card of theirs,
- * or a setting where the project lives refuses the merge; a rule there; no
- * one while no repair is recorded or it closed; and `stalled` while a repair
- * is recorded but nothing moves the batch, which draws as no one. Each state
- * draws its own words in the Batches panel and Settings, and only the
- * captain's, no one's and stalled offer the by-hand answers first. The
- * Batches panel keeps a copy (`holdState` in its `words.ts`), since a panel
- * imports only its own files; a test holds the two equal.
- */
-export type BatchHoldState =
-  | "repairing"
-  | "own"
-  | "fixing"
-  | "sent-back"
-  | "passed"
-  | "approve"
-  | "card"
-  | "setting"
-  | "rule"
-  | "none"
-  | "stalled";
-
-/** The facts `batchHoldState` reads. */
-export type BatchHoldFacts = {
-  reason: BatchHold["reason"];
-  /** The checks the hold names now (`BatchHold.checks`). */
-  checks: readonly string[];
-  /** The hold's repair (`batchRepairOf`), or null. */
-  repair: { own: boolean; fixing: boolean } | null;
-  /** It waits for that repair's fix after changes were sent back. */
-  awaitsFix: boolean;
-  /** The checks its repair's rerun declaration names at its version (`OpenBatch.passed`), or null. */
-  passed: readonly string[] | null;
-  /**
-   * A check still runs at its version or its declared fix's early run's
-   * commit, the one the app reads (`checksReading`), or the app has not read
-   * them yet, as after a restart, when it cannot say none runs.
-   */
-  checksRun: boolean;
-  /** A declared fix joins it at the next pass (`awaitedJoins`). */
-  fixJoins: boolean;
-  /**
-   * A review, or repair assessment, of the repair's task is at work - running or starting -
-   * or has a card up: the repair waits on it. An idle review kept for proof moves nothing.
-   */
-  reviewing: boolean;
-  /**
-   * The repair's task as the board lists it, or null before the board was
-   * read, when the app cannot say it stopped: its status, its crewmate's
-   * activity, whether it waits on something that ends by itself (`waiting`:
-   * a watched run or checks, background work, another task, a scheduled
-   * continuation or an allowance reset, never the captain's decision or
-   * Start), the card it waits on and whether that card merges, which for a
-   * repair is its fix waiting for approval. The board lists every open
-   * task, so a repair it no longer lists reads as closed.
-   */
-  task: {
-    status: string;
-    activity: string | null;
-    waiting: boolean;
-    waitingCardId: string | null;
-    waitingCardMerges?: boolean;
-  } | null;
-};
-
-/** Who has a held batch's next step, and which words say it. */
-export function batchHoldState(facts: BatchHoldFacts): BatchHoldState {
-  if (facts.reason === "merge-way") return "setting";
-  if (facts.reason === "rules") return "rule";
-  const declared = facts.passed;
-  if (declared && facts.checks.every((check) => declared.includes(check))) return "passed";
-  const { repair, task } = facts;
-  if (!repair || task?.status === "done" || task?.status === "dropped") return "none";
-  if (task?.waitingCardId) return task.waitingCardMerges ? "approve" : "card";
-  const works =
-    task === null ||
-    task.waiting ||
-    facts.reviewing ||
-    (task.status === "active" && (task.activity === "running" || task.activity === "starting"));
-  if (!works && !facts.checksRun && !facts.fixJoins) return "stalled";
-  if (facts.awaitsFix) return "sent-back";
-  if (repair.fixing) return "fixing";
-  return repair.own ? "own" : "repairing";
-}
-
-/** The standing waits on a task's board row that end by themselves, so its crewmate is waiting, not stopped. */
-export function waitsByItself(waits: readonly { kind: string }[] | undefined): boolean {
-  return (waits ?? []).some((wait) => wait.kind !== "decision" && wait.kind !== "backlog");
-}
-
-/** What `batchHoldFactsOf` reads of an open batch in `batches.list`; `checks` null while unread. */
-export type BatchHoldOpen = {
-  repair: {
-    taskId: string;
-    own: boolean;
-    fixing: boolean;
-    review?: { taskId: string } | null;
-  } | null;
-  awaitsFix: boolean;
-  passed: boolean;
-  passedChecks?: readonly string[];
-  fixJoins?: boolean;
-  checks: { running: number } | null;
-};
-
-/** The board row facts `batchHoldFactsOf` reads of a held batch's repair. */
-export type BatchHoldRow = {
-  id: string;
-  status: string;
-  activity: string | null;
-  waits?: readonly { kind: string }[];
-  waitingCardId: string | null;
-  waitingCardMerges?: true;
-};
-
-/**
- * The facts `batchHoldState` reads, from a held open batch as `batches.list`
- * gives it and the board's open rows, or null before the board is read. A
- * declaration from an older home names no checks: it answers the hold's. The
- * repair's open review moves it only while at work, waiting on something that
- * ends by itself, or with a card up: an idle review kept for proof, or one the
- * board does not list, moves nothing. The
- * Batches panel keeps a copy (`holdFactsOf` in its `words.ts`); a test holds
- * the two equal.
- */
-export function batchHoldFactsOf(
-  open: BatchHoldOpen,
-  hold: { reason: BatchHoldFacts["reason"]; checks: readonly string[] },
-  rows: readonly BatchHoldRow[] | null,
-): BatchHoldFacts {
-  const repair = open.repair;
-  const row = repair ? rows?.find((task) => task.id === repair.taskId) : undefined;
-  const review = repair?.review;
-  const reviewRow = review ? rows?.find((task) => task.id === review.taskId) : undefined;
-  return {
-    reason: hold.reason,
-    checks: hold.checks,
-    repair: repair ? { own: repair.own, fixing: repair.fixing } : null,
-    awaitsFix: open.awaitsFix,
-    passed: open.passed ? (open.passedChecks ?? hold.checks) : null,
-    checksRun: open.checks === null || open.checks.running > 0,
-    fixJoins: open.fixJoins === true,
-    reviewing:
-      reviewRow !== undefined &&
-      (reviewRow.waitingCardId !== null ||
-        waitsByItself(reviewRow.waits) ||
-        (reviewRow.status === "active" &&
-          (reviewRow.activity === "running" || reviewRow.activity === "starting"))),
-    task: row
-      ? {
-          status: row.status,
-          activity: row.activity,
-          waiting: waitsByItself(row.waits),
-          waitingCardId: row.waitingCardId,
-          ...(row.waitingCardMerges ? { waitingCardMerges: true } : {}),
-        }
-      : rows && repair
-        ? { status: "done", activity: null, waiting: false, waitingCardId: null }
-        : null,
-  };
-}
-
-/** Whether the crew has a held batch's next step: nothing is asked of the captain. */
-export function crewHolds(state: BatchHoldState): boolean {
-  return (
-    state === "repairing" ||
-    state === "own" ||
-    state === "fixing" ||
-    state === "sent-back" ||
-    state === "passed"
-  );
-}
-
-/**
- * What happens next to a change left out of its batch, and who has it
- * (docs/forge.md, "The Batches panel"). The first that holds wins: the
- * captain while its task waits on a merge card (`merge`) or another card of
- * theirs (`answer`); nothing needed while its kept approval carries to a
- * newer version whose checks run (`rejoins`); the crew while its crewmate
- * works (`rebuilding`), a review of it is open (`review`) or the app watches
- * its checks or a run for its crewmate (`checks`); nothing needed while it
- * waits on a change ahead (`after`) or merges alone (`alone`); its crewmate
- * while its task is still open with none of these (`idle`); and no one once
- * its task closed or the board does not list it. A carried approval comes
- * before the crew because an open review never holds its merge. The Batches
- * panel keeps a copy (`leftOutNext` in its `words.ts`), since a panel
- * imports only its own files; a test holds the two equal.
- */
-export type LeftOutNext =
-  | "merge"
-  | "answer"
-  | "rejoins"
-  | "rebuilding"
-  | "review"
-  | "checks"
-  | "after"
-  | "alone"
-  | "idle"
-  | "none";
-
-/** The facts `leftOutNext` reads. */
-export type LeftOutFacts = {
-  /** The left-out entry's own facts, as `batches.list` gives them. */
-  rejoins: boolean;
-  review: boolean;
-  ahead: boolean;
-  alone: boolean;
-  /** Its task as the board lists it, or null when the board does not list it. */
-  task: {
-    status: string;
-    activity: string | null;
-    waitingCardId: string | null;
-    waitingCardMerges?: boolean;
-    /** Its row's standing waits hold a `checks` or `run` wait; absent on an older home. */
-    checks?: boolean;
-  } | null;
-};
-
-/** What happens next to a change left out of its batch. */
-export function leftOutNext(facts: LeftOutFacts): LeftOutNext {
-  const { task } = facts;
-  if (task?.waitingCardId) return task.waitingCardMerges ? "merge" : "answer";
-  if (facts.rejoins) return "rejoins";
-  if (task?.status === "active" && (task.activity === "running" || task.activity === "starting"))
-    return "rebuilding";
-  if (facts.review) return "review";
-  if (task?.status === "active" && task.checks) return "checks";
-  if (facts.ahead) return "after";
-  if (facts.alone) return "alone";
-  if (task?.status === "active" || task?.status === "open") return "idle";
-  return "none";
-}
-
-/**
- * The task repairing an open batch's hold: the one recorded as its repair
- * (`OpenBatch.repair`), or, for a batch of one held on its checks, that
- * change's own crewmate (`own`); `fixing` when it declared its change the
- * hold's fix. Undefined with neither, or while the batch is not held.
- */
-export function batchRepairOf(
-  open: OpenBatch,
-  fixes: readonly string[] | undefined,
-): { taskId: string; own: boolean; fixing: boolean } | undefined {
-  if (!open.hold) return undefined;
-  const only = open.members.length === 1 ? open.members[0]?.taskId : undefined;
-  const taskId = open.repair ?? (open.hold.reason === "checks" ? only : undefined);
-  if (!taskId) return undefined;
-  return { taskId, own: taskId === only, fixing: (fixes ?? []).includes(taskId) };
-}

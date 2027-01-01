@@ -1,5 +1,4 @@
-import { sign, X509Certificate } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { sign } from "node:crypto";
 import { dirname, join } from "node:path";
 import {
   type DeviceFold,
@@ -7,7 +6,7 @@ import {
   deviceFoldText,
   splitDialAddress,
 } from "@shared/devices";
-import { keyPin } from "../devices/identity";
+import { ownHomePin } from "../devices/identity";
 import { type Joined, JoinedHome } from "../devices/joinedHome";
 import { FolderBusyError, lockFolder } from "./lock";
 import type { Launcher } from "./serviceLifecycle";
@@ -23,9 +22,10 @@ import { backgroundFromRecord, keepWindowGrant } from "./workSetup";
  * half it is (`DeviceRole`).
  *
  * - A Mac whose window joined keeps its grant in the work folder too, and
- *   its window sets its work up in the background at every connection to
- *   its home, never before a welcome (`setUpWork` in `./workSetup.ts`); the hand-over of a first
- *   mate that moved to another computer sets it up once (`workFromWindow`).
+ *   its window sets its work up in the background each time its home answers
+ *   it as a computer on its list, never before (`setUpWork` in
+ *   `./workSetup.ts`); the hand-over of a first mate that moved to another
+ *   computer sets it up once (`workFromWindow`).
  * - A Mac a command or its address added (`windowFromWork`) opens Firstmate
  *   later as a view of its home, with the grant its work keeps: no new link.
  * - A Mac whose window joined but whose work never kept the grant, added
@@ -161,15 +161,6 @@ export function adoptWindowGrant(dataDir: string, homeKey: string): boolean {
     return true;
   } finally {
     release();
-  }
-}
-
-function ownHomePin(userData: string): string | null {
-  try {
-    const cert = readFileSync(join(userData, "devices", "home-cert.pem"), "utf8");
-    return keyPin(new X509Certificate(cert).publicKey);
-  } catch {
-    return null;
   }
 }
 

@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { FACT_GAP } from "@shared/factGap";
+import { removePastRefusals } from "../removePastRefusals";
 import type { AppDatabase } from "../storage/db";
 import {
   type ConceptBody,
@@ -108,8 +110,8 @@ export type KnowledgeApproval = {
   /** The card's title and body as the captain read them. */
   title: string;
   body: string;
-  /** The choice he clicked, by id; `close` is a dismissal. */
-  action: string;
+  /** The choice they clicked, by id; absent when they read the card without choosing. */
+  action?: string;
   resolvedAt: number;
 };
 
@@ -202,12 +204,31 @@ export class KnowledgeService {
 
   /**
    * Remove the whole collection (the alpha purge): every entry, revision,
-   * piece of evidence and declared use, and the database's own sidecars.
+   * piece of evidence and declared use, and the database's own sidecars. A
+   * file that refuses removal leaves the rest to go; the answer is the
+   * refusals.
    */
-  purge(): void {
+  async purge(): Promise<unknown[]> {
     this.close();
-    if (this.deps.dir) rmSync(this.deps.dir, { recursive: true, force: true });
+    const refusals = this.deps.dir ? await this.removeFiles(this.deps.dir) : [];
     this.changed();
+    return refusals;
+  }
+
+  private async removeFiles(dir: string): Promise<unknown[]> {
+    try {
+      // In the turn that closed the collection, so nothing opens it before its files go.
+      rmSync(dir, { recursive: true, force: true });
+      return [];
+    } catch {
+      // `rmSync` stops at a refusal or says only that the folder is not empty.
+      // Until the rest has gone nothing may open the collection: a write
+      // answered as saved would go with it.
+      this.failure = new KnowledgeUnavailableError("unreadable");
+      const refusals = await removePastRefusals(dir);
+      this.close();
+      return refusals;
+    }
   }
 
   /**
@@ -222,6 +243,7 @@ export class KnowledgeService {
   }
 
   private changed(): void {
+    this.directions.forget();
     this.deps.changed?.();
     for (const listener of this.listeners) listener();
   }
@@ -466,7 +488,7 @@ export class KnowledgeService {
         this.changed();
         if (input.action === "retire_many") {
           this.deps.announce?.(
-            `First mate · retired ${outcome.ids.length} knowledge ${outcome.ids.length === 1 ? "entry" : "entries"} the captain approved${input.task ? ` (${input.task.trim()})` : ""}`,
+            `First mate${FACT_GAP}retired ${outcome.ids.length} knowledge ${outcome.ids.length === 1 ? "entry" : "entries"} the captain approved${input.task ? ` (${input.task.trim()})` : ""}`,
           );
         }
       }
@@ -506,11 +528,13 @@ export class KnowledgeService {
       this.store = this.deps.dir ? KnowledgeStore.open(this.deps.dir) : KnowledgeStore.inMemory();
       return this.store;
     } catch (error) {
-      this.failure =
+      const failure =
         error instanceof KnowledgeUnavailableError
           ? error
           : new KnowledgeUnavailableError("unreadable");
-      throw this.failure;
+      // A check that could not run says nothing of the collection, so the next call tries again.
+      if (failure.reason !== "unchecked") this.failure = failure;
+      throw failure;
     }
   }
 

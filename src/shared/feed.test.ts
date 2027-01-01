@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { runsOnDoneSaid } from "./actions";
 import type { FmEvent } from "./events";
-import { changesFeed, FEED_EVENT_TYPES, feedLineFrom, feedRelativeAge, feedRunOf } from "./feed";
+import { feedLineFrom, feedRelativeAge } from "./feed";
+import { changesFeed, FEED_EVENT_TYPES, feedRunOf } from "./feedRule";
+import { FIRSTMATE_SESSION_ID } from "./firstmateSession";
+import { setCurrentLanguage } from "./i18n/current";
 import { englishOf, said } from "./i18n/said";
-import { FIRSTMATE_SESSION_ID } from "./observe";
 import type { RepoView } from "./repos";
 
 /**
@@ -18,6 +20,7 @@ const english = (line: ReturnType<typeof feedLineFrom>) => {
 };
 
 describe("feedRelativeAge", () => {
+  afterEach(() => setCurrentLanguage("en"));
   const now = 1_700_000_000_000;
 
   it("prints the same buckets the activity trail uses", () => {
@@ -29,6 +32,17 @@ describe("feedRelativeAge", () => {
     expect(feedRelativeAge(now - 60 * 60_000, now)).toBe("1h");
     expect(feedRelativeAge(now - 5 * 60 * 60_000, now)).toBe("5h");
     expect(feedRelativeAge(now - 24 * 60 * 60_000, now)).toBe("1d");
+  });
+
+  // The ask: the desktop's short ages read in the window's language, as the phones' do.
+  it.each([
+    ["de", ["jetzt", "3 Min.", "2 Std.", "5 Tg."]],
+    ["ja", ["今", "3分", "2時間", "5日"]],
+    ["ar", ["الآن", "3 د", "2 س", "5 ي"]],
+  ])("reads in %s when the window does", (tag, words) => {
+    setCurrentLanguage(tag);
+    const ages = [0, 3 * 60_000, 2 * 3_600_000, 5 * 86_400_000];
+    expect(ages.map((ago) => feedRelativeAge(now - ago, now))).toEqual(words);
   });
 
   it("does not go negative when the clock is behind the line", () => {
@@ -58,13 +72,13 @@ describe("catalog action actor trail", () => {
   it("names whoever made the change, without claiming a captain click was Firstmate's", () => {
     expect(
       english(feedLineFrom({ type: "personalized", actor: "captain", text: "notifications off" })),
-    ).toEqual({ kind: "info", text: "Captain · notifications off" });
+    ).toEqual({ kind: "info", text: "Captain\u2003notifications off" });
     expect(
       english(feedLineFrom({ type: "personalized", actor: "firstmate", text: "notifications on" })),
-    ).toEqual({ kind: "info", text: "First mate · notifications on" });
+    ).toEqual({ kind: "info", text: "First mate\u2003notifications on" });
     expect(
       english(feedLineFrom({ type: "personalized", text: "switched to the light theme" }))?.text,
-    ).toBe("First mate · personalized: switched to the light theme");
+    ).toBe("First mate\u2003personalized: switched to the light theme");
   });
 
   it("writes a settled run's step as a line and its withdrawal as none, and both change the feed", () => {
@@ -76,7 +90,7 @@ describe("catalog action actor trail", () => {
     };
     expect(english(feedLineFrom(step))).toEqual({
       kind: "info",
-      text: "Captain · window wash 48% → 76%",
+      text: "Captain\u2003window wash 48% → 76%",
     });
     expect(changesFeed(step)).toBe(true);
     const withdrawn = { ...step, run: { id: "run-1", withdrawn: true } };
@@ -103,7 +117,7 @@ describe("a project's change made in a panel", () => {
       autonomy: false,
       rigor: null,
       actor: "captain" as const,
-      description: "site · cost limit $5",
+      description: "site\u2003cost limit $5",
     };
     expect(feedLineFrom({ ...event, panel: "Look" })?.text).toBe(inPanel(event.description));
     expect(feedLineFrom(event)?.text).toBe(event.description);
@@ -140,12 +154,12 @@ describe("project setup actor trail", () => {
       kind: "adopt" as const,
     };
     expect(english(feedLineFrom({ ...event, actor: "captain" }))?.text).toBe(
-      "Captain · Project site · linked",
+      "Captain\u2003Project site\u2003linked",
     );
     expect(english(feedLineFrom({ ...event, actor: "firstmate", kind: "clone" }))?.text).toBe(
-      "First mate · Project site · cloned",
+      "First mate\u2003Project site\u2003cloned",
     );
-    expect(english(feedLineFrom(event))?.text).toBe("Project site · linked");
+    expect(english(feedLineFrom(event))?.text).toBe("Project site\u2003linked");
   });
 });
 
@@ -249,9 +263,18 @@ describe("whether an event changes Activity", () => {
     },
     { type: "device_left", deviceId: "air", name: "MacBook Air", kind: "mac" },
     { type: "device_ability", deviceId: "air", name: "MacBook Air", ability: "work", on: false },
+    { type: "device_scheduler", deviceId: "air", name: "MacBook Air", on: true },
     { type: "device_reset_removal", deviceId: "air", name: "MacBook Air", outcome: "stayed" },
     { type: "device_signed_in", deviceId: "air", who: "Sam", provider: "Claude" },
     { type: "device_signed_out", deviceId: "air", who: "Sam", provider: "Claude" },
+    { type: "stop_unasked", held: false },
+    {
+      type: "server_silent",
+      outcome: "woken",
+      silentMs: 95_000,
+      deviceId: "air",
+      name: "MacBook Air",
+    },
     { type: "turn_failed", taskId: FIRSTMATE_SESSION_ID, error: "overloaded" },
   ];
   // The task event kept off Activity, the first mate's paused failure, a

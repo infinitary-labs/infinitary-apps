@@ -1,16 +1,22 @@
 import { frameServedInput, type ServedSegmentInput, servedTextBlocks } from "@shared/servedFrame";
 import { encode } from "@toon-format/toon";
 import { afterEach, describe, expect, it } from "vitest";
+import { heldCommandTool } from "../src/core/axi/crewCommandTool";
+import { SEAT_COMMAND_TOOL_NAME, seatCommandTool } from "../src/core/axi/seatCommands";
 import { BROWSER_COMMAND } from "../src/core/browser/commandWords";
 import { DELIVERY_CHANGES, DELIVERY_COMPLETE } from "../src/core/orchestrator/contextDelivery";
 import {
   PENDING_RESPONSES_END,
   PENDING_RESPONSES_OPENING,
 } from "../src/core/orchestrator/reportWakes";
+import { REVIEW_BRIEF_OPENING } from "../src/core/orchestrator/reviewBrief";
 import { messageBesideSourcesRefusal } from "../src/core/orchestrator/turnSources";
 import { captainTurn, renderWake } from "../src/core/orchestrator/wakes";
 import { createEventBashTool } from "../src/core/pi/bashTool";
+import { backgroundJobReceipt } from "../src/core/pi/bashWords";
+import { CREWMATE_TOOLS } from "../src/core/pi/crewmateTaskTools";
 import { FIRSTMATE_PERSONA } from "../src/core/pi/piResources";
+import type { BoundTool } from "../src/core/session/tools";
 import {
   MOCK_FM_CHAT_TEXT,
   MOCK_FM_DONE_TEXT,
@@ -29,11 +35,14 @@ import {
 import { CI_REPAIR_MARKER } from "./e2e/scenarios/checkRepair";
 import { CONTEXT_OVERFLOW_PROMPT_MARKER, contextOverflow } from "./e2e/scenarios/contextOverflow";
 import { EMIT_CARDS_PROMPT_MARKER, everyCardKind } from "./e2e/scenarios/everyCardKind";
+import { KNOWLEDGE_FACT_PROMPT_MARKER, knowledgeFact } from "./e2e/scenarios/knowledgeFact";
 import {
   TASK_BROWSER_HANDOFF_MARKER,
   taskBrowserJourneys,
 } from "./e2e/scenarios/taskBrowserJourneys";
 import { workspaceInference } from "./e2e/scenarios/workspaceInference";
+import { WAIT_LINE } from "./e2e/scriptedView";
+import { firstmateTools } from "./helpers/firstmateTools";
 import type { ScriptedCall } from "./helpers/scriptedCalls";
 
 let server: MockProviderServer | undefined;
@@ -260,13 +269,20 @@ function cardChoice(
   });
 }
 
-async function firstmateAnswer(messages: unknown[], system = FIRSTMATE_PERSONA) {
+async function firstmateAnswer(
+  messages: unknown[],
+  system = FIRSTMATE_PERSONA,
+  offered: readonly string[] = [],
+) {
   if (!server) throw new Error("start the mock provider first");
   const response = await fetch(`http://127.0.0.1:${server.port}/v1/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       stream: true,
+      ...(offered.length > 0
+        ? { tools: offered.map((name) => ({ type: "function", function: { name } })) }
+        : {}),
       messages: [{ role: "system", content: system }, ...messages],
     }),
   });
@@ -638,6 +654,128 @@ describe("the mock Firstmate answers a scripted turn by its whole served segment
   });
 });
 
+// Intent: INF-10069's approved plan, part `firstmate-commands`, "nobody should notice": a journey's
+// scenario scripts the first mate's tools by name, and on a build that serves the first mate
+// commands its call has to reach the same tool with the same arguments and close its turn.
+describe("the mock Firstmate sends a scripted call the way the request offers its tool", () => {
+  const ask = { role: "user", content: turn([], KNOWLEDGE_FACT_PROMPT_MARKER) };
+  const RECORD = {
+    action: "publish",
+    request_id: "deploy-day",
+    kind: "concept",
+    title: "Deploy day",
+    text: "Deploys happen on Tuesdays.",
+  };
+
+  it("as the tool's own call where the request offers the tool", async () => {
+    server = await startMockProvider({ scenarios: [knowledgeFact] });
+    const offered = ["knowledge", "record_knowledge"];
+    expect((await firstmateAnswer([ask], FIRSTMATE_PERSONA, offered)).calls).toEqual([
+      { name: "record_knowledge", args: RECORD },
+    ]);
+  });
+
+  it("as its command where the request offers the command tool, which runs it as that call, and closes once it is answered", async () => {
+    server = await startMockProvider({ scenarios: [knowledgeFact] });
+    const offered = [SEAT_COMMAND_TOOL_NAME, "read_more"];
+    const sent = (await firstmateAnswer([ask], FIRSTMATE_PERSONA, offered)).calls;
+    expect(sent.map((call) => call.name)).toEqual([SEAT_COMMAND_TOOL_NAME]);
+
+    const ran: { tool: string; params: unknown }[] = [];
+    const held = (await firstmateTools()).map(
+      (tool): BoundTool => ({
+        ...tool,
+        run: async (params) => {
+          ran.push({ tool: tool.name, params });
+          return { text: "Published Deploy day." };
+        },
+      }),
+    );
+    const answer = await seatCommandTool(held).run(sent[0]?.args);
+    expect(ran).toEqual([{ tool: "record_knowledge", params: RECORD }]);
+
+    const close = await firstmateAnswer(
+      [ask, ...answered(sent as ScriptedCall[], answer.text)],
+      FIRSTMATE_PERSONA,
+      offered,
+    );
+    expect(close).toEqual({ calls: [], text: MOCK_FM_DONE_TEXT });
+  });
+});
+
+// Intent: INF-15557's goal: "give the scripted stand-in model one translation that writes each
+// scripted typed call as the command line the session is served". A journey's scenario scripts a
+// crewmate's tools by name, and the call has to reach the same tool with the same arguments
+// whichever of its shell or its command tool carries it.
+describe("the mock crewmate sends a scripted call as the command its session is served", () => {
+  const PROMPT = "count the keel bolts";
+  const CARD = {
+    id: "keel-bolts",
+    title: "Which bolts don't fit?",
+    body: '<p>It\'s 3 of "40" bolts: `M8`, $HOME and C:\\keel.</p>\n<p>\u6771\u4eac</p>',
+    actions: [
+      {
+        id: "swap",
+        label: "Swap them",
+        default: true,
+        follows: "The three bolts are swapped today.",
+      },
+      { id: "keep", label: "Keep them", follows: "Nothing changes until you ask." },
+    ],
+    asking: true,
+  };
+  const scenario: Scenario = () => (request) =>
+    request.body.includes(PROMPT) ? { calls: [{ name: "emit_card", args: CARD }] } : undefined;
+  const ask = [{ role: "user", content: [{ type: "text", text: PROMPT }] }];
+
+  async function sent(offered: string[]): Promise<{ name: string; input: { command?: string } }> {
+    server = await startMockProvider({ scenarios: [scenario] });
+    const events = (await (await anthropicRequest(offered, ask)).text())
+      .split("\n")
+      .filter((line) => line.startsWith("data: {"))
+      .map((line) => JSON.parse(line.slice(6)));
+    return {
+      name: events.find((event) => event.content_block?.type === "tool_use").content_block.name,
+      input: JSON.parse(events.map((event) => event.delta?.partial_json ?? "").join("")),
+    };
+  }
+
+  /** The calls the app runs for a line, read by the commands' own code. */
+  async function runs(command: unknown): Promise<unknown[]> {
+    const ran: unknown[] = [];
+    const emit = CREWMATE_TOOLS.find((tool) => tool.name === "emit_card");
+    if (!emit) throw new Error("a crewmate holds no emit_card");
+    const held: BoundTool = {
+      name: emit.name,
+      label: emit.label,
+      description: emit.description,
+      parameters: emit.parameters,
+      run: async (params) => {
+        ran.push(params);
+        return { text: "Shown." };
+      },
+    };
+    await heldCommandTool({ tools: [held], files: false, shell: true }, "/nowhere").run(command);
+    return ran;
+  }
+
+  it("in Pi's shell and in Claude's, where no command tool is offered", async () => {
+    for (const shell of ["bash", "Bash"]) {
+      const call = await sent(["Read", shell]);
+      expect(call.name).toBe(shell);
+      expect(await runs(call.input)).toEqual([CARD]);
+      await server?.close();
+    }
+  });
+
+  it("through the command tool where the request offers one beside the shell", async () => {
+    const tool = `mcp__infinitary__${SEAT_COMMAND_TOOL_NAME}`;
+    const call = await sent(["Bash", tool]);
+    expect(call.name).toBe(tool);
+    expect(await runs(call.input)).toEqual([CARD]);
+  });
+});
+
 describe("the served turn reads the same in every dialect the mock serves", () => {
   const input = served(SAME_TITLE_CREW, {
     kind: "user",
@@ -809,6 +947,99 @@ describe("browser journeys consume background shell answers", () => {
       expect((await answer()).calls.map((call) => call.name)).toEqual(["emit_card"]);
     },
   );
+});
+
+// Intent: INF-21321. A scripted crewmate's report outlasted the shell's limit on a slow computer:
+// its script took the receipt for the report and ended its turn before the report was made.
+describe("a crewmate's scripted report that the shell moved to the background", () => {
+  const JOB = "208591c7";
+  const reporting: Scenario = () => (request) =>
+    request.hasToolResults
+      ? { text: "Reported." }
+      : { calls: [{ name: "report", args: { text: "The bolts are counted." } }] };
+  const step = (messages: unknown[]) => firstmateAnswer(messages, "You are a crewmate.", ["bash"]);
+  const calling = (id: string, command: string, content: string) => [
+    {
+      role: "assistant",
+      content: "",
+      tool_calls: [
+        {
+          id,
+          type: "function",
+          function: { name: "bash", arguments: JSON.stringify({ command }) },
+        },
+      ],
+    },
+    { role: "tool", tool_call_id: id, content },
+  ];
+
+  const ended = (command: string) => ({
+    role: "user",
+    content: renderWake({
+      facts: {
+        kind: "job-exit",
+        to: "crewmate",
+        jobId: JOB,
+        command,
+        exitCode: 0,
+        durationMs: 8_000,
+        tail: 'result: "Reported."',
+      },
+    }),
+  });
+
+  const BRIEF = "Count the keel bolts.";
+  it.each([
+    ["is waited for in its turn, where the app tells a running turn at once", true, BRIEF, true],
+    [
+      "ends its turn without a word, where a running turn would hear of it a minute late",
+      false,
+      BRIEF,
+      false,
+    ],
+    [
+      "ends a review's turn without a word, which hears of nothing until it ends",
+      true,
+      `${REVIEW_BRIEF_OPENING}. ${BRIEF}`,
+      false,
+    ],
+  ])("%s, and its script goes on once it has ended", async (_case, soon, brief, waits) => {
+    server = await startMockProvider({ scenarios: [reporting] });
+    server.tellsJobsInTurn(soon);
+    const messages: unknown[] = [{ role: "user", content: brief }];
+    const [report] = (await step(messages)).calls;
+    const command = report?.args.command as string;
+    expect(command).toMatch(/^infinitary-task-axi report /);
+
+    messages.push(...calling("report", command, backgroundJobReceipt(JOB, undefined, true)));
+    const meanwhile = await step(messages);
+    expect(meanwhile.text).toBe("");
+    expect(meanwhile.calls.map((call) => call.args.command)).toEqual(waits ? [WAIT_LINE] : []);
+
+    if (waits) messages.push(...calling("wait", WAIT_LINE, "exit 0\n(no output)"));
+    messages.push(ended(command));
+    expect(await step(messages)).toEqual({ calls: [], text: "Reported." });
+  });
+
+  // Intent: the same ask. The captain's answer reached a builder while its report still ran; the
+  // report's end started another turn, and the script gave its words on that answer a second time.
+  it("keeps the words on a message it answered meanwhile to one saying", async () => {
+    const ASK = { role: "user", content: "Which base?" };
+    const answering: Scenario = () => (request) =>
+      request.latestUserTail.includes(ASK.content)
+        ? { text: "The main branch." }
+        : { calls: [{ name: "report", args: { text: "The bolts are counted." } }] };
+    server = await startMockProvider({ scenarios: [answering] });
+    const messages: unknown[] = [{ role: "user", content: BRIEF }];
+    const command = (await step(messages)).calls[0]?.args.command as string;
+    messages.push(...calling("report", command, backgroundJobReceipt(JOB, undefined, true)), ASK);
+    expect(await step(messages)).toEqual({ calls: [], text: "The main branch." });
+
+    messages.push({ role: "assistant", content: "The main branch." }, ended(command));
+    expect(await step(messages)).toEqual({ calls: [], text: "" });
+    messages.push(ASK);
+    expect(await step(messages)).toEqual({ calls: [], text: "The main branch." });
+  });
 });
 
 async function captainSays(provider: MockProviderServer, ask: string) {

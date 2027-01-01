@@ -1,8 +1,10 @@
 import { copyFile, mkdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { folderLinkType } from "../platform";
+import { unstagedReason } from "@shared/unstagedRunbookSkills";
+import { folderLinkType, hostPlatform } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import {
+  digestsFrom,
   PERSONAL_RESOURCE_RULES,
   type PersonalResourceDigests,
   personalInstructionsText,
@@ -11,9 +13,9 @@ import {
 } from "../session/personalResources";
 import {
   type ProjectInstructions,
-  projectInstructions,
-  projectSkillFolders,
-  type SkillPlace,
+  type ProjectSkill,
+  projectResources,
+  skippedProjectFilesText,
 } from "../session/projectResources";
 import type { SessionSpec } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
@@ -47,11 +49,15 @@ export const CLAUDE_PROJECT_PLUGIN = "project";
 /** What a coding session is handed of its working copy at an attach. */
 export type ClaudeProjectResources = {
   instructions?: ProjectInstructions;
+  /** What of the working copy's own files was left out, as the crewmate is told it. */
+  skippedText?: string;
   personalInstructions?: string;
   personalSkillsPlugin?: string;
   /** One staged plugin per turned-on Claude Code plugin with a skill to serve. */
   pluginSkillsPlugins?: string[];
   runbookSkillsPlugin?: string;
+  /** Why the runbook skills could not be staged, as the crewmate is told it. */
+  unstagedText?: string;
   /** The staged plugin's folder, when the working copy has a skill. */
   skillsPlugin?: string;
   /** The app's own tools plugin (`claudeClientTools.ts`), when it could be staged. */
@@ -74,6 +80,16 @@ export function stagedSkillPlugins(project: ClaudeProjectResources | undefined):
   ].flatMap((path) => (path ? [path] : []));
 }
 
+/**
+ * What a crewmate is told when its runbook skills could not be written: the
+ * served text still names them, such as a Careful task's careful-change
+ * skill, and no reopening brings them while the cause stays.
+ */
+export function runbookSkillsUnstagedText(reason: string): string {
+  // i18n-exempt: served to the crewmate's model, never shown
+  return `When this conversation opened, the runbook skills your instructions name could not be written to its staging folder, so they may be missing from your skills: ${reason}. They are written again each time the conversation opens, which succeeds once that folder is writable by the account the app runs under and its disk has free space. Before work that a missing runbook skill covers, report it as a blocker naming this reason, so the person can clear it; never go on as if you had read that skill.`;
+}
+
 export function claudeProjectInstructionsText(instructions: ProjectInstructions): string {
   return [
     "Project-specific instructions and guidelines:",
@@ -84,15 +100,21 @@ export function claudeProjectInstructionsText(instructions: ProjectInstructions)
 /**
  * Stage the working copy's skills as a local plugin in `dir`, a folder the
  * app owns outside the working copy: a manifest and one link per skill
- * folder, and nothing else, so no hook, agent or command comes with them.
+ * folder's real location, so a link in the working copy changed later leads
+ * the client nowhere new, and nothing else, so no hook, agent or command
+ * comes with them.
  * Rebuilt from nothing at each attach, so the client lists the skills the
  * working copy has now. Undefined when it has none.
  */
 export async function stageClaudeProjectSkills(
-  place: SkillPlace,
+  skills: readonly ProjectSkill[],
   dir: string,
 ): Promise<string | undefined> {
-  return stageClaudeSkills(projectSkillFolders(place), dir, CLAUDE_PROJECT_PLUGIN);
+  return stageClaudeSkills(
+    skills.map(({ name, real }) => ({ name, dir: real })),
+    dir,
+    CLAUDE_PROJECT_PLUGIN,
+  );
 }
 
 /** Stage explicit skill folders only; never copy configuration or load hooks. */
@@ -183,6 +205,25 @@ export async function stageClaudePlugins(
 export const CLAUDE_PROJECT_SKILLS_DIR = "project-skills";
 
 /**
+ * The folder a coding session reads the person's own instructions, skills
+ * and plugins from: the home's set kept on a computer that runs work
+ * (`personalRoot`), otherwise the folder the client takes as `~` under the
+ * session's environment. The client asks Node's `os.homedir()`, which on
+ * Windows reads USERPROFILE whatever HOME says, so on a Windows PC where HOME
+ * names another folder (as Git for Windows, MSYS2 and Cygwin users often set
+ * it) the person's Claude folder is still under the profile. Undefined leaves
+ * the reader on this process's own home folder.
+ */
+export function claudePersonalHome(
+  spec: Pick<SessionSpec, "personalRoot">,
+  env: NodeJS.ProcessEnv,
+): string | undefined {
+  if (spec.personalRoot !== undefined) return spec.personalRoot;
+  const named = hostPlatform() === "win32" ? env.USERPROFILE : env.HOME;
+  return named?.trim() || undefined;
+}
+
+/**
  * A coding session's working copy as one attach hands it to the client: its
  * instruction file, read now, and its skills, staged in the session's own
  * folder `staged` beside its record (INF-2054); with the personal opt-in, the
@@ -197,30 +238,31 @@ export async function claudeProjectResources(
     | "personalResources"
     | "personalRoot"
     | "runbookSkills"
+    | "runbookSkillsUnstaged"
     | "noClaudePluginSkills"
     | "noRepositorySkills"
+    | "projectFilesSkipped"
   >,
   home: string | undefined,
   staged: string,
   note: (line: string) => void,
 ): Promise<{ project: ClaudeProjectResources; personalDigests?: PersonalResourceDigests }> {
-  let project: ClaudeProjectResources;
+  const { instructions, skills, skipped } = await projectResources(spec);
+  const skippedText = skippedProjectFilesText(skipped);
+  if (skipped.length > 0) spec.projectFilesSkipped?.(skipped);
+  const project: ClaudeProjectResources = {
+    ...(instructions ? { instructions } : {}),
+    ...(skippedText ? { skippedText } : {}),
+  };
   try {
-    const instructions = projectInstructions(spec.cwd);
-    const skillsPlugin = await stageClaudeProjectSkills(
-      spec,
+    project.skillsPlugin = await stageClaudeProjectSkills(
+      skills,
       join(staged, CLAUDE_PROJECT_SKILLS_DIR),
     );
-    project = {
-      ...(instructions ? { instructions } : {}),
-      ...(skillsPlugin ? { skillsPlugin } : {}),
-    };
   } catch (error) {
     note(`the working copy's skills were not staged: ${String(error)}`);
-    const instructions = projectInstructions(spec.cwd);
-    project = instructions ? { instructions } : {};
   }
-  const names = new Set(projectSkillFolders(spec).map((skill) => skill.name));
+  const names = new Set(skills.map((skill) => skill.name));
   const personal = spec.personalResources
     ? personalResources(home, names, await personalPluginSource(spec))
     : undefined;
@@ -264,11 +306,18 @@ export async function claudeProjectResources(
         "runbooks",
       );
     } catch (error) {
+      // The attach goes on (INF-2054); the crewmate and the person are told why.
+      const reason = unstagedReason(error);
       note(`the runbook skills were not staged: ${String(error)}`);
+      project.unstagedText = runbookSkillsUnstagedText(reason);
+      spec.runbookSkillsUnstaged?.(reason);
     }
   }
   const skillPlugins = stagedSkillPlugins(project);
-  const { kept, unkept } = stagedSkillNames(skillPlugins);
+  const { kept, unkept } = await stagedSkillNames(
+    skillPlugins,
+    project.skillsPlugin ? { plugin: project.skillsPlugin, cwd: spec.cwd } : undefined,
+  );
   if (unkept.length > 0) {
     project.keepAllSkills = true;
     // i18n-exempt: a line in the session's own log, for a developer.
@@ -280,10 +329,14 @@ export async function claudeProjectResources(
   }
   try {
     project.toolsPlugin = await stageClaudeToolsPlugin(join(staged, CLAUDE_TOOLS_PLUGIN_DIR));
-    project.skillHooks = stagedSkillsDeclareHooks(skillPlugins);
+    project.skillHooks = await stagedSkillsDeclareHooks(skillPlugins);
   } catch (error) {
     // i18n-exempt: a line in the session's own log, for a developer.
     note(`the tools plugin was not staged, so every client tool is sent whole: ${String(error)}`);
   }
-  return { project, ...(personal ? { personalDigests: personal.digests } : {}) };
+  const partial = skipped.some((file) => file.why === "held");
+  return {
+    project,
+    ...(personal ? { personalDigests: digestsFrom(personal.digests, partial) } : {}),
+  };
 }

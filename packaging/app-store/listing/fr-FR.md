@@ -30,23 +30,21 @@ Depuis votre téléphone, vous pouvez :
 
 Votre travail reste le vôtre. Vos messages et vos réponses ne vont qu’à votre propre ordinateur, par une connexion chiffrée qui ne fait confiance qu’à la clé de votre ordinateur. Pour que les cartes de votre ordinateur vous parviennent quand l’app est fermée, le téléphone s’inscrit aussi auprès du relais de notifications d’Infinitary, qui transmet des cartes scellées qu’il ne peut pas lire. Il n’envoie rien aux fournisseurs d’IA, ne demande aucun compte et n’affiche aucune publicité.
 
+Certaines cartes peuvent utiliser votre caméra ou votre micro tant qu’elles sont ouvertes, comme un petit jeu qui suit vos mouvements. Vous l’autorisez sur la carte à chaque fois, l’app l’indique aussi longtemps que c’est activé, et rien de ce que la carte voit ou entend n’est envoyé avant que vous appuyiez sur un de ses éléments.
+
 Pour commencer : installez Infinitary sur votre ordinateur Mac, Windows ou Linux depuis getinfinitary.com, ouvrez Réglages, Appareils, Un téléphone, puis scannez le code avec cette app.
 
 Pas encore d’ordinateur ? Touchez Découvrir un exemple pour essayer l’app avec un travail inventé.
 
 ## What's New
 
-- Dans Réglages → Apparence, activez « Balayer pour décider » pour répondre aux cartes d’un balayage. Un signet indique votre choix avant que vous relâchiez, et Annuler reprend un balayage pendant 4 secondes.
-- Dans Réglages → Appareils, activez « Tailscale dans cette app » pour rejoindre votre réseau Tailscale sans l’app Tailscale, même quand un autre VPN est actif.
-- Le nouvel onglet « Fichiers » d’une tâche rassemble chaque fichier, image, enregistrement et extrait sonore de ses cartes.
-- Un panneau qui vous montre un PDF ou une vidéo l’ouvre désormais sur votre iPhone et votre iPad.
-- Collez une image copiée dans la zone de message, dans la réponse à une carte ou dans l’onglet « Équipier » d’une tâche.
-- Quand vous vous concentrez sur un projet, votre conversation se limite désormais aussi à ce projet.
-- Quand plus de 48 équipiers travaillent en même temps, ils se rassemblent en une galaxie qui tourne lentement.
-- L’app parle désormais russe et vietnamien, et affiche les lettres du vietnamien, du polonais, du tchèque et du turc dans sa propre police.
-- Les longs onglets « Équipier » s’ouvrent aussitôt, et les tâches et les cartes restent rapides sur une connexion lente.
+- Correction d’un blocage qui pouvait se produire environ une fois par minute lorsque l’app était inactive.
+- Trouvez et ajoutez des guides et des panneaux partagés dans la rubrique Communauté des réglages.
+- Retrouvez vos anciennes tâches en recherchant des mots dans leurs messages, cartes et comptes rendus.
+- Lorsque vous balayez une carte de fusion pour y répondre, votre choix est conservé si seul l’état des vérifications change.
+- Annuler une note désélectionne désormais le texte sur la carte.
 
-Certaines de ces nouveautés demandent la dernière version d’Infinitary sur votre ordinateur.
+Certaines de ces nouveautés nécessitent la dernière version d’Infinitary sur votre ordinateur.
 
 ## URLs
 

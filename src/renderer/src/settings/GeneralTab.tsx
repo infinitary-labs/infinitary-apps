@@ -1,13 +1,6 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import { HERE } from "@shared/deviceNames";
-import {
-  DICTATION_KEY_PICKING,
-  type DictationSettings,
-  dictationKeyCap,
-  dictationKeyChoices,
-  dictationKeyLabel,
-  dictationKeySchema,
-} from "@shared/dictation";
+import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
@@ -17,21 +10,24 @@ import { useShellStore } from "../app/store";
 import { Button, Input, KeyCap, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { CardLinksSection } from "./CardLinksSection";
 import { ClaudePolicySection } from "./ClaudePolicySection";
 import { CrewActionsRow } from "./CrewActionsRow";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
+import { HooksRow } from "./HooksRow";
+import { InfoMark } from "./InfoMark";
 import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
 import { OffPanelList } from "./OffPanelList";
 import { OrganizationSection } from "./OrganizationSection";
 import { ResetRow } from "./ResetRow";
+import { SetAsideRow } from "./SetAsideRow";
 import { SharingSection } from "./SharingSection";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
-import { UpdateChannelRow } from "./UpdateChannelRow";
+import { ROW_GAP, SECTION_GAP, SettingRow } from "./settingRows";
+import { HomeChannelRow, UpdateChannelRow } from "./UpdateChannelRow";
 import { useSettingSave } from "./useSettingSave";
 import { VersionRow } from "./VersionRow";
-import { useSignInsInSecrets, WebsiteSignInsSection } from "./WebsiteSignInsSection";
 
 // Re-exported for the sections that grew up importing them from here.
 export { SectionLabel, SettingRow } from "./settingRows";
@@ -41,6 +37,28 @@ export { SectionLabel, SettingRow } from "./settingRows";
  * presence, D-13 purge), registered through the built-in plugin manifest
  * like every other settings section.
  */
+
+/**
+ * Whether emails, network addresses and keys show on screen
+ * (docs/private-details.md). Off from the start; kept in this window's look.
+ */
+function PrivateDetailsRow() {
+  const shown = useShellStore((s) => s.privateDetailsShown);
+  const setShown = useShellStore((s) => s.setPrivateDetailsShown);
+  const error = useShellStore((s) =>
+    s.appearanceError?.choice === "privateDetailsShown" ? s.appearanceError.message : null,
+  );
+  return (
+    <SettingRow
+      id="private-details"
+      error={error}
+      title={m.settingsGeneralPrivateDetails()}
+      titleTag={<InfoMark words={m.settingsGeneralPrivateDetailsNote()} />}
+      description={m.settingsGeneralPrivateDetailsDescription()}
+      control={<Switch checked={shown} onChange={setShown} />}
+    />
+  );
+}
 
 /**
  * The host-owned switch over the captain's panels (talk-to-personalize
@@ -55,20 +73,21 @@ function YourPanelsRow() {
   const save = useSettingSave(
     async () => (await window.infinitary.settings.getPreferences()).panels,
   );
+  const { refresh, apply } = save;
   const panels = save.value;
   const switchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    void save.refresh();
+    void refresh();
     try {
       return window.infinitary.settings.onPreferences((preferences) => {
-        save.apply(preferences.panels);
+        apply(preferences.panels);
       });
     } catch {
       // Without a push the row keeps what it read; its own writes still apply.
       return undefined;
     }
-  }, [save.refresh, save.apply]);
+  }, [refresh, apply]);
 
   const description =
     panels && !panels.enabled && panels.offReason === "safe-mode"
@@ -81,8 +100,10 @@ function YourPanelsRow() {
       error={save.error}
       title={YOUR_PANELS_WORDS.title}
       description={description}
+      // Off, it lists every panel to remove; on, only those the organization's
+      // policy blocks (docs/managed-policy.md, "Install sources").
       below={
-        panels?.enabled === false && (
+        panels && (
           <OffPanelList focusSwitch={() => switchRef.current?.querySelector("button")?.focus()} />
         )
       }
@@ -91,9 +112,12 @@ function YourPanelsRow() {
           <Switch
             aria-label={YOUR_PANELS_WORDS.title}
             checked={panels?.enabled ?? true}
-            disabled={!panels || save.saving}
+            disabled={!panels}
             onChange={(checked) => {
-              void save.save(() => window.infinitary.settings.setPanels(checked));
+              void save.save(
+                () => window.infinitary.settings.setPanels(checked),
+                () => ({ enabled: checked, offReason: checked ? null : ("captain" as const) }),
+              );
             }}
           />
         </div>
@@ -111,7 +135,7 @@ export function firstmateModelOptionLabel(model: PiModelRefView): string {
   const name = isCustomApiProvider(model.provider)
     ? m.settingsGeneralCustomApi()
     : (catalogEntry(model.provider)?.name ?? model.provider);
-  return `${name} · ${model.id}`;
+  return `${name}${FACT_GAP}${model.id}`;
 }
 
 /**
@@ -145,11 +169,11 @@ export function nextFirstmateModel(
 
 /** The native select Firstmate's own model and account pickers share. */
 export const FIRSTMATE_SELECT_STYLE = {
-  fontFamily: "var(--font-mono)",
+  fontFamily: "var(--font-ui)",
   fontSize: "var(--text-sm)",
   color: "var(--fg-1)",
   background: "var(--bg-2)",
-  border: "1px solid var(--line-1)",
+  border: "1px solid var(--field-line, var(--line-1))",
   borderRadius: "var(--radius-m)",
   padding: "var(--space-2) var(--space-3)",
   maxWidth: "calc(var(--space-9) * 3)",
@@ -324,6 +348,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
   const save = useSettingSave(async () => ({
     model: await window.infinitary.settings.getFirstmateModel(),
   }));
+  const { refresh: refreshChoice } = save;
   const chosen = save.value?.model ?? null;
 
   const readLists = useCallback(() => {
@@ -333,7 +358,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
         view.byName.map((model) => ({
           provider: model.provider,
           id: model.id,
-          label: `${model.providerLabel} · ${model.label}`,
+          label: `${model.providerLabel}${FACT_GAP}${model.label}`,
         })),
       ),
     );
@@ -342,15 +367,18 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
   useEffect(() => {
     const refresh = () => {
       readLists();
-      void save.refresh();
+      void refreshChoice();
     };
     refresh();
     return window.infinitary.models.onChanged(refresh);
-  }, [readLists, save.refresh]);
+  }, [readLists, refreshChoice]);
 
   const choose = (model: PiModelRefView | null) => {
     void save
-      .save(async () => ({ model: await window.infinitary.settings.setFirstmateModel(model) }))
+      .save(
+        async () => ({ model: await window.infinitary.settings.setFirstmateModel(model) }),
+        () => ({ model }),
+      )
       .then((saved) => {
         if (!saved) return;
         // A model chosen by name is kept now, so it joins the listed choices.
@@ -364,7 +392,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
       chosen={chosen}
       available={available}
       byName={byName}
-      disabled={!save.value || save.saving}
+      disabled={!save.value}
       onChange={choose}
     />
   );
@@ -390,7 +418,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
   );
 }
 
-function DictationRow() {
+function DictationRow({ remote }: { remote: boolean }) {
   const desktop = thisDesktop();
   const key = useShellStore((s) => s.dictation?.key) ?? desktop.dictationKey;
   const dictation = useShellStore((s) => s.dictation);
@@ -400,21 +428,25 @@ function DictationRow() {
     useShellStore.getState().applyDictation(saved);
     return saved;
   });
+  const { refresh, save: saveDictation } = save;
   const write = useCallback(
     (next: DictationSettings) => {
-      void save.save(async () => {
-        const saved = await window.infinitary.settings.setDictation(next);
-        useShellStore.getState().applyDictation(saved);
-        return saved;
-      });
+      void saveDictation(
+        async () => {
+          const saved = await window.infinitary.settings.setDictation(next);
+          useShellStore.getState().applyDictation(saved);
+          return saved;
+        },
+        () => next,
+      );
     },
-    [save.save],
+    [saveDictation],
   );
 
   useEffect(() => {
-    void save.refresh();
+    void refresh();
     return () => useShellStore.setState({ pickingDictationKey: false });
-  }, [save.refresh]);
+  }, [refresh]);
   useEffect(() => {
     if (!picking || !dictation) return;
     const pick = (event: KeyboardEvent) => {
@@ -442,10 +474,14 @@ function DictationRow() {
       description={
         picking
           ? m.settingsGeneralDictationPicking({
-              choices: dictationKeyChoices(desktop.keys),
-              key: dictationKeyLabel(key, desktop.keys),
+              first: dictationKeyCap("AltRight", desktop.keys),
+              second: dictationKeyCap("MetaRight", desktop.keys),
+              third: dictationKeyCap("ControlRight", desktop.keys),
+              key: dictationKeyCap(key, desktop.keys),
             })
-          : m.settingsGeneralDictationDescription({ place: HERE.this })
+          : remote
+            ? m.settingsGeneralDictationOnView()
+            : m.settingsGeneralDictationDescription({ place: m.placeThisComputer() })
       }
       control={
         <div
@@ -455,11 +491,11 @@ function DictationRow() {
             variant="secondary"
             size="sm"
             aria-label={m.settingsGeneralDictationKey()}
-            disabled={!dictation?.enabled || save.saving}
+            disabled={!dictation?.enabled}
             onClick={() => useShellStore.setState({ pickingDictationKey: true })}
           >
             {picking ? (
-              DICTATION_KEY_PICKING
+              m.settingsGeneralDictationPickingKey()
             ) : (
               <>
                 {m.settingsGeneralDictationRight()}{" "}
@@ -470,7 +506,7 @@ function DictationRow() {
           <Switch
             aria-label={m.settingsGeneralDictation()}
             checked={dictation?.enabled ?? true}
-            disabled={!dictation || save.saving}
+            disabled={!dictation}
             onChange={(enabled) => dictation && write({ ...dictation, enabled })}
           />
         </div>
@@ -526,20 +562,75 @@ function StopCommandRow() {
   );
 }
 
+function HomeLoginRow({ computer }: { computer: string }) {
+  const login = useSettingSave(() => window.infinitary.presence.homeLogin());
+  const { refresh: readLogin } = login;
+  useEffect(() => {
+    void readLogin();
+  }, [readLogin]);
+  const platform = login.value?.platform;
+  const change = (enabled: boolean) =>
+    login.save(
+      async () => {
+        const actual = await window.infinitary.presence.setHomeLogin(enabled).catch(() => null);
+        if (actual?.startAtLogin !== enabled) throw new Error(m.settingsSaveFailed());
+        return actual;
+      },
+      (now) => ({ ...now, startAtLogin: enabled }),
+    );
+  return (
+    <SettingRow
+      id="start-at-login"
+      title={m.settingsGeneralStartAtLogin()}
+      description={
+        <>
+          {m.settingsHomeLogin({ computer })}
+          {platform === "darwin" && <div>{m.settingsHomeLoginMac()}</div>}
+          {platform === "linux" && <div>{m.settingsHomeLoginLinux()}</div>}
+        </>
+      }
+      error={login.error}
+      control={
+        <Switch
+          aria-label={m.settingsGeneralStartAtLogin()}
+          checked={login.value?.startAtLogin ?? false}
+          disabled={!login.value}
+          onChange={(enabled) => void change(enabled)}
+        />
+      }
+    />
+  );
+}
+
+/** Rows that belong together, a section's gap above and below them. */
+function SettingGroup({ children }: { children: ReactNode }) {
+  return (
+    <div
+      data-setting-group=""
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: ROW_GAP,
+        marginBlock: `calc(${SECTION_GAP} - ${ROW_GAP})`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function GeneralTab() {
-  // On a computer that controls another, its login, Dock, dictation and panels
-  // are that computer's own: their rows stay off this tab (docs/view.md).
   const thisMac = useShellStore((s) => s.thisMac);
   const remote = isView(thisMac);
-  const signInsInSecrets = useSignInsInSecrets();
   // Beside a command that runs (`ThisMac.byCommand`), quitting closes only
   // the window: Stop is offered, and Start at login starts the first mate.
   const byCommand = thisMac?.role === "home" && thisMac.byCommand === true && !thisMac.command;
   // Presence (D-17): dock on, start-at-login off by default; both live in
   // main (login item with the OS, dock visibility persisted).
   const presenceSave = useSettingSave(() => window.infinitary.presence.get());
+  const { refresh: refreshPresence } = presenceSave;
   const notificationSave = useSettingSave(() => window.infinitary.settings.getNotifications());
-  const [presenceField, setPresenceField] = useState<keyof PresenceSettings>("startAtLogin");
+  const { refresh: refreshNotifications } = notificationSave;
   const presence = presenceSave.value;
   const notifications = notificationSave.value;
   const [purgeArmed, setPurgeArmed] = useState(false);
@@ -552,9 +643,9 @@ export function GeneralTab() {
   const [purgesKnowledge, setPurgesKnowledge] = useState(false);
 
   useEffect(() => {
-    if (!remote) void presenceSave.refresh();
-    void notificationSave.refresh();
-  }, [remote, presenceSave.refresh, notificationSave.refresh]);
+    if (!remote) void refreshPresence();
+    void refreshNotifications();
+  }, [remote, refreshPresence, refreshNotifications]);
 
   useEffect(() => {
     let live = true;
@@ -571,12 +662,23 @@ export function GeneralTab() {
   }, []);
 
   const saveNotifications = (enabled: boolean) => {
-    void notificationSave.save(() => window.infinitary.settings.setNotifications(enabled));
+    void notificationSave.save(
+      () => window.infinitary.settings.setNotifications(enabled),
+      () => enabled,
+    );
   };
 
-  const savePresence = (next: PresenceSettings, field: keyof PresenceSettings) => {
-    setPresenceField(field);
-    void presenceSave.save(() => window.infinitary.presence.set(next));
+  const savePresence = (field: keyof PresenceSettings, on: boolean) => {
+    void presenceSave.save(
+      async () => {
+        // Another window can change startup while General stays open here. A Dock press
+        // must not put back the login setting this window first read.
+        const current = await window.infinitary.presence.get();
+        return window.infinitary.presence.set({ ...current, [field]: on });
+      },
+      (now) => ({ ...now, [field]: on }),
+      field,
+    );
   };
 
   const purge = () => {
@@ -607,26 +709,20 @@ export function GeneralTab() {
 
   return (
     <div>
-      <SectionLabel>{m.settingsGeneralHeading()}</SectionLabel>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
         {byCommand && <StopCommandRow />}
+        {remote && thisMac.homeSettings && <HomeLoginRow computer={thisMac.name} />}
         {!remote && (
           <SettingRow
             id="start-at-login"
-            error={presenceField === "startAtLogin" ? presenceSave.error : null}
+            error={presenceSave.errors?.startAtLogin ?? presenceSave.error}
             title={m.settingsGeneralStartAtLogin()}
-            description={
-              byCommand
-                ? m.settingsCommandStartAtLogin()
-                : m.settingsGeneralStartAtLoginDescription()
-            }
+            description={byCommand ? m.settingsCommandStartAtLogin() : null}
             control={
               <Switch
                 checked={presence?.startAtLogin ?? false}
-                disabled={!presence || presenceSave.saving}
-                onChange={(checked) =>
-                  presence && savePresence({ ...presence, startAtLogin: checked }, "startAtLogin")
-                }
+                disabled={!presence}
+                onChange={(checked) => savePresence("startAtLogin", checked)}
               />
             }
           />
@@ -635,16 +731,14 @@ export function GeneralTab() {
         {!remote && thisDesktop().dock && (
           <SettingRow
             id="show-in-dock"
-            error={presenceField === "showInDock" ? presenceSave.error : null}
+            error={presenceSave.errors?.showInDock}
             title={m.settingsGeneralShowInDock()}
-            description={m.settingsGeneralShowInDockDescription()}
+            description={null}
             control={
               <Switch
                 checked={presence?.showInDock ?? true}
-                disabled={!presence || presenceSave.saving}
-                onChange={(checked) =>
-                  presence && savePresence({ ...presence, showInDock: checked }, "showInDock")
-                }
+                disabled={!presence}
+                onChange={(checked) => savePresence("showInDock", checked)}
               />
             }
           />
@@ -653,19 +747,25 @@ export function GeneralTab() {
           id="notifications"
           error={notificationSave.error}
           title={m.settingsGeneralNotify()}
-          description={m.settingsGeneralNotifyDescription()}
+          titleTag={<InfoMark words={m.settingsGeneralNotifyDescription()} />}
+          description={null}
           control={
             <Switch
               checked={notifications ?? true}
-              disabled={notifications === null || notificationSave.saving}
+              disabled={notifications === null}
               onChange={saveNotifications}
             />
           }
         />
-        <CrewActionsRow />
-        {!remote && <DictationRow />}
-        {!remote && <YourPanelsRow />}
-        <KeptFilesRow remote={remote} purges={purges} />
+        <PrivateDetailsRow />
+        {!thisDesktop().inBrowser && <DictationRow remote={remote} />}
+        <SettingGroup>
+          <CrewActionsRow />
+          <HooksRow />
+          {(!remote || thisMac.homeSettings) && <YourPanelsRow />}
+          <KeptFilesRow remote={remote} purges={purges} />
+          <SetAsideRow />
+        </SettingGroup>
         <SettingRow
           id="purge-task-data"
           title={m.settingsGeneralPurge()}
@@ -696,14 +796,29 @@ export function GeneralTab() {
       <OrganizationSection />
       <ClaudePolicySection />
       <SharingSection />
-      {/* In Secrets wherever this window offers it (WebsiteSignInsSection.tsx). */}
-      {!signInsInSecrets && <WebsiteSignInsSection />}
+      {/* Open card links, under Sharing (docs/card-links.md, "Open links"). */}
+      <CardLinksSection />
       <LocalSeatSection />
       <div style={{ marginTop: SECTION_GAP, display: "grid", gap: ROW_GAP }}>
-        <VersionRow />
-        <UpdateChannelRow />
-        {/* The first mate's computer's own update, where it answers it from here. */}
-        {remote && thisMac.homeUpdates && <HomeUpdateRow mac={thisMac} />}
+        {/* On a computer that controls another, the first mate's computer's update
+            leads, and this computer only follows its version (INF-14651's plan). */}
+        {remote && thisMac.homeUpdates ? (
+          <>
+            <HomeUpdateRow mac={thisMac} checks={thisMac.homeUpdateChecks === true} />
+            <HomeChannelRow
+              mac={thisMac}
+              changes={thisMac.homeUpdateChecks === true && thisMac.readOnly === null}
+            />
+            {/* A first mate's computer from before followers were named: this
+                computer's own row says how it follows, never past that computer. */}
+            {thisMac.homeUpdateChecks !== true && <VersionRow />}
+          </>
+        ) : (
+          <>
+            <VersionRow />
+            <UpdateChannelRow />
+          </>
+        )}
       </div>
     </div>
   );

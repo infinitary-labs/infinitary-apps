@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
 import type { IntegrationAsk } from "@shared/writeAsk";
 import type Database from "better-sqlite3";
 import { expect, vi } from "vitest";
@@ -13,6 +14,7 @@ import {
   mcpIntegration,
   OutsideReads,
 } from "../../src/core/integrations";
+import { CHAT_PROBE_SCOPE } from "../../src/core/integrations/providers/google/chat";
 import { DRIVE_SCOPE } from "../../src/core/integrations/providers/google/client";
 import { handoverFileName } from "../../src/core/tasks/handoverFiles";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -58,6 +60,10 @@ export type GoogleWorld = {
   readers: Set<string>;
   /** A panel's held asks, as the host keeps them for its approval card. */
   panelAsks: IntegrationAsk[];
+  /** The administrator's MCP limits every call reads as it is sent, which the test sets. */
+  policy: { mcp: McpPolicy };
+  /** The app quits and opens again on the same computer: `integrations` and `binding` are new ones over what was saved. */
+  restart: () => Promise<void>;
 };
 
 /**
@@ -124,84 +130,100 @@ export async function googleWorld(
   const firstmateAsks: IntegrationAsk[] = [];
   const readers = new Set<string>();
   const panelAsks: IntegrationAsk[] = [];
-  const binding = googleIntegration({
-    root: dir,
-    keys: keys.keys,
-    ...(runClient && setup.client ? { client: setup.client } : {}),
-    endpoints: setup.endpoints,
-    // The person's browser: it opens the page and follows Google back to the app.
-    open:
-      browser ??
-      (async (url) => {
-        opened.push(url);
-        pages.push(await (await fetch(url)).text());
-      }),
-    now: () => clock.now,
-    changed: () => integrations?.changed(),
-    schedule: (run, ms) => {
-      const timer = {
-        ms,
-        run: () => {
-          timers.splice(timers.indexOf(timer), 1);
-          run();
+  const policy: { mcp: McpPolicy } = { mcp: NO_MCP_POLICY };
+  const openBinding = () =>
+    googleIntegration({
+      root: dir,
+      keys: keys.keys,
+      ...(runClient && setup.client ? { client: setup.client } : {}),
+      endpoints: setup.endpoints,
+      // The person's browser: it opens the page and follows Google back to the app.
+      open:
+        browser ??
+        (async (url) => {
+          opened.push(url);
+          pages.push(await (await fetch(url)).text());
+        }),
+      now: () => clock.now,
+      changed: () => integrations?.changed(),
+      mcpPolicy: () => policy.mcp,
+      schedule: (run, ms) => {
+        const timer = {
+          ms,
+          run: () => {
+            timers.splice(timers.indexOf(timer), 1);
+            run();
+          },
+        };
+        timers.push(timer);
+        return () => {
+          if (timers.includes(timer)) timers.splice(timers.indexOf(timer), 1);
+        };
+      },
+    });
+  const openService = (binding: ReturnType<typeof googleIntegration>) =>
+    new IntegrationsService({
+      bindings: [
+        binding,
+        ...(withMcp
+          ? [
+              mcpIntegration({
+                root: dir,
+                env: () => hostEnv(),
+                belowUi: (file, args) => atUtilityQos(file, args),
+                cwd: () => dir,
+                version: "0.0.0-test",
+                changed: () => integrations?.changed(),
+              }),
+            ]
+          : []),
+      ],
+      store: new IntegrationSettingsStore(dir),
+      readers: { is: (taskId) => readers.has(taskId), holds: () => undefined },
+      asks: {
+        keep: (taskId, ask) => tasks.delivery.keepWriteAsk(taskId, ask),
+        keepForFirstmate: (ask) => {
+          firstmateAsks.push(ask);
+          return `integration-ask-${ask.id}`;
         },
-      };
-      timers.push(timer);
-      return () => {
-        if (timers.includes(timer)) timers.splice(timers.indexOf(timer), 1);
-      };
-    },
-  });
-  integrations = new IntegrationsService({
-    bindings: [
-      binding,
-      ...(withMcp
-        ? [
-            mcpIntegration({
-              root: dir,
-              env: () => hostEnv(),
-              belowUi: (file, args) => atUtilityQos(file, args),
-              cwd: () => dir,
-              version: "0.0.0-test",
-              changed: () => integrations?.changed(),
-            }),
-          ]
-        : []),
-    ],
-    store: new IntegrationSettingsStore(dir),
-    readers: { is: (taskId) => readers.has(taskId), holds: () => undefined },
-    asks: {
-      keep: (taskId, ask) => tasks.delivery.keepWriteAsk(taskId, ask),
-      keepForFirstmate: (ask) => {
-        firstmateAsks.push(ask);
-        return `integration-ask-${ask.id}`;
+        keepForPanel: (ask) => {
+          panelAsks.push(ask);
+          return { card: `integration-ask-${ask.id}` };
+        },
+        take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
+        record: (taskId, askId, outcome) =>
+          tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
+        allow: (taskId, allowance) => tasks.delivery.allowIntegration(taskId, allowance),
+        allowances: (taskId) => tasks.delivery.integrationAllowances(taskId),
       },
-      keepForPanel: (ask) => {
-        panelAsks.push(ask);
-        return { card: `integration-ask-${ask.id}` };
+      reads,
+      files: {
+        refusal: (taskId) => refusals.get(taskId),
+        save: async (taskId, name, bytes) => {
+          const file = handoverFileName(name, createHash("sha256").update(bytes).digest("hex"));
+          const folder = join(handover, taskId);
+          mkdirSync(folder, { recursive: true, mode: 0o700 });
+          writeFileSync(join(folder, file), bytes, { mode: 0o600 });
+          return { file, path: join(folder, file) };
+        },
       },
-      take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
-      record: (taskId, askId, outcome) =>
-        tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
-      allow: (taskId, allowance) => tasks.delivery.allowIntegration(taskId, allowance),
-      allowances: (taskId) => tasks.delivery.integrationAllowances(taskId),
-    },
-    reads,
-    files: {
-      refusal: (taskId) => refusals.get(taskId),
-      save: async (taskId, name, bytes) => {
-        const file = handoverFileName(name, createHash("sha256").update(bytes).digest("hex"));
-        const folder = join(handover, taskId);
-        mkdirSync(folder, { recursive: true, mode: 0o700 });
-        writeFileSync(join(folder, file), bytes, { mode: 0o600 });
-        return { file, path: join(folder, file) };
+      // The task's own timeline, as the host notes it (homeIntegrations.ts), with no decision model on.
+      jobs: {
+        models: () => ({
+          decide: () => Promise.reject(new Error("no decision model runs in this world")),
+          allowsUse: () => false,
+          switchMark: () => 0,
+        }),
+        note: (taskId, text, as) =>
+          tasks.note(taskId, text, { news: as?.news ?? false, feed: true, actor: "host" }),
       },
-    },
-    now: () => clock.now,
-    push: (view) => pushed.push(JSON.stringify(view)),
-  });
+      now: () => clock.now,
+      push: (view) => pushed.push(JSON.stringify(view)),
+    });
+  const binding = openBinding();
+  integrations = openService(binding);
   cleanup.push(() => integrations?.dispose());
-  return {
+  const world: GoogleWorld = {
     google,
     dir,
     tasks,
@@ -220,7 +242,16 @@ export async function googleWorld(
     firstmateAsks,
     readers,
     panelAsks,
+    policy,
+    restart: async () => {
+      await integrations?.dispose();
+      keys.restart();
+      world.binding = openBinding();
+      integrations = openService(world.binding);
+      world.integrations = integrations;
+    },
   };
+  return world;
 }
 
 /** Every argument after `cleanup`. */
@@ -229,14 +260,16 @@ export type GoogleWorldOptions =
 
 /**
  * The tools the Google binding's sign-in probe calls (`probe` in
- * googleIntegration.ts): Drive, Docs and Sheets only when Drive was granted.
+ * googleIntegration.ts): Drive, Docs and Sheets only when Drive was granted,
+ * and Chat only with the permission its read takes.
  * The probe test in googleIntegration.test.ts holds this list to the probe.
  */
-export function signInProbe(drive: boolean): string[] {
+export function signInProbe(granted: readonly string[]): string[] {
   return [
     "list_labels",
     "list_calendars",
-    ...(drive ? ["search_files", "read_doc", "get_spreadsheet"] : []),
+    ...(granted.includes(DRIVE_SCOPE) ? ["search_files", "read_doc", "get_spreadsheet"] : []),
+    ...(granted.includes(CHAT_PROBE_SCOPE) ? ["search_conversations"] : []),
   ];
 }
 
@@ -246,7 +279,7 @@ export function signInProbe(drive: boolean): string[] {
  * last of them arrives, answers the probe instead of the test's own call.
  */
 export async function probeArrived(world: GoogleWorld): Promise<void> {
-  const tools = signInProbe(world.google.knobs.consent.grant.includes(DRIVE_SCOPE));
+  const tools = signInProbe(world.google.knobs.consent.grant);
   await vi.waitFor(() =>
     expect(world.google.calls().map((call) => call.tool)).toEqual(expect.arrayContaining(tools)),
   );

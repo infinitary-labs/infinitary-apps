@@ -16,7 +16,7 @@ import type { StandbyView } from "@shared/standby";
 import { useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
-import { useFirstMateName } from "../devices/useFirstMatePlace";
+import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
 import { leaveLine } from "./HomeMove";
 import { StandbyLine } from "./Standby";
 
@@ -39,9 +39,8 @@ export const HOME_ABILITIES: Abilities = {
 };
 
 /**
- * Can run your first mate and Runs your first mate, which only the first
- * mate's own window shows, since only it moves the first mate or names a
- * copy (docs/devices.md, "What a computer can do").
+ * Can run and Runs your first mate are absent on a pairing without
+ * `move-from-a-view` (docs/devices.md, "What a computer can do").
  */
 export type FirstMateSwitches = {
   /** Can run: a copy kept there, or this computer itself where it runs the first mate. */
@@ -52,8 +51,10 @@ export type FirstMateSwitches = {
   now: number;
   /** The computers the first mate could move to, for the computer that runs it. */
   candidates?: readonly DeviceView[];
-  /** Turns Can run on another computer: keeps a copy there, or stops it. */
-  onRun?: (on: boolean) => Promise<{ ok: boolean; text?: string }>;
+  /** Turns Can run on another computer: keeps a copy there, or stops it; rejects with why not. */
+  onRun?: (on: boolean) => Promise<void>;
+  /** A copy was asked for there, which only the home can say it keeps. */
+  asked?: boolean | undefined;
   /** Opens the move's Ready list for `deviceId`, leaving this computer as `leave` says. */
   onMove: (deviceId: string, leave: MoveLeave) => void;
   /** Opens its Ready to take over list. */
@@ -87,6 +88,8 @@ function fixedLine(fixed: Fixed, label: string, user: string | undefined): strin
       return m.settingsDevicesAbilityFixedRemoving();
     case "settling":
       return m.settingsDevicesAbilityFixedSettling();
+    case "policy":
+      return m.settingsDevicesAbilityFixedPolicy();
   }
 }
 
@@ -113,7 +116,7 @@ type Asking =
 /**
  * A device's switches in view on its row, under its facts (docs/devices.md,
  * "What a computer can do"): Can control your first mate and Can take work,
- * then, in the first mate's own window, Can run your first mate and Runs
+ * then, where the pairing supports it, Can run your first mate and Runs
  * your first mate, each with one line. A switch the device lacks the part
  * for is fixed, says why, and stays a Tab stop. Turning one on asks
  * nothing, except Runs, which opens the move's Ready list; turning one off
@@ -130,7 +133,7 @@ export function DeviceAbilities({
   askFirst,
   onAskedFirst,
   onAskRemove,
-  homeLabel,
+  onTurn,
   keepsCopy = false,
 }: {
   /** Absent for the first mate's own computer. */
@@ -143,23 +146,25 @@ export function DeviceAbilities({
   /** Its question opened: the arrival is spent, so going back to Devices asks nothing. */
   onAskedFirst?: (() => void) | undefined;
   onAskRemove?: (deviceId: string) => void;
-  /** How the first mate's own computer's row names it, for that row. */
-  homeLabel?: string;
+  /** Turns Can control or Can take work: "last" when it is the only one on; rejects with why not. */
+  onTurn?: ((ability: DeviceAbility, on: boolean) => Promise<"last" | null>) | undefined;
   /** Can run is on there: a copy kept, as every window's list of copies says. */
   keepsCopy?: boolean;
 }) {
   const firstMateName = useFirstMateName();
+  const here = useHereAs();
   // Only asked in that computer's own window is it the one in use now.
   const ownEntry = useShellStore((s) =>
     s.thisMac?.role === "view" ? s.thisMac.deviceId : undefined,
   );
   const place = firstMateName ?? m.placeThisComputer();
-  const label = device ? wordedDeviceLabel(device) : (homeLabel ?? place);
+  const label = device ? wordedDeviceLabel(device) : place;
   const runsHere = !device;
+  // This computer takes its own sentence: a language bends it where it leaves a name alone.
+  const ownRow = runsHere && firstMateName === null;
   const candidates = firstMate?.candidates ?? [];
   const [asking, setAsking] = useState<Asking | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [pending, setPending] = useState<FirstMateRole | null>(null);
   const switches = useRef<Partial<Record<FirstMateRole, HTMLDivElement | null>>>({});
   const refocus = useRef<FirstMateRole | null>(null);
 
@@ -167,7 +172,7 @@ export function DeviceAbilities({
   const nowhere: Fixed | undefined =
     runsHere && firstMate && candidates.length === 0 ? "no-other-computer" : undefined;
   const shown: Partial<Record<FirstMateRole, OneSwitch>> = {
-    // Another computer's window moves nothing, so there it always controls.
+    // A window on an older home cannot move it to turn control off.
     control: runsHere
       ? { on: true, fixed: firstMate ? nowhere : "runs-first-mate" }
       : abilities.control,
@@ -215,42 +220,16 @@ export function DeviceAbilities({
     setAsking(null);
   };
 
-  const turnAbility = (ability: DeviceAbility, on: boolean) => {
-    if (!device) return;
-    setProblem(null);
-    setPending(ability);
-    void window.infinitary.devices
-      .setAbility(device.id, ability, on)
-      .then((answer) => {
-        if (answer.ok) return;
-        if (answer.refused === "last") setAsking({ role: ability, kind: "last" });
-        else if (answer.refused === "unreadable") setProblem(m.settingsDevicesAbilityUnreadable());
-      })
-      // A window turning off its own control is cut as the first mate keeps
-      // it, before the answer can come back: that lost answer is the change.
-      .catch(() => {
-        if (!(ability === "control" && !on && device.id === ownEntry))
-          setProblem(m.settingsSaveFailed());
-      })
-      .finally(() => setPending(null));
-  };
-
-  const turnRun = (on: boolean) => {
-    if (!firstMate?.onRun) return;
-    setProblem(null);
-    setPending("run");
-    void firstMate
-      .onRun(on)
-      .then((answer) => {
-        if (!answer.ok) setProblem(answer.text ?? m.settingsSaveFailed());
-      })
-      .catch(() => setProblem(m.settingsSaveFailed()))
-      .finally(() => setPending(null));
-  };
-
   const turn = (role: FirstMateRole, on: boolean) => {
-    if (role === "run") turnRun(on);
-    else if (role !== "runs") turnAbility(role, on);
+    if (role === "runs") return;
+    setProblem(null);
+    const refused = (caught: unknown) =>
+      setProblem(caught instanceof Error ? caught.message : m.settingsSaveFailed());
+    if (role === "run") firstMate?.onRun?.(on).catch(refused);
+    else
+      onTurn?.(role, on).then((answer) => {
+        if (answer) setAsking({ role, kind: answer });
+      }, refused);
   };
 
   const press = (role: FirstMateRole, on: boolean) => {
@@ -270,7 +249,13 @@ export function DeviceAbilities({
 
   const question = (open: Asking): string[] => {
     if (open.kind === "last") return [m.settingsDevicesLastAbilityAsk({ device: label })];
-    if (open.kind === "where") return [m.settingsDevicesMoveWhereAsk(), leaveLine(open.leave)];
+    if (open.kind === "where")
+      return [
+        firstMateName
+          ? m.settingsDevicesMoveFrom({ device: firstMateName })
+          : m.settingsDevicesMoveWhereAsk(),
+        here(leaveLine(open.leave)),
+      ];
     if (open.role === "run") return [m.settingsDevicesRunOffAsk({ device: label, home: place })];
     if (open.role === "work") {
       const runs = device?.runs ?? [];
@@ -293,19 +278,25 @@ export function DeviceAbilities({
       case "control":
         return {
           title: m.settingsDevicesAbilityControl(),
-          named: m.settingsDevicesAbilityControlNamed({ device: label }),
+          named: ownRow
+            ? m.settingsDevicesAbilityControlNamedHere()
+            : m.settingsDevicesAbilityControlNamed({ device: label }),
           line: m.settingsDevicesAbilityControlLine(),
         };
       case "work":
         return {
           title: m.settingsDevicesAbilityWork(),
-          named: m.settingsDevicesAbilityWorkNamed({ device: label }),
+          named: ownRow
+            ? m.settingsDevicesAbilityWorkNamedHere()
+            : m.settingsDevicesAbilityWorkNamed({ device: label }),
           line: m.settingsDevicesAbilityWorkLine(),
         };
       case "run":
         return {
           title: m.settingsDevicesAbilityRun(),
-          named: m.settingsDevicesAbilityRunNamed({ device: label }),
+          named: ownRow
+            ? m.settingsDevicesAbilityRunNamedHere()
+            : m.settingsDevicesAbilityRunNamed({ device: label }),
           line: runsHere
             ? m.settingsDevicesAbilityRunHereLine()
             : m.settingsDevicesAbilityRunLine(),
@@ -313,10 +304,16 @@ export function DeviceAbilities({
       case "runs":
         return {
           title: m.settingsDevicesAbilityRuns(),
-          named: m.settingsDevicesAbilityRunsNamed({ device: label }),
-          line: one.on
-            ? m.settingsDevicesAbilityRunsHereLine()
-            : m.settingsDevicesAbilityRunsLine(),
+          named: ownRow
+            ? m.settingsDevicesAbilityRunsNamedHere()
+            : m.settingsDevicesAbilityRunsNamed({ device: label }),
+          line: firstMateName
+            ? one.on
+              ? m.settingsDevicesAbilityRunsOn({ device: label })
+              : m.settingsDevicesAbilityMoveTo({ device: label })
+            : one.on
+              ? m.settingsDevicesAbilityRunsHereLine()
+              : m.settingsDevicesAbilityRunsLine(),
         };
     }
   };
@@ -376,7 +373,7 @@ export function DeviceAbilities({
               aria-label={said.named}
               off={one.fixed !== undefined || (!device && !firstMate)}
               note={one.fixed ? line : undefined}
-              disabled={pending !== null}
+              pending={role === "run" && firstMate?.asked === true}
               onChange={(on) => press(role, on)}
             />
             {open && (

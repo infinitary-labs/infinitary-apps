@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { gateActionSchema, gateVerdictSchema } from "./actionGate";
 import { crewApprovalSchema } from "./approvalMode";
 import { auditComputerSchema, auditEventSchema } from "./auditEvents";
 import {
+  CARD_LIBRARY_KINDS,
   CARD_MEDIA_KINDS,
   CARD_MEDIA_PIECE_BYTES,
   CARD_SOUND_KINDS,
@@ -10,8 +12,12 @@ import {
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { unremovedMountsSchema } from "./folderMounts";
+import { HOOKS_MAX, hookRunSchema } from "./hooks";
+import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
+import { browserPolicyAnswerSchema } from "./managedPolicy";
 import { personalVersionSchema } from "./personalSet";
 import {
   PLACEMENT_FACTS_ORDER,
@@ -19,16 +25,13 @@ import {
   placementFactsRequestSchema,
 } from "./placement";
 import { privateSiteSchema } from "./privateSites";
-import {
-  PROJECT_FILE_CHANGES_KEPT,
-  PROJECT_FILE_SETTING_KEYS,
-  projectFileChangeSchema,
-  projectSettingChangeSchema,
-} from "./projectFiles";
-import { reasoningSchema } from "./reasoning";
+import { persistentAskSchema, persistentSelectionSchema, reasoningSchema } from "./reasoning";
 import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
+import { containerRuntimeSchema } from "./runsIn";
+import { outsideDueSchema } from "./savedOutsideData";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
+import { skippedProjectFileSchema } from "./skippedProjectFiles";
 import { placedCompactionSchema } from "./summaryPoint";
 import {
   heldSignInSchema,
@@ -37,29 +40,45 @@ import {
   taskBrowserHandleSchema,
 } from "./taskBrowser";
 import { toolObservationSchema } from "./toolCompletion";
+import { runbookSkillsUnstagedSchema } from "./unstagedRunbookSkills";
 import {
   searchServiceSchema,
   serviceSearchOutcomeSchema,
   webSearchChoiceSchema,
 } from "./webSearch";
 import { cardRefusalReasonSchema } from "./workCards";
+import { workingCopyOrders } from "./workCopyOrders";
 import {
-  bundledRefSchema,
-  bundleSchema,
-  checkedOutSchema,
-  dispatchBaseSchema,
-  keptWorkSchema,
-  readableRefSchema,
-  unpushedSchema,
-} from "./workCopies";
-import { asked, commitSchema, placedTaskIdSchema, workingCopyBaseSchema } from "./workIdentity";
+  asked,
+  doneSchema,
+  ordered,
+  PLACED_COPY_CHUNK_BYTES,
+  placedTaskIdSchema,
+  workOrderIdSchema,
+} from "./workIdentity";
 import { secretWorkRequests } from "./workSecretRequests";
+import { staySchema } from "./workStay";
 import { HANDOVER_FILE_NAME, workRequestsOfTools } from "./workTools";
 import { updateSaveOrders } from "./workUpdate";
 
 export { type PlacedCardAnswer, placedCardAnswerSchema, placedCardSchema } from "./workCards";
+export {
+  COMMITS_UNDER_READ,
+  SINCE_READ_COMMITS,
+  SINCE_READ_PATHS,
+  type SinceRead,
+  sinceReadSchema,
+} from "./workCopies";
+export {
+  CHECKED_FILES_MAX_PER_ORDER,
+  followProjectOrder,
+  followsProjectAddress,
+  movedAddressOrder,
+} from "./workCopyOrders";
 export { placedSecretsSchema } from "./workSecrets";
 export { HANDOVER_FILE_NAME, type HandoverFile, handoverFileSchema } from "./workTools";
+
+import { videoGenerationChoiceSchema } from "./videoGeneration";
 
 /**
  * A crewmate's conversation held on a computer that runs work (piece 8,
@@ -90,10 +109,12 @@ export { HANDOVER_FILE_NAME, type HandoverFile, handoverFileSchema } from "./wor
 
 /** A task id as the home mints it; it names a folder on the computer, so nothing else passes. */
 export {
+  PLACED_COPY_CHUNK_BYTES,
   placedTaskIdSchema,
   type WorkingCopyBase,
   workCallIdSchema,
   workingCopyBaseSchema,
+  workOrderIdSchema,
 } from "./workIdentity";
 
 /**
@@ -104,21 +125,8 @@ export {
  */
 export const SOURCE_REF_FROM = /^refs\/(heads|infinitary\/kept|fm3000\/kept)\/[A-Za-z0-9_/-]+$/;
 
-/**
- * An order's id, taken from what the home saved before it asked: the inbox
- * rows a prompt or steer delivers, the task event that asked to stop.
- */
-export const workOrderIdSchema = z.string().min(1).max(4096);
-
 /** The most events one `inf:work:events` request carries. */
 export const PLACED_EVENTS_MAX_PER_REQUEST = 512;
-
-/**
- * The most bytes one answer or order carries of a file that crosses in
- * pieces: a conversation's record (`inf:session:copy`), a git bundle
- * (`inf:working-copy:read`), a downloaded artifact (`inf:working-copy:artifact`).
- */
-export const PLACED_COPY_CHUNK_BYTES = 4 * 1024 * 1024;
 
 /**
  * The most files one `inf:session:copy` order names in `from`; a computer
@@ -126,12 +134,6 @@ export const PLACED_COPY_CHUNK_BYTES = 4 * 1024 * 1024;
  * what that computer still holds (`RecordCopy`).
  */
 export const SESSION_COPY_FROM_MAX = 1024;
-
-/**
- * The most kept files one `inf:working-copy:check-files` order names; the
- * home sends a read's files past it in the next order.
- */
-export const CHECKED_FILES_MAX_PER_ORDER = 64;
 
 /** A card picture's or project font's bytes, base64: room for the card tool's 8 MiB cap. */
 const PICTURE_DATA_MAX_CHARS = 11_200_000;
@@ -149,8 +151,8 @@ export function worktreesDirOf(dataDir: string): string {
 /**
  * Where a computer keeps one task's conversation, under the folder its
  * roster names (`tasksDir`), and its working copy, under the folder the
- * roster names for those (`worktreesDir`). The home writes the crewmate's
- * instructions with these paths, so the crewmate reads the folders it
+ * roster names for those (`worktreesDir`). The home names these paths in
+ * the crewmate's messages, so the crewmate reads the folders it
  * actually has. Both sides are Macs, so the separator is a slash.
  */
 export function placedTaskFolders(tasksDir: string, task: string, worktreesDir?: string) {
@@ -214,7 +216,21 @@ export const placedStateSchema = z.object({
    * then, here or again after a restart, has yet to tell the crewmate why.
    */
   renewal: z
-    .object({ from: z.string(), changed: z.array(z.enum(["prompt", "instructions"])) })
+    .object({
+      from: z.string(),
+      changed: z.array(z.enum(["prompt", "instructions"])),
+      /**
+       * What moved inside `prompt`, when its record could tell
+       * (`renewal-parts.md`); a home reads a renewal without it as before.
+       */
+      parts: z
+        .object({
+          update: z.boolean().optional(),
+          tools: z.literal(true).optional(),
+          words: z.literal(true).optional(),
+        })
+        .optional(),
+    })
     .optional(),
   /**
    * The computer's own account the conversation is bound to there, which its
@@ -226,20 +242,30 @@ export const placedStateSchema = z.object({
   accountId: z.string().min(1).max(256).optional(),
   /** The home's personal set it read as it opened (`inf:session:personal`); absent when none. */
   personal: personalVersionSchema.optional(),
+  /** What the conversation opened without of the working copy's own files (`project-files-skipped.md`). */
+  skippedProjectFiles: z.array(skippedProjectFileSchema).optional(),
+  /** Why it opened without its runbook skills (`runbook-skills-unstaged.md`). */
+  runbookSkillsUnstaged: runbookSkillsUnstagedSchema.optional(),
 });
 export type PlacedState = z.infer<typeof placedStateSchema>;
 
 /**
  * What the home opens a conversation with. The binding crosses as a
  * description, and the computer resolves it with its own sign-ins; the
- * instructions are the home's, written with the computer's folders; `tools`
- * names the crewmate tools to bind, each to callbacks that ask the home.
+ * instructions are the home's and name none of the task's folders, which the
+ * crewmate's messages do; `tools` names the crewmate tools to bind, each to
+ * callbacks that ask the home.
  */
 export const placedSpecSchema = z.object({
   /** Home build identity only; each computer resolves its own source path. */
   homeSource: sourceIdentitySchema.optional(),
   /** Resolve the home’s saved speed before each request; eligibility stays on this computer. */
   speed: z.boolean().optional(),
+  /**
+   * Read the home's Persistent ask before each request (`inf:work:persistent`);
+   * whether the account's list names Persistent is read on this computer.
+   */
+  persistent: z.boolean().optional(),
   binding: z.object({
     backend: z.enum(["pi", "claude", "antigravity"]),
     accountId: z.string().min(1).max(256).optional(),
@@ -297,10 +323,29 @@ export const placedSpecSchema = z.object({
   /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
-   * (docs/axi-commands.md, "The switch"). The home sends it only to a
-   * computer that lists `app-tool-commands` and supports a task channel.
+   * (docs/axi-commands.md). The home sends it only to a computer that lists
+   * `app-tool-commands` and supports a task channel, and every open names
+   * this or `appCommandTool`: a computer refuses one that names neither, as
+   * a home on an older version may send.
    */
   appCommands: z.boolean().optional(),
+  /**
+   * The bridged app tools among `tools` reach the crewmate as task commands
+   * through one command tool this computer serves over them, never its shell
+   * (docs/axi-commands.md, "With no task channel"): for an unsafe data reader,
+   * or where this computer has no task channel. The home sends it only to a
+   * computer that lists `app-command-tool`.
+   */
+  appCommandTool: z.boolean().optional(),
+  /**
+   * The instructions are a builder's short text, so this computer's `guide`
+   * command answers with the rules that text leaves to the guides
+   * (docs/orchestrator-contract.md, "What a builder is served"). The home
+   * sends it, and `withoutSource`, only to a computer that lists `builder-text`.
+   */
+  builderText: z.literal(true).optional(),
+  /** The computer adds no Infinitary source facts to the instructions: the project is not the app. */
+  withoutSource: z.literal(true).optional(),
   /**
    * An unsafe data reader's fence (`SessionSpec.fenced`, docs/agents-reach.md):
    * only the coding set's reads, each confined to the working copy, and no
@@ -308,6 +353,13 @@ export const placedSpecSchema = z.object({
    * that lists `fenced-reader.md`, and keeps a reader at the home otherwise.
    */
   fenced: z.literal(true).optional(),
+  /**
+   * The container runtime the task's commands run in there
+   * (`SessionSpec.runsIn`). The home sends it only to a computer that lists
+   * `project-runs-in`, and that computer refuses the open where it cannot
+   * hold one: neither side falls back to a working copy.
+   */
+  runsIn: containerRuntimeSchema.optional(),
   /** The conversation to reopen, as the computer named it in an earlier state. */
   resume: z.string().min(1).max(4096).optional(),
   /** The provider's retries before a turn fails. */
@@ -321,6 +373,11 @@ export const placedSpecSchema = z.object({
    * Full access with no rules.
    */
   approval: crewApprovalSchema.optional(),
+  /**
+   * The person's turned-on hooks for this task (docs/hooks.md), sent only to
+   * a computer that lists `personal-hooks.md`; absent is none.
+   */
+  hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
   /**
    * The task has its own browser on that computer (docs/task-browser.md,
    * "On another computer"): its crewmate's shell is given `infinitary-browser-axi`
@@ -419,6 +476,8 @@ export const placedEventSchema = z.union([
     z.object({
       type: z.literal("context_compacted"),
       turn: z.enum(["goes-on", "unknown"]).optional(),
+      /** Pi's overflow recovery folded to send the refused request again (`fold-retry.md`). */
+      retry: z.literal(true).optional(),
     }),
     z.object({ type: z.literal("request_started") }),
     inputReadEventSchema,
@@ -495,8 +554,6 @@ export const placedEventsAnswerSchema = z.object({
 });
 export type PlacedEventsAnswer = z.infer<typeof placedEventsAnswerSchema>;
 
-const doneSchema = z.object({ ok: z.literal(true) });
-
 /**
  * One answer of the home's integrations, as a crewmate's
  * `infinitary-integrations-axi` prints it (docs/integrations.md, "On a
@@ -532,6 +589,16 @@ export const workRequests = {
     effect: "read",
     request: asked({ model: modelRefSchema }),
     response: crewSpeedSchema,
+  },
+  "inf:work:persistent-note": {
+    effect: "change",
+    request: asked({ model: modelRefSchema, selection: persistentSelectionSchema }),
+    response: doneSchema,
+  },
+  "inf:work:persistent": {
+    effect: "read",
+    request: asked({ model: modelRefSchema }),
+    response: persistentAskSchema,
   },
   /**
    * What a bare task command shows of its task (`task-command-facts.md`;
@@ -584,6 +651,64 @@ export const workRequests = {
     response: doneSchema,
   },
   /**
+   * The home's Image generation switch, and the cheapest Codex model work
+   * may use, which every picture session runs on, asked before each
+   * `generate_image` call the computer runs beside the crewmate
+   * (`image-generation.md`).
+   */
+  "inf:work:image-choice": {
+    effect: "read",
+    request: asked({}),
+    response: z.object({ choice: imageGenerationChoiceSchema, model: modelRefSchema.optional() }),
+  },
+  /**
+   * What a picture the computer made beside the crewmate spent, booked at
+   * the home under the task on the account and model it ran on there.
+   */
+  "inf:work:image-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256),
+      model: modelRefSchema,
+      usage: usageSchema,
+    }),
+    response: doneSchema,
+  },
+  /**
+   * The home's Video generation switch and model, asked before each
+   * `generate_video` request the computer sends beside the crewmate
+   * (`video-generation.md`).
+   */
+  "inf:work:video-choice": {
+    effect: "read",
+    request: asked({}),
+    response: videoGenerationChoiceSchema.required(),
+  },
+  /** What a video the computer made beside the crewmate cost, booked at the home as a picture's is. */
+  "inf:work:video-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256),
+      model: modelRefSchema,
+      usage: usageSchema,
+    }),
+    response: doneSchema,
+  },
+  /**
+   * One crewmate call the computer's runtime cannot pass on its own under a
+   * mode other than Full access, asked before it runs (`action-gate.md`):
+   * the home decides it with the captain's yes and its reviewer, uses up a
+   * yes the call runs on and records the verdict on the task's timeline. A
+   * cut-off answer is never asked again, and the call does not run.
+   */
+  "inf:work:action-gate": {
+    effect: "change",
+    // `approval` is the one the call is held under there: the home decides
+    // under the stricter of it and its own for that computer.
+    request: asked({ action: gateActionSchema, approval: crewApprovalSchema.optional() }),
+    response: gateVerdictSchema,
+  },
+  /**
    * The integrations command's list, with no name, and its show: the home
    * reads its own integrations for the crewmate, as for a crewmate of its
    * own (docs/integrations.md, "On a computer that runs work").
@@ -606,6 +731,8 @@ export const workRequests = {
         action: z.string(),
         input: z.unknown(),
         reason: z.string().optional(),
+        /** The task's own waiting ask this call takes the place of (`integration-call-replaces.md`). */
+        replaces: z.string().optional(),
       }),
     }),
     response: integrationAnswerSchema,
@@ -674,6 +801,7 @@ export const workRequests = {
         "txt",
         "json",
         "log",
+        ...CARD_LIBRARY_KINDS,
       ]),
       offset: z.number().int().nonnegative(),
       size: z.number().int().positive().max(RECORDING_MAX_BYTES),
@@ -722,7 +850,7 @@ export const workRequests = {
   },
   /**
    * A background job the crewmate's shell started there ended; its `callId`
-   * is `job:<id>`. With `interrupted`, from protocol 8.15, it never exited:
+   * is `job:<id>:<its start>`. With `interrupted`, from protocol 8.15, it never exited:
    * that computer's run ended first, and its next start says so once -
    * `quit` when the run's own stop killed it, `crash` when the run ended
    * without one, so the command may have run on. A background task its
@@ -730,7 +858,7 @@ export const workRequests = {
    * with its description as the command; from protocol 9.2
    * (`CLIENT_JOB_ENDS_SINCE`), `client` when the client ended with it while
    * that computer ran on. It repeats safely: the home keeps each job's end
-   * once by its id, so an end asked again after a cut-off wakes nobody twice.
+   * once by its id and start, so an end asked again after a cut-off wakes nobody twice.
    */
   "inf:work:job-exit": {
     effect: "change",
@@ -743,6 +871,24 @@ export const workRequests = {
         durationMs: z.number().nonnegative(),
         tail: z.string(),
         interrupted: z.enum(["quit", "crash", "client"]).optional(),
+        /** Its crewmate stopped it by its id (`job-stopped-by-owner.md`). */
+        stopped: z.literal("owner").optional(),
+        /** The file on that computer its output is in, a subagent's its transcript (`job-real-ends.md`, as the rest). */
+        output: z.object({ path: z.string(), transcript: z.literal(true).optional() }).optional(),
+        /**
+         * A Claude client's task that ran to its end, in the client's words,
+         * `tail` being what it answered; or that neither that computer nor
+         * the client's end stopped (`stopped`), such as its crewmate did.
+         */
+        outcome: z.enum(["completed", "failed", "stopped"]).optional(),
+        /** With `interrupted`: nobody saw how it ended, so it may have finished. */
+        unseen: z.literal(true).optional(),
+        /** With `interrupted`: that computer's pause for an update stopped it. */
+        paused: z.literal(true).optional(),
+        /** With `interrupted`: its task's move to another account or model ended it (`moved-client-jobs.md`). */
+        moved: z.literal(true).optional(),
+        /** When this run of it started, on that computer's clock: a resumed subagent runs again under its id. */
+        startedAt: z.number().int().nonnegative().optional(),
       }),
     }),
     response: doneSchema,
@@ -756,6 +902,8 @@ export const workRequests = {
     request: z.tuple([
       z.object({
         task: placedTaskIdSchema,
+        /** The stay the events' conversation belongs to (`stay-numbers.md`); absent as `asked`'s is. */
+        stay: staySchema.optional(),
         events: z.array(placedEventRecordSchema).min(1).max(PLACED_EVENTS_MAX_PER_REQUEST),
       }),
     ]),
@@ -812,12 +960,12 @@ export const workRequests = {
    * (the managed policy key `disableBuiltInBrowserEngine`), read live as a
    * task's browser there opens (docs/managed-policy.md, "On every computer";
    * `managed-browser-engine.md`): that computer combines it with its own
-   * policy, true winning.
+   * policy, true winning; with it, its browser keys (`browserPolicyAnswerSchema`).
    */
   "inf:work:browser-policy": {
     effect: "read",
     request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
-    response: z.object({ installedOnly: z.boolean() }),
+    response: browserPolicyAnswerSchema,
   },
   /** One picture of a task's page while the captain watches it there; asked once, like the fact. */
   "inf:work:browser-frame": {
@@ -825,7 +973,12 @@ export const workRequests = {
     request: z.tuple([
       z.object({
         task: placedTaskIdSchema,
-        frame: taskBrowserFrameSchema.omit({ taskId: true }),
+        frame: taskBrowserFrameSchema.omit({ taskId: true, sharp: true }).extend({
+          /** The same picture at two pixels per point, once the page rested. */
+          still: taskBrowserFrameSchema.shape.data.optional(),
+        }),
+        /** For the views that watch with options (`paced-browser-pictures`), never the others. */
+        paced: z.literal(true).optional(),
       }),
     ]),
     response: doneSchema,
@@ -906,12 +1059,6 @@ export function requestRepeatsSafely(channel: string): boolean {
 }
 
 /** One order's task and id: every order that acts carries both. */
-/** A task's branch name, as git would take it; git itself refuses the rest when it makes the branch. */
-const taskBranchSchema = z.string().min(1).max(255);
-
-function ordered<T extends z.ZodRawShape>(shape: T) {
-  return z.tuple([z.object({ orderId: workOrderIdSchema, task: placedTaskIdSchema, ...shape })]);
-}
 
 /** One conversation as the computer's roster lists it. */
 export const placedRosterTaskSchema = z.object({
@@ -924,6 +1071,12 @@ export const placedRosterTaskSchema = z.object({
   running: z.object({ turn: z.number().int().positive(), orderId: workOrderIdSchema }).optional(),
   /** The newest event number it has written. */
   seq: z.number().int().nonnegative(),
+  /**
+   * The newest event number its home told it is kept for good: it has forgotten
+   * every event up to it (`roster-kept.md`). Absent while it has forgotten none,
+   * and from an older computer.
+   */
+  kept: z.number().int().nonnegative().optional(),
   state: placedStateSchema.optional(),
   /**
    * The computer's own account its conversation was last bound to there, also
@@ -933,18 +1086,14 @@ export const placedRosterTaskSchema = z.object({
   accountId: z.string().min(1).max(256).optional(),
   /** Its working copy is there, not yet retired (`inf:working-copy:retire`). */
   workingCopy: z.boolean().optional(),
+  /**
+   * The stay what it holds of the task belongs to (`stay-numbers.md`);
+   * absent from a computer without the change, or for a task it holds no
+   * number of.
+   */
+  stay: staySchema.optional(),
 });
 export type PlacedRosterTask = z.infer<typeof placedRosterTaskSchema>;
-
-/** A file the home sent as a source file (`inf:session:source-file`), by its name there. */
-const sourceFileSchema = z.object({
-  name: z
-    .string()
-    .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/)
-    .max(200),
-  size: z.number().int().nonnegative(),
-  sha256: z.string().regex(/^[0-9a-f]{64}$/),
-});
 
 const sourceFileFields = {
   task: placedTaskIdSchema,
@@ -1065,13 +1214,15 @@ export const workOrders = {
     /**
      * `state` always, but for a `reattach` open that found none to keep: `needsOpen` (`reattach-only-open.md`);
      * and for a `notOpened` open that failed leaving no new conversation there: `notOpened`, why (`open-not-opened.md`),
-     * with `leftOut` when Use on left the task's project no account there (`account-use-on.md`).
+     * with `leftOut` when Use on left the task's project no account there (`account-use-on.md`), or with
+     * `folderMissing`, the task's own folder there when it is not at its place (`missing-folder.md`).
      */
     response: z.object({
       state: placedStateSchema.optional(),
       needsOpen: z.literal(true).optional(),
       notOpened: z.string().optional(),
       leftOut: z.literal(true).optional(),
+      folderMissing: z.string().optional(),
     }),
   },
   /**
@@ -1086,6 +1237,8 @@ export const workOrders = {
       compaction: placedCompactionSchema.optional(),
       /** The crew's approval now, for a computer that lists `crew-approval.md`; its client takes it at its next start. */
       approval: crewApprovalSchema.optional(),
+      /** The task's turned-on hooks now, for a computer that lists `personal-hooks.md`; absent is none. */
+      hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
     }),
     response: z.object({ turn: z.number().int().positive() }),
   },
@@ -1104,6 +1257,17 @@ export const workOrders = {
       first: z.literal(true).optional(),
     }),
     response: z.object({ delivered: z.boolean() }),
+  },
+  /**
+   * Moves the shell commands the running turn waits on to its client's
+   * background, so the steer that follows is read at once
+   * (`background-commands.md`): `moved` is false when none waited, none could
+   * move or no conversation is open there.
+   */
+  "inf:session:background": {
+    effect: "change",
+    request: ordered({}),
+    response: z.object({ moved: z.boolean() }),
   },
   "inf:session:abort": {
     effect: "change",
@@ -1136,11 +1300,16 @@ export const workOrders = {
    * Lets go of the live client at an idle boundary; the next prompt
    * reattaches. `idle` lets go only while nothing of the conversation runs,
    * its client's own background work included, and `letGo` answers whether
-   * no client runs for it now (`idle-let-go.md`).
+   * no client runs for it now (`idle-let-go.md`). `moved`: the task moves
+   * to another account or model, so what its client ran says the move ended
+   * it, and its waiting heavy runs keep their places (`moved-client-jobs.md`).
    */
   "inf:session:detach": {
     effect: "change",
-    request: ordered({ idle: z.literal(true).optional() }),
+    request: ordered({
+      idle: z.literal(true).optional(),
+      moved: z.literal(true).optional(),
+    }),
     response: z.object({ ok: z.literal(true), letGo: z.boolean().optional() }),
   },
   /** Ends the conversation for good; its stops run there first (`closeOrder`, docs/leftover-programs.md). */
@@ -1153,6 +1322,8 @@ export const workOrders = {
    * Removes leftovers only, after the home checks age and live dependencies.
    * With `keep` (`kept-files-there.md`) it moves them into that computer's
    * kept-files folder instead, and `keptFiles` and `keptBytes` say what moved.
+   * `mounts` (`mounted-folders-stay.md`) says why some of them stay: that
+   * answer is not final, so the home asks again.
    */
   "inf:session:clean-files": {
     effect: "change",
@@ -1162,10 +1333,12 @@ export const workOrders = {
       bytes: z.number().nonnegative(),
       keptFiles: z.array(z.string()).optional(),
       keptBytes: z.number().nonnegative().optional(),
+      mounts: unremovedMountsSchema.optional(),
     }),
   },
   /**
-   * Removes only the task's provisioned temporary folder, after the
+   * Removes the task's provisioned temporary folder and the Antigravity
+   * program's own folder (`antigravity-store-goes.md`), after the
    * conversation is closed. Separate from the week-long leftover pass.
    * A pending answer is not final: the home asks again. With `keep`
    * (`kept-files-there.md`) the folder moves into that computer's
@@ -1183,38 +1356,36 @@ export const workOrders = {
     }),
   },
   /**
-   * Replaces the words from outside its conversation holds, once due, with
-   * their kind's note (`outside-data-there.md`; docs/task-retention.md,
-   * "Words from outside"): each kind's words read by its `until`, and the
-   * results of the calls that fetched a kind's words before they were
-   * fenced (`legacy`). `waiting` while it works; a conversation open there
-   * is let go of and opened again from its files, and `state` is its own
-   * after, unless `holdReopen` leaves the open to the home. `files` names what changed under its record's folder, by the
-   * names `inf:session:copy` uses, for the home to copy whole.
+   * Replaces the words from outside that computer holds for the task, once
+   * due, with their kind's note (`outside-data-there.md`;
+   * docs/task-retention.md, "Words from outside"): in its conversation, in
+   * the outputs saved apart from it and in what waits for the home to
+   * answer (`outside-words-in-outputs.md`). Due are each kind's words read
+   * by its `until`, and the results of the calls that fetched a kind's words
+   * before they were fenced (`legacy`). `waiting` while the conversation
+   * works, with nothing changed, or while something due is left, such as a
+   * running command's output, with what else was due already replaced. A
+   * conversation open there whose own files hold something due is let go of
+   * and opened again from them, and `state` is its own after, unless
+   * `holdReopen` leaves the open to the home. `files` names what changed
+   * under its record's folder, by the names `inf:session:copy` uses, for the
+   * home to copy whole, whichever `status` says.
    */
   "inf:session:delete-outside": {
     effect: "change",
     request: ordered({
-      kinds: z
-        .array(
-          z.object({
-            label: z.string().min(1).max(48),
-            until: z.number(),
-            note: z.string().min(1).max(200),
-          }),
-        )
-        .min(1)
-        .max(64),
-      legacy: z
-        .array(
-          z.object({
-            label: z.string().min(1).max(48),
-            names: z.array(z.string().min(1).max(200)).max(1024),
-          }),
-        )
-        .max(64),
+      ...outsideDueSchema.shape,
       /** Files from outside due in the task's hand-over folder, by kept name, removed first. */
       files: z.array(z.string().regex(HANDOVER_FILE_NAME)).max(1024).optional(),
+      /** Only `files` are due: the conversation is neither read nor let go of (`outside-files-stay.md`). */
+      filesOnly: z.literal(true).optional(),
+      /**
+       * Whether the home knows of due words in the Antigravity program's own
+       * store, which goes whole then, or when the text there holds some;
+       * absent from a home that cannot open the conversation anew
+       * (`antigravity-store-goes.md`).
+       */
+      store: z.boolean().optional(),
       /**
        * The conversation it lets go of is not opened again there; the
        * answer says `reopen`, and the home opens it (`reattach-only-open.md`).
@@ -1225,8 +1396,12 @@ export const workOrders = {
       status: z.enum(["changed", "unchanged", "waiting"]),
       files: z.array(z.string().min(1).max(1024)).max(1024),
       state: placedStateSchema.optional(),
+      /** Those of `files` it could not remove, such as one open in another program (`outside-files-stay.md`). */
+      stays: z.array(z.string().regex(HANDOVER_FILE_NAME)).max(1024).optional(),
       /** With `holdReopen`: the conversation was let go of, for the home to open again. */
       reopen: z.literal(true).optional(),
+      /** The Antigravity program's own store went, so its conversation starts over at its next open. */
+      storeWent: z.literal(true).optional(),
     }),
   },
   /**
@@ -1251,6 +1426,11 @@ export const workOrders = {
         task: placedTaskIdSchema,
         /** Refresh the app-owned record from a live client before reading (8.15 or later). */
         refresh: z.boolean().optional(),
+        /**
+         * Leave the sessions' staged skills out of the answer, sent only to a
+         * computer that lists `record-copy-leaves-staged` (#1997).
+         */
+        withoutStaged: z.literal(true).optional(),
         from: z
           .array(
             z.object({
@@ -1274,414 +1454,7 @@ export const workOrders = {
       more: z.boolean(),
     }),
   },
-  /**
-   * Makes the task's working copy there: the project cloned there once,
-   * then a working copy on the task's branch from where the project lives,
-   * or one of a warm working copy that came back. One already there
-   * answers where it is. With no project, it is one of the computer's own
-   * local workspace, as a task with no project is here.
-   */
-  "inf:working-copy:prepare": {
-    effect: "change",
-    request: ordered({
-      project: z
-        .object({
-          origin: z.string().min(1).max(4096),
-          pushOrigin: z.string().min(1).max(4096).optional(),
-        })
-        .optional(),
-      /** Use another task's local repository at this commit, without cloning or fetching. */
-      base: workingCopyBaseSchema.optional(),
-      /**
-       * With no project: the commit of the home's default workspace the
-       * working copy starts from, sent first (`inf:working-copy:seed`).
-       */
-      seed: commitSchema.optional(),
-      /**
-       * The task's branch as the home names it (docs/architecture.md, "A task's branch");
-       * `fm/task-<task>` without one. The answer's `branch` is the one made.
-       */
-      branch: taskBranchSchema.optional(),
-      /**
-       * The branch new work starts from, when the project names one
-       * (`working-branch-prepare.md`). An older computer never receives it.
-       */
-      workingBranch: z.string().min(1).max(250).optional(),
-    }),
-    response: z.union([
-      z.object({ refused: z.literal("preparation-unknown") }),
-      z.object({ refused: z.literal("preparation-failed"), message: z.string().max(2000) }),
-      z.object({
-        dir: z.string(),
-        branch: z.string(),
-        /** Acknowledges an exact base; the home refuses an older computer that ignores it. */
-        headSha: commitSchema.optional(),
-        cloned: z.boolean(),
-        /** It cloned it with this computer's own sign-in where the project lives. */
-        signedIn: z.boolean().optional(),
-        /** How it got the working copy, absent when it was already there. */
-        acquired: z
-          .object({
-            source: z.enum(["pool", "new"]),
-            base: dispatchBaseSchema,
-            ms: z.number().nonnegative(),
-          })
-          .optional(),
-      }),
-      /**
-       * The host where the project lives refused the clone for want of this
-       * computer's own sign-in (`forgeAuthRequired`): a typed refusal, so
-       * the home holds the task for that sign-in and starts it by itself
-       * once this computer reports one (docs/forge.md, "A computer's own
-       * sign-in"). Nothing was made here for the task.
-       */
-      z.object({
-        refused: z.literal("forge-sign-in"),
-        host: z.string().min(1).max(253),
-        /** The person's word for the host ("GitHub"). */
-        name: z.string().min(1).max(64),
-      }),
-    ]),
-  },
-  /**
-   * Sends the home's default workspace to a task with no project, so its
-   * working copy there starts from the commit the home has and its work
-   * merges back into it. The first ask names the commit alone: `have` when
-   * this computer holds it, else `need` with the commits it holds that the
-   * bundle may leave out. The bundle then crosses in pieces the way an
-   * artifact does; `ready` once every byte is there and the commit is.
-   */
-  "inf:working-copy:seed": {
-    effect: "change",
-    request: z.tuple([
-      z.object({
-        task: placedTaskIdSchema,
-        sha: commitSchema,
-        piece: z
-          .object({
-            size: z.number().int().positive(),
-            sha256: z.string().regex(/^[0-9a-f]{64}$/),
-            offset: z.number().int().nonnegative(),
-            data: z.string(),
-          })
-          .optional(),
-      }),
-    ]),
-    response: z.object({
-      outcome: z.enum(["have", "need", "partial", "ready"]),
-      /** With `need`: commits this computer already holds. */
-      have: z.array(commitSchema).max(64).optional(),
-    }),
-  },
-  /** Installs the working copy's dependencies there, as a new one's are here. */
-  "inf:working-copy:install": {
-    effect: "change",
-    request: ordered({}),
-    response: z.union([
-      z.object({ outcome: z.literal("skipped") }),
-      z.object({ outcome: z.enum(["offline", "online"]), ms: z.number().nonnegative() }),
-      z.object({ outcome: z.literal("failed"), ms: z.number().nonnegative(), error: z.string() }),
-    ]),
-  },
-  /** Reads a task's committed revision and complete changed-file list on this computer. */
-  "inf:working-copy:revision": {
-    effect: "read",
-    request: z.tuple([
-      z.object({
-        task: placedTaskIdSchema,
-        headSha: commitSchema.optional(),
-        /** The approved version a part started on (`built_on`), read from while the head builds on it. */
-        builtOn: commitSchema.optional(),
-        /** Recorded batch commits to consider as the starting point for the line count and the change reading. */
-        batchBases: z.array(commitSchema).optional(),
-        /**
-         * The reading is compared with another: bring the default branch up
-         * to date first when it may be stale. Absent, read as last fetched.
-         */
-        freshReading: z.boolean().optional(),
-        /**
-         * The project's working branch, which the review measures from in
-         * place of the default branch (`working-branch-prepare.md`). An
-         * older computer never receives it.
-         */
-        workingBranch: z.string().min(1).max(250).optional(),
-      }),
-    ]),
-    response: z.object({
-      headSha: commitSchema,
-      /** The approved version the changed files were read from; absent when read from the default branch. */
-      builtOn: commitSchema.optional(),
-      /**
-       * The branch read in place of the default branch the clone's `origin`
-       * names, as a full ref: the project's working branch when the order
-       * named one, or for a task that followed its project to a new address,
-       * that address's default branch. Absent when read from `origin`'s
-       * default branch, or from an older computer.
-       */
-      base: z.string().min(1).max(512).optional(),
-      changedFiles: z.array(z.string()),
-      /** Host-measured text lines at headSha; absent when unavailable or on an older computer. */
-      changeLines: z
-        .object({
-          base: commitSchema,
-          added: z.number().int().nonnegative(),
-          deleted: z.number().int().nonnegative(),
-          /** Lines in files marked generated, apart from the counts above; absent from an older computer. */
-          generated: z
-            .object({
-              added: z.number().int().nonnegative(),
-              deleted: z.number().int().nonnegative(),
-            })
-            .optional(),
-          /** What the change does under `.infinitary/`; absent from an older computer. */
-          projectFiles: z.array(projectFileChangeSchema).max(PROJECT_FILE_CHANGES_KEPT).optional(),
-          /** What it does to each setting `settings.json` sets; absent from an older computer. */
-          projectSettings: z
-            .array(projectSettingChangeSchema)
-            .max(PROJECT_FILE_SETTING_KEYS.length)
-            .optional(),
-        })
-        .optional(),
-      /**
-       * The change reading at that commit (INF-148), measured from the
-       * nearest of `batchBases` it builds on (INF-8988). Absent from a
-       * computer on an older contract, whose versions the home reads where
-       * they come home.
-       */
-      changeReading: z
-        .string()
-        .regex(/^[0-9a-f]{64}$/)
-        .optional(),
-      /**
-       * The git tree id at that commit (INF-7520). Absent from a computer on
-       * an older contract, which then carries no review or proof by files.
-       */
-      filesTree: z
-        .string()
-        .regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)
-        .optional(),
-    }),
-  },
-  /**
-   * Kept knowledge sources that name a file, each checked against the file
-   * in the task's working copy there (`working-copy-shape.md`), in order.
-   */
-  "inf:working-copy:check-files": {
-    effect: "read",
-    request: z.tuple([
-      z.object({
-        task: placedTaskIdSchema,
-        files: z
-          .array(
-            z.object({
-              path: z.string().min(1).max(4096),
-              fileDigest: z.string().regex(/^[0-9a-f]{64}$/),
-              commit: z.string().min(1).max(64).nullable(),
-              dirty: z.boolean(),
-            }),
-          )
-          .max(CHECKED_FILES_MAX_PER_ORDER),
-      }),
-    ]),
-    response: z.object({
-      checks: z
-        .array(
-          z.object({
-            state: z.enum(["unchanged", "changed", "missing", "unknown"]),
-            detail: z.string().max(2000),
-          }),
-        )
-        .max(64),
-    }),
-  },
-  /** Whether the working copy holds edits or commits that never merged. */
-  "inf:working-copy:status": {
-    effect: "read",
-    /**
-     * `pushed`: the version where the project lives, which the answer's
-     * `unpushed` is read against; absent asks nothing of it.
-     */
-    request: z.tuple([z.object({ task: placedTaskIdSchema, pushed: commitSchema.optional() })]),
-    response: z.object({
-      present: z.boolean(),
-      dirty: z.boolean(),
-      unlandedCommits: z.number().int().nonnegative(),
-      /**
-       * Where the project it was cloned from lives, as its clone there names
-       * it; null for one of the computer's own local workspace. Absent from
-       * a computer on an older contract, and when no working copy is there.
-       */
-      origin: z.string().max(4096).nullable().optional(),
-      /** Its checkout; absent from a computer on an older contract, and when no copy is there. */
-      checkedOut: checkedOutSchema.optional(),
-      /**
-       * The working copy's folder there; null when only its task branch is
-       * left (`leftoverBranch`). Absent from a computer on an older contract
-       * (`working-copy-shape.md`), and when no copy is there.
-       */
-      folder: z.string().min(1).max(4096).nullable().optional(),
-      /** The task branch left with no folder beside it, which a removal cut short. */
-      leftoverBranch: z.string().min(1).max(255).optional(),
-      /**
-       * The commits its checkout holds past `pushed`; absent when none are,
-       * when `pushed` is not in the working copy or was not asked, and from
-       * a computer on an older contract.
-       */
-      unpushed: unpushedSchema.optional(),
-    }),
-  },
-  /**
-   * Bundles one of the task's refs for the home, leaving out the commits it
-   * says it has. `sha` is where the ref points, null when there is none;
-   * with no `bundle` the home has that commit already.
-   */
-  "inf:working-copy:bundle": {
-    effect: "change",
-    request: z.tuple([
-      z.object({
-        task: placedTaskIdSchema,
-        ref: bundledRefSchema,
-        have: z.array(commitSchema).max(64),
-        /**
-         * With ref `branch`, another branch of the working copy's repository
-         * to bundle in place of the task's own (INF-2490): one the crewmate
-         * checked out to deliver. Sent only to a computer that lists
-         * `checked-out-branch`.
-         */
-        branch: z.string().min(1).max(255).optional(),
-      }),
-    ]),
-    response: z.object({ sha: commitSchema.nullable(), bundle: bundleSchema.optional() }),
-  },
-  /** The bundle (or move pack) made last for that ref, from `offset`: at most `PLACED_COPY_CHUNK_BYTES`. */
-  "inf:working-copy:read": {
-    effect: "read",
-    request: z.tuple([
-      z.object({
-        task: placedTaskIdSchema,
-        ref: readableRefSchema,
-        offset: z.number().int().nonnegative(),
-      }),
-    ]),
-    response: z.object({
-      size: z.number().int().nonnegative(),
-      offset: z.number().int().nonnegative(),
-      /** The bytes from `offset`, base64. */
-      data: z.string(),
-    }),
-  },
-  /**
-   * The task closed at home: what its working copy holds that never merged
-   * is saved there as one commit on its kept ref, once, and answered the
-   * same when asked again. Null when nothing is unmerged.
-   */
-  "inf:working-copy:keep": {
-    effect: "change",
-    /**
-     * `always`: save one commit even when nothing is unmerged, as a
-     * stronger-model retry's brief names it (`working-copy-shape.md`).
-     */
-    request: ordered({ always: z.literal(true).optional() }),
-    response: z.object({ kept: keptWorkSchema.nullable() }),
-  },
-  /**
-   * Deletes the task's working copy there, once its kept work is at home:
-   * `kept` names the commit the home holds, and must be the one the keep
-   * answered; with null, nothing may be unmerged. `discard`: the person's
-   * own discard of a kept copy, removed with whatever it holds
-   * (`working-copy-shape.md`).
-   */
-  "inf:working-copy:retire": {
-    effect: "change",
-    request: ordered({ kept: commitSchema.nullable(), discard: z.literal(true).optional() }),
-    response: doneSchema,
-  },
-  /**
-   * One piece of an artifact the home downloaded for the task's crewmate,
-   * written at `offset` into the working copy's
-   * `.infinitary-artifacts/run-<runId>/artifact-<artifactId>.zip` (a computer
-   * before 8.4: `.firstmate-artifacts/`) once every
-   * piece is there and its digest matches; never over a file already there.
-   */
-  "inf:working-copy:artifact": {
-    effect: "change",
-    request: z.tuple([
-      z.object({
-        task: placedTaskIdSchema,
-        runId: z.number().int().positive(),
-        artifactId: z.number().int().positive(),
-        /** A selection of the artifact's files, named by its SHA-256's start. */
-        part: z
-          .string()
-          .regex(/^[0-9a-f]{12}$/)
-          .optional(),
-        size: z.number().int().nonnegative(),
-        sha256: z.string().regex(/^[0-9a-f]{64}$/),
-        offset: z.number().int().nonnegative(),
-        data: z.string(),
-      }),
-    ]),
-    /** `exists` when a file was there already, which it never writes over. */
-    response: z.object({ outcome: z.enum(["partial", "written", "exists"]) }),
-  },
-  /**
-   * Packs the task's work to move it to another computer
-   * (docs/helper.md, "Moving a started task"): its conversation must be idle
-   * and is let go first, never closed, so the task can run here again if the
-   * move does not finish. The pack - what is staged and not, untracked
-   * files and the task's own folders - waits in `bundles/` for `read` with
-   * `move`, and its branch's commits for `bundle` with `branch`.
-   */
-  "inf:working-copy:move-out": {
-    effect: "change",
-    request: ordered({
-      /** Ignored files in the working copy that move too (`ComputerMove.keep`). */
-      keep: z.array(z.string().min(1).max(4096)).max(256).optional(),
-    }),
-    response: z.object({ head: commitSchema, branch: z.string().min(1), pack: bundleSchema }),
-  },
-  /**
-   * Makes the working copy of a task that moves here: asked
-   * first with neither file, it answers the commits it holds that a bundle
-   * may leave out (`need`); then, with the task's branch as a source file
-   * (none when every commit is here) and its pack, it fetches the branch,
-   * makes the working copy at `head` and unpacks the work, checked against
-   * what left (`ready`). Asked again once ready, it answers the same.
-   */
-  "inf:working-copy:move-in": {
-    effect: "change",
-    request: ordered({
-      /**
-       * Where the project lives, to clone it from; or, for a project the
-       * home keeps on itself or clones from a folder, its id, whose commits
-       * come in the bundle alone, with the home's own branch and the commit
-       * the task's branch left it at, which the repository there starts on.
-       */
-      project: z
-        .union([
-          z.object({
-            origin: z.string().min(1).max(4096),
-            pushOrigin: z.string().min(1).max(4096).optional(),
-          }),
-          z.object({
-            local: z.string().min(1).max(64),
-            base: z.object({ branch: z.string().min(1).max(255), sha: commitSchema }),
-          }),
-        ])
-        .optional(),
-      /** A task with no project: the home's workspace commit it sent first. */
-      seed: commitSchema.optional(),
-      head: commitSchema,
-      bundle: sourceFileSchema.optional(),
-      pack: sourceFileSchema.optional(),
-      /** The task's branch as the home names it, as `inf:working-copy:prepare` takes it. */
-      branch: taskBranchSchema.optional(),
-    }),
-    response: z.discriminatedUnion("outcome", [
-      z.object({ outcome: z.literal("need"), have: z.array(commitSchema).max(64) }),
-      z.object({ outcome: z.literal("ready"), dir: z.string(), branch: z.string() }),
-    ]),
-  },
+  ...workingCopyOrders,
 } as const satisfies Record<
   `inf:session:${string}` | `inf:working-copy:${string}` | typeof PLACEMENT_FACTS_ORDER,
   { effect: "read" | "change"; request: z.ZodType; response: z.ZodType }

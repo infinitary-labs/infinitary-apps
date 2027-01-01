@@ -14,6 +14,7 @@ import { launchApp } from "./launch";
 import { pastePictures } from "./prompt";
 import { feedLineOf, taskKey } from "./rails";
 import { cardReply, expectNoCard, expectUpdateSeen, shownCard } from "./stack";
+import { withoutReadClock } from "./taskDetailReads";
 
 const REQUEST_REASON = "The request could not be completed.";
 
@@ -105,7 +106,8 @@ function discardCard(
 }
 
 /**
- * Click the card's Discard and wait for the acknowledgement. The pending
+ * Press the card's Discard, answer the question it asks first (#3161), and
+ * wait for the acknowledgement. The pending
  * state is set in the click, then React paints it. One animation frame is
  * not enough when the renderer is busy: release run 37220724871 and a solo
  * run on that commit both saw the button still enabled at that frame, while
@@ -114,6 +116,9 @@ function discardCard(
  */
 async function clickDiscard(page: Page) {
   const discard = page.getByRole("button", { name: "Discard", exact: true });
+  await expect(discard).toBeVisible();
+  await discard.click();
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
   await expect(discard).toBeVisible();
   await discard.evaluate((button) => (button as HTMLButtonElement).click());
   await expect
@@ -495,16 +500,18 @@ test("an undeclared choice leaves its card and answer task open, then a declared
     await expect(title).toBeVisible();
     await expect(open).toBeEnabled();
     await expect(page.getByRole("tab", { name: "General", exact: true })).toBeHidden();
-    expect(after.task).toEqual(before.task);
+    expect(withoutReadClock(after.task)).toEqual(withoutReadClock(before.task));
     expect(after.cards).toEqual(before.cards);
     expect(existsSync(worktreeDir)).toBe(true);
 
     // Refusal is not a resolution in persistence either.
     await page.reload();
     await expect(title).toBeVisible();
-    expect(await page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer"))).toEqual(
-      before.task,
-    );
+    expect(
+      withoutReadClock(
+        await page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer")),
+      ),
+    ).toEqual(withoutReadClock(before.task));
     await open.click();
     await expect(page.getByRole("tab", { name: "General", exact: true })).toBeVisible();
     await expect

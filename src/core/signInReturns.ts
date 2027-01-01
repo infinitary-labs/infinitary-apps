@@ -29,7 +29,10 @@ export type SignInReturnAnswer = { status: number; page: string };
 export type SignInReturnTo = {
   /** The port of this computer's loopback address the sign-in listens on. */
   port: number;
-  /** Aborts once the sign-in stops waiting, whatever ended it. */
+  /**
+   * Aborts once the sign-in stops waiting, whatever ended it; Google's only
+   * once the sign-in it brought is kept (`IntegrationBinding.signIn`).
+   */
   ended: AbortSignal;
 };
 
@@ -113,7 +116,7 @@ export function returnPath(address: string): string {
   } catch {
     throw new Error(SIGN_IN_RETURN_WORDS.notAnAddress);
   }
-  if (url.protocol !== "http:" || !LOOPBACK_HOSTS.has(url.hostname))
+  if (!["http:", "https:"].includes(url.protocol) || !LOOPBACK_HOSTS.has(url.hostname))
     throw new Error(SIGN_IN_RETURN_WORDS.notAnAddress);
   return `${url.pathname}${url.search}`;
 }

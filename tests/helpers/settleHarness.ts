@@ -5,6 +5,7 @@
  * before merging. Every live fact the supervisor would supply is a field of
  * `live` a test changes, and every hook records what it heard.
  */
+import type { CopyRetirement } from "../../src/core/computers/copies";
 import type { ForgePull } from "../../src/core/forge";
 import { askEndingOf } from "../../src/core/orchestrator/askEnding";
 import type { CardService } from "../../src/core/orchestrator/cardService";
@@ -18,6 +19,7 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import type { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import { seedProject } from "../../src/core/workspace/seedProject";
+import type { TaskWorkspace } from "../../src/core/workspace/workspaceService";
 import { setup as cardWorld } from "./cardServiceHarness";
 import { freshDatabase } from "./database";
 import { seedDelivery } from "./taskDelivery";
@@ -66,9 +68,13 @@ export type SettleWorld = SettleOwners & {
     autonomy: boolean;
     deliverable: "change" | "answer" | "operation";
     pull: ForgePull | undefined;
+    /** More pull requests the project's host answers by number, beside `pull`. */
+    pulls: ForgePull[];
     work: { dirty: boolean; unlandedCommits: number } | null;
     /** Whether a commit the close names is on the main branch; null when it cannot be found. */
     onMain: boolean | null;
+    /** Git's full id for a commit the close names; null when it cannot be found. */
+    fullCommit: string | null;
   };
   /** What the merge request answers; a test replaces it. */
   merge: (
@@ -77,6 +83,10 @@ export type SettleWorld = SettleOwners & {
   ) => Promise<PrOutcome>;
   /** What reading the working copy does; a test replaces it. */
   readWork: () => Promise<{ dirty: boolean; unlandedCommits: number } | null>;
+  /** What saving and removing a working copy does; a test replaces it. */
+  retireCopy: (copy: TaskWorkspace) => Promise<CopyRetirement>;
+  /** What removing a working copy with what it holds does; a test replaces it. */
+  removeCopy: (copy: TaskWorkspace) => Promise<void>;
   /** Every hook call, in order, with what the record showed at that moment. */
   log: string[];
   wakes: unknown[];
@@ -87,9 +97,26 @@ export type SettleWorld = SettleOwners & {
 export function settleWorld(
   options: {
     reviews?: boolean;
+    mergeDecision?: SettleServiceHost["mergeDecision"];
     removeQueuedApproval?: SettleServiceHost["removeQueuedApproval"];
     /** The computer port's copies, as the app wires them (`homeCrew`); absent, the close reads `workspace`. */
     copiesOf?: SettleServiceHost["copiesOf"];
+    /** The project's folder; absent, one that does not exist, which a check reading refuses. */
+    projectPath?: string;
+    /** The task's working copy; absent, one that does not exist. */
+    worktreeDir?: string;
+    /** The task's branch; absent, one named the old way, which a rebuild cannot move off. */
+    branch?: string;
+    /** The turn a close's sweep waits for, as the app wires it; absent, it runs on the close's own. */
+    ownTurn?: SettleServiceHost["ownTurn"];
+    /** Told the task's state at each sweep of the rows that waited on it. */
+    swept?: (state: string) => void;
+    /** What ends the programs a closed task left; absent, none is left. */
+    leftovers?: SettleServiceHost["leftovers"];
+    /** The pull requests the project's host holds open from the task's branches, as the app wires them; absent, none is read. */
+    openPulls?: SettleServiceHost["openPulls"];
+    /** A pull request read by its number, as the app wires it; absent, `live` answers for any number. */
+    readPull?: SettleServiceHost["readPull"];
   } = {},
 ): SettleWorld {
   const now = 1_000;
@@ -97,7 +124,7 @@ export function settleWorld(
   seedProject(db, {
     id: "project",
     name: "Meter",
-    path: "/not-mounted/project",
+    path: options.projectPath ?? "/not-mounted/project",
     origin: "https://github.com/o/meter.git",
     delivery: "direct-pr",
   });
@@ -113,8 +140,8 @@ export function settleWorld(
     status: "idle",
     repoId: "project",
     repoDir: "/not-mounted/project",
-    worktreeDir: "/not-mounted/worktree",
-    branch: "fm/task-meter",
+    worktreeDir: options.worktreeDir ?? "/not-mounted/worktree",
+    branch: options.branch ?? "fm/task-meter",
     outcome: "The meter reads on time.",
   });
   seedDelivery(tasks, TASK, { prNumber: PR, headSha: HEAD, ci: "green", ciAt: 0 });
@@ -144,11 +171,15 @@ export function settleWorld(
         base: "main",
         readiness: "clean",
       },
+      pulls: [],
       work: { dirty: false, unlandedCommits: 0 },
       onMain: null,
+      fullCommit: null,
     },
     merge: async () => ({ ok: true, text: `Merged #${PR} on GitHub.`, receipt: { head: HEAD } }),
     readWork: async () => world.live.work,
+    retireCopy: async () => ({ outcome: "removed", kept: null }),
+    removeCopy: async () => {},
     log,
     wakes,
   };
@@ -159,12 +190,14 @@ export function settleWorld(
       return work;
     },
     commitOnMain: async () => world.live.onMain,
-    retireTaskWorktree: async () => {
+    fullCommit: async () => world.live.fullCommit,
+    retireTaskWorktree: async (copy: TaskWorkspace) => {
       log.push(`retire worktree: ${state()}`);
-      return { outcome: "removed" as const, kept: null };
+      return world.retireCopy(copy);
     },
-    removeTaskWorktree: async () => {
+    removeTaskWorktree: async (copy: TaskWorkspace) => {
       log.push(`remove worktree: ${state()}`);
+      await world.removeCopy(copy);
     },
   } as unknown as SettleServiceHost["workspace"];
   const host: SettleServiceHost = {
@@ -187,6 +220,7 @@ export function settleWorld(
     endLiveTask: () => {},
     ...(options.removeQueuedApproval ? { removeQueuedApproval: options.removeQueuedApproval } : {}),
     ...(options.copiesOf ? { copiesOf: options.copiesOf } : {}),
+    ...(options.leftovers ? { leftovers: options.leftovers } : {}),
     mergePullRequest: (_taskId, guard, boundary) => {
       log.push(`merge: ${state()}`);
       return world.merge(guard, boundary);
@@ -199,8 +233,11 @@ export function settleWorld(
           },
         }
       : {}),
-    readPull: async (_taskId, number) =>
-      world.live.pull?.number === number ? world.live.pull : undefined,
+    readPull:
+      options.readPull ??
+      (async (_taskId, number) =>
+        [world.live.pull, ...world.live.pulls].find((pull) => pull?.number === number)),
+    ...(options.openPulls ? { openPulls: options.openPulls } : {}),
     closePullRequest: async () => {
       log.push(`close pull request: ${state()}`);
       return { ok: true, text: `Closed #${PR}.` };
@@ -209,6 +246,7 @@ export function settleWorld(
     deliverableOf: () => world.live.deliverable,
     taskDelivery: () => world.live.delivery,
     taskAutonomy: () => world.live.autonomy,
+    mergeDecision: options.mergeDecision,
     resolveTaskRef: (ref) => {
       const record = tasks.resolve(ref);
       if (!record) throw new Error(`Unknown task "${ref}".`);
@@ -216,7 +254,8 @@ export function settleWorld(
     },
     notifyOp: (wake) => wakes.push(wake.facts),
     pokeInbox: () => {},
-    sweepGates: async () => {},
+    sweepGates: async () => options.swept?.(state()),
+    ownTurn: options.ownTurn,
     broadcastCrewCounts: () => {},
     broadcastEvent: () => {},
   };

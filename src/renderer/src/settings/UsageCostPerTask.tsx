@@ -1,5 +1,8 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
+  COST_MIN_TASKS,
+  COST_WINDOW_DAYS,
   type CostPoint,
   type CostSelection,
   type CostSeries,
@@ -7,10 +10,10 @@ import {
   costPoint,
   costSeries,
   costValues,
-  type UsagePeriod,
   type UsageTaskCosts,
   type UsageUnit,
 } from "@shared/usage";
+import type { UsagePeriod } from "@shared/usageReadArgs";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { SettingError } from "./settingRows";
@@ -24,6 +27,7 @@ import {
   costProjectOptions,
   costReadouts,
   costUnitLine,
+  figureFont,
   formatUsage,
   momentDate,
 } from "./usageWords";
@@ -73,6 +77,23 @@ export function CostPerTask({
     () => (shown ? costSeries(shown, selection, unit) : null),
     [shown, selection, unit],
   );
+
+  const unfiltered = selection.projects === null && selection.kinds === null;
+  // Until a window holds enough tasks there is no figure, line or value to show: one line says so.
+  if (shown && series && unfiltered && !series.points.some((point) => point.median !== null))
+    return (
+      <section className="fm-usage-section" data-usage-cost="">
+        <div className="fm-usage-section-head" style={{ marginBottom: "var(--space-1)" }}>
+          <h3>{m.settingsUsageCostHeading()}</h3>
+        </div>
+        <p className="fm-usage-muted" style={{ margin: 0 }} data-usage-cost-empty="">
+          {m.settingsUsageCostWaits({
+            tasks: formatNumber(COST_MIN_TASKS),
+            days: formatNumber(COST_WINDOW_DAYS),
+          })}
+        </p>
+      </section>
+    );
 
   return (
     <section className="fm-usage-section" data-usage-cost="">
@@ -139,7 +160,9 @@ export function CostBody({
             data-usage-value={figures[index] ?? ""}
           >
             <span className="fm-usage-readout-label">{readout.label}</span>
-            <span className="fm-usage-readout-value fm-usage-mono">{readout.value}</span>
+            <span className={`fm-usage-readout-value ${figureFont(readout.value) ?? ""}`}>
+              {readout.value}
+            </span>
             <span className="fm-usage-muted">{readout.note}</span>
           </div>
         ))}
@@ -278,10 +301,16 @@ function CostChart({
             />
           </g>
         ))}
-        <text x={LEFT} y={HEIGHT - 4} className="fm-usage-cost-tick">
+        <text x={LEFT} y={HEIGHT - 4} className="fm-usage-cost-tick" data-day="">
           {since === null ? "" : momentDate(since)}
         </text>
-        <text x={WIDTH - RIGHT} y={HEIGHT - 4} textAnchor="end" className="fm-usage-cost-tick">
+        <text
+          x={WIDTH - RIGHT}
+          y={HEIGHT - 4}
+          textAnchor="end"
+          className="fm-usage-cost-tick"
+          data-day=""
+        >
           {m.settingsUsageToday()}
         </text>
         {at !== null && (
@@ -336,9 +365,13 @@ function CostValues({
             {rows.map((row, index) => (
               <tr key={row.at}>
                 <td>{index === rows.length - 1 ? m.settingsUsageToday() : momentDate(row.at)}</td>
-                <td>{formatUsage(row.median, unit)}</td>
-                <td>{costMiddleHalf(row, unit)}</td>
-                <td>{row.tasks}</td>
+                <td className={figureFont(formatUsage(row.median, unit))}>
+                  {formatUsage(row.median, unit)}
+                </td>
+                <td className={figureFont(costMiddleHalf(row, unit))}>
+                  {costMiddleHalf(row, unit)}
+                </td>
+                <td className="fm-usage-mono">{row.tasks}</td>
               </tr>
             ))}
           </tbody>

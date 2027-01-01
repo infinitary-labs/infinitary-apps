@@ -10,6 +10,9 @@ export const PERSONAL_SYNC = contractChange("personal-sync");
 /** The set carries the skills of the person's Claude Code plugins (`personal-plugins.md`). */
 export const PERSONAL_PLUGINS = contractChange("personal-plugins");
 
+/** The set carries the kept copies of the person's turned-on hooks (`personal-hooks.md`). */
+const PERSONAL_HOOKS = contractChange("personal-hooks");
+
 /**
  * The home's set as it stands, asked again on each call: its version
  * (`HomePersonalSet.current`), and the whole set only when one is sent
@@ -17,12 +20,21 @@ export const PERSONAL_PLUGINS = contractChange("personal-plugins");
  */
 export type HomePersonal = {
   enabled: () => boolean;
-  /** With `plugins` false, the set as a computer without `personal-plugins` keeps it. */
-  current: (plugins?: boolean) => Promise<{ version: PersonalVersion }>;
-  read: (plugins?: boolean) => Promise<{ version: PersonalVersion; files: PersonalFile[] }>;
+  /**
+   * With `plugins` false, the set as a computer without `personal-plugins`
+   * keeps it, and with `hooks` false as one without `personal-hooks`.
+   */
+  current: (plugins?: boolean, hooks?: boolean) => Promise<{ version: PersonalVersion }>;
+  read: (
+    plugins?: boolean,
+    hooks?: boolean,
+  ) => Promise<{ version: PersonalVersion; files: PersonalFile[] }>;
   /** A new version was read: each computer in reach is sent it at once. */
   onChange: (listener: () => void) => () => void;
 };
+
+/** A computer that reports its own administrator policy at each contact (`managed-policy.md`). */
+const MANAGED_POLICY = contractChange("managed-policy");
 
 const keepAnswerSchema = workOrders["inf:session:personal"].response;
 
@@ -52,6 +64,12 @@ export class PersonalSync {
        * set goes without its plugin files.
        */
       policy?: (deviceId: string) => EffectivePolicy;
+      /**
+       * Whether that computer reported its policy in this contact: one that
+       * reports it is sent nothing before the report, since until then
+       * `policy` reads its own keys as none (`SaidPolicies.reportedInContact`).
+       */
+      policyReported?: (deviceId: string) => boolean;
     },
   ) {}
 
@@ -90,6 +108,13 @@ export class PersonalSync {
   }
 
   private allowed(deviceId: string): EffectivePolicy | undefined {
+    const reported = this.options.policyReported;
+    if (
+      reported &&
+      listsChange(this.options.devices.version(deviceId)?.changes, MANAGED_POLICY) &&
+      !reported(deviceId)
+    )
+      return undefined;
     const policy = this.options.policy?.(deviceId) ?? NO_POLICY;
     return policy.disablePersonalResources ? undefined : policy;
   }
@@ -103,9 +128,11 @@ export class PersonalSync {
     if (!listsChange(changes, PERSONAL_SYNC)) return;
     // A computer that keeps no plugins is sent the set without them, which it accepts.
     const plugins = listsChange(changes, PERSONAL_PLUGINS) && !policy.disableClaudePluginSkills;
-    const now = await this.options.personal.current(plugins);
+    // A computer that runs no hooks is sent the set without their copies.
+    const hooks = listsChange(changes, PERSONAL_HOOKS);
+    const now = await this.options.personal.current(plugins, hooks);
     if (this.kept.get(deviceId)?.version === now.version.version) return;
-    const { version, files } = await this.options.personal.read(plugins);
+    const { version, files } = await this.options.personal.read(plugins, hooks);
     // The switch or the policy may have turned it off, or the computer gone
     // or taken this version, while the set was read.
     if (!this.options.personal.enabled() || !this.options.devices.inReach(deviceId)) return;

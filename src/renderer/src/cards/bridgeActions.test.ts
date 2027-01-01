@@ -14,12 +14,23 @@ describe("which actions a card body may raise", () => {
     { id: "discard", label: "Discard", effect: { kind: "settle", mode: "discard" } },
     { id: "open-subs", label: "Subscriptions", effect: { kind: "open", target: "subscriptions" } },
     { id: "retry", label: "Retry", effect: { kind: "host", op: "retry-firstmate" } },
+    { id: "review-only", label: "Send for review only", sendDraft: "draft-round" },
     { id: "explain", label: "Explain more", keepsOpen: true },
     { id: "await-queue", label: "Await the queue", default: true },
   ];
 
   it("withholds every effect-bearing id and keeps the replies to the author", () => {
     expect(bridgeActionIds(actions)).toEqual(["explain", "await-queue"]);
+  });
+
+  // INF-21588's approved plan: "Only the person's own press carries picks".
+  it("withholds a plan's approval that opens the settings menu, and keeps its other replies", () => {
+    expect(
+      bridgeActionIds([
+        { id: "build", label: "Approve and build", default: true, builds: true },
+        { id: "abandon", label: "Abandon" },
+      ]),
+    ).toEqual(["abandon"]);
   });
 
   it("withholds an id when any action sharing it carries an effect", () => {

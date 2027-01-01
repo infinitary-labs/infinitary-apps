@@ -205,6 +205,12 @@ try {
   // The phone connects the other integrations only through a home that lists this change.
   const phoneIntegrationsChange = "integrations-from-a-phone";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phoneIntegrationsChange}.md`))) throw new Error(`No contract change ${phoneIntegrationsChange}`);
+  // What its Integrations page reads of the computer's connections, which a home leaves out for a phone that does not
+  // list each: a browser sign-in's name, where its secret goes, where a server runs, X's credits line and Discord's rows.
+  const integrationReads = ["integration-sign-in-attempts", "mcp-own-app-token-host", "integration-runs-at", "x-integration", "discord-integration"];
+  for (const change of integrationReads) {
+    if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
+  }
   // The phone names a rule's id beside its schedule in a preview only to a home that lists it.
   const automationPreviewRuleChange = "automation-preview-rule";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationPreviewRuleChange}.md`))) throw new Error(`No contract change ${automationPreviewRuleChange}`);
@@ -453,6 +459,8 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     /// The home runs a sign-in under the name its phone gave it, for that phone alone.
     public static let namedSignIns = ${JSON.stringify(namedSignInsChange)}
     public static let phoneIntegrations = ${JSON.stringify(phoneIntegrationsChange)}
+    /// What the phone reads of the computer's connections, each listed as it greets the computer.
+    public static let integrationReads = [${integrationReads.map((change) => JSON.stringify(change)).join(", ")}]
     public static let communityFind = ${JSON.stringify(communityFindChange)}
     public static let communityTabs = ${JSON.stringify(communityTabsChange)}
     public static let communityItemPages = ${JSON.stringify(communityItemPagesChange)}
@@ -759,6 +767,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       cardLinks: cardLinksChange, cardLinkInput: cardLinkInputChange, cardLinkPreviews: cardLinkPreviewsChange,
     }).map(([name, value]) => ktConst(name, value)),
     `    val voiceCardActs = ${ktStrings(voiceMoves.VOICE_CARD_ACTS)}.toSet()`,
+    `    /** What the phone reads of the computer's connections, each listed as it greets the computer. */\n    val integrationReads = listOf(${integrationReads.map((change) => kt(change)).join(", ")})`,
     `    const val shareLinks = ${CARD_LINK_ALLOWANCE.links}`,
     `    const val shareDays = ${CARD_LINK_ALLOWANCE.days}`,
     `    const val shareHiddenWords = ${HIDDEN_WORDS_MAX}`,

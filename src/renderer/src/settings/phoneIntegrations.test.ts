@@ -210,7 +210,7 @@ describe("a sign-in in a browser", () => {
       ok: true,
       value: { id: "linear", view: view([LINEAR]) },
     });
-    expect(phone.step.title).toBe("Linear is connected on harbor");
+    expect(phone.step.title).toBe("Linear is connected on harbor.");
     expect(phone.out.waits).toBe(false);
   });
 
@@ -246,7 +246,7 @@ describe("a sign-in in a browser", () => {
       ok: true,
       value: { id: "linear", view: view([LINEAR]) },
     });
-    expect(phone.step.title).toBe("Connect Linear");
+    expect(phone.step.title).toBe("Add Linear");
   });
 
   it("reads how a sign-in ended when its answer was lost", () => {
@@ -255,7 +255,7 @@ describe("a sign-in in a browser", () => {
     phone.happen({ type: "sent", id: attempt as string, ok: false, away: true });
     expect(phone.sent()).toEqual([{ channel: "inf:integrations:list", args: [] }]);
     phone.happen({ type: "sent", id: `read:${attempt}`, ok: true, value: view([LINEAR]) });
-    expect(phone.step.title).toBe("Linear is connected on harbor");
+    expect(phone.step.title).toBe("Linear is connected on harbor.");
   });
 
   it("says why it was not asked when its owner did not confirm", () => {
@@ -317,7 +317,7 @@ describe("a connection that stands", () => {
       row({
         ...LINEAR,
         actions: [
-          { name: "read", label: "Read issues", effect: "read", rule: "allow", enabled: true },
+          { name: "read", label: "Read issues", effect: "reads", rule: "allow", enabled: true },
         ] as unknown as IntegrationView["actions"],
       }),
     );

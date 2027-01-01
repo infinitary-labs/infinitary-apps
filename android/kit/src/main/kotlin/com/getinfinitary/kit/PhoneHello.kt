@@ -48,5 +48,5 @@ internal object PhoneHello {
         PhoneContract.automationEventFact,
         // A held page's dialog, which this phone draws and answers over the page.
         PhoneContract.browserDialogs,
-    )
+    ) + PhoneContract.integrationReads // A connection's rows and a browser sign-in's name, which the Integrations page reads.
 }

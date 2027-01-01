@@ -456,8 +456,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // The keys of a task's browser, whose words still being composed an app-hosted check reads (PhoneBrowserKeysTests).
   { parts: ["browser", "rest"], files: ["ios/Infinitary/InfinitaryApp/PhoneBrowserSurface.swift"] },
   // INF-24981: the computer's subscriptions from the phone. Every other part's computer has one, so Home never leads with it.
-  // The integrations' steps draw with its parts.
-  { parts: [...family("subscriptions"), ...family("integrations")], files: ["ios/Infinitary/InfinitaryApp/PhoneSubscriptionSheet.swift"] },
+  // The integrations' steps draw with its parts, and close and send by the same names.
+  { parts: [...family("subscriptions"), ...family("integrations")], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneIntegrationsPage.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneSubscriptionSheet.swift",
+  ] },
   { parts: family("subscriptions"), files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSubscriptions.swift",
     "tests/helpers/phoneSignIns.ts",

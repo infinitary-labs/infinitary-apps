@@ -1364,8 +1364,8 @@ function rulesOf(row: IntegrationView): Pick<PhoneConnectionStep, "rules"> {
     const state = groupState(own);
     return state.rule === "mixed"
       ? m.settingsIntegrationsGroupMixed({
-          allowed: String(state.allowed),
-          count: String(state.count),
+          allowed: formatNumber(state.allowed),
+          count: formatNumber(state.count),
         })
       : ruleWords(state.rule, row.asker);
   };

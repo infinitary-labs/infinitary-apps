@@ -59,7 +59,6 @@ import { IntegrationActions } from "./IntegrationActions";
 import { InboxDeleteRow, InboxSection } from "./IntegrationInbox";
 import { IntegrationKeys } from "./IntegrationKeys";
 import { IntegrationRow } from "./IntegrationRow";
-import type { IntegrationRowPlace } from "./integrationWords";
 import { IntegrationNoticeAside, ReturnPaste } from "./IntegrationSignInAsides";
 import {
   drawEnabled,
@@ -77,6 +76,7 @@ import {
   useIntegrationAsks,
 } from "./integrationPresses";
 import { splitIntegrations } from "./integrationSplit";
+import type { IntegrationRowPlace } from "./integrationWords";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { DeviceForgeRows } from "./DeviceForgeRows";

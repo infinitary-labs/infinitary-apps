@@ -279,6 +279,7 @@ export const PROBES = [
       "src/core/browser/clickable.ts",
       "src/core/browser/connectionGuard.ts",
       "src/core/browser/guardSignIn.ts",
+      "scripts/installed-browser.ts",
       "tests/helpers/chromeEngineSite.ts",
       "tests/helpers/clientCertificateSite.ts",
       "tests/helpers/nssDatabase.ts",

@@ -8,7 +8,9 @@ Absent is unknown, never 0, and costs the rest of the reading nothing.
 
 No system tells how fast the link to the internet is, only how fast the port is, which is mostly far faster.
 So `network.link` says what a share of the link is measured against:
-what the computer received while answers came late for a whole minute, when the link was full.
+what the computer received while answers came late for a whole minute and one task or other program there took at least half of it, when the link was full.
+Late answers alone show nothing of it, since another device on the same network may fill the link.
+A higher speed once seen stays.
 Until that was seen there is no `link`, and the share is unknown.
 It is forgotten when the computer's own addresses change, or when it receives over a quarter more than that (`PAST_KNOWN`, `src/core/placed/networkWatch.ts`).
 Traffic to another computer on the same network goes through the same port and counts like any other.
@@ -86,6 +88,8 @@ The app stops, pauses and slows nothing.
 - On Linux, a download by UDP, such as HTTP/3, or by a program of another account, such as Docker's service.
 - On a Mac, what a virtual machine fetches by itself: its traffic is no program's.
 - On Windows, every download outside a relay.
+- On Linux, a connection that opens and closes between two readings, and what one carried after its last listing.
+  So a program that fetches over many short connections, as a package install can, reads low and may go unnamed.
 - Programs that each live under two seconds, which may come and go between two readings.
 
 ## Checks

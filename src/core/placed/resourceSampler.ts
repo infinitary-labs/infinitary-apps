@@ -393,7 +393,11 @@ export class ResourceSampler {
       const firstPass = reuse ? previous.processes : readProcess ? await readProcess() : undefined;
       const firstProcesses = firstPass?.rows ?? null;
       const { network } = this.options;
-      if (!reuse) await Promise.all([this.addGraphics(firstProcesses), network?.begin()]);
+      if (!reuse)
+        await Promise.all([
+          this.addGraphics(firstProcesses),
+          network?.begin().catch(() => undefined),
+        ]);
       if (firstProcesses)
         this.attribution.owners(firstProcesses, processRoots.read(), processRoots.readGroups());
       const first = reuse ? previous.cpus : readCpus();
@@ -415,7 +419,7 @@ export class ResourceSampler {
       const lastProcesses = lastPass?.rows ?? null;
       const [busyFraction, passed] = await Promise.all([
         this.addGraphics(lastProcesses),
-        network?.passed(),
+        network?.passed().catch(() => undefined),
       ]);
       this.lastProcesses = lastProcesses;
       this.baseline = { cpus: last, at, processes: lastPass };
@@ -437,7 +441,9 @@ export class ResourceSampler {
           ? await this.withMachines(lastProcesses, diskAndProcessOwners, diskTasks, lastPass?.names)
           : undefined;
       if (memoryOwners) this.owned = { owners: memoryOwners.owners, at };
-      const networkUse = network?.observe(passed, lastProcesses, memoryOwners?.owners);
+      const networkUse = this.beside(() =>
+        network?.observe(passed, lastProcesses, memoryOwners?.owners),
+      );
       const sampled =
         firstProcesses && lastProcesses && memoryOwners
           ? processResources(firstProcesses, lastProcesses, memoryOwners.owners, processMs, firstAt)

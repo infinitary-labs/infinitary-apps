@@ -22,6 +22,8 @@ import { type RelayWord, readRelays } from "./relayWords";
 
 /** The far places whose quiet time is kept, the last heard from ones. */
 const PLACES_KEPT = 1_000;
+/** How long a relay that is not heard stays known, such as one whose file could not be read once. */
+const RELAY_KEPT_MS = 60_000;
 /**
  * A computer that receives this much more than its link's known speed has shown
  * that speed is not the link's any more, such as on another network.
@@ -106,7 +108,9 @@ export type NetworkWatchOptions = {
  */
 export class NetworkWatch {
   private readonly times = new AnswerTimes();
-  private last: { pass: NetworkPass; relays: readonly RelayWord[] } | undefined;
+  private last: NetworkPass | undefined;
+  /** What each relay had carried when it was last heard. */
+  private readonly heard = new Map<number, { received: number; at: number }>();
   private network: string | undefined;
   private stretch: LinkStretch | undefined;
   /** The same minute whether or not someone is there, which shows the link's speed. */
@@ -120,8 +124,7 @@ export class NetworkWatch {
 
   /** Takes the counts a first reading starts from, unless the last reading's are still fresh. */
   async begin(): Promise<void> {
-    if (!this.last || performance.now() - this.last.pass.at > RESOURCE_MAX_AGE_MS)
-      await this.passed();
+    if (!this.last || performance.now() - this.last.at > RESOURCE_MAX_AGE_MS) await this.passed();
   }
 
   async passed(): Promise<Passed | undefined> {
@@ -131,7 +134,11 @@ export class NetworkWatch {
     ]);
     if (!pass) return undefined;
     const last = this.last;
-    this.last = { pass, relays };
+    this.last = pass;
+    const carried = new Map([...this.heard].map(([pid, { received }]) => [pid, received]));
+    for (const { pid, received } of relays) this.heard.set(pid, { received, at: pass.at });
+    for (const [pid, { at }] of this.heard)
+      if (pass.at - at > RELAY_KEPT_MS) this.heard.delete(pid);
     const network = (this.options.addresses ?? ownAddresses)();
     if (network !== this.network) {
       this.network = network;
@@ -140,18 +147,22 @@ export class NetworkWatch {
     }
     // Answers count from the last line of the reader's, so they stand without the one before.
     const lateMs = (pass.answers && this.times.late(pass.answers, pass.at)) ?? latestOf(relays);
-    const ms = last ? pass.at - last.pass.at : 0;
-    if (!last || last.pass.counter !== pass.counter || ms <= 0 || ms > RESOURCE_MAX_AGE_MS)
+    const ms = last ? pass.at - last.at : 0;
+    if (!last || last.counter !== pass.counter || ms <= 0 || ms > RESOURCE_MAX_AGE_MS)
       return undefined;
-    const ports = portsSince(last.pass.ports, pass.ports);
-    const programs = programsSince(last, { pass, relays });
+    const ports = portsSince(last.ports, pass.ports);
+    const programs = programsSince(last, pass, carried, relays);
     return {
       at: pass.at,
       ms,
       ...(ports ? { ports } : {}),
       ...(programs ? { programs } : {}),
       ...(lateMs === undefined ? {} : { lateMs }),
-      relays: new Set(relays.map(({ pid }) => pid)),
+      relays: new Set(
+        [...this.heard].flatMap(([pid, { at }]) =>
+          pass.at - at <= RESOURCE_MAX_AGE_MS ? [pid] : [],
+        ),
+      ),
     };
   }
 
@@ -174,13 +185,21 @@ export class NetworkWatch {
     };
     const downloads = new Map<string, { taskId: string; received: number }>();
     const paced = new Set<string>();
+    /** What each task or other program took: one that takes most of a full link shows its speed. */
+    const takers = new Map<string, { taskId: string; received: number }>();
     for (const pid of passed?.relays ?? []) {
       const download = held?.get(pid)?.download;
       if (download) paced.add(download);
     }
     for (const [pid, received] of passed?.programs ?? []) {
       const of = held?.get(pid) ?? before.get(pid);
-      if (!of || received <= 0) continue;
+      if (received <= 0) continue;
+      const taker = of?.taskId ?? String(pid);
+      takers.set(taker, {
+        taskId: taker,
+        received: (takers.get(taker)?.received ?? 0) + received,
+      });
+      if (!of) continue;
       const sum = downloads.get(of.download)?.received ?? 0;
       downloads.set(of.download, { taskId: of.taskId, received: sum + received });
     }
@@ -188,14 +207,15 @@ export class NetworkWatch {
     this.stretch = nextLinkStretch(this.stretch, reading, now);
     this.link = nextLinkStretch(
       this.link,
-      { ...reading, nobodyThere: false, downloads: new Map() },
+      { ...reading, nobodyThere: false, downloads: passed?.programs && takers },
       now,
     );
     this.filled = fillsLink(this.stretch, this.filled);
     if (!passed?.ports) return undefined;
     const seconds = passed.ms / 1000;
     const received = passed.ports.received / seconds;
-    this.speed = fullSpeed(this.link) ?? this.speed;
+    // Late answers alone may be another device's doing, whose share of the link nothing here tells.
+    if (fillsLink(this.link)) this.speed = Math.max(fullSpeed(this.link) ?? 0, this.speed ?? 0);
     if (this.speed && received > this.speed * PAST_KNOWN) this.speed = undefined;
     const filled = this.filled;
     return {
@@ -289,20 +309,18 @@ function portsSince(
  * on Windows, the relays tell their own, and with none there is nothing known.
  */
 function programsSince(
-  last: { pass: NetworkPass; relays: readonly RelayWord[] },
-  now: { pass: NetworkPass; relays: readonly RelayWord[] },
+  last: NetworkPass,
+  now: NetworkPass,
+  carried: ReadonlyMap<number, number>,
+  relays: readonly RelayWord[],
 ): Map<number, number> | undefined {
-  const counts = (one: typeof now) =>
-    one.pass.programs
-      ? new Map([...one.pass.programs].map(([pid, { received }]) => [pid, received]))
-      : undefined;
+  const counts = ({ programs }: NetworkPass) =>
+    programs ? new Map([...programs].map(([pid, { received }]) => [pid, received])) : undefined;
   const before = counts(last);
   const after = counts(now);
   if (before && after) return since(before, after);
-  if (after || before || !now.relays.length) return undefined;
-  const words = (relays: readonly RelayWord[]) =>
-    new Map(relays.map(({ pid, received }) => [pid, received]));
-  return since(words(last.relays), words(now.relays));
+  if (after || before || !relays.length) return undefined;
+  return since(carried, new Map(relays.map(({ pid, received }) => [pid, received])));
 }
 
 function since(last: ReadonlyMap<number, number>, now: ReadonlyMap<number, number>) {

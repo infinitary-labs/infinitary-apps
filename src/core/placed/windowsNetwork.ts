@@ -76,8 +76,8 @@ export function windowsNetwork(): NetworkReader {
           const rows: Uint8Array = koffi.decode(
             out[0],
             FIRST_ROW,
-            // i18n-exempt: a word of the library that reads the memory
-            koffi.array("uint8_t", count * ROW_BYTES, "Typed"),
+            // Without a hint: with one, koffi keeps a new type at every call for good.
+            koffi.array("uint8_t", count * ROW_BYTES),
           );
           const at = performance.now();
           const ports = portsFromIfTable(Buffer.from(rows));

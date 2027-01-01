@@ -20,14 +20,17 @@ export function relayWord(text: string, now: number): Omit<RelayWord, "pid"> | u
 }
 
 /** The relays that carry a download on this computer now. */
-export async function readRelays(folder: string, now = Date.now()): Promise<RelayWord[]> {
+export async function readRelays(folder: string): Promise<RelayWord[]> {
   const names = await readdir(folder).catch(() => []);
   const words = await Promise.all(
     names.map(async (name) => {
       const pid = Number(RELAY_FILE.exec(name)?.[1]);
       if (!pid) return undefined;
       const path = join(folder, name);
-      const word = relayWord(await readFile(path, "utf8").catch(() => ""), now);
+      const text = await readFile(path, "utf8").catch(() => "");
+      // After the file: a relay may write its word while this reads the folder.
+      const now = Date.now();
+      const word = relayWord(text, now);
       if (word) return { pid, ...word };
       const written = await stat(path).then(
         (file) => file.mtimeMs,

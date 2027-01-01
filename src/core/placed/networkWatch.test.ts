@@ -1,10 +1,12 @@
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { NetworkAnswer, NetworkPass } from "./networkPass";
 import { AnswerTimes, NetworkWatch } from "./networkWatch";
 import type { ProcessReading } from "./processResources";
+import { readRelays } from "./relayWords";
+import { ResourceSampler } from "./resourceSampler";
 import { portsFromIfTable } from "./windowsNetwork";
 
 // The approved plan of INF-24956, part 2, and the captain's "the panel should display network
@@ -136,7 +138,7 @@ describe("a computer's network use", () => {
       if (without.includes("ports")) expect(last).toBeUndefined();
       else {
         expect(last?.receivedBytesPerSecond).toBe(11.6 * MB);
-        expect(last?.link === undefined).toBe(without.includes("answers"));
+        expect(last?.link === undefined).toBe(without.length > 0);
         expect(last?.filledBy === undefined).toBe(without.length > 0);
       }
     }
@@ -193,6 +195,65 @@ describe("a computer's network use", () => {
     }
   });
 
+  it("keeps a relay whose word one reading missed, and counts only what it carried since", async () => {
+    const relayFolder = scratchDir("relays-");
+    const say = (pid: number, received: number) =>
+      writeFileSync(join(relayFolder, `relay-${pid}`), `${Date.now()} ${received * MB} 430\n`);
+    const windows = computer({ relayFolder });
+    let last: Awaited<ReturnType<typeof windows.read>>;
+    for (let reading = 0; reading <= 32; reading++) {
+      say(SHELL, 0);
+      if (reading === 20) rmSync(join(relayFolder, `relay-${CURL}`));
+      else say(CURL, reading * 20);
+      last = await windows.read([11.6, 0.1, 10, 450], { without: ["programs", "answers"] });
+    }
+    expect(last?.filledBy?.receivedBytesPerSecond).toBe(10 * MB);
+
+    rmSync(join(relayFolder, `relay-${SHELL}`));
+    const mac = computer({ relayFolder });
+    await mac.read([3, 1, 0, 20]);
+    for (let over = 0; over <= 31; over++) last = await mac.read([11.6, 0.1, 10, 450]);
+    expect(last?.filledBy?.paced).toBe(true);
+    rmSync(join(relayFolder, `relay-${CURL}`));
+    expect((await mac.read([11.6, 0.1, 10, 450]))?.filledBy?.paced).toBe(true);
+  });
+
+  it("hears a word a relay writes while the folder is being read", async () => {
+    const relayFolder = scratchDir("relays-");
+    const say = (received: number) =>
+      writeFileSync(join(relayFolder, `relay-${CURL}`), `${Date.now()} ${received} -\n`);
+    say(1);
+    const reading = readRelays(relayFolder);
+    const from = Date.now();
+    while (Date.now() - from < 5);
+    say(2);
+    expect(await reading).toEqual([{ pid: CURL, received: 2 }]);
+  });
+
+  it("learns the link's speed only from a program here that takes most of it, and keeps a higher one", async () => {
+    // Another device fills the link, and this computer gets a trickle with late answers.
+    const trickle = async (mac: ReturnType<typeof computer>, speed: number, curl: number) => {
+      let last = await mac.read([speed, 0.01, curl, 450]);
+      for (let over = 0; over <= 31; over++) last = await mac.read([speed, 0.01, curl, 450]);
+      return last?.link;
+    };
+    for (const [speed, curl] of [
+      [0.1, 0.1],
+      [3, 1],
+    ] as const) {
+      const mac = computer();
+      await mac.read([3, 1, 0, 20]);
+      expect(await trickle(mac, speed, curl)).toBeUndefined();
+    }
+    const mac = computer();
+    await mac.read([3, 1, 0, 20]);
+    expect((await trickle(mac, 11.6, 10))?.bytesPerSecond).toBe(11.6 * MB);
+    expect(await trickle(mac, 2.9, 2.9)).toEqual({
+      bytesPerSecond: 11.6 * MB,
+      receivedShare: 0.25,
+    });
+  });
+
   it("names nobody on a computer that says nobody is there", async () => {
     const mac = computer({ away: () => true });
     await mac.read([3, 1, 0, 20]);
@@ -200,6 +261,51 @@ describe("a computer's network use", () => {
     for (let over = 0; over <= 31; over++) last = await mac.read([11.6, 0.1, 10, 450]);
     expect(last?.filledBy).toBeUndefined();
     expect(last?.link).toBeDefined();
+  });
+});
+
+describe("a fault in the network's figures", () => {
+  const fault = () => {
+    throw new Error("uv_interface_addresses returned Unknown system error 1");
+  };
+  const whole = {
+    begin: async () => {},
+    passed: async () => undefined,
+    observe: () => ({ receivedBytesPerSecond: 3 * MB, sentBytesPerSecond: MB }),
+    dispose: () => {},
+  };
+  const sampled = (network: typeof whole) => {
+    let clock = 0;
+    let tick = 0;
+    return new ResourceSampler({
+      memory: () => ({ totalBytes: 48 * 1024 ** 3, freeBytes: 30 * 1024 ** 3 }),
+      cpus: () => {
+        tick += 1;
+        const times = { user: 28 * tick, nice: 0, sys: 0, idle: 72 * tick, irq: 0 };
+        return [{ model: "Apple M4 Pro", speed: 24, times }];
+      },
+      now: () => clock,
+      wait: async (ms) => {
+        clock += ms;
+      },
+      network,
+    }).read();
+  };
+
+  it("leaves only that figure out of the computer's reading", async () => {
+    const rest = {
+      status: "sampled",
+      cpu: { idleFraction: 0.72 },
+      memory: { totalBytes: 48 * 1024 ** 3 },
+    };
+    expect(await sampled(whole)).toMatchObject({ ...rest, network: { sentBytesPerSecond: MB } });
+    for (const part of [
+      { begin: async () => fault() },
+      { passed: async () => fault() },
+      { observe: fault },
+    ])
+      expect(await sampled({ ...whole, ...part })).toMatchObject(rest);
+    expect(await sampled({ ...whole, observe: fault })).not.toHaveProperty("network");
   });
 });
 

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "rpm-brings-a-font",
+      "kind": "fix",
+      "area": "other",
+      "title": "The .rpm package brings a font when your computer has none",
+      "body": "On openSUSE with recommended packages turned off and no desktop fonts installed, Infinitary's window showed no words, and opening Settings closed the whole app. The .rpm package now installs a font along with Infinitary when your computer has none, so its words show and Settings opens.",
+      "noPicture": "The change is a font the package installs; with one, the window looks as it does on every other computer.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

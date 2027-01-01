@@ -119,6 +119,28 @@ An AppImage cannot require anything, so the app asks instead (below).
 Running work for another computer, the app draws its hidden windows on a display of its own (`docs/helper.md`, "No screen needed"), so each package requires Xvfb: `xvfb` for Ubuntu, `xorg-x11-server-Xvfb` for Fedora, `xorg-server-xvfb` for Arch and Omarchy, and the Nix package puts nixpkgs' `xvfb` on its wrapper's search path.
 An AppImage cannot require it: its work draws on an X session's display while there is one, and with neither it says to install Xvfb.
 
+## A font
+
+The window draws its words with the system's fonts, so each package makes sure the computer has one.
+On Ubuntu,
+Fedora,
+Arch and NixOS the font library the app needs brings one with it:
+`fontconfig-config`'s choice of fonts on Ubuntu,
+`default-fonts-core-sans` through `fontconfig` on Fedora,
+`adwaita-fonts` through `gtk3` on Arch,
+and DejaVu inside nixpkgs' `fontconfig`.
+On openSUSE nothing the app needs requires a font; only recommended packages bring one, and zypper can be told to leave those out, as openSUSE's container images do.
+So the Fedora package requires `(dejavu-fonts or default-fonts-core-sans or dejavu-sans-fonts)`:
+`dejavu-fonts` is openSUSE's package,
+about 3 MB to download and 11 MB installed,
+and the others are what `fontconfig` already brings on Fedora and on older Red Hat systems,
+where the requirement installs nothing more.
+It names packages rather than the capability `font(:lang=en)`,
+which Fedora's own `fontconfig` requires,
+because hundreds of openSUSE packages provide that,
+symbol fonts among them,
+and zypper may choose any of them.
+
 ## Secrets confirmation
 
 The Ubuntu and Fedora packages own `app.infinitary.secrets.approve.policy` under `/usr/share/polkit-1/actions/`; the Arch recipe carries that file from the Ubuntu package, and the Nix package carries it under its own `share/polkit-1/actions/`.
@@ -271,7 +293,11 @@ They take the action and its script from the workflow's own commit, as they take
 - the Ubuntu package with apt on Ubuntu 24.04 and 26.04 machines themselves, AppArmor's restriction on user namespaces left on;
 - the Ubuntu package with apt in clean `ubuntu:24.04` and `ubuntu:26.04` containers;
 - the Fedora package with dnf in a clean `fedora:latest` container;
-- the Fedora package with zypper in clean `opensuse/tumbleweed:latest` and `opensuse/leap:16.0` containers, allowing its missing signature as a person must;
+- the Fedora package with zypper in clean `opensuse/tumbleweed:latest` and `opensuse/leap:16.0` containers,
+  allowing its missing signature as a person must,
+  with recommended packages off;
+  the install must leave a font there,
+  and the check adds none itself ("A font");
 - the Arch recipe, built with `makepkg` and installed with `pacman`, in a clean `archlinux:latest` container;
 - the AppImage in a clean `fedora:latest` container with a desktop's libraries and no git, where it must ask for git and quit when told to, and then, with git installed, the journey below; the check finds, photographs and answers that question with xdotool and ImageMagick from the same container's packages;
 - the Nix package, built against nixos-26.05 with the command its recipe names, which passes nothing, and run from the Nix store on the runner; the Ubuntu package goes into the store first under the recipe's own name and checksum, so the build takes it as the recipe's download, which is not published yet.
@@ -299,7 +325,10 @@ The install, open and crew-turn step has a 30-minute limit on x64 and arm64, sep
 
 On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).
 The release's fuses turn off the Node inspector Playwright's Electron launcher needs, so it reaches the window through Chromium's debugging port (`tests/installed/installedApp.ts`).
-It checks that no process of the app runs with `--no-sandbox`, that the app reports the package's version, and that a crewmate takes a task on a project in a worktree the system's git made and reports.
+It checks that no process of the app runs with `--no-sandbox`,
+that the app reports the package's version,
+that a crewmate takes a task on a project in a worktree the system's git made and reports,
+and that Settings then opens and shows its Appearance tab with the app still running.
 `tests/installed/installed-terminal.spec.ts` then runs a step in a terminal inside its card (`docs/terminals.md`, "The installed app").
 Before them,
 on every system but the AppImage and Nix,

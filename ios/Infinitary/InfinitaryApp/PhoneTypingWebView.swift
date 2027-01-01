@@ -69,6 +69,9 @@ class PhoneTypingWebView: WKWebView {
     private func readTyping(hides: Bool) {
         if hides { keyboardFrame = nil }
         readBoxTyping()
+        // The keyboard says it hides while the field still holds it, and the page keeps its box focused after Done takes
+        // the keyboard from it, so nothing else would say the typing ended.
+        if hides { DispatchQueue.main.async { [weak self] in self?.readBoxTyping() } }
         let now = !hides && window != nil && phoneFirstResponder() != nil
         guard now != typing else { return }
         typing = now

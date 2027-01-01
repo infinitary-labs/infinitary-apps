@@ -71,6 +71,7 @@ extension PhoneJourney {
     /// Data: a decision with a text box in its body, revised under its id halfway through the words typed there.
     /// Completion: the keyboard stays up and every letter lands on the version typed in, whose bar says `updated`; a choice
     /// pressed there leaves the card open on the computer, shows the revised body and keeps the words; pressed again, it goes.
+    /// With the card up and revised again, the keyboard's Done alone shows the revision, with the words kept.
     private func typesThroughARevision() async throws {
         let card = try await home("typed-card")
         let title = try XCTUnwrap(card["title"] as? String), field = try XCTUnwrap(card["field"] as? String)
@@ -101,5 +102,16 @@ extension PhoneJourney {
                       "A choice pressed on a version that had changed was taken")
         reveal(choice); tapOnPhone(choice)
         XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 20), "The choice pressed on the revision never went\n\(app.debugDescription)")
+        // Done puts the keyboard down and leaves the box focused in the page, and the revision then shows with no press.
+        _ = try await home("typed-card")
+        XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), app.debugDescription)
+        waitForShownBodyRevealed()
+        reveal(note); focusForPhoneTyping(note, in: app)
+        app.typeText("Bring a lamp")
+        _ = try await home("typed-card-revise")
+        XCTAssertTrue(updated.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(app.navigationBars.buttons["dismiss-phone-keyboard"])
+        XCTAssertTrue(revised.waitForPresence(timeout: 10), "The revision never showed once Done ended the typing\n\(app.debugDescription)")
+        XCTAssertEqual(note.value as? String, "Bring a lamp", "The revision lost the words typed before Done")
     }
 }

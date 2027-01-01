@@ -241,6 +241,19 @@ export function declaredRun(
 }
 
 /**
+ * Whether the held batch owes `fix` an early run it has not started: nothing blocks one, and
+ * neither a refused combine nor the last try at this version and the held one rules it out.
+ */
+export function owesRun(owner: TrialOwner, repoId: string, fix: ConfirmedFix): boolean {
+  const target = trialStartTarget(owner, repoId, fix);
+  if (typeof target === "string") return false;
+  const declared = target.rs?.fixes.find((each) => each.taskId === fix.taskId);
+  if (declared?.refusal?.head === fix.head) return false;
+  const last = owner.notStarted.get(trialKey(repoId, fix.taskId));
+  return !(last?.version === fix.head && last.held === target.hold.head && !last.retry);
+}
+
+/**
  * Start the early run a held batch owes a declared fix, whichever came last: the fix's story,
  * its declaration or the hold itself. Confirming a story starts one at once (`Batches.revise`),
  * and nothing else asks for it, so each pass calls here for a story confirmed before its
@@ -264,16 +277,13 @@ export async function startDeclaredTrial(
   for (const declared of (record.repairSet?.fixes ?? []).toReversed()) {
     if (taskId !== undefined && declared.taskId !== taskId) continue;
     const fix = owner.options.confirmedFix?.(repo, declared.taskId);
-    if (!fix || declared.refusal?.head === fix.head) continue;
-    if (typeof trialStartTarget(owner, repoId, fix) === "string") continue;
-    const key = trialKey(repoId, fix.taskId);
-    const last = owner.notStarted.get(key);
-    if (last?.version === fix.head && last.held === held && !last.retry) continue;
+    if (!fix || !owesRun(owner, repoId, fix)) continue;
     // Declared at another commit than its story's: only a version built on the held one is this
     // hold's fix, and any other is earlier work whose crewmate still has the fix to confirm.
     if (declared.boundCommit !== undefined && declared.boundCommit !== fix.head) {
       const on = await heldVersionUnder(owner.options, repo, fix, held);
-      if (on === undefined) owner.notStarted.set(key, { version: fix.head, held });
+      if (on === undefined)
+        owner.notStarted.set(trialKey(repoId, fix.taskId), { version: fix.head, held });
       if (!on) continue;
     }
     await startTrial(owner, repoId, fix);

@@ -221,40 +221,39 @@ describe("bounded check: every order of up to three opens, under every pair of r
     ),
   );
 
-  it.each(cases)("$from, club without asking: $club, account without asking: $account", async ({
-    from,
-    club,
-    account,
-  }) => {
-    const later = from === "a later task's browser";
-    for (const order of orders) {
-      const h = await signedInThrough();
-      await h.browsers.returnControl("t1", h.handle, {
-        site: "club.example",
-        automatic: club,
-        ...(account === undefined
-          ? {}
-          : { accounts: [{ site: "account.example", automatic: account }] }),
-      });
-      const taskId = later ? "t2" : "t1";
-      const browser = h.browsers.forTask(taskId);
-      for (const [step, url] of order.entries()) {
-        // An account with no entry leaves its sign-in page to the club's entry, which passed through it.
-        if (url === LOGIN && account === undefined) break;
-        await browser.navigate({ url });
-        const signedIn = {
-          // The browser handed back was given the club by the sign-in itself.
-          [CLUB]: !later || club,
-          [LOGIN]: account === true,
-          [CONSOLE]: account === true,
-          [ELSEWHERE]: false,
-        }[url];
-        const fact = h.browsers.fact(taskId);
-        expect(
-          { url: fact?.state === "open" && fact.url, signedIn: fact && "kept" in fact },
-          order.slice(0, step + 1).join(" then "),
-        ).toEqual({ url, signedIn });
+  it.each(cases)(
+    "$from, club without asking: $club, account without asking: $account",
+    async ({ from, club, account }) => {
+      const later = from === "a later task's browser";
+      for (const order of orders) {
+        const h = await signedInThrough();
+        await h.browsers.returnControl("t1", h.handle, {
+          site: "club.example",
+          automatic: club,
+          ...(account === undefined
+            ? {}
+            : { accounts: [{ site: "account.example", automatic: account }] }),
+        });
+        const taskId = later ? "t2" : "t1";
+        const browser = h.browsers.forTask(taskId);
+        for (const [step, url] of order.entries()) {
+          // An account with no entry leaves its sign-in page to the club's entry, which passed through it.
+          if (url === LOGIN && account === undefined) break;
+          await browser.navigate({ url });
+          const signedIn = {
+            // The browser handed back was given the club by the sign-in itself.
+            [CLUB]: !later || club,
+            [LOGIN]: account === true,
+            [CONSOLE]: account === true,
+            [ELSEWHERE]: false,
+          }[url];
+          const fact = h.browsers.fact(taskId);
+          expect(
+            { url: fact?.state === "open" && fact.url, signedIn: fact && "kept" in fact },
+            order.slice(0, step + 1).join(" then "),
+          ).toEqual({ url, signedIn });
+        }
       }
-    }
-  });
+    },
+  );
 });

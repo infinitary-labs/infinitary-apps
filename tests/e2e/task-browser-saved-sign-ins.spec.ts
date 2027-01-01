@@ -1028,7 +1028,8 @@ test("a sign-in made through another account is kept as its own sign-in with its
         // The release note's hero pair: each account asked about on a line of its own.
         if (evidence) {
           await heroShot(app, page, {
-            region: view(page, task.id),
+            region: question,
+            anchors: [view(page, task.id).locator("[data-browser-chrome]")],
             name: "sign-ins-through-another-account",
             // A tooltip under the pointer would cover the page's address.
             ready: () => page.mouse.move(0, 0),

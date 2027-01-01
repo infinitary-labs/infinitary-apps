@@ -80,8 +80,9 @@ function stillRunning(text: string): boolean {
  * INF-634: the shell may legitimately become a job before the launcher
  * reaches the app, or after its bounded grace. Its receipt is not browser
  * output. Resume from that job's exit wake, or the wake that says a quit
- * stopped it, never by sending the action again. Keep message positions so
- * handoff scripts can still slice at their wake.
+ * stopped it, never by sending the action again. Exits that share a message
+ * all end there and read as one answer. Keep message positions so handoff
+ * scripts can still slice at their wake.
  */
 export function browserShellMessages(messages: ReturnType<typeof providerMessages>) {
   const pending = new Set<string>();
@@ -93,16 +94,15 @@ export function browserShellMessages(messages: ReturnType<typeof providerMessage
       return { role: "assistant" as const, text: "" };
     }
     if (message.role !== "user") return message;
-    for (const wake of servedWakes(message.text)) {
-      const ended = endedJob(wake);
-      if (ended === undefined || !pending.delete(ended)) continue;
-      const output = wake.indexOf(OUTPUT_LEAD);
-      return {
-        role: "tool" as const,
-        text: output < 0 ? wake : wake.slice(output + OUTPUT_LEAD.length),
-      };
-    }
-    return message;
+    const ends = servedWakes(message.text).filter((wake) => pending.has(endedJob(wake) ?? ""));
+    if (ends.length === 0) return message;
+    for (const id of pending) if (ends.some((wake) => jobEnd(wake, id))) pending.delete(id);
+    const told = ends.join("\n\n");
+    const output = told.indexOf(OUTPUT_LEAD);
+    return {
+      role: "tool" as const,
+      text: output < 0 ? told : told.slice(output + OUTPUT_LEAD.length),
+    };
   });
   return { readings, pending: pending.size > 0 };
 }
@@ -194,7 +194,7 @@ export function jobEnd(
 /**
  * Whether a shell command of this conversation is still running as a
  * background job: its receipt came back and no exit wake has followed yet,
- * across every message, so several jobs may end in one wake turn. A file a
+ * across every message, so several jobs may end in one message. A file a
  * stand-in wrote that way is not written until its job has exited (INF-1128).
  */
 export function shellJobsRunning(body: string): boolean {
@@ -205,7 +205,7 @@ export function shellJobsRunning(body: string): boolean {
     if (message.role !== "user") continue;
     const wakes = servedWakes(message.text);
     for (const id of running)
-      if (wakes.some((wake) => wake.startsWith(exitWords(id).opening))) running.delete(id);
+      if (wakes.some((wake) => jobEnd(wake, id)?.printed !== undefined)) running.delete(id);
   }
   return running.size > 0;
 }

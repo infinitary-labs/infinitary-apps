@@ -647,7 +647,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect({ started: spawned.length, ended }).toEqual({ started: 2, ended: 1 });
   });
 
-  // Gap 3 review: a claim must not use the app's own checkout when the request has no absolute folder.
+  // Without an absolute folder, looking up HEAD could return the app's own checkout.
   it.each([undefined, "", "."])("omits the load commit for command directory %j", async (cwd) => {
     const channel = await openChannel();
     const commits: (string | undefined)[] = [];
@@ -668,6 +668,9 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
         },
         receipt: async () => {
           throw new Error("No run started.");
+        },
+        pace: async () => {
+          throw new Error("No download started.");
         },
       },
     });

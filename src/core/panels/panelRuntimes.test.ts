@@ -277,8 +277,8 @@ describe("PanelRuntimes' watch", () => {
   });
 
   // #1519, reproduced in INF-13555: an app-wide stop (a Linux scope stop)
-  // ends the panels' processes before the app's quit reaches them, so their
-  // ends read as their own. An exit holds for its launch only; a freeze
+  // ends the panels' processes before the app's quit reaches them, so they
+  // read as ended from outside. An exit holds for its launch only; a freeze
   // holds across launches until Retry.
   it("keeps an exited stop for its launch only, and an unresponsive one across launches", async () => {
     const db = openInMemoryDatabase();

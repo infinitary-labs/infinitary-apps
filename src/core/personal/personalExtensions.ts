@@ -371,6 +371,8 @@ export class PersonalExtensions {
     if (service.enabled) await service.activate();
     else await service.offered.readResting();
     service.started = true;
+    // One may have ended since that pass sent its list.
+    service.pushIfChanged();
     if (options.integrations) {
       service.events = new PanelEvents({
         panels: () => service.listening(),

@@ -10,6 +10,7 @@ import {
   type PersonalHarness,
   until,
 } from "../../../tests/helpers/personalExtensionsHarness";
+import { OfferedPanels } from "./offeredPanels";
 import { PersonalExtensions } from "./personalExtensions";
 
 // Each case starts several real panel processes; the last one rebuilds a panel
@@ -162,7 +163,6 @@ describe("a wait to start a panel again ends", () => {
   it("with the app's quit", async () => {
     const { waits, h, service } = await waiting();
     await service.dispose();
-    h.runtimes.disposeAll();
     expect(waits.waiting).toBe(0);
     expect(h.runtimes.running).toBe(0);
   });
@@ -226,6 +226,30 @@ describe("a panel whose process ends while the app is busy with the panels", () 
     writeFileSync(again, "");
     expect(await service.retry("a-early")).toBe(true);
     expect(await answers(service, "a-early")).toBe(true);
+    await service.dispose();
+  });
+
+  it("is sent to the window as stopped when it ends after the first list went out", async () => {
+    const h = await harness();
+    const gate = join(h.workspaceDir, "..", "gate");
+    seed(
+      h,
+      "meter",
+      `import { existsSync } from "node:fs";\nsetInterval(() => existsSync(${JSON.stringify(gate)}) && process.exit(3), 10);\n${SERVER}`,
+    );
+    const sent = () => JSON.stringify(h.pushes.at(-1)?.payload);
+    // The start's last step, once its pass has sent the list.
+    const last = vi.spyOn(OfferedPanels.prototype, "loadedAll").mockImplementation(async () => {
+      expect(sent()).toContain('"meter"');
+      expect(sent()).not.toContain('"exited"');
+      const heard = deferred<void>();
+      h.runtimes.onStop(() => heard.resolve());
+      writeFileSync(gate, "");
+      await heard.promise;
+    });
+    const service = await PersonalExtensions.start({ ...h, watch: false });
+    last.mockRestore();
+    expect(sent()).toContain('"exited"');
     await service.dispose();
   });
 

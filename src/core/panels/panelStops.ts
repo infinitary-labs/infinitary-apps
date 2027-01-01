@@ -80,9 +80,9 @@ export class PanelStops {
    * `exited` stop holds only for the launch it happened in, so this drops
    * every earlier launch's. An app-wide stop, such as a Linux scope stop or
    * an out-of-memory stop of the whole app, ends the panels' processes
-   * before the app's own quit reaches them, and reads as their own exit
-   * (#1519). An exit is not a hang, so starting it once more risks no
-   * freeze; an `unresponsive` stop keeps holding until Retry.
+   * before the app's own quit reaches them, and reads as an end of each
+   * from outside (#1519). An exit is not a hang, so starting it once more
+   * risks no freeze; an `unresponsive` stop keeps holding until Retry.
    */
   constructor(private readonly db: AppDatabase) {
     // i18n-exempt: SQL, never shown to a person

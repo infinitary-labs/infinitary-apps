@@ -2,7 +2,6 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { access, mkdir, open, readdir, readFile, rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { HOME_MOVE_MANIFEST, type HomeMoveManifest } from "@shared/homeMove";
-import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaid } from "@shared/i18n/said";
 import type { RecordUnread } from "@shared/recordUnread";
@@ -22,12 +21,12 @@ import {
   copyOrders,
 } from "@shared/standbyPeers";
 import type { PhoneOffer } from "@shared/standbyPhone";
-import { unreadNames } from "@shared/standbyUnread";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 import { handedOver, readNames } from "../devices/pairingNames";
 import { type FolderWatcher, watchFolder } from "../folderWatch";
 import { arriveNeeds } from "../homeMove/arrivingState";
+import { firstOf, notArrived } from "../homeMove/leftToTell";
 import { hashFile, KEPT_JOBS_RECORD } from "../homeMove/record";
 import type { WorkLeft } from "../homeMove/startedWork";
 import { privateCopyApart } from "../storage/privateCopyApart";
@@ -595,13 +594,6 @@ export class TakeOverHere {
  */
 export function withLeft(text: string, left: WorkLeft | undefined): string {
   if (!left) return text;
-  const listed = (items: readonly string[], shown: number) =>
-    formatList([
-      ...items.slice(0, shown),
-      ...(items.length > shown
-        ? [m.settingsTakeOverMore({ count: formatNumber(items.length - shown) })]
-        : []),
-    ]);
   const named = new Map<string, string[]>();
   for (const { task, computer, why } of left.tasks)
     named.set(computer, [
@@ -611,14 +603,9 @@ export function withLeft(text: string, left: WorkLeft | undefined): string {
   const whole = (tasksShown: number, filesShown: number) =>
     [
       text,
-      ...(left.projects.length
-        ? [m.settingsTakeOverNotCloned({ projects: listed(left.projects, 3) })]
-        : []),
-      ...(left.unread
-        ? [m.settingsTakeOverUnread({ files: unreadNames(left.unread, filesShown) })]
-        : []),
+      ...notArrived(left, filesShown).map((each) => wordSaid(each) ?? ""),
       ...[...named].map(([computer, tasks]) =>
-        m.settingsTakeOverLeft({ computer, tasks: listed(tasks, tasksShown) }),
+        m.settingsTakeOverLeft({ computer, tasks: firstOf(tasks, tasksShown) }),
       ),
     ].join(" ");
   let tasks = Math.max(1, ...[...named.values()].map((each) => each.length));

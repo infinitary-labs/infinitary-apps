@@ -2336,6 +2336,11 @@ What was never pushed is only on the computer that made it, which is the old hom
   and each file the copy lacked since the old home could not read it (`withLeft`,
   `src/core/standby/takeOver.ts`).
   The offer in that computer's own window names those files before the click; on a phone only the answer after the takeover does.
+  That window starts over as the new first mate's, so it never shows the answer:
+  before any start of that first mate the arrive leaves it a note, `take-over-left.json` (`src/core/homeMove/leftToTell.ts`),
+  and its first start, after a restart in the middle of the takeover too, says each such project and file once in Activity in the answer's words.
+  Each started task left behind has its own line there.
+  An undo takes the note away.
 
 That reading is taken once a turn has ended and, for a working copy inside a virtual machine or a cloud sandbox, once its commits came out of it,
 so a commit made later, as in a turn the old home never saw end, is not counted.

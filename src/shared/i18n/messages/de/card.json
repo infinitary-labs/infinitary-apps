@@ -629,6 +629,7 @@
   "cardHeadingWhatChanged": "Was sich geändert hat",
   "cardHeadingWhy": "Warum",
   "cardIntegrationAskAccount": "Angemeldet als {account}.",
+  "cardKeptWords": "Von dir geschrieben, nicht gesendet",
   "cardKnowledgeConceptRef": "Begriff {id}: {title}",
   "cardKnowledgeFindingRef": "Erkenntnis {id}: {title}",
   "cardKnowledgeRetired": "Zurückgezogen",

@@ -685,6 +685,7 @@
   "cardHeadingWhatChanged": "Что изменилось",
   "cardHeadingWhy": "Зачем",
   "cardIntegrationAskAccount": "Выполнен вход как {account}.",
+  "cardKeptWords": "Введённый вами текст, который не отправлен",
   "cardKnowledgeConceptRef": "Понятие {id}: {title}",
   "cardKnowledgeFindingRef": "Вывод {id}: {title}",
   "cardKnowledgeRetired": "Отозвано",

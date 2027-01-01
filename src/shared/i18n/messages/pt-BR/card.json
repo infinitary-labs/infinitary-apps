@@ -657,6 +657,7 @@
   "cardHeadingWhatChanged": "O que mudou",
   "cardHeadingWhy": "Por quê",
   "cardIntegrationAskAccount": "Conectado como {account}.",
+  "cardKeptWords": "O que você digitou e não foi enviado",
   "cardKnowledgeConceptRef": "Conceito {id}: {title}",
   "cardKnowledgeFindingRef": "Constatação {id}: {title}",
   "cardKnowledgeRetired": "Desativado",

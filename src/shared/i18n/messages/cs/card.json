@@ -685,6 +685,7 @@
   "cardHeadingWhatChanged": "Co se změnilo",
   "cardHeadingWhy": "Proč",
   "cardIntegrationAskAccount": "Přihlášeno jako {account}.",
+  "cardKeptWords": "Vámi napsaná slova, která se neodeslala",
   "cardKnowledgeConceptRef": "Pojem {id}: {title}",
   "cardKnowledgeFindingRef": "Zjištění {id}: {title}",
   "cardKnowledgeRetired": "Vyřazeno",

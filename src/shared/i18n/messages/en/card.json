@@ -629,6 +629,7 @@
   "cardHeadingWhatChanged": "What changed",
   "cardHeadingWhy": "Why",
   "cardIntegrationAskAccount": "Signed in as {account}.",
+  "cardKeptWords": "Words you typed that were not sent",
   "cardKnowledgeConceptRef": "Concept {id}: {title}",
   "cardKnowledgeFindingRef": "Finding {id}: {title}",
   "cardKnowledgeRetired": "Retired",

@@ -601,6 +601,7 @@
   "cardHeadingWhatChanged": "Những gì đã thay đổi",
   "cardHeadingWhy": "Lý do",
   "cardIntegrationAskAccount": "Đã đăng nhập với tên {account}.",
+  "cardKeptWords": "Những gì bạn đã nhập mà chưa gửi",
   "cardKnowledgeConceptRef": "Khái niệm {id}: {title}",
   "cardKnowledgeFindingRef": "Phát hiện {id}: {title}",
   "cardKnowledgeRetired": "Không còn dùng",

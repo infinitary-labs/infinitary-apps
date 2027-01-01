@@ -13,7 +13,6 @@ import {
   REPO,
 } from "../../../tests/helpers/ownBatchesHome";
 import { insertTask } from "../../../tests/helpers/prCiHarness";
-import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { BatchesOptions } from "../batches/batches";
 import { type CombineInput, LEFT_OUT_WORDS, type MergedBase } from "../batches/combine";

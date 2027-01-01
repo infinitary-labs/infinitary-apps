@@ -194,7 +194,9 @@ test("brief-hook-words, steer-hook-words and block-goes-on: a Pi crewmate reads 
     await expect.poll(() => provider.heldThreadAnswers(), { timeout: 60_000 }).toBe(1);
     const [first = ""] = crewRequests(provider, STEERED_MARKER);
     const read = providerMessages(first)[0]?.text ?? "";
-    expect(read.startsWith(`A hook added: ${PROMPT_WORDS}\n\n`)).toBe(true);
+    expect(
+      read.startsWith(`A hook added: ${PROMPT_WORDS}\n(End of what the hook added.)\n\n`),
+    ).toBe(true);
     expect(read).toContain(brief.split("\n\n")[1]);
     expect(times(first, "A hook added: ")).toBe(1);
     const cwd = worktreeOf(app, taskId);
@@ -237,7 +239,9 @@ test("brief-hook-words, steer-hook-words and block-goes-on: a Pi crewmate reads 
     );
     const messages = providerMessages(took ?? "");
     const steer = messages.find((message) => message.text.includes(STEER_WORDS))?.text ?? "";
-    expect(steer.startsWith(`A hook added: ${PROMPT_WORDS}\n\n`)).toBe(true);
+    expect(
+      steer.startsWith(`A hook added: ${PROMPT_WORDS}\n(End of what the hook added.)\n\n`),
+    ).toBe(true);
     expect(took).toContain(HELD_PROGRESS);
     expect(inputs(prompts).map(({ hook_event_name, prompt }) => [hook_event_name, prompt])).toEqual(
       [
@@ -286,7 +290,7 @@ test("claude-runtime: a Claude crewmate's client reads a prompt hook's words ahe
     providerMessages(first).find(
       (message) => message.role === "user" && message.text.includes(CLAUDE_TITLE),
     )?.text ?? "";
-  const lead = read.indexOf(`A hook added: ${PROMPT_WORDS}\n\n`);
+  const lead = read.indexOf(`A hook added: ${PROMPT_WORDS}\n(End of what the hook added.)\n\n`);
   expect(lead).toBeGreaterThanOrEqual(0);
   expect(lead).toBeLessThan(read.indexOf(`${SPAWN_PROMPT_MARKER} ${CLAUDE_TITLE}`));
   expect(times(first, PROMPT_WORDS)).toBe(1);

@@ -22,6 +22,9 @@ import { type MessageHooksAt, withMessageHooks } from "./messageHooks";
 const work = mkdtempSync(join(tmpdir(), "inf-message-hooks-"));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
+/** The line that ends one hook's words, as the crewmate reads it. */
+const ENDS = "\n(End of what the hook added.)";
+
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 
 function hook(id: string, event: HookRun["event"], line: string): HookRun {
@@ -72,7 +75,7 @@ describe("a session with its message hooks", () => {
     const served = "Standing facts.\n\nGoal: fix the keel";
     void session.prompt(served, undefined, "rows:1", "fix the keel");
     await expect.poll(() => inner.prompts.length).toBe(1);
-    expect(inner.prompts[0]?.text).toBe(`A hook added: Memory: ok\n\n${served}`);
+    expect(inner.prompts[0]?.text).toBe(`A hook added: Memory: ok${ENDS}\n\n${served}`);
     expect(inputOf("ask")).toMatchObject({ prompt: "fix the keel", session_id: "conv-2" });
     inner.emit({
       type: "input_read",
@@ -80,6 +83,28 @@ describe("a session with its message hooks", () => {
       order: "rows:1",
     });
     expect(heard).toEqual([{ type: "input_read", textSha256: sha256(served), order: "rows:1" }]);
+    inner.settle();
+  });
+
+  // The maintainers' review of part 1: the crewmate reads where a hook's words end, so a hook
+  // that prints several paragraphs never reads as the message's own last ones.
+  it("marks where each hook's words end, words of several paragraphs included", async () => {
+    const inner = fakeSession();
+    const session = withMessageHooks(
+      inner,
+      at([
+        hook(
+          "notes",
+          "UserPromptSubmit",
+          "cat >/dev/null; printf 'Keel first.\\n\\nMast after.\\n'",
+        ),
+      ]),
+    );
+    void session.prompt("Goal: fix the keel", undefined, undefined, "fix the keel");
+    await expect.poll(() => inner.prompts.length).toBe(1);
+    expect(inner.prompts[0]?.text).toBe(
+      "A hook added: Keel first.\n\nMast after.\n(End of what the hook added.)\n\nGoal: fix the keel",
+    );
     inner.settle();
   });
 
@@ -103,7 +128,7 @@ describe("a session with its message hooks", () => {
     await steered;
     expect(inner.steers.map((steer) => steer.text)).toEqual([
       "The conversation was folded.",
-      "A hook added: Memory: ok\n\ncount the long presses",
+      `A hook added: Memory: ok${ENDS}\n\ncount the long presses`,
     ]);
   });
 
@@ -114,7 +139,7 @@ describe("a session with its message hooks", () => {
     await expect.poll(() => inner.prompts.length).toBe(1);
     inner.holdSteers();
     await session.steer("count the long presses", undefined, undefined, "count the long presses");
-    expect(inner.steers[0]?.text).toBe("A hook added: Memory: ok\n\ncount the long presses");
+    expect(inner.steers[0]?.text).toBe(`A hook added: Memory: ok${ENDS}\n\ncount the long presses`);
     inner.settle();
     await expect.poll(() => inner.isStreaming()).toBe(false);
     expect(session.takeUndeliveredSteers()).toEqual(["count the long presses"]);
@@ -133,8 +158,8 @@ describe("a session with its message hooks", () => {
       session.steer("second steer", undefined, undefined, "second"),
     ]);
     expect(inner.steers.map((steer) => steer.text)).toEqual([
-      "A hook added: seen\n\nfirst steer",
-      "A hook added: seen\n\nsecond steer",
+      `A hook added: seen${ENDS}\n\nfirst steer`,
+      `A hook added: seen${ENDS}\n\nsecond steer`,
     ]);
   });
 

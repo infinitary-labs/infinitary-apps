@@ -72,12 +72,44 @@ export async function beforeMessage(
   return answers.flatMap(({ answer }) => (answer.kind === "context" ? [answer.words] : []));
 }
 
-/** A message led by the words hooks added, as the crewmate reads it. */
+// i18n-exempt: served to the crewmate's model, never shown
+const HOOK_ADDED = "A hook added: ";
+// i18n-exempt: served to the crewmate's model, never shown
+const HOOK_ENDS = "\n(End of what the hook added.)";
+
+/** One hook's words as the crewmate reads them, where they start. */
+export function hookAddedLine(words: string): string {
+  return `${HOOK_ADDED}${words}`;
+}
+
+/**
+ * A message led by the words hooks added, as the crewmate reads it: each
+ * hook's words between a line that starts them and one that ends them, so
+ * words of several paragraphs are never read as the message's own.
+ */
 export function ledBy(words: readonly string[], text: string): string {
   if (words.length === 0) return text;
-  // i18n-exempt: served to the crewmate's model, never shown
-  const lead = words.map((each) => `A hook added: ${each}`).join("\n");
+  const lead = words.map((each) => `${hookAddedLine(each)}${HOOK_ENDS}`).join("\n\n");
   return text ? `${lead}\n\n${text}` : lead;
+}
+
+/**
+ * A message as a session recorded it, read apart (`ledBy`): the words each
+ * hook added, and the message as the app handed it, which the record notes
+ * its read by. One not led by hooks' words is all its own.
+ */
+export function unled(recorded: string): { added: string[]; text: string } {
+  const added: string[] = [];
+  let rest = recorded;
+  while (rest.startsWith(HOOK_ADDED)) {
+    const end = rest.indexOf(HOOK_ENDS);
+    if (end < 0) return { added: [], text: recorded };
+    added.push(rest.slice(HOOK_ADDED.length, end));
+    rest = rest.slice(end + HOOK_ENDS.length);
+    if (rest.startsWith("\n\n")) rest = rest.slice(2);
+    else if (rest !== "") return { added: [], text: recorded };
+  }
+  return { added, text: rest };
 }
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -118,6 +150,12 @@ class MessageStep {
    * `takeUndeliveredSteers`).
    */
   private readonly led = new Map<string, { text: string; sha: string }>();
+  /**
+   * Steers still waiting on hooks, by their words as handed: the turn's end
+   * takes each back as undelivered (`takeWaitingSteers`), and one taken back
+   * is never sent, so the next turn carries it once.
+   */
+  private readonly waitingSteers = new Set<{ text: string; taken: AbortController }>();
   constructor(
     private readonly session: ModelSession,
     private readonly at: MessageHooksAt,
@@ -127,6 +165,16 @@ class MessageStep {
   stop(): void {
     this.stopping.abort();
     this.stopping = new AbortController();
+    // A stopped steer throws to its owner, which takes its rows back itself.
+    this.waitingSteers.clear();
+  }
+
+  /** The steers still waiting on hooks, taken back: none of them is sent now. */
+  takeWaitingSteers(): string[] {
+    const taken = [...this.waitingSteers];
+    this.waitingSteers.clear();
+    for (const steer of taken) steer.taken.abort();
+    return taken.map((steer) => steer.text);
   }
 
   hasUnreadPrompt(): boolean {
@@ -154,15 +202,19 @@ class MessageStep {
     }
   }
 
-  /** Delivers one input through `send` once the hooks it runs answered; `stopped` when a stop came first. */
+  /**
+   * Delivers one input through `send` once the hooks it runs answered;
+   * `stopped` when a stop, or `taken` back, came first.
+   */
   async deliver<T>(
     text: string,
     hookPrompt: string | undefined,
     send: (text: string) => Promise<T>,
+    taken?: AbortSignal,
   ): Promise<T | "stopped"> {
     const asks = hookPrompt !== undefined && messageRuns(this.at.hooks.runs()).length > 0;
     if (!asks && this.waiting === 0) return send(text);
-    const signal = this.stopping.signal;
+    const signal = taken ? AbortSignal.any([this.stopping.signal, taken]) : this.stopping.signal;
     const ahead = this.queue;
     let release = () => {};
     this.queue = new Promise((resolve) => {
@@ -171,6 +223,7 @@ class MessageStep {
     this.waiting += 1;
     try {
       await ahead;
+      if (signal.aborted) return "stopped";
       const words = asks
         ? await beforeMessage(this.at, this.session, hookPrompt, signal).catch(() => [])
         : [];
@@ -223,10 +276,19 @@ class MessageStep {
     hookPrompt?: string,
   ): Promise<void> => {
     if (hookPrompt === undefined) return this.session.steer(text, images, order);
-    const sent = await this.deliver(text, hookPrompt, (led) =>
-      this.session.steer(led, images, order),
+    const waiting = { text, taken: new AbortController() };
+    this.waitingSteers.add(waiting);
+    const sent = await this.deliver(
+      text,
+      hookPrompt,
+      (led) => {
+        this.waitingSteers.delete(waiting);
+        return this.session.steer(led, images, order);
+      },
+      waiting.taken.signal,
     );
-    if (sent === "stopped") throw new StoppedBeforeHooksAnswered();
+    // One the turn's end took back was accepted, as a session's own undelivered steer is.
+    if (sent === "stopped" && !waiting.taken.signal.aborted) throw new StoppedBeforeHooksAnswered();
   };
 }
 
@@ -258,7 +320,10 @@ export function withMessageHooks(session: ModelSession, at: MessageHooksAt): Mod
         case "steer":
           return step.steer;
         case "takeUndeliveredSteers":
-          return () => target.takeUndeliveredSteers().map((text) => step.handed(text));
+          return () => [
+            ...target.takeUndeliveredSteers().map((text) => step.handed(text)),
+            ...step.takeWaitingSteers(),
+          ];
         case "steersInQuestion":
           return target.steersInQuestion
             ? () =>

@@ -1144,7 +1144,10 @@ export class CrewTurns {
       );
     if (paused?.row !== undefined && (report || rowsCarryOn))
       this.core.options.inbox.withdraw([paused.row]);
-    task.turn.rest();
+    // A stop that came before its session read the prompt, such as one while its message hooks
+    // ran, rests as stopped, as one before the brief was handed over does: its rows wait on the
+    // lane until someone sends something, so the stop is never undone by sending them again.
+    task.turn.rest(options.interrupted && options.promptUnread ? "stopped" : "idle");
     this.turnOver(task.id);
     if (report) task.lastCompleteText = report;
     const { tasks, inbox } = this.core.options;

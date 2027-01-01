@@ -395,9 +395,11 @@ describe("an Antigravity crewmate with message hooks", () => {
       "Count the long presses too.",
     );
     const [first, second] = run.prompts();
-    expect(first?.at(-1)).toBe("A hook added: Memory: ok\n\nMake the meter count every press.");
+    expect(first?.at(-1)).toBe(
+      "A hook added: Memory: ok\n(End of what the hook added.)\n\nMake the meter count every press.",
+    );
     expect(second).toEqual([
-      "A hook added: Memory: long presses are 2 s\n\nCount the long presses too.",
+      "A hook added: Memory: long presses are 2 s\n(End of what the hook added.)\n\nCount the long presses too.",
     ]);
     expect(reads).toEqual([
       sha256("Make the meter count every press."),

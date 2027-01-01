@@ -198,7 +198,7 @@ async function broken(cases: readonly Case[]): Promise<string[]> {
       // The app's own note runs no hook and goes at once.
       const adds = entry.words ? ways.flatMap((way) => (way.adds ? [way.adds] : [])) : [];
       const expected = adds.length
-        ? `${adds.map((words) => `A hook added: ${words}`).join("\n")}\n\n${MESSAGE}`
+        ? `${adds.map((words) => `A hook added: ${words}\n(End of what the hook added.)`).join("\n\n")}\n\n${MESSAGE}`
         : MESSAGE;
       if (threw) wrong.push(`${label}: threw ${threw}`);
       if (handed.length !== 1) wrong.push(`${label}: handed ${handed.length} times`);

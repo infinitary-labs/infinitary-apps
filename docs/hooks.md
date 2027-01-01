@@ -513,10 +513,13 @@ for the first message,
 the person's words and the task's goal;
 for a delivered or running-turn message,
 what it says.
-The app's own words never reach it:
+A notice the app sends a crewmate by itself is such a message,
+such as one that a pull request's checks ended,
+so its words reach the hook too (`laneOwnWords`, `src/core/orchestrator/wakes.ts`).
+The app's words around a message never reach it:
 the instructions and facts a turn carries around a message,
 the notes it adds to one,
-such as a request for a response or a line about its pictures (`ownWords`, `src/core/orchestrator/wakes.ts`),
+such as a request for a response or a line about its pictures (`ownWords`),
 and the app's own input,
 such as the note after its conversation's older context is folded into a summary,
 which runs no such hook.
@@ -524,8 +527,13 @@ Its matcher is not read, as in Claude Code.
 
 What such a hook prints on exit 0,
 or returns as `additionalContext`,
-leads the message the crewmate reads,
-one line `A hook added: ...` for each hook (`ledBy`).
+leads the message the crewmate reads:
+each hook's words start with `A hook added: ` and end with a line `(End of what the hook added.)`,
+so words of several paragraphs never read as the message's own (`ledBy`).
+The Crewmate tab shows them as a line of their own from the app before the message,
+and the message as its sender's line,
+matched to the conversation's read of it:
+the tab's reader takes the hooks' words apart from the message (`unled`, `src/core/tasks/crewTranscript.ts`).
 Each hook's words are cut at 10,000 characters, as Claude Code cuts them (`HOOK_CONTEXT_MAX`).
 These hooks only add words:
 exit 2,
@@ -544,7 +552,17 @@ goes at once,
 ahead of messages still waiting on their hooks,
 so the turn's next request reads it.
 A message the turn gave back unread returns to the app as it was handed, without the words hooks added.
-A stop of the turn, or its let-go, ends the hooks still running, and the message they ran for goes back to be sent again, as one the conversation never read.
+A message put into a running turn that still waits on its hooks when the turn ends is given back the same way:
+its hooks end, it is never sent into that turn,
+and the next turn carries it once.
+A stop of the turn, or its let-go, ends the hooks still running, and the message they ran for goes back unread.
+When that message is the one the turn started with,
+the task rests as stopped,
+as after a stop before its first message was handed over:
+the message waits until someone sends something,
+and then goes with it (`CrewTurns`, `src/core/orchestrator/crewTurns.ts`).
+A message put into the running turn goes with the next turn,
+as any message waiting when a turn is stopped does.
 A message hook runs outside the heavy-run line, so a slow one delays each message it runs at, up to its time limit.
 
 ## Where it runs

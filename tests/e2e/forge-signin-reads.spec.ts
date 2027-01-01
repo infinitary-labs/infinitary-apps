@@ -13,6 +13,7 @@ import {
 } from "../../src/shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS } from "../../src/shared/integrations";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
+import { pressAllow } from "./allowMenu";
 import {
   PAGED_REPOSITORY,
   READS_ANYWHERE_MARKER,
@@ -75,7 +76,7 @@ import { forgeSigninReads } from "./scenarios/forgeSigninReads";
 import { githubChange } from "./scenarios/githubChange";
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
 import { unsafeDataReader } from "./scenarios/unsafeDataReader";
-import { showCard, shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey, typeInto } from "./windowKeys";
 
 /**
@@ -204,10 +205,7 @@ async function writeAskJourney(title: string, evidenceName: string): Promise<str
     await resizeWindow(launched.app, page, { width: 1100, height: 860 });
     await page.screenshot({ path: join(evidence, `${evidenceName}.png`) });
   }
-  await pressKey(
-    card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.once, exact: true }),
-    "Enter",
-  );
+  await pressAllow(card, "once");
   await expect.poll(sent, { timeout: 20_000 }).toEqual([request]);
   let id = "";
   await expect
@@ -465,7 +463,8 @@ for (const runtime of READER_RUNTIMES) {
       }),
       "Enter",
     );
-    await expect(readerCard).toBeHidden();
+    // The press leaves the screen at once and is sent only after its time to Undo.
+    await expectNoCard(page, UNSAFE_DATA_READER_CARD.title);
     const followup = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
       (row) => row.title === UNSAFE_DATA_READER_FOLLOWUP.title,
     );

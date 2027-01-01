@@ -28,6 +28,7 @@ import {
   sessionCookies,
 } from "./chromeCookies";
 import { type ChromeDock, createChromeDock } from "./chromeDock";
+import type { WatchFront } from "./chromeFront";
 import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
 import { ComputerCalls } from "./computerCalls";
@@ -316,6 +317,12 @@ export type ChromeEngineOptions = {
    * only while its app is hidden. A Dock click shows the app again.
    */
   hideApp?: (pid: number) => Promise<void>;
+  /**
+   * On a Mac, watch the app in front, which a page that opens would take the
+   * person's typing from (docs/task-browser.md, "The person's own browser on
+   * a Mac").
+   */
+  watchFront?: WatchFront;
 };
 
 /**
@@ -608,6 +615,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         log: options.log,
         ownBrowser: options.ownBrowser,
         hideApp: options.hideApp,
+        watchFront: options.watchFront,
       }),
     };
     if (windowless(options.platform)) {
@@ -792,6 +800,9 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         ) {
           askedToOpen(state, String(params.url ?? ""));
         }
+        if (method === "Page.javascriptDialogOpening" && params.type === "beforeunload") {
+          state.dock.leaveQuestionRaised();
+        }
         page.message(method, params, sessionId);
         // A frame or worker attached under a page sends its events under its own session.
         if (method === "Target.attachedToTarget") {
@@ -919,10 +930,15 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     return true;
   };
 
-  /** A page Chrome attached and holds before it runs: a browser's first, or one a page opened. */
+  /**
+   * A page Chrome attached and holds before it runs: a browser's first, or
+   * one a page opened. Or a site's worker, which has no window to bring out.
+   */
   const attached = async (state: Running, params: Record<string, unknown>): Promise<void> => {
-    if (outside(state, params.targetInfo as { targetId: string })) return;
-    await state.dock.whileOpening(() => attachedPage(state, params));
+    const info = params.targetInfo as { targetId: string; type?: string };
+    if (outside(state, info)) return;
+    if (info.type === "page") await state.dock.whileOpening(() => attachedPage(state, params));
+    else await attachedPage(state, params);
   };
 
   const attachedPage = async (state: Running, params: Record<string, unknown>): Promise<void> => {

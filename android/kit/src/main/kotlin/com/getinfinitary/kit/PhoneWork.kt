@@ -210,6 +210,8 @@ data class PhoneTask(
      */
     val crewFiling: CrewFiling? = null,
     val backlogSince: Double? = null,
+    /** A plan the captain saved: its start brings the plan's card back and builds nothing; null otherwise and from an older home. */
+    val savedPlan: Boolean? = null,
     /**
      * INF-8452: "assigned" for a task assigned to the first mate, "handed" once its start handed it over
      * (`taskViewSchema.firstmate`); null on every other task and from an older Mac.
@@ -248,6 +250,8 @@ data class PhoneTask(
     val filing: Filing? = null,
     val asks: List<Ask>? = null,
     val skippedPlanBecause: String? = null,
+    /** The task it builds on (`taskDetailSchema.basis`), while the computer finds it; drawn by `PhoneRecord.buildsOn`. */
+    val basis: Basis? = null,
     val browser: Browser? = null,
     val deliverable: String? = null,
     /**
@@ -548,6 +552,11 @@ data class PhoneTask(
 
     data class Intent(val userWords: String)
 
+    data class Basis(val task: Named?) {
+        /** `cardId` is that task's newest card the captain answered; null when it has none. */
+        data class Named(val id: String, val key: String, val title: String, val cardId: String?)
+    }
+
     data class Plan(val items: List<Item>, val at: Double?) {
         data class Item(val label: String, val state: String, val short: String?, val since: Double?)
 
@@ -590,8 +599,9 @@ data class PhoneTask(
             /**
              * `manual`: a check a person must start, such as a GitLab manual job; it holds (`checkItemSchema`).
              * `failureAllowed`: a neutral check that failed where its project allows it; it holds nothing.
+             * `onReady`: a check of a draft that marking it ready starts; a skipped one is still to come.
              */
-            data class Item(val name: String, val state: String, val manual: Boolean?, val failureAllowed: Boolean?)
+            data class Item(val name: String, val state: String, val manual: Boolean?, val failureAllowed: Boolean?, val onReady: Boolean? = null)
         }
 
         data class RunChecks(val state: String, val startedAt: Double?, val finishedAt: Double?, val at: Double)
@@ -606,7 +616,7 @@ data class PhoneTask(
                         val c = PhoneFields.of(it)
                         CheckSnapshot(c.string("headSha"), c.list("items") { item ->
                             val i = PhoneFields.of(item)
-                            CheckSnapshot.Item(i.string("name"), i.string("state"), i.boolOr("manual"), i.boolOr("failureAllowed"))
+                            CheckSnapshot.Item(i.string("name"), i.string("state"), i.boolOr("manual"), i.boolOr("failureAllowed"), i.boolOr("onReady"))
                         }, c.boolOr("complete"), c.stringOr("problem"), c.boolOr("absenceDeclared"))
                     },
                     f.doubleOr("ciStartedAt"), f.doubleOr("ciFinishedAt"),
@@ -684,7 +694,7 @@ data class PhoneTask(
             if (startAttempt?.phase == "preparing" || startAttempt?.phase == "checking") return PhoneMessages.phoneWorkStateStarting()
             if (blockedBy.isNotEmpty()) return PhoneMessages.phoneWorkStateWaitingOnTask()
             // Working though no crewmate holds it, as the Mac's row and summary read a task handed to the first mate.
-            if (status == "open" && firstmate == "handed") return "${PhoneMessages.phoneWorkStateWorking()} · ${PhoneMessages.taskStatusWithFirstmate()}"
+            if (status == "open" && firstmate == "handed") return "${PhoneMessages.phoneWorkStateWorking()}${FACT_GAP}${PhoneMessages.taskStatusWithFirstmate()}"
             if (status == "open") return if (startPolicy == "on-request") PhoneMessages.phoneWorkStateBacklog() else PhoneMessages.phoneWorkStateQueued()
             return when (activity) {
                 "running" -> PhoneMessages.phoneWorkStateWorking()
@@ -768,6 +778,7 @@ data class PhoneTask(
                 filingNew = f.boolOr("filingNew"),
                 crewFiling = f.objOr("crewFiling") { CrewFiling(PhoneFields.of(it).string("state")) },
                 backlogSince = f.doubleOr("backlogSince"),
+                savedPlan = f.boolOr("savedPlan"),
                 firstmate = f.stringOr("firstmate"),
                 pinnedAt = f.doubleOr("pinnedAt"),
                 tags = f.listOr("tags", Tag::read),
@@ -799,6 +810,12 @@ data class PhoneTask(
                 filing = f.objOr("filing") { val g = PhoneFields.of(it); Filing(g.string("why"), g.string("originKey"), g.stringOr("verdict")) },
                 asks = f.listOr("asks") { val a = PhoneFields.of(it); Ask(a.string("id"), a.double("at"), a.string("text")) },
                 skippedPlanBecause = f.stringOr("skippedPlanBecause"),
+                basis = f.objOr("basis") { given ->
+                    Basis(PhoneFields.of(given).objOr("task") {
+                        val b = PhoneFields.of(it)
+                        Basis.Named(b.string("id"), b.string("key"), b.string("title"), b.stringOr("cardId"))
+                    })
+                },
                 browser = f.objOr("browser") { val b = PhoneFields.of(it); Browser(b.string("state"), b.stringOr("control")) },
                 deliverable = f.stringOr("deliverable"),
                 parts = f.listOr("parts") { read(it, home) },

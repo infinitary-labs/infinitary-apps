@@ -123,6 +123,7 @@
   "taskFilesNone": "No card of this task holds a file, picture, recording or sound clip yet.",
   "taskFilesOpenPicture": "Open picture: {alt}",
   "taskFilesPlayRecording": "Play recording: {caption}",
+  "taskFolderGone": "{task} cannot go on: its folder is missing from the computer where your first mate lives. Nothing was sent or started. To do the work again, drop the task and press Start again.",
   "taskGroupBacklog": "Backlog",
   "taskGroupLanded": "Done, 7d",
   "taskGroupPutOffByYou": "Put off by you",

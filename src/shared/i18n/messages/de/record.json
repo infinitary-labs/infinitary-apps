@@ -588,6 +588,7 @@
   },
   "recordNoteCrewGuidanceDropped": "Der erste Offizier hat wartende Hinweise für ihr Crewmitglied verworfen: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "Hinweise nie zugestellt – {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "Git-Hooks des Projekts fehlen in dieser Arbeitskopie, deshalb laufen ihre Prüfungen hier bei einem Commit oder beim Pushen nicht; das Crewmitglied wird angewiesen, sie einzurichten",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "Lint beim Commit: {count} Befund – {summary}",
@@ -819,6 +820,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "der erste Offizier hat das Crewmitglied unterbrochen",
   "recordNoteMergeWhyGuidanceChangedWork": "Ihr Crewmitglied hat erklärt, dass die neueren Hinweise des Kapitäns die bestätigte Arbeit ändern",
   "recordNoteMergeWhyMergedOther": "der Pull Request wurde in einer anderen Version zusammengeführt",
+  "recordNoteMergeWhyNoLiveProof": "für die Version, die zusammengeführt würde, ist keine Live-Prüfung akzeptiert",
   "recordNoteMergeWhyNoPullDelivery": "das Projekt liefert nicht mehr als Pull Request",
   "recordNoteMergeWhyNotApprovedPull": "der Pull Request des Branches ist nicht der bestätigte",
   "recordNoteMergeWhyNotOwnMerge": "diese Aufgabe führt nicht mehr selbst zusammen",
@@ -1083,6 +1085,25 @@
   "recordTagsEdit": "Tags bearbeiten",
   "recordTagsFailed": "Deine Änderung an den Tags konnte nicht gespeichert werden.",
   "recordTagsNone": "Keine Tags",
+  "recordTakeoverBack": "Arbeitskopie nach der Übernahme von {computer} aus dem gepushten Stand ({head}) neu erstellt.",
+  "recordTakeoverCommits": {
+    "plural": "count",
+    "one": "{count} nicht gepushter Commit",
+    "other": "{count} nicht gepushte Commits"
+  },
+  "recordTakeoverCommitsMore": {
+    "plural": "count",
+    "one": "{count} oder mehr nicht gepushte Commits",
+    "other": "{count} oder mehr nicht gepushte Commits"
+  },
+  "recordTakeoverKept": "Arbeitskopie nach der Übernahme von {computer} in ihrem eigenen Ordner gefunden, mit allen verzeichneten Commits.",
+  "recordTakeoverLeft": "Für diese Aufgabe kam keine Arbeitskopie herüber, daher kann sie nicht weitergehen: {why}. Ihre Arbeit liegt auf {computer}, in {folder}.",
+  "recordTakeoverLeftCommits": "Für diese Aufgabe kam keine Arbeitskopie herüber, daher kann sie nicht weitergehen: {why}. Ihre Arbeit liegt auf {computer}, in {folder}, mit {commits}.",
+  "recordTakeoverPartly": "Arbeitskopie aus dem gepushten Stand ({head}) neu erstellt. Nur auf {computer}, in {folder}: {commits}.",
+  "recordTakeoverWhyFailed": "ihre Arbeitskopie konnte nicht erstellt werden",
+  "recordTakeoverWhyNotCloned": "{project} konnte nicht geklont werden",
+  "recordTakeoverWhyNotFound": "kein gepushter Branch von ihr wurde gefunden",
+  "recordTakeoverWhyNotRead": "der Ort, an den sie gepusht wurde, war nicht erreichbar",
   "recordToldCrewmate": "Du hast dem Crewmitglied gesagt: {words}",
   "recordToldCrewmateSomething": "Du hast dem Crewmitglied etwas gesagt.",
   "recordTryAgain": "Erneut versuchen",

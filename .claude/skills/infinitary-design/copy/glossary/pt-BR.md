@@ -50,7 +50,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | builder (the crewmate whose change a review reads) | quem construiu a mudança | The crewmate whose change a review reads; "o provedor de quem construiu a mudança". |
 | built in place | feito no local | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | marca de cache | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Documentos, Planilhas | Google's own Brazilian names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Documentos, Planilhas | Google's own Brazilian names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | ligação | The Brazilian everyday word for a phone call, kept apart from "chamada", one request an integration sends. |
 | call (one request an integration action sends) | chamada | "O {place} parou a chamada". |
 | camera (a computer's own, which a card may ask for) | câmera | Feminine. |

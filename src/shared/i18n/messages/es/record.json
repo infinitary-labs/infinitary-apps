@@ -609,6 +609,7 @@
   },
   "recordNoteCrewGuidanceDropped": "El primer oficial descartó orientaciones que esperaban a su tripulante: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "orientación nunca entregada - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "faltan hooks de Git del proyecto en esta copia de trabajo, así que una confirmación o una inserción aquí se salta sus comprobaciones; se le indica al tripulante que los configure",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint en la confirmación: {count} hallazgo - {summary}",
@@ -846,6 +847,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "el primer oficial interrumpió al tripulante",
   "recordNoteMergeWhyGuidanceChangedWork": "su tripulante declaró que la orientación más reciente del capitán cambia el trabajo aprobado",
   "recordNoteMergeWhyMergedOther": "la solicitud de incorporación de cambios se fusionó en otra versión",
+  "recordNoteMergeWhyNoLiveProof": "la versión que se fusionaría no tiene una validación en vivo aceptada",
   "recordNoteMergeWhyNoPullDelivery": "el proyecto ya no entrega como solicitud de incorporación de cambios",
   "recordNoteMergeWhyNotApprovedPull": "la solicitud de incorporación de cambios de la rama no es la aprobada",
   "recordNoteMergeWhyNotOwnMerge": "esta tarea ya no fusiona por su cuenta",
@@ -1124,6 +1126,27 @@
   "recordTagsEdit": "Editar etiquetas",
   "recordTagsFailed": "No se pudo guardar tu cambio en las etiquetas.",
   "recordTagsNone": "Sin etiquetas",
+  "recordTakeoverBack": "Copia de trabajo creada de nuevo a partir de lo insertado ({head}) tras tomar el relevo de {computer}.",
+  "recordTakeoverCommits": {
+    "plural": "count",
+    "one": "{count} commit sin insertar",
+    "many": "{count} de commits sin insertar",
+    "other": "{count} commits sin insertar"
+  },
+  "recordTakeoverCommitsMore": {
+    "plural": "count",
+    "one": "{count} o más commits sin insertar",
+    "many": "{count} o más commits sin insertar",
+    "other": "{count} o más commits sin insertar"
+  },
+  "recordTakeoverKept": "Copia de trabajo encontrada en su propia carpeta, con todos los commits registrados, tras tomar el relevo de {computer}.",
+  "recordTakeoverLeft": "No llegó ninguna copia de trabajo de esta tarea, así que no puede continuar: {why}. Su trabajo está en {computer}, en {folder}.",
+  "recordTakeoverLeftCommits": "No llegó ninguna copia de trabajo de esta tarea, así que no puede continuar: {why}. Su trabajo está en {computer}, en {folder}, con {commits}.",
+  "recordTakeoverPartly": "Copia de trabajo creada de nuevo a partir de lo insertado ({head}). Solo en {computer}, en {folder}: {commits}.",
+  "recordTakeoverWhyFailed": "no se pudo crear su copia de trabajo",
+  "recordTakeoverWhyNotCloned": "no se pudo clonar {project}",
+  "recordTakeoverWhyNotFound": "no se encontró ninguna rama suya insertada",
+  "recordTakeoverWhyNotRead": "no se pudo acceder al lugar donde se insertó",
   "recordToldCrewmate": "Le dijiste al tripulante: {words}",
   "recordToldCrewmateSomething": "Le dijiste algo al tripulante.",
   "recordTryAgain": "Volver a intentar",

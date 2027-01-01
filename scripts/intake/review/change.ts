@@ -2,7 +2,8 @@
  * One version of an outside pull request as text for GitHub's review (docs/outside-intake.md,
  * "Reviewed on GitHub"): the whole diff against where it left main, each line numbered. It works on
  * git objects alone, as ../basics.ts does: a pull request's files are never checked out, imported or
- * run. What it cannot show whole as text it names in `blocked`, and no model then reads the change.
+ * run. What it cannot show whole as text of the change under review it names in `blocked`, and no model
+ * then reads that change. A related pull request's change is shown in part instead (`readBeside`).
  */
 
 import { type Change, Objects } from "../basics.ts";

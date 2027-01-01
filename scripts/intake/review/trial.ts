@@ -4,7 +4,8 @@
  * was said, labeled, closed or merged after the moment would show the reader the answer, so
  * every read here leaves it out or refuses the version. Two things are today's: the titles in the list of the
  * other open pull requests (`openAt`), and the account GitHub links each commit to. Another pull request's
- * code is its own newest commit dated by then, and its author chose that date. It decides nothing and writes nothing.
+ * code is its own newest commit dated by then, a date its author chose, or none where git lost it (`othersAt`).
+ * It decides nothing and writes nothing.
  */
 
 import { ACCEPTED } from "../../intake-labels.mjs";
@@ -199,7 +200,9 @@ export const openAt = (pulls: readonly { number: number; title: string; created_
 export function othersAt({ gh, edits, replaced, objects, open, at }: { gh: GitHubReader; edits: Edits; replaced: Replaced; objects: Objects; open: readonly OpenPull[]; at: number }): Others {
   /**
    * Its own newest commit by then. One that took main in since also holds commits of main made before then,
-   * so what main holds now is left out; one merged since has all its own there too, so its own line is followed.
+   * so what main holds now is left out. One merged since has all its own there too, so its own line is followed.
+   * That line is main's when its author merged main in since with main as the first parent and no forced push
+   * followed: git then tells the two no more, and the reader is told that it changes nothing.
    */
   const version = async (head: string) => {
     const newest = async (...of: string[]) => (await objects.read("rev-list", "-1", `--before=${new Date(at).toISOString()}`, ...of)).trim();
@@ -214,7 +217,8 @@ export function othersAt({ gh, edits, replaced, objects, open, at }: { gh: GitHu
     version,
     async pull(number) {
       const path = `/{repo}/pulls/${number}`;
-      const [{ head }] = (await beforeReplaced(replaced, [{ number, head: (await gh.read(path)).head.sha }], at)) as [{ head: string }];
+      const [now] = await beforeReplaced(replaced, [{ number, head: (await gh.read(path)).head.sha as string }], at);
+      const head = now?.head ?? "";
       await fetchVersions(objects, [head]);
       const then = asItStood(gh, edits, { number, head: (await version(head)) ?? "", kind: "first", at });
       return { pull: await then.read(path), gh: then };

@@ -306,9 +306,18 @@ describe("a trial over past versions", () => {
             return `@@ -1 +1 @@\n-export const WAIT = 60;\n+export const WAIT = ${args.find((arg) => arg !== BASE && git.commits.has(arg))};\n`;
           return "";
         },
-        changes: async (_: string, head: string) => [
-          { path: "src/core/reader.ts", mode: "100644", oid: `1${head.slice(1)}`, status: "M" },
-        ],
+        // A commit on main's own line changes nothing beside main.
+        changes: async (_: string, head: string) =>
+          git.held(git.main, 1).includes(head)
+            ? []
+            : [
+                {
+                  path: "src/core/reader.ts",
+                  mode: "100644",
+                  oid: `1${head.slice(1)}`,
+                  status: "M",
+                },
+              ],
         files: async () => [{ path: "src/core/reader.ts", mode: "100644", oid: "2".repeat(40) }],
         fetch: async () => undefined,
         blobs: async (oids: string[]) => new Map(oids.map((oid) => [oid, Buffer.from("text\n")])),
@@ -457,6 +466,11 @@ describe("a trial over past versions", () => {
       `+1| export const WAIT = ${THEN};`,
     ])
       expect(untouched).toContain(held);
+    /** The same words and answers, with none of its code: what a reader gets when git lost its line. */
+    const codeless = untouched
+      .replace(", and it changes 1 of the same code files", "")
+      .replace(/--- f00d files both change\n.*?--- f00d end\n\n/s, "")
+      .replace(/--- f00d change\n.*?--- f00d end/s, "Not shown: it changes nothing.");
     const acts = Object.entries(SINCE_THEN);
     for (let chosen = 1; chosen < 2 ** acts.length; chosen++) {
       const now = start();
@@ -464,9 +478,9 @@ describe("a trial over past versions", () => {
       for (const [, act] of happened) act(now);
       // Once main holds such a branch whole, git no longer tells its line from main's.
       const names = happened.map(([name]) => name);
-      if (names.includes(MAIN_FIRST) && names.includes("its merge") && !now.other.replaced.length)
-        continue;
-      expect(await files(now), names.join(", ")).toBe(untouched);
+      const lost =
+        names.includes(MAIN_FIRST) && names.includes("its merge") && !now.other.replaced.length;
+      expect(await files(now), names.join(", ")).toBe(lost ? codeless : untouched);
     }
   }, 60_000);
 

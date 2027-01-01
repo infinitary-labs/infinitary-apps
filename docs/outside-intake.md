@@ -3908,6 +3908,8 @@ and its reviews count in the day's 60,
 3 at once and after issue replies as ever.
 A related pull request is shown as it stood then too:
 its words, state and replies by GitHub's dates, and its code by its own newest commit dated by then, a date its author chose, even when it was rebased or took `main` in since.
+One case loses its code: its author merged `main` in since with `main` as the first parent, no forced push followed, and it was merged.
+Git then no longer tells its commits from `main`'s, and the reader is told that it changes nothing.
 One GitHub no longer shows is left out.
 The titles in the list of other open pull requests are today's, since dating each takes a read of its own, and so is the account GitHub links each commit to, which it never dates.
 `tests/outside-review-trial.bounded.test.ts` checks that nothing else from after the moment reaches a reader.

@@ -208,7 +208,10 @@ the read wakes the first mate for its close once no card of its own is up (`Idle
 the rung-2 asked wake counted as its first;
 INF-2718).
 The minimize corner itself never declares work finished.
-A saved marked answer remains a captain-turn witness (`answerReady`) even after its note is read, until explicit Done on the note or its record; neither the idle clock nor a finished report takes that choice.
+A saved marked answer remains a captain-turn witness (`answerReady`) even after its note is read,
+until explicit Done on the note or its record,
+or until its crewmate withdraws it;
+neither the idle clock nor a finished report takes that choice.
 The first mate’s crew context row carries the saved answer’s creation time and explicit Done receipt, so reading the note removes no answer witness and elapsed time does not rewrite that row.
 What remains after the acknowledgement is the crewmate's call, never the first mate's.
 

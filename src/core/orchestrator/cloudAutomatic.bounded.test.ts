@@ -102,84 +102,94 @@ const STEPS: Record<string, (w: World) => unknown> = {
 };
 const LENGTH = 4;
 
-it("sends a task to a cloud sandbox only by a direction or its own Runs on and with a yes, never makes a picked one wait, and leaves it where it started, in any order", {
-  timeout: 600_000,
-}, async () => {
-  const seen = { orders: 0, picked: 0, computer: 0, asked: 0, stopped: 0, waited: 0, freed: 0 };
-  const queue = Object.keys(STEPS).map((step) => [step]);
-  for (let order = queue.pop(); order; order = queue.pop()) {
-    const w = world();
-    const about = order.join(", ");
-    const places = new Map<TaskId, string | null>();
-    let still = false;
-    for (const step of order) {
-      const allowed = () => w.yes && !w.account.paused;
-      const before = { directed: w.directions.length > 0, named: w.named };
-      still = (await STEPS[step]?.(w)) === false;
-      await tick();
-      // A start that began reads and writes real files, which the fake clock does not wait for.
-      for (const id of TASKS)
-        for (let n = 0; w.tasks.get(id)?.status !== "open" && !w.tasks.get(id)?.sessionFile; n++) {
-          if (n > 2000 || w.sessionSpecs.length >= places.size + 1) break;
-          await new Promise(setImmediate);
+it(
+  "sends a task to a cloud sandbox only by a direction or its own Runs on and with a yes, never makes a picked one wait, and leaves it where it started, in any order",
+  {
+    timeout: 600_000,
+  },
+  async () => {
+    const seen = { orders: 0, picked: 0, computer: 0, asked: 0, stopped: 0, waited: 0, freed: 0 };
+    const queue = Object.keys(STEPS).map((step) => [step]);
+    for (let order = queue.pop(); order; order = queue.pop()) {
+      const w = world();
+      const about = order.join(", ");
+      const places = new Map<TaskId, string | null>();
+      let still = false;
+      for (const step of order) {
+        const allowed = () => w.yes && !w.account.paused;
+        const before = { directed: w.directions.length > 0, named: w.named };
+        still = (await STEPS[step]?.(w)) === false;
+        await tick();
+        // A start that began reads and writes real files, which the fake clock does not wait for.
+        for (const id of TASKS)
+          for (
+            let n = 0;
+            w.tasks.get(id)?.status !== "open" && !w.tasks.get(id)?.sessionFile;
+            n++
+          ) {
+            if (n > 2000 || w.sessionSpecs.length >= places.size + 1) break;
+            await new Promise(setImmediate);
+          }
+        for (const id of TASKS) {
+          const task = w.tasks.get(id);
+          const named = id === "typos" && w.named;
+          const place = task?.runsIn ?? null;
+          if (task?.status === "open") {
+            expect(w.opened, about).not.toContain(id);
+            if (w.waits(id)) {
+              // Rule 4: only a task the person named waits.
+              expect(named, `${about}: ${id} waits`).toBe(true);
+              seen.waited++;
+            } else if (
+              !still &&
+              step.startsWith(
+                id === "links" ? "the first task is tried" : "the second task is tried",
+              )
+            )
+              throw new Error(`${about}: ${id} neither started nor said why it waits`);
+            continue;
+          }
+          const kept = places.get(id);
+          if (kept !== undefined) {
+            expect(place, `${about}: ${id} moved`).toBe(kept);
+            continue;
+          }
+          places.set(id, place);
+          if (place === CLOUD) {
+            expect(allowed(), `${about}: ${id} without a yes`).toBe(true);
+            expect(before.directed || named, `${about}: ${id} with no direction`).toBe(true);
+            if (!named) seen.picked++;
+          } else {
+            expect(named, `${about}: ${id} was named for a sandbox`).toBe(false);
+            seen.computer++;
+          }
         }
-      for (const id of TASKS) {
-        const task = w.tasks.get(id);
-        const named = id === "typos" && w.named;
-        const place = task?.runsIn ?? null;
-        if (task?.status === "open") {
-          expect(w.opened, about).not.toContain(id);
-          if (w.waits(id)) {
-            // Rule 4: only a task the person named waits.
-            expect(named, `${about}: ${id} waits`).toBe(true);
-            seen.waited++;
-          } else if (
-            !still &&
-            step.startsWith(id === "links" ? "the first task is tried" : "the second task is tried")
-          )
-            throw new Error(`${about}: ${id} neither started nor said why it waits`);
-          continue;
-        }
-        const kept = places.get(id);
-        if (kept !== undefined) {
-          expect(place, `${about}: ${id} moved`).toBe(kept);
-          continue;
-        }
-        places.set(id, place);
-        if (place === CLOUD) {
-          expect(allowed(), `${about}: ${id} without a yes`).toBe(true);
-          expect(before.directed || named, `${about}: ${id} with no direction`).toBe(true);
-          if (!named) seen.picked++;
-        } else {
-          expect(named, `${about}: ${id} was named for a sandbox`).toBe(false);
-          seen.computer++;
+        const asks = w.ask()?.body.includes("standing direction") === true;
+        if (asks) seen.asked++;
+        if (w.stopped) {
+          expect(asks, `${about}: asks again`).toBe(false);
+          seen.stopped++;
         }
       }
-      const asks = w.ask()?.body.includes("standing direction") === true;
-      if (asks) seen.asked++;
-      if (w.stopped) {
-        expect(asks, `${about}: asks again`).toBe(false);
-        seen.stopped++;
-      }
+      if (!still && order.length < LENGTH)
+        for (const step of Object.keys(STEPS)) queue.push([...order, step]);
+      seen.orders++;
+      seen.freed += w.freed;
+      w.stopComparing();
+      await w.supervisor.disposeAll();
+      w.db.close();
+      await freeSpentMemory();
     }
-    if (!still && order.length < LENGTH)
-      for (const step of Object.keys(STEPS)) queue.push([...order, step]);
-    seen.orders++;
-    seen.freed += w.freed;
-    w.stopComparing();
-    await w.supervisor.disposeAll();
-    w.db.close();
-    await freeSpentMemory();
-  }
-  // The orders reach tasks that start at each place, a card up, one answered, tasks that wait, and picks refused before they began.
-  expect(seen.orders).toBeGreaterThan(1500);
-  for (const reached of [
-    seen.picked,
-    seen.computer,
-    seen.asked,
-    seen.stopped,
-    seen.waited,
-    seen.freed,
-  ])
-    expect(reached).toBeGreaterThan(50);
-});
+    // The orders reach tasks that start at each place, a card up, one answered, tasks that wait, and picks refused before they began.
+    expect(seen.orders).toBeGreaterThan(1500);
+    for (const reached of [
+      seen.picked,
+      seen.computer,
+      seen.asked,
+      seen.stopped,
+      seen.waited,
+      seen.freed,
+    ])
+      expect(reached).toBeGreaterThan(50);
+  },
+);

@@ -77,7 +77,9 @@ export async function launchAutomaticCloud({
   });
   // The runner's own load is not this journey's: with no room here the first task waits, the
   // person's yes then rightly sends it to a sandbox too, and a later step counts its machine.
-  await (await holdCpuBusy(launched))();
+  await (
+    await holdCpuBusy(launched)
+  )();
   await replayMemoryWithRoom(launched);
   await expect
     .poll(() => homeReading(launched), { timeout: 90_000 })

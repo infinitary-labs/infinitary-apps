@@ -183,11 +183,7 @@ it("sends a new task to a cloud sandbox exactly where a direction does, it fits,
                     router: {
                       prepare: preparePolicyOnlyRoute,
                       inOrder: orderPolicyOnlyRoute,
-                      preview: (
-                        _prompt: string,
-                        _shape: WorkShape,
-                        prepared: { pool?: unknown },
-                      ) =>
+                      preview: (_prompt: string, _shape: WorkShape, prepared: { pool?: unknown }) =>
                         better ? (prepared.pool ? there : { ...opus, preferenceRank: 1 }) : opus,
                       commit: (_id: string, preview: RoutePreview) => preview.result,
                     } as unknown as Router,

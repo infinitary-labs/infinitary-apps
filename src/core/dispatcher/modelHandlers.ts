@@ -5,19 +5,21 @@ import type { CoreServices } from "../coreServices";
 import type { CoreEventSink } from "../events";
 
 type ModelHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | `inf:settings:firstmate-model:${string}`
-    | `inf:settings:firstmate-account:${string}`
-    | `inf:settings:local-orchestrator:${string}`
-    | "inf:models:available"
-    | "inf:models:slots"
-    | "inf:models:slots:set"
-    | "inf:models:slots:reset"
-    | "inf:models:speed:set"
-    | "inf:models:reasoning:set"
-    | "inf:models:reasoning:persistent:set"
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | `inf:settings:firstmate-model:${string}`
+      | `inf:settings:firstmate-account:${string}`
+      | `inf:settings:local-orchestrator:${string}`
+      | "inf:models:available"
+      | "inf:models:slots"
+      | "inf:models:slots:set"
+      | "inf:models:slots:reset"
+      | "inf:models:speed:set"
+      | "inf:models:reasoning:set"
+      | "inf:models:reasoning:persistent:set"
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

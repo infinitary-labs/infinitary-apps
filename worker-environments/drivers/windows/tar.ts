@@ -66,7 +66,7 @@ class Bytes {
 
   async exactly(length: number): Promise<Buffer> {
     const parts: Buffer[] = [];
-    for (let left = length; left > 0; ) {
+    for (let left = length; left > 0;) {
       const part = await this.some(left);
       if (!part) throw new Error("the archive ends early");
       parts.push(part);
@@ -105,7 +105,7 @@ function checksum(block: Buffer): number {
 /** A pax header's records: "<length> <name>=<value>\n", the length counting itself. */
 function records(data: Buffer): Map<string, string> {
   const found = new Map<string, string>();
-  for (let at = 0; at < data.length; ) {
+  for (let at = 0; at < data.length;) {
     const space = data.indexOf(32, at);
     const length = Number(data.toString("latin1", at, space));
     if (space < 0 || !(length > 0)) throw new Error("an archive's header cannot be read");

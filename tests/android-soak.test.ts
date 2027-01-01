@@ -368,146 +368,150 @@ describe("a build's watch", () => {
     expect(halts).toBeGreaterThan(1_000);
   });
 
-  it("follows Google's rate once it shows one, and halts a build put back only when it gets worse, in any order of seven events", {
-    timeout: 60_000,
-  }, () => {
-    type Public = {
-      now: number;
-      rate: number | null;
-      /** Everybody hit so far; `old` is a crash the last public build had. */
-      hit: { a: number; b: number; old: number };
-      stopped: boolean;
-      unread: boolean;
-      watch: Watch | null;
-      /** What must halt it and what must be told, and what the captain put it back over. */
-      due: string[];
-      dueRate: number;
-      put: string[];
-      putRate: number;
-      told: string[];
-    };
-    const LIMIT = 0.0109;
-    const rated = (rate: number) => (w: Public) => {
-      if (w.rate === rate) return false;
-      w.rate = rate;
-      return true;
-    };
-    const hit = (crashed: keyof Public["hit"]) => (w: Public) => {
-      w.hit[crashed]++;
-      return true;
-    };
-    const happenings: Record<string, (w: Public) => boolean> = {
-      "one more person has crash A": hit("a"),
-      "someone else has crash B": hit("b"),
-      "someone else has an old crash": hit("old"),
-      "Google's rate is under its limit": rated(0.004),
-      "Google's rate is over it": rated(0.0161),
-      "Google's rate is far over it": rated(0.2),
-      "a halt lands": (w) => {
-        if (w.stopped) return false;
-        w.stopped = true;
+  it(
+    "follows Google's rate once it shows one, and halts a build put back only when it gets worse, in any order of seven events",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      type Public = {
+        now: number;
+        rate: number | null;
+        /** Everybody hit so far; `old` is a crash the last public build had. */
+        hit: { a: number; b: number; old: number };
+        stopped: boolean;
+        unread: boolean;
+        watch: Watch | null;
+        /** What must halt it and what must be told, and what the captain put it back over. */
+        due: string[];
+        dueRate: number;
+        put: string[];
+        putRate: number;
+        told: string[];
+      };
+      const LIMIT = 0.0109;
+      const rated = (rate: number) => (w: Public) => {
+        if (w.rate === rate) return false;
+        w.rate = rate;
         return true;
-      },
-      "the captain puts it back": (w) => {
-        if (!w.stopped) return false;
-        w.stopped = false;
-        w.put = [...w.put, ...w.due];
-        w.putRate = Math.max(w.putRate, w.dueRate);
-        w.due = [];
-        w.dueRate = 0;
+      };
+      const hit = (crashed: keyof Public["hit"]) => (w: Public) => {
+        w.hit[crashed]++;
         return true;
-      },
-      "readings fail or come back": (w) => {
-        w.unread = !w.unread;
-        return true;
-      },
-    };
-    let looks = 0;
-    const seen = { halts: 0, again: 0, told: 0 };
-    const walk = (world: Public, order: string[]) => {
-      for (const [name, happen] of Object.entries(happenings)) {
-        const w: Public = { ...world, now: world.now + HOUR, hit: { ...world.hit } };
-        if (!happen(w)) continue;
-        const at = [...order, name];
-        const { a, b, old } = w.hit;
-        const value = [crash(a, "a"), crash(b, "b"), { ...crash(old, "old"), before: true }];
-        const { watch, wakes, halt } = advance(w.watch, {
-          now: w.now,
-          build: "25",
-          version: "0.3.0",
-          first: false,
-          testers: "live",
-          everyone: w.stopped ? "halted" : "live",
-          stopped: w.stopped,
-          confirmedAt: START - 24 * HOUR,
-          replaces: null,
-          over: "18",
-          fixAlone: false,
-          readings: w.unread
-            ? { play: null, rates: null, people: null, phones: null }
-            : {
-                play: { at: w.now, value: value.filter(({ people }) => people > 0) },
-                rates: { at: w.now, value: { crash: w.rate, freeze: null } },
-                people: { at: w.now, value: { crash: a + b + old, freeze: 0 } },
-                phones: { ...phones(30), at: w.now },
-              },
-          reports: null,
-        });
-        looks++;
-        const says: string[] = [];
-        if (!w.unread) {
-          const both = Object.entries({ a, b }).flatMap(([id, people]) =>
-            people >= 2 ? [id] : [],
-          );
-          const fresh = both.filter((id) => !w.put.includes(id));
-          if (w.rate === null) w.due = [...new Set([...w.due, ...fresh])];
-          else says.push(...fresh.map((id) => `look:play:${id}`));
-          if (w.rate !== null && w.rate >= LIMIT && w.rate > w.putRate) {
-            if (a + b + old >= 2) w.dueRate = Math.max(w.dueRate, w.rate);
-            else says.push("look:rate:crash");
+      };
+      const happenings: Record<string, (w: Public) => boolean> = {
+        "one more person has crash A": hit("a"),
+        "someone else has crash B": hit("b"),
+        "someone else has an old crash": hit("old"),
+        "Google's rate is under its limit": rated(0.004),
+        "Google's rate is over it": rated(0.0161),
+        "Google's rate is far over it": rated(0.2),
+        "a halt lands": (w) => {
+          if (w.stopped) return false;
+          w.stopped = true;
+          return true;
+        },
+        "the captain puts it back": (w) => {
+          if (!w.stopped) return false;
+          w.stopped = false;
+          w.put = [...w.put, ...w.due];
+          w.putRate = Math.max(w.putRate, w.dueRate);
+          w.due = [];
+          w.dueRate = 0;
+          return true;
+        },
+        "readings fail or come back": (w) => {
+          w.unread = !w.unread;
+          return true;
+        },
+      };
+      let looks = 0;
+      const seen = { halts: 0, again: 0, told: 0 };
+      const walk = (world: Public, order: string[]) => {
+        for (const [name, happen] of Object.entries(happenings)) {
+          const w: Public = { ...world, now: world.now + HOUR, hit: { ...world.hit } };
+          if (!happen(w)) continue;
+          const at = [...order, name];
+          const { a, b, old } = w.hit;
+          const value = [crash(a, "a"), crash(b, "b"), { ...crash(old, "old"), before: true }];
+          const { watch, wakes, halt } = advance(w.watch, {
+            now: w.now,
+            build: "25",
+            version: "0.3.0",
+            first: false,
+            testers: "live",
+            everyone: w.stopped ? "halted" : "live",
+            stopped: w.stopped,
+            confirmedAt: START - 24 * HOUR,
+            replaces: null,
+            over: "18",
+            fixAlone: false,
+            readings: w.unread
+              ? { play: null, rates: null, people: null, phones: null }
+              : {
+                  play: { at: w.now, value: value.filter(({ people }) => people > 0) },
+                  rates: { at: w.now, value: { crash: w.rate, freeze: null } },
+                  people: { at: w.now, value: { crash: a + b + old, freeze: 0 } },
+                  phones: { ...phones(30), at: w.now },
+                },
+            reports: null,
+          });
+          looks++;
+          const says: string[] = [];
+          if (!w.unread) {
+            const both = Object.entries({ a, b }).flatMap(([id, people]) =>
+              people >= 2 ? [id] : [],
+            );
+            const fresh = both.filter((id) => !w.put.includes(id));
+            if (w.rate === null) w.due = [...new Set([...w.due, ...fresh])];
+            else says.push(...fresh.map((id) => `look:play:${id}`));
+            if (w.rate !== null && w.rate >= LIMIT && w.rate > w.putRate) {
+              if (a + b + old >= 2) w.dueRate = Math.max(w.dueRate, w.rate);
+              else says.push("look:rate:crash");
+            }
           }
+          const due = !w.stopped && (w.due.length > 0 || w.dueRate > 0);
+          if (halt !== due) throw new Error(`halt is ${halt} after ${at.join(", ")}`);
+          if (halt) seen.halts++;
+          if (halt && w.putRate > 0 && w.dueRate > 0) seen.again++;
+          if (!w.stopped) {
+            w.told = [...new Set([...w.told, ...says])];
+            const looked = watch.told.filter((told) => told.startsWith("look:"));
+            if ([...looked].sort().join() !== [...w.told].sort().join()) {
+              throw new Error(`told ${looked.join(", ")} after ${at.join(", ")}`);
+            }
+            const tells = wakes.includes("look") || wakes.includes("look-rate");
+            if (tells !== w.told.length > world.told.length) {
+              throw new Error(`woke for ${wakes.join(", ")} after ${at.join(", ")}`);
+            }
+            if (tells) seen.told++;
+          }
+          w.watch = watch;
+          if (at.length < 7) walk(w, at);
         }
-        const due = !w.stopped && (w.due.length > 0 || w.dueRate > 0);
-        if (halt !== due) throw new Error(`halt is ${halt} after ${at.join(", ")}`);
-        if (halt) seen.halts++;
-        if (halt && w.putRate > 0 && w.dueRate > 0) seen.again++;
-        if (!w.stopped) {
-          w.told = [...new Set([...w.told, ...says])];
-          const looked = watch.told.filter((told) => told.startsWith("look:"));
-          if ([...looked].sort().join() !== [...w.told].sort().join()) {
-            throw new Error(`told ${looked.join(", ")} after ${at.join(", ")}`);
-          }
-          const tells = wakes.includes("look") || wakes.includes("look-rate");
-          if (tells !== w.told.length > world.told.length) {
-            throw new Error(`woke for ${wakes.join(", ")} after ${at.join(", ")}`);
-          }
-          if (tells) seen.told++;
-        }
-        w.watch = watch;
-        if (at.length < 7) walk(w, at);
-      }
-    };
-    walk(
-      {
-        now: START,
-        rate: null,
-        hit: { a: 0, b: 0, old: 0 },
-        stopped: false,
-        unread: false,
-        watch: null,
-        due: [],
-        dueRate: 0,
-        put: [],
-        putRate: 0,
-        told: [],
-      },
-      [],
-    );
-    expect(looks).toBeGreaterThan(1_000_000);
-    expect(seen.halts).toBeGreaterThan(10_000);
-    expect(seen.again).toBeGreaterThan(100);
-    expect(seen.told).toBeGreaterThan(1_000);
-  });
+      };
+      walk(
+        {
+          now: START,
+          rate: null,
+          hit: { a: 0, b: 0, old: 0 },
+          stopped: false,
+          unread: false,
+          watch: null,
+          due: [],
+          dueRate: 0,
+          put: [],
+          putRate: 0,
+          told: [],
+        },
+        [],
+      );
+      expect(looks).toBeGreaterThan(1_000_000);
+      expect(seen.halts).toBeGreaterThan(10_000);
+      expect(seen.again).toBeGreaterThan(100);
+      expect(seen.told).toBeGreaterThan(1_000);
+    },
+  );
 
   it("wakes the crew for the Publish card at the first look after 24 hours, passed or not", () => {
     const world: World = {

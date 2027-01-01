@@ -5,15 +5,17 @@ import type { SignInActionHandlers } from "./signInActions";
 import type { SignInPrompts } from "./signInPrompts";
 
 type DeviceSignInHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | "inf:devices:sign-ins"
-    | "inf:devices:sign-in"
-    | `inf:devices:sign-in:${string}`
-    | "inf:devices:sign-out"
-    | `inf:devices:forge-${string}`
-    | `inf:devices:custom:${string}`
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | "inf:devices:sign-ins"
+      | "inf:devices:sign-in"
+      | `inf:devices:sign-in:${string}`
+      | "inf:devices:sign-out"
+      | `inf:devices:forge-${string}`
+      | `inf:devices:custom:${string}`
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 export function deviceSignInHandlers(

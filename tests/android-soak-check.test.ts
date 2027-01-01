@@ -414,22 +414,26 @@ describe("the phone counts", () => {
     }
   });
 
-  it("takes counts from no status but 200, asking again only after a 503", {
-    timeout: 20_000,
-  }, async () => {
-    let tried = 0;
-    for (let status = 200; status < 600; status++) {
-      const empty = status === 204 || status === 205 || status === 304;
-      const body = empty ? null : JSON.stringify(ANSWER);
-      const { request, questions } = reader(() => new Response(body, { status }));
-      const read = readPhones("counts-token", asked, request);
-      if (status === 200) await expect(read).resolves.toMatchObject({ value: ANSWER });
-      else await expect(read).rejects.toThrow(`Diagnostics answered HTTP ${status}.`);
-      expect(questions, String(status)).toHaveLength(status === 503 ? 2 : 1);
-      tried++;
-    }
-    expect(tried).toBe(400);
-  });
+  it(
+    "takes counts from no status but 200, asking again only after a 503",
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      let tried = 0;
+      for (let status = 200; status < 600; status++) {
+        const empty = status === 204 || status === 205 || status === 304;
+        const body = empty ? null : JSON.stringify(ANSWER);
+        const { request, questions } = reader(() => new Response(body, { status }));
+        const read = readPhones("counts-token", asked, request);
+        if (status === 200) await expect(read).resolves.toMatchObject({ value: ANSWER });
+        else await expect(read).rejects.toThrow(`Diagnostics answered HTTP ${status}.`);
+        expect(questions, String(status)).toHaveLength(status === 503 ? 2 : 1);
+        tried++;
+      }
+      expect(tried).toBe(400);
+    },
+  );
 
   it("waits two seconds after a 503 before it asks once more", async () => {
     const { request, questions } = reader(

@@ -82,15 +82,13 @@ async function leaveEach(
   guards: { page: Guard; opened: Guard } | undefined,
   cases: GuardLeaveCase[],
 ): Promise<GuardLeaveReading[]> {
-  const readings = cases.map(
-    (each): GuardLeaveReading => ({
-      case: each,
-      ran: [],
-      drawn: false,
-      told: false,
-      listeners: 0,
-    }),
-  );
+  const readings = cases.map((each): GuardLeaveReading => ({
+    case: each,
+    ran: [],
+    drawn: false,
+    told: false,
+    listeners: 0,
+  }));
   await own.route(`${SITE_ORIGIN}/**`, (route) => {
     const each = cases[Number(new URL(route.request().url()).pathname.slice(1))];
     return route.fulfill({

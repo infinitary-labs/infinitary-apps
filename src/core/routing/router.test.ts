@@ -1311,7 +1311,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
         { provider: "anthropic-claude", id: "claude-opus-5-6" },
         { provider: "openai-codex", id: "gpt-5.5" },
       ],
-      contained: (taskId) => (({ "t-docker": "docker", "t-wsl": "wsl" }) as const)[taskId] ?? null,
+      contained: (taskId) => ({ "t-docker": "docker", "t-wsl": "wsl" } as const)[taskId] ?? null,
     });
     const placed = { work: [], samples: [], charges: {} };
     const chosen = (taskId: string, shape: WorkShape) =>

@@ -3,13 +3,15 @@ import type { CoreServices } from "../coreServices";
 import { removeOverflowFiles } from "../overflow";
 
 type RetentionHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | "inf:retention:purge"
-    | "inf:retention:scope"
-    | "inf:retention:delete-outside"
-    | `inf:retention:kept-files:${string}`
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | "inf:retention:purge"
+      | "inf:retention:scope"
+      | "inf:retention:delete-outside"
+      | `inf:retention:kept-files:${string}`
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

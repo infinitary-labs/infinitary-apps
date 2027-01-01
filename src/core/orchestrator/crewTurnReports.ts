@@ -80,22 +80,20 @@ export class CrewTurnReports {
     if (declared?.files && declared.files.length > 0) {
       const { files } = declared;
       const dir = crewmateHandoverDir(this.core.options.paths, task.id);
-      return (
-        verifyHandoverFiles(dir, files)
-          // A rule's notes file among them replaces the rule's notes, or the report is refused.
-          .then(() => this.core.ruleNotes()?.takeBack(task.id, dir, files))
-          .then(() =>
-            this.recordReportBody(
-              task,
-              `${text}\n\n${handedFilesLine(task, files)}`,
-              summary,
-              // The files stay declared so a validation record beside them
-              // is still the turn's report, which names them (`declaresBesideValidation`).
-              declared,
-              text,
-            ),
-          )
-      );
+      return verifyHandoverFiles(dir, files)
+        // A rule's notes file among them replaces the rule's notes, or the report is refused.
+        .then(() => this.core.ruleNotes()?.takeBack(task.id, dir, files))
+        .then(() =>
+          this.recordReportBody(
+            task,
+            `${text}\n\n${handedFilesLine(task, files)}`,
+            summary,
+            // The files stay declared so a validation record beside them
+            // is still the turn's report, which names them (`declaresBesideValidation`).
+            declared,
+            text,
+          ),
+        );
     }
     return this.recordReportBody(task, text, summary, declared);
   }

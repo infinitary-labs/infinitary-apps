@@ -167,7 +167,7 @@ export class NextMove {
     const read = new Set(page);
     const follow = (near: (record: TaskRecord) => TaskRecord | TaskRecord[]) => {
       const walked = new Set(parts.map((part) => part.id));
-      for (let step = parts; step.length > 0; ) {
+      for (let step = parts; step.length > 0;) {
         const next = new Map(step.flatMap(near).map((record) => [record.id, record]));
         step = [...next.values()].filter(
           (record) => !TaskService.isClosed(record) && !walked.has(record.id),

@@ -155,13 +155,9 @@ export async function showCardSection(wanted: SectionWanted): Promise<SectionSho
   if (!entry || !frame || !controller) return NOT_DRAWN;
   const here = () => move === moves && frame.isConnected && wantedInFront(wanted) !== undefined;
   if (listRests(useShellStore.getState())) {
-    // Asked of the unseen page first, so a refused move leaves the list and the card's place as they were;
+    // Asked of the unseen page first, so a refused move leaves the list as it was;
     // where the section sits is asked again below, at the size the card opens at.
-    const scroller = frame.closest<HTMLElement>("[data-card-body]");
-    const place = scroller?.scrollTop ?? 0;
-    wakePage(frame);
     const drawn = await controller.findSection(section, 0);
-    if (scroller && move === moves && !(drawn && here())) scroller.scrollTop = place;
     if (!here()) return CHANGED;
     if (!drawn) return NOT_DRAWN;
     await openOverList(wanted.cardId, entry);

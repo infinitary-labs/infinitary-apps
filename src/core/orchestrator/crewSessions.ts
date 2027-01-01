@@ -105,6 +105,9 @@ const BUILDER_TEXT = contractChange("builder-text");
 /** A Codex crewmate's `web_search`, added by the Pi factory of the computer it runs on (`codex-web-search.md`). */
 const CODEX_WEB_SEARCH = contractChange("codex-web-search");
 
+/** A computer whose load command takes `--work-elsewhere`, which one before it refuses. */
+const WORK_ELSEWHERE = contractChange("heavy-run-work-elsewhere");
+
 /**
  * A crewmate's session and its conversation (docs/architecture.md section 2):
  * opening it and recording where it runs, reopening it to resume a task,
@@ -274,6 +277,7 @@ export class CrewSessions {
         ? { appHome: (command: string) => this.core.toolHooks.appCommandHome(task.id, command) }
         : {}),
       ...(lists(CODEX_WEB_SEARCH) ? {} : { noAppSearch: true as const }),
+      ...(lists(WORK_ELSEWHERE) ? {} : { noWorkElsewhere: true as const }),
       ...crewHostedTools(this.core.options, task.id, crewmate, binding),
     };
     const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;

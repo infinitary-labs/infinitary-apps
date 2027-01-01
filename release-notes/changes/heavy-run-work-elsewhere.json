@@ -4,7 +4,7 @@
       "id": "heavy-run-work-elsewhere",
       "kind": "fix",
       "area": "crewmates",
-      "title": "A check busy in a container or simulator is no longer called idle",
+      "title": "A crewmate can say a long check works in a container or simulator",
       "body": "With System resource scheduler on, a crewmate whose long check worked in a container, a simulator or Xcode's build service was told that it used almost no processor, and could stop it. A crewmate can now say that a check's work happens elsewhere, and is then not interrupted about it.",
       "noPicture": "No screen changes: this changes what a crewmate is told about its own running check.",
       "noDocsSite": "No docs site page covers the notice a crewmate gets about an idle check.",

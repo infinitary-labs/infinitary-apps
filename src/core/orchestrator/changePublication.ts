@@ -66,9 +66,9 @@ import {
   guardOpenBeforePrepare,
   isMaintainerForkReview,
   lookupPriorStory,
+  preparationTarget,
   resolvePlacedBranchRead,
   resolveRangeHead,
-  selectedUpstreamFork,
   writesChangeDescription,
 } from "./priorStory";
 import { publicationRepo } from "./publicationRepo";
@@ -269,15 +269,15 @@ export class ChangePublication {
         // checked out; each change keeps its own (INF-2490).
         const current = currentChange(located.record.delivery, located.branch);
         const branch = (await this.presentationBranch(taskId)) ?? current.branch;
-        const selectedFork = selectedUpstreamFork(fork, located, branch);
+        const { skipOpenCheck, selectedFork } = preparationTarget(fork, located, branch);
         const ledger = this.options.tasks.delivery.changePresentation(taskId, branch, selectedFork);
         const refused = await guardOpenBeforePrepare({
-          fork,
           located,
           branch,
+          skipOpenCheck,
           selectedFork,
           ledger,
-          namedRequest: this.context.namedRequest(located.record, branch),
+          namedRequest: () => this.context.namedRequest(located.record, branch),
           priorStoryFor: (open) => this.priorStoryFor(taskId, located.forge, branch, open),
         });
         if (refused) return said(refused);
@@ -294,6 +294,7 @@ export class ChangePublication {
         const origin = repo ? publicationRepo(located.record, repo).origin : null;
         const revision = await this.options.presentations.prepare(taskId, staged, located.forge, {
           ...how,
+          ...(selectedFork !== undefined ? { selectedRequest: selectedFork } : {}),
           ...(repo && origin
             ? {
                 approvedAddress: {
@@ -984,7 +985,11 @@ export class ChangePublication {
       }
       const presentations = this.options.presentations;
       // The story of the change on this branch: each change keeps its own (INF-2490).
-      const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
+      const ledger = this.options.tasks.delivery.changePresentation(
+        taskId,
+        branch,
+        selectedRequest ?? existing?.number,
+      );
       if (own && !existing && presentations && hasChangeRequests(forge.kind)) {
         // The slot names the own pull request only while no other change is
         // selected; the selection moves only once this call succeeds.

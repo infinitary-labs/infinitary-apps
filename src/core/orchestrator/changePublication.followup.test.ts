@@ -1260,6 +1260,101 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
       ),
     ).toContain("This pull request predates saved stories");
 
+    // Following the legacy refusal by passing body updates only legacy #23 and reads it back, leaving #24 intact.
+    const replacedLegacyBody = "Replaced legacy description on #23.";
+    expect(
+      await legacySelected.at.service.publication.open("ff7f9938", {
+        title,
+        body: replacedLegacyBody,
+      }),
+    ).toContain("Replaced its description");
+    expect(legacySelected.host.held(23).body).toBe(replacedLegacyBody);
+    expect(legacySelected.host.held(24).body).toBe(legacySelected.oldRegion);
+    expect(
+      legacySelected.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual(["updateChangeBody #23"]);
+
+    // Existing sibling #24 ledger + valid selected #23 keeps #24 untouched and binds/publishes #23's own ledger.
+    const withSiblingLedger = await multiBaseWorld("saved-23-legacy-24");
+    const siblingPub24 = {
+      ...publishedStory(withSiblingLedger.oldStory, 24),
+      head: repaired,
+      region: withSiblingLedger.oldRegion,
+      title,
+    };
+    withSiblingLedger.at.tasks.delivery.updateChangePresentation("ff7f9938", () => ({
+      branch,
+      revisions: [withSiblingLedger.oldStory],
+      receipts: [],
+      publication: siblingPub24,
+      published: siblingPub24,
+    }));
+    expect(
+      await withSiblingLedger.at.service.publication.preparePresentation(
+        "ff7f9938",
+        withSiblingLedger.staged(
+          "Separate ledger for the selected request beside the sibling ledger.",
+        ),
+      ),
+    ).toContain("Prepared presentation 2 ");
+    expect(
+      withSiblingLedger.at.tasks.delivery
+        .changePresentation("ff7f9938", branch, 24)
+        ?.revisions.map((story) => story.revision),
+    ).toEqual([1]);
+    expect(
+      withSiblingLedger.at.tasks.delivery
+        .changePresentation("ff7f9938", branch, 23)
+        ?.revisions.map((story) => story.revision),
+    ).toEqual([2]);
+    expect(
+      await withSiblingLedger.at.service.publication.open("ff7f9938", { title, presentation: 2 }),
+    ).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(withSiblingLedger.host.held(23).body).toContain(
+      "Separate ledger for the selected request beside the sibling ledger",
+    );
+    expect(withSiblingLedger.host.held(24).body).toBe("Hand-written legacy description on #24.");
+    expect(
+      withSiblingLedger.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual(["updateChangeBody #23"]);
+    expect(withSiblingLedger.commentCalls).toEqual([]);
+
+    // Unsent revision prepared for #23 cannot follow a selection switch to legacy #24.
+    const switchedToLegacy = await multiBaseWorld("saved-23-legacy-24");
+    expect(
+      await switchedToLegacy.at.service.publication.preparePresentation(
+        "ff7f9938",
+        switchedToLegacy.staged("Prepared only for #23 before switching to legacy #24."),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    const ownFork24 = reviewOf({
+      id: "mr-own-fork-24",
+      number: 24,
+      branch,
+      base: "release",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+    seedDelivery(switchedToLegacy.at.tasks, "ff7f9938", {
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork, ownFork24],
+      checkTarget: ownFork24,
+    });
+    expect(
+      await switchedToLegacy.at.service.publication.preparePresentation(
+        "ff7f9938",
+        switchedToLegacy.staged("Must refuse legacy #24 even after preparing for #23."),
+      ),
+    ).toContain("This pull request predates saved stories");
+    expect(
+      await switchedToLegacy.at.service.publication.open("ff7f9938", { title, presentation: 1 }),
+    ).toContain("does not use saved change stories");
+    expect(switchedToLegacy.host.held(24).body).toBe("Hand-written legacy description on #24.");
+    expect(
+      switchedToLegacy.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual([]);
+
     // Mismatched fallback: #23 is closed while sibling #24 is open with a saved story.
     const closedSelected = await multiBaseWorld("closed-23-saved-24");
     expect(

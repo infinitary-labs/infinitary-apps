@@ -151,7 +151,7 @@ export function storyLedgers(
  * Which of a branch's requests a story is for (#354): the host keeps one open for each base the
  * branch goes onto, so a request is named by its number, or by its base until it has one.
  */
-export type StoryRequest = { number?: number; base?: string };
+export type StoryRequest = { number?: number; base?: string; exact?: true };
 
 /** The number of the request a story went to, once the host gave it one. */
 export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
@@ -159,7 +159,8 @@ export function storyNumberOf(ledger: ChangePresentationRecord): number | undefi
     ledger.forkNumber ??
     ledger.published?.number ??
     ledger.publication?.number ??
-    ledger.reconciled?.number
+    ledger.reconciled?.number ??
+    ledger.requestNumber
   );
 }
 
@@ -210,7 +211,7 @@ export function storyLedgerOf(
   request: StoryRequest = {},
 ): ChangePresentationRecord | undefined {
   const stories = branchStories(delivery, ownBranch, branch, forkNumber);
-  return storyKeptFor(stories, request) ?? stories[0];
+  return storyKeptFor(stories, request) ?? (request.exact ? undefined : stories[0]);
 }
 
 /**

@@ -1723,6 +1723,7 @@ export class ChangeMerge {
       const url = forge.url(change);
       const closed = [forge.label(change)];
       for (const story of this.options.tasks.delivery.presentationsOn(record.id, branch)) {
+        if (!story.published && !story.publication && !story.reconciled) continue;
         const number = storyNumberOf(story);
         if (number === undefined || number === change.number) continue;
         const other = await forge.changeFor(branch, { number });

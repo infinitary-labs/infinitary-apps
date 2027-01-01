@@ -194,6 +194,8 @@ export class ChangePresentations {
        * call made again adds no revision and uploads nothing (show_merge_card).
        */
       reuseSame?: boolean;
+      /** Pull request number when preparing for a specifically selected fork request. */
+      selectedRequest?: number;
       /** The approved project address seen by the caller, checked again when saving. */
       approvedAddress?: { origin: string; current: () => boolean; recover: boolean };
     } = {},
@@ -206,8 +208,14 @@ export class ChangePresentations {
             throw new Error("The code changed. Prepare a story for the current committed version.");
           const branch = await this.options.branch?.(taskId);
           const destination = await storyDestination(target);
-          const kept = this.options.tasks.delivery.changePresentation(taskId, branch);
-          const at = kept && { number: storyNumberOf(kept) };
+          const request: StoryRequest | undefined =
+            how.selectedRequest !== undefined
+              ? { number: how.selectedRequest, exact: true }
+              : undefined;
+          const kept = request
+            ? this.options.tasks.delivery.presentationFor(taskId, branch, request)
+            : this.options.tasks.delivery.changePresentation(taskId, branch);
+          const at = request ?? (kept ? { number: storyNumberOf(kept) } : undefined);
           const address = how.approvedAddress;
           if (address) assertBranchStoryAddress(destination, address.origin);
           const former = kept?.revisions.at(-1)?.destination;
@@ -379,6 +387,9 @@ export class ChangePresentations {
               }
               return {
                 ...record,
+                ...(how.selectedRequest !== undefined
+                  ? { requestNumber: how.selectedRequest }
+                  : {}),
                 revisions: [...(record?.revisions ?? []), story],
                 receipts,
                 ...(localPresentation(destination)

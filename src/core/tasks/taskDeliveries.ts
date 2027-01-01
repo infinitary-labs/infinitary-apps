@@ -54,6 +54,7 @@ import {
   storyLedgerOf,
   storyLedgers,
   storyNeverSent,
+  storyNumberOf,
 } from "../storage/changeProjection";
 import { wordsCardFact } from "../storage/choiceLine";
 import type { RowScrub } from "../storage/outsideDataScrub";
@@ -478,22 +479,14 @@ export class TaskDeliveries {
     // check selected a different change. The selection is only the default.
     if (number !== undefined) {
       const target = branch ?? currentChange(record.delivery, record.branch).branch;
-      const numbered = storyLedgers(record.delivery).find(
-        (ledger) =>
-          (!branch || (ledger.branch ?? record.branch) === branch) &&
-          (ledger.forkNumber ??
-            ledger.published?.number ??
-            ledger.publication?.number ??
-            ledger.reconciled?.number) === number,
+      const stories = storyLedgers(record.delivery).filter(
+        (ledger) => !branch || (ledger.branch ?? record.branch) === target,
       );
+      const numbered = stories.find((ledger) => storyNumberOf(ledger) === number);
       if (numbered) return numbered;
-      const unbound = storyLedgerOf(record.delivery, record.branch, target);
-      return unbound &&
-        !unbound.published?.number &&
-        !unbound.publication?.number &&
-        !unbound.reconciled?.number
-        ? unbound
-        : undefined;
+      return stories.find(
+        (ledger) => ledger.forkNumber === undefined && storyNumberOf(ledger) === undefined,
+      );
     }
     return this.presentationFor(id, branch);
   }

@@ -12,7 +12,7 @@ import { type Forge, type ForgeChange, presentationLines, readPresentationRegion
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { git } from "../workspace/git";
-import { numberLabel } from "./changeContext";
+import { type Located, numberLabel } from "./changeContext";
 import { taskContributesUpstream } from "./workShape";
 
 /**
@@ -255,46 +255,45 @@ export function isMaintainerForkReview(
   );
 }
 
-/** The selected upstream fork PR number when preparing its own branch's story. */
-export function selectedUpstreamFork(
-  review: MergeReview | undefined,
-  located: { elsewhere?: boolean; record: TaskRecord; repo?: RepoView },
+export type PriorStoryCheck =
+  | { kind: "prior"; prior: PriorPublishedStory }
+  | { kind: "active"; said: string }
+  | { kind: "none" };
+
+export function preparationTarget(
+  fork: MergeReview | undefined,
+  located: Located,
   branch: string,
-): number | undefined {
-  return review &&
-    isForkReview(review) &&
-    branch === review.branch &&
-    !located.elsewhere &&
-    taskContributesUpstream(located.record, located.repo)
-    ? review.number
-    : undefined;
+): { skipOpenCheck: boolean; selectedFork: number | undefined } {
+  const skipOpenCheck = isMaintainerForkReview(
+    fork,
+    located.elsewhere,
+    located.record,
+    located.repo,
+  );
+  const selectedFork =
+    !skipOpenCheck && fork && isForkReview(fork) && branch === fork.branch
+      ? fork.number
+      : undefined;
+  return { skipOpenCheck, selectedFork };
 }
 
-/**
- * Checks an open pull request before preparing a new story ledger:
- * rejects mismatched fork fallback and legacy pull requests without a saved story.
- */
+// Numbered host lookups fall back to the first open request on the branch when the named one is
+// closed, so preparation rejects any fallback to keep sibling bases from authorizing or blocking.
 export async function guardOpenBeforePrepare(params: {
-  fork: MergeReview | undefined;
-  located: { elsewhere?: boolean; record: TaskRecord; repo?: RepoView; forge: Forge };
+  located: Located;
   branch: string;
+  skipOpenCheck: boolean;
   selectedFork: number | undefined;
   ledger: ChangePresentationRecord | undefined;
-  namedRequest: { number: number } | undefined;
-  priorStoryFor: (
-    open: ForgeChange,
-  ) => Promise<
-    | { kind: "prior"; prior: PriorPublishedStory }
-    | { kind: "active"; said: string }
-    | { kind: "none" }
-  >;
+  namedRequest: () => { number: number } | undefined;
+  priorStoryFor: (open: ForgeChange) => Promise<PriorStoryCheck>;
 }): Promise<string | undefined> {
-  const { fork, located, branch, selectedFork, ledger } = params;
-  const skip = isMaintainerForkReview(fork, located.elsewhere, located.record, located.repo);
-  if (ledger || skip || !hasChangeRequests(located.forge.kind)) return undefined;
+  const { located, branch, skipOpenCheck, selectedFork, ledger } = params;
+  if (ledger || skipOpenCheck || !hasChangeRequests(located.forge.kind)) return undefined;
   const open = await located.forge.changeFor(
     branch,
-    selectedFork !== undefined ? { number: selectedFork } : params.namedRequest,
+    selectedFork !== undefined ? { number: selectedFork } : params.namedRequest(),
   );
   if (selectedFork !== undefined && open?.number !== selectedFork)
     // i18n-exempt: a tool refusal served to the crewmate
@@ -320,11 +319,7 @@ export async function lookupPriorStory(
     branch: string,
     number: number,
   ) => readonly PriorStoryTask[],
-): Promise<
-  | { kind: "prior"; prior: PriorPublishedStory }
-  | { kind: "active"; said: string }
-  | { kind: "none" }
-> {
+): Promise<PriorStoryCheck> {
   if (existing.number === undefined || !hasChangeRequests(forge.kind) || !record)
     return { kind: "none" };
   const destination = forge.storyDestination

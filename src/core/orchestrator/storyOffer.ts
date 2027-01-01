@@ -24,13 +24,20 @@ export async function offerStory(
 ): Promise<StoryOffer> {
   const onto = opening?.onto;
   if (!onto) {
-    const ledger = tasks.delivery.presentationFor(taskId, branch);
-    const number = ledger && storyNumberOf(ledger);
-    const known = number ?? opening?.selectedRequest ?? opening?.known;
+    const selected = opening?.selectedRequest;
+    const atRequest =
+      selected !== undefined
+        ? { number: selected, base: opening?.base, exact: true as const }
+        : undefined;
+    const ledger = tasks.delivery.presentationFor(taskId, branch, atRequest);
+    const number = selected ?? (ledger && storyNumberOf(ledger));
+    const known = number ?? opening?.known;
     return {
       // INF-2509: the revision the author named stands for the host's republication of it.
       revision: (ledger && shownRevision(ledger, named)) ?? named,
-      at: number !== undefined ? { number } : { base: ledger?.publication?.base ?? opening?.base },
+      at:
+        atRequest ??
+        (number !== undefined ? { number } : { base: ledger?.publication?.base ?? opening?.base }),
       which: known !== undefined ? { number: known } : undefined,
     };
   }

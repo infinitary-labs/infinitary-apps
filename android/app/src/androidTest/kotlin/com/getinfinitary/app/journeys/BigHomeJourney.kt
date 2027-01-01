@@ -173,8 +173,9 @@ class BigHomeJourney : TalkJourney() {
     private fun timeTabsAsUsed(): List<Pair<String, Long>> {
         val board = homeFor("big-home-tabs", "{}", SEED_MS)
         requireThat(board.getInt("bytes") >= 10_000_000, "The board is short: $board")
-        // 2.5 MB a second: a whole board is on its way for four seconds, so a task changes meanwhile.
-        home("relay-shape", body = "{\"bytesPerSec\":2500000,\"delayMs\":20}")
+        // A whole board, packed as it crosses, is on its way for four seconds, so a task changes meanwhile.
+        val packed = board.getInt("packed")
+        home("relay-shape", body = "{\"bytesPerSec\":${packed / 4},\"delayMs\":20}")
         home("big-home-tab-updates")
         fun carried(): Long = home("relay-readings", method = "GET").getJSONArray("dials").let { dials ->
             (0 until dials.length()).sumOf { dials.getJSONObject(it).getLong("down") }
@@ -200,7 +201,7 @@ class BigHomeJourney : TalkJourney() {
             if (screen == "panels") {
                 requireSoon("A panel draws the whole board", PAGE_MS) { pageParts().any { it.words.contains("${board.getInt("tasks")} tasks", ignoreCase = true) } }
                 val came = carried() - before
-                requireThat(came >= 10_000_000, "The whole board did not come over the slowed link: $came bytes")
+                requireThat(came >= packed, "The whole board did not come over the slowed link: $came bytes of $packed")
             }
         }
         home("big-home-quiet")

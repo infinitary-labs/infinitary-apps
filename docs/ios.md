@@ -456,7 +456,7 @@ longer than the minute between the turns that hand panels out of sight what they
 Then it times the tabs as people use them, on a board of real size:
 it closes a week of 7,700 tasks,
 so the whole board is over 10 MB,
-slows the link to 2.5 MB a second so that a task changes while an answer is on its way,
+slows the link until that board, packed as it crosses ("Compression" in `docs/connection.md`), takes four seconds, so that a task changes while an answer is on its way,
 and changes tasks in the bursts and pauses of a working hour.
 It opens the app straight to Panels,
 rests 30 seconds,

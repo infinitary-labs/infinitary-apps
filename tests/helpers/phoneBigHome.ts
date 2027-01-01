@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { PACKED_PIECE_BYTES, sizeOnWire } from "@core/connection/messageCompression";
 import type { Core } from "@core/index";
 import { seedTask } from "@core/tasks/seedTask";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import { budgetTimer } from "./budgets";
+import { denseText } from "./denseText";
 import { buildPanelLibrary, PHONE_PANEL_ID, PHONE_SHY_ID } from "./phonePanels";
 import { seedDelivery } from "./taskDelivery";
 
@@ -264,7 +266,8 @@ export function phoneBigHome(
         shortTitle: `Chart sounding ${n}`,
         status,
         startPolicy: "on-request",
-        goal: "The outer harbour's soundings are on the chart, each beside its buoy. ".repeat(5),
+        // Words of each row's own: one sentence repeated would pack to almost nothing on the link, as no real board does.
+        goal: denseText(320, id).replace(/.{8}/g, "$& "),
         branch: `inf/chart-sounding-${n}-of-the-outer-harbour`,
         outcome: "The northern entrance was sounded at low water, one fathom off the log.",
       });
@@ -290,7 +293,12 @@ export function phoneBigHome(
     for (const id of gone)
       rmSync(join(core.paths.personalWorkspaceDir, id), { recursive: true, force: true });
     const board = await core.dispatch("inf:tasks:board", []);
-    return { tasks: board.tasks.length, bytes: Buffer.byteLength(JSON.stringify(board)) };
+    const text = Buffer.from(JSON.stringify(board));
+    // What the board comes to on the link, where each piece of it crosses packed by itself.
+    let packed = 0;
+    for (let from = 0; from < text.length; from += PACKED_PIECE_BYTES)
+      packed += sizeOnWire(text.subarray(from, from + PACKED_PIECE_BYTES));
+    return { tasks: board.tasks.length, bytes: text.length, packed };
   };
 
   /** Task changes at `tabGaps`, over and over, until the home is quiet. */

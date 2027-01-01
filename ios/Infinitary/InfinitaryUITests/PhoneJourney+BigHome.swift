@@ -133,8 +133,9 @@ extension PhoneJourney {
     private func timeTabsAsUsed(_ holds: String) async throws -> [(visit: String, held: Double)] {
         let board = try await home("big-home-tabs", budget: 300)
         XCTAssertGreaterThanOrEqual(board["bytes"] as? Int ?? 0, 10_000_000, "The board is short: \(board)")
-        // 2.5 MB a second: a whole board is on its way for four seconds, so a task changes meanwhile.
-        _ = try await home("relay-shape", body: "{\"bytesPerSec\":2500000,\"delayMs\":20}")
+        // A whole board, packed as it crosses, is on its way for four seconds, so a task changes meanwhile.
+        let packed = try XCTUnwrap(board["packed"] as? Int)
+        _ = try await home("relay-shape", body: "{\"bytesPerSec\":\(packed / 4),\"delayMs\":20}")
         _ = try await home("big-home-tab-updates")
         func carried() async throws -> Int {
             let dials = try await home("relay-readings", method: "GET")["dials"] as? [[String: Any]] ?? []
@@ -161,7 +162,7 @@ extension PhoneJourney {
                 let tallied = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "\(board["tasks"] ?? 0) tasks")).firstMatch
                 XCTAssertTrue(tallied.waitForPresence(timeout: 60), "No panel drew the whole board\n\(app.debugDescription)")
                 let came = try await carried() - before
-                XCTAssertGreaterThanOrEqual(came, 10_000_000, "The whole board did not come over the slowed link")
+                XCTAssertGreaterThanOrEqual(came, packed, "The whole board did not come over the slowed link")
             }
         }
         _ = try await home("big-home-quiet")

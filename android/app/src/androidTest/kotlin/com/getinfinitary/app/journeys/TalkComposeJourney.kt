@@ -89,12 +89,9 @@ class TalkComposeJourney : TalkJourney() {
     private fun photoMenu() {
         if (!instrumentation.targetContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return
         tap(By.res("photos-button"))
-        fact("With a camera the photo button offers Choose photos and Take photo") {
-            requireWords(By.res("choose-photos"), "Choose photos", "The menu's library choice")
-            requireWords(By.res("take-photo"), "Take photo", "The menu's camera choice")
-            picture("photo-menu")
-        }
-        if (!exists(By.res("choose-photos"))) return
+        requireVisible(By.res("choose-photos"), "Choose photos in the photo button's menu")
+        requireVisible(By.res("take-photo"), "Take photo in the photo button's menu")
+        picture("photo-menu")
         back()
         requireThat(waitForGone(By.res("choose-photos")), "The photo menu stayed open after Back")
     }

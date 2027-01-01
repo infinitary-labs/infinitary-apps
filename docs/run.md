@@ -36,7 +36,11 @@ The main entry (`src/main/index.ts`) reads the words before anything of the app 
   Voice is not prepared, and an installed Linux app's checks at start (`docs/linux-packages.md`, "What the app checks at start") are said instead of asked: with no git it exits 1, and with Chromium's sandbox off it says so and runs, since its starter chose to start it that way.
 
 Once its core runs, it says "Infinitary is running here with no window, started by a command." on its output; the notes the app's parts leave go to the same output, each starting with `[`.
-While it holds the folder it keeps `run.json` there, with its process number, start time, startup progress and an environment reading, and takes it away as it ends.
+While it holds the folder it keeps `run.json` there,
+with its process number and birth ("Whose number it is" below),
+start time,
+startup progress and an environment reading,
+and takes it away as it ends.
 On a Mac the environment's Keychain reading needs the app ready, and the app is ready only once the run's start has returned, so `run.json` is written first and takes the reading when it arrives, a moment later; until then `status` says no environment reading was recorded, and a reading that arrives after the run ended is not written (INF-1659's check on a disposable Mac found a run that waited for it never started).
 On Linux, and on an isolated or switched data folder, the reading is written with the note at once, so a run that ends right away, as with a settings file it cannot use, keeps it in its last stop.
 Before removing the marker it writes `run-last-stop.json` with the reason, lines, exit code and stop time; both files are private to the account and replaced atomically.
@@ -230,10 +234,17 @@ This is the status of `run`, not a health check of the first mate, its subscript
 A live lock without a command marker answers unknown rather than guessing that the window is a command.
 A command's marker left after its process disappeared or lost the lock reports an unrecorded stop, with null stop time and exit code; it never claims the preceding clean stop explains this one.
 Where another process holds the lock meanwhile, as a window or a lock that names no holder, `running` is null, never stopped.
-On Windows a marker that keeps its run's birth is read by it, as the window's startup reads it (`runIdentity`), so a program that took the number of a run that ended is not that run; the window beside a command reads the same, so it neither joins as if nothing ran nor as the owner of that run, and its Stop asks nothing of it.
-A run whose birth Windows cannot read is not known to be the noted run: beside a held lock its status is unknown and it is nobody's own, so no window joins beside it, stops it alone or asks it to end by force.
+A marker is read as the window's startup reads it ("Whose number it is" below),
+so a program that took the number of a run that ended is not that run;
+the window beside a command reads the same,
+so it neither joins as if nothing ran nor as the owner of that run,
+and its Stop asks nothing of it.
+A run whose birth the system will not say is not known to be the noted run:
+beside a held lock its status is unknown and it is nobody's own,
+so no window joins beside it,
+stops it alone or asks it to end by force.
 Status then keeps the stop written before it, never one made up for that run; only once its exit is known, its number free or the lock let go, does a run that left its note in place show as ended unrecorded.
-A marker from an earlier version keeps no birth and is read by its number alone.
+A marker from an earlier version keeps no birth and is read by its number and, on a Mac and Linux, its age.
 The marker written by piece 1 remains readable, with no environment reading.
 A fresh account has no last stop, and failures before a command owns the folder leave no new stop record.
 Handled failures after it owns the folder retain their reason, including incompatible saved data and a missing core; updates retain exit 75.
@@ -428,7 +439,40 @@ The window says it stands beside a command as `byCommand` on what this app is (`
 
 Opening Infinitary's window in the same account while the command runs opens the window as a view of the command's first mate, over its local door (INF-1352's plan, piece 6, the captain's answer window_joins=join, which reverses INF-1228's "It says a command started Infinitary here, and quits").
 The window asks before it asks for the single-instance lock, since a process the lock refused never becomes ready: `run.json` names a live process that holds Chromium's lock, which on a Mac and on Linux is a link naming its holder (`SingletonLock`, `<host>-<pid>`), and on Windows a file, `lockfile`, its holder keeps open for writing, so it says only that some program holds it (`runningByCommand`, `lockHolder`).
-A note a crashed run left names a process that is gone or holds no lock, so the window starts the command as above, or, where it cannot, opens with its own first mate unless a start entry is about to start the command again ("When the command stops" below).
+A note a crash or a power loss left names a process that is gone,
+another program or one that holds no lock,
+so the window starts the command as above,
+or,
+where it cannot,
+opens with its own first mate unless a start entry is about to start the command again ("When the command stops" below).
+
+### Whose number it is
+
+A power loss leaves `run.json` and `SingletonLock` behind, and after the restart the system can give their number to any program.
+So every reader of either asks one rule,
+`stillNames` in `src/core/helper/runHolder.ts`,
+whether the process that wrote them still runs:
+the window's startup,
+`status`,
+`link`,
+`start-at-boot`,
+a launch the lock refused,
+Stop,
+Restart it and Start it here.
+
+- **By its birth, wherever one is kept.**
+  A run keeps its process's birth in `run.json` (`birth`), and the run or window that takes the lock keeps it in `lock-holder.json` beside the lock, whose link has room for a number alone.
+  No later program shares a birth, and setting the clock does not change one, so a live run never reads as old.
+  On Linux the birth counts from the computer's start, so it names that start too.
+- **By its age otherwise.**
+  A record or lock with no birth,
+  from an earlier version,
+  counts only when it was written since this computer last started (`predatesBoot`,
+  the rule `running.lock` follows),
+  which a clock set forward can misread until that run ends.
+  Windows reads no age here: its lock is held by a live process or free, and only a run the person started keeps no birth.
+
+`src/main/runHolder.integration.test.ts` runs every case of both, on real processes, through each of these readers but the last two and `start-at-boot`.
 
 One rule splits the work between the two programs (INF-3660's plan and the captain's answers on it): the first mate keeps the settings, the records and the crew, and only this computer's window touches the desktop.
 The first mate stores each setting once and tells the window, the window applies it to its own program, and the command's program applies nothing to a window (`BesideWindow`, `src/main/besideWindow.ts`; `startCore`'s `startedByCommand`, `src/core/index.ts`).
@@ -998,6 +1042,7 @@ when a stop signal is followed by a new start and when it stays stopped,
 and `src/core/orchestrator/unaskedStopNotice.test.ts` what the next start tells.
 `tests/e2e/window-starts-run.spec.ts` also signals the run as another program does: it comes back twice, stays stopped at the third, and Start it here starts it.
 `tests/e2e/background-start-ended.spec.ts` has the stand-in's run ended every time, then never launch: Start it here lets the job go and the start finishes in the window, which alone holds the folder.
+It also opens the app over a record and lock a power loss left, their number a live program's: the first mate starts, and Stop ends it and not that program.
 `tests/e2e/window-starts-run.spec.ts` opens the window with no command running against a stand-in service manager that runs the job it is given (`tests/e2e/serviceManagerStandIn.ts`): the window starts the command and shows its card, Settings -> General offers Stop and moves Start at login to the command, Quit leaves the command running and the window opened again joins it, Stop ends it with nothing starting it again, Start it here starts a new one, and a replaced program ends it for the service manager to start the new one.
 On Linux, a test whose stand-in fails every `--user` ask sees the window run its own first mate in one launch, asking no start and starting the app no second time.
 The next test freezes the command and presses Restart it, and the one after presses Start it here over the frozen command and starts each start it asks for, as the development build notes it: the frozen run's exit is seen before any cleanup, and the app opens beside the command the job started again as its own, whether that command already noted that it holds the folder or holds the lock and notes it later, with nothing asked of the service manager, and an ordinary launch while the command holds the lock and has not noted it waits the same way and opens beside it.

@@ -32,7 +32,7 @@ import {
   isForkReview,
 } from "../forge";
 import type { StepRunner } from "../freeze/passSteps";
-import { currentChange, openedByTask, storyNumberOf } from "../storage/changeProjection";
+import { currentChange, openedByTask, sentStoryNumberOf } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { checkoutOf, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
@@ -510,7 +510,7 @@ export class ChangeContext {
       (current.branch === branch && !(target && isForkReview(target))
         ? current.number
         : undefined) ??
-      (ledger && storyNumberOf(ledger)) ??
+      (ledger && sentStoryNumberOf(ledger)) ??
       (branch === record.branch
         ? this.options.tasks.changeHandleFor(record.id)?.number
         : undefined);

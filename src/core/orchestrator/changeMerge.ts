@@ -37,7 +37,7 @@ import {
 import { wayToSend } from "../forge/mergeWays";
 import { failureWithBlock } from "../forge/projectBlocks";
 import { type MergeSend, sendMerge } from "../forge/sendMerge";
-import { currentChange, storyNumberOf } from "../storage/changeProjection";
+import { branchStories, currentChange, sentStoryNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -1717,19 +1717,48 @@ export class ChangeMerge {
     if ("said" in located) return { ok: true, text: "" };
     const { forge, branch } = located;
     try {
-      const change = await forge.changeFor(branch, this.context.namedRequest(record, branch));
-      if (!change) return { ok: true, text: "" };
-      await forge.close(change);
-      const url = forge.url(change);
-      const closed = [forge.label(change)];
-      for (const story of this.options.tasks.delivery.presentationsOn(record.id, branch)) {
-        const number = storyNumberOf(story);
-        if (number === undefined || number === change.number) continue;
-        const other = await forge.changeFor(branch, { number });
-        if (other?.number !== number) continue;
-        await forge.close(other);
-        closed.push(forge.label(other));
+      const authorStories = branchStories(delivery, record.branch, branch, undefined);
+      const selectedReview = delivery?.checkTarget;
+      const numbers = new Set<number>();
+      if (selectedReview) {
+        const ownHandle = this.options.tasks.changeHandleFor(record.id)?.number;
+        if (ownHandle !== undefined) numbers.add(ownHandle);
+      } else {
+        const primary = this.context.namedRequest(record, branch);
+        if (primary) numbers.add(primary.number);
+        else if (delivery?.prNumber !== undefined) numbers.add(delivery.prNumber);
       }
+      for (const story of authorStories) {
+        const number = sentStoryNumberOf(story);
+        if (number !== undefined) numbers.add(number);
+      }
+      const strict = authorStories.length > 0 || selectedReview !== undefined;
+      const closedChanges: ForgeChange[] = [];
+      if (hasChangeRequests(forge.kind) && numbers.size > 0) {
+        let first = true;
+        for (const number of numbers) {
+          const found = await forge.changeFor(branch, { number });
+          const mismatched = found?.number !== undefined && found.number !== number;
+          const skip = !found || (mismatched && (strict || !first));
+          first = false;
+          if (skip) continue;
+          await forge.close(found);
+          closedChanges.push(found);
+        }
+      } else if (
+        !hasChangeRequests(forge.kind) ||
+        (!selectedReview && delivery?.prNumber === undefined)
+      ) {
+        const found = await forge.changeFor(branch);
+        if (found) {
+          await forge.close(found);
+          closedChanges.push(found);
+        }
+      }
+      const change = closedChanges[0];
+      if (!change) return { ok: true, text: "" };
+      const url = forge.url(change);
+      const closed = closedChanges.map((item) => forge.label(item));
       const changes = closed.join(", ");
       const place = forge.place;
       const textSaid =

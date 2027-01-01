@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "upstream-story-description",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Your contribution stays in the pull request description",
+      "body": "After checking your pull request by number, Infinitary could post the update as a comment on behalf of the project's maintainer. It now updates your description instead, keeping the review record with your change.",
+      "noPicture": "This changes where Infinitary sends the update, not an app view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

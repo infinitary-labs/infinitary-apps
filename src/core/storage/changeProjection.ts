@@ -10,6 +10,7 @@ import type {
   ChangeVersion,
 } from "@shared/change";
 import type { ChangePresentationRecord } from "@shared/changePresentation";
+import { contributesUpstream } from "@shared/contributions";
 import {
   type ForgeKind,
   forgeOf,
@@ -116,6 +117,26 @@ export function currentChange(
     : { number: delivery?.prNumber, branch: ownBranch };
 }
 
+/** Only a maintainer's comment has a separate numbered ledger. The author's
+ * description keeps its branch ledger even after a check by pull number. */
+export function reviewStoryNumber(
+  delivery: TaskDelivery | null | undefined,
+  review = delivery?.checkTarget,
+): number | undefined {
+  if (!review || !isForkReview(review)) return undefined;
+  const route = delivery?.contribution;
+  if (
+    !review.repoId &&
+    contributesUpstream(route) &&
+    route?.fork &&
+    (review.headRepoId !== undefined
+      ? review.headRepoId === route.fork.id
+      : review.headRepo?.toLowerCase() === route.fork.fullName.toLowerCase())
+  )
+    return undefined;
+  return review.number;
+}
+
 /** Every story ledger the slot keeps: the current change's, then each other change's. */
 export function storyLedgers(
   delivery: Pick<TaskDelivery, "presentation" | "presentations"> | null | undefined,
@@ -130,16 +151,21 @@ export function storyLedgers(
  * Which of a branch's requests a story is for (#354): the host keeps one open for each base the
  * branch goes onto, so a request is named by its number, or by its base until it has one.
  */
-export type StoryRequest = { number?: number; base?: string };
+export type StoryRequest = { number?: number; base?: string; exact?: true };
 
-/** The number of the request a story went to, once the host gave it one. */
-export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
+/** The number of the request a story was sent to or reconciled on, never an unsent preparation binding. */
+export function sentStoryNumberOf(ledger: ChangePresentationRecord): number | undefined {
   return (
     ledger.forkNumber ??
     ledger.published?.number ??
     ledger.publication?.number ??
     ledger.reconciled?.number
   );
+}
+
+/** The request number a story belongs to: where it was sent or reconciled, else its prepared binding before first publication. */
+export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
+  return sentStoryNumberOf(ledger) ?? ledger.requestNumber;
 }
 
 /**
@@ -179,7 +205,8 @@ export function storyKeptFor(
 
 /**
  * The story ledger `branch` answers with (INF-2490): the one kept for the request named, else
- * the branch's first, which is the current change's where it is on this branch (`placeStories`).
+ * the branch's first (the current change's where it is on this branch, `placeStories`), or
+ * `undefined` when `request.exact` suppresses sibling fallback.
  */
 export function storyLedgerOf(
   delivery: Pick<TaskDelivery, "presentation" | "presentations"> | null | undefined,
@@ -189,7 +216,7 @@ export function storyLedgerOf(
   request: StoryRequest = {},
 ): ChangePresentationRecord | undefined {
   const stories = branchStories(delivery, ownBranch, branch, forkNumber);
-  return storyKeptFor(stories, request) ?? stories[0];
+  return storyKeptFor(stories, request) ?? (request.exact ? undefined : stories[0]);
 }
 
 /**
@@ -922,7 +949,8 @@ export function projectOtherChange(
       record.branch,
       branch,
       record.delivery.mergeReviews?.some(
-        (review) => review.number === number && isForkReview(review),
+        (review) =>
+          review.number === number && reviewStoryNumber(record.delivery, review) !== undefined,
       )
         ? number
         : undefined,

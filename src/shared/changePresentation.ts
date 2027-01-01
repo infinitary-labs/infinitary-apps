@@ -497,6 +497,8 @@ export type ChangePresentationRecord = {
   branch?: string;
   /** A fork may use the same branch name as another change. */
   forkNumber?: number;
+  /** Pull request number a prepared story is bound to before its first publication. */
+  requestNumber?: number;
   revisions: ChangePresentation[];
   completion?: PresentationCompletion;
   receipts: PresentationReceipt[];

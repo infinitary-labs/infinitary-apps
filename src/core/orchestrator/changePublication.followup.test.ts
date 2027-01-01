@@ -4,9 +4,11 @@ import { join } from "node:path";
 import type { ChangePresentation } from "@shared/changePresentation";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
+import type { HostedPresentationDestination } from "@shared/presentationDestination";
 import { describe, expect, it, vi } from "vitest";
 import { readRecord } from "../../../scripts/careful-review-check.mjs";
 import { insertDirectPrTask, insertTask, setup } from "../../../tests/helpers/prCiHarness";
+import { RequestsHost } from "../../../tests/helpers/requestsHost";
 import {
   original,
   publishedStory,
@@ -1029,15 +1031,18 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     );
   });
 
-  it("lets an upstream contribution prepare and open a story when its own fork pull request is selected", async () => {
+  it("updates the author description and still guards legacy PRs when an upstream contribution selects its own fork pull request", async () => {
     const ownFork = reviewOf({ id: "mr-own-fork", headRepo: "contributor/y", headRepoId: 99 });
-    const at = await legacyOpenPr({
+    const at = await closedTaskWithOpenPr({
+      checkedOutBranch: "fm/task-ab12cd34",
+      checkedOutHead: repaired,
+    });
+    seedDelivery(at.tasks, at.followupId, {
       contribution: UPSTREAM_ROUTE,
       mergeReviews: [ownFork],
       checkTarget: ownFork,
     });
-    const comments: { id: number; body: string }[] = [];
-    const meta = { requestId: null, rateLimit: null, retryAfterSeconds: null, link: null };
+    const commentCalls: string[] = [];
     const api: ForgeApi = {
       place: "GitHub",
       defaultPerPage: 100,
@@ -1050,14 +1055,9 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
         rerun: false,
         own: false,
       }),
-      call: async (method, _path, body) => {
-        if (method === "GET") return { status: 200, body: JSON.stringify(comments), ...meta };
-        const entry = {
-          id: comments.length + 1,
-          body: (JSON.parse(body ?? "{}") as { body?: string }).body ?? "",
-        };
-        comments.push(entry);
-        return { status: 201, body: JSON.stringify(entry), ...meta };
+      call: async (method, path) => {
+        commentCalls.push(`${method} ${path}`);
+        throw new Error(`Unexpected review comment API call: ${method} ${path}`);
       },
     };
     const pull = async (): Promise<ForgePull> => ({
@@ -1071,20 +1071,695 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
       readiness: "clean",
       headRepo: "contributor/y",
       headRepoId: 99,
-      title: at.story.title,
+      title: at.prTitle,
     });
     Object.assign(at.forge, { pull, api });
-    const story = v2Story(at.story, {
+    await at.prepare("Updated upstream contribution description while own fork PR is selected.");
+    expect(await at.open()).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(at.forge.change?.body).toContain(
+      "Updated upstream contribution description while own fork PR is selected",
+    );
+    expect(commentCalls).toEqual([]);
+
+    const legacy = await legacyOpenPr({
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork],
+      checkTarget: ownFork,
+    });
+    const legacyStory = v2Story(legacy.story, {
       taskId: "ab12cd34",
       head: repaired,
       validationRows: undefined,
     });
-    expect(await at.service.publication.preparePresentation("ab12cd34", story)).toContain(
-      "Prepared presentation 1 ",
+    expect(await legacy.service.publication.preparePresentation("ab12cd34", legacyStory)).toContain(
+      "This pull request predates saved stories",
+    );
+  });
+
+  it("pins selected upstream fork preparation to the selected request number across multiple bases and rejects fallback", async () => {
+    const branch = "fm/task-ab12cd34";
+    const title = "feat: share the story";
+    const ownFork = reviewOf({
+      id: "mr-own-fork",
+      number: 23,
+      branch,
+      base: "main",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+    const destination = storyFixture().destination as HostedPresentationDestination;
+
+    const multiBaseWorld = async (
+      mode: "saved-23-legacy-24" | "legacy-23-saved-24" | "closed-23-saved-24",
+    ) => {
+      const host = new RequestsHost(repaired, destination);
+      const commentCalls: string[] = [];
+      const api: ForgeApi = {
+        place: "GitHub",
+        defaultPerPage: 100,
+        nextPath: () => null,
+        route: (_method, path) => ({
+          method: "GET",
+          path,
+          write: false,
+          rest: "",
+          rerun: false,
+          own: false,
+        }),
+        call: async (method, path) => {
+          commentCalls.push(`${method} ${path}`);
+          throw new Error(`Unexpected review comment API call: ${method} ${path}`);
+        },
+      };
+      Object.assign(host, { api, checksReadRecord: async () => false });
+      const bringBranchHome = vi.fn(async () => "");
+      const at = setup({
+        forge: host,
+        checkedOut: async () => ({ branch, head: repaired }),
+        bringBranchHome,
+      });
+      const { repo } = await at.repos.setup({ kind: "init", name: `multi-${mode}` });
+      at.repos.configure(repo.id, { origin: "https://github.com/x/y.git", delivery: "direct-pr" });
+      for (const id of ["ab12cd34", "ff7f9938"]) {
+        insertTask(at.tasks, {
+          id,
+          branch: `fm/task-${id}`,
+          repoId: repo.id,
+          repoDir: repo.path,
+          worktreeDir: repo.path,
+          deviceId: "sleeping-work-computer",
+        });
+      }
+      at.readHead.mockResolvedValue(repaired);
+
+      const oldStory = v2Story(storyFixture(), {
+        taskId: "ab12cd34",
+        head: original,
+        title,
+        validationRows: undefined,
+      });
+      const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+      const savedNumber = mode === "saved-23-legacy-24" ? 23 : 24;
+      publishClosedLedger(at.tasks, "ab12cd34", branch, oldStory, savedNumber, oldRegion);
+
+      host.hold({
+        number: 23,
+        branch,
+        base: "main",
+        title,
+        body: mode === "saved-23-legacy-24" ? oldRegion : "Hand-written legacy description on #23.",
+        state: mode === "closed-23-saved-24" ? "closed" : "open",
+        merged: false,
+      });
+      host.hold({
+        number: 24,
+        branch,
+        base: "release",
+        title,
+        body: mode === "saved-23-legacy-24" ? "Hand-written legacy description on #24." : oldRegion,
+        state: "open",
+        merged: false,
+      });
+
+      seedDelivery(at.tasks, "ff7f9938", {
+        contribution: UPSTREAM_ROUTE,
+        mergeReviews: [ownFork],
+        checkTarget: ownFork,
+      });
+
+      const staged = (why: string) =>
+        v2Story(storyFixture(), {
+          taskId: "ff7f9938",
+          head: repaired,
+          title,
+          why: [why],
+          validationRows: undefined,
+        });
+
+      return { at, host, commentCalls, oldStory, oldRegion, staged };
+    };
+
+    // Ordering 1: #23 has the closed task's saved story, #24 (listed first by RequestsHost) is legacy.
+    const valid = await multiBaseWorld("saved-23-legacy-24");
+    expect(
+      await valid.at.service.publication.preparePresentation(
+        "ff7f9938",
+        valid.staged(
+          "Update the selected fork description without being blocked by the legacy sibling.",
+        ),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    expect(
+      await valid.at.service.publication.open("ff7f9938", { title, presentation: 1 }),
+    ).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(valid.host.held(23).body).toContain(
+      "Update the selected fork description without being blocked by the legacy sibling",
+    );
+    expect(valid.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call))).toEqual(
+      ["updateChangeBody #23"],
+    );
+    expect(valid.host.held(24).body).toBe("Hand-written legacy description on #24.");
+    expect(valid.commentCalls).toEqual([]);
+
+    // Ordering 2: #23 is legacy, #24 (listed first by RequestsHost) has the closed task's saved story.
+    const legacySelected = await multiBaseWorld("legacy-23-saved-24");
+    expect(
+      await legacySelected.at.service.publication.preparePresentation(
+        "ff7f9938",
+        legacySelected.staged("Must not qualify the legacy request using its sibling."),
+      ),
+    ).toContain("This pull request predates saved stories");
+    expect(
+      legacySelected.at.tasks.delivery.changePresentation("ff7f9938", branch, 23),
+    ).toBeUndefined();
+    expect(
+      legacySelected.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual([]);
+    expect(legacySelected.host.held(23).body).toBe("Hand-written legacy description on #23.");
+    expect(legacySelected.host.held(24).body).toBe(legacySelected.oldRegion);
+
+    // Even when the follow-up already has a published ledger bound to sibling #24, legacy #23 stays guarded.
+    const pub24 = {
+      ...publishedStory(legacySelected.oldStory, 24),
+      head: repaired,
+      region: legacySelected.oldRegion,
+      title,
+    };
+    legacySelected.at.tasks.delivery.updateChangePresentation("ff7f9938", () => ({
+      branch,
+      revisions: [legacySelected.oldStory],
+      receipts: [],
+      publication: pub24,
+      published: pub24,
+    }));
+    expect(
+      await legacySelected.at.service.publication.preparePresentation(
+        "ff7f9938",
+        legacySelected.staged("Must not skip the legacy guard via the sibling ledger."),
+      ),
+    ).toContain("This pull request predates saved stories");
+
+    // Following the legacy refusal by passing body updates only legacy #23 and reads it back, leaving #24 intact.
+    const replacedLegacyBody = "Replaced legacy description on #23.";
+    expect(
+      await legacySelected.at.service.publication.open("ff7f9938", {
+        title,
+        body: replacedLegacyBody,
+      }),
+    ).toContain("Replaced its description");
+    expect(legacySelected.host.held(23).body).toBe(replacedLegacyBody);
+    expect(legacySelected.host.held(24).body).toBe(legacySelected.oldRegion);
+    expect(
+      legacySelected.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual(["updateChangeBody #23"]);
+
+    // Existing sibling #24 ledger + valid selected #23 keeps #24 untouched and binds/publishes #23's own ledger.
+    const withSiblingLedger = await multiBaseWorld("saved-23-legacy-24");
+    const siblingPub24 = {
+      ...publishedStory(withSiblingLedger.oldStory, 24),
+      head: repaired,
+      region: withSiblingLedger.oldRegion,
+      title,
+    };
+    withSiblingLedger.at.tasks.delivery.updateChangePresentation("ff7f9938", () => ({
+      branch,
+      revisions: [withSiblingLedger.oldStory],
+      receipts: [],
+      publication: siblingPub24,
+      published: siblingPub24,
+    }));
+    expect(
+      await withSiblingLedger.at.service.publication.preparePresentation(
+        "ff7f9938",
+        withSiblingLedger.staged(
+          "Separate ledger for the selected request beside the sibling ledger.",
+        ),
+      ),
+    ).toContain("Prepared presentation 2 ");
+    expect(
+      withSiblingLedger.at.tasks.delivery
+        .changePresentation("ff7f9938", branch, 24)
+        ?.revisions.map((story) => story.revision),
+    ).toEqual([1]);
+    expect(
+      withSiblingLedger.at.tasks.delivery
+        .changePresentation("ff7f9938", branch, 23)
+        ?.revisions.map((story) => story.revision),
+    ).toEqual([2]);
+    expect(
+      await withSiblingLedger.at.service.publication.open("ff7f9938", { title, presentation: 2 }),
+    ).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(withSiblingLedger.host.held(23).body).toContain(
+      "Separate ledger for the selected request beside the sibling ledger",
+    );
+    expect(withSiblingLedger.host.held(24).body).toBe("Hand-written legacy description on #24.");
+    expect(
+      withSiblingLedger.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual(["updateChangeBody #23"]);
+    expect(withSiblingLedger.commentCalls).toEqual([]);
+
+    // Unsent revision prepared for #23 cannot follow a selection switch to legacy #24.
+    const switchedToLegacy = await multiBaseWorld("saved-23-legacy-24");
+    expect(
+      await switchedToLegacy.at.service.publication.preparePresentation(
+        "ff7f9938",
+        switchedToLegacy.staged("Prepared only for #23 before switching to legacy #24."),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    const ownFork24 = reviewOf({
+      id: "mr-own-fork-24",
+      number: 24,
+      branch,
+      base: "release",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+    seedDelivery(switchedToLegacy.at.tasks, "ff7f9938", {
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork, ownFork24],
+      checkTarget: ownFork24,
+    });
+    expect(
+      await switchedToLegacy.at.service.publication.preparePresentation(
+        "ff7f9938",
+        switchedToLegacy.staged("Must refuse legacy #24 even after preparing for #23."),
+      ),
+    ).toContain("This pull request predates saved stories");
+    expect(
+      await switchedToLegacy.at.service.publication.open("ff7f9938", { title, presentation: 1 }),
+    ).toContain("does not use saved change stories");
+    expect(switchedToLegacy.host.held(24).body).toBe("Hand-written legacy description on #24.");
+    expect(
+      switchedToLegacy.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual([]);
+
+    // Mismatched fallback: #23 is closed while sibling #24 is open with a saved story.
+    const closedSelected = await multiBaseWorld("closed-23-saved-24");
+    expect(
+      await closedSelected.at.service.publication.preparePresentation(
+        "ff7f9938",
+        closedSelected.staged("Must reject fallback when the selected request is closed."),
+      ),
+    ).toContain(
+      "The selected #23 is not the open request for fm/task-ab12cd34. No story was prepared.",
     );
     expect(
-      await at.service.publication.open("ab12cd34", { title: story.title, presentation: 1 }),
-    ).toContain("Published the crew's story");
-    expect(comments).toHaveLength(1);
+      closedSelected.at.tasks.delivery.changePresentation("ff7f9938", branch, 23),
+    ).toBeUndefined();
+    expect(
+      closedSelected.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual([]);
+    expect(closedSelected.host.held(24).body).toBe(closedSelected.oldRegion);
+  });
+
+  it("closes only owned or published requests on discard, never a merely prepared fork selection", async () => {
+    const branch = "fm/task-ab12cd34";
+    const title = "feat: share the story";
+    const destination = storyFixture().destination as HostedPresentationDestination;
+    const ownFork23 = reviewOf({
+      id: "mr-own-fork-23",
+      number: 23,
+      branch,
+      base: "main",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+
+    const discardWorld = async (state24: "open" | "closed") => {
+      const host = new RequestsHost(repaired, destination);
+      Object.assign(host, { checksReadRecord: async () => false });
+      const at = setup({
+        forge: host,
+        checkedOut: async () => ({ branch, head: repaired }),
+        bringBranchHome: vi.fn(async () => ""),
+      });
+      const { repo } = await at.repos.setup({ kind: "init", name: `discard-${state24}` });
+      at.repos.configure(repo.id, { origin: "https://github.com/x/y.git", delivery: "direct-pr" });
+      for (const id of ["c105ed01", "ab12cd34"]) {
+        insertTask(at.tasks, {
+          id,
+          branch,
+          repoId: repo.id,
+          repoDir: repo.path,
+          worktreeDir: repo.path,
+          deviceId: "sleeping-work-computer",
+        });
+      }
+      at.readHead.mockResolvedValue(repaired);
+
+      const oldStory = v2Story(storyFixture(), {
+        taskId: "c105ed01",
+        head: original,
+        title,
+        validationRows: undefined,
+      });
+      const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+      publishClosedLedger(at.tasks, "c105ed01", branch, oldStory, 23, oldRegion);
+
+      const ownStory = v2Story(storyFixture(), {
+        taskId: "ab12cd34",
+        head: repaired,
+        title,
+        validationRows: undefined,
+      });
+      const ownRegion = presentationMarkdown(ownStory, new Map(), "passed");
+      const pub24 = { ...publishedStory(ownStory, 24), head: repaired, region: ownRegion, title };
+      at.tasks.delivery.updateChangePresentation("ab12cd34", () => ({
+        branch,
+        revisions: [ownStory],
+        receipts: [],
+        publication: pub24,
+        published: pub24,
+      }));
+      seedDelivery(at.tasks, "ab12cd34", {
+        prNumber: 24,
+        prUrl: "https://github.com/x/y/pull/24",
+        prBase: "release",
+        changeLabel: "#24",
+        contribution: UPSTREAM_ROUTE,
+        mergeReviews: [ownFork23],
+        checkTarget: ownFork23,
+      });
+
+      host.hold({ number: 23, branch, base: "main", title, body: oldRegion, state: "open" });
+      host.hold({ number: 24, branch, base: "release", title, body: ownRegion, state: state24 });
+
+      expect(
+        await at.service.publication.preparePresentation(
+          "ab12cd34",
+          v2Story(storyFixture(), {
+            taskId: "ab12cd34",
+            head: repaired,
+            title,
+            why: ["Prepared only, never published on the selected request."],
+            validationRows: undefined,
+          }),
+        ),
+      ).toContain("Prepared presentation 2 ");
+
+      return { at, host };
+    };
+
+    const open24 = await discardWorld("open");
+    const closed = await open24.at.service.merges.close("ab12cd34");
+    expect(closed.ok).toBe(true);
+    expect(open24.host.held(24).state).toBe("closed");
+    expect(open24.host.held(23).state).toBe("open");
+    expect(open24.host.calls.filter((call) => call.startsWith("close "))).toEqual(["close #24"]);
+
+    const alreadyClosed24 = await discardWorld("closed");
+    const skipped = await alreadyClosed24.at.service.merges.close("ab12cd34");
+    expect(skipped).toEqual({ ok: true, text: "" });
+    expect(alreadyClosed24.host.held(23).state).toBe("open");
+    expect(alreadyClosed24.host.calls.filter((call) => call.startsWith("close "))).toEqual([]);
+
+    // Real numbered check -> prepare only -> discard without any owned #24 must close nothing,
+    // even though ChangeChecks recorded #23 in delivery.prNumber.
+    const checkedOnlyHost = new RequestsHost(repaired, destination);
+    const oldStory = v2Story(storyFixture(), {
+      taskId: "c105ed01",
+      head: original,
+      title,
+      validationRows: undefined,
+    });
+    const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+    checkedOnlyHost.hold({
+      number: 23,
+      branch,
+      base: "main",
+      title,
+      body: oldRegion,
+      state: "open",
+    });
+    Object.assign(checkedOnlyHost, {
+      checksReadRecord: async () => false,
+      pull: async (number: number): Promise<ForgePull> => ({
+        ...(await RequestsHost.prototype.pull.call(checkedOnlyHost, number)),
+        headRepo: "contributor/y",
+        headRepoId: 99,
+      }),
+    });
+    const checkedOnly = setup({
+      forge: checkedOnlyHost,
+      checkedOut: async () => ({ branch, head: repaired }),
+      bringBranchHome: vi.fn(async () => ""),
+    });
+    const { repo: checkRepo } = await checkedOnly.repos.setup({
+      kind: "init",
+      name: "check-only-discard",
+    });
+    checkedOnly.repos.configure(checkRepo.id, {
+      origin: "https://github.com/x/y.git",
+      delivery: "direct-pr",
+    });
+    for (const id of ["c105ed01", "ab12cd34"]) {
+      insertTask(checkedOnly.tasks, {
+        id,
+        branch,
+        repoId: checkRepo.id,
+        repoDir: checkRepo.path,
+        worktreeDir: checkRepo.path,
+        deviceId: "sleeping-work-computer",
+      });
+    }
+    checkedOnly.readHead.mockResolvedValue(repaired);
+    publishClosedLedger(checkedOnly.tasks, "c105ed01", branch, oldStory, 23, oldRegion);
+    seedDelivery(checkedOnly.tasks, "ab12cd34", { contribution: UPSTREAM_ROUTE });
+
+    await checkedOnly.service.checkTool.checkForCrew("ab12cd34", { pull: 23 });
+    expect(checkedOnly.tasks.get("ab12cd34")?.delivery?.prNumber).toBe(23);
+    expect(checkedOnly.tasks.get("ab12cd34")?.delivery?.checkTarget?.number).toBe(23);
+    expect(
+      await checkedOnly.service.publication.preparePresentation(
+        "ab12cd34",
+        v2Story(storyFixture(), {
+          taskId: "ab12cd34",
+          head: repaired,
+          title,
+          why: ["Checked and prepared only without opening or publishing."],
+          validationRows: undefined,
+        }),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    expect(await checkedOnly.service.merges.close("ab12cd34")).toEqual({ ok: true, text: "" });
+    expect(checkedOnlyHost.held(23).state).toBe("open");
+    expect(checkedOnlyHost.calls.filter((call) => call.startsWith("close "))).toEqual([]);
+  });
+
+  it("blocks a second live follow-up when another live task holds a prepared binding for the same request", async () => {
+    const branch = "fm/task-ab12cd34";
+    const title = "feat: share the story";
+    const destination = storyFixture().destination as HostedPresentationDestination;
+    const ownFork23 = reviewOf({
+      id: "mr-own-fork-23",
+      number: 23,
+      branch,
+      base: "main",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+    const host = new RequestsHost(repaired, destination);
+    Object.assign(host, { checksReadRecord: async () => false });
+    const checkout = { branch, head: repaired };
+    const at = setup({
+      forge: host,
+      checkedOut: async () => ({ ...checkout }),
+      bringBranchHome: vi.fn(async () => ""),
+    });
+    const { repo } = await at.repos.setup({ kind: "init", name: "bound-active-owner" });
+    at.repos.configure(repo.id, { origin: "https://github.com/x/y.git", delivery: "direct-pr" });
+    for (const id of ["ab12cd34", "ff7f9938", "ee7e8827", "dd7d7716"]) {
+      insertTask(at.tasks, {
+        id,
+        branch: `fm/task-${id}`,
+        repoId: repo.id,
+        repoDir: repo.path,
+        worktreeDir: repo.path,
+        deviceId: "sleeping-work-computer",
+      });
+    }
+    at.readHead.mockResolvedValue(repaired);
+
+    const oldStory = v2Story(storyFixture(), {
+      taskId: "ab12cd34",
+      head: original,
+      title,
+      validationRows: undefined,
+    });
+    const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+    publishClosedLedger(at.tasks, "ab12cd34", branch, oldStory, 23, oldRegion);
+    host.hold({ number: 23, branch, base: "main", title, body: oldRegion, state: "open" });
+
+    // An unbound draft and a prepared binding for sibling #24 do not block #23.
+    const unboundDraft = v2Story(storyFixture(), {
+      taskId: "ff7f9938",
+      head: repaired,
+      title,
+      validationRows: undefined,
+    });
+    at.tasks.delivery.updateChangePresentation("ff7f9938", () => ({
+      branch,
+      revisions: [unboundDraft],
+      receipts: [],
+    }));
+    at.tasks.delivery.updateChangePresentation(
+      "ff7f9938",
+      () => ({
+        branch,
+        requestNumber: 24,
+        revisions: [{ ...unboundDraft, revision: 2 }],
+        receipts: [],
+      }),
+      branch,
+      { number: 24, exact: true },
+    );
+
+    seedDelivery(at.tasks, "ee7e8827", {
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork23],
+      checkTarget: ownFork23,
+    });
+    expect(
+      await at.service.publication.preparePresentation(
+        "ee7e8827",
+        v2Story(storyFixture(), {
+          taskId: "ee7e8827",
+          head: repaired,
+          title,
+          why: ["First live follow-up claims #23 by prepared binding."],
+          validationRows: undefined,
+        }),
+      ),
+    ).toContain("Prepared presentation 1 ");
+
+    // A second live follow-up cannot prepare or publish a competing story for #23 while ee7e8827 is open.
+    seedDelivery(at.tasks, "dd7d7716", {
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork23],
+      checkTarget: ownFork23,
+    });
+    const ownerKey = at.tasks.get("ee7e8827")?.key ?? "ee7e8827";
+    const blocked = await at.service.publication.preparePresentation(
+      "dd7d7716",
+      v2Story(storyFixture(), {
+        taskId: "dd7d7716",
+        head: repaired,
+        title,
+        why: ["Competing live follow-up must be blocked."],
+        validationRows: undefined,
+      }),
+    );
+    expect(blocked).toContain("already has an active saved story");
+    expect(blocked).toContain(ownerKey);
+
+    // Closing ee7e8827 without publishing releases #23 and does not make ee7e8827 a closed publisher.
+    at.tasks.close("ee7e8827", { status: "dropped", reason: "superseded", actor: "firstmate" });
+    expect(
+      await at.service.publication.preparePresentation(
+        "dd7d7716",
+        v2Story(storyFixture(), {
+          taskId: "dd7d7716",
+          head: repaired,
+          title,
+          why: ["Adopts closed ab12cd34 after ee7e8827 dropped without publishing."],
+          validationRows: undefined,
+        }),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    expect(await at.service.publication.open("dd7d7716", { title, presentation: 1 })).toContain(
+      "A pull request for fm/task-ab12cd34 is already open",
+    );
+    expect(host.held(23).body).toContain(
+      "Adopts closed ab12cd34 after ee7e8827 dropped without publishing",
+    );
+  });
+
+  it("refuses replacement preparation before reconciling an uncertain opening selected by fork number", async () => {
+    const branch = "fm/task-ab12cd34";
+    const title = "feat: share the story";
+    const destination = storyFixture().destination as HostedPresentationDestination;
+    const host = new RequestsHost(repaired, destination);
+    Object.assign(host, { checksReadRecord: async () => false });
+    const at = setup({
+      forge: host,
+      checkedOut: async () => ({ branch, head: repaired }),
+      bringBranchHome: vi.fn(async () => ""),
+    });
+    const { repo } = await at.repos.setup({ kind: "init", name: "lost-opening-fork" });
+    at.repos.configure(repo.id, { origin: "https://github.com/x/y.git", delivery: "direct-pr" });
+    insertTask(at.tasks, {
+      id: "ab12cd34",
+      branch,
+      repoId: repo.id,
+      repoDir: repo.path,
+      worktreeDir: repo.path,
+      deviceId: "sleeping-work-computer",
+    });
+    seedDelivery(at.tasks, "ab12cd34", { contribution: UPSTREAM_ROUTE });
+    at.readHead.mockResolvedValue(repaired);
+
+    const rev1 = v2Story(storyFixture(), {
+      taskId: "ab12cd34",
+      head: repaired,
+      title,
+      why: ["First opening whose response is lost."],
+      validationRows: undefined,
+    });
+    expect(await at.service.publication.preparePresentation("ab12cd34", rev1)).toContain(
+      "Prepared presentation 1 ",
+    );
+
+    const realOpen = host.openChange.bind(host);
+    host.openChange = async (input) => {
+      await realOpen(input);
+      throw new ForgeWriteError("uncertain", "transient", "The connection ended.");
+    };
+    expect(
+      await at.service.publication.open("ab12cd34", { title, base: "release", presentation: 1 }),
+    ).toContain("The connection ended.");
+    host.openChange = realOpen;
+
+    const openedNumber = host.requests[0]?.number ?? 0;
+    expect(openedNumber).toBeGreaterThan(0);
+    const ownFork = reviewOf({
+      id: "mr-lost-opening",
+      number: openedNumber,
+      branch,
+      base: "release",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+    seedDelivery(at.tasks, "ab12cd34", {
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork],
+      checkTarget: ownFork,
+    });
+
+    const rev2 = v2Story(storyFixture(), {
+      taskId: "ab12cd34",
+      head: repaired,
+      title,
+      why: ["Replacement must wait for reconciliation."],
+      validationRows: undefined,
+    });
+    expect(await at.service.publication.preparePresentation("ab12cd34", rev2)).toContain(
+      "Reconcile the uncertain story write before preparing a replacement.",
+    );
+    expect(at.tasks.delivery.presentationsOn("ab12cd34", branch)).toHaveLength(1);
+
+    expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toContain(
+      "A pull request for fm/task-ab12cd34 is already open",
+    );
+    expect(
+      at.tasks.delivery.changePresentation("ab12cd34", branch, openedNumber)?.published?.number,
+    ).toBe(openedNumber);
+    expect(await at.service.publication.preparePresentation("ab12cd34", rev2)).toContain(
+      "Prepared presentation 2 ",
+    );
   });
 });

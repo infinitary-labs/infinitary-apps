@@ -55,6 +55,7 @@ import {
   checkOutWords,
   keepsNoDescription,
   lowerFirst,
+  reconciledMessage,
   sameDescription,
   storyAudience,
 } from "./changePublicationWords";
@@ -63,8 +64,11 @@ import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
 import { goesElsewhere, openElsewhereWords } from "./otherBranch";
 import {
+  guardOpenBeforePrepare,
   isMaintainerForkReview,
   lookupPriorStory,
+  preparationTarget,
+  publishContributorReview,
   resolvePlacedBranchRead,
   resolveRangeHead,
   writesChangeDescription,
@@ -72,6 +76,7 @@ import {
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 import { batchSquash } from "./storySquash";
+import { taskContributesUpstream } from "./workShape";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -193,10 +198,6 @@ export const LOCAL_BRANCH_WORDS = {
     `No merge card was shown${passed ? ", and the story words you passed were not saved" : ""}. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
 } as const;
 
-function reconciledMessage(forge: Forge, change: ForgeChange): string {
-  return `Recorded the squash message for ${changeWords(forge, change)} at the current reading. No public text or merge approval changed.`;
-}
-
 export class ChangePublication {
   private readonly options: ChangeDeliveryOptions;
 
@@ -266,26 +267,21 @@ export class ChangePublication {
         // checked out; each change keeps its own (INF-2490).
         const current = currentChange(located.record.delivery, located.branch);
         const branch = (await this.presentationBranch(taskId)) ?? current.branch;
-        const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
-        const skipOpenCheck =
-          isMaintainerForkReview(fork, located.elsewhere, located.record, located.repo) ||
-          Boolean(fork && isForkReview(fork) && branch === fork.branch);
-        // Only an open pull request with no closed-task saved story predates saved stories.
-        const open =
-          !ledger && !skipOpenCheck && hasChangeRequests(located.forge.kind)
-            ? await located.forge.changeFor(
-                branch,
-                this.context.namedRequest(located.record, branch),
-              )
-            : null;
-        if (open) {
-          const prior = await this.priorStoryFor(taskId, located.forge, branch, open);
-          if (prior.kind === "active") return said(prior.said);
-          if (prior.kind === "none")
-            return said(
-              `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`,
-            );
-        }
+        const { skipOpenCheck, selectedFork } = preparationTarget(fork, located, branch);
+        const forkRequest = selectedFork ? { ...selectedFork, exact: true as const } : undefined;
+        const ledger = forkRequest
+          ? this.options.tasks.delivery.presentationFor(taskId, branch, forkRequest)
+          : this.options.tasks.delivery.changePresentation(taskId, branch);
+        const refused = await guardOpenBeforePrepare({
+          located,
+          branch,
+          skipOpenCheck,
+          selectedFork,
+          ledger,
+          namedRequest: () => this.context.namedRequest(located.record, branch),
+          priorStoryFor: (open) => this.priorStoryFor(taskId, located.forge, branch, open),
+        });
+        if (refused) return said(refused);
         const merged =
           branch === located.record.branch
             ? await this.mergedBeforeStories(
@@ -299,6 +295,7 @@ export class ChangePublication {
         const origin = repo ? publicationRepo(located.record, repo).origin : null;
         const revision = await this.options.presentations.prepare(taskId, staged, located.forge, {
           ...how,
+          ...(selectedFork ? { selectedRequest: selectedFork } : {}),
           ...(repo && origin
             ? {
                 approvedAddress: {
@@ -312,9 +309,11 @@ export class ChangePublication {
               }
             : {}),
         });
-        const saved = this.options.tasks.delivery
-          .changePresentation(taskId, branch)
-          ?.revisions.find((entry) => entry.revision === revision);
+        const saved = (
+          forkRequest
+            ? this.options.tasks.delivery.presentationFor(taskId, branch, forkRequest)
+            : this.options.tasks.delivery.changePresentation(taskId, branch)
+        )?.revisions.find((entry) => entry.revision === revision);
         const destination = saved?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
         const restarts =
@@ -626,7 +625,10 @@ export class ChangePublication {
     if ("said" in located) throw new Error(located.said);
     if (!this.options.presentations) throw new Error("Saved change stories are unavailable.");
     const target = located.record.delivery?.checkTarget;
-    const fork = target && isForkReview(target) ? target : undefined;
+    const fork = isMaintainerForkReview(target, located.elsewhere, located.record, located.repo)
+      ? target
+      : undefined;
+    if (target && isForkReview(target) && !fork) selectedRequest ??= target.number;
     const forge = fork
       ? this.context.contributorForge(taskId, located.forge, fork, located.repo)
       : located.forge;
@@ -748,6 +750,7 @@ export class ChangePublication {
    */
   async open(taskId: string, input: OpenChangeInput, selectedRequest?: number): Promise<string> {
     const selected = this.options.tasks.get(taskId)?.delivery?.checkTarget;
+    let contributionBranch: string | undefined;
     if (
       selected &&
       isForkReview(selected) &&
@@ -756,34 +759,22 @@ export class ChangePublication {
     ) {
       const located = this.context.locate(taskId, "open");
       if ("said" in located) return located.said;
-      noteStep(OPEN_STEPS.publishing);
-      try {
-        if (
-          !this.options.presentations ||
-          input.presentation === undefined ||
-          input.body !== undefined
-        )
-          return `Prepare the contributor review story with ${appTool("prepare_change")}, then pass presentation to ${appTool("open_change")}. The contributor's description stays unchanged.`;
-        if (input.base !== undefined && input.base !== selected.base)
-          return "The reviewed contributor change keeps its destination branch.";
-        const forge = this.context.contributorForge(taskId, located.forge, selected, located.repo);
-        const change = await this.options.presentations.publish(
+      // A numbered check identifies the source fork, not whether we speak for the maintainer.
+      // The contribution's fork-scoped lookup must find this exact request before any write.
+      if (!located.elsewhere && taskContributesUpstream(located.record, located.repo)) {
+        selectedRequest ??= selected.number;
+        contributionBranch = selected.branch;
+      } else {
+        noteStep(OPEN_STEPS.publishing);
+        return publishContributorReview({
           taskId,
-          input.presentation,
-          forge,
-          selected.branch,
-          input.title,
-          "passed",
-          input.recovery,
-          input.around,
-        );
-        if (input.recovery?.squash) return reconciledMessage(forge, change);
-        await this.checks.run(taskId, "crewmate");
-        return `Published the crew's story in a comment on ${numberLabel(forge, selected.number)}. The contributor's description is unchanged. ${change.url ?? ""}`;
-      } catch (caught) {
-        if (isSignInForgeFailure(caught))
-          return crewSignInText(this.context.signInFact(located.forge, located.record.repoId));
-        return `Could not publish the contributor review story: ${caught instanceof Error ? caught.message : String(caught)}`;
+          input,
+          selected,
+          located,
+          context: this.context,
+          presentations: this.options.presentations,
+          checks: this.checks,
+        });
       }
     }
     noteStep(OPEN_STEPS.contribution);
@@ -810,6 +801,7 @@ export class ChangePublication {
     // merge card shows (INF-3717 piece 1); the task's own with none.
     const branch =
       input.branch?.trim() ||
+      contributionBranch ||
       ((await this.presentationBranch(taskId, "own").catch(() => undefined)) ?? located.branch);
     const own = branch === record.branch;
     const base = input.base?.trim() || undefined;
@@ -971,7 +963,14 @@ export class ChangePublication {
       }
       const presentations = this.options.presentations;
       // The story of the change on this branch: each change keeps its own (INF-2490).
-      const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
+      const ledger =
+        selectedRequest !== undefined
+          ? this.options.tasks.delivery.presentationFor(taskId, branch, {
+              number: selectedRequest,
+              ...(onto.base ? { base: onto.base } : {}),
+              exact: true,
+            })
+          : this.options.tasks.delivery.changePresentation(taskId, branch, existing?.number);
       if (own && !existing && presentations && hasChangeRequests(forge.kind)) {
         // The slot names the own pull request only while no other change is
         // selected; the selection moves only once this call succeeds.
@@ -1210,9 +1209,7 @@ export class ChangePublication {
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
-            base:
-              input.base?.trim() ||
-              (await this.context.workBranch(located.repo, forge, located.record)),
+            base: onto.base ?? (await this.context.workBranch(located.repo, forge, located.record)),
             ...(input.record ? { record: true } : {}),
             ...(prior.kind === "prior" ? { prior: prior.prior } : {}),
             ...(located.repo ? { branchOrigin: () => this.context.approvedOrigin(taskId) } : {}),

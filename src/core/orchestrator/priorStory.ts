@@ -7,11 +7,21 @@ import {
   sameProjectAnyAudience,
 } from "@shared/presentationDestination";
 import type { RepoView } from "@shared/repos";
-import { type Forge, type ForgeChange, presentationLines, readPresentationRegion } from "../forge";
+import { appTool } from "../axi/appToolWords";
+import {
+  type Forge,
+  type ForgeChange,
+  isSignInForgeFailure,
+  presentationLines,
+  readPresentationRegion,
+} from "../forge";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { git } from "../workspace/git";
-import { numberLabel } from "./changeContext";
+import type { ChangeChecks } from "./changeChecks";
+import { type ChangeContext, crewSignInText, type Located, numberLabel } from "./changeContext";
+import type { ChangePresentations } from "./changePresentations";
+import { reconciledMessage } from "./changePublicationWords";
 import { taskContributesUpstream } from "./workShape";
 
 /**
@@ -105,7 +115,7 @@ export function priorPublishedStory({
         continue;
 
       if (!closed) {
-        if (published || publication || reconciled) {
+        if (published || publication || reconciled || ledger.requestNumber === number) {
           active.push({
             owner: task.key ?? task.id,
             updatedAt: task.updatedAt,
@@ -254,6 +264,99 @@ export function isMaintainerForkReview(
   );
 }
 
+export type PriorStoryCheck =
+  | { kind: "prior"; prior: PriorPublishedStory }
+  | { kind: "active"; said: string }
+  | { kind: "none" };
+
+export function preparationTarget(
+  fork: MergeReview | undefined,
+  located: Located,
+  branch: string,
+): { skipOpenCheck: boolean; selectedFork: { number: number; base?: string } | undefined } {
+  const skipOpenCheck = isMaintainerForkReview(
+    fork,
+    located.elsewhere,
+    located.record,
+    located.repo,
+  );
+  const selectedFork =
+    !skipOpenCheck && fork && isForkReview(fork) && branch === fork.branch
+      ? { number: fork.number, ...(fork.base ? { base: fork.base } : {}) }
+      : undefined;
+  return { skipOpenCheck, selectedFork };
+}
+
+// Numbered host lookups fall back to the first open request on the branch when the named one is
+// closed, so preparation rejects any fallback to keep sibling bases from authorizing or blocking.
+export async function guardOpenBeforePrepare(params: {
+  located: Located;
+  branch: string;
+  skipOpenCheck: boolean;
+  selectedFork: { number: number; base?: string } | undefined;
+  ledger: ChangePresentationRecord | undefined;
+  namedRequest: () => { number: number } | undefined;
+  priorStoryFor: (open: ForgeChange) => Promise<PriorStoryCheck>;
+}): Promise<string | undefined> {
+  const { located, branch, skipOpenCheck, selectedFork, ledger } = params;
+  if (ledger || skipOpenCheck || !hasChangeRequests(located.forge.kind)) return undefined;
+  const open = await located.forge.changeFor(
+    branch,
+    selectedFork ? { number: selectedFork.number } : params.namedRequest(),
+  );
+  if (selectedFork && open?.number !== selectedFork.number)
+    // i18n-exempt: a tool refusal served to the crewmate
+    return `The selected ${numberLabel(located.forge, selectedFork.number)} is not the open request for ${branch}. No story was prepared.`;
+  if (!open) return undefined;
+  const prior = await params.priorStoryFor(open);
+  if (prior.kind === "active") return prior.said;
+  if (prior.kind === "none")
+    // i18n-exempt: a tool refusal served to the crewmate
+    return `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`;
+  return undefined;
+}
+
+/** Publishes a maintainer review story as a comment on the upstream pull request so the contributor keeps control of its description. */
+export async function publishContributorReview(params: {
+  taskId: string;
+  input: OpenChangeInput;
+  selected: MergeReview;
+  located: Located;
+  context: Pick<ChangeContext, "contributorForge" | "signInFact">;
+  presentations: Pick<ChangePresentations, "publish"> | undefined;
+  checks: Pick<ChangeChecks, "run">;
+}): Promise<string> {
+  const { taskId, input, selected, located, context, presentations, checks } = params;
+  try {
+    if (!presentations || input.presentation === undefined || input.body !== undefined)
+      // i18n-exempt: a tool refusal served to the crewmate
+      return `Prepare the contributor review story with ${appTool("prepare_change")}, then pass presentation to ${appTool("open_change")}. The contributor's description stays unchanged.`;
+    if (input.base !== undefined && input.base !== selected.base)
+      // i18n-exempt: a tool refusal served to the crewmate
+      return "The reviewed contributor change keeps its destination branch.";
+    const forge = context.contributorForge(taskId, located.forge, selected, located.repo);
+    const change = await presentations.publish(
+      taskId,
+      input.presentation,
+      forge,
+      selected.branch,
+      input.title,
+      "passed",
+      input.recovery,
+      input.around,
+    );
+    if (input.recovery?.squash) return reconciledMessage(forge, change);
+    await checks.run(taskId, "crewmate");
+    // i18n-exempt: a tool answer served to the crewmate
+    return `Published the crew's story in a comment on ${numberLabel(forge, selected.number)}. The contributor's description is unchanged. ${change.url ?? ""}`;
+  } catch (caught) {
+    if (isSignInForgeFailure(caught))
+      return crewSignInText(context.signInFact(located.forge, located.record.repoId));
+    // i18n-exempt: a tool failure served to the crewmate
+    return `Could not publish the contributor review story: ${caught instanceof Error ? caught.message : String(caught)}`;
+  }
+}
+
 /** Whether an open PR without a ledger on `taskId` has a closed-task story or an active owner. */
 export async function lookupPriorStory(
   taskId: string,
@@ -266,11 +369,7 @@ export async function lookupPriorStory(
     branch: string,
     number: number,
   ) => readonly PriorStoryTask[],
-): Promise<
-  | { kind: "prior"; prior: PriorPublishedStory }
-  | { kind: "active"; said: string }
-  | { kind: "none" }
-> {
+): Promise<PriorStoryCheck> {
   if (existing.number === undefined || !hasChangeRequests(forge.kind) || !record)
     return { kind: "none" };
   const destination = forge.storyDestination

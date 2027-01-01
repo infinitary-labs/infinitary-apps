@@ -170,6 +170,8 @@ export type BesideOptions = {
   answerWaitMs?: number;
   /** How long Start it here waits for a run it asked to stop to let the folder go; a test stands in a shorter one. */
   stopWaitMs?: number;
+  /** The first mate runs from the work's kept copy (`runsFromKeptCopy`): offer Restart from this copy. */
+  keptCopy?: true;
 };
 
 export type BesideWindowOptions = {
@@ -308,6 +310,8 @@ export class BesideWindow {
   private startsOver = false;
   /** Restart it ended a command that did not answer: the window waits under its notice for the one started again. */
   private restarting = false;
+  /** The run Restart from this copy let go: its end is not the first mate stopping. */
+  private replaced: OwnedRun | null = null;
   /**
    * The first mate moved to another computer (docs/devices.md, "Moving the
    * first mate"): once its command ends, the window starts over as a window
@@ -749,6 +753,36 @@ export class BesideWindow {
       // that answered meanwhile, Restart it again for one that welcomed and has not.
       this.settleRestart(status);
       if (this.restart === restart) this.redraw(status);
+    });
+    return true;
+  }
+
+  /** Restart from this copy is offered once, while nothing else is under way (docs/run.md, "A first mate on the work's kept copy"). */
+  offersRestartHere(): boolean {
+    const { keptCopy, starter } = this.options.beside;
+    const busy = this.replaced || this.shown || this.restart || this.startedAt || this.recovering;
+    return keptCopy === true && !!starter && !busy;
+  }
+
+  /** Restart from this copy: the starter's agent names this program, stopping the run as Stop does; a refused start starts here. */
+  restartHere(): boolean {
+    const { starter, ownedRun, status } = this.options.beside;
+    const outgoing = starter && this.offersRestartHere() ? (ownedRun?.(status()) ?? null) : null;
+    if (!starter || !outgoing) return false;
+    this.replaced = outgoing;
+    this.endedStarts.startOver(outgoing);
+    const restart = { from: outgoing, startedBefore: null, settled: false, refused: false };
+    this.restart = restart;
+    this.restarting = true;
+    this.startedAt = this.options.now();
+    this.show(this.restartingNotice());
+    void starter.start().then((started) => {
+      restart.settled = true;
+      restart.refused = !started;
+      if (this.closed || this.restart !== restart) return;
+      if (!started) return this.options.relaunch({ startHere: true });
+      this.settleRestart(status());
+      if (this.restart === restart) this.show(this.restartingNotice());
     });
     return true;
   }
@@ -1613,7 +1647,9 @@ export class BesideWindow {
     // recorded before it started is an earlier command's, and the window
     // waits for this one as long as it would for a start entry before showing the stopped notice.
     const started = this.startedAt;
-    const neverStarted = started !== null && status.running === false && (end?.at ?? 0) < started;
+    // Restart from this copy let the run it replaces go: its end is that of an earlier command too.
+    const earlier = (end?.at ?? 0) < (started ?? 0) || sameRun(end?.of, this.replaced);
+    const neverStarted = started !== null && status.running === false && earlier;
     if (neverStarted)
       end =
         now() - started < waitMs

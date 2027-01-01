@@ -342,6 +342,7 @@ describe("ipc contract", () => {
       // Reset Infinitary quits this program and starts it again (docs/reset.md).
       "inf:app:reset",
       "inf:app:restart-command",
+      "inf:app:restart-here",
       // Wrapped's save sheet, on the window the person pressed Save picture in (docs/usage.md).
       "inf:app:save-picture",
       "inf:app:start-details",
@@ -439,6 +440,7 @@ describe("ipc contract", () => {
       "inf:keyboard:run",
       "inf:keyboard:save",
       "inf:keyboard:send",
+      "inf:keyboard:terminal",
       // INF-10846's approved plan: the yes a person gives at a work computer's own window, which
       // that computer's helper keeps, so no home's protocol carries it.
       "inf:local-yes:work-answer",
@@ -651,6 +653,7 @@ describe("ipc contract", () => {
       "inf:card-links:update",
       "inf:cards:act",
       "inf:cards:build-menu",
+      "inf:cards:build-waits",
       "inf:cards:close",
       "inf:cards:data",
       "inf:cards:draft",
@@ -1001,6 +1004,10 @@ describe("ipc contract", () => {
       "inf:tasks:opened",
       "inf:tasks:search",
       "inf:tasks:secret",
+      "inf:terminal:read",
+      "inf:terminal:resize",
+      "inf:terminal:start-step",
+      "inf:terminal:type",
       "inf:usage:reporting",
       "inf:usage:summary",
       "inf:usage:task-costs",

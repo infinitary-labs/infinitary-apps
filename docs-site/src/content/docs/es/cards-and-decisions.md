@@ -354,6 +354,7 @@ Si después Infinitary fusiona el cambio por su cuenta, los botones de la tarjet
 Cuando el servidor del proyecto todavía necesita la revisión de una persona, el botón dice **Fusionar cuando se apruebe**: tu clic se guarda, la tarea espera a los revisores que nombra, y el cambio se fusiona en cuanto lo aprueban. Si GitHub permite a tu sesión fusionar sin la revisión, el botón sigue diciendo **Fusionar la solicitud de incorporación de cambios**, la línea **Aprobación** dice que tu sesión puede fusionar sin ella, y tu clic fusiona en el acto.
 Cuando las fusiones de un proyecto necesitan revisión, su solicitud de incorporación de cambios se abre como un borrador, y el botón dice **Enviar a revisión**: tu clic la marca como lista para las personas que nombra la tarjeta, o la tarjeta dice quién puede aprobarla cuando el servicio no pide revisión a nadie, y el cambio se fusiona cuando se aprueba.
 Espera esa aprobación aunque el host del proyecto no la exija; **Fusionar sin aprobación**, al lado, fusiona de inmediato, para quien trabaja en solitario.
+En GitHub, si marcar el borrador como listo inicia más comprobaciones, la fusión también espera a que esas pasen.
 Consulta [Tu primera tarea](/es/your-first-task/) para saber qué hace cada botón mientras las comprobaciones están en curso o después de que fallan.
 
 Si la solicitud de incorporación de cambios de la tarea ya existe como borrador, **Enviar solo para revisión** la marca como lista sin aprobar la fusión, incluso si las comprobaciones omiten los borradores.
@@ -374,17 +375,18 @@ En las apps para iPhone, iPad y Android, cada opción es su propio botón.
 Cuando un plan enumera las tareas que iniciará su aprobación, su botón principal tiene una pequeña flecha junto a sus palabras que abre un menú de ajustes para esas tareas.
 Empieza en **Ajustes habituales**: pulsa el botón sin abrir el menú y las tareas se inician como siempre.
 
-- **Computadora** elige dónde se ejecutan, cuando tienes más de una computadora para el proyecto.
+- **Computadora** elige dónde se ejecutan, cuando tienes más de una computadora para el proyecto. Bajo el nombre de cada computadora ves cuántas ejecuciones pesadas esperan allí ahora, o **Espera desconocida**.
 - **Inicio** las retiene hasta la hora que fijes, la próxima vez que tu reloj la marque. Una tarea que también necesita otro trabajo antes empieza en el más tardío de los dos momentos.
 - **Modelo** elige el modelo con el que se ejecutan.
 - **Prioridad** las pone por delante o por detrás de tus otras tareas.
 - **Fusión** es **Fusiona por su cuenta**, cuando pasan las comprobaciones de una tarea, o **Pregunta antes**, incluso donde una regla tuya permitiría fusionar.
 
 Lo que eliges aparece en una línea sobre los botones y no inicia nada hasta que pulses el botón.
+Cuando las tareas se ejecutarían en otra computadora que el plan, una línea sobre los botones nombra ambas computadoras y cuántas ejecuciones pesadas esperan en cada una.
 Vale solo para esa tarjeta, y tus otras ventanas también lo muestran.
 Lo que escribas para una tarea manda en esa tarea.
 Elige **Ajustes habituales**, o pulsa Suprimir sobre la flecha, para borrar todo lo elegido.
-En las apps de iPhone, iPad y Android, el botón no tiene flecha y aprueba con los ajustes habituales.
+En las apps de iPhone, iPad y Android, toca la flecha, o mantén presionado el botón, para abrir el mismo menú.
 
 ## Criticar un plan {#critique-a-plan}
 
@@ -448,6 +450,9 @@ Cuando pospones un paso hasta que pase algo, como una versión, tu primer oficia
 Un paso que necesita permisos de administrador, como reconstruir el sistema de un Mac, muestra su comando exacto completo, con **Copiar**.
 En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Terminal** abre el comando en tu propia terminal allí.
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
+**Ejecutar aquí** abre en cambio una terminal en la propia tarjeta, en cualquier ventana de Infinitary de un ordenador que controle a tu primer oficial.
+Muestra el mismo comando y solo lo ejecuta en el ordenador que nombra el paso cuando pulsas Return.
+Responde ahí mismo a lo que pida el comando, como una contraseña; cerrar la ventana no detiene nada.
 Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
 Si el paso indica el Mac o el ordenador Linux de tu primer oficial, también puedes elegir **Ejecutar por SSH** en una ventana de otro ordenador.
 Comprueba el ordenador, la cuenta y el comando, escribe la contraseña de administrador si hace falta y elige **Ejecutar comando**.

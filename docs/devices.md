@@ -1582,7 +1582,11 @@ is started as it is,
 never replaced by an older one.
 Start at login and every later start name that copy, and the first mate updates it in place as any copy in Applications.
 Where the copy cannot be placed, the arrive logs why in `work.log` and starts the first mate from the kept copy, as the Ready list warned.
-A first mate already running from a kept copy, moved by a version before this one, stays there until it is installed into Applications and started from there.
+A first mate already running from a kept copy,
+moved by a version before this one,
+stays there until Infinitary is installed into Applications;
+that copy's window then offers to restart the first mate from itself (docs/run.md,
+"A first mate on the work's kept copy").
 
 ### The work already there
 
@@ -2268,9 +2272,17 @@ A work request not yet answered is asked once of the home that welcomes it, as a
 
 ### Before an act that cannot be undone
 
-Before a merge, a push, a secret use, or telling a computer that runs work what was kept, the home waits until each copy in reach holds every change so far (`SettledBeforeAct`, `src/core/standby/settled.ts`; `StandbyStream.settled`).
-A copy out of reach, or one whose version cannot keep a copy, holds nothing up, and the wait has no timer: it ends when the copies answer or leave reach.
-A computer that takes over then finds the act recorded, and checks it rather than repeating it.
+Before a merge,
+a push,
+a secret use,
+or telling a computer that runs work what was kept,
+the home waits until its own disk and each copy in reach hold every change so far (`SettledBeforeAct`,
+`src/core/standby/settled.ts`;
+`OnDisk.saved`;
+`StandbyStream.settled`).
+A copy out of reach, or one whose version cannot keep a copy, holds nothing up, and the wait has no timer: it ends when the disk and the copies answer or leave reach.
+A disk that refuses is logged and the act goes on, so a failing disk stops no merge or push, though a power cut right then can still forget one.
+The home after a power cut, or a computer that takes over, then finds the act recorded, and checks it rather than repeating it.
 
 ### The goodbye
 

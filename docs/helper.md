@@ -780,11 +780,11 @@ The shared feed samples every two seconds while crew work goes on - a crewmate's
   Process-time deltas use the corresponding process endpoints, so local declared-run accounting and task Use cover the same refresh interval.
   A missing CPU list, changed processor count, reset counter, empty delta or interrupted window is unknown, never idle.
 - The desktop host supplies memory facts in bytes through `HostCapabilities.resourceMemory`; work mode supplies the same adapter (`src/main/host/resourceMemory.ts`).
-  Linux supplies `MemAvailable` separately from free memory.
+  Linux supplies `MemAvailable` separately from free memory, and a level it works out ([its rule](helper/linux-memory-level.md)).
   On Windows, Electron's free memory is Windows' available physical memory, the same estimate, so the adapter supplies it as both, with no swap (`docs/windows.md`, "Automatic on a Windows home").
   On macOS, the adapter supplies free, purgeable and file-backed memory from Electron, and inactive memory, speculative memory and macOS's pressure level read fresh with each sample from the kernel's own answers (`host_statistics64`, `host_page_size` and `kern.memorystatus_vm_pressure_level`, through Koffi on its worker threads, `src/main/host/macMemoryNative.ts`), without starting a program.
   A field whose native answer fails its checks, such as its size, return code or bounds, or an Intel build under Rosetta, reads from its own bounded command instead (`vm_stat` or `sysctl`).
-  A development or end-to-end run stands in the pressure level with `INFINITARY_MEMORY_PRESSURE` (`normal`, `warning` or `critical`) in place of that read; a packaged build always reads macOS.
+  A development or end-to-end run stands in the pressure level with `INFINITARY_MEMORY_PRESSURE` (`normal`, `warning` or `critical`) in place of that read; a packaged build never does.
   The sampler awaits that read.
   A failed system read omits those facts and keeps Electron's.
   The sampler does not add the Mac figures or claim they are Linux's available-memory estimate.
@@ -796,7 +796,9 @@ The shared feed samples every two seconds while crew work goes on - a crewmate's
 - Every connection transition discards that computer's cached observation and sequence history and invalidates its pending read.
   A late answer from an earlier connection cannot populate the new one, and an epoch change without reconnect is refused.
 - Concurrent readers share one request per computer.
-  A request that has not answered within five seconds returns unknown; it stays single-flight until it answers or disconnects, so an unresponsive computer cannot accumulate requests.
+  A request that has not answered within five seconds of the main thread's free time returns unknown (`docs/helper/time-that-ages-no-reading.md`);
+  it stays single-flight until it answers or disconnects,
+  so an unresponsive computer cannot accumulate requests.
   Disposal releases listeners, clears readings and invalidates pending answers.
 - A computer that is out of reach or speaks an older protocol is not asked.
   It remains available for the existing manual placement paths; missing observations never change its task placement.
@@ -825,7 +827,7 @@ The published startup entry also carries `startup: true` and a name in the home�
 Viewers use the marker to translate that name locally, leaving other disk names unchanged.
 The existing mount walk identifies the startup root (including the Mac’s data volume and Windows system drive) and recognizes disk names under `/Volumes` on a Mac and per-user media folders on Linux.
 It never adds a probe: an unwatched startup disk, any other Windows drive letter or an arbitrary mount folder supplies no entry.
-A panel is handed installed memory, that figure, Mac pressure, known disks and graphics use, not the raw memory counts (`docs/personal-panels.md`).
+A panel is handed installed memory, that figure, memory pressure, known disks and graphics use, not the raw memory counts (`docs/personal-panels.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it, once no last good reading stands in for it.
 An expired refusal or observation reads stale; no raw history is kept.
 
@@ -1366,8 +1368,15 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The home answers each request of the app's own crewmate tools within five minutes without progress (`REQUEST_QUIET_MS`, `RequestLimit` in `src/core/session/requestLimit.ts`), at the hooks `CrewToolHooks` gives a crewmate's session, so it holds for a crewmate on this Mac and on a computer that runs work alike.
   Progress is a step the handler names as it goes (`noteStep`, such as `check_change`'s reading of the default branch's checks, `open_change`'s confirming of a story or a story's media upload) or bytes a transfer moves (`noteProgress`, an artifact download's parts and a release file's upload); the limit counts from the request's start or its latest progress.
   At the limit a read answers that nothing was changed and it may be asked again, and a change answers the warning a begun change gets after a restart, naming the operation and what to check before trying again (`src/core/session/workRecovery.ts`).
-  On a computer that runs work that answer is kept under its call id like any other (`PlacedLedger`), so a repeat of the same call reads it and a new call runs afresh; a late end of the work behind it changes nothing the crewmate heard.
-  At the limit the request's signal aborts, and the GitHub fetches inside it that join it (`requestSignal`, `requestAbort`) stop; a `show_merge_card` whose card is not yet written writes none.
+  On a computer that runs work that answer is kept under its call id like any other (`PlacedLedger`),
+  so a repeat of the same call reads it and a new call runs afresh;
+  a late end of the work behind it changes nothing the crewmate heard,
+  unless it is a declared repair (`docs/helper/repair-ends-late.md`).
+  At the limit the request's signal aborts,
+  and the GitHub fetches inside it that join it (`requestSignal`,
+  `requestAbort`) stop,
+  while a declared repair's go on with its work for up to an hour (`docs/helper/repair-ends-late.md`);
+  a `show_merge_card` whose card is not yet written writes none.
   Work that holds a mark until it settles, such as `show_merge_card`'s hold on the app's redraws of that task's merge card (`CrewmateCards.whileShowing`), lets the mark go at the limit (`untilLimit`).
   The timeline notes each request answered this way with the step it stopped at; the quiet note, its wakes and the crew status name the step a request the home still works on is at; and the same tool reaching the limit twice in a row on one task, with no answer of its own between, wakes the first mate once (`request-limit`).
   A write to a project's batch record asked inside a request reads that request through `currentRequest` and, while it waits its turn, names what it waits behind as the step (`BatchTurns`, `src/core/batches/turns.ts`), so the limit counts from there.
@@ -1574,7 +1583,7 @@ The home's own working copies and each computer's that runs work go by the same 
   An older computer must update before continuing placed project work because it cannot verify the working copy’s effective fetch and push destinations.
 - **Reading its branch here.**
   Before this Mac's own git reads a placed task's branch - to open its change, to check a declared repair, to merge it, to merge it locally - the branch is brought home as a bundle of only the commits this Mac lacks, into `refs/heads/<branch>` of the task's repository here (`bringBranchHome`, called by `ChangeContext`, `ChangePublication` and `SettleService`).
-  The verified bundle arrives on a private ref first.
+  The bundle, checked as `docs/helper/bundles-in-a-partial-clone.md` says, arrives on a private ref first.
   The home marks the task’s own branch, refuses a name another branch occupies, and updates only the ref value it checked.
   Older transfers can reuse the task’s recorded home commit.
   When a rebuild returns to a former branch, its recorded home commit for this repository allows the same local ref to be reused, never a different tip.
@@ -1846,9 +1855,16 @@ A Windows home's own system is one a project cannot declare, so its tasks inheri
 The resolver marks each platform field it filled that way (`inherited`), and the start's snapshot keeps the mark and what each computer said it runs.
 
 `inf:computer:placement` collects fresh compatibility separately from resource sampling: execution system/architecture, executable identities, read-only access to the exact credential-stripped project origin, and that computer's actual served model list.
-Its facts expire after ten seconds, include request travel, and invalidate on every connection transition; a timeout or missing fact is unknown, never spare capacity.
+Its facts expire after ten seconds (`docs/helper/time-that-ages-no-reading.md`),
+include request travel,
+and invalidate on every connection transition;
+a timeout or missing fact is unknown,
+never spare capacity.
 Every computer reads each fact side by side and answers with what it has when its limit ends the read: a check still waiting, such as the project's host answering slowly, reads unknown on its own, and the facts already read still count.
-This computer's limit is Automatic's five seconds; a computer that runs work ends its read a second sooner (`PLACEMENT_FACTS_ANSWER_MS`), since the home's five seconds run from before the ask leaves and cover its way there and the answer's way back, and sign-ins it has not listed by then read as unknown.
+This computer's limit is Automatic's five seconds of its main thread's free time;
+a computer that runs work ends its read a second sooner (`PLACEMENT_FACTS_ANSWER_MS`),
+since the home's five seconds run from before the ask leaves and cover its way there and the answer's way back,
+and sign-ins it has not listed by then read as unknown.
 A project check the limit cut short says so (`projectUnanswered`), apart from a listing git refused or failed on its own: the computer stays out, but it is compared for room too, so while room also refuses it the task waits for room, as it would had the host answered in time (`waitRejections`).
 A project host that answers sometimes under the limit and sometimes over it then never switches a room wait to another kind, which Activity would say again and which would start the wait's time again (outside issue #1161).
 A computer's identity names the system whose CPU and memory its readings measure, the same for every user of it, never a username, pairing id, address or display name.

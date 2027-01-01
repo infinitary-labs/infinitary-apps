@@ -283,6 +283,7 @@ La fiche de la tâche montre alors une exécution qui attend son tour, et elle d
 Le désactiver pendant que des exécutions attendent demande d’abord confirmation et indique combien démarrent aussitôt.
 Les exécutions déjà en cours continuent dans les deux cas.
 Après la mise à jour qui l’a ajouté, un ordinateur dont l’équipage avait des exécutions en attente ou en cours l’a gardé activé ; les autres commencent avec lui désactivé.
+Quand il est activé, votre équipage lance aussi un téléchargement de quelques gigaoctets de façon qu’il cède le passage : pendant que vous utilisez cet ordinateur, ou, sur celui de votre second, pendant que vous êtes devant n’importe quelle fenêtre ou téléphone, tout le reste sur sa connexion reste rapide, et quand personne n’est là, le téléchargement va à pleine vitesse. Les envois et certains outils, comme la récupération d’images Docker, ne cèdent pas le passage.
 
 Quand un autre ordinateur peut prendre ce travail maintenant, il n’attend pas des heures.
 Quand une exécution attend depuis 30 minutes, l’app déplace sa tâche vers un ordinateur qui prend du travail, a encore plus de 30 minutes dans ses horaires, n’a aucune exécution lourde en attente et a de la place pour elle, sauf si vous avez choisi ou gardé l’ordinateur de la tâche ou si vos consignes disent autre chose.

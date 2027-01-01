@@ -3,6 +3,7 @@ import type { CutOffClass } from "@shared/authFailure";
 import type { AccountBudget } from "@shared/budget";
 import { budgetWords } from "@shared/budgetWords";
 import { isRepairAssessment } from "@shared/checkRepair";
+import type { TaskSandbox } from "@shared/cloudSandboxes";
 import { formatUsd } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HERE, PLACE_SAID } from "@shared/deviceNames";
@@ -269,14 +270,18 @@ export class TaskPlacement {
    * ones that computer is signed in to, with its own reading of the
    * allowance (docs/helper.md, "Its own sign-ins"). Never this Mac's for a
    * task there. `route` carries a reviewer's provider to prefer away from
-   * and whether the captain's pictures ride its first turn.
+   * and whether the captain's pictures ride its first turn, and a queued
+   * start's that it may still wait (`decideHeld`).
    */
   async routeTask(
     taskId: string,
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images"> = {},
+    {
+      mayWait = false,
+      ...route
+    }: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images"> & { mayWait?: boolean } = {},
     publish?: (routed: RouteResult | undefined) => void,
   ): Promise<RouteResult | undefined> {
     const router = this.options.router;
@@ -291,8 +296,14 @@ export class TaskPlacement {
     }
     return router.inOrder(async () => {
       const options = await router.prepare({ ...route, ...(pool ? { pool } : {}) });
-      const routed = decideHeld(router, taskId, prompt, shape, options, (bucket) =>
-        this.host.heldModel(machine ?? LOCAL_MACHINE_ID, bucket),
+      const routed = decideHeld(
+        router,
+        taskId,
+        prompt,
+        shape,
+        options,
+        (bucket) => this.host.heldModel(machine ?? LOCAL_MACHINE_ID, bucket),
+        { mayWait },
       );
       // A review created after routing becomes visible before the next work read.
       publish?.(routed);
@@ -906,6 +917,18 @@ export class TaskPlacement {
     return this.options.tasks.projectedFact(record, this.placeFact, () =>
       this.readTaskPlace(record),
     );
+  }
+
+  /**
+   * The cloud sandbox a crewmate works in, by its provider alone
+   * (`TaskView.sandbox`): only while its task is active and runs in the
+   * cloud, so one that leaves its sandbox names none in the same update.
+   */
+  taskSandbox(record: TaskRecord): TaskSandbox | undefined {
+    if (record.kind !== "work" || record.status !== "active" || !this.inCloud(record))
+      return undefined;
+    const sandbox = this.options.cloud?.sandboxOf(record.id);
+    return sandbox && { provider: sandbox.provider, ...(sandbox.stopped ? { stopped: true } : {}) };
   }
 
   private readTaskPlace(record: TaskRecord): TaskPlace | undefined {

@@ -283,6 +283,7 @@ O registro da tarefa então mostra uma execução que aguarda a vez, e ela come�
 Desativá-lo enquanto há execuções esperando pede confirmação primeiro e diz quantas começam na hora.
 As execuções já em andamento continuam de qualquer forma.
 Depois da atualização que o trouxe, um computador cuja tripulação tinha execuções esperando ou rodando o manteve ativado; os outros começam com ele desativado.
+Com ele ativado, sua tripulação também inicia um download de alguns gigabytes de modo que ele ceda a vez: enquanto você usa esse computador, ou, no computador do seu imediato, enquanto está em qualquer janela ou celular, todo o resto na conexão dele continua rápido, e quando não há ninguém o download vai em velocidade máxima. Envios e algumas ferramentas, como baixar imagens do Docker, não cedem a vez.
 
 Quando outro computador pode pegar esse trabalho agora, ele não espera por horas.
 Quando uma execução já esperou 30 minutos, o app passa a tarefa dela para um computador que aceita trabalho, ainda tem mais de 30 minutos no seu horário, não tem nenhuma execução pesada esperando e tem espaço para ela, a menos que você tenha escolhido ou mantido o computador da tarefa ou que suas diretrizes digam outra coisa.

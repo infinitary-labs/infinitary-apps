@@ -807,7 +807,16 @@ The first mate's own window lists the same rows under its Version row while any 
 On a computer that controls another, the top-right update notice shows the first mate's computer's update with the same line and buttons, its Update opening the row, which asks first; it shows this computer's own step only while it needs the person (`HomeUpdateIndicator`, `src/renderer/src/app/HomeUpdateNotice.tsx`).
 It reads the update again every hour and whenever the first mate's computer's Devices list says one of the following computers moved on.
 The app menu's Check for Updates… and the `updates.check` command check that computer and focus its row's Check for updates; out of reach, the command says that computer is out of reach.
-Update reads that computer's release source again first, then asks, naming the version it installs, how many running tasks finish what they are running before the restart, for up to the save's limit, how many background jobs stop, the computers that follow by themselves after, never one that waits for a person, and that nobody can undo it from here if the new version does not start.
+Update reads that computer's release source again first,
+then asks,
+naming the version it installs,
+how many running tasks finish what they are running before the restart,
+for up to the save's limit,
+how many background jobs stop,
+the computers that follow by themselves after,
+never one that waits for a person,
+the steps whose open terminals it ends (the status's `stops.terminals`),
+and that nobody can undo it from here if the new version does not start.
 Those lines carry counts however much runs there; a closed What stops list under them names each running task on a row of its own, then each task whose background jobs stop with how many, never their commands (the status's `stops.jobsBy`), in a box that scrolls past a bounded height, and Not now and Update sit under it.
 A home without `jobsBy` names no jobs, only their count, and while the work is saved the line counts the tasks it waits for, which the same closed list names.
 While the update waits for words not yet sent at that computer the row says so,
@@ -926,7 +935,7 @@ A view posts the other Mac's card-worthy moments to this Mac's Notification Cent
 - It follows the other Mac's own Notifications switch (Settings → General there), asked with `inf:settings:notifications:get`, a `views` read, before each one.
   That switch covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").
   A switch it could not ask about posts nothing.
-- A note Infinitary writes from its own copy, the startup note and the first crewmate's note, posts nothing when it arrives (`Card.appNote`, #656; `docs/release-notes.md`, "The startup note").
+- A note Infinitary writes from its own copy posts nothing when it arrives (`Card.appNote`, #656; `docs/saved-data/card-app-note.md` lists those notes).
   An answer to a reply under it posts as under any card.
   A view whose first mate predates the mark never sees the startup note as news either: every device reloads after the first mate's computer restarts, and the note goes up during that start.
 - What the view finds when it reads everything again - at its start, or after a reload - is old news, as restored cards are at a restart: it seeds from `inf:cards:list` and posts only what changes after.
@@ -960,6 +969,10 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   A change whose own answer never came is refused with a `LostAnswerError`,
   so the window keeps its press drawn until a list read after the drop says whether it was done (`primitives/predicted-changes.md`).
   Only a read asked while the device is still reaching the other Mac - at its start, or in the one attempt right after a drop - waits for that attempt.
+- **A press shows at once**, however long the round trip: what it changes is drawn within a frame, or its control reads as working where only the other Mac can say what comes of it.
+  One made while the other Mac is out of reach is refused where it was made, in words, and nothing is kept to be sent later.
+  Opening what was not read yet, such as a task's record, still waits one round trip.
+  `primitives/predicted-changes.md` owns the rules, and `scripts/press-door.ts` refuses a screen that goes around them.
 - **Catching up**: a welcome that replays sends the missed pushes in order and nothing else is needed.
   A push that skips a number was lost on the way: the link drops that connection and dials again at once from the push it held, so the other Mac replays the rest (`docs/connection.md`, "Catching up").
   `HomeLink` says each welcome to `onWelcoming` before its state turns in reach, with how many pushes it missed, and to `onReplayed` once the last push it sent again is handled; `ViewBackend` says `replaying` from the one to the other, and only when something was missed.

@@ -242,7 +242,7 @@ export class RemoteLogin {
       once: (key, run) => this.once(key, key, run),
       underWay: (key) => this.underWay.has(key),
       here: options.here,
-      self: options.pairing.identity().pin,
+      self: () => options.pairing.identity().pin,
       connectionPort: options.farConnectionPort,
       lookTimeoutMs: options.lookTimeoutMs,
       sendTimeoutMs: options.sendTimeoutMs,

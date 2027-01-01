@@ -67,8 +67,12 @@ export type HomeReach = {
       ownUid?: number | undefined;
     };
     here?: (() => LocalityChallenge) | undefined;
-    /** This computer's own first mate's public pin; none where it has no first mate of its own. */
-    self?: string | undefined;
+    /**
+     * This computer's own first mate's public pin; none where it has no first
+     * mate of its own. Asked only for a first mate found there: reading it
+     * makes the key, which a new install must not have before its first link.
+     */
+    self?: (() => string) | undefined;
     /** The port a first mate answers at there; `CONNECTION_PORT` unless a test's stands in. */
     connectionPort?: number | undefined;
     lookTimeoutMs?: number | undefined;
@@ -121,7 +125,9 @@ export async function homeAt(
   const finds = options.finds === true;
   /** Whose work that account runs, for a program that reads it. */
   const worksFor = (home: string | null | undefined) =>
-    finds && home ? { home, ...(home === reach.options.self ? { own: true as const } : {}) } : {};
+    finds && home
+      ? { home, ...(home === reach.options.self?.() ? { own: true as const } : {}) }
+      : {};
   const cancelled = () => reach.cancels.has(asked);
   try {
     // Only the run that holds this address clears its cancel: a second call

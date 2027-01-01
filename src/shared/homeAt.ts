@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CONNECTION_PORT } from "./connection";
 import { deviceFirewallSchema, firewallWords } from "./devices";
+import { formatNumber } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
 import { joinAtRefusalWords, reachSchema } from "./joinByAddress";
 import {
@@ -205,7 +206,10 @@ export function homeAtRefusalLines(
       return [joinAtRefusalWords("organization", name), ""];
     case "another-account":
       return [
-        m.devicesHomeAnotherAccount({ computer: name, port: String(CONNECTION_PORT) }),
+        m.devicesHomeAnotherAccount({
+          computer: name,
+          port: formatNumber(CONNECTION_PORT, { useGrouping: false }),
+        }),
         m.devicesHomeAnotherAccountWay(),
       ];
     case "already-joined":

@@ -20,7 +20,7 @@ export type HomeSetUpOptions = {
   once: HomeReach["once"];
   underWay: (key: string) => boolean;
   here?: (() => LocalityChallenge) | undefined;
-  self?: string | undefined;
+  self?: (() => string) | undefined;
   connectionPort?: number | undefined;
   lookTimeoutMs?: number | undefined;
   sendTimeoutMs?: number | undefined;

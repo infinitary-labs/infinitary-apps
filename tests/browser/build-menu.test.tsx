@@ -5,6 +5,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { pressesGoAtOnce } from "../../src/renderer/src/app/storeTestKit";
 import { fakeBridge } from "./bridge";
 import { draftStandIn, seededHome, subscribed, untouchedDraft } from "./freshHome";
 import { speak } from "./languageSweep";
@@ -92,6 +93,7 @@ test("a plan's approval opens a menu of settings whose picks stand above it and 
   const keptPicks = () => bridge.requests("inf:cards:draft").at(-1)?.[1]?.buildSettings;
   await openSize();
   await openWindow(bridge);
+  pressesGoAtOnce();
   await bodyDrawn(TITLE);
   await stageAtRest();
 
@@ -128,6 +130,10 @@ test("a plan's approval opens a menu of settings whose picks stand above it and 
   await expect.poll(line).toEqual(["Harbor mini"]);
   expect(approve().textContent).toContain(APPROVE);
   expect(chevron().getAttribute("aria-label")).toContain("Harbor mini");
+  // The button's own line and the pick are both heard (INF-23176's ask: give the line to screen readers).
+  expect(approve().getAttribute("aria-description")).toBe(
+    "Two builds start now; the old meter stays until the first merges.\u2003Harbor mini",
+  );
   expect(bridge.requests("inf:cards:act")).toEqual([]);
   // The menu reads what that computer can run when it opens next.
   await userEvent.keyboard("{ArrowDown}");

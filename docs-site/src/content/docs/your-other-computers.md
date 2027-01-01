@@ -125,6 +125,12 @@ It controls your first mate as another computer does.
 Where the Tailscale app already runs on that computer, press **Get my address** instead of signing in.
 A phone or computer that cannot open the address needs the Tailscale app too, signed in with the same account.
 
+To open the address on a device without Tailscale, turn on **Let any device open your web address** beside it.
+While it is on, strangers can reach your first mate's page too, but only a browser you connect with a one-use code gets in.
+The first time, it can take up to ten minutes to work.
+Turn it off in the same place, or under **Browsers** once the panel is closed.
+If the address came from the Tailscale app, a browser you connected while it was on needs a new link after you turn it off.
+
 To use a browser on the computer where your first mate lives, press **Open** at the bottom of the same panel there.
 That needs no Tailscale.
 
@@ -221,6 +227,7 @@ Sign it in to a subscription in Settings → **Intelligence**, where each comput
 Then give it a project.
 
 In Settings → **Projects**, open a project and set **Runs on**: **Automatic**, **This computer**, which is the computer where your first mate lives, or one of **Your computers**.
+It can also be a **Cloud sandbox** at a provider you connected (see [Cloud sandboxes](/projects/#cloud-sandboxes)).
 While that computer is out of reach, the project's tasks wait, and never run on the computer where your first mate lives instead.
 
 A project that lives only on the computer where your first mate lives can run on your other computers too.
@@ -228,7 +235,6 @@ Infinitary sends that computer the project's history, and each task's work comes
 
 When the app picks the computer for a task, your standing directions can say which one takes work, such as "run billing work on the iMac" or "not while I am using it".
 It reads them when the task starts, and the task waits while a direction keeps new work off a computer for now.
-It follows a direction about someone using a computer only while one of your own models makes the choice, not **Jev** or another decision model.
 A Linux computer cannot tell whether someone is using it.
 A task you start with **Start now** starts anyway.
 Settings → **Devices** quotes the direction on each computer's row, and the task's **Activity** says which direction it followed.
@@ -278,7 +284,8 @@ Runs already going keep going either way.
 After the update that added it, a computer whose crew had runs waiting or running kept it on; the others start with it off.
 
 When another computer can take that work now, it does not wait for hours.
-After a run has waited 30 minutes, the app moves its task to a computer that takes work, is inside its hours, runs no heavy run and has room for it, unless you chose or kept the task's computer or your directions say otherwise.
+After a run has waited 30 minutes, the app moves its task to a computer that takes work, has more than 30 minutes left in its hours, has no heavy run waiting and has room for it, unless you chose or kept the task's computer or your directions say otherwise.
+That computer can already be running something, as long as its own **System resource scheduler** is on; with it off, only a computer with no heavy run takes the task.
 It moves when its turn ends, its run keeps its place in line, and the task's **Activity** says how long it waited and where it went.
 
 ## Disk space on a computer that runs work
@@ -336,6 +343,15 @@ To bring your [Secrets](/secrets/#when-your-first-mate-moves), confirm on the co
 What that computer already ran for you becomes your first mate's own: its subscriptions, its other sign-ins and its tasks, so it stays one computer in your list.
 If your first mate moved there on an earlier version, it does the same the first time it starts after an update, and Activity says so once; if it cannot, that computer's row in Settings → **Devices** says so, its work keeps running as before, and your first mate tries again after its next update.
 When the list says a computer lacks the disk space the move needs, **Look for space to free** under that line asks your first mate to look there; its card lists what can go, and nothing is deleted unless you pick it.
+
+When the new computer stops answering while your started tasks move, the move says so and asks again for a minute before it gives up.
+While the move finishes there, Infinitary on the new computer opens only a window that says your first mate is moving in; open it again in a few minutes.
+If the move cannot finish, the new computer takes back what the move changed, and your first mate starts again where it was.
+When a program there has a file open that this needs, both computers name the file: close that program, and the new computer goes on by itself.
+Anything your first mate wrote there before that is kept, never deleted, and the computer it left names the folder.
+
+After the move, the computer your first mate left sets its old files aside, deleting nothing.
+When another program there has one open, Infinitary names the file: close that program and choose **Try again**, or restart that computer.
 
 ## Keep a copy on another computer
 
@@ -403,7 +419,8 @@ Merges, pushes and uses of a secret wait until you choose, and the one you do no
 ## How computers find each other
 
 On the computer where your first mate lives, Settings → **Devices** shows **How other devices find this computer**: **On this network** and **On your private network**.
-**Over the internet** reads "Never. Infinitary does not open this computer to the internet."
+**Over the internet** says that Infinitary opens this computer to the internet only while **Let any device open your web address** is on.
+It is off until you turn it on; while it is on, strangers can reach that page, but only a browser you connect with a one-use code gets in.
 To control your first mate from somewhere else, put both computers on the same private network.
 
 ### Reach your first mate at another address

@@ -146,6 +146,7 @@ struct PhoneCards<Content: View>: View {
             // another tab shows: going to a card brings Home forward. The workspace lets it go as it leaves
             // (`PhoneCallInWorkspace`).
             session.call.mover = { move in await voiceMove(move) }
+            desks.tell(session)
         }
         .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
         // A waiting choice's card can change or close while the project focus keeps it off the stack.

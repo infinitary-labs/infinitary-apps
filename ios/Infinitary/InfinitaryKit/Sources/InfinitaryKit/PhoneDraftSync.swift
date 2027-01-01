@@ -23,15 +23,21 @@ public struct PhoneCardDraft: Equatable, Sendable {
     public var broughtOver: [String]
     /// The kind picked on the card's Allow menu (`PhoneAllowMenu`); `.null` is the button's start.
     public var allow: PhoneJSON
+    /// What waits in the card's field on every other screen; nil when the computer said nothing of it
+    /// (docs/card-authoring.md, "Files that wait elsewhere").
+    public var waiting: [PhoneWaitingElsewhere]?
 
     public init(cardID: String, lifecycle: String? = nil, revision: Int = 0, answers: [PhoneJSON] = [], words: String = "",
                 notes: [PhoneJSON] = [], reviewModel: PhoneJSON = .null, buildSettings: PhoneJSON = .null,
-                unsentPicks: Int? = nil, broughtOver: [String] = [], allow: PhoneJSON = .null) {
+                unsentPicks: Int? = nil, broughtOver: [String] = [], allow: PhoneJSON = .null, waiting: [PhoneWaitingElsewhere]? = nil) {
         self.cardID = cardID; self.lifecycle = lifecycle; self.revision = revision
         self.answers = answers; self.words = words; self.notes = notes; self.reviewModel = reviewModel
         self.buildSettings = buildSettings
-        self.unsentPicks = unsentPicks; self.broughtOver = broughtOver; self.allow = allow
+        self.unsentPicks = unsentPicks; self.broughtOver = broughtOver; self.allow = allow; self.waiting = waiting
     }
+
+    /// Whether the draft only says what waits elsewhere: it holds no pick, word or note, and no revision to take.
+    var onlyWaiting: Bool { revision == 0 && waiting != nil }
 
     /// A draft as the computer sent it; nil for anything else in its place.
     public init?(_ value: PhoneJSON) {
@@ -43,7 +49,8 @@ public struct PhoneCardDraft: Equatable, Sendable {
         self.init(cardID: cardID, lifecycle: value["lifecycle"].text, revision: Int(revision), answers: answers, words: words,
                   notes: notes, reviewModel: value["reviewModel"], buildSettings: value["buildSettings"],
                   unsentPicks: value["unsentPicks"].numeric.map { Int($0) },
-                  broughtOver: value["broughtOver"].list.compactMap(\.text), allow: value["allow"])
+                  broughtOver: value["broughtOver"].list.compactMap(\.text), allow: value["allow"],
+                  waiting: value["waiting"] == .null ? nil : value["waiting"].list.compactMap(PhoneWaitingElsewhere.init))
     }
 }
 

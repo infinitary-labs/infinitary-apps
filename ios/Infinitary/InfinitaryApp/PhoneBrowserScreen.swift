@@ -591,6 +591,7 @@ private struct PhoneBrowserCardSheet: View {
     private var reply: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if let problem { Text(problem).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning) }
+            PhoneFilesElsewhere(waiting: session.cardDrafts.waiting(card), own: session.mac.deviceID)
             HStack(alignment: .bottom, spacing: PhoneTheme.space2) {
                 TextField(PhoneCardWords.replyHint, text: words, axis: .vertical).lineLimit(1...5)
                     .textFieldStyle(.phone).focused($typing).accessibilityIdentifier("browser-card-reply")

@@ -8,7 +8,8 @@ extension PhoneJourney {
     /// `draft-elsewhere` changes the card's draft as a window on a Mac would. Completion: a pick on the phone reaches the
     /// computer's draft; words typed key by key reach it in at most two changes; a note queued on the phone reaches it;
     /// another screen's pick shows in the body, its words in the card's field and its comment on the note, and all three
-    /// show again after the app starts again; a pick made out of reach reaches the draft once the computer is back; and the
+    /// show again after the app starts again; a picture that waits on another screen shows as a line and a photo added here is
+    /// counted there until the app starts again (`verifyAFileWaitsElsewhere`); a pick made out of reach reaches the draft once the computer is back; and the
     /// captain's choice takes the draft away; then what a withdrawn card keeps (`verifyWithdrawnCardKeepsItsDraft`)
     /// and what a card that asks the same again starts with (`verifyAQuestionAskedAgainStartsWithItsPick`). It fails when the phone keeps a draft to itself, sends one change a key,
     /// keeps its notes to itself, forgets a draft at a restart, or drops a pick made out of reach.
@@ -67,6 +68,7 @@ extension PhoneJourney {
                        "The card's field never showed another screen's words: \(reply.value ?? "nothing")")
         XCTAssertTrue(app.staticTexts[comment].waitForPresence(timeout: 10), "The note never showed another screen's comment")
         picture("card-drafts-from-elsewhere")
+        let waits = try await verifyAFileWaitsElsewhere()
 
         app.terminate(); try await launchPhoneApp(app)
         reach("Live", timeout: 20)
@@ -80,6 +82,11 @@ extension PhoneJourney {
         XCTAssertTrue(app.staticTexts[comment].waitForPresence(timeout: 10), "The note came back without its comment")
         XCTAssertEqual(app.staticTexts["queued-notes-count"].label, "1 note not sent")
         picture("card-drafts-after-restart")
+        // The app started again without its photo and said so, and the other screen's line stands until that screen lets go.
+        try await waitForDraft(["photosHere": 0])
+        XCTAssertEqual(app.staticTexts["files-elsewhere"].label, waits)
+        _ = try await home("draft-files-elsewhere")
+        XCTAssertTrue(app.staticTexts["files-elsewhere"].waitForAbsence(timeout: 10), app.debugDescription)
 
         _ = try await home("offline")
         outOfReach("the test home went offline")
@@ -99,6 +106,23 @@ extension PhoneJourney {
         try await waitForDraft(["gone": true])
         try await verifyWithdrawnCardKeepsItsDraft()
         try await verifyAQuestionAskedAgainStartsWithItsPick()
+    }
+
+    /// A picture or file attached to a card's reply on one screen shows as waiting on every other (docs/card-authoring.md, "Files
+    /// that wait elsewhere"): a picture in the field of a window on the computer shows here as a line that names the computer,
+    /// and a library photo added to the field here reaches the computer as a count. Returns the line's words.
+    private func verifyAFileWaitsElsewhere() async throws -> String {
+        let other = try await home("draft-files-elsewhere", body: #"{"pictures":1}"#)
+        let name = try XCTUnwrap(other["name"] as? String)
+        let words = "1 picture waits on \(name). An answer from here goes without it."
+        let line = app.staticTexts["files-elsewhere"]
+        XCTAssertTrue(line.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(line.label, words)
+        addPhoneCardPhoto(app: app)
+        try await waitForDraft(["photosHere": 1])
+        XCTAssertEqual(line.label, words, "The phone's own photo changed the other screen's line")
+        picture("card-drafts-file-elsewhere")
+        return words
     }
 
     /// An outside report: a person lost the unsent picks on eight cards when their author withdrew them (docs/ios.md, "Unsent

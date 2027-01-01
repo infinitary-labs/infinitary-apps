@@ -91,6 +91,9 @@ try {
   const { CARD_DRAFTS: cardDraftsChange, ENDED_CARD_DRAFTS: endedCardDraftsChange, BROUGHT_OVER_PICKS: broughtOverPicksChange } = await runner.import<typeof import("../src/shared/cardDrafts.ts")>(join(REPO_ROOT, "src/shared/cardDrafts.ts"));
   for (const name of [cardDraftsChange, endedCardDraftsChange, broughtOverPicksChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${name}.md`))) throw new Error(`No contract change ${name}`);
+  // The phone says how many photos wait in its cards' fields, and shows what waits on other screens, once both list this.
+  const { FILES_WAITING: filesWaitingChange } = await runner.import<typeof import("../src/shared/filesWaiting.ts")>(join(REPO_ROOT, "src/shared/filesWaiting.ts"));
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${filesWaitingChange}.md`))) throw new Error(`No contract change ${filesWaitingChange}`);
   // The phone draws a review button's model menu, sends its pick and shares the pick with the card's draft, once both list
   // this change: a home without it reads a press and a draft strictly.
   const { REVIEW_MODEL_MENU: reviewModelMenuChange } = await runner.import<typeof import("../src/shared/reviewModels.ts")>(join(REPO_ROOT, "src/shared/reviewModels.ts"));
@@ -357,6 +360,7 @@ try {
     "src/shared/tailscale.ts",
     "src/shared/sitePages.ts",
     "src/shared/cardDrafts.ts",
+    "src/shared/filesWaiting.ts",
     "src/shared/choiceCarried.ts",
     "src/shared/connection.ts",
     "src/renderer/src/app/draftSync.ts",
@@ -399,6 +403,7 @@ public enum PhoneContract {
     public static let allowLasting = ${JSON.stringify(allowLasting)}
     /// The rule a view that draws the Allow menu adds to a card's body, which hides the lines its rows and reach line say.
     public static let allowLinesHidden = ${JSON.stringify(ALLOW_LINES_HIDDEN)}
+    public static let filesWaiting = ${JSON.stringify(filesWaitingChange)}
     public static let feedPushStamp = ${JSON.stringify(feedPushStampChange)}
     public static let choiceAttachments = ${JSON.stringify(choiceAttachmentsChange)}
     public static let catchUpShown = ${JSON.stringify(catchUpShownChange)}
@@ -718,7 +723,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
       secretsAsk: secretsAskChange, keyringFromPhone: keyringFromPhoneChange, secretAskCardPrefix, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
-      cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, reviewModelMenu: reviewModelMenuChange, allowMenu: allowMenuChange, buildMenu: buildMenuChange, allowLinesHidden: ALLOW_LINES_HIDDEN, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
+      cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, filesWaiting: filesWaitingChange, reviewModelMenu: reviewModelMenuChange, allowMenu: allowMenuChange, buildMenu: buildMenuChange, allowLinesHidden: ALLOW_LINES_HIDDEN, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),

@@ -1901,7 +1901,7 @@ A decision its author marked as settled by the captain's reply (`settles`, `docs
 
 A picture or file attached to a card's reply field stays in the page that took it until it is sent (`docs/composer.md`, "Where bytes live").
 Every other screen that shows the card says so above its field (`FilesElsewhere`,
-`src/renderer/src/cards/FilesElsewhere.tsx`):
+`src/renderer/src/cards/FilesElsewhere.tsx`; the phone apps' own in `docs/ios.md`, "Photos that wait here and elsewhere"):
 one line for each device that holds some,
 with how many pictures and files and the device's name,
 and after the last line that an answer from here goes without them.
@@ -1921,6 +1921,7 @@ The program says every page's list as one (`FilesWaitingHere`,
 `src/main/filesWaiting.ts`) to the first mate its windows show,
 and an empty one to every other it keeps;
 a paired browser's page says its own (`src/web/pageWaiting.ts`).
+A phone app says its own list too (`PhonePhotosWaiting` in both kits), as one page with an id of its own for each run.
 Each says the whole list again at every welcome (`inf:cards:waiting`), an empty one included, so an app that started again without the files takes its line back.
 `CardDrafts` stays the drafts' one writer and keeps the counts beside them (`FilesWaitingAtHome`, `src/core/orchestrator/filesWaiting.ts`), one row for each card and device.
 They count as nothing unsent, move no revision and keep no card up; `CardDraft.waiting` carries them to the windows.

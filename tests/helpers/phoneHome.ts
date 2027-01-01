@@ -77,7 +77,10 @@ import { clearPhoneCards, phoneCrewCardCommand, raiseGoogleQuestionCard } from "
 import {
   draftCardPlace,
   draftCardReplies,
+  draftHolds,
+  holdFilesElsewhere,
   raiseDraftCard,
+  type WantedDraft,
   withdrawDraftCard,
 } from "./phoneDraftCard";
 import { raiseEndedCard, raiseTaskEndedCard } from "./phoneEndedCards";
@@ -1938,6 +1941,9 @@ export async function startPhoneHome(
         case "GET draft-replies":
           result = draftCardReplies(core, draftCardId);
           break;
+        case "POST draft-files-elsewhere":
+          result = await holdFilesElsewhere(core, draftCardId, request);
+          break;
         case "GET draft-state": {
           const draft =
             core.services.cardDrafts.read().find((one) => one.cardId === draftCardId) ?? null;
@@ -1948,31 +1954,10 @@ export async function startPhoneHome(
         case "POST draft-wait": {
           let body = "";
           for await (const chunk of request) body += chunk.toString();
-          const want = JSON.parse(body) as {
-            card?: keyof typeof cardIDs;
-            answers?: Record<string, string[]>;
-            words?: string;
-            notes?: string[];
-            gone?: boolean;
-          };
+          const want = JSON.parse(body) as WantedDraft & { card?: keyof typeof cardIDs };
           const cardId = want.card === undefined ? draftCardId : cardIDs[want.card];
           const read = () => core.services.cardDrafts.read().find((one) => one.cardId === cardId);
-          const holds = () => {
-            const draft = read();
-            if (want.gone) return !draft;
-            if (!draft) return false;
-            if (want.words !== undefined && draft.words !== want.words) return false;
-            if (
-              want.notes &&
-              JSON.stringify(draft.notes.map((note) => note.comment)) !== JSON.stringify(want.notes)
-            )
-              return false;
-            return Object.entries(want.answers ?? {}).every(([name, values]) => {
-              const answer = draft.answers.find((one) => one.name === name);
-              return JSON.stringify(answer?.values) === JSON.stringify(values);
-            });
-          };
-          await until(holds);
+          await until(() => draftHolds(read(), want));
           result = { draft: read() ?? null, changes: structuredClone(draftChanges) };
           break;
         }

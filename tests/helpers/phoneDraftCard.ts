@@ -1,6 +1,7 @@
 import type { Readable } from "node:stream";
 import type { Core } from "@core/index";
 import { seedTask } from "@core/tasks/seedTask";
+import type { CardDraft } from "@shared/cardDrafts";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 /**
@@ -71,6 +72,54 @@ export function draftCardPlace(core: Core, cardId: string) {
   const { ended } = core.services.supervisor.cards;
   const card = ended.stack().find((entry) => entry.id === cardId);
   return { ended: card?.ended !== undefined, aside: card?.minimized === true };
+}
+
+/**
+ * The first mate's own computer says this many pictures and files wait in the draft card's field in its window, as the
+ * window's program does (`inf:cards:waiting`); none takes the line back. Answers the name the phone shows it by.
+ */
+export async function holdFilesElsewhere(core: Core, cardId: string, request: Readable) {
+  let sent = "";
+  for await (const chunk of request) sent += chunk.toString();
+  const { pictures = 0, files = 0 } = JSON.parse(sent || "{}") as {
+    pictures?: number;
+    files?: number;
+  };
+  const { cardDrafts } = core.services;
+  const cards = pictures + files > 0 ? [{ card: cardId, pictures, files }] : [];
+  cardDrafts.waiting.hear({ show: () => {}, onGone: () => {} }, [{ page: "window", cards }]);
+  return { name: cardDrafts.of(cardId).waiting?.find((one) => one.device === null)?.name ?? null };
+}
+
+/** What a journey waits for a card's draft to hold, or that it is gone. */
+export type WantedDraft = {
+  answers?: Record<string, string[]>;
+  words?: string;
+  notes?: string[];
+  /** How many photos the phone said wait in the card's field on it. */
+  photosHere?: number;
+  gone?: boolean;
+};
+
+/** How many photos the phones said wait in a card's field. */
+const photosOnPhones = (draft: CardDraft) =>
+  (draft.waiting ?? []).reduce((all, one) => all + (one.device === null ? 0 : one.pictures), 0);
+
+/** Whether the draft holds everything wanted. */
+export function draftHolds(draft: CardDraft | undefined, want: WantedDraft): boolean {
+  if (want.gone) return !draft;
+  if (!draft) return false;
+  if (want.words !== undefined && draft.words !== want.words) return false;
+  if (want.photosHere !== undefined && photosOnPhones(draft) !== want.photosHere) return false;
+  if (
+    want.notes &&
+    JSON.stringify(draft.notes.map((note) => note.comment)) !== JSON.stringify(want.notes)
+  )
+    return false;
+  return Object.entries(want.answers ?? {}).every(([name, values]) => {
+    const answer = draft.answers.find((one) => one.name === name);
+    return JSON.stringify(answer?.values) === JSON.stringify(values);
+  });
 }
 
 /** The replies the captain sent under the draft card. */

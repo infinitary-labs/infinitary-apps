@@ -125,6 +125,8 @@ export const cardRequests = {
   noteDone: "inf:cards:note-done",
   // INF-5445 piece 2: each open card's unsent draft, read at each welcome and changed once the captain pauses.
   drafts: "inf:cards:drafts", draft: "inf:cards:draft",
+  // How many photos wait in each card's field on the phone, whole at each welcome and change.
+  waiting: "inf:cards:waiting",
   // What a review button's model menu lists, read each time the captain opens it.
   reviewModels: "inf:cards:review-models",
   // What a ready plan card's Approve button menu lists, read each time the captain opens it.

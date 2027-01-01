@@ -137,7 +137,7 @@ export const ANDROID_PARTS = [
   { name: "cards-undo", test: "com.getinfinitary.app.journeys.CardsUndoJourney", iphone: "cards-undo", owns: [CARD_BODY], devices: ["tablet"], why: "in the tablet's wide layout Undo stands in the pager under a narrower card column, beside the sidebar" },
   { name: "cards-build", test: "com.getinfinitary.app.journeys.CardsBuildJourney", iphone: "cards-build", owns: [CARD_PAGES], devices: ["tablet"], why: "the approval's menu, its line of picks and the time picker lay out in the wide layout's narrower card column" },
   { name: "cards-revise", test: "com.getinfinitary.app.journeys.CardsReviseJourney", iphone: "cards-revise" },
-  { name: "cards-drafts", test: "com.getinfinitary.app.journeys.CardsDraftsJourney", iphone: "cards-drafts", devices: ["tablet"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the wide layout's card column" },
+  { name: "cards-drafts", test: "com.getinfinitary.app.journeys.CardsDraftsJourney", iphone: "cards-drafts", owns: [TALK_JOURNEY], devices: ["tablet"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the wide layout's card column" },
   { name: "cards-reader", test: "com.getinfinitary.app.journeys.CardsReaderJourney", iphone: "cards-reader" },
   { name: "cards-edges", test: "com.getinfinitary.app.journeys.CardsEdgesJourney", iphone: "cards-edges" },
   { name: "cards-new", test: "com.getinfinitary.app.journeys.CardsNewJourney", iphone: "cards-new" },

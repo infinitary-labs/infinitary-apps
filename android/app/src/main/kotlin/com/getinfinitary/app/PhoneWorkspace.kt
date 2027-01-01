@@ -212,6 +212,7 @@ fun PhoneWorkspace(
     val draft = rememberMessageDraft()
     val fieldPhotos = remember(session, draft) { CardFieldPhotos { words, photos -> draft.takeBack(words, photos, session.homeTakesPictureSets.value) } }
     LaunchedEffect(session) { session.cards.collect { cards -> fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) } }
+    TellPhotosWaiting(session, fieldPhotos)
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
     val google = remember(session) { home.google(session) }

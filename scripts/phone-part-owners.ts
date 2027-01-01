@@ -179,6 +179,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // The version typed in, which every card on Home is drawn and pressed through.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTypedCard.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDraftSync.swift",
+    // How many photos wait in the cards' fields, which the session says at each welcome, none included.
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneFilesWaiting.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/",
     // The last turn's whole-word cut, which every part's message box draws (MessageComposer.swift).
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/WholeWords.swift",
@@ -300,6 +302,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBuildMenu.swift",
     "tests/helpers/phoneBuildPlan.ts",
   ] },
+  // The line above a card's field for what waits there on another screen, which only this part's test home says.
+  { parts: ["cards-drafts"], files: ["ios/Infinitary/InfinitaryApp/PhoneFilesElsewhere.swift"] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/CardRuntime/sha256.ts",

@@ -408,6 +408,7 @@ extension PhoneCardPane {
                 PhoneQueuedNotes(notes: notes, disabled: host.changing, onEdit: editNote,
                                  onRemove: { note in notes.removeAll { PhoneCardNotes.same($0, note) } }, failures: noteFailures)
             }
+            PhoneFilesElsewhere(waiting: session.cardDrafts.waiting(card), own: session.mac.deviceID)
             if !photos.isEmpty {
                 PhonePhotoChips(photos: $desk.photos, look: $look, identifier: "reply-photo-chip", typing: replyFocus != nil,
                                 here: shown && visible && showsBack == (side == .back)) { replyFocus = side }

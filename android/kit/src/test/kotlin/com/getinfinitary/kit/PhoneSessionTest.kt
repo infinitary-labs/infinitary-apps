@@ -780,6 +780,49 @@ class PhoneSessionTest {
         assertEquals(PhoneNotice("c-buoys", buoys["title"].text!!, reply = true), h.session.notice.value)
     }
 
+    /**
+     * docs/card-authoring.md, "Files that wait elsewhere": the phone says the whole list at every welcome, an empty one
+     * included, and again as a count changes, and never to a computer whose welcome does not name the change.
+     */
+    @Test fun thePhoneSaysWhatWaitsInItsFieldsAtEveryWelcomeAndToNoOlderComputer() = runTest {
+        val h = harness()
+        fun lists(computer: Computer) = computer.invokes.filter { it["channel"].text == PhoneCardRequest.`waiting`.raw }
+            .map { ask -> ask["args"].list.single().list.flatMap { page -> page["cards"].list.map { it["card"].text to it["pictures"].whole } } }
+        /** The computer takes each list it was sent: the phone sends one at a time. */
+        fun take(computer: Computer) {
+            for (ask in computer.invokes.filter { it["channel"].text == PhoneCardRequest.`waiting`.raw })
+                computer.frame("t" to "result", "id" to ask["id"].whole, "ok" to true, "value" to null)
+            runCurrent()
+        }
+        /** The computer waits to be dialed before the connection to `last` ends. */
+        fun join(last: Computer?, vararg changes: String): Computer {
+            val computer = h.computer()
+            if (last != null) { last.inbox.close(); advanceTimeBy(PhoneSession.PATIENCE_MS + 1) }
+            runCurrent()
+            computer.welcome(0, "reload", changes = changes.toList())
+            runCurrent()
+            h.answer(computer)
+            take(computer)
+            return computer
+        }
+        h.session.start()
+        val first = join(null, PhoneContract.filesWaiting)
+        assertTrue("The hello names the change", first.sent.first()["changes"].list.any { it.text == PhoneContract.filesWaiting })
+        assertEquals("A phone that holds nothing says so", listOf(emptyList<Any>()), lists(first).distinct())
+        h.session.drafts.photosWait(mapOf("c-chart" to 2, "gone" to 1))
+        runCurrent()
+        assertEquals(listOf("c-chart" to 2), lists(first).last())
+        take(first)
+
+        val second = join(first, PhoneContract.filesWaiting)
+        assertEquals("The next welcome says the whole list again", listOf("c-chart" to 2), lists(second).last())
+
+        val older = join(second)
+        h.session.drafts.photosWait(emptyMap())
+        runCurrent()
+        assertEquals("An older computer is never asked", emptyList<Any>(), lists(older))
+    }
+
     /** The first-run read's answer says whether Home greets; the hello asks for transcript tails, as the iPhone's does. */
     @Test fun theHelloAsksForTailsAndTheFirstRunReadSaysWhetherHomeGreets() = runTest {
         val h = harness()

@@ -126,7 +126,7 @@ A reply under a card shown while your first mate is down waits until it is back,
 - Type in it and press a choice to send your words with that choice.
 
 A picture or file you attach stays where you added it until you send it.
-The same card on your other computers, or in another window, says above its field how many wait and where.
+The same card on your other computers, your iPhone, iPad or Android phone, or in another window, says above its field how many wait and where.
 An answer from there goes without them.
 
 A reply goes to whoever wrote the card.

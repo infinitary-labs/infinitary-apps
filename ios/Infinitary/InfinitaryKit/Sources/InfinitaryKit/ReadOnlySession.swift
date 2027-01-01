@@ -788,7 +788,8 @@ import Observation
                 guard let self else { throw PhoneError.unavailable }
                 return try await self.ask(.draft, [.string(cardID), change])
             },
-            canSend: { [weak self] in self?.homeKeepsDrafts == true && self?.canChange == true })
+            canSend: { [weak self] in self?.homeKeepsDrafts == true && self?.canChange == true },
+            sendWaiting: { [weak self] pages in _ = try await self?.ask(.waiting, [.array(pages)]) })
         call.link = self
         call.recorded = { [weak self] in self?.recordedUntil ?? 0 }
         // An initializer's own writes run no observers, so the saved focus holds from the start (`PhoneProjectFocus.held`).
@@ -812,9 +813,10 @@ import Observation
     /// Reads every open card's draft, once the cards are read at each welcome and whenever a card or opening arrives.
     private func readDrafts() {
         guard homeKeepsDrafts, contact == "in-reach" else { return }
+        let asked = cardDrafts.reading()
         Task { [weak self] in
             guard let value = try? await self?.ask(.drafts, []), let self, self.homeKeepsDrafts else { return }
-            self.cardDrafts.welcome(value.list.compactMap(PhoneCardDraft.init))
+            self.cardDrafts.welcome(value.list.compactMap(PhoneCardDraft.init), asked: asked)
         }
     }
 
@@ -1107,7 +1109,7 @@ import Observation
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
             "changes": [PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneGoogleWords.chat, PhoneContract.secretsAsk, PhoneContract.keyringFromPhone, PhoneContract.secretsBring,
-                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks, PhoneContract.reviewModelMenu, PhoneContract.buildMenu, PhoneContract.allowMenu, PhoneContract.settingsCurrent,
+                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks, PhoneContract.filesWaiting, PhoneContract.reviewModelMenu, PhoneContract.buildMenu, PhoneContract.allowMenu, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
                         PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
@@ -1301,6 +1303,7 @@ import Observation
             cardDrafts.takesReviewModels = homeChanges.contains(PhoneContract.reviewModelMenu)
             cardDrafts.takesBuildSettings = homeChanges.contains(PhoneContract.buildMenu)
             cardDrafts.takesAllow = homeChanges.contains(PhoneContract.allowMenu)
+            cardDrafts.saysWaiting(homeChanges.contains(PhoneContract.filesWaiting))
             homeStampsFeed = homeChanges.contains(PhoneContract.feedPushStamp)
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesKeyring = homeChanges.contains(PhoneContract.keyringFromPhone)
@@ -1628,7 +1631,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readPrivateSites()
+        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); cardDrafts.reached(); readDrafts(); readCrewGrouping(); readPrivateSites()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }

@@ -333,7 +333,7 @@ A device whose hello does not list the change is sent none; the phone lists it (
 What waits in a window's or browser page's reply fields belongs to its connection (`files-waiting-elsewhere`, `docs/card-authoring.md` "Files that wait elsewhere").
 A window says its whole list with `inf:cards:waiting` at each welcome and each change, only to a home that lists the change.
 A connection that ends turns its device's lines to the past; the device's next list replaces them.
-A computer has one list, so a new connection's replaces one left half open; a browser has one for each open tab.
+A computer or a phone has one list, so a new connection's replaces one left half open; a browser has one for each open tab.
 
 ## Closing
 

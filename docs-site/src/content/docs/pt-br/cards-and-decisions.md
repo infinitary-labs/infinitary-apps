@@ -126,7 +126,7 @@ Uma resposta em um cartão que aparece enquanto seu imediato está parado espera
 - Digite nele e pressione uma escolha para enviar suas palavras junto com essa escolha.
 
 Uma imagem ou um arquivo que você anexa fica onde você o adicionou até ser enviado.
-O mesmo cartão nos seus outros computadores, ou em outra janela, diz acima do campo quantos aguardam e onde.
+O mesmo cartão nos seus outros computadores, no seu iPhone, iPad ou celular Android, ou em outra janela, diz acima do campo quantos aguardam e onde.
 Uma resposta enviada de lá vai sem esses anexos.
 
 Uma resposta vai para quem escreveu o cartão.

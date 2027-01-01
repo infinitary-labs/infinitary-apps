@@ -1,0 +1,148 @@
+[
+  {
+    "name": "one picture on a paired computer",
+    "waiting": [
+      {
+        "page": "a",
+        "device": "mac-2",
+        "name": "MacBook Pro",
+        "pictures": 1,
+        "files": 0
+      }
+    ],
+    "lines": [
+      {
+        "words": "1 picture waits on MacBook Pro. An answer from here goes without it.",
+        "filesOnly": false
+      }
+    ]
+  },
+  {
+    "name": "files alone on the first mate's own computer",
+    "waiting": [
+      {
+        "page": "a",
+        "device": null,
+        "name": "Studio",
+        "pictures": 0,
+        "files": 2
+      }
+    ],
+    "lines": [
+      {
+        "words": "2 files wait on Studio. An answer from here goes without them.",
+        "filesOnly": true
+      }
+    ]
+  },
+  {
+    "name": "two windows of one computer read as one",
+    "waiting": [
+      {
+        "page": "a",
+        "device": "mac-2",
+        "name": "MacBook Pro",
+        "pictures": 1,
+        "files": 0
+      },
+      {
+        "page": "b",
+        "device": "mac-2",
+        "name": "MacBook Pro",
+        "pictures": 1,
+        "files": 1
+      }
+    ],
+    "lines": [
+      {
+        "words": "2 pictures and 1 file wait on MacBook Pro. An answer from here goes without them.",
+        "filesOnly": false
+      }
+    ]
+  },
+  {
+    "name": "two computers, the sentence on the last line alone",
+    "waiting": [
+      {
+        "page": "a",
+        "device": null,
+        "name": "Studio",
+        "pictures": 1,
+        "files": 0
+      },
+      {
+        "page": "b",
+        "device": "mac-2",
+        "name": "MacBook Pro",
+        "pictures": 0,
+        "files": 1
+      }
+    ],
+    "lines": [
+      {
+        "words": "1 picture waits on Studio.",
+        "filesOnly": false
+      },
+      {
+        "words": "1 file waits on MacBook Pro. An answer from here goes without them.",
+        "filesOnly": true
+      }
+    ]
+  },
+  {
+    "name": "out of reach since earlier today",
+    "waiting": [
+      {
+        "page": "a",
+        "device": "mac-2",
+        "name": "MacBook Pro",
+        "pictures": 1,
+        "files": 0,
+        "minutesAgo": 2
+      }
+    ],
+    "lines": [
+      {
+        "words": "1 picture was waiting on MacBook Pro when it was last in reach, {when}. An answer from here goes without it.",
+        "filesOnly": false
+      }
+    ]
+  },
+  {
+    "name": "out of reach since another day",
+    "waiting": [
+      {
+        "page": "a",
+        "device": "mac-2",
+        "name": "MacBook Pro",
+        "pictures": 3,
+        "files": 0,
+        "minutesAgo": 4320
+      }
+    ],
+    "lines": [
+      {
+        "words": "3 pictures were waiting on MacBook Pro when it was last in reach, {when}. An answer from here goes without them.",
+        "filesOnly": false
+      }
+    ]
+  },
+  {
+    "name": "nothing held",
+    "waiting": [
+      {
+        "page": "a",
+        "device": "mac-2",
+        "name": "MacBook Pro",
+        "pictures": 0,
+        "files": 0
+      }
+    ],
+    "lines": []
+  },
+  {
+    "name": "nothing waiting",
+    "waiting": [],
+    "lines": []
+  }
+]

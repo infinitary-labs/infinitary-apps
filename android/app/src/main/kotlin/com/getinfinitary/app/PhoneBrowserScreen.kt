@@ -843,6 +843,7 @@ private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: ()
             Modifier.fillMaxWidth().padding(PhoneTheme.space4), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
         ) {
             problem?.let { Text(it, style = PhoneFonts.caption, color = palette.warning) }
+            FilesElsewhere(session, card)
             Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.Bottom) {
                 PhoneField(
                     words, { drafts.type(card.id, it) }, PhoneCardWords.replyHint, tag = "browser-card-reply", enabled = changesOff == null,

@@ -213,6 +213,7 @@ class PhoneSession(
         canSend = { canChange },
         later = { action -> val job = scope.launch { delay(PhoneContract.draftQuietMs.toLong()); action() }; PhoneDraftTimer { job.cancel() } },
         scope = scope,
+        sendWaiting = { pages -> change(PhoneCardRequest.`waiting`, listOf(JsonArray(pages))) },
     )
 
     /** What the computer's welcome said it takes; each is a contract change name or folded into a major. */
@@ -974,6 +975,7 @@ class PhoneSession(
         drafts.readsReviewModels(PhoneContract.reviewModelMenu in changes)
         drafts.readsAllow(PhoneContract.allowMenu in changes)
         drafts.readsBuildSettings(PhoneContract.buildMenu in changes)
+        drafts.saysWaiting(PhoneContract.filesWaiting in changes)
         homeStampsFeed = PhoneContract.feedPushStamp in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         usage.welcomed(changes)
@@ -1235,6 +1237,7 @@ class PhoneSession(
             followers.welcome()
             onSecretsChanged?.invoke()
             waitingReads.wake()
+            drafts.reached()
             readDrafts()
             grouping.reached()
             sites.reached()
@@ -1668,9 +1671,10 @@ class PhoneSession(
 
     private fun readDrafts() {
         if (!homeKeepsDrafts || contact != PhoneReach.InReach) return
+        val asked = drafts.reading()
         scope.launch {
             val value = runCatching { read(PhoneCardRequest.`drafts`.raw) }.getOrNull() ?: return@launch
-            if (homeKeepsDrafts) drafts.welcome(value.list.mapNotNull(PhoneCardDraft::read))
+            if (homeKeepsDrafts) drafts.welcome(value.list.mapNotNull(PhoneCardDraft::read), asked)
         }
     }
 

@@ -126,7 +126,7 @@ Câu trả lời dưới một thẻ được hiển thị khi thuyền phó c�
 - Gõ vào ô và nhấn một lựa chọn để gửi lời của bạn kèm lựa chọn đó.
 
 Hình ảnh hoặc tệp bạn đính kèm ở lại nơi bạn đã thêm cho đến khi bạn gửi.
-Cùng thẻ đó trên các máy tính khác của bạn, hoặc trong một cửa sổ khác, cho biết phía trên ô có bao nhiêu mục đang chờ và ở đâu.
+Cùng thẻ đó trên các máy tính khác của bạn, trên iPhone, iPad hoặc điện thoại Android, hoặc trong một cửa sổ khác, cho biết phía trên ô có bao nhiêu mục đang chờ và ở đâu.
 Câu trả lời gửi từ đó sẽ không kèm theo chúng.
 
 Câu trả lời được gửi tới người đã viết thẻ.

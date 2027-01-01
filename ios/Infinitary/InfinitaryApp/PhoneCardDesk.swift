@@ -36,7 +36,11 @@ struct PhoneCardSide: Equatable {
     /// goes back to this place once its body is as tall (`PhoneCardPane.keepPlace`). Unobserved: nothing draws from it.
     @ObservationIgnored var place: (offer: String, read: PhoneReadPlace)?
     /// INF-5608 piece 2: the field's photos, kept here past the pane, so a refused press brings them back to it.
-    var photos: [PhonePhoto] = []
+    var photos: [PhonePhoto] = [] {
+        didSet { if photos.count != oldValue.count { photosChanged?() } }
+    }
+    /// Tells the computer how many photos wait here (`PhoneCardDesks.tell`).
+    @ObservationIgnored fileprivate var photosChanged: (() -> Void)?
     /// How much of the pane is built. The card underneath the deck builds one part at a turn of the run loop, so no turn
     /// takes a frame; every other card is whole.
     var built = PhoneCardPart.whole
@@ -126,8 +130,15 @@ struct PhoneVoiceScroll: Equatable {
     func desk(_ id: String, _ session: ReadOnlySession) -> PhoneCardDesk {
         if let desk = desks[id] { return desk }
         let desk = PhoneCardDesk(id: id, session: session, pinsFrame: last?.pinsFrame ?? true)
+        desk.photosChanged = { [weak self, weak session] in if let session { self?.tell(session) } }
         desks[id] = desk
         return desk
+    }
+
+    /// The photos waiting in every field, which other screens show as waiting here (docs/ios.md, "Photos that wait here and
+    /// elsewhere"). Home also says it as it appears, since desks made again hold none of what earlier ones did.
+    func tell(_ session: ReadOnlySession) {
+        session.cardDrafts.photosWait(desks.compactMapValues { $0.photos.isEmpty ? nil : $0.photos.count })
     }
 
     /// Every pane is whole again, as the row draws them.

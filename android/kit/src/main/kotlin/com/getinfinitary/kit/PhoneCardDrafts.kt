@@ -41,7 +41,15 @@ data class PhoneCardDraft(
     val broughtOver: List<String> = emptyList(),
     /** The kind picked on the card's Allow menu ([PhoneAllowMenu]); JSON's null is the button's start. */
     val allow: JsonElement = JsonNull,
+    /**
+     * What waits in the card's field on every other screen; null when the computer said nothing of it
+     * (docs/card-authoring.md, "Files that wait elsewhere").
+     */
+    val waiting: List<PhoneWaitingElsewhere>? = null,
 ) {
+    /** Whether the draft only says what waits elsewhere: it holds no pick, word or note, and no revision to take. */
+    internal val onlyWaiting: Boolean get() = revision == 0 && waiting != null
+
     companion object {
         /** A draft as the computer sent it; null for anything else in its place. */
         fun read(value: JsonElement): PhoneCardDraft? {
@@ -56,7 +64,8 @@ data class PhoneCardDraft(
             if (lifecycle != null && lifecycle !is JsonNull && lifecycle.text == null) return null
             return PhoneCardDraft(cardId, lifecycle.text, revision.toInt(), answers, words, notes, value["reviewModel"] ?: JsonNull,
                 value["buildSettings"] ?: JsonNull,
-                value["unsentPicks"].numeric?.toInt(), value["broughtOver"].list.mapNotNull { it.text }, value["allow"] ?: JsonNull)
+                value["unsentPicks"].numeric?.toInt(), value["broughtOver"].list.mapNotNull { it.text }, value["allow"] ?: JsonNull,
+                (value["waiting"] as? JsonArray)?.mapNotNull(PhoneWaitingElsewhere::read))
         }
     }
 }
@@ -458,6 +467,8 @@ class PhoneCardDrafts(
     canSend: () -> Boolean,
     later: (() -> Unit) -> PhoneDraftTimer,
     scope: CoroutineScope,
+    /** Sends the computer the list of what waits in the fields here (`inf:cards:waiting`). */
+    sendWaiting: suspend (List<JsonElement>) -> Unit = {},
 ) {
     private val _answers = MutableStateFlow<Map<String, JsonElement>>(emptyMap())
     /** Each card's answers as its body last read them, the reading's `answers` list. */
@@ -504,6 +515,15 @@ class PhoneCardDrafts(
      * a card's separate buttons.
      */
     val takesAllow: StateFlow<Boolean> = _takesAllow.asStateFlow()
+    private val _elsewhere = MutableStateFlow<Map<String, PhoneWaitingForCard>>(emptyMap())
+    /** What waits for each card on every other screen, with the opening it was said for ([PhoneWaitingForCard.of]). */
+    val elsewhere: StateFlow<Map<String, PhoneWaitingForCard>> = _elsewhere.asStateFlow()
+    /** The live drafts heard so far, and where each card's last one came, so a read asked before it never undoes it. */
+    private var frames = 0
+    private val heardAt = mutableMapOf<String, Int>()
+    /** Whether the computer hears and says what waits in the cards' fields (`files-waiting-elsewhere`), as its welcome said. */
+    private var saysWaiting = false
+    private val photos = PhonePhotosWaiting(sendWaiting, canSend = { saysWaiting && canSend() }, scope)
     private val bodies = mutableMapOf<String, MutableMap<Any, (JsonElement) -> Boolean>>()
     private val typing = mutableSetOf<String>()
     private val waitingWords = mutableMapOf<String, Pair<String, String?>>()
@@ -667,15 +687,48 @@ class PhoneCardDrafts(
             arrived = true
             openings[cardId] = opening
         }
+        photos.look(stands)
         return arrived
     }
 
-    fun welcome(drafts: List<PhoneCardDraft>) {
+    /** Each card's opening and whether it ended: the computer drops what waits for a card when either changes. */
+    private val stands: Map<String, String> get() = openings.mapValues { (cardId, opening) -> "${opening.orEmpty()} ${cardId in ended}" }
+
+    /** The photos waiting in every card's field on this phone, as they now stand. */
+    fun photosWait(counts: Map<String, Int>) = photos.holds(counts, stands)
+
+    /** What the welcome said of files that wait elsewhere: from a computer that does not know them, no line shows. */
+    internal fun saysWaiting(says: Boolean) {
+        saysWaiting = says
+        if (!says) _elsewhere.value = emptyMap()
+    }
+
+    /** The computer is in reach again, and knows nothing the last connection was told. */
+    internal fun reached() = photos.tell(stands)
+
+    private fun takeWaiting(draft: PhoneCardDraft) {
+        _elsewhere.value = _elsewhere.value.with(draft.cardId, draft.waiting?.ifEmpty { null }?.let { PhoneWaitingForCard(draft.lifecycle, it) })
+    }
+
+    /** Where the live drafts stand as a read of every draft is asked, which [welcome] takes back with its answer. */
+    internal fun reading(): Int = frames
+
+    /** Every open card's draft as the phone read them; [asked] is [reading] as the read went out. */
+    fun welcome(read: List<PhoneCardDraft>, asked: Int = Int.MAX_VALUE) {
+        fun newer(cardId: String) = (heardAt[cardId] ?: 0) > asked
+        val said = read.map { it.cardId }.toSet()
+        _elsewhere.value = _elsewhere.value.filterKeys { it in said || newer(it) }
+        for (draft in read) if (!newer(draft.cardId)) takeWaiting(draft)
+        val drafts = read.filterNot { it.onlyWaiting }
         val held = openings.keys + _answers.value.keys + _words.value.keys + _notes.value.keys + _reviewModels.value.keys + _buildSettings.value.keys + _allows.value.keys
         sync.welcome(drafts, held.sorted())
     }
 
-    fun heard(draft: PhoneCardDraft) = sync.heardLive(draft)
+    fun heard(draft: PhoneCardDraft) {
+        heardAt[draft.cardId] = ++frames
+        takeWaiting(draft)
+        if (!draft.onlyWaiting) sync.heardLive(draft)
+    }
 
     private fun drop(cardId: String) {
         sync.forget(cardId)

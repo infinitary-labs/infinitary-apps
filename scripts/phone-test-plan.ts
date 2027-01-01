@@ -157,8 +157,6 @@ export const PHONE_PARTS = [
   // docs/secrets.md, "From a phone": a server's keyring made and unlocked with its password typed on the phone.
   { name: "cards-keyring", test: "testKeyringPasswordFromPhone", photos: false },
   { name: "cards-secret-bring", test: "testSecretBringFromPhone", photos: false, devices: ["ipad"], why: "an iPad with a keyboard reaches a bring card's tick rows by Tab, ticks with Space and brings with Return" },
-  // INF-5445 piece 2: a card's picks and words shared with every other screen through the test home's real core.
-  { name: "cards-drafts", test: "testCardDrafts", photos: false, devices: ["ipad"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the iPad's wide layout" },
   // A rule's run card: its rows drawn, a pick kept on its row when an earlier row leaves and cleared when its row's own
   // card changes, and Send my picks answering each row's own card (docs/automation.md, "A run's card").
   { name: "cards-run", test: "testRunCard", photos: false },
@@ -251,6 +249,8 @@ export const PHONE_PARTS = [
   // part 4), so the part that steers a task runs with the parts that choose one.
   { name: "talk-tasks", test: "testTasksAndSteer", photos: true, keys: true, devices: ["ipad"], why: "turned, Home's stage and Tasks sit beside the wide layout's sidebar, and the strip comes back from nowhere upright" },
   { name: "cards-carried", test: "testCardChoiceCarries", photos: true, keys: true },
+  // INF-5445 piece 2: a card's picks and words shared with every other screen through the test home's real core.
+  { name: "cards-drafts", test: "testCardDrafts", photos: true, devices: ["ipad"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the iPad's wide layout" },
   { name: "talk-compose", test: "testComposeAndSend", photos: true, keys: true, devices: ["ipad"], why: "the composer turned beside the wide layout's sidebar, and the iPad's own photo picker" },
   // The last part runs every test no other part names: the app-hosted tests and any new one that
   // needs no fresh app, since its simulator already holds the character journey's join.

@@ -126,7 +126,7 @@ Una respuesta bajo una tarjeta que aparece mientras tu primer oficial está dete
 - Escribe en él y presiona una opción para enviar tus palabras con esa opción.
 
 Una imagen o un archivo que adjuntas se queda donde lo agregaste hasta que lo envías.
-La misma tarjeta en tus otras computadoras, o en otra ventana, dice encima de su campo cuántos esperan y dónde.
+La misma tarjeta en tus otras computadoras, en tu iPhone, iPad o teléfono Android, o en otra ventana, dice encima de su campo cuántos esperan y dónde.
 Una respuesta desde ahí se envía sin esos adjuntos.
 
 Una respuesta le llega a quien escribió la tarjeta.

@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "files-waiting-on-another-screen-phones",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Your phone says when a card's picture or file waits elsewhere",
+      "body": "Attach a picture or file to a card on your computer, and the same card in the iPhone, iPad and Android apps now shows how many wait and where, above its reply field. A photo you add on your phone shows the same way on your other screens. It stays where you added it until you send it, and an answer from another screen goes without it.",
+      "picture": {
+        "dark": "files-waiting-on-another-screen-phones-dark.webp",
+        "light": "files-waiting-on-another-screen-phones-light.webp",
+        "alt": "A decision card on a phone with a line above its reply field: 1 picture waits on MacBook Pro. An answer from here goes without it."
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

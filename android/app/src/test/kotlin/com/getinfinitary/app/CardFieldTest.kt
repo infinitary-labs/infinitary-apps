@@ -32,6 +32,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -72,6 +73,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -161,6 +163,7 @@ class CardFieldTest {
                 val scene = remember { CrewSceneHost(context, session) }
                 DisposableEffect(scene) { onDispose { scene.release() } }
                 val cards by session.cards.collectAsState()
+                TellPhotosWaiting(session, photos)
                 HomeStage(session, cards, remember { mutableStateMapOf() }, scene, null, Modifier.fillMaxSize(), onHidePast = {}, fieldPhotos = photos)
             }
         }
@@ -284,6 +287,39 @@ class CardFieldTest {
         compose.onNodeWithTag("card-action-hold").performScrollTo().performClick()
         compose.mainClock.advanceTimeBy(PhoneSwipeDecideMotion.UNDO_HOLD_MS + 100)
         until { lastValue(computer, PhoneCardRequest.`act`, before) != null }
+    }
+
+    /**
+     * docs/card-authoring.md, "Files that wait elsewhere": what waits on another screen shows over the photos that wait
+     * here, no press waits on it, and the phone says how many wait in its own field.
+     */
+    @Test fun aFileThatWaitsOnAnotherScreenShowsOverTheFieldAndThePhotosHereAreTold() {
+        val computer = StandInComputer()
+        val photos = CardFieldPhotos()
+        stage(computer, photos, listOf(PhoneContract.choiceAttachments, PhoneContract.filesWaiting))
+        compose.onAllNodesWithTag("files-elsewhere").assertCountEquals(0)
+        fun tell(vararg waiting: Map<String, Any?>) = computer.frame("t" to "live", "channel" to PhoneCardRequest.`draft`.raw, "payload" to mapOf(
+            "cardId" to card.id, "lifecycle" to "life-carried-1", "revision" to 0, "answers" to emptyList<Any>(), "words" to "",
+            "notes" to emptyList<Any>(), "waiting" to waiting.toList(),
+        ))
+        tell(mapOf("page" to "a", "device" to "mac-2", "name" to "MacBook Pro", "pictures" to 1, "files" to 0))
+        until { compose.onAllNodesWithTag("files-elsewhere").fetchSemanticsNodes().size == 1 }
+        compose.onNodeWithTag("files-elsewhere").assertTextEquals("1 picture waits on MacBook Pro. An answer from here goes without it.")
+        compose.onNodeWithTag("card-action-hold").performScrollTo().assertIsEnabled()
+
+        fun said() = computer.invokes.lastOrNull { it["channel"].text == PhoneCardRequest.`waiting`.raw }
+            ?.get("args").list.single().list.flatMap { page -> page["cards"].list.map { it["card"].text to it["pictures"].whole } }
+        val picked = photo()
+        compose.runOnIdle { photos.add(card.id, picked) }
+        // The welcome's list is answered before the next one goes.
+        until { computer.answer(); said() == listOf(card.id to 1) }
+        val line = compose.onNodeWithTag("files-elsewhere").performScrollTo().getUnclippedBoundsInRoot()
+        assertTrue("The line stands over the photos that wait here", line.bottom <= compose.onNodeWithTag("reply-photo-chip").getUnclippedBoundsInRoot().top)
+        compose.runOnIdle { photos[card.id] = emptyList() }
+        until { computer.answer(); said() == emptyList<Pair<String?, Int?>>() }
+
+        tell()
+        until { compose.onAllNodesWithTag("files-elsewhere").fetchSemanticsNodes().isEmpty() }
     }
 
     /**

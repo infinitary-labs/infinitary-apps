@@ -36,6 +36,14 @@ import Observation
     /// Whether the computer shares an Allow menu's pick (`allow-menu`), as its welcome said: one that does not is read
     /// with a card's separate buttons.
     public internal(set) var takesAllow = false
+    /// What waits for each card on every other screen, with the opening it was said for.
+    private var elsewhere: [String: (lifecycle: String?, waiting: [PhoneWaitingElsewhere])] = [:]
+    /// The live drafts heard so far, and where each card's last one came, so a read asked before it never undoes it.
+    @ObservationIgnored private var frames = 0
+    @ObservationIgnored private var heardAt: [String: Int] = [:]
+    /// Whether the computer hears and says what waits in the cards' fields (`files-waiting-elsewhere`), as its welcome said.
+    @ObservationIgnored private var homeWaits = false
+    @ObservationIgnored private(set) var photos: PhonePhotosWaiting!
     /// The bodies on screen for each card, which take another screen's answers at once (the bridge's `fill`).
     @ObservationIgnored private var bodies: [String: [UUID: @MainActor (PhoneJSON) -> Bool]] = [:]
     /// The cards whose field holds the keyboard: another screen's words wait until it lets go.
@@ -53,10 +61,12 @@ import Observation
     @ObservationIgnored private var ended = Set<String>()
     @ObservationIgnored private var sync: PhoneDraftSync!
 
-    /// `send` sends one change to the computer, `canSend` says whether one can reach it now, and `later` runs a closure
-    /// after the captain's pause.
+    /// `send` sends one change to the computer, `sendWaiting` the list of what waits in the fields here, `canSend` says
+    /// whether one can reach it now, and `later` runs a closure after the captain's pause.
     public init(send: @escaping @MainActor (String, PhoneJSON) async throws -> PhoneJSON, canSend: @escaping @MainActor () -> Bool,
+                sendWaiting: @escaping @MainActor ([PhoneJSON]) async throws -> Void = { _ in },
                 later: @escaping @MainActor (@escaping @MainActor () -> Void) -> PhoneDraftTimer = PhoneDraftDeps.pause) {
+        photos = PhonePhotosWaiting(send: sendWaiting, canSend: { [weak self] in self?.homeWaits == true && canSend() })
         let local: @MainActor (String) -> PhoneDraftLocal = { [unowned self] in self.local($0) }
         sync = PhoneDraftSync(PhoneDraftDeps(
             local: local,
@@ -196,17 +206,61 @@ import Observation
             arrived = true
             openings[cardID] = opening
         }
+        photos.look(stands)
         return arrived
     }
 
-    /// Every open card's draft, as the phone read them at a welcome.
-    public func welcome(_ drafts: [PhoneCardDraft]) {
+    /// Each card's opening and whether it ended: the computer drops what waits for a card when either changes.
+    private var stands: [String: String] {
+        openings.reduce(into: [:]) { $0[$1.key] = "\($1.value ?? "") \(ended.contains($1.key))" }
+    }
+
+    /// The photos waiting in every card's field on this phone, as they now stand.
+    public func photosWait(_ counts: [String: Int]) { photos.holds(counts, openings: stands) }
+
+    /// What the welcome said of files that wait elsewhere: from a computer that does not know them, no line shows.
+    func saysWaiting(_ says: Bool) {
+        homeWaits = says
+        if !says && !elsewhere.isEmpty { elsewhere = [:] }
+    }
+
+    /// The computer is in reach again, and knows nothing the last connection was told.
+    func reached() { photos.tell(stands) }
+
+    /// What waits for the card's present opening on other screens.
+    public func waiting(_ card: PhoneCard) -> [PhoneWaitingElsewhere] {
+        guard let held = elsewhere[card.id], held.lifecycle == card.lifecycleID else { return [] }
+        return held.waiting
+    }
+
+    private func takeWaiting(_ draft: PhoneCardDraft) {
+        if let waiting = draft.waiting, !waiting.isEmpty {
+            if let held = elsewhere[draft.cardID], held.lifecycle == draft.lifecycle, held.waiting == waiting { return }
+            elsewhere[draft.cardID] = (draft.lifecycle, waiting)
+        } else if elsewhere[draft.cardID] != nil { elsewhere[draft.cardID] = nil }
+    }
+
+    /// Where the live drafts stand as a read of every draft is asked, which `welcome` takes back with its answer.
+    func reading() -> Int { frames }
+
+    /// Every open card's draft, as the phone read them at a welcome; `asked` is `reading()` as the read went out.
+    public func welcome(_ read: [PhoneCardDraft], asked: Int = .max) {
+        let newer = { (cardID: String) in self.heardAt[cardID, default: 0] > asked }
+        let said = Set(read.map(\.cardID))
+        for cardID in elsewhere.keys where !said.contains(cardID) && !newer(cardID) { elsewhere[cardID] = nil }
+        for draft in read where !newer(draft.cardID) { takeWaiting(draft) }
+        let drafts = read.filter { !$0.onlyWaiting }
         let held = Set(openings.keys).union(answers.keys).union(words.keys).union(notes.keys).union(reviewModels.keys).union(allows.keys).union(buildSettings.keys)
         sync.welcome(drafts, cardIDs: held.sorted())
     }
 
     /// Another screen changed a card's draft.
-    public func heard(_ draft: PhoneCardDraft) { sync.heardLive(draft) }
+    public func heard(_ draft: PhoneCardDraft) {
+        frames += 1
+        heardAt[draft.cardID] = frames
+        takeWaiting(draft)
+        if !draft.onlyWaiting { sync.heardLive(draft) }
+    }
 
     private func drop(_ cardID: String) {
         sync.forget(cardID)

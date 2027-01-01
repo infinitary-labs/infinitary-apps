@@ -1169,6 +1169,28 @@ Its hello lists the `card-drafts` change; a computer whose welcome does not list
   The line leaves with the captain's own change to the last of them.
   The hello lists the `brought-over-picks` change; from a computer that does not know it, no line shows.
 
+### Photos that wait here and elsewhere
+
+A photo in a card's field stays on the phone until the captain sends it, and so does a picture or file attached on another screen (`docs/card-authoring.md`, "Files that wait elsewhere").
+The card says what waits elsewhere in one quiet line for each device (`PhoneFilesElsewhere`, `files-elsewhere`),
+between its queued notes and the photos that wait here,
+on its face and its back and in the card's sheet over a browser page.
+The words are the Mac's (`PhoneWaitingLine`; both kits and the Mac's own test read `FilesWaiting.json`).
+The line is no control, holds no press and changes nothing in Swipe to decide.
+
+- `PhoneCardDrafts` takes each card's line from its draft's `waiting`, for the card's present opening alone.
+  What the phone's own device holds gets no line: its photos are in the field itself, and an earlier run's went with it.
+- The phone tells the computer how many photos wait in each card's field (`PhoneCardDesks.tell`,
+  `PhonePhotosWaiting`;
+  `inf:cards:waiting`):
+  the whole list at every welcome,
+  an empty one included,
+  and again when a count changes or a card that holds some ends or opens anew.
+  Typing sends nothing, and no name or byte goes.
+- A photo taken with a card in Swipe to decide still counts while its Undo stands, since the press has not gone.
+- The hello lists the `files-waiting-elsewhere` change; a computer whose welcome does not is never sent a list, and no line shows from it.
+  A phone its computer lets only read sends no list, since the list is a change like any other.
+
 ### What follows a button's press
 
 A card's button says what its press starts, what stays and what waits (`docs/card-authoring.md`).

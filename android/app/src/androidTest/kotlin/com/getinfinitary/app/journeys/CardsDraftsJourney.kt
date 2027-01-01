@@ -23,12 +23,13 @@ import org.junit.runner.RunWith
  * `draft-elsewhere` changes the card's draft as a window on a Mac would. Completion: a pick on the phone reaches the
  * computer's draft; words typed key by key reach it in at most two changes; a note queued on the phone reaches it;
  * another screen's pick shows in the body, its words in the card's field and its comment on the note, and all three show
- * again after the app starts again; a pick made out of reach reaches the draft once the computer is back; and the
+ * again after the app starts again; a picture that waits on another screen shows as a line and a photo added here is counted
+ * there until the app starts again (`fileWaitsElsewhere`); a pick made out of reach reaches the draft once the computer is back; and the
  * captain's choice takes the draft away; then what a withdrawn card keeps (`withdrawnCardKeepsItsDraft`) and
  * what a card that asks the same again starts with (`questionAskedAgainStartsWithItsPick`).
  */
 @RunWith(AndroidJUnit4::class)
-class CardsDraftsJourney : Journey() {
+class CardsDraftsJourney : TalkJourney() {
     @Test fun draftsGoWithTheCard() {
         launchFresh()
         join()
@@ -99,6 +100,7 @@ class CardsDraftsJourney : Journey() {
             seeText(comment)
         }
         picture("card-drafts-from-elsewhere")
+        val waits = fileWaitsElsewhere(facts)
 
         facts.check("The app starts again on the draft card and reaches the computer") {
             startAgain()
@@ -115,6 +117,12 @@ class CardsDraftsJourney : Journey() {
             assertEquals("1 note not sent", requireVisible(By.res("queued-notes-count"), "the queued notes' count").text)
         }
         picture("card-drafts-after-restart")
+        facts.check("The app started again without its photo says so, and the other screen's line stands until that screen lets go") {
+            waitForDraft(JSONObject().put("photosHere", 0))
+            lineReads(waits)
+            home("draft-files-elsewhere")
+            assertTrue("The line stayed once nothing waited elsewhere\n${dump()}", waitForGone(By.res("files-elsewhere")))
+        }
 
         facts.check("A pick made out of reach reaches the computer's draft once it is back") {
             try {
@@ -141,6 +149,30 @@ class CardsDraftsJourney : Journey() {
         withdrawnCardKeepsItsDraft(facts)
         questionAskedAgainStartsWithItsPick(facts)
         facts.requireAll()
+    }
+
+    /**
+     * A picture or file attached to a card's reply on one screen shows as waiting on every other (docs/card-authoring.md,
+     * "Files that wait elsewhere"): a picture in the field of a window on the computer shows here as a line that names the
+     * computer, and a library photo added to the field here reaches the computer as a count. Returns the line's words.
+     */
+    private fun fileWaitsElsewhere(facts: Facts): String {
+        val name = home("draft-files-elsewhere", body = JSONObject().put("pictures", 1).toString()).getString("name")
+        val words = "1 picture waits on $name. An answer from here goes without it."
+        facts.check("A picture that waits on another screen shows as a line over the card's field") { lineReads(words) }
+        facts.check("A photo added on the phone is counted on the computer and leaves the other screen's line as it was") {
+            CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "reply-photos") }
+            choosePhoto(By.res("reply-photos"), "reply-photo-chip")
+            waitForDraft(JSONObject().put("photosHere", 1))
+            lineReads(words)
+        }
+        picture("card-drafts-file-elsewhere")
+        return words
+    }
+
+    private fun lineReads(words: String) {
+        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "files-elsewhere") }
+        assertEquals(words, requireVisible(By.res("files-elsewhere"), "the line for what waits elsewhere").text)
     }
 
     /**

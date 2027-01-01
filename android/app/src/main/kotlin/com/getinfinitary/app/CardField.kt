@@ -68,6 +68,9 @@ class CardFieldPhotos(
         if (photos.isEmpty()) held.remove(cardId) else held[cardId] = photos
     }
 
+    /** How many photos wait in each card's field that holds any. */
+    val counts: Map<String, Int> get() = held.mapValues { it.value.size }
+
     fun add(cardId: String, photo: PhonePhoto) { this[cardId] = this[cardId] + photo }
 
     /** A card the computer no longer holds takes its photos with it. */
@@ -170,6 +173,8 @@ internal fun CardField(
     onPlaced: (LayoutCoordinates) -> Unit = {},
     room: Dp = Dp.Infinity,
     above: (@Composable () -> Unit)? = null,
+    /** What waits for the card on other screens, between `above` and the photos that wait here. */
+    elsewhere: (@Composable () -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     /** Take photo beside Choose photos, as the iPhone's Add photos menu offers it where the phone has a camera. */
     onTakePhoto: (() -> Unit)? = null,
@@ -186,6 +191,7 @@ internal fun CardField(
     DisposableEffect(Unit) { onDispose { onFocus(false) } }
     Column(modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
         above?.invoke()
+        elsewhere?.invoke()
         if (photos.isNotEmpty()) {
             PhotoChips(photos, "reply-photo-chip", onRemovePhoto)
             Spacer(Modifier.size(PhoneTheme.space2))

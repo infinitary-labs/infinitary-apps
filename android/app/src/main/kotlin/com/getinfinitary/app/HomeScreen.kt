@@ -1177,6 +1177,7 @@ internal fun CardPage(
                     onFollowed = notes::followed)
             }
         },
+        elsewhere = { FilesElsewhere(session, card, Modifier.padding(bottom = PhoneTheme.space2)) },
         leading = if (!face || !takesNotes) null else {
             {
                 PointAtButton(on = notes.pointAt, enabled = refusal == null && !busy && draw == PhoneCardDraw.Drawn) {

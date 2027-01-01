@@ -1751,6 +1751,38 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   the ones set in their Git configuration included (`hook.<name>.event`,
   which git reads from 2.54 on),
   so a hook that refuses a push stops a crewmate's push.
+  A pnpm project's hook installer runs in every working copy the app prepares (#2875):
+  the app's install sets no `CI`,
+  under which such installers skip themselves,
+  gives the project's scripts an empty input,
+  so none can wait for an answer,
+  through a shell of its own around the one pnpm would use, since pnpm 9 to 11 can keep a script's input open (`scriptShell`; on Windows the install's time limit alone holds),
+  and turns off by name the two things pnpm does without `CI` that a copy cannot take,
+  its question before it replaces `node_modules` and its links to a folder outside the copy (`PNPM_UNATTENDED`, `pnpmCommand.ts`).
+  A closed task's kept copy has its `node_modules` and none of the project's other ignored files,
+  so three pnpm settings make every attempt a whole install (`PNPM_UNATTENDED`, `PNPM_WHOLE_INSTALL`):
+  pnpm 11 and 12 otherwise find nothing to install and run none of the project's scripts,
+  `postinstall` and those of its workspace packages included,
+  and pnpm 12 takes an offline attempt whose script failed for a finished one.
+  The app deletes none of pnpm's own records,
+  which also hold the dependency builds pnpm blocked.
+  The app installs only a project with a `pnpm-lock.yaml`;
+  in an npm, Yarn or Bun project it only tells the crewmate which hooks are missing.
+  After the install the app reads which hook files run in the copy,
+  on the computer that holds it (`readCopyHooks`, `copyHooks.ts`),
+  for a project it installs nothing for too,
+  and compares them with the ones the project's own folder runs (`hooksGap`).
+  A hook file missing there,
+  or a hooks folder the settings name that the copy lacks, even when the project runs no hook,
+  is news on the timeline,
+  and the crewmate's next turn opens told of it,
+  as of a failed install (`recordInstall`, `src/core/orchestrator/installRecord.ts`),
+  since Git skips a missing hook without a word.
+  Where the project's own folder lacks the hooks folder its settings name,
+  a copy that runs no hook file is reported too:
+  another computer's clone has no such setting to find missing.
+  Hooks set by name (`hook.<name>.event`) are not read, so a missing one is not reported.
+  Hooks set for the person's every repository are not the project's and are never called missing.
   A task whose commands run in a container has none of the person's hooks or Git configuration there,
   so no hook of theirs stops its push (`docs/worker-environments.md`).
   The app's own git steps run none of them,
@@ -2077,6 +2109,12 @@ Its `merge` effect says what follows the merge, `after: close` or `after: contin
 `check_change` with `pull` stores a review of that number in the task's project and returns its id.
 Any open pull request there may be named, whoever opened it: naming it makes it one of the task's changes (INF-2490, [changes](../primitives/changes.md)), never one of its own pull requests, so it never holds the task's close as done (docs/task-record.md, "One close as done").
 Preparing the review grants no approval and merges nothing.
+At Careful, merging without asking counts for a pull request named by its number only once live proof is accepted at that version, or the captain accepted its gap or waived the proof;
+until then the merge card waits for the captain's click, and a first mate merge is refused (`mergeGate`), unless the captain's own words to merge are recorded as passing `asks-first`.
+The pull request is the one the card's offer or the approval names, and the version the one being sent, so a repair that carried an approval the app gave needs its own accepted proof.
+An approval the app gave that loses its proof ends alone, says so and gives its card the buttons back; the task's other approvals stand.
+When a repair had carried it past the version its card offers, the first mate hears that the repaired version needs a new merge card.
+`src/core/orchestrator/carefulMergeByNumber.bounded.test.ts` tries every care, setting, asker and state of the proof.
 Its gate and its click read the checks with the pull request's base branch,
 so a check that branch requires and that has not reported holds it as it holds the task's own change;
 a merge that skips the branch rules reads them without it,
@@ -4728,6 +4766,14 @@ a new title alone goes on with it (`standingPush`).
 While new batches are paused, a new batch's kept push waits as the line does, unless an answer asked for it (`BatchRecord.goesUp`).
 A fetch or a branch listing of a combine cut at the limit is tried once more before it ends the pass (`readRemote`, `src/core/batches/stackReplay.ts`).
 
+A git stopped just as it makes a ref's lock can leave that lock behind, empty, and every later write of that ref then fails.
+So a batch's fetch, which the limit can stop, writes no ref:
+it answers the commit it fetched,
+and a git with no limit then keeps that commit at the batch's own ref (`fetchInto`).
+A pass the limit ended leaves nothing that stops the next one.
+A lock that is there when the ref is written may be another git's,
+so it goes only when it is empty and an hour old (`removeLeftOverLocks`).
+
 On a Mac the app runs its git below the UI (`atUtilityQos`, `src/core/utilityQos.ts`),
 where a busy Mac can hold a fetch back past that limit with a second of work done.
 So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`).
@@ -4743,7 +4789,7 @@ Evidence:
 one that never lands,
 one the app closed on),
 `batches.presses.bounded.test.ts` and `combine.test.ts` ("goes on when one read is cut and the next one answers"),
-and `passPriority.git.test.ts` (which git runs below the UI).
+`passPriority.git.test.ts` (which git runs below the UI) and `fetchInto.bounded.test.ts` (each batch read while every ref is locked, and each lock a write can meet).
 
 ### Leftover batch branches
 
@@ -5072,7 +5118,12 @@ While an enabled runbook asks for the `pull-request-comments` wake (`docs/runboo
   For a crewmate told of the wake, a pull request's last-changed time alone no longer sends the contribution-updated wake; a state change still does, and an untold crewmate still hears every activity.
 - **Whose comments**: the crewmate's own replies are left out by id, since they share the captain's sign-in: the gateway keeps the id of each comment, line comment or review a crewmate's `github_write` sent, on whichever project it went to (`sentComments`), and a line comment inside such a review is left out by its review.
   The kept ids are read after GitHub answers the reading, so a reply sent during it is the crewmate's own too.
-  The app's story comment and its comments that carry a batch's stories, by the story marker in them, and a review with no words are left out too.
+  The app's story comment,
+  by the story marker in it,
+  its comments that carry a batch's stories,
+  by the batch marker they open with (`isAppStoryComment`),
+  and a review with no words are left out too;
+  a comment that only quotes the batch marker wakes.
   Every other comment wakes, the captain's own included.
 - **The wake** names each new comment's id, kind, author, the author's relation and its file and line, never its words, which the crewmate reads itself with `github_read` as outside data.
   The relation comes from GitHub's facts: `bot` for a bot account, `you` for the signed-in person, `can-write` for an owner, or for a member or collaborator whose permission on the project GitHub names as admin or write, which folds every role, a custom one included (`GET /collaborators/{login}/permission`, once per author per reading), `cannot-write` for anyone else.
@@ -5752,7 +5803,8 @@ On a native-media host, every selected file must have a confirmed receipt before
 Before uploading, the complete rendered description must fit the host's limit - GitHub's 65,536-character body, GitLab's 1,048,576-character description - including escaped prose, attachment links, project text and preserved human words.
 Sizing uses an address of each native receipt's own length without treating it as a receipt or publishing it.
 The publication barrier rereads the committed and pushed head, destination and retained hashes after uploading, and rechecks the final body size in case a person added text during the uploads.
-Raw JSON gateway writes cannot create an own-project PR or replace this task's saved description around that barrier, including percent-encoded paths, trailing slashes and the issues alias.
+Raw JSON gateway writes cannot open the task's own change or replace its saved description around that barrier.
+That holds for percent-encoded paths, trailing slashes and the issues alias ("The task's own change and its story" below).
 No setting, repeated publication approval, evidence commit, public-storage fallback or Infinitary-hosted fallback exists.
 An access or validation failure before sending is a failed upload, not an uncertain write.
 An upload's 401 is a sign-in only when the host also refuses the key itself (GitHub's `GET /user`, GitLab's own 401 check); a key it still answers for makes the refusal a permission.
@@ -5882,7 +5934,7 @@ a turn that also read a message, or that follows a command which ran beside anot
 What `unfinished` lists goes in that report as its ask of the first mate,
 who files it with the change's key as `found_on`,
 or names the change on the task that already has it,
-so the open merge card lists the task under "Filed while working on this" (`docs/task-graph.md`,
+so the change's open card lists the task under "Filed while working on this" (`docs/task-graph.md`,
 "Follow-ups are not children");
 a remark with nothing to do files nothing,
 and a later revision asks only for lines the last recorded one did not have.
@@ -5976,7 +6028,9 @@ The merge request's description is replaced with `PUT /merge_requests/<N>` only 
 Opening and replacing tell a refusal GitLab answered (a 4xx) from a lost connection, a redirect, a 5xx or an unreadable success, which stay uncertain and are read back, never replayed.
 An uncertain opening relies on GitLab permitting only one open merge request for a source and target branch.
 GitLab offers no lookup of an upload by digest either, so a lost upload receipt is disclosed as a possible orphan exactly as on GitHub.
-Raw gateway writes cannot open the task's own merge request (`POST .../merge_requests`) or replace its saved description (`PUT .../merge_requests/<N>` with `description` in the body or the query string, which GitLab also reads), however the path is encoded; its other fields and other merge requests stay writable.
+Raw gateway writes cannot open the task's own merge request: `POST .../merge_requests` from one of its own branches ("The task's own change and its story" below).
+Nor can they replace its saved description: `PUT .../merge_requests/<N>` with `description` in the body or the query string, which GitLab also reads.
+Both hold however the path is encoded; its other fields and other merge requests stay writable.
 GitLab runs a description line that starts with a quick action (`/merge`, `/close`) when it saves the text, so every line of the author's prose and captions escapes its leading slash (`\/` reads as `/` on both hosts).
 A project template's own quick actions in `projectText` are the project's choice and run; GitLab removes their lines, which the region-only read-back allows.
 The squash uses the authored subject and body, including the agent’s choice of footers, never the rendered description ("GitLab merge requests" above).
@@ -6004,6 +6058,25 @@ An app-owned merge waits for the newest story to be published at the merging ver
 A change in line or in a batch takes a revised story's title and commit words in its place ("Batches of your own").
 The steps for the captain and the follow-up tasks stay the clicked card's until a new merge card shows others.
 The story's saved title, risk and required actions win on `emit_card presentation`; its title field is supplied, and body, body_file, risk and required_actions are omitted.
+
+### The task's own change and its story
+
+The story rule guards only the task's own change (#3705; `guardOpening`, `src/core/orchestrator/changeOpening.ts`).
+A raw opening is refused, naming `prepare_change` and `open_change`, when its source branch is one of these:
+
+- the task's own branch or a former one;
+- a saved story's branch;
+- the branch of a pull request the task counts among its changes.
+
+An opening whose source branch the app cannot read is refused too, naming the field to fill.
+That field is `head` on GitHub, `source_branch` on GitLab, `source.branch.name` on Bitbucket Cloud and `fromRef.id` on Data Center.
+GitLab's is read in the body and in the query string.
+GitHub's `owner:branch` and a full `refs/heads/` name read as the branch they name.
+An opening from any other branch, such as a temporary draft that proves a CI change, is a write like any other.
+It meets the same limits and consent and asks for no story, and the crewmate closes it and deletes its branch with ordinary writes.
+The direct write, a kept write as it is sent and the GitHub integration's answer from the task's own tool read the one rule.
+The app keeps nothing that marks such a pull request as temporary; naming it with `check_change pull` makes it one of the task's changes, and its merge follows "A requested merge".
+Evidence: `src/core/forge/changeOpening.bounded.test.ts` tries every kind of branch, spelling and place on the four hosts.
 
 ### Declared validation writes
 

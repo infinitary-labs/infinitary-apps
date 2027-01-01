@@ -1,5 +1,5 @@
 import { access, readFile, stat } from "node:fs/promises";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** The worktree's own folder in the repository it belongs to, from its `.git` file; null for anything else. */
 export async function worktreeAdmin(copy: string): Promise<string | null> {
@@ -24,4 +24,12 @@ export function pathExists(path: string): Promise<boolean> {
     () => true,
     () => false,
   );
+}
+
+/** A worktree entry moves with its project only when the project is inside the moved data. */
+export function beforeDataMove(path: string, data: string, formerData: string): string {
+  const local = relative(data, path);
+  return local === ".." || local.startsWith(`..${sep}`) || isAbsolute(local)
+    ? path
+    : join(formerData, local);
 }

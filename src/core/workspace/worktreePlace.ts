@@ -1,5 +1,8 @@
+import { join } from "node:path";
+import { kindAt } from "../files/noFollow";
 import { git, gitFailure, isGitRepo } from "./git";
 import { readBranchHead } from "./reviewRevision";
+import { belongsAtStart } from "./startCopy";
 import { pathExists, repositoryOf, worktreeAdmin } from "./worktreeLink";
 import { copyToTakeBack, detachedOnBranch, indexMissing } from "./worktreePool";
 
@@ -24,15 +27,28 @@ export async function worktreePlace(
   repo: string,
   cwd: string,
   branch: string,
+  taskId: string,
   at: { headSha: string; previousHead?: string } | undefined,
   own: boolean,
 ): Promise<
   | { place: "free" | "clear"; refused?: undefined }
   | { place: "reuse"; attach?: boolean; moveTo?: string; refused?: undefined }
   | { place: "take"; source: "pool" | "new"; unindexed: boolean; refused?: undefined }
-  | { refused: "edits" | "commits" | "other"; place?: undefined }
+  | { refused: "edits" | "commits" | "other" | "foreign"; place?: undefined }
   | { refused: "stranded"; repository: string; place?: undefined }
 > {
+  const kind = await kindAt(cwd);
+  if (!kind) return { place: "free" };
+  if (kind !== "folder") return { refused: "foreign" };
+  if (!(await kindAt(join(cwd, ".git")))) {
+    if (at || (await isGitRepo(cwd))) return { refused: "other" };
+    return { place: "clear" };
+  }
+  const admin = await worktreeAdmin(cwd);
+  if (admin && !(await pathExists(repositoryOf(admin))))
+    return { refused: "stranded", repository: repositoryOf(admin) };
+  if (!(await belongsAtStart({ repoDir: repo, cwd, taskId, branch }, () => true)))
+    return { refused: "foreign" };
   const attach = !(await isMatchingWorktree(cwd, branch));
   // git reads such a copy's every file as untracked and its commit's as deleted, so reusing it would hand over a broken copy.
   if (!attach && (await indexMissing(cwd))) {
@@ -47,17 +63,11 @@ export async function worktreePlace(
     if (!at.previousHead || head !== at.previousHead) return { refused: "commits" };
     return { place: "reuse", attach, moveTo: at.headSha };
   }
-  if (!(await pathExists(cwd))) return { place: "free" };
-  const admin = await worktreeAdmin(cwd);
-  if (admin && !(await pathExists(repositoryOf(admin))))
-    return { refused: "stranded", repository: repositoryOf(admin) };
   const taken = own ? await copyToTakeBack(cwd, repo) : null;
-  if (taken) return { place: "take", ...taken };
-  if (at || (await isGitRepo(cwd))) return { refused: "other" };
-  return { place: "clear" };
+  return taken ? { place: "take", ...taken } : { refused: "other" };
 }
 
-export async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean> {
+async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean> {
   if (!(await pathExists(cwd))) return false;
   try {
     return (await git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"])) === branch;

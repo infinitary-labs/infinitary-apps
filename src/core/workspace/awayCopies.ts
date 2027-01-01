@@ -1,6 +1,7 @@
 import { readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import { pathExists, worktreeAdmin } from "./worktreeLink";
+import { kindAt } from "../files/noFollow";
+import { beforeDataMove, pathExists, worktreeAdmin } from "./worktreeLink";
 
 /**
  * Keeps what git holds of an open task's working copy while its folder is
@@ -93,6 +94,23 @@ async function isHeld(entry: string): Promise<boolean> {
   const folder = dirname(resolve(entry, link));
   const place = await placeOf(folder);
   if (letGo.has(place) || (await standsAs(folder, entry))) return false;
+  const oldData = dirname(dirname(folder));
+  if (
+    basename(dirname(folder)) === "worktrees" &&
+    (await kindAt(oldData).then(
+      (kind) => !kind,
+      () => false,
+    ))
+  ) {
+    // An unfinished start may have no recorded path yet, but its index is still needed after a data move.
+    for (const root of keepers.keys()) {
+      const current = await realpath(root).catch(() => null);
+      if (!current) continue;
+      const admin = await worktreeAdmin(join(current, basename(folder)));
+      if (admin === entry || admin === beforeDataMove(entry, dirname(current), oldData))
+        return true;
+    }
+  }
   const own = await keeperOf(dirname(place));
   for (const keeps of own ? [own] : keepers.values()) {
     const kept = await Promise.resolve()

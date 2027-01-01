@@ -80,7 +80,10 @@ export async function markCheckout(cwd: string, taskId: string): Promise<void> {
  * that works in its project's folder has no copy to tell apart, so that
  * folder is its own.
  */
-export async function folderAtCopy(copy: RecordedCopy): Promise<FolderAtCopy> {
+export async function folderAtCopy(
+  copy: RecordedCopy,
+  unmarkedAtStart?: () => boolean | Promise<boolean>,
+): Promise<FolderAtCopy> {
   const { taskId, cwd, branch, repoDir } = copy;
   if (!cwd || !(await pathExists(cwd))) return "none";
   if (copy.standsAlone) return "foreign";
@@ -99,6 +102,8 @@ export async function folderAtCopy(copy: RecordedCopy): Promise<FolderAtCopy> {
     if (marks.includes(copyMarkFor(taskId)) || marks.includes(HANDOVER_REF)) return "own";
     if (marks.length) return "foreign";
     if (noted !== "none") return noted === "own" ? "own" : "foreign";
+    // Startup still checks the branch, or whether it can take back a cut-short checkout.
+    if (unmarkedAtStart) return (await unmarkedAtStart()) ? "own" : "foreign";
     const head = await git(cwd, ["rev-parse", "--symbolic-full-name", "HEAD"]);
     if (!head.startsWith("refs/heads/")) return "foreign";
     const project = await repositoryAt(cwd);

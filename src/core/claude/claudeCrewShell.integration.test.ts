@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
-import { accessSync, constants, writeFileSync } from "node:fs";
+import { accessSync, constants, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -170,6 +170,49 @@ describe("a Claude crewmate's command on a computer with a token command or a ga
       expect(stdout).not.toContain("made-up-fixed-key");
     });
   }
+});
+
+/**
+ * Outside issue #2918: zsh stopped a crewmate's whole command when a file
+ * name pattern in it matched nothing, so many searches never ran. Each
+ * command now does in zsh what it does in bash.
+ */
+describe("a Claude crewmate's command with a file name pattern that matches nothing", () => {
+  const SEARCH = "grep -r --include=*.txt needle logs";
+  const ends = `; printf 'status %s\\n' "$?"`;
+
+  function folder(name: string) {
+    const dir = scratchDir(`infinitary-crew-shell-pattern-${name}-`);
+    mkdirSync(join(dir, "logs"));
+    writeFileSync(join(dir, "logs", "a.txt"), "needle\n");
+    for (const file of ["one.log", "two.log", "keep.md"]) writeFileSync(join(dir, file), "");
+    return dir;
+  }
+
+  for (const { name, path } of SHELLS) {
+    it.skipIf(!path)(`runs in ${name} with the pattern as typed`, async () => {
+      const dir = folder(name);
+      const run = async (command: string) =>
+        (await runAsTheClient(path ?? "", {}, dir, command + ends)).stdout;
+      expect(await run(SEARCH)).toBe("logs/a.txt:needle\nstatus 0\n");
+      expect(await run(`for f in *.none; do echo "[$f]"; done`)).toBe("[*.none]\nstatus 0\n");
+      expect(await run("rm -f *.log *.tmp")).toBe("status 0\n");
+      expect(readdirSync(dir).filter((file) => /\.(log|md)$/.test(file))).toEqual(["keep.md"]);
+    });
+  }
+
+  it.skipIf(!shellNamed("zsh"))("keeps a person's own zsh settings", async () => {
+    const dir = folder("own");
+    const startUp = (lines: string) => {
+      writeFileSync(join(dir, ".zshenv"), lines);
+      return { ZDOTDIR: dir };
+    };
+    const run = async (lines: string, command: string) =>
+      (await runAsTheClient(shellNamed("zsh") ?? "", startUp(lines), dir, command)).stdout;
+    expect(await run("setopt null_glob\n", "echo before *.none after")).toBe("before after\n");
+    expect(await run("setopt csh_null_glob\n", "echo *.log *.none")).toBe("one.log two.log\n");
+    expect(await run("setopt() { echo mine; }\n", "echo *.none")).toBe("*.none\n");
+  });
 });
 
 /**

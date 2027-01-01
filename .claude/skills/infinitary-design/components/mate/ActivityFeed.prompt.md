@@ -1,6 +1,6 @@
 Quiet log of major crewmate events (spawned, reported back, decommissioned) shown above the CrewStrip — a chromeless "thread": 1px rail, tiny state dots, mono hh:mm timestamps, rows fading with age, newest at the bottom.
 
-On the home shell the feed is the `Activity` panel of the left side rail: it docks to the bottom and hugs its content, with the feed body capped at 320px (plus the host header and padding), at the rail's width (`--rail-width`), inside the host's panel chrome (title and collapse are the host's; the feed styles only the body).
+On the home shell the feed is the `Activity` panel of the left side rail: it docks to the bottom and hugs its content, with the feed body capped at 320px (plus the host header and padding), at the left rail's width (`--rail-width-left`), inside the host's panel chrome (title and collapse are the host's; the feed styles only the body).
 Rows fill the column; overflow-y auto when there are more than fit.
 Every row says what happened: its words take two lines at most before an ellipsis, with no word in front that only names the kind of line, so a report's line is the report's own words, never "Reported:" and what is left of them.
 The colored type dot is at the far left and the relative timestamp aligns at the right, whole in every language: the text gives way to a longer one.

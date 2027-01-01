@@ -90,7 +90,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Geometry and the live placement projection are owned by `docs/crew-orbits.md`.
 - **Side rails** - two dock columns, left and right, framing the stage (character, cards, input) on the home view.
   Empty by default and invisible when empty: zero width, no border, no header, no affordance, so a window with nothing docked is pixel-identical to one without rails.
-  A rail is a vertical stack of host-framed panels at one fixed width (`--rail-width`, never resizable); the host owns each panel's title, attribution, and collapse, and a panel styles only its body region.
+  A rail is a vertical stack of host-framed panels at its own width, which its inner edge sets (`components/panel/Panel.prompt.md`, "Rail width"); the host owns each panel's title, attribution, and collapse, and a panel styles only its body region.
   A rail holds any number of panels, and its expanded panels share its height and scroll their bodies.
   When it runs out of room, middle panels fold to headers, then into a counted More row; `components/panel/Panel.prompt.md` owns the four-row minimum, pin and lasting More move.
   Every panel's header is its handle: dragging it moves the panel along its rail or to the other, with no arrange mode, and Settings → Panels lists the same saved arrangement (`components/panel/Panel.prompt.md`, "Moving a panel"; `components/core/PanelsSettings.prompt.md`).

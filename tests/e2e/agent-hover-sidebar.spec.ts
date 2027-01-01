@@ -45,7 +45,9 @@ async function stageAnchors(page: Page) {
       if (point.x <= 0 || point.x >= innerWidth || point.y <= 0 || point.y >= innerHeight)
         return [];
       const hit = document.elementFromPoint(point.x, point.y);
-      if (hit?.closest("[data-rail]")) return [];
+      // A rail's resize edge lies over the rail's own inner side but sits
+      // outside its element, so a point under the edge is the rail's too.
+      if (hit?.closest("[data-rail], [data-rail-edge]")) return [];
       const id = element.getAttribute("data-crew-model-anchor");
       if (!id) throw new Error("The painted crewmate anchor has no task");
       // Another crewmate's name can cover this glyph. Point only where

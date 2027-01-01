@@ -25,7 +25,7 @@ import {
  * R3.1 ladder table, at the four window sizes the captain reviewed, with
  * both docks, one dock and none.
  *
- * An expanded docked rail is max(300px, 20vw); a collapsed header reserves
+ * An expanded docked rail is max(300px, 20vw) by default; a collapsed header reserves
  * no card clearance. The shell reserves twice the larger expanded rail.
  */
 const RAIL = (windowWidth: number) => Math.max(300, 0.2 * windowWidth);

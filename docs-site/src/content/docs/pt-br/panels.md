@@ -42,6 +42,7 @@ Você pode mover qualquer painel para outro lugar em qualquer uma das barras lat
   A lista mostra em ordem os grupos de cima e de baixo de cada barra lateral.
   Arraste uma linha para mover o painel dela, ou use a chave dela para ocultá-lo ou mostrá-lo.
   **Redefinir para o padrão** devolve cada painel ao lugar onde começou.
+  Isso também devolve as duas barras laterais à largura habitual.
 - **Pedindo.**
   Diga ao seu imediato onde você quer um painel, como “mova Tarefas para a barra lateral esquerda”.
 
@@ -49,6 +50,19 @@ Um painel que você oculta continua na lista em **Ajustes**, então você pode m
 Quando falta espaço em uma barra lateral, os painéis mais perto do meio dela se recolhem primeiro.
 Se nem os cabeçalhos deles couberem, uma linha como **mais 2** lista o resto.
 Escolha um ali para trazê-lo de volta à barra lateral.
+
+## Alargar ou estreitar uma barra lateral {#make-a-rail-wider-or-narrower}
+
+Arraste a borda interna de uma barra lateral, o lado voltado para a sua conversa, para deixar essa barra mais larga ou mais estreita.
+Cada barra lateral guarda a própria largura.
+Uma barra lateral começa com um quinto da janela e nunca fica abaixo de 300 pixels.
+Ela para de alargar enquanto ainda couber um cartão entre duas barras largas, por isso em uma janela pequena as barras quase não se movem.
+A largura é salva em cada computador como uma parte da janela, então ela cresce e diminui junto com a janela.
+Clique duas vezes na borda para voltar à largura habitual.
+
+Pelo teclado, chegue à borda com Tab, ou escolha **Redimensionar a barra lateral esquerda** ou **Redimensionar a barra lateral direita** em Buscar comandos.
+As setas esquerda e direita movem a borda, Home e End vão para a largura mínima e a máxima, e Enter volta à largura habitual.
+Você também pode pedir ao seu imediato, como “deixe a barra lateral direita mais larga”.
 
 ## Mostrar um painel só em alguns projetos {#show-a-panel-only-in-some-projects}
 

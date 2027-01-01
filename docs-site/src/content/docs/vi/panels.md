@@ -42,6 +42,7 @@ Bạn có thể chuyển bất kỳ bảng nào sang một chỗ khác trên m�
   Danh sách hiển thị nhóm trên và nhóm dưới của mỗi thanh bên theo thứ tự.
   Kéo một hàng để di chuyển bảng của hàng đó, hoặc dùng công tắc của hàng để ẩn hoặc hiện bảng.
   **Đặt lại mặc định** đưa mọi bảng về chỗ ban đầu.
+  Nó cũng đưa cả hai thanh bên về độ rộng thông thường.
 - **Bằng cách nhờ.**
   Nói với thuyền phó nơi bạn muốn đặt một bảng, chẳng hạn “chuyển Tác vụ sang thanh bên trái”.
 
@@ -49,6 +50,19 @@ Một bảng bạn ẩn vẫn ở trong danh sách trong **Cài đặt**, để 
 Khi một thanh bên hết chỗ, các bảng gần giữa thanh nhất sẽ được gấp lại trước.
 Nếu ngay cả phần đầu của chúng cũng không vừa, một hàng như **Thêm 2** liệt kê các bảng còn lại.
 Chọn một bảng ở đó để đưa nó trở lại thanh bên.
+
+## Làm thanh bên rộng hơn hoặc hẹp hơn {#make-a-rail-wider-or-narrower}
+
+Kéo mép trong của một thanh bên, phía hướng về cuộc trò chuyện của bạn, để làm thanh bên đó rộng hơn hoặc hẹp hơn.
+Mỗi thanh bên giữ độ rộng riêng của nó.
+Lúc đầu một thanh bên chiếm một phần năm cửa sổ và không bao giờ hẹp hơn 300 pixel.
+Nó ngừng rộng thêm khi giữa hai thanh bên rộng vẫn còn chỗ cho một thẻ, nên trong cửa sổ nhỏ các thanh bên hầu như không di chuyển.
+Độ rộng được lưu trên từng máy tính theo tỷ lệ của cửa sổ, nên nó rộng ra và hẹp lại cùng cửa sổ.
+Nhấp đúp vào mép để trở về độ rộng thông thường.
+
+Từ bàn phím, đi tới mép bằng Tab, hoặc chọn **Đổi độ rộng thanh bên trái** hoặc **Đổi độ rộng thanh bên phải** trong tìm kiếm lệnh.
+Phím mũi tên trái và phải di chuyển mép, Home và End đưa mép tới vị trí hẹp nhất và rộng nhất, còn Enter trở về độ rộng thông thường.
+Bạn cũng có thể nhờ thuyền phó, chẳng hạn “làm thanh bên phải rộng hơn”.
 
 ## Chỉ hiện một bảng trong vài dự án {#show-a-panel-only-in-some-projects}
 

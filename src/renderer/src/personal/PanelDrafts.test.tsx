@@ -52,7 +52,9 @@ describe("PanelDrafts", () => {
     ]);
     const html = renderToStaticMarkup(<PanelDrafts />);
     expect(html.match(/data-panel-draft="[^"]+"/g)).toEqual(['data-panel-draft="clock"']);
-    expect(html).toContain('<div data-panel-draft="clock" aria-hidden="true" inert="">');
+    expect(html).toContain(
+      '<div data-panel-draft="clock" data-panel-draft-side="left" aria-hidden="true" inert="">',
+    );
     expect(html).toContain('data-side-panel="clock.draft"');
     expect(html).toContain('aria-label="Tokyo clock"');
     // The captain, on the panel status mark: remove the "yours" label; a draft of their own names no maker.

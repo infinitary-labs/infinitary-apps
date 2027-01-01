@@ -42,6 +42,7 @@ You can move any panel to another place on either rail.
   The list shows each rail's top and bottom groups in order.
   Drag a row to move its panel, or use its switch to hide or show it.
   **Reset to defaults** puts every panel back where it started.
+  It also puts both rails back to their usual width.
 - **By asking.**
   Tell your first mate where you want a panel, such as "move Tasks to the left rail".
 
@@ -49,6 +50,19 @@ A panel you hide stays in the list in **Settings**, so you can show it again.
 When a rail runs out of room, the panels nearest its middle fold first.
 If even their headers do not fit, a row such as **2 more** lists the rest.
 Pick one there to bring it back to the rail.
+
+## Make a rail wider or narrower
+
+Drag a rail's inner edge, the side that faces your conversation, to make that rail wider or narrower.
+Each rail keeps its own width.
+A rail starts at a fifth of the window and never goes below 300 pixels.
+It stops widening while there is still room for a card between two wide rails, so in a small window the rails barely move.
+The width is saved on each computer as a share of the window, so it grows and shrinks with the window.
+Double-click the edge to go back to the usual width.
+
+From the keyboard, reach the edge with Tab, or choose **Resize the left rail** or **Resize the right rail** in command search.
+The left and right arrow keys move the edge, Home and End jump to the narrowest and widest, and Enter goes back to the usual width.
+You can also ask your first mate, such as "make the right rail wider".
 
 ## Show a panel only in some projects
 

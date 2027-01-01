@@ -5,7 +5,7 @@ The captain chose complete keyboard access with conventional controls and custom
 
 | Piece | Where |
 | --- | --- |
-| The catalog: each command's id, words, default keys, scope, repeat and risk | `src/shared/keyboardCommands.ts`, the message field's in `src/shared/keyboardMessageCommands.ts` (`KEYBOARD_COMMANDS`, `KeyboardCommand`, `KeyBinding`), read through `src/shared/keyboard.ts` |
+| The catalog: each command's id, words, default keys, scope, repeat and risk | `src/shared/keyboardCommands.ts`, the project focus's and side rails' in `src/shared/keyboardHomeViewCommands.ts`, the message field's in `src/shared/keyboardMessageCommands.ts` (`KEYBOARD_COMMANDS`, `KeyboardCommand`, `KeyBinding`), read through `src/shared/keyboard.ts` |
 | Matching a press to a chord, scopes, the resolver, two-key shortcuts, menu accelerators and key hints | `src/shared/keyboard.ts` (`DEFAULT_BINDINGS`, `commandFor`, `chordMatches`, `startsTwoKeys`, `secondKeyCommand`, `menuAccelerator`, `keyHint`, `ariaKeyShortcuts`) |
 | The presets, their keys and which a profile is offered | `src/shared/keyPresets.ts` (`PRESET_IDS`, `presetKeys`, `presetsOffered`, `NEW_PROFILE_PRESET`) |
 | What is saved, which keys a command may take, clashes, the installed map and a refused change | `src/shared/keymap.ts` (`savedKeymapSchema`, `bindingProblem`, `clashesWith`, `resolveBindings`, `keymapRefusal`) |
@@ -160,6 +160,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `settings.community`, Open Community | window, run by the shell page | none: chosen by name (star, discord, twitter and chat find it too) |
 | `settings.usage`, Open Usage | window, run by the shell page | none: chosen by name (tokens, models, cost and dollars find it too) |
 | `settings.panels`, Arrange panels | window, run by the shell page | none: chosen by name (rails, layout, order, move, hide and show find it too) |
+| `rails.resize-left`, `rails.resize-right`, Resize the left or right rail | window, run by the shell page | none: chosen by name (panel, width, wider, narrower and drag find it too); each focuses that rail's edge, and refuses while the edge is not on screen |
 | `settings.automation`, Open Automation | window, run by the shell page | none: chosen by name (schedule, recurring, reminder and pause find it too) |
 | `automation.pause-all`, Pause all automations | window, run by the shell page | none: chosen by name (schedule, recurring and stop find it too) |
 | `ambient.toggle`, Play or stop ambient music | window, run by the shell page | ⌥⌘P |

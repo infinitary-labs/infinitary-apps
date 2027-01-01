@@ -1,8 +1,12 @@
 {
+  "activityLeftRailWidthReset": "barra izquierda de vuelta a su ancho predeterminado",
+  "activityLeftRailWidthSet": "barra izquierda ajustada al {percent} % de la ventana",
   "activityMadeAPicture": "Creó una imagen",
   "activityMadeAVideo": "Creó un vídeo",
   "activityMadePicture": "Creó una imagen: {path}",
   "activityMadeVideo": "Creó un vídeo: {path}",
   "activityPanelLinesLabel": "Líneas de actividad",
+  "activityRightRailWidthReset": "barra derecha de vuelta a su ancho predeterminado",
+  "activityRightRailWidthSet": "barra derecha ajustada al {percent} % de la ventana",
   "activitySearchedWebWith": "Buscó en la web con {source}: \"{query}\""
 }

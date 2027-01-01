@@ -239,6 +239,7 @@
           "ar-XB home/figures-pause",
           "ar-XB home/language-window",
           "ar-XB home/note-got-it-language",
+          "ar-XB home/rail-edge-card",
           "ar-XB home/reply-clear",
           "ar-XB home/risk-chart",
           "ar-XB home/first-launch-under-card",
@@ -322,6 +323,7 @@
           "pl home/figures-pause",
           "pl home/language-window",
           "pl home/note-got-it-language",
+          "pl home/rail-edge-card",
           "pl home/reply-clear",
           "pl home/risk-chart",
           "pl home/first-launch-under-card",
@@ -1583,6 +1585,7 @@
       },
       {
         "on": [
+          "en-XA home/rail-edge-card",
           "en-XA home/reply-clear"
         ],
         "issues": [

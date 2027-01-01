@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { type LaunchedApp, launchApp } from "./launch";
+import { resizeWindow, settled } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import {
@@ -11,7 +12,7 @@ import {
   startedLine,
   taskKey,
 } from "./rails";
-import { focusOn, pressKey, untilFocused } from "./windowKeys";
+import { focusOn, pressKey, runFromSearch, untilFocused } from "./windowKeys";
 
 /**
  * D5, the two side rails, against the built app (docs/ui-plugins.md). Since
@@ -19,7 +20,7 @@ import { focusOn, pressKey, untilFocused } from "./windowKeys";
  * since task-system P4 the right rail carries Tasks. Activity is present in
  * the default layout, while Tasks opens with its first board row. The tests
  * prove host-owned chrome and collapse,
- * lack of resize affordances, and home-only rendering. That a rail holds
+ * each rail's width by keys, and home-only rendering. That a rail holds
  * every panel placed on it is unit-tested
  * (src/renderer/src/personal/personalPlugins.test.ts).
  *
@@ -108,6 +109,65 @@ test("collapse is host chrome: the header stays, the body goes out of sight, the
   await expect(dockFrameElement(page, "activity")).toBeVisible();
   await expect(startedLine(page, key)).toBeVisible();
   await expect(title).toContainText(dockTitle("activity"));
+});
+
+// Issues #495 and #913 ask to resize a side rail and to have the size
+// remembered. The drag itself is tests/browser/rail-width.test.tsx's.
+test("a rail's width is set by keys, kept after a restart, and taken back by Reset to defaults", async () => {
+  const size = { width: 1440, height: 900 };
+  const width = (page: Page) =>
+    page.locator('[data-rail="left"]').evaluate((rail) => rail.getBoundingClientRect().width);
+  const drawn = (page: Page) => settled(page, () => width(page));
+  const savedWidths = (page: Page) =>
+    page.evaluate(async () => (await window.infinitary.settings.getLayout()).railWidths);
+  const { userDataDir, homeDir } = launched;
+  let usual: number;
+  let kept: number;
+  {
+    const { app, page } = launched;
+    await resizeWindow(app, page, size);
+    const right = page.locator('[data-rail-edge="right"]');
+    usual = await drawn(page);
+    await runFromSearch(app, page, "rails.resize-left");
+    const edge = page.locator('[data-rail-edge="left"]');
+    await expect(edge).toBeFocused();
+    await expect(right).not.toBeFocused();
+    await pressKey(edge, "End");
+    await expect.poll(() => width(page)).toBeGreaterThan(usual);
+    const widest = await drawn(page);
+    await pressKey(edge, "ArrowLeft");
+    await expect.poll(() => width(page)).toBeLessThan(widest);
+    const narrowed = await drawn(page);
+    expect(narrowed).toBeGreaterThan(usual);
+    await expect
+      .poll(async () => (await savedWidths(page))?.left)
+      .toBeCloseTo(narrowed / size.width, 4);
+    expect(await savedWidths(page)).not.toHaveProperty("right");
+    await pressKey(edge, "Enter");
+    await expect.poll(() => width(page)).toBe(usual);
+    await expect.poll(() => savedWidths(page)).toBeUndefined();
+    await pressKey(edge, "ArrowRight");
+    await expect.poll(() => width(page)).toBeGreaterThan(usual);
+    kept = await drawn(page);
+    await expect
+      .poll(async () => (await savedWidths(page))?.left)
+      .toBeCloseTo(kept / size.width, 4);
+  }
+  await launched.close();
+
+  launched = await launchApp({ withMockProvider: true, userDataDir, homeDir });
+  const { app, page } = launched;
+  await resizeWindow(app, page, size);
+  await expect.poll(() => width(page)).toBe(kept);
+
+  await runFromSearch(app, page, "settings.panels");
+  const reset = page.locator("[data-panels-reset]");
+  await pressKey(reset, "Enter");
+  await pressKey(reset, "Enter");
+  await expect.poll(() => savedWidths(page)).toBeUndefined();
+  await expect(reset).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect.poll(() => width(page)).toBe(usual);
 });
 
 test("settings folds the rails away out of reach, and the dock survives the trip", async () => {

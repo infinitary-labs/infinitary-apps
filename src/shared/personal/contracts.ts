@@ -1149,6 +1149,7 @@ export type PanelChangeSetting =
   | "project-runs-on"
   | "project-settings"
   | "projects-folder"
+  | "rail-width"
   | "refresh-usage"
   | "release-page"
   | "runbook"

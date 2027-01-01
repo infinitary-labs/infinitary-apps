@@ -51,6 +51,7 @@
   "refuseShowAStartedTasksRecordFirst": "先に開始済みのタスクの記録を表示してください",
   "refuseShowATaggableTasksRecordFirst": "先にタグのあるプロジェクトのタスクの記録を表示してください",
   "refuseTabIsOnComputer": "{tab} は {computer} にあります",
+  "refuseThatRailIsNotShown": "そのパネル列は表示されていません",
   "refuseThatTabIsAlreadyShown": "そのタブはすでに表示されています",
   "refuseTheCardDoesNotShowSection": "カードは今このセクションを表示していません",
   "refuseThereIsNoOtherTabToGo": "移動できる他のタブがありません",

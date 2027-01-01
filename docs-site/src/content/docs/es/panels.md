@@ -42,6 +42,7 @@ Puedes mover cualquier panel a otro lugar de cualquiera de las dos barras.
   La lista muestra en orden los grupos superior e inferior de cada barra.
   Arrastra una fila para mover su panel, o usa su interruptor para ocultarlo o mostrarlo.
   **Restablecer los valores predeterminados** devuelve cada panel a donde empezó.
+  También devuelve las dos barras a su ancho habitual.
 - **Pidiéndolo.**
   Dile a tu primer oficial dónde quieres un panel, como «mueve Tareas a la barra izquierda».
 
@@ -49,6 +50,19 @@ Un panel que ocultas se queda en la lista de **Configuración**, para que puedas
 Cuando una barra se queda sin espacio, los paneles más cercanos a su centro se pliegan primero.
 Si ni siquiera caben sus encabezados, una fila como **2 más** enumera el resto.
 Elige uno ahí para devolverlo a la barra.
+
+## Ensanchar o estrechar una barra {#make-a-rail-wider-or-narrower}
+
+Arrastra el borde interior de una barra, el lado que da a tu conversación, para hacer esa barra más ancha o más estrecha.
+Cada barra conserva su propio ancho.
+Una barra empieza con una quinta parte de la ventana y nunca baja de 300 píxeles.
+Deja de ensancharse mientras todavía quepa una tarjeta entre dos barras anchas, así que en una ventana pequeña las barras apenas se mueven.
+El ancho se guarda en cada computadora como una parte de la ventana, por lo que crece y se reduce con ella.
+Haz doble clic en el borde para volver al ancho habitual.
+
+Con el teclado, llega al borde con Tab, o elige **Cambiar el ancho de la barra izquierda** o **Cambiar el ancho de la barra derecha** en Buscar comandos.
+Las flechas izquierda y derecha mueven el borde, Home y End saltan al ancho mínimo y al máximo, y Enter vuelve al ancho habitual.
+También puedes pedírselo a tu primer oficial, como «haz más ancha la barra derecha».
 
 ## Mostrar un panel solo en algunos proyectos {#show-a-panel-only-in-some-projects}
 

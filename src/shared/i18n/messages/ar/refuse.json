@@ -56,6 +56,7 @@
   "refuseShowAStartedTasksRecordFirst": "اعرض أولًا سجل مهمة بدأت",
   "refuseShowATaggableTasksRecordFirst": "اعرض أولًا سجل مهمة لمشروعها وسوم",
   "refuseTabIsOnComputer": "{tab} على {computer}",
+  "refuseThatRailIsNotShown": "هذا الشريط ليس على الشاشة",
   "refuseThatTabIsAlreadyShown": "علامة التبويب هذه معروضة بالفعل",
   "refuseTheCardDoesNotShowSection": "لا تعرض البطاقة هذا القسم الآن",
   "refuseThereIsNoOtherTabToGo": "لا توجد علامة تبويب أخرى للانتقال إليها",

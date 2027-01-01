@@ -184,6 +184,7 @@ export const PANEL_CHANGES = {
     "The key reminder is kept by each window's own program, which a panel's change does not reach",
   ],
   "panel-collapse": true,
+  "rail-width": true,
   "automation-edit": true,
   "automation-state": true,
   "automation-pause-all": true,

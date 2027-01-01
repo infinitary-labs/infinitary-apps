@@ -2,6 +2,7 @@ import { type PersonalExtensionView, personalDraftPanelId } from "@shared/person
 import { useSyncExternalStore } from "react";
 import { PanelHeaderButtons } from "../plugins/PanelHeaderButtons";
 import { panelRail, useRailSaid } from "../plugins/panelRail";
+import { railStore, useRailLayout } from "../plugins/railStore";
 import { SidePanelChrome } from "../plugins/SidePanelChrome";
 import { FramedPanelBody, FramedPanelStatus } from "./FramedPanelBody";
 import { framedCodeOf } from "./framedCode";
@@ -43,10 +44,17 @@ export const panelDrafts = {
 
 export function PanelDrafts() {
   const shown = useSyncExternalStore(panelDrafts.subscribe, panelDrafts.get, panelDrafts.get);
+  useRailLayout();
   return shown
     .filter((view) => view.source === "yours" && view.frame !== null && view.present)
     .map((view) => (
-      <div key={view.id} data-panel-draft={view.id} aria-hidden="true" inert>
+      <div
+        key={view.id}
+        data-panel-draft={view.id}
+        data-panel-draft-side={railStore.placementOf(view.id, view.placement).x}
+        aria-hidden="true"
+        inert
+      >
         <DraftPanel view={view} />
       </div>
     ));

@@ -42,6 +42,7 @@ import { phoneCommand } from "../phone/phoneCommands";
 import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
+import { focusLeftRailEdge, focusRightRailEdge, shownRailEdge } from "../plugins/RailEdge";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
 import { offersReader, openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { budgetSheetField, offersBudget, openBudgetSheet } from "../settings/BudgetSheet";
@@ -514,6 +515,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "computers.next": () => crewOrbit().setPage(crewOrbit().page + 1),
   "project-focus.open": () => projectFocus.askOpen(),
   "project-focus.clear": () => projectFocus.pick(null),
+  "rails.resize-left": focusLeftRailEdge,
+  "rails.resize-right": focusRightRailEdge,
   "first-mates.open": () => useShellStore.setState({ firstMatesOpen: true }),
   "cards.go-to": () => openCommandSearch("cards"),
   "cards.show-section": () => openCommandSearch("sections"),
@@ -1029,6 +1032,10 @@ function windowFacts(s: ShellState): WindowFacts {
       byProject: crewOrbit().byProject,
     },
     projectFocus: { shown: projectFocus.state().shown, focus: projectFocus.state().focus },
+    railEdges: {
+      left: shownRailEdge("left") !== null,
+      right: shownRailEdge("right") !== null,
+    },
     panelCommand: (id, recording) => panelCommandRefusal(pluginHost, id, recording),
   };
 }

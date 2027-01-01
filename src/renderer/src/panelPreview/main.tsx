@@ -54,7 +54,10 @@ function draw(job: PanelPreviewJob, url: string): Promise<PanelPreviewDrawn> {
   root.style.width = `${PANEL_PREVIEW_CSS_WIDTH}px`;
   root.style.height = "auto";
   // A panel is as wide as its rail less the rail's own padding; any narrower leaves a bare strip beside it.
-  root.style.setProperty("--rail-width", `calc(${PANEL_PREVIEW_CSS_WIDTH}px + 2 * var(--space-3))`);
+  root.style.setProperty(
+    "--rail-own-width",
+    `calc(${PANEL_PREVIEW_CSS_WIDTH}px + 2 * var(--space-3))`,
+  );
 
   let frame: HTMLIFrameElement | null = null;
   const reads = [...job.config.reads, ...(job.config.sql.length ? ["sql"] : [])];

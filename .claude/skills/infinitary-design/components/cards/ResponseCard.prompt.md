@@ -116,7 +116,8 @@ Yeses that differ only in reach are one such button (`primitives/cards-and-conse
 That line changes with the pick and is the button's accessible description; a window that draws it hides the body's choice line.
 A ready plan's approval has the settings menu on the same kind of button; its picks stand in that place, end-aligned in `--text-sm` `--accent`, one short phrase each and `--space-3` apart ("Mac mini", "Starts at 3:00 AM", "High priority"), and the line is absent while nothing is picked.
 In its menu each computer and the cloud sandbox carries its wait as the row's detail line, "2 heavy runs waiting" or "Wait unknown", drawn from the start so a count that arrives moves no row.
-While the plan's work would run on another computer than the plan did, picked or not, a second line stands beneath the picks on its own row, end-aligned in `--text-sm` `--fg-2`, one sentence for each such computer with both waits ("Builds run on Mac mini: 2 heavy runs waiting. This plan ran on MacBook Pro: wait unknown."), and is part of the button's accessible description.
+While the plan's work would run on another computer than the plan did, picked or not, a second line stands beneath the picks on its own row, end-aligned in `--text-sm` `--fg-2`, one sentence for each such computer with both waits ("Builds run on Mac mini: 2 heavy runs waiting.
+This plan ran on MacBook Pro: wait unknown."), and is part of the button's accessible description.
 It is absent when they run where the plan ran, when the computer is chosen only as each task starts, and while the card asks to confirm; a wait that is lost reads as unknown there and never takes the line away.
 Migration 73 removes saved non-closing actions from open cards and returns cards left streaming to ready.
 Every remaining footer action closes its card; changes come by reply.

@@ -3917,7 +3917,7 @@ combined with nothing again.
 A batch that forms by itself fetches the default branch first (`BatchPractice.form`);
 after that branch moved it takes the changes up to the first that no longer goes along.
 
-Start now takes what the tip holds as it is pressed (`BatchPractice.start`),
+Start now takes what the tip holds as it is pressed (`startOnTip`, `src/core/batches/tipStart.ts`),
 in a write's turn, ahead of every pass and job (`startFromTip`, `src/core/batches/startFromTip.ts`).
 It reads each approval from the record,
 tries no change,
@@ -3936,7 +3936,7 @@ one its try left out is left out with that reason.
 Only where a change on the tip left, moved or was reworded since,
 or an earlier batch lies beneath the tip,
 are the tip's commits written again first,
-at a program's usual priority (`atUsualPriority`, `src/core/workPriority.ts`),
+at a program's usual priority (`gitAtUsualPriority`, `src/core/workspace/git.ts`),
 and the run that was writing them beside the start drops its own.
 Where the tip holds nothing, a push is still kept, the line holds a declared fix or git cannot read the tip,
 Start now is carried by a job instead, which forms the batch as one that comes due does.

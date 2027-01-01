@@ -17,7 +17,6 @@ import {
   type Combined,
   type CombineInput,
   combine as combineChanges,
-  contains,
   deleteRef,
   LEFT_OUT_WORDS,
   mergedBaseIn,
@@ -54,7 +53,7 @@ import {
   stackPracticeKey,
   stackStands,
 } from "./stackPractice";
-import { fetchDefault, fetchedDefault, stackRefsStand } from "./stackReplay";
+import { fetchDefault, stackRefsStand } from "./stackReplay";
 import {
   keepTip,
   keptTip,
@@ -65,18 +64,14 @@ import {
   standingTip,
   TIP_WRITING_REF,
   type TipMember,
-  tipHead,
   triedKey,
   type Verdict,
   type WaitingTip,
 } from "./tip";
+import { type Ground, PRACTICE_BASE_REF, PRACTICE_REFS, startOnTip } from "./tipStart";
 import { combineKey } from "./turnOptions";
 import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
-
-/** Where a try beside the batch's own combine keeps what it fetches (`CombineInput.scratch`). */
-const PRACTICE_REFS = "refs/infinitary/practice/";
-const PRACTICE_BASE_REF = `${PRACTICE_REFS}base`;
 
 /**
  * How long a batch that forms before anything fits its tip tries the waiting changes itself, in
@@ -235,18 +230,6 @@ type Plan = {
   early: ReadonlyMap<string, { change: BatchChange; key: string }>;
   heldBack: BatchPracticeSnapshot["entries"];
   closed: (taskId: string) => boolean;
-};
-
-/** What git said of the plan's target, read again only once the target or the run is new. */
-type Ground = {
-  target: string;
-  defaultBranch: string;
-  main: string;
-  onto: string;
-  /** Whether each branch a stacked change stands on is still where the record has it. */
-  refsCurrent: boolean;
-  /** The forms from the tip when it was read (`State.formed`): each reads the branch anew. */
-  formed: number;
 };
 
 /** What one step of a run reads. */
@@ -1717,73 +1700,15 @@ export class BatchPractice {
     return { ...result, leftOut: [...known, ...result.leftOut] };
   }
 
-  /**
-   * The next batch for a start, in the write's turn it takes: what the tip holds now, at the
-   * commits sent ahead already, with no change tried, no branch fetched and no question to git for
-   * each change. A change not tried yet is still being added and waits for the next batch; one a
-   * try refused is left out with that try's reason. Only a change that left, moved or was reworded,
-   * or an earlier batch beneath the tip, has the tip written again first, as a start during such a
-   * write also does here: what the run beside it was writing is then dropped (`stand`). Undefined
-   * while the tip holds nothing, where a start tries the line itself (`form`).
-   */
-  async start(repo: RepoView): Promise<Combined | undefined> {
-    for (;;) {
-      const plan = this.plan(repo);
-      if (!plan?.line.length || plan.open) return undefined;
-      const state = this.state(repo);
-      const { formed } = state;
-      const tip = state.tip ?? (await keptTip(repo.path));
-      const fetched = await fetchedDefault(repo.path, PRACTICE_BASE_REF);
-      if (!tip?.members.length || !fetched) return undefined;
-      const { main, onto } = await this.beneath(repo, fetched, tip.onto);
-      const ground: Ground = {
-        target: plan.target,
-        defaultBranch: repo.workingBranch ?? "",
-        main,
-        onto,
-        refsCurrent: state.refsCurrent ?? true,
-        formed,
-      };
-      const on = (await this.stand(repo, plan, ground))?.tip;
-      // Read again at the last moment: an approval can end, or the run beside move the tip, while
-      // git answers.
-      const now = on && this.plan(repo);
-      if (!now || !on.members.every((m) => now.waiting.get(m.member.taskId)?.key === m.key))
-        continue;
-      if (!on.members.length) return undefined;
-      const waits = new Set<string>();
-      const leftOut: Combined["leftOut"] = [];
-      for (const change of now.line) {
-        if (on.members.some(({ member }) => member.taskId === change.taskId)) continue;
-        const left = this.verdictOf(state, now, ground, change)?.left;
-        const parent = goesBehind(change, now.record.line);
-        if (left && (left.clash || parent === undefined || !waits.has(parent)))
-          leftOut.push({ ...left, change });
-        else waits.add(change.taskId);
-      }
-      // A run beside this turn reads the branch anew, or it would put the tip back where it was.
-      state.formed += 1;
-      this.notDue(repo.id);
-      return { base: on.onto, head: tipHead(on), members: named(on, now.waiting), leftOut };
-    }
-  }
-
-  /**
-   * What a start's tip stands on, and the default branch it goes onto: the place beneath the tip
-   * where `fetched`, as the last run took that branch, holds it. A pull request adds what is past
-   * the place it leaves that branch, however far that one moved on, so the tip needs no newer
-   * version beneath it. A batch beneath the tip may have merged since that run: its merge fetched
-   * the branch too (`BatchMerges.finish`), and the newer of the two holds what merged.
-   */
-  private async beneath(
-    { path }: RepoView,
-    fetched: string,
-    onto: string,
-  ): Promise<Pick<Ground, "main" | "onto">> {
-    if (await contains(path, fetched, onto)) return { main: fetched, onto };
-    const merged = await fetchedDefault(path, BASE_REF);
-    const main = merged && (await contains(path, merged, fetched)) ? merged : fetched;
-    return { main, onto: (await contains(path, main, onto)) ? onto : main };
+  /** The next batch for a start, from what the tip holds now (`./tipStart`). */
+  start(repo: RepoView): Promise<Combined | undefined> {
+    return startOnTip<Plan, State>(repo, {
+      plan: () => this.plan(repo),
+      state: () => this.state(repo),
+      stand: async (plan, ground) => (await this.stand(repo, plan, ground))?.tip,
+      left: (...of) => this.verdictOf(...of)?.left,
+      started: () => this.notDue(repo.id),
+    });
   }
 
   /** The tip on the default branch as it is now, for a batch to form from. */

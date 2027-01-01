@@ -1,4 +1,3 @@
-import { AsyncLocalStorage } from "node:async_hooks";
 import { atUtilityQos } from "./utilityQos";
 
 /**
@@ -24,20 +23,10 @@ export function workStaysBelowUi(): boolean {
   return belowUi;
 }
 
-const pressed = new AsyncLocalStorage<true>();
-
-/**
- * Runs `work` with what it starts at a program's usual priority: the few short commands someone
- * who just pressed a button waits on, which a busy Mac would hold back below the UI.
- */
-export function atUsualPriority<T>(work: () => Promise<T>): Promise<T> {
-  return pressed.run(true, work);
-}
-
 export function atWorkPriority(
   file: string,
   args: readonly string[],
-  below: boolean = belowUi && !pressed.getStore(),
+  below: boolean = belowUi,
 ): { file: string; args: string[] } {
   return below ? atUtilityQos(file, args) : { file, args: [...args] };
 }

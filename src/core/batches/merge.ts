@@ -616,7 +616,7 @@ export class BatchMerges {
     let landed: Map<string, string | undefined>;
     try {
       const alone = squashed && members.length === 1 ? (members[0] as BatchMember) : undefined;
-      // A start right after this merge stands on that branch as it is now (`BatchPractice.start`),
+      // A start right after this merge stands on that branch as it is now (`startOnTip`),
       // which `landedCommits` fetches too. The receipt here needs no reading, so none holds it up.
       if (alone)
         await fetchDefault({

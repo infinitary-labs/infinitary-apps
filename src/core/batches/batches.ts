@@ -106,7 +106,7 @@ import { BatchRebuilds, type RebuildFacts } from "./rebuild";
 import { checksReading, heldChecks } from "./redChecks";
 import { type AheadOwner, SentAhead } from "./sentAhead";
 import { type StackDisposition, stackReady } from "./stackPractice";
-import { type StartOwner, startFromTip } from "./startFromTip";
+import { type PushedHow, type StartOwner, startFromTip } from "./startFromTip";
 import { BatchStories, batchTitle, trialMark } from "./stories";
 import type { TaskReads } from "./taskReads";
 import { membersOf, tipHead } from "./tip";
@@ -1555,15 +1555,7 @@ export class Batches extends BatchRepairs {
     result: Combined,
     { branch, at }: Pick<BatchPushing, "branch" | "at">,
     forge: Forge,
-    {
-      heldBack = () => false,
-      opensOnly = false,
-    }: {
-      /** Whether the combine left a change waiting on purpose (`recombine`'s `holdBack`). */
-      heldBack?: (change: BatchChange) => boolean;
-      /** The turn ends with its pull request open, and a pass goes on from there. */
-      opensOnly?: boolean;
-    } = {},
+    { heldBack, opensOnly }: PushedHow = {},
   ): Promise<BatchRecord> {
     // Merged as the push went out, at the version before it: the batch ends there, and nobody is
     // told of a version that never merges.
@@ -1598,7 +1590,7 @@ export class Batches extends BatchRepairs {
     // record says so once for each such batch, naming that task. A change held back would have
     // stayed out whatever it is built on, so it hears nothing here.
     if (!record.open && next.open)
-      for (const change of next.line.filter((entry) => !heldBack(entry))) {
+      for (const change of next.line.filter((entry) => !heldBack?.(entry))) {
         const place = this.standing(repo.id, change.taskId, change.head);
         if (place?.state === "waiting" && place.behind)
           this.options.taskNote(

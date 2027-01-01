@@ -19,6 +19,7 @@
     "other": "استبدل المفاتيح في عناوين {count} مشروع"
   },
   "projectsAddressKeyWasSaved": "كان العنوان المحفوظ لمشروع {project} يحتوي على كلمة مرور أو رمز وصول.",
+  "projectsChangeAlready": "مضبوط هكذا بالفعل",
   "projectsChangeApply": "تطبيق التغيير",
   "projectsChangeAsks": {
     "plural": "count",
@@ -34,6 +35,7 @@
   "projectsChangeColumnProject": "المشروع",
   "projectsChangeColumnWhy": "السبب",
   "projectsChangeKeeps": "يحتفظ كل مشروع بسجله ورمزه.",
+  "projectsChangeNotChanged": "لم تتغير:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "zero": "مشاريع لم تتغير: {count}",
@@ -43,6 +45,7 @@
     "many": "مشاريع لم تتغير: {count}",
     "other": "مشاريع لم تتغير: {count}"
   },
+  "projectsChangeStale": "تغيّر بعد كتابة البطاقة",
   "projectsChangeTitle": "هل تغيّر {projects}؟",
   "projectsContributionBuildLocally": {
     "plural": "count",

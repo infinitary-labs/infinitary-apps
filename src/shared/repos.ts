@@ -286,6 +286,11 @@ export const repoHostSchema = z
   .nullable();
 export type RepoHost = z.infer<typeof repoHostSchema>;
 
+/** A project change whose project moved since its card read it; the captain's note words it from the catalog. */
+export const STALE_PROJECT_CHANGE =
+  // i18n-exempt: an error served to the first mate
+  "The project changed since this card was written. Ask for a new card.";
+
 export const BATCH_HOST_REFUSAL =
   "Batched pull requests need a host where Infinitary can open and merge a batch pull request, and this project's host has none it can use yet. Choose pull requests or a local merge.";
 

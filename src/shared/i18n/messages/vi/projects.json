@@ -14,6 +14,7 @@
     "other": "Thay khóa trong địa chỉ của {count} dự án"
   },
   "projectsAddressKeyWasSaved": "Địa chỉ đã lưu của {project} từng chứa mật khẩu hoặc mã thông báo truy cập.",
+  "projectsChangeAlready": "Đã được đặt như vậy",
   "projectsChangeApply": "Áp dụng thay đổi",
   "projectsChangeAsks": {
     "plural": "count",
@@ -24,10 +25,12 @@
   "projectsChangeColumnProject": "Dự án",
   "projectsChangeColumnWhy": "Lý do",
   "projectsChangeKeeps": "Mỗi dự án giữ nguyên lịch sử và mã của mình.",
+  "projectsChangeNotChanged": "Không thay đổi:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "other": "{count} dự án chưa được thay đổi"
   },
+  "projectsChangeStale": "Đã thay đổi sau khi thẻ được viết",
   "projectsChangeTitle": "Thay đổi {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",

@@ -14,6 +14,7 @@
     "other": "{count}件のプロジェクトのアドレスにあるキーを置き換えてください"
   },
   "projectsAddressKeyWasSaved": "{project} の保存済みのアドレスに、パスワードまたはアクセストークンが含まれていました。",
+  "projectsChangeAlready": "すでにこの設定です",
   "projectsChangeApply": "変更を適用",
   "projectsChangeAsks": {
     "plural": "count",
@@ -24,10 +25,12 @@
   "projectsChangeColumnProject": "プロジェクト",
   "projectsChangeColumnWhy": "理由",
   "projectsChangeKeeps": "各プロジェクトの履歴とタスクキーはそのままです。",
+  "projectsChangeNotChanged": "変更しないもの:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "other": "{count}件のプロジェクトは変更されませんでした"
   },
+  "projectsChangeStale": "カード作成後に変更されました",
   "projectsChangeTitle": "{projects} を変更しますか？",
   "projectsContributionBuildLocally": {
     "plural": "count",

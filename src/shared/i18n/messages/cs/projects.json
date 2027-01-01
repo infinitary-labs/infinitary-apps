@@ -17,6 +17,7 @@
     "other": "Nahraďte klíče v adresách {count} projektů"
   },
   "projectsAddressKeyWasSaved": "Adresa uložená pro projekt {project} obsahovala heslo nebo přístupový token.",
+  "projectsChangeAlready": "Už je takto nastaveno",
   "projectsChangeApply": "Provést změnu",
   "projectsChangeAsks": {
     "plural": "count",
@@ -30,6 +31,7 @@
   "projectsChangeColumnProject": "Projekt",
   "projectsChangeColumnWhy": "Důvod",
   "projectsChangeKeeps": "Každý projekt si ponechá svou historii a zkratku.",
+  "projectsChangeNotChanged": "Beze změny:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "one": "{count} projekt se nezměnil",
@@ -37,6 +39,7 @@
     "many": "{count} projektu se nezměnilo",
     "other": "{count} projektů se nezměnilo"
   },
+  "projectsChangeStale": "Po napsání karty se změnil",
   "projectsChangeTitle": "Změnit {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",

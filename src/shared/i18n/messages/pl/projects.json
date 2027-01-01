@@ -17,6 +17,7 @@
     "other": "Zastąp klucze w adresach {count} projektu"
   },
   "projectsAddressKeyWasSaved": "Adres zapisany dla projektu {project} zawierał hasło lub token dostępu.",
+  "projectsChangeAlready": "Już tak ustawione",
   "projectsChangeApply": "Zastosuj zmianę",
   "projectsChangeAsks": {
     "plural": "count",
@@ -30,6 +31,7 @@
   "projectsChangeColumnProject": "Projekt",
   "projectsChangeColumnWhy": "Powód",
   "projectsChangeKeeps": "Każdy projekt zachowuje swoją historię i prefiks.",
+  "projectsChangeNotChanged": "Bez zmian:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "one": "{count} projekt nie został zmieniony",
@@ -37,6 +39,7 @@
     "many": "{count} projektów nie zostało zmienionych",
     "other": "{count} projektu nie zostało zmienione"
   },
+  "projectsChangeStale": "Zmienił się po napisaniu karty",
   "projectsChangeTitle": "Zmienić {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",

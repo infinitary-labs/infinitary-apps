@@ -16,6 +16,7 @@
     "other": "Remplacez les clés dans les adresses de {count} projets"
   },
   "projectsAddressKeyWasSaved": "L’adresse enregistrée pour {project} contenait un mot de passe ou un jeton d’accès.",
+  "projectsChangeAlready": "Déjà réglé ainsi",
   "projectsChangeApply": "Appliquer la modification",
   "projectsChangeAsks": {
     "plural": "count",
@@ -28,12 +29,14 @@
   "projectsChangeColumnProject": "Projet",
   "projectsChangeColumnWhy": "Raison",
   "projectsChangeKeeps": "Chaque projet garde son historique et sa clé.",
+  "projectsChangeNotChanged": "Non modifiés :",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "one": "{count} projet n’a pas été modifié",
     "many": "{count} de projets n’ont pas été modifiés",
     "other": "{count} projets n’ont pas été modifiés"
   },
+  "projectsChangeStale": "Modifié après la rédaction de la carte",
   "projectsChangeTitle": "Modifier {projects} ?",
   "projectsContributionBuildLocally": {
     "plural": "count",

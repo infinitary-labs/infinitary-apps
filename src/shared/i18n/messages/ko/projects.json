@@ -14,6 +14,7 @@
     "other": "프로젝트 {count}개의 주소에 든 키를 바꾸세요"
   },
   "projectsAddressKeyWasSaved": "{project}에 저장된 주소에 비밀번호나 액세스 토큰이 들어 있었어요.",
+  "projectsChangeAlready": "이미 이렇게 설정되어 있음",
   "projectsChangeApply": "변경 적용",
   "projectsChangeAsks": {
     "plural": "count",
@@ -24,10 +25,12 @@
   "projectsChangeColumnProject": "프로젝트",
   "projectsChangeColumnWhy": "이유",
   "projectsChangeKeeps": "각 프로젝트는 기록과 작업 키를 그대로 유지해요.",
+  "projectsChangeNotChanged": "변경하지 않음:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "other": "프로젝트 {count}개는 변경되지 않았어요"
   },
+  "projectsChangeStale": "카드가 작성된 후 변경됨",
   "projectsChangeTitle": "{projects}을(를) 변경할까요?",
   "projectsContributionBuildLocally": {
     "plural": "count",

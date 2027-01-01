@@ -17,6 +17,7 @@
     "other": "Замените ключи в адресах {count} проекта"
   },
   "projectsAddressKeyWasSaved": "Сохранённый адрес проекта {project} содержал пароль или токен доступа.",
+  "projectsChangeAlready": "Уже настроено так",
   "projectsChangeApply": "Применить изменение",
   "projectsChangeAsks": {
     "plural": "count",
@@ -30,6 +31,7 @@
   "projectsChangeColumnProject": "Проект",
   "projectsChangeColumnWhy": "Причина",
   "projectsChangeKeeps": "Каждый проект сохраняет свою историю и префикс задач.",
+  "projectsChangeNotChanged": "Без изменений:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "one": "{count} проект не изменён",
@@ -37,6 +39,7 @@
     "many": "{count} проектов не изменены",
     "other": "{count} проекта не изменены"
   },
+  "projectsChangeStale": "Изменился после создания карточки",
   "projectsChangeTitle": "Изменить {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",

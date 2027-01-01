@@ -16,6 +16,7 @@
     "other": "Reemplaza las claves en las direcciones de {count} proyectos"
   },
   "projectsAddressKeyWasSaved": "La dirección guardada de {project} contenía una contraseña o un token de acceso.",
+  "projectsChangeAlready": "Ya está así",
   "projectsChangeApply": "Aplicar cambio",
   "projectsChangeAsks": {
     "plural": "count",
@@ -28,12 +29,14 @@
   "projectsChangeColumnProject": "Proyecto",
   "projectsChangeColumnWhy": "Motivo",
   "projectsChangeKeeps": "Cada proyecto conserva su historial y su clave.",
+  "projectsChangeNotChanged": "Sin cambios:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "one": "{count} proyecto no se cambió",
     "many": "{count} de proyectos no se cambiaron",
     "other": "{count} proyectos no se cambiaron"
   },
+  "projectsChangeStale": "Cambió después de escribirse la tarjeta",
   "projectsChangeTitle": "¿Cambiar {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",

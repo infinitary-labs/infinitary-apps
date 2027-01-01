@@ -14,6 +14,7 @@
     "other": "更換 {count} 個專案位址中的金鑰"
   },
   "projectsAddressKeyWasSaved": "為 {project} 儲存的位址曾包含密碼或存取權杖。",
+  "projectsChangeAlready": "已經是此設定",
   "projectsChangeApply": "套用變更",
   "projectsChangeAsks": {
     "plural": "count",
@@ -24,10 +25,12 @@
   "projectsChangeColumnProject": "專案",
   "projectsChangeColumnWhy": "原因",
   "projectsChangeKeeps": "每個專案都保留歷史記錄和任務編號前綴。",
+  "projectsChangeNotChanged": "不作變更：",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "other": "{count} 個專案未變更"
   },
+  "projectsChangeStale": "卡片寫好後已有變動",
   "projectsChangeTitle": "要變更 {projects} 嗎？",
   "projectsContributionBuildLocally": {
     "plural": "count",

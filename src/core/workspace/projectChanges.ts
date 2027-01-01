@@ -12,7 +12,7 @@ import { DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import type { DeviceView } from "@shared/devices";
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
-import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
+import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD, type PlacementRequirements } from "@shared/placement";
 import {
@@ -23,6 +23,7 @@ import {
   type RepoView,
   RUNS_ON_THIS_MAC,
   reviewGateOn,
+  STALE_PROJECT_CHANGE,
 } from "@shared/repos";
 import { CLOUD } from "@shared/runsIn";
 import { runsInLabel } from "@shared/runsInWords";
@@ -163,7 +164,7 @@ export class ProjectChanges {
     });
     return {
       cardId,
-      text: `The app's exact-change card is up (${cardId}). Nothing changes until the captain clicks Apply change. Do not write another card or start work that needs the change; you hear how they answered. For this same change in more projects, call once with repoIds naming every one, this one included: that one card replaces this one.`,
+      text: `The app's exact-change card is up (${cardId}). Nothing changes until the captain clicks Apply change. Do not write another card or start work that needs the change; you hear how they answered.`,
     };
   }
 
@@ -197,7 +198,7 @@ export class ProjectChanges {
   ): Promise<void> {
     const dispatch = this.ready();
     if (!isDeepStrictEqual(before, await this.current(action, value)))
-      throw new Error("The project changed since this card was written. Ask for a new card.");
+      throw new Error(STALE_PROJECT_CHANGE);
     const args = await actionRequest(dispatch, action, value);
     // A one-project change rechecks its row in dispatch.
     await dispatch(ACTIONS[action].change as CoreInvokeChannel, args, {
@@ -219,7 +220,12 @@ export class ProjectChanges {
           project.before,
         );
       } catch (error) {
-        skipped.push({ name: project.name, reason: reasonOf(error) });
+        const reason = reasonOf(error);
+        skipped.push({
+          name: project.name,
+          reason,
+          ...(reason === STALE_PROJECT_CHANGE ? { words: said("projectsChangeStale") } : {}),
+        });
       }
     }
     if (skipped.length) {
@@ -329,20 +335,27 @@ export class ProjectChanges {
         "origin, path and contributionDestination change one project at a time: call again with repoId.",
       );
     const projects: { id: string; name: string; before: unknown; value: typeof value }[] = [];
+    // A project that has the value already, or cannot take it, is listed and left as it is.
+    const left: Skipped[] = [];
     for (const id of ids) {
       const name = this.options.repos.get(id)?.name ?? id;
       // Preparing fills a copy: each project's request starts from what was asked.
       const own = structuredClone({ ...value, repoId: id });
       try {
-        projects.push({ id, name, before: await this.prepare(action, own), value: own });
+        const before = await this.prepare(action, own);
+        const rows = detailRows({ action, value: own, before }, this.options.devices());
+        if (rows.every((row) => row.same)) {
+          const words = said("projectsChangeAlready");
+          left.push({ name, reason: englishOf(words), words });
+        } else projects.push({ id, name, before, value: own });
       } catch (error) {
-        throw new Error(
-          `${name}: ${reasonOf(error)} Nothing was changed or offered: call again without it.`,
-        );
+        left.push({ name, reason: reasonOf(error) });
       }
     }
+    // i18n-exempt: served to the first mate, a model, never shown
+    if (!projects.length) return { text: `No project would change. ${skippedWords(left)}` };
     if (onWords(actor)) {
-      const skipped: Skipped[] = [];
+      const skipped = [...left];
       for (const project of projects) {
         try {
           const dispatch = this.ready();
@@ -356,7 +369,9 @@ export class ProjectChanges {
       return {
         text: JSON.stringify({
           action,
-          ...(skipped.length ? { notChanged: skipped } : {}),
+          ...(skipped.length
+            ? { notChanged: skipped.map(({ name, reason }) => ({ name, reason })) }
+            : {}),
           current: actionValue(
             action,
             await dispatch(ACTIONS[action].current as CoreInvokeChannel, []),
@@ -380,7 +395,12 @@ export class ProjectChanges {
       projects: projects.map(({ id, name, before }) => ({ id, name, before })),
     };
     const digest = createHash("sha256")
-      .update([...ids].sort().join("\n"))
+      .update(
+        projects
+          .map((project) => project.id)
+          .sort()
+          .join("\n"),
+      )
       .digest("hex")
       .slice(0, 12);
     const cardId = `card-project-change-${action}-many-${digest}`;
@@ -388,7 +408,7 @@ export class ProjectChanges {
       id: cardId,
       title: offer.title,
       meta: FIRSTMATE_CARD_META,
-      body: `${cardWordsMark([titleSaid, apply, notNow])}${manyBody(offer, this.options.devices())}`,
+      body: `${cardWordsMark([titleSaid, apply, notNow])}${manyBody(offer, this.options.devices(), left)}`,
       actions: [
         {
           id: `apply-${offer.token}`,
@@ -405,11 +425,11 @@ export class ProjectChanges {
         },
       ],
     });
-    for (const id of ids) this.replaceOwnCard(action, id, shared);
+    for (const { id } of projects) this.replaceOwnCard(action, id, shared);
     return {
       cardId,
       // i18n-exempt: served to the first mate, a model, never shown
-      text: `The app's exact-change card for ${projects.length} projects is up (${cardId}). Nothing changes until the captain clicks Apply change. Do not write another card or start work that needs the change; you hear how they answered.`,
+      text: `The app's exact-change card for ${projects.length} projects is up (${cardId}). Nothing changes until the captain clicks Apply change. Do not write another card or start work that needs the change; you hear how they answered.${left.length ? ` Listed on it and left as is. ${skippedWords(left)}` : ""}`,
     };
   }
 
@@ -504,7 +524,8 @@ export class ProjectChanges {
 }
 
 type ManyAction = "project-settings" | "project-runs-on";
-type Skipped = { name: string; reason: string };
+/** `reason` is what the first mate reads; `words` is the captain's, where the app wrote it. */
+type Skipped = { name: string; reason: string; words?: Said };
 
 /** The captain's exact words named this change, so no card asks for it. */
 function onWords(actor: ActionActor): boolean {
@@ -525,15 +546,15 @@ function skippedWords(skipped: readonly Skipped[]): string {
 function skippedBody(skipped: readonly Skipped[]): string {
   const rows = skipped
     .map(
-      ({ name, reason }) =>
-        `<tr><th>${escapeCardText(name)}</th><td>${escapeCardText(reason)}</td></tr>`,
+      ({ name, reason, words }) =>
+        `<tr><th>${escapeCardText(name)}</th>${words ? saidMark(words, "td") : `<td>${escapeCardText(reason)}</td>`}</tr>`,
     )
     .join("");
   return `<table><thead><tr>${saidMark(said("projectsChangeColumnProject"), "th")}${saidMark(said("projectsChangeColumnWhy"), "th")}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /** The several-project card's body: one row for each project and detail. */
-function manyBody(offer: Offer, devices: readonly DeviceView[]): string {
+function manyBody(offer: Offer, devices: readonly DeviceView[], left: readonly Skipped[]): string {
   const projects = offer.projects ?? [];
   const rows = projects
     .flatMap((project) =>
@@ -556,7 +577,7 @@ function manyBody(offer: Offer, devices: readonly DeviceView[]): string {
   )
     .map((name) => saidMark(said(name), "th"))
     .join("");
-  return `${saidMark(said("projectsChangeAsks", { count: projects.length }), "p")}<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>${saidMark(said("projectsChangeKeeps"), "p")}`;
+  return `${saidMark(said("projectsChangeAsks", { count: projects.length }), "p")}<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>${saidMark(said("projectsChangeKeeps"), "p")}${left.length ? `${saidMark(said("projectsChangeNotChanged"), "p")}${skippedBody(left)}` : ""}`;
 }
 
 /**
@@ -646,9 +667,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
 
 /** What one project's change says: each detail as it is now and as the click leaves it. */
 function detailRows(
-  offer: Offer,
+  offer: Pick<Offer, "action" | "value" | "before">,
   devices: readonly DeviceView[],
-): { label: string; now: string; after: string }[] {
+): { label: string; now: string; after: string; same: boolean }[] {
   const previous = offer.before as RepoView & { path?: string };
   const changes: Record<string, unknown> =
     offer.action === "project-settings"
@@ -769,5 +790,11 @@ function detailRows(
     label: labels[key] ?? key,
     now: words(key, now(key)),
     after: words(key, value),
+    // Two computers may share a name, so Runs on compares ids. How a branch
+    // name takes effect is the request's, not a value the project keeps.
+    same:
+      key === "runsOn"
+        ? (previous.runsOn ?? null) === value
+        : key === "batchBranchRules" || words(key, now(key)) === words(key, value),
   }));
 }

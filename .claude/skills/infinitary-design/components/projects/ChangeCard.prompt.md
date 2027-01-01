@@ -9,6 +9,12 @@ The shared minus puts the card aside and keeps the proposal pending, without app
 Apply change rechecks the stored values, refuses a stale offer, and applies the exact patch once through Settings' dispatcher.
 An address the app discovers in git always needs this card before it becomes the saved destination.
 
+The same change for several projects is one card of the same shape.
+The title asks “Change website and 2 more?”.
+The table is Project, Detail, Now, After your click, one row for each project and detail.
+A project that has the value already, or cannot take it, is listed below under “Not changed:” in a Project, Why table, and no card goes up when none would change.
+Apply change rechecks each project and skips one that changed or refuses; a note with no buttons, “1 project was not changed”, lists those in the same Project, Why table.
+
 The move card is the same shape for moving repositories into another project.
 The title asks “Move ledger-business and ledger-infra into ledger-app?”, or “... into a project of its own?”, one card per project they join.
 The opening says that nothing moves until the captain clicks Apply move.

@@ -15,6 +15,7 @@
     "other": "Ersetze die Schlüssel in den Adressen von {count} Projekten"
   },
   "projectsAddressKeyWasSaved": "Die für {project} gespeicherte Adresse enthielt ein Passwort oder ein Zugriffstoken.",
+  "projectsChangeAlready": "Schon so eingestellt",
   "projectsChangeApply": "Änderung anwenden",
   "projectsChangeAsks": {
     "plural": "count",
@@ -26,11 +27,13 @@
   "projectsChangeColumnProject": "Projekt",
   "projectsChangeColumnWhy": "Grund",
   "projectsChangeKeeps": "Jedes Projekt behält seinen Verlauf und sein Kürzel.",
+  "projectsChangeNotChanged": "Nicht geändert:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "one": "{count} Projekt wurde nicht geändert",
     "other": "{count} Projekte wurden nicht geändert"
   },
+  "projectsChangeStale": "Nach dem Schreiben der Karte geändert",
   "projectsChangeTitle": "{projects} ändern?",
   "projectsContributionBuildLocally": {
     "plural": "count",

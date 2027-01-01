@@ -15,6 +15,7 @@
     "other": "Replace the keys in {count} projects' addresses"
   },
   "projectsAddressKeyWasSaved": "The address saved for {project} held a password or access token.",
+  "projectsChangeAlready": "Already set this way",
   "projectsChangeApply": "Apply change",
   "projectsChangeAsks": {
     "plural": "count",
@@ -26,11 +27,13 @@
   "projectsChangeColumnProject": "Project",
   "projectsChangeColumnWhy": "Why",
   "projectsChangeKeeps": "Each project keeps its history and key.",
+  "projectsChangeNotChanged": "Not changed:",
   "projectsChangeSkippedTitle": {
     "plural": "count",
     "one": "{count} project was not changed",
     "other": "{count} projects were not changed"
   },
+  "projectsChangeStale": "It changed after the card was written",
   "projectsChangeTitle": "Change {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",

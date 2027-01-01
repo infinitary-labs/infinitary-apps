@@ -17,7 +17,7 @@ export const projectChangeMany = (repoIds: readonly string[]): Scenario => {
             name: "app_change",
             args: {
               action: "project-settings",
-              value: { repoIds, changes: { autonomy: true } },
+              value: { repoIds: [...repoIds], changes: { autonomy: true } },
               evidence: PROJECT_CHANGE_MANY_MARKER,
             },
           },

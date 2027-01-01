@@ -206,11 +206,14 @@ one that changed since the card,
 or that refuses,
 is skipped and named with its reason on a note and to the first mate,
 and the others still change.
-A project refused before the card goes up refuses the whole call, by name.
+A project that has the value already,
+or cannot take it,
+is listed on the card as not changed, with the reason;
+when none would change, no card goes up.
 `origin`, `path` and `contributionDestination` are asked one project at a time.
 When the app's own look finds the folder's saved `origin` address differs from the project's (`ProjectChanges.inspect`), the card says the app found it, never that the first mate asks; it reads the address as saved in the folder's git config, never as a `url.<base>.insteadOf` rule rewrites it.
 The minus keeps the proposal pending without applying or declining it.
-The host refuses a card if the saved project changed since the offer, and revalidates the folder, address and devices on applying.
+The host refuses a one-project card if the saved project changed since the offer, and revalidates the folder, address and devices on applying.
 The first mate hears the outcome once through `project-change` and reads current values before starting work that needs it.
 Removal still needs the captain's typed words, and adding still uses the setup card above.
 The personal workspace remains locked and takes no scope.

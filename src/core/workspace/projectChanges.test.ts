@@ -461,7 +461,9 @@ describe("the same change for several projects", () => {
         get: (id: string) => projects.find((project) => project.id === id),
         checkDetails: async () => {},
       } as unknown as RepoRegistry,
-      devices: () => [],
+      devices: () => [
+        { id: "mini-1", name: "Studio mini", kind: "work", pairedAt: 1, inReach: true },
+      ],
       raiseCard: (card) => raised.set(card.id, card),
       standing: (id) => {
         const effect = raised.get(id)?.actions[0]?.effect;
@@ -485,6 +487,52 @@ describe("the same change for several projects", () => {
     const ids = projects.map((project) => project.id);
     return { projects, ids, raised, told, changed, refused, changes, offer, arg };
   }
+
+  it("lists a project that has the value or cannot take it, and changes only the rest", async () => {
+    const f = fleet();
+    f.projects[0] = { ...(f.projects[0] as RepoView), delivery: "local-only", origin: null };
+    f.projects[1] = { ...(f.projects[1] as RepoView), delivery: "local-only" };
+    const { cardId } = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { delivery: "direct-pr" },
+    });
+    await f.offer("project-settings", { repoIds: f.ids, changes: { autonomy: false } });
+    // Nothing would change for any project on that second call: still one card.
+    expect([...f.raised.keys()]).toEqual([cardId]);
+    const body = f.raised.get(cardId ?? "")?.body ?? "";
+    expect(body).toMatch(/<tr><th>api<\/th><td>Where changes go<\/td>/);
+    expect(body).toMatch(/<th>website<\/th><td>This project is kept on this computer/);
+    expect(body).toMatch(/<th>docs<\/th><td[^>]*>Already set this way</);
+    await f.changes.apply(f.arg(cardId));
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-api"]);
+  });
+
+  it("applies the captain's exact words to every project with no card", async () => {
+    const f = fleet();
+    f.refused.add("repo-api");
+    const { text, cardId } = await f.changes.request(
+      "project-settings",
+      { repoIds: f.ids, changes: { autonomy: true } },
+      { kind: "firstmate", wake: "captain", projectWords: true, evidence: "let them all merge" },
+    );
+    expect(cardId).toBeUndefined();
+    expect(f.raised.size).toBe(0);
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-website", "repo-docs"]);
+    expect(JSON.parse(text).notChanged).toEqual([
+      { name: "api", reason: "That computer is gone." },
+    ]);
+  });
+
+  it("sets where every project runs on one card", async () => {
+    const f = fleet();
+    const { cardId } = await f.offer("project-runs-on", {
+      repoIds: f.ids,
+      deviceId: "Studio mini",
+    });
+    expect([...f.raised.keys()]).toEqual([cardId]);
+    await f.changes.apply(f.arg(cardId));
+    expect(f.changed).toEqual(f.ids.map((id) => ["inf:devices:runs-on", id, "mini-1"]));
+  });
 
   it("lists every project on one card and applies them all on one click", async () => {
     const f = fleet();
@@ -510,14 +558,14 @@ describe("the same change for several projects", () => {
 
   it("names a changed or refused project and still applies the rest", async () => {
     const f = fleet();
-    const { cardId } = await f.offer("project-runs-on", { repoIds: f.ids, deviceId: null });
+    const { cardId } = await f.offer("project-runs-on", { repoIds: f.ids, deviceId: "mini-1" });
     f.projects[0] = { ...(f.projects[0] as RepoView), rigor: "reviewed" };
     f.refused.add("repo-api");
     await f.changes.apply(f.arg(cardId));
-    expect(f.changed).toEqual([["inf:devices:runs-on", "repo-docs", null]]);
+    expect(f.changed).toEqual([["inf:devices:runs-on", "repo-docs", "mini-1"]]);
     const note = [...f.raised.values()].find((card) => card.id.includes("-skipped-"));
     expect(note?.actions).toEqual([]);
-    expect(note?.body).toContain("<th>website</th><td>The project changed since");
+    expect(note?.body).toMatch(/<th>website<\/th><td[^>]*>It changed after the card was written</);
     expect(note?.body).toContain("<th>api</th><td>That computer is gone.</td>");
     expect(f.told).toMatchObject([
       { outcome: "applied", reason: expect.stringContaining("api: That computer is gone.") },

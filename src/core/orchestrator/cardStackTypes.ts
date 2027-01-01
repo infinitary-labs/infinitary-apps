@@ -97,6 +97,8 @@ export type CardServiceHost = {
    * has not merged. Read from typed facts, never the card's words.
    */
   holdsUntilMerge?(card: Card): boolean;
+  /** Whether a card shows its task's own change with the app merging it (`StoryNoteReads.mergesAlone`). */
+  mergesAlone?(card: Card): boolean;
   /**
    * Whether a story note never yet shown closes unshown, since its work
    * merged on its own while its repository's merge notes were off

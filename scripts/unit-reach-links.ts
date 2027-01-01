@@ -153,6 +153,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/host/taskBrowserPolicy.test.ts",
     ],
   },
+  // What decides a row's ref and where its click lands sits past the two hops from the tests that
+  // click real rows, which start the whole task browser.
+  {
+    owns: (path) =>
+      path === "src/core/browser/clickable.ts" || path === "src/main/host/pageElements.ts",
+    readers: [
+      "src/main/host/chrome/chromeRows.integration.test.ts",
+      "src/main/host/taskBrowserRows.windows.integration.test.ts",
+    ],
+  },
   {
     owns: (path) => path === "src/shared/deviceNames.ts",
     readers: [

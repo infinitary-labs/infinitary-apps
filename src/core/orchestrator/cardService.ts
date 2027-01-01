@@ -732,7 +732,7 @@ export class CardService {
     return card && !card.taskId ? this.shown(card.id) : undefined;
   }
 
-  /** A task that never started leaves no card rows behind. */
+  /** A task erased because its first start failed (`cleanupFailedSpawn`) leaves no card rows behind. */
   deleteRowsForTask(taskId: string): void {
     this.host.cardStore.deleteForTask(taskId);
     this.ended.drop(taskId);

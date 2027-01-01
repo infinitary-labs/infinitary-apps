@@ -9,12 +9,14 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { inLanguage } from "../../src/shared/i18n/current";
 import { formatPercent } from "../../src/shared/i18n/format";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { NEW_PROFILE_PRESET } from "../../src/shared/keyPresets";
+import { presetKeymap } from "../../src/shared/keymap";
 import { DEFAULT_AMBIENT_VOLUME, DEFAULT_APPEARANCE } from "../../src/shared/preferences";
 import "../helpers/everyLanguage";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { seedProject } from "./projectSeed";
-import { focusOn, pressWindowKey, runFromSearch } from "./windowKeys";
+import { commandSearch, focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
 const germanQuiet: string = JSON.parse(
   readFileSync(
@@ -60,12 +62,17 @@ function seededHome(language: "en" | "ar"): string {
     goal: "No page links to a page that is gone.",
     status: "interrupted",
   });
-  new SettingsStore(db).setAppearance({ ...DEFAULT_APPEARANCE, language });
+  const settings = new SettingsStore(db);
+  settings.setAppearance({ ...DEFAULT_APPEARANCE, language });
+  settings.setKeymap({
+    ...presetKeymap(NEW_PROFILE_PRESET),
+    keys: { "firstmate.tap": [{ key: "F9" }] },
+  });
   db.close();
   return userDataDir;
 }
 
-test("the collapsed Tasks counts draw their ring whole, and command search taps the first mate", async () => {
+test("the collapsed Tasks counts draw their ring whole, and the first mate's tap command taps it", async () => {
   const launched = await launchApp({ withMockProvider: true, userDataDir: seededHome("en") });
   try {
     const { app, page } = launched;
@@ -74,18 +81,26 @@ test("the collapsed Tasks counts draw their ring whole, and command search taps 
     await focusOn(counts, { focusVisible: true });
     await expect(counts).toHaveCSS("box-shadow", /inset/);
 
-    const character = page.getByRole("img", { name: m.crewFirstmateLabel({ state: "idle" }) });
-    await expect(character).toBeVisible();
+    const search = commandSearch(page);
+    await pressWindowKey(app, "k", ["meta"]);
+    await expect(search.row("firstmate.tap")).toBeVisible();
+    await pressKey(search.field, "Escape");
+    await expect(search.field).toBeHidden();
+
     // An idle first mate also fidgets by itself after a while. A pointer on a
     // crewmate holds the stage's time still, so only the command can start one.
+    // The command has a key here, since an open search lets the crewmate go.
+    const character = page.getByRole("img", { name: m.crewFirstmateLabel({ state: "idle" }) });
+    await expect(character).toBeVisible();
     const name = page.locator('[data-crew-model-name="links"]');
     await name.hover({ force: true });
     await expect(name).toHaveAttribute("aria-expanded", "true");
     await expect(character).toBeVisible();
-    await runFromSearch(app, page, "firstmate.tap");
+    await pressWindowKey(app, "F9");
     await expect(
       page.getByRole("img", { name: m.crewFirstmateLabel({ state: "fidget" }) }),
     ).toBeVisible();
+    await expect(name).toHaveAttribute("aria-expanded", "true");
   } finally {
     await launched.close();
   }

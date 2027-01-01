@@ -172,6 +172,9 @@ GitHub 允許開啟專案後，任務會自行開始。
 Antigravity 直接在電腦上執行指令，所以不會接手這類專案的任務。
 在配備 Apple 晶片的 Mac 上，清單還提供由 **Tart** 執行的 Linux 或 macOS 虛擬機器，Tart 需要你自行安裝。macOS 虛擬機器內建 Xcode。
 每台電腦的第一個虛擬機器會下載其系統，通常有數十 GB；macOS 只允許一台 Mac 同時執行最多兩個 macOS 虛擬機器。
+在 Windows 電腦上，**WSL** 和 **Hyper-V** 則為每個任務提供一個獨立的 Linux，任務的副本也在其中。
+如果 Windows 尚未啟用其中之一，或者還不允許你的帳號使用 Hyper-V，任務不會開始，並會指出要在 PowerShell 中執行的指令。
+Claude 自己的工具處理的是電腦上的檔案，所以也不會接手那裡的任務。
 更改這項設定時，已開始的任務會留在原處。
 
 ### 雲端沙盒 {#cloud-sandboxes}

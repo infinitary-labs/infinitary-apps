@@ -1050,9 +1050,9 @@ async function buildServices(
   });
   return {
     paths,
-    containerApps: (deviceId, guests) =>
+    containerApps: (deviceId, more) =>
       containerAppsOf(deviceId, {
-        guests: Boolean(guests),
+        ...(more && { more }),
         fact: (runtime) => environments.fact(runtime),
         work: workDevices,
       }),

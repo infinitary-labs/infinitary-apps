@@ -3,7 +3,9 @@ package com.getinfinitary.kit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -13,6 +15,7 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URI
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * A sign-in page the computer would open for its view (`inf:app:sign-in-page`): the page, the return's id, and the port
@@ -62,15 +65,17 @@ class PhoneSignInReturnListener private constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private fun accept() = scope.launch {
+    private val accepting: Job = scope.launch {
         while (!server.isClosed) {
             val connection = try { server.accept() } catch (_: IOException) { return@launch }
-            launch { serve(connection) }
+            scope.launch { serve(connection) }
         }
     }
 
     /** Takes no more returns. One already taken still gets its page, as on the iPhone. */
     fun stop() {
+        stopping += accepting
+        accepting.invokeOnCompletion { stopping -= accepting }
         runCatching { server.close() }
     }
 
@@ -114,9 +119,13 @@ class PhoneSignInReturnListener private constructor(
         private const val HEAD_BYTES = 16 * 1024
         private const val READ_MS = 10_000
 
+        /** Listeners told to stop whose wait for a browser has not ended yet: the system keeps the port until it has. */
+        private val stopping: MutableSet<Job> = ConcurrentHashMap.newKeySet()
+
         /** Listens on `port`, or answers null when this phone cannot: the port is taken, or the system refused. */
         suspend fun start(port: Int, host: String = "127.0.0.1", handBack: suspend (String) -> PhoneSignInAnswer): PhoneSignInReturnListener? =
             withContext(Dispatchers.IO) {
+                stopping.toList().joinAll()
                 val server = ServerSocket()
                 try {
                     // Takes back a port the last return is still winding down on, which the system holds for a minute and
@@ -128,7 +137,7 @@ class PhoneSignInReturnListener private constructor(
                     runCatching { server.close() }
                     return@withContext null
                 }
-                PhoneSignInReturnListener(server, handBack).also { it.accept() }
+                PhoneSignInReturnListener(server, handBack)
             }
     }
 }

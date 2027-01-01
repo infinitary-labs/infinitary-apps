@@ -51,10 +51,11 @@ class PhoneSignInReturnTest {
         assertTrue(handed.isEmpty())
     }
 
-    /** Two sign-ins in a row can return to one port, as Slack's and X's do, and the system holds it a while after the first. */
+    /** Two sign-ins in a row can return to one port, as Slack's and X's do, and the system holds it a while after the first.
+     *  Many times over, since how soon a stopped listener lets the port go differs from one time to the next. */
     @Test fun listensAgainOnThePortOfTheReturnBefore() = runBlocking {
         val port = freePort()
-        repeat(2) { time ->
+        repeat(200) { time ->
             listener = PhoneSignInReturnListener.start(port) { PhoneSignInAnswer(200, "") }
             assertNotNull("Listening, time ${time + 1}", listener)
             assertTrue(ask(port, "GET /?code=x HTTP/1.1\r\nHost: 127.0.0.1:$port\r\n\r\n").startsWith("HTTP/1.1 200 "))

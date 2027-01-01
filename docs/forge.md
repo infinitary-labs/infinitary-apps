@@ -3653,7 +3653,7 @@ A rebuilt change whose mark in line (`onBatch`) names another version than the o
 unless the default branch already holds the marked version:
 the try disregarded that mark and read the version from the branch,
 so the change stays (`markLanded`).
-One built on another change's version, one whose generated files were left out and an outside pull request are not carried over such a place: their own try reads them.
+One built on another change's version, one whose generated files were left out and a reviewed pull request are not carried over such a place: their own try reads them.
 When the version beneath moves, `movedOnto` decides:
 
 - a batch that formed from the tip holds its first commits, so the rest stand on it as they are;
@@ -4545,7 +4545,11 @@ Its controls start, pause, resume and stop batches and try a held batch's checks
 It reads `batches.list` and `tasks.board`, and shows only the focused project's repositories while the project focus is on one (`docs/project-focus.md`).
 
 `batches.list` (`batchesView`, `src/core/batches/view.ts`) answers each project repository on batched pull requests, or whose record still holds something, from the app's saved record plus its in-memory checks reading and waiting-line practice snapshot: its line with why each change waits and its practice state, its open batch with its state, hold, members, declared fixes, the fix its early run carries and checks, the changes left out and why, and the batches that ended in the last day.
-Each change left out also carries what says its next step: the open review or repair assessment of its task (`reviewBuilderOf`, `isRepairAssessment`), whether its task's standing approval covers a newer version than the one left out while its newest run waits on that version's checks or has not stopped yet (`rejoins`), and whether it is an outside pull request its kept approval merges alone (`BatchLeftOut.alone`).
+Each change left out also carries what says its next step:
+the open review or repair assessment of its task (`reviewBuilderOf`,
+`isRepairAssessment`),
+whether its task's standing approval covers a newer version than the one left out while its newest run waits on that version's checks or has not stopped yet (`rejoins`),
+and whether it is a reviewed pull request its kept approval merges alone (`BatchLeftOut.alone`).
 Nothing in it asks where the project lives.
 
 The first mate and every crewmate read the same with `infinitary-task-axi tasks --batches` (`readBatches`,
@@ -4653,7 +4657,7 @@ Open, it shows:
   or with the branch work goes into (`practiceClashesWith`),
   while no crewmate rebuilds them:
   the crewmate is told once every waiting change was tried,
-  and none is told for an outside pull request or where the host refuses the version to rebuild on,
+  and none is told for a reviewed pull request or where the host refuses the version to rebuild on,
   changed since approval (`practiceMoved`:
   the pushed branch is no longer at the approved version),
   can’t join as approved (`practiceRefused`,

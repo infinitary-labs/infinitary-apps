@@ -2134,12 +2134,12 @@
     {
       "from": "batches",
       "to": "git",
-      "why": "writes one commit per change, or one merge commit over an outside pull request, pushes the batch branch, and publishes and deletes practice versions under a name that is no branch"
+      "why": "writes one commit per change, or one merge commit over a reviewed pull request, pushes the batch branch, and publishes and deletes practice versions under a name that is no branch"
     },
     {
       "from": "batches",
       "to": "releaseNotes",
-      "why": "marks an outside pull request's merge commit with the trailer the release check reads"
+      "why": "marks a reviewed pull request's merge commit with the trailer the release check reads"
     },
     {
       "from": "batches",

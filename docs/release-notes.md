@@ -157,7 +157,13 @@ The captain's INF-6704 plan: the docs site (`docs/docs-site.md`) changes in the 
   An entry that names commits in `covers` need not declare either, and any page it names need only exist, since they may have changed in the commits it covers.
 - **The check.**
   `change` and `batch` (below) read only the note files the change adds.
-  They refuse an entry that should declare and declares neither, a page that is not a hand-written page, and a page whose English file the change did not add or modify; in a batch, the commit that adds the note must edit the page, or for an outside pull request, the merge that carries it ("The release check").
+  They refuse an entry that should declare and declares neither,
+  a page that is not a hand-written page,
+  and a page whose English file the change did not add or modify;
+  in a batch,
+  the commit that adds the note must edit the page,
+  or for a reviewed pull request,
+  the merge that carries it ("The release check").
   The refusal lists the page names.
   Every other check parses the fields by shape only, so renaming a page never breaks an older note, and the packaged catalog leaves both fields out.
 - **Until a stable holds the change**, each page a feature or improvement names says so under its title, by the entry's title (`docs/docs-site.md`, "The line on a change no stable holds").

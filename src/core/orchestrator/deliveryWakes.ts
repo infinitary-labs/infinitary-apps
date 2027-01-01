@@ -651,7 +651,7 @@ function renderBatchSentBack(facts: Extract<WakeFacts, { kind: "batch-sent-back"
       ? ` ${BATCH_SENT_BACK_WORDS.neverRan(facts.notRun)}`
       : "";
   // A change that left the line for a moved project address carries no batch checks:
-  // there is nothing of the batch's to re-prove. An outside pull request's author repairs it,
+  // there is nothing of the batch's to re-prove. A reviewed pull request is its author's branch,
   // and its next version takes a new review, so no repair of the crew's rejoins the batch.
   // i18n-exempt: checks the crewmate must run before its next offer
   const reproof =

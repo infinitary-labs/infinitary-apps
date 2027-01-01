@@ -349,7 +349,24 @@ The strip is at most two parts: the status line, and under it what needs the cap
   The reference wraps under the states as a whole when they do not fit one line together, so no state is cut while the reference could move under it; only a state or a reference wider than the card is cut by an ellipsis, never widening the card.
   The strip names no model and no computer, because the card's top line shows both; the branch is deliberately not shown.
   The host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.
-  It counts a pushed version once as it first records that version's checks (`SettleFacts.countAhead`), so the lines are there when the card goes up, and reads them again as the card is drawn.
+  It counts a pushed version once as it first records that version's checks (`SettleFacts.countAhead`),
+  so the lines are there when the card goes up,
+  and asks for them again each time the card is drawn,
+  at least once a minute.
+  A count is given again,
+  with no new git,
+  while everything it was read from stands:
+  the offered version,
+  the branch counted from,
+  and the batch and approved versions this computer holds (`KeptReadings`,
+  `src/core/workspace/keptReadings.ts`).
+  A count git did not answer whole is not kept, and none is kept longer than an hour.
+  The app reads three tasks' lines at a time on each computer,
+  versions with no count yet first,
+  and the readings on the home's own copy share the answers git gives while they wait (`LineReadings`,
+  `src/core/orchestrator/lineReadings.ts`;
+  `SharedAnswers`,
+  `src/core/workspace/gitAnswers.ts`).
   It counts from the merge base with the branch work goes into, the project's working branch when set,
   with the recorded batch version the change builds on and every approved version of another task's change under it merged in (`ownChangeLines`,
   `src/core/orchestrator/ownChangeLines.ts`,

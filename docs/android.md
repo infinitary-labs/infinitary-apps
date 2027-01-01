@@ -241,6 +241,7 @@ Add photos opens a menu of Choose photos and Take photo,
 which asks for the camera once and adds the photo it takes (`PhotosButton`,
 `rememberTakePhoto`),
 and the message box's photo button opens the same menu;
+when no camera can open, the line under the field says the photo could not be added;
 a picture pasted into a card's reply or a task's steer joins its photos as one pasted into the message box does.
 A reply longer than the computer takes (`PhoneLimits.reply`) says so under the field, and its Send waits.
 A reply sends its words, photos and queued notes together, and a photo or note alone is a reply.

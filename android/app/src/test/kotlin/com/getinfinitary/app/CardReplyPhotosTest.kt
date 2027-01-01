@@ -53,13 +53,23 @@ class CardReplyPhotosTest : PhoneScreenFixture() {
     @Test fun aRefusedCameraSaysToAllowItInSettings() {
         takingAPhoto(granted = false)
         personRefusesTheCamera()
-        val line = hasTestTag("reply-line") and hasAnyAncestor(hasTestTag("card-${MergeCardFixture.CARD_ID}"))
-        until { compose.onAllNodes(line).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNode(line).assertTextEquals("Allow Camera for Infinitary in Settings to take a photo.")
+        replyLineSays("Allow Camera for Infinitary in Settings to take a photo.")
         assertEquals(0, compose.onAllNodesWithTag("reply-photo-chip").fetchSemanticsNodes().size)
     }
 
-    private fun takingAPhoto(granted: Boolean) {
+    /** #1293's review: a camera that cannot open says so rather than closing the menu with nothing. */
+    @Test fun aCameraThatCannotOpenSaysThatNoPhotoWasAdded() {
+        takingAPhoto(granted = true, opens = false)
+        replyLineSays("Could not add this photo. Choose another.")
+    }
+
+    private fun replyLineSays(words: String) {
+        val line = hasTestTag("reply-line") and hasAnyAncestor(hasTestTag("card-${MergeCardFixture.CARD_ID}"))
+        until { compose.onAllNodes(line).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(line).assertTextEquals(words)
+    }
+
+    private fun takingAPhoto(granted: Boolean, opens: Boolean = true) {
         deviceCamera(present = true, granted)
         val computer = MergeCardFixture.computer()
         inReach(computer, cards = MergeCardFixture.cards)
@@ -67,6 +77,7 @@ class CardReplyPhotosTest : PhoneScreenFixture() {
         until { computer.answer(MergeCardFixture.cards); compose.onAllNodes(photos).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(photos).performScrollTo().performClick()
         until { compose.onAllNodesWithTag("take-photo").fetchSemanticsNodes().isNotEmpty() }
+        if (!opens) noAppAnswersACapture()
         compose.onNodeWithTag("take-photo").performClick()
     }
 }

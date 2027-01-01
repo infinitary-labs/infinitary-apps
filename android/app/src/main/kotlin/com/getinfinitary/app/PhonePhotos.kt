@@ -302,10 +302,11 @@ internal fun PhotosButton(tag: String, name: String, icon: Dp, enabled: Boolean,
  * through its file provider, and `taken` reads that copy, which is deleted once read. Returns null on a phone with no
  * camera, so the menu offers only Choose photos. The app declares the camera for joining by code, so Android lends the
  * camera to another app's capture only once this app holds that permission: the first press asks for it, and `refused`
- * runs when the person turns it down, or Android no longer asks because they did before.
+ * runs when the person turns it down, or Android no longer asks because they did before. `failed` runs when no camera
+ * opens, as on a phone with a camera but no app that answers a capture.
  */
 @Composable
-fun rememberTakePhoto(refused: () -> Unit, taken: suspend (Uri) -> Unit): (() -> Unit)? {
+fun rememberTakePhoto(refused: () -> Unit, failed: () -> Unit, taken: suspend (Uri) -> Unit): (() -> Unit)? {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
@@ -319,10 +320,10 @@ fun rememberTakePhoto(refused: () -> Unit, taken: suspend (Uri) -> Unit): (() ->
     fun open() {
         val file = File(File(context.cacheDir, "card-photos").apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
         shot = file.path
-        // A phone with a camera but no app that answers a capture opens nothing.
         if (runCatching { camera.launch(FileProvider.getUriForFile(context, CardFileViewer.authority(context), file)) }.isFailure) {
             shot = null
             file.delete()
+            failed()
         }
     }
     val allow = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) open() else refused() }

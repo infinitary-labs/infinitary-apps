@@ -206,16 +206,16 @@ abstract class PhoneScreenFixture {
 
     private val activity get() = (compose as AndroidComposeTestRule<*, *>).activity as ComponentActivity
 
-    /** Whether the device has a camera, and the app its permission. */
     protected fun deviceCamera(present: Boolean, granted: Boolean) {
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, present)
         if (granted) shadowOf(context).grantPermissions(Manifest.permission.CAMERA) else shadowOf(context).denyPermissions(Manifest.permission.CAMERA)
     }
 
-    /** The action of the next app this screen opened for an answer, such as the camera. */
     protected fun openedForAnswer(): String? = requireNotNull(shadowOf(activity).nextStartedActivityForResult).intent.action
 
-    /** The camera app opens, writes this screen as its picture to the address it was handed, then answers. */
+    /** With no app to answer it, a launch throws as Android's does; Robolectric otherwise lets any launch through. */
+    protected fun noAppAnswersACapture() = shadowOf(context).checkActivities(true)
+
     protected fun cameraSavesAPhoto() {
         compose.waitForIdle()
         val capture = requireNotNull(shadowOf(activity).nextStartedActivityForResult) { "No camera opened" }
@@ -225,7 +225,6 @@ abstract class PhoneScreenFixture {
         shadowOf(activity).receiveResult(capture.intent, Activity.RESULT_OK, null)
     }
 
-    /** The person turns down the camera Android asks them about. */
     protected fun personRefusesTheCamera() {
         compose.waitForIdle()
         val asked = requireNotNull(shadowOf(activity).lastRequestedPermission) { "Android asked for nothing" }

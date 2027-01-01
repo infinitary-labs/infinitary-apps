@@ -8,8 +8,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import com.getinfinitary.kit.StandInComputer
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -39,14 +39,22 @@ class MessageBoxCameraTest : PhoneScreenFixture() {
         compose.onNodeWithTag("message-input").assertTextEquals(WORDS)
     }
 
+    @Test fun aCameraThatCannotOpenSaysUnderTheBoxThatNoPhotoWasAdded() {
+        pressPhotos(camera = true, granted = true)
+        noAppAnswersACapture()
+        compose.onNodeWithTag("take-photo").performClick()
+        until { showing("message-line") }
+        compose.onNodeWithTag("message-line").assertTextEquals("Could not add this photo. Choose another.")
+        compose.onNodeWithTag("message-input").assertTextEquals(WORDS)
+    }
+
     @Test fun withNoCameraThePhotoButtonOpensTheLibraryItself() {
         pressPhotos(camera = false, granted = false)
         compose.waitForIdle()
         assertFalse("A menu opened on a device with no camera", showing("choose-photos"))
-        assertNotEquals(MediaStore.ACTION_IMAGE_CAPTURE, openedForAnswer())
+        assertEquals(MediaStore.ACTION_PICK_IMAGES, openedForAnswer())
     }
 
-    /** Types into the box and presses its photo button, which opens the menu where the device has a camera. */
     private fun pressPhotos(camera: Boolean, granted: Boolean) {
         deviceCamera(present = camera, granted)
         inReach(StandInComputer())

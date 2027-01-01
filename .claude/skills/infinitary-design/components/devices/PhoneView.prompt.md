@@ -267,7 +267,7 @@ The last turn is the Mac's Chat layout (`components/voice/VoiceInput.prompt.md`)
 The message field, Photos and Send sit inside the one capsule, Send at its right edge and dimmed until there is something to send.
 The native multiline field takes the keyboard’s dictation; there is no second microphone or speech engine.
 On the iPhone and iPad, Photos opens the same menu as a card's field: Choose photos, which opens the system library picker, and Take photo only where the device has a camera.
-On Android, Photos opens the system library picker at once.
+On Android, Photos opens that menu where the device has a camera, and the system library picker at once where it has none.
 Each chosen or taken photo appears as a removable thumbnail chip above the field.
 Send submits words and photos once; a refusal keeps the draft and says why, and an unconfirmed send asks the person to check the Mac before sending again.
 Out of reach and a read-only connection retain the view but refuse every change, without sending it later; the one line under the message box says which.

@@ -217,7 +217,6 @@ fun MessageBox(
     LaunchedEffect(lastTurn) { if (sending != null && TurnMark.of(lastTurn) != sentFrom) sending = null }
     LaunchedEffect(intents, lost) { if (lost && intents.none { it.kind is PhoneIntent.Kind.Send }) { lost = false; sending = null } }
 
-    /** Reads the photos into the box. */
     suspend fun readPhotos(picked: List<Uri>) {
         adding++
         try {
@@ -242,7 +241,10 @@ fun MessageBox(
     ) { picked ->
         if (picked.isNotEmpty()) addPhotos(picked)
     }
-    val takePhoto = rememberTakePhoto(refused = { problem = PhoneMessages.`phoneCardsCameraNotAllowed`() }) { taken -> readPhotos(listOf(taken)) }
+    val takePhoto = rememberTakePhoto(
+        refused = { problem = PhoneMessages.`phoneCardsCameraNotAllowed`() },
+        failed = { problem = PhoneMessages.`phoneComposerPhotoFailed`() },
+    ) { taken -> readPhotos(listOf(taken)) }
 
     val canChange = changesOff == null
     // The turn the box offers to interrupt; a phone that may change nothing offers none.

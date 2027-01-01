@@ -757,7 +757,10 @@ internal fun CardPage(
         if (picked.isNotEmpty()) addFieldPhotos(picked, PhoneMessages.`phoneComposerPhotoFailed`())
     }
     // The iPhone's Take photo: its failure words are the camera's own, as the iPhone's are.
-    val takePhoto = rememberTakePhoto(refused = { photoProblem = PhoneMessages.`phoneCardsCameraNotAllowed`() }) { taken ->
+    val takePhoto = rememberTakePhoto(
+        refused = { photoProblem = PhoneMessages.`phoneCardsCameraNotAllowed`() },
+        failed = { photoProblem = PhoneMessages.`phoneCardsPhotoNotAdded`() },
+    ) { taken ->
         addingPhotos = true
         try {
             photoProblem = addPickedPhotos(context.contentResolver, listOf(taken), { fieldPhotos[card.id] }, { fieldPhotos.add(card.id, it) },

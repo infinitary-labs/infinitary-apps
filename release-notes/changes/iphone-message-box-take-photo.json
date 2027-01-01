@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "devices",
       "title": "Take a photo from the message box on iPhone, iPad and Android",
-      "body": "In the iPhone, iPad and Android apps, the photo button in the message box now opens the same menu a card's reply has: Choose photos, and Take photo where your device has a camera. A photo you take waits in the box with your words until you send it.",
+      "body": "On an iPhone, iPad or Android device with a camera, the photo button in the message box now offers Take photo beside Choose photos, as a card's reply does. A photo you take waits in the box with your words until you send it.",
       "picture": {
         "dark": "iphone-message-box-take-photo-dark.webp",
         "light": "iphone-message-box-take-photo-light.webp",

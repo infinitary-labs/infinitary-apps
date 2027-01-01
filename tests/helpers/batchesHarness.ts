@@ -237,7 +237,7 @@ function standInHost(ways: MergeWays) {
     },
     /** Merge a pull request as the host does it: by the app's request or by hand on its page. */
     land(number: number, way: MergeWay, words?: { title?: string }): string {
-      const pull = host.pulls.get(number) as StandInPull;
+      const pull = synced(host.pulls.get(number) as StandInPull);
       const commits = host.carried.get(pull.head) ?? [];
       let mergedSha: string;
       if (way === "squash") {
@@ -274,9 +274,12 @@ function standInHost(ways: MergeWays) {
       for (const pull of host.pulls.values()) if (pull.state === "open") pull.readiness = readiness;
     },
   };
-  /** The pull request's version: its branch's, unless it has yet to follow a push. */
+  /**
+   * The pull request's version: its branch's, unless it has yet to follow a push. A merged one
+   * keeps the version it merged at whatever its branch takes later, as GitHub keeps it (#2971).
+   */
   const synced = (pull: StandInPull): StandInPull => {
-    if (!host.trails) pull.head = host.branches.get(pull.branch) ?? pull.head;
+    if (!host.trails && !pull.merged) pull.head = host.branches.get(pull.branch) ?? pull.head;
     return pull;
   };
   const asChange = (pull: StandInPull): ForgeChange => ({
@@ -642,6 +645,8 @@ export function setup(
     fixStopped: [] as FixStopped[],
     /** Each pass that found a batch whose checks passed unmerged past `BATCH_UNMERGED_WAKE_MS`. */
     unmerged: [] as BatchUnmerged[],
+    /** The version of each pass that found the batch merged at one the app does not know. */
+    mergedUnknown: [] as (string | null)[],
     /** Each failure of a held batch's early run with its fix: the fix's task and the checks that failed. */
     trialFailed: [] as { task: string; failed: string[] | undefined }[],
     /** Each early run with a confirmed fix that did not start, though nothing was left out. */
@@ -754,6 +759,7 @@ export function setup(
       held: (held) => heard.held.push(held),
       fixStopped: (stopped) => heard.fixStopped.push(stopped),
       unmerged: (facts) => heard.unmerged.push(facts),
+      mergedUnknown: ({ merged }) => heard.mergedUnknown.push(merged ?? null),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
       trialNotStarted: ({ taskId, head, reason, retry }) =>

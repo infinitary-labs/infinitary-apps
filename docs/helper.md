@@ -1605,8 +1605,13 @@ The home's own working copies and each computer's that runs work go by the same 
   A discard asks that computer what the working copy holds; while it is out of reach nobody can tell, so the discard asks for confirmation.
   Dropping a closed task whose copy there was kept removes it there with what it holds (`PlacedCopies.discard`); while that computer is out of reach, or not yet updated, the drop is refused in words saying which, and the record keeps naming the copy.
 - **Closing.**
-  When the record closes, the conversation there closes for good, then that computer keeps the task's unmerged work, the kept commit comes home as a bundle and is fetched into the task's kept ref here, and only then is the working copy deleted there, with this Mac's copy of the branch.
-  The record's working copy is then removed, and its timeline says "working copy on Mac mini removed - its 1 commit not in yet and uncommitted edits saved here first".
+  When the record closes,
+  the conversation there closes for good,
+  then that computer keeps the task's unmerged work,
+  the kept commit comes home as a bundle and is fetched into the task's kept ref here,
+  and only then is the working copy cleared there,
+  with this Mac's copy of the branch.
+  The record's working copy is then cleared, and its timeline says "working copy on Mac mini cleared - its 1 commit not in yet and uncommitted edits saved here first".
   While that computer is out of reach the working copy waits there, and the next time it is back each closed task's working copy goes the same way; a step that fails is tried again then.
   Every placed task's work is kept, an answer task's included.
   A stronger-model retry waits for its predecessor's copy there to be saved and its kept commit fetched here before it starts (`PlacedSessions.retireClosedCopy`),

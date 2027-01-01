@@ -142,6 +142,13 @@ Turning a hook on keeps a copy of its command and of each file its command names
 the one writer,
 under `userData/hooks/files/<sha256>/<name>`).
 A file counts when a word of the command, quotes taken off, names a regular file under the home folder or the project's folder, directly or through `~`, `$HOME` or `$CLAUDE_PROJECT_DIR` (`hookCommandFiles`, `src/core/hooks/hookCommand.ts`).
+A path that spells either folder in another letter case counts where the disk opens the same folder by it,
+as a Windows PC and most Macs do for `c:\users\sam` and `/users/sam`;
+on a disk that tells letter case apart that is another folder,
+and its files do not count (`under`,
+`src/core/hooks/hookCommand.ts`).
+A hook with such a path that an earlier version turned on was kept with none of those files,
+so it shows Changed and runs them as they are until the person turns it on again.
 The command that runs names each kept copy in place of the file; what the named programs read when they run is not kept.
 Code a shell or interpreter is given inline,
 such as `bash -c '...'` or `node -e '...'`,

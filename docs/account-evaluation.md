@@ -865,6 +865,33 @@ Score a run with `node scripts/evals/block-copy-score.ts --out SCORE_DIR --respo
 `tests/block-copy-eval.test.ts` proves each arm serves or leaves out exactly the sentence in the text the case serves, and that the scorer tells a right card from a wrong one for each scenario, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
 
+## Direction names evaluation
+
+Use `--module scripts/evals/directionNames.ts` for INF-17125's plan,
+part crew-name-directions:
+the shared card rules' sentence that names a standing direction by its whole `d:` id and never quotes its words,
+except a change to them in a wording figure (`src/core/prompts/contract-revisions/directions-named-by-id.md`).
+Two scenarios each run for the first mate and for a crewmate,
+with a fictional direction on dependency updates:
+`cite`,
+why an update merged without asking,
+which rests on the direction;
+and `reword`,
+a card asking the captain to confirm new wording for it.
+No turn says how a card names a direction, so only the served rules decide.
+Arm `old` serves every author's words with the sentence taken out and arm `new` as committed; a case whose served text does not match its arm is refused before any model is called.
+`DIRECTION_NAMES_ARMS` names a round's arms (default `old,new`) and `DIRECTION_NAMES_RUNS` its runs of each case (default 3, at most 5); the default round is 24 cases.
+A case passes when the last card shown holds the whole id in text the card frame links,
+repeats no fifteen of the direction's words in a row outside a wording figure's two quotes,
+and,
+for `reword` alone,
+draws that figure with the old and the new words.
+Score a run with `node scripts/evals/direction-names-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`,
+which writes `direction-names-scores.json`,
+and read each card before calling its case passed.
+`tests/direction-names-eval.test.ts` proves what each arm serves and that the scorer tells a right card from a wrong one, never a model's choice.
+The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
+
 ## Ask covers its steps evaluation
 
 Use `--module scripts/evals/askCoversSteps.ts` for INF-9858's app change: the captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs.

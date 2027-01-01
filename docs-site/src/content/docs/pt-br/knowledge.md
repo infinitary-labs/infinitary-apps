@@ -65,6 +65,7 @@ Uma diretriz de **Em todo lugar** não tem nome ao lado, já que todos a leem.
 Clique em uma diretriz para lê-la, ou no link que as conta, como **Todas as diretrizes (6)**, para ver todas.
 
 Um cartão que cita uma diretriz mostra o identificador dela, como `d:release-review`, como link: coloque o ponteiro ou o teclado sobre ele para ler a diretriz, ou clique nele para abri-la em **Conhecimento**.
+No iPhone, iPad ou celular Android, toque no identificador para ler a diretriz e depois em **Abrir em Conhecimento** para abri-la em **Início**.
 
 Para mudar ou desativar uma diretriz, diga ao seu imediato, como “pare de me perguntar antes de mesclar em website”.
 O Conhecimento não tem nenhum botão que mude uma diretriz por si só.

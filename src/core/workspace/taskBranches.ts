@@ -4,7 +4,7 @@ import { type SaidPart, saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
 import type { RepoView } from "@shared/repos";
 import { defaultBranchName, isAncestor, resolveCommit } from "./changeReading";
-import { configMatching, git, withWorktreeFiles } from "./git";
+import { configMatching, git, taskRemoteName, withWorktreeFiles } from "./git";
 
 /**
  * A task's branch (docs/architecture.md, "A task's branch"): how a new one
@@ -131,6 +131,13 @@ export type TaskBranchStem = ({ name: string } | { stem: string }) & {
 };
 
 /**
+ * The branch a task's record holds and that was pushed for it before, where
+ * its working copy is made again: a remote-tracking copy of it is the task's
+ * own work, so it neither takes the name nor is left behind (`pushedTipOf`).
+ */
+export type PushedTaskBranch = { pushed: string };
+
+/**
  * A started task's own branch, arriving where the task moves with its work
  * at an exact commit (docs/helper.md, "Moving a started task"). The name is
  * already the task's, so it is never chosen again there; a branch of that
@@ -140,14 +147,34 @@ export type MovingTaskBranch = { moving: string };
 
 /** A placed working copy receives the home's final name; older orders carry the task ID's branch. */
 function taskBranchRequest(
-  named: string | TaskBranchStem | undefined,
+  named: string | TaskBranchStem | PushedTaskBranch | undefined,
   taskId: string,
-): TaskBranchStem | undefined {
-  return typeof named !== "string"
-    ? named
-    : named && named !== defaultTaskBranch(taskId)
-      ? { name: named, savedByAnother: () => false }
-      : undefined;
+): (TaskBranchStem & { pushed?: boolean }) | undefined {
+  const pushed = typeof named === "object" && "pushed" in named;
+  if (typeof named === "object" && !("pushed" in named)) return named;
+  const name = pushed ? named.pushed : named;
+  return name && name !== defaultTaskBranch(taskId)
+    ? { name, savedByAnother: () => false, pushed }
+    : undefined;
+}
+
+/** The commit a remote-tracking copy of `branch` holds in `repoDir`, from the task's own remote, then origin, then any. */
+export async function pushedTipOf(repoDir: string, branch: string): Promise<string | undefined> {
+  const own = `refs/remotes/${taskRemoteName(branch)}/${branch}`;
+  const found = new Map<string, string>();
+  const refs = await git(repoDir, [
+    "for-each-ref",
+    // i18n-exempt: a git format
+    "--format=%(objectname) %(refname)",
+    "refs/remotes",
+  ]);
+  for (const line of refs.split("\n")) {
+    const [sha = "", ref = ""] = line.split(" ");
+    const [, remote, name] = /^refs\/remotes\/([^/]+)\/(.+)$/.exec(ref) ?? [];
+    if (ref === own) return sha;
+    if (remote && name === branch) found.set(remote, sha);
+  }
+  return found.get("origin") ?? [...found.values()][0];
 }
 
 /**
@@ -158,7 +185,7 @@ function taskBranchRequest(
 export async function branchForWorktree(
   repoDir: string,
   taskId: string,
-  named: string | TaskBranchStem | MovingTaskBranch | undefined,
+  named: string | TaskBranchStem | MovingTaskBranch | PushedTaskBranch | undefined,
   targets: (string | null | undefined)[],
   copy?: string,
 ) {
@@ -293,9 +320,10 @@ export async function nameTaskBranch(
 }
 
 async function unusedTaskBranch(
-  input: { taskId: string; repoDir: string | undefined } & TaskBranchStem,
+  input: { taskId: string; repoDir: string | undefined; pushed?: boolean } & TaskBranchStem,
 ): Promise<string> {
   const { taskId, repoDir } = input;
+  const own = input.pushed && "name" in input ? input.name : undefined;
   const refs = repoDir
     ? await git(repoDir, [
         "for-each-ref",
@@ -309,7 +337,7 @@ async function unusedTaskBranch(
     if (ref.startsWith("refs/heads/")) names.add(ref.slice("refs/heads/".length));
     // A remote-tracking branch's name follows its remote's: refs/remotes/<remote>/<name>.
     const remote = /^refs\/remotes\/[^/]+\/(.+)$/.exec(ref);
-    if (remote?.[1]) names.add(remote[1]);
+    if (remote?.[1] && remote[1] !== own) names.add(remote[1]);
   }
   const available = (name: string) => {
     const blocker = [...names].find((other) => name.startsWith(`${other}/`));

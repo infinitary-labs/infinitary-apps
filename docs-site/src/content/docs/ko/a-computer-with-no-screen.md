@@ -38,7 +38,7 @@ description: Linux 서버나 아무도 앞에 앉지 않는 다른 컴퓨터에�
 
 ## 1. Infinitary 설치하기 {#1-install-infinitary}
 
-[다운로드 페이지](https://getinfinitary.com/downloads/#linux)에서 그 컴퓨터의 시스템에 맞는 패키지의 링크를 복사하세요.
+[다운로드 페이지](https://getinfinitary.com/ko/downloads/#linux)에서 그 컴퓨터의 시스템에 맞는 패키지의 링크를 복사하세요.
 그다음 화면이 없는 컴퓨터에서 받아서 설치하세요.
 Ubuntu에서는:
 

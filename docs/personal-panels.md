@@ -233,6 +233,7 @@ A stamp left in the last commit by a task that is still open but idle holds noth
 A panel no task holds goes to the turn that is ending, else to the one live task, else to the one live task whose turn is underway (activity `running` or `starting`); with several underway it waits unstamped for a turn's end.
 A folder that is not a panel yet and that no live task's tool wrote goes with whichever turn commits first.
 The stamp writes a whole new manifest and renames it over the old one, and a live task's reconcile reads what changed and stamps in the write queue below, so neither a reader nor the turn's `git add` ever takes the manifest empty or partial.
+That new file is written in the workspace's `.git` folder first, so no read of the panel's folder counts it as the person's change (`docs/listing-share.md`, "Linked copies").
 The other reads of what changed - the lint and place tools, and a reconcile with no live task - can run while the host commits a turn, so they never take git's index lock, which the turn's `git add` and `git commit` need (`docs/forge.md`, "The app's own git").
 Only a live crewmate holds `lint_panel`, `place_panel` and `capture_panel` by a panel's `id`.
 They are entries of the crewmate tool spec both runtimes generate from (`src/core/pi/panelTools.ts`; `CrewmateSpec.onLintPanel` / `onPlacePanel` / `onCapturePanel`, absent on every other workspace).

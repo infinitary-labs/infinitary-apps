@@ -114,6 +114,11 @@ This guard catches accidental observer writes directly, rather than waiting for 
 ## Named save points in forge and personal fixtures
 
 The GitHub stand-in (`tests/e2e/githubStub.ts`) is a coherent external system, checked through the app's own forge by `tests/githubStub.test.ts`.
+Its sign-ins (`githubStubSignIn.ts`),
+runs,
+checks and commit statuses (`githubStubRuns.ts`),
+issues and comments (`githubStubIssues.ts`) and the project's git repository (`githubStubRepo.ts`) live beside it,
+and a spec imports them all from `githubStub.ts`.
 A change carries the title and body it was opened with (`open_change`) or served with (`servePull` names both); the stand-in never makes one up.
 Its head is the task branch's own commit, read live through `headOf`, so a later push moves it.
 A merge is GitHub's squash at the head the app asks for, recorded with its title and message (`merges()`), and refused with 409 when the head moved on since (`onMergeRequest` lands such a push), or with 405 for a head `conflicts` names as in conflict with newer work.
@@ -405,6 +410,11 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   The app's `settingSources: []` keeps out every agent definition in the box's HOME, the working copy and the folders above it.
   `src/core/claude/claudeCrewAgents.integration.test.ts` plants one in each place; none reaches the model, and with the client's own agents off the crewmate is offered none.
   The client always reads one folder the box cannot move, the machine's managed Claude folder (`/Library/Application Support/ClaudeCode` on macOS, `/etc/claude-code` on Linux); on a machine with agents there, that test fails and names them.
+  A hook there runs on the boxed client's tool calls too:
+  on a machine whose managed hook refuses a stand-in's shell command,
+  the journey cannot pass there,
+  and the git stand-in (`scenarios/gitStatus.ts`) reports the refusal's first line in git's place,
+  so the failure names the hook.
   `credential: "subscription"` swaps the key for a dummy subscription token (`MOCK_CLAUDE_OAUTH_TOKEN`), with which the client pushes plan readings a key never gets, and `maxRetries` sets its retries; the Claude seat's integration test uses both.
 - **Reuse only executable preparation.**
   Turn-mode `writeMockClaudeClient(home, options)` prepares its launcher, auth/catalog script and Keychain shim once per worker process.

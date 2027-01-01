@@ -55,6 +55,7 @@
   "mergeRecheckUnasked": "{changes}, and your directions could not be read again at this version",
   "mergeRecheckUnsure": "{changes}, and read again at this version, the decision model could not tell whether a direction covers this merge",
   "mergeRecheckWords": "your words on the task changed",
+  "mergeRefusedBranchGone": "Could not merge: the branch {branch} is not in your project on the computer where your first mate lives. Nothing changed, and this card stays here.",
   "mergeRefusedCommitted": "A newer commit was made on this task's branch after this card went up, so I did not merge. Merge returns when the card shows it.",
   "mergeRefusedEarlier": "An earlier version of Infinitary showed this card, so I did not merge. Merge returns when the card is shown again.",
   "mergeRefusedUnpushed": "This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.",

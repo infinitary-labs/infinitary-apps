@@ -55,6 +55,7 @@
   "mergeRecheckUnasked": "{changes}，且無法在此版本重新讀取你的指示",
   "mergeRecheckUnsure": "{changes}，在此版本重新讀取後，決策模型無法確定是否有適用於這次合併的指示",
   "mergeRecheckWords": "你對任務的說明已變更",
+  "mergeRefusedBranchGone": "無法合併：你的大副所在的電腦上，專案裡沒有分支 {branch}。沒有任何變更，這張卡片會留在這裡。",
   "mergeRefusedCommitted": "這張卡片出現後，這個任務的分支上又有了一個較新的提交，所以我沒有合併。卡片顯示該提交後，合併按鈕會回來。",
   "mergeRefusedEarlier": "這張卡片是由較早版本的 Infinitary 顯示的，所以我沒有合併。卡片重新顯示後，合併按鈕會回來。",
   "mergeRefusedUnpushed": "這個任務的分支有尚未推送的較新提交，所以我沒有合併。船員需要推送它們並重新顯示卡片。",

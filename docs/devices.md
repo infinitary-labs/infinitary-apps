@@ -2165,6 +2165,46 @@ The first mate and its schedules then resume from the copy; sign-ins and Secrets
 Each kept job the old home ran itself is listed under its way back, and each task's stops registered there stay its own, so none runs on this computer (`docs/leftover-programs.md`, "A takeover").
 A failure leaves the copy and says why.
 
+### What the takeover brings back
+
+The copy holds the record and no working copy,
+so once the projects are cloned the arrival gives each open task the old home itself ran in a working copy its folder again (`bringBackStartedWork`,
+`src/core/homeMove/startedWork.ts`,
+INF-24034).
+It reads the task's branch from where the task pushes,
+the project's push addresses or the clone,
+and makes the working copy at that commit,
+on the task's own branch with its mark;
+a review,
+whose branch is never pushed,
+starts at the version it reads.
+A folder of the task's own that still stands, as on the first computer when it takes the first mate back, is used as it is, its commits and its edits never committed included (`folderHolding`):
+it is on the task's branch and holds the pushed version and every commit last read as unpushed.
+Otherwise the task keeps its folder path, or takes one beside it when an earlier stay left another folder there, which is never written over.
+Its crewmate hears once that the folder was made again, at which commit and what is missing (`work-brought-back`).
+
+What was never pushed is only on the computer that made it, which is the old home unless an earlier takeover left it behind:
+
+- The commits last read as unpushed there (`TaskDelivery.unpushed`) that the version brought back does not hold are counted on the task's timeline,
+  a pushed branch with no pull request, as on a plain Git host, included (`recordUnpushedUnwatched`, `src/core/orchestrator/checkedOutHead.ts`),
+  with that computer's name and the folder there,
+  and the reading stays,
+  so Merge stays held until a newer version is pushed (`docs/delivery-rigor.md`).
+- A task with nothing to bring back says why: no pushed branch was found, where it was pushed could not be read, its project was not cloned, or its working copy could not be made.
+  Its record then names a folder path where nothing stands, so files an earlier stay left are never taken for its own.
+  A message or a Start on it is refused at once in the same words (`folderGone`, `src/core/orchestrator/missingFolder.ts`), and nothing retries it.
+  A folder that is missing for any other reason may come back, so words for that task wait (`docs/task-record.md`, "A folder that is away").
+- The takeover's note on the task keeps which computer and folder have that work (`lastTakeover`),
+  so a later takeover goes on naming them while the same commits are missing,
+  and a computer that never had the work does not claim it in its own note when it steps down (`workOnlyHere`, `src/core/standby/stepDown.ts`).
+- The answer to Take over names each such task under the computer that has its work, and each project that could not be cloned again (`withLeft`, `src/core/standby/takeOver.ts`).
+
+That reading is taken once a turn has ended and, for a working copy inside a virtual machine or a cloud sandbox, once its commits came out of it,
+so a commit made later, as in a turn the old home never saw end, is not counted.
+Edits never committed there are in no record, so nothing counts them.
+Nothing tries again later: a sign-in added after the takeover does not bring back a task it was missing for.
+A task that ran on another computer keeps its working copy there and is left alone.
+
 ### Every device follows
 
 Every welcome also lists where each computer that keeps a copy would answer (`welcomeTargets`), which each device keeps among the home's own addresses.
@@ -2190,7 +2230,17 @@ A move carries neither the key nor which takeover made the home (`take-over.json
 Settings never lists it on the home itself; a computer that takes over keeps a copy for it from then on.
 At start, and while any copy is out of its reach, the home dials each such copy at the addresses where a first mate there would answer, as that way back and pinned to its own key, only to hear a welcome (`StepDownWatch`, `src/core/standby/stepDown.ts`).
 It looks again after a second, then five, fifteen and sixty seconds, staying at a minute, and at once when a copy's reach changes; nothing promotes by itself.
-A home there with a higher number took over while this one was away: this home lists the newest task feed lines it saved after that copy's time, which never reached it, beside its record (`never-sent.json`), sets its record aside as after a move, and opens as a Mac of the new home with the way back as its grant, running work and keeping a copy from then on: its Runs your first mate is off and its Can run your first mate and Can control on.
+A home there with a higher number took over while this one was away:
+this home lists the newest task feed lines it saved after that copy's time,
+which never reached it,
+beside its record (`never-sent.json`),
+after each open task whose work is only in its folder there:
+how many commits were never pushed,
+or that no pushed version is on record (`workOnlyHere`);
+it then sets its record aside as after a move,
+and opens as a Mac of the new home with the way back as its grant,
+running work and keeping a copy from then on:
+its Runs your first mate is off and its Can run your first mate and Can control on.
 Controlling in Settings shows what never reached the new home, with each task and time.
 Its work takes each task's stops and keeps from the record it set aside, and the new home runs those stops there (`docs/leftover-programs.md`, "A takeover").
 A home that took over dials as the Mac it was before, whose grant it set aside on arriving, since another copy lists that Mac and not its way back.

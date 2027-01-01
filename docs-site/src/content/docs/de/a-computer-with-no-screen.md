@@ -38,7 +38,7 @@ Diese Seite zeigt dieselbe Einrichtung von Hand, mit Befehlen.
 
 ## 1. Infinitary installieren {#1-install-infinitary}
 
-Kopier auf der [Download-Seite](https://getinfinitary.com/downloads/#linux) den Link des Pakets für das System dieses Computers.
+Kopier auf der [Download-Seite](https://getinfinitary.com/de/downloads/#linux) den Link des Pakets für das System dieses Computers.
 Lade es dann auf dem Computer ohne Bildschirm herunter und installier es.
 Unter Ubuntu:
 

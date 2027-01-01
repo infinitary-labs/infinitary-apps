@@ -138,6 +138,7 @@
   "taskFilesNone": "Ninguna tarjeta de esta tarea tiene todavía un archivo, una imagen, una grabación o un clip de sonido.",
   "taskFilesOpenPicture": "Abrir imagen: {alt}",
   "taskFilesPlayRecording": "Reproducir grabación: {caption}",
+  "taskFolderGone": "{task} no puede continuar: falta su carpeta en la computadora donde vive tu primer oficial. No se envió ni se inició nada. Para hacer el trabajo de nuevo, abandona la tarea y pulsa «Volver a iniciar».",
   "taskGroupBacklog": "Pendientes",
   "taskGroupLanded": "Terminadas, 7 d",
   "taskGroupPutOffByYou": "Pospuesto por ti",

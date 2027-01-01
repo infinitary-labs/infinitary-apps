@@ -201,6 +201,19 @@ test("the installed package opens sandboxed, reports its version and runs a crew
   // INF-25681: on a computer with no font the window drew no words, and
   // opening Settings ended the whole app, its main process included.
   await test.step("it draws its words and stays open when Settings opens", async () => {
+    const widest = await page.evaluate(() => {
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let width = 0;
+      while (texts.nextNode()) {
+        range.selectNodeContents(texts.currentNode);
+        width = Math.max(width, range.getBoundingClientRect().width);
+      }
+      return width;
+    });
+    // Playwright calls a wordless button visible, since its padding has a size.
+    // Soft, so a computer with no font also shows whether Settings ends the app.
+    expect.soft(widest, "the widest text in the window, in pixels").toBeGreaterThan(0);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     const tab = page.getByRole("tab", { name: "Appearance", exact: true });
     await expect(tab).toBeVisible();

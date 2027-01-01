@@ -32,6 +32,7 @@ import {
 } from "../paths";
 import type { PanelPlaceResult } from "../personal/personalExtensions";
 import { renderPlaceText } from "../pi/panelTools";
+import { tasksReadWords } from "../pi/taskTools";
 import type { CrewFolders } from "../prompts/crewGuides";
 import {
   forOlderComputer,
@@ -385,6 +386,7 @@ export class CrewToolHooks {
         : {
             onReadCard: (cardId: string) => this.core.crewmateCards.readCard(cardId),
             onQueryTasks: (input: TaskQueryInput) => this.queryTasks(input),
+            onReadTasks: tasksReadWords((input) => this.queryTasks(input)),
             onReadConversation: (input: ConversationWindowInput) => this.readConversation(input),
             ...this.sqlHooks(machine),
             ...this.knowledgeHooks(task, machine),

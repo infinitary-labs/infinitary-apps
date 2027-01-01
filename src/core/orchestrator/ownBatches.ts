@@ -25,7 +25,7 @@ import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { unnamedBase } from "./baseFollow";
-import { approvalReview, batchTakes } from "./batchMembership";
+import { approvalReview, batchTakes, letsGoReads } from "./batchMembership";
 import { BATCH_SENT_BACK_WORDS } from "./batchSentBackWords";
 import type { ChangePresentations } from "./changePresentations";
 import type { RunBatchFacts } from "./deliveryWakes";
@@ -279,10 +279,7 @@ export function createOwnBatches(owners: {
       return { id: exact.id, generation: exact.generation };
     },
     comments: async (input) => owners.late().comments?.readBatch(input),
-    live: (taskId) => {
-      const record = tasks.get(taskId);
-      return record !== undefined && !TaskService.isClosed(record);
-    },
+    ...letsGoReads(tasks),
     branchTask: (repo, branch) =>
       tasks.listLive().find((record) => record.repoId === repo.id && record.branch === branch)?.id,
     merged: (taskId) => {
@@ -290,13 +287,6 @@ export function createOwnBatches(owners: {
       return record ? TaskGraph.mergedAt(record) : undefined;
     },
     workUnder: new WorkUnder(tasks),
-    newestApproved: (taskId, head) => {
-      const kept = tasks.get(taskId)?.delivery?.mergeAuthorization;
-      // One that ended counts too: a change may have been built on the version it covered.
-      return (
-        !!kept && [kept, ...(kept.queued ?? [])].every((entry) => candidateHead(entry) === head)
-      );
-    },
     unnamedBase: async (change, repo) => {
       const record = tasks.get(change.taskId);
       if (!record) return undefined;

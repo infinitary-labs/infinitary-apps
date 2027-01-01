@@ -18,7 +18,6 @@ import {
   combine as combineChanges,
   deleteRef,
   LEFT_OUT_WORDS,
-  mergedBaseIn,
   PRACTICE_REF_PREFIX,
   pushRef,
   readable,
@@ -39,7 +38,7 @@ import {
   toldPractice,
 } from "./line";
 import { freeOf, goesBehind, waitingOn, without } from "./lineBehind";
-import { letsGo, mergedBaseOf, mergedVersionOf } from "./mergedTask";
+import { letsGo, mergedBaseOf, mergedVersionOf, ownFrom } from "./mergedTask";
 import { OwnEdits } from "./ownEdits";
 import { unanswered } from "./pushing";
 import { tellStackMain } from "./rebuild";
@@ -1089,7 +1088,7 @@ export class BatchPractice {
     const outside = left.change.fork !== undefined && left.reason === LEFT_OUT_WORDS.conflict;
     if (left.ahead || left.holdsVersion || (plan.trial ? !outside : !left.clash && !outside))
       return {};
-    const from = await this.ownFrom(repo, plan, left);
+    const from = await ownFrom(this.host.options, plan.record, repo.path, left);
     const chain = [...plan.onMembers, ...membersOf(tip)];
     const partner = await this.partnerIn(repo, plan, ground, left, from, chain, edits);
     if (partner) return { partner: partner.taskId };
@@ -1097,20 +1096,6 @@ export class BatchPractice {
     return (await versionsClash(repo.path, ground.main, left.change.head, from, regenerates))
       ? { clashesBranch: true }
       : {};
-  }
-
-  /** Tried as the combine carries it: a part whose base merged, as its own difference from it. */
-  private async ownFrom(
-    repo: RepoView,
-    plan: Plan,
-    { change, stackFrom }: Combined["leftOut"][number],
-  ): Promise<string | undefined> {
-    return (
-      stackFrom ??
-      (change.after
-        ? await mergedBaseIn(repo.path, change.head, this.merged(plan.record)(change.after))
-        : undefined)
-    );
   }
 
   private partnerIn(
@@ -1250,7 +1235,7 @@ export class BatchPractice {
     )
       return settle("told");
     const regenerates = record.regenerated !== undefined;
-    const from = await this.ownFrom(repo, plan, left);
+    const from = await ownFrom(this.host.options, plan.record, repo.path, left);
     const { onBatch } = left.change;
     // The version told is a commit of the tip, so it carries the changes up to the first that
     // would wait for this one.

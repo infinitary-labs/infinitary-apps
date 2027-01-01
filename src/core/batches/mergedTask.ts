@@ -1,5 +1,5 @@
 import type { BatchChange, BatchReceipt, BatchRecord } from "@shared/batches";
-import type { MergedBase } from "./combine";
+import { type Combined, type MergedBase, mergedBaseIn } from "./combine";
 import type { TaskReads } from "./taskReads";
 
 /** What the readings below ask of the tasks. */
@@ -51,4 +51,22 @@ export function mergedBaseOf(
 ): MergedBase | undefined {
   const receipt = change.after ? closingReceipt(reads, record, change.after) : undefined;
   return reads.mergedBase?.(change, receipt);
+}
+
+/**
+ * Where a change left out is tried from, as the combine carries it: a part whose base merged, as
+ * its own difference from it.
+ */
+export async function ownFrom(
+  reads: MergedReads,
+  record: BatchRecord,
+  repoDir: string,
+  { change, stackFrom }: Combined["leftOut"][number],
+): Promise<string | undefined> {
+  return (
+    stackFrom ??
+    (change.after
+      ? await mergedBaseIn(repoDir, change.head, mergedVersionOf(reads, record, change.after))
+      : undefined)
+  );
 }

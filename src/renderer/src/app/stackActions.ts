@@ -264,6 +264,8 @@ export type StackSlice = {
    * hides - in one move. Cards the project focus holds back stay as they are.
    */
   putEveryCardAside: () => void;
+  /** Brings one card put aside back to its place among the open cards, the shown view and entry staying. */
+  returnCard: (cardId: string) => void;
   /** Brings back every card put aside that the project focus lets through (INF-4002). */
   bringBackEveryCard: () => void;
   /** The pager's arrows, going round past either end (INF-4541). */
@@ -952,6 +954,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
             : leaveSaying(set, card.id, () => leaveCard(card, card.id, card)));
       });
     },
+    returnCard: (cardId) => void bringBack(set, cardId),
     bringBackEveryCard: () => {
       const s = get();
       if (changesOff(s.thisMac)) return;

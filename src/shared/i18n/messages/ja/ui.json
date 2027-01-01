@@ -12,6 +12,8 @@
   "uiCallSpoken": "通話で話した言葉",
   "uiCallStart": "一等航海士に電話をかける",
   "uiCallUnmute": "ミュートを解除",
+  "uiCardBringAllBack": "すべて戻す",
+  "uiCardBringBack": "戻す",
   "uiCardFind": "このカード内を検索",
   "uiCardFindClose": "検索を閉じる",
   "uiCardFindCount": "{current} / {total}",

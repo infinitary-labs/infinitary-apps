@@ -48,6 +48,7 @@ Depois que você responde ou deixa o cartão de lado, a lista volta com o próxi
 Sob o ponteiro, uma linha oferece **Deixar de lado**, e uma nota oferece também a própria marca, para você resolvê-la sem abrir.
 O sinal de menos no canto superior direito da barra de título da lista deixa todos os cartões de lado de uma vez, como faz ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows), para liberar o meio da janela.
 Os cartões deixados de lado ficam recolhidos no fim da lista.
+Pressione ali **Trazer todos de volta** para recuperar todos, ou expanda-os e pressione **Trazer de volta** no fim de uma linha para recuperar aquele cartão e continuar na lista; pressionar a própria linha abre o cartão.
 Pressione **Pilha** para voltar a ver um cartão por vez; o app lembra a sua escolha.
 
 ## Lado a lado em uma janela larga {#side-by-side-on-a-wide-window}
@@ -197,7 +198,7 @@ Em uma decisão, o trabalho que aguarda essa decisão continua parado até você
 
 Com um projeto em foco, **Deixar todos os cartões de lado ou trazê-los de volta** traz de volta só os cartões desse projeto e os do seu imediato; escolha **Todos os projetos** para trazer de volta todos os cartões deixados de lado.
 
-Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
+Para trazer um cartão de volta, pressione **Trazer de volta** na linha dele no fim da lista ou clique na tarefa dele em Tarefas.
 Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
 Você pode citar o cartão com suas próprias palavras, até um cartão fechado, que volta só para leitura; quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
 Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.

@@ -556,6 +556,7 @@ Side by side, the change keeps the choice for a narrower window and leaves the c
 An unchanged view leaves an open card alone, and the card overlay always keeps the stack.
 The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
 then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
+with the buttons of "Bringing cards back" below,
 scrolling past four rows when open.
 On a surface too short for all of them,
 the waiting rows keep one row and the open fold its line and one row,
@@ -583,6 +584,20 @@ The resting list is never maximized and folds no rail, and a card opened from it
 Opening a row and Esc back to the list are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
 The switch and its keys slide instead ("The center views").
 When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
+
+## Bringing cards back
+
+On the resting list and in the list's column, "N put aside" opens the fold of the cards put aside.
+
+- A row's press brings its card back and opens it (`focusCard`).
+- The row's Bring back button (`returnCard`) brings it back among the rows and leaves the list resting, its lit row unchanged; focus goes to the next row's button, or to the listbox once none is left.
+- Bring all back, on the fold's line whether it is open or not, brings back every card there (`bringBackEveryCard`), and focus goes to the listbox.
+
+The fold reads `cardsPutAside`, so cards the project focus holds back are neither listed nor brought back.
+It reads them again when the focus or the task board moves, since a task can change project while no card changes.
+A card brought back leaves the entry in front where it is; only a press that opens the card, or an empty stage, brings it up.
+That holds for a card that declares `holdsPlace` too, whose claim is for its arrival (`docs/card-threads.md`).
+In a view with changes off the buttons stay, dimmed, and say why (`changesOffWords`).
 
 ## Long lists
 

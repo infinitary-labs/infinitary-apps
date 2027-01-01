@@ -48,6 +48,7 @@ Sobald du die Karte beantwortest oder beiseitelegst, kommt die Liste zurück, mi
 Unter dem Mauszeiger bietet eine Zeile **Beiseitelegen** an, und eine Notiz zusätzlich ihr eigenes Häkchen, sodass du sie erledigen kannst, ohne sie zu öffnen.
 Das Minus oben rechts in der Titelleiste der Liste legt alle Karten auf einmal beiseite, wie ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows), und macht die Fenstermitte frei.
 Karten, die du beiseitegelegt hast, liegen zusammengeklappt am Ende der Liste.
+Drücke dort **Alle zurückholen**, um sie alle zurückzuholen, oder klapp sie auf und drücke am Ende einer Zeile **Zurückholen**, um diese Karte zurückzuholen und in der Liste zu bleiben; ein Druck auf die Zeile selbst öffnet die Karte.
 Drücke **Stapel**, um wieder eine Karte nach der anderen zu sehen; die App merkt sich deine Wahl.
 
 ## Nebeneinander in einem breiten Fenster {#side-by-side-on-a-wide-window}
@@ -197,7 +198,7 @@ Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, ang
 
 Ist ein Projekt ausgewählt, holt **Alle Karten beiseitelegen oder zurückholen** nur die Karten dieses Projekts und die deines ersten Offiziers zurück; wähl **Alle Projekte**, um jede beiseitegelegte Karte zurückzuholen.
 
-Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
+Um eine Karte zurückzuholen, drücke **Zurückholen** in ihrer Zeile am Ende der Liste oder klick in „Aufgaben“ auf ihre Aufgabe.
 Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
 Du kannst die Karte mit deinen eigenen Worten nennen, auch eine geschlossene, die dann nur zum Lesen zurückkommt; passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst.
 Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.

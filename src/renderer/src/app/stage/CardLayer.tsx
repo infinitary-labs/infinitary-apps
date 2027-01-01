@@ -2,7 +2,7 @@ import { cardCornerOf } from "@shared/cardLeave";
 import { cardShareable } from "@shared/cardLinks";
 import { placeKey } from "@shared/cardNotes";
 import { isDrawingSource, withDrawingFaces } from "@shared/cardPictures";
-import { cardTakesReplies } from "@shared/cards";
+import { type Card, cardTakesReplies } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { TOP_BAR_HEIGHT } from "@shared/macWindowButtons";
 import type { FramePicture } from "@shared/plugins/bridge";
@@ -108,7 +108,6 @@ import {
   stackOf,
   unreadAround,
 } from "../stack";
-import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
@@ -128,6 +127,7 @@ import {
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
+import { useCardsPutAside } from "./useCardsPutAside";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
 import {
   CARD_COLUMN,
@@ -240,6 +240,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const conversationKeys = useCommandKeys("firstmate.reply");
   const finding = useCardFind((s) => s.open);
   const putEveryCardAside = useShellStore((s) => s.putEveryCardAside);
+  const returnCard = useShellStore((s) => s.returnCard);
+  const bringBackEveryCard = useShellStore((s) => s.bringBackEveryCard);
   const cards = useShellStore((s) => s.cards);
   const replyNotes = useShellStore((s) => s.replyNotes);
   const entrancesReady = useShellStore((s) => s.cardsSnapshotLoaded);
@@ -336,8 +338,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const openListRow = useShellStore((s) => s.openListRow);
   const focusCard = useShellStore((s) => s.focusCard);
   const pressNote = useShellStore((s) => s.pressNote);
-  const letThroughCardIds = useShellStore((s) => s.letThroughCardIds);
-  const letThroughFocus = useShellStore((s) => s.letThroughFocus);
+  const cardsAside = useCardsPutAside();
   const newPass = useShellStore((s) => s.newPass);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   // How the pager's last move went, for the page number's slide; it counts
@@ -1404,12 +1405,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       ? CARD_SIZES.full
       : CARD_SIZES.wide;
   const lines =
-    listView || listPlace
-      ? listLines(
-          { cards, heldBackCardIds, records },
-          cardsPutAside({ cards, letThroughCardIds, letThroughFocus }),
-        )
-      : null;
+    listView || listPlace ? listLines({ cards, heldBackCardIds, records }, cardsAside) : null;
   const workingIds = lines
     ? [...lines.entries, ...lines.aside]
         .filter((entry) => entryCrewmateWorking(entry, crewActivity))
@@ -1459,6 +1455,16 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             transition: DEPTH_EASE,
           }
         : { position: "relative", scale: "1", opacity: 1, transition: DEPTH_EASE };
+  // What a row's own controls do, the same in the resting list and the list's column.
+  const listSteps = {
+    onPutAside: (entry: StackEntry) =>
+      isHeldEntry(entry) ? closeHeldEntry(entry.id) : closeCard(entry.id, entry),
+    onPutAllAside: putEveryCardAside,
+    onDone: (row: Card) => void pressNote(row.id, row),
+    onBringBack: (row: Card) => void focusCard(row.id),
+    onReturn: (row: Card) => returnCard(row.id),
+    onBringAllBack: bringBackEveryCard,
+  };
   // While maximized, Tab and ⇧Tab go round the card and its pager (`FocusEdge`):
   // a guard reached from inside the layer passes focus to the card's far end,
   // and one reached from a side panel beside it to its own near end.
@@ -1516,13 +1522,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               lightListRow(row);
               focusColumn("stack");
             }}
-            onPutAside={(entry) => {
-              if (isHeldEntry(entry)) closeHeldEntry(entry.id);
-              else closeCard(entry.id, entry);
-            }}
-            onPutAllAside={putEveryCardAside}
-            onDone={(row) => void pressNote(row.id, row)}
-            onBringBack={(row) => void focusCard(row.id)}
+            {...listSteps}
           />
         </div>
       )}
@@ -1607,13 +1607,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 minimizeAllKeys={minimizeAllKeys}
                 onLight={lightListRow}
                 onOpen={openListRow}
-                onPutAside={(entry) => {
-                  if (isHeldEntry(entry)) closeHeldEntry(entry.id);
-                  else closeCard(entry.id, entry);
-                }}
-                onPutAllAside={putEveryCardAside}
-                onDone={(row) => void pressNote(row.id, row)}
-                onBringBack={(row) => void focusCard(row.id)}
+                {...listSteps}
               />
             </div>
           )}

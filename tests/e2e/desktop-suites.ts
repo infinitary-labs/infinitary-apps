@@ -84,6 +84,7 @@ export const DESKTOP_SUITES = [
   "card-thread-place.spec.ts",
   "card-too-large.spec.ts",
   "card-unread-dismissal.spec.ts",
+  "cards-bring-back.spec.ts",
   "careful-check-back.spec.ts",
   "carried-picks.spec.ts",
   "carried-write.spec.ts",

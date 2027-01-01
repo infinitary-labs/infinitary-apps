@@ -12,6 +12,8 @@
   "uiCallSpoken": "通話中所說",
   "uiCallStart": "呼叫你的大副",
   "uiCallUnmute": "取消靜音",
+  "uiCardBringAllBack": "全部拿回來",
+  "uiCardBringBack": "拿回來",
   "uiCardFind": "在這張卡片中尋找",
   "uiCardFindClose": "關閉尋找",
   "uiCardFindCount": "第 {current} 個，共 {total} 個",

@@ -10,11 +10,13 @@ import { HEAD_PROJECTS_SHOWN } from "../../cards/TaskKey";
 import { taskKeyIndex } from "../../cards/taskLinks";
 import { CARD_MAX_HEIGHT, cardKindChip } from "../../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../../design/core/Badge";
+import { Button } from "../../design/core/Button";
 import { IconButton } from "../../design/core/IconButton";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
 import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
+import { changesOff, changesOffWords, isView } from "../../devices/viewWords";
 import { endedUnsent } from "../cardDrafts";
 import type { CommandKeys } from "../keyHints";
 import { isHeldEntry, pagedIndex, panelCardTitle, type StackEntry } from "../stack";
@@ -25,9 +27,10 @@ import "./cardList.css";
  * The card list (design skill CardStack, "The list view"): a 48 px head with
  * the title and put-every-card-aside button, the entries the stack holds
  * (one 44 px row each in the pager's order), and the cards put aside folded
- * at its foot. The head's minus is a Tab stop before the listbox; F6 lands on
- * the listbox's lit row (`cardIndex`), so the window's card commands act on
- * it, and opening a row shows that entry in front of the list.
+ * at its foot, with the buttons that bring them back. The head's minus is a
+ * Tab stop before the listbox; F6 lands on the listbox's lit row
+ * (`cardIndex`), so the window's card commands act on it, and opening a row
+ * shows that entry in front of the list.
  */
 export type CardListProps = {
   entries: readonly StackEntry[];
@@ -50,7 +53,11 @@ export type CardListProps = {
   onPutAside: (entry: StackEntry) => void;
   onPutAllAside: () => void;
   onDone: (card: Card) => void;
+  /** A press on a card put aside: back among the open cards, and shown. */
   onBringBack: (card: Card) => void;
+  /** Its Bring back button: back among the open cards, the list still in front. */
+  onReturn: (card: Card) => void;
+  onBringAllBack: () => void;
 };
 
 const HEAD_HEIGHT = 48;
@@ -100,6 +107,13 @@ function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "projects"> {
 
 const minusIcon = <path d="M5 12h14" />;
 const checkIcon = <path d="m5 12.5 4.5 4.5L19 7.5" />;
+/** Lucide undo-2: the way back from the minus. */
+const returnIcon = (
+  <>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </>
+);
 const icon = (path: React.ReactNode) => (
   <svg
     width="14"
@@ -163,8 +177,14 @@ export function CardList({
   onPutAllAside,
   onDone,
   onBringBack,
+  onReturn,
+  onBringAllBack,
 }: CardListProps) {
+  const off = useShellStore((s) =>
+    changesOff(s.thisMac) && isView(s.thisMac) ? changesOffWords(s.thisMac) : undefined,
+  );
   const listRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLDivElement>(null);
   const [asideOpen, setAsideOpen] = useState(false);
   const rowId = useId();
   const optionId = (index: number) => `${rowId}-${index}`;
@@ -224,6 +244,21 @@ export function CardList({
       event.preventDefault();
       onOpen(litIndex);
     }
+  };
+
+  // A returned card's row leaves with the button that was pressed, so the
+  // keyboard moves on to the next card put aside, or to the list after the last.
+  const returnCard = (card: Card) => {
+    const rows = [
+      ...(asideRef.current?.querySelectorAll<HTMLElement>("[data-list-bring-back]") ?? []),
+    ];
+    const at = aside.indexOf(card);
+    (rows[at + 1] ?? rows[at - 1] ?? listRef.current)?.focus();
+    onReturn(card);
+  };
+  const returnAll = () => {
+    listRef.current?.focus({ preventScroll: true });
+    onBringAllBack();
   };
 
   return (
@@ -308,6 +343,7 @@ export function CardList({
               style={{
                 all: "unset",
                 ...SPAN_ALL,
+                gridRow: 1,
                 boxSizing: "border-box",
                 display: "flex",
                 alignItems: "center",
@@ -337,8 +373,26 @@ export function CardList({
               </svg>
               {m.uiCardListAside({ count: aside.length })}
             </button>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-card-list-bring-all-back=""
+              off={off !== undefined}
+              note={off}
+              onClick={returnAll}
+              style={{
+                ...SPAN_ALL,
+                gridRow: 1,
+                justifySelf: "end",
+                alignSelf: "center",
+                marginInlineEnd: 12,
+              }}
+            >
+              {m.uiCardBringAllBack()}
+            </Button>
             {asideOpen && (
               <div
+                ref={asideRef}
                 data-card-list-aside-rows=""
                 style={{
                   ...ROWS_OF_COLUMNS,
@@ -352,6 +406,8 @@ export function CardList({
                     card={card}
                     working={workingIds.includes(card.id)}
                     onPress={() => onBringBack(card)}
+                    onReturn={() => returnCard(card)}
+                    off={off}
                   />
                 ))}
               </div>
@@ -734,59 +790,96 @@ function AsideRow({
   card,
   working,
   onPress,
+  onReturn,
+  off,
 }: {
   card: Card;
   working: boolean;
   onPress: () => void;
+  onReturn: () => void;
+  /** Why the card cannot come back now. */
+  off: string | undefined;
 }) {
   const row = useCardRow(card);
   const workingId = useId();
+  const titleId = useId();
   return (
-    <button
-      type="button"
-      data-list-aside-row={card.id}
-      data-list-row-working={working ? "" : undefined}
-      aria-describedby={working ? workingId : undefined}
-      onClick={onPress}
-      style={{
-        all: "unset",
-        boxSizing: "border-box",
-        width: "100%",
-        ...rowGrid,
-        opacity: 0.72,
-      }}
-    >
-      {working ? <WorkingDot id={workingId} /> : <span style={DOT_CELL} />}
-      <span style={{ display: "inline-flex" }}>
-        <Badge tone={row.chip.tone} dot>
-          {row.chip.label}
-        </Badge>
-      </span>
-      <span
-        data-list-row-key=""
+    <div style={ROWS_OF_COLUMNS}>
+      <button
+        type="button"
+        data-list-aside-row={card.id}
+        data-list-row-working={working ? "" : undefined}
+        aria-describedby={working ? workingId : undefined}
+        onClick={onPress}
         style={{
-          ...ellipsis,
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--text-xs)",
-          color: "var(--fg-3)",
+          all: "unset",
+          boxSizing: "border-box",
+          width: "100%",
+          ...rowGrid,
+          gridRow: 1,
+          opacity: 0.72,
         }}
       >
-        <RowPriority facts={row} />
-        <RowKey facts={row} />
-      </span>
-      <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
-        {row.title}
-      </span>
-      <span
+        {working ? <WorkingDot id={workingId} /> : <span style={DOT_CELL} />}
+        <span style={{ display: "inline-flex" }}>
+          <Badge tone={row.chip.tone} dot>
+            {row.chip.label}
+          </Badge>
+        </span>
+        <span
+          data-list-row-key=""
+          style={{
+            ...ellipsis,
+            fontFamily: "var(--font-mono)",
+            fontSize: "var(--text-xs)",
+            color: "var(--fg-3)",
+          }}
+        >
+          <RowPriority facts={row} />
+          <RowKey facts={row} />
+        </span>
+        <span
+          id={titleId}
+          style={{
+            ...ellipsis,
+            fontSize: "var(--text-sm)",
+            color: "var(--fg-2)",
+            marginInlineEnd: 28 + 4,
+          }}
+        >
+          {row.title}
+        </span>
+        <span
+          style={{
+            textAlign: "end",
+            paddingInlineEnd: "var(--space-1)",
+            fontSize: "var(--text-xs)",
+            color: "var(--fg-3)",
+          }}
+        >
+          {arrived(card.createdAt)}
+        </span>
+      </button>
+      <IconButton
+        label={m.uiCardBringBack()}
+        off={off !== undefined}
+        restWords={off}
+        // Which card it brings back; a description by id would silence the words of an off one.
+        aria-describedby={off ? undefined : titleId}
+        size={28}
+        data-list-bring-back=""
+        onClick={onReturn}
         style={{
-          textAlign: "end",
-          paddingInlineEnd: "var(--space-1)",
-          fontSize: "var(--text-xs)",
-          color: "var(--fg-3)",
+          gridRow: 1,
+          gridColumn: 5,
+          justifySelf: "end",
+          alignSelf: "center",
+          // The dimmed row draws as a positioned layer, over a plain sibling.
+          position: "relative",
         }}
       >
-        {arrived(card.createdAt)}
-      </span>
-    </button>
+        {icon(returnIcon)}
+      </IconButton>
+    </div>
   );
 }

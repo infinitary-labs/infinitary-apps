@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "cards-bring-back",
+      "kind": "feature",
+      "title": "Bring back the cards you put aside with a button",
+      "body": "In the list of open cards, the cards you put aside have a Bring all back button, and each one has its own Bring back button that returns it without opening it. The keyboard shortcut works as before.",
+      "area": "cards",
+      "picture": {
+        "dark": "cards-bring-back-dark.webp",
+        "light": "cards-bring-back-light.webp",
+        "alt": "The list of open cards with two cards put aside at its foot, a Bring all back button above them and a Bring back button on each"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

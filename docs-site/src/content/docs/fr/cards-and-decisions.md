@@ -48,6 +48,7 @@ Une fois la carte répondue ou mise de côté, la liste revient avec la carte su
 Sous le pointeur, une ligne propose **Mettre de côté**, et une note propose aussi sa propre coche, pour la traiter sans l’ouvrir.
 Le moins en haut à droite de la barre de titre de la liste met toutes les cartes de côté d’un coup, comme ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows), pour libérer le milieu de la fenêtre.
 Les cartes mises de côté sont repliées en bas de la liste.
+Appuie là sur **Tout ramener** pour les ramener toutes, ou déplie-les et appuie sur **Ramener** au bout d’une ligne pour ramener cette carte en restant dans la liste ; appuyer sur la ligne elle-même ouvre la carte.
 Appuie sur **Pile** pour revenir à une carte à la fois ; l’app retient ton choix.
 
 ## Côte à côte dans une fenêtre large {#side-by-side-on-a-wide-window}
@@ -197,7 +198,7 @@ Sur une décision, le travail qui attend cette décision reste en suspens jusqu�
 
 Quand un projet est sélectionné, **Mettre toutes les cartes de côté ou les ramener** ne ramène que les cartes de ce projet et celles de votre second ; choisissez **Tous les projets** pour ramener toutes les cartes mises de côté.
 
-Pour ramener une carte, cliquez sur sa tâche dans Tâches.
+Pour ramener une carte, appuyez sur **Ramener** sur sa ligne en bas de la liste, ou cliquez sur sa tâche dans Tâches.
 Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
 Vous pouvez désigner la carte avec vos propres mots, même une carte fermée, qui revient en lecture seule ; quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
 Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.

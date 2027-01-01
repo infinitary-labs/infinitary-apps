@@ -48,6 +48,7 @@ Once you answer or put the card aside, the list comes back with the next card se
 Under the pointer, a row offers **Put aside**, and a note also offers its own check, so you can handle it without opening it.
 The minus at the top right of the list's title bar puts every card aside at once, as ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows) does, to clear the middle of the window.
 Cards you put aside are folded at the foot of the list.
+Press **Bring all back** there to return every one, or unfold them and press **Bring back** at the end of a row to return that card and stay in the list; pressing the row itself opens the card.
 Press **Stack** to go back to one card at a time; the app remembers your choice.
 
 ## Side by side on a wide window
@@ -197,7 +198,7 @@ On a decision, the work waiting on that decision stays held until you answer or 
 
 While a project is in focus, **Put every card aside or bring them back** brings back only that project's cards and your first mate's own; choose **All projects** to bring back every card put aside.
 
-To bring a card back, click its task in Tasks.
+To bring a card back, press **Bring back** on its row at the foot of the list, or click its task in Tasks.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
 You can name the card in your own words, even a closed one, which comes back read-only; when your words fit more than one card, it asks which you mean.
 A card shown inside an automation's card moves with that card.

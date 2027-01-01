@@ -52,6 +52,8 @@ describe("CardList working and unread dot", () => {
         onPutAllAside={() => {}}
         onDone={() => {}}
         onBringBack={() => {}}
+        onReturn={() => {}}
+        onBringAllBack={() => {}}
       />,
     );
 
@@ -114,6 +116,8 @@ describe("CardList title bar", () => {
         onPutAllAside={() => {}}
         onDone={() => {}}
         onBringBack={() => {}}
+        onReturn={() => {}}
+        onBringAllBack={() => {}}
       />,
     );
 

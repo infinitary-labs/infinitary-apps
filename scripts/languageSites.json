@@ -364,6 +364,7 @@
           "ar-XB home/card-cursor-while-loading",
           "ar-XB home/card-drafts-prepared",
           "ar-XB home/card-list-keys",
+          "ar-XB home/cards-bring-back",
           "ar-XB home/card-list-room",
           "ar-XB home/card-list-short",
           "ar-XB home/card-maximize-keys",
@@ -402,6 +403,7 @@
           "pl home/card-cursor-while-loading",
           "pl home/card-drafts-prepared",
           "pl home/card-list-keys",
+          "pl home/cards-bring-back",
           "pl home/card-list-room",
           "pl home/card-list-short",
           "pl home/card-maximize-keys",
@@ -959,6 +961,14 @@
       },
       {
         "on": [
+          "ar-XB home/cards-bring-back",
+          "en-XA home/cards-bring-back",
+          "pl home/cards-bring-back"
+        ],
+        "issues": ["data-pf-count vertical overflow"]
+      },
+      {
+        "on": [
           "ar-XB home/quiet-messages-dark",
           "ar-XB home/quiet-messages-light",
           "en-XA home/quiet-messages-dark",
@@ -1325,6 +1335,7 @@
           "en-XA home/card-cursor-while-loading",
           "en-XA home/card-drafts-prepared",
           "en-XA home/card-list-keys",
+          "en-XA home/cards-bring-back",
           "en-XA home/card-maximize-keys",
           "en-XA home/card-maximize-wide",
           "en-XA home/card-overlay-call-elsewhere",

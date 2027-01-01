@@ -22,7 +22,7 @@ import {
   type ThreadLine,
 } from "./pressLedger";
 import { linkNow, noteChange, sendWatched } from "./sentChanges";
-import { heldEntryId, reconcileStack, shownEntry, stackOf } from "./stack";
+import { heldEntryId, reconcileStack, shownEntry, stackEntry, stackOf } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { typingInShownCard } from "./typingInCard";
 
@@ -152,6 +152,12 @@ const cardPressIds = (presses: readonly Press[]): string =>
 const replyCards = (presses: readonly Press[]): string[] =>
   presses.flatMap(({ intent }) => (intent.kind === "reply" ? [intent.card] : []));
 
+/** The cards brought back beside an entry already in front; on an empty stack one of them comes up. */
+const broughtBeside = (s: ShellState, presses: readonly Press[]): string[] =>
+  stackEntry(s)
+    ? presses.flatMap(({ intent }) => (intent.kind === "bringBack" ? [intent.card] : []))
+    : [];
+
 const keyedBy = <T>(values: Record<string, T>, keeps: (id: string) => boolean): Record<string, T> =>
   Object.fromEntries(Object.entries(values).filter(([id]) => keeps(id)));
 
@@ -266,10 +272,12 @@ export function predictionSlice(
       };
       if (!heard.cards && cardPressIds(s.presses) === cardPressIds(presses)) return next;
       const returning = new Set(back.map(({ press }) => press.intent.card));
+      const unclaimed = new Set([...returning, ...broughtBeside(s, presses)]);
       const reconciled = reconcileStack(
         s,
-        // A card a refusal returns is no arrival, so it never takes the stage by its own claim.
-        drawn.map((card) => (returning.has(card.id) ? { ...card, holdsPlace: undefined } : card)),
+        // A card a refusal returns, or a person brings back, is no arrival, so it never takes
+        // the stage by its own claim.
+        drawn.map((card) => (unclaimed.has(card.id) ? { ...card, holdsPlace: undefined } : card)),
         holdOf(s),
         typingInShownCard(),
       );

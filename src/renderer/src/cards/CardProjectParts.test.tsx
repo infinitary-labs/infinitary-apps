@@ -90,6 +90,8 @@ describe("a first mate card's row in the Cards list", () => {
         onPutAllAside={() => {}}
         onDone={() => {}}
         onBringBack={() => {}}
+        onReturn={() => {}}
+        onBringAllBack={() => {}}
       />,
     );
     // Each row's key cell, up to the title's cell after it.

@@ -124,7 +124,10 @@ The card's title is the row's one title: the task's stays out, so the row's widt
 The lit row - the stack's shown entry - takes `--accent-dim`, as command search lights its row; the pointer's row a 5% `--fg-1` fill.
 Under the pointer the time fades out over `--dur-fast` and the quick actions fade in in its place, a cell two buttons wide so nothing shifts: the entry's own minus on every row (its corner words, so Put aside on a waiting card, Close on an ended one, Hide on a held view), and a check named by the note's own word on a note whose only action is its acknowledgement.
 A held view's row shows its own heading as its title, with no chip, new dot or time (a task's record, crewmate tab or browser still shows the orange working dot while its crewmate works); its quick action is its own minus, named Hide.
-Cards put aside fold at the list's foot under one "N put aside" line and still show the orange working dot while their crewmate works; a press on one brings it back.
+Cards put aside fold at the list's foot under one "N put aside" line and still show the orange working dot while their crewmate works; a press on one brings it back and opens it.
+At the line's end stands Bring all back, a small ghost Button, whether the fold is open or not.
+Each row put aside carries a 28 px Bring back icon button (Lucide `undo-2`) before its time, always drawn, which brings the card back among the rows above and leaves the list as it is.
+With changes off both are dim and say why.
 Open, they scroll past four rows, so the waiting rows above keep room.
 On a surface too short for the head, a waiting row, the line and four rows, such as the smallest window at Size 150%, the waiting rows keep one row and the line keeps one row under it, each scrolling the rest, so every row, waiting or put aside, can still be scrolled to and pressed.
 A card opened from the list stands alone: no peeks, the arrows again.

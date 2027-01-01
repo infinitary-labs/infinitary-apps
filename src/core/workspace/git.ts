@@ -17,6 +17,7 @@ import { dropHolds, holdingAwayCopies } from "./awayCopies";
 import { asCloneCommand, stageAll, withInnerStatus } from "./cloneCommands";
 import { cloneAround, cloneEnvironment, ownGitDir, refuseLinksWithin } from "./cloneSettings";
 import { fetchFailureKind } from "./fetchFailure";
+import { asAsked } from "./gitAnswers";
 import { cleanUp, GitCleanups } from "./gitCleanup";
 import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
 import { removeLeftOverLocks } from "./gitLeftOverLocks";
@@ -62,8 +63,14 @@ export function gitAtUsualPriority<T>(work: () => Promise<T>): Promise<T> {
 /**
  * Thin git runner for the work substrate. Always explicit about the repo via
  * -C; never touches the user's global config beyond what git reads itself.
+ * Reads may share its answers (`gitAnswers.ts`).
  */
-export async function git(
+export function git(...asked: Parameters<typeof askGit>): Promise<string> {
+  const [repoDir, args, options = {}] = asked;
+  return asAsked(repoDir, args, options, () => askGit(repoDir, args, options));
+}
+
+async function askGit(
   repoDir: string,
   args: string[],
   options: {

@@ -313,6 +313,7 @@ describe("owed-items.mjs, what a round lists", () => {
       ].join("\n"),
     );
     saveNoneInFlight(dir);
+    saveNoRounds(dir);
     saveEmpty(dir, ["closed-1", "closed-timer-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
@@ -379,6 +380,7 @@ describe("owed-items.mjs, what a round lists", () => {
         ]),
       ].join("\n"),
     );
+    saveNoRounds(dir);
     const refused = spawnSync(
       process.execPath,
       [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
@@ -601,6 +603,7 @@ describe("owed-items.mjs, what a round lists", () => {
     expect(reads().stdout).toBe("All 12 GitHub reads are saved.\n");
 
     saveNoneInFlight(dir);
+    saveNoRounds(dir);
     const out = execFileSync(
       process.execPath,
       [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],

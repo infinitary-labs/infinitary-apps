@@ -196,6 +196,24 @@ A computer added by its address on any other Linux system gets the AppImage, wit
 The command for another computer gets the AppImage too, so on such a computer it stops before it asks or gets anything, with the same pointer to the package and a link (`docs/devices.md`, "Joining by a command").
 Ubuntu 24.04 and 26.04 added by address get this package instead: the home installs it over SSH, so the profile loads and the sandbox stays on (`docs/devices.md`, "The Ubuntu package").
 
+## The profile over an upgrade
+
+An upgrade of the Ubuntu package leaves its AppArmor profile loaded, so the running app and its tasks keep what the profile allows them (issue #3845).
+On an upgrade, dpkg runs the old package's removal script between unpacking the new package and running its install script.
+A program already running does not get back a profile that was unloaded.
+So the removal script (`packaging/linux/scripts/after-remove.tpl`) takes the profile away only on a removal or a purge, and the install script replaces the loaded profile in place.
+
+The upgrade from 0.8.24 or older still runs that version's removal script,
+which unloads the profile its file holds and deletes the file. dpkg runs the new package's pre-install script before that one,
+so the pre-install script (`packaging/linux/scripts/before-install.sh`) copies the profile to `/etc/apparmor.d/infinitary-upgrade` and empties `/etc/apparmor.d/infinitary`.
+A file that names no profile unloads none, so the kernel keeps the profile through the whole upgrade.
+The install script then writes the profile's own file again and deletes the second one.
+In between, the system loads the second file when it starts, and the launcher takes either file for the profile.
+An upgrade dpkg gives up puts the file back, and a removal takes both.
+
+`tests/linux-profile-upgrade.test.ts` runs the package's scripts in dpkg's order, cut off at every command, and the removal script with every word dpkg and rpm start it with.
+`scripts/linux-upgrade-case.sh` upgrades the published 0.8.24 while it runs, on the Ubuntu machines of the package checks ("The checks" below).
+
 ## What the AppImage needs
 
 An AppImage carries Electron and none of the system's libraries.
@@ -277,6 +295,11 @@ On each, `tests/installed/installed-package.spec.ts` opens the installed app as 
 The release's fuses turn off the Node inspector Playwright's Electron launcher needs, so it reaches the window through Chromium's debugging port (`tests/installed/installedApp.ts`).
 It checks that no process of the app runs with `--no-sandbox`, that the app reports the package's version, and that a crewmate takes a task on a project in a worktree the system's git made and reports.
 Before it, on every system but the AppImage and Nix, the check reads the system's own hicolor index and requires each installed picture of the desktop entry's icon to sit in a folder the index lists, the 48-pixel one among them.
+After the journey, the Ubuntu machine jobs upgrade the package while the app runs (`scripts/linux-upgrade-case.sh`; "The profile over an upgrade" above).
+They unpack it over the published 0.8.24, pinned by its checksum since its removal script takes the profile away on an upgrade.
+The running app must keep the profile, and a run and the menu entry's program started before the package is configured must have it, as must the run once it starts again for the new version.
+They then upgrade the package over itself, which must leave the running app its profile, and load the system's profiles afresh with the package unpacked, as a start of the computer does.
+A system with no profile must still start the app, and a removal and a purge must each take the profile.
 Each job keeps its pictures, the app's output and the results as its own artifact.
 After the journey, the Ubuntu and Fedora containers check updates with no password (below) as a test account, under each release's own `sudo`: the classic one on Ubuntu 24.04 and Fedora, `sudo-rs` on Ubuntu 26.04: the updater's files are root's alone with mode 755; the yes, given as the app gives it, writes a rule root owns with mode 440 that `visudo` accepts, keeping its requiretty line under the classic `sudo` and leaving it out under `sudo-rs`, and that lets the account run the updater with its check word or a channel and a version and nothing else, while the yes refuses root, no account and an account whose name a sudoers line cannot hold; the updater refuses a word added after the version; Turn off removes it with no password; installing the package over itself, as an upgrade does, keeps the rule; removing the package removes a rule left on; and, installed again and allowed, the updater runs with no password, says a version not newer than its own is not newer, refuses a newer version the release source does not publish, and installs a published version newer than its own that is no longer its channel's newest, or with none its channel's newest, or says nothing is newer.
 

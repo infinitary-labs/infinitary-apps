@@ -15,6 +15,7 @@ import type {
 import type { BatchAnswer } from "./batches";
 import type { BatchNameFiles } from "./batchNames";
 import type { BuildMenu } from "./buildMenu";
+import type { BuildWaits } from "./buildWaits";
 import type { CallAsk, SharedCall } from "./callShare";
 import type { CaptureKinds, CaptureStarted } from "./capture";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
@@ -934,6 +935,8 @@ export type FirstmateApi = SignInsApi & {
     reviewModels?: (cardId: string, actionId: string) => Promise<ReviewModels>;
     /** What the settings menu on a plan's approval lists, for the computer picked there now or null (docs/task-graph.md, "Settings picked at approval"); absent on an older preload. */
     buildMenu?: (cardId: string, actionId: string, computer: string | null) => Promise<BuildMenu>;
+    /** How many heavy runs wait where that approval's builds may run and where its plan ran; absent on an older preload. */
+    buildWaits?: (cardId: string, actionId: string) => Promise<BuildWaits>;
     /** What this window changed in one card's draft since it last heard it at `change.since`. */
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
     /** The card a click on its notification asked this window to open, once; null for none. */

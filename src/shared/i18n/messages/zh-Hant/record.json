@@ -530,6 +530,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} 已恢復：它已停止執行這項任務，留在那裡的工作副本仍保留在那裡；其中從未合併的內容已{here}儲存到 {ref}",
   "recordNoteAwayCopyRemovedNothing": "這項任務留在 {computer} 上的工作副本已在那裡刪除；其中沒有從未合併的內容",
   "recordNoteAwayCopyRemovedSaved": "這項任務留在 {computer} 上的工作副本已在那裡刪除；其中從未合併的內容仍{here}儲存在 {ref}",
+  "recordNoteBringRefused": "未能將 GitHub 上的變更併入船長自己的 {item}：{why}",
+  "recordNoteBringStopped": "將 GitHub 上的變更併入船長自己的 {item} 時中途停止（{why}）。完成它不需要再次點選。",
+  "recordNoteBroughtIn": "已將 GitHub 上的變更併入船長自己的 {item}",
   "recordNoteCopyKeptMounts": "工作副本已保留：{why}",
   "recordNoteCrewAnotherComputer": "另一台電腦",
   "recordNoteCrewAnsweredAskAgain": "已替船員以「再問一次」回應 {tool}：它已 {waited} 沒有答覆",
@@ -556,6 +559,10 @@
   "recordNoteCrewDependenciesInstalled": "專案的相依套件已安裝（{seconds}）",
   "recordNoteCrewDependenciesLeadOut": "未安裝專案的相依套件：node_modules 連結到此工作副本之外的資料夾，安裝會變更該資料夾",
   "recordNoteCrewEarlierConversationUnopenable": "無法重新開啟它先前的對話，所以改用一個新的對話",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "other": "它的資料夾已回到原處，失敗 {count} 次後，正在繼續工作"
+  },
   "recordNoteCrewGuidanceDropped": "大副捨棄了排隊等著送給船員的引導訊息：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "引導訊息始終沒有送達（{why}）：{guidance}",
   "recordNoteCrewLintAtCommit": {

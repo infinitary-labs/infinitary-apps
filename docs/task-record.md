@@ -247,6 +247,40 @@ What reads them is `CrewWatch.reconcileIdle` and the crew line's `stalled` fact 
 `device_id` on the execution record (migration 63, moved by migration 97, written only by `TaskService.placement.setDevice`) names the paired computer that runs work holding the task's conversation, and null is this Mac (`docs/helper.md`, "The home's side").
 Such a row has no working copy here, so the boot keeps it active once its conversation was recorded (`sessionFile`) rather than by its `worktreeDir`, never marks its turn interrupted, and reads it as resumable whatever its activity: a turn it was running went on there.
 
+## A folder that is away
+
+A task's folder can be missing while the task is open: a person or another program moved it, or the disk it is on is not there.
+That closes nothing.
+The app never looks before a turn; it reads whether the folder is there once a turn or a reopen failed (`missingFolder`, `src/core/session/missingFolder.ts`).
+When it is not, the words wait unspent and go again by the honest retry (`docs/inbox.md`), the first time after 90 s and at most every 15 min, so the task goes on by itself once the folder is back.
+The timeline names the folder and where it belongs (`feedProblemFolderMissing`): on each turn that fails for it, and once for a conversation that cannot be opened again until one opens.
+A failure its backend typed,
+such as a refusal or a cut-off,
+keeps its own reason,
+and a backend that says only in prose what failed keeps its words,
+since they can be a sign-in's or a provider's;
+its task stays open either way.
+One turn still closes its task: a review whose copy the app could not move to the builder's newer version ends with that refusal, folder or not.
+A computer that runs work reads its own disk and sends the folder with the failure (`src/shared/contract-changes/missing-folder.md`).
+
+What git holds of the copy stays too, or the folder would be no repository once it is back.
+`git worktree prune` forgets every copy whose folder is not at its place, and the app runs it when another task of the project starts or closes, and in git's cleanup after a fetch.
+Each of these locks the open tasks' away copies first,
+as `git worktree lock` does,
+and unlocks them as it ends (`holdingAwayCopies`,
+`src/core/workspace/awayCopies.ts`),
+inside the project's queue of worktree commands.
+So no lock stands while a copy is moved,
+parked or removed,
+which git refuses for a locked one;
+a lock left by a stop inside a prune goes before the next prune,
+move or removal,
+and one a person made stays theirs.
+A copy the app itself takes away or makes anew is let go first, whatever its task's row says (`letGoOf`).
+One still standing after that failed, such as a removal a mounted disk refused, is held again (`guardIfStanding`).
+The home asks its task record which copies are an open task's, and a computer that runs work asks the notes it keeps of its tasks' branches; one that cannot be read is held.
+A prune a person or a crewmate runs by hand is git's own and holds nothing.
+
 ## A folder a merge left behind
 
 After a merge the host brings the project's folder up to date only by fast-forwarding a clean folder on the branch work goes into (`WorkspaceService.refreshManagedCheckout`); any other state is refused with a typed cause (`FolderRefreshCause`, `src/shared/folderRefresh.ts`, which owns its words), such as edits of its own, another branch, no branch, a failed fetch or commits of its own on that branch (INF-549).

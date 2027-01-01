@@ -24,6 +24,7 @@ import { projectFolderChanges } from "../projectFiles/readFolder";
 import { renameUnlocking } from "../removePastRefusals";
 import { atUtilityQos } from "../utilityQos";
 import { nearestAncestor } from "./ancestry";
+import { copyStands, guardIfStanding, letGoIfAway, letGoOf } from "./awayCopies";
 import {
   defaultBranchName,
   isAncestor,
@@ -701,6 +702,7 @@ export class WorkspaceService {
       own ? cwd : undefined,
     );
     await mkdir(this.paths.worktreesDir, { recursive: true });
+    await letGoIfAway(cwd);
     await git(repo, ["worktree", "prune"]);
     await syncTaskClone(cwd);
     if (at && (await resolveCommit(repo, at.headSha)) !== at.headSha)
@@ -737,6 +739,7 @@ export class WorkspaceService {
       // A quit between a warm copy's switch and the drop below leaves the pool's ref there.
       if (own) await dropHandoverMark(cwd);
       await markTaskBranch(repo, branch, taskId);
+      await copyStands(cwd);
       return { taskId, cwd, branch, repoDir: repo };
     }
     const leftover = place.place === "take" ? place.source : null;
@@ -752,6 +755,7 @@ export class WorkspaceService {
     if (at && existing && existingHead !== at.headSha)
       throw new Error("The task's branch holds another commit; nothing was replaced.");
     if (remote) await inheritWorktreeRemotes(repo, repo, remote, branch);
+    await letGoOf(cwd);
     try {
       const base: DispatchBase = at
         ? { sha: at.headSha, ref: at.headSha, fetch: "none" }
@@ -811,6 +815,7 @@ export class WorkspaceService {
       else if (!cloned) await git(repo, ["worktree", "add", ...add]);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
+      await copyStands(cwd);
       return {
         taskId,
         cwd,
@@ -819,6 +824,7 @@ export class WorkspaceService {
         acquired: { source, base, ms: Date.now() - started },
       };
     } catch (error) {
+      await guardIfStanding(cwd);
       if (remote && !existing) await releaseTaskRemote(repo, branch);
       throw error;
     }
@@ -1292,6 +1298,16 @@ export class WorkspaceService {
     }
   }
 
+  /** `removeCopy`; a copy still standing after a refusal is an open task's to keep again. */
+  async removeTaskWorktree(workspace: TaskWorkspace, options: { keepBranch?: boolean } = {}) {
+    try {
+      return await this.removeCopy(workspace, options);
+    } catch (refused) {
+      await guardIfStanding(workspace.cwd);
+      throw refused;
+    }
+  }
+
   /**
    * Removes a task's worktree and branch (decision D-13: a task's workspace
    * dies with it). The repo itself and anything merged from the branch stay.
@@ -1309,7 +1325,7 @@ export class WorkspaceService {
    * holds of a task that runs on another computer (docs/helper.md,
    * "Moving a task off a computer that is out of reach").
    */
-  async removeTaskWorktree(
+  private async removeCopy(
     workspace: TaskWorkspace,
     options: { keepBranch?: boolean } = {},
   ): Promise<void> {
@@ -1318,6 +1334,7 @@ export class WorkspaceService {
     // directory: there is no worktree, and the fallback below would delete
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
+    await letGoOf(workspace.cwd);
     await refuseMounts(workspace.cwd);
     if (taskCloneAt(workspace.cwd)) {
       await this.takeFromPath(workspace.cwd);

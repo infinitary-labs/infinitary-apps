@@ -489,9 +489,22 @@ The bytes never ride the card: they move only when the captain clicks Save or Vi
 
 Each file draws one row of host chrome between the body and the buttons (`CardFiles`, `src/renderer/src/cards/CardFiles.tsx`; the design skill's ResponseCard, "Files for the captain"): its name, its size, View for a file the viewer shows (below) and Save, and on a merge card where the file came from.
 Save is never a card action: it answers nothing, runs no effect, and the body's frame never sees it.
-The click asks the window's own process (`inf:cards:save-file`, a host channel), which asks the home for the file a piece of 1 MB at a time (`inf:cards:file`, a `views` read) and saves it into Downloads on the computer whose window was clicked (`saveIntoDownloads`, `src/core/files/downloadsSave.ts`).
+The click asks the window's own process (`inf:cards:save-file`,
+a host channel),
+which reads the file a piece of 1 MB at a time (`inf:cards:file`,
+a `views` read) and saves it into Downloads on the computer whose window was clicked (`saveIntoDownloads`,
+`src/core/files/downloadsSave.ts`).
 The pieces land in a hidden part file, checked against the card's size and sha256, and only then take a name.
 A save never writes over a file: a file of the same content already under the name is the saved file, and one with other content keeps its name while the save takes `name (2).ext` and on.
+A window on the computer that keeps the copy reads the pieces from that copy and asks the home for none (`ViewBackend`,
+`src/main/view/viewBackend.ts`;
+`KeptCopies`,
+`src/core/files/keptCopies.ts`):
+only for a file the card carries as that window last heard it,
+found from the file's id alone,
+never from the recorded path,
+and only while the copy's size and the sha256 of the whole of it are the card's.
+A copy that is missing, changed or a link is no answer there, and the home is asked, whose words say what is wrong.
 The home reads its own copy from the file's id alone, never from the recorded path, and a copy on a computer that runs work through the file orders (`CardFileReads`, `src/core/files/cardFileReads.ts`; `docs/files.md`, "Files on a card").
 The row reads "saved in Downloads as" the name it took, and the same focused button becomes Open.
 A failed Save shows why in the words of the refusal without the window's transport wrapping (`readableRequest`, `src/preload/readableRequest.ts`).
@@ -505,7 +518,10 @@ The host records what the bytes say when it keeps the file (`kind`, `card-file-k
 View opens the app's own file viewer over the whole window (the design skill's FileViewer): the name, the page or the time, zoom for a PDF, Save to Downloads, which is the row's own Save, and Close.
 Its pages turn with the arrows, Page Up and Page Down, Home and End, and zoom with + and -; a recording or a sound plays only on Play or Space, never looping, and the arrows seek; Esc closes it and hands focus back to the row.
 A file that will not draw says so and keeps Save.
-The file draws in a frame of its own whose bytes come through `inf:cards:file`, as Save's do, so a window on another computer views as it saves (`docs/live-prototype-security.md`, "The file viewer's frame").
+The file draws in a frame of its own whose bytes come through `inf:cards:file`,
+as Save's do,
+so a window on any computer views as it saves (`docs/live-prototype-security.md`,
+"The file viewer's frame").
 
 A card with one to four files draws a row for each; one with five or more folds (INF-4427): the first three in the crewmate's order, then one counting row reading how many more files there are and their total size, with Show all and Save all, so the folded strip is never taller than four rows.
 Show all opens every row in a list that scrolls after six rows, and the counting row stays below it, counting every file, with Show fewer and Save all; the toggle keeps the focus.

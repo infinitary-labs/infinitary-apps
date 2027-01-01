@@ -272,6 +272,7 @@
   "feedProblemCrewUnsummarizedStopped": "the provider refused to summarize the conversation, so it stopped - a message or Nudge starts a new one",
   "feedProblemCrewWindowTooSmall": "the model's context window is too small for the crewmate's instructions - it needs a model with a larger window",
   "feedProblemFirstMateTold": "something went wrong - your first mate is told",
+  "feedProblemFolderMissing": "the folder it works in is missing - it goes on once the folder is back at {folder}",
   "feedProblemNamedFirstMateTold": "{problem} - your first mate is told",
   "feedProblemRetriedOnItsOwn": "{problem} - the app tries again on its own",
   "feedProblemRetryStopped": "{problem} - the app stopped retrying, and your first mate is choosing what to do",

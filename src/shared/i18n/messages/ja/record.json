@@ -530,6 +530,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} が戻りました：このタスクの実行は止まり、そこに残した作業コピーはそのまま残ります。まだマージされていなかった内容は{here} {ref} に保存されています",
   "recordNoteAwayCopyRemovedNothing": "このタスクが {computer} に残した作業コピーはそこで削除されました。まだマージされていない内容はありませんでした",
   "recordNoteAwayCopyRemovedSaved": "このタスクが {computer} に残した作業コピーはそこで削除されました。まだマージされていなかった内容は{here} {ref} に保存されたままです",
+  "recordNoteBringRefused": "GitHub での変更をあなた自身の {item} に取り込めませんでした：{why}",
+  "recordNoteBringStopped": "GitHub での変更をあなた自身の {item} に取り込む作業が途中で止まりました（{why}）。完了するのに新しいクリックは必要ありません。",
+  "recordNoteBroughtIn": "GitHub での変更をあなた自身の {item} に取り込みました",
   "recordNoteCopyKeptMounts": "作業コピーを残しました：{why}",
   "recordNoteCrewAnotherComputer": "別のコンピューター",
   "recordNoteCrewAnsweredAskAgain": "乗組員に代わって {tool} に「もう一度尋ねてください」と応答しました：{waited} の間、応答がありませんでした",
@@ -556,6 +559,10 @@
   "recordNoteCrewDependenciesInstalled": "プロジェクトの依存関係をインストールしました（{seconds}）",
   "recordNoteCrewDependenciesLeadOut": "プロジェクトの依存関係はインストールしませんでした。node_modules がこの作業コピーの外にあるフォルダへのリンクになっていて、インストールするとそのフォルダが変更されるためです",
   "recordNoteCrewEarlierConversationUnopenable": "以前の会話をもう一度開けなかったため、新しい会話を始めます",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "other": "フォルダーが戻ったため、{count}回の失敗の後、作業を再開しています"
+  },
   "recordNoteCrewGuidanceDropped": "一等航海士が、乗組員に届く前のメッセージを破棄しました：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "メッセージは届きませんでした（{why}）：{guidance}",
   "recordNoteCrewLintAtCommit": {

@@ -283,6 +283,7 @@
   "feedProblemCrewUnsummarizedStopped": "o provedor se recusou a resumir a conversa, então parou - uma mensagem ou Cutucar inicia uma nova",
   "feedProblemCrewWindowTooSmall": "a janela de contexto do modelo é pequena demais para as instruções do tripulante - ele precisa de um modelo com uma janela maior",
   "feedProblemFirstMateTold": "algo deu errado - seu imediato foi avisado",
+  "feedProblemFolderMissing": "a pasta em que ele trabalha não está lá - ele continua quando a pasta voltar para {folder}",
   "feedProblemNamedFirstMateTold": "{problem} - seu imediato foi avisado",
   "feedProblemRetriedOnItsOwn": "{problem} - o app tenta de novo sozinho",
   "feedProblemRetryStopped": "{problem} - o app parou de tentar de novo, e seu imediato está escolhendo o que fazer",

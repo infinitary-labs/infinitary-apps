@@ -261,6 +261,7 @@
   "feedProblemCrewUnsummarizedStopped": "제공자가 대화 요약을 거부해서 멈췄어요. 메시지나 재촉하기로 새 대화를 시작해요",
   "feedProblemCrewWindowTooSmall": "모델의 컨텍스트 창이 선원의 지시를 담기에 너무 작아요. 더 큰 창을 가진 모델이 필요해요",
   "feedProblemFirstMateTold": "문제가 생겼어요. 일등항해사에게 알렸어요",
+  "feedProblemFolderMissing": "작업하던 폴더가 없어요. 폴더가 {folder}에 돌아오면 이어서 진행해요",
   "feedProblemNamedFirstMateTold": "{problem}. 일등항해사에게 알렸어요",
   "feedProblemRetriedOnItsOwn": "{problem}. 앱이 자동으로 다시 시도해요",
   "feedProblemRetryStopped": "{problem}. 앱이 재시도를 멈췄고, 일등항해사가 할 일을 정하고 있어요",

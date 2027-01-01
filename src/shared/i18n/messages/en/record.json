@@ -549,6 +549,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} is back: it stopped running this task, and the working copy it left there stays there; what it held that never merged is saved {here} at {ref}",
   "recordNoteAwayCopyRemovedNothing": "The working copy this task left on {computer} is removed there; it held nothing that never merged",
   "recordNoteAwayCopyRemovedSaved": "The working copy this task left on {computer} is removed there; what it held that never merged stays saved {here} at {ref}",
+  "recordNoteBringRefused": "Bringing GitHub's changes into the captain's own {item} did not go through: {why}",
+  "recordNoteBringStopped": "Bringing GitHub's changes into the captain's own {item} stopped partway ({why}). Finishing it needs no new click.",
+  "recordNoteBroughtIn": "Brought what changed on GitHub into the captain's own {item}",
   "recordNoteCopyKeptMounts": "working copy kept: {why}",
   "recordNoteCrewAnotherComputer": "another computer",
   "recordNoteCrewAnsweredAskAgain": "answered {tool} \"ask again\" for the crewmate: it had no answer for {waited}",
@@ -576,6 +579,11 @@
   "recordNoteCrewDependenciesInstalled": "the project's dependencies are installed ({seconds})",
   "recordNoteCrewDependenciesLeadOut": "did not install the project's dependencies: node_modules links to a folder outside this working copy, which the install would change",
   "recordNoteCrewEarlierConversationUnopenable": "its earlier conversation could not be reopened, so it starts a fresh one",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "one": "Working again now that its folder is back, after {count} failed try",
+    "other": "Working again now that its folder is back, after {count} failed tries"
+  },
   "recordNoteCrewGuidanceDropped": "The first mate dropped guidance waiting for its crewmate: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "guidance never delivered - {why}: {guidance}",
   "recordNoteCrewLintAtCommit": {

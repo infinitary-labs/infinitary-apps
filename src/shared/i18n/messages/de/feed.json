@@ -272,6 +272,7 @@
   "feedProblemCrewUnsummarizedStopped": "der Anbieter hat es abgelehnt, die Unterhaltung zusammenzufassen, deshalb hat es angehalten – eine Nachricht oder Anstoßen beginnt eine neue",
   "feedProblemCrewWindowTooSmall": "das Kontextfenster des Modells ist zu klein für die Anweisungen des Crewmitglieds – es braucht ein Modell mit größerem Fenster",
   "feedProblemFirstMateTold": "etwas ist schiefgelaufen – dein erster Offizier ist informiert",
+  "feedProblemFolderMissing": "der Ordner, in dem es arbeitet, fehlt – es geht weiter, sobald der Ordner wieder unter {folder} liegt",
   "feedProblemNamedFirstMateTold": "{problem} – dein erster Offizier ist informiert",
   "feedProblemRetriedOnItsOwn": "{problem} – die App versucht es automatisch erneut",
   "feedProblemRetryStopped": "{problem} – die App versucht es nicht mehr, und dein erster Offizier entscheidet, wie es weitergeht",

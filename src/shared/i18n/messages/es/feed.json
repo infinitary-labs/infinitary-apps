@@ -283,6 +283,7 @@
   "feedProblemCrewUnsummarizedStopped": "el proveedor rechazó resumir la conversación, así que se detuvo: un mensaje o Empujar inicia una nueva",
   "feedProblemCrewWindowTooSmall": "la ventana de contexto del modelo es demasiado pequeña para las instrucciones del tripulante: necesita un modelo con una ventana más grande",
   "feedProblemFirstMateTold": "algo salió mal: tu primer oficial ya lo sabe",
+  "feedProblemFolderMissing": "falta la carpeta en la que trabaja: seguirá cuando la carpeta vuelva a estar en {folder}",
   "feedProblemNamedFirstMateTold": "{problem}: tu primer oficial ya lo sabe",
   "feedProblemRetriedOnItsOwn": "{problem}: la app lo vuelve a intentar sola",
   "feedProblemRetryStopped": "{problem}: la app dejó de reintentarlo y tu primer oficial está decidiendo qué hacer",

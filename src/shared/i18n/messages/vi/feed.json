@@ -261,6 +261,7 @@
   "feedProblemCrewUnsummarizedStopped": "nhà cung cấp đã từ chối tóm tắt cuộc trò chuyện nên đã dừng - một tin nhắn hoặc Nhắc sẽ bắt đầu cuộc trò chuyện mới",
   "feedProblemCrewWindowTooSmall": "cửa sổ ngữ cảnh của mô hình quá nhỏ so với chỉ dẫn của thủy thủ - cần một mô hình có cửa sổ lớn hơn",
   "feedProblemFirstMateTold": "đã có lỗi xảy ra - thuyền phó của bạn đã được báo",
+  "feedProblemFolderMissing": "thiếu thư mục mà nó đang làm việc - nó sẽ tiếp tục khi thư mục trở lại {folder}",
   "feedProblemNamedFirstMateTold": "{problem} - thuyền phó của bạn đã được báo",
   "feedProblemRetriedOnItsOwn": "{problem} - ứng dụng sẽ tự thử lại",
   "feedProblemRetryStopped": "{problem} - ứng dụng đã ngừng thử lại, và thuyền phó của bạn đang chọn cách xử lý",

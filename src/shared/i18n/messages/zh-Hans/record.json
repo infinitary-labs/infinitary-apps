@@ -530,6 +530,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} 已恢复：它已停止运行这个任务，留在那里的工作副本仍保留在那里；其中从未合并的内容已{here}保存到 {ref}",
   "recordNoteAwayCopyRemovedNothing": "这个任务留在 {computer} 上的工作副本已在那里删除；其中没有从未合并的内容",
   "recordNoteAwayCopyRemovedSaved": "这个任务留在 {computer} 上的工作副本已在那里删除；其中从未合并的内容仍{here}保存在 {ref}",
+  "recordNoteBringRefused": "未能将 GitHub 上的更改并入船长自己的 {item}：{why}",
+  "recordNoteBringStopped": "将 GitHub 上的更改并入船长自己的 {item} 时中途停止（{why}）。完成它不需要再次点击。",
+  "recordNoteBroughtIn": "已将 GitHub 上的更改并入船长自己的 {item}",
   "recordNoteCopyKeptMounts": "工作副本已保留：{why}",
   "recordNoteCrewAnotherComputer": "另一台电脑",
   "recordNoteCrewAnsweredAskAgain": "已代船员以“再问一次”答复 {tool}：它在 {waited} 内都没有答案",
@@ -556,6 +559,10 @@
   "recordNoteCrewDependenciesInstalled": "项目的依赖已安装（{seconds}）",
   "recordNoteCrewDependenciesLeadOut": "未安装项目的依赖：node_modules 链接到此工作副本之外的文件夹，安装会更改该文件夹",
   "recordNoteCrewEarlierConversationUnopenable": "无法重新打开它之前的对话，因此开始一个新对话",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "other": "它的文件夹已回到原处，失败 {count} 次后，正在继续工作"
+  },
   "recordNoteCrewGuidanceDropped": "大副撤回了等待交给其船员的引导：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "引导始终未能送达——{why}：{guidance}",
   "recordNoteCrewLintAtCommit": {

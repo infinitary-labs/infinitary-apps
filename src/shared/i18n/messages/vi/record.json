@@ -530,6 +530,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} đã trở lại: máy không còn chạy tác vụ này, và bản sao làm việc để lại ở đó vẫn ở đó; phần chưa từng được gộp đã được lưu {here} tại {ref}",
   "recordNoteAwayCopyRemovedNothing": "Bản sao làm việc mà tác vụ này để lại trên {computer} đã bị xóa ở đó; nó không chứa gì chưa được gộp",
   "recordNoteAwayCopyRemovedSaved": "Bản sao làm việc mà tác vụ này để lại trên {computer} đã bị xóa ở đó; phần chưa từng được gộp vẫn được lưu {here} tại {ref}",
+  "recordNoteBringRefused": "Chưa đưa được những gì thay đổi trên GitHub vào bản riêng {item} của thuyền trưởng: {why}",
+  "recordNoteBringStopped": "Việc đưa những gì thay đổi trên GitHub vào bản riêng {item} của thuyền trưởng đã dừng giữa chừng ({why}). Hoàn tất việc này không cần nhấn lại.",
+  "recordNoteBroughtIn": "Đã đưa những gì thay đổi trên GitHub vào bản riêng {item} của thuyền trưởng",
   "recordNoteCopyKeptMounts": "đã giữ lại bản sao làm việc: {why}",
   "recordNoteCrewAnotherComputer": "một máy tính khác",
   "recordNoteCrewAnsweredAskAgain": "đã trả lời {tool} bằng “hỏi lại” thay cho thủy thủ: sau {waited} vẫn chưa có câu trả lời",
@@ -556,6 +559,10 @@
   "recordNoteCrewDependenciesInstalled": "các gói phụ thuộc của dự án đã được cài đặt ({seconds})",
   "recordNoteCrewDependenciesLeadOut": "chưa cài đặt các gói phụ thuộc của dự án: node_modules liên kết tới một thư mục nằm ngoài bản sao làm việc này, và việc cài đặt sẽ thay đổi thư mục đó",
   "recordNoteCrewEarlierConversationUnopenable": "không thể mở lại cuộc trò chuyện trước đó của nó, nên nó bắt đầu một cuộc trò chuyện mới",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "other": "Đang làm việc lại vì thư mục của nó đã trở lại, sau {count} lần thử không thành công"
+  },
   "recordNoteCrewGuidanceDropped": "Thuyền phó đã bỏ các hướng dẫn đang chờ gửi cho thủy thủ của nó: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "hướng dẫn đã không được gửi tới - {why}: {guidance}",
   "recordNoteCrewLintAtCommit": {

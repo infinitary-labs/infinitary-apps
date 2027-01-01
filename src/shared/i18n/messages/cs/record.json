@@ -587,6 +587,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} je zpět: tento úkol už nespouští a pracovní kopie, kterou tam nechal, tam zůstává; co v ní nikdy nebylo sloučeno, je uloženo {here} v {ref}",
   "recordNoteAwayCopyRemovedNothing": "Pracovní kopie, kterou tento úkol nechal na {computer}, je tam odstraněna; nebylo v ní nic nesloučeného",
   "recordNoteAwayCopyRemovedSaved": "Pracovní kopie, kterou tento úkol nechal na {computer}, je tam odstraněna; co v ní nikdy nebylo sloučeno, zůstává uloženo {here} v {ref}",
+  "recordNoteBringRefused": "Změny z GitHubu nebyly převzaty do kapitánovy vlastní kopie {item}: {why}",
+  "recordNoteBringStopped": "Přebírání změn z GitHubu do kapitánovy vlastní kopie {item} se zastavilo v půli ({why}). K dokončení není potřeba nové kliknutí.",
+  "recordNoteBroughtIn": "Změny z GitHubu převzaty do kapitánovy vlastní kopie {item}",
   "recordNoteCopyKeptMounts": "pracovní kopie zachována: {why}",
   "recordNoteCrewAnotherComputer": "jiný počítač",
   "recordNoteCrewAnsweredAskAgain": "za člena posádky odpověděl na {tool} „zeptat se znovu“: po dobu {waited} neměl žádnou odpověď",
@@ -616,6 +619,13 @@
   "recordNoteCrewDependenciesInstalled": "závislosti projektu jsou nainstalovány ({seconds})",
   "recordNoteCrewDependenciesLeadOut": "závislosti projektu se nenainstalovaly: node_modules odkazuje na složku mimo tuto pracovní kopii a instalace by ji změnila",
   "recordNoteCrewEarlierConversationUnopenable": "jeho dřívější konverzaci se nepodařilo znovu otevřít, takže začíná novou",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "one": "Složka je zpět, takže po {count} neúspěšném pokusu znovu pracuje",
+    "few": "Složka je zpět, takže po {count} neúspěšných pokusech znovu pracuje",
+    "many": "Složka je zpět, takže po {count} neúspěšného pokusu znovu pracuje",
+    "other": "Složka je zpět, takže po {count} neúspěšných pokusech znovu pracuje"
+  },
   "recordNoteCrewGuidanceDropped": "První důstojník zahodil usměrnění čekající na člena posádky: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "usměrnění nebylo doručeno – {why}: {guidance}",
   "recordNoteCrewLintAtCommit": {

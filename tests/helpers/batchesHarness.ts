@@ -50,6 +50,7 @@ import { freshDatabase } from "./database";
  */
 
 export const REPO = "repo-meter";
+export const METER_ORIGIN = "https://github.com/acme/meter.git";
 export const MAIN_AT_START = "9d1c7e2a4b6f8091a3c5e7d9f1b3a5c7e9d1f3b5";
 /** The merges a GitHub project allows by default, as its settings read answers them. */
 export const EVERY_WAY: MergeWays = { squash: true, rebase: true, merge: true };
@@ -489,6 +490,33 @@ function standInHost(ways: MergeWays) {
  * app has read the branch without it, or it never lands.
  */
 export type PushCut = "landed" | "lands-later" | "lost";
+/**
+ * How git says a push got no answer: stopped by the time limit, the host failed before it took
+ * the push, or the connection dropped, which git over SSH ends with one exit code and git over
+ * HTTPS with the code of a refused push.
+ */
+export type PushSilence = "limit" | "ssh" | "https" | "unavailable";
+const SILENCES: Record<PushSilence, { killed?: true; code: number | null; stderr: string }> = {
+  limit: { killed: true, code: null, stderr: "" },
+  ssh: {
+    code: 128,
+    stderr:
+      "Connection to github.com closed by remote host.\nfatal: Could not read from remote repository.",
+  },
+  https: {
+    code: 1,
+    stderr: [
+      "error: RPC failed; curl 52 Empty reply from server",
+      "send-pack: unexpected disconnect while reading sideband packet",
+      "fatal: the remote end hung up unexpectedly",
+    ].join("\n"),
+  },
+  unavailable: {
+    code: 128,
+    stderr:
+      "fatal: unable to access 'https://github.com/acme/meter.git/': The requested URL returned error: 503",
+  },
+};
 /** A read a pass makes that a test can keep waiting (`slowRead`). */
 export type SlowRead = "combine" | "builtOnVersion" | "story" | "checks";
 
@@ -497,6 +525,8 @@ export function setup(
   /** Whether a crewmate is told to rebuild a change that clashes with the open batch, as the app does. */
   opts: {
     rebuilding?: boolean;
+    /** Waiting changes are tried before their batch, as in the app; it needs `rebuilding`. */
+    practice?: boolean;
     /** The project lives on a host that runs no checks, as a plain Git host. */
     hostWithoutChecks?: boolean;
     /** An interruption here tests delivery persistence after receipt lookup but before completion. */
@@ -511,6 +541,11 @@ export function setup(
     schedule?: BatchesOptions["schedule"];
     /** The name a new batch takes and what a merged one shows of it, as `BatchNames` answers them. */
     names?: () => Pick<BatchNames, "forBatch" | "merged">;
+    /** What a waiting change sits on, as the app reads it from the change's branch. */
+    unnamedBase?: BatchesOptions["unnamedBase"];
+    /** Real git writes each combine in place of the stand-in's, in the project's folder at `path`. */
+    combine?: (input: CombineInput) => Promise<Combined>;
+    path?: string;
     /** A migrated database the test opened and closes itself, for one that sets up many homes. */
     db?: ReturnType<typeof freshDatabase>;
   } = {},
@@ -520,8 +555,8 @@ export function setup(
   seedProject(db, {
     id: REPO,
     name: "meter",
-    path: "/code/meter",
-    origin: "https://github.com/acme/meter.git",
+    path: opts.path ?? "/code/meter",
+    origin: METER_ORIGIN,
     delivery: "queue-pr",
   });
   const { host, forge } = standInHost(ways);
@@ -585,9 +620,10 @@ export function setup(
   const lostCredit = new Map<string, CreditPerson[]>();
   /** Whether a push leaves the app and never comes back, as when it stops or the network drops. */
   let pushesStop = false;
-  let pushRefusal: string | undefined;
+  let pushRefusal: { code: number; stderr: string } | undefined;
   /** How each of the next pushes ends when the time limit cuts it, as `cutPushes` says. */
   const cuts: PushCut[] = [];
+  let silence: PushSilence = "limit";
   /** A cut push the host finishes only once the app has read the branch without it. */
   let landsLater: (() => void) | undefined;
   /** The looks for leftover branches waiting for the test to let them go, while `looksHeld`. */
@@ -752,6 +788,7 @@ export function setup(
       ...(opts.mergeWait ? { mergeWait: opts.mergeWait } : {}),
       ...(opts.request ? { request: opts.request } : {}),
       ...(opts.schedule ? { schedule: opts.schedule } : {}),
+      ...(opts.practice ? { practice: true } : {}),
       ...(opts.rebuilding
         ? {
             rebuild: ({ change, reason, told }) =>
@@ -768,6 +805,7 @@ export function setup(
             },
           }
         : {}),
+      ...(opts.unnamedBase ? { unnamedBase: opts.unnamedBase } : {}),
       combine: async (input: CombineInput): Promise<Combined> => {
         duringCombine?.();
         duringCombine = undefined;
@@ -775,6 +813,14 @@ export function setup(
         heard.combinedRegenerates.push(input.regenerates);
         heard.excludedHeads.push(input.excludeHeads);
         await slowReads.get("combine");
+        if (opts.combine) {
+          const real = await opts.combine(input);
+          host.carried.set(
+            real.head,
+            real.members.map(({ commit, title }) => ({ sha: commit, title })),
+          );
+          return real;
+        }
         const base = host.branches.get(input.defaultBranch) as string;
         let head = base;
         const members: BatchMember[] = [];
@@ -877,11 +923,11 @@ export function setup(
         heard.pushTries.push({ branch: input.branch, head: input.head });
         if (pushesStop) throw new Error("the push did not come back");
         // As `runGitProcess` rejects a push the host refused.
-        if (pushRefusal !== undefined)
-          throw Object.assign(new Error(`Command failed: git push --quiet\n${pushRefusal}`), {
-            code: 1,
-            stderr: pushRefusal,
-          });
+        if (pushRefusal)
+          throw Object.assign(
+            new Error(`Command failed: git push --quiet\n${pushRefusal.stderr}`),
+            pushRefusal,
+          );
         // The lease: a branch that is not where the app last pushed it is refused.
         if ((host.branches.get(input.branch) ?? null) !== input.expected)
           throw new Error(`stale info: ${input.branch} is not at ${input.expected}`);
@@ -897,11 +943,13 @@ export function setup(
         if (!cut) return land();
         if (cut === "landed") land();
         if (cut === "lands-later") landsLater = land;
-        // As `runGitProcess` rejects a git the time limit stopped.
-        throw Object.assign(new Error("Command failed: git push --quiet"), {
-          killed: true,
-          signal: "SIGTERM",
-          stderr: "",
+        // As `runGitProcess` rejects a git that failed or that the time limit stopped.
+        const cmd = `git push --quiet origin ${input.head}:refs/heads/${input.branch}`;
+        const { stderr } = SILENCES[silence];
+        throw Object.assign(new Error(`Command failed: ${cmd}\n${stderr}`), {
+          killed: false,
+          cmd,
+          ...SILENCES[silence],
         });
       },
       // As git answers it (combine.test.ts): the generated commit written again on the
@@ -982,13 +1030,17 @@ export function setup(
     stopPushes(stop: boolean) {
       pushesStop = stop;
     },
-    /** Every push is refused, git writing `stderr`; undefined takes them again. */
-    refusePushes(stderr: string | undefined) {
-      pushRefusal = stderr;
+    /** Every push is refused, git writing `stderr` and ending with `code`; undefined takes them again. */
+    refusePushes(stderr: string | undefined, code = 1) {
+      pushRefusal = stderr === undefined ? undefined : { code, stderr };
     },
     /** The next pushes are cut at the time limit, each ending as named. */
     cutPushes(...ends: PushCut[]) {
       cuts.push(...ends);
+    },
+    /** How git says it from now on when a push is cut (`cutPushes`). */
+    silencePushes(how: PushSilence) {
+      silence = how;
     },
     /**
      * The next pass past the hour stays running at its look for leftover branches, as one waiting

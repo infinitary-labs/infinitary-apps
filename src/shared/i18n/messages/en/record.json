@@ -819,6 +819,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "the first mate interrupted the crewmate",
   "recordNoteMergeWhyGuidanceChangedWork": "its crewmate declared that the captain's newer guidance changes the approved work",
   "recordNoteMergeWhyMergedOther": "the pull request merged at a different version",
+  "recordNoteMergeWhyNoLiveProof": "the version it would merge has no accepted live validation",
   "recordNoteMergeWhyNoPullDelivery": "the project no longer delivers as a pull request",
   "recordNoteMergeWhyNotApprovedPull": "the branch's pull request is not the one approved",
   "recordNoteMergeWhyNotOwnMerge": "this task no longer merges on its own",

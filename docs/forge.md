@@ -2077,6 +2077,12 @@ Its `merge` effect says what follows the merge, `after: close` or `after: contin
 `check_change` with `pull` stores a review of that number in the task's project and returns its id.
 Any open pull request there may be named, whoever opened it: naming it makes it one of the task's changes (INF-2490, [changes](../primitives/changes.md)), never one of its own pull requests, so it never holds the task's close as done (docs/task-record.md, "One close as done").
 Preparing the review grants no approval and merges nothing.
+At Careful, merging without asking counts for a pull request named by its number only once live proof is accepted at that version, or the captain accepted its gap or waived the proof;
+until then the merge card waits for the captain's click, and a first mate merge is refused (`mergeGate`), unless the captain's own words to merge are recorded as passing `asks-first`.
+The pull request is the one the card's offer or the approval names, and the version the one being sent, so a repair that carried an approval the app gave needs its own accepted proof.
+An approval the app gave that loses its proof ends alone, says so and gives its card the buttons back; the task's other approvals stand.
+When a repair had carried it past the version its card offers, the first mate hears that the repaired version needs a new merge card.
+`src/core/orchestrator/carefulMergeByNumber.bounded.test.ts` tries every care, setting, asker and state of the proof.
 Its gate and its click read the checks with the pull request's base branch,
 so a check that branch requires and that has not reported holds it as it holds the task's own change;
 a merge that skips the branch rules reads them without it,
@@ -5757,7 +5763,8 @@ On a native-media host, every selected file must have a confirmed receipt before
 Before uploading, the complete rendered description must fit the host's limit - GitHub's 65,536-character body, GitLab's 1,048,576-character description - including escaped prose, attachment links, project text and preserved human words.
 Sizing uses an address of each native receipt's own length without treating it as a receipt or publishing it.
 The publication barrier rereads the committed and pushed head, destination and retained hashes after uploading, and rechecks the final body size in case a person added text during the uploads.
-Raw JSON gateway writes cannot create an own-project PR or replace this task's saved description around that barrier, including percent-encoded paths, trailing slashes and the issues alias.
+Raw JSON gateway writes cannot open the task's own change or replace its saved description around that barrier.
+That holds for percent-encoded paths, trailing slashes and the issues alias ("The task's own change and its story" below).
 No setting, repeated publication approval, evidence commit, public-storage fallback or Infinitary-hosted fallback exists.
 An access or validation failure before sending is a failed upload, not an uncertain write.
 An upload's 401 is a sign-in only when the host also refuses the key itself (GitHub's `GET /user`, GitLab's own 401 check); a key it still answers for makes the refusal a permission.
@@ -5981,7 +5988,9 @@ The merge request's description is replaced with `PUT /merge_requests/<N>` only 
 Opening and replacing tell a refusal GitLab answered (a 4xx) from a lost connection, a redirect, a 5xx or an unreadable success, which stay uncertain and are read back, never replayed.
 An uncertain opening relies on GitLab permitting only one open merge request for a source and target branch.
 GitLab offers no lookup of an upload by digest either, so a lost upload receipt is disclosed as a possible orphan exactly as on GitHub.
-Raw gateway writes cannot open the task's own merge request (`POST .../merge_requests`) or replace its saved description (`PUT .../merge_requests/<N>` with `description` in the body or the query string, which GitLab also reads), however the path is encoded; its other fields and other merge requests stay writable.
+Raw gateway writes cannot open the task's own merge request: `POST .../merge_requests` from one of its own branches ("The task's own change and its story" below).
+Nor can they replace its saved description: `PUT .../merge_requests/<N>` with `description` in the body or the query string, which GitLab also reads.
+Both hold however the path is encoded; its other fields and other merge requests stay writable.
 GitLab runs a description line that starts with a quick action (`/merge`, `/close`) when it saves the text, so every line of the author's prose and captions escapes its leading slash (`\/` reads as `/` on both hosts).
 A project template's own quick actions in `projectText` are the project's choice and run; GitLab removes their lines, which the region-only read-back allows.
 The squash uses the authored subject and body, including the agent’s choice of footers, never the rendered description ("GitLab merge requests" above).
@@ -6009,6 +6018,25 @@ An app-owned merge waits for the newest story to be published at the merging ver
 A change in line or in a batch takes a revised story's title and commit words in its place ("Batches of your own").
 The steps for the captain and the follow-up tasks stay the clicked card's until a new merge card shows others.
 The story's saved title, risk and required actions win on `emit_card presentation`; its title field is supplied, and body, body_file, risk and required_actions are omitted.
+
+### The task's own change and its story
+
+The story rule guards only the task's own change (#3705; `guardOpening`, `src/core/orchestrator/changeOpening.ts`).
+A raw opening is refused, naming `prepare_change` and `open_change`, when its source branch is one of these:
+
+- the task's own branch or a former one;
+- a saved story's branch;
+- the branch of a pull request the task counts among its changes.
+
+An opening whose source branch the app cannot read is refused too, naming the field to fill.
+That field is `head` on GitHub, `source_branch` on GitLab, `source.branch.name` on Bitbucket Cloud and `fromRef.id` on Data Center.
+GitLab's is read in the body and in the query string.
+GitHub's `owner:branch` and a full `refs/heads/` name read as the branch they name.
+An opening from any other branch, such as a temporary draft that proves a CI change, is a write like any other.
+It meets the same limits and consent and asks for no story, and the crewmate closes it and deletes its branch with ordinary writes.
+The direct write, a kept write as it is sent and the GitHub integration's answer from the task's own tool read the one rule.
+The app keeps nothing that marks such a pull request as temporary; naming it with `check_change pull` makes it one of the task's changes, and its merge follows "A requested merge".
+Evidence: `src/core/forge/changeOpening.bounded.test.ts` tries every kind of branch, spelling and place on the four hosts.
 
 ### Declared validation writes
 

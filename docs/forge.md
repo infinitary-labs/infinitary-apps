@@ -3963,7 +3963,8 @@ A newer story saved for the same version takes nothing from that one until it is
 so a merge card call that prepares a story and then stops, such as for missing live proof, leaves the run owed,
 and the batch's description keeps the confirmed words (`confirmedStory`, `src/core/orchestrator/storyRevisions.ts`).
 A story saved for another version turns the run off, since the confirmed story no longer describes what the task offers and the newer one is not confirmed;
-the answers of `prepare_change` and of a merge card call that stops say so and how to bring it back (`ChangePublication.earlyRunOff`).
+a start still waiting its turn then starts nothing (`confirmedNow`, `src/core/batches/trial.ts`),
+and the answers of `prepare_change` and of a merge card call that stops say so and how to bring it back: confirm the story of the version now committed (`ChangePublication.earlyRunOff`).
 A pass starts one only while none stands: the awaited fix's, or else the newest declared first.
 It never tries again a version the last try found cannot be the run on that held version, until its story is confirmed again.
 A fix declared at another commit than its confirmed story's runs only where the confirmed version builds on the held one, since any other is earlier work whose fix is still to confirm.

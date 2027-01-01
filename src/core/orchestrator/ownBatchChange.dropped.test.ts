@@ -348,18 +348,23 @@ describe("the early run a held batch owes a confirmed fix, once a newer story is
       validationRows: [],
     }) as StagedChangePresentation;
 
-  /** The fix confirmed, then declared while a pass keeps the batch's turn, so its run is only owed. */
-  async function owed() {
+  /**
+   * The fix confirmed and declared, the second of the two while a pass keeps the batch's turn,
+   * so its run is only owed.
+   */
+  async function owed(last: "declared" | "confirmed" = "declared") {
     const crew = crewHome({ fixOnHeld: true });
     const { at } = crew;
     await heldBatch(crew);
     vi.spyOn(at.service.publication, "presentationBranch").mockResolvedValue(BRANCH);
     at.prepare();
-    expect(await crew.open(1)).toBe(BATCH_OPEN_WORDS.confirmed(BRANCH));
+    const confirm = async () => expect(await crew.open(1)).toBe(BATCH_OPEN_WORDS.confirmed(BRANCH));
+    const declare = () => crew.check({ fix: true, evidence });
+    await (last === "declared" ? confirm() : declare());
     const answer = await crew.slowPass();
-    expect(await crew.check({ fix: true, evidence })).toBe(
-      BATCH_DECLARATION_WORDS.fixConfirmed({ version: HEAD }),
-    );
+    if (last === "declared")
+      expect(await declare()).toBe(BATCH_DECLARATION_WORDS.fixConfirmed({ version: HEAD }));
+    else await confirm();
     return { ...crew, answer, run: () => repairTrialOf(at.batches.record(REPO)) };
   }
 
@@ -382,24 +387,44 @@ describe("the early run a held batch owes a confirmed fix, once a newer story is
     });
   });
 
-  it("is off once a story for another version is saved, which the answers say with how to bring it back", async () => {
-    const { at, answer, run } = await owed();
-    vi.spyOn(at.service.publication, "presentationHead").mockResolvedValue(NEXT);
-    seedDelivery(at.tasks, TASK, { liveValidation: { ...noSurfaceProof(NEXT), reviews: [] } });
+  it.each(["declared", "confirmed"] as const)(
+    "is off once a story for another version is saved after the fix was %s, which the answers say with how to bring it back",
+    async (last) => {
+      const { at, answer, run } = await owed(last);
+      vi.spyOn(at.service.publication, "presentationHead").mockResolvedValue(NEXT);
+      seedDelivery(at.tasks, TASK, { liveValidation: { ...noSurfaceProof(NEXT), reviews: [] } });
+      at.forge.pushed = NEXT;
+      const off = BATCH_OPEN_WORDS.runOff(HEAD, { revision: 2, head: NEXT }, NEXT);
+
+      expect(await at.service.publication.preparePresentation(TASK, newer(NEXT))).toContain(off);
+      expect(await at.service.mergeCard.walk(TASK)).toMatchObject({
+        did: [off],
+        stop: { step: "proof" },
+      });
+      await answer();
+      await at.pass();
+      expect(run()).toBeUndefined();
+
+      await at.presentations.confirmBranch(TASK, 2, at.forge, BRANCH, STORY.title);
+      await at.pass();
+      expect(run()).toMatchObject({ task: TASK, version: NEXT });
+    },
+  );
+
+  it("asks for a story at the committed version, never the newer one, once a commit follows that story", async () => {
+    const LATER = "c8f3e5a7b9d1024364758697a81b2c3d4e5f6071";
+    const { at, answer } = await owed();
+    const head = vi.spyOn(at.service.publication, "presentationHead").mockResolvedValue(NEXT);
     at.forge.pushed = NEXT;
-    const off = BATCH_OPEN_WORDS.runOff(HEAD, 2);
+    expect(await at.service.publication.preparePresentation(TASK, newer(NEXT))).toContain(
+      BATCH_OPEN_WORDS.runOff(HEAD, { revision: 2, head: NEXT }, NEXT),
+    );
+    head.mockResolvedValue(LATER);
 
-    expect(await at.service.publication.preparePresentation(TASK, newer(NEXT))).toContain(off);
-    expect(await at.service.mergeCard.walk(TASK)).toMatchObject({
-      did: [off],
-      stop: { step: "proof" },
-    });
+    const { did, stop } = await at.service.mergeCard.walk(TASK);
+    expect(stop).toMatchObject({ step: "story" });
+    expect(did).toEqual([BATCH_OPEN_WORDS.runOff(HEAD, { revision: 2, head: NEXT }, LATER)]);
+    expect(did[0]).not.toContain("presentation 2");
     await answer();
-    await at.pass();
-    expect(run()).toBeUndefined();
-
-    await at.presentations.confirmBranch(TASK, 2, at.forge, BRANCH, STORY.title);
-    await at.pass();
-    expect(run()).toMatchObject({ task: TASK, version: NEXT });
   });
 });

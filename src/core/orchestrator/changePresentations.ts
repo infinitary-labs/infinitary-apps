@@ -1021,12 +1021,12 @@ export class ChangePresentations {
 
   /**
    * The change as last confirmed on `branch` where a newer story describes another version and is
-   * not confirmed yet, so the confirmed one no longer counts, and `newer`, that story's revision.
+   * not confirmed yet, so the confirmed one no longer counts, and `newer`, that story.
    */
   setAsideOnBranch(taskId: string, branch: string) {
     const last = this.lastConfirmed(taskId, branch);
     return last && last.newest.head !== last.change.head
-      ? { change: last.change, newer: last.newest.revision }
+      ? { change: last.change, newer: last.newest }
       : undefined;
   }
 

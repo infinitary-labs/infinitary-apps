@@ -138,7 +138,8 @@ export class MergeCardSteps {
         return taken;
       });
       const story = this.context.options.tasks.delivery.changePresentation(taskId, branch);
-      const off = walk.stop && branch ? this.publication.earlyRunOff(taskId, branch) : undefined;
+      const off =
+        walk.stop && branch ? await this.publication.earlyRunOff(taskId, branch) : undefined;
       return {
         ...walk,
         did: [...walk.did, ...(off ? [off] : [])],

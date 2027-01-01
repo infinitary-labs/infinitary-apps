@@ -72,7 +72,10 @@ it("counts the story last confirmed, and only it, in every order of stories prep
       counts: confirmed && counts ? expect.objectContaining(as(confirmed)) : undefined,
       aside:
         confirmed && !counts
-          ? { change: expect.objectContaining(as(confirmed)), newer: newest.revision }
+          ? {
+              change: expect.objectContaining(as(confirmed)),
+              newer: expect.objectContaining({ revision: newest.revision, head: newest.head }),
+            }
           : undefined,
       subjects: [HEAD, OTHER].map((head) =>
         confirmed?.head === head ? confirmed.subject : undefined,

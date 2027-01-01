@@ -32,6 +32,7 @@ import {
   SECRETS_WORDS,
 } from "../../src/shared/secrets";
 import { disposableCustody } from "../helpers/disposableCustody";
+import { untilReleased } from "../helpers/heldProgram";
 import { scratchDir } from "../helpers/scratchDirs";
 import { askTitle, expectYeses, pressAllow } from "./allowMenu";
 import { cardBody } from "./frames";
@@ -694,7 +695,7 @@ test("Always allow on the approval card sets the key, and decisions saved earlie
       preview.ref,
     );
     const held = join(cwd, "held.sh");
-    writeFileSync(held, '#!/bin/sh\nwhile [ ! -e "$PWD/release" ]; do sleep 0.05; done\n');
+    writeFileSync(held, `#!/bin/sh\n${untilReleased(release, test.info().timeout)}\n`);
     const renamed = await previewRun("preview-renamed", ["/bin/sh", held, "--again"]);
     expect(renamed.state).toBe("waiting");
     await expect(shownCard(page, previewTitle)).toBeVisible();

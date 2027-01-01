@@ -192,8 +192,18 @@ export class CardActions {
     );
     this.browsers = new CardBrowserClicks(core, {
       taskTitle: (taskId) => this.taskTitle(taskId),
-      steerChoice: (taskId, card, source, choice, browserGone) =>
-        this.steerChoice(taskId, card, source, choice, browserGone),
+      steerChoice: (taskId, card, source, choice, browserGone, recoveryTold) =>
+        this.steerChoice(
+          taskId,
+          card,
+          source,
+          choice,
+          browserGone,
+          undefined,
+          undefined,
+          undefined,
+          recoveryTold,
+        ),
     });
     this.forgeSignIns = new CardForgeSignIns(core);
     this.writeAsks = new CardWriteAsks(core);
@@ -1439,6 +1449,7 @@ export class CardActions {
     kept?: KeptCarried,
     carriedOut?: true,
     stillAsks?: StillAsking,
+    recoveryTold?: true,
   ): void {
     void this.core.steer
       .steerCrewmate(
@@ -1453,6 +1464,7 @@ export class CardActions {
             choice: forCrewmate(choice),
             ...(source === "chrome" ? this.captainFrom() : {}),
             ...(browserGone ? { browserGone } : {}),
+            ...(recoveryTold ? { recoveryTold } : {}),
             ...(carriedOut ? { carriedOut } : {}),
             ...(stillAsks ? { stillAsks } : {}),
           },

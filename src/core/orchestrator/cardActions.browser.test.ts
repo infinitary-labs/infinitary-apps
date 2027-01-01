@@ -24,6 +24,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { heldTools } from "../../../tests/helpers/fakeSession";
 import { startWords } from "../browser/pageStartSteps";
+import { browserGoneOnce } from "../browser/taskBrowserOptions";
 import { BROWSER_SIGN_IN_STEP, EMIT_CARD_TOOL } from "../pi/cardTool";
 import { CREWMATE_BROWSER_LINE } from "../pi/piResources";
 import { bindTool } from "../session/tools";
@@ -864,7 +865,12 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
 
   // Outside issue #2837: a crewmate whose hand-off card waits hears at once that its browser is gone.
   describe("the browser behind a waiting hand-off card goes", () => {
-    const GONE = { once: "browser-gone:run-1:t2:2", closed: true, session: "run-1", generation: 2 };
+    const gone = (taskId: string) => ({
+      once: browserGoneOnce(taskId, { session: "run-1", generation: 2 }),
+      closed: true,
+      session: "run-1",
+      generation: 2,
+    });
     const WAKE = renderWake({ facts: { kind: "browser-gone", closed: true } });
 
     async function withCard() {
@@ -882,10 +888,10 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
 
     it("wakes the crewmate once for the card that names that browser", async () => {
       const h = await withCard();
-      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone(h.taskId));
       await tick();
       expect(h.told()).toEqual([WAKE]);
-      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone(h.taskId));
       await tick();
       expect(h.told()).toEqual([WAKE]);
     });
@@ -893,7 +899,7 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
     it("wakes nobody when no hand-off card is up", async () => {
       const h = await crewmateWithBrowser();
       const prompts = h.crewmate.promptCalls.length;
-      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone(h.taskId));
       await tick();
       expect(h.crewmate.promptCalls.length).toBe(prompts);
       expect(h.crewmate.steer).not.toHaveBeenCalled();
@@ -901,17 +907,20 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
 
     it("wakes nobody when the card names another browser of the task", async () => {
       const h = await withCard();
-      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, { ...GONE, generation: 1 });
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, {
+        ...gone(h.taskId),
+        generation: 1,
+      });
       await tick();
       expect(h.told()).toEqual([]);
     });
 
     it("gives a later click on the old card no second instruction to open the page again", async () => {
       const h = await withCard();
-      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone(h.taskId));
       await tick();
       await h.endTurn();
-      h.shown.fact = undefined;
+      h.shown.fact = { ...OPEN, state: "stopped", stopped: "captain", at: hostNow };
       h.browsers.takeControl.mockResolvedValueOnce({
         ok: false,
         text: "This browser is no longer running, so there is nothing to take.",
@@ -927,9 +936,35 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
             source: "chrome",
             card: { title: REQUEST.title },
             choice: { id: "sign-in", label: BROWSER_SIGN_IN_STEP },
+            browserGone: "stopped",
+            recoveryTold: true,
           },
         }),
       );
+    });
+
+    it("keeps the saved sign-in unnamed when a later saved sign-in click finds the browser gone", async () => {
+      const h = await crewmateWithBrowser({
+        saved: { site: "aurora.example", savedAt: Date.parse("2026-10-02T09:00:00Z") },
+        grant: async () => ({
+          ok: false,
+          text: "This browser is no longer running, so it cannot use your saved sign-in.",
+        }),
+      });
+      await h.emitCard.run(REQUEST);
+      const card = h.saved();
+      await h.endTurn();
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone(h.taskId));
+      await tick();
+      await h.endTurn();
+      h.shown.fact = { ...OPEN, state: "stopped", stopped: "captain", at: hostNow };
+      h.supervisor.cardActions.act(card?.id ?? "", USE_SAVED_SIGN_IN_ACTION);
+      await tick();
+      await tick();
+      const told = h.crewmate.promptCalls.at(-1) ?? "";
+      expect(told).toContain("nothing the card asked for was done there");
+      expect(told).toContain("You were already told to open the page again.");
+      expect(told).not.toContain("saved");
     });
   });
 

@@ -176,6 +176,17 @@ export type BrowserSlotFree = {
   once: string;
 };
 
+/**
+ * The inbox name of the one `browser-gone` wake for a browser, derived from its handle so the
+ * wake that sends it and a later click on the card's old button read the same record.
+ */
+export function browserGoneOnce(
+  taskId: string,
+  handle: { session: string; generation: number },
+): string {
+  return `browser-gone:${handle.session}:${taskId}:${handle.generation}`;
+}
+
 /** The browser behind a waiting hand-off request went: what its crewmate's one wake says. */
 export type WaitingBrowserGone = {
   /** The browser's run, task and generation, so a restart never repeats a wake. */

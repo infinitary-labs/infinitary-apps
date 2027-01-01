@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { harness } from "../../../tests/helpers/taskBrowserStandIn";
+import { deferred } from "../../../tests/helpers/deferred";
+import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandIn";
+import type { HostLoadOutcome } from "../host";
 
 /**
  * Outside issue #2837: a task browser whose window was closed read as a
@@ -63,6 +65,20 @@ describe("a task browser that ends while its hand-off card waits", () => {
     await h.browsers.forTask("t1").navigate(PAGE);
     h.pages[0]?.opened.onGone("closed");
     expect(h.waitingGone).toEqual([]);
+  });
+
+  it("wakes the crewmate while the captain's take has not yet passed the page", async () => {
+    const { browsers, browser, pages, waitingGone, handle } = await openedWithCardWaiting();
+    const load = deferred<HostLoadOutcome>();
+    (pages[0] as FakePage).pendingLoad = load.promise;
+    const running = browser.navigate({ url: "http://localhost:5173/slow" });
+    await new Promise((resolve) => setImmediate(resolve));
+    void browsers.takeControl("t1", handle);
+    expect(browsers.fact("t1")).toMatchObject({ control: "taking" });
+    pages[0]?.opened.onGone("closed");
+    expect(waitingGone).toHaveLength(1);
+    load.resolve({ ok: true });
+    await running;
   });
 
   it("wakes nobody when the captain holds the browser", async () => {

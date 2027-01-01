@@ -62,6 +62,7 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
 
 - **Home** shows your cards, one at a time; swipe to the next.
   Answer a card on the phone as you would on your computer.
+  After a tap that closes a card, **Undo** waits 4 seconds there too, and leaving the app sends your choice at once; see [Taking back a choice](/cards-and-decisions/#taking-back-a-choice).
   **Critique**, **Advise** and **Review carefully** have their small arrow there too: tap it, or hold the button, to choose the model.
   When a card asks you to sign in on a task's browser, you can do that on the phone too; see [From your phone or tablet](/the-crews-browser/#from-your-phone-or-tablet).
 - **Tasks** lists your tasks in the same groups as your computer, such as **Waiting on you**, **Working** and **Queued**.
@@ -95,7 +96,7 @@ It is off by default and saved on that iPhone or iPad only.
 - Swipe the other way to put a note aside, press the card's single other button, or open a menu above the arrows when the card has more than one other button or a red choice.
 - A swipe alone never presses a red choice, a choice answered on your computer, a Secrets action, or a default with an unanswered required question.
 - A bookmark slides out from behind the card and names the choice before you let go; when a swipe cannot decide, the reason shows at the top of the screen in place of the tabs.
-- **Undo** holds a swiped answer on your phone for 4 seconds before sending it.
+- **Undo** holds a swiped answer on your phone for 4 seconds before sending it, as it does a tapped one.
 
 With **Swipe to decide** on, use the arrows under the card or the count menu to move between cards without answering them.
 

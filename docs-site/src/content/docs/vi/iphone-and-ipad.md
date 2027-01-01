@@ -62,6 +62,7 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
 
 - **Trang chủ** hiển thị thẻ của bạn, từng thẻ một; vuốt để sang thẻ tiếp theo.
   Trả lời thẻ trên điện thoại như bạn làm trên máy tính.
+  Ở đây, sau khi bạn chạm một lựa chọn đóng thẻ, **Hoàn tác** cũng chờ 4 giây, còn rời ứng dụng sẽ gửi ngay lựa chọn đó; xem [Hoàn tác một lựa chọn](/vi/cards-and-decisions/#taking-back-a-choice).
   **Phản biện**, **Tư vấn** và **Rà soát kỹ** ở đó cũng có mũi tên nhỏ: chạm vào mũi tên, hoặc nhấn giữ nút, để chọn mô hình.
   Khi một thẻ nhờ bạn đăng nhập trong trình duyệt của tác vụ, bạn cũng làm được trên điện thoại; xem [Từ điện thoại hoặc máy tính bảng của bạn](/vi/the-crews-browser/#from-your-phone-or-tablet).
 - **Tác vụ** liệt kê tác vụ của bạn theo cùng các nhóm như trên máy tính, chẳng hạn **Đang chờ bạn**, **Đang làm** và **Đang xếp hàng**.
@@ -95,7 +96,7 @@ Tùy chọn này mặc định tắt và chỉ được lưu trên iPhone hoặc
 - Vuốt ngược lại để đặt ghi chú sang một bên, nhấn nút còn lại duy nhất của thẻ, hoặc mở trình đơn phía trên các mũi tên khi thẻ có nhiều hơn một nút khác hoặc có lựa chọn màu đỏ.
 - Chỉ riêng thao tác vuốt không bao giờ nhấn một lựa chọn màu đỏ, một lựa chọn cần trả lời trên máy tính của bạn, một hành động Bí mật, hay lựa chọn mặc định khi còn câu hỏi bắt buộc chưa trả lời.
 - Một dải đánh dấu trượt ra từ phía sau thẻ và nêu tên lựa chọn trước khi bạn thả tay; khi một lần vuốt không thể quyết định, lý do hiện ở đầu màn hình thay cho các thẻ chuyển trang.
-- **Hoàn tác** giữ câu trả lời vừa vuốt trên điện thoại của bạn trong 4 giây trước khi gửi.
+- **Hoàn tác** giữ câu trả lời vừa vuốt trên điện thoại của bạn trong 4 giây trước khi gửi, giống như lựa chọn bạn chạm.
 
 Khi **Vuốt để quyết định** đang bật, hãy dùng các mũi tên bên dưới thẻ hoặc trình đơn số đếm để chuyển giữa các thẻ mà không trả lời chúng.
 

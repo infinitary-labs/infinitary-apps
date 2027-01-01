@@ -140,6 +140,8 @@ export const PHONE_PARTS = [
   // The plain edges beside Home's shown card stand at its height after a page turn, a swipe and a pick from the menu.
   { name: "cards-edges", test: "testCardRowEdges", photos: false },
   { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, keys: true, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 120 pt decide cap and popover menu on wide screens" },
+  // #2904, #2781: a tapped choice or Got it waits 4 seconds with Undo, with Swipe to decide off as on.
+  { name: "cards-undo", test: "testCardPressWaits", photos: false, devices: ["ipad"], why: "the upright iPad's pager has a row of its own above the message box, where Undo names its choice beside N new" },
   // INF-3124: a thread read from its start keeps its place as new lines arrive.
   { name: "cards-place", test: "testThreadKeepsItsPlace", photos: false },
   // INF-3296: notes on a card's parts and selected words, queued and sent as one reply.

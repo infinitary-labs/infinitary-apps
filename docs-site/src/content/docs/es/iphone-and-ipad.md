@@ -62,6 +62,7 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 
 - **Inicio** muestra tus tarjetas, una a la vez; desliza para pasar a la siguiente.
   Responde una tarjeta en el teléfono como lo harías en tu computadora.
+  Después de un toque que cierra una tarjeta, **Deshacer** también espera 4 segundos aquí, y salir de la app envía tu elección enseguida; consulta [Deshacer una elección](/es/cards-and-decisions/#taking-back-a-choice).
   **Criticar**, **Aconsejar** y **Revisar con cuidado** también tienen allí su pequeña flecha: tócala, o mantén presionado el botón, para elegir el modelo.
   Cuando una tarjeta te pide iniciar sesión en el navegador de una tarea, también puedes hacerlo en el teléfono; consulta [Desde tu teléfono o tableta](/es/the-crews-browser/#from-your-phone-or-tablet).
 - **Tareas** enumera tus tareas en los mismos grupos que tu computadora, como **Esperándote**, **Trabajando** y **En cola**.
@@ -95,7 +96,7 @@ Está desactivado de forma predeterminada y se guarda solo en ese iPhone o iPad.
 - Desliza hacia el otro lado para apartar una nota, pulsar el único otro botón de la tarjeta o abrir un menú sobre las flechas cuando la tarjeta tiene más de otro botón o una opción roja.
 - Un deslizamiento por sí solo nunca pulsa una opción roja, una opción que se responde en tu computadora, una acción de Secretos ni una opción predeterminada con una pregunta obligatoria sin responder.
 - Un marcador sale de detrás de la tarjeta y muestra el nombre de la opción antes de soltar; cuando un deslizamiento no puede decidir, el motivo aparece arriba en la pantalla en lugar de las pestañas.
-- **Deshacer** retiene una respuesta deslizada en tu teléfono durante 4 segundos antes de enviarla.
+- **Deshacer** retiene una respuesta deslizada en tu teléfono durante 4 segundos antes de enviarla, igual que una tocada.
 
 Con **Deslizar para decidir** activado, usa las flechas bajo la tarjeta o el menú del contador para moverte entre tarjetas sin responderlas.
 

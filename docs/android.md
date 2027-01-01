@@ -326,7 +326,7 @@ The app counts its windows' starts and stops (`PhoneOnScreen`), since Android ca
 With **Swipe to decide** on under Settings, Appearance (off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck, as the iPhone does (`docs/ios.md`, "Cards on the phone"): up to two card edges peek 8 dp apart under the shown card's foot at 97% scale, and the chevrons, the count's menu and Ctrl+Shift+] and [ change cards (`CardDeck.kt`).
 The kit holds the iPhone's typed parts in Kotlin (`PhoneSwipeToDecide.kt`):
 `PhoneSwipeDecision` resolves each side from the buttons the card offers,
-`PhoneSwipeHold` keeps a thrown choice for 4 seconds,
+`PhoneSwipeHold` keeps a choice for 4 seconds,
 `PhoneCardDeckOrder` picks the card that comes up after a throw,
 the card drawn under it,
 a new card first,
@@ -341,14 +341,14 @@ Toward the main choice presses the card's default or a note's one button; the ot
 A throw alone never presses a danger choice, one that must happen on the computer, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, its reason shows in a pill at the deck's top and the card returns, stepping to the unanswered question; on the other side the menu opens.
 Before the card's body draws, a throw toward its choices or a note's one button resists with still loading in the pill, as their taps wait ("Home").
 The card that comes up is the one drawn underneath when the throw began, and a card arriving while the menu is open waits behind it.
-A thrown choice or a menu row waits 4 seconds with an Undo capsule in the count's place (the undo mark,
+A thrown, picked or tapped choice (`docs/android/press-undo.md`) waits 4 seconds with an Undo capsule in the count's place (the undo mark,
 the choice and a draining ring;
 beside the message box the pill leaves the choice's name to TalkBack,
 `docs/android/reading-nearly-full-screen.md`),
 which Undo or Ctrl+Z takes back;
 leaving the app,
-the next throw,
-a button's tap or turning the switch off sends it at once,
+the next choice,
+a press that goes at once or turning the switch off sends it at once,
 and a changed or closed card or losing reach drops it unsent,
 the card coming back with a line saying why.
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
@@ -907,7 +907,7 @@ The `move-reach` part (`MoveReachJourney`) has the test home's computers a move 
 | Ctrl+Alt+C | Call the first mate while the message box shows; during a call, end it from anywhere |
 | Ctrl+Alt+U | Mute or unmute yourself during a call |
 | Ctrl+backslash | Turn the shown card over to its thread, or back to its face |
-| Ctrl+Z on Home | Undo a choice Swipe to decide holds |
+| Ctrl+Z on Home | Undo the choice that waits |
 | Ctrl+C | Stop in the Crewmate tab, and Interrupt in the message box with nothing selected (`docs/android/interrupt.md`) |
 | Context-menu key on a row | Open record, Pin and the row's moves |
 | Arrow keys on the theme tiles | Pick a theme |

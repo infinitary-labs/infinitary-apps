@@ -84,7 +84,7 @@ Several presses made as one, such as putting every card aside, are drawn in one 
 ### The wait before a send
 
 A press that closes a card can be taken back for 4 seconds (`UNDO_MS`),
-in the desktop window, the card overlay and the page in a browser.
+in the desktop window, the card overlay, the page in a browser and the iPhone, iPad and Android apps.
 It is `waiting` first: drawn as done, held in that window alone and not sent.
 The crew hear nothing of it, and another window still shows the card and can answer it.
 The note, picks, files and pictures stay in the card's draft until the send, so Undo brings back the same live page, with the caret in the field.
@@ -132,7 +132,8 @@ to send it (`LeavingWindows` in [`../src/main/leavingWindows.ts`](../src/main/le
 A send that did not get through leaves the card open; a crash sends nothing.
 
 The cases and the choices that wait are one fixture, `PressWait.json` beside the phone kits' others, which every app with this Undo replays.
-A phone's own Undo after a swipe is its deck's ([the iPhone app](../docs/ios.md), "Cards on the phone").
+The phone apps hold a tap, a throw and a menu pick alike in `PhoneSwipeHold`, and send what waits as the app leaves the front ([the iPhone app](../docs/ios.md), "Cards on the phone").
+There Undo leaves the caret out of the field, and its time never stands still.
 
 ### A saved view in Settings
 

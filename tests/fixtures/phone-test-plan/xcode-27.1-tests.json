@@ -127,6 +127,7 @@
   "InfinitaryUITests/PhoneJourney/testCardOffersNewVersion",
   "InfinitaryUITests/PhoneJourney/testCardPushes",
   "InfinitaryUITests/PhoneJourney/testCardQuestionSteps",
+  "InfinitaryUITests/PhoneJourney/testCardPressWaits",
   "InfinitaryUITests/PhoneJourney/testCardRowEdges",
   "InfinitaryUITests/PhoneJourney/testCardShare",
   "InfinitaryUITests/PhoneJourney/testCardStack",

@@ -21,7 +21,7 @@ it("lists the origin of each project and of each clone under way, and nothing fo
 
   const origin = "https://dev.azure.com/Fabrikam/Web/_git/site";
   let during: string[] = [];
-  // RepoRegistry.clone holds its clone's origin here until the row exists.
+  // RepoSetup.clone holds its clone's origin here until the row exists.
   await registry["accounts"].whileCloning(origin, undefined, async () => {
     during = registry.origins();
   });

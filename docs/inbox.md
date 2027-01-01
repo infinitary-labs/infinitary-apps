@@ -662,6 +662,10 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   "An account that takes no turn");
   a running turn then stops at its next safe point.
   The wakes below read the same predicate, so a lane is held exactly when the first mate has been told.
+  A pass over the tasks,
+  such as the presentation refresh,
+  reads each account's hold once and shares it among the tasks on that account (`AccountHolds.shared`):
+  hundreds of started tasks share a few accounts.
   A held lane is not attempted at all - no attempt spent, no backoff advanced, no session resumed.
   Every path that delivers a lane checks it: the idle boundary, the tick's sweep, a steer (which answers `recorded-held`: kept, goes out when the account answers again, and the first mate will hear it; a captain reply's card thread says so in its waiting line, `docs/card-threads.md`), a job's result, and a resume.
   A resumed task keeps its account even when it is withheld (`AccountSelector.reselectForResume` reads only `connectedSync`), so the record's account is read too, and the durable fact holds from the first read after a restart.

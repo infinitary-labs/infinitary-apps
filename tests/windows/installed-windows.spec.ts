@@ -1056,6 +1056,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     await runStepInInstalledApp(async ({ page, process: app }) => {
       const pid = app.pid as number;
       const children = childApps(pid).map((child) => child.pid);
+      const seen = Date.now();
       // Ctrl+Q is the shell's while the terminal holds the keyboard (docs/keyboard.md, "In a terminal").
       const leaveKey = pressDesktopKey(pid, "F6");
       expect(leaveKey.status, JSON.stringify(leaveKey)).toBe("sent");
@@ -1067,7 +1068,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
       await expect
         .poll(() => app.exitCode, { message: "Ctrl+Q ends the app", timeout: 60_000 })
         .not.toBeNull();
-      await expect.poll(() => stillRunning(children), { timeout: 30_000 }).toEqual([]);
+      await expect.poll(() => stillRunning(children, seen), { timeout: 30_000 }).toEqual([]);
     });
   });
 

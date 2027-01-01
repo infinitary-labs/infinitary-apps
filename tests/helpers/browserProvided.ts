@@ -326,7 +326,10 @@ declare module "vitest/browser" {
     layoutReadings(probes: LayoutProbe[]): Promise<LayoutReading[]>;
     firstmateIdleReadings(released?: boolean): Promise<IdleReading[]>;
     pressOnNewPicture(): Promise<string | null>;
-    keyOnMarkedOff(key: string, whileOff?: boolean): Promise<MarkedOffReading>;
+    keyOnMarkedOff(
+      key: string,
+      options?: { comesOn?: boolean; whileOff?: boolean },
+    ): Promise<MarkedOffReading>;
     pageGuardCopies(held: string, cases: GuardCopyCase[]): Promise<GuardCopyReading[]>;
     pageGuardHolds(held: string, cases: GuardHoldCase[]): Promise<GuardHoldReading[]>;
     pageGuardReads(words: string, cases: GuardReadCase[]): Promise<GuardReadReading[]>;

@@ -195,6 +195,33 @@ describe('what a person can type in (docs/task-browser.md, "What a crewmate read
     expect(await byRef(cut)).not.toContain("4111");
   });
 
+  // Intent: text typed at the cursor joins what stands there, and an image, such as an emoji, is in no editor's text.
+  it("is typed in at its cursor, and reads back only where nothing but that stood there", async () => {
+    for (const left of ["nothing", "an image"]) {
+      const { browser, page, read } = await opened({ handBack: true });
+      const target = nodes.find((node) => node.editor && node.name === "Reply")?.target as number;
+      const ref = refOf((await browser.inspect({ full: true })).text, 'editable text "Reply"');
+      const image = { id: "emoji", role: "image", name: "Sam waving", ignored: false };
+      const holds = (shown: BrowserNode[]): BrowserNode[] =>
+        left === "nothing"
+          ? shown
+          : [
+              ...shown.map((node) =>
+                node.target === target ? { ...node, childIds: [image.id, ...node.childIds] } : node,
+              ),
+              { ...image, childIds: [], target: 8_000, properties: {} },
+            ];
+      page.nodeList = holds(nodes);
+      const typed = await browser.act({ action: "type", ref, text: "On it", at: "cursor" });
+      expect(typed.text).toContain('Typed at the cursor of editable text "Reply"');
+      expect(page.effects).toContain(`type ${target} On it`);
+      page.nodeList = holds(holding(nodes, target, "On it"));
+      const hidden = 'editable text "Reply" [ref] (value hidden)';
+      expect((await read()).includes(hidden)).toBe(left === "an image");
+      expect((await browser.inspect({ full: true })).text).not.toContain("Sam waving");
+    }
+  });
+
   it("answers for itself alone when it holds another one", async () => {
     const { browser, page, read } = await opened({ handBack: true });
     const caption = nodes.find((node) => node.editor && node.value === "Harbor crane");

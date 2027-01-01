@@ -315,6 +315,24 @@ function takesTyping(node: BrowserNode): boolean {
   );
 }
 
+/**
+ * What a field or an editor holds before text is added at its cursor: an
+ * editor with nothing but an image in it, such as an emoji, holds the image,
+ * which the engine leaves out of its text.
+ */
+export function heldIn(node: BrowserNode, nodes: readonly BrowserNode[]): string {
+  const value = node.value === undefined ? "" : String(node.value);
+  if (!isEditor(node) || flat(value)) return value;
+  const byId = new Map(nodes.map((each) => [each.id, each]));
+  const images = (around: BrowserNode): string[] =>
+    around.childIds.flatMap((id) => {
+      const child = byId.get(id);
+      if (!child || takesTyping(child)) return [];
+      return child.role === "image" || child.role === "img" ? child.name : images(child);
+    });
+  return images(node).join(" ");
+}
+
 /** Whether text is what a style sheet draws, such as an empty editor's hint: no element of the page holds it. */
 export function isHint(node: BrowserNode): boolean {
   return node.role === "StaticText" && node.target === undefined;
@@ -1009,13 +1027,7 @@ export function outlinePage(
    */
   const checkReached = (node: BrowserNode): string | undefined => {
     let taker: BrowserNode | undefined = node;
-    while (
-      taker &&
-      !taker.clickable &&
-      !isControl(taker) &&
-      !takesTyping(taker) &&
-      !isFrame(taker)
-    )
+    while (taker && !taker.clickable && !isControl(taker) && !takesTyping(taker) && !isFrame(taker))
       taker = parents.get(taker.id);
     return checkInside.get((taker && !isFrame(taker) ? taker : node).id);
   };

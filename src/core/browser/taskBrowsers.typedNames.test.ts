@@ -109,7 +109,7 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
       return outlineOf((await browser.inspect({ full: true })).text);
     };
     const inFrame = await lines(framed);
-    expect(inFrame).toHaveLength(32);
+    expect(inFrame).toHaveLength(33);
     expect(inFrame).toEqual(await lines(nodes));
     // Only the snapshot says what is in a part the tree has no node for.
     const unread = 'checkbox "(value hidden)" (not checked)';

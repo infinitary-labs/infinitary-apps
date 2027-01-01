@@ -1066,6 +1066,7 @@ The host reads that from typed facts - the captain returned control, the browser
   each judged by what it holds itself.
   An empty one hides nothing, and the hint its style sheet draws still reads: no element of the page holds those words.
   Text is compared whole and without its spaces, since an editor spaces its paragraphs its own way.
+  Text the crewmate adds at the cursor beside an image alone, such as an emoji, stays hidden with it, since no editor's text says the image is there.
   The same holds for a name that repeats such text (`typedHidden` in `src/core/browser/outline.ts`).
   The browser names a control or a heading from its label or its content, and a field in there gives its value: a radio labelled `Other: [box]` is named by what was typed in the box.
   Such a name reads with the site's own words and `(value hidden)` in the field's place,

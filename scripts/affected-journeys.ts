@@ -295,8 +295,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   },
   {
     // These journeys reach the task browsers through what imports them, and the owners behind
-    // taskBrowsers.ts only one import further than rule 14 reads
-    // (docs/testing/task-browser-owners.md).
+    // taskBrowsers.ts only one import further than rule 14 reads (docs/testing/task-browser-owners.md).
     paths: [
       "src/core/browser/browserFacts.ts",
       "src/core/browser/captainOpens.ts",

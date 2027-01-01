@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GIVEN_BACK_MS, keepOverlayKeys, type OverlayKeys, TOLD_LATE_MS } from "./overlayKeys";
+import {
+  GIVEN_BACK_MS,
+  keepOverlayKeys,
+  LOOK_MS,
+  type OverlayKeys,
+  TOLD_LATE_MS,
+} from "./overlayKeys";
 
 // Intent: the captain's choice on this change's review, for a page's window
 // that opens while a person types in the card overlay: "Keep the overlay up
@@ -155,15 +161,17 @@ beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
 describe("the card overlay, in every order macOS can tell it what happened", () => {
-  it("keeps the keys once two pages opened, and goes at a click under it", () => {
+  it("has the keys again within a look once two pages opened, and goes at a click under it", () => {
     const wrong = orders(TWO_PAGES).find((order) => {
       const mac = played(order);
+      vi.advanceTimersByTime(LOOK_MS);
+      const back = mac.up && mac.hasKeys;
       vi.advanceTimersByTime(GIVEN_BACK_MS);
       const stayed = mac.up && mac.hasKeys;
       mac.do("click under");
       mac.do("told keys");
       vi.advanceTimersByTime(TOLD_LATE_MS);
-      return !stayed || mac.up;
+      return !back || !stayed || mac.up;
     });
     expect(wrong).toBeUndefined();
   });

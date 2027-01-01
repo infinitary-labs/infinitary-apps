@@ -27,7 +27,7 @@ export const GIVEN_BACK_MS = 500;
 /** How long after the panel lost the keys macOS may still tell of the app that took them. */
 export const TOLD_LATE_MS = 150;
 /** How often the front is read meanwhile: it can read as before when macOS tells that it changed. */
-const LOOK_MS = 50;
+export const LOOK_MS = 50;
 
 /** Every program a task's pages may run in, as the person's own copy of it does. */
 const BROWSERS: (string | undefined)[] = Object.values(browserNames);
@@ -43,14 +43,18 @@ export function keepOverlayKeys(
   let waits = false;
   /** Whether macOS told of an app in front since the front was last settled. */
   let told = false;
-  /** When the front settles, in ms since the epoch, and the looks at it until then. */
-  let settlesAt = 0;
+  /** The wait until the front settles, and the looks at it until then. */
+  let settles: ReturnType<typeof setTimeout> | undefined;
   let looks: ReturnType<typeof setInterval> | undefined;
+  const rest = (): void => {
+    clearTimeout(settles);
+    clearInterval(looks);
+    looks = undefined;
+  };
 
   /** The front stays where it is. */
   const settle = (goes: boolean): void => {
-    clearInterval(looks);
-    looks = undefined;
+    rest();
     told = false;
     waits = false;
     theirs = mac.pid();
@@ -69,12 +73,13 @@ export function keepOverlayKeys(
     }
   };
   const settleIn = (ms: number): void => {
-    settlesAt = Date.now() + ms;
-    looks ??= setInterval(() => {
+    clearTimeout(settles);
+    settles = setTimeout(() => {
       look();
       // A browser still in front is where the person went.
-      if (looks && Date.now() >= settlesAt) settle(waits || mac.pid() !== theirs);
-    }, LOOK_MS);
+      settle(waits || mac.pid() !== theirs);
+    }, ms);
+    looks ??= setInterval(look, LOOK_MS);
   };
 
   const stopHearing = mac.onChange(() => {
@@ -91,7 +96,7 @@ export function keepOverlayKeys(
       look();
     },
     stop: () => {
-      clearInterval(looks);
+      rest();
       stopHearing();
     },
   };

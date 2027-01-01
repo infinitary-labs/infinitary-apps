@@ -184,11 +184,13 @@ export const cutOffSchema = z.object({
 });
 
 /**
- * The progress a transport shows as a tool the model never called: context
- * compaction and a provider retry. They ride tool_start / tool_end so the
- * shell can show progress, and are never one of the model's tool calls.
+ * The work a transport shows as a tool the model never called: context
+ * compaction, a provider retry and a cache warm. They ride tool_start /
+ * tool_end so the shell can show progress, and are never one of the model's
+ * tool calls. A cache warm has only its end, which carries the warm
+ * request's usage to the ledger (docs/usage.md, "What a request was").
  */
-export const PROGRESS_TOOL_NAMES = ["compact_context", "retry"] as const;
+export const PROGRESS_TOOL_NAMES = ["compact_context", "retry", "cache_warm"] as const;
 
 export function isProgressTool(toolName: string): boolean {
   return (PROGRESS_TOOL_NAMES as readonly string[]).includes(toolName);

@@ -2245,6 +2245,7 @@
     "plural": "count",
     "other": "從 {since} 起暫緩：檢查未通過，所以有 {count} 項已核准的變更在等待。這段期間你核准的變更會排在它後面。"
   },
+  "settingsProjectsBatchHeldMergedUnknown": "從 {since} 起暫緩：它的 pull request 已在專案所在處合併，但合併的版本是 Infinitary 不認識的，因此無法判斷哪些變更已進入。不會再向它傳送任何內容：再試一次會讓它的變更重新排隊，等待新的 pull request，已合併的除外。",
   "settingsProjectsBatchHeldNoWay": "從 {since} 起暫緩：這個專案不允許任何能為每項變更保留一個提交的合併方式。請在專案所在處允許 rebase 合併或合併提交，然後再試一次。",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2263,6 +2264,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "批次已暫緩：它的修正在等你核准",
   "settingsProjectsBatchHeldTitleCard": "批次已暫緩：它的修復在等你回答",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "批次已暫緩：合併的版本不明",
   "settingsProjectsBatchHeldTitleNone": "批次已暫緩：沒有修復在處理它",
   "settingsProjectsBatchHeldTitleOwn": "批次已暫緩：變更自己的船員正在修復",
   "settingsProjectsBatchHeldTitlePassed": "批次已暫緩：未通過的檢查重新執行後通過了",

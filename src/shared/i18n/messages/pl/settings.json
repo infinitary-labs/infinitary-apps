@@ -2407,6 +2407,7 @@
     "many": "Wstrzymany od {since}: jego kontrole nie zostały zaliczone, więc czeka {count} zatwierdzonych zmian. Zmiany zatwierdzone w tym czasie czekają za nim w kolejce.",
     "other": "Wstrzymany od {since}: jego kontrole nie zostały zaliczone, więc czeka {count} zatwierdzonej zmiany. Zmiany zatwierdzone w tym czasie czekają za nim w kolejce."
   },
+  "settingsProjectsBatchHeldMergedUnknown": "Wstrzymany od {since}: jego pull request scalono tam, gdzie znajduje się projekt, w wersji, której Infinitary nie zna, więc nie wiadomo, które zmiany weszły. Nic więcej nie zostanie do niego wysłane: „Spróbuj ponownie” przywróci jego zmiany do kolejki na nowy pull request, bez tych już scalonych.",
   "settingsProjectsBatchHeldNoWay": "Wstrzymany od {since}: ten projekt nie pozwala na żadne scalenie, które zachowuje jeden commit na każdą zmianę. Zezwól na scalenia ze zmianą bazy lub commity scalające tam, gdzie znajduje się projekt, a potem spróbuj ponownie.",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2434,6 +2435,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "Pakiet wstrzymany: poprawka czeka na twoje zatwierdzenie",
   "settingsProjectsBatchHeldTitleCard": "Pakiet wstrzymany: naprawa czeka na twoją odpowiedź",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "Pakiet wstrzymany: scalono go w nieznanej wersji",
   "settingsProjectsBatchHeldTitleNone": "Pakiet wstrzymany: żadna naprawa nad nim nie pracuje",
   "settingsProjectsBatchHeldTitleOwn": "Pakiet wstrzymany: naprawia go jego własny członek załogi",
   "settingsProjectsBatchHeldTitlePassed": "Pakiet wstrzymany: przy ponownym uruchomieniu niezaliczona kontrola została zaliczona",

@@ -2515,6 +2515,7 @@
     "many": "معلّقة منذ {since}: فشلت فحوصاتها، لذا ينتظر {count} تغييرًا موافقًا عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.",
     "other": "معلّقة منذ {since}: فشلت فحوصاتها، لذا ينتظر {count} تغيير موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها."
   },
+  "settingsProjectsBatchHeldMergedUnknown": "معلّقة منذ {since}: دُمج طلب السحب الخاص بها حيث يُستضاف المشروع بإصدار لا يعرفه Infinitary، فلا يمكنه تحديد التغييرات التي دخلت. لن يُرسل إليها شيء آخر: إعادة المحاولة تعيد تغييراتها إلى الصف لطلب سحب جديد، من دون ما دُمج منها بالفعل.",
   "settingsProjectsBatchHeldNoWay": "معلّقة منذ {since}: لا يسمح هذا المشروع بأي دمج يُبقي إيداعًا واحدًا لكل تغيير. اسمح بالدمج بإعادة التأسيس (rebase) أو بإيداعات الدمج حيث يُستضاف المشروع، ثم حاول مجددًا.",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2548,6 +2549,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "الدفعة معلّقة: تصحيحها ينتظر موافقتك",
   "settingsProjectsBatchHeldTitleCard": "الدفعة معلّقة: إصلاحها ينتظر إجابتك",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "الدفعة معلّقة: دُمجت بإصدار غير معروف",
   "settingsProjectsBatchHeldTitleNone": "الدفعة معلّقة: لا يعمل عليها أي إصلاح",
   "settingsProjectsBatchHeldTitleOwn": "الدفعة معلّقة: فرد الطاقم صاحب التغيير يصلحها",
   "settingsProjectsBatchHeldTitlePassed": "الدفعة معلّقة: نجح الفحص الفاشل عند إعادة تشغيله",

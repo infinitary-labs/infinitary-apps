@@ -2245,6 +2245,7 @@
     "plural": "count",
     "other": "自 {since} 起暂缓：检查未通过，因此有 {count} 个已批准的改动在等待。这期间你批准的改动会排在它后面。"
   },
+  "settingsProjectsBatchHeldMergedUnknown": "自 {since} 起暂缓：它的拉取请求已在项目托管处合并，但合并的版本是 Infinitary 不认识的，因此无法判断哪些改动已进入。不会再向它发送任何内容：重试会让它的改动重新排队，等待新的拉取请求，已合并的除外。",
   "settingsProjectsBatchHeldNoWay": "自 {since} 起暂缓：这个项目不允许任何能为每个改动保留一个提交的合并方式。请在项目托管处允许变基合并或合并提交，然后重试。",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2263,6 +2264,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "这批改动已暂缓：它的修正在等你批准",
   "settingsProjectsBatchHeldTitleCard": "这批改动已暂缓：它的修复在等你回答",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "这批改动已暂缓：合并的版本未知",
   "settingsProjectsBatchHeldTitleNone": "这批改动已暂缓：没有修复在处理它",
   "settingsProjectsBatchHeldTitleOwn": "这批改动已暂缓：改动自己的船员正在修复",
   "settingsProjectsBatchHeldTitlePassed": "这批改动已暂缓：未通过的检查重新运行后通过了",

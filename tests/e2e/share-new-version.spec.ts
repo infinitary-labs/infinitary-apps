@@ -242,13 +242,20 @@ test("a new version keeps what GitHub gained, leaves out what was kept, and tell
           leftOut.evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" }));
         await toLeftOut();
         await regionShot(shownCard(page, title), evidence("after-bring-and-share-card-end.png"));
+        // The title itself, never its words: scrolled down, the card's head shows them in a
+        // button that goes a frame after the title is back in sight (design/cards/cardLead.ts).
+        const heading = shownCard(page, title).locator("[data-card-title]");
         await heroShot(app, page, {
           region: brought,
-          anchors: [shownCard(page, title).getByText(title, { exact: true }).first()],
+          anchors: [heading],
           name: "bring-shared-changes",
           dir: evidence(""),
-          ready: () =>
-            brought.evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" })),
+          ready: async () => {
+            await brought.evaluate((one) =>
+              one.scrollIntoView({ block: "center", behavior: "instant" }),
+            );
+            await expect(heading).toBeInViewport({ ratio: 1 });
+          },
         });
         await resizeWindow(app, page, { width: 1280, height: 900 });
       },

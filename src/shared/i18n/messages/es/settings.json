@@ -2353,6 +2353,7 @@
     "many": "Retenido desde las {since}: sus comprobaciones fallaron, así que {count} de cambios aprobados esperan. Los cambios que apruebes mientras tanto esperan en fila detrás de él.",
     "other": "Retenido desde las {since}: sus comprobaciones fallaron, así que {count} cambios aprobados esperan. Los cambios que apruebes mientras tanto esperan en fila detrás de él."
   },
+  "settingsProjectsBatchHeldMergedUnknown": "Retenido desde las {since}: su solicitud de incorporación de cambios se fusionó donde se aloja el proyecto, en una versión que Infinitary no conoce, así que no puede saber qué cambios entraron. No se le envía nada más: Volver a intentar devuelve sus cambios a la fila para una nueva solicitud de incorporación de cambios, sin los que ya se fusionaron.",
   "settingsProjectsBatchHeldNoWay": "Retenido desde las {since}: este proyecto no permite ninguna fusión que conserve una confirmación por cada cambio. Permite las fusiones con cambio de base (rebase) o las confirmaciones de fusión donde se aloja el proyecto y vuelve a intentarlo.",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2377,6 +2378,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "Lote retenido: su corrección espera tu aprobación",
   "settingsProjectsBatchHeldTitleCard": "Lote retenido: su reparación espera tu respuesta",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "Lote retenido: se fusionó en una versión desconocida",
   "settingsProjectsBatchHeldTitleNone": "Lote retenido: ninguna reparación trabaja en él",
   "settingsProjectsBatchHeldTitleOwn": "Lote retenido: su propio tripulante lo está reparando",
   "settingsProjectsBatchHeldTitlePassed": "Lote retenido: la comprobación fallida se superó al repetirla",

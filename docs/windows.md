@@ -34,7 +34,11 @@ every link the app makes to a folder of its own accord is a junction,
 which a standard account may make,
 where any other link would need Developer Mode (`folderLinkType` in `src/core/platform.ts`).
 A task moved to the PC may bring links a crewmate or the project made, and what such an account may not make arrives as a small file instead (`docs/helper/moved-links.md`).
-The projects folder links an adopted project that way (`src/core/workspace/repoRegistry.ts`), and so does a Claude crewmate's staged skills: its working copy's, its personal ones and the runbooks' (`src/core/claude/claudeProjectResources.ts`).
+The projects folder links an adopted project that way (`linkFolder`,
+`src/core/workspace/repoSetup.ts`),
+and so does a Claude crewmate's staged skills:
+its working copy's,
+its personal ones and the runbooks' (`src/core/claude/claudeProjectResources.ts`).
 The inbox's one-click link for `infinitary-axi` goes into `/usr/local/bin`, a folder Windows does not have, so Settings offers no link there and shows the command's full path.
 
 ## Git for Windows

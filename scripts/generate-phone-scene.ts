@@ -125,6 +125,7 @@ try {
   const { laneWords, timeWords } = await runner.import<typeof import("../src/renderer/src/cards/taskTimeWords.ts")>(
     join(REPO_ROOT, "src/renderer/src/cards/taskTimeWords.ts"));
   const { crewStateOf } = await runner.import<typeof import("../src/renderer/src/cards/crewmateState.ts")>(join(REPO_ROOT, "src/renderer/src/cards/crewmateState.ts"));
+  const { recordBuildsOn } = await runner.import<typeof import("../src/shared/recordBuildsOn.ts")>(join(REPO_ROOT, "src/shared/recordBuildsOn.ts"));
   const { recordAsksOf, recordWordsFoldName } = await runner.import<{
     recordAsksOf: (task: TaskDetail) => Array<{ id: string }>;
     recordWordsFoldName: (task: TaskDetail) => string | null;
@@ -1174,6 +1175,14 @@ try {
       ["a filing under way, built without a plan", { filing: { why: "", originKey: "INF-2990", verdict: "Worth doing now" },
         skippedPlanBecause: "A one-line fix.", intent: null, asks: [ask("a-3", 50, "go ahead")] }, null],
       ["a first mate's own operation", { kind: "operation", intent: null }, null],
+      // Outside request #471: work built on a plan opens the plan.
+      ["backlog, built on a plan answered on its card", { ...unstarted, startPolicy: "on-request",
+        basis: { ref: "INF-2970", verified: true, task: { id: "t-2970", key: "INF-2970", title: "Plan the harbour chart", cardId: "card-2970" } } }, null],
+      ["built on a task with no answered card", {
+        basis: { ref: "INF-2971", verified: true, task: { id: "t-2971", key: "INF-2971", title: "Find where the reef moved" } } }, null],
+      ["a part whose basis is its parent", { parentId: "t-2970",
+        basis: { ref: "INF-2970", verified: true, task: { id: "t-2970", key: "INF-2970", title: "Plan the harbour chart", cardId: "card-2970" } } }, null],
+      ["its basis is no longer found", { basis: { ref: "INF-404", verified: false } }, null],
     ];
     // The Files tab's bound: every way two cards can each hold at most two items of a small pool that has each way two
     // items can be the same content or not - a file on both cards, a file and a picture of the same bytes, two copies of
@@ -1248,7 +1257,7 @@ try {
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: withRows(recordAttentionOf(row, now)),
         closed: closed?.map((part) => ("text" in part ? part.text : "at" in part ? checksFinishedAgo(part.at, now) : part.change.words)).join("") ?? null,
-        fold: recordWordsFoldName(row), asks: recordAsksOf(row).map((entry) => entry.id),
+        buildsOn: recordBuildsOn(row), fold: recordWordsFoldName(row), asks: recordAsksOf(row).map((entry) => entry.id),
         drop: end ? { refusal, question: question?.map(withRows) ?? null } : null };
     }) };
   }

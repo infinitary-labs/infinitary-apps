@@ -195,13 +195,17 @@ export function biomeStep(files: string[]): Step | undefined {
  * without a shell (ENOENT or EINVAL). Without that name, pnpm on the search
  * path, through the shell on Windows.
  */
-function pnpmSpawn(args: readonly string[], env: NodeJS.ProcessEnv): { command: string; args: string[]; shell: boolean } {
+export function pnpmSpawn(
+  args: readonly string[],
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform = process.platform,
+): { command: string; args: string[]; shell: boolean } {
   const execPath = env.npm_execpath;
   if (execPath && /\.[cm]?js$/.test(execPath))
     return { command: process.execPath, args: [execPath, ...args], shell: false };
-  if (execPath && (process.platform !== "win32" || /\.exe$/i.test(execPath)))
+  if (execPath && (platform !== "win32" || /\.exe$/i.test(execPath)))
     return { command: execPath, args: [...args], shell: false };
-  if (process.platform !== "win32") return { command: "pnpm", args: [...args], shell: false };
+  if (platform !== "win32") return { command: "pnpm", args: [...args], shell: false };
   const pnpm = execPath ?? "pnpm";
   const quoted = [pnpm, ...args].map((arg) =>
     /^[A-Za-z0-9_@+=:,./-]+$/.test(arg) ? arg : `"${arg.replaceAll('"', '\\"')}"`,

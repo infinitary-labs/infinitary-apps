@@ -284,6 +284,17 @@ function startHome(options: {
     prepare: preparePolicyOnlyRoute,
     inOrder: orderPolicyOnlyRoute,
     decide: () => ({ choice: options.routedTo, bucket: "high" as const, rule: "R8" as const }),
+    // Only one model routes here, so a move off its provider finds no other.
+    preview: ((_prompt, _shape, { withoutProvider }) => ({
+      result: {
+        bucket: "high",
+        rule: "R8",
+        ...(withoutProvider === options.routedTo.provider ? {} : { choice: options.routedTo }),
+      },
+      reasons: [],
+      preferenceRank: 0,
+      requiresReasoningWait: false,
+    })) satisfies Router["preview"],
     servedProvider: () => options.routedTo.provider,
     servedChoice: () => undefined,
     modelLabel: (ref: { provider: string; id: string }) => ref.id,
@@ -577,6 +588,8 @@ describe("a task on another computer, on that computer's own sign-in", () => {
     expect(before).toMatchObject({ cutOff: null, serves: true, firstmateEligible: true });
     expect(before.claudeModels).toBeGreaterThan(0);
 
+    const warned = vi.spyOn(console, "warn");
+    stops.push(() => warned.mockRestore());
     at.claude.play({ kind: "signed_out" });
     await at.start("t-signed-out");
     await expect.poll(() => home.events.some((event) => event.type === "turn_failed")).toBe(true);
@@ -600,6 +613,8 @@ describe("a task on another computer, on that computer's own sign-in", () => {
     await expect
       .poll(() => home.cards().find((card) => card.id === "card-auth-t-signed-out")?.body)
       .toContain(`which needs you to sign in again ${at.where()}.`);
+    // The card goes up even when the look for another model throws: the error is only logged.
+    expect(warned.mock.calls.flat().filter((said) => said instanceof Error)).toEqual([]);
   });
 
   it("out of allowance there: the reset is that computer's account's, not this Mac's", async () => {

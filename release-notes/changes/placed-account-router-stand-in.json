@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "placed-account-router-stand-in",
+      "reason": "Only the placed account test changes: its stand-in router can now answer whether another model could take the task. The app is unchanged."
+    }
+  ]
+}

@@ -46,6 +46,9 @@ export const requests = {
   // `inf:star:opened`, so its visits record nothing.
   listingFind: "inf:settings:listings:find", listingAdd: "inf:settings:listings:add", star: "inf:star:get",
   listingsMine: "inf:settings:listings:mine", share: "inf:settings:share",
+  // INF-21958's plan, part phones: how each of the person's own items stands beside its shared copy, and what Keep to
+  // myself, a listing's pick and Unlink change. The computer reads GitHub; the phone never does.
+  listingsCopies: "inf:settings:listings:copies", listingsLink: "inf:settings:listings:link",
   // INF-19745's plan, part phone-pages: a shared item's own page and its panel's picture, which the computer reads from
   // GitHub and checks for the phone.
   listingLook: "inf:settings:listings:look", listingPicture: "inf:settings:listings:picture",

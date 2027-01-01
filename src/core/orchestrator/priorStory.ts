@@ -264,7 +264,7 @@ export function preparationTarget(
   fork: MergeReview | undefined,
   located: Located,
   branch: string,
-): { skipOpenCheck: boolean; selectedFork: number | undefined } {
+): { skipOpenCheck: boolean; selectedFork: { number: number; base?: string } | undefined } {
   const skipOpenCheck = isMaintainerForkReview(
     fork,
     located.elsewhere,
@@ -273,7 +273,7 @@ export function preparationTarget(
   );
   const selectedFork =
     !skipOpenCheck && fork && isForkReview(fork) && branch === fork.branch
-      ? fork.number
+      ? { number: fork.number, ...(fork.base ? { base: fork.base } : {}) }
       : undefined;
   return { skipOpenCheck, selectedFork };
 }
@@ -284,7 +284,7 @@ export async function guardOpenBeforePrepare(params: {
   located: Located;
   branch: string;
   skipOpenCheck: boolean;
-  selectedFork: number | undefined;
+  selectedFork: { number: number; base?: string } | undefined;
   ledger: ChangePresentationRecord | undefined;
   namedRequest: () => { number: number } | undefined;
   priorStoryFor: (open: ForgeChange) => Promise<PriorStoryCheck>;
@@ -293,11 +293,11 @@ export async function guardOpenBeforePrepare(params: {
   if (ledger || skipOpenCheck || !hasChangeRequests(located.forge.kind)) return undefined;
   const open = await located.forge.changeFor(
     branch,
-    selectedFork !== undefined ? { number: selectedFork } : params.namedRequest(),
+    selectedFork ? { number: selectedFork.number } : params.namedRequest(),
   );
-  if (selectedFork !== undefined && open?.number !== selectedFork)
+  if (selectedFork && open?.number !== selectedFork.number)
     // i18n-exempt: a tool refusal served to the crewmate
-    return `The selected ${numberLabel(located.forge, selectedFork)} is not the open request for ${branch}. No story was prepared.`;
+    return `The selected ${numberLabel(located.forge, selectedFork.number)} is not the open request for ${branch}. No story was prepared.`;
   if (!open) return undefined;
   const prior = await params.priorStoryFor(open);
   if (prior.kind === "active") return prior.said;

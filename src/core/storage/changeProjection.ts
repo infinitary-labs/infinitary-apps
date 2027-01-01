@@ -153,15 +153,19 @@ export function storyLedgers(
  */
 export type StoryRequest = { number?: number; base?: string; exact?: true };
 
-/** The number of the request a story went to, once the host gave it one. */
-export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
+/** The number of the request a story was sent to or reconciled on, never an unsent preparation binding. */
+export function sentStoryNumberOf(ledger: ChangePresentationRecord): number | undefined {
   return (
     ledger.forkNumber ??
     ledger.published?.number ??
     ledger.publication?.number ??
-    ledger.reconciled?.number ??
-    ledger.requestNumber
+    ledger.reconciled?.number
   );
+}
+
+/** The request number a story belongs to: where it was sent or reconciled, else its prepared binding before first publication. */
+export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
+  return sentStoryNumberOf(ledger) ?? ledger.requestNumber;
 }
 
 /**
@@ -201,7 +205,8 @@ export function storyKeptFor(
 
 /**
  * The story ledger `branch` answers with (INF-2490): the one kept for the request named, else
- * the branch's first, which is the current change's where it is on this branch (`placeStories`).
+ * the branch's first (the current change's where it is on this branch, `placeStories`), or
+ * `undefined` when `request.exact` suppresses sibling fallback.
  */
 export function storyLedgerOf(
   delivery: Pick<TaskDelivery, "presentation" | "presentations"> | null | undefined,

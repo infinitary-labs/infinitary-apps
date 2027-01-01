@@ -138,7 +138,11 @@ Every later reader of a known change - checks, readiness, the merge and its stor
 
 Each open pull request keeps a saved story of its own (`docs/task-record.md`, "A task's change"), and `offerStory` (`src/core/orchestrator/storyOffer.ts`) picks whose a publication writes.
 A story whose own pull request was onto the named base and has closed still answers for that base, so the call says it is no longer open rather than opening another.
-The pull request opened or read last is the task's current one; its merge leaves the others open, and discarding the work closes every one its stories name.
+The pull request opened or read last is the task's current one;
+its merge leaves the others open,
+and discarding the work closes every request its stories published,
+claimed or reconciled,
+never one that was only prepared.
 
 Evidence: `src/core/forge/changeLookup.bounded.test.ts` (each host's own adapter over every list of up to three open requests), `src/core/orchestrator/branchOntoBases.bounded.test.ts` (every three-step order of offers onto two bases and none) and `branchOntoBases.test.ts`.
 

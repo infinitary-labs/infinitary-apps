@@ -270,7 +270,10 @@ export class ChangePublication {
         const current = currentChange(located.record.delivery, located.branch);
         const branch = (await this.presentationBranch(taskId)) ?? current.branch;
         const { skipOpenCheck, selectedFork } = preparationTarget(fork, located, branch);
-        const ledger = this.options.tasks.delivery.changePresentation(taskId, branch, selectedFork);
+        const forkRequest = selectedFork ? { ...selectedFork, exact: true as const } : undefined;
+        const ledger = forkRequest
+          ? this.options.tasks.delivery.presentationFor(taskId, branch, forkRequest)
+          : this.options.tasks.delivery.changePresentation(taskId, branch);
         const refused = await guardOpenBeforePrepare({
           located,
           branch,
@@ -294,7 +297,7 @@ export class ChangePublication {
         const origin = repo ? publicationRepo(located.record, repo).origin : null;
         const revision = await this.options.presentations.prepare(taskId, staged, located.forge, {
           ...how,
-          ...(selectedFork !== undefined ? { selectedRequest: selectedFork } : {}),
+          ...(selectedFork ? { selectedRequest: selectedFork } : {}),
           ...(repo && origin
             ? {
                 approvedAddress: {
@@ -308,9 +311,11 @@ export class ChangePublication {
               }
             : {}),
         });
-        const saved = this.options.tasks.delivery
-          .changePresentation(taskId, branch, selectedFork)
-          ?.revisions.find((entry) => entry.revision === revision);
+        const saved = (
+          forkRequest
+            ? this.options.tasks.delivery.presentationFor(taskId, branch, forkRequest)
+            : this.options.tasks.delivery.changePresentation(taskId, branch)
+        )?.revisions.find((entry) => entry.revision === revision);
         const destination = saved?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
         const restarts =
@@ -985,11 +990,14 @@ export class ChangePublication {
       }
       const presentations = this.options.presentations;
       // The story of the change on this branch: each change keeps its own (INF-2490).
-      const ledger = this.options.tasks.delivery.changePresentation(
-        taskId,
-        branch,
-        selectedRequest ?? existing?.number,
-      );
+      const ledger =
+        selectedRequest !== undefined
+          ? this.options.tasks.delivery.presentationFor(taskId, branch, {
+              number: selectedRequest,
+              ...(onto.base ? { base: onto.base } : {}),
+              exact: true,
+            })
+          : this.options.tasks.delivery.changePresentation(taskId, branch, existing?.number);
       if (own && !existing && presentations && hasChangeRequests(forge.kind)) {
         // The slot names the own pull request only while no other change is
         // selected; the selection moves only once this call succeeds.
@@ -1228,9 +1236,7 @@ export class ChangePublication {
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
-            base:
-              input.base?.trim() ||
-              (await this.context.workBranch(located.repo, forge, located.record)),
+            base: onto.base ?? (await this.context.workBranch(located.repo, forge, located.record)),
             ...(input.record ? { record: true } : {}),
             ...(prior.kind === "prior" ? { prior: prior.prior } : {}),
             ...(located.repo ? { branchOrigin: () => this.context.approvedOrigin(taskId) } : {}),

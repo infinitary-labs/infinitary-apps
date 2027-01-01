@@ -37,7 +37,7 @@ import {
 import { wayToSend } from "../forge/mergeWays";
 import { failureWithBlock } from "../forge/projectBlocks";
 import { type MergeSend, sendMerge } from "../forge/sendMerge";
-import { currentChange, storyNumberOf } from "../storage/changeProjection";
+import { currentChange, sentStoryNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -1717,20 +1717,33 @@ export class ChangeMerge {
     if ("said" in located) return { ok: true, text: "" };
     const { forge, branch } = located;
     try {
-      const change = await forge.changeFor(branch, this.context.namedRequest(record, branch));
-      if (!change) return { ok: true, text: "" };
-      await forge.close(change);
-      const url = forge.url(change);
-      const closed = [forge.label(change)];
+      const primary = this.context.namedRequest(record, branch);
+      const numbers = new Set<number>();
+      if (primary) numbers.add(primary.number);
+      else if (delivery?.prNumber !== undefined) numbers.add(delivery.prNumber);
       for (const story of this.options.tasks.delivery.presentationsOn(record.id, branch)) {
-        if (!story.published && !story.publication && !story.reconciled) continue;
-        const number = storyNumberOf(story);
-        if (number === undefined || number === change.number) continue;
-        const other = await forge.changeFor(branch, { number });
-        if (other?.number !== number) continue;
-        await forge.close(other);
-        closed.push(forge.label(other));
+        const number = sentStoryNumberOf(story);
+        if (number !== undefined) numbers.add(number);
       }
+      const closedChanges: ForgeChange[] = [];
+      if (numbers.size > 0) {
+        for (const number of numbers) {
+          const found = await forge.changeFor(branch, { number });
+          if (!found || found.number !== number) continue;
+          await forge.close(found);
+          closedChanges.push(found);
+        }
+      } else if (!hasChangeRequests(forge.kind) || delivery?.prNumber === undefined) {
+        const found = await forge.changeFor(branch);
+        if (found) {
+          await forge.close(found);
+          closedChanges.push(found);
+        }
+      }
+      const change = closedChanges[0];
+      if (!change) return { ok: true, text: "" };
+      const url = forge.url(change);
+      const closed = closedChanges.map((item) => forge.label(item));
       const changes = closed.join(", ");
       const place = forge.place;
       const textSaid =

@@ -27,6 +27,7 @@ import type { AnswerReading, InsideLoopback } from "../browser/pageAnswers";
 import { environmentGitRoute } from "../hostEnv";
 import { KeyedTurns } from "../keyedTurns";
 import type { TaskLoad } from "../placed/loadLine";
+import { hostPlatform } from "../platform";
 import type { LeftoverSweep } from "../tasks/leftoverPrograms";
 import {
   enterInside,
@@ -883,6 +884,7 @@ export class TaskEnvironments {
             face: this.#account(kept.connection)?.enter ?? [],
             id: kept.id,
             parameters: settings,
+            windows: hostPlatform() === "win32",
           })
         : await enterText({ ...this.#options, runtime: kept.runtime }, kept.id, settings);
     const draft = `${path}.${randomUUID().slice(0, 8)}`;

@@ -331,19 +331,17 @@ describe("a task that no cloud provider can take", () => {
     expect(refused()).toBeUndefined();
   });
 
-  // Its live check's words: "set one for a task that runs on another computer or on Windows. Each is
-  // refused by name before anything is created, and says what can be used instead."
-  it("is refused by name on Windows", async () => {
+  // INF-25100's goal: "a person on a Windows computer can connect a cloud sandbox provider and run
+  // crew in its sandboxes, as on a Mac or Linux."
+  it("takes a task on Windows as on a Mac", async () => {
     await cloud.add(e2b);
     cloud.allow(["e2b"], ["website"]);
-    expect(refused()).toBeUndefined();
     on.platform = "win32";
     cloud.dispose();
     secrets.restart();
     cloud = open();
-    expect(refused()).toBe(
-      "This computer runs Windows, where Infinitary cannot run a task in a cloud sandbox yet. In the project’s settings, set Runs on to This computer, then start the task again.",
-    );
+    expect(refused()).toBeUndefined();
+    expect(cloud.offered()).toBe(true);
   });
 });
 

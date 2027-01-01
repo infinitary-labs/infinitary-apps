@@ -357,6 +357,29 @@ describe("the crew canvases hold everything drawn on them", () => {
     },
   );
 
+  // INF-25090: a crossing crewmate is drawn at both seats and its wires fly between them. Nobody else is
+  // out, as another crewmate at the far seat would make the room by itself.
+  it.each([
+    { from: RUNS_ON_THIS_MAC, to: "d0" },
+    { from: "d0", to: RUNS_ON_THIS_MAC },
+    { from: "d0", to: "d1" },
+  ])("through a crossing from $from to $to with nobody else out", (way) => {
+    const stage = stageOf(seededRandom(SEED), { width: 1492, height: 922 });
+    const { model } = stage;
+    model.configure(
+      ["d0", "d1"].map((id) => ({ id, name: id, kind: "work", pairedAt: 1, inReach: true })),
+    );
+    model.setPlacement("mover", way.from === RUNS_ON_THIS_MAC ? null : way.from);
+    model.spawn("mover", "working", stage.now());
+    model.setMove("mover", { ...way, state: "moving" }, true);
+    const cut: string[] = [];
+    for (let f = 0; f < 240; f++) {
+      const drawn = stage.next(48);
+      if (outside(drawn)) cut.push(`frame ${f}: ${JSON.stringify(drawn)}`);
+    }
+    expect(cut.slice(0, 5)).toEqual([]);
+  });
+
   // INF-22044: the canvases reached 352 px above the first mate in a 1492 x
   // 922 window, and the storm's light trails higher.
   it.each([

@@ -55,9 +55,9 @@ export class ReviewBases {
    * approved one (docs/helper.md, "Independent reviews"). That remote's
    * copy of the project's working branch when one is named, else its
    * declared default branch, is fetched into the remote's own tracking ref,
-   * never `origin`'s, and named. Undefined when the branch follows
-   * `origin`, whose branch the review reads as before. A failed read falls
-   * back to that branch as this computer last read it; with none, it
+   * never `origin`'s, and named. A named branch can reuse that ref when
+   * the caller does not need a refresh. Undefined when the branch follows
+   * `origin`. A failed read falls back to the last read ref; with none, it
    * throws, rather than measure against the former project.
    */
   async routedReviewBase(
@@ -65,6 +65,7 @@ export class ReviewBases {
     branch: string,
     /** The project's working branch, read at that remote in place of its declared default. */
     workingBranch?: string,
+    refresh = true,
   ): Promise<string | undefined> {
     const remote = await git(repoDir, ["config", "--get", `branch.${branch}.remote`]).catch(
       () => "",
@@ -77,6 +78,7 @@ export class ReviewBases {
     const working = workingBranch?.trim();
     if (working) {
       const ref = `refs/remotes/${remote}/${working}`;
+      if (!refresh && (await resolveCommit(repoDir, ref))) return ref;
       try {
         await this.fetchDefaultBranch(repoDir, working, remote);
         return ref;

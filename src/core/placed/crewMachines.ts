@@ -433,6 +433,8 @@ export type CrewMachines = {
     countFrom?: readonly ApprovedVersion[],
     /** Batch versions' own earlier versions of the change, for the line count alone. */
     ownEarlier?: readonly OwnEarlierAt[],
+    /** A pull request target, in place of the configured branch, for the Lines cell. */
+    targetBranch?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
   /**
    * Whether the computer finds approved versions a rebase replayed under a

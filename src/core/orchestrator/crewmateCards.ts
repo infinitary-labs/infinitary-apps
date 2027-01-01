@@ -61,6 +61,7 @@ import {
 } from "../session/tools";
 import { currentChange } from "../storage/changeProjection";
 import type { MergeReceipt } from "../storage/decisionStore";
+import { offeredChangeLines } from "../storage/offeredChangeLines";
 import type { CardRefusal, CompletionOffer, TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { recordValidation as checkValidationTransition } from "../tasks/liveValidation";
@@ -1248,7 +1249,7 @@ export class CrewmateCards {
               seen,
               head: offered.head,
               revision: offered.revision,
-              lines: current.delivery?.changeLines,
+              lines: offeredChangeLines(current.delivery, offered.head),
               summary: sinceSeen !== undefined,
             })
           : "";

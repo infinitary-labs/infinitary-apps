@@ -53,6 +53,7 @@ import { KeyedTurns } from "../keyedTurns";
 import { type AppPaths, crewmatePlacedDir } from "../paths";
 import { TaskService } from "../tasks/taskService";
 import { bundleRef, commitOf, takeBundle } from "../workspace/bundles";
+import { declaredDefaultBranchName } from "../workspace/changeReading";
 import { CopyInUse } from "../workspace/copyInUse";
 import { changingCopy, copyReading, knownCopyReading } from "../workspace/copyReadings";
 import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
@@ -476,14 +477,20 @@ export class PlacedCopies {
     countFrom?: readonly ApprovedVersion[],
     /** Sent only to a computer that lists `own-earlier-line-count.md`. */
     ownEarlier?: readonly OwnEarlierAt[],
+    targetBranch?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
-    const working =
+    let working =
       typeof fileStats === "object"
         ? fileStats.base
-        : repoId
-          ? this.options.workingBranch?.(repoId, taskId)?.trim()
-          : undefined;
+        : (targetBranch ??
+          (repoId ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined));
+    if (!fileStats && targetBranch && repoId && !takesWorkingBranch(this.options, deviceId)) {
+      // The older reader can count the default but cannot honor an explicit branch.
+      const repoDir = await this.options.homeRepo(repoId);
+      if (repoDir && (await declaredDefaultBranchName(repoDir)) === targetBranch)
+        working = undefined;
+    }
     if (
       fileStats &&
       !listsChange(this.options.devices.version(deviceId)?.changes, MERGE_FILE_STATS)

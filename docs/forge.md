@@ -3072,6 +3072,11 @@ whose last batch goes through Bitbucket's merge queue.
 
 ### Line counts on merge cards
 
+When a merge card names a pull request whose target branch the host has read, the line count uses that branch rather than the configured working branch.
+If the request changes targets, the card leaves out a count taken against another known target.
+A count saved without a target stays visible at its offered head until the computer holding the change can read the new one.
+That computer fetches the named target before counting a new version or target.
+
 The merge card measures a change built on a batch from the version the combine reads it from,
 using the same recorded versions and Git ancestry as the batch (`changeCountFrom`,
 `src/core/batches/countFrom.ts`).
@@ -3087,6 +3092,7 @@ as the combine does (`ownWork`),
 so the earlier version's files count as the change's own.
 Where those commits cannot be told apart, the combine leaves the change out, and the count reads from the version as it stands.
 A change on another computer is counted the same way there; one whose computer predates this (`own-earlier-line-count.md`) counts from the version as it stands.
+A computer from before `working-branch-prepare.md` can count a pull request to the known default branch, but the card omits the count when that computer would have to be told the target.
 The nearest version is found in one read of the history for all of them together (`nearestAncestor`, `src/core/workspace/ancestry.ts`), so a long batch history adds no git command.
 A version whose history the clone cannot read is one the change does not build on;
 the damaged version is then found by halves and asked about alone,

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-pull-request-target",
+      "kind": "fix",
+      "title": "Merge cards count lines against the pull request’s target branch",
+      "body": "The line count leaves out edits already on the target branch. When a pull request changes targets, a count measured against the old target disappears until it can be read again. A count saved before targets were tracked stays visible while the work computer is offline.",
+      "area": "cards",
+      "picture": {
+        "dark": "merge-card-pull-request-target-dark.webp",
+        "light": "merge-card-pull-request-target-light.webp",
+        "alt": "The merge card footer shows one line added and one removed beside the pull request link."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

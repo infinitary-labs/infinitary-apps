@@ -753,12 +753,14 @@ export type TaskDelivery = {
   /**
    * The lines the whole offered change adds and deletes (INF-820), read by
    * the host from git at `head` against its starting commit `base`; the fact
-   * strip shows them only while `head` is the offered version. Absent
+   * strip shows them only at the offered version and pull request target. Absent
    * until a reading succeeded: an unread change is never zero.
    */
   changeLines?: {
     base: string;
     head: string;
+    /** The saved `prBase` at the time of the read, if the host named one. */
+    targetBranch?: string;
     /** Lines in files the project does not mark generated. */
     added: number;
     deleted: number;

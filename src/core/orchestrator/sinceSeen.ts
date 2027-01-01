@@ -1,6 +1,7 @@
 import { formatDateTime } from "@shared/i18n/format";
 import { type Said, said, saidMark } from "@shared/i18n/said";
 import { changeLinesWords } from "@shared/vocabulary";
+import { offeredChangeLines } from "../storage/offeredChangeLines";
 import type { SeenMerge, SeenMergeAct, TaskDelivery } from "../storage/taskRecords";
 import { escapeCardText } from "./cardText";
 
@@ -36,9 +37,7 @@ export function seenMergeOf(
     (kept) => kept.cardId === cardId && kept.offerId === offerId,
   );
   if (!offer) return undefined;
-  // The strip shows the lines only while they were read at the version on
-  // offer (`settleCardFacts`), so only then are they what the captain saw.
-  const lines = delivery.changeLines;
+  const lines = offer.headSha ? offeredChangeLines(delivery, offer.headSha) : undefined;
   return {
     cardId,
     offerId,
@@ -49,9 +48,7 @@ export function seenMergeOf(
       ? { presentationRevision: offer.presentationRevision }
       : {}),
     ...(offer.shownFor !== undefined ? { change: offer.shownFor } : {}),
-    ...(lines?.head === offer.headSha
-      ? { lines: { added: lines.added, deleted: lines.deleted } }
-      : {}),
+    ...(lines ? { lines: { added: lines.added, deleted: lines.deleted } } : {}),
   };
 }
 

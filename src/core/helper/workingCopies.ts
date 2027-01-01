@@ -942,11 +942,15 @@ export class WorkingCopies {
     if (!workspace) throw new Error("The source task has no working copy here.");
     const head = headSha ?? (await this.workspace.branchHead(workspace.repoDir, workspace.branch));
     if (!head) throw new Error("The task has no committed revision here.");
-    // A task that followed its project to a new address reads that address's
-    // default branch; the clone's own origin stays the former one's. One with
-    // no project reads the commit the home sent.
+    // A task that followed its project reads the base at the approved address;
+    // the clone's origin still points at the old one. A recount can reuse a named ref.
     const base =
-      (await this.workspace.routedReviewBase(workspace.repoDir, workspace.branch, workingBranch)) ??
+      (await this.workspace.routedReviewBase(
+        workspace.repoDir,
+        workspace.branch,
+        workingBranch,
+        workingBranch && !fileStats ? freshReading === true : undefined,
+      )) ??
       (workingBranch
         ? await this.workspace.workingReviewBase(
             workspace.repoDir,

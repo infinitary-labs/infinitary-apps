@@ -1,12 +1,43 @@
 import { COMMITS_UNDER_READ, type WorkOrderResponse } from "@shared/work";
 import type { OwnEarlierAt } from "@shared/workCopies";
 import type { CrewMachines } from "../placed/crewMachines";
+import { measuredChangeLines } from "../storage/offeredChangeLines";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { ChangeLineCount, WorkspaceService } from "../workspace/workspaceService";
 
 type Reading = WorkOrderResponse<"inf:working-copy:revision">;
+
+export function pairedChangeRevision(
+  machines: Pick<CrewMachines, "revision"> | undefined,
+  record: TaskRecord,
+  read: {
+    machine: string;
+    offered?: string;
+    startedOn?: string;
+    batchBases: readonly string[];
+    ownEarlier: readonly OwnEarlierAt[];
+    targetBranch?: string;
+  },
+): Promise<Reading> | undefined {
+  const { machine, offered, startedOn, batchBases, ownEarlier, targetBranch } = read;
+  const request = [machine, record.id, offered, startedOn] as const;
+  if (targetBranch)
+    return machines?.revision(
+      ...request,
+      batchBases.length ? batchBases : undefined,
+      measuredChangeLines(record.delivery) ? undefined : true,
+      undefined,
+      undefined,
+      ownEarlier.length ? ownEarlier : undefined,
+      targetBranch,
+    );
+  if (ownEarlier.length)
+    return machines?.revision(...request, batchBases, undefined, undefined, undefined, ownEarlier);
+  if (batchBases.length) return machines?.revision(...request, batchBases);
+  return machines?.revision(...request);
+}
 
 /**
  * The lines a task's change adds and deletes at `head`, as the merge
@@ -16,7 +47,7 @@ type Reading = WorkOrderResponse<"inf:working-copy:revision">;
  * the version the change's record says it started on, whether or not its
  * approval still stands, and the batch the change was rebuilt on, less
  * the change's own earlier versions that batch carried (`changeCountFrom`).
- * What is left is counted from the default branch as the change took it
+ * What is left is counted from the pull request target or working branch as the change took it
  * (`stackedBase`), so taking in newer commits from it, or a rebase that
  * replays the work under the change, moves no line into the count.
  * A review lines an earlier passed version up from the same commit
@@ -41,13 +72,14 @@ export async function ownChangeLines(
     batchBases: readonly string[];
     /** Those of `batchBases` that carried the change's own earlier versions (`changeCountFrom`). */
     ownEarlier?: readonly OwnEarlierAt[];
-    /** The branch counted from in place of the project's own (`WorkspaceService.taskReviewBase`). */
+    /** The ref counted from in place of the project's working branch. */
     defaultBranch?: string;
+    targetBranch?: string;
     there?: { machine: string; reading: Reading };
   },
 ): Promise<ChangeLineCount | Reading["changeLines"] | null> {
   const { tasks, workspace, machines } = options;
-  const { head, batchBases, ownEarlier = [], defaultBranch, there } = read;
+  const { head, batchBases, ownEarlier = [], defaultBranch, targetBranch, there } = read;
   const startedOn = tasks.graph.startedOn(record)?.head;
   const commits = there
     ? (there.reading.commitsUnder ?? [])
@@ -88,6 +120,7 @@ export async function ownChangeLines(
       undefined,
       named,
       ownEarlier,
+      targetBranch,
     )
     .catch(() => undefined);
   return again?.changeLines;

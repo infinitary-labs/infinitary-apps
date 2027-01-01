@@ -18,3 +18,7 @@ and 336 times more, in every order of all three versions, beside one whose own h
 Its budget is 60 s (Mac 17 s for its one case, on a loaded host).
 `src/core/workspace/changeLines.test.ts` also counts the git processes a count among 40 recorded batch versions starts.
 Its budget for that case is 15 s.
+`src/core/orchestrator/pullRequestLines.integration.test.ts` checks default and non-default pull request targets that differ from the configured branch,
+a new target at the same head, a stale target ref, both reads of a stacked change on a paired computer,
+a saved count that stays visible while offline and gains its target after reconnecting, and the default-branch count on an older computer.
+Its budget is 10 s.

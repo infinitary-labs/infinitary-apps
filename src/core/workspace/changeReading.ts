@@ -163,23 +163,22 @@ export function normalizeChangeDiff(diff: string): string {
     .join("\n");
 }
 
+/** The host's declared default, if this clone knows it. Never inferred from local branches. */
+export async function declaredDefaultBranchName(repo: string): Promise<string | undefined> {
+  const head = await git(repo, ["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]).catch(
+    () => "",
+  );
+  if (head.startsWith("refs/remotes/origin/")) return head.slice("refs/remotes/origin/".length);
+}
+
 /**
  * The branch a new task starts from: `origin`'s declared default when git
  * knows it, else `main` or `master` where either exists, else whatever the
  * repository has checked out.
  */
 export async function defaultBranchName(repo: string): Promise<string> {
-  try {
-    const head = await git(repo, [
-      "symbolic-ref",
-      "--quiet",
-      "--short",
-      "refs/remotes/origin/HEAD",
-    ]);
-    if (head.startsWith("origin/")) return head.slice("origin/".length);
-  } catch {
-    // origin/HEAD is only set by a clone; many repositories never have it.
-  }
+  const declared = await declaredDefaultBranchName(repo);
+  if (declared) return declared;
   for (const name of ["main", "master"]) {
     if (
       (await resolveCommit(repo, `refs/remotes/origin/${name}`)) ||

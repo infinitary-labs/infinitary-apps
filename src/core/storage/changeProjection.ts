@@ -21,6 +21,7 @@ import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
 import type { RepoKind } from "@shared/repos";
 import type { TaskPullRequest } from "@shared/tasks";
+import { offeredChangeLines } from "./offeredChangeLines";
 import type { CompletionOffer, MergeAuthorization, TaskDelivery, TaskRecord } from "./taskRecords";
 
 /**
@@ -513,8 +514,9 @@ function checksAt(delivery: TaskDelivery, head: string): ChangeChecks | null {
     if (delivery.ciStartedAt !== undefined) checks.startedAt = delivery.ciStartedAt;
     if (delivery.ciFinishedAt !== undefined) checks.finishedAt = delivery.ciFinishedAt;
   }
-  if (delivery.changeLines?.head === head) {
-    const { base, added, deleted, at } = delivery.changeLines;
+  const lines = offeredChangeLines(delivery, head);
+  if (lines) {
+    const { base, added, deleted, at } = lines;
     checks.lines = { base, added, deleted, at };
   }
   if (delivery.mainChecks?.head === head && delivery.checks?.headSha === head) {

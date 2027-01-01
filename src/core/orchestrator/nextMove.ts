@@ -9,6 +9,7 @@ import { firstmateReadsFiling } from "../tasks/filingPriority";
 import { blockerCleared } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { keyOrId } from "../tasks/taskWriter";
+import type { Parts } from "../turnParts";
 import { escapeCardText } from "./cardText";
 import { HOST_CARD_PRIORITY } from "./hostCards";
 import type { IdleLadderHost } from "./idleLadder";
@@ -90,7 +91,7 @@ type LastPart = { record: TaskRecord; parent: TaskRecord; since: number; closed:
 /** A part the check asks about: the card that asks the captain, and the pass's step for it. */
 type Asked = { card: string; act: () => void };
 
-/** How many parts the start's sweep reads on one turn of the main thread. */
+/** How many parts the pass reads between two rests. */
 const WAITING_PAGE = 100;
 
 /** Live work only a start moves: open on request, or started and back in the backlog. */
@@ -114,30 +115,17 @@ export class NextMove {
     private readonly repeatMs: number,
   ) {}
 
-  /** One pass over every live part that waits for a start; runs inside the ladder's projection. */
-  reconcile(now: number): void {
-    const pass = ownerPass();
-    const asked = new Set<string>();
-    for (const record of this.waiting()) {
-      const found = this.read(record, pass, now);
-      if (!found) continue;
-      asked.add(found.card);
-      found.act();
-    }
-    this.withdrawMoved(asked);
-  }
-
   /**
-   * The same pass for the start's sweep, a page of parts on each turn of the
-   * main thread (`IdleLadder.reconcileIdleInTurns`). Work moves between two
-   * turns, so each page reads its parts as they stand then, and the last turn
-   * reads again the parts whose card is up before it takes a card down.
+   * One pass over every live part that waits for a start, a page of parts
+   * between rests. Work may move at a rest, so each page reads its parts as
+   * they stand then, and the last stretch reads again the parts whose card is
+   * up before it takes a card down.
    */
-  async reconcileInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
+  *parts(now: () => number): Parts<void> {
     const tasks = this.host.tasks;
     const parts = this.waiting().map((record) => record.id);
     for (let from = 0; from < parts.length; from += WAITING_PAGE) {
-      await nextTurn();
+      yield;
       const page = parts.slice(from, from + WAITING_PAGE);
       const at = now();
       tasks.readProjection(() => {
@@ -146,7 +134,7 @@ export class NextMove {
         for (const id of page) this.readNow(id, pass, at)?.act();
       });
     }
-    await nextTurn();
+    yield;
     const at = now();
     tasks.readProjection(() => {
       const pass = ownerPass();

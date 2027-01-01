@@ -404,7 +404,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
             public let absenceDeclared: Bool?
             /// `manual`: a check a person must start, such as a GitLab manual job; it holds (`checkItemSchema`).
             /// `failureAllowed`: a neutral check that failed where its project allows it; it holds nothing.
-            public struct Item: Decodable, Sendable { public let name: String; public let state: String; public let manual: Bool?; public let failureAllowed: Bool? }
+            /// `onReady`: a check of a draft that marking it ready starts; a skipped one is still to come.
+            public struct Item: Decodable, Sendable { public let name: String; public let state: String; public let manual: Bool?; public let failureAllowed: Bool?; public let onReady: Bool? }
         }
         public struct RunChecks: Decodable, Sendable {
             public let state: String

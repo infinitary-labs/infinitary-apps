@@ -63,6 +63,13 @@
   },
   "taskChecksIncomplete": "načteno neúplně",
   "taskChecksMergedOutside": "sloučeno mimo aplikaci",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "one": "{names} se spustí po označení jako připravený",
+    "few": "{names} se spustí po označení jako připravený",
+    "many": "{names} se spustí po označení jako připravený",
+    "other": "{names} se spustí po označení jako připravený"
+  },
   "taskChecksNeedsDecision": "vyžaduje rozhodnutí",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -122,6 +129,14 @@
     "few": "{count} přeskočeny",
     "many": "{count} přeskočeno",
     "other": "{count} přeskočeno"
+  },
+  "taskChecksStartOnReady": "spustí se po označení jako připravený",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "one": "{count} se spustí po označení jako připravený",
+    "few": "{count} se spustí po označení jako připravený",
+    "many": "{count} se spustí po označení jako připravený",
+    "other": "{count} se spustí po označení jako připravený"
   },
   "taskChecksTimedOut": "vypršel časový limit",
   "taskChecksTimedOutCount": {

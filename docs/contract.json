@@ -118155,6 +118155,10 @@
                                   "awaited": {
                                     "type": "boolean",
                                     "const": true
+                                  },
+                                  "onReady": {
+                                    "type": "boolean",
+                                    "const": true
                                   }
                                 },
                                 "required": [
@@ -121020,6 +121024,10 @@
                             "awaited": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "onReady": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -123792,6 +123800,10 @@
                                   "awaited": {
                                     "type": "boolean",
                                     "const": true
+                                  },
+                                  "onReady": {
+                                    "type": "boolean",
+                                    "const": true
                                   }
                                 },
                                 "required": [
@@ -126535,6 +126547,10 @@
                                     "type": "number"
                                   },
                                   "awaited": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "onReady": {
                                     "type": "boolean",
                                     "const": true
                                   }
@@ -140494,6 +140510,10 @@
                               "awaited": {
                                 "type": "boolean",
                                 "const": true
+                              },
+                              "onReady": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -143286,6 +143306,10 @@
                                 "type": "number"
                               },
                               "awaited": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "onReady": {
                                 "type": "boolean",
                                 "const": true
                               }
@@ -146082,6 +146106,10 @@
                                     "type": "number"
                                   },
                                   "awaited": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "onReady": {
                                     "type": "boolean",
                                     "const": true
                                   }
@@ -232098,6 +232126,10 @@
                                   "awaited": {
                                     "type": "boolean",
                                     "const": true
+                                  },
+                                  "onReady": {
+                                    "type": "boolean",
+                                    "const": true
                                   }
                                 },
                                 "required": [
@@ -234912,6 +234944,10 @@
                                     "type": "number"
                                   },
                                   "awaited": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "onReady": {
                                     "type": "boolean",
                                     "const": true
                                   }

@@ -75,7 +75,7 @@ import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import { ProjectRuns } from "./projectRuns";
 import { publicationPlace } from "./publicationRepo";
 import { told as toldOfComments } from "./pullComments";
-import { observePullReview } from "./pullReviews";
+import { observeChangeDraft, observePullReview } from "./pullReviews";
 import { ReadingTurns } from "./readingTurns";
 import { watchTimedOut } from "./watchQueue";
 import type { VersionAsk, WatchedPlace, WatchRound } from "./watchRound";
@@ -277,6 +277,7 @@ export class ChangeChecks {
         this.missingOnce.delete(taskId);
         return { kind: "gone", ...branchOnly };
       }
+      observeChangeDraft(this.options.tasks, taskId, change, this.context.now());
       change = await this.readiness.readyPrerequisite(taskId, forge, change);
       const batched = this.batchOf(record, branch);
       const read = hostChecks(
@@ -1111,7 +1112,17 @@ export class ChangeChecks {
           headSha: checked.change.headSha,
           ...(checked.change.number !== undefined ? { prNumber: checked.change.number } : {}),
           items: checks.map(
-            ({ name, state, manual, expected, failureAllowed, queued, queuedAt, awaited }) => ({
+            ({
+              name,
+              state,
+              manual,
+              expected,
+              failureAllowed,
+              queued,
+              queuedAt,
+              awaited,
+              onReady,
+            }) => ({
               name,
               state,
               ...(manual ? { manual } : {}),
@@ -1120,6 +1131,7 @@ export class ChangeChecks {
               ...(queued && state === "pending" ? { queued } : {}),
               ...(queued && state === "pending" && queuedAt !== undefined ? { queuedAt } : {}),
               ...(awaited ? { awaited } : {}),
+              ...(onReady ? { onReady } : {}),
             }),
           ),
           absenceDeclared: this.absenceDeclared(task, checked),

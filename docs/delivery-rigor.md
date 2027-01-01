@@ -1400,7 +1400,14 @@ A failed batch still needs a repair.
 - **The gates.**
   A host-run attempt (`runMergeAuthorization`: every idle boundary, the tick's `kept-merges` rider when a timed wait comes due, the end of another settle that held the task when the approval's run met it, and boot) first checks the task and pull request are still the approved ones, no new merge card is up, no guidance of the captain's waits for its declaration, and no repair is undecided; it holds nothing on a review (INF-1876).
   The kept-merge line on a checks reading asks the crewmate to bring the branch up to date only when the merge waits on a conflict or a moved version.
-  Then every page of the checks (`GitHubForge.checks`; a suite past the pages it reads keeps a pending item), and GitHub's own readiness for the pinned pull request (`GitHubForge.pull`): only `clean` merges, so a sign-in that could bypass a required review or another branch rule never does.
+  Then every page of the checks (`GitHubForge.checks`;
+  a suite past the pages it reads keeps a pending item),
+  and GitHub's own readiness for the pinned pull request (`GitHubForge.pull`):
+  only `clean` merges,
+  so a sign-in that could bypass a required review or another branch rule never does,
+  but for the click that marked the crew's draft ready and said to merge without an approval (`clickPassesReview`;
+  [the forge seam](forge.md),
+  "A project whose merges need a review").
   The captain's own click keeps today's single attempt and reads readiness only to classify a refusal.
   GitHub's refusal because the main branch moved while it merged is the exception for both: the merge is sent again on its own, right away, once GitHub reads the pull request clean at the approved head; only a conflict or another stop it reads then waits for someone ([the forge seam](forge.md), "Failures are typed").
   Right before the last look, the guard's `held` reads the approval again, so guidance that arrives while the gates are read - or while the captain's own click waits for the crewmate's turn to end - stops the merge as a `guidance` wait and the approval stands.

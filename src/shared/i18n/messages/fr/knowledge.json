@@ -104,6 +104,7 @@
   "knowledgePanelDirectionNote": "Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.",
   "knowledgePanelDirectionRetiredRevision": "Cette révision a retiré l’élément sans nouveaux mots.",
   "knowledgePanelDirectionRevisionHead": "Révision {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, sauf {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Ouvrir Connaissances",
   "knowledgePanelDirectionsEverywhere": "Second uniquement",
   "knowledgePanelDirectionsLabel": "Consignes",
@@ -312,8 +313,11 @@
   "knowledgePanelVerdictSupports": "Le confirme",
   "knowledgePanelViews": "Vues de Connaissances",
   "knowledgePanelWhereItHolds": "Où il s’applique",
+  "knowledgePanelWholeProjectName": "{project} (projet entier)",
+  "knowledgePanelWholeProjects": "Projets entiers",
   "knowledgePanelWhyConnect": "Pourquoi ils sont reliés",
   "knowledgePanelZoomIn": "Zoom avant",
   "knowledgePanelZoomOut": "Zoom arrière",
-  "knowledgePanelZoomSaid": "Zoom {percent} %."
+  "knowledgePanelZoomSaid": "Zoom {percent} %.",
+  "knowledgeWholeProjectName": "{project} (projet entier)"
 }

@@ -5,7 +5,17 @@ Standing directions carry the captain's ongoing instructions, about how the firs
 ## Intended use
 
 Use a standing direction for an instruction the captain wants applied every time from now on, such as who merges, when work starts or which models a project uses.
-A direction is for everywhere (`everywhere`, read by the first mate and every crewmate in every project), for the first mate only (the captain's scope, `captain`), or bound to one exact project identifier.
+A direction is for everywhere (`everywhere`,
+read by the first mate and every crewmate in every project),
+for the first mate only (the captain's scope,
+`captain`),
+or bound to one exact project identifier:
+a repository's,
+which reaches every repository of its project,
+or the project's own,
+named by its id or task key;
+a project's direction may leave some of its repositories out (`except`,
+`../docs/knowledge.md`).
 **Knowledge replaces notes in every build, stable included (2026-10-12)**: `KnowledgeService` owns standing directions separately from personal facts, and every conversation holds the complete applicable directions, never an older-notes fallback (`../docs/knowledge.md`).
 Directions are instructions to weigh with the work, not data to search: they never appear in the factual graph or among factual search candidates.
 
@@ -39,11 +49,24 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - What a crewmate's conversation holds: `../src/core/orchestrator/crewDirections.ts`, which says whether a turn carries the set and keeps it held once the conversation reads it.
 - The agent's door: the app action catalog's `direction` line (`../src/shared/actions.ts`), whose change channel `inf:knowledge:direction:set` (`../src/shared/channels/knowledge.ts`) runs `StandingDirections.change` through the dispatcher.
 - Window reads: `knowledge.directions` and `knowledge.direction` (`../src/shared/reads.ts`, shapes in `../src/shared/knowledge.ts`), answered by `StandingDirections.page` and `StandingDirections.read`.
-- Change hook: every change runs `KnowledgeService.onChange` listeners after the window's own refresh, and `StandingDirections.revisions` reads each known direction's current revision and whether it is retired, for an owner outside the collection that keeps something resting on a direction.
+- Change hook:
+  every change,
+  and a project's rename or a repository's move (`KnowledgeService.projectsChanged`),
+  runs `KnowledgeService.onChange` listeners after the window's own refresh,
+  and `StandingDirections.revisions` reads each known direction's current revision and whether it is retired,
+  for an owner outside the collection that keeps something resting on a direction.
 
 ## Operations and lifecycle
 
-- Add creates a direction with `text` and `scope`; revise replaces its wording by `d:` identifier, and with `scope` moves it there, keeping its identifier and history (widening to everywhere only with the captain's words cited); retire removes its active influence.
+- Add creates a direction with `text`,
+  `scope` and,
+  for a project's scope,
+  an optional `except` naming repositories it leaves out;
+  revise replaces its wording by `d:` identifier,
+  and with `scope` moves it there,
+  keeping its identifier and history (widening to everywhere only with the captain's words cited);
+  `StandingDirections.reachAfter` answers where a change would keep its direction, scope and left-out repositories, without saving it;
+  retire removes its active influence.
 - A new direction's identifier is short, `d-` and six characters, whether the first mate adds it or a correction's "keep for this project" offer does (`StandingDirections.newId`).
 - A revise, a retire and the `knowledge` tool's read name a direction by its whole identifier or by a start of it at least 8 characters long that only one direction the reader may see has (`StandingDirections.resolveId`, INF-9366): a start two share is refused naming both whole identifiers, and a miss says to read the directions first, never to add one again.
 - Every change is a new revision with the reason the first mate gave; the history stays readable, and retirement is not secure erasure.
@@ -162,6 +185,20 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - [`../src/core/personal/panelInstructions.test.ts`](../src/core/personal/panelInstructions.test.ts): the panel instructions carry, its repeat and its unreadable-Knowledge case.
 - [`../tests/e2e/personalize.spec.ts`](../tests/e2e/personalize.spec.ts) ("a panel instruction is a standing direction for the personal workspace"): the captain's words become a direction listed in the Knowledge browser.
 - [`../tests/e2e/knowledge-directions.spec.ts`](../tests/e2e/knowledge-directions.spec.ts): directions stay distinct from personal facts, forty directions arrive on an unrelated ask, carry-over and restart, forget and purge without a notes fallback.
+- [`../src/core/knowledge/directions.project.test.ts`](../src/core/knowledge/directions.project.test.ts):
+  a direction for a whole project by its task key or id,
+  one combined into another,
+  and the repositories one leaves out,
+  with its refusals,
+  revisions and the browser's filter.
+- [`../tests/e2e/knowledge-project-directions.spec.ts`](../tests/e2e/knowledge-project-directions.spec.ts):
+  the first mate saves a direction for a project by its task key leaving one repository out,
+  the browser and its next context name what it leaves out,
+  and of two crewmates started in the project only the one outside the left-out repository is served it.
+- [`../src/core/knowledge/directionScopes.bounded.test.ts`](../src/core/knowledge/directionScopes.bounded.test.ts):
+  who reads each scope and which count as a yes,
+  a whole project's with none,
+  one or two repositories left out included.
 - [`../src/core/orchestrator/directionsUntilTask.test.ts`](../src/core/orchestrator/directionsUntilTask.test.ts): a direction kept until a task is done is retired at a build's merge or a waiting task's done close with a timeline line, at the next start for a close while away, and stands with one wake to the first mate for every other close of every task kind; an unknown or closed task is refused.
 - [`../src/core/orchestrator/captainOverrides.direction.test.ts`](../src/core/orchestrator/captainOverrides.direction.test.ts): an override citing a heard direction, the ones refused, its end on a revision, a retirement and the next start, and which override stands.
 - [`../tests/e2e/knowledge-gate.spec.ts`](../tests/e2e/knowledge-gate.spec.ts): unreadable directions pause new work without replacing the collection.

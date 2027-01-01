@@ -90,6 +90,7 @@
   "knowledgePanelDirectionNote": "Kiến thức cung cấp chỉ dẫn này. Chỉ lời của bạn mới là mệnh lệnh; không có bản ghi nào tự cấp quyền.",
   "knowledgePanelDirectionRetiredRevision": "Phiên bản này đã ngừng dùng bản ghi mà không có nội dung mới.",
   "knowledgePanelDirectionRevisionHead": "Phiên bản {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, trừ {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Mở Kiến thức",
   "knowledgePanelDirectionsEverywhere": "Chỉ thuyền phó",
   "knowledgePanelDirectionsLabel": "Chỉ dẫn",
@@ -280,8 +281,11 @@
   "knowledgePanelVerdictSupports": "Hỗ trợ mục này",
   "knowledgePanelViews": "Các chế độ xem Kiến thức",
   "knowledgePanelWhereItHolds": "Phạm vi đúng",
+  "knowledgePanelWholeProjectName": "{project} (toàn bộ dự án)",
+  "knowledgePanelWholeProjects": "Toàn bộ dự án",
   "knowledgePanelWhyConnect": "Lý do liên kết",
   "knowledgePanelZoomIn": "Phóng to",
   "knowledgePanelZoomOut": "Thu nhỏ",
-  "knowledgePanelZoomSaid": "Thu phóng {percent}%."
+  "knowledgePanelZoomSaid": "Thu phóng {percent}%.",
+  "knowledgeWholeProjectName": "{project} (toàn bộ dự án)"
 }

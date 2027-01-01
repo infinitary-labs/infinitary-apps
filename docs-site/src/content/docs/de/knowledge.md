@@ -46,6 +46,7 @@ Dein erster Offizier lässt ein Crewmitglied sie in die eigenen Dokumente des Pr
 
 - Dein erster Offizier liest bei jeder Arbeit alle aktiven Vorgaben.
 - Ein Crewmitglied liest die Vorgaben für **Überall** und die Vorgaben für das Projekt seiner Aufgabe.
+- Eine Vorgabe für ein Projekt kann einige seiner Repositorys auslassen, etwa das der Website: Kein Crewmitglied liest sie bei Aufgaben in diesen Repositorys, und Wissen führt sie hinter dem Projektnamen auf.
 - Eine Vorgabe mit **Nur erster Offizier** bleibt bei deinem ersten Offizier, und kein Crewmitglied liest sie.
 
 Eine Vorgabe in deinen eigenen Worten trägt die Markierung **Anweisung**, und deine Crew befolgt sie als deine Anweisung.

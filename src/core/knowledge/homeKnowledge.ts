@@ -3,9 +3,14 @@ import type { AppPaths } from "../paths";
 import { declaredChoice } from "../storage/cardRowEnding";
 import type { CardResolution } from "../storage/cardStore";
 import type { AppDatabase } from "../storage/db";
+import type { ProjectStore } from "../storage/projectStore";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { type KnowledgeApproval, KnowledgeService } from "./knowledgeService";
+import {
+  type KnowledgeApproval,
+  type KnowledgeProjectGroup,
+  KnowledgeService,
+} from "./knowledgeService";
 
 /**
  * The captain's closing resolution on a task as the approval a bulk
@@ -20,6 +25,38 @@ export function knowledgeApprovalOf(key: string, resolution: CardResolution): Kn
     body: resolution.card.body,
     ...(action === undefined ? {} : { action }),
     resolvedAt: resolution.resolvedAt,
+  };
+}
+
+type ProjectReads = Pick<ProjectStore, "get" | "byKey" | "forRepo" | "repositoriesOf">;
+
+/** Every repository in the same project as this one, itself included (INF-4220). */
+export function projectTogether(projects: ProjectReads): (id: string) => string[] {
+  return (id) => {
+    const project = projects.forRepo(id);
+    return project ? projects.repositoriesOf(project.id).map((repo) => repo.id) : [id];
+  };
+}
+
+/**
+ * The project a direction's scope names by its id or task key, with its
+ * repositories (#1480); none for Scratch or a removed project.
+ */
+export function projectGroup(
+  projects: ProjectReads,
+): (ref: string) => KnowledgeProjectGroup | undefined {
+  return (ref) => {
+    let project = projects.get(ref) ?? projects.byKey(ref);
+    // A direction saved for a project later combined into another follows it
+    // there; the bound only stops a cycle a damaged record could hold.
+    for (let hops = 0; project?.combinedInto && hops < 8; hops += 1)
+      project = projects.get(project.combinedInto);
+    if (!project || project.archivedAt !== null || project.kind !== "repo") return undefined;
+    return {
+      id: project.id,
+      name: project.name,
+      repositories: projects.repositoriesOf(project.id).map((repo) => repo.id),
+    };
   };
 }
 
@@ -52,10 +89,8 @@ export function startHomeKnowledge({
     projects: {
       get: (id) => repos.nameAndPath(id),
       list: () => repos.namesAndPaths(),
-      together: (id) => {
-        const project = tasks.projects.forRepo(id);
-        return project ? tasks.projects.repositoriesOf(project.id).map((repo) => repo.id) : [id];
-      },
+      together: projectTogether(tasks.projects),
+      group: projectGroup(tasks.projects),
     },
     tasks: {
       resolve: (ref) => {

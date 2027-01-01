@@ -162,7 +162,11 @@ export function DirectionYeses({
       <ul>
         {directions.map((line) => {
           const where = line.name
-            ? m.settingsIntegrationsDirectionYesProject({ project: line.name })
+            ? m.settingsIntegrationsDirectionYesProject({
+                project: line.whole
+                  ? m.knowledgeWholeProjectName({ project: line.name })
+                  : line.name,
+              })
             : m.settingsIntegrationsDirectionYesEverywhere();
           return (
             <li

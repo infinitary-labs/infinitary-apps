@@ -46,6 +46,7 @@ Tu primer oficial pide a un tripulante que la escriba en los documentos propios 
 
 - Tu primer oficial lee cada directriz activa, cada vez que trabaja.
 - Un tripulante lee las directrices de **En todas partes** y las del proyecto de su tarea.
+- Una directriz de un proyecto puede dejar fuera algunos de sus repositorios, como el del sitio web: ningún tripulante la lee en las tareas de esos repositorios, y Conocimiento los muestra tras el nombre del proyecto.
 - Una directriz de **Solo el primer oficial** se queda con tu primer oficial, y ningún tripulante la lee.
 
 Una directriz con tus propias palabras se marca como **Instrucción**, y tu tripulación la sigue como una instrucción tuya.

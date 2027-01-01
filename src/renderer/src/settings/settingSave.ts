@@ -95,6 +95,11 @@ export class SettingSave<T> {
   private cutAt = 0;
   /** An answer that said only that it was done left the rest of the view to be read again. */
   private readAgain = false;
+  /**
+   * Something outside this writer changed the view while a write was under
+   * way, so the write's own answer may predate it: read again once it settles.
+   */
+  private changedElsewhere = false;
   private confirming = false;
   private gone = false;
   private confirmAgain: ReturnType<typeof setTimeout> | undefined;
@@ -179,6 +184,7 @@ export class SettingSave<T> {
       const value = await this.read();
       if (revision !== this.revision) return;
       this.readAgain = false;
+      this.changedElsewhere = false;
       this.hear(value);
       this.tell();
     } catch (caught) {
@@ -188,6 +194,12 @@ export class SettingSave<T> {
         this.tell();
       }
     }
+  };
+
+  /** Reads the view again now, or once the writes under way have settled. */
+  readWhenFree = () => {
+    this.changedElsewhere = true;
+    if (!this.busy()) void this.refresh();
   };
 
   /**
@@ -301,7 +313,7 @@ export class SettingSave<T> {
       this.queued.delete(id);
       this.settle(id, "accepted", answer ? asked : undefined);
       this.tell();
-      if (this.readAgain && !this.busy()) void this.refresh();
+      if ((this.readAgain || this.changedElsewhere) && !this.busy()) void this.refresh();
     } catch (caught) {
       // Made and then failed: what it read next is what went missing.
       if (request.outcome === "lost" || request.outcome === "accepted") this.cutAt = this.ids;
@@ -342,7 +354,7 @@ export class SettingSave<T> {
     this.tell();
     this.sayIfGone(press.at);
     press.settled(false);
-    if (this.readAgain && !this.busy()) void this.refresh();
+    if ((this.readAgain || this.changedElsewhere) && !this.busy()) void this.refresh();
   }
 
   /** What was made before the link went is still to be read. */
@@ -389,7 +401,7 @@ export class SettingSave<T> {
         this.step({ kind: "heard" }, reading);
         this.tell();
       }
-      if (this.readAgain && !this.busy()) void this.refresh();
+      if ((this.readAgain || this.changedElsewhere) && !this.busy()) void this.refresh();
     } catch {
       if (this.gone) {
         this.giveUp();

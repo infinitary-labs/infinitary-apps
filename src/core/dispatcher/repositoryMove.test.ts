@@ -44,6 +44,7 @@ function moving(empties: boolean) {
     sources: [{ id: "project-docks", key: "DOCK", name: "Docks", empties }],
     target: { kind: "existing", ...SEA },
   };
+  let knowledgeTold = 0;
   const services = {
     scheduler,
     repos: { planMove: () => move, applyMove: () => SEA as ProjectRecord, namesMoved: () => {} },
@@ -54,9 +55,14 @@ function moving(empties: boolean) {
         return 0;
       },
     },
+    knowledge: {
+      projectsChanged: () => {
+        knowledgeTold += 1;
+      },
+    },
   } as unknown as Parameters<typeof moveRepositories>[0];
   moveRepositories(services, ["repo-harbour"], SEA.id);
-  return { scheduler, rule, app };
+  return { scheduler, rule, app, knowledgeTold };
 }
 
 describe("moving a repository with rules in its files", () => {
@@ -74,4 +80,10 @@ describe("moving a repository with rules in its files", () => {
         state: "enabled",
       });
     });
+
+  // Issue #1480: a whole project's direction reaches the repositories in the
+  // project, so a move has every Knowledge reader read again.
+  it("has Knowledge read again", () => {
+    expect(moving(false).knowledgeTold).toBe(1);
+  });
 });

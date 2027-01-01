@@ -21,11 +21,22 @@ export const correctionOfferSchema = z.object({
    * mate only). Once the captain presses the second Keep, it is that reach.
    */
   projectId: z.string(),
+  /**
+   * The repositories the Keep's save leaves out, by id (#1480): the reach
+   * the card shows, which the save must read back with. Absent for none.
+   */
+  except: z.array(z.string()).optional(),
   text: z.string(),
   keepActionId: z.string(),
   declineActionId: z.string(),
   /** The second Keep, which saves the same wording at another reach. */
-  second: z.object({ projectId: z.string(), keepActionId: z.string() }).optional(),
+  second: z
+    .object({
+      projectId: z.string(),
+      except: z.array(z.string()).optional(),
+      keepActionId: z.string(),
+    })
+    .optional(),
   expectedRevision: z.number().int().optional(),
   savedRevision: z.number().int().optional(),
   /** The open task whose finish retires the direction, when the offer keeps it only until then. */

@@ -747,6 +747,8 @@ export const integrationPlacesViewSchema = z
           .object({
             scope: z.string().min(1).max(64),
             name: z.string().max(1024),
+            /** The line is a whole project's, which may share its name with one of its repositories. */
+            whole: z.literal(true).optional(),
             count: z.number().int().positive(),
           })
           .strict(),

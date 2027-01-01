@@ -33,7 +33,12 @@ An account edited on another computer is one write too, drawn at the press under
 An account's refused edit is told under its row while the list shows what is saved; when that row is gone, as after a disconnect that went through before failing, it is told under the list.
 
 `settings/settingSave.bounded.test.ts` holds the writer to its rules in every order of two moves and a drop of the link;
-`settings/settingSave.test.ts` covers partial-write recovery, failed recovery, ordering, stale polls and pushes; `app/appearance.test.ts` covers the look's writer.
+`settings/settingSave.test.ts` covers partial-write recovery,
+failed recovery,
+ordering,
+stale polls,
+pushes and a change made elsewhere during a write;
+`app/appearance.test.ts` covers the look's writer.
 `tests/e2e/settings-save-recovery.spec.ts` drives the notification, presence, routing, slot, decision and appearance controls through rejected Electron requests, retries real writes and checks their saved state after reopening Settings.
 `tests/e2e/settings-presses.spec.ts` presses Settings controls on one computer whose first mate lives on another, over a link it holds, cuts and slows.
 `tests/browser/settings-save-recovery.test.tsx` does the same for the panels, sharing, Firstmate model and account controls, against the core's answers written in the test.

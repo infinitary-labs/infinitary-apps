@@ -204,6 +204,7 @@ export const APPLICATION_SUITES = [
   "knowledge-browser.spec.ts",
   "knowledge-direction-links.spec.ts",
   "knowledge-directions.spec.ts",
+  "knowledge-project-directions.spec.ts",
   "knowledge-panel-refresh.spec.ts",
   "knowledge-references.spec.ts",
   "local-orchestrator.spec.ts",

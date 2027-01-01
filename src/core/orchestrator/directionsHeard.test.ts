@@ -341,14 +341,18 @@ describe("a Keep click on a correction offer hears only its own reach", () => {
     });
     const reaches: Record<string, string> = { keep: "captain", "keep-other": "everywhere" };
     h.supervisor.cards.setKeepReach((cardId, actionId) =>
-      cardId === id ? (reaches[actionId] ?? null) : undefined,
+      cardId === id
+        ? reaches[actionId]
+          ? { scope: reaches[actionId], except: [] }
+          : null
+        : undefined,
     );
     return id;
   }
   const text = "Route every review to the build computer.";
 
   it("refuses a save at another reach than the Keep pressed, and saves nothing", async () => {
-    const h = setup({ silent: true });
+    const h = setup({ silent: true, crewKnowledge: true });
     const knowledge = h.knowledge as KnowledgeService;
     bindDirections(h.agent, knowledge);
     const offer = offerCard(h);
@@ -361,7 +365,7 @@ describe("a Keep click on a correction offer hears only its own reach", () => {
         "The captain pressed Keep.",
       ),
     ).toContain(
-      `${DIRECTION_REFUSED} The captain's Keep on card "Keep this for future work?" kept the instruction at scope captain, not everywhere`,
+      `${DIRECTION_REFUSED} The captain's Keep on card "Keep this for future work?" kept the instruction at scope captain, not scope everywhere: save it with scope captain, or offer that reach again.`,
     );
     expect(knowledge.directions.read({ id: "reviews" })).toEqual({ state: "missing" });
     await direction(
@@ -376,7 +380,7 @@ describe("a Keep click on a correction offer hears only its own reach", () => {
   });
 
   it("hears the second Keep at its own reach, and a click its owner reports as no Keep at none", async () => {
-    const h = setup({ silent: true });
+    const h = setup({ silent: true, crewKnowledge: true });
     const knowledge = h.knowledge as KnowledgeService;
     bindDirections(h.agent, knowledge);
     const offer = offerCard(h);

@@ -23,6 +23,7 @@ import type { HeardDirection } from "../pi/appTools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { allowedLineage, alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
+import type { KeptAt } from "./cardResolutions";
 import type { CardService } from "./cardService";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -129,10 +130,22 @@ const DIRECTION_WHY = {
       : `The captain's click on card "${title}" ticked no direction, so it heard none.`,
   standingClick: (title: string, label: string) =>
     `Card "${title}" offers a standing yes, so it hears a direction only from the captain's click on ${label}, and the captain did not choose it.`,
-  keepReach: (title: string, reach: string | null, scope: string | undefined) =>
-    reach === null
-      ? `The captain's click on card "${title}" kept no instruction, so it heard none.`
-      : `The captain's Keep on card "${title}" kept the instruction at scope ${reach}, not ${scope ?? "(none)"}: save it with scope ${reach}, or offer that reach again.`,
+  keepReach: (
+    title: string,
+    reach: KeptAt | null,
+    saved: { scope: string; except: readonly string[] } | undefined,
+  ) => {
+    // i18n-exempt: a refusal served to the first mate, which stays English
+    if (reach === null)
+      return `The captain's click on card "${title}" kept no instruction, so it heard none.`;
+    const at = (where: { scope: string; except: readonly string[] }) =>
+      // i18n-exempt: a refusal served to the first mate, which stays English
+      `scope ${where.scope}${where.except.length ? ` leaving out ${where.except.join(", ")}` : ""}`;
+    // i18n-exempt: a refusal served to the first mate, which stays English
+    const except = reach.except.length ? ` and except [${reach.except.join(", ")}]` : "";
+    // i18n-exempt: a refusal served to the first mate, which stays English
+    return `The captain's Keep on card "${title}" kept the instruction at ${at(reach)}, not ${saved ? at(saved) : "a reach the save would refuse"}: save it with scope ${reach.scope}${except}, or offer that reach again.`;
+  },
   standingWords: (title: string, covers: string, scope: string | undefined) =>
     `The captain's standing yes on card "${title}" heard only "${covers}" for project ${scope ?? "(none)"}: save those words as text, with that project as scope.`,
 };
@@ -163,7 +176,13 @@ export function heardDirection(
     typed: boolean;
     spoken?: true;
   },
-  change: DirectionCitation & { id?: string; text?: string; scope?: string },
+  change: DirectionCitation & {
+    op?: string;
+    id?: string;
+    text?: string;
+    scope?: string;
+    except?: readonly string[] | null;
+  },
   overrides: Pick<CaptainOverrides, "directionWords">,
 ): HeardDirection | { ok: false; text: string } {
   const from = change.from?.trim();
@@ -712,7 +731,12 @@ export class CaptainOverrides {
     cited: string,
     taskRef: string | undefined,
     id: string | undefined,
-    saved: { text?: string; scope?: string } = {},
+    saved: {
+      op?: string;
+      text?: string;
+      scope?: string;
+      except?: readonly string[] | null;
+    } = {},
   ): { ok: true; heard: KnowledgeDirectionHeard; heardAt: number } | { ok: false; text: string } {
     if (cited === CREWMATE_TAB_VIA || cited === STANDING_WORDS_FROM) {
       if (!taskRef) return directionRefused(DIRECTION_WHY.taskNeeded(cited));
@@ -735,7 +759,10 @@ export class CaptainOverrides {
       return { ok: true, heard: { from: "standing", task: handle }, heardAt: standing.at };
     }
     // A start of a direction's id names it as the change itself will (`StandingDirections.resolveId`).
-    const resolved = id ? this.options.knowledge?.directions.resolveId(id) : undefined;
+    // An add's id is a new one, taken as written, as the change itself takes
+    // it (`StandingDirections.target`): a start of another's id names nothing.
+    const resolved =
+      id && saved.op !== "add" ? this.options.knowledge?.directions.resolveId(id) : undefined;
     const whole = resolved?.ok ? resolved.id : id;
     const card = this.host.cards.get(cited) ?? this.host.cards.stored(cited);
     if (!card) return directionRefused(DIRECTION_WHY.noCard(cited));
@@ -772,15 +799,23 @@ export class CaptainOverrides {
     ) {
       // A click on a correction offer hears a direction only at the reach of
       // the Keep pressed (docs/decision-models.md, "Optional reply checks").
+      // The repositories it leaves out are part of that reach (#1480): a save
+      // that would clear or change them is a broader yes than the click gave.
       const reach = this.host.cards.keepReach(card.id, words.actionId) ?? null;
-      const current =
-        saved.scope === undefined && whole
-          ? this.options.knowledge?.directions.read({ id: whole.replace(/^d:/, "") })
-          : undefined;
-      const scope =
-        saved.scope ?? (current?.state === "ready" ? current.direction.scope : undefined);
-      if (reach === null || scope !== reach)
-        return directionRefused(DIRECTION_WHY.keepReach(card.title, reach, scope));
+      const after = this.options.knowledge?.directions.reachAfter({
+        op: saved.op ?? "revise",
+        ...(whole ? { id: whole } : {}),
+        ...(saved.scope !== undefined ? { scope: saved.scope } : {}),
+        ...(saved.except !== undefined ? { except: saved.except } : {}),
+      });
+      if (
+        reach === null ||
+        !after ||
+        after.scope !== reach.scope ||
+        after.except.length !== reach.except.length ||
+        after.except.some((id) => !reach.except.includes(id))
+      )
+        return directionRefused(DIRECTION_WHY.keepReach(card.title, reach, after));
     } else if (words.line === undefined) {
       const named = (this.host.cards.past(card.id)?.answers ?? [])
         .filter((answer) => !answer.skipped)

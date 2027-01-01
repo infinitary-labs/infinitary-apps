@@ -46,6 +46,7 @@ Seu imediato pede a um tripulante que a escreva nos documentos do próprio proje
 
 - Seu imediato lê todas as diretrizes ativas, toda vez que trabalha.
 - Um tripulante lê as diretrizes de **Em todo lugar** e as do projeto da tarefa dele.
+- Uma diretriz de um projeto pode deixar de fora alguns dos repositórios dele, como o do site: nenhum tripulante a lê nas tarefas desses repositórios, e Conhecimento os mostra após o nome do projeto.
 - Uma diretriz **Só o imediato** fica com seu imediato, e nenhum tripulante a lê.
 
 Uma diretriz com as suas próprias palavras é marcada como **Instrução**, e sua tripulação a segue como uma instrução sua.

@@ -84094,6 +84094,10 @@
                   "type": "string",
                   "maxLength": 1024
                 },
+                "whole": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "count": {
                   "type": "integer",
                   "exclusiveMinimum": 0,
@@ -84302,6 +84306,10 @@
                 "name": {
                   "type": "string",
                   "maxLength": 1024
+                },
+                "whole": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "count": {
                   "type": "integer",
@@ -113106,6 +113114,32 @@
                     "findings"
                   ]
                 }
+              },
+              "projects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "directions": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "name",
+                    "directions"
+                  ]
+                }
               }
             },
             "required": [
@@ -115005,6 +115039,24 @@
                         "taskId",
                         "key"
                       ]
+                    },
+                    "except": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -115185,6 +115237,24 @@
                       "key"
                     ]
                   },
+                  "except": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
                   "retired": {
                     "type": "boolean"
                   },
@@ -115274,6 +115344,12 @@
                             "taskId",
                             "key"
                           ]
+                        },
+                        "except": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       },
                       "required": [
@@ -115381,6 +115457,22 @@
                     "minLength": 1,
                     "maxLength": 64
                   },
+                  "except": {
+                    "anyOf": [
+                      {
+                        "maxItems": 64,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "until": {
                     "anyOf": [
                       {
@@ -115472,6 +115564,22 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "except": {
+                    "anyOf": [
+                      {
+                        "maxItems": 64,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "until": {
                     "anyOf": [
@@ -115717,6 +115825,24 @@
                   "taskId",
                   "key"
                 ]
+              },
+              "except": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
               }
             },
             "required": [

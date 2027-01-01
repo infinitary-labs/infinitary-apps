@@ -125,6 +125,7 @@
   "knowledgePanelDirectionNote": "تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.",
   "knowledgePanelDirectionRetiredRevision": "استبعد هذا التعديل السجل دون كلمات جديدة.",
   "knowledgePanelDirectionRevisionHead": "التعديل {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}، باستثناء {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}، {scope}، فتح المعرفة",
   "knowledgePanelDirectionsEverywhere": "نائب القبطان فقط",
   "knowledgePanelDirectionsLabel": "التوجيهات",
@@ -360,8 +361,11 @@
   "knowledgePanelVerdictSupports": "تدعمها",
   "knowledgePanelViews": "طرق عرض المعرفة",
   "knowledgePanelWhereItHolds": "حيث تصحّ",
+  "knowledgePanelWholeProjectName": "{project} (المشروع كاملًا)",
+  "knowledgePanelWholeProjects": "مشاريع كاملة",
   "knowledgePanelWhyConnect": "لماذا يرتبطان",
   "knowledgePanelZoomIn": "تكبير",
   "knowledgePanelZoomOut": "تصغير",
-  "knowledgePanelZoomSaid": "التكبير {percent}%."
+  "knowledgePanelZoomSaid": "التكبير {percent}%.",
+  "knowledgeWholeProjectName": "{project} (المشروع كاملًا)"
 }

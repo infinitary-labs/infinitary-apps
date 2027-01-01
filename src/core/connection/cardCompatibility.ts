@@ -160,6 +160,19 @@ export const MCP_OWN_APP_TOKEN_HOST = contractChange("mcp-own-app-token-host");
 export const X_INTEGRATION = contractChange("x-integration");
 /** Discord's kind, its rows and its setup's request (`discord-integration.md`). */
 export const DISCORD_INTEGRATION = contractChange("discord-integration");
+/** A direction for a whole project, which Settings' direction lines mark `whole`. */
+export const DIRECTION_EXCEPT = contractChange("direction-except");
+/**
+ * What `unreadLook` names for a view without `direction-except`, whose
+ * strict places reply refuses a directions line marked `whole`, and with it
+ * the whole list.
+ */
+export const DIRECTION_YES_WHOLE_UNREAD = "directionYesWhole";
+/** The replies that answer Settings, Integrations' places, directions lines included. */
+const PLACES_CHANNELS: ReadonlySet<string> = new Set([
+  "inf:integrations:places",
+  "inf:integrations:forget-place",
+]);
 /** What `unreadLook` names for a view without `discord-integration`. */
 export const DISCORD_UNREAD = "discord";
 /** The accounts at cloud sandbox providers and their request (`cloud-sandboxes.md`). */
@@ -570,6 +583,13 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
   }
+  if (
+    unread.includes(DIRECTION_YES_WHOLE_UNREAD) &&
+    PLACES_CHANNELS.has(channel) &&
+    "directions" in value &&
+    Array.isArray(value.directions)
+  )
+    return { ...value, directions: value.directions.map((line) => without(line, ["whole"])) };
   if (integrationRowsRead(channel, unread)) {
     type Listed = {
       integrations: object[];

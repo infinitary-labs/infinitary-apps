@@ -25,6 +25,7 @@ export function useSettingSave<T>(read: () => Promise<T>, recoveryHint?: string)
   return {
     ...state,
     refresh: writer.refresh,
+    readWhenFree: writer.readWhenFree,
     apply: writer.apply,
     save: writer.save,
     send: writer.send,

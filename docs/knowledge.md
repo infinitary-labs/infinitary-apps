@@ -73,6 +73,35 @@ Every reference stays inside its collection, and an unreadable entry is indistin
 Project directions follow exact identifiers, never a matching project name.
 Only that project's directions and the Everywhere ones reach a crewmate, including fresh, resumed and placed turns; a crewmate on a task with no project reads the Everywhere ones alone, and a heard one is its yes too; First mate only directions stay with the first mate.
 A direction is saved for one repository, and reaches a crewmate in every repository of the same project (`KnowledgeDeps.projects.together`).
+A direction may also be saved for the project itself,
+named by its id or task key and kept by its id,
+which reaches a crewmate in every repository the project holds now or later (`KnowledgeDeps.projects.group`,
+#1480);
+a project combined into another takes its directions with it,
+and a removed one's stay out.
+A project's or a repository's direction may leave some of that project's repositories out (`except`,
+kept per revision in `direction_except`):
+their crewmates are never served it,
+the app's own direction-following for them (`StandingDirections.applying`) skips it,
+and the first mate reads it with the left-out repositories named.
+A list naming a repository outside the project,
+the repository the direction is saved for,
+one on Everywhere or First mate only,
+and one leaving every repository out are refused,
+saving nothing;
+a revise without `except` keeps the list, less any repository that has left the project and the repository it is now saved for, while the direction stays in the same project,
+and `except: null` clears it.
+The browser lists a project's direction under each of its repositories it reaches,
+and its Directions filter offers each whole project that directions are kept for,
+named as the whole project so it stands apart from a repository of the same name,
+listing the project's own ones,
+where Settings,
+Integrations' line for that project, named the same way, lands.
+New wording a correction offers for a kept direction keeps its reach,
+a whole project's included, with the repositories it leaves out,
+which its Keep card names,
+and its guidance reaches running work in every repository the direction reaches,
+never in one it leaves out.
 A development practice the captain states for a project, such as how its tests, style, structure or commits work, is never a direction: it is how that project works, so the first mate has a crewmate write it into the project's own `AGENTS.md`, or the `CLAUDE.md` it keeps instead.
 How the first mate runs a project's work, such as who merges, when work starts and which models it uses, stays a direction.
 
@@ -321,7 +350,11 @@ The browser reads seven catalog entries, and the app's other surfaces two more (
 A finding's standing is one word (`standingOf`, `src/core/knowledge/browse.ts`): retired, superseded, differing evidence (a check with evidence or another finding contradicts it, or a check without evidence challenges it), needs rechecking (a source its current revision cites changed or is gone since it was kept), checked, or not yet checked.
 Each read checks each cited source once.
 A collection the build cannot read answers `unavailable` with the app's words, never an empty collection; a scope the window cannot read is refused as one that does not exist.
-The reads re-run on `knowledge_changed`, the event every committed write and the purge send, and when a project comes or goes.
+The reads re-run on `knowledge_changed`,
+the event every committed write and the purge send,
+and a project's rename and a repository's move send too,
+since a direction's scope name and reach rest on them,
+and when a project comes or goes.
 They are panel reads like any other, so a panel of the captain's own may declare them in any build (`docs/personal-panels.md`).
 
 ### The graph

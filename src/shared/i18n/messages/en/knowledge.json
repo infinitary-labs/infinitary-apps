@@ -97,6 +97,7 @@
   "knowledgePanelDirectionNote": "Knowledge supplies this direction. Only your words are instructions; no record grants permission.",
   "knowledgePanelDirectionRetiredRevision": "This revision retired the record without new words.",
   "knowledgePanelDirectionRevisionHead": "Revision {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, except {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Open Knowledge",
   "knowledgePanelDirectionsEverywhere": "First mate only",
   "knowledgePanelDirectionsLabel": "Directions",
@@ -296,8 +297,11 @@
   "knowledgePanelVerdictSupports": "Supports it",
   "knowledgePanelViews": "Knowledge views",
   "knowledgePanelWhereItHolds": "Where it holds",
+  "knowledgePanelWholeProjectName": "{project} (whole project)",
+  "knowledgePanelWholeProjects": "Whole projects",
   "knowledgePanelWhyConnect": "Why these connect",
   "knowledgePanelZoomIn": "Zoom in",
   "knowledgePanelZoomOut": "Zoom out",
-  "knowledgePanelZoomSaid": "Zoom {percent}%."
+  "knowledgePanelZoomSaid": "Zoom {percent}%.",
+  "knowledgeWholeProjectName": "{project} (whole project)"
 }

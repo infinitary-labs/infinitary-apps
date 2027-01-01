@@ -44,6 +44,8 @@ import {
   CREW_LABELS,
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
+  DIRECTION_EXCEPT,
+  DIRECTION_YES_WHOLE_UNREAD,
   DISCORD_INTEGRATION,
   DISCORD_UNREAD,
   FIRSTMATE_CARD_EFFORT,
@@ -292,6 +294,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, CLOUD_INTEGRATION) ? [] : [CLOUD_UNREAD]),
     // The rows of panels that offer actions, a kind an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, PANEL_OFFERS) ? [] : [PANEL_OFFERS_UNREAD]),
+    // A whole project's directions line, which an older view's strict places reply cannot read.
+    ...(listsChange(hello.changes, DIRECTION_EXCEPT) ? [] : [DIRECTION_YES_WHOLE_UNREAD]),
     // An Android phone's system word, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
     // A switch's policy reason, which an older view's strict device list cannot read.

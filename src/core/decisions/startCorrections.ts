@@ -60,6 +60,8 @@ export function startCorrections(options: {
     supervisor,
     now: ticker.now,
     project,
+    scope: (scope) => knowledge.directions.scopeOf(scope),
+    reachAfter: (change) => knowledge.directions.reachAfter(change),
     newDirectionId: () => knowledge.directions.newId(),
     direction: (id) => {
       const read = knowledge.directions.read({ id: id.replace(/^d:/, "") });

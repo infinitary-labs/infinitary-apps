@@ -9,7 +9,7 @@ import {
 } from "../workspace/repositoryMove";
 
 type MoveServices = Pick<CoreServices, "repos" | "tasks" | "scheduler"> &
-  Partial<Pick<CoreServices, "projectRunbooks" | "projectPanels">>;
+  Partial<Pick<CoreServices, "projectRunbooks" | "projectPanels" | "knowledge">>;
 
 function impactOf(
   services: Pick<MoveServices, "tasks" | "scheduler" | "projectRunbooks" | "projectPanels">,
@@ -68,6 +68,8 @@ export function moveRepositories(
   if (!joined) throw new Error("The move did not finish.");
   // Listeners read the projects as they stand, so they hear of the move only once it has committed.
   services.repos.namesMoved();
+  // Which repositories a whole project's direction reaches moved with them.
+  services.knowledge?.projectsChanged();
   return {
     project: { id: joined.id, key: joined.key, name: joined.name },
     repos: move.repos.map(({ id, name }) => ({ id, name })),

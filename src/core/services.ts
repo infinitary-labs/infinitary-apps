@@ -755,7 +755,7 @@ async function buildServices(
     now: ticker.now,
     emit,
     port: () => computerPort,
-    directionYeses: () => directionYeses(knowledge.directions, (repoId) => repos.get(repoId)?.name),
+    directionYeses: () => directionYeses(knowledge.directions),
     audit: (owner, call) => org.telemetry.audit(owner, call),
     // The one consent check reads the crew's mode where the task runs, and
     // under Automatic review the action gate's reviewer, built below.

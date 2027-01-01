@@ -90,6 +90,7 @@
   "knowledgePanelDirectionNote": "この方針はナレッジから提供されます。指示となるのはあなたの言葉だけで、記録が許可を与えることはありません。",
   "knowledgePanelDirectionRetiredRevision": "この改訂は、新しい文言なしで記録を廃止しました。",
   "knowledgePanelDirectionRevisionHead": "改訂 {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}（{repositories} を除く）",
   "knowledgePanelDirectionScopedLabel": "{text}、{scope}、ナレッジを開く",
   "knowledgePanelDirectionsEverywhere": "一等航海士のみ",
   "knowledgePanelDirectionsLabel": "方針",
@@ -280,8 +281,11 @@
   "knowledgePanelVerdictSupports": "裏付けている",
   "knowledgePanelViews": "ナレッジの表示",
   "knowledgePanelWhereItHolds": "成り立つ条件",
+  "knowledgePanelWholeProjectName": "{project}（プロジェクト全体）",
+  "knowledgePanelWholeProjects": "プロジェクト全体",
   "knowledgePanelWhyConnect": "つながっている理由",
   "knowledgePanelZoomIn": "拡大",
   "knowledgePanelZoomOut": "縮小",
-  "knowledgePanelZoomSaid": "ズーム {percent}%。"
+  "knowledgePanelZoomSaid": "ズーム {percent}%。",
+  "knowledgeWholeProjectName": "{project}（プロジェクト全体）"
 }

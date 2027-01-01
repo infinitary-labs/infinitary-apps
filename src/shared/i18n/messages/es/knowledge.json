@@ -104,6 +104,7 @@
   "knowledgePanelDirectionNote": "Conocimiento aporta esta directriz. Solo tus palabras son instrucciones; ningún registro concede permiso.",
   "knowledgePanelDirectionRetiredRevision": "Esta versión retiró el registro sin palabras nuevas.",
   "knowledgePanelDirectionRevisionHead": "Versión {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, excepto {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Abrir Conocimiento",
   "knowledgePanelDirectionsEverywhere": "Solo el primer oficial",
   "knowledgePanelDirectionsLabel": "Directrices",
@@ -312,8 +313,11 @@
   "knowledgePanelVerdictSupports": "Lo respalda",
   "knowledgePanelViews": "Vistas de Conocimiento",
   "knowledgePanelWhereItHolds": "Dónde se cumple",
+  "knowledgePanelWholeProjectName": "{project} (proyecto completo)",
+  "knowledgePanelWholeProjects": "Proyectos completos",
   "knowledgePanelWhyConnect": "Por qué se conectan",
   "knowledgePanelZoomIn": "Acercar",
   "knowledgePanelZoomOut": "Alejar",
-  "knowledgePanelZoomSaid": "Zoom: {percent} %."
+  "knowledgePanelZoomSaid": "Zoom: {percent} %.",
+  "knowledgeWholeProjectName": "{project} (proyecto completo)"
 }

@@ -859,9 +859,17 @@ declare module "@infinitary/contracts" {
     directions?: number;
   };
 
+  /** A whole project of several repositories with directions kept for the project itself. */
+  export type PanelKnowledgeWholeProject = { scope: string; name: string; directions: number };
+
   /** \`knowledge.collections\`: the private collection first, then each project's by name. */
   export type PanelKnowledgeCollections =
-    | { state: "ready"; collections: PanelKnowledgeCollection[] }
+    | {
+        state: "ready";
+        collections: PanelKnowledgeCollection[];
+        /** Whole projects with directions kept for them, by name; absent from an older app. */
+        projects?: PanelKnowledgeWholeProject[];
+      }
     | PanelKnowledgeUnavailable;
 
   export type PanelKnowledgeGraphConcept = {
@@ -1103,7 +1111,12 @@ declare module "@infinitary/contracts" {
     heard?: PanelKnowledgeDirectionHeard;
     /** The task whose finish retires the direction, by id and key; absent when none does. */
     until?: PanelKnowledgeDirectionUntil;
+    /** The repositories of its project the direction leaves out, by id and name; absent when none. */
+    except?: PanelKnowledgeDirectionExcept[];
   };
+
+  /** A repository a direction leaves out: its crewmates never read the direction. */
+  export type PanelKnowledgeDirectionExcept = { id: string; name: string };
 
   /** The task a direction is kept until: the app retires the direction when that task is done. */
   export type PanelKnowledgeDirectionUntil = { taskId: string; key: string };
@@ -1132,6 +1145,8 @@ declare module "@infinitary/contracts" {
       at: number;
       heard?: PanelKnowledgeDirectionHeard;
       until?: PanelKnowledgeDirectionUntil;
+      /** The ids of the repositories this revision left out; absent when it left none out. */
+      except?: string[];
     }[];
     page: number;
     total: number;

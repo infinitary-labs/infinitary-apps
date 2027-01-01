@@ -46,6 +46,7 @@ Thuyền phó nhờ một thủy thủ viết nó vào tài liệu riêng của 
 
 - Thuyền phó đọc mọi chỉ dẫn đang có hiệu lực, mỗi lần nó làm việc.
 - Một thủy thủ đọc các chỉ dẫn **Mọi nơi** và các chỉ dẫn cho dự án của tác vụ mình.
+- Chỉ dẫn cho một dự án có thể bỏ ra một số kho lưu trữ của dự án đó, chẳng hạn kho của trang web: không thủy thủ nào đọc nó trong tác vụ của các kho lưu trữ ấy, và Kiến thức liệt kê chúng sau tên dự án.
 - Một chỉ dẫn **Chỉ thuyền phó** chỉ ở với thuyền phó, và không thủy thủ nào đọc nó.
 
 Một chỉ dẫn bằng lời của chính bạn được đánh dấu **Chỉ thị**, và thủy thủ đoàn làm theo nó như chỉ thị của bạn.

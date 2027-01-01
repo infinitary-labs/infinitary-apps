@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createChangeDoor } from "../../../preload/changeDoor";
 import { noteChange } from "../app/sentChanges";
 import { SettingSave } from "./settingSave";
@@ -233,6 +233,24 @@ describe("Settings save recovery", () => {
     poll.resolve(false);
     await refresh;
     expect(writer.state.value).toBe(true);
+  });
+
+  // Settings, Integrations reads its places again on every Knowledge change,
+  // such as a project's rename, which can land while a Remove is under way.
+  it("reads a change made elsewhere during a write once the write settles", async () => {
+    let stored = "harbor: 2 places";
+    const writer = new SettingSave(
+      async () => stored,
+      () => {},
+    );
+    await writer.refresh();
+    const write = deferred<string>();
+    const saving = writer.save(() => write.promise);
+    stored = "Harbor HQ: 1 place";
+    writer.readWhenFree();
+    write.resolve("harbor: 1 place");
+    await saving;
+    await vi.waitFor(() => expect(writer.state.value).toBe("Harbor HQ: 1 place"));
   });
 
   it("clears a recovered initial-read failure but retains save feedback across polls", async () => {

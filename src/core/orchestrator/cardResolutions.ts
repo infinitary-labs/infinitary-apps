@@ -9,6 +9,12 @@ import type { CardServiceHost } from "./cardStackTypes";
 import type { AnswerClose } from "./keepsOpen";
 
 /**
+ * Where a correction's Keep saves: the scope by its kept id and the
+ * repositories that save leaves out, by id (#1480).
+ */
+export type KeptAt = { scope: string; except: readonly string[] };
+
+/**
  * What a card's resolution does and records: its task's `card_resolved`, the
  * close of a decision or answer task it answered, a duplicate stamp, and the
  * reads of the captain's resolutions (`CardService`).

@@ -111,6 +111,7 @@
   "knowledgePanelDirectionNote": "Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.",
   "knowledgePanelDirectionRetiredRevision": "Эта редакция отозвала запись без новых слов.",
   "knowledgePanelDirectionRevisionHead": "Редакция {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, кроме {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Открыть Знания",
   "knowledgePanelDirectionsEverywhere": "Только старпом",
   "knowledgePanelDirectionsLabel": "Указания",
@@ -328,8 +329,11 @@
   "knowledgePanelVerdictSupports": "Подтверждает",
   "knowledgePanelViews": "Разделы Знаний",
   "knowledgePanelWhereItHolds": "Где это верно",
+  "knowledgePanelWholeProjectName": "{project} (весь проект)",
+  "knowledgePanelWholeProjects": "Проекты целиком",
   "knowledgePanelWhyConnect": "Почему они связаны",
   "knowledgePanelZoomIn": "Увеличить",
   "knowledgePanelZoomOut": "Уменьшить",
-  "knowledgePanelZoomSaid": "Масштаб {percent} %."
+  "knowledgePanelZoomSaid": "Масштаб {percent} %.",
+  "knowledgeWholeProjectName": "{project} (весь проект)"
 }

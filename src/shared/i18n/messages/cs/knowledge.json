@@ -111,6 +111,7 @@
   "knowledgePanelDirectionNote": "Tuto zásadu dodávají Znalosti. Pokyny jsou jen vaše slova; žádný záznam neuděluje oprávnění.",
   "knowledgePanelDirectionRetiredRevision": "Tato revize záznam vyřadila bez nového znění.",
   "knowledgePanelDirectionRevisionHead": "Revize {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, kromě {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Otevřít Znalosti",
   "knowledgePanelDirectionsEverywhere": "Jen první důstojník",
   "knowledgePanelDirectionsLabel": "Zásady",
@@ -328,8 +329,11 @@
   "knowledgePanelVerdictSupports": "Podporuje ho",
   "knowledgePanelViews": "Zobrazení Znalostí",
   "knowledgePanelWhereItHolds": "Kde platí",
+  "knowledgePanelWholeProjectName": "{project} (celý projekt)",
+  "knowledgePanelWholeProjects": "Celé projekty",
   "knowledgePanelWhyConnect": "Proč spolu souvisejí",
   "knowledgePanelZoomIn": "Přiblížit",
   "knowledgePanelZoomOut": "Oddálit",
-  "knowledgePanelZoomSaid": "Přiblížení {percent} %."
+  "knowledgePanelZoomSaid": "Přiblížení {percent} %.",
+  "knowledgeWholeProjectName": "{project} (celý projekt)"
 }

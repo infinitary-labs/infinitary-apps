@@ -104,6 +104,7 @@
   "knowledgePanelDirectionNote": "O Conhecimento fornece esta diretriz. Só as suas palavras são instruções; nenhum registro concede permissão.",
   "knowledgePanelDirectionRetiredRevision": "Esta versão desativou o registro sem palavras novas.",
   "knowledgePanelDirectionRevisionHead": "Versão {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, exceto {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Abrir Conhecimento",
   "knowledgePanelDirectionsEverywhere": "Só o imediato",
   "knowledgePanelDirectionsLabel": "Diretrizes",
@@ -312,8 +313,11 @@
   "knowledgePanelVerdictSupports": "Confirma",
   "knowledgePanelViews": "Visualizações do Conhecimento",
   "knowledgePanelWhereItHolds": "Onde vale",
+  "knowledgePanelWholeProjectName": "{project} (projeto inteiro)",
+  "knowledgePanelWholeProjects": "Projetos inteiros",
   "knowledgePanelWhyConnect": "Por que se conectam",
   "knowledgePanelZoomIn": "Aumentar zoom",
   "knowledgePanelZoomOut": "Diminuir zoom",
-  "knowledgePanelZoomSaid": "Zoom {percent}%."
+  "knowledgePanelZoomSaid": "Zoom {percent}%.",
+  "knowledgeWholeProjectName": "{project} (projeto inteiro)"
 }

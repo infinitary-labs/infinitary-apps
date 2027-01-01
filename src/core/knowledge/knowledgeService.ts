@@ -64,6 +64,9 @@ import { KnowledgeWrites, type RecordInput, type RecordOutcome } from "./writes"
 
 export type KnowledgeProject = { id: string; name: string; path: string };
 
+/** A project as a direction's scope names it (#1480): its own id, name and repositories. */
+export type KnowledgeProjectGroup = { id: string; name: string; repositories: string[] };
+
 export type KnowledgeDeps = {
   /** The collection's folder; absent, an in-memory store (tests). */
   dir?: string;
@@ -76,6 +79,13 @@ export type KnowledgeDeps = {
      * each. Absent, a repository is its own project.
      */
     together?: (id: string) => string[];
+    /**
+     * The project a direction's scope names by its id or task key, with its
+     * registered repositories (#1480), following a project combined into
+     * another; none for Scratch or a removed project. Absent, only a
+     * repository's id names a project.
+     */
+    group?: (ref: string) => KnowledgeProjectGroup | undefined;
   };
   /** Task reports a finding may cite. */
   tasks?: {
@@ -240,6 +250,15 @@ export class KnowledgeService {
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /**
+   * Say a project was renamed or repositories moved between projects: the
+   * name a direction's scope shows and the repositories it reaches rest on
+   * them, so every reader and listener reads again as after a write.
+   */
+  projectsChanged(): void {
+    this.changed();
   }
 
   private changed(): void {

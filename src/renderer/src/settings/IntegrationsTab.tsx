@@ -259,19 +259,31 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   const firstMateName = useFirstMateName();
   const ids = useId();
   // Always allow here's places and open tasks' yeses, read again after every change of the
-  // connections, since a rule change, Off or a replaced connection ends places.
+  // connections, since a rule change, Off or a replaced connection ends places, and after
+  // every Knowledge change, a project's rename or a repository's move included, since the
+  // directions lines name their projects.
   const savedPlaces = useSettingSave<IntegrationPlacesView>(() =>
     window.infinitary.integrations.places(),
   );
-  const { apply: applyPlaces, refresh: refreshPlaces } = savedPlaces;
+  const {
+    apply: applyPlaces,
+    refresh: refreshPlaces,
+    readWhenFree: readPlacesWhenFree,
+  } = savedPlaces;
   const places = savedPlaces.value ?? NO_PLACES;
   const connections = homeView.integrations;
   useEffect(() => {
     if (!loaded) return;
-    if (!connections.length) applyPlaces(NO_PLACES);
+    if (!connections.length) {
+      applyPlaces(NO_PLACES);
+      return;
+    }
     // An older home has no such request; its Settings then lists no places, as it keeps none.
-    else void refreshPlaces();
-  }, [connections, loaded, applyPlaces, refreshPlaces]);
+    void refreshPlaces();
+    return window.infinitary.events.on((event) => {
+      if (event.type === "knowledge_changed") readPlacesWhenFree();
+    });
+  }, [connections, loaded, applyPlaces, refreshPlaces, readPlacesWhenFree]);
 
   useEffect(() => {
     let live = true;

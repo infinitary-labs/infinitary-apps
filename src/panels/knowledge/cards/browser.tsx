@@ -140,12 +140,14 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
     reads.subscribe("knowledge.collections", listener),
   );
   const listed = collections?.state === "ready" ? collections.collections : [];
+  const wholeProjects = collections?.state === "ready" ? (collections.projects ?? []) : [];
   // Facts belong to one captain-owned graph; scope is only the Directions filter.
   const scope = "captain";
   const directionScope =
     place.scope === "captain" ||
     place.scope === EVERYWHERE ||
-    listed.some((item) => item.scope === place.scope)
+    listed.some((item) => item.scope === place.scope) ||
+    wholeProjects.some((item) => item.scope === place.scope)
       ? (place.scope ?? "all")
       : "all";
   const tabs = TABS;
@@ -661,6 +663,15 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
                   {option.private ? directionsEverywhere() : option.name}
                 </option>
               ))}
+              {wholeProjects.length > 0 ? (
+                <optgroup label={m.knowledgePanelWholeProjects()}>
+                  {wholeProjects.map((option) => (
+                    <option key={option.scope} value={option.scope}>
+                      {m.knowledgePanelWholeProjectName({ project: option.name })}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
             </select>
           </label>
         ) : null}

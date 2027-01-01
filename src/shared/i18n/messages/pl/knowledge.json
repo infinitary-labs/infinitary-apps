@@ -111,6 +111,7 @@
   "knowledgePanelDirectionNote": "Tę wytyczną dostarcza Wiedza. Poleceniami są tylko twoje słowa; żaden zapis nie daje uprawnień.",
   "knowledgePanelDirectionRetiredRevision": "Ta rewizja wycofała zapis bez nowych słów.",
   "knowledgePanelDirectionRevisionHead": "Rewizja {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, z wyjątkiem {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Otwórz Wiedzę",
   "knowledgePanelDirectionsEverywhere": "Tylko pierwszy oficer",
   "knowledgePanelDirectionsLabel": "Wytyczne",
@@ -328,8 +329,11 @@
   "knowledgePanelVerdictSupports": "Potwierdza to",
   "knowledgePanelViews": "Widoki Wiedzy",
   "knowledgePanelWhereItHolds": "Gdzie to obowiązuje",
+  "knowledgePanelWholeProjectName": "{project} (cały projekt)",
+  "knowledgePanelWholeProjects": "Całe projekty",
   "knowledgePanelWhyConnect": "Dlaczego to się łączy",
   "knowledgePanelZoomIn": "Powiększ",
   "knowledgePanelZoomOut": "Pomniejsz",
-  "knowledgePanelZoomSaid": "Powiększenie {percent}%."
+  "knowledgePanelZoomSaid": "Powiększenie {percent}%.",
+  "knowledgeWholeProjectName": "{project} (cały projekt)"
 }

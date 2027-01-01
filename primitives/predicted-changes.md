@@ -89,6 +89,11 @@ Each part of Settings reads one view, such as the accounts or the summary point,
   A control in a row with others names it with `rowAt(row, control)`, and `errors` says all of the row's words at the row too.
   A line that reads several places says all of them (`allSaid`), never the first alone.
   Two controls never share a place: one's accepted press would take the other's words away.
+- `readWhenFree` reads the view again after a change made outside the writer,
+  such as another part's save:
+  at once,
+  or once the writes under way have settled,
+  since their answers may predate that change.
 - `after` names an earlier press this one means nothing without: it is drawn at once and never sent when that one was not made.
 
 Writes leave one at a time in the order made, and the answer settles the press.

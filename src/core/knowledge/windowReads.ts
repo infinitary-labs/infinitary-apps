@@ -17,6 +17,7 @@ import {
   type KnowledgeStanding,
   type KnowledgeTaskUse,
   type KnowledgeUses,
+  type KnowledgeWholeProject,
 } from "@shared/knowledge";
 import type {
   KnowledgeConceptsArgs,
@@ -36,6 +37,7 @@ import type {
 } from "../storage/knowledgeStore";
 import { KNOWLEDGE_LIMITS, PRIVATE_SCOPE, refuse, scopesFor, WINDOW } from "./access";
 import { chooseGraph, degreesOf, neighborhoodOf, pageOf, standingOf } from "./browse";
+import { directionListedUnder } from "./directions";
 import { type FindingStatus, named, status, summary, titleOf } from "./entries";
 import type { KnowledgeHandle } from "./knowledgeService";
 import { matchOf, SEARCH_WINDOW, searchTerms } from "./search";
@@ -64,6 +66,7 @@ export class KnowledgeWindow {
         .list()
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
+      const wholeProjects = this.wholeProjects(directions);
       return {
         state: "ready",
         collections: [
@@ -73,10 +76,38 @@ export class KnowledgeWindow {
           ...collection,
           concepts: count(collection.scope, "concept"),
           findings: count(collection.scope, "finding"),
-          directions: directions.filter((row) => row.scope === collection.scope).length,
+          directions: directions.filter((row) =>
+            directionListedUnder(row, collection.scope, this.handle.deps.projects),
+          ).length,
         })),
+        // Left off when none, so an answer with no whole project reads as before.
+        ...(wholeProjects.length ? { projects: wholeProjects } : {}),
       };
     });
+  }
+
+  /**
+   * The whole projects that directions are kept for (#1480), by name, each
+   * with how many: what the Directions filter offers beside each repository,
+   * and where Settings -> Integrations' line for one lands.
+   */
+  private wholeProjects(directions: readonly { scope: string }[]): KnowledgeWholeProject[] {
+    const projects = this.handle.deps.projects;
+    const found = new Map<string, KnowledgeWholeProject>();
+    for (const row of directions) {
+      if (projects.get(row.scope)) continue;
+      const group = projects.group?.(row.scope);
+      if (!group) continue;
+      const seen = found.get(group.id);
+      found.set(group.id, {
+        scope: group.id,
+        name: group.name,
+        directions: (seen?.directions ?? 0) + 1,
+      });
+    }
+    return [...found.values()].sort(
+      (a, b) => a.name.localeCompare(b.name) || (a.scope < b.scope ? -1 : 1),
+    );
   }
 
   /**

@@ -52,11 +52,27 @@ export const EVERYWHERE = "everywhere";
 /**
  * Who a direction is for, in the window's language: a reserved scope from
  * the catalog, since the core's `scopeName` for it is the English name the
- * first mate reads, and a project's own name otherwise.
+ * first mate reads, and a project's own name otherwise, followed by the
+ * repositories it leaves out (#1480).
  */
-export function directionScopeName(row: { scope: string; scopeName: string }): string {
-  if (row.scope === EVERYWHERE) return m.knowledgePanelScopeEverywhere();
-  return row.scope === "captain" ? directionsEverywhere() : row.scopeName;
+export function directionScopeName(row: {
+  scope: string;
+  scopeName: string;
+  except?: readonly { name: string }[];
+}): string {
+  const scope =
+    row.scope === EVERYWHERE
+      ? m.knowledgePanelScopeEverywhere()
+      : row.scope === "captain"
+        ? directionsEverywhere()
+        : row.scopeName;
+  if (!row.except?.length) return scope;
+  // A panel frame cannot import the app's formatList, so it lists them in the frame's language itself.
+  const language = (typeof document === "undefined" ? "" : document.documentElement.lang) || "en";
+  const repositories = new Intl.ListFormat(language, { type: "conjunction" }).format(
+    row.except.map((repo) => repo.name),
+  );
+  return m.knowledgePanelDirectionScopeExcept({ scope, repositories });
 }
 
 /** The collapsed panel’s source words for the journey. */

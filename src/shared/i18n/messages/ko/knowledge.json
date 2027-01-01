@@ -90,6 +90,7 @@
   "knowledgePanelDirectionNote": "이 지침은 지식에서 제공해요. 지시가 되는 것은 선장님의 말뿐이고, 어떤 기록도 권한을 주지 않아요.",
   "knowledgePanelDirectionRetiredRevision": "이 수정본은 새 문구 없이 기록을 폐기했어요.",
   "knowledgePanelDirectionRevisionHead": "수정본 {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}({repositories} 제외)",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, 지식 열기",
   "knowledgePanelDirectionsEverywhere": "일등항해사만",
   "knowledgePanelDirectionsLabel": "지침",
@@ -280,8 +281,11 @@
   "knowledgePanelVerdictSupports": "뒷받침함",
   "knowledgePanelViews": "지식 보기",
   "knowledgePanelWhereItHolds": "성립하는 곳",
+  "knowledgePanelWholeProjectName": "{project}(프로젝트 전체)",
+  "knowledgePanelWholeProjects": "프로젝트 전체",
   "knowledgePanelWhyConnect": "연결된 이유",
   "knowledgePanelZoomIn": "확대",
   "knowledgePanelZoomOut": "축소",
-  "knowledgePanelZoomSaid": "확대 {percent}%."
+  "knowledgePanelZoomSaid": "확대 {percent}%.",
+  "knowledgeWholeProjectName": "{project}(프로젝트 전체)"
 }

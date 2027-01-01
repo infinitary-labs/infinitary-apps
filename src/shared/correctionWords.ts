@@ -1,14 +1,26 @@
+import { formatList } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
-import { type Said, said } from "./i18n/said";
+import { type Said, said, saidList, saidPart } from "./i18n/said";
 
 /**
  * Where a kept rule applies, as the Keep card names it: a project by its
  * name, every project, or the first mate alone (docs/knowledge.md, "Scope").
+ * A project's reach marks a whole project of several repositories, whose
+ * name a repository may share, and names the repositories it leaves out
+ * (#1480).
  */
 export type KeepReach =
-  | { kind: "project"; name: string }
+  | { kind: "project"; name: string; whole?: boolean; except?: readonly string[] }
   | { kind: "everywhere" }
   | { kind: "first-mate" };
+
+/** A project's reach as the card names it: the project, marked when whole, then what it leaves out. */
+export function reachName(reach: Extract<KeepReach, { kind: "project" }>): string {
+  const project = reach.whole ? m.knowledgeWholeProjectName({ project: reach.name }) : reach.name;
+  return reach.except?.length
+    ? m.correctionOfferReachExcept({ project, repositories: formatList(reach.except) })
+    : project;
+}
 
 /**
  * The Keep card's own words, shared by the independent correction offer and
@@ -22,7 +34,7 @@ export const CORRECTION_OFFER_WORDS = {
   /** The Keep button that saves at one reach, named by it. */
   keep: (reach: KeepReach) =>
     reach.kind === "project"
-      ? m.correctionOfferKeepFor({ project: reach.name })
+      ? m.correctionOfferKeepFor({ project: reachName(reach) })
       : reach.kind === "everywhere"
         ? m.correctionOfferKeepEverywhere()
         : m.correctionOfferKeepFirstMate(),
@@ -36,7 +48,7 @@ export const CORRECTION_OFFER_WORDS = {
   /** The card's question names the proposed reach; a project's name is the slot the card draws bold. */
   question: (reach: KeepReach) =>
     reach.kind === "project"
-      ? m.correctionOfferQuestion({ project: reach.name })
+      ? m.correctionOfferQuestion({ project: reachName(reach) })
       : reach.kind === "everywhere"
         ? m.correctionOfferQuestionEverywhere()
         : m.correctionOfferQuestionFirstMate(),
@@ -55,7 +67,9 @@ export const CORRECTION_OFFER_WORDS = {
       return {
         lead:
           reach.kind === "project"
-            ? m.correctionOfferPlace()
+            ? reach.except?.length
+              ? m.correctionOfferPlaceExcept({ repositories: formatList(reach.except) })
+              : m.correctionOfferPlace()
             : reach.kind === "everywhere"
               ? m.correctionOfferPlaceEverywhere()
               : m.correctionOfferPlaceFirstMate(),
@@ -64,7 +78,9 @@ export const CORRECTION_OFFER_WORDS = {
     const both = [reach, second];
     const project = both.find((one) => one.kind === "project");
     const everywhere = both.find((one) => one.kind === "everywhere");
-    if (project && everywhere)
+    // Its one sentence says every crewmate on the project's tasks follows it,
+    // which a reach leaving repositories out does not keep.
+    if (project && everywhere && !project.except?.length)
       return {
         lead: m.correctionOfferPlaceBoth({
           keep: CORRECTION_OFFER_WORDS.keep(project),
@@ -77,7 +93,12 @@ export const CORRECTION_OFFER_WORDS = {
       lines: both.map((one) => {
         const keep = CORRECTION_OFFER_WORDS.keep(one);
         return one.kind === "project"
-          ? m.correctionOfferFollowProject({ keep })
+          ? one.except?.length
+            ? m.correctionOfferFollowProjectExcept({
+                keep,
+                repositories: formatList(one.except),
+              })
+            : m.correctionOfferFollowProject({ keep })
           : one.kind === "everywhere"
             ? m.correctionOfferFollowEverywhere({ keep })
             : m.correctionOfferFollowFirstMate({ keep });
@@ -123,9 +144,21 @@ export function keptProjectDirection(project: string | undefined, text: string):
 export function keptDirectionSaid(reach: KeepReach | undefined, text: string): Said {
   if (reach?.kind === "everywhere") return said("correctionKeptEverywhere", { text });
   if (reach?.kind === "first-mate") return said("correctionKeptFirstMate", { text });
-  return reach?.name
-    ? said("correctionKept", { project: reach.name, text })
-    : said("correctionKeptHere", { text });
+  if (!reach?.name) return said("correctionKeptHere", { text });
+  // The reach is saved as its parts, names as they are, so the record words
+  // a whole project and what it leaves out in its reader's language.
+  const project = reach.whole
+    ? saidPart("knowledgeWholeProjectName", { project: reach.name })
+    : reach.name;
+  const repository = (name: string) => saidPart("correctionKeptRepository", { repository: name });
+  const [first, ...rest] = reach.except ?? [];
+  return first === undefined
+    ? said("correctionKept", { project, text })
+    : said("correctionKeptExcept", {
+        project,
+        repositories: saidList([repository(first), ...rest.map(repository)]),
+        text,
+      });
 }
 
 /** The kept confirmation at the reach the captain's Keep saved. */
@@ -134,5 +167,5 @@ export function keptDirection(reach: KeepReach | undefined, text: string): strin
     ? m.correctionKeptEverywhere({ text })
     : reach?.kind === "first-mate"
       ? m.correctionKeptFirstMate({ text })
-      : keptProjectDirection(reach?.name, text);
+      : keptProjectDirection(reach ? reachName(reach) : undefined, text);
 }

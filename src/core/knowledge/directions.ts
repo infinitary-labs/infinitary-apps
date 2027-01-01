@@ -2,6 +2,7 @@ import type {
   KnowledgeDirection,
   KnowledgeDirectionChange,
   KnowledgeDirectionChanged,
+  KnowledgeDirectionExcept,
   KnowledgeDirectionHeard,
   KnowledgeDirectionRead,
   KnowledgeDirectionRef,
@@ -28,7 +29,7 @@ import {
   WINDOW,
 } from "./access";
 import { pageOf } from "./browse";
-import type { KnowledgeHandle } from "./knowledgeService";
+import type { KnowledgeHandle, KnowledgeProjectGroup } from "./knowledgeService";
 
 /**
  * Standing directions (primitives/standing-directions.md): the captain's
@@ -224,7 +225,7 @@ export class StandingDirections {
       const all = (store?.directions() ?? [])
         .filter((row) => !row.retired)
         .filter((row) => this.known(row.scope))
-        .filter((row) => scope === "all" || row.scope === scope)
+        .filter((row) => scope === "all" || this.listedUnder(row, scope))
         .filter((row) => !query || row.text.toLocaleLowerCase().includes(query))
         .sort(
           (a, b) =>
@@ -332,10 +333,11 @@ export class StandingDirections {
           ...this.row(row),
           retired: row.retired,
           createdAt: row.createdAt,
-          history: rows.map(({ heard, until, ...revision }) => ({
+          history: rows.map(({ heard, until, except, ...revision }) => ({
             ...revision,
             ...(heard ? { heard } : {}),
             ...(until ? { until } : {}),
+            ...(except ? { except } : {}),
           })),
           page,
           total: history.length,
@@ -361,17 +363,7 @@ export class StandingDirections {
   change(change: KnowledgeDirectionChange, heardAt?: number): KnowledgeDirectionChanged {
     const store = this.handle.open();
     const rows = store.directions();
-    const cited = change.id?.trim().replace(/^d:/, "");
-    let id = cited ?? this.freshId(rows);
-    if (change.op !== "add" && cited !== undefined) {
-      const named = matchId(rows, cited);
-      if (!named.ok) refuse(named.text);
-      else id = named.id;
-    }
-    const previous = rows.find((row) => row.id === id);
-    if (change.op === "add" && previous)
-      refuse("This direction already exists; revise it instead.");
-    if (change.op !== "add" && !previous) refuse(missingDirection(id));
+    const { id, previous } = this.target(rows, change);
     if (
       previous &&
       change.op !== "add" &&
@@ -379,10 +371,7 @@ export class StandingDirections {
       change.expectedRevision !== previous.revision
     )
       refuse(`d:${id} is at revision ${previous.revision} now; read it again before changing it.`);
-    const scope =
-      change.op === "retire" || (change.op === "revise" && change.scope === undefined)
-        ? (previous?.scope ?? PRIVATE_SCOPE)
-        : this.scope(change.scope ?? PRIVATE_SCOPE);
+    const scope = this.scopeAfter(change, previous);
     // The first mate widens a direction to every crewmate only on the
     // captain's own words or click (#395's approved plan), while an add's
     // scope stays its own judgment: the change must carry where they were heard.
@@ -410,6 +399,8 @@ export class StandingDirections {
         : asked
           ? { taskId: asked.task, key: asked.key ?? asked.task }
           : previous?.until;
+    const except =
+      change.op === "retire" ? previous?.except : this.except(id, change, scope, previous);
     const heard = change.heard ?? null;
     const at = this.handle.now();
     const next: DirectionRow = {
@@ -429,42 +420,213 @@ export class StandingDirections {
       store.saveDirection(next, change.op === "add" ? "publish" : change.op, reason, heard, {
         ...(until ? { until } : {}),
         ...(heard ? { heardAt: heardAt ?? at } : {}),
+        ...(except ? { except } : {}),
       });
     });
     this.handle.changed();
     return {
       op: change.op,
-      direction: this.row({ ...next, heard, ...(until ? { until } : {}) }),
+      direction: this.row({
+        ...next,
+        heard,
+        ...(until ? { until } : {}),
+        ...(except ? { except } : {}),
+      }),
       ...(previous ? { wasHeard: Boolean(previous.heard) } : {}),
     };
   }
 
-  private visible(actor: KnowledgeActor, row: DirectionRow): boolean {
+  private visible(actor: KnowledgeActor, row: DirectionRow & { except?: string[] }): boolean {
     // First mate only directions stay private to Firstmate. Crew receive
-    // every everywhere direction and their project's - those saved for any
-    // repository in it (INF-4220) - including when a brief is carried to
-    // another computer.
+    // every everywhere direction and their project's - those saved for the
+    // project itself or for any repository in it (INF-4220) - unless it
+    // leaves their repository out (#1480), including when a brief is
+    // carried to another computer.
     if (actor.kind === "firstmate" || row.scope === EVERYWHERE_SCOPE) return true;
-    const projects = this.handle.deps.projects;
-    if (row.scope === PRIVATE_SCOPE || !projects.get(row.scope) || !projects.get(actor.repoId))
-      return false;
-    return (
-      row.scope === actor.repoId || Boolean(projects.together?.(actor.repoId).includes(row.scope))
-    );
+    if (row.scope === PRIVATE_SCOPE || row.except?.includes(actor.repoId)) return false;
+    if (!this.handle.deps.projects.get(actor.repoId)) return false;
+    return Boolean(this.members(row.scope)?.includes(actor.repoId));
   }
 
-  /** A reserved scope, or a project still registered; a removed one's directions stay out. */
-  private known(scope: string): boolean {
+  /**
+   * The repositories a project's or a repository's scope reaches: the
+   * project's own, or the repository's and those sharing its project. None
+   * for a reserved scope or a removed project or repository.
+   */
+  private members(scope: string): string[] | undefined {
+    if (scope === PRIVATE_SCOPE || scope === EVERYWHERE_SCOPE) return undefined;
+    const projects = this.handle.deps.projects;
+    if (projects.get(scope)) return projects.together?.(scope) ?? [scope];
+    return this.group(scope)?.repositories;
+  }
+
+  /** The project a scope names by its id or task key; none when a repository's id names it. */
+  private group(scope: string): KnowledgeProjectGroup | undefined {
+    const projects = this.handle.deps.projects;
+    return projects.get(scope) ? undefined : projects.group?.(scope);
+  }
+
+  private listedUnder(row: DirectionRow & { except?: string[] }, scope: string): boolean {
+    return directionListedUnder(row, scope, this.handle.deps.projects);
+  }
+
+  /**
+   * A reserved scope, a repository still registered or a project still
+   * holding one; a removed one's directions stay out.
+   */
+  known(scope: string): boolean {
     return (
       scope === PRIVATE_SCOPE ||
       scope === EVERYWHERE_SCOPE ||
-      Boolean(this.handle.deps.projects.get(scope))
+      Boolean(this.handle.deps.projects.get(scope)) ||
+      Boolean(this.group(scope))
     );
   }
 
+  /**
+   * A repository's or a whole project's scope as a direction keeps it, by id
+   * and name, with `whole` on a project's: a project named by its task key
+   * answers its id. None for a reserved scope or a removed project or
+   * repository.
+   */
+  scopeOf(scope: string): { id: string; name: string; whole?: true } | undefined {
+    if (scope === PRIVATE_SCOPE || scope === EVERYWHERE_SCOPE || !this.known(scope))
+      return undefined;
+    const id = this.scope(scope);
+    return { id, name: this.scopeName(id), ...(this.group(id)?.id === id ? { whole: true } : {}) };
+  }
+
+  /**
+   * Where a change would keep its direction, as `change` would save it,
+   * naming the direction as `change` does (`target`): the scope by its kept id and the repositories it would leave out,
+   * by id in their project's order (#1480). Undefined when `change` would
+   * refuse that reach. A correction's Keep binds to this, so the captain's
+   * click hears a save only at the reach its card showed.
+   */
+  reachAfter(change: {
+    op: string;
+    id?: string;
+    scope?: string;
+    except?: readonly string[] | null;
+  }): { scope: string; except: string[] } | undefined {
+    try {
+      const { id, previous } = this.target(this.handle.open().directions(), change);
+      const scope = this.scopeAfter(change, previous);
+      const except =
+        change.op === "retire" ? previous?.except : this.except(id, change, scope, previous);
+      return { scope, except: except ?? [] };
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Where a change keeps its direction: a retire, or a revise naming none, where it is. */
+  private scopeAfter(
+    change: { op?: string; scope?: string },
+    previous: DirectionRow | undefined,
+  ): string {
+    return change.op === "retire" || (change.op === "revise" && change.scope === undefined)
+      ? (previous?.scope ?? PRIVATE_SCOPE)
+      : this.scope(change.scope ?? PRIVATE_SCOPE);
+  }
+
+  /**
+   * The direction a change names and its current row, as `change` and
+   * `reachAfter` both read it: an add's id is a new one, taken as written
+   * (a start of an existing id names nothing), and any other change's id
+   * names the direction it is or starts (`matchId`). Refuses as `change` does.
+   */
+  private target<Row extends DirectionRow>(
+    rows: readonly Row[],
+    change: { op?: string; id?: string },
+  ): { id: string; previous: Row | undefined } {
+    const cited = change.id?.trim().replace(/^d:/, "");
+    let id = cited ?? this.freshId(rows);
+    if (change.op !== "add" && cited !== undefined) {
+      const named = matchId(rows, cited);
+      if (!named.ok) refuse(named.text);
+      else id = named.id;
+    }
+    const previous = rows.find((row) => row.id === id);
+    if (change.op === "add" && previous)
+      refuse("This direction already exists; revise it instead.");
+    if (change.op !== "add" && !previous) refuse(missingDirection(id));
+    return { id, previous };
+  }
+
+  /** The scope as kept: a project named by its task key is kept by its id. */
   private scope(scope: string): string {
     if (!this.known(scope)) refuse("This project is not available.");
-    return scope;
+    return this.group(scope)?.id ?? scope;
+  }
+
+  /**
+   * The repositories a revision leaves out, by id, in their project's order
+   * (#1480). A revise that names none keeps the current list, less any
+   * repository no longer in the project, while the direction stays in the
+   * same project, less the repository the direction is now saved for; null
+   * or an empty list clears it.
+   * A list that names a repository outside the project or the repository
+   * the direction is saved for, sits on a reserved scope or leaves every
+   * repository out is refused, saving nothing.
+   */
+  private except(
+    id: string,
+    change: { except?: readonly string[] | null },
+    scope: string,
+    previous: (DirectionRow & { except?: string[] }) | undefined,
+  ): string[] | undefined {
+    const members = this.members(scope);
+    if (change.except === undefined) {
+      const kept = previous?.except;
+      if (!kept?.length || !members || !previous) return undefined;
+      // A left-out repository that has since left the project drops off the
+      // list alone: dropping the whole list would hand the direction to the
+      // crews of the others still left out.
+      const before = this.members(previous.scope);
+      const stays = previous.scope === scope || before?.some((repo) => members.includes(repo));
+      // A revise onto one of the left-out repositories takes it off the list:
+      // a direction saved for a repository always reaches that repository.
+      const still = kept.filter((repo) => members.includes(repo) && repo !== scope);
+      return stays && still.length ? still : undefined;
+    }
+    if (change.except === null || change.except.length === 0) return undefined;
+    // i18n-exempt: refusals served to the first mate, which stays English
+    if (!members)
+      refuse(
+        `d:${id}: except leaves repositories out of one project's direction, and ${scope} is not a project. Give a project's id or task key as its scope, or drop except. Nothing was saved.`,
+      );
+    const projects = this.handle.deps.projects;
+    const named = (repo: string) => projects.get(repo)?.name ?? repo;
+    const left = new Set<string>();
+    for (const asked of change.except) {
+      const found =
+        members.find((repo) => repo === asked) ??
+        members.find((repo) => named(repo).toLowerCase() === asked.toLowerCase());
+      if (!found)
+        // i18n-exempt: a refusal served to the first mate, which stays English
+        refuse(
+          `d:${id}: "${asked}" is not a repository of ${this.scopeName(scope)}. except takes its repositories by id or name: ${members.map((repo) => `${named(repo)} (${repo})`).join(", ")}. Nothing was saved.`,
+        );
+      if (found === scope)
+        // i18n-exempt: a refusal served to the first mate, which stays English
+        refuse(
+          `d:${id}: the direction is saved for ${named(found)} itself, so it cannot leave ${named(found)} out. To reach the rest of its project but not ${named(found)}, save it for the project by its task key or id with except ["${named(found)}"]; or drop ${named(found)} from except. Nothing was saved.`,
+        );
+      left.add(found);
+    }
+    if (members.every((repo) => left.has(repo)))
+      // i18n-exempt: a refusal served to the first mate, which stays English
+      refuse(
+        `d:${id}: except leaves every repository of ${this.scopeName(scope)} out, so no crewmate would read it. Keep it First mate only (captain) instead, or leave at least one repository in. Nothing was saved.`,
+      );
+    return members.filter((repo) => left.has(repo));
+  }
+
+  private scopeName(scope: string): string {
+    if (scope === PRIVATE_SCOPE) return CAPTAIN_SCOPE_NAME;
+    if (scope === EVERYWHERE_SCOPE) return EVERYWHERE_SCOPE_NAME;
+    return this.handle.deps.projects.get(scope)?.name ?? this.group(scope)?.name ?? scope;
   }
 
   /**
@@ -518,27 +680,49 @@ export class StandingDirections {
   }
 
   private row(
-    row: DirectionRow & { heard?: DirectionMark; until?: KnowledgeDirectionUntil },
+    row: DirectionRow & {
+      heard?: DirectionMark;
+      until?: KnowledgeDirectionUntil;
+      except?: string[];
+    },
   ): KnowledgeDirectionRow {
+    const except: KnowledgeDirectionExcept[] | undefined = row.except?.map((repo) => ({
+      id: repo,
+      name: this.handle.deps.projects.get(repo)?.name ?? repo,
+    }));
     return {
       id: row.id,
       kind: "direction",
       text: row.text,
       scope: row.scope,
-      scopeName:
-        row.scope === PRIVATE_SCOPE
-          ? CAPTAIN_SCOPE_NAME
-          : row.scope === EVERYWHERE_SCOPE
-            ? EVERYWHERE_SCOPE_NAME
-            : (this.handle.deps.projects.get(row.scope)?.name ?? row.scope),
+      scopeName: this.scopeName(row.scope),
       origin: row.origin,
       authority: row.origin === "captain-turn" ? "instruction" : "advice",
       revision: row.revision,
       updatedAt: row.updatedAt,
       ...(row.heard ? { heard: row.heard } : {}),
       ...(row.until ? { until: row.until } : {}),
+      ...(except?.length ? { except } : {}),
     };
   }
+}
+
+/**
+ * Whether the browser's project filter, and its count, list a direction
+ * under a scope: one saved for that very scope, for a whole project under
+ * that project's id, or for the project holding that repository unless it
+ * leaves the repository out (#1480).
+ */
+export function directionListedUnder(
+  row: { scope: string; except?: readonly string[] },
+  scope: string,
+  projects: KnowledgeHandle["deps"]["projects"],
+): boolean {
+  if (row.scope === scope) return true;
+  if (row.except?.includes(scope) || projects.get(row.scope)) return false;
+  const group = projects.group?.(row.scope);
+  // A whole project's own direction, followed into the project it was combined into.
+  return group?.id === scope || Boolean(group?.repositories.includes(scope));
 }
 
 /** Standing directions travel whole, independently of a topical lookup. */
@@ -609,6 +793,8 @@ function servedDirection(row: KnowledgeDirectionRow) {
     id: `d:${row.id}`,
     scope: row.scope,
     project: row.scopeName,
+    // The repositories its crew never read it in, by name, as the project is named.
+    ...(row.except?.length ? { except: row.except.map((repo) => repo.name).join(", ") } : {}),
     origin: row.origin,
     authority: row.authority,
     revision: row.revision,

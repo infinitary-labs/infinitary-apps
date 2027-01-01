@@ -90,6 +90,7 @@
   "knowledgePanelDirectionNote": "这条指引由知识提供。只有你的话才是指示；任何记录都不会授予许可。",
   "knowledgePanelDirectionRetiredRevision": "此修订停用了这条记录，没有新的措辞。",
   "knowledgePanelDirectionRevisionHead": "修订 {revision}\u2003{op}\u2003{when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}（{repositories} 除外）",
   "knowledgePanelDirectionScopedLabel": "{text}，{scope}，打开知识",
   "knowledgePanelDirectionsEverywhere": "仅限大副",
   "knowledgePanelDirectionsLabel": "指引",
@@ -280,8 +281,11 @@
   "knowledgePanelVerdictSupports": "支持它",
   "knowledgePanelViews": "知识视图",
   "knowledgePanelWhereItHolds": "适用条件",
+  "knowledgePanelWholeProjectName": "{project}（整个项目）",
+  "knowledgePanelWholeProjects": "整个项目",
   "knowledgePanelWhyConnect": "为何关联",
   "knowledgePanelZoomIn": "放大",
   "knowledgePanelZoomOut": "缩小",
-  "knowledgePanelZoomSaid": "缩放 {percent}%。"
+  "knowledgePanelZoomSaid": "缩放 {percent}%。",
+  "knowledgeWholeProjectName": "{project}（整个项目）"
 }

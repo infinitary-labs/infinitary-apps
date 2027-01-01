@@ -769,7 +769,7 @@ const ELSEWHERE = [
           path: dir,
           start: () => Promise.reject(new Error("unused")),
           // None of the app's environment reaches the git inside.
-          address: (options = []) =>
+          address: async (options = []) =>
             `ext::env -u GIT_CONFIG_PARAMETERS -u GIT_DIR git ${options.join(" ")} %s ${at}`,
         },
         ["refs/heads/work"],

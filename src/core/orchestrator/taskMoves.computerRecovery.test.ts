@@ -741,11 +741,16 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     );
     crossFails = 1;
     expect((await h.supervisor.moves.requestComputerMove(h.taskId, AIR, "captain")).ok).toBe(true);
-    await h.supervisor.watch.sweepGates(Date.now());
-    await vi.waitFor(() => {
-      expect(h.tasks.get(h.taskId)?.deviceId).toBe(AIR);
-      expect(told()).toHaveLength(2);
-    }, REAL_GIT_WAIT);
+    // The review's move off the Mac mini waits for that computer's confirmation, which may come after
+    // any one sweep, so the sweeps go on as the gate sweep's would until its first try there is told.
+    await vi.waitFor(
+      async () => {
+        await h.supervisor.watch.sweepGates(Date.now());
+        expect(h.tasks.get(h.taskId)?.deviceId).toBe(AIR);
+        expect(told()).toHaveLength(2);
+      },
+      { timeout: 30_000, interval: 250 },
+    );
     const [first, again] = told().map(({ wake }) => wake.facts);
     expect(again).toMatchObject({ follows: true });
     expect(again?.kind === "computer-move-unfinished" && again.reason).toBe(

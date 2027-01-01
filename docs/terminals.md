@@ -86,6 +86,7 @@ The view is the stage's own entry, as wide as a card, with the card's Maximize a
   A shell that starts late, one the first mate shows and one that follows an ended terminal still show, and the caret stays where the person put it.
   The first mate's takes no keyboard from a message half written either.
   While a terminal is on its way the card area holds the keyboard, and letters and Return typed ahead reach nothing.
+  With none on its way, as after a press on a tab or with a covered or closed terminal shown, they are the window's own keys there.
 
 `src/core/terminals/personTerminals.bounded.test.ts` checks the limit, one shell per ask and a policy's end over every order of five steps.
 

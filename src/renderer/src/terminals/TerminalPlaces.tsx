@@ -6,10 +6,10 @@ import { useStageFocusable } from "../cards/SurfaceReveal";
 import { Input } from "../design/core/Input";
 import { focusWithRing } from "../design/focus";
 import {
+  askDone,
   keyboardIsOurs,
   leavePlaces,
   startTerminal,
-  terminalFocused,
   usePersonTerminals,
 } from "./personTerminals";
 
@@ -74,7 +74,7 @@ export function TerminalPlaces({ back }: { back: boolean }) {
     if (!focus || places === null) return;
     const target = keys.current?.querySelector<HTMLElement>("input") ?? keys.current;
     if (target && keyboardIsOurs()) focusWithRing(target, { preventScroll: true });
-    terminalFocused();
+    askDone();
   }, [focus, places]);
   useLayoutEffect(() => {
     if (chosen >= 0)

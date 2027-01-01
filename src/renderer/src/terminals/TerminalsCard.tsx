@@ -14,6 +14,7 @@ import { CardCorner } from "../design/cards/CardSize";
 import { CARD_MAX_HEIGHT, ResponseCard } from "../design/cards/ResponseCard";
 import { TabStrip } from "../design/core/TabStrip";
 import {
+  askDone,
   chooseTerminal,
   endTerminal,
   followTerminals,
@@ -26,7 +27,6 @@ import {
   shownTerminal,
   tabbedTerminals,
   terminalEnded,
-  terminalFocused,
   terminalGone,
   terminalTabs,
   uncoverTerminal,
@@ -173,7 +173,7 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
   const refusal = usePersonTerminals((s) => s.refusal);
   const uncovered = usePersonTerminals((s) => s.uncovered.includes(run));
   const focusable = useStageFocusable();
-  const focus = usePersonTerminals((s) => s.focus === true && !s.ending) && focusable;
+  const asked = usePersonTerminals((s) => s.focus === true) && focusable;
   const selected = usePersonTerminals((s) => s.selected);
   const details = useShellStore((s) => s.privateDetailsShown);
   const gone = usePersonTerminals((s) => s.gone.some((each) => each.run === run));
@@ -182,6 +182,11 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
   const leave = useCommandKeys("regions.next").keys;
   const covered = !details && !uncovered;
   const { closed } = terminal;
+  // No shell is drawn to type in, or End's question stands over it.
+  const takesNoKeys = covered || closed !== undefined || ending !== null;
+  useEffect(() => {
+    if (asked && takesNoKeys) askDone();
+  }, [asked, takesNoKeys]);
 
   const follow = (next: SessionState) => {
     setState(next);
@@ -271,9 +276,9 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
             theme={theme}
             height="100%"
             covered={covered}
-            focus={focus}
+            focus={asked && !takesNoKeys}
             mayFocus={keyboardIsOurs}
-            onFocused={terminalFocused}
+            onFocused={askDone}
             onReturn={() => {}}
             onState={follow}
             onFacts={(next) => setFacts((now) => ({ ...now, ...next }))}

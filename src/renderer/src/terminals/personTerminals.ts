@@ -69,7 +69,7 @@ const stage = () => document.querySelector<HTMLElement>("[data-stage]");
 function waitsHere(): boolean {
   const at = document.activeElement;
   const held = at === stage() || at?.getAttribute("data-stage-entry-id") === TERMINALS_ENTRY_ID;
-  return held && askedAt !== -1 && terminalsShown();
+  return held && get().focus !== false && askedAt !== -1 && terminalsShown();
 }
 
 /**
@@ -273,8 +273,10 @@ export function leavePlaces(): void {
   showAndAsk({ picking: false, refusal: null });
 }
 
+/** A tab pressed keeps the keyboard itself: what an earlier press asked for is over. */
 export function chooseTerminal(run: string): void {
   press();
+  askDone();
   set({ chosen: run, picking: false, refusal: null, ending: null });
 }
 
@@ -432,7 +434,8 @@ export function uncoverTerminal(run: string): void {
   showAndAsk({ uncovered: [...get().uncovered, run] });
 }
 
-export function terminalFocused(): void {
+/** The keyboard asked for is given, or nothing shown can take it: the card area holds no more keys for it. */
+export function askDone(): void {
   askedAt = -1;
   if (get().focus) set({ focus: false });
 }

@@ -310,7 +310,7 @@ test("a finger that starts anywhere on a long card moves its words, down to its 
 
     // Reading on steps both bars aside, and a finger that turns back brings them in.
     await tab.setViewportSize({ width: 393, height: 852 });
-    await drag(tab, words, -180, 0);
+    await swipeBody(tab, SECOND, -180);
     await expect(shownCard(tab, STAYS)).toBeVisible();
     await expect(cardBody(tab, STAYS).getByText("Rule 12.")).toBeAttached();
     const shown = await barsAndWords(tab, STAYS);
@@ -323,6 +323,8 @@ test("a finger that starts anywhere on a long card moves its words, down to its 
 
     // Near the end the bottom bar rides in under the finger, and the top bar comes as it lifts, with the words still.
     await drag(tab, words, 0, -120);
+    // A finger's scroll coasts on past its lift, and would carry the words on from where they are put.
+    await scrolled(tab);
     const scroller = card.locator("[data-card-body]");
     await scroller.evaluate((element) => {
       element.scrollTop = element.scrollHeight - element.clientHeight - 230;

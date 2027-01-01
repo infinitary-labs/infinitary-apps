@@ -72,6 +72,7 @@ import {
   type StillAsking,
 } from "./keepsOpen";
 import type { AskingCards } from "./lostQuestions";
+import { refreshPlanCard } from "./planCritiques";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, outlivesReview, reviewedTaskOf } from "./reviewCard";
@@ -224,6 +225,8 @@ export class CardService {
         // Its ended card still up holds the newer of the two, and `put` closes it.
         const left = this.ended.has(card.id) && host.keptDraft ? host.keptDraft(card.id) : draft;
         this.put({ ...card, priority: this.topPriority(card.priority) });
+        // A critique can end while its plan is put off, when no redraw reaches the card.
+        if (card.taskId) refreshPlanCard(host.tasks, this, card.taskId);
         const back = this.cards.get(card.id);
         if (left && back) host.giveBackDraft?.(card.id, back.lifecycleId, left);
       },

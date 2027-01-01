@@ -481,6 +481,10 @@ A standing direction is named by its id - `d:release-review`, in the author's wo
   It is navigation, on a past card too: it records and changes nothing.
 - **Keyboard.**
   A Tab stop with the focus ring; Escape lets the summary go and keeps the card.
+- **On a phone or tablet.**
+  A tap, or Return on the focused link, shows the same head and words in the system's own popover by the link; long words scroll inside it, never cut.
+  Its one button, Open in Knowledge, does what the desktop's click does, and is absent while the computer serves no Knowledge panel.
+  A tap outside or Escape closes it.
 
 ## Pull request numbers in a body (FI3-1307)
 

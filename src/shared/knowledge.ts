@@ -1,14 +1,13 @@
 import { z } from "zod";
 import { directionChangeTextSchema } from "./directionText";
 import {
-  DIRECTION_ID_IN_TEXT,
-  DIRECTION_REVISION_MARK,
   KNOWLEDGE_ID_IN_TEXT,
   KNOWLEDGE_REFS_MAX,
-  type KnowledgeDirectionAsk,
   knowledgeDirectionAskSchema,
   scopeSchema,
 } from "./knowledgeReadArgs.ts";
+
+export { directionAsksIn, directionRefKey } from "./knowledgeReadArgs.ts";
 
 /**
  * The knowledge browser's reads (docs/knowledge.md, "The browser"): what
@@ -537,31 +536,6 @@ export const KNOWLEDGE_STANDING_WORDS: Record<KnowledgeStanding, string> = {
   superseded: "Superseded",
   retired: "Retired",
 };
-
-const MARKED_RUN = new RegExp(
-  `<[^<>]*\\s${DIRECTION_REVISION_MARK}="(\\d{1,9})"[^<>]*>([^<]*)`,
-  "g",
-);
-
-/** Every direction a card's body names: each marked host line's at its revision, then each id as written. */
-export function directionAsksIn(html: string): KnowledgeDirectionAsk[] {
-  const asks = new Map<string, KnowledgeDirectionAsk>();
-  const add = (text: string, revision?: number) => {
-    for (const [id] of text.matchAll(new RegExp(DIRECTION_ID_IN_TEXT, "g"))) {
-      const key = directionRefKey(id, revision);
-      if (asks.size < KNOWLEDGE_REFS_MAX && !asks.has(key))
-        asks.set(key, { id, ...(revision ? { revision } : {}) });
-    }
-  };
-  for (const [, revision, words] of html.matchAll(MARKED_RUN)) add(words ?? "", Number(revision));
-  add(html);
-  return [...asks.values()];
-}
-
-/** One ask's name among a body's: the id, and `@` its revision when a host line named one. */
-export function directionRefKey(id: string, revision?: number): string {
-  return revision ? `${id}@${revision}` : id;
-}
 
 export function knowledgeIdsIn(text: string): string[] {
   const ids: string[] = [];

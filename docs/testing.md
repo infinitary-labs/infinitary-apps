@@ -2507,10 +2507,10 @@ A wait-clock or tool request, which runs one job, and a scene evidence export pa
 
 ### A check's place in line
 
-Phone and Windows requests use their task's `priority` except [iPhone checks for approved rebuilds](testing/approved-rebuild-phone-priority.md), which use `urgent`.
+Phone requests use their task's `priority` except [iPhone checks for approved rebuilds](testing/approved-rebuild-phone-priority.md), which use `urgent`.
 Read the task's priority from its record each time it applies: 0 is `urgent`, 1 `high`, 2 `normal` (the default) and 3 `low`.
 A request for no task leaves the input out and waits in the ordinary queue.
-GitHub refuses an input the branch's own workflow file lacks, so a request on a branch whose `phone.yml` or `windows.yml` has no `priority` leaves it out too.
+GitHub refuses an input the branch's own workflow file lacks, so a request on a branch whose `phone.yml` has no `priority` leaves it out too.
 
 Urgent, high and low each have queues of their own beside the ordinary ones, since the placement service orders queues while GitHub picks the job inside one ("Each Mac job's kind and size").
 Waiting requests start urgent first, then high, normal and low, and inside one priority a phone check of one or two jobs starts before a bigger one.
@@ -2520,17 +2520,16 @@ main repairs,
 `main`'s own checks and Mac journeys;
 a low check has no longest wait,
 and no running job is ever stopped for a more urgent one.
-Of a Windows request only the update check takes a place in this line ([Windows](windows.md), "The update check"); the installer's check runs on hosted Windows.
-The phone release's call and a batch's or release's Windows check pass no priority and keep their own queues.
+The phone release's call passes no priority and keeps its own queue.
 A queue `MAC_QUEUES` does not name falls back to the ordinary one, so removing the priority kinds from the variable turns the order off.
 
 A waiting job cannot change queues.
 So a crewmate told that its task's priority changed sends its waiting request again with the same inputs and the new `priority`,
 on the same version,
-when none of that request's phone or Windows update jobs has started;
+when none of that request's phone jobs has started;
 the new request replaces the older one.
 Once one of them has started, the request stays as it is and the next one names the new priority.
-Android, journey and Linux checks take no priority.
+Android, journey, Linux and Windows checks take no priority.
 
 ### A change sent back from its batch
 
@@ -3258,7 +3257,6 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `phone` | `phone.yml`'s `native-phone` | on any compute Mac's phone place |
 | `phone_small` | `phone.yml`'s `native-phone` when the request job dealt one or two jobs | as `phone`, ahead of a bigger check's `phone` jobs |
 | `phone_urgent`, `phone_high`, `phone_low`, `phone_small_urgent`, `phone_small_high`, `phone_small_low` | the same jobs as `phone` and `phone_small`, for a request that names that priority | as `phone`, in the order of "A check's place in line" |
-| `windows_11_urgent`, `windows_11_high`, `windows_11_low` | `windows.yml`'s `update`, for a request that names that priority | on the PC's Windows 11 places, not a Mac; a missing kind keeps `shell-pc-win11` |
 | `testflight` | `ios-release.yml`'s `testflight`, which signs after the separate unsigned phone job succeeds | on the real Mac |
 | `build` | `mac-installer.yml`'s `build`, which also checks the copies it signed, and an alpha's second try of it | in a virtual Mac only |
 | `sign` | `release.yml`'s signing job | on the real Mac |

@@ -74,6 +74,13 @@ export async function git(
     signal?: AbortSignal;
     /** Hears git's process number as it starts (`gitProcess.ts`). */
     onStart?: (pid: number) => void;
+    /**
+     * False runs git at a program's usual priority on a Mac, for a call under a time limit that
+     * the person's own work waits on: below the UI, a busy Mac can hold git back past any limit
+     * (`utilityQos.ts`). Never with `onStart`, whose git starts on the app's main thread and
+     * would take the drawing's priority there.
+     */
+    belowUi?: false;
     /** Leaves the project's own `commit.gpgsign` standing, for the one read of it (`signedMerge.ts`). */
     ownSigning?: boolean;
     /**
@@ -637,6 +644,7 @@ async function startGit(
     noCleanup?: boolean;
     ownGroup?: boolean;
     onStart?: (pid: number) => void;
+    belowUi?: false;
     ownSigning?: boolean;
     cloneOwnSettings?: true;
   },
@@ -648,7 +656,7 @@ async function startGit(
   if (clone && !READS.has(commandOf(args) ?? "")) await refuseLinksWithin(clone);
   const cloneEnv = clone ? await cloneGitEnvironment(repoDir) : undefined;
   // Checkouts and removals can touch tens of thousands of files: below the UI wherever one is drawn.
-  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args]);
+  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args], options.belowUi);
   // A push carries a key for itself alone; any other command fetches with the key every child carries.
   const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
   // Worktree/commit plumbing must not stall on user hooks or signing (a local

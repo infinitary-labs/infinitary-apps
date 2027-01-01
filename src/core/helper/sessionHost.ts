@@ -628,7 +628,7 @@ export class SessionHost {
           ...stayOf(held),
           ...(state ? { state } : {}),
           ...(account ? { accountId: account } : {}),
-          ...(copies ? { workingCopy: copies.has(task) || copies.leftover(task) } : {}),
+          ...(copies ? { workingCopy: copies.holdsCopy(task) } : {}),
         };
       }),
     };
@@ -882,19 +882,28 @@ export class SessionHost {
   /**
    * The task's folder goes, for a task its home no longer records here:
    * only once its conversation is closed for good and its working copy is
-   * gone, so nothing it holds is still in use or holds work.
+   * gone, so nothing it holds is still in use or holds work. While a
+   * container of its own can hold that work, the folder stays and the home is
+   * answered the same, so that it says what was left.
    */
   private async removeTask(held: Held): Promise<void> {
     const copies = this.options.copies;
     // Without working copies, the crewmate's working folder is inside it.
     if (!copies) throw new Error("This computer keeps a task's work in its folder.");
-    if (held.session || held.opening || held.state.running)
-      throw new Error("This task's conversation is still open here.");
-    if (copies.has(held.task)) throw new Error("This task's working copy is still here.");
+    const refuseOpen = () => {
+      if (held.session || held.opening || held.state.running)
+        throw new Error("This task's conversation is still open here.");
+    };
+    refuseOpen();
+    const needs = await copies.needsTaskData(held.task);
+    if (needs === "copy") throw new Error("This task's working copy is still here.");
+    // One may have opened while its folder was read.
+    refuseOpen();
     const tasks = this.options.tasks;
     // No folder is one removed already, or never made.
     if (tasks.has(held.task) && !held.state.closed)
       throw new Error("This task's conversation is not closed here yet.");
+    if (needs === "inside") return;
     held.removed = true;
     held.outbox = [];
     held.unwritten = [];

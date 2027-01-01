@@ -25,6 +25,10 @@ Work that changes no files (an answer, a question) needs no working copy.
 ## Owner and entry points
 
 - Project identity, setup and removal: `RepoRegistry` in [`../src/core/workspace/repoRegistry.ts`](../src/core/workspace/repoRegistry.ts) (`setup`, `check`, `configure`, `unregister`, `ensurePersonal`, `setRunsOn`, `setProjectsFolder`).
+  It keeps `RepoSetup` in [`../src/core/workspace/repoSetup.ts`](../src/core/workspace/repoSetup.ts) behind `setup` and `check`:
+  how a project is cloned,
+  created or adopted,
+  and the folder and name it gets.
 - The project shape and the derivations: `repoSetupSpecSchema`, `repoKindSchema`, `repoDeliverySchema`, `repoPolicyPatchSchema`, `RepoView`, `deliveryFor` / `deliveryForRecord` and `autonomyFor` / `autonomyForRecord` in [`../src/shared/repos.ts`](../src/shared/repos.ts); `rigorFor` in [`../src/shared/rigor.ts`](../src/shared/rigor.ts).
 - Working copies: `WorkspaceService` in [`../src/core/workspace/workspaceService.ts`](../src/core/workspace/workspaceService.ts) (`createTaskWorktree`, `dispatchBase`, `landTaskWork`, `retireTaskWorktree`, `keepUnlandedWork`, `removeTaskWorktree`, `KEPT_REF_PREFIX`), with the warm pool `WorktreePool` in [`../src/core/workspace/worktreePool.ts`](../src/core/workspace/worktreePool.ts).
 - What `WorkspaceService` keeps behind its own methods:

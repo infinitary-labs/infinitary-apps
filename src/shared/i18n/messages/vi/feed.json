@@ -42,6 +42,7 @@
     "plural": "count",
     "other": "{project}: {label} đang tạm giữ: {check} thất bại đầu tiên, sau đó thêm {count} kiểm tra nữa. Các thay đổi được duyệt trong lúc này sẽ chờ lô này."
   },
+  "feedBatchHeldMergedUnknown": "{project}: {label} đã được gộp ở một phiên bản mà Infinitary không biết, nên không rõ thay đổi nào đã vào. Không gửi thêm gì tới đó: nhấn Thử lại để đưa các thay đổi quay lại hàng chờ cho một pull request mới.",
   "feedBatchHeldNoWay": "{project}: {label} đang tạm giữ vì dự án không cho phép kiểu gộp nào giữ một commit cho mỗi thay đổi.",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -66,6 +67,7 @@
     "other": "{project}: {label} đã được gộp với {count} thay đổi, mỗi thay đổi một commit."
   },
   "feedBatchMergedOne": "{project}: {label} đã được gộp.",
+  "feedBatchMergedUnknownBack": "{project}: các thay đổi của {label} đã quay lại hàng chờ cùng phê duyệt của chúng và sẽ đi trong một pull request mới.",
   "feedBatchNoStory": "{project}: {label} đang mở mà chưa có bản mô tả của {titles} vì không thể thêm vào phần mô tả. Nội dung sẽ được thêm ngay khi có thể.",
   "feedBatchQueued": "{project}: {place} đã đưa {label} vào hàng chờ gộp của nhánh chính. Lô sẽ được gộp ở đó khi các kiểm tra của hàng chờ đạt.",
   "feedBatchQueuedHost": "{project}: máy chủ dự án đã đưa {label} vào hàng chờ gộp của nhánh chính. Lô sẽ được gộp ở đó khi các kiểm tra của hàng chờ đạt.",

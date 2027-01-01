@@ -87,6 +87,13 @@ export type PushOwner = {
   withCurrentApprovals: (repo: RepoView, record: BatchRecord) => BatchRecord;
   pushedHead: (forge: Forge, branch: string) => Promise<string | undefined>;
   stillAt: (repo: RepoView) => boolean;
+  /** The open batch's record once its pull request merged at a version other than `coming` (`BatchMerges.mergedMeanwhile`). */
+  mergedMeanwhile: (
+    repo: RepoView,
+    record: BatchRecord,
+    forge: Forge,
+    coming: string,
+  ) => Promise<BatchRecord | undefined>;
   /** What follows a push that arrived, as after any combine. */
   pushedBatch: (
     repo: RepoView,
@@ -199,6 +206,9 @@ export async function resumePush(
   // Paused, only an answer's own combine goes up (`BatchRecord.goesUp`): its push carries on.
   if (record.paused && !record.open && !record.goesUp) return record;
   const forge = owner.options.forgeFor(repo);
+  // Merged since the push was cut, at the version before it: this one would never land.
+  const merged = await owner.mergedMeanwhile(repo, withoutPushing(record), forge, pushing.head);
+  if (merged) return merged;
   if ((await owner.pushedHead(forge, pushing.branch)) !== pushing.head)
     await sendPush(owner, repo, forge, pushing, 1);
   if (!owner.stillAt(repo)) return owner.record(repo.id);

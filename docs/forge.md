@@ -2202,6 +2202,7 @@ whatever the host requires").
 | Bitbucket Data Center | a vetoed merge's reviewers by their typed status (`NEEDS_WORK`, `UNAPPROVED`); no reviewer to name is unknown, since the veto's words are never parsed |
 
 Every reading of the task's own pull request keeps the fact on its delivery (`delivery.pullReview`, `observePullReview`, `src/core/orchestrator/pullReviews.ts`), keyed by number and version: the check watch's read, `check_change`, the quiet comments read and every merge read.
+A pull request the task opened as a draft remains its own for later review reads after its task branch is renamed; selecting another request does not transfer ownership.
 A clean reading drops it; a reading with no fact keeps the last one.
 At green, the merge card's button reads "Merge once approved" while the kept fact for the offered version is required or a changes request; pending or failed checks keep their own words first.
 The fact strip adds an Approval state beside the crew's Review: who it waits on (code owners marked), who asked for changes, or that no one is asked yet.
@@ -2211,6 +2212,7 @@ While it waits, the task rests under Waiting on others, its word naming the revi
 A changes request while no runbook reads the pull request's comments tells the captain once, in Activity, that turning on the Pull request comments runbook lets the crew answer them; until then the crew waits for the captain's word.
 The crew is told to show the merge card at green with a review still pending, and to push nothing just to update the branch while it waits unless the host reads it behind.
 Evidence: each provider's forge test (`githubForge.test.ts`, `gitlabForge.test.ts`, `bitbucketForge.test.ts`, `dataCenterForge.test.ts`) maps real-shaped answers; `pullReviews.test.ts` holds what is kept and the one runbook line; `settleCardFacts.test.ts` holds the Approval line; `settleService.keptMerge.test.ts` holds the wait's words and its reads; `changeMerge.test.ts` holds the skipped review's Activity line; `settleOwners.keptMergeReview.test.ts` holds the button's words, an administrator's merge at once, the wait, the task's rest, the merge once approved, and the bounded check that, for a sign-in that cannot skip the review, a merge goes only after the click and the host's approval, at the approved version; `tests/e2e/request-merge.spec.ts` ("a review the host requires ...") runs it against the GitHub stand-in.
+Renamed-branch reviewer facts and the host's ready-state update are covered by `pullReviews.test.ts`.
 
 ### A project whose merges need a review
 
@@ -2226,6 +2228,7 @@ An off the person set is kept: no reading turns it on again, and a switch set wh
 A read that fails opens the pull request ready, as before.
 
 While the record is on, `open_change` opens the crew's own new pull request as a draft (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) and keeps `delivery.reviewDraft`: its number and whether its host last read it a draft (`observePullReview`).
+A branch renamed from the task's own with `git branch -m` counts as the task's own here; any other branch opens as it does without the record.
 It keeps the record as soon as the host answers the opening, before the story is read back, so a read-back that fails leaves the draft recorded.
 An opening whose answer never came has no number to keep: the next `open_change` finds the draft carrying the story, reconciles it and keeps the record then.
 Only the app's own opening counts, so a draft that already existed when the story was first written stays one for "Sending an existing draft without approving its merge" below.
@@ -2324,6 +2327,7 @@ a GitHub administrator's card drawn before the review could be read among them;
 a reviewer the captain names in a reply,
 and the reviewer's approval to one merge of the approved version;
 `tests/e2e/request-merge.spec.ts` learns the record from the first pull request held for a review and merges an administrator's draft at once.
+The renamed-branch journey in `tests/e2e/review-draft.spec.ts` covers retained reviewers, sign-in bypass and the matching card action.
 
 ### Sending an existing draft without approving its merge
 
@@ -2649,7 +2653,11 @@ GitHub links a run only to its open pull requests, so the reading asks for the p
 The kept approval then waits on `queue`, and each later run reads the change's place from the app's own record: in line, in a batch, left out, the only change of a failed batch, or merged.
 The merge card's Batch check state and the check reading say that place in words (`BatchStatus`, `BATCH_STATUS_WORDS`); no status where the project lives carries it.
 The reading carries the place as one more check, named `infinitary/queue` (`BATCH_CHECK`), which the app adds itself and writes nowhere (`ChangeChecks`, `src/core/orchestrator/changeChecks.ts`).
-A merge card shows it apart from the change's own checks (INF-3208): its Checks state counts only the change's own checks, and its Batch check state says the place in one word, linked to the batch's pull request (`batchCheck`, `src/core/orchestrator/settleCardFacts.ts`).
+A merge card shows it apart from the change's own checks (INF-3208):
+its Checks state counts only the change's own checks,
+and its Batch check state says the place in one word,
+linked to the batch's pull request (`batchCheck`,
+`src/core/orchestrator/settleBatchCheck.ts`).
 Every other summary of the reading - the task's row and record, the feed's checks line, the reading the first mate is told and the phone's task facts - counts that check apart while the change waits for its batch: it reads `waiting for its batch` ahead of the change's own counts, never as a check running, its dot is idle once nothing of the change's own still runs, and the checks' time stops at the change's own checks (`checkSnapshotSummary`, `src/shared/checkSnapshot.ts`; `checksSpanOf`, `src/shared/checksSpan.ts`).
 A batch that failed or is held says its own words in the open under the status line.
 A task’s own pushed branch can enter the batch with failed branch checks when the captain chooses **Merge anyway** on its completion card.
@@ -2768,7 +2776,13 @@ A change is left out with its reason, and the rest go on, when its branch is no 
 A branch with no common history with the current default branch is left out, for example when a project has moved and the old branch must be rebuilt.
 When the approved address changes, the app retires the former open batch locally without a merge receipt or remote cleanup.
 Its changes stay with their tasks for fresh approval, and eligible approvals can form a new batch at the new address.
-Waiting approvals also stay at the address they named and require fresh approval before joining a batch at the new address.
+Waiting approvals also stay at the host,
+owner and name they were given for (`approvedWhere`,
+`src/core/orchestrator/stackApproval.ts`):
+an address that names another repository needs fresh approval before a change joins a batch there,
+and another spelling of the same repository's address,
+such as SSH in place of HTTPS,
+keeps them.
 The app retires open tasks' active story ledgers that name the former destination, so a crewmate can prepare revision 1 with a new Before base after rebuilding its branch there.
 For an ordinary remote story left behind by an earlier build, preparing against the approved destination starts a new ledger when the old story names another address; this does not relax the same-address base or project identity checks.
 A story pinned to an unchanged publication address keeps its ledger.
@@ -2946,8 +2960,15 @@ whose own line on the feed says it formed.
 A close the host did not take keeps the wait, with nothing sent, and the next pass tries the close again; once the host says the merge failed, the batch holds and then combines again on the same pull request, as any held batch whose changes changed.
 On a default branch with a merge queue of GitHub's own, the merge hands the batch's pull request to that queue and the batch waits there ("The host's merge queue").
 A project that allows only squash merges is not offered batched pull requests: the choice is refused with its reason, and Settings says it under "Where changes go" (`SQUASH_ONLY_WORDS`).
-Before completing a batch, the app checks the source version the host reports as delivered against the batch's approved version, reading the merged pull request back when the write response names no source version.
-A different or unknown delivered version keeps the existing read-only wait without receipts, member completion, superseded-request closure or branch deletion.
+Before completing a batch,
+the app checks the source version the host reports as delivered against every version the batch's branch carried,
+reading the merged pull request back when the write response names no source version.
+An earlier version of the batch settles as "A batch merged at another version" says,
+and one the record cannot name holds the batch there,
+without receipts,
+member completion,
+superseded-request closure or branch deletion.
+After a merge the app sent, a reading that names another version than the one sent may trail the merge: it is kept first and believed once a second reading names the same version and merge commit.
 Every successful write saves its reported merge commit and source version, original squash choice, and sent members' order and words on `OpenBatch.unconfirmed.result` before confirmation or receipt preparation can fail.
 A consistent matching readback that names an endpoint saves that source/endpoint pair there before receipt and credit reads, retaining earlier exclusions through restart.
 Saving a matching delivery also retires its former hold, rerun declaration and running-merge timer before those reads can fail.
@@ -2959,7 +2980,10 @@ Every endpoint explicitly reported for another source stays excluded, even after
 A source-only reading creates no endpoint attribution and does not erase the unknown-source fallback.
 An excluded endpoint needs a different endpoint from a matching source reading; changing the source alone cannot transfer it.
 An open, closed-unmerged or unreadable readback does not turn that verification wait into a refusal or a retryable merge, and changes to merge settings do not replace its saved squash choice.
-This verification wait has no Try again action; only a matching merged source version completes it, while older uncertain outcomes keep their existing recovery behavior.
+This verification wait has no Try again action:
+a merged source version the record names completes it,
+and one it cannot name turns it into a held batch,
+while older uncertain outcomes keep their existing recovery behavior.
 GitLab and Bitbucket Data Center carry the actual source version from their merged response, including a fallback read, rather than substituting the requested version.
 A GitLab or Bitbucket Data Center write or fallback naming another request cannot confirm delivery or authorize another send: the controller keeps that newly unbound write read-only while it reads the requested request.
 A failed fallback after an identified wrong-request response also retains uncertainty; Data Center's actual HTTP 409 refusals and older failures keep their existing behavior.
@@ -2974,7 +2998,9 @@ The batch gives the app a turn between members' settlements so the window can st
 
 Only approved work merges.
 An approval that ends takes its change out of the line and the open batch, which is combined again without it (`Batches.withdraw`), and each pass and the last look before a merge drop a member whose approval no longer stands at its version.
-Unless a sent write still awaits delivery verification, a batch whose every member left takes the line's changes on the same pull request, or with an empty line is closed and its branch deleted.
+Unless a sent write still awaits delivery verification or its pull request merged meanwhile,
+a batch whose every member left takes the line's changes on the same pull request,
+or with an empty line is closed and its branch deleted.
 While the host may still be running the batch's merge and no delivery result is saved, nothing new goes on that pull request: it is closed first, and the changes that remain or wait in line combine on a new one, as above for a merge still read as running.
 The batch branch is the app's own.
 A pull request can trail its pushed branch for a moment, so a pass that reads the pull request at an older version reads the branch itself, and waits while the branch is where the app pushed it.
@@ -3024,6 +3050,9 @@ so the earlier version's files count as the change's own.
 Where those commits cannot be told apart, the combine leaves the change out, and the count reads from the version as it stands.
 A change on another computer is counted the same way there; one whose computer predates this (`own-earlier-line-count.md`) counts from the version as it stands.
 The nearest version is found in one read of the history for all of them together (`nearestAncestor`, `src/core/workspace/ancestry.ts`), so a long batch history adds no git command.
+A version whose history the clone cannot read is one the change does not build on;
+the damaged version is then found by halves and asked about alone,
+so the other versions answer as before (`readablyHeldIn`).
 The count is the net diff from that version, not a sum of each commit's edits or of the batch's changes.
 A review round counts the reviewed version from the same batch versions (`countBasesOf`, `src/core/orchestrator/reviewCarry.ts`),
 so a change built on a waiting batch's version reads its own size in the review history and on the first mate's task row,
@@ -3180,7 +3209,9 @@ The recheck never adds a member to the open batch or changes what a held batch c
 A version in line, other than a fix or a stacked change no rebuild was told for (`untoldStack`), whose branch builds on the version its crewmate was told to rebuild on, or on the open batch's version, is marked as built on it on the next pass (`onBatch`, `builtOnBatch`, `BatchRebuilds.markRebuilt`), read from git's history whatever repair was declared, so one whose repair came back to the captain on a new merge card goes the same way (`batchVersionIn`).
 A stacked change marked this way still goes only while the batch so far holds its stacked branch, as any stacked change does (`carries`, read before its rebuilt version's own difference).
 A rebuild instruction that names the branch work goes into remains an instruction, but does not supply a batch mark.
-Git versions that branch already holds are not candidates for a new batch mark, and the combine disregards a kept mark on one.
+Git versions that branch already holds are not candidates for a new batch mark,
+and the combine and the waiting batch's tip both disregard a kept mark on one (`markLanded`,
+`src/core/batches/combine.ts`).
 A held batch's version is not offered directly to arbitrary waiting changes: a declared fix built on it is carried from the held version, and declaring a fix drops any `onBatch` mark (`markFix`); provisional next-batch practice against a verified held snapshot publishes an immutable practice ref instead ("A change rebuilt while it waits").
 It goes in line behind the changes that version carries and behind every other change that waited when it came back, ahead of those that joined since (`placed`, `src/core/batches/line.ts`), in the next batch once the batch merges or when its changes go back in line, and behind them when an open batch that never held is combined again with them still in it (`carried`); no combine of a batch that held takes it, so it waits for the next batch.
 The combine carries it as its own difference from that version, as a held batch's fix is carried, so it goes onto the default branch after a rebase merge or onto the batch combined again (`combine`).
@@ -3500,6 +3531,10 @@ A carried change that edited a file the move changed (`editedWhereMoved`) is rea
 since two changes that made one same edit hold it once,
 in the first one's commit.
 Only those are read, since that merges each again, which took 8 of 10 seconds for 70 changes of one project.
+A rebuilt change whose mark in line (`onBatch`) names another version than the one it joined under counts as moved,
+unless the default branch already holds the marked version:
+the try disregarded that mark and read the version from the branch,
+so the change stays (`markLanded`).
 One built on another change's version, one whose generated files were left out and an outside pull request are not carried over such a place: their own try reads them.
 When the version beneath moves, `movedOnto` decides:
 
@@ -3564,7 +3599,10 @@ the approval ending,
 the tip moving and a batch forming;
 and a batch that forms by itself, with one other move at every step:
 it leaves behind no change that was in line when it came due and fits,
-and forms once nothing moves),
+and forms once nothing moves;
+and the moves again with a change whose mark names a version the default branch already holds:
+it stays on the tip and every run ends),
+`practice.waits.test.ts` (real git: that change tried once, those behind it tried too, and a due batch that takes them),
 `tip.test.ts` (real git:
 a tip read back after a restart,
 the changes behind one that left carried over with none tried again,
@@ -3708,6 +3746,47 @@ A batch waiting for a member's crewmate to answer newer words ("Words to a chang
 The Batches panel says merging instead of checking from the first such pass, and how many merges failed and the host's words for the last once one did ("The Batches panel").
 
 Evidence: `src/core/batches/batches.unmerged.test.ts` (each failed try logged and counted, the batch merging once the host takes it, the owner told half an hour after its checks passed whether its merges fail or the host never reads it ready, and a merge GitHub took with an unread result never sent again), `batches.unconfirmed.bounded.test.ts` (every sequence of two later passes, with a landing, a refusal or a restart, on hosts whose merge names its version or none, with and without a reference, each sending the merge once), `providers/github/merge.test.ts` (an unread result is unconfirmed), `ownBatches.test.ts` (the first mate told once through the inbox's once rule), `wakes.words.batches.test.ts` (the wake's words) and `src/shared/batches.test.ts` (the panel's words).
+
+### A batch merged at another version
+
+The host can merge a batch's pull request at any moment, by hand on its page or from its own merge queue, also while the app combines a newer version of it (outside issue #2971).
+What GitHub's pull request names as merged stays the version it merged at, whatever goes on its branch later.
+
+The app settles the version that merged, not the one it holds (`BatchMerges.finish`, `atMergedVersion` in `src/core/batches/mergedVersion.ts`).
+When the merged version is one the batch's branch carried (`openBatchVersions`), the batch ends at it:
+every change it carried gets its receipt, one that left the batch since included;
+every other change of the batch goes back to the front of the line with its approval;
+and a change approved at a newer version since keeps that version in line.
+Each version's changes keep the commit they had in it (`OpenBatch.earlierCommits`), which the receipts are read by; a batch saved before those were kept reads them by title under the merge commit.
+After a merge the app sent, a first reading that names another version is kept and believed once a later pass reads the same again,
+and one that names no merge commit waits for a reading that does.
+The next pass forms the next batch on a new branch and pull request.
+
+The app reads the pull request before it puts anything on it:
+before a new combine is pushed,
+before a cut push is sent again,
+and before the line takes over a batch whose every member left (`BatchMerges.mergedMeanwhile`).
+Try again on the hold below reads it first too (`Batches.follow`).
+Stop closes the pull request and then reads it, so a merge the close came too late for is settled as one (`BatchMerges.closeAndReadBack`).
+After a push it reads it once more before it tells a crewmate to rebuild on the pushed version.
+So no waiting change goes on a pull request that merged, and no rebuild is asked for on a version that did not merge.
+
+A merged version the record cannot name, such as a commit someone pushed to the batch's branch by hand, says nothing about which changes went in.
+The batch then holds with the reason `merge-way` and `mergedUnknown` (`BatchMerges.holdMergedUnknown`): no change is recorded as merged and nothing more goes to that pull request.
+The Activity feed says so once,
+the Batches panel and Settings → Projects show it with Try again,
+and the first mate hears it once for that merged version,
+as the `batch-merged-unknown` wake (`BATCH_MERGED_UNKNOWN_OPENING`,
+`src/core/orchestrator/noticeWakes.ts`).
+Try again puts the batch's changes back in line with their approvals for a new branch and pull request (`BatchMerges.leaveMerged`),
+where the combine leaves out a change the default branch already holds.
+Send back and Stop are refused on that hold, and a later reading that names a version the record knows ends it as above.
+
+Evidence:
+`src/core/batches/batches.mergedVersion.test.ts` (each order in which the host can merge an earlier version,
+the hold and its way out),
+`mergedVersion.bounded.test.ts` (every batch of up to three versions),
+`ownBatches.test.ts` (the first mate told once) and `wakes.words.batches.test.ts` (the wake's words).
 
 ### A held batch
 
@@ -4164,7 +4243,11 @@ The app judges nothing from them and counts nothing: it carries them to the agen
 The crewmate's `batch-sent-back` wake names the reason, every earlier send-back or that this is the first, the failed checks and the checks that never ran, and asks for the checks its project's rules name for a change sent back from its batch, finished at the repaired version before the repair is declared with `conflictRepair` or shown on a new merge card.
 Only a repair whose approval can carry to its version rejoins without a fresh offer (`deliveryWakes.ts`).
 The `batch-held` wake lists each member's earlier send-backs, so the repair's brief carries them.
-The change's merge card says in its Batch check state how many times it was sent back, with each batch, reason and never-run checks in a list under the status line, also on a repaired version that is not in line yet (`BatchCheckFact.sentBack`, `settleCardFacts.ts`).
+The change's merge card says in its Batch check state how many times it was sent back,
+with each batch,
+reason and never-run checks in a list under the status line,
+also on a repaired version that is not in line yet (`BatchCheckFact.sentBack`,
+`settleBatchCheck.ts`).
 
 ### The batch gap
 
@@ -4645,11 +4728,22 @@ a new title alone goes on with it (`standingPush`).
 While new batches are paused, a new batch's kept push waits as the line does, unless an answer asked for it (`BatchRecord.goesUp`).
 A fetch or a branch listing of a combine cut at the limit is tried once more before it ends the pass (`readRemote`, `src/core/batches/stackReplay.ts`).
 
+On a Mac the app runs its git below the UI (`atUtilityQos`, `src/core/utilityQos.ts`),
+where a busy Mac can hold a fetch back past that limit with a second of work done.
+So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`).
+A practice run's stay below the UI (`CombineInput.belowUi`),
+except while a batch that came due waits for its tries:
+a fetch held back then holds that batch back.
+All git with no time limit stays below too.
+The limit itself is the same for both:
+a longer one would leave a pass as slow and hold the project's turn longer for a host that never answers.
+
 Evidence:
 `src/core/batches/batches.presses.test.ts` (a push that lands after the limit,
 one that never lands,
 one the app closed on),
-`batches.presses.bounded.test.ts` and `combine.test.ts` ("goes on when one read is cut and the next one answers").
+`batches.presses.bounded.test.ts` and `combine.test.ts` ("goes on when one read is cut and the next one answers"),
+and `passPriority.git.test.ts` (which git runs below the UI).
 
 ### Leftover batch branches
 
@@ -4703,7 +4797,11 @@ Each control's feed line names who did it.
   puts its changes back at the front of the line in their order with their approvals,
   records it in Last day as stopped by the captain (`stopped` on its `finished` entry) and pauses new batches.
   It is refused once the batch ended or moved to another version, while it is held (its repair or Try again answers it), once it is in the host's merge queue, and while its merge is sent but unconfirmed.
-  A pull request that merged meanwhile is followed as merged; a close the host refuses keeps the batch open and says so.
+  A pull request that merged meanwhile,
+  at the batch's version or an earlier one,
+  is followed as merged ("A batch merged at another version"),
+  and one merged at a version the app does not know holds the batch and Stop says it is held;
+  a close the host refuses keeps the batch open and says so.
   When the pull request cannot be read back after the close, the app saves the pause and says the close is unconfirmed; a later pass that reads it closed puts its changes back in line, still paused.
   Stop closes and reads back the same way the app replaces a batch whose checks the host waited on (`BatchMerges.closeAndReadBack`, which `replaceWaited` also calls).
 

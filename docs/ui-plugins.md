@@ -183,7 +183,13 @@ A STANDING DIRECTION's id is such a reference too (`docs/knowledge.md`,
 its entry carries `direction`,
 with the revision the host line that names it read,
 and its link is marked `data-inf-direction` and takes no dot and no title.
-Its `entry` message carries a `gesture` (`rest` with the link's box, `leave`, `open`) and that `revision`; a message with no `gesture`, from a frame built before them, is an `open`.
+Its `entry` message carries a `gesture` (`rest` with the link's box,
+`leave`,
+`open` with the box too,
+so a phone can show the words beside the link) and that `revision`;
+a message with no `gesture`,
+from a frame built before them,
+is an `open`.
 The host takes one only for an id and a revision it told that document (`frameController.ts`), which is never told the direction's words; that moved the hash too.
 A card body's KEYBOARD is the bridge's to complete (FI3-800 piece 6; `docs/keyboard.md` "Cards and frames"): after the host's `keys` message - sent to a mount that opens pictures (`onImage`) or hears Escape (`FrameMountSpec.onEscape`), so a panel's pictures stay off the Tab order - each picture a click would open is a Tab stop that Enter or Space opens, and an Escape nothing in the body used posts the one-way `escape`.
 A task key the keyboard moves focus to posts `rest` as the pointer's does.
@@ -997,6 +1003,8 @@ The page starts from what the panel kept (`rail.kept`), and the rail puts its bo
 An F6 ask, or a header button's or command's press, that comes before the new page is born waits for it: the frame takes focus and the page hears the ask once it is born.
 A waiting F6 ask gives way if the person pressed another key or clicked meanwhile (`pressesSoFar`, docs/keyboard.md, "Cards and frames"); a command's press does not, since the letters typed after Find a task are meant for the panel.
 While a key's press waits, the window holds the plain letters typed after it, with Backspace taking one back, and hands them over once its frame has focus and no more letters reach the window for a tenth of a second; the page types them into the field its ask focuses, followed by any letter typed into the page in the second before that field took focus, which the page notes from its boot, before its module loads, so Find a task's words land in the search whole (`typedAhead.ts`, `typeAhead` and `noteStrayLetters` in `frameRealm/panelProps.ts`); any other key or a pointer press ends the hold and goes where it would have gone, and a page not born within five seconds gets none of them.
+In a paired browser a page out of sight first starts once the first card can be read ([browser-door.md](browser-door.md#what-a-visit-reads-first)),
+and one let go starts again from the modules the browser kept.
 Only the window lets a page go; the phone keeps a panel's page as it was, so it pushes no `kept` and its pages keep nothing.
 
 Rails folded away are not a case of their own: a panel shown on a rail folded away keeps its page however long the rails stay folded, at rest or not, while one already collapsed, off its rail or gathered there is let go as anywhere else.

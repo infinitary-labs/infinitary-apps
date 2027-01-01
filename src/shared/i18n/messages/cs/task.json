@@ -153,6 +153,7 @@
   "taskFilesNone": "Žádná karta tohoto úkolu zatím neobsahuje soubor, obrázek, záznam ani zvukový klip.",
   "taskFilesOpenPicture": "Otevřít obrázek: {alt}",
   "taskFilesPlayRecording": "Přehrát záznam: {caption}",
+  "taskFolderGone": "{task} nemůže pokračovat: složka tohoto úkolu na počítači, kde žije váš první důstojník, chybí. Nic se neodeslalo ani nespustilo. Chcete-li práci udělat znovu, úkol vzdejte a stiskněte Spustit znovu.",
   "taskGroupBacklog": "Backlog",
   "taskGroupLanded": "Hotovo, 7 d",
   "taskGroupPutOffByYou": "Odloženo vámi",

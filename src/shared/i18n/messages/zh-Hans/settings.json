@@ -2245,6 +2245,7 @@
     "plural": "count",
     "other": "自 {since} 起暂缓：检查未通过，因此有 {count} 个已批准的改动在等待。这期间你批准的改动会排在它后面。"
   },
+  "settingsProjectsBatchHeldMergedUnknown": "自 {since} 起暂缓：它的拉取请求已在项目托管处合并，但合并的版本是 Infinitary 不认识的，因此无法判断哪些改动已进入。不会再向它发送任何内容：重试会让它的改动重新排队，等待新的拉取请求，已合并的除外。",
   "settingsProjectsBatchHeldNoWay": "自 {since} 起暂缓：这个项目不允许任何能为每个改动保留一个提交的合并方式。请在项目托管处允许变基合并或合并提交，然后重试。",
   "settingsProjectsBatchHeldNotCarried": {
     "plural": "count",
@@ -2263,6 +2264,7 @@
   },
   "settingsProjectsBatchHeldTitleApprove": "这批改动已暂缓：它的修正在等你批准",
   "settingsProjectsBatchHeldTitleCard": "这批改动已暂缓：它的修复在等你回答",
+  "settingsProjectsBatchHeldTitleMergedUnknown": "这批改动已暂缓：合并的版本未知",
   "settingsProjectsBatchHeldTitleNone": "这批改动已暂缓：没有修复在处理它",
   "settingsProjectsBatchHeldTitleOwn": "这批改动已暂缓：改动自己的船员正在修复",
   "settingsProjectsBatchHeldTitlePassed": "这批改动已暂缓：未通过的检查重新运行后通过了",
@@ -2897,9 +2899,18 @@
   "settingsStartAtLoginUnanswered": "这台电脑上的 Infinitary 窗口没有回应“登录时启动”的请求。请检查开关，然后重试。",
   "settingsSteppedDownKept": "这台电脑已把那段时间自己的记录移到一旁，不会再打开。",
   "settingsSteppedDownLabel": "已交接",
+  "settingsSteppedDownNoPush": "没有这个任务已推送版本的记录。它的工作在这台电脑的 {folder} 中。",
   "settingsSteppedDownNothing": "没有：{name} 拥有这台电脑保存的全部内容。",
   "settingsSteppedDownSay": "在 {name} 从 {when} 的副本接手之前，这台电脑一直运行你的大副。此后这台电脑保存的内容从未到达 {name}：",
   "settingsSteppedDownSayNone": "在 {name} 接手之前，这台电脑一直运行你的大副。这台电脑保存但从未到达 {name} 的内容：",
+  "settingsSteppedDownUnpushed": {
+    "plural": "count",
+    "other": "有 {count} 个提交从未推送。它们在这台电脑的 {folder} 中。"
+  },
+  "settingsSteppedDownUnpushedMore": {
+    "plural": "count",
+    "other": "有 {count} 个或更多提交从未推送。它们在这台电脑的 {folder} 中。"
+  },
   "settingsSubscriptionsAccountNotActive": "{label} 不是当前的 {provider} 账户。",
   "settingsSubscriptionsAddAccount": "添加账户",
   "settingsSubscriptionsAntigravityTerminalLogin": "终端使用的 Antigravity 登录",
@@ -3076,12 +3087,15 @@
   "settingsTakeOverFailed": "这台电脑没能接手。请再试一次。",
   "settingsTakeOverFirstMateHere": "这台电脑上已经运行着它自己的大副，所以没有接手任何内容。请先在这里退出 Infinitary，然后再接手。",
   "settingsTakeOverLabel": "接手",
+  "settingsTakeOverLeft": "有些工作只在 {computer} 上：{tasks}。",
   "settingsTakeOverLinuxNoConfirm": "这台电脑无法通过 polkit 询问你的密码，所以无法接管。请用 .deb、.rpm 或 Arch 软件包，或你的 NixOS 系统配置安装 Infinitary，并在这台电脑自己屏幕上的桌面中启动它，同时运行 polkit 认证代理；或者从你的手机接管。",
   "settingsTakeOverLinuxNoOffer": "这台电脑现在无法接管。",
   "settingsTakeOverLinuxStoppedWaiting": "这个窗口在这台电脑回答之前停止了等待。接管可能仍在进行，它的回答会显示在这里。",
   "settingsTakeOverLost": "{name} 无法联系。",
+  "settingsTakeOverMore": "另外 {count} 项",
   "settingsTakeOverNeverTold": "{name} 从未告诉这台电脑接手需要什么。请先在那里更新 Infinitary。",
   "settingsTakeOverNewer": "可能更新",
+  "settingsTakeOverNotCloned": "无法重新克隆 {projects}，所以这些项目在这里都从空白开始。",
   "settingsTakeOverQuit": "{name} 上的 Infinitary 已退出。",
   "settingsTakeOverSay": "这台电脑可以运行你的大副，并保留着大副记录的副本，时间为 {when}。{name} 无法联系时，它可以接手。",
   "settingsTakeOverSlept": "{name} 说它要进入睡眠，现在无法联系。",

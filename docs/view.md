@@ -763,7 +763,7 @@ A browser that comes back while the connection is down is not passed on, since a
 A first mate older than major 16 that does not list `sign-in-return` sends the view nothing for this sign-in, so the view's Google notice says to update that computer and its accept stays off (`googleUpdateThereWords`).
 A view older than major 16 that does not list it is refused before any page opens, with words saying to update the view; the first mate's own window, and a first mate started by a command, sign in as before at home.
 A development run may set the loopback address the view listens on with `INFINITARY_SIGN_IN_RETURN_HOST`, so two development runs on one Linux PC each play a computer of their own; a packaged app ignores it.
-Infinitary on iPhone and iPad does the same from its Settings (`docs/ios.md`, "Google in Settings").
+The phone apps do the same from their Settings, for Google (`docs/ios.md`, "Google in Settings") and every other integration (`docs/integrations.md`, "From a phone").
 
 ## A first mate on an older version
 

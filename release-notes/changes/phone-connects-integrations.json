@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "phone-connects-integrations",
+      "kind": "feature",
+      "area": "integrations",
+      "title": "Connect your integrations from your phone",
+      "body": "On an iPhone, iPad or Android phone that controls your first mate, you can now connect Notion, Linear, Atlassian, Slack, X, Discord and MCP servers, sign in to them again and disconnect them, with no computer window open. Slack's and X's steps show each value to copy. Your computer keeps the sign-ins, and the phone asks for Face ID, your fingerprint or your passcode first and keeps nothing. If your computer has nowhere to keep a sign-in, the phone says so before you start, and what fixes it.",
+      "noPicture": "The steps are drawn by the phone apps, whose screens are photographed only by their device checks; the docs page on iPhone and iPad says where each one opens.",
+      "docsSite": [
+        "iphone-and-ipad",
+        "a-computer-with-no-screen",
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

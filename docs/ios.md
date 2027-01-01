@@ -1347,7 +1347,16 @@ On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets 
 Each row has its name, one current-state line and a chevron, with no icon save the computer's glyph on its own row, and opens its page inside the same sheet on iPhone and iPad alike.
 The computer's row says its reach and, while the phone keeps other computers, how many (`phoneSettingsMoreComputers`); Notifications says On or Off, and Secrets approvals On, Off, Confirm on the computer or Set up approvals again.
 The computer's page holds, under its computers, what this phone can do there and that the conversation stays on the computer, then Infinitary on the computer with its update, then Tailscale in this app.
-Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation and, on a device that folds, Split at the fold, each this device's own; Integrations holds Google on the computer it controls (below); Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
+Appearance holds Theme,
+Text size,
+Language,
+Swipe to decide,
+Group crew animation and,
+on a device that folds,
+Split at the fold,
+each this device's own;
+Integrations holds the connections of the computer it controls (below);
+Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
 Projects,
 Intelligence,
 Runbooks,
@@ -2690,6 +2699,33 @@ for accounts on the home and on a computer that runs work,
 and the `subscriptions` and `subscriptions-manage` parts of the phone check drive the app against stand-in providers (`tests/helpers/phoneSignIns.ts`);
 no check signs in to a real provider.
 
+## Integrations from the phone
+
+Settings → Integrations shows the computer's Google rows, then **Connections**, a row for each other service and MCP server, then **Add an integration** with what can be connected there.
+Which steps each takes, the rules they keep and what stays on the computer are `docs/integrations.md`, "From a phone".
+
+`PhoneConnections` runs the script,
+sends its requests,
+asks for the owner's yes with Face ID,
+Touch ID or the passcode,
+and listens for the browser's return (`PhoneSignInReturnListener`);
+`PhoneIntegrationsPage` draws the rows and the steps,
+in the sheet the subscriptions' steps use.
+A phone with no passcode is refused and told to set one.
+A page opens in the system's browser view inside the app, as Google's does, and only when the computer's connections name it as this phone's sign-in.
+What a secret field holds stays in the app until the one request it was sent for leaves, and goes with the sheet.
+A value to copy on a service's page has its own Copy button.
+From a keyboard the arrows and Tab walk a step's pages, values, fields and buttons, Return presses or starts typing, and Escape closes the steps.
+
+`PhoneConnectionsTests` holds what the app adds to the script: one request per yes, a secret handed only to its own request, and a page shown only for its own sign-in.
+The `integrations` part of the phone check connects Notion and a person's own server,
+is refused another sign-in's return,
+cancels one and finishes one whose answer came while the computer was out of reach;
+`integrations-manage` takes Slack's and X's app steps and Discord's token,
+signs in again,
+reads the rules and disconnects.
+The simulator shares its computer's loopback address, where the sign-in itself listens, so these parts paste the address the stand-in sends the browser to, as Google's does.
+
 ## Settings pages in the computer's words
 
 Projects, Intelligence, Runbooks, Usage and Automation in the phone's Settings are the computer's own pages, read from the computer the phone controls and said in that computer's words (INF-3563).
@@ -3250,6 +3286,10 @@ INF-3454),
 what Google Cloud still needs,
 checked again on the return,
 and a second account's own row),
+`integrations` (a browser sign-in connected, refused another's return, cancelled and answered late, and why no sign-in can be kept,
+INF-24987),
+`integrations-manage` (Slack's and X's app steps, Discord's token, a renewal, the rules shown and a removal,
+INF-24987),
 `settings-pages` (Settings' Projects,
 Intelligence,
 Runbooks,

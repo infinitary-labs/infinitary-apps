@@ -869,7 +869,7 @@ The row's `about`, read by `show`, says how a Slack message link names its conve
 Answers are fenced as data from outside like every server at an address.
 The first mate's `integration-add` with kind `mcp` and Slack's address puts up a card whose click opens Slack's setup (`settingsItem` `slack?name=…`), never the MCP form and never a sign-in.
 A development or end-to-end run may set `INFINITARY_SLACK_URL`, which the binding reaches in Slack's address's place while the row keeps Slack's address; a packaged app ignores it.
-The phone gets nothing new: a Slack row shows there as the MCP server row it is.
+The phones set Slack up with the same steps ("From a phone").
 
 ## Slack's events
 
@@ -925,7 +925,7 @@ Removing an X row revokes nothing at X, which offers no revocation to a Native A
 Removing a row deletes only its own kind's words, by the row's kept label (`deleteOutside(label)`, `SavedOutsideData.deleteNow(label)`): removing an X row leaves Google's words to their days, and removing Google leaves X's, while removing one of two X rows deletes what both read.
 The first mate's `integration-add` with kind `mcp` and X's address puts up a card whose click opens X's setup (`settingsItem` `x?name=…`), never the MCP form and never a sign-in.
 A development or end-to-end run may set `INFINITARY_X_URL`, which the binding reaches in X's address's place while the row keeps X's address; a packaged app ignores it.
-The phone gets nothing new: an X row shows there as the MCP server row it is.
+The phones set X up with the same steps, and a further account with an app already kept ("From a phone").
 
 ## X's events
 
@@ -1014,7 +1014,7 @@ and the next start that finds Secrets open does when it could not be done then (
 Settings says the token works until the person resets it or deletes the application in the Developer Portal.
 The first mate's `integration-add` with kind `discord` puts up a card whose click opens the setup (`settingsItem` `discord`); it never takes a token.
 A development or end-to-end run may set `INFINITARY_DISCORD_URL`, which the binding reaches in Discord's place, its `/api/v10/` and `/attachments/`; a packaged app ignores it.
-The phone gets nothing new: both phone apps read a row's kind as a string and list only Google's rows of their own, so a Discord row is not shown there.
+The phones take the bot's token as a typed key and show its rows ("From a phone").
 
 ## Discord's events
 
@@ -1632,6 +1632,66 @@ Each sign-in landing scrolls its row in the right computer's group into view,
 or that group's foot for a host with no row yet or an account to add,
 and marks it as a landed Subscriptions row is marked until focus or a press leaves it (`forgeLanding.ts`).
 Like Projects, the tab shows on a paired view too, read and changed on the first mate's computer (`docs/view.md`, "Settings on a view").
+
+## From a phone
+
+A phone that controls the first mate connects,
+signs in again to and disconnects what the window's Connections can:
+Notion,
+Linear,
+Atlassian,
+Slack,
+X,
+Discord and an MCP server of the person's own,
+beside Google's rows (`docs/ios.md`,
+"Integrations from the phone";
+`docs/android/integrations.md`).
+The sign-in runs on the first mate's computer over the window's own requests, and its keys stay in that computer's Secrets.
+
+One script holds the steps,
+their order and their words for both phone apps:
+`connectionsPage`,
+the rows and what can be added,
+and `connectionPage`,
+one pure step from what was and what happened to what is,
+what to draw and what to do (`src/renderer/src/settings/phoneIntegrations.ts`),
+in the bundle Settings pages use.
+
+| What | Its steps |
+| --- | --- |
+| Notion, Linear, Atlassian | a name, then its page in the phone's browser |
+| Slack, X | the app to make there, each step with its page or the value to copy (Slack's manifest, the address it returns to), then the app's id and secret, then its page; an X app already kept serves a further account |
+| Discord | the bot to make there, then its token, typed; no browser |
+| An MCP server | a name and what it runs, and an app of the person's own for an address that needs one; its page only when the server asks for a sign-in |
+
+These rules hold across every order of presses, answers, drops and returns:
+
+- A request to add, renew or remove a sign-in leaves the phone only after its owner confirmed that one request with the face, the fingerprint or the passcode, and once.
+- What is typed reaches only the sign-in that asked for it, and a cancelled sign-in takes nothing.
+  A typed secret never enters the script: a request names the field that holds it, and the app puts it in the one request its own send led to, over the paired connection, and keeps nothing.
+- An address a browser ended on goes only to the sign-in this phone waits for, whose page it opened.
+  The home's push names a page, not a sign-in, so the phone opens a page only once the home's connections name it as its own attempt's.
+- The phone shows what each connection may do without asking and never changes it, nor its Use on or its places.
+
+The phone names each browser sign-in with an attempt of its own, a renewal too (`inf:integrations:sign-in-again`'s second part), so Cancel and the page's reopening reach that one alone.
+The first mate's computer waits for one browser sign-in at a time.
+The browser comes back as it does for Google (`docs/view.md`,
+"A sign-in that returns to the first mate's computer"):
+the phone listens on the sign-in's port of its own loopback address and passes on the path and query,
+or asks for the address the browser ended on.
+A request whose answer was lost is never sent again: once the computer is back in reach the phone reads its connections, which say how the sign-in ended.
+
+Before a sign-in starts, the phone asks whether that computer can keep one (`inf:integrations:sign-in-store`, `signInStoreOf` in `src/core/secrets/signInStore.ts`).
+Where it cannot, the page leads with why and what fixes it, and every choice but an MCP server, which may need no sign-in, is off.
+The answer is that one state, with nothing of what Secrets keeps.
+
+A home from before `integrations-from-a-phone` is named as the computer to update, and a phone that may only read sees the rows with no way to change them.
+Each phone lists the changes its rows need as it greets the home (`PhoneContract.integrationReads`), since a home leaves Discord's rows and a sign-in's attempt out for a view that does not.
+Cloud sandboxes, the Infinitary command, private sites, pausing, names and places stay in the computer's window.
+
+`src/renderer/src/settings/phoneIntegrations.test.ts` owns the steps and `src/core/secrets/signInStore.test.ts` the store's states;
+`tests/phone-integration-rules.bounded.test.ts` runs the rules through the orders of events it names, on the real script and the home's real sign-in code;
+the `integrations` and `integrations-manage` journeys drive both apps against stand-in services (`tests/helpers/phoneIntegrations.ts`), and no check signs in to a real one.
 
 ## How the first mate reaches them
 

@@ -95,4 +95,17 @@ describe("words in the message box across a switch", () => {
     again.change({ firstMates: list("home") });
     expect(again.now().inputText).toBe("");
   });
+
+  // Words put back are an edit, so a message waiting for dictated words does not take them along.
+  it("stops a message that waits for dictated words when it puts words back", () => {
+    sessionStorageForTheRun();
+    const before = windowStarts();
+    before.change({ firstMates: list("home") });
+    before.change({ inputText: "Ship the harbour chart" });
+
+    const back = windowStarts();
+    back.change({ queuedSend: { filter: {} } as ShellState["queuedSend"] });
+    back.change({ firstMates: list("home") });
+    expect(back.now()).toMatchObject({ inputText: "Ship the harbour chart", queuedSend: null });
+  });
 });

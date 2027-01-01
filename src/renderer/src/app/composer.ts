@@ -643,6 +643,8 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         )
           set((s) => ({
             inputText: draft,
+            // A send waiting on an empty box's dictated words was not for these.
+            queuedSend: null,
             pastes,
             attachedFiles,
             attachments,

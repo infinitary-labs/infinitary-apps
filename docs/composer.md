@@ -536,6 +536,7 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
   It points at the card, task and project filter that were shown when it was sent off, so paging to another card meanwhile does not change what it is about.
 - Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, here or in the card overlay's box, recalling the last message or starting a draft with words.
   A click on Submit hands the focus to the box, so Esc reaches it then too.
+  Words, picks or files put back in the box do the same, from a message that did not go or a card's refused answer, since nobody pressed Enter for them there.
   The dictated words still land and wait for Enter, and Enter before they land sends it off again.
 - A message never leaves without its words:
   a transcription or a piece of one that fails,
@@ -795,6 +796,7 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message,
   a field that leaves first hands its words to the main message,
   what drops a send waiting for its words,
+  words put back in the box among it,
   a silent last piece that does not,
   and the words it waited for once a newer recording starts),
   `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat,

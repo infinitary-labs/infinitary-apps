@@ -9,7 +9,7 @@ import { voiceController } from "../voice/voiceController";
 import { TRANSCRIBE_FAILED } from "./composer";
 import { followOverlayLending, mainDraftOf } from "./lendDraft";
 import { useShellStore } from "./store";
-import { card, resetShell, settle } from "./storeTestKit";
+import { card, DECIDE, pressesGoAtOnce, resetShell, settle } from "./storeTestKit";
 import { holdsUnsentWords } from "./unsentWords";
 import { VOICE_MODEL_DOWNLOAD_FAILED, voiceNoticeField } from "./voice";
 
@@ -504,6 +504,68 @@ describe("Enter while the words come back", () => {
 
     expect(state().inputText).toBe("Ask about Friday the failing check ");
     expect(send).not.toHaveBeenCalled();
+  });
+
+  // The same answer: words put back in the box are an edit nobody pressed Enter for there.
+  it("keeps a message that an earlier one, refused, came back beside", async () => {
+    let refuse = (_error: Error) => {};
+    send.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          refuse = reject;
+        }),
+    );
+    state().submit();
+    await dictate();
+    state().submit();
+    refuse(new Error("no room"));
+    await settle();
+    expect(state().inputText).toBe("Look at");
+    await wordsLand(0, "the failing check");
+
+    expect(state().inputText).toBe("Look at the failing check ");
+    expect(send).toHaveBeenCalledExactlyOnceWith("Look at");
+  });
+
+  /** A card's choice, made with `words` in its field, is refused once its question is gone and a message waits. */
+  const refusedCard = async (words: string) => {
+    let refuse = (_answer: { refusal: string }) => {};
+    const act = () =>
+      new Promise((resolve) => {
+        refuse = resolve;
+      });
+    vi.stubGlobal("window", {
+      infinitary: { ...window.infinitary, cards: { act }, app: { fence: async () => {} } },
+    });
+    pressesGoAtOnce();
+    state().applyCards([
+      card({ id: "venue", status: "ready", lifecycleId: "opening-1", actions: DECIDE }),
+    ]);
+    state().setReplyDraft("venue", words);
+    const pressed = state().actOnCard("venue", "go", "chrome", undefined, async () => undefined);
+    await dictate();
+    state().submit();
+    state().applyCards([]);
+    refuse({ refusal: "This card closed." });
+    await pressed;
+  };
+
+  it("keeps a message that a refused card's words came back in front of", async () => {
+    await refusedCard("Ask for the terrace");
+    expect(state().inputText).toBe("Ask for the terrace\n\nLook at");
+    await wordsLand(0, "the failing check");
+
+    expect(state().inputText).toBe("Ask for the terrace\n\nLook at the failing check ");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("still sends when a refused card had nothing to put back", async () => {
+    await refusedCard("");
+    await wordsLand(0, "the failing check");
+
+    expect(send).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ text: "Look at the failing check" }),
+    );
   });
 
   // The maintainer's review of #3149: the words of a recording Enter was pressed

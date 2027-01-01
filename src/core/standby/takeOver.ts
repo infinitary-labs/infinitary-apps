@@ -5,6 +5,7 @@ import { HOME_MOVE_MANIFEST, type HomeMoveManifest } from "@shared/homeMove";
 import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaid } from "@shared/i18n/said";
+import type { RecordUnread } from "@shared/recordUnread";
 import {
   type StandbyTakeOver,
   standbyTakeOverSchema,
@@ -21,6 +22,7 @@ import {
   copyOrders,
 } from "@shared/standbyPeers";
 import type { PhoneOffer } from "@shared/standbyPhone";
+import { unreadNames } from "@shared/standbyUnread";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 import { handedOver, readNames } from "../devices/pairingNames";
@@ -349,6 +351,7 @@ export class TakeOverHere {
       const brought = newer ? await this.bringIn(newer, ownCopy, files) : null;
       signal.throwIfAborted();
       let paths = brought ? brought.paths : await layCopy(ownCopy, files);
+      const unread = brought ? brought.unread : copy.unread;
       const at = (path: string) => join(files, ...path.split("/"));
       // A copy brought in without the record of kept jobs was never sent it
       // (`KeptJobs` never deletes its file): a computer from before, or one
@@ -402,6 +405,7 @@ export class TakeOverHere {
         from: home.from,
         name: home.name,
         signIns: home.signIns,
+        ...(unread ? { unread } : {}),
       };
       writePrivate(join(files, HOME_MOVE_MANIFEST), `${JSON.stringify(manifest)}\n`);
       const manifestSha256 = await hashFile(join(files, HOME_MOVE_MANIFEST));
@@ -508,7 +512,13 @@ export class TakeOverHere {
     from: { deviceId: string; name: string; where: Where },
     ownCopy: string,
     to: string,
-  ): Promise<{ paths: string[]; stream: string | null; seq: number; name: string }> {
+  ): Promise<{
+    paths: string[];
+    stream: string | null;
+    seq: number;
+    name: string;
+    unread: RecordUnread | undefined;
+  }> {
     const copies = this.options.copies;
     if (!copies) throw new Refused(TAKE_OVER_WORDS.newerCannotGive(from.name));
     const moved = () => new Refused(TAKE_OVER_WORDS.newerMoved(from.name));
@@ -544,7 +554,13 @@ export class TakeOverHere {
     );
     if (after.stream !== first.stream || after.seq !== first.seq) throw moved();
     this.options.log(`brought in the newer copy on ${from.deviceId}, at change ${first.seq}`);
-    return { paths, stream: first.stream, seq: first.seq, name: from.name };
+    return {
+      paths,
+      stream: first.stream,
+      seq: first.seq,
+      name: from.name,
+      unread: after.unread,
+    };
   }
 
   private async fetch(
@@ -573,8 +589,8 @@ export class TakeOverHere {
 
 /**
  * The takeover's answer with what it could not bring back: the projects that
- * start empty, then each computer's tasks by name, as many as the answer has
- * room for and how many more.
+ * start empty, the files that did not arrive, then each computer's tasks by
+ * name, as many as the answer has room for and how many more.
  */
 export function withLeft(text: string, left: WorkLeft | undefined): string {
   if (!left) return text;
@@ -585,26 +601,31 @@ export function withLeft(text: string, left: WorkLeft | undefined): string {
         ? [m.settingsTakeOverMore({ count: formatNumber(items.length - shown) })]
         : []),
     ]);
-  const begun = left.projects.length
-    ? `${text} ${m.settingsTakeOverNotCloned({ projects: listed(left.projects, 3) })}`
-    : text;
   const named = new Map<string, string[]>();
   for (const { task, computer, why } of left.tasks)
     named.set(computer, [
       ...(named.get(computer) ?? []),
       `${task} (${why.map((each) => wordSaid(each) ?? "").join(", ")})`,
     ]);
-  const whole = (shown: number) =>
+  const whole = (tasksShown: number, filesShown: number) =>
     [
-      begun,
+      text,
+      ...(left.projects.length
+        ? [m.settingsTakeOverNotCloned({ projects: listed(left.projects, 3) })]
+        : []),
+      ...(left.unread
+        ? [m.settingsTakeOverUnread({ files: unreadNames(left.unread, filesShown) })]
+        : []),
       ...[...named].map(([computer, tasks]) =>
-        m.settingsTakeOverLeft({ computer, tasks: listed(tasks, shown) }),
+        m.settingsTakeOverLeft({ computer, tasks: listed(tasks, tasksShown) }),
       ),
     ].join(" ");
-  let shown = Math.max(1, ...[...named.values()].map((tasks) => tasks.length));
-  const fits = (text: string) => takeOverAnswerSchema.shape.text.safeParse(text).success;
-  while (shown > 1 && !fits(whole(shown))) shown--;
-  return whole(shown);
+  let tasks = Math.max(1, ...[...named.values()].map((each) => each.length));
+  let files = 3;
+  const fits = () => takeOverAnswerSchema.shape.text.safeParse(whole(tasks, files)).success;
+  while (tasks > 1 && !fits()) tasks--;
+  while (files > 1 && !fits()) files--;
+  return whole(tasks, files);
 }
 
 type Where = { stream: string | null; seq: number; at: number | null };

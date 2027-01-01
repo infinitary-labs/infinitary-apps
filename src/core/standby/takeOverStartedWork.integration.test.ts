@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { cpSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { RecordUnread } from "@shared/recordUnread";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { destination, move, oldHome, sh } from "../../../tests/helpers/homeMoveHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -10,6 +11,7 @@ import { openDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { TaskWriter } from "../tasks/taskWriter";
+import { WorkspaceService } from "../workspace/workspaceService";
 import { STANDBY_COPY, STANDBY_DIR } from "./keeper";
 import { neverSentLines } from "./stepDown";
 import { readTakeOverAnswer, TakeOverHere, writeTakeOverAsk } from "./takeOver";
@@ -28,6 +30,7 @@ async function takesOver(
   to: Destination,
   projects = () => [{ id: "r1", path: old.project }],
   name = "MacBook Pro",
+  unread?: RecordUnread,
 ) {
   // The copy that computer kept: the record, and no working copy.
   const workDir = scratchDir("infinitary-take-over-work-");
@@ -37,7 +40,10 @@ async function takesOver(
     cpSync(join(old.userData, each), join(copy, each), { recursive: true });
   const { outgoing } = move(old, to, { projects, ownName: async () => name });
   const where = { stream: randomUUID(), seq: 3, at: Date.now() };
-  writeFileSync(join(workDir, STANDBY_DIR, "state.json"), JSON.stringify({ version: 1, ...where }));
+  writeFileSync(
+    join(workDir, STANDBY_DIR, "state.json"),
+    JSON.stringify({ version: 1, ...where, ...(unread ? { unread } : {}) }),
+  );
   writeFileSync(
     join(workDir, STANDBY_DIR, "home.json"),
     JSON.stringify({ ...(await outgoing.takeOverFacts()), ...where, copies: [] }),
@@ -112,6 +118,41 @@ it("a takeover brings a started task back at what it pushed, and its answer name
   expect(sh(record?.worktreeDir as string, "rev-parse", "HEAD")).toBe(pushed);
   // Merge stays held on the last reading the old home made.
   expect(record?.delivery?.unpushed?.commits).toEqual(commits);
+});
+
+/**
+ * Intent: #2900. A takeover from a copy that lacked a file said nothing of
+ * it, and a project that could not be cloned stayed empty for good: no task
+ * could start in it even once its host answered.
+ */
+it("a takeover names the files its copy lacked and the project it could not clone, which works again once its host answers", async () => {
+  const { old } = partlyPushed();
+  const lives = sh(old.project, "remote", "get-url", "origin");
+  renameSync(lives, `${lives}-away`);
+  const to = destination();
+  const long = `crewmates/t1/evidence/${"deep/".repeat(40)}run.log`;
+  const answer = await takesOver(old, to, undefined, undefined, {
+    count: 5,
+    paths: ["crewmates/t1/notes.txt", "fleet/plan.db", long, "a.txt", "b.txt"],
+  });
+  expect(answer?.state).toBe("started");
+  expect(answer?.text).toMatch(
+    /Could not clone website again.*Once the place it lives answers, start a task in it/,
+  );
+  expect(answer?.text).toMatch(
+    /Did not arrive: crewmates\/t1\/notes\.txt, fleet\/plan\.db, \u2026[^ ]*run\.log,? and 2 more\./,
+  );
+  const landed = openDatabase(to.homeData);
+  const project = new TaskService({ db: landed }).get("task-1")?.repoDir as string;
+  landed.close();
+  const workspace = new WorkspaceService({} as never, { pool: false });
+  await expect(workspace.dispatchBase(project)).rejects.toThrow(
+    /still empty on this computer.*Try again once that place answers/,
+  );
+  renameSync(`${lives}-away`, lives);
+  const head = sh(old.project, "rev-parse", "main");
+  expect((await workspace.dispatchBase(project)).sha).toBe(head);
+  expect(sh(project, "rev-parse", "HEAD")).toBe(head);
 });
 
 /**

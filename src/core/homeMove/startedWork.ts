@@ -3,6 +3,7 @@ import { isAbsolute, join, relative, sep } from "node:path";
 import { preparedPublicationRemote } from "@shared/contributions";
 import type { HomeMoveManifestHead } from "@shared/homeMove";
 import { said, saidLine, saidPart, saidPartSchema } from "@shared/i18n/said";
+import { recordUnreadSchema } from "@shared/recordUnread";
 import { UNPUSHED_LIMIT } from "@shared/workCopies";
 import { z } from "zod";
 import { pathRulesOf } from "../folderMove/pathRules";
@@ -31,12 +32,17 @@ const REF = "refs/infinitary/brought-back/";
 /** Read by git as `git clone` is: a large project's branch may take as long. */
 const FETCH_TIMEOUT_MS = 30 * 60_000;
 
-/** What stayed behind: each task by name, with why and which computer has it, and the projects that start empty here. */
+/**
+ * What stayed behind: each task by name, with why and which computer has it,
+ * the projects that start empty here, and the files the copy lacked since the
+ * old home could not read them.
+ */
 export const workLeftSchema = z.object({
   tasks: z.array(
     z.object({ task: z.string(), computer: z.string(), why: z.array(saidPartSchema).min(1) }),
   ),
   projects: z.array(z.string()),
+  unread: recordUnreadSchema.optional(),
 });
 export type WorkLeft = z.infer<typeof workLeftSchema>;
 
@@ -72,14 +78,23 @@ export function workStillOn(
     : undefined;
 }
 
-export async function bringBackStartedWork(input: BringBackInput): Promise<WorkLeft> {
-  const { homeData, manifest, log } = input;
-  const left: WorkLeft = {
+/** What is known to be missing before any task is looked at: the projects not cloned, and what the copy lacked. */
+export function leftAtFirst({
+  manifest,
+  projects,
+}: Pick<BringBackInput, "manifest" | "projects">): WorkLeft {
+  return {
     tasks: [],
-    projects: input.projects
+    projects: projects
       .filter((project) => !project.cloned && project.remotes.length)
       .map((project) => project.name),
+    ...(manifest.unread ? { unread: manifest.unread } : {}),
   };
+}
+
+export async function bringBackStartedWork(input: BringBackInput): Promise<WorkLeft> {
+  const { homeData, manifest, log } = input;
+  const left = leftAtFirst(input);
   const db = openDatabase(homeData);
   try {
     const writer = new TaskWriter({ db });

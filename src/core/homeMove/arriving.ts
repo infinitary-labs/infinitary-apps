@@ -108,7 +108,7 @@ import {
 } from "./record";
 import { keepSignInsToAsk, SIGN_IN_AGAIN_FILE } from "./signInAgain";
 import { type FreeBytes, freeAt, oneDisk } from "./space";
-import { bringBackStartedWork, type WorkLeft } from "./startedWork";
+import { bringBackStartedWork, leftAtFirst, type WorkLeft } from "./startedWork";
 import { clearCutWrites, setFileAside, setProjectAside } from "./undoPlaced";
 
 export { ARRIVED_FILE, ARRIVING_FILE, arriveNeeds, arriveUnderWay } from "./arrivingState";
@@ -1448,7 +1448,7 @@ export class IncomingHomeMove {
         }).catch((caught: unknown) => {
           // i18n-exempt: a line of the work log, never shown
           this.options.log(`could not bring back the started work: ${String(caught)}`);
-          return undefined;
+          return leftAtFirst({ manifest, projects });
         });
         keep();
       }

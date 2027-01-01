@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -52,6 +52,40 @@ describe("dispatchBase working branch", () => {
     expect((await at("staging").dispatchBase(dir)).sha).toBe(staging);
     expect((await at(undefined).dispatchBase(dir)).sha).toBe(main);
     await expect(at("absent").dispatchBase(dir)).rejects.toThrow(/absent/);
+  });
+
+  // Intent: #2900. A takeover leaves a project it could not clone empty; its
+  // next task fetched only a guessed branch, and git's own words refused it.
+  it("fetches a project still empty here whole, from the branch its host starts from, and never over files in its folder", async () => {
+    const host = isolated();
+    git(host, ["init", "-q", "-b", "main"]);
+    git(host, ["commit", "-q", "--allow-empty", "-m", "old"]);
+    git(host, ["checkout", "-q", "-b", "trunk"]);
+    writeFileSync(join(host, "read.md"), "trunk\n");
+    git(host, ["add", "."]);
+    git(host, ["commit", "-q", "-m", "trunk"]);
+    const trunk = git(host, ["rev-parse", "HEAD"]);
+    const empty = () => {
+      const dir = isolated();
+      git(dir, ["init", "-q", "-b", "main"]);
+      git(dir, ["remote", "add", "origin", host]);
+      return dir;
+    };
+    const workspace = new WorkspaceService({} as never, { pool: false });
+
+    const dir = empty();
+    expect(await workspace.dispatchBase(dir)).toEqual({
+      sha: trunk,
+      ref: "origin/trunk",
+      fetch: "fetched",
+    });
+    expect(readFileSync(join(dir, "read.md"), "utf8")).toBe("trunk\n");
+    expect(git(dir, ["status", "--porcelain", "--branch"])).toBe("## trunk...origin/trunk");
+
+    const held = empty();
+    writeFileSync(join(held, "read.md"), "the person's own\n");
+    expect((await workspace.dispatchBase(held)).sha).toBe(trunk);
+    expect(readFileSync(join(held, "read.md"), "utf8")).toBe("the person's own\n");
   });
 
   // A repository's own .infinitary files are read from its default branch

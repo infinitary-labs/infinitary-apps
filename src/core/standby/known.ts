@@ -13,7 +13,12 @@ const TAIL_BYTES = 4096;
 export const ENDINGS_KEPT = 1024;
 
 /** What a copy holds of one plain file, or what the home last read of it: its size and hash. */
-export type Known = { size: number; sha256: string };
+export type Known = {
+  size: number;
+  sha256: string;
+  /** The file's facts on disk before it was last compared, for a long file (`factsNow`). */
+  facts?: string;
+};
 
 /**
  * Where a file's content ends: its last bytes, and the hash's state at its

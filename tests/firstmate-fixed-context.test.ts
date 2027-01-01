@@ -173,6 +173,12 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     says: "A direction is the captain's yes only once they clicked a card showing its exact words and reach.",
   },
   {
+    intent: "consent",
+    rule: "only the captain's own words giving the yes are quoted for one task (INF-23141)",
+    home: { guide: "delivery" },
+    says: "A question, a greeting, or a remark about something else is no yes: ask them on a card instead.",
+  },
+  {
     intent: "what reaches the captain",
     rule: "an agreed follow-up asks once about only its uncovered scope or cost",
     home: { guide: "plans" },

@@ -14,7 +14,7 @@
  *
  * Every case up to the bound: four things the spawn says of merging
  * (nothing, left to the project on purpose, autonomy_ask true or false on
- * the captain's words), five kinds of work (a change in a project started
+ * the captain's words, quoted for true), five kinds of work (a change in a project started
  * now, the same change queued for later, an answer in a project, work in
  * the project's folder, work with no project), and four states of the
  * directions (the merge use on with a confirmed direction, on with only an
@@ -58,6 +58,7 @@ const refused = (c: Case) =>
   c.project === "asks-first";
 
 const TITLE = "Repair the held batch";
+const WORDS = "Repair the held batch and let it merge on its own.";
 
 async function run(c: Case): Promise<string[]> {
   const db = (await import("../../../tests/helpers/database")).freshDatabase();
@@ -91,7 +92,7 @@ async function run(c: Case): Promise<string[]> {
       },
       c.directions === "guidance" ? {} : CONFIRMED,
     );
-  await h.agent.converse("Repair the held batch.");
+  await h.agent.converse(WORDS);
   const spawn = toolsOf(h.specs).get("spawn_crewmate");
   if (!spawn) throw new Error("Missing spawn_crewmate");
   const shape = {
@@ -112,6 +113,7 @@ async function run(c: Case): Promise<string[]> {
     ...(c.work === "queued"
       ? { start_after: { at_time: new Date(Date.now() + 86_400_000).toISOString() } }
       : {}),
+    ...(c.merging === "words-on" ? { quote: WORDS } : {}),
     ...(c.merging === "project" ? { leave_merging_to_project: true } : {}),
   };
   let answer: string;

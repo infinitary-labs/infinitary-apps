@@ -46,7 +46,7 @@ const DOCS = "Docs checks on Harbor may run without asking me.";
 async function override(
   h: Harness,
   task: string,
-  value: { holds: string[]; until: "version" | "task"; from?: string },
+  value: { holds: string[]; until: "version" | "task"; from?: string; quote?: string },
 ): Promise<string> {
   const result = await toolsOf(h.specs)
     .get("update_task")
@@ -390,9 +390,9 @@ describe("an override citing a confirmed direction", () => {
     confirmed(knowledge, "release-checks", repo, RULE);
     const words = "Merge the harbor release once its checks finish, whatever they say.";
     await h.agent.converse(words);
-    expect(await override(h, "t-release", { holds: ["checks"], until: "task" })).toContain(
-      "Recorded the captain's override",
-    );
+    expect(
+      await override(h, "t-release", { holds: ["checks"], until: "task", quote: words }),
+    ).toContain("Recorded the captain's override");
 
     const refused = await override(h, "t-release", {
       holds: ["checks", "waits"],
@@ -410,9 +410,9 @@ describe("an override citing a confirmed direction", () => {
     expect(
       await override(h, "t-deploy", { holds: ["checks"], until: "task", from: "d:release-checks" }),
     ).toContain("Recorded an override on");
-    expect(await override(h, "t-deploy", { holds: ["checks", "waits"], until: "task" })).toContain(
-      "Recorded the captain's override",
-    );
+    expect(
+      await override(h, "t-deploy", { holds: ["checks", "waits"], until: "task", quote: words }),
+    ).toContain("Recorded the captain's override");
     expect(h.tasks.get("t-deploy")?.delivery?.override).toMatchObject({
       words,
       holds: ["checks", "waits"],

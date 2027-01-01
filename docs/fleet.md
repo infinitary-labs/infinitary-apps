@@ -322,7 +322,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Autonomy has delivery's and rigor's shape since contract v3.9 (captain ruling F7 A,
   2026-09-20):
   the repository column is the default,
-  `spawn_crewmate autonomy_ask` carries the captain's own words for one task,
+  `spawn_crewmate autonomy_ask` carries the captain's own words for one task, turned on only with those exact words as `quote`,
   or,
   while the merge decision use is on,
   a confirmed direction naming the task's kind with `direction` and `direction_item` (`docs/delivery-rigor.md`,

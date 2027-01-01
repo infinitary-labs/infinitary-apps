@@ -952,7 +952,7 @@ export class Shell {
    */
   private besideFront(): void {
     const mode = this.mode;
-    if (mode?.kind === "beside") mode.beside.front(this.inFront && !mode.shown);
+    if (mode?.kind === "beside") mode.beside.says.front(this.inFront && !mode.shown);
   }
 
   /**
@@ -1033,7 +1033,7 @@ export class Shell {
   private tellHere(here: boolean): void {
     const mode = this.mode;
     if (mode?.kind === "home") mode.core.services.someoneHere.own(here);
-    if (mode?.kind === "beside") mode.beside.here(here);
+    if (mode?.kind === "beside") mode.beside.says.here(here);
     // Every kept first mate's link, shown or not: someone here sees its cards here either way.
     for (const link of this.links.values()) link.here(here);
   }
@@ -1070,7 +1070,7 @@ export class Shell {
   private sayWaitingToOwn(): void {
     const mode = this.mode;
     const pages = this.shownView() ? [] : this.filesWaiting.all();
-    if (mode?.kind === "beside") mode.beside.waiting(pages);
+    if (mode?.kind === "beside") mode.beside.says.waiting(pages);
     if (mode?.kind !== "home") return;
     // It keeps nothing past this program's connection, so with nothing said there is nothing to take back.
     if (pages.length === 0 && !this.ownHasWaiting) return;
@@ -1197,8 +1197,8 @@ export class Shell {
       now: this.now,
     });
     this.mode = { kind: "beside", beside, shown: null };
-    if (this.inFront) beside.front(true);
-    if (this.attendance) beside.here(this.attendance.here());
+    if (this.inFront) beside.says.front(true);
+    if (this.attendance) beside.says.here(this.attendance.here());
     this.preferences.use(beside.preferences);
     await beside.start();
   }

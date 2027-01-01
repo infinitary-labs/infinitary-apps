@@ -12,7 +12,6 @@ import type { UpdateChecker } from "@core/update/updateChecker";
 import type { CommandNotice } from "@shared/commandNotice";
 import { dictationSettingsSchema } from "@shared/dictation";
 import { replayedPointing } from "@shared/events";
-import { FILES_WAITING, type WaitingPage } from "@shared/filesWaiting";
 import {
   type CoreInvokeChannel,
   type InvokeResponse,
@@ -43,6 +42,7 @@ import {
   type StartEntry,
   startsOverOnStop,
 } from "./besideRun";
+import { BesideSays } from "./besideSays";
 import type { CommandStarter } from "./commandStarter";
 import { EndedStarts } from "./endedStarts";
 import { launchMarks } from "./launchMarks";
@@ -79,8 +79,6 @@ const JOIN_BY_ADDRESS_REACH = contractChange("join-by-address-reach");
 const JOIN_BY_ADDRESS_FINDS = contractChange("join-by-address-finds");
 /** The one list of own styles and themes the first mate keeps (`shared-own-list.md`). */
 const SHARED_OWN_LIST = contractChange("shared-own-list");
-/** What waits in this program's reply fields (`files-waiting-elsewhere.md`). */
-const WAITING = contractChange(FILES_WAITING);
 
 /** How often the window reads whether the command still runs while it is out of reach. */
 const BESIDE_RUN_READ_MS = 1_000;
@@ -222,17 +220,14 @@ export class BesideWindow {
   /** The followed look and keys, which the window's size steps and installed keys read. */
   readonly preferences: PreferenceSource;
   private readonly window: LocalWindow;
+  /** What this window says of itself, said again at each welcome. */
+  readonly says: BesideSays;
   private readonly look: ViewLook;
   private readonly notices: ViewNotices;
   /** An update a paired view started through the first mate, installed here (`ownUpdate`). */
   private readonly asked: AskedInstall;
   /** The first mate's dictation switch, as last read or told. */
   private dictation = false;
-  /** Whether this window is in front, as it last said; said again at each welcome. */
-  private inFront = false;
-  /** Whether someone is at this computer, as this program last read it; said again at each welcome. */
-  private someoneHere: boolean | null = null;
-  private waitingPages: WaitingPage[] = [];
   /** Whether a window here holds words not yet sent, as it last said; said again at each welcome. */
   private holdsWords = false;
   /** The command this window joined, as its note names it; null when it opened between two. */
@@ -411,6 +406,7 @@ export class BesideWindow {
       },
       ...(options.localWindow?.link ? { link: options.localWindow.link } : {}),
     });
+    this.says = new BesideSays(this.window, () => !this.held && this.window.inReach());
   }
 
   /**
@@ -529,40 +525,6 @@ export class BesideWindow {
   }
 
   /**
-   * The window came to the front or left it: a first mate from before
-   * `inf:window:someone-here` holds a card's push to a phone while it is in
-   * front (docs/phone-push.md); a newer one goes by `here`. A first mate that
-   * forgot it as the connection dropped hears it again at the next welcome.
-   */
-  front(inFront: boolean): void {
-    this.inFront = inFront;
-    if (this.held || !this.window.inReach()) return;
-    this.sayFront(inFront);
-  }
-
-  /** A first mate from before this request refuses it, and its phone pushes as it did. */
-  private sayFront(inFront: boolean): void {
-    void this.window.dispatch("inf:window:front", [inFront]).catch(() => {});
-  }
-
-  /**
-   * Whether someone is at this computer changed (../attendance.ts): the
-   * first mate holds a card's push to a phone while someone is
-   * (docs/phone-push.md). A first mate that forgot it as the connection
-   * dropped hears it again at the next welcome.
-   */
-  here(someoneHere: boolean): void {
-    this.someoneHere = someoneHere;
-    if (this.held || !this.window.inReach()) return;
-    this.sayHere(someoneHere);
-  }
-
-  /** A first mate from before this request refuses it, and holds the phone only on the front. */
-  private sayHere(someoneHere: boolean): void {
-    void this.window.dispatch("inf:window:someone-here", [someoneHere]).catch(() => {});
-  }
-
-  /**
    * Whether a window here holds words not yet sent changed: an update of the
    * first mate's program ends or replaces this window too, so it waits for
    * them (docs/alpha.md, "Words not yet sent"). A first mate that forgot it as
@@ -579,23 +541,6 @@ export class BesideWindow {
   /** A first mate from before this request refuses it, and its update waits for no words. */
   private sayUnsent(holds: boolean): void {
     void this.window.dispatch("inf:own-window:unsent-words", [holds]).catch(() => {});
-  }
-
-  /**
-   * What waits in this program's reply fields (../filesWaiting.ts), said
-   * again at each welcome, since the first mate drops it with the connection.
-   */
-  waiting(pages: WaitingPage[]): void {
-    const nothingNew = pages.length === 0 && this.waitingPages.length === 0;
-    this.waitingPages = pages;
-    if (nothingNew || this.held || !this.window.inReach()) return;
-    this.sayWaiting();
-  }
-
-  /** A first mate from before the request is not told, and its other screens show no line. */
-  private sayWaiting(): void {
-    if (!listsChange(this.window.homeChanges(), WAITING)) return;
-    void this.window.dispatch("inf:cards:waiting", [this.waitingPages]).catch(() => {});
   }
 
   /** A step can advance between the last poll and a press that would end the run. */
@@ -1498,10 +1443,8 @@ export class BesideWindow {
     this.welcomed = true;
     try {
       await ask("inf:own-window:here");
-      if (this.inFront) this.sayFront(true);
-      if (this.someoneHere !== null) this.sayHere(this.someoneHere);
+      this.says.again();
       if (this.holdsWords) this.sayUnsent(true);
-      this.sayWaiting();
       const [look, keys, presence, dictation] = await Promise.all([
         ask("inf:shell:preferences"),
         ask("inf:settings:keys:get"),

@@ -460,12 +460,14 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     await pressKey(row.locator("summary"), "Enter");
     await pressKey(row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true }), "Enter");
     for (const name of names) await expect(row).toContainText(name);
+    const sealed = h.copies();
     await pressKey(
       row.getByRole("button", { name: SECRET_QUESTION_WORDS.forget, exact: true }),
       "Enter",
     );
     await expect(section.getByRole("status")).toHaveText(SECRET_QUESTION_WORDS.forgotten);
-    await expect.poll(h.copies).toBe(0);
+    // The secret and the copy each place held; what a service itself gave, such as a sign-in, is not one.
+    await expect.poll(() => sealed - h.copies()).toBeGreaterThanOrEqual(places.length + 1);
     const keyed = [brave, jev, voice, collector, gitlab];
     const before = keyed.map((stand) => stand.asked.filter(({ key }) => key).length);
     await again.app.evaluate(

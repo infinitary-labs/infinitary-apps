@@ -1354,6 +1354,10 @@ class PhoneSession(
     /** A card's own file, which waits for In reach (`PhoneSessionWaitingReads.cardFile`). */
     suspend fun readCardFile(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement = waitingReads.cardFile(channel, args)
 
+    /** A piece of a file the captain sent, waiting for contact as a card's file does. */
+    suspend fun readSentFile(open: PhoneSentFile.Open, offset: Int): JsonElement =
+        waitingReads.read(PhoneRequest.`sentFile`.raw, listOf(open.owner, JsonPrimitive(open.number), JsonPrimitive(offset)))
+
     /** One picture the captain sent; null when it cannot be read (`PhoneSessionWaitingReads.sentPicture`). */
     suspend fun sentPicture(sent: PhoneSentPictures, number: Int): PhoneSentPictureRead? = waitingReads.sentPicture(sent, number)
 

@@ -78,6 +78,9 @@ Click it or press Enter to open it large: the arrow keys go through the other pi
 A long paste or a text file waiting in the box opens too: click its name, or reach it with Tab and press Enter, to read all of it before you send.
 Its lines and size show at the top, with **Remove from message**, and Esc closes it; other files, such as a PDF, do not open from the box.
 
+Once sent, a file opens from its row under your words, on any window and on iPhone, iPad and Android.
+A long paste stays a row with its size, and a file too large to copy stays on the computer you sent it from.
+
 ### Talk instead of typing
 
 Press or hold the dictation key to talk.

@@ -22,11 +22,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,18 +52,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneCardFileOpening
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneLogSize
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSentFile
 import com.getinfinitary.kit.PhoneSentPictures
 import com.getinfinitary.kit.PhoneSession
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonPrimitive
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 import kotlin.math.max
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * What the captain sent beside their words, as the Mac draws it (the iPhone's `PhoneSentRows`; docs/composer.md, "Pictures
@@ -68,7 +73,7 @@ import kotlin.math.max
 @Composable
 fun SentRows(session: PhoneSession, sent: PhoneSentPictures?, files: List<PhoneSentFile>) {
     if (sent != null) SentPictureRow(session, sent)
-    if (files.isNotEmpty()) SentFileRow(files)
+    if (files.isNotEmpty()) SentFileRow(session, files)
 }
 
 internal val TILE = 60.dp
@@ -199,23 +204,68 @@ private fun SentPictureViewer(
 }
 
 @Composable
-private fun SentFileRow(files: List<PhoneSentFile>) {
-    val palette = LocalPalette.current
-    val shape = RoundedCornerShape(PhoneTheme.controlRadius)
+private fun SentFileRow(session: PhoneSession, files: List<PhoneSentFile>) {
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         files.forEachIndexed { index, file ->
-            Row(
-                Modifier.heightIn(min = 40.dp).background(palette.surface, shape).border(1.dp, palette.line, shape)
-                    .padding(PhoneTheme.space2).semantics(mergeDescendants = true) {}.testTag("sent-file-${index + 1}"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
-            ) {
-                Icon(PhoneIcons.fileText, contentDescription = null, tint = palette.muted, modifier = Modifier.size(16.dp))
-                Column {
-                    Text(file.shownName, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(PhoneLogSize.words(file.bytes.toLong()), style = PhoneFonts.micro, color = palette.muted)
-                }
+            val tag = "sent-file-${index + 1}"
+            val open = file.open
+            if (open == null) SentFileChip(file, PhoneLogSize.words(file.bytes.toLong()), Modifier.semantics(mergeDescendants = true) {}.testTag(tag))
+            else key(open.number, open.owner) { OpenableSentFile(session, file, open, tag) }
+        }
+    }
+}
+
+/** A file its record can open: a tap reads it from the computer and shows it in the system viewer, as a card's file row does. */
+@Composable
+private fun OpenableSentFile(session: PhoneSession, file: PhoneSentFile, open: PhoneSentFile.Open, tag: String) {
+    val palette = LocalPalette.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val opening = remember { PhoneCardFileOpening(CardFileViewer.store(context), scope) }
+    val state by opening.state.collectAsState()
+    DisposableEffect(opening) {
+        onDispose {
+            CardFileViewer.close(context, opening)
+            opening.close()
+        }
+    }
+    LaunchedEffect(state.shown) {
+        val copy = state.shown ?: return@LaunchedEffect
+        if (!CardFileViewer.show(context, copy, opening, returned = opening::dismiss, lent = opening::lend)) opening.dismiss()
+    }
+    val received = state.reading?.received
+    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+            val size = received?.let {
+                PhoneMessages.`phoneCardFileProgress`(PhoneLogSize.words(it.toLong()), PhoneLogSize.words(file.bytes.toLong()))
+            } ?: PhoneLogSize.words(file.bytes.toLong())
+            SentFileChip(file, size, Modifier.testTag(tag), enabled = received == null && state.shown == null) {
+                opening.startSent(tag) { offset -> session.readSentFile(open, offset) }
             }
+            if (received != null) PhoneButton(PhoneMessages.`phoneCommonCancel`(), tag = "sent-file-cancel", onClick = opening::cancel)
+        }
+        state.failures[tag]?.let {
+            Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.testTag("sent-file-failure"))
+        }
+    }
+}
+
+@Composable
+private fun SentFileChip(file: PhoneSentFile, size: String, modifier: Modifier, enabled: Boolean = true, onOpen: (() -> Unit)? = null) {
+    val palette = LocalPalette.current
+    val shape = RoundedCornerShape(PhoneTheme.controlRadius)
+    Row(
+        Modifier.heightIn(min = if (onOpen != null) 48.dp else 40.dp).clip(shape).background(palette.surface, shape)
+            .border(1.dp, palette.line, shape)
+            .then(if (onOpen != null) Modifier.clickable(enabled = enabled, onClick = onOpen) else Modifier)
+            .padding(PhoneTheme.space2).then(modifier),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+    ) {
+        Icon(PhoneIcons.fileText, contentDescription = null, tint = palette.muted, modifier = Modifier.size(16.dp))
+        Column {
+            Text(file.shownName, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(size, style = PhoneFonts.micro, color = palette.muted)
         }
     }
 }

@@ -437,7 +437,9 @@ export class CrewSteer {
       cardId: source.cardId ?? null,
       ...(source.panel ? { panel: source.panel } : {}),
       ...(source.captainWords ? { captainWords: true } : {}),
-      ...(source.files?.length ? { files: sentFilesOf(source.files) } : {}),
+      ...(source.files?.length
+        ? { files: sentFilesOf(source.files), fileCopies: source.files }
+        : {}),
       ...(source.asks?.length
         ? { named: { asks: source.asks, ...(source.gone ? { gone: source.gone } : {}) } }
         : {}),
@@ -1536,6 +1538,7 @@ export class CrewSteer {
         ...(source.captainText !== undefined ? { captainText: source.captainText } : {}),
         ...(source.pictures?.length ? { pictures: [...source.pictures] } : {}),
         ...(source.files?.length ? { files: [...source.files] } : {}),
+        ...(source.fileCopies?.length ? { fileCopies: [...source.fileCopies] } : {}),
         ...(source.handoff ? { handoff: source.handoff } : {}),
       });
     } catch (caught) {

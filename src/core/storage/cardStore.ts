@@ -66,6 +66,7 @@ import { CardThreadStore, type ThreadSummary } from "./cardThreadStore";
 import type { AppDatabase } from "./db";
 import { presentationRead } from "./presentationReads";
 import { QuietUpdates } from "./quietUpdates";
+import { carriedFiles } from "./sentFiles";
 import { prepared } from "./statements";
 
 export { type CaptainCardInput, type ChoiceNotes, updateSightingId } from "./cardEvidenceStore";
@@ -1101,7 +1102,14 @@ export class CardStore {
           ...(sent.notes?.length ? { notes: sent.notes } : {}),
           ...(sent.pictures?.length ? { pictures: sent.pictures.map((ref) => ref.name) } : {}),
           ...(pictures ? { sent: pictures } : {}),
-          ...(sent.sentFiles?.length ? { files: sent.sentFiles } : {}),
+          ...(sent.sentFiles?.length
+            ? {
+                files: carriedFiles(
+                  sent,
+                  closing.actor === "captain" ? { kind: "choice", id: closing.seq } : undefined,
+                ),
+              }
+            : {}),
         };
     } else if (closing?.kind === "exit") {
       how = closing.payload.reason;

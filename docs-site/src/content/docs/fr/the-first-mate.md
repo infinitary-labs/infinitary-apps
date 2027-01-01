@@ -78,6 +78,9 @@ Cliquez dessus ou appuyez sur Entrée pour l'ouvrir en grand : les flèches parc
 Un long texte collé ou un fichier texte en attente dans la zone s’ouvre aussi : cliquez sur son nom, ou atteignez-le avec Tab et appuyez sur Entrée, pour le lire en entier avant l’envoi.
 Son nombre de lignes et sa taille s’affichent en haut, avec **Retirer du message**, et Échap le ferme ; les autres fichiers, comme un PDF, ne s’ouvrent pas depuis la zone.
 
+Une fois envoyé, un fichier s’ouvre depuis sa ligne sous vos mots, dans n’importe quelle fenêtre et sur iPhone, iPad et Android.
+Un long texte collé reste une ligne avec sa taille, et un fichier trop volumineux pour être copié reste sur l’ordinateur d’où vous l’avez envoyé.
+
 ### Parler au lieu de taper {#talk-instead-of-typing}
 
 Appuyez sur la touche de dictée, ou maintenez-la, pour parler.

@@ -90,3 +90,24 @@
   color: var(--fg-3);
   white-space: nowrap;
 }
+.fm-sent-file-open {
+  appearance: none;
+  margin: 0;
+  font-family: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+.fm-sent-file-open:hover {
+  border-color: var(--line-2);
+  background: var(--bg-3);
+}
+.fm-sent-file-open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.fm-sent-file-state {
+  max-width: calc(3 * var(--space-9));
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}

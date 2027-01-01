@@ -26,18 +26,27 @@ public struct PhoneSentPictures: Decodable, Sendable, Equatable {
 }
 
 public struct PhoneSentFile: Decodable, Sendable, Equatable {
+    /// The record and number a tap reads the file by (`inf:files:sent`), as the computer named them.
+    public struct Open: Decodable, Sendable, Equatable {
+        public let owner: PhoneJSON
+        public let number: Int
+    }
+
+    /// Nil for a file that does not open, such as a paste or one from before its copy was recorded.
+    public let open: Open?
     public let name: String
     public let bytes: Int
     /// Pasted into the message box rather than a file of the captain's: its name is the app's, not theirs.
     public let pasted: Bool
 
-    private enum Keys: String, CodingKey { case name, bytes, pasted }
+    private enum Keys: String, CodingKey { case name, bytes, pasted, open }
 
     public init(from decoder: Decoder) throws {
         let keys = try decoder.container(keyedBy: Keys.self)
         name = try keys.decode(String.self, forKey: .name)
         bytes = try keys.decode(Int.self, forKey: .bytes)
         pasted = try keys.decodeIfPresent(Bool.self, forKey: .pasted) ?? false
+        open = try keys.decodeIfPresent(Open.self, forKey: .open)
     }
 
     /// A card line's `files`; empty when it carries none.
@@ -48,6 +57,22 @@ public struct PhoneSentFile: Decodable, Sendable, Equatable {
 
     /// The row's name: the app's own words for a paste, else the file's.
     public var shownName: String { pasted ? PhoneMessages.sentFilePasted() : name }
+
+    /// What the first piece of a sent file's read names, as the card file reference the fetch then holds every piece
+    /// to; throws the row's own words when the computer keeps no copy to read.
+    static func file(_ id: String, first: PhoneJSON) throws -> PhoneCardFile {
+        switch first["state"].text {
+        case "gone", "changed": throw PhoneCardFileRefusal.gone
+        case "reference": throw PhoneCardFileRefusal.stays
+        case "ready":
+            guard first["offset"].numeric == 0, let name = first["name"].text, !name.isEmpty,
+                  let size = first["bytes"].numeric, size >= 0, size == size.rounded(), size <= Double(PhoneCardFileFetch.largest),
+                  let sha256 = first["sha256"].text, sha256.range(of: "^[0-9a-f]{64}$", options: .regularExpression) != nil
+            else { throw PhoneCardFileRefusal.mismatch }
+            return PhoneCardFile(id: id, name: name, bytes: Int(size), sha256: sha256)
+        default: throw PhoneCardFileRefusal.mismatch
+        }
+    }
 }
 
 /// One picture's read: its bytes, or that its kept copy is gone or changed, which the row draws as gone.

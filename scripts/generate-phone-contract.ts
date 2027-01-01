@@ -92,6 +92,8 @@ const requests = {
   ownThemes: "inf:settings:own-themes:get",
   // INF-7521's plan, part 3: each picture the captain sent, read by its record and number (docs/composer.md, "Pictures you sent").
   sentPicture: "inf:pictures:sent",
+  // A piece of a file the captain sent, read by its record and number on the captain's tap (docs/composer.md, "Files you sent").
+  sentFile: "inf:files:sent",
   // INF-9573's plan, part 1: the first-run record so the phone shows the stage greeting on an empty home.
   firstRun: "inf:app:first-run",
   // INF-10525: the phone answers a move's reach check the home asks it by `inf:view:ask` (docs/ios.md, "Moving the first mate").

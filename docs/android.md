@@ -551,7 +551,23 @@ lets it go,
 and a press on the rounds opens it afresh on Everything.
 While it is open it reads its newest page again each time the session reads a newest page for the message area unlike the one it held (`PhoneSession.conversationRevision`, the iPhone's `conversationRevision`), so a card answered meanwhile shows there.
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
-The pictures and files the captain sent show under their words in the Conversation, a card's thread and a steer (`SentRows`, `docs/composer.md`, "Pictures you sent" and "Files you sent"): each picture is read small with `inf:pictures:sent` once its row draws, and again each time contact comes back In reach (`PhoneSession.follow`) for a picture whose read failed; a read a reconnect cuts off is asked again on the next reach, as a card's own files are, even when the reach line never left In reach; a press opens the picture viewer titled Pictures you sent, which reads each picture in full only while it is open and pages the pictures read when it opened, so one read later joins the next time it opens; a copy that is gone draws a dashed tile that says so once the viewer closes, and a paste is a row named Pasted text with its size, never its words.
+The pictures and files the captain sent show under their words in the Conversation,
+a card's thread and a steer (`SentRows`,
+`docs/composer.md`,
+"Pictures you sent" and "Files you sent"):
+each picture is read small with `inf:pictures:sent` once its row draws,
+and again each time contact comes back In reach (`PhoneSession.follow`) for a picture whose read failed;
+a read a reconnect cuts off is asked again on the next reach,
+as a card's own files are,
+even when the reach line never left In reach;
+a press opens the picture viewer titled Pictures you sent,
+which reads each picture in full only while it is open and pages the pictures read when it opened,
+so one read later joins the next time it opens;
+a copy that is gone draws a dashed tile that says so once the viewer closes,
+and a paste is a row named Pasted text with its size,
+never its words;
+a file the home marks as opening is a button that reads it and shows it in the system viewer,
+as a card's file does ("Files you sent").
 
 ### Reporting a model's words
 

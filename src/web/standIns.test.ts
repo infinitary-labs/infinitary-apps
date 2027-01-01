@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { invokeContract } from "@shared/ipc";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -129,5 +131,56 @@ describe("the project's page opened from a paired browser", () => {
     answerHere("inf:app:open-external", [STAR_PAGE_URL], context);
     expect(asked).toEqual(["inf:star:opened"]);
     expect(opened).toEqual(["https://docs.example.com/tides", STAR_PAGE_URL]);
+  });
+});
+
+// The captain's choice on the maintainers' review of #3730: a browser's download of a sent file
+// is checked whole, as a computer's Save is (docs/composer.md, "Files you sent").
+describe("downloading a sent file", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const sent = readFileSync("tests/fixtures/pdf/boiler-service-report.pdf");
+  const cut = 1024;
+
+  /** Presses the row in a browser that takes two pieces, and says what it downloaded. */
+  async function press(second: Buffer) {
+    const saved: Blob[] = [];
+    vi.stubGlobal("document", { createElement: () => ({ click: () => {} }) });
+    vi.stubGlobal("URL", {
+      createObjectURL: (blob: Blob) => String(saved.push(blob)),
+      revokeObjectURL: () => {},
+    });
+    const context: StandInContext = {
+      ...PAGE,
+      ask: async (_channel, args) => {
+        const offset = args[2] as number;
+        return {
+          state: "ready",
+          name: "report.pdf",
+          bytes: sent.length,
+          sha256: createHash("sha256").update(sent).digest("hex"),
+          offset,
+          data: (offset === 0 ? sent.subarray(0, cut) : second).toString("base64"),
+        };
+      },
+    };
+    const owner = { kind: "card-message", id: 1 };
+    const answer = answerHere("inf:files:save-sent", [owner, 1], context)?.value;
+    return { answer: answer as Promise<unknown>, saved };
+  }
+
+  it("downloads the bytes sent", async () => {
+    const { answer, saved } = await press(sent.subarray(cut));
+    await expect(answer).resolves.toEqual({ savedAs: "report.pdf", path: "" });
+    const [blob] = saved;
+    expect(Buffer.from((await blob?.arrayBuffer()) ?? new ArrayBuffer(0)).equals(sent)).toBe(true);
+  });
+
+  it("downloads nothing of a copy that changed, at the same size, while it was read", async () => {
+    const changed = Buffer.from(sent.subarray(cut));
+    changed.writeUInt8(changed.readUInt8(0) ^ 1, 0);
+    const { answer, saved } = await press(changed);
+    await expect(answer).rejects.toThrow("did not arrive whole");
+    expect(saved).toEqual([]);
   });
 });

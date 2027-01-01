@@ -76,7 +76,8 @@ export type FileViewerProps = {
   name: string;
   /**
    * Opens the view, once, when the viewer opens: a card's file through
-   * `cards.viewFile`, a panel's kept file through `plugins.viewKeptFile`.
+   * `cards.viewFile`, a panel's kept file through `plugins.viewKeptFile`, a
+   * sent file through `conversation.viewSentFile`.
    */
   open: () => Promise<FileViewAnswer>;
   /** The row's own Save, which never writes over a file. */

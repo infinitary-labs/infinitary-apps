@@ -1,5 +1,6 @@
 {
   "sentFilePasted": "Pasted text",
+  "sentFileStays": "Too large to copy, so it stays on the computer you sent it from",
   "sentPictureGone": "Its saved copy is gone",
   "sentPictureUnnamed": "Picture",
   "sentPicturesViewerTitle": "Pictures you sent"

@@ -21,7 +21,9 @@ type MediaChannel =
   | "inf:cards:media"
   | "inf:cards:library"
   | "inf:cards:data"
-  | "inf:cards:log";
+  | "inf:cards:log"
+  | "inf:pictures:sent"
+  | "inf:files:sent";
 type MediaHandlers = {
   [C in MediaChannel]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>>;
 };
@@ -49,9 +51,12 @@ async function filePiece(
   }
 }
 
-/** The home's copies of card media, read through their minted names. */
+/** The home's copies of card media, and of what the captain sent, read by name or record. */
 export function cardMediaHandlers(services: CoreServices): MediaHandlers {
   return {
+    "inf:pictures:sent": async (owner, number) => services.tasks.capture.sentPicture(owner, number),
+    "inf:files:sent": (owner, number, offset) =>
+      services.tasks.capture.sentFile(owner, number, offset),
     // The home's own copy of a picture a card names, for a view's frames
     // (docs/view.md). Located from the minted name alone, as the frame
     // scheme locates it; a refusal names no path.

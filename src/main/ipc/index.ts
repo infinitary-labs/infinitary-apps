@@ -16,6 +16,7 @@ import { opensFromCard } from "@core/openExternal";
 import { hostPlatform, hostSystemVersion } from "@core/platform";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
+import type { SentPictureOwner } from "@shared/attachments";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
 import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
 import * as m from "@shared/i18n/messages.generated";
@@ -561,6 +562,32 @@ export function registerIpc(options: IpcOptions): void {
     fileViews.close(viewId);
     return { ok: true as const };
   });
+  // A file the captain sent, on the captain's press on its row
+  // (docs/composer.md, "Files you sent"): viewed, saved and opened as a
+  // card's file is, each byte through `inf:files:sent`.
+  const sentFilePiece = async (owner: SentPictureOwner, number: number, offset: number) => {
+    const read = await shell.dispatch("inf:files:sent", [owner, number, offset]);
+    // i18n-exempt: the row asked first whether there was a file to read
+    if (read.state !== "ready") throw new Error("That file can no longer be read.");
+    return read;
+  };
+  // i18n-exempt: a saved copy's key, on lines no card's id can hold
+  const sentKey = (owner: SentPictureOwner) => `\nsent\n${owner.kind}\n${owner.id}`;
+  handleInvoke("inf:files:view-sent", rendererSource, (_event, owner, number) =>
+    fileViews.openSent((offset) => sentFilePiece(owner, number, offset)),
+  );
+  handleInvoke("inf:files:save-sent", rendererSource, async (_event, owner, number) => {
+    const saved = await saveIntoDownloads({
+      folder: app.getPath("downloads"),
+      read: (offset) => sentFilePiece(owner, number, offset),
+      mark: markDownload,
+    });
+    await savedCardFiles.remember(sentKey(owner), [{ id: String(number), ...saved }]);
+    return saved;
+  });
+  handleInvoke("inf:files:open-sent", rendererSource, (_event, owner, number) =>
+    savedCardFiles.open(sentKey(owner), String(number), systemShell),
+  );
   // A file a panel's server kept, on the captain's press in that panel's page
   // (docs/personal-panels.md, "Files a panel shows"): viewed and saved as a
   // card's file is, each byte through `inf:plugins:kept-file`.

@@ -6,6 +6,7 @@ import type { Slot } from "@shared/modelSlots";
 import type { SpentHold } from "@shared/modelSwitch";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import type { OrderTooLongError } from "../connection/orderFrame";
+import type { MessageFile } from "../overflow";
 import type { CrewFolders } from "../prompts/crewGuides";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
@@ -102,6 +103,8 @@ export type SteerSource = {
   filesBlock?: string;
   /** The text files the captain sent with it, by name and size, which its timeline event names. */
   files?: readonly SentFile[];
+  /** Where each of `files` is kept, in its order, which opening its row reads. */
+  fileCopies?: readonly MessageFile[];
   /** A review handoff's typed facts, which its timeline event keeps for the record's sentence. */
   handoff?: SteerEventData["handoff"];
   /** The captain's messages a first mate steer names, accepted on the task as its row is recorded (`TaskCapture.acceptAsks`). */

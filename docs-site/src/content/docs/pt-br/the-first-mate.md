@@ -78,6 +78,9 @@ Clique nela ou pressione Enter para abri-la grande: as setas passam pelas outras
 Um texto longo colado ou um arquivo de texto que espera na caixa também abre: clique no nome, ou chegue até ele com Tab e pressione Enter, para ler tudo antes de enviar.
 As linhas e o tamanho aparecem no topo, com **Remover da mensagem**, e Esc fecha; outros arquivos, como um PDF, não abrem a partir da caixa.
 
+Depois de enviado, um arquivo abre a partir da linha dele abaixo das suas palavras, em qualquer janela e no iPhone, no iPad e no Android.
+Um texto longo colado continua sendo uma linha com o tamanho, e um arquivo grande demais para copiar fica no computador de onde você o enviou.
+
 ### Falar em vez de digitar {#talk-instead-of-typing}
 
 Pressione ou segure a tecla de ditado para falar.

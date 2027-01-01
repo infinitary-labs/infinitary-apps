@@ -609,7 +609,10 @@ export class AskStore {
       // A text file's preview stays the Firstmate's: the line shows their own
       // words, when they are known, and names the file beside them.
       const words = deliveryFacts.receipt ?? saved.typed ?? undefined;
-      const files = words === undefined ? undefined : sentFilesOf(askFiles(saved.images_json));
+      const files =
+        words === undefined
+          ? undefined
+          : askFiles(saved.images_json, { kind: "ask", id: saved.id });
       return {
         askId: saved.id,
         sentAt: saved.at,
@@ -619,7 +622,7 @@ export class AskStore {
           deliveryFacts,
           messageFiles: askFiles(saved.images_json),
         }),
-        ...(files && words !== undefined ? { files, words } : {}),
+        ...(files?.length && words !== undefined ? { files, words } : {}),
         reply: replyOf(saved.reply),
         ...(saved.through === THROUGH_THE_COMMAND ? { through: THROUGH_THE_COMMAND } : {}),
         ...(saved.spoken === 1 ? { spoken: true as const } : {}),

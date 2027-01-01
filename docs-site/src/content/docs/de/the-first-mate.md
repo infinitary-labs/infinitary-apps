@@ -78,6 +78,9 @@ Klick darauf oder drück Enter, um es groß zu öffnen: Die Pfeiltasten gehen du
 Auch ein langer eingefügter Text oder eine Textdatei, die im Feld wartet, lässt sich öffnen: Klick auf den Namen, oder geh mit Tab hin und drück Enter, um vor dem Senden alles zu lesen.
 Oben stehen Zeilenzahl und Größe, daneben **Aus der Nachricht entfernen**, und Esc schließt den Text; andere Dateien, etwa ein PDF, öffnen sich nicht aus dem Feld.
 
+Nach dem Senden öffnet sich eine Datei aus ihrer Zeile unter deinen Worten, in jedem Fenster und auf iPhone, iPad und Android.
+Ein langer eingefügter Text bleibt eine Zeile mit seiner Größe, und eine Datei, die zum Kopieren zu groß ist, bleibt auf dem Computer, von dem du sie gesendet hast.
+
 ### Sprechen statt tippen {#talk-instead-of-typing}
 
 Drück oder halt die Diktiertaste, um zu sprechen.

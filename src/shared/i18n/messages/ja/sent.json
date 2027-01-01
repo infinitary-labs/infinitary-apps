@@ -1,5 +1,6 @@
 {
   "sentFilePasted": "貼り付けたテキスト",
+  "sentFileStays": "大きすぎてコピーできないため、送信元のコンピュータに残っています",
   "sentPictureGone": "保存したコピーがありません",
   "sentPictureUnnamed": "画像",
   "sentPicturesViewerTitle": "送信した画像"

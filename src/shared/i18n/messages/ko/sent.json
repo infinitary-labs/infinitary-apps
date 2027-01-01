@@ -1,5 +1,6 @@
 {
   "sentFilePasted": "붙여 넣은 텍스트",
+  "sentFileStays": "너무 커서 복사할 수 없으므로 보낸 컴퓨터에 그대로 있습니다",
   "sentPictureGone": "저장된 사본이 없습니다",
   "sentPictureUnnamed": "사진",
   "sentPicturesViewerTitle": "보낸 사진"

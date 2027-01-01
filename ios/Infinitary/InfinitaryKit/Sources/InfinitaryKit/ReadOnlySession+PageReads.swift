@@ -23,13 +23,7 @@ extension ReadOnlySession {
             catch { throw channel.changes ? PhoneError.unconfirmed : PhoneError.invalidReply }
         }
         if channel.changes { return try await ask() }
-        var asked = -1
-        while true {
-            try await inReach(after: asked)
-            asked = reaches
-            do { return try await ask() }
-            catch PhoneError.unavailable { continue }
-        }
+        return try await onceInReach(ask)
     }
 
     /// INF-1059: a card's own file (a picture, typeface or part of a recording) waits for contact rather than failing
@@ -37,11 +31,22 @@ extension ReadOnlySession {
     /// reconnect or a trip to the background fails every ask in flight; such an ask is sent again once in reach.
     public func read(_ channel: PhoneCardRequest, _ args: [PhoneJSON]) async throws -> PhoneJSON {
         guard !channel.changes else { return try await ask(channel, args) }
+        return try await onceInReach { try await self.ask(channel, args) }
+    }
+
+    /// A piece of a file the captain sent, waiting for contact as a card's file does.
+    public func readSentFile(_ open: PhoneSentFile.Open, offset: Int) async throws -> PhoneJSON {
+        let owner = try open.owner.foundation
+        return try await onceInReach { try await self.request(.sentFile, args: [owner, open.number, offset], as: PhoneJSON.self) }
+    }
+
+    /// Asks once the computer is in reach, and again after a reconnect until the ask is answered.
+    private func onceInReach(_ ask: () async throws -> PhoneJSON) async throws -> PhoneJSON {
         var asked = -1
         while true {
             try await inReach(after: asked)
             asked = reaches
-            do { return try await ask(channel, args) }
+            do { return try await ask() }
             catch PhoneError.unavailable { continue }
         }
     }

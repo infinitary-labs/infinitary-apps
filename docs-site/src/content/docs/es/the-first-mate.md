@@ -78,6 +78,9 @@ Haz clic en ella o pulsa Enter para abrirla en grande: las flechas recorren las 
 Un texto largo pegado o un archivo de texto que espera en el cuadro también se abre: haz clic en su nombre, o llega a él con Tab y pulsa Enter, para leerlo completo antes de enviar.
 Arriba se ven sus líneas y su tamaño, junto a **Quitar del mensaje**, y Esc lo cierra; otros archivos, como un PDF, no se abren desde el cuadro.
 
+Una vez enviado, un archivo se abre desde su fila bajo tus palabras, en cualquier ventana y en iPhone, iPad y Android.
+Un texto largo pegado sigue siendo una fila con su tamaño, y un archivo demasiado grande para copiarlo se queda en la computadora desde la que lo enviaste.
+
 ### Hablar en lugar de escribir {#talk-instead-of-typing}
 
 Presiona o mantén presionada la tecla de dictado para hablar.

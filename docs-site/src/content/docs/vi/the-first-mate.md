@@ -78,6 +78,9 @@ Nhấp vào hoặc nhấn Enter để mở lớn: các phím mũi tên chuyển 
 Một đoạn dán dài hoặc tệp văn bản đang chờ trong ô cũng mở được: nhấp vào tên của nó, hoặc nhấn Tab để đến đó rồi nhấn Enter, để đọc toàn bộ trước khi gửi.
 Số dòng và kích thước hiện ở trên cùng, cạnh **Gỡ khỏi tin nhắn**, và Esc đóng lại; các tệp khác, chẳng hạn PDF, không mở được từ ô.
 
+Sau khi gửi, tệp mở được từ hàng của tệp bên dưới lời của bạn, trên mọi cửa sổ và trên iPhone, iPad, Android.
+Đoạn dán dài vẫn là một hàng ghi kích thước, còn tệp quá lớn để sao chép thì ở lại trên máy tính bạn đã gửi đi.
+
 ### Nói thay vì gõ {#talk-instead-of-typing}
 
 Nhấn hoặc giữ phím đọc chính tả để nói.

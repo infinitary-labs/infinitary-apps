@@ -1,5 +1,6 @@
 {
   "sentFilePasted": "Eingefügter Text",
+  "sentFileStays": "Zu groß zum Kopieren, daher bleibt sie auf dem Computer, von dem du sie gesendet hast",
   "sentPictureGone": "Die gespeicherte Kopie ist nicht mehr da",
   "sentPictureUnnamed": "Bild",
   "sentPicturesViewerTitle": "Von dir gesendete Bilder"

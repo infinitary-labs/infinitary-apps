@@ -1,12 +1,14 @@
 import { z } from "zod";
-import { sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
+import { sentFileReadSchema, sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
 import { batchAnswerSchema, batchControlSchema, batchesViewSchema } from "../batches";
 import { batchNameFilesSchema } from "../batchNames";
+import { cardFileSavedSchema, openCardFileResultSchema } from "../cardFiles";
 import { cardNotesSchema } from "../cardNotes";
 import { CARD_REPLY_MAX_CHARS, CONVERSE_TEXT_MAX_CHARS, taskMoveFromSchema } from "../cards";
 import { pastedFilesSchema } from "../composer";
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
+import { fileViewAnswerSchema } from "../fileViewer";
 import {
   firstmateTurnSchema,
   interruptFirstmateRequestSchema,
@@ -168,6 +170,40 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([sentPictureOwnerSchema, z.number().int().min(1).max(64)]),
     response: sentPictureReadSchema,
+  },
+  // A piece of a file the captain sent (docs/composer.md, "Files you sent"),
+  // named as a sent picture is, from an offset: nothing is read before the
+  // captain's press on its row.
+  "inf:files:sent": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      sentPictureOwnerSchema,
+      z.number().int().min(1).max(64),
+      z.number().int().nonnegative(),
+    ]),
+    response: sentFileReadSchema,
+  },
+  // A sent file's row on a computer, as a card's file rows do it: View in the
+  // app's viewer, Save into this computer's Downloads, then Open it there.
+  "inf:files:view-sent": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([sentPictureOwnerSchema, z.number().int().min(1).max(64)]),
+    response: fileViewAnswerSchema,
+  },
+  "inf:files:save-sent": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([sentPictureOwnerSchema, z.number().int().min(1).max(64)]),
+    response: cardFileSavedSchema,
+  },
+  "inf:files:open-sent": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([sentPictureOwnerSchema, z.number().int().min(1).max(64)]),
+    response: openCardFileResultSchema,
   },
   "inf:task:abort": {
     effect: "change",

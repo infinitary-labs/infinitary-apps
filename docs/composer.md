@@ -433,10 +433,56 @@ A past card whose home kept no link to its pictures (`carried.sent` absent) name
 
 A file the captain sends — pasted text, a dropped text file, or any kept file (PDF, office document, >5 MB text, etc.) — shows under their words as a row with its name and size, never its text or local path: "Pasted text" for a long paste, the file's own name for a dropped or chosen file, even one named like a paste.
 The first mate and the crewmate still read the preview, the pointer to the kept copy and, for the first mate, the hint to hand the whole file to a crewmate (`withPastedFiles`); none of that is shown to the captain.
-The record that sent it keeps each file by name and size: a message's ask row beside its pictures (`captain_asks.images_json`), a card line's `card_messages.files_json` (name, size and `pasted` alone, never where the copy lives), a card choice's `carried.sentFiles` and a steer's `files`.
-A view reads them as `SentFile` (`src/shared/attachments.ts`: name, size and `pasted`) on `files`, with the captain's typed words apart on `words`: a card thread's captain line, a past card's carried choice and its conversation round, a message's round, its live `user_turn` and the strip's last turn, and a Crewmate tab line, whose steer keeps their words apart (`typed`), redacted as its text is, so they show however much redaction rewrote the text.
+The record that sent it keeps each file by name and size:
+a message's ask row beside its pictures (`captain_asks.images_json`),
+a card line's `card_messages.files_json`,
+a card choice's `carried.sentFiles` and a steer's `files`.
+For a file that opens,
+the record also keeps where its copy lives and its digest:
+a choice on each row of `sentFiles`,
+a steer beside `files`,
+as `fileCopies`.
+Pasted text keeps only its name,
+size and `pasted` on a card line and on a choice.
+A view reads them as `SentFile` (`src/shared/attachments.ts`:
+name,
+size,
+`pasted` and,
+for a file that opens,
+`open`) on `files`,
+with the captain's typed words apart on `words`:
+a card thread's captain line,
+a past card's carried choice and its conversation round,
+a message's round,
+its live `user_turn` and the strip's last turn,
+and a Crewmate tab line,
+whose steer keeps their words apart (`typed`),
+redacted as its text is,
+so they show however much redaction rewrote the text.
 A view that draws no row reads the line's text (`you` on a round): their words, then the files by name on one line (`wordsWithFiles`, `[attached pasted-text.txt]`), never the preview and never blank.
 A home lists `sent-files` before a view gets `files` and `words` on a thread line or `files` on a past card; an older view gets the line's words and the files' names as its text (`shownLineText`), as a task's record shows the line.
+
+A row whose record kept the copy's reference carries `open`, the owner and number a view reads it by, and is a button.
+Pasted text, and a file sent before records kept that reference, stay a row of name and size.
+`inf:files:sent` (`window.infinitary.conversation.sentFile(owner, number, offset)`) answers one piece of at most 1 MB (`src/core/sentFileRead.ts`):
+the first checks the whole copy against its digest.
+The file viewer,
+a computer's Save,
+a browser window's download and each phone app check the whole file they assembled too.
+It answers `gone` when the copy is missing,
+`changed` when it no longer matches,
+and `reference` for a file over the kept-copy limit,
+which was never copied;
+the row then says "Its saved copy is gone" or that the file stays on the computer it was sent from.
+No answer names a path.
+
+A press on the Mac shows a file the app can draw, such as a PDF, in the file viewer, whose Save puts it in Downloads; any other file is saved there and opened as a card's file is.
+A second press on a saved file opens the copy in Downloads.
+A browser window downloads a file of any kind at the first press. iPhone,
+iPad and Android read the pieces into the app's private cache,
+check them and hand the file to the system's viewer,
+with Cancel while it reads.
+A home or app from before this offers no button, and its rows read as before.
 
 ## Voice
 

@@ -411,7 +411,13 @@ describe("a text the captain pasted shows as a file row, never its preview", () 
     await drained(h.session, 1);
     const [round] = h.tasks.capture.conversation().rounds;
     if (round?.kind !== "message") throw new Error("the message drew no round");
-    expect(round.files).toEqual([{ name: "pasted-text.txt", bytes: LOG_BYTES }]);
+    expect(round.files).toEqual([
+      {
+        name: "pasted-text.txt",
+        bytes: LOG_BYTES,
+        open: { owner: { kind: "ask", id: askOf(h.events) }, number: 1 },
+      },
+    ]);
   });
 
   it("names a file the captain dropped by its own name", async () => {

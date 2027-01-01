@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import {
   fileSizeWords,
   PASTED_TEXT_NAME,
@@ -94,6 +94,11 @@ export function capWithOverflow(
  */
 export function overflowFilePath(tag: string, id: string, dir = overflowRoot()): string {
   return join(dir, `${tag}-${id}.txt`);
+}
+
+/** Where a kept text named by `name` sits in the app's own folder, however the folder moved. */
+export function overflowCopyPath(name: string): string {
+  return join(overflowRoot(), basename(name));
 }
 
 export function appendOverflow(file: string, chunk: string): void {

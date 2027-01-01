@@ -10,6 +10,8 @@ import androidx.test.uiautomator.UiObject2
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.security.MessageDigest
 import java.util.regex.Pattern
 
 /**
@@ -96,9 +98,37 @@ class SentRowsJourney : TalkJourney() {
         tileLit(alone, "The picture loads once the computer is back in reach", AWAY_AND_BACK_MS)
         home("sent-reads", body = read("ask", 1, which = "alone", atLeast = 2))
         picture("3-picture-read-again-back-in-reach")
+        sentPdf(seeded, scroller)
         back()
         requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")
     }
+
+    // The approved plan's "Open a sent file from any device": the two-piece PDF opens as sent; a gone copy says so.
+    private fun sentPdf(seeded: JSONObject, scroller: () -> UiObject2?) {
+        val pdf = seeded.getJSONObject("pdf")
+        val name = pdf.getString("name")
+        // Other rounds have a `sent-file-1` of their own, so the row is found by its file's name.
+        val row = { reveal(By.res("sent-file-1").hasDescendant(By.text(name)), "the PDF's row", scroller) }
+        row()
+        picture("11-pdf-row")
+        row().tapWhenStill()
+        requireSoon("The PDF never opened in another app's window", 45_000) { device.currentPackageName != PACKAGE }
+        var copy: File? = null
+        requireSoon("No copy under the file's name: ${copies()}") { copy = copies().firstOrNull { it.name == name }; copy != null }
+        val opened = MessageDigest.getInstance("SHA-256").digest(copy!!.readBytes()).joinToString("") { "%02x".format(it) }
+        requireThat(opened == pdf.getString("sha256"), "The opened copy is not the file that was sent")
+        picture("12-pdf-opened")
+        back()
+        requireSoon("Back never brought the app back", 20_000) { device.currentPackageName == PACKAGE }
+        home("sent-file-gone")
+        row().tapWhenStill()
+        requireWords(By.res("sent-file-failure"), "Its saved copy is gone", "The row says the copy is gone", 20_000)
+        picture("13-pdf-copy-gone")
+    }
+
+    /** What opened files left in the app's own cache (`CardFileViewer.store`). */
+    private fun copies(): List<File> =
+        File(instrumentation.targetContext.cacheDir, "card-files").walkTopDown().filter { it.isFile }.toList()
 
     /**
      * The card's thread, on its back, which the thread's cue turns to as on the iPhone: the reply shows its words, two

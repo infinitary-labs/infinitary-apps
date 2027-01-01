@@ -1,14 +1,17 @@
+import { createHash } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { attachmentPath, keepImages } from "@core/attachments";
 import type { Core } from "@core/index";
 import { type MessageFile, withPastedFiles } from "@core/overflow";
+import { sentFileCopy } from "@core/storage/sentFiles";
 import { sentPictureRefs } from "@core/storage/sentPictureRead";
 import { seedTask } from "@core/tasks/seedTask";
 import type { SentPictureOwner } from "@shared/attachments";
 import type { FmEvent } from "@shared/events";
 import { budgetTimer } from "./budgets";
 import type { ControlRequest } from "./phoneControlBody";
+import { harbourTidesPdf } from "./phonePanels";
 
 /**
  * The computer's side of the sent-rows part (INF-7521's approved plan, parts 2
@@ -42,6 +45,8 @@ export const SENT_ROWS_LOG = Array.from(
 ).join("\n");
 
 type Which = "words" | "alone";
+/** The message that sent a PDF of two 1 MB pieces, the oldest of the three. */
+const PDF = { words: "Check the tides on page one.", name: "tide-tables.pdf" };
 /** A read the journey names: by the kind of record that sent it and the picture's number, and for the
  * conversation, which of its two messages. */
 type Named = { kind: SentPictureOwner["kind"]; number: number; which?: Which };
@@ -73,7 +78,7 @@ export function phoneSentRowControls(core: Core) {
         reject(new Error("The sent rows never reached their promised Mac state"));
       }, 60_000);
     });
-  const asks: Partial<Record<Which, string>> = {};
+  const asks: Partial<Record<Which | "pdf", string>> = {};
   const gates = new Map<string, Gate>();
   /** Every read of each picture that reached the computer, by owner and number, and the last owner of each kind. */
   const attempts = new Map<string, number>();
@@ -103,19 +108,21 @@ export function phoneSentRowControls(core: Core) {
     await until(() => !turns().busy && turns().ended > before);
   };
   /** Sends a conversation message and answers its saved id once its first mate turn has ended. */
-  const converse = async (text: string) => {
+  const converse = async (text: string, pdf?: Buffer) => {
     const before = new Set(core.services.tasks.capture.listAsks().map((ask) => ask.id));
     await core.dispatch("inf:converse", [
-      text
-        ? {
-            text,
-            files: [{ text: SENT_ROWS_LOG }],
-            images: [
-              { mimeType: "image/png", data: PICTURES.wide, name: "north-entrance.png" },
-              { mimeType: "image/png", data: PICTURES.small, name: "south-entrance.png" },
-            ],
-          }
-        : { images: [{ mimeType: "image/png", data: PICTURES.alone, name: "buoy-survey.png" }] },
+      pdf
+        ? { text, attachedFiles: [{ name: PDF.name, data: pdf.toString("base64") }] }
+        : text
+          ? {
+              text,
+              files: [{ text: SENT_ROWS_LOG }],
+              images: [
+                { mimeType: "image/png", data: PICTURES.wide, name: "north-entrance.png" },
+                { mimeType: "image/png", data: PICTURES.small, name: "south-entrance.png" },
+              ],
+            }
+          : { images: [{ mimeType: "image/png", data: PICTURES.alone, name: "buoy-survey.png" }] },
     ]);
     let id = "";
     await until(() => {
@@ -184,6 +191,7 @@ export function phoneSentRowControls(core: Core) {
         ]),
       );
       const conversation = { words: "Both entrances, and the build log from this morning." };
+      asks.pdf = await converse(PDF.words, harbourTidesPdf());
       asks.words = await converse(conversation.words);
       asks.alone = await converse("");
       const task = seedTask(core.services.tasks, {
@@ -213,6 +221,7 @@ export function phoneSentRowControls(core: Core) {
         thread: { ...thread, id: threadId },
         past: { ...past, id: pastId },
         conversation,
+        pdf: { ...PDF, sha256: createHash("sha256").update(harbourTidesPdf()).digest("hex") },
         task: { id: task.id, title: task.title },
         steer,
         logLine: "[build] step 42/160 compiling src/renderer/module-41.tsx ok",
@@ -296,6 +305,14 @@ export function phoneSentRowControls(core: Core) {
       return { ok: true };
     },
 
+    fileGone() {
+      const ask = asks.pdf;
+      const copy = ask && sentFileCopy(core.services.recordDatabase, { kind: "ask", id: ask }, 1);
+      if (!copy) throw new Error("The seed sent no PDF");
+      rmSync(copy.path);
+      return { ok: true };
+    },
+
     showPast(id: string): Promise<unknown> {
       return core.dispatch("inf:cards:show-past", [id]);
     },
@@ -316,6 +333,8 @@ export function phoneSentRowControls(core: Core) {
         return controls.reads(await body());
       case "POST sent-gone":
         return controls.gone(await body());
+      case "POST sent-file-gone":
+        return controls.fileGone();
       case "POST sent-past":
         return controls.showPast(await body());
       default:

@@ -73,7 +73,11 @@ The marker is never rewritten on a refusal.
 Compatible additions do not require an increase.
 Database format changes continue to require an embedded migration.
 Do not use app-version comparisons to substitute for either boundary.
-The window host keeps `saved-card-files/<card-id-hash>.json` under its profile, one private record per card with saved file IDs, destinations and the latest Save all folder.
+The window host keeps `saved-card-files/<card-id-hash>.json` under its profile,
+one private record per card,
+or per line that sent a file (`docs/saved-data/sent-file-copies.md`),
+with saved file IDs,
+destinations and the latest Save all folder.
 A missing record means nothing has been saved on that computer; the record is not copied to a paired device.
 The installer-owned channel marker is a different file and contract (`update-channel.json`, `docs/alpha.md` "Update channels").
 

@@ -1,7 +1,13 @@
 import type { AddedPanelView, AddedUpdateAnswer } from "./addedItems";
 import type { AdminOffer, AdminResult, AdminSource } from "./adminStep";
 import type { ApprovalMode, CrewActionsView } from "./approvalMode";
-import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
+import type {
+  ChosenFile,
+  DroppedPath,
+  SentFileRead,
+  SentPictureOwner,
+  SentPictureRead,
+} from "./attachments";
 import type {
   AutomationList,
   AutomationNotes,
@@ -398,6 +404,10 @@ export type FirstmateApi = SignInsApi & {
     tryAgain: (askId: string) => Promise<TryAgainResult>;
     /** One picture the captain sent, by a view shape's `sent` owner and its number from 1. */
     sentPicture: (owner: SentPictureOwner, number: number) => Promise<SentPictureRead>;
+    sentFile: (owner: SentPictureOwner, number: number, offset: number) => Promise<SentFileRead>;
+    viewSentFile: (owner: SentPictureOwner, number: number) => Promise<FileViewAnswer>;
+    saveSentFile: (owner: SentPictureOwner, number: number) => Promise<CardFileSaved>;
+    openSentFile: (owner: SentPictureOwner, number: number) => Promise<OpenCardFileResult>;
   };
   task: {
     abort: (taskId: string) => Promise<{ ok: true }>;

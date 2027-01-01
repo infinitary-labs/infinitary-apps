@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { CARD_FILE_PIECE_BYTES, type CardFilePiece } from "@shared/cardFiles";
 import {
   FILE_VIEW_FILE_PATH,
@@ -22,13 +22,15 @@ import { mediaResponse } from "./mediaResponse";
 
 /**
  * The window's side of the app's own file viewer (docs/live-prototype-security.md,
- * "The file viewer's frame"): a press of View on a card file's row, or of a
- * panel page's Show on a file its server kept, opens one view - a host of its
+ * "The file viewer's frame"): a press of View on a card file's row, of a row
+ * for a file the captain sent, or of a panel page's Show on a file its server
+ * kept, opens one view - a host of its
  * own under the frame scheme, `app-frame://view-<id>/` - and Close forgets it.
  * Every byte comes through the core a piece at a time, as a Save reads it -
- * `inf:cards:file` for a card's file, `inf:plugins:kept-file` for a panel's -
- * whether the kept copy is on this computer or another; nothing here reads a
- * path.
+ * `inf:cards:file` for a card's file, `inf:files:sent` for a sent one,
+ * `inf:plugins:kept-file` for a panel's - whether the kept copy is on this
+ * computer or another; nothing here reads a path. A sent file alone is read
+ * whole and checked before its view opens (`openSent`).
  *
  * The first piece decides: its first bytes must still say a kind the viewer
  * shows (`viewableType`), whatever the card recorded, within the viewer's
@@ -67,6 +69,33 @@ type OpenView = FileView & {
   document: ServedFrameDocument;
   pieces: Map<number, Uint8Array>;
 };
+
+async function checkedWhole(
+  read: (offset: number) => Promise<CardFilePiece>,
+): Promise<(offset: number) => Promise<CardFilePiece>> {
+  const first = await read(0);
+  const parts: Buffer[] = [];
+  let piece = first;
+  let offset = 0;
+  for (;;) {
+    const data = Buffer.from(piece.data, "base64");
+    parts.push(data);
+    offset += data.length;
+    if (data.length === 0 || offset >= first.bytes) break;
+    piece = await read(offset);
+  }
+  const whole = Buffer.concat(parts);
+  if (
+    whole.length !== first.bytes ||
+    createHash("sha256").update(whole).digest("hex") !== first.sha256
+  )
+    throw new Error("a sent file did not arrive whole");
+  return async (from) => ({
+    ...first,
+    offset: from,
+    data: whole.subarray(from, from + CARD_FILE_PIECE_BYTES).toString("base64"),
+  });
+}
 
 /** The viewer's own document: its policy, its import map, its one module, and what it shows as data. */
 export function buildFileViewerDocument(
@@ -141,6 +170,17 @@ export class FileViews {
    */
   open(cardId: string, fileId: string): Promise<FileViewAnswer> {
     return this.openFrom((offset) => this.read(cardId, fileId, offset));
+  }
+
+  /** A sent file's view opens only once the whole of it matches its digest (docs/composer.md, "Files you sent"). */
+  async openSent(read: (offset: number) => Promise<CardFilePiece>): Promise<FileViewAnswer> {
+    let whole: (offset: number) => Promise<CardFilePiece>;
+    try {
+      whole = await checkedWhole(read);
+    } catch {
+      return { refused: "unreadable" };
+    }
+    return this.openFrom(whole);
   }
 
   /**
@@ -237,7 +277,8 @@ export class FileViews {
     try {
       return await mediaResponse(range, view.bytes, view.type, async ({ start, end }) => {
         // One piece per pull, so a picture asked whole (an img sends no
-        // range) is never held whole here. The answer's first piece is read
+        // range) is never held whole for this answer; a sent file's view
+        // already holds its bytes (`openSent`). The answer's first piece is read
         // before answering, so one that fails the copy's check is refused
         // with a 404; a later piece that fails ends the stream, so no byte of
         // another copy goes out.

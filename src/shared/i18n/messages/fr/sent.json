@@ -1,5 +1,6 @@
 {
   "sentFilePasted": "Texte collé",
+  "sentFileStays": "Trop volumineux pour être copié : il reste sur l’ordinateur depuis lequel vous l’avez envoyé",
   "sentPictureGone": "Sa copie enregistrée a disparu",
   "sentPictureUnnamed": "Image",
   "sentPicturesViewerTitle": "Images que vous avez envoyées"

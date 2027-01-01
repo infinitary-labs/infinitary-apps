@@ -206,19 +206,73 @@ struct PhoneSentFileRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             ForEach(Array(files.enumerated()), id: \.offset) { index, file in
-                HStack(spacing: PhoneTheme.space2) {
-                    Image(systemName: "doc.text").foregroundStyle(PhoneTheme.muted).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(file.shownName).font(PhoneFont.caption).foregroundStyle(PhoneTheme.text).lineLimit(1)
-                        Text(PhoneLogSize.words(file.bytes)).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
-                    }
-                }
-                .padding(PhoneTheme.space2)
-                .background(PhoneTheme.surface, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
-                .overlay(RoundedRectangle(cornerRadius: PhoneTheme.controlRadius).strokeBorder(PhoneTheme.line))
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("sent-file-\(index + 1)")
+                PhoneSentFileItem(file: file, place: index + 1)
             }
         }
+    }
+}
+
+/// One sent file. A file its record can open is a button that reads it from the computer and shows it in the system
+/// viewer, as a card's file row does (`PhoneCardFileRows`); every other file is its name and size alone.
+private struct PhoneSentFileItem: View {
+    let file: PhoneSentFile
+    let place: Int
+    @Environment(\.phoneSentSession) private var session
+    @State private var opening = PhoneCardFileOpening()
+
+    var body: some View {
+        if let open = file.open, let session {
+            openable(open, session)
+        } else {
+            chip(size: PhoneLogSize.words(file.bytes))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("sent-file-\(place)")
+        }
+    }
+
+    private func openable(_ open: PhoneSentFile.Open, _ session: ReadOnlySession) -> some View {
+        let id = "sent-\(place)"
+        let received = opening.reading?.received
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            HStack(spacing: PhoneTheme.space2) {
+                Button {
+                    opening.startSent(id) { [session] offset in
+                        try await session.readSentFile(open, offset: offset)
+                    }
+                } label: {
+                    chip(size: received.map {
+                        PhoneMessages.phoneCardFileProgress(received: PhoneLogSize.words($0), total: PhoneLogSize.words(file.bytes))
+                    } ?? PhoneLogSize.words(file.bytes))
+                }
+                .buttonStyle(.plain)
+                .disabled(received != nil || opening.shown != nil)
+                .accessibilityIdentifier("sent-file-\(place)")
+                if received != nil {
+                    Button(PhoneMessages.phoneCommonCancel()) { opening.cancel() }
+                        .buttonStyle(PhoneChoiceStyle(.secondary)).fixedSize().accessibilityIdentifier("sent-file-cancel")
+                }
+            }
+            if let failure = opening.failures[id] {
+                Text(failure).font(PhoneFont.caption).foregroundStyle(PhoneTheme.text)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("sent-file-failure")
+            }
+        }
+        // Held weakly, as a card's rows hold it: Quick Look keeps its binding after the row has gone.
+        .quickLookPreview(Binding(
+            get: { [weak opening] in opening?.shown },
+            set: { [weak opening] in opening?.shown = $0 }))
+    }
+
+    private func chip(size: String) -> some View {
+        HStack(spacing: PhoneTheme.space2) {
+            Image(systemName: "doc.text").foregroundStyle(PhoneTheme.muted).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(file.shownName).font(PhoneFont.caption).foregroundStyle(PhoneTheme.text).lineLimit(1)
+                Text(size).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+            }
+        }
+        .padding(PhoneTheme.space2)
+        .background(PhoneTheme.surface, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
+        .overlay(RoundedRectangle(cornerRadius: PhoneTheme.controlRadius).strokeBorder(PhoneTheme.line))
     }
 }

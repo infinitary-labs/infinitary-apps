@@ -122,6 +122,10 @@ sealed class PhoneCardFileRefusal(message: String) : Exception(message) {
 
     /** Larger than the most a card may carry (`CARD_FILES_PARAM`'s 1 GB, src/core/pi/cardTool.ts). */
     class TooLarge : PhoneCardFileRefusal(PhoneMessages.phoneCardFileTooLarge())
+
+    class Gone : PhoneCardFileRefusal(PhoneMessages.`sentPictureGone`())
+
+    class Stays : PhoneCardFileRefusal(PhoneMessages.`sentFileStays`())
 }
 
 /**
@@ -241,6 +245,27 @@ class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val sc
             val first = read(0)
             val file = PhonePanelKeptFile.file(id, first) ?: throw PhoneCardFileRefusal.Mismatch()
             _state.update { if (it.keptId == id) it.copy(kept = file) else it }
+            file to { offset: Int -> if (offset == 0) first else read(offset) }
+        }
+    }
+
+    /**
+     * A tap on a sent file's row: [read] asks the computer for the piece at an offset (`inf:files:sent`), whose first
+     * piece names the file as a panel's kept file's does.
+     */
+    fun startSent(id: String, read: suspend (Int) -> JsonElement) {
+        val now = _state.value
+        if (now.reading != null || now.shown != null) return
+        lent?.let(store::remove)
+        lent = null
+        _state.update { State(Reading(id, 0), it.failures - id, null, it.keptId, it.kept) }
+        val words = { error: Exception ->
+            if (error is PhoneCardFileRefusal.Mismatch) PhoneMessages.`sentPictureGone`()
+            else (error as? PhoneCardFileRefusal)?.message ?: (error as? PhoneError)?.message ?: PhoneMessages.cardFileOpenFailed()
+        }
+        begin(id, words) {
+            val first = read(0)
+            val file = PhoneSentFile.file(id, first)
             file to { offset: Int -> if (offset == 0) first else read(offset) }
         }
     }

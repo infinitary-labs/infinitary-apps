@@ -1,3 +1,4 @@
+import { sentFilesOf } from "@shared/attachments";
 import { cardFileSchema } from "@shared/cardFiles";
 import { type CardNote, noteText } from "@shared/cardNotes";
 import { cardNavigationParts } from "@shared/cardParts";
@@ -15,7 +16,9 @@ import {
 } from "@shared/cards";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import { OWN_SPELLING } from "@shared/codeNames";
+import { conversationRoundSchema } from "@shared/conversation";
 import { setCurrentLanguage } from "@shared/i18n/current";
+import { lastTurnSchema } from "@shared/lastTurn";
 import { PROTOCOL_VERSION } from "@shared/protocolVersion";
 import { THROUGH_THE_COMMAND } from "@shared/through";
 import { afterEach, describe, expect, it } from "vitest";
@@ -765,6 +768,68 @@ describe("sent files compatibility", () => {
     expect(olderPast.parse(older)).toEqual({ ...past, carried: {} });
     const reads = [CHOICE_ATTACHMENTS, SENT_PICTURES, SENT_FILES];
     expect(pastCardFor("inf:cards:past", past, reads)).toEqual(past);
+  });
+});
+
+// The approved plan's older-app check (`open-sent-files.md`): a view that draws
+// sent files but cannot open them still reads every place a file row appears.
+describe("open sent files compatibility", () => {
+  const olderFiles = z.array(
+    z.object({ name: z.string(), bytes: z.number(), pasted: z.literal(true).optional() }),
+  );
+  const kept = { name: "tide-tables.pdf", bytes: 4712 };
+  const files = sentFilesOf([{ ...kept, path: "kept", sha256: "a".repeat(64) }], {
+    kind: "card-message",
+    id: 1,
+  });
+  const line = { id: 1, cardId: "tide-card", who: "captain", text: "The tides", at: 1, files };
+  const reads = [CHOICE_ATTACHMENTS, SENT_PICTURES, SENT_FILES];
+
+  it("reads an openable file's name and size on a thread line and a past card", () => {
+    const thread = cardThreadSchema.parse({ cardId: "tide-card", messages: [line] });
+    const lines = threadLinesFor(thread, {
+      sharing: true,
+      annotations: true,
+      through: true,
+      skipped: true,
+      places: true,
+      sent: true,
+      sentFiles: true,
+    }) as typeof thread;
+    const olderLine = cardMessageSchema.extend({ files: olderFiles }).strict();
+    expect(olderLine.parse(lines.messages[0]).files).toEqual([kept]);
+
+    const past = pastCardSchema.parse({
+      id: "tide-card",
+      author: "crewmate",
+      title: "Which tide suits",
+      meta: "now",
+      body: "<p>Send the tables.</p>",
+      actions: [],
+      ending: { how: "chose", at: 2, actionId: "look", label: "Look into it", by: "captain" },
+      answers: [],
+      carried: { files },
+      messages: [],
+    });
+    const carried = pastCardSchema.shape.carried.unwrap().extend({ files: olderFiles });
+    const olderPast = pastCardSchema.extend({ carried });
+    const sent = pastCardFor("inf:cards:past", past, reads);
+    expect(olderPast.parse(sent).carried?.files).toEqual([kept]);
+  });
+
+  it("reads them on a conversation round and the live turn", () => {
+    const round = conversationRoundSchema.parse({
+      kind: "message",
+      id: "round",
+      at: 1,
+      you: "The tides",
+      reply: null,
+      files,
+    });
+    const olderRound = conversationRoundSchema.options[0].extend({ files: olderFiles });
+    expect(olderRound.parse(round).files).toEqual([kept]);
+    const turn = lastTurnSchema.parse({ you: "The tides", reply: null, files });
+    expect(lastTurnSchema.extend({ files: olderFiles }).parse(turn).files).toEqual([kept]);
   });
 });
 

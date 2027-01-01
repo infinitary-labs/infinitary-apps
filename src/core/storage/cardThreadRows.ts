@@ -53,7 +53,11 @@ export const MESSAGE_COLUMNS = `m.notes_json, m.id, m.card_id, m.who, m.text, m.
     ORDER BY o.seq LIMIT 1) AS ref_json`;
 
 export function messageOf(row: MessageRow): CardMessage {
-  return withWords(storedMessageOf(row), row.captain_text ?? undefined, lineFiles(row.files_json));
+  return withWords(
+    storedMessageOf(row),
+    row.captain_text ?? undefined,
+    lineFiles(row.files_json, { kind: "card-message", id: row.id }),
+  );
 }
 
 /**

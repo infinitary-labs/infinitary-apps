@@ -211,6 +211,10 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       interrupt: (turnId) => invoke("inf:firstmate:interrupt", { turnId }),
       tryAgain: (askId) => invoke("inf:firstmate:try-again", { askId }),
       sentPicture: (owner, number) => invoke("inf:pictures:sent", owner, number),
+      sentFile: (owner, number, offset) => invoke("inf:files:sent", owner, number, offset),
+      viewSentFile: (owner, number) => invoke("inf:files:view-sent", owner, number),
+      saveSentFile: (owner, number) => invoke("inf:files:save-sent", owner, number),
+      openSentFile: (owner, number) => invoke("inf:files:open-sent", owner, number),
     },
     task: {
       abort: (taskId) => invoke("inf:task:abort", taskId),

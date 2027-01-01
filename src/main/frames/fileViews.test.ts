@@ -65,6 +65,35 @@ function minted() {
   return () => (next++).toString(16).padStart(32, "0");
 }
 
+// The captain's choice on the maintainers' review of #3730: the viewer checks the whole of a
+// sent file, as a computer's Save and the phones do.
+describe("a sent file's view", () => {
+  const sent = longRecording();
+  const at = () => cardFiles({ "quay.mp4": sent });
+
+  it("draws the bytes sent once the whole of them arrived", async () => {
+    const files = at();
+    const views = new FileViews(files.read, () => PINS, minted());
+    const view = await views.openSent((offset) => files.read("", "quay.mp4", offset));
+    if (!("id" in view)) throw new Error(`refused: ${view.refused}`);
+    const drawn = await views.answer(view.id, "file", null, "GET");
+    expectBytesEqual(Buffer.from(await drawn.arrayBuffer()), sent);
+  });
+
+  it("draws nothing of a copy that changed, at the same size, while it was read", async () => {
+    const files = at();
+    const views = new FileViews(files.read, () => PINS, minted());
+    const view = await views.openSent(async (offset) => {
+      const piece = await files.read("", "quay.mp4", offset);
+      if (offset === 0) return piece;
+      const data = Buffer.from(piece.data, "base64");
+      data.writeUInt8(data.readUInt8(data.length - 1) ^ 1, data.length - 1);
+      return { ...piece, data: data.toString("base64") };
+    });
+    expect(view).toEqual({ refused: "unreadable" });
+  });
+});
+
 describe("opening a view", () => {
   it("opens only what the file's own first bytes say, whatever its name", async () => {
     const at = cardFiles({ "report.bin": REPORT, "report.pdf": NOTE });

@@ -94,8 +94,42 @@ extension PhoneJourney {
         let reads = try await home("sent-reads", body: sentRead("ask", 1, which: "alone", atLeast: 2))
         print("Reads of the picture alone that reached the computer: \(reads["reads"] ?? "none")")
         picture("3-picture-read-again-back-in-reach")
+        try await sentPDF(seeded)
         tapOnPhone(app.buttons["close-conversation"])
         XCTAssertTrue(app.buttons["close-conversation"].waitForAbsence(timeout: 10), app.debugDescription)
+    }
+
+    /// The approved plan's part "Open a sent file from any device": the PDF sent earlier, two pieces long, opens in the
+    /// system viewer from its row, and once the computer's copy goes its row says so.
+    private func sentPDF(_ seeded: [String: Any]) async throws {
+        let pdf = try XCTUnwrap(seeded["pdf"] as? [String: Any])
+        let words = try XCTUnwrap(pdf["words"] as? String)
+        let message = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'conversation-round-'"))
+            .containing(NSPredicate(format: "identifier == 'conversation-you' AND label == %@", words)).firstMatch
+        let row = message.buttons["sent-file-1"]
+        reveal(row)
+        XCTAssertTrue(row.label.hasPrefix(try XCTUnwrap(pdf["name"] as? String)), "The row names the file: \(row.label)")
+        picture("11-pdf-row")
+        tapOnPhone(row)
+        let viewerClose = app.buttons.matching(NSPredicate(format: "identifier == 'close' OR label == 'close'")).firstMatch
+        XCTAssertTrue(viewerClose.waitForPresence(timeout: 45), app.debugDescription)
+        let title = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Harbour tides report")).firstMatch
+        XCTAssertTrue(title.waitForPresence(timeout: 20), "The viewer does not show the PDF's page\n\(app.debugDescription)")
+        picture("12-pdf-opened")
+        // A first page draws from part of a file too: the copy the viewer holds must be the whole PDF, by its sha256.
+        let name = try XCTUnwrap(pdf["name"] as? String)
+        let copy = try await copyDigests().first { $0.key.hasSuffix("/\(name)") }
+        XCTAssertEqual(copy?.value, try XCTUnwrap(pdf["sha256"] as? String), "The viewer's PDF is not the file that was sent")
+        tapOnPhone(viewerClose)
+        XCTAssertTrue(viewerClose.waitForAbsence(timeout: 10), app.debugDescription)
+
+        _ = try await home("sent-file-gone")
+        tapOnPhone(row)
+        let failure = app.staticTexts["sent-file-failure"]
+        XCTAssertTrue(failure.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertEqual(failure.label, "Its saved copy is gone")
+        XCTAssertFalse(viewerClose.exists, "A gone file opened")
+        picture("13-pdf-copy-gone")
     }
 
     /// The card's thread: the reply shows its words, two pictures and the paste row. The viewer opens on the pressed

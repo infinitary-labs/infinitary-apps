@@ -1,14 +1,21 @@
 package com.getinfinitary.kit
 
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import java.nio.file.Files
+import java.security.MessageDigest
+import java.util.Base64
 
 /**
  * INF-7521's approved plan, part 3: the phone shows what the captain sent as the Mac does - each picture by the record
@@ -87,4 +94,63 @@ class PhoneSentTest {
         fields.remove("files")
         assertEquals(paste["text"].text, PhoneSentLine.words(JsonObject(fields)))
     }
+
+    // The approved plan's part "Open a sent file from any device": a sent file opens from its row on the phone, a copy
+    // that is gone or was never made is said plainly, and a row from an older computer stays as it was.
+    @Test fun aSentFilesRowNamesItsRecordAndAPasteOrAnOlderComputersRowDoesNot() {
+        val round = sent.strip.rounds.first()
+        assertEquals(listOf(null, 2), round.files.map { it.open?.number })
+        val owner = round.files.last().open!!.owner
+        assertEquals("ask", owner["kind"].text)
+        assertEquals("ask-paste", owner["id"].text)
+        val older = PhoneSentFile.list(
+            JsonArray(listOf(JsonObject(mapOf("name" to JsonPrimitive("vite.config.ts"), "bytes" to JsonPrimitive(19))))),
+        )
+        assertEquals(listOf("vite.config.ts"), older.map { it.shownName })
+        assertNull(older.single().open)
+    }
+
+    @Test fun aTapShowsTheFileWithTheBytesThatWereSent() = withStore { store ->
+        val data = "export default {};\n".toByteArray()
+        val sha = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
+        val opening = PhoneCardFileOpening(store, this)
+        opening.startSent("sent-file-2") { offset ->
+            JsonObject(
+                mapOf(
+                    "state" to JsonPrimitive("ready"), "name" to JsonPrimitive("vite.config.ts"), "sha256" to JsonPrimitive(sha),
+                    "offset" to JsonPrimitive(offset), "data" to JsonPrimitive(Base64.getEncoder().encodeToString(data)),
+                    "bytes" to JsonPrimitive(data.size),
+                ),
+            )
+        }
+        opening.pending?.join()
+        val copy = opening.state.value.shown!!
+        assertEquals("vite.config.ts", copy.name)
+        assertArrayEquals(data, copy.readBytes())
+        opening.close()
+    }
+
+    @Test fun aCopyThatIsGoneChangedOrNeverMadeIsSaidOnItsRow() = withStore { store ->
+        val said = listOf(
+            "gone" to PhoneMessages.sentPictureGone(), "changed" to PhoneMessages.sentPictureGone(),
+            "reference" to PhoneMessages.sentFileStays(),
+        )
+        for ((state, words) in said) {
+            val opening = PhoneCardFileOpening(store, this)
+            opening.startSent("sent-file-1") { JsonObject(mapOf("state" to JsonPrimitive(state))) }
+            opening.pending?.join()
+            assertEquals(state, words, opening.state.value.failures["sent-file-1"])
+            assertNull(opening.state.value.shown)
+        }
+    }
+
+    private fun withStore(test: suspend TestScope.(PhoneCardFileStore) -> Unit) = runTest {
+        val root = Files.createTempDirectory("phone-sent-tests").toFile()
+        try {
+            test(PhoneCardFileStore(root.resolve("card-files")))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
 }
+

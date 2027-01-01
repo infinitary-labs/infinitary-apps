@@ -976,6 +976,15 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Saves a file a panel kept into Downloads on the computer whose window asked",
   ],
+  "inf:files:view-sent": [
+    "window",
+    "Opens a sent file in the file viewer of the window the captain pressed its row in",
+  ],
+  "inf:files:save-sent": [
+    "window",
+    "Saves a sent file into Downloads on the computer whose window asked",
+  ],
+  "inf:files:open-sent": ["window", "Opens a saved sent file on the computer whose window asked"],
   "inf:cards:save-files": [
     "window",
     "Saves a card's files into one new folder in Downloads on the computer whose window asked",

@@ -232,10 +232,11 @@ function roundOf(
     const reply = replyOf(row.reply);
     const waits = reply?.interrupted ? { askId: row.ask_id } : {};
     const sent = sentPicturesOf({ kind: "ask", id: row.ask_id }, askPictures(row.images_json));
-    const files = askFiles(row.images_json).length
+    const sentFiles = askFiles(row.images_json, { kind: "ask", id: row.ask_id });
+    const files = sentFiles.length
       ? withFiles(
           askReceiptWords(row) ?? typedUnder(db, row.typed_card_id, row.typed_line),
-          askFiles(row.images_json),
+          sentFiles,
         )
       : {};
     const card = row.typed_card_id ? cardOf(row.typed_card_id) : null;
@@ -283,7 +284,10 @@ function roundOf(
   if (item.source === "line") {
     const row = item.row;
     const sent = sentPicturesOf({ kind: "card-message", id: row.line }, attachmentsOf(row));
-    const files = withFiles(row.captain_text ?? undefined, lineFiles(row.files_json));
+    const files = withFiles(
+      row.captain_text ?? undefined,
+      lineFiles(row.files_json, { kind: "card-message", id: row.line }),
+    );
     return {
       id,
       at,
@@ -305,7 +309,7 @@ function roundOf(
     { kind: "choice", id: item.row.seq },
     choicePictures(item.row.payload_json),
   );
-  const files = choiceFiles(item.row.payload_json);
+  const files = choiceFiles(item.row.payload_json, { kind: "choice", id: item.row.seq });
   // A round here would push the message that waits for Try again out of the
   // strip, which an interrupt from the message box leaves in place.
   if (onlyInterrupts(item.row.payload_json)) return undefined;

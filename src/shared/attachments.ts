@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardFilePieceSchema } from "./cardFiles.ts";
 import { cutText } from "./textCut.ts";
 
 /**
@@ -355,8 +356,28 @@ export const sentFileSchema = z.object({
   bytes: z.number().int().nonnegative(),
   /** Text pasted into the message box with no file name, which a view calls pasted text. */
   pasted: z.literal(true).optional(),
+  /**
+   * The record and number `inf:files:sent` reads it by; absent on pasted text and where no copy was recorded.
+   */
+  open: z.object({ owner: sentPictureOwnerSchema, number: z.number().int().positive() }).optional(),
 });
 export type SentFile = z.infer<typeof sentFileSchema>;
+
+/**
+ * One piece, shaped as a card file's so both are saved and checked alike, or why there is none.
+ */
+export const sentFileReadSchema = z.discriminatedUnion("state", [
+  cardFilePieceSchema.extend({
+    state: z.literal("ready"),
+    /** A sent file may be empty, which a card's file never is. */
+    bytes: z.number().int().nonnegative(),
+  }),
+  z.object({ state: z.literal("gone") }),
+  z.object({ state: z.literal("changed") }),
+  /** Too large to copy: it stayed on the computer it was sent from. */
+  z.object({ state: z.literal("reference") }),
+]);
+export type SentFileRead = z.infer<typeof sentFileReadSchema>;
 
 /** The files one line sent, in order. */
 export const sentFilesSchema = z.array(sentFileSchema).min(1);
@@ -411,14 +432,30 @@ export function shownLineText(line: {
 /** The name a pasted text's kept copy takes when it came with none (`withPastedFiles`). */
 export const PASTED_TEXT_NAME = "pasted-text.txt";
 
+/** A record's entry for a file, with the fields that point at its kept copy. */
+type FileEntry = SentFile & { path?: string | undefined; sha256?: string | undefined };
+
+/** A paste never opens (`sentFilesOf`), so its record keeps no reference to its copy. */
+export function withoutPasteCopies<File extends FileEntry>(files: readonly File[]) {
+  return files.map((file) =>
+    file.pasted ? { name: file.name, bytes: file.bytes, pasted: file.pasted } : file,
+  );
+}
+
 /**
  * The view of a line's text files, or undefined when it sent none: each by
  * name, size and whether it was pasted, never where its copy lives or its
- * digest. Every record that keeps a line's files keeps this alone.
+ * digest. With the record that sent them, a file whose entry points at a copy
+ * or a reference also says how to open it.
  */
 export function sentFilesOf(
-  files: readonly { name: string; bytes: number; pasted?: true | undefined }[] | undefined,
+  files: readonly FileEntry[] | undefined,
+  owner?: SentPictureOwner,
 ): SentFile[] | undefined {
   if (!files?.length) return undefined;
-  return files.map(({ name, bytes, pasted }) => ({ name, bytes, ...(pasted ? { pasted } : {}) }));
+  return files.map(({ name, bytes, pasted, open, path, sha256 }, index) => {
+    const from =
+      open ?? (owner && !pasted && path && sha256 ? { owner, number: index + 1 } : undefined);
+    return { name, bytes, ...(pasted ? { pasted } : {}), ...(from ? { open: from } : {}) };
+  });
 }

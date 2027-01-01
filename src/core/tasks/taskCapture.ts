@@ -1,6 +1,7 @@
 import {
   type AttachmentRef,
   keptFileRefSchema,
+  type SentFileRead,
   type SentPictureOwner,
   type SentPictureRead,
 } from "@shared/attachments";
@@ -26,6 +27,7 @@ import {
   JUDGEABLE_DELIVERY,
 } from "../orchestrator/answerDelivery";
 import type { MessageFile } from "../overflow";
+import { readSentFile } from "../sentFileRead";
 import { readSentPicture } from "../sentPictures";
 import {
   type AskAttachedVia,
@@ -762,6 +764,10 @@ export class TaskCapture {
   /** One picture the captain sent, by the record that sent it (`inf:pictures:sent`). */
   sentPicture(owner: SentPictureOwner, number: number): SentPictureRead {
     return readSentPicture(this.writer.db, owner, number);
+  }
+
+  sentFile(owner: SentPictureOwner, number: number, offset: number): Promise<SentFileRead> {
+    return readSentFile(this.writer.db, owner, number, offset);
   }
 
   /** The Firstmate's reply line beside a message, kept for the next launch; null takes it away. */

@@ -6,15 +6,25 @@ import {
   type SentPictures,
 } from "@shared/attachments";
 import * as m from "@shared/i18n/messages.generated";
+import { viewableKindOf } from "@shared/viewableFiles";
 import { useEffect, useRef, useState } from "react";
 import { PictureViewer, type ViewerPicture } from "../design/cards/PictureViewer";
+import { thisDesktop } from "../design/core/desktop";
+import {
+  CARD_FILE_WORDS,
+  cardFileMissingWords,
+  cardFileNotSavedWords,
+  cardFileRevealedWords,
+  cardFileSavedWords,
+} from "./cardFileWords";
+import { FileViewer } from "./FileViewer";
 import "./sentRows.css";
 
 /**
  * What the captain sent beside their words (docs/composer.md, "Pictures you
  * sent" and "Files you sent"): each picture small, read once it comes into
- * view and opened large in the picture viewer, and each text file as a row
- * with its name and size, never the preview its reader got. One primitive
+ * view and opened large in the picture viewer, and each file as a row with its
+ * name and size, never the preview its reader got, which opens it on a press. One primitive
  * for the conversation, a card's thread, a past card and the Crewmate tab.
  */
 
@@ -236,26 +246,140 @@ function nameOf(name: string | undefined): string {
 export function SentFileRow({ files }: { files: readonly SentFile[] }) {
   return (
     <div className="fm-sent-files" data-sent-files="">
-      {files.map((file, index) => {
-        const name = file.pasted ? m.sentFilePasted() : file.name;
-        return (
-          <div
-            // The same name may come twice; a line's files never reorder.
-            // biome-ignore lint/suspicious/noArrayIndexKey: files keep their order
-            key={index}
-            className="fm-sent-file"
-            data-sent-file={index + 1}
-          >
-            <span className="fm-sent-file-mark" aria-hidden="true" />
-            <span className="fm-sent-file-words">
-              <span className="fm-sent-file-name">{name}</span>
-              <span className="fm-sent-file-size">{fileSizeWords(file.bytes)}</span>
-            </span>
-          </div>
-        );
-      })}
+      {files.map((file, index) => (
+        <SentFileItem
+          // The same name may come twice; a line's files never reorder.
+          // biome-ignore lint/suspicious/noArrayIndexKey: files keep their order
+          key={index}
+          file={file}
+          place={index + 1}
+        />
+      ))}
     </div>
   );
+}
+
+/** What a row says of its file after a press; until one it says the size. */
+type Told = { state: "saved"; savedAs: string; path: string } | { state: "words"; words: string };
+
+/**
+ * One sent file. One its record can open does what a card's file row does (docs/card-authoring.md,
+ * "Files for the captain"), and a paired browser downloads it; any other is its name and size.
+ */
+function SentFileItem({ file, place }: { file: SentFile; place: number }) {
+  const [told, setTold] = useState<Told | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [viewing, setViewing] = useState<HTMLElement | null>(null);
+  const name = file.pasted ? m.sentFilePasted() : file.name;
+  const open = file.open;
+
+  const say = (words: string) => setTold({ state: "words", words });
+
+  const openSaved = async (savedAs: string) => {
+    if (!open) return;
+    const result = await window.infinitary.conversation.openSentFile(open.owner, open.number);
+    if (result === "missing") say(cardFileMissingWords(savedAs));
+    else if (result === "revealed") say(cardFileRevealedWords(savedAs));
+    else if (result === "failed") say(CARD_FILE_WORDS.openFailed);
+  };
+
+  const save = async () => {
+    if (!open) return null;
+    setSaving(true);
+    try {
+      const saved = await window.infinitary.conversation.saveSentFile(open.owner, open.number);
+      setTold({ state: "saved", savedAs: saved.savedAs, path: saved.path });
+      return saved;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const act = async (work: () => Promise<void>, failure: string) => {
+    setBusy(true);
+    try {
+      await work();
+    } catch {
+      say(failure);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const press = (opener: HTMLElement) => {
+    if (!open || busy) return;
+    if (told?.state === "saved" && told.path) {
+      void act(() => openSaved(told.savedAs), CARD_FILE_WORDS.openFailed);
+      return;
+    }
+    void act(async () => {
+      const read = await window.infinitary.conversation.sentFile(open.owner, open.number, 0);
+      if (read.state === "reference") return say(m.sentFileStays());
+      if (read.state !== "ready") return say(m.sentPictureGone());
+      // A paired browser has no file viewer, so there every kind is downloaded.
+      if (!thisDesktop().inBrowser && viewableKindOf(file)) return setViewing(opener);
+      // A browser downloads the file itself and has no saved copy to open: it answers no path.
+      const saved = await save();
+      if (saved?.path) await openSaved(saved.savedAs);
+    }, cardFileNotSavedWords(name));
+  };
+
+  const state = saving ? CARD_FILE_WORDS.saving : told ? toldWords(told) : null;
+  const content = (
+    <>
+      <span className="fm-sent-file-mark" aria-hidden="true" />
+      <span className="fm-sent-file-words">
+        <span className="fm-sent-file-name">{name}</span>
+        {state === null ? (
+          <span className="fm-sent-file-size">{fileSizeWords(file.bytes)}</span>
+        ) : (
+          <span className="fm-sent-file-state" aria-live="polite">
+            {state}
+          </span>
+        )}
+      </span>
+    </>
+  );
+  if (!open) {
+    return (
+      <div className="fm-sent-file" data-sent-file={place}>
+        {content}
+      </div>
+    );
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="fm-sent-file fm-sent-file-open"
+        data-sent-file={place}
+        aria-busy={busy}
+        onClick={(event) => press(event.currentTarget)}
+      >
+        {content}
+      </button>
+      {viewing && (
+        <FileViewer
+          name={name}
+          open={() => window.infinitary.conversation.viewSentFile(open.owner, open.number)}
+          saving={saving}
+          saveLine={told ? toldWords(told) : undefined}
+          onSave={() => {
+            if (!busy) void act(async () => void (await save()), cardFileNotSavedWords(name));
+          }}
+          onClose={() => {
+            setViewing(null);
+            viewing.focus();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function toldWords(told: Told): string {
+  return told.state === "saved" ? cardFileSavedWords(told.savedAs) : told.words;
 }
 
 /** Both rows under a captain's words, when they sent anything beside them. */

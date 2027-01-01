@@ -255,6 +255,15 @@ export const steerEventDataSchema = z.object({
    */
   files: z.array(sentFileSchema).optional(),
   /**
+   * Where each of `files` is kept, in its order. Like `pictures` it is never
+   * sent to a view (`taskDetail`), which opens a file through `inf:files:sent`.
+   */
+  fileCopies: z
+    .array(
+      z.looseObject({ name: z.string(), bytes: z.number(), path: z.string(), sha256: z.string() }),
+    )
+    .optional(),
+  /**
    * With `files`, the captain's own words, redacted as the text is: the
    * Crewmate tab shows them beside the rows even when redaction rewrote the
    * text so far that `words` no longer spans them.

@@ -94,8 +94,12 @@ public enum PhoneCardFileRefusal: LocalizedError, Equatable, Sendable {
     case mismatch
     /// Larger than the most a card may carry (`CARD_FILES_PARAM`'s 1 GB, src/core/pi/cardTool.ts).
     case tooLarge
+    case gone
+    case stays
     public var errorDescription: String? {
         switch self {
+        case .gone: PhoneMessages.sentPictureGone()
+        case .stays: PhoneMessages.sentFileStays()
         case .mismatch: PhoneMessages.phoneCardFileMismatch()
         case .tooLarge: PhoneMessages.phoneCardFileTooLarge()
         }
@@ -225,6 +229,19 @@ public enum PhoneCardFileFetch {
             let first = try await read(0)
             guard let file = PhonePanelKeptFile.file(id, first: first) else { throw PhoneCardFileRefusal.mismatch }
             await self?.named(file)
+            return (file, { offset in offset == 0 ? first : try await read(offset) })
+        }
+    }
+
+    /// A tap on a sent file's row: `read` asks the computer for the piece at an offset (`inf:files:sent`), whose first
+    /// piece names the file as a panel's kept file's does.
+    public func startSent(_ id: String, read: @escaping @Sendable (Int) async throws -> PhoneJSON) {
+        guard reading == nil, shown == nil else { return }
+        begin(id, words: { error in
+            (error as? PhoneCardFileRefusal) == .mismatch ? PhoneMessages.sentPictureGone() : error.localizedDescription
+        }) {
+            let first = try await read(0)
+            let file = try PhoneSentFile.file(id, first: first)
             return (file, { offset in offset == 0 ? first : try await read(offset) })
         }
     }

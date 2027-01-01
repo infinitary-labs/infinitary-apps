@@ -1,5 +1,6 @@
 {
   "sentFilePasted": "粘贴的文本",
+  "sentFileStays": "文件太大，无法复制，仍保留在发送它的电脑上",
   "sentPictureGone": "已保存的副本不见了",
   "sentPictureUnnamed": "图片",
   "sentPicturesViewerTitle": "你发送的图片"

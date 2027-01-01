@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import InfinitaryKit
@@ -81,5 +82,53 @@ struct PhoneSentTests {
         fields["words"] = nil
         fields["files"] = nil
         #expect(PhoneSentLine.words(.object(fields)) == paste["text"].text)
+    }
+
+    // The approved plan's part "Open a sent file from any device": a sent file opens from its row on the phone, a copy
+    // that is gone or was never made is said plainly, and a row from an older computer stays as it was.
+    @Test func aSentFilesRowNamesItsRecordAndAPasteOrAnOlderComputersRowDoesNot() throws {
+        let round = try #require(sent.strip.rounds.first)
+        #expect(round.files.map { $0.open?.number } == [nil, 2])
+        let open = try #require(round.files.last?.open)
+        #expect(open.owner["kind"].text == "ask")
+        #expect(open.owner["id"].text == "ask-paste")
+        let older = PhoneSentFile.list(.array([.object(["name": .string("vite.config.ts"), "bytes": .number(19)])]))
+        #expect(older.map(\.shownName) == ["vite.config.ts"])
+        #expect(older.first?.open == nil)
+    }
+
+    @Test @MainActor func aTapShowsTheFileWithTheBytesThatWereSent() async throws {
+        let store = PhoneCardFileStore(root: FileManager.default.temporaryDirectory
+            .appendingPathComponent("phone-sent-tests-\(UUID().uuidString)", isDirectory: true))
+        defer { store.sweep() }
+        let data = Data("export default {};\n".utf8)
+        let sha = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let opening = PhoneCardFileOpening(store: store)
+        opening.startSent("sent-file-2") { offset in
+            .object([
+                "state": .string("ready"), "name": .string("vite.config.ts"), "sha256": .string(sha),
+                "offset": .number(Double(offset)), "data": .string(data.base64EncodedString()),
+                "bytes": .number(Double(data.count)),
+            ])
+        }
+        await opening.pending?.value
+        let copy = try #require(opening.shown)
+        #expect(copy.lastPathComponent == "vite.config.ts")
+        #expect(try Data(contentsOf: copy) == data)
+    }
+
+    @Test @MainActor func aCopyThatIsGoneChangedOrNeverMadeIsSaidOnItsRow() async throws {
+        let store = PhoneCardFileStore(root: FileManager.default.temporaryDirectory
+            .appendingPathComponent("phone-sent-tests-\(UUID().uuidString)", isDirectory: true))
+        defer { store.sweep() }
+        let said = [("gone", PhoneMessages.sentPictureGone()), ("changed", PhoneMessages.sentPictureGone()),
+                    ("reference", PhoneMessages.sentFileStays())]
+        for (state, words) in said {
+            let opening = PhoneCardFileOpening(store: store)
+            opening.startSent("sent-file-1") { _ in .object(["state": .string(state)]) }
+            await opening.pending?.value
+            #expect(opening.failures["sent-file-1"] == words, "\(state)")
+            #expect(opening.shown == nil)
+        }
     }
 }

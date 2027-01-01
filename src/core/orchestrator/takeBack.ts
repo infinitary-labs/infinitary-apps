@@ -29,7 +29,8 @@ import { renderWake, type TypedWake } from "./wakes";
 export function receiptOf(ask: AskRecord): FmEvent {
   const through = messageThroughNow();
   const words = ask.deliveryFacts.receipt;
-  const files = words === undefined ? undefined : sentFilesOf(ask.messageFiles);
+  const files =
+    words === undefined ? undefined : sentFilesOf(ask.messageFiles, { kind: "ask", id: ask.id });
   return {
     type: "user_turn",
     text: askReceipt(ask),

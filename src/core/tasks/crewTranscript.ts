@@ -1325,7 +1325,10 @@ function steerLine(
   // A line that sent files shows the captain's words and a row for each,
   // never their previews; one whose words cannot be found shows its whole text.
   const typed = steerTyped(steer);
-  const files = typed !== undefined ? sentFilesOf(steerFiles(steer)) : undefined;
+  const files =
+    typed !== undefined
+      ? sentFilesOf(steerFiles(steer, { kind: "steer", id: steer.id }))
+      : undefined;
   const kept = (words: string) =>
     marksFrom(bounded(plainText(redactObserveText(words))).text, prompt);
   const text = kept(

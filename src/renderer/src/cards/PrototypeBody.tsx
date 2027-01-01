@@ -84,6 +84,7 @@ import {
   INSET_SPACER,
 } from "./prototypeSrcdoc";
 import { type RevealBody, revealInCard, useRevisionNavigation } from "./RevisionNavigation";
+import { followSelectionDrag } from "./selectionDrag";
 import { authorVoteState } from "./share/authorVotes";
 import { useCardLinkCounts, useCardLinkInput } from "./share/cardLinkInputView";
 import { type TaskLinks, taskKeyGesture, useTaskLinks } from "./taskLinks";
@@ -705,6 +706,8 @@ function cardFrameSpec(
         : Promise.reject(new Error("This card is not the one on screen.")),
     onInteraction: interaction,
     onLiveChange: interaction,
+    onSelecting: (on, point) =>
+      followSelectionDrag(on ? frameRef.current : null, controller, point),
     addresses: true,
     privateSites,
     onResize: takeHeight,

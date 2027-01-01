@@ -486,6 +486,19 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ fm: fmMarker, type: z.literal("selection-cleared"), document: z.string() }),
   z.object({ fm: fmMarker, type: z.literal("pointer-down"), document: z.string() }),
+  /**
+   * A mouse drag-selection in the frame began (`on: true`), moved while held (`on: true` with `x` and `y` in the frame's
+   * viewport), or ended (`on: false`). With a real mouse, Chromium keeps sending `pointermove` to the frame where the
+   * drag began even past the part the card's scroller shows, so the frame carries those coordinates to the host.
+   */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("selecting"),
+    document: z.string(),
+    on: z.boolean(),
+    x: z.number().finite().optional(),
+    y: z.number().finite().optional(),
+  }),
   z.object({
     fm: fmMarker,
     type: z.literal("revealed"),
@@ -933,6 +946,8 @@ export type HostMessage =
     }
   /** The card is shown: a held page releases its scripts and animations. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "activate" }
+  /** Where the held pointer is in the document, once it is past the visible part: the drag-selection ends there. */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "extend-selection"; x: number; y: number }
   /**
    * The card's shown size; `maximized` while the card is maximized, saying
    * whether the body lays out as prose or as a preview (`isPreviewBody`),

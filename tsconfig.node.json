@@ -178,6 +178,7 @@
     // and misses, and the knowledge graph's camera steps.
     "src/renderer/src/plugins/frames/frameController.ts",
     "src/renderer/src/plugins/frames/frameControllerDeps.ts",
+    "src/renderer/src/plugins/frames/frameMountSpec.ts",
     "src/renderer/src/capture/captureGate.ts",
     "src/renderer/src/plugins/frames/frameBirth.ts",
     "src/renderer/src/plugins/frames/frameCapture.ts",

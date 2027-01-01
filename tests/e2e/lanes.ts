@@ -117,6 +117,7 @@ export const APPLICATION_SUITES = [
   "card-changes.spec.ts",
   "card-containment.spec.ts",
   "card-departure.spec.ts",
+  "card-drag-select-scroll.spec.ts",
   "card-effect-gate.spec.ts",
   "card-evidence.spec.ts",
   "card-facts-link.spec.ts",

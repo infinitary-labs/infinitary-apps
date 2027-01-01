@@ -66,6 +66,7 @@ const MESSAGE_NEEDS: Record<Exclude<FrameMessage["type"], "request">, SendNeeds>
   "visual-moved": "none",
   "selection-cleared": "none",
   "pointer-down": "none",
+  selecting: "none",
   revealed: "none",
   questioned: "none",
   found: "none",

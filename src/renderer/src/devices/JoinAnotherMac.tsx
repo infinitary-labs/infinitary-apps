@@ -103,7 +103,8 @@ export type JoinByAddress = {
   joinHeld: (choice: "join" | "forget") => Promise<JoinOutcome>;
 };
 
-const plusIcon = (
+/** The + on a chip that adds or joins a computer. */
+export const plusIcon = (
   <svg
     width="12"
     height="12"

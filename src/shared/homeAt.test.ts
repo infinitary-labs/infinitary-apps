@@ -50,6 +50,24 @@ describe("a stop's words", () => {
     );
   });
 
+  it("names the first mate an account works for, and what holds the port or closes connections", () => {
+    const at = { step: "look", name: "studio" } as const;
+    const lines = (refused: "already-joined" | "another-account" | "organization", kept?: string) =>
+      homeAtRefusalLines({ refused, ...at }, "sam@studio", false, kept);
+    expect(lines("already-joined", "MacBook Pro")).toEqual([
+      m.devicesHomeWorksFor({ address: "sam@studio", name: "MacBook Pro" }),
+      m.devicesHomeWorksForWay(),
+    ]);
+    expect(lines("already-joined")[0]).toBe(
+      m.devicesHomeWorksForAnother({ address: "sam@studio" }),
+    );
+    expect(lines("another-account")).toEqual([
+      m.devicesHomeAnotherAccount({ computer: "studio", port: String(CONNECTION_PORT) }),
+      m.devicesHomeAnotherAccountWay(),
+    ]);
+    expect(lines("organization")[0]).toBe(m.devicesJoinAtOrganization({ name: "studio" }));
+  });
+
   it("says nothing was started there after Cancel", () => {
     expect(homeAtRefusalLines({ refused: "cancelled", step: "send" }, "sam@studio")[0]).toBe(
       m.devicesHomeCancelled({ computer: "sam@studio" }),

@@ -41,3 +41,16 @@
 .fm-home-address {
   font-family: var(--font-mono);
 }
+
+/* Which of the two it is: the other form, one press away with what was typed. */
+.fm-join-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.fm-join-other .fm-join-sub {
+  margin: 0;
+}

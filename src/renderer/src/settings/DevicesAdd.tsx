@@ -10,6 +10,7 @@ import {
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import { useEffect, useRef, useState } from "react";
+import { useShellStore } from "../app/store";
 import { Button, Input, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
 import { NearbyList, PortField, sshMustBeOn } from "../devices/NearbyList";
@@ -138,6 +139,46 @@ function AddAbilities({ addAbilities, onAddAbilities }: DevicesTabViewProps) {
  * worker's package update draws the same form with its own words and neither.
  */
 export function AddressQuestion(props: DevicesTabViewProps) {
+  return (
+    <>
+      <AddressWays {...props} />
+      {!props.packageUpdate && <SetUpInstead {...props} />}
+    </>
+  );
+}
+
+/**
+ * Which of the two it is: a computer added here runs work for the shown
+ * first mate, and one with a first mate of its own is set up from Add
+ * another first mate, which takes the address typed here.
+ */
+function SetUpInstead({ addressDraft, portDraft, onCancelAddress }: DevicesTabViewProps) {
+  const offered = useShellStore(
+    (s) => s.firstMates?.setsUp === true && !s.firstMates.organizationAllows,
+  );
+  if (!offered) return null;
+  return (
+    <div className="fm-devices-other-way" data-device-set-up-instead="">
+      <span className="fm-devices-aside-say">{m.settingsDevicesSetUpInstead()}</span>
+      <Button
+        variant="ghost"
+        size="sm"
+        type="button"
+        onClick={() => {
+          onCancelAddress();
+          const address = addressAtPort(addressDraft, portDraft) ?? addressDraft.trim();
+          useShellStore.setState({
+            firstMateAdd: { way: "set-up", ...(address ? { address } : {}) },
+          });
+        }}
+      >
+        {m.devicesFirstMatesSetUp()}
+      </Button>
+    </div>
+  );
+}
+
+function AddressWays(props: DevicesTabViewProps) {
   // A Windows PC's first mate adds no computer by its address: only the link and the command,
   // which work from every home, as while the home has not yet said whether it does.
   if (!props.packageUpdate && (!props.addresses || props.addresses.addsByAddress === false))

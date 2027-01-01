@@ -295,7 +295,7 @@ test("command search and the first mate both open Add another first mate", async
       await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(place).toHaveAttribute("data-setting-landed", "on");
-    await expect(place.locator("[data-join-address-chip]")).toBeFocused();
+    await expect(place.locator("[data-set-up-first-mate]")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.locator("[data-settings-column]")).toHaveCount(0);
 

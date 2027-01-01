@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import type { PcmClip, PcmSound } from "./pcm.worker";
 import { ClipPreparer } from "./prepareClip";
 
 class FakeWorker {
@@ -44,13 +45,14 @@ it("the real worker owns pre-roll, resampling and silence, including empty clips
   send({ type: "begin" });
   send({ type: "frame", frame: new Float32Array([4, 5, 6]) });
   send({ type: "end" });
-  const clip = ctx.postMessage.mock.calls[0]?.[0];
+  const clips = () => ctx.postMessage.mock.calls.filter(([message]) => "samples" in message);
+  const [clip, transfer] = clips()[0] ?? [];
   expect([...clip.samples]).toEqual([1, 4]);
   expect(clip.silent).toBe(false);
-  expect(ctx.postMessage.mock.calls[0]?.[1]).toEqual([clip.samples.buffer]);
+  expect(transfer).toEqual([clip.samples.buffer]);
   send({ type: "begin" });
   send({ type: "end" });
-  expect(ctx.postMessage.mock.calls[1]?.[0].silent).toBe(true);
+  expect(clips()[1]?.[0].silent).toBe(true);
 });
 
 it("reports a worker startup failure instead of leaving the clip pending", async () => {
@@ -83,8 +85,65 @@ it("the real worker posts each piece and goes on capturing, then posts the rest 
   send({ type: "cut" });
   send({ type: "frame", frame: new Float32Array([0.5, 0.6]) });
   send({ type: "end" });
-  const pieces = ctx.postMessage.mock.calls.map(([clip]) => [...clip.samples]);
+  const pieces = ctx.postMessage.mock.calls.flatMap(([message]) =>
+    "samples" in message ? [[...message.samples]] : [],
+  );
   expect(pieces).toEqual([[0.1, 0.2, 0.3, 0.4].map(Math.fround), [0.5, 0.6].map(Math.fround)]);
+});
+
+// #2389 asks for words that keep up with the voice: the live model
+// hears the capture as it goes, not at a piece's end.
+it("the real worker posts the sound a tenth of a second at a time, and ends a piece's sound before its clip", async () => {
+  const posted: Array<PcmClip | PcmSound> = [];
+  const ctx = {
+    onmessage: null as unknown as (e: MessageEvent) => void,
+    postMessage: (message: PcmClip | PcmSound) => posted.push(message),
+  };
+  vi.stubGlobal("self", ctx);
+  vi.resetModules();
+  await import("./pcm.worker");
+  const send = (data: import("./pcm.worker").PcmRequest) =>
+    ctx.onmessage(new MessageEvent("message", { data }));
+  /** The microphone's own frames of 1024, each sample its place in the recording over 48,000. */
+  const frames = (from: number, count: number) => {
+    for (let index = from; index < from + count; index++)
+      send({
+        type: "frame",
+        frame: Float32Array.from({ length: 1024 }, (_, i) => (index * 1024 + i) / 48_000),
+      });
+  };
+  send({ type: "init", sampleRate: 48_000, maxPreRoll: 14_400 });
+  frames(0, 10);
+  send({ type: "begin" });
+  frames(10, 10);
+  send({ type: "cut" });
+  frames(20, 5);
+  send({ type: "end" });
+
+  const shape = posted.map((message) =>
+    "sound" in message ? `${message.sound.length}${message.last ? " last" : ""}` : "clip",
+  );
+  // The pre-roll's two tenths at once, two more as they fill up, then what the cut leaves over.
+  expect(shape).toEqual(["3200", "1600", "1600", "427 last", "clip", "1600", "107 last", "clip"]);
+  // Laid end to end, the pieces' sound is the clips Whisper reads.
+  const sounds = posted.flatMap((message) => ("sound" in message ? [...message.sound] : []));
+  expect(sounds).toEqual(
+    posted.flatMap((message) => ("samples" in message ? [...message.samples] : [])),
+  );
+});
+
+it("hears the capture as it goes without taking it for the piece asked for", async () => {
+  vi.stubGlobal("Worker", FakeWorker);
+  const onSound = vi.fn();
+  const preparer = new ClipPreparer(48000, 14400, onSound);
+  const worker = FakeWorker.last;
+  const piece = preparer.cut();
+  const sound = { sound: new Float32Array([1]), last: true };
+  worker.onmessage?.(new MessageEvent("message", { data: sound }));
+  expect(onSound).toHaveBeenCalledExactlyOnceWith(sound);
+  const clip = { samples: new Float32Array([1, 4]), silent: false };
+  worker.onmessage?.(new MessageEvent("message", { data: clip }));
+  expect(await piece).toBe(clip);
 });
 
 it("answers cuts and the release in order, and ends the worker only after the last", async () => {

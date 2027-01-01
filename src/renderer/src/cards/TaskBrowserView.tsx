@@ -1102,7 +1102,7 @@ export function TaskBrowserView({
     setMoving(which);
     setRefusal(null);
     setSaveWarning(null);
-    try {
+    const go = async () => {
       // Words left in the docked request's field go with the return, once.
       let words = "";
       if (which === "return" && docked?.handoff) {
@@ -1128,6 +1128,12 @@ export function TaskBrowserView({
           useShellStore.getState().setReplyDraft(docked.cardId, "");
         if (result.warning) setSaveWarning(result.warning);
       }
+    };
+    try {
+      // The return is that field's send: it waits for the words said into it.
+      if (which === "return" && docked?.handoff)
+        await useShellStore.getState().afterWords(docked.cardId, go);
+      else await go();
     } catch {
       setRefusal(m.cardBrowserHandFailed({ place: place.This }));
     } finally {

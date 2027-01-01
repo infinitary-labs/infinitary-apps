@@ -26,7 +26,8 @@ const READY = {
 
 let handlers: Record<string, Array<(event: unknown) => void>>;
 let listening: Listening | null;
-let transcribed: { resolve: (text: string | null) => void };
+/** Every word of the released recording is in. */
+let finish: () => void;
 let clock = 0;
 let stopKey: () => void;
 
@@ -61,10 +62,7 @@ beforeEach(() => {
     listening = opened;
   });
   vi.spyOn(voiceController, "finish").mockImplementation(
-    () =>
-      new Promise<string | null>((resolve) => {
-        transcribed = { resolve };
-      }),
+    () => new Promise((resolve) => (finish = resolve)),
   );
   vi.spyOn(voiceController, "abandon").mockImplementation(() => {});
   useShellStore.setState({ ...READY, inputText: "Plan the release:", inputCaret: 17 });
@@ -81,20 +79,48 @@ afterEach(() => {
 describe("a recording past two minutes", () => {
   it("puts each finished piece's words at the caret while it keeps listening", async () => {
     await tap(0);
-    listening?.onPiece("first the notes,");
-    listening?.onPiece("then the build.");
+    listening?.onWords(0, "first the notes,");
+    listening?.onWords(1, "then the build.");
 
     expect(state()).toMatchObject({
       recording: true,
       inputText: "Plan the release: first the notes, then the build. ",
     });
     await tap(250_000);
-    transcribed.resolve("Ship it Friday.");
+    listening?.onWords(2, "Ship it Friday.");
+    finish();
     await settle();
     expect(state()).toMatchObject({
       recording: false,
       inputText: "Plan the release: first the notes, then the build. Ship it Friday. ",
     });
+  });
+
+  // #2389: words land while the person talks, and Esc still abandons all of them.
+  it("takes every landed word back out when the recording is abandoned, and puts the caret back", async () => {
+    useShellStore.setState({ inputText: "Plan the release: then rest.", inputCaret: 17 });
+    await tap(0);
+    listening?.onWords(0, "first the notes,");
+    listening?.onWords(1, "then the build.");
+    expect(state().inputText).toBe("Plan the release: first the notes, then the build. then rest.");
+    state().abandonRecording();
+    expect(state()).toMatchObject({
+      recording: false,
+      inputText: "Plan the release: then rest.",
+      inputCaret: 17,
+    });
+  });
+
+  it("says once its words are in the draft, and not of the next recording", async () => {
+    await tap(0);
+    expect(state().voiceWordsIn).toBe(false);
+    listening?.onWords(0, "first the notes,");
+    expect(state().voiceWordsIn).toBe(true);
+    await tap(20_000);
+    finish();
+    await settle();
+    await tap(30_000);
+    expect(state()).toMatchObject({ recording: true, voiceWordsIn: false });
   });
 
   it("says a piece it could not transcribe could not be, and keeps listening", async () => {
@@ -111,7 +137,7 @@ describe("a recording past two minutes", () => {
     const first = listening;
     await tap(1_000);
     await tap(2_000);
-    first?.onPiece("stale words");
+    first?.onWords(0, "stale words");
     expect(state().inputText).toBe("Plan the release:");
   });
 });
@@ -128,7 +154,8 @@ describe("the recording guard", () => {
 
     // Still talking, the person presses to stop before the last words come back.
     await tap(RECORDING_LIMIT_SECONDS * 1000 + 5_000);
-    transcribed.resolve("and that is the plan.");
+    listening?.onWords(0, "and that is the plan.");
+    finish();
     await settle();
     expect(voiceController.start).toHaveBeenCalledTimes(1);
     expect(state()).toMatchObject({
@@ -145,7 +172,8 @@ describe("the recording guard", () => {
     fire("keydown", 0); // Right Option records the moment it goes down.
     await settle();
     listening?.onLimit();
-    transcribed.resolve("and that is the plan.");
+    listening?.onWords(0, "and that is the plan.");
+    finish();
     await settle();
     fire("keyup", RECORDING_LIMIT_SECONDS * 1000 + 30_000);
     await settle();

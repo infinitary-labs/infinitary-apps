@@ -399,13 +399,18 @@ export function AnnotationPopover({
   };
   // Typing stops at the limit; dictated words past it stay whole, and nothing queues until trimmed.
   const over = limitBand(pick.note.comment.length, CARD_REPLY_MAX_CHARS) === "over";
-  const queue = (now: boolean) => {
-    if (useShellStore.getState().sendingReplies[cardId] || over) return;
-    queueNote(cardId, pick.note);
-    if (!now) focusPointAt(cardId, pick.keys);
-    else if (send) send();
-    else void useShellStore.getState().sendReply(cardId, collect);
-  };
+  const queue = (now: boolean) =>
+    useShellStore.getState().afterWords(dictation.field, () => {
+      // Read now: the last dictated words are in the comment, or a press outside closed it.
+      const { annotationPick, sendingReplies, sendReply } = useShellStore.getState();
+      const note = annotationPick?.note;
+      if (!note || !sameNote(note, pick.note) || sendingReplies[cardId]) return;
+      if (limitBand(note.comment.length, CARD_REPLY_MAX_CHARS) === "over") return;
+      queueNote(cardId, note);
+      if (!now) focusPointAt(cardId, pick.keys);
+      else if (send) send();
+      else void sendReply(cardId, collect);
+    });
   // A page's note shows the exact picture that will be sent, with its mark as numbered.
   const pagePicture = pick.note.page ? markedSource(cardId, pick.note) : undefined;
   const numbers = markNumbers(notes);
@@ -434,7 +439,7 @@ export function AnnotationPopover({
           if (event.target === field.current) {
             event.preventDefault();
             // While the comment records, Enter sends nothing, as in every field that records.
-            if (!dictation.recording) queue(event.metaKey || event.ctrlKey);
+            if (!dictation.recording) void queue(event.metaKey || event.ctrlKey);
           }
         }
         if (event.key === "Escape") {
@@ -477,6 +482,7 @@ export function AnnotationPopover({
         placeholder={m.cardNotePlaceholder()}
         maxLength={CARD_REPLY_MAX_CHARS}
         readOnly={dictation.recording}
+        data-dimmed={dictation.dimmed ? "" : undefined}
         value={pick.note.comment}
         onChange={(event) => {
           setHint(false);
@@ -525,7 +531,7 @@ export function AnnotationPopover({
         <Button
           off={over}
           note={over ? m.composerTooLongShorten() : undefined}
-          onClick={() => queue(false)}
+          onClick={() => void queue(false)}
         >
           {m.cardNoteQueue()}
         </Button>

@@ -23,6 +23,9 @@ function stubVoiceApi(where: Promise<{ where: "helper" | "window" }>) {
       ok: true as const,
     })),
     transcribe: vi.fn(async (_audio: Float32Array) => ({ text: "from the helper" })),
+    listen: vi.fn(async (_audio: Float32Array, _from: number, _last: boolean) => ({
+      text: "live from the helper",
+    })),
   };
   vi.stubGlobal("window", { infinitary: { voice } });
   return voice;
@@ -74,6 +77,21 @@ describe("where a recording is transcribed", () => {
     vi.advanceTimersByTime(180_000);
     expect(worker.terminate).toHaveBeenCalledOnce();
     expect(voice.transcribe).not.toHaveBeenCalled();
+  });
+
+  // #2389's live words: only the helper holds the live model.
+  it("hears live words from the voice helper, and none where the window transcribes", async () => {
+    const helper = stubVoiceApi(Promise.resolve({ where: "helper" }));
+    const audio = new Float32Array([0.1, 0.2]);
+    const { listenLive } = await import("./whisperClient");
+    await expect(listenLive(audio, 1600, true)).resolves.toEqual({ text: "live from the helper" });
+    expect(helper.listen).toHaveBeenCalledExactlyOnceWith(audio, 1600, true);
+
+    vi.resetModules();
+    const window = stubVoiceApi(Promise.resolve({ where: "window" }));
+    const inWindow = await import("./whisperClient");
+    await expect(inWindow.listenLive(audio, 0, false)).resolves.toEqual({ none: "lost" });
+    expect(window.listen).not.toHaveBeenCalled();
   });
 
   // #1686: Dictation off ends the model wherever it runs, so a pass still running stops.

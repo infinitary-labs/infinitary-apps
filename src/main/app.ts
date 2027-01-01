@@ -75,6 +75,7 @@ import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
+import { speechModelPath } from "../core/call/speechDetector";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
 import { nameAppMenu } from "./appMenu";
@@ -186,7 +187,7 @@ import {
   speechPlace,
   withFailuresLogged,
 } from "./voice/voiceHelper";
-import { VoiceModelService } from "./voice/voiceModelService";
+import { LIVE_FILES, VoiceModelService, WHISPER_FILES } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
 import {
   appWindows,
@@ -1067,7 +1068,12 @@ export async function startApp(
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.
-      const voiceModel = new VoiceModelService(join(dataDir, "models"));
+      const voiceModel = new VoiceModelService(join(dataDir, "models"), {
+        // The live model runs in the voice helper alone, so a computer whose
+        // window transcribes is not asked to download it.
+        files: async () =>
+          (await voicePlace()) === "helper" ? [...WHISPER_FILES, ...LIVE_FILES] : WHISPER_FILES,
+      });
       // The voice helper (docs/architecture.md section 8): Whisper in a
       // process of its own, started on the first recording. A development
       // run may name another entry that speaks its messages, as the
@@ -1078,6 +1084,11 @@ export async function startApp(
           (isDev && settingFrom(process.env, "VOICE_HELPER_ENTRY")) ||
           join(mainDir, "voiceHelper.js"),
         modelsDir: join(dataDir, "models"),
+        speechModelPath: speechModelPath({
+          packaged: app.isPackaged,
+          resourcesDir: process.resourcesPath,
+          appDir: app.getAppPath(),
+        }),
         otherCard: () => otherCardEnv(),
         log: (line: string) => voiceLog.write(line),
       };

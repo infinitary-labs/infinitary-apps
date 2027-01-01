@@ -1,7 +1,11 @@
+import { access } from "node:fs/promises";
+import { join } from "node:path";
 import type { DictationSettings } from "@shared/dictation";
+import type { HeardWords } from "@shared/voice";
 import {
   type HalfPrecisionRequest,
   type HalfPrecisionResponse,
+  LIVE_MODEL_ID,
   RecognizerClient,
   RecognizerError,
   type RecognizerLogLine,
@@ -40,6 +44,8 @@ export type VoiceHelperOptions = {
   entryPath: string;
   /** Where the downloaded model lives (userData/models). */
   modelsDir: string;
+  /** Where a call's speech detector is (`speechModelPath`, src/core/call/speechDetector.ts). */
+  speechModelPath: string;
   /** Electron's `utilityProcess.fork` in the app; a stand-in in tests. */
   fork?: (entryPath: string, args: string[], env: NodeJS.ProcessEnv) => VoiceHelperProcess;
   /**
@@ -78,7 +84,11 @@ export function voiceHelperStarter(
   const fork = options.fork ?? forkUtility;
   const log = options.log ?? (() => {});
   return (events) => {
-    const child = fork(options.entryPath, [options.modelsDir], hostEnv(extraEnv));
+    const child = fork(
+      options.entryPath,
+      [options.speechModelPath, options.modelsDir],
+      hostEnv(extraEnv),
+    );
     let exited = false;
     let stopping = false;
     child.on("message", (message) => {
@@ -113,13 +123,19 @@ export function voiceHelperStarter(
  * request runs there, and every later one stays there for this run
  * (docs/architecture.md section 8, "A graphics card too small for the
  * model" and "A graphics card without 16-bit shaders").
+ *
+ * The live model has a helper process of its own, started and ended the same
+ * way. The speech library holds its whole process while it runs a pass, so in
+ * one process no word would show during Whisper's.
  */
 export class VoiceHelper {
   private client: RecognizerClient;
+  private readonly live: RecognizerClient;
   private onOtherCard = false;
 
   constructor(private readonly options: VoiceHelperOptions) {
     this.client = new RecognizerClient(voiceHelperStarter(options));
+    this.live = new RecognizerClient(voiceHelperStarter(options));
   }
 
   /** Loads the model and primes the graphics card once per helper. */
@@ -132,9 +148,24 @@ export class VoiceHelper {
     return this.run((client) => client.transcribe(audio));
   }
 
+  /** Every word of a recording so far, `audio` included; `from` counts the samples sent before it. */
+  async listen(audio: Float32Array, from: number, last: boolean): Promise<HeardWords> {
+    if (from === 0 && !(await this.hasLiveModel())) return { none: "no-model" };
+    return this.live.listen(audio, from, last);
+  }
+
+  private hasLiveModel(): Promise<boolean> {
+    // The download brings this file last (`LIVE_FILES`, ./voiceModelService.ts).
+    return access(join(this.options.modelsDir, LIVE_MODEL_ID, "tokens.txt")).then(
+      () => true,
+      () => false,
+    );
+  }
+
   /** Ends the helper now; anything pending fails. */
   release(): void {
     this.client.release();
+    this.live.release();
   }
 
   /** Starts the helper on the other graphics card from here on; what waited on the old card runs there. */
@@ -195,9 +226,9 @@ export function endsOnDictationOff(
  * error is still whole; the window only says it could not transcribe.
  */
 export function withFailuresLogged(
-  helper: Pick<VoiceHelper, "warmUp" | "transcribe">,
+  helper: Pick<VoiceHelper, "warmUp" | "transcribe" | "listen">,
   log: (line: string) => void,
-): Pick<VoiceHelper, "warmUp" | "transcribe"> {
+): Pick<VoiceHelper, "warmUp" | "transcribe" | "listen"> {
   const logged = (request: string) => (error: unknown) => {
     // i18n-exempt: a voice log line, never shown to a person
     log(`The ${request} failed: ${error instanceof Error ? error.message : String(error)}`);
@@ -206,6 +237,9 @@ export function withFailuresLogged(
   return {
     warmUp: () => helper.warmUp().catch(logged("warm-up")),
     transcribe: (audio) => helper.transcribe(audio).catch(logged("transcription")),
+    listen: (audio, from, last) =>
+      // i18n-exempt: a voice log line, never shown to a person
+      helper.listen(audio, from, last).catch(logged("live transcription")),
   };
 }
 
@@ -257,7 +291,11 @@ export function askSpeechAbility(
       child?.postMessage(question);
     };
     try {
-      child = fork(options.entryPath, [options.modelsDir], hostEnv(cardEnv));
+      child = fork(
+        options.entryPath,
+        [options.speechModelPath, options.modelsDir],
+        hostEnv(cardEnv),
+      );
     } catch {
       settle();
       return;

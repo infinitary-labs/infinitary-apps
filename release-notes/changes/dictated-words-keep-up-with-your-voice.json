@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "dictated-words-keep-up-with-your-voice",
+      "kind": "improvement",
+      "title": "Dictated words keep up with your voice",
+      "body": "When you dictate, your words now show in the message as you say them, and small mistakes are corrected in place within seconds. This takes one more download, about 0.7 GB, which Infinitary asks about first. On an Intel Mac the words still come every few seconds.",
+      "area": "message-box",
+      "noPicture": "The message box looks the same while it listens; the words only come sooner, which a still picture cannot show.",
+      "docsSite": ["the-first-mate"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

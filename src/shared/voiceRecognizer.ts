@@ -10,10 +10,16 @@
  * `RecognizerClient`.
  */
 
-import type { RecognizerFailure, RecognizerPlace } from "./voice";
+import type { HeardWords, RecognizerFailure, RecognizerPlace } from "./voice";
 
 /** The model's id, and its folder under the models directory. */
 export const WHISPER_MODEL_ID = "whisper-large-v3-turbo";
+
+/** The model that hears words while the person talks, and its folder beside Whisper's. */
+export const LIVE_MODEL_ID = "nemotron-3.5-asr-streaming-0.6b-320ms-int8";
+
+/** What each model's download comes to in gigabytes, as the person is asked about it. */
+export const VOICE_DOWNLOAD_GB = { whisper: 1.6, live: 0.7 } as const;
 
 /** The sample rate Whisper expects: 16kHz mono. */
 export const WHISPER_SAMPLE_RATE = 16_000;
@@ -35,11 +41,13 @@ export const WHISPER_TRANSCRIBE_OPTIONS = {
 } as const;
 
 /**
- * A transcription's options: the settings above, and the prompt that names
- * the language the recording is decoded in (`languagePrompt`).
+ * A transcription's options: the settings above, the prompt that names
+ * the language the recording is decoded in (`languagePrompt`), and what
+ * reads Whisper's scores as it writes (`recognize`).
  */
 export type WhisperTranscribeOptions = typeof WHISPER_TRANSCRIBE_OPTIONS & {
   decoder_input_ids?: number[];
+  logits_processor?: LogitsProcessor[];
 };
 
 export type { RecognizerFailure, RecognizerPlace };
@@ -98,14 +106,29 @@ export type SpeechAbilityResponse = { id: number; type: "ability"; providers: st
 export type HalfPrecisionRequest = { id: number; type: "half-precision" };
 export type HalfPrecisionResponse = { id: number; type: "half-precision"; runs: boolean | null };
 
+/**
+ * The next sound of a stream the live model is hearing. `from` counts the
+ * samples of the stream already sent, so 0 opens one, and a helper that
+ * started again in the middle knows it missed the start.
+ */
+export type ListenRequest = {
+  id: number;
+  type: "listen";
+  audio: Float32Array;
+  from: number;
+  last: boolean;
+};
+
 export type RecognizerRequest =
   | { id: number; type: "init" }
-  | { id: number; type: "transcribe"; audio: Float32Array };
+  | { id: number; type: "transcribe"; audio: Float32Array }
+  | ListenRequest;
 
 /** Messages a recognizer sends back, keyed to the matching request. */
 export type RecognizerResponse =
   | { id: number; type: "ready" }
   | { id: number; type: "result"; text: string }
+  | { id: number; type: "heard"; words: HeardWords }
   | { id: number; type: "error"; message: string };
 
 /**
@@ -169,6 +192,20 @@ export type WhisperTokens = {
 /** One row of next-token scores per sequence, as a logits processor sees them. */
 export type NextTokenScores = { [row: number]: { data: Float32Array } | undefined };
 
+/** Reads or limits the scores of the token that follows `inputIds`, a row of tokens per sequence. */
+type LogitsProcessor = (
+  inputIds: Array<{ length: number }>,
+  scores: NextTokenScores,
+) => NextTokenScores;
+
+/** Whisper's encoder: features of one 30 s window in, what the decoder reads of them out. */
+export type EncoderSession = {
+  run: (
+    feeds: { input_features: { data: Float32Array } },
+    ...options: unknown[]
+  ) => Promise<Record<string, unknown>>;
+};
+
 /**
  * A loaded transformers.js speech pipeline, as far as the recognizer uses
  * it: audio in, its output out, and the processor and model beneath it.
@@ -178,12 +215,14 @@ export type Transcriber = {
   /** Log-mel features of up to one 30 s window, as the model reads them. */
   processor: (audio: Float32Array) => Promise<{ input_features: unknown }>;
   model: {
+    /** The model's parts as ONNX Runtime holds them; `model` is the encoder. */
+    sessions: { model: EncoderSession };
     generation_config: WhisperTokens | null;
     generate: (request: {
       inputs: unknown;
       decoder_input_ids: number[];
       max_new_tokens: number;
-      logits_processor: Array<(inputIds: unknown[], scores: NextTokenScores) => NextTokenScores>;
+      logits_processor: LogitsProcessor[];
     }) => Promise<{ tolist: () => Array<Array<bigint | number>> }>;
   };
 };
@@ -217,7 +256,7 @@ async function languagePrompt(asr: Transcriber, audio: Float32Array): Promise<nu
   if (!tokens || transcribe === undefined || languages.size === 0) return null;
   const window = audio.subarray(0, WHISPER_SAMPLE_RATE * WHISPER_TRANSCRIBE_OPTIONS.chunk_length_s);
   const { input_features } = await asr.processor(window);
-  const onlyLanguages = (inputIds: unknown[], scores: NextTokenScores) => {
+  const onlyLanguages: LogitsProcessor = (inputIds, scores) => {
     for (let row = 0; row < inputIds.length; row++) {
       const data = scores[row]?.data;
       if (!data) continue;
@@ -237,15 +276,96 @@ async function languagePrompt(asr: Transcriber, audio: Float32Array): Promise<nu
   return languages.has(heard) ? [tokens.decoder_start_token_id, heard, transcribe] : null;
 }
 
-/** Words from `audio`, decoded in the language Whisper hears in it. */
-async function recognize(asr: Transcriber, audio: Float32Array): Promise<unknown> {
+/**
+ * Has the encoder answer the same window twice in a row from one pass. A
+ * recording's language and its words are two requests to transformers.js
+ * that both start by encoding its first 30 s, and that pass is most of a
+ * short recording's wait (1.5 s of it on an M4 MacBook Air).
+ */
+function encodeOnce(asr: Transcriber): Transcriber {
+  const session = asr.model.sessions.model;
+  const encode = session.run;
+  let last: { features: Float32Array; encoded: Record<string, unknown> } | null = null;
+  session.run = async (feeds, ...options) => {
+    const features = feeds.input_features.data;
+    const again = last?.features.every((value, i) => value === features[i]) ? last.encoded : null;
+    last = null;
+    const encoded = again ?? (await encode.call(session, feeds, ...options));
+    if (!again) last = { features, encoded };
+    // The library wraps the tensors it is handed in place, so each request gets its own record.
+    return { ...encoded };
+  };
+  return asr;
+}
+
+/** What Whisper writes for a noise most often, and people also say on its own. */
+// i18n-exempt: not shown (transcripts compared, never shown)
+export const THANKS = ["thank you", "thanks", "thank you very much"];
+
+export function bareWords(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} ]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * How likely Whisper must find the first word for its words to count as said
+ * whether or not a voice is heard. In recordings played through the app's
+ * microphone settings it gave that word 0.44 or less in all 45 thank yous it
+ * wrote for a noise (ESC-50). It doubts the first word of some real sentences
+ * too, so under this a voice must be heard. It is as sure of the rest of the
+ * words in a noise as in a voice.
+ */
+const SAID_LIKELIHOOD = 0.5;
+
+/**
+ * Below this a thank you is a noise even where a voice is heard: a speech
+ * detector takes snores, sneezes and sips for one, and Whisper gave the first
+ * word 0.25 or less in those. People's were at 0.57 or more (the AMI meeting
+ * corpus), and one was at 0.35 without the microphone settings.
+ */
+const NOISE_LIKELIHOOD = 0.3;
+
+/** Whether anyone speaks in `audio`; undefined where that cannot be told. */
+type SpeechCheck = (audio: Float32Array) => Promise<boolean | undefined>;
+
+/** How likely the likeliest next token is, from 0 to 1. */
+function likeliest(scores: Float32Array): number {
+  const top = scores.reduce((most, score) => Math.max(most, score), Number.NEGATIVE_INFINITY);
+  return 1 / scores.reduce((sum, score) => sum + Math.exp(score - top), 0);
+}
+
+/**
+ * Words from `audio`, decoded in the language Whisper hears in it; none
+ * where it wrote them for a noise.
+ */
+async function recognize(
+  asr: Transcriber,
+  audio: Float32Array,
+  someoneSpeaks: SpeechCheck,
+): Promise<string> {
   const prompt = await languagePrompt(asr, audio);
-  return asr(
-    audio,
-    prompt
-      ? { ...WHISPER_TRANSCRIBE_OPTIONS, decoder_input_ids: prompt }
-      : WHISPER_TRANSCRIBE_OPTIONS,
+  if (!prompt) return outputText(await asr(audio, WHISPER_TRANSCRIBE_OPTIONS));
+  let firstWord: number | null = null;
+  const weighFirstWord: LogitsProcessor = ([written], scores) => {
+    const next = scores[0]?.data;
+    // Whisper writes the time its words start at before the first of them.
+    if (next && written?.length === prompt.length + 1)
+      firstWord = Math.max(firstWord ?? 0, likeliest(next));
+    return scores;
+  };
+  const words = outputText(
+    await asr(audio, {
+      ...WHISPER_TRANSCRIBE_OPTIONS,
+      decoder_input_ids: prompt,
+      logits_processor: [weighFirstWord],
+    }),
   );
+  if (firstWord === null || firstWord >= SAID_LIKELIHOOD) return words;
+  if (firstWord < NOISE_LIKELIHOOD && THANKS.includes(bareWords(words))) return "";
+  return (await someoneSpeaks(audio)) === false ? "" : words;
 }
 
 /**
@@ -256,11 +376,13 @@ async function recognize(asr: Transcriber, audio: Float32Array): Promise<unknown
  * A miss is not kept, so weights downloaded later load on the next request.
  * Requests run one at a time, so a transcription waits for the warm-up pass
  * instead of sharing the device with it. `log` hears a failure no answer
- * carries: the warm-up pass's, which still answers ready.
+ * carries: the warm-up pass's, which still answers ready. Without
+ * `someoneSpeaks` words only a voice could tell from a noise stay.
  */
 export function createRecognizerHandler(
   load: () => Promise<Transcriber | null>,
   log: (line: string) => void = () => {},
+  someoneSpeaks: SpeechCheck = async () => undefined,
 ): (request: RecognizerRequest) => Promise<RecognizerResponse> {
   let loading: Promise<Transcriber | null> | null = null;
   // The shader-compiling warm-up pass runs once per recognizer; init is
@@ -272,7 +394,7 @@ export function createRecognizerHandler(
     loading ??= load().then(
       (loaded) => {
         if (!loaded) loading = null;
-        return loaded;
+        return loaded && encodeOnce(loaded);
       },
       (error: unknown) => {
         loading = null;
@@ -283,6 +405,9 @@ export function createRecognizerHandler(
   };
 
   const handle = async (request: RecognizerRequest): Promise<RecognizerResponse> => {
+    // Whisper reads whole pieces; a stream is the live model's (`createListenHandler`).
+    if (request.type === "listen")
+      return { id: request.id, type: "heard", words: { none: "lost" } };
     try {
       const asr = await transcriber();
       if (request.type === "init") {
@@ -291,7 +416,7 @@ export function createRecognizerHandler(
         // several times slower.
         if (asr && !warmedUp) {
           try {
-            await recognize(asr, new Float32Array(WHISPER_SAMPLE_RATE / 2));
+            await recognize(asr, new Float32Array(WHISPER_SAMPLE_RATE / 2), someoneSpeaks);
           } catch (error) {
             // A card that cannot hold or run the model fails every later
             // request too, so the warm-up says so while the person is still
@@ -309,8 +434,11 @@ export function createRecognizerHandler(
         return { id: request.id, type: "ready" };
       }
       if (!asr) return { id: request.id, type: "result", text: "" };
-      const output = await recognize(asr, request.audio);
-      return { id: request.id, type: "result", text: outputText(output) };
+      return {
+        id: request.id,
+        type: "result",
+        text: await recognize(asr, request.audio, someoneSpeaks),
+      };
     } catch (error) {
       return { id: request.id, type: "error", message: errorText(error) };
     }
@@ -356,9 +484,12 @@ export function recognizerTimedOut(limitMs: number): Error {
 }
 
 type Pending = {
-  resolve: (text: string) => void;
+  resolve: (response: RecognizerResponse) => void;
   reject: (error: Error) => void;
 };
+
+/** A request without its id, which the client gives it. */
+type Unsent<Request> = Request extends { id: number } ? Omit<Request, "id"> : never;
 
 /**
  * Holds one recognizer: started on the first request, released after
@@ -396,8 +527,15 @@ export class RecognizerClient {
   }
 
   /** Transcribes 16 kHz mono PCM to text. */
-  transcribe(audio: Float32Array): Promise<string> {
-    return this.send({ type: "transcribe", audio });
+  async transcribe(audio: Float32Array): Promise<string> {
+    const response = await this.send({ type: "transcribe", audio });
+    return response.type === "result" ? response.text : "";
+  }
+
+  /** Every word of a stream so far, `audio` included (`ListenRequest`). */
+  async listen(audio: Float32Array, from: number, last: boolean): Promise<HeardWords> {
+    const response = await this.send({ type: "listen", audio, from, last });
+    return response.type === "heard" ? response.words : { none: "lost" };
   }
 
   /** Ends the recognizer now; anything pending fails with `error`. */
@@ -460,8 +598,7 @@ export class RecognizerClient {
         if (!pending) return;
         this.pending.delete(response.id);
         if (response.type === "error") pending.reject(new RecognizerError(response.message));
-        else if (response.type === "result") pending.resolve(response.text);
-        else pending.resolve("");
+        else pending.resolve(response);
         this.limitOldest();
         this.releaseWhenIdle();
       },
@@ -474,9 +611,7 @@ export class RecognizerClient {
     return holder.connection;
   }
 
-  private send(
-    request: { type: "init" } | { type: "transcribe"; audio: Float32Array },
-  ): Promise<string> {
+  private send(request: Unsent<RecognizerRequest>): Promise<RecognizerResponse> {
     this.cancelIdle();
     const id = this.nextId++;
     return new Promise((resolve, reject) => {

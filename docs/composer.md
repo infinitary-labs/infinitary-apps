@@ -502,25 +502,53 @@ and that Infinitary never keeps the sound.
 A "Microphone access" card an earlier version raised comes down at the next launch.
 Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS`; the e2e launcher sets `granted` unless a spec names another.
 
-- Recording keeps the draft on screen, read-only and dimmed; the foot row becomes abandon · waveform · accept · submit.
+- Recording keeps the draft on screen, read-only; the foot row becomes abandon · waveform · accept · submit.
+  The draft stands dimmed until the recording's first words are in it (`voiceWordsIn`), then at full strength, so they can be read while more come.
   From an empty field the text row folds away, so the pill is the one-row waveform it always was.
+- The words show as they are said, about 0.4 seconds behind the voice on an M4 (`docs/architecture.md` section 8, "Words while the person talks").
+  Whisper's reading of each piece takes their place a few seconds later.
+  Its last corrections land in the draft about 2 seconds after the recording ends, while the person may already be typing.
 - The field reports its caret (`onSelect`, blur) into `inputCaret`.
-  `insertVoiceTranscript(draft, caret, transcript)` puts the transcript there, with a space before it only when the character before is not a space, an opening bracket or the start, and a space after it only when the next character is not a space or closing punctuation.
-  The caret lands after it through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
-  A submit from the recording inserts the same way, then sends.
-- Typing still holds the listening state; Esc abandons a recording and never clears a draft.
+  A recording's words stand in one place in the draft (`DictatedDraft`, `src/renderer/src/voice/dictatedDraft.ts`), which starts at the caret and is written again as more are heard and corrected.
+  `insertVoiceTranscript(draft, caret, transcript)` writes them,
+  with a space before them only when the character before is not a space,
+  an opening bracket or the start,
+  and a space after them only when the next character is not a space or closing punctuation.
+  The caret lands after them, scrolled into view, through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
+  Words landing while the recording goes on place the caret the same way and leave the focus where it is.
+- Typing before or after the words moves their place along, and corrections still land.
+  Words the person edits, and the ones before them, are theirs: nothing corrects them any more, nor comes back into a draft that was sent or cleared.
+  The ones after them grow and are corrected where they stand, as long as Whisper's words line up with the live ones there; with none left standing, later words go in at the caret.
+- A submit from the recording, or in the moment its last words are still coming, waits for them and sends.
+  A recording begun before it has gone neither stops it nor joins it.
+  It does not wait for Whisper's corrections, so a message sent within about 2 seconds of the stop can go out with live words Whisper had not yet corrected.
+- Typing still holds the listening state; Esc abandons a recording, takes out every word it put in, and never clears what was there before.
+- The first use asks before the download, and names its size: 2.3 GB for both models, or 1.6 GB on a computer whose window transcribes, which has no live words (`VOICE_DOWNLOAD_GB`).
+  A computer that already has Whisper is offered the live model's 0.7 GB after a recording, once a run of the window and again if that download fails; until then its words come a piece at a time.
 
 ### Talking for a long time
 
 A recording has no practical length limit: it is read in pieces of at most two minutes while the microphone stays open (`RecordingPieces`, `src/renderer/src/voice/recordingPieces.ts`).
-From 100 seconds into a piece, the piece ends at the first pause of 150 ms, so a cut falls between words; a piece with no pause ends at two minutes.
-The PCM worker hands the piece over and keeps capturing (`cut`), and each piece's words go in at the caret as soon as they come back, in the order they were spoken, while listening goes on.
-So the wait after the stop is that of the last piece alone, and a submit from the recording sends every piece's words.
+With live words in the message, a piece only decides when Whisper corrects them.
+So it ends at the first pause of 500 ms from 10 seconds in, which is most often the end of a sentence.
+It ends at one of 250 ms from 20 seconds in, and at one of 150 ms from 26 seconds in (`CORRECTION_CUTS`).
+That keeps it inside the 30 seconds Whisper reads in one pass.
+Without them Whisper's words are the first to show, so a piece ends at a pause of 250 ms from 5 seconds in, and at one of 150 ms from 15 seconds in (`FIRST_WORDS_CUTS`).
+A gap of 150 ms can fall inside a phrase or a word, and a cut there makes wrong words on both sides, so only someone who takes no longer breath is cut at one.
+While an earlier piece is still being transcribed,
+a piece ends at the first pause of 150 ms from 100 seconds in (`BEHIND_CUTS`),
+so a slow computer reads fewer, longer pieces instead of falling further behind the voice.
+A piece with no pause ends at two minutes.
+The PCM worker hands the piece over and keeps capturing (`cut`), and each piece's words go in as soon as they come back, in the order they were spoken, while listening goes on.
+So the wait after the stop is that of the last live words, or of Whisper where the live model heard no word in a piece that holds sound, and a submit from the recording sends every piece's words.
 Each piece is decoded in the language Whisper hears in its first 30 seconds, so a talk that changes language changes with it from the next piece.
-A piece that cannot be transcribed says so under the field, and listening goes on.
+A piece that cannot be transcribed keeps its live words; one without any says so under the field, and listening goes on.
+A send that waits for that recording is then not made, whichever piece failed: the draft stays with the line under it, and the next send takes it as it stands.
 A recording guard ends a recording left on by mistake after 20 minutes, about the main message's 20,000 characters at 150 words a minute: the last piece's words still land, and a line under the field says it stopped, with Close.
 In tap mode the next press of the key is the stop the person meant, so it opens nothing and drops nothing; a hold that runs into the guard ends at its release, and the press after either starts talking again.
-Abandoning a recording, or a newer one replacing it, drops its pieces still coming back.
+A newer recording leaves the words of the one before it to go on where they stand, and drops them where none is in yet, except those a send waits for (`voiceSends`).
+Abandoning a recording drops its pieces still coming back.
+Abandoning also takes the words already put in back out, except those the person has edited since.
 
 ### Where the words go
 
@@ -528,11 +556,23 @@ The dictation key records into the field that has focus when it goes down: the m
 With focus anywhere else, such as on a card, a button or the empty stage, it records into the main message as it always did.
 The other three offer themselves while they are on the page (`useDictationField`, `src/renderer/src/app/dictationField.ts`, over the registry in `src/renderer/src/voice/dictationFields.ts`), and the press takes the one whose element has focus.
 The voice store keeps that field as `voiceField`, an opaque handle, and names none of them; null is the main message.
-The words go in at that field's caret with the same `insertVoiceTranscript` spacing, the field keeps focus and the caret goes after them.
-While it records, that field keeps its draft read-only and dimmed, and a mark row under it draws abandon · waveform · accept, with no submit (`DictationMark`, `src/renderer/src/design/voice/VoiceInput.tsx`); "transcribing what you said" takes that row while the words come back.
+The words go in at that field's caret with the same `insertVoiceTranscript` spacing, the caret goes after them, in view, and the field takes the focus once the recording has ended.
+While it records,
+that field keeps its draft read-only,
+dimmed until the first words are in,
+and a mark row under it draws abandon · waveform · accept,
+with no submit (`DictationMark`,
+`src/renderer/src/design/voice/VoiceInput.tsx`);
+"transcribing what you said" takes that row while the words come back.
 Microphone lines and voice errors draw under the field that records (`VoiceNotice`'s `field`), and the main message keeps its own pill and hint.
 Enter in a field that records sends nothing, and Esc there abandons the recording and keeps the draft, before the field's own Escape.
-A field that leaves the page before its words come back hands the recording, its words and its lines to the main message, so nothing said is lost.
+A send from the field while its last words are still coming waits for them, as the main message's does (`afterWords`, `src/renderer/src/app/voice.ts`): Enter, Chat, a note's Queue and Return control.
+When any of the recording's words cannot be transcribed, nothing is sent and the draft stays.
+A card's own choices never wait: they take the words the field holds.
+A field that leaves the page while its words come in keeps those it has, and hands the recording, the words still to come and its lines to the main message, so nothing said is lost.
+A word it has half of goes in there whole.
+Once a reply or a line to a crewmate has been sent, the words it waits for go with it instead, whether or not its field is still on the page or a newer recording has begun.
+A newer recording's words into the same draft come in once that send has left, so each message goes out with its own words.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).

@@ -1053,6 +1053,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       windowFailure: (failure) => invoke("inf:voice:window-failure", failure),
       // The window's clips are never backed by shared memory, which IPC cannot carry.
       transcribe: (audio) => invoke("inf:voice:transcribe", audio as Float32Array<ArrayBuffer>),
+      listen: (audio, from, last) =>
+        invoke("inf:voice:listen", audio as Float32Array<ArrayBuffer>, from, last),
       onProgress: (listener) => subscribe("inf:voice:progress", listener),
       callShown: () => invoke("inf:call:shown"),
       callStart: (input) => invoke("inf:call:start", input),

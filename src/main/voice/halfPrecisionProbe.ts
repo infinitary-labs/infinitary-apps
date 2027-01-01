@@ -3,7 +3,7 @@ import { recognizerFailureIn } from "@shared/voiceRecognizer";
 /**
  * A 118-byte ONNX model (opset 13) with the speech encoder's first step
  * alone: `x`, four float32, cast to float16 and back to float32 as `y`. Its
- * answer needs no speech model, so it comes before the 1.6 GB download.
+ * answer needs no speech model, so it comes before any download.
  */
 const CAST_MODEL =
   "CAgSA2xhYjpnCh8KAXgSAWgaBnRvX2YxNiIEQ2FzdCoJCgJ0bxgKoAECCh8KAWgSAXkaBnRvX2YzMiIEQ2FzdCoJCgJ0bxgBoAECEgFnWg8KAXgSCgoICAESBAoCCARiDwoBeRIKCggIARIECgIIBEIECgAQDQ==";

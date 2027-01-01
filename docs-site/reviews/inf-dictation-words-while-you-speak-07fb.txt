@@ -1,0 +1,11 @@
+reviewed ar/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed de/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed es/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed fr/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed ja/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed ko/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed pt-br/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed ru/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed vi/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed zh-hans/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b
+reviewed zh-hant/the-first-mate.md #talk-instead-of-typing read=cc72a5bd429881cd lines=00ab9b4b,5e57ea70,f58d432b

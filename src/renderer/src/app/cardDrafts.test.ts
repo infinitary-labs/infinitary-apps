@@ -78,6 +78,7 @@ function windowWith(
     annotationPick: null,
     sendingReplies: {},
     sendingMessages: 0,
+    voiceSends: [],
     awaitedPresses: [],
     presses: [],
     openTaskIds: new Set(["task-1"]),

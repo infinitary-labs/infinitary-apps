@@ -37,6 +37,7 @@ import {
   useState,
 } from "react";
 import { ComposerNoticeView } from "../app/ComposerNotice";
+import { wordsComing } from "../app/composer";
 import { useDictationField } from "../app/dictationField";
 import { useCommandKeys } from "../app/keyHints";
 import { pressInputOf } from "../app/pressInput";
@@ -259,7 +260,9 @@ export function ChatButton({
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const asking = useAsking(cardId);
+  const dictated = useShellStore((s) => wordsComing(s, cardId));
   const something =
+    dictated ||
     length > 0 ||
     images.length > 0 ||
     pastes.length > 0 ||
@@ -418,6 +421,7 @@ export function ReplyRow({
     field,
     () => useShellStore.getState().replyDrafts[cardId] ?? "",
     (text) => useShellStore.getState().setReplyDraft(cardId, text),
+    cardId,
   );
   const destination = useMemo(() => replyDestination(cardId, () => field.current), [cardId]);
   const files = useFileIntake(destination);
@@ -482,7 +486,8 @@ export function ReplyRow({
     !sending &&
     !over &&
     !preparing &&
-    (length > 0 ||
+    (dictation.transcribing ||
+      length > 0 ||
       images.length > 0 ||
       pastes.length > 0 ||
       attachedFiles.length > 0 ||
@@ -638,7 +643,7 @@ export function ReplyRow({
               fontSize: "var(--text-sm)",
               lineHeight: "var(--leading-body)",
               // Its draft stays on screen while it records, dimmed as the main input's is.
-              opacity: dictation.recording ? 0.55 : 1,
+              opacity: dictation.dimmed ? 0.55 : 1,
               transition: "opacity var(--dur-med) var(--ease-out)",
             }}
           />

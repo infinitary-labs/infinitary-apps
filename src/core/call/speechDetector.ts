@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { VOICE_INPUT_RATE } from "./voiceSession";
 
 /**
  * Whether the person is speaking, on the first mate's computer
@@ -11,6 +10,7 @@ import { VOICE_INPUT_RATE } from "./voiceSession";
  */
 
 /** Silero reads 512 samples at a time at 16 kHz, with the 64 before them as context. */
+const RATE = 16_000;
 const WINDOW = 512;
 const CONTEXT = 64;
 
@@ -69,8 +69,31 @@ export async function loadSpeechModel(path: string): Promise<SpeechModel | undef
   }
 }
 
+/**
+ * Whether anyone speaks anywhere in a whole recording of 16 kHz samples, for
+ * dictation; undefined where the detector cannot load. The model loads when
+ * first asked and stays.
+ */
+export function speechCheck(path: string): (audio: Float32Array) => Promise<boolean | undefined> {
+  let loading: Promise<SpeechModel | undefined> | undefined;
+  return async (audio) => {
+    loading ??= loadSpeechModel(path);
+    const detector = (await loading)?.detector();
+    if (!detector) return undefined;
+    // A second at a time: the work on one read grows with the square of its length.
+    for (let at = 0; at < audio.length; at += RATE) {
+      const pcm = Int16Array.from(
+        audio.subarray(at, at + RATE),
+        (sample) => Math.max(-1, Math.min(1, sample)) * 32_767,
+      );
+      if (await detector.hears(Buffer.from(pcm.buffer))) return true;
+    }
+    return false;
+  };
+}
+
 function detectorOn(runtime: Runtime, session: Session): SpeechDetector {
-  const rate = new runtime.Tensor("int64", BigInt64Array.from([BigInt(VOICE_INPUT_RATE)]), []);
+  const rate = new runtime.Tensor("int64", BigInt64Array.from([BigInt(RATE)]), []);
   let state = new Float32Array(2 * 128);
   let context = new Float32Array(CONTEXT);
   let pending: number[] = [];

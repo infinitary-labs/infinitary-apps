@@ -1,11 +1,15 @@
 import { EventEmitter } from "node:events";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import {
+  LIVE_MODEL_ID,
   RECOGNIZER_IDLE_MS,
   RECOGNIZER_LIMIT_MS,
   RecognizerError,
   recognizerPlaceFor,
 } from "@shared/voiceRecognizer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 
 class FakeChild extends EventEmitter {
   sent: Array<{ id: number; type: string; audio?: Float32Array }> = [];
@@ -39,6 +43,8 @@ import {
   withFailuresLogged,
 } from "./voiceHelper";
 
+const SPEECH_MODEL = "/app/resources/silero-vad/silero_vad.onnx";
+
 function forked(index: number): FakeChild {
   const child = fixture.children[index];
   if (!child) throw new Error(`No helper process ${index} was started.`);
@@ -70,18 +76,26 @@ describe("where this computer transcribes", () => {
 });
 
 describe("the voice helper process", () => {
-  const options = { entryPath: "/app/out/main/voiceHelper.js", modelsDir: "/data/models" };
+  const options = {
+    entryPath: "/app/out/main/voiceHelper.js",
+    modelsDir: "/data/models",
+    speechModelPath: SPEECH_MODEL,
+  };
 
   it("starts on the first recording with the models directory, and hands it the recording", async () => {
     const helper = createVoiceHelper(options);
     expect(fixture.fork).not.toHaveBeenCalled();
     const audio = new Float32Array([0.25, -0.25]);
     const words = helper.transcribe(audio);
-    expect(fixture.fork).toHaveBeenCalledWith(options.entryPath, [options.modelsDir], {
-      serviceName: "Infinitary Voice",
-      stdio: "inherit",
-      env: expect.any(Object),
-    });
+    expect(fixture.fork).toHaveBeenCalledWith(
+      options.entryPath,
+      [SPEECH_MODEL, options.modelsDir],
+      {
+        serviceName: "Infinitary Voice",
+        stdio: "inherit",
+        env: expect.any(Object),
+      },
+    );
     const child = forked(0);
     expect(child.sent[0]).toMatchObject({ type: "transcribe", audio });
     child.reply(0, { type: "result", text: "Please fix the login page." });
@@ -177,6 +191,50 @@ describe("the voice helper process", () => {
   });
 });
 
+// #2389 asks for words that keep up with the voice, so a second,
+// quicker model hears the recording while it runs (docs/architecture.md
+// section 8, "Words while the person talks").
+describe("the live model's own helper", () => {
+  const optionsWith = (liveModel: boolean) => {
+    const modelsDir = scratchDir("infinitary-live-model-");
+    if (liveModel) {
+      mkdirSync(join(modelsDir, LIVE_MODEL_ID));
+      writeFileSync(join(modelsDir, LIVE_MODEL_ID, "tokens.txt"), "▁the 0\n<blk> 1\n");
+    }
+    return { entryPath: "/app/out/main/voiceHelper.js", modelsDir, speechModelPath: SPEECH_MODEL };
+  };
+  const sound = new Float32Array(1600);
+
+  it("hears live words in a process apart from Whisper's, so neither waits for the other", async () => {
+    const helper = createVoiceHelper(optionsWith(true));
+    const words = helper.transcribe(new Float32Array(8));
+    const heard = helper.listen(sound, 0, false);
+    await vi.waitFor(() => expect(fixture.children).toHaveLength(2));
+    const live = forked(1);
+    expect(live.sent).toMatchObject([{ type: "listen", audio: sound, from: 0, last: false }]);
+    live.reply(0, { type: "heard", words: { text: "fix the" } });
+    await expect(heard).resolves.toEqual({ text: "fix the" });
+    // Whisper is still at its first pass.
+    forked(0).reply(0, { type: "result", text: "Fix the login page." });
+    await expect(words).resolves.toBe("Fix the login page.");
+  });
+
+  it("starts nothing where the live model is not downloaded, and says so", async () => {
+    const helper = createVoiceHelper(optionsWith(false));
+    await expect(helper.listen(sound, 0, false)).resolves.toEqual({ none: "no-model" });
+    expect(fixture.fork).not.toHaveBeenCalled();
+  });
+
+  it("ends with Whisper's when the app releases the helper, as Dictation off does", async () => {
+    const helper = createVoiceHelper(optionsWith(true));
+    void helper.warmUp().catch(() => {});
+    void helper.listen(sound, 0, false).catch(() => {});
+    await vi.waitFor(() => expect(fixture.children).toHaveLength(2));
+    helper.release();
+    expect(fixture.children.map((child) => child.ended.mock.calls.length)).toEqual([1, 1]);
+  });
+});
+
 /** The environment the helper at `index` was started with. */
 function startedEnv(index: number): NodeJS.ProcessEnv {
   const options = fixture.fork.mock.calls[index]?.[2] as { env: NodeJS.ProcessEnv } | undefined;
@@ -202,6 +260,7 @@ describe("a graphics card too small for the model", () => {
     return createVoiceHelper({
       entryPath: "/app/out/main/voiceHelper.js",
       modelsDir: "/data/models",
+      speechModelPath: SPEECH_MODEL,
       otherCard,
       log,
     });
@@ -311,6 +370,7 @@ describe("a graphics card without 16-bit shaders", () => {
     const options = {
       entryPath: "/app/out/main/voiceHelper.js",
       modelsDir: "/data/models",
+      speechModelPath: SPEECH_MODEL,
       otherCard: () => otherCard,
       log,
     };
@@ -383,7 +443,12 @@ describe("a graphics card without 16-bit shaders", () => {
     const message =
       "Non-zero status code returned while running Cast node. Name:'graph_input_cast0' Status Message: shader_helper.cc:403 GenerateSourceCode Program Cast requires f16 but the device does not support it.";
     const log = vi.fn();
-    const options = { entryPath: "/app/voiceHelper.js", modelsDir: "/data/models", log };
+    const options = {
+      entryPath: "/app/voiceHelper.js",
+      modelsDir: "/data/models",
+      speechModelPath: SPEECH_MODEL,
+      log,
+    };
     const moving = createVoiceHelper({ ...options, otherCard: () => HIDE_NVIDIA });
     const warm = moving.warmUp();
     forked(0).reply(0, { type: "error", message });
@@ -427,6 +492,7 @@ describe("the voice log of the helper's requests", () => {
       {
         warmUp: () => Promise.reject(new Error("no adapter")),
         transcribe: () => Promise.reject(new Error("The voice helper stopped working.")),
+        listen: () => Promise.reject(new Error("The voice helper stopped working.")),
       },
       log,
     );
@@ -434,9 +500,13 @@ describe("the voice log of the helper's requests", () => {
     await expect(logged.transcribe(new Float32Array(8))).rejects.toThrow(
       "The voice helper stopped working.",
     );
+    await expect(logged.listen(new Float32Array(8), 0, false)).rejects.toThrow(
+      "The voice helper stopped working.",
+    );
     expect(log.mock.calls).toEqual([
       ["The warm-up failed: no adapter"],
       ["The transcription failed: The voice helper stopped working."],
+      ["The live transcription failed: The voice helper stopped working."],
     ]);
   });
 });

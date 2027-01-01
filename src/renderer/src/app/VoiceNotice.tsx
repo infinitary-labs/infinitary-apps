@@ -1,4 +1,6 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { VOICE_DOWNLOAD_GB } from "@shared/voiceRecognizer";
 import { useEffect } from "react";
 import { Button } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -27,6 +29,8 @@ export function VoiceNotice({
   field?: DictationField | null;
 }) {
   const notice = useShellStore((s) => (s.voiceField === field ? s.voiceNotice : null));
+  // The live model runs in the voice helper alone, so only there does the first download bring it.
+  const livesHere = useShellStore((s) => s.voicePlace === "helper");
   const startVoiceDownload = useShellStore((s) => s.startVoiceDownload);
   const dismissVoiceNotice = useShellStore((s) => s.dismissVoiceNotice);
   const recheckMicAccess = useShellStore((s) => s.recheckMicAccess);
@@ -42,7 +46,12 @@ export function VoiceNotice({
   // A Mac and Windows name their own settings and open them; another
   // desktop's differ by desktop, so the line names them and opens nothing.
   const { mac, windows } = thisDesktop();
-  const [beforeSize, afterSize = ""] = m.shellVoiceConsent({ size: SIZE_MARK }).split(SIZE_MARK);
+  const offersLive = notice.kind === "consent" && notice.asks === "live-words";
+  const [beforeSize, afterSize = ""] = (offersLive ? m.shellVoiceLiveOffer : m.shellVoiceConsent)({
+    size: SIZE_MARK,
+  }).split(SIZE_MARK);
+  const { whisper, live } = VOICE_DOWNLOAD_GB;
+  const gigabytes = offersLive ? live : livesHere ? whisper + live : whisper;
 
   return (
     <NoticeStrip
@@ -54,7 +63,9 @@ export function VoiceNotice({
           <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
             {beforeSize}
             <span style={{ fontFamily: "var(--font-mono)", color: "var(--fg-1)" }}>
-              {m.shellVoiceModelSize()}
+              {m.shellVoiceModelSize({
+                gigabytes: formatNumber(gigabytes, { maximumFractionDigits: 1 }),
+              })}
             </span>
             {afterSize}
           </span>

@@ -167,6 +167,7 @@ flowchart TB
   end
   PRELOAD["Preload bridge - typed, zod-validated"]
   VOICE["Voice helper process - Whisper on native WebGPU, Apple silicon"]
+  LIVE["Second voice helper process - the live model on the processor"]
   subgraph mainp["Main process services - TypeScript"]
     FM["First mate agent - one persistent model session, decides answer/ask/steer/spawn"]
     SUP["Crew supervisor - task lifecycle, cards, the authoritative crew registry"]
@@ -180,12 +181,13 @@ flowchart TB
   subgraph outside["Outside the app"]
     PROV["Provider APIs via pi-ai"]
     GH["GitHub Releases + homebrew-tap"]
-    HF["Hugging Face - pinned whisper revision"]
+    HF["Hugging Face - pinned speech model revisions"]
   end
   UI -->|"inf:converse - every user turn"| PRELOAD
   PRELOAD --> FM
   WAVE --> STT
   WAVE -->|"inf:voice:transcribe, through main"| VOICE
+  WAVE -->|"inf:voice:listen, through main"| LIVE
   FM -->|"spawn_crewmate / steer / interrupt / crew_status"| SUP
   FM -->|"emit_card (the only card channel)"| CARDS
   FM -->|"host events"| FEED
@@ -320,7 +322,7 @@ The session factory is the seam a session placed on another computer opens throu
 | Agent runtime | `@earendil-works/pi-coding-agent` + `@earendil-works/pi-ai`, pinned minor, in-process in main |
 | IPC | contextBridge + typed channel map, zod 4 validated both directions |
 | DB | better-sqlite3 (WAL) |
-| Voice | `@huggingface/transformers` 4.x, whisper-large-v3-turbo (pinned HF revision) on WebGPU: `onnxruntime-node` in the voice helper process, onnxruntime-web in a window worker on an Intel Mac; a call's speech detector, Silero VAD, on `onnxruntime-node` in the main process (`docs/live-voice.md`, "A quiet call") |
+| Voice | `@huggingface/transformers` 4.x, whisper-large-v3-turbo (pinned HF revision) on WebGPU: `onnxruntime-node` in the voice helper process, onnxruntime-web in a window worker on an Intel Mac; the words shown while the person talks, Nemotron 3.5 ASR Streaming 0.6B (pinned HF revision, int8), on `onnxruntime-node` on the processor in a second voice helper process; a call's speech detector, Silero VAD, on `onnxruntime-node` in the main process (`docs/live-voice.md`, "A quiet call") |
 | Quota | in-process first-party usage fetches with Infinitary-managed keys + routing engine |
 | Packaging | electron-builder ≥ 26.8.2, macOS universal, and Linux x64 packages (`docs/linux-packages.md`) |
 | Tailscale | Small Go helper (`tailscale-helper/`) on Tailscale's `tsnet` library (BSD-3-Clause, pinned `tailscale.com v1.106.4`), shipped outside `app.asar` beside bundled git with `ts_omit_logtail` |
@@ -792,14 +794,30 @@ Persistence:
   The settings and the request handler are one module (`src/shared/voiceRecognizer.ts`), so wherever the model runs it runs the same files the same way.
 - **Language**: each recording, or each piece of a long one, is decoded in the language Whisper hears in its first 30 s, never a language the app picks.
   The library, transformers.js, has no language detection and decodes in English when it is named no language, which turned other languages into an English translation (INF-608).
-  So the handler runs Whisper's own detection first: one decoder step after `<|startoftranscript|>`, limited to the language tokens, which costs one more encoder pass per recording.
+  So the handler runs Whisper's own detection first: one decoder step after `<|startoftranscript|>`, limited to the language tokens.
+  Detection and transcription both start by encoding the same 30 s, about 1.5 s of work on an M4, so the handler answers the second from the first's pass (`encodeOnce`).
   The transcription's prompt then carries the language token itself, so a language the library has no name for, such as Cantonese (`<|yue|>`), decodes too.
 - **The voice helper** (captain's choice on FI3-1054: fix in place first, then a helper process): where ONNX Runtime's native build (`onnxruntime-node`) can use the graphics card, the model runs in an Electron utility process of its own (`src/main/voice/voiceHelper.ts`, entry `voiceHelperEntry.ts`) on the graphics provider that build lists.
   So the model's graphics work never runs on the GPU process's main thread, which composites and presents every window frame, and its memory stays out of the window and the GPU process.
   The window hands each prepared recording to the main process (`inf:voice:transcribe`), which passes it to the helper in a message; audio is only ever in memory (D-13), and the helper reads the weights from `userData/models/`, refuses the network, and writes nothing.
   Where the helper cannot run, the recognizer stays in a network-isolated renderer Web Worker on onnxruntime-web, single-threaded (WebGPU does the work); `inf:voice:recognizer` tells the window which.
+- **Words while the person talks** (outside issue #2389):
+  Whisper takes 2 to 2.5 s for a piece on an M4 almost whatever its length, so its words alone trail the voice by several seconds.
+  A second, smaller model hears the sound as it is spoken, and its words show about 0.4 s behind the voice on an M4 (`src/main/voice/liveRecognizer.ts`).
+  Whisper still reads every piece once it is cut off, and its words take the live ones' place, unless they are only a stock phrase, so what stays has Whisper's accuracy, punctuation and languages.
+  The live model is NVIDIA's Nemotron 3.5 ASR Streaming 0.6B in sherpa-onnx's int8 export, under the OpenMDW-1.1 license, and hears the language itself, among 40 locales.
+  It keeps what it heard in its caches, so a third of a second of new sound costs the same at any point of a recording.
+  It runs on two processor threads, at about a seventh of the time the sound lasts on an M4, and leaves the graphics card to Whisper.
+  `onnxruntime-node` holds its whole process while a pass runs, so in Whisper's process no word would show during a pass.
+  So the live model has a voice helper process of its own (`VoiceHelper`), started and ended the same way, with about 1.2 GB of memory while it is loaded.
+  The PCM worker posts the sound a tenth of a second at a time, and the window sends it on through `inf:voice:listen` (`LiveWords`, `src/renderer/src/voice/liveWords.ts`).
+  One request is out at a time and takes everything that came in meanwhile, so a slow moment is made up and builds no queue.
+  Whisper starts to load once the live model has answered, since loading both at once kept the first words waiting.
+  Live words stop when the helper ends, and past 10 s of sound waiting, as on a slow processor.
+  There are none where the live model is not downloaded or the window's worker transcribes; pieces then end sooner (`docs/composer.md`, "Talking for a long time").
 - **A call's speech detector** runs on the CPU in the main process, beside the core that holds the call (`src/core/call/speechDetector.ts`): Silero VAD is a 2 MB model that reads a 32 ms window in under a millisecond, uses no graphics card and loads no other weights, so it needs no process of its own.
   Where `onnxruntime-node` cannot load, as on an Intel Mac, a call keeps its session open.
+  The voice helper loads the same model for dictation the first time a piece's words are in doubt ("Quality guards" below).
 - **Where speech runs** (Linux plan piece 4, FI3-1432): the main process decides once per run, at startup, from what the computer can do, never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
   It first asks whether the computer has a graphics card its speech library can run on (`src/main/voice/graphicsCard.ts`).
   Every Mac has one (Metal); Linux reads the kernel's render nodes (`/sys/class/drm/renderD*`) and counts Intel's, AMD's and NVIDIA's drivers (`i915`, `xe`, `amdgpu`, `nvidia`, `nouveau`), never a virtual device or a processor standing in for a card.
@@ -874,19 +892,28 @@ Persistence:
   `graphics-f16`,
   moves to the other card as above,
   and where there is none the window says dictation cannot run on this graphics card (`shellTranscribeGraphicsUnsupported`).
-- **Capture**: `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet, 1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s, each cut at a pause past 100 s and transcribed while capture goes on, under a 20-minute recording guard (`docs/composer.md`, "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
+- **Capture**:
+  `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet,
+  1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s,
+  each cut at a pause past 10 s (past 5 s without live words, past 100 s while an earlier piece is being transcribed) and transcribed while capture goes on,
+  under a 20-minute recording guard (`docs/composer.md`,
+  "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
   One no-output AudioContext and its worklet module live for the window session; each recording still releases its microphone tracks and graph on stop.
   The PCM worker starts during microphone setup and terminates after transferring the recording's last piece, or on abandon before preparation.
 - **Model lifecycle**:
   the local core,
   or the desktop shell when it runs no core,
-  requests the local host to download the **pinned HF revision** with an explicit file manifest (stream to `.partial`,
+  requests the local host to download each model's **pinned HF revision** with an explicit file manifest (`WHISPER_FILES`,
+  and `LIVE_FILES` where the recognizer runs in the helper;
+  stream to `.partial`,
   rename,
   single-flight,
   progress) into `userData/models/`;
   download starts on first voice use with progress + consent,
   or on a captain-requested catalog action.
-  Progress counts the bytes received against each file's size pinned beside the revision (`VOICE_MODEL_FILE_BYTES`), so it moves with the download whether or not the host sends a content-length; it goes out once per 0.1% of the download and at each file's end.
+  Dictation is ready once Whisper is there; a computer that has it without the live model is offered that one download after a recording, once a run of the window and again if it fails.
+  Progress counts the bytes received against each file's size pinned beside the revision (`ModelFile`), so it moves with the download whether or not the host sends a content-length.
+  It goes out once per 0.1% of the download and at each file's end.
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.
   The voice helper reads them from disk,
   and only ONNX Runtime reads the weights there:
@@ -903,7 +930,20 @@ Persistence:
   which gives a slow card more room for a 120 s piece;
   no slow card has been measured against it.
   Past it the recognizer is ended as Dictation off ends it, so every pending request fails, the window says it could not transcribe, and the next press starts a fresh one (#1517, #1686).
-- **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
+- **Quality guards**:
+  RMS silence gate (0.006),
+  0.4 s minimum clip for holds (not toggled or explicitly accepted recordings),
+  stock-hallucination filter (a piece that is only a stock phrase is dropped,
+  except that an “Okay.”,
+  “Thank you.” or “Bye.” stays once its recording has other words;
+  letters of every script count,
+  so a transcript in another script is never read as empty),
+  noise check (a piece has no words when Whisper finds the first of them less than half likely, `SAID_LIKELIHOOD`,
+  and the speech detector hears nobody in it;
+  a “Thank you.” under 0.3, `NOISE_LIKELIHOOD`, is a noise whoever it hears;
+  where that detector cannot run, as in the window's recognizer, only the second rule applies),
+  warm-up inference,
+  capture-before-warm-up ordering.
 - **Graphics gate**:
   no graphics card or WebGPU where the model runs,
   or a card without `shader-f16` and no other card that has it → the voice affordance hides entirely (the captain's answer for Linux too).

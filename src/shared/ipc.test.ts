@@ -461,6 +461,7 @@ describe("ipc contract", () => {
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
       "inf:update:unsent",
+      "inf:voice:listen",
       "inf:voice:mic-access",
       "inf:voice:open-mic-settings",
       // This Mac's voice helper and the recordings the window hands it

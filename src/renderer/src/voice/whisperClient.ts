@@ -1,3 +1,4 @@
+import type { HeardWords } from "@shared/voice";
 import { RecognizerClient, RecognizerError, type RecognizerPlace } from "@shared/voiceRecognizer";
 
 /**
@@ -64,6 +65,20 @@ export async function transcribeAudio(audio: Float32Array): Promise<string> {
     return answer.text;
   }
   return inWindow.transcribe(audio).catch(loggedInWindow("transcription"));
+}
+
+/**
+ * Every word of a stream so far, `audio` its next sound and `from` the
+ * samples sent before it. The live model runs in the voice helper alone, so
+ * a computer without one hears no live words.
+ */
+export async function listenLive(
+  audio: Float32Array,
+  from: number,
+  last: boolean,
+): Promise<HeardWords> {
+  if ((await recognizerPlace()) !== "helper") return { none: "lost" };
+  return window.infinitary.voice.listen(audio, from, last);
 }
 
 /**

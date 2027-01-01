@@ -147,8 +147,8 @@
   font-size: var(--text-sm);
   padding: var(--space-1) 0;
 }
-/* The comment while the dictation key records into it (VoiceInput.prompt.md). */
-.inf-annotation-popover textarea:read-only {
+/* The comment while the dictation key records into it, until its words land (VoiceInput.prompt.md). */
+.inf-annotation-popover textarea[data-dimmed] {
   opacity: 0.55;
 }
 .inf-marked-copy {

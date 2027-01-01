@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createRecognizerHandler,
+  type EncoderSession,
   type NextTokenScores,
   RECOGNIZER_IDLE_MS,
   RecognizerClient,
@@ -38,21 +39,107 @@ const PINNED_VOCABULARY = 51_866;
 const MANDARIN_READINGS = { "<|zh|>": 17.64, "<|en|>": 10.89, "<|ja|>": 9.81, "<|ko|>": 8.9 };
 
 /**
+ * What the pinned model wrote for five short recordings: each token after the
+ * prompt, and how likely the model found it, with what a call's speech
+ * detector said of the same sound. The noises are from ESC-50, the people from
+ * the AMI meeting corpus. Of the thank yous NOISE_LIKELIHOOD keeps, the
+ * person's is the one the model was least sure of.
+ */
+const SHORT_RECORDINGS = {
+  sneeze: {
+    text: " Thank you.",
+    wrote: [
+      [50364, 0.54],
+      [1044, 0.145],
+      [291, 0.997],
+      [13, 0.964],
+    ],
+    someoneSpeaks: true,
+  },
+  footsteps: {
+    text: " Thank you.",
+    wrote: [
+      [50364, 0.538],
+      [1044, 0.359],
+      [291, 0.998],
+      [13, 0.942],
+    ],
+    someoneSpeaks: false,
+  },
+  breath: {
+    text: " Oh",
+    wrote: [
+      [50364, 0.566],
+      [876, 0.092],
+    ],
+    someoneSpeaks: false,
+  },
+  personThanking: {
+    text: " Thank you.",
+    wrote: [
+      [50364, 0.498],
+      [1044, 0.347],
+      [291, 0.994],
+      [13, 0.928],
+    ],
+    someoneSpeaks: true,
+  },
+  personSayingOkay: {
+    text: " Okay.",
+    wrote: [
+      [50364, 0.572],
+      [1033, 0.268],
+      [13, 0.937],
+    ],
+    someoneSpeaks: true,
+  },
+} satisfies Record<
+  string,
+  { text: string; wrote: Array<[token: number, likelihood: number]>; someoneSpeaks: boolean }
+>;
+
+/**
+ * Writes one of those recordings' words as transformers.js does: a token at
+ * a time, each step's scores passed through the request's logits processors.
+ */
+function writing({ text, wrote }: (typeof SHORT_RECORDINGS)[keyof typeof SHORT_RECORDINGS]) {
+  return async (_audio: Float32Array, options: WhisperTranscribeOptions) => {
+    const written = [...(options.decoder_input_ids ?? [])];
+    for (const [token = 0, likelihood = 0] of wrote) {
+      const rest = Math.log((1 - likelihood) / (PINNED_VOCABULARY - 1));
+      const row = new Float32Array(PINNED_VOCABULARY).fill(rest);
+      row[token] = Math.log(likelihood);
+      for (const process of options.logits_processor ?? []) process([written], [{ data: row }]);
+      written.push(token);
+    }
+    return { text };
+  };
+}
+
+/**
  * A Whisper pipeline whose words come from `transcribe` and whose model
  * answers each request greedily from `readings` after the request's own
  * logits processors, as transformers.js's `generate` does. `heard` keeps
- * each request: how much audio it read, its prompt and its length.
+ * each request: how much audio it read, its prompt and its length, and
+ * `encode` is the encoder beneath both, whose answer names the sound it read.
  */
 function whisperHearing(
   transcribe: (audio: Float32Array, options: WhisperTranscribeOptions) => Promise<unknown>,
   readings: Partial<Record<keyof typeof PINNED_TOKENS.lang_to_id, number>> = MANDARIN_READINGS,
 ) {
   const heard: Array<{ samples: number; prompt: number[]; steps: number }> = [];
+  const encode = vi.fn<EncoderSession["run"]>(async ({ input_features }) => ({
+    last_hidden_state: input_features.data[0],
+  }));
   const asr: Transcriber = Object.assign(transcribe, {
     processor: async (audio: Float32Array) => ({ input_features: audio }),
     model: {
+      sessions: { model: { run: encode } },
       generation_config: PINNED_TOKENS,
       generate: async (request: Parameters<Transcriber["model"]["generate"]>[0]) => {
+        await asr.model.sessions.model.run({
+          input_features: { data: request.inputs as Float32Array },
+        });
         heard.push({
           samples: (request.inputs as Float32Array).length,
           prompt: request.decoder_input_ids,
@@ -75,7 +162,7 @@ function whisperHearing(
       },
     },
   });
-  return { asr, heard };
+  return { asr, heard, encode };
 }
 
 /**
@@ -322,6 +409,32 @@ describe("createRecognizerHandler", () => {
     expect(log.mock.calls).toEqual([["The warm-up pass failed: shader compile failed"]]);
   });
 
+  // Found while measuring #2389 in the app: a second encoder pass over the same
+  // sound was 1.5 s of every wait for Whisper.
+  it("encodes each window of a recording once, the first for both its language and its words", async () => {
+    const window = WHISPER_TRANSCRIBE_OPTIONS.chunk_length_s * WHISPER_SAMPLE_RATE;
+    const said = [0.25, 0.5, 0.75];
+    const recording = new Float32Array(said.length * window);
+    said.forEach((sound, at) => {
+      recording.fill(sound, at * window, (at + 1) * window);
+    });
+    const whisper = whisperHearing(async (audio) => {
+      const heard: unknown[] = [];
+      for (let at = 0; at < audio.length; at += window) {
+        const { last_hidden_state } = await whisper.asr.model.sessions.model.run({
+          input_features: { data: audio.slice(at, at + window) },
+        });
+        heard.push(last_hidden_state);
+      }
+      return { text: heard.join(" ") };
+    });
+    const handle = createRecognizerHandler(async () => whisper.asr);
+    await expect(handle(transcribe(1, recording))).resolves.toMatchObject({
+      text: "0.25 0.5 0.75",
+    });
+    expect(whisper.encode).toHaveBeenCalledTimes(said.length);
+  });
+
   it("decodes a recording in the language Whisper hears in it, not the library's English (INF-608)", async () => {
     // A 40 s recording: its language comes from its first 30 s window, its words from all of it.
     const recording = new Float32Array(40 * WHISPER_SAMPLE_RATE);
@@ -354,6 +467,33 @@ describe("createRecognizerHandler", () => {
         PINNED_TOKENS.lang_to_id["<|zh|>"],
         PINNED_TOKENS.task_to_id.transcribe,
       ],
+      logits_processor: [expect.any(Function)],
+    });
+  });
+
+  // #3759's review: a noise in a recording added a "Thank you." nobody said, and real short
+  // phrases must stay.
+  it("answers no words for a noise, and keeps what a person said", async () => {
+    const answers: Record<string, string> = {};
+    for (const [name, recording] of Object.entries(SHORT_RECORDINGS)) {
+      const load = async () => whisperHearing(writing(recording)).asr;
+      const handle = createRecognizerHandler(load, undefined, async () => recording.someoneSpeaks);
+      const answer = await handle(transcribe(1));
+      answers[name] = answer.type === "result" ? answer.text : answer.type;
+    }
+    expect(answers).toEqual({
+      sneeze: "",
+      footsteps: "",
+      breath: "",
+      personThanking: "Thank you.",
+      personSayingOkay: "Okay.",
+    });
+  });
+
+  it("keeps words it doubts where nothing can tell whether anyone speaks", async () => {
+    const load = async () => whisperHearing(writing(SHORT_RECORDINGS.footsteps)).asr;
+    expect(await createRecognizerHandler(load)(transcribe(1))).toMatchObject({
+      text: "Thank you.",
     });
   });
 });

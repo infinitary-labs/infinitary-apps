@@ -1143,6 +1143,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "One recording of the person's voice and its words, held in memory only",
   ],
+  "inf:voice:listen": [
+    "window",
+    "The sound of a recording as it is spoken and its words so far, held in memory only",
+  ],
   "inf:frames:mount": [
     "window",
     "The frame a card or panel draws in, served by the window's own program",

@@ -56,6 +56,18 @@ export const recognizerFailureSchema = z.enum(["graphics-memory", "graphics-f16"
 export type RecognizerFailure = z.infer<typeof recognizerFailureSchema>;
 
 /**
+ * What the live model hears in a recording (docs/architecture.md section 8,
+ * "Words while the person talks"): every word so far, or why there are none.
+ * `no-model` is a computer that has not downloaded it; `lost` is a stream
+ * the helper no longer holds.
+ */
+export const heardWordsSchema = z.union([
+  z.object({ text: z.string() }),
+  z.object({ none: z.enum(["no-model", "lost"]) }),
+]);
+export type HeardWords = z.infer<typeof heardWordsSchema>;
+
+/**
  * The longest recording the voice helper takes: the capture ceiling
  * (120 s, `micRecorder.ts`) and its pre-roll at 16 kHz, with room to spare.
  */

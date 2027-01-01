@@ -1,7 +1,7 @@
 import captureWorkletUrl from "./captureWorklet.js?url";
-import type { PcmClip } from "./pcm.worker";
+import type { PcmClip, PcmSound } from "./pcm.worker";
 import { ClipPreparer } from "./prepareClip";
-import { RecordingPieces } from "./recordingPieces";
+import { type PauseCut, RecordingPieces } from "./recordingPieces";
 
 // One silent audio context per window session. No speaker device query at each start.
 let captureContext: Promise<AudioContext> | null = null;
@@ -52,6 +52,10 @@ export class MicRecorder {
   private pieces: RecordingPieces | null = null;
   /** A piece of the recording is cut off and on its way; capture goes on. */
   onPiece: ((clip: Promise<PcmClip>) => void) | null = null;
+  /** The recording's sound at 16 kHz, a tenth of a second at a time, the last of it after the release. */
+  onSound: ((sound: PcmSound) => void) | undefined;
+  /** Where a piece may end now, asked at every frame. */
+  cuts: () => readonly PauseCut[] = () => [];
   /** The recording guard ended capture; the owner finishes it like a release. */
   onLimitReached: (() => void) | null = null;
 
@@ -75,7 +79,7 @@ export class MicRecorder {
       await ctx.resume().catch(() => {});
       this.maxPreRoll = Math.round((ctx.sampleRate * PRE_ROLL_MS) / 1000);
       this.pieces = new RecordingPieces(ctx.sampleRate);
-      this.clipPreparer = new ClipPreparer(ctx.sampleRate, this.maxPreRoll);
+      this.clipPreparer = new ClipPreparer(ctx.sampleRate, this.maxPreRoll, this.onSound);
 
       const source = ctx.createMediaStreamSource(stream);
       this.source = source;
@@ -95,7 +99,7 @@ export class MicRecorder {
         const frame = event.data as Float32Array;
         const samples = frame.length;
         // Read before the push: handing the frame to the worker detaches its samples.
-        const verdict = this.capturing ? this.pieces?.frame(frame) : undefined;
+        const verdict = this.capturing ? this.pieces?.frame(frame, this.cuts()) : undefined;
         this.clipPreparer?.push(frame);
         if (this.capturing) {
           if (verdict === "piece" && this.clipPreparer) this.onPiece?.(this.clipPreparer.cut());
@@ -179,6 +183,7 @@ export class MicRecorder {
     this.capturing = false;
     this.pieces = null;
     this.onPiece = null;
+    this.onSound = undefined;
     this.onLimitReached = null;
   }
 }

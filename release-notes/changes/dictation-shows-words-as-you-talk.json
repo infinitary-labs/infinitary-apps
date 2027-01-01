@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "dictation-shows-words-as-you-talk",
+      "kind": "improvement",
+      "title": "Your words show up while you dictate",
+      "body": "When you dictate, your words go into the message every few seconds while you are still talking, so you can read along and wait less after you stop. Pressing Esc stops the recording and takes them back out.",
+      "area": "message-box",
+      "picture": {
+        "dark": "dictation-shows-words-as-you-talk-dark.webp",
+        "light": "dictation-shows-words-as-you-talk-light.webp",
+        "alt": "The message box while it is still listening: the sentences said so far are in it, readable, above the moving waveform with its stop, accept and send buttons"
+      },
+      "docsSite": ["the-first-mate"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

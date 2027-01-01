@@ -545,6 +545,7 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:voice:warm-up": "Dictation's recognizer answers none here, so the microphone never shows.",
   "inf:voice:transcribe":
     "Dictation's recognizer answers none here, so the microphone never shows.",
+  "inf:voice:listen": "Dictation's recognizer answers none here, so the microphone never shows.",
   "inf:voice:window-failure":
     "Dictation's recognizer answers none here, so no recognizer of the window's own runs.",
   "inf:capture:begin": "A browser offers no card its camera or microphone, so no capture asks it.",

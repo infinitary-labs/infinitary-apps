@@ -201,7 +201,7 @@ describe("the live model's own helper", () => {
       mkdirSync(join(modelsDir, LIVE_MODEL_ID));
       writeFileSync(join(modelsDir, LIVE_MODEL_ID, "tokens.txt"), "▁the 0\n<blk> 1\n");
     }
-    return { entryPath: "/app/out/main/voiceHelper.js", modelsDir };
+    return { entryPath: "/app/out/main/voiceHelper.js", modelsDir, speechModelPath: SPEECH_MODEL };
   };
   const sound = new Float32Array(1600);
 

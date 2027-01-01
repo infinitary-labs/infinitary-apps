@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "repair-batch-3950-cloud-model-kind",
+      "reason": "Repairs how two changes of one merge batch meet before either reaches a release: a call gives the kind of environment its function now asks for, and a function is renamed. No person notices a difference."
+    }
+  ]
+}

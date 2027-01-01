@@ -93,7 +93,7 @@ export function cloudModel(
     model.result.levelsWait ||
     keptByUseOn(model) ||
     model.named?.served === false ||
-    !providerEnters(servedProviderOf(choice.provider))
+    !providerEnters(servedProviderOf(choice.provider), CLOUD)
   )
     return undefined;
   const better = rows.some(

@@ -81,7 +81,7 @@ export async function fileThere(path: string): Promise<boolean> {
  * may start. One on another computer (`\\server\share`) counts as not
  * found, since only reading a hook must not sign in to that computer.
  */
-export async function pathThere(path: string, env = process.env): Promise<boolean> {
+export async function cmdFindsPath(path: string, env = process.env): Promise<boolean> {
   const full = path.replace(/%([^%:]+)%/g, (name, variable: string) => env[variable] ?? name);
   if (/^[\\/]{2}/.test(full)) return false;
   const files = programFiles(win32.dirname(full), win32.basename(full), env, hostPlatform());

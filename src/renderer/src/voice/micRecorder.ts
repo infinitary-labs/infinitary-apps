@@ -1,7 +1,7 @@
 import captureWorkletUrl from "./captureWorklet.js?url";
 import type { PcmClip } from "./pcm.worker";
 import { ClipPreparer } from "./prepareClip";
-import { RecordingPieces } from "./recordingPieces";
+import { type PauseCut, RecordingPieces } from "./recordingPieces";
 
 // One silent audio context per window session. No speaker device query at each start.
 let captureContext: Promise<AudioContext> | null = null;
@@ -52,6 +52,8 @@ export class MicRecorder {
   private pieces: RecordingPieces | null = null;
   /** A piece of the recording is cut off and on its way; capture goes on. */
   onPiece: ((clip: Promise<PcmClip>) => void) | null = null;
+  /** Where a piece may end now, asked at every frame. */
+  cuts: () => readonly PauseCut[] = () => [];
   /** The recording guard ended capture; the owner finishes it like a release. */
   onLimitReached: (() => void) | null = null;
 
@@ -95,7 +97,7 @@ export class MicRecorder {
         const frame = event.data as Float32Array;
         const samples = frame.length;
         // Read before the push: handing the frame to the worker detaches its samples.
-        const verdict = this.capturing ? this.pieces?.frame(frame) : undefined;
+        const verdict = this.capturing ? this.pieces?.frame(frame, this.cuts()) : undefined;
         this.clipPreparer?.push(frame);
         if (this.capturing) {
           if (verdict === "piece" && this.clipPreparer) this.onPiece?.(this.clipPreparer.cut());

@@ -75,6 +75,7 @@ import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
+import { speechModelPath } from "../core/call/speechDetector";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
 import { nameAppMenu } from "./appMenu";
@@ -1078,6 +1079,11 @@ export async function startApp(
           (isDev && settingFrom(process.env, "VOICE_HELPER_ENTRY")) ||
           join(mainDir, "voiceHelper.js"),
         modelsDir: join(dataDir, "models"),
+        speechModelPath: speechModelPath({
+          packaged: app.isPackaged,
+          resourcesDir: process.resourcesPath,
+          appDir: app.getAppPath(),
+        }),
         otherCard: () => otherCardEnv(),
         log: (line: string) => voiceLog.write(line),
       };

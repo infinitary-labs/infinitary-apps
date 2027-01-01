@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { WAKE_HUM_GAIN, WAKE_HUM_HZ } from "@shared/liveVoice";
 import { beforeAll, describe, expect, it } from "vitest";
-import { loadSpeechModel, type SpeechModel, speechModelPath } from "./speechDetector";
+import { loadSpeechModel, type SpeechModel, speechCheck, speechModelPath } from "./speechDetector";
 
 /**
  * The detector a quiet call reopens on (docs/live-voice.md, "A quiet call";
@@ -71,6 +71,24 @@ describe("speech detector", () => {
 
   it("hears no speech in a noisy room", async () => {
     expect(await heardPieces(model, pcmOf("room-tone-16k.wav"))).toEqual([]);
+  });
+
+  // #3759's review: a noise in a dictated recording added a "Thank you." nobody said.
+  it("says whether anyone speaks in a whole recording, and nothing where it cannot load", async () => {
+    const samplesOf = (name: string) => {
+      const pcm = pcmOf(name);
+      return Float32Array.from(
+        { length: pcm.length / 2 },
+        (_, i) => pcm.readInt16LE(i * 2) / 32_768,
+      );
+    };
+    const speaks = speechCheck(
+      speechModelPath({ packaged: false, resourcesDir: "", appDir: ROOT }),
+    );
+    expect(await speaks(samplesOf("room-tone-16k.wav"))).toBe(false);
+    // From 0.7 s in, the reading pauses for over a second before its next word.
+    expect(await speaks(samplesOf("speech-16k.wav").subarray(0.7 * 16_000))).toBe(true);
+    expect(await speechCheck("/nowhere/silero_vad.onnx")(new Float32Array(16_000))).toBeUndefined();
   });
 
   // The hum a call plays to keep the sound device awake (INF-15074's steady

@@ -787,7 +787,8 @@ Persistence:
   The settings and the request handler are one module (`src/shared/voiceRecognizer.ts`), so wherever the model runs it runs the same files the same way.
 - **Language**: each recording, or each piece of a long one, is decoded in the language Whisper hears in its first 30 s, never a language the app picks.
   The library, transformers.js, has no language detection and decodes in English when it is named no language, which turned other languages into an English translation (INF-608).
-  So the handler runs Whisper's own detection first: one decoder step after `<|startoftranscript|>`, limited to the language tokens, which costs one more encoder pass per recording.
+  So the handler runs Whisper's own detection first: one decoder step after `<|startoftranscript|>`, limited to the language tokens.
+  Detection and transcription both start by encoding the same 30 s, about 1.5 s of work on an M4, so the handler answers the second from the first's pass (`encodeOnce`).
   The transcription's prompt then carries the language token itself, so a language the library has no name for, such as Cantonese (`<|yue|>`), decodes too.
 - **The voice helper** (captain's choice on FI3-1054: fix in place first, then a helper process): where ONNX Runtime's native build (`onnxruntime-node`) can use the graphics card, the model runs in an Electron utility process of its own (`src/main/voice/voiceHelper.ts`, entry `voiceHelperEntry.ts`) on the graphics provider that build lists.
   So the model's graphics work never runs on the GPU process's main thread, which composites and presents every window frame, and its memory stays out of the window and the GPU process.
@@ -795,6 +796,7 @@ Persistence:
   Where the helper cannot run, the recognizer stays in a network-isolated renderer Web Worker on onnxruntime-web, single-threaded (WebGPU does the work); `inf:voice:recognizer` tells the window which.
 - **A call's speech detector** runs on the CPU in the main process, beside the core that holds the call (`src/core/call/speechDetector.ts`): Silero VAD is a 2 MB model that reads a 32 ms window in under a millisecond, uses no graphics card and loads no other weights, so it needs no process of its own.
   Where `onnxruntime-node` cannot load, as on an Intel Mac, a call keeps its session open.
+  The voice helper loads the same model for dictation the first time a piece's words are in doubt ("Quality guards" below).
 - **Where speech runs** (Linux plan piece 4, FI3-1432): the main process decides once per run, at startup, from what the computer can do, never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
   It first asks whether the computer has a graphics card its speech library can run on (`src/main/voice/graphicsCard.ts`).
   Every Mac has one (Metal); Linux reads the kernel's render nodes (`/sys/class/drm/renderD*`) and counts Intel's, AMD's and NVIDIA's drivers (`i915`, `xe`, `amdgpu`, `nvidia`, `nouveau`), never a virtual device or a processor standing in for a card.
@@ -869,7 +871,12 @@ Persistence:
   `graphics-f16`,
   moves to the other card as above,
   and where there is none the window says dictation cannot run on this graphics card (`shellTranscribeGraphicsUnsupported`).
-- **Capture**: `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet, 1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s, each cut at a pause past 100 s and transcribed while capture goes on, under a 20-minute recording guard (`docs/composer.md`, "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
+- **Capture**:
+  `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet,
+  1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s,
+  each cut at a pause past 5 s (past 100 s while an earlier piece is being transcribed) and transcribed while capture goes on,
+  under a 20-minute recording guard (`docs/composer.md`,
+  "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
   One no-output AudioContext and its worklet module live for the window session; each recording still releases its microphone tracks and graph on stop.
   The PCM worker starts during microphone setup and terminates after transferring the recording's last piece, or on abandon before preparation.
 - **Model lifecycle**:
@@ -898,7 +905,20 @@ Persistence:
   which gives a slow card more room for a 120 s piece;
   no slow card has been measured against it.
   Past it the recognizer is ended as Dictation off ends it, so every pending request fails, the window says it could not transcribe, and the next press starts a fresh one (#1517, #1686).
-- **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
+- **Quality guards**:
+  RMS silence gate (0.006),
+  0.4 s minimum clip for holds (not toggled or explicitly accepted recordings),
+  stock-hallucination filter (a piece that is only a stock phrase is dropped,
+  except that an “Okay.”,
+  “Thank you.” or “Bye.” stays once its recording has other words;
+  letters of every script count,
+  so a transcript in another script is never read as empty),
+  noise check (a piece has no words when Whisper finds the first of them less than half likely, `SAID_LIKELIHOOD`,
+  and the speech detector hears nobody in it;
+  a “Thank you.” under 0.3, `NOISE_LIKELIHOOD`, is a noise whoever it hears;
+  where that detector cannot run, as in the window's recognizer, only the second rule applies),
+  warm-up inference,
+  capture-before-warm-up ordering.
 - **Graphics gate**:
   no graphics card or WebGPU where the model runs,
   or a card without `shader-f16` and no other card that has it → the voice affordance hides entirely (the captain's answer for Linux too).

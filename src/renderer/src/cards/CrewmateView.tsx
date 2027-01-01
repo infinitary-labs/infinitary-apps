@@ -302,20 +302,29 @@ const Composer = memo(function Composer({
   const files = useFileIntake(destination);
   const drop = useFileDrop(files);
   const preparing = (files?.pending.length ?? 0) > 0;
+  // The dictation key writes into the box while it has focus (docs/composer.md, "Voice").
+  const dictation = useDictationField(
+    field,
+    () => useShellStore.getState().replyDrafts[pageNotes] ?? "",
+    change,
+    pageNotes,
+  );
   const canSend =
     !sending &&
     !preparing &&
-    (text.length > 0 ||
+    (dictation.transcribing ||
+      text.length > 0 ||
       notes.length > 0 ||
       images.length > 0 ||
       pastes.length > 0 ||
       attachedFiles.length > 0) &&
     text.length <= CARD_REPLY_MAX_CHARS;
-  // The dictation key writes into the box while it has focus (docs/composer.md, "Voice").
-  const dictation = useDictationField(field, () => draft, change);
-  const send = async () => {
-    // Read now: a note queued by the key that sends is already in the queue.
+  const send = () => useShellStore.getState().afterWords(pageNotes, deliver);
+  const deliver = async () => {
+    // Read now: a note queued by the key that sends is already in the queue, and the last
+    // dictated words are in the draft.
     const held = useShellStore.getState();
+    const text = (held.replyDrafts[pageNotes] ?? "").trim();
     const queued = held.replyNotes[pageNotes] ?? NO_NOTES;
     const chosen = held.replyImages[pageNotes] ?? NO_IMAGES;
     const pasted = held.replyPastes[pageNotes] ?? NO_PASTES;
@@ -541,7 +550,7 @@ const Composer = memo(function Composer({
               minWidth: 0,
               fontSize: "var(--text-sm)",
               lineHeight: "var(--leading-body)",
-              opacity: dictation.recording ? 0.55 : 1,
+              opacity: dictation.dimmed ? 0.55 : 1,
               transition: "opacity var(--dur-med) var(--ease-out)",
             }}
           />

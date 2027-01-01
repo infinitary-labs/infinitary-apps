@@ -60,7 +60,7 @@ const MAX_LINES=8;
 // The mock of the app's composer (the app's src/renderer/src/design/voice/VoiceInput.tsx is the reference):
 // a pill at one line, growing upward to 8 lines with the radius held at --prompt-radius; the foot row
 // (hint + send) appears once the draft is multi-line, and recording keeps the draft on screen.
-export function VoiceInput({mode="idle",keybindHint="type, or press/hold right ⌥ to talk",disabled=false,value="",onChange,level=0.6,onActivate,onAbandon,onAccept,onSubmit,onFocusChange,onKeystroke,call,interrupt,width=560,style}){
+export function VoiceInput({mode="idle",wordsIn=false,keybindHint="type, or press/hold right ⌥ to talk",disabled=false,value="",onChange,level=0.6,onActivate,onAbandon,onAccept,onSubmit,onFocusChange,onKeystroke,call,interrupt,width=560,style}){
   const [focus,setFocus]=React.useState(false);
   const [wrapped,setWrapped]=React.useState(false);
   const [fence,setFence]=React.useState(false);
@@ -100,7 +100,7 @@ export function VoiceInput({mode="idle",keybindHint="type, or press/hold right �
       <textarea ref={ref} data-voice-input-field="" rows={1} value={value} disabled={disabled} readOnly={recording} onChange={onChange}
         onFocus={()=>{setFocus(true);onFocusChange&&onFocusChange(true);}} onBlur={()=>{setFocus(false);onFocusChange&&onFocusChange(false);}}
         onKeyDown={keys} onSelect={(e)=>setFence(insideOpenFence(e.currentTarget.value,e.currentTarget.selectionStart))} placeholder={keybindHint}
-        style={{flex:1,minWidth:0,resize:"none",background:"transparent",border:"none",outline:"none",fontFamily:"var(--font-ui)",fontSize:"var(--text-md)",lineHeight:"var(--leading-body)",color:"var(--fg-1)",padding:"0 8px",paddingRight:foot?50:8,opacity:recording?0.55:1}}/>
+        style={{flex:1,minWidth:0,resize:"none",background:"transparent",border:"none",outline:"none",fontFamily:"var(--font-ui)",fontSize:"var(--text-md)",lineHeight:"var(--leading-body)",color:"var(--fg-1)",padding:"0 8px",paddingRight:foot?50:8,opacity:recording&&!wordsIn?0.55:1}}/>
       {!foot&&stop?<span style={value?{display:"flex",margin:"-4px 0"}:{position:"absolute",insetBlock:0,insetInlineEnd:call&&call.onCall&&!onCall?42:0,display:"flex",alignItems:"center"}}>{stop}</span>:null}
       {!foot&&sendable&&!disabled?send:!foot&&!disabled&&call&&call.onCall&&!onCall?<IconButton label="Call your first mate" onClick={call.onCall} style={{flexShrink:0,margin:"-4px 0"}}>{VIco.phone}</IconButton>:null}
     </div>}

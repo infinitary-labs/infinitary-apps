@@ -133,14 +133,15 @@ Trim it, or paste the long part so it goes as a file.”
 Screen readers hear the count at band changes.
 Recall and failed sends preserve file chips.
 
-Recording keeps the draft: the text stays, read-only and dimmed, and the foot row becomes abandon · waveform · accept · submit.
+Recording keeps the draft: the text stays, read-only, and the foot row becomes abandon · waveform · accept · submit.
+The words land every few seconds while the person talks, so the draft is dimmed to 55% only until the first of them are in it, then stands at full strength to be read, its newest line in view.
 With an empty draft the text row folds away, so recording from an empty input is the one-row waveform pill.
 The transcript lands at the caret, with a space before it only when the character before is not already a space (or the start), and a space after it only when the next character is not a space or closing punctuation.
-Esc abandons and never clears a draft.
+Esc abandons: the words of that recording come back out, and the draft from before it stays.
 
 Dictating into another field: the key writes where the person is typing.
 With focus in a card's reply, a note's comment or the crewmate's message box, the recording is that field's, and the main input stays as it was: no waveform pill, no "transcribing" hint.
-That field keeps its draft on screen, read-only and dimmed to the same 55%, and keeps the focus.
+That field keeps its draft on screen, read-only and dimmed to the same 55% until its first words are in, and keeps the focus.
 Under it, at the field's own width, the dictation mark: a 28 px row of abandon (28 px `IconButton`, danger, the Escape key) · waveform (the pill's own, 24 px tall) · accept (28 px, ok); there is no submit, because the field's own Enter sends.
 While the words come back the same row reads "transcribing what you said" in `--text-sm` `--fg-3`, so the field does not jump when the mark goes.
 The transcript lands at that field's caret by the same spacing rule, and the caret goes after it.

@@ -39,6 +39,8 @@ import {
   withFailuresLogged,
 } from "./voiceHelper";
 
+const SPEECH_MODEL = "/app/resources/silero-vad/silero_vad.onnx";
+
 function forked(index: number): FakeChild {
   const child = fixture.children[index];
   if (!child) throw new Error(`No helper process ${index} was started.`);
@@ -70,18 +72,26 @@ describe("where this computer transcribes", () => {
 });
 
 describe("the voice helper process", () => {
-  const options = { entryPath: "/app/out/main/voiceHelper.js", modelsDir: "/data/models" };
+  const options = {
+    entryPath: "/app/out/main/voiceHelper.js",
+    modelsDir: "/data/models",
+    speechModelPath: SPEECH_MODEL,
+  };
 
   it("starts on the first recording with the models directory, and hands it the recording", async () => {
     const helper = createVoiceHelper(options);
     expect(fixture.fork).not.toHaveBeenCalled();
     const audio = new Float32Array([0.25, -0.25]);
     const words = helper.transcribe(audio);
-    expect(fixture.fork).toHaveBeenCalledWith(options.entryPath, [options.modelsDir], {
-      serviceName: "Infinitary Voice",
-      stdio: "inherit",
-      env: expect.any(Object),
-    });
+    expect(fixture.fork).toHaveBeenCalledWith(
+      options.entryPath,
+      [SPEECH_MODEL, options.modelsDir],
+      {
+        serviceName: "Infinitary Voice",
+        stdio: "inherit",
+        env: expect.any(Object),
+      },
+    );
     const child = forked(0);
     expect(child.sent[0]).toMatchObject({ type: "transcribe", audio });
     child.reply(0, { type: "result", text: "Please fix the login page." });
@@ -202,6 +212,7 @@ describe("a graphics card too small for the model", () => {
     return createVoiceHelper({
       entryPath: "/app/out/main/voiceHelper.js",
       modelsDir: "/data/models",
+      speechModelPath: SPEECH_MODEL,
       otherCard,
       log,
     });
@@ -311,6 +322,7 @@ describe("a graphics card without 16-bit shaders", () => {
     const options = {
       entryPath: "/app/out/main/voiceHelper.js",
       modelsDir: "/data/models",
+      speechModelPath: SPEECH_MODEL,
       otherCard: () => otherCard,
       log,
     };
@@ -383,7 +395,12 @@ describe("a graphics card without 16-bit shaders", () => {
     const message =
       "Non-zero status code returned while running Cast node. Name:'graph_input_cast0' Status Message: shader_helper.cc:403 GenerateSourceCode Program Cast requires f16 but the device does not support it.";
     const log = vi.fn();
-    const options = { entryPath: "/app/voiceHelper.js", modelsDir: "/data/models", log };
+    const options = {
+      entryPath: "/app/voiceHelper.js",
+      modelsDir: "/data/models",
+      speechModelPath: SPEECH_MODEL,
+      log,
+    };
     const moving = createVoiceHelper({ ...options, otherCard: () => HIDE_NVIDIA });
     const warm = moving.warmUp();
     forked(0).reply(0, { type: "error", message });

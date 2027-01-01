@@ -6,12 +6,32 @@
  */
 export const PIECE_SECONDS = 120;
 
+/** A place a piece may end: this many seconds into it, at a pause this long. */
+export interface PauseCut {
+  fromSeconds: number;
+  pauseMs: number;
+}
+
 /**
- * From this far into a piece, it ends at the first pause, so a cut falls
- * between words rather than through one; a piece with no pause ends at
- * PIECE_SECONDS.
+ * Where a piece ends, so its words are in the message while the person is
+ * still talking. Whisper reads a 30 s window however short the clip is, so a
+ * shorter piece costs the same time and hears less around each word. A gap
+ * under about 200 ms sits inside a phrase or even a word (the p of
+ * "después"), and a cut there makes wrong words on both sides. So a piece
+ * waits for a breath first, and takes a shorter pause only from someone who
+ * gives none.
  */
-export const PAUSE_CUT_FROM_SECONDS = 100;
+export const FIRST_WORDS_CUTS: readonly PauseCut[] = [
+  { fromSeconds: 5, pauseMs: 250 },
+  { fromSeconds: 15, pauseMs: 150 },
+];
+
+/**
+ * The same while an earlier piece is still being read by Whisper: pieces are
+ * read one at a time, so cutting more of them would only put the text further
+ * behind the voice. A piece with no pause ends at PIECE_SECONDS.
+ */
+export const BEHIND_CUTS: readonly PauseCut[] = [{ fromSeconds: 100, pauseMs: 150 }];
 
 /**
  * A runaway guard for a recording left on by mistake, in seconds, never a
@@ -20,8 +40,6 @@ export const PAUSE_CUT_FROM_SECONDS = 100;
  */
 export const RECORDING_LIMIT_SECONDS = 20 * 60;
 
-/** A pause: this long with every frame below PAUSE_RMS. */
-const PAUSE_MS = 150;
 /** Frame loudness below which the microphone hears no speech, after the browser's gain control. */
 const PAUSE_RMS = 0.01;
 
@@ -34,26 +52,18 @@ export type PieceVerdict = "listen" | "piece" | "limit";
  */
 export class RecordingPieces {
   private readonly pieceMax: number;
-  private readonly pauseFrom: number;
   private readonly limit: number;
-  private readonly pauseSamples: number;
   private inPiece = 0;
   private inRecording = 0;
   private quietRun = 0;
   private ended = false;
 
   constructor(
-    sampleRate: number,
-    seconds = {
-      piece: PIECE_SECONDS,
-      pauseFrom: PAUSE_CUT_FROM_SECONDS,
-      limit: RECORDING_LIMIT_SECONDS,
-    },
+    private readonly sampleRate: number,
+    seconds = { piece: PIECE_SECONDS, limit: RECORDING_LIMIT_SECONDS },
   ) {
     this.pieceMax = Math.round(sampleRate * seconds.piece);
-    this.pauseFrom = Math.round(sampleRate * seconds.pauseFrom);
     this.limit = Math.round(sampleRate * seconds.limit);
-    this.pauseSamples = Math.round((sampleRate * PAUSE_MS) / 1000);
   }
 
   /** Starts a recording whose first piece already holds the pre-roll. */
@@ -64,8 +74,11 @@ export class RecordingPieces {
     this.ended = false;
   }
 
-  /** Counts one frame; after "limit" every later frame is "listen" until the next begin. */
-  frame(samples: Float32Array): PieceVerdict {
+  /**
+   * Counts one frame; after "limit" every later frame is "listen" until the
+   * next begin. `cuts` are the places a piece may end now.
+   */
+  frame(samples: Float32Array, cuts: readonly PauseCut[]): PieceVerdict {
     if (this.ended) return "listen";
     this.inPiece += samples.length;
     this.inRecording += samples.length;
@@ -74,7 +87,11 @@ export class RecordingPieces {
       return "limit";
     }
     this.quietRun = rms(samples) < PAUSE_RMS ? this.quietRun + samples.length : 0;
-    const paused = this.inPiece >= this.pauseFrom && this.quietRun >= this.pauseSamples;
+    const paused = cuts.some(
+      ({ fromSeconds, pauseMs }) =>
+        this.inPiece >= fromSeconds * this.sampleRate &&
+        this.quietRun * 1000 >= pauseMs * this.sampleRate,
+    );
     if (!paused && this.inPiece < this.pieceMax) return "listen";
     this.inPiece = 0;
     this.quietRun = 0;

@@ -191,6 +191,8 @@ export type VoiceInputMode = "idle" | "recording";
 
 export type VoiceInputProps = {
   mode?: VoiceInputMode;
+  /** While recording: its words are already in the draft, which then stands at full strength to be read. */
+  wordsIn?: boolean;
   /**
    * The empty field's centered hint. A list is one hint's forms, fullest
    * first: the field shows the first that fits its one line, else the last.
@@ -597,6 +599,7 @@ export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRem
  */
 export function VoiceInput({
   mode = "idle",
+  wordsIn = false,
   keybindHint = m.uiVoiceHint(),
   disabled = false,
   value,
@@ -885,7 +888,7 @@ export function VoiceInput({
             padding: rightToLeft
               ? `0 ${FIELD_PAD}px 0 ${endPad}px`
               : `0 ${endPad}px 0 ${FIELD_PAD}px`,
-            opacity: recording ? 0.55 : 1,
+            opacity: recording && !wordsIn ? 0.55 : 1,
             transition: "opacity var(--dur-med) var(--ease-out)",
           }}
         />

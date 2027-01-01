@@ -220,6 +220,8 @@ export type CardSlice = {
     collect?: () => Promise<FrameAnswers | undefined>,
     answersAlone?: boolean,
   ) => Promise<void>;
+  /** The reply as it stands, once the words said into it are there (`sendReply`). */
+  sendReplyNow: CardSlice["sendReply"];
   /** Collapse the thread beside a card into its foot; the messages stay on the record. */
   closeThread: (cardId: string) => void;
   openThread: (cardId: string) => void;
@@ -982,7 +984,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
               : withoutKey(s.replyImages, cardId),
         };
       }),
-    sendReply: async (cardId, collect, answersAlone = false) => {
+    sendReply: (cardId, collect, answersAlone) =>
+      get().afterWords(cardId, () => get().sendReplyNow(cardId, collect, answersAlone)),
+    sendReplyNow: async (cardId, collect, answersAlone = false) => {
       const notes = get().replyNotes[cardId] ?? [];
       const draft = get().replyDrafts[cardId] ?? "";
       const text = composeTurnText(draft, []);

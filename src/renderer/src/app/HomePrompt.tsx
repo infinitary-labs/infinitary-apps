@@ -8,6 +8,7 @@ import { useFileIntake } from "../attachments/useFileIntake";
 import { useAnyCallOn, useCallTurns } from "../call/callController";
 import { CARD_SIZES } from "../cards/cardGeometry";
 import { VoiceInput } from "../design";
+import { revealCaretSoon } from "../design/core/composerCaret";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { PhonePager } from "../phone/PhonePager";
@@ -17,7 +18,7 @@ import { CallNotice } from "./CallNotice";
 import { ComposerNotice } from "./ComposerNotice";
 import { ControlOffNotice } from "./ControlOffNotice";
 import { scrollShownCard } from "./cardStage";
-import { mainInputHeld, recordingIntoMain } from "./composer";
+import { mainInputHeld, recordingIntoMain, wordsComing } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { useGateUp } from "./FirstRunGate";
 import { focusTakenElsewhere } from "./focusRecovery";
@@ -183,7 +184,7 @@ export const HomePrompt = memo(function HomePrompt({
   const dictation = useShellStore((s) => s.dictation);
   const voiceSupported = useShellStore((s) => s.voiceSupported);
   // Another field's recording is drawn at that field (docs/composer.md, "Voice").
-  const transcribing = useShellStore((s) => s.transcribing && s.voiceField === null);
+  const transcribing = useShellStore((s) => wordsComing(s, null));
   const firstRun = useShellStore((s) => s.firstRun);
   const held = useShellStore(mainInputHeld);
   const gateUp = useGateUp();
@@ -192,6 +193,7 @@ export const HomePrompt = memo(function HomePrompt({
   const view = useShellStore((s) => s.view);
   const recording = useShellStore((s) => s.recording);
   const recordingHere = useShellStore(recordingIntoMain);
+  const wordsIn = useShellStore((s) => s.voiceWordsIn);
   // The last turn above the input takes room the stage gives it the way it
   // gives the composer's growth (./promptGeometry `lastTurnRise`): two
   // rounds, or only the newest while a card is up (./LastTurn).
@@ -250,22 +252,22 @@ export const HomePrompt = memo(function HomePrompt({
     // (returning from Settings uses the shared lost-focus fallback).
     if (focusRequest === focusHandled.current) return;
     focusHandled.current = focusRequest;
-    if (view === "home" && !recording) {
-      // A way back gives way to a control that took focus in this render,
-      // such as a control reached by a command from search, and to
-      // command search opened again before the way back ran.
-      if (
-        focusYields === focusRequest &&
-        (focusTakenElsewhere() || useShellStore.getState().commandSearchOpen)
-      )
-        return;
-      const input = inputRef.current;
-      input?.focus();
-      // A transcript, a recalled turn or an inlined paste places the caret
-      // after React renders the text; a card closing keeps the selection.
-      if (input && focusCaret?.request === focusRequest) {
-        input.setSelectionRange(focusCaret.at, focusCaret.at);
-      }
+    if (view !== "home") return;
+    const input = inputRef.current;
+    // A way back gives way to a control that took focus in this render,
+    // such as a control reached by a command from search, and to
+    // command search opened again before the way back ran.
+    const givesWay =
+      focusYields === focusRequest &&
+      (focusTakenElsewhere() || useShellStore.getState().commandSearchOpen);
+    if (!recording && !givesWay) input?.focus();
+    // A transcript, a recalled turn or an inlined paste places the caret
+    // after React renders the text; a card closing keeps the selection. Words
+    // landing while the recording goes on place it too: a value set by script
+    // puts the caret at the draft's end, and the next words would follow it.
+    if (input && focusCaret?.request === focusRequest) {
+      input.setSelectionRange(focusCaret.at, focusCaret.at);
+      revealCaretSoon(input);
     }
   }, [focusRequest, focusCaret, focusYields, focusHandled, view, recording]);
 
@@ -379,6 +381,7 @@ export const HomePrompt = memo(function HomePrompt({
         </div>
         <VoiceInput
           mode={recordingHere ? "recording" : "idle"}
+          wordsIn={wordsIn}
           width="100%"
           value={inputText}
           disabled={held}

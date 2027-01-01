@@ -33,6 +33,7 @@ export function holdsUnsentWords(state: ShellState): boolean {
     // Nothing of a dictation is in any field until its words land there.
     state.recording ||
     state.transcribing ||
+    state.voiceSends.length > 0 ||
     state.sendingMessages > 0 ||
     Object.keys(state.sendingReplies).length > 0 ||
     state.awaitedPresses.some((press) => press.carries) ||

@@ -1107,6 +1107,7 @@ A pane built again for a new face closes the keyboard and loses the letters that
 so a revision that lands while the captain types on the shown card waits until they stop (`PhoneTypedCard` in the kit).
 Typing is the caret in the card's reply on either side, in the note editor's comment, or in a text box of the body, with a hardware keyboard too; words only selected in the body are not typing.
 The waiting version comes up 300 ms after the last box lets go, so the caret moving from one box to the next is not a stop and the body reads its last letters first.
+A note's comment with words in it holds the version too, with or without the caret, until it is queued, emptied or its note closes.
 
 - **Which versions wait.**
   Only a revision of the same opening waits.

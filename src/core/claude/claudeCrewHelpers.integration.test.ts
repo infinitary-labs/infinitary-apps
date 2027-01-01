@@ -133,8 +133,8 @@ async function crewmate(
     directions?: () => string | undefined;
     until?: string;
     personalOff?: true;
-    /** A helper's fifth answer fills its context, so the client summarizes its conversation. */
-    fills?: true;
+    /** A helper's fifth answer fills its context, so the client summarizes its conversation; asked at each. */
+    fills?: (step: number) => void;
   } = {},
 ) {
   const home = scratchDir("infinitary-claude-helpers-");
@@ -191,6 +191,7 @@ async function crewmate(
       }
       const step = (steps.get(name) ?? 0) + 1;
       steps.set(name, step);
+      files.fills(step);
       if (step <= 5) {
         // The client summarizes near 178,000 of this model's 200,000 tokens, and 2.1.234 only
         // once a conversation holds a few turns.
@@ -380,21 +381,35 @@ describe("the rules a Claude crewmate's helper is given", () => {
 
   it("keeps the rules when a helper's conversation is summarized", async () => {
     const types = ["general-purpose", "web-fetch"];
-    let standing = "DIRECTION-ONE";
-    const { own } = await crewmate(
-      [
-        () => {
-          standing = "DIRECTION-TWO";
-          return types.map((type) => helper(type, `${type}-folds.`));
+    // Longer than a hook's answer or the directions of a busy project.
+    const directions = (mark: string) =>
+      Array.from(
+        { length: 700 },
+        (_, i) => `${mark}-${i}: never touch release branch ${i}. 先问。`,
+      );
+    const [first, later] = [directions("DIRECTION-ONE"), directions("DIRECTION-TWO")];
+    let standing = first;
+    const { own, helpers } = await crewmate(
+      types.map((type) => () => {
+        standing = first;
+        return [helper(type, `${type}-folds.`)];
+      }),
+      {
+        directions: () => standing.join("\n"),
+        fills: (step) => {
+          if (step === 2) standing = later;
         },
-      ],
-      { directions: () => standing, fills: true },
+      },
     );
     for (const type of types) {
+      const started = helpers.find((sent) => read(sent).includes(`HELPER-PROMPT ${type}-folds.`));
+      const lines = (text: string) => text.match(/^DIRECTION-.*$/gm);
+      expect(lines(read(started as StubRequest)), `${type} started`).toEqual(first);
       const after = own.map(read).filter((text) => text.includes(`SUMMARY of ${type}-folds.`));
       expect(after, type).toHaveLength(1);
       const [text = ""] = after;
-      for (const mark of [CONSENT, "DIRECTION-TWO", "Crew rules win on delivery"])
+      expect(lines(text), type).toEqual(later);
+      for (const mark of [CONSENT, "Crew rules win on delivery"])
         expect(count(text, mark), `${type}: ${mark}`).toBe(1);
       expect(text).toMatch(/read these instruction files again.*AGENTS\.md.*CLAUDE\.md/);
     }

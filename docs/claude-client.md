@@ -780,7 +780,7 @@ The client's project settings source stays off, so none of the project's hooks, 
   so a longer text goes in numbered parts of at most 9,000 characters,
   one answer each,
   and the client joins them in order.
-  The number of parts is fixed as the client attaches, with room for 216,000 characters of directions; past that the first part says some did not fit.
+  The number of parts is fixed as the client attaches, with room for up to 216,000 characters of directions; past that the first part says some did not fit.
 - **The `web-fetch` type.**
   Where Anthropic has turned it on for an account, the client offers this type in place of its WebFetch tool, and starts it without asking `SubagentStart` (measured on 2.1.234 and 2.1.358).
   The app puts the same text after the prompt of its Agent call instead, through `PreToolUse`;
@@ -793,10 +793,18 @@ The client's project settings source stays off, so none of the project's hooks, 
   What each helper was given is kept in memory, so one written to after its client was attached again is given the whole set once more on 2.1.234.
 - **A helper whose conversation is summarized.**
   The client summarizes a helper's long conversation as it does any other, and what the helper was given goes with the messages.
-  Before that summary the app asks it, through the `PreCompact` hook the first mate's seat uses, to repeat the consent rules and the directions as they stand word for word, with the line that ranks the person's file, and to have the helper read both instruction files again.
-  Directions over 20,000 characters are not repeated whole: the summary keeps those that bear on the work left, and tells the helper to stop before any outside step none of them covers.
+  Before that summary the app asks it,
+  through the `PreCompact` hook the first mate's seat uses and in the same parts, since 2.1.358 cuts a longer answer here too,
+  to repeat the consent rules and the directions as they stand word for word,
+  with the line that ranks the person's file,
+  and to have the helper read both instruction files again.
+  Directions over 60,000 bytes are not repeated whole: the summary keeps those that bear on the work left, and tells the helper to stop before any outside step none of them covers.
   A model writes the summary, so nothing guarantees every word survives.
-  2.1.358 says which helper's conversation it is; 2.1.234 does not, so there, once a crewmate has started a helper, the crewmate's own summary is handed the same words, which open by saying they are only for a helper's.
+  2.1.358 says which helper's conversation it is, so from it on the crewmate's own summary is told nothing.
+  2.1.234 does not,
+  so on any older client, once a crewmate has started a helper,
+  the crewmate's own summary is handed the same words,
+  which open by saying they are only for a helper's.
 - **Directions that cannot be read.**
   A read that fails or takes more than 10 seconds leaves the last ones read, or with none tells the helper to stop before any step outside the working copy and say so.
 - **A computer that runs work.**

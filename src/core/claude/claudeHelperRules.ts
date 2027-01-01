@@ -1,6 +1,7 @@
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { PERSONAL_RESOURCE_RULES } from "../session/personalResources";
 import type { SessionSpec } from "../session/session";
+import { compareVersions } from "./claudeCli";
 import {
   type ClaudeProjectResources,
   claudeProjectInstructionsText,
@@ -30,12 +31,15 @@ const namesWebFetch = (type: unknown) =>
 /**
  * The most characters one hook answer carries. The client keeps an answer
  * over 10,000 in a file and shows the helper its first 2,000 (measured on
- * 2.1.234 and 2.1.358), so a longer text goes in parts, one answer each.
+ * 2.1.234 and 2.1.358), and 2.1.358 cuts one asked before a summary too, so a longer text goes in parts, one answer each.
  */
 export const HELPER_PART_CHARACTERS = 9_000;
 
 /** Parts held open beyond what the files need at the attach, for directions, which change while the client runs. */
 const DIRECTIONS_PARTS = 24;
+
+/** Parts held open for what a summary is told: the longest directions kept whole and the rest, in parts at least half full. */
+const FOLD_PARTS = 18;
 
 /** How long a helper's start waits for the directions. */
 const DIRECTIONS_WAIT_MS = 10_000;
@@ -46,10 +50,24 @@ export const HELPER_DIRECTIONS_UNREAD =
   "The captain's standing directions could not be read for you just now. Before any step that changes something outside this working copy, stop and end with an answer that names it, so the crewmate, who holds the directions, can check it.";
 
 /**
- * The longest directions a helper's summary is asked to repeat whole: about
- * 5,000 tokens of the 20,000 the client allows the summary.
+ * The longest directions, in UTF-8 bytes, a helper's summary is asked to
+ * repeat whole: about 15,000 tokens of English. Bytes, because Chinese takes
+ * far more tokens a character, and the rules end the summary, so one that
+ * runs too long loses them first.
  */
-export const KEPT_DIRECTIONS_CHARACTERS = 20_000;
+export const KEPT_DIRECTIONS_BYTES = 60_000;
+
+/**
+ * The first client tried that says whose conversation a PreCompact hook is
+ * asked about: it names a helper's, so one it leaves unnamed is the
+ * crewmate's. 2.1.234 names neither; those between were not tried.
+ */
+const FOLDS_NAMED_FROM = "2.1.358";
+
+/** Whether this client names a helper's conversation as it folds; one of unknown version may not. */
+export function claudeNamesFolds(version: string | undefined): boolean {
+  return version !== undefined && compareVersions(version, FOLDS_NAMED_FROM) >= 0;
+}
 
 // i18n-exempt: served only to a crewmate's helper models
 const KEEP_RULES =
@@ -126,6 +144,7 @@ export function claudeHelperRulesHooks(
         "instructions" | "skippedText" | "personalInstructions" | "personalInstructionsPath"
       >
     | undefined,
+  namesFolds = false,
   waitMs = DIRECTIONS_WAIT_MS,
 ): ClaudeHelperRulesHooks {
   const files = [
@@ -138,11 +157,11 @@ export function claudeHelperRulesHooks(
   const directions = helpers?.directions && directionsReader(helpers.directions, waitMs);
   // Each helper's directions as it last read them: a crewmate can write to a
   // helper that ended, whose conversation still holds all it was given.
-  const held = new Map<string, string | undefined>();
+  const held = new Map<string | undefined, string | undefined>();
   const whole = (standing: string | undefined) =>
     [...rules, ...(standing ? [standing] : []), ...files].join("\n\n");
   let helped = false;
-  const read = async (helper: string): Promise<string> => {
+  const read = async (helper: string | undefined): Promise<string> => {
     helped = true;
     const standing = await directions?.();
     const resumed = held.has(helper);
@@ -163,55 +182,71 @@ export function claudeHelperRulesHooks(
   };
   const again = [
     ...(project?.instructions
-      ? [`${project.instructions.path} at the top of the working copy, the project's rules`]
+      ? // i18n-exempt: served only to a crewmate's helper models
+        [`${project.instructions.path} at the top of the working copy, the project's rules`]
       : []),
     ...(project?.personalInstructionsPath
-      ? [`${project.personalInstructionsPath}, the personal instructions`]
+      ? // i18n-exempt: served only to a crewmate's helper models
+        [`${project.personalInstructionsPath}, the personal instructions`]
       : []),
   ];
-  const fold: HookCallback = async (input) => {
-    if (input.hook_event_name !== "PreCompact" || !helped || input.agent_type === FORK) return {};
+  const keeping = async (unnamed: boolean): Promise<string> => {
     const standing = await directions?.();
     const kept = [
       ...rules,
       ...(standing
-        ? [standing.length > KEPT_DIRECTIONS_CHARACTERS ? KEEP_LONG_DIRECTIONS : standing]
+        ? [Buffer.byteLength(standing) > KEPT_DIRECTIONS_BYTES ? KEEP_LONG_DIRECTIONS : standing]
         : []),
       ...(project?.skippedText ? [project.skippedText] : []),
       ...(project?.personalInstructions ? [PERSONAL_RESOURCE_RULES] : []),
       ...(again.length > 0 ? [readAgain(again)] : []),
     ].join("\n\n");
-    // 2.1.234 does not say whose conversation folds; 2.1.358 names a helper's.
-    const whose = input.agent_id === undefined ? [KEEP_RULES_IF_HELPER] : [];
-    return { systemMessage: [...whose, KEEP_RULES, `<rules>\n${kept}\n</rules>`].join("\n\n") };
+    const whose = unnamed ? [KEEP_RULES_IF_HELPER] : [];
+    return [...whose, KEEP_RULES, `<rules>\n${kept}\n</rules>`].join("\n\n");
   };
   const slots =
     helperParts([...rules, ...files].join("\n\n")).length + (directions ? DIRECTIONS_PARTS : 1);
-  // The client asks every hook of one start at once; they share one reading,
-  // and a slot asked again for the same helper is that helper resumed.
-  const starting = new Map<string, { asked: Set<number>; answers: Promise<string[]> }>();
-  const starts = Array.from(
-    { length: slots },
-    (_, slot): HookCallback =>
+  const starts = inSlots(slots, async (agent) => helperAnswers(await read(agent), slots)).map(
+    (answer): HookCallback =>
       async (input) => {
         if (input.hook_event_name !== "SubagentStart" || input.agent_type === FORK) return {};
-        let start = starting.get(input.agent_id);
-        if (!start || start.asked.has(slot)) {
-          start = {
-            asked: new Set(),
-            answers: read(input.agent_id).then((text) => helperAnswers(text, slots)),
-          };
-          starting.set(input.agent_id, start);
-        }
-        start.asked.add(slot);
-        if (start.asked.size === slots) starting.delete(input.agent_id);
-        const additionalContext = (await start.answers)[slot];
+        const additionalContext = await answer(input.agent_id);
         return additionalContext === undefined
           ? {}
           : { hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext } };
       },
   );
-  return { starts, calls: [call], folds: [fold] };
+  const folds = inSlots(FOLD_PARTS, async (agent) =>
+    helperParts(await keeping(agent === undefined)),
+  ).map(
+    (answer): HookCallback =>
+      async (input) => {
+        if (input.hook_event_name !== "PreCompact" || input.agent_type === FORK) return {};
+        if (input.agent_id === undefined && (namesFolds || !helped)) return {};
+        const systemMessage = await answer(input.agent_id);
+        return systemMessage === undefined ? {} : { systemMessage };
+      },
+  );
+  return { starts, calls: [call], folds };
+}
+
+/**
+ * One text's parts, each answered by a hook of its own. The client asks every
+ * hook of one event at once; they share one reading, and a slot asked again
+ * for the same conversation is that event come again.
+ */
+function inSlots(slots: number, parts: (agent: string | undefined) => Promise<string[]>) {
+  const asking = new Map<string | undefined, { asked: Set<number>; parts: Promise<string[]> }>();
+  return Array.from({ length: slots }, (_, slot) => async (agent: string | undefined) => {
+    let event = asking.get(agent);
+    if (!event || event.asked.has(slot)) {
+      event = { asked: new Set(), parts: parts(agent) };
+      asking.set(agent, event);
+    }
+    event.asked.add(slot);
+    if (event.asked.size === slots) asking.delete(agent);
+    return (await event.parts)[slot];
+  });
 }
 
 /** Reads the directions within `waitMs`, else answers the last ones read, else says they are unread. */

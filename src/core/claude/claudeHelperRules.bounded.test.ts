@@ -5,7 +5,7 @@ import {
   HELPER_DIRECTIONS_UNREAD,
   HELPER_PART_CHARACTERS,
   helperParts,
-  KEPT_DIRECTIONS_CHARACTERS,
+  KEPT_DIRECTIONS_BYTES,
 } from "./claudeHelperRules";
 
 /**
@@ -54,8 +54,11 @@ async function prompted({ calls }: ClaudeHelperRulesHooks, type?: string) {
 /** What the client is told as it summarizes a conversation, `agent`'s or, unnamed, one it does not say whose. */
 async function folding({ folds }: ClaudeHelperRulesHooks, agent?: string, type?: string) {
   const input = { hook_event_name: "PreCompact", agent_id: agent, agent_type: type } as never;
-  const answer = await folds[0]?.(input, undefined, { signal: new AbortController().signal });
-  return (answer as { systemMessage?: string } | undefined)?.systemMessage ?? "";
+  const signal = new AbortController().signal;
+  const answers = await Promise.all(folds.map((hook) => hook(input, undefined, { signal })));
+  const parts = answers.map((answer) => (answer as { systemMessage?: string }).systemMessage ?? "");
+  for (const part of parts) expect(part.length).toBeLessThanOrEqual(HELPER_PART_CHARACTERS);
+  return parts.join("");
 }
 
 const marksIn = (text: string) =>
@@ -109,6 +112,7 @@ describe("what a helper is given", () => {
       const hooks = claudeHelperRulesHooks(
         { rules: "RULES", directions: (signal) => read(signal) },
         undefined,
+        false,
         1,
       );
       expect((await given(hooks, "a1")).join()).toContain(HELPER_DIRECTIONS_UNREAD);
@@ -123,20 +127,26 @@ describe("what a helper is given", () => {
 });
 
 describe("what a helper's summary is told to keep", () => {
-  it("is the rules, the directions as they stand and the files to read again, and nothing before a helper starts or for a fork", async () => {
-    const long = `STANDING-LONG ${"x".repeat(KEPT_DIRECTIONS_CHARACTERS)}`;
+  it("is the rules, the directions as they stand and the files to read again, and nothing before a helper starts, for a fork or for a crewmate the client tells apart", async () => {
+    // The longest kept whole and one byte more, in letters of three bytes each.
+    const most = `STANDING-MOST${"规".repeat((KEPT_DIRECTIONS_BYTES - 15) / 3)}..`;
+    const long = `${most}.`;
+    // Lines that leave every part of the answer half empty.
+    const lines = `STANDING-LINE${`\n${"x".repeat(4_600)}`.repeat(13)}`;
     for (let set = 0; set < 1 << KEYS.length; set++) {
       const keys = KEYS.filter((_, bit) => set & (1 << bit));
       const project = {
         ...Object.fromEntries(keys.map((key) => [key, FILES[key]])),
         ...(keys.includes("personalInstructions") ? { personalInstructionsPath: "/me.md" } : {}),
       };
-      for (const standing of [undefined, "STANDING-A", long])
+      for (const standing of [undefined, "STANDING-A", most, lines, long])
         for (const starts of ["web-fetch", "general-purpose"]) {
-          const name = `${keys.join("+")} ${standing?.slice(0, 13)} ${starts}`;
+          const name = `${keys.join("+")} ${standing?.slice(0, 13)} ${standing === long} ${starts}`;
           let now: string | undefined = "STANDING-OLD";
           const hooks = claudeHelperRulesHooks({ rules: "RULES", directions: () => now }, project);
           expect(await folding(hooks), name).toBe("");
+          // A named helper's is told even where its start was asked before the client was attached again.
+          expect(await folding(hooks, "a0", starts), name).toContain("RULES");
           if (starts === "web-fetch") await prompted(hooks, starts);
           else await given(hooks);
           now = standing;
@@ -144,16 +154,28 @@ describe("what a helper's summary is told to keep", () => {
           const told = await folding(hooks, "a1", starts);
           const kept = [
             "RULES",
-            ...(standing === "STANDING-A" ? [standing] : []),
+            ...(standing && standing !== long ? [standing.slice(0, 13).trim()] : []),
             ...(keys.includes("skippedText") ? ["SKIPPED"] : []),
           ];
           expect(marksIn(told), name).toBe(kept.join(" "));
+          expect(told.includes(standing ?? ""), name).toBe(standing !== long);
+          expect(told.endsWith("</rules>"), name).toBe(true);
           expect(told.includes("directions are too long"), name).toBe(standing === long);
           expect(told.includes("AGENTS.md at the top"), name).toBe(keys.includes("instructions"));
           for (const mark of ["/me.md", "Crew rules win on delivery"])
             expect(told.includes(mark), name).toBe(keys.includes("personalInstructions"));
           // A client that does not say whose conversation it is hears whom the words are for first.
           const unnamed = await folding(hooks);
+          // Where the client names a helper's, an unnamed one is the crewmate's own.
+          const naming = claudeHelperRulesHooks(
+            { rules: "RULES", directions: () => now },
+            project,
+            true,
+          );
+          await given(naming);
+          await prompted(naming, "web-fetch");
+          expect(await folding(naming), name).toBe("");
+          expect(await folding(naming, "a1", starts), name).toBe(told);
           expect(unnamed, name).toMatch(/^What follows is only for a helper's conversation/);
           expect(unnamed.endsWith(told), name).toBe(true);
         }

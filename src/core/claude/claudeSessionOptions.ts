@@ -25,7 +25,11 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
-import { type ClaudeHelperRulesHooks, claudeHelperRulesHooks } from "./claudeHelperRules";
+import {
+  type ClaudeHelperRulesHooks,
+  claudeHelperRulesHooks,
+  claudeNamesFolds,
+} from "./claudeHelperRules";
 import {
   asClientHook,
   asClientPrompt,
@@ -236,7 +240,7 @@ type ClaudeSessionOptionsInput = {
   /** The account's config folder, which the client's environment names (`claudeEnvFor`). */
   configDir?: string;
   executable: string | undefined;
-  /** The client's version, where it was read (`claudeFreesTurn`). */
+  /** The client's version, where it was read (`claudeFreesTurn`, `claudeNamesFolds`). */
   clientVersion?: string;
   stderr: (data: string) => void;
   /**
@@ -671,7 +675,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.after,
         spec.summaryInstructions,
         inside,
-        coding && !fenced ? claudeHelperRulesHooks(spec.helpers, project) : undefined,
+        coding && !fenced
+          ? claudeHelperRulesHooks(spec.helpers, project, claudeNamesFolds(input.clientVersion))
+          : undefined,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

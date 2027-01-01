@@ -21,7 +21,14 @@ import {
   PROJECT_GROUP,
   providerGroup,
 } from "./crewGroups";
-import { type CrewMove, type CrewMoveSaid, CrewMoves } from "./crewMoves";
+import {
+  type CrewMove,
+  type CrewMoveSaid,
+  CrewMoves,
+  isSecondSeat,
+  seatedIn,
+  seatOf,
+} from "./crewMoves";
 import { hopOf, type MoveGroup, unitToward } from "./crewMoveWires";
 import {
   type CrewmateFrame,
@@ -94,9 +101,6 @@ export type ComputerCluster = {
   /** The cluster's outer orbit as painted, px. */
   radius: number;
 };
-/** What a moving crewmate's second seat is called: its own id, then this, which no task's id ends with. */
-const SEAT = ">";
-const seatOf = (id: string) => id + SEAT;
 
 /** How far past the scene's side a move to or from another page's group sets off, px. */
 const OFF_PAGE_PX = 60;
@@ -270,11 +274,6 @@ export class ComputerOrbits extends CrewOrbit {
     const device = this.devices.find((d) => d.id === end);
     return device && (device.onThisMac ? HOME_COMPUTER : device.id);
   }
-  /** Ends a crewmate's move with no more of it drawn: it left, or the crew are grouped another way. */
-  private endMoves(ids: Iterable<string>): void {
-    for (const id of ids) this.moves.forget(id);
-    this.settleSecondSeats();
-  }
   /** Opens the seat each crossing crewmate holds in its other group, and closes those no move holds. */
   private settleSecondSeats(): void {
     for (const [id, group] of this.secondSeats) {
@@ -347,7 +346,7 @@ export class ComputerOrbits extends CrewOrbit {
       ...super.present(),
       ...Array.from(this.locals.values()).flatMap((local) => local.model.present()),
     ];
-    return this.secondSeats.size > 0 ? held.filter((id) => !id.endsWith(SEAT)) : held;
+    return this.secondSeats.size > 0 ? held.filter((id) => !isSecondSeat(id)) : held;
   }
   override has(id: string): boolean {
     return super.has(id) || Array.from(this.locals.values()).some((local) => local.model.has(id));
@@ -458,8 +457,11 @@ export class ComputerOrbits extends CrewOrbit {
     const ids = this.present();
     this.rosterKey = ids.join();
     this.plan = this.planFor(ids);
-    if (this.plan) this.endMoves(ids);
-    else for (const id of this.saidMoves.keys()) this.readMove(id, true);
+    if (this.plan) {
+      // Every one, a crewmate's not on the stage yet too: only grouping by computer draws a move.
+      this.moves.clear();
+      this.settleSecondSeats();
+    } else for (const id of this.saidMoves.keys()) this.readMove(id, true);
     for (const id of ids) this.relocate(id);
     this.settleSecondSeats();
     this.routeDependencies();
@@ -903,7 +905,10 @@ export class ComputerOrbits extends CrewOrbit {
   }
   override leave(id: string, mode: LeaveMode, now: number): void {
     this.saidMoves.delete(id);
-    if (this.moves.of(id)) this.endMoves([id]);
+    if (this.moves.of(id)) {
+      this.moves.forget(id);
+      this.settleSecondSeats();
+    }
     if (this.isHome(id)) {
       super.leave(id, mode, now);
       return;
@@ -1111,21 +1116,21 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /** Home's own frame with no second seat in it, drawn or counted. */
   private withoutSecondSeats(frame: OrbitFrame): OrbitFrame {
-    const crew = frame.crew.filter((c) => !c.id.endsWith(SEAT));
+    const crew = frame.crew.filter((c) => !isSecondSeat(c.id));
     const extra = frame.crew.length - crew.length;
     return extra === 0
       ? frame
       : { ...frame, crew, count: frame.count - extra, idle: frame.idle - extra };
   }
   /** A group's center, where one with no crew yet would open, or past the side its page lies on for one on another page. */
-  private moveGroup(group: string, halfWidth: number): MoveGroup & { shown: boolean } {
-    if (group === HOME_COMPUTER) return { x: 0, y: 0, home: true, shown: true };
+  private moveGroup(group: string, halfWidth: number): MoveGroup {
+    if (group === HOME_COMPUTER) return { x: 0, y: 0, home: true };
     const at = this.positions.get(group) ?? this.targets(group).get(group);
-    if (at) return { x: at.x, y: at.y, home: false, shown: true };
+    if (at) return { x: at.x, y: at.y, home: false };
     const index = this.computers().findIndex((computer) => computer.id === group) - 1;
     const later = index < 0 || Math.floor(index / (COMPUTERS_PER_PAGE - 1)) > this.pageIndex;
     const edge = Math.max(halfWidth, formationRadius(super.present().length)) + OFF_PAGE_PX;
-    return { x: edge * (later ? 1 : -1), y: 0, home: false, shown: false };
+    return { x: edge * (later ? 1 : -1), y: 0, home: false };
   }
   /**
    * The crew as painted with their moves: a waiting one's wires hop toward its
@@ -1183,7 +1188,7 @@ export class ComputerOrbits extends CrewOrbit {
     for (const move of this.moves.all()) drawn(move);
     const crew: CrewmateFrame[] = [];
     for (const c of painted) {
-      const id = c.id.endsWith(SEAT) ? c.id.slice(0, -SEAT.length) : c.id;
+      const id = seatedIn(c.id);
       if (id === c.id) crew.push(moving.get(id) ?? c);
       else if (!byId.has(id)) crew.push(moving.get(id) ?? c);
     }

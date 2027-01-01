@@ -592,7 +592,7 @@ test("crew in cloud sandboxes sit in their provider's group, by computer alone",
   }
 });
 
-// INF-25124, the captain's approved plan: by computer, a waiting task "works on
+// INF-25090, the captain's approved plan: by computer, a waiting task "works on
 // in its own seat", a crossing one is two halves with a seat and the group's
 // name open at its destination, a landed one is whole there, and one that
 // stays is whole in its old seat with nothing left where it was going.

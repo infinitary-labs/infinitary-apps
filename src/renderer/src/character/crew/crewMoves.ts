@@ -62,6 +62,14 @@ export type CrewMove = {
 /** How far the moves between two groups have come into one shared path, and thinned. */
 export type CrewMoveWay = { shared: number; thin: number };
 
+/** What a moving crewmate's second seat is called: its own id, then this, which no task's id ends with. */
+const SEAT = ">";
+export const seatOf = (id: string): string => id + SEAT;
+export const isSecondSeat = (id: string): boolean => id.endsWith(SEAT);
+/** The crewmate a seat is for, whichever of its two it is. */
+export const seatedIn = (seat: string): string =>
+  isSecondSeat(seat) ? seat.slice(0, -SEAT.length) : seat;
+
 /** Whether a move holds a seat in both its groups. */
 export const holdsTwoSeats = (phase: CrewMovePhase): boolean =>
   phase !== "waiting" && phase !== "folding";

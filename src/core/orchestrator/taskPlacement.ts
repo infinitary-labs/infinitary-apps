@@ -941,14 +941,11 @@ export class TaskPlacement {
     const move = record.shape?.computer_move;
     if (!move || record.status !== "active") return undefined;
     if (move.phase !== "waiting" && move.phase !== "moving") return undefined;
-    const end = (place: string) => {
-      if (place !== CLOUD) return place;
-      const sandbox = this.taskSandbox(record);
-      return sandbox && CLOUD_GROUP + sandbox.provider;
-    };
-    const from = end(move.from);
-    const to = end(move.to);
-    return from && to ? { from, to, state: move.phase } : undefined;
+    const { to, phase: state } = move;
+    if (move.from !== CLOUD) return { from: move.from, to, state };
+    // A started task only ever leaves its sandbox, so `to` is always a computer.
+    const sandbox = this.taskSandbox(record);
+    return sandbox && { from: CLOUD_GROUP + sandbox.provider, to, state };
   }
 
   private readTaskPlace(record: TaskRecord): TaskPlace | undefined {

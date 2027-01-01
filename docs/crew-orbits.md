@@ -295,8 +295,8 @@ Both phones replay the desktop's own readings of such rosters (`scripts/generate
 
 By computer,
 a started task's move to another work computer,
-or out of or between cloud sandboxes,
-shows on the stage as it really stands (the captain's INF-25124 plan).
+from a computer or out of a cloud sandbox,
+shows on the stage as it really stands (the captain's INF-25090 plan).
 `CrewMoves` (`character/crew/crewMoves.ts`) is the whole rule,
 pure and fed only by what each crewmate's record says:
 
@@ -323,7 +323,7 @@ Landing and staying need no word of their own, since the record's place and the 
 - An end this build cannot name, or one that is not the group the crewmate sits in, draws no move.
 - By project or with No grouping no move is drawn; back by computer, a move stands as it is, with no replay, as it does when a window opens during one.
 - Moves between the same two groups share one path, whichever way each goes, and their wires thin from `CREW_MOVE.manyFrom` moves up.
-- A destination on another page of computers lies past the stage's edge on its side.
+- A group on another page of computers lies past this page's groups, right for a later page and left for an earlier one, and the crossing fades out, or in, on its way there.
 - An old computer out of reach keeps its frozen, dimmed seat, and the crossing starts there.
 - The crewmate's summary says "waiting to move to" or "moving to" the destination after where it runs, and its accessible name says the same (`src/shared/crewMoveWords.ts`).
 - With reduced motion each state is one still picture, and one cuts to the next.
@@ -332,7 +332,7 @@ Landing and staying need no word of their own, since the record's place and the 
 `crewMoves.property.test.ts` runs seeded move histories on the real stage:
 each crewmate is drawn exactly once, or as one pair of halves while it crosses,
 is whole only in the group its record names,
-each group's name shows as soon as somebody sits there,
+the groups named are those its records seat somebody in, each as soon as they sit there,
 and every move that ends leaves no wire, seat or name behind.
 Both phones replay such histories, the wires' places and whole boards from the desktop's own readings (`PhoneCrewMoves.generated.json`, `scripts/generate-phone-scene.ts`).
 `tests/e2e/computer-clusters.spec.ts` reads each state off the stage (`data-crew-moves`), and `tests/e2e/task-move.spec.ts` follows a real move there.

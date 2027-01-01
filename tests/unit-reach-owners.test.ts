@@ -734,13 +734,18 @@ describe("local direct unit reach", () => {
       "src/core/placed/placedReach.test.ts",
     ];
     for (const owner of [
+      "src/core/axi/appToolWords.ts",
       "src/core/axi/crewCommandTool.ts",
       "src/core/connection/deviceRequest.ts",
       "src/core/devices/pairingSystems.ts",
       "src/core/orchestrator/crewSupervisorOptions.ts",
       "src/core/orchestrator/crewTurns.ts",
       "src/core/orchestrator/crewWatch.ts",
+      "src/core/paths.ts",
+      "src/core/tasks/handoverFiles.ts",
       "src/core/workspace/git.ts",
+      "src/shared/attachments.ts",
+      "src/shared/work.ts",
       "tests/helpers/placedWorld.ts",
     ]) {
       expect(directUnitReach([owner], readers, root)).toEqual(readers);

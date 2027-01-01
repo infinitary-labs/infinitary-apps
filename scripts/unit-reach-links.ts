@@ -235,6 +235,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/crewTurns.failures.test.ts",
       "src/core/orchestrator/crewWatch.quiet.test.ts",
       "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
     ],
   },

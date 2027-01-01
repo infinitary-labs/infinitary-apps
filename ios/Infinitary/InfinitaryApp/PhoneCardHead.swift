@@ -102,7 +102,7 @@ extension PhoneCardPane {
     /// The card's one minus, at the trailing end of its face's head and of its thread's head; Shift-Command-M presses
     /// the one on the side that shows.
     func putAsideButton(_ side: CardSide) -> some View {
-        Button(action: putAside) {
+        Button { putAside() } label: {
             Label(card.isPast ? PhoneCardWords.panelLeave : minusLabel, systemImage: "minus")
                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }

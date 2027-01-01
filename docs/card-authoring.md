@@ -77,7 +77,7 @@ or whether work stopped short of their ask goes on - makes the card a decision w
 in words that need nothing the card has not said,
 with the step the emitter would take marked `default`;
 any other card is a note that names the crew's next step and its owner.
-In the desktop window and the browser page,
+On every screen, the phone apps included,
 a choice that closes its card is sent 4 seconds after the press,
 with Undo until then,
 so its author hears only the choice that stood (`primitives/predicted-changes.md`,

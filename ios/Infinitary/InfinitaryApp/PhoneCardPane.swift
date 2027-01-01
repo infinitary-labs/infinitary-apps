@@ -628,7 +628,7 @@ struct PhoneCardPane: View {
         voice.card = card.id
         voice.scroll = { way in scrollByVoice(way) }
         voice.showSection = { move, refusal in await showSectionByVoice(move, refusal: refusal) }
-        voice.putAside = { putAside() }
+        voice.putAside = { putAside(spoken: true) }
     }
 
     /// Scrolls the face most of a screen, as the Mac's scroll keys do; false when it is already at that end.

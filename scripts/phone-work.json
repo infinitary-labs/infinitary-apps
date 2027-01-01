@@ -513,10 +513,20 @@
       "launches": 2
     }
   },
+  "cards-undo": {
+    "iphone": {
+      "reads": 969,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 661,
+      "launches": 1
+    }
+  },
   "cards-swipe": {
     "iphone": {
-      "reads": 968,
-      "launches": 2
+      "reads": 1682,
+      "launches": 4
     },
     "ipad": {
       "reads": 988,

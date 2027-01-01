@@ -223,7 +223,8 @@ An approved exception is recorded here with its decision, and each holds on both
   The Android app shows the same sample ([Approved exceptions](android.md#approved-exceptions)).
 - **Swipe to decide (INF-9611's approved plan).**
   An opt-in switch under Settings → Appearance turns Home's cards into a deck answered by throwing on iPhone and iPad, with a popover menu for multiple other choices and a 4-second Undo hold ([Cards on the phone](ios.md#cards-on-the-phone)).
-  The Android app has the same switch and deck ([Approved exceptions](android.md#approved-exceptions)).
+  A tapped choice waits those 4 seconds too, with the switch on or off, as a press on a card does on the desktop ([The wait before a send](../primitives/predicted-changes.md#the-wait-before-a-send)).
+  The Android app has the same switch, deck and hold ([Approved exceptions](android.md#approved-exceptions)).
 
 A setting or prompt that reaches a computer’s window must not leave people who use only a phone behind unnoticed.
 For every view request the phone contract does not give the phones,

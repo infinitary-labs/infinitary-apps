@@ -71,8 +71,8 @@ import { createStartAtLogin, presenceHandlers } from "./dispatcher/presenceHandl
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { repoHandlers } from "./dispatcher/repoHandlers";
 import { resetHandlers } from "./dispatcher/resetHandlers";
-import { showCrewHandlers } from "./dispatcher/showCrewHandlers";
 import { retentionHandlers } from "./dispatcher/retentionHandlers";
+import { showCrewHandlers } from "./dispatcher/showCrewHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { createSignInPrompts } from "./dispatcher/signInPrompts";
 import { starHandlers } from "./dispatcher/starHandlers";

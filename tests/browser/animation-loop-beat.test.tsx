@@ -8,11 +8,13 @@ import { seededHome, subscribed } from "./freshHome";
 import { openWindow } from "./window";
 
 /**
- * The first mate and the crew draw in the same display refreshes, 60 a second
- * on a 120 Hz display, and in every refresh a zoom moves the crew's view
- * (docs/renderer.md, "When the figures can be seen"). The captain: "keep
- * 60fps"; INF-21934's approved plan has both figures share the beat, since
- * macOS blends the window again for a refresh either of them draws in.
+ * The crew draws in the same display refreshes, 60 a second on a 120 Hz
+ * display, and in every refresh a zoom moves its view (docs/renderer.md,
+ * "When the figures can be seen"). The captain: "keep 60fps"; INF-21934's
+ * approved plan shares one beat between the loops that draw, since macOS
+ * blends the window again for a refresh either of them draws in. The first
+ * mate is one still frame since the crew ring change, so only the crew has
+ * frames to draw.
  *
  * Data: 48 idle crew seeded on this computer through the core's own task
  * store, beside one paired work computer, in the smallest window: the view
@@ -84,7 +86,7 @@ function refreshes(from: number, count: number, before: () => void = () => undef
   });
 }
 
-test("the figures draw together in every second refresh at 120 Hz, and in every one while the view zooms", async () => {
+test("the crew draws in every second refresh at 120 Hz, and in every one while the view zooms", async () => {
   const bridge = fakeBridge(subscribed(await seededHome({ crew: CREW })));
   bridge.answer("inf:devices:list", () => [PEER]);
   await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
@@ -100,9 +102,9 @@ test("the figures draw together in every second refresh at 120 Hz, and in every 
 
   ownRefreshes = true;
   const start = performance.now() + 1000;
-  const BOTH = "crew and firstmate";
+  const CREW_FRAME = "crew";
   expect(refreshes(start, 12), "at rest").toEqual(
-    Array.from({ length: 12 }, (_, i) => (i % 2 === 0 ? BOTH : "nothing")),
+    Array.from({ length: 12 }, (_, i) => (i % 2 === 0 ? CREW_FRAME : "nothing")),
   );
 
   const { left, top, width, height } = nearCrew().getBoundingClientRect();
@@ -118,6 +120,6 @@ test("the figures draw together in every second refresh at 120 Hz, and in every 
       }),
     );
   expect(refreshes(start + 12 * REFRESH_MS, 12, zoomIn), "while the view zooms").toEqual(
-    new Array(12).fill(BOTH),
+    new Array(12).fill(CREW_FRAME),
   );
 });

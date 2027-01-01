@@ -4,6 +4,7 @@ import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useThemeColorsDrawn } from "../app/colorTheme";
 import { readLiveVoiceLevel } from "../voice/liveVoiceLevel";
+import { takeCharacterEmote } from "./emoteSignal";
 import {
   createSim,
   drawFrame,
@@ -15,6 +16,7 @@ import {
 import { FirstmateMachine, type FirstmateState, type MachineSnapshot } from "./machine";
 import { figuresGiveBack, onFiguresSeenChange, releaseCanvas } from "./motion";
 import { onPixelRatioChange } from "./pixelRatio";
+import { onCharacterRequest } from "./requests";
 import { stageNow } from "./stageClock";
 
 /**
@@ -107,6 +109,7 @@ export function FirstmateStill({
   const simRef = useRef<Sim | null>(null);
   const machineRef = useRef<FirstmateMachine | null>(null);
   const lastSubmit = useRef(submitSignal);
+  const greeted = useRef(false);
   const ariaState = useRef<FirstmateState>("idle");
   const drawnRef = useRef<DrawnFrame | null>(null);
   // The base and the color theme over it (docs/themes.md): either one repaints.
@@ -187,18 +190,38 @@ export function FirstmateStill({
     drawSettled(stageNow());
   }, [drawSettled]);
 
-  // The state word follows the first mate's inputs and its turns; it changes
-  // the canvas's label and never its picture.
+  // The state word follows the first mate's inputs, its turns and each emote
+  // asked on the character's channel; it changes the canvas's label and never
+  // its picture.
   useEffect(() => {
-    const now = stageNow();
-    const machine = machineRef.current ?? new FirstmateMachine(now);
-    machineRef.current = machine;
-    if (submitSignal !== lastSubmit.current) {
-      lastSubmit.current = submitSignal;
-      machine.noteSubmit(now);
-    }
-    machine.setInputs({ listening, busy, crystalActive, folding, hidden }, now);
-    noteState(machine.update(now).state);
+    let timer = 0;
+    const step = () => {
+      window.clearTimeout(timer);
+      const now = stageNow();
+      const machine = machineRef.current ?? new FirstmateMachine(now);
+      machineRef.current = machine;
+      if (!greeted.current) {
+        greeted.current = true;
+        machine.requestEmote("greet", now);
+      }
+      if (submitSignal !== lastSubmit.current) {
+        lastSubmit.current = submitSignal;
+        machine.noteSubmit(now);
+      }
+      machine.setInputs({ listening, busy, crystalActive, folding, hidden }, now);
+      for (let emote = takeCharacterEmote(); emote; emote = takeCharacterEmote())
+        machine.requestEmote(emote, now);
+      const snap = machine.update(now);
+      noteState(snap.state);
+      const due = machine.nextChangeAt();
+      if (due !== null) timer = window.setTimeout(step, Math.max(0, due - now) + 1);
+    };
+    const off = onCharacterRequest(step);
+    step();
+    return () => {
+      off();
+      window.clearTimeout(timer);
+    };
   }, [listening, busy, crystalActive, folding, hidden, submitSignal, noteState]);
 
   // A theme switch re-reads the colours rather than waiting for a time

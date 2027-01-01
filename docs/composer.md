@@ -187,7 +187,10 @@ A round is one thing the captain did and what came back: a message and the reply
   Its mark spins while a request of the turn is open, on the older round too.
 - **Working.**
   While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and stands still; no dots show.
-  It never turns: the captain asked that the first mate keep one still frame and that the mark beside Working never spin while the crew ring is drawn, and the ring's own crew still move (`docs/crew-orbits.md`, "Showing and hiding the crew").
+  It never turns:
+  the captain asked that the first mate keep one still frame and that the mark beside Working never spin while the crew ring is drawn,
+  and the ring's own crew still move (`docs/crew-orbits.md`,
+  "Showing and hiding the crew").
   Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark in ember beside it.
   A message with no reply yet shows the ember mark and "Working…" in `--fg-3` where its reply will go.
   When the busy signal falls, the mark fades back to `--accent`.

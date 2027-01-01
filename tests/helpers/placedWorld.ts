@@ -51,6 +51,7 @@ import {
 } from "./anthropicDialect";
 import { claimedPort } from "./claimedPort";
 import { piStubRuntime } from "./piStubRuntime";
+import { runInLimit } from "./runInLimit";
 import { type PlacedHome, startPlacedHome } from "./placedHome";
 import { stopPlacedWorld, stops } from "./placedWorldStops";
 import { scratchDir } from "./scratchDirs";
@@ -744,7 +745,7 @@ export async function world(
           factories: {
             pi: createPiSessionFactory({
               agentDir: join(dir, "pi-agent"),
-              ...(jobs ? { runBash: (input) => jobs.run(input) } : {}),
+              ...(jobs ? { runBash: (input) => runInLimit(jobs, input) } : {}),
             }),
             ...(options.claude ? { claude: options.claude.factory } : {}),
           },

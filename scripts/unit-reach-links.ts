@@ -468,6 +468,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
       "src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
       "src/core/orchestrator/mergeReviews.outside.test.ts",
+      "src/core/orchestrator/mergeReviews.projectBranch.bounded.test.ts",
       "src/core/orchestrator/mergeReviews.skipRules.test.ts",
       "src/core/orchestrator/mergeReviews.test.ts",
     ],

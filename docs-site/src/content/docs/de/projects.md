@@ -261,6 +261,7 @@ Die Details der Aufgabe nennen diesen Branch, und jede Merge-Karte nennt den Bra
 
 - **Pull Requests**: Jede Änderung wird als Pull Request auf GitHub, GitLab oder Bitbucket angeboten.
 - **Gebündelte Pull Requests**: Deine bestätigten Änderungen werden zu einem Bündel-Pull-Request zusammengefasst, mit einem Commit je Änderung, und zusammengeführt, sobald seine Überprüfungen erfolgreich sind.
+  Auf GitHub kommt ein offener Pull Request, den deine Crew geprüft hat, mit deiner Freigabe ins Bündel, seine eigenen Commits bleiben unverändert, sofern die Regeln des Projekts Merge-Commits erlauben.
 - **Lokal zusammenführen**: Die Änderung wird auf dem Computer, auf dem dein erster Offizier lebt, in das Projekt zusammengeführt, ohne Pull Request.
 
 Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, bietet allein **Lokal zusammenführen**.

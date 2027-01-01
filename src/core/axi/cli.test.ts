@@ -140,7 +140,7 @@ describe("the isolated task AXI runtime", () => {
     const movedSentences = [
       "A job the captain's words ask to keep running after the task, such as a scheduled backup, is theirs, not scaffolding: register no stop for it.",
       "Set it up with the system's own scheduler as the account your shell runs as - a systemd user unit or timer on Linux, a launchd agent on a Mac, where cron cannot read protected folders such as Documents - never as a plain background program.",
-      `Before you set it up, record a keep with \`infinitary-stops-axi keep --label "<the job>" --check '<command that checks it runs>' '<command that removes it>'\`; it answers a kept folder outside your working copy and temporary folder, which no close removes, so keep the job's script and files there and point the job at them.`,
+      `Before you set it up, record a keep with \`infinitary-stops-axi keep --label '<the job>' --check '<command that checks it runs>' '<command that removes it>'\`; it answers a kept folder outside your working copy and temporary folder, which no close removes, so keep the job's script and files there and point the job at them.`,
       "A merge or an answer leaves the job running; a discard, cancel or failure runs its remove once.",
       "Keep a job only when the captain's words asked for it to keep running; otherwise ask on a card first.",
       "Your outcome card names the job, the computer it runs on, when it runs, how to check it and how to remove it.",

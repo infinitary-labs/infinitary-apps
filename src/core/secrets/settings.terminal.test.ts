@@ -29,6 +29,7 @@ function home() {
   const told: string[] = [];
   let computer: typeof STUDIO | undefined;
   let file: string | undefined;
+  let confirms = false;
   const settings = new SecretsSettings({
     open: (initialize) =>
       ProtectedSecrets.open({
@@ -36,7 +37,7 @@ function home() {
         custody,
         initialize,
         environment: () => ({}),
-        authentication: { available: async () => false, confirm: async () => false },
+        authentication: { available: async () => confirms, confirm: async () => false },
       }),
     raise: (card) => {
       cards.push(card.id);
@@ -78,6 +79,9 @@ function home() {
     computer: (joined: typeof STUDIO | undefined) => {
       computer = joined;
     },
+    confirms: () => {
+      confirms = true;
+    },
   };
 }
 
@@ -116,6 +120,18 @@ describe("a home no computer can confirm for", () => {
     f.computer(STUDIO);
     expect((await f.shown()).terminal).toBeUndefined();
     expect(await f.waiting()).toEqual({ state: "computer", computer: "Studio Mac" });
+    expect(await f.settings.terminal.confirm()).toBe(false);
+    expect((await f.settings.view()).devices).toEqual([]);
+  });
+
+  it("leaves it to the home once it can confirm the person, also for a statement already written", async () => {
+    const f = home();
+    await f.offer();
+    const [phone] = (await f.waiting()) as { statement: string }[];
+    f.state(phone?.statement);
+    f.confirms();
+    expect((await f.shown()).terminal).toBeUndefined();
+    expect(await f.waiting()).toEqual({ state: "here" });
     expect(await f.settings.terminal.confirm()).toBe(false);
     expect((await f.settings.view()).devices).toEqual([]);
   });

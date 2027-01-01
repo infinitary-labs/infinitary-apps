@@ -10,7 +10,6 @@ import { inLanguage } from "../../src/shared/i18n/current";
 import { formatPercent } from "../../src/shared/i18n/format";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { presetKeymap } from "../../src/shared/keymap";
-import { NEW_PROFILE_PRESET } from "../../src/shared/keyPresets";
 import { DEFAULT_AMBIENT_VOLUME, DEFAULT_APPEARANCE } from "../../src/shared/preferences";
 import "../helpers/everyLanguage";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -65,7 +64,7 @@ function seededHome(language: "en" | "ar"): string {
   const settings = new SettingsStore(db);
   settings.setAppearance({ ...DEFAULT_APPEARANCE, language });
   settings.setKeymap({
-    ...presetKeymap(NEW_PROFILE_PRESET),
+    ...presetKeymap("legacy"),
     keys: { "firstmate.tap": [{ key: "F9" }] },
   });
   db.close();

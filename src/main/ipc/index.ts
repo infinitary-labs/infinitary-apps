@@ -477,6 +477,7 @@ export function registerIpc(options: IpcOptions): void {
     return true;
   });
   handleInvoke("inf:app:restart-command", rendererSource, () => shell.restartCommand());
+  handleInvoke("inf:app:restart-here", rendererSource, () => shell.restartHere());
   handleInvoke("inf:app:stop-command", rendererSource, () => shell.stopCommand());
   // Only this window's own Reset Infinitary row asks it. On a computer that
   // controls another's first mate, it resets that computer first, then this

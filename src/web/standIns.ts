@@ -326,6 +326,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:app:start-here": () => false,
   "inf:app:start-details": () => false,
   "inf:app:restart-command": () => false,
+  "inf:app:restart-here": () => false,
   "inf:app:stop-command": () => false,
   "inf:app:quit": () => ok,
 

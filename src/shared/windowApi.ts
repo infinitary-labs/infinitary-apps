@@ -315,6 +315,12 @@ export type FirstmateApi = SignInsApi & {
      */
     restartCommand: () => Promise<boolean>;
     /**
+     * Restart from this copy, beside a first mate that runs from the work's
+     * kept copy (`ThisMac.keptCopy`): it stops and starts again from this
+     * window's copy. False where nothing offers it.
+     */
+    restartHere: () => Promise<boolean>;
+    /**
      * Stop, beside Infinitary started by a command (`ThisMac.byCommand`):
      * its first mate and crew stop until the person starts Infinitary again.
      * False where none runs beside this window.

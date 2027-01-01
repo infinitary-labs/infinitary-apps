@@ -119276,6 +119276,14 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -119299,11 +119307,69 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
                                 "runId",
                                 "computer"
+                              ]
+                            },
+                            "lastRun": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "ssh": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "here": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "exit": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "notRun": {
+                                  "type": "string",
+                                  "enum": [
+                                    "declined",
+                                    "closed",
+                                    "folder-missing",
+                                    "folder-version",
+                                    "folder-edits",
+                                    "no-terminal"
+                                  ]
+                                },
+                                "output": {
+                                  "type": "string"
+                                },
+                                "succeeded": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer",
+                                "at"
                               ]
                             }
                           },
@@ -122188,6 +122254,14 @@
                           "here": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "held": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "changed": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -122211,11 +122285,69 @@
                           "here": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "held": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "changed": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
                           "runId",
                           "computer"
+                        ]
+                      },
+                      "lastRun": {
+                        "type": "object",
+                        "properties": {
+                          "runId": {
+                            "type": "string"
+                          },
+                          "computer": {
+                            "type": "string"
+                          },
+                          "ssh": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "here": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "exit": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "notRun": {
+                            "type": "string",
+                            "enum": [
+                              "declined",
+                              "closed",
+                              "folder-missing",
+                              "folder-version",
+                              "folder-edits",
+                              "no-terminal"
+                            ]
+                          },
+                          "output": {
+                            "type": "string"
+                          },
+                          "succeeded": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "runId",
+                          "computer",
+                          "at"
                         ]
                       }
                     },
@@ -125007,6 +125139,14 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -125030,11 +125170,69 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
                                 "runId",
                                 "computer"
+                              ]
+                            },
+                            "lastRun": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "ssh": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "here": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "exit": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "notRun": {
+                                  "type": "string",
+                                  "enum": [
+                                    "declined",
+                                    "closed",
+                                    "folder-missing",
+                                    "folder-version",
+                                    "folder-edits",
+                                    "no-terminal"
+                                  ]
+                                },
+                                "output": {
+                                  "type": "string"
+                                },
+                                "succeeded": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer",
+                                "at"
                               ]
                             }
                           },
@@ -127799,6 +127997,14 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -127822,11 +128028,69 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
                                 "runId",
                                 "computer"
+                              ]
+                            },
+                            "lastRun": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "ssh": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "here": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "exit": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "notRun": {
+                                  "type": "string",
+                                  "enum": [
+                                    "declined",
+                                    "closed",
+                                    "folder-missing",
+                                    "folder-version",
+                                    "folder-edits",
+                                    "no-terminal"
+                                  ]
+                                },
+                                "output": {
+                                  "type": "string"
+                                },
+                                "succeeded": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer",
+                                "at"
                               ]
                             }
                           },
@@ -141803,6 +142067,14 @@
                             "here": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "held": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "changed": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -141826,11 +142098,69 @@
                             "here": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "held": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "changed": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
                             "runId",
                             "computer"
+                          ]
+                        },
+                        "lastRun": {
+                          "type": "object",
+                          "properties": {
+                            "runId": {
+                              "type": "string"
+                            },
+                            "computer": {
+                              "type": "string"
+                            },
+                            "ssh": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "here": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "at": {
+                              "type": "number"
+                            },
+                            "exit": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "notRun": {
+                              "type": "string",
+                              "enum": [
+                                "declined",
+                                "closed",
+                                "folder-missing",
+                                "folder-version",
+                                "folder-edits",
+                                "no-terminal"
+                              ]
+                            },
+                            "output": {
+                              "type": "string"
+                            },
+                            "succeeded": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "runId",
+                            "computer",
+                            "at"
                           ]
                         }
                       },
@@ -144644,6 +144974,14 @@
                             "here": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "held": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "changed": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -144667,11 +145005,69 @@
                             "here": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "held": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "changed": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
                             "runId",
                             "computer"
+                          ]
+                        },
+                        "lastRun": {
+                          "type": "object",
+                          "properties": {
+                            "runId": {
+                              "type": "string"
+                            },
+                            "computer": {
+                              "type": "string"
+                            },
+                            "ssh": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "here": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "at": {
+                              "type": "number"
+                            },
+                            "exit": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "notRun": {
+                              "type": "string",
+                              "enum": [
+                                "declined",
+                                "closed",
+                                "folder-missing",
+                                "folder-version",
+                                "folder-edits",
+                                "no-terminal"
+                              ]
+                            },
+                            "output": {
+                              "type": "string"
+                            },
+                            "succeeded": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "runId",
+                            "computer",
+                            "at"
                           ]
                         }
                       },
@@ -147487,6 +147883,14 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -147510,11 +147914,69 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
                                 "runId",
                                 "computer"
+                              ]
+                            },
+                            "lastRun": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "ssh": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "here": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "exit": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "notRun": {
+                                  "type": "string",
+                                  "enum": [
+                                    "declined",
+                                    "closed",
+                                    "folder-missing",
+                                    "folder-version",
+                                    "folder-edits",
+                                    "no-terminal"
+                                  ]
+                                },
+                                "output": {
+                                  "type": "string"
+                                },
+                                "succeeded": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer",
+                                "at"
                               ]
                             }
                           },
@@ -233892,6 +234354,14 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -233915,11 +234385,69 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
                                 "runId",
                                 "computer"
+                              ]
+                            },
+                            "lastRun": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "ssh": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "here": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "exit": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "notRun": {
+                                  "type": "string",
+                                  "enum": [
+                                    "declined",
+                                    "closed",
+                                    "folder-missing",
+                                    "folder-version",
+                                    "folder-edits",
+                                    "no-terminal"
+                                  ]
+                                },
+                                "output": {
+                                  "type": "string"
+                                },
+                                "succeeded": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer",
+                                "at"
                               ]
                             }
                           },
@@ -236755,6 +237283,14 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -236778,11 +237314,69 @@
                                 "here": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "held": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "changed": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
                                 "runId",
                                 "computer"
+                              ]
+                            },
+                            "lastRun": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "ssh": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "here": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "at": {
+                                  "type": "number"
+                                },
+                                "exit": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "notRun": {
+                                  "type": "string",
+                                  "enum": [
+                                    "declined",
+                                    "closed",
+                                    "folder-missing",
+                                    "folder-version",
+                                    "folder-edits",
+                                    "no-terminal"
+                                  ]
+                                },
+                                "output": {
+                                  "type": "string"
+                                },
+                                "succeeded": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer",
+                                "at"
                               ]
                             }
                           },
@@ -270356,6 +270950,249 @@
                 "title",
                 "command"
               ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "ran"
+                },
+                "exit": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "output": {
+                  "type": "string",
+                  "maxLength": 16000
+                }
+              },
+              "required": [
+                "status",
+                "exit",
+                "output"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "not-run"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "declined",
+                    "closed",
+                    "folder-missing",
+                    "folder-version",
+                    "folder-edits"
+                  ]
+                },
+                "head": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "status",
+                "reason"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "no-terminal"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:computer:terminal-step-start": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "task": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "generation": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "command": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "folder": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "runId",
+                "task",
+                "generation",
+                "title",
+                "command"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "opened"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ran"
+                    },
+                    "exit": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "output": {
+                      "type": "string",
+                      "maxLength": 16000
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "exit",
+                    "output"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "not-run"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "declined",
+                        "closed",
+                        "folder-missing",
+                        "folder-version",
+                        "folder-edits"
+                      ]
+                    },
+                    "head": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "no-terminal"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "unknown"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "inf:computer:terminal-step-ended": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           ],
           "items": false,

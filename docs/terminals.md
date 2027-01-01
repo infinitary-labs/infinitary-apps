@@ -71,7 +71,7 @@ which is a best effort.
 
 ## A step in its card
 
-Run here stands beside Run in Terminal on a step that names a command (`docs/required-actions.md`, "The card").
+Run here leads a step that names a command, with Run in Terminal beside it where that shows (`docs/required-actions.md`, "The card").
 It opens the terminal in the card, and the card stays up.
 
 1. **Before Return.**
@@ -90,7 +90,7 @@ It opens the terminal in the card, and the card stays up.
    The card's Run buttons are off until it ends, and say where it runs.
 4. **Ended.**
    The exit status and last lines reach the step as from Run in Terminal: 0 completes a step that completes by its command, and anything else offers the step again.
-   After a failure the output stays in the card until Close terminal.
+   After a failure the output stays in the terminal until Close terminal, and the card keeps its last lines (`docs/required-actions.md`, "The last run").
 
 A computer whose link drops mid-run is asked again until it answers, also after the home restarts; a terminal its service no longer holds reads as an unknown outcome.
 

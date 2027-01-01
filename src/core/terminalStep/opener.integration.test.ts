@@ -103,29 +103,39 @@ const RUN = {
   command: "printf 'switched\\n'; exit 3",
 };
 
-// cmd.exe answers 0 once `start` has launched PowerShell, which can exit before the wrapper
-// writes its pid (a stricter execution policy, say). Wait a bounded time for the wrapper's
-// pid or status, then say no terminal opened so the card comes back.
-describe("a Windows terminal that never opens", () => {
-  it("says no terminal opened when the opener exits 0 and writes nothing", async () => {
-    const root = scratchDir("infinitary-terminal-opener-");
-    let program: string;
-    if (process.platform === "win32") {
-      // sort.exe exits 0 after reading the argument file and writes nothing into its folder.
-      program = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "sort.exe");
-    } else {
-      program = join(root, "open");
-      writeFileSync(program, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
-    }
-    expect(
-      await runInTerminal(RUN, {
-        platform: "win32",
-        standIn: program,
-        pollMs: 50,
-        openWaitMs: 200,
-      }),
-    ).toEqual({ status: "no-terminal" });
-  });
+// An opener's success says only that it was asked: cmd.exe answers 0 once `start` has launched
+// PowerShell, which can exit before the wrapper writes its pid (a stricter execution policy, say),
+// and a Mac's `open` or a Linux terminal handing its window to a running one answers as early.
+// Wait a bounded time for the wrapper's pid or status, then say no terminal opened so the card
+// comes back.
+describe("a terminal that never opens", () => {
+  it.each(["darwin", "linux", "win32"] as const)(
+    "says no terminal opened on %s when the opener exits 0 and writes nothing",
+    async (platform) => {
+      const root = scratchDir("infinitary-terminal-opener-");
+      let program: string;
+      if (process.platform === "win32") {
+        // sort.exe exits 0 after reading the argument file and writes nothing into its folder.
+        program = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "sort.exe");
+      } else {
+        program = join(root, "open");
+        writeFileSync(program, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+      }
+      let opened = false;
+      expect(
+        await runInTerminal(RUN, {
+          platform,
+          standIn: program,
+          pollMs: 50,
+          openWaitMs: 200,
+          opened: () => {
+            opened = true;
+          },
+        }),
+      ).toEqual({ status: "no-terminal" });
+      expect(opened).toBe(false);
+    },
+  );
 });
 
 describe.skipIf(process.platform === "win32")("opening a step in a terminal", () => {

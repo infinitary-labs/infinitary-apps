@@ -740,7 +740,11 @@ const ELSEWHERE = [
     write: async (dir: string) => {
       const path = cloneWithWork(dir);
       const host = { kind: "git", name: null } as const;
-      await createForgeResolver({})({ path, origin: dir, host }).openChange({ branch: "work" });
+      await createForgeResolver({})({ path, origin: dir, host }).openChange({
+        branch: "work",
+        title: "Work to push",
+        body: "",
+      });
       return byHand(dir, ["log", "-1", "--format=%s", "work"]);
     },
     does: "Work to push",

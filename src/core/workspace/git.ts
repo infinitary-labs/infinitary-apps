@@ -191,12 +191,12 @@ export async function remotesOf(
   );
 }
 
-/** `withFolderRemotes` for the remotes of the working copy at `cwd`. */
+/** `withFolderRemotes` for the remotes of the working copy at `cwd`; a git that never answers must not hold a session's open. */
 export async function shellForFolderRemotes(
   shell: TaskShell | undefined,
   cwd: string,
 ): Promise<TaskShell | undefined> {
-  return withFolderRemotes(shell, await remotesOf(cwd), cwd);
+  return withFolderRemotes(shell, await remotesOf(cwd, { limitMs: 10_000 }), cwd);
 }
 
 /** A push, which starts no cleanup of git's own where it goes into a folder: the app's own follows there. */

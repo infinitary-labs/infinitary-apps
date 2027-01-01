@@ -35,7 +35,6 @@ import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
 import { bindTools } from "../session/tools";
 import { sameNames } from "../session/workRecovery";
 import { withCommitName } from "../workspace/commitName";
-import { shellForFolderRemotes } from "../workspace/git";
 import { conversationHostedTools } from "./besideHosted";
 import { homeActionGate, homeCrewHooks } from "./homeActionGate";
 import { heldAccountLeavesOut } from "./ownAccounts";
@@ -321,12 +320,11 @@ export class SessionHostOpen {
           : undefined;
       // Its git reaches a code host only through this computer's endpoint,
       // with this task's own key (docs/forge.md, "Crew git through the app").
-      const baseShell = spec.fenced
+      let baseShell = spec.fenced
         ? (appShell ?? granted?.shell)
-        : await shellForFolderRemotes(
-            withTaskGitKey(appShell ?? granted?.shell, held.task),
-            folders.work,
-          );
+        : withTaskGitKey(appShell ?? granted?.shell, held.task);
+      const folderRemotes = this.options.folderRemotes;
+      if (folderRemotes && !spec.fenced) baseShell = await folderRemotes(baseShell, folders.work);
       const sessionSpec: SessionSpec = {
         machine: LOCAL_MACHINE_ID,
         owner: held.task,

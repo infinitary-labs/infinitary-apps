@@ -482,6 +482,9 @@
           "ar-XB home/record-move-words",
           "ar-XB home/record-read-again",
           "ar-XB home/task-browser-hide-page",
+          "ar-XB home/task-browser-late-news",
+          "ar-XB home/task-browser-late-press",
+          "ar-XB home/task-browser-working",
           "ar-XB home/top-bar-pill-room",
           "en-XA home/animation-loop-beat",
           "en-XA home/board-drop-question",
@@ -513,6 +516,9 @@
           "en-XA home/record-move-words",
           "en-XA home/record-read-again",
           "en-XA home/task-browser-hide-page",
+          "en-XA home/task-browser-late-news",
+          "en-XA home/task-browser-late-press",
+          "en-XA home/task-browser-working",
           "en-XA home/top-bar-pill-room",
           "pl home/animation-loop-beat",
           "pl home/board-drop-question",
@@ -545,6 +551,9 @@
           "pl home/record-move-words",
           "pl home/record-read-again",
           "pl home/task-browser-hide-page",
+          "pl home/task-browser-late-news",
+          "pl home/task-browser-late-press",
+          "pl home/task-browser-working",
           "pl home/top-bar-pill-room"
         ],
         "issues": [
@@ -822,6 +831,7 @@
           "ar-XB home/menu-keeps-rows",
           "ar-XB home/share-panel-named",
           "ar-XB home/share-panel-width",
+          "ar-XB home/share-posts-refused",
           "en-XA home/build-menu",
           "en-XA home/build-waits",
           "en-XA home/build-menu-older-home",
@@ -830,6 +840,7 @@
           "en-XA home/menu-keeps-rows",
           "en-XA home/share-panel-named",
           "en-XA home/share-panel-width",
+          "en-XA home/share-posts-refused",
           "pl home/build-menu",
           "pl home/build-waits",
           "pl home/build-menu-older-home",
@@ -837,7 +848,8 @@
           "pl home/card-viewport-height",
           "pl home/menu-keeps-rows",
           "pl home/share-panel-named",
-          "pl home/share-panel-width"
+          "pl home/share-panel-width",
+          "pl home/share-posts-refused"
         ],
         "issues": [
           "data-card-envelope horizontal overflow",

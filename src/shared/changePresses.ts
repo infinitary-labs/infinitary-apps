@@ -3,7 +3,7 @@ import { noteTexts } from "./cardNotes";
 import type { CardMessage } from "./cards";
 import { isFeedbackRequest } from "./feedback";
 import type { CardIntent } from "./intents";
-import type { InvokeChannel, InvokeRequest, ViewInvokeChannel } from "./ipc";
+import type { InvokeChannel, InvokeRequest, invokeContract, ViewInvokeChannel } from "./ipc";
 import type { Slot } from "./modelSlots";
 import { base64Bytes, isTurnReferencedFile, type TurnFile } from "./pictureSets";
 import { SETTINGS_CHANGE_PRESSES } from "./settingsChangePresses";
@@ -137,11 +137,16 @@ export type ChangeEvent =
   /** Told before the request's own caller hears its answer. */
   | { phase: "settled"; id: number; channel: InvokeChannel; outcome: ChangeOutcome };
 
+/** A change request a window can send. */
+export type ViewChangeChannel = {
+  [C in ViewInvokeChannel]: (typeof invokeContract)[C]["effect"] extends "change" ? C : never;
+}[ViewInvokeChannel];
+
 /** How a window shows one change request from its press until the first mate's computer has it. */
 export type PressClass<C extends ViewInvokeChannel = ViewInvokeChannel> =
   /** Drawn at the press as the change done, by the intent table's fold and evidence (./intents.ts). */
   | { shows: "at-press"; press: (...args: InvokeRequest<C>) => ChangePress | undefined }
-  /** Drawn at the press over the view a Settings section saves, by its own draw (src/renderer/src/settings/settingSave.ts). */
+  /** Drawn at the press over a view its section saves, by its own draw (src/renderer/src/settings/settingSave.ts). */
   | { shows: "at-press"; over: "saved view" }
   /** Only the first mate's computer can say what comes of it, so its control reads as working, within a frame. */
   | { shows: "working"; why: string }
@@ -151,12 +156,11 @@ export type PressClass<C extends ViewInvokeChannel = ViewInvokeChannel> =
 /**
  * Every change request a window can send, by its channel, with how the window
  * shows it (primitives/predicted-changes.md). A request that joins the contract
- * joins this table or the check refuses it (`unclassedChanges`,
- * changePresses.test.ts); one not yet moved onto the press ledger is named in
- * `NOT_YET_MOVED` instead.
+ * joins this table or `pnpm check` refuses it (`unclassedChanges`, which
+ * scripts/press-door.ts asks).
  */
 // i18n-exempt: each reason is read by the table's check and its readers, never shown
-export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
+export const CHANGE_PRESSES: { [C in ViewChangeChannel]: PressClass<C> } = {
   "inf:cards:act": {
     shows: "at-press",
     press: (card, action) => ({ kind: "choose", card, action }),
@@ -243,71 +247,145 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
     shows: "nothing",
     why: "The window's own report that a record was read, which the person never pressed",
   },
+
+  // A shared card's link and what came in from it
+  "inf:card-links:show-decision": { shows: "at-press", over: "saved view" },
+  "inf:card-links:post-switch": { shows: "at-press", over: "saved view" },
+  "inf:card-link-input:remove": { shows: "at-press", over: "saved view" },
+  "inf:card-links:create": {
+    shows: "working",
+    why: "The share service makes the link, and there is none to show until it has",
+  },
+  "inf:card-links:update": {
+    shows: "working",
+    why: "Whether the share service took the new copy is its answer's to say",
+  },
+  "inf:card-links:end": {
+    shows: "working",
+    why: "A link still open must never read as ended, so only the share service's answer ends it",
+  },
+
+  // Calls
+  "inf:call:start": {
+    shows: "working",
+    why: "The call reads as connecting until the voice provider answers",
+  },
+  "inf:call:end": {
+    shows: "working",
+    why: "A call on another device shows as on until it is over, so an end that never arrived never looks like one that did",
+  },
+  "inf:call:audio": { shows: "nothing", why: "The call's own sound, which no one pressed" },
+  "inf:call:card": {
+    shows: "nothing",
+    why: "The window's own word to the call of which card is shown",
+  },
+  "inf:call:output": { shows: "nothing", why: "A phone's own word of where it plays the voice" },
+  "inf:call:moved": {
+    shows: "nothing",
+    why: "The window's own word of what came of a move the voice asked for",
+  },
+
+  // A task's browser
+  "inf:browser:input": {
+    shows: "working",
+    why: "What a page does with a click or a key is the page's own, and its next picture shows it",
+  },
+  "inf:browser:stop": {
+    shows: "working",
+    why: "A browser still running must never read as stopped",
+  },
+  "inf:browser:reopen": {
+    shows: "working",
+    why: "Whether a browser can be opened is for the computer it runs on",
+  },
+  "inf:browser:take": {
+    shows: "working",
+    why: "The crewmate finishes its action before it hands the page over",
+  },
+  "inf:browser:return": {
+    shows: "working",
+    why: "The browser says when the crewmate has the page back",
+  },
+  "inf:browser:ask": {
+    shows: "working",
+    why: "The page may have taken its question back before the answer reaches it",
+  },
+  "inf:browser:size": {
+    shows: "nothing",
+    why: "The window's own word of the room its view gives the page",
+  },
+
+  // Panels
+  "inf:plugins:invoke": {
+    shows: "working",
+    why: "Only the panel's own work can say what comes of its button",
+  },
+  "inf:plugins:integrations": {
+    shows: "working",
+    why: "Only the connected service can say what comes of the call",
+  },
+  "inf:plugins:settings:change": {
+    shows: "working",
+    why: "The first mate's computer checks what the panel was allowed before anything changes",
+  },
+  "inf:plugins:retry": { shows: "working", why: "The panel's work may fail to start again" },
+  "inf:plugins:update": { shows: "working", why: "The panel is built again before it is swapped" },
+  "inf:plugins:allow": {
+    shows: "working",
+    why: "The question it asks comes as a card, which only the first mate's computer puts up",
+  },
+  "inf:plugins:remove": {
+    shows: "working",
+    why: "A panel's files leave its computer before it is gone",
+  },
+  "inf:plugins:ask-firstmate": {
+    shows: "working",
+    why: "Which task the ask becomes is the first mate's to say",
+  },
+  "inf:plugins:ask-again": {
+    shows: "working",
+    why: "What the panel asks for now is read before it is shown",
+  },
+  "inf:plugins:db": {
+    shows: "nothing",
+    why: "The panel draws what it keeps itself, and its page is told of each write",
+  },
+  "inf:plugins:fetch": { shows: "nothing", why: "A panel's own read of a website" },
+  "inf:plugins:pressed": {
+    shows: "nothing",
+    why: "The window's own word that a panel's button or key was used",
+  },
+  "inf:plugins:personal:mounts": {
+    shows: "nothing",
+    why: "The window's own word of how each panel's page fared",
+  },
+
+  // The window itself
+  "inf:window:front": { shows: "nothing", why: "The window's own word that it is in front" },
+  "inf:window:someone-here": {
+    shows: "nothing",
+    why: "The window's own word that someone is at it",
+  },
   ...SETTINGS_CHANGE_PRESSES,
 };
 
 /**
- * The change requests whose presses still wait for their answer, by name: the
- * rest moves onto the ledger after the cards, Settings, messages and tasks.
- * A request leaves this list as it joins `CHANGE_PRESSES`, and none joins it.
- */
-export const NOT_YET_MOVED: ReadonlySet<ViewInvokeChannel> = new Set<ViewInvokeChannel>([
-  "inf:card-links:create",
-  "inf:card-links:update",
-  "inf:card-links:end",
-  "inf:card-links:show-decision",
-  "inf:card-links:post-switch",
-  "inf:card-link-input:remove",
-  "inf:call:start",
-  "inf:call:audio",
-  "inf:call:card",
-  "inf:call:output",
-  "inf:call:moved",
-  "inf:call:end",
-  "inf:browser:size",
-  "inf:window:front",
-  "inf:window:someone-here",
-  "inf:browser:input",
-  "inf:browser:stop",
-  "inf:browser:reopen",
-  "inf:browser:take",
-  "inf:browser:ask",
-  "inf:browser:return",
-  "inf:plugins:fetch",
-  "inf:plugins:personal:mounts",
-  "inf:plugins:invoke",
-  "inf:plugins:db",
-  "inf:plugins:retry",
-  "inf:plugins:update",
-  "inf:plugins:allow",
-  "inf:plugins:remove",
-  "inf:plugins:ask-firstmate",
-  "inf:plugins:pressed",
-  "inf:plugins:integrations",
-  "inf:plugins:settings:change",
-  "inf:plugins:ask-again",
-]);
-
-/**
- * What is wrong with the table, by channel: a change request with no class and
- * no place on the not-yet-moved list, one that has both, and a line for a
- * request that is gone or changes nothing.
+ * What is wrong with the table, by channel: a change request with no class, and
+ * a line for a request that is gone or changes nothing.
  */
 export function unclassedChanges(
   changing: readonly string[],
   classed: readonly string[],
-  waiting: ReadonlySet<string>,
 ): string[] {
-  const has = new Set(classed);
   return [
-    ...changing.filter((channel) => has.has(channel) === waiting.has(channel)),
-    ...[...has, ...waiting].filter((channel) => !changing.includes(channel)),
+    ...changing.filter((channel) => !classed.includes(channel)),
+    ...classed.filter((channel) => !changing.includes(channel)),
   ];
 }
 
 /** The press a request makes on a card, when its class draws one there. */
 export function pressOf(channel: string, args: readonly unknown[]): ChangePress | undefined {
-  const row = CHANGE_PRESSES[channel as ViewInvokeChannel] as PressClass | undefined;
+  const row = CHANGE_PRESSES[channel as ViewChangeChannel] as PressClass | undefined;
   if (row?.shows !== "at-press" || !("press" in row)) return undefined;
   return (row.press as (...args: readonly unknown[]) => ChangePress | undefined)(...args);
 }

@@ -1027,6 +1027,7 @@
   "cardSharePostsScripts": "このカードはスクリプトを実行するため、リンクにはほかのすべてのリンクと同じ画像が表示されます。",
   "cardSharePreview": "相手に表示されるページ",
   "cardShareReading": "読み込み中…",
+  "cardShareRecoveryHint": "これを閉じて開き直すと、保存された内容を確認できます。",
   "cardShareRefusedChanged": "このパネルを開いている間にカードが変わりました。上のページを確認してから、もう一度押してください。",
   "cardShareRefusedClosed": "リンクでの共有は現在受け付けていません。何も送信されていません。",
   "cardShareRefusedDisabled": "組織がカードのリンク共有をオフにしています。",

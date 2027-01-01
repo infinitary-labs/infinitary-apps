@@ -1027,6 +1027,7 @@
   "cardSharePostsScripts": "이 카드는 스크립트를 실행해서, 링크에 다른 모든 링크와 같은 그림이 보여요.",
   "cardSharePreview": "다른 사람이 보는 페이지",
   "cardShareReading": "읽는 중…",
+  "cardShareRecoveryHint": "이 창을 닫았다가 다시 열어 저장된 내용을 확인하세요.",
   "cardShareRefusedChanged": "이 패널이 열려 있는 동안 카드가 바뀌었습니다. 위의 페이지를 확인한 뒤 다시 누르세요.",
   "cardShareRefusedClosed": "지금은 링크 공유가 닫혀 있어요. 아무것도 보내지 않았어요.",
   "cardShareRefusedDisabled": "조직에서 카드 링크 공유를 껐어요.",

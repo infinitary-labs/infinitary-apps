@@ -227,6 +227,11 @@
       "why": "mounts preview frames and runs app actions"
     },
     {
+      "from": "cards",
+      "to": "settings",
+      "why": "saves a share's choices as a setting is saved, drawn at the press"
+    },
+    {
       "from": "character",
       "to": "app",
       "why": "reads key hints and model names"

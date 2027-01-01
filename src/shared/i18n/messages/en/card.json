@@ -1081,6 +1081,7 @@
   "cardSharePostsScripts": "This card runs scripts, so the link shows the same picture as every other link.",
   "cardSharePreview": "The page people see",
   "cardShareReading": "Reading…",
+  "cardShareRecoveryHint": "Close this and open it again to see what was saved.",
   "cardShareRefusedChanged": "The card changed while this panel was open. Check the page above, then press again.",
   "cardShareRefusedClosed": "Sharing links is closed for now. Nothing was sent.",
   "cardShareRefusedDisabled": "Your organization turned off sharing cards as links.",

@@ -308,6 +308,7 @@ A card the home lists with no thread (`Card.hasThread`,
 `src/shared/contract-changes/card-has-thread.md`) has that history already,
 so its body is born at once while the read of its thread is still out (`loadThread`);
 a card listed with one, and every card of an older home, waits for the read (`tests/browser/card-draws-with-no-thread.test.tsx`).
+A window that controls another computer reads the thread of each card put aside ahead of time (`asideThreads.ts`), so bringing one back draws it at the press.
 Stage widths and folded rails resolve without easing; widths never tween.
 The shell stays at the previous height, bounded by current chrome and the stage envelope, until the shown entry is ready, then eases height only over the shared 360ms with the glide (`--ease-out`) and a fixed centre.
 An entry revealed by expiry follows the held shell again while its body is pending, rather than keeping its unseen natural layout, so later body growth cannot move a control during a pointer press.

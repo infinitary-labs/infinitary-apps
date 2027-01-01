@@ -155,7 +155,7 @@ infinitary-crew-axi spawn title: description 116 characters
 infinitary-crew-axi spawn user_words: description 272 characters
 infinitary-forge-axi read fields: description 408 characters
 infinitary-forge-axi read path: description 92 characters
-infinitary-forge-axi write allowance: description 476 characters
+infinitary-forge-axi write allowance: description 480 characters
 infinitary-forge-axi write path: description 234 characters
 infinitary-project-axi search names: description 83 characters
 infinitary-project-axi search text: description 83 characters

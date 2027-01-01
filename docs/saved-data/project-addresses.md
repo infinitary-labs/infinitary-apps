@@ -61,7 +61,9 @@ A user name alone in any other form is taken for a name, though the clean-up tak
   A profile that ran one of them after an older version therefore has its folders read, once: each project added before that update whose folder's own origin still holds a key.
   The record of versions this profile ran (`docs/release-notes.md`, "Version tracking") says when that was.
 - **When it shows.**
-  Each start reads what is left and shows one note on top of the stack for every project found, worded for one project or listing several (`src/shared/addressKeyNote.ts`).
+  Each start reads what is left and puts one note on top of the stack for every project found, worded for one project or listing several (`src/shared/addressKeyNote.ts`).
+  It comes once git has read the folders, so an update's own note can already be on show.
+  That one stays up, as any card does while it is read, and closing it shows this one.
   What it told leaves the list in the transaction that saves the note, so a failed save is tried again at the next start, and a folder git cannot read waits for the next start too.
 - **What is saved.**
   The `settings` row `address-keys-to-tell` holds project ids alone (`src/core/storage/addressKeysToTell.ts`).

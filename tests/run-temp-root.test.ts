@@ -551,7 +551,12 @@ describe("the run's private temp root", () => {
         );
         expect(process.kill(Number(pid), 0)).toBe(true);
 
-        const next = runFixture(shared);
+        let next = heldRead(shared, runFixture(shared));
+        // The stop reads ps too, and signals nothing when that reading fails.
+        if (next.output.includes(`(pid ${pid}): survived`)) {
+          expect(process.kill(Number(pid), 0)).toBe(true);
+          next = heldRead(shared, runFixture(shared));
+        }
 
         expect(next.status, next.output).toBe(1);
         expect(next.output).toContain(`(pid ${pid}): ended`);

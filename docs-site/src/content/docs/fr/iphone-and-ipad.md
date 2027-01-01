@@ -61,6 +61,7 @@ La barre du haut comporte **Accueil**, **Tâches** et **Activité**.
 
 - **Accueil** affiche vos cartes, une à la fois ; balayez pour passer à la suivante.
   Répondez à une carte sur le téléphone comme sur votre ordinateur.
+  Après un toucher qui ferme une carte, **Annuler** attend ici aussi 4 secondes, et quitter l’app envoie aussitôt votre choix ; voir [Annuler un choix](/fr/cards-and-decisions/#taking-back-a-choice).
   **Critiquer**, **Conseiller** et **Revoir minutieusement** y ont aussi leur petite flèche : touchez-la, ou maintenez le bouton appuyé, pour choisir le modèle.
   Quand une carte vous demande de vous connecter dans le navigateur d’une tâche, vous pouvez aussi le faire sur le téléphone ; voir [Depuis votre téléphone ou votre tablette](/fr/the-crews-browser/#from-your-phone-or-tablet).
 - **Tâches** liste vos tâches dans les mêmes groupes que votre ordinateur, comme **En attente de vous**, **En cours** et **En attente**.
@@ -94,7 +95,7 @@ Il est désactivé par défaut et enregistré uniquement sur cet iPhone ou cet i
 - Balayez dans l’autre sens pour mettre une note de côté, appuyer sur l’unique autre bouton de la carte ou ouvrir un menu au-dessus des flèches lorsque la carte comporte plusieurs autres boutons ou un choix rouge.
 - Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets ou un choix par défaut dont une question obligatoire reste sans réponse.
 - Un marque-page glisse de derrière la carte et indique le choix avant que vous relâchiez ; quand un balayage ne peut pas décider, la raison s’affiche en haut de l’écran à la place des onglets.
-- **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer.
+- **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer, comme une réponse touchée.
 
 Lorsque **Balayer pour décider** est activé, utilisez les flèches sous la carte ou le menu du compteur pour passer d’une carte à l’autre sans y répondre.
 

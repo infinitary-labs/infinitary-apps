@@ -62,6 +62,7 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 
 - **Übersicht** zeigt deine Karten, eine nach der anderen; wisch zur nächsten.
   Beantworte eine Karte auf dem Telefon, wie du es auf deinem Computer tun würdest.
+  Nach einem Tippen, das eine Karte schließt, wartet **Rückgängig** auch hier 4 Sekunden, und das Verlassen der App sendet deine Auswahl sofort; siehe [Eine Auswahl zurücknehmen](/de/cards-and-decisions/#taking-back-a-choice).
   **Kritik**, **Beraten** und **Sorgfältig prüfen** haben ihren kleinen Pfeil auch dort: Tipp darauf oder halte die Taste gedrückt, um das Modell zu wählen.
   Wenn eine Karte dich bittet, dich im Browser einer Aufgabe anzumelden, geht auch das auf dem Telefon; siehe [Auf deinem Telefon oder Tablet](/de/the-crews-browser/#from-your-phone-or-tablet).
 - **Aufgaben** listet deine Aufgaben in denselben Gruppen wie dein Computer auf, etwa **Wartet auf dich**, **Arbeitet** und **Eingereiht**.
@@ -95,7 +96,7 @@ Es ist standardmäßig aus und wird nur auf diesem iPhone oder iPad gespeichert.
 - Wische in die andere Richtung, um eine Notiz beiseitezulegen, die einzige andere Schaltfläche der Karte zu drücken oder über den Pfeilen ein Menü zu öffnen, wenn die Karte mehr als eine weitere Schaltfläche oder eine rote Option hat.
 - Ein Wisch allein drückt niemals eine rote Option, eine Option, die auf deinem Computer beantwortet wird, eine Geheimnis-Aktion oder eine Standardoption mit unbeantworteter Pflichtfrage.
 - Ein Lesezeichen gleitet hinter der Karte hervor und nennt die Option, bevor du loslässt; kann ein Wischen nicht entscheiden, steht der Grund oben auf dem Bildschirm anstelle der Tabs.
-- **Rückgängig** hält eine gewischte Antwort 4 Sekunden lang auf deinem Telefon zurück, bevor sie gesendet wird.
+- **Rückgängig** hält eine gewischte Antwort 4 Sekunden lang auf deinem Telefon zurück, bevor sie gesendet wird, genau wie eine angetippte.
 
 Ist **Wischen zum Entscheiden** an, wechselst du über die Pfeile unter der Karte oder das Zählermenü zwischen Karten, ohne sie zu beantworten.
 

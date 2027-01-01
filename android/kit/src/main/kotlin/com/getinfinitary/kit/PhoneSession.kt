@@ -226,6 +226,8 @@ class PhoneSession(
     var homeTakesWithdrawals = false; private set
     /** Called each time the computer comes in reach, once its first reads answered. */
     var onReached: (() -> Unit)? = null
+    /** Home's: sends the choice Undo still holds now, its job done once the computer answered; null with none held. */
+    var sendsHeld: (() -> Job?)? = null
     var cardNotes = false; private set
     private var homeKeepsDrafts = false
     /** The computer stamps each push that changes Activity (`feed-push-stamp`), so its own rule decides when Activity reads again. */

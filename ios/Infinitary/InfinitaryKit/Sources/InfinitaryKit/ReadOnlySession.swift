@@ -358,6 +358,8 @@ import Observation
     @ObservationIgnored private var giving: String?
     /// Each time a connection's welcome turns In reach, where the phone hands its computer what it holds.
     @ObservationIgnored public var onReached: (() -> Void)?
+    /// Home's: sends the choice still waiting for Undo, if any; its task ends once the computer answered.
+    @ObservationIgnored public var sendsHeld: (@MainActor () -> Task<Void, Never>?)?
     /// A card a notification's tap opened before this connection read the computer's cards, shown once it is in reach.
     @ObservationIgnored var openOnReach: String?
     /// Counts the cards a notification's tap opened, so the workspace turns to Home for each.

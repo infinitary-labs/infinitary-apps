@@ -62,6 +62,7 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 
 - **Início** mostra seus cartões, um de cada vez; deslize para ir ao próximo.
   Responda a um cartão no celular como faria no computador.
+  Depois de um toque que fecha o cartão, **Desfazer** também espera 4 segundos aqui, e sair do app envia sua escolha na hora; veja [Desfazer uma escolha](/pt-br/cards-and-decisions/#taking-back-a-choice).
   **Criticar**, **Aconselhar** e **Revisar com cuidado** também têm sua pequena seta ali: toque nela, ou mantenha o botão pressionado, para escolher o modelo.
   Quando um cartão pede que você faça login no navegador de uma tarefa, dá para fazer isso no celular também; veja [Do seu celular ou tablet](/pt-br/the-crews-browser/#from-your-phone-or-tablet).
 - **Tarefas** lista suas tarefas nos mesmos grupos do seu computador, como **Aguardando você**, **Trabalhando** e **Na fila**.
@@ -95,7 +96,7 @@ Vem desativado por padrão e fica salvo só naquele iPhone ou iPad.
 - Deslize para o outro lado para deixar uma nota de lado, tocar no único outro botão do cartão ou abrir um menu acima das setas quando o cartão tiver mais de um outro botão ou uma opção vermelha.
 - Deslizar sozinho nunca aciona uma opção vermelha, uma opção respondida no computador, uma ação de Segredos ou um padrão com pergunta obrigatória sem resposta.
 - Um marcador desliza de trás do cartão e mostra o nome da opção antes de você soltar; quando um deslize não pode decidir, o motivo aparece no topo da tela no lugar das abas.
-- **Desfazer** segura uma resposta deslizada no celular por 4 segundos antes de enviá-la.
+- **Desfazer** segura uma resposta deslizada no celular por 4 segundos antes de enviá-la, como faz com uma escolhida por toque.
 
 Com **Deslizar para decidir** ativado, use as setas abaixo do cartão ou o menu da contagem para navegar entre os cartões sem respondê-los.
 

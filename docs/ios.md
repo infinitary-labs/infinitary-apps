@@ -370,6 +370,7 @@ a new card,
 with "N new" coming beside the pager,
 draws the stage and neither the workspace nor the shown card,
 and a message on the shown card or a change to it draws it, with what changed on screen.
+It also checks that a waiting choice is sent when a project picked meanwhile keeps its card off Home.
 It also checks that the card stands at the height its loaded body gives it,
 and that a swipe makes one pane and one web view,
 both once the deck rests,
@@ -553,17 +554,32 @@ In either layout direction the card moves and leans with the finger, so it heads
 `PhoneSwipeDecision` resolves each side from typed facts only, from the buttons the shown side offers (the thread's foot carries the face's choices but leaves out Save secret and Bring into Secrets, so a throw from the thread and its menu offer neither): toward the main button presses the `default` action or a note's one button; the other way puts a note aside, presses a lone non-danger other button, or opens a popover menu (`PhoneSwipeMenuPopover`) above the pager's centre when there are two or more other buttons or a lone `danger` button (danger rows first and set apart, others in footer order, the card's no last; rows wake 300 ms after let-go; outside tap, Escape, a changed card or a lost computer closes it and glides the card back).
 A throw alone never presses a `danger` choice, an `onMac` choice, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, shows its reason in a dashed 48-point pill in the tab strip's place, the tabs fading under it, and returns (stepping to an unanswered required question), and on the other side opens the menu.
 A deciding let-go flies the card off from its first frame at the finger's speed on the row's release spring and frame driver, reading the card's answers in flight; a reading that fails glides the card back and its pane says why.
-A thrown choice or menu pick waits 4 seconds in `PhoneSwipeHold` with an Undo capsule (`arrow.uturn.backward`,
+With the switch on or off,
+a tapped choice,
+Got it and Done wait 4 seconds in the same `PhoneSwipeHold` as a thrown choice or menu pick,
+drawn as done at once and sent once their time is up,
+with an Undo capsule (`arrow.uturn.backward`,
 choice label and draining ring,
 Command-Z;
-beside the message box the pill leaves the label to VoiceOver) in the count's place;
-the next throw,
-a button tap,
+beside the message box the pill leaves the label to VoiceOver) in the count's place,
+which stands there alone after the last card.
+Which taps wait and which go at once is the desktop's rule (`PhoneSwipeDecision.waits`;
+`primitives/predicted-changes.md`,
+"The wait before a send"),
+and both kits replay the desktop's cases from `PressWait.json`.
+The next choice on another card,
+a press that goes at once,
 opening the menu,
-leaving the front or turning the switch off flushes it at once,
-and Undo,
-a changed or closed card,
-or losing reach drops it unsent and returns the card.
+leaving the front or turning the switch off sends the waiting one first,
+while a reply typed on another card or a switch to another tab leaves it waiting.
+Undo returns the same live card with its picks,
+words and pictures and puts no focus in the field,
+and a changed or closed card or losing reach drops the choice unsent and returns the card,
+in front unless the person has typed or moved on since.
+While the keyboard is up a tap on a choice only puts the keyboard down (INF-5449),
+so nothing waits.
+A tap made while the phone cannot change its computer waits for nothing,
+so the refusal shows at the tap.
 What counts as a changed card is one value, `PhoneSwipeCardVersion`:
 its offer,
 an author's own story joining or changing on someone else's merge card (`theirs.story`),
@@ -581,10 +597,17 @@ and they rest at the card's end once the top bar and the bottom row are back aft
 a fold opened, a body still growing or a scroll leaves what the captain reads where it is, as on Android (`docs/android/swipe-changed-card.md`).
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
 Cancel takes focus; Enter never confirms, and only a separate Discard press sends the choice.
-Undo flies the card back in from the side it was thrown to; a held card dropped because it changed, closed or lost reach comes back the same way once no finger or flight holds the deck, and the count's place says for 4 seconds that it was not sent and why.
+In the deck, Undo flies the card back in from the side it was thrown to; a held card dropped because it changed, closed or lost reach comes back the same way once no finger or flight holds the deck.
+A choice dropped because its question left puts its words, notes, picks and photos in the message box, as a refused one does ("Changes show at the tap").
+In the row and the deck alike, the count's place says for 4 seconds that it was not sent and why.
 A card whose choice went to be sent stays out of the deck (`PhoneSwipeHold.leaving`) until the stack drops it or its send settles, so it never shows again for a frame; a refusal brings it back with the session's notice.
 A tapped button in deck mode sends the card off the same way before removing it: main choice toward the main side, non-danger no toward the other side, and any other choice or corner put-aside downward.
-Each throw and tapped fly-off carries a token (`PhoneSwipeFlights`): Undo, a chevron, the count's menu, turning the switch off and the shown card closing cancel it, and a flight that lands cancelled neither holds nor sends its choice, nor presses a tapped button.
+Each throw and tapped fly-off carries a token (`PhoneSwipeFlights`):
+Undo,
+a chevron,
+the count's menu,
+turning the switch off and the shown card closing cancel it,
+and a flight that lands cancelled neither holds nor sends its choice.
 A throw on a card that cannot take a press right now resists with words in the reason pill (`PhoneSwipeWait`): still loading, sending, or out of reach; an undrawn note still takes the throw that puts it aside, as its minus does.
 Critique on a ready plan card (#426) and Advise on a Review finding card answer nothing,
 as on the Mac:
@@ -613,7 +636,8 @@ and `PhoneCardDeckPlaceTests` reads from a window's pixels that a 60-point drag 
 in either layout direction,
 moves the card's foot with the finger,
 leans its top the same way and shows the bookmark beyond the edge it moves away from;
-the `cards-swipe` part (`PhoneJourney+CardsSwipe.swift`) drives the switch,
+the `cards-undo` part (`PhoneJourney+CardsUndo.swift`) drives a tapped choice that waits with the switch off, on iPhone and iPad,
+and the `cards-swipe` part (`PhoneJourney+CardsSwipe.swift`) drives the switch,
 deck,
 throw,
 Undo,
@@ -1372,7 +1396,7 @@ and so does a pill that would leave the box's capsule under 104 points,
 or 200 during a call,
 as at a large text size on a narrow phone,
 where the pager stays under the card above a whole-width box (`PhoneLayout.besideRowFits`).
-While Swipe to decide holds a choice for Undo,
+While Home holds a choice for Undo,
 the pill shows Undo with its ring between the chevrons and keeps its width,
 without the choice's name and "N new",
 which would not fit beside the box and would move the pager under the card as each choice lands;

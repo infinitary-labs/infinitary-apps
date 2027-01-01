@@ -8,16 +8,25 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { sdkBundledClaudeClient, writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
   answerText,
+  finishAnthropicStream,
   type StubApi,
   startStubApi,
   writeAnthropicError,
+  writeAnthropicEvent,
+  writeAnthropicText,
+  writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor } from "../paths";
 import { questionSessionSpec } from "../session/questionSession";
-import { LOCAL_MACHINE_ID } from "../session/session";
+import {
+  LOCAL_MACHINE_ID,
+  type SessionEvent,
+  type SessionFactory,
+  type SessionSpec,
+} from "../session/session";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import {
   accessFlagSettings,
@@ -27,6 +36,7 @@ import {
 } from "./claudeAccess";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { withIdleClaudeQuery } from "./claudeIdleQuery";
+import { claudeServedModels, readClaudeModelCatalog } from "./claudeModelCatalog";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
@@ -544,6 +554,197 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
       "every request carried the gateway's custom header",
     ).toEqual(sent.map(() => "platform"));
     expect(sent.map((request) => request.credential)).toEqual(sent.map(() => "gateway-token-1"));
+  });
+
+  /**
+   * Issue 3322: a gateway that knows models only as `provider/model` refused
+   * a crewmate's plain name, though the person's Claude settings map it. The
+   * gateway here says its own name in each reply, as such a gateway may.
+   */
+  describe("that names models its own way", () => {
+    const ASKED = "claude-sonnet-5";
+    const OVERRIDES = Object.fromEntries(
+      [ASKED, "claude-sonnet-5-6", "claude-haiku-4-5-20251001", "claude-haiku-5-5"].map((id) => [
+        id,
+        `gateway-team/${id}`,
+      ]),
+    );
+
+    /** The prompt on which the gateway's model starts a subagent on the `haiku` alias. */
+    const ASK_A_HELPER = "Ask a helper to say aye.";
+    let gateway: StubApi;
+
+    beforeAll(async () => {
+      gateway = await startStubApi(() => true);
+      gateway.answer((request, res) => {
+        res.writeHead(200, { "content-type": "text/event-stream" });
+        writeAnthropicEvent(res, "message_start", {
+          type: "message_start",
+          message: {
+            id: `msg_gateway_${request.n}`,
+            type: "message",
+            role: "assistant",
+            model: request.body.model,
+            content: [],
+            stop_reason: null,
+            stop_sequence: null,
+            usage: { input_tokens: 42, output_tokens: 0 },
+          },
+        });
+        const said = JSON.stringify(request.body.messages);
+        const helper = request.body.tools?.find((tool) => tool.name === "Agent");
+        if (helper && said.includes(ASK_A_HELPER) && !said.includes("tool_result")) {
+          writeAnthropicToolUse(res, 0, {
+            id: `toolu_gateway_${request.n}`,
+            name: helper.name,
+            args: {
+              description: "Say aye",
+              prompt: "Say aye.",
+              subagent_type: "general-purpose",
+              model: "haiku",
+              run_in_background: false,
+            },
+          });
+          finishAnthropicStream(res, "tool_use", 7);
+          return;
+        }
+        writeAnthropicText(res, 0, "Aye from the gateway.");
+        finishAnthropicStream(res, "end_turn", 7);
+      });
+    });
+
+    afterAll(() => gateway.close());
+
+    /** What a session is handed of a settings file that names the gateway and maps its models. */
+    async function mappedAccess(home: string): Promise<ClaudeAccessSettings> {
+      const config = join(home, "claude-settings");
+      mkdirSync(config, { recursive: true });
+      writeFileSync(
+        join(config, "settings.json"),
+        JSON.stringify({
+          apiKeyHelper: "echo gateway-token",
+          env: { ANTHROPIC_BASE_URL: gateway.url },
+          modelOverrides: OVERRIDES,
+        }),
+      );
+      vi.stubEnv("CLAUDE_CONFIG_DIR", config);
+      return accessFlagSettings(await readClaudeAccess(undefined, () => undefined));
+    }
+
+    /** Runs one turn on `spec`: the models its requests named, and what the session told of its own. */
+    async function turn(factory: SessionFactory, spec: SessionSpec, prompt = "Say aye.") {
+      const from = gateway.requests.length;
+      const session = await factory.open({
+        ...spec,
+        model: { provider: CLAUDE_MODEL_PROVIDER, id: ASKED },
+      });
+      const events: SessionEvent[] = [];
+      session.subscribe((event) => events.push(event));
+      await session.prompt(prompt);
+      const writing = session.writingModel?.();
+      session.dispose();
+      await session.closed();
+      const sent = gateway.requests.slice(from).map((request) => request.body.model);
+      expect(sent.length, "the turn reached the gateway").toBeGreaterThan(0);
+      return { sent, events, writing };
+    }
+
+    it("gets its own name from a crewmate, whose model, effort and usage stay on the Anthropic id", async () => {
+      const { factory, spec } = boxedCrewmate(mappedAccess);
+      const { sent, events, writing } = await turn(factory, {
+        ...spec,
+        thinking: { level: "high" },
+      });
+      expect(sent).toEqual(sent.map(() => `gateway-team/${ASKED}`));
+      expect(writing).toEqual({ model: ASKED, modelEffort: "high" });
+      const served = events.flatMap((event) =>
+        event.type === "model_served" ? [event.model.id] : [],
+      );
+      expect(served).toEqual([ASKED]);
+      const usage = events.flatMap((event) =>
+        event.type === "turn_end" && event.usage ? [event.usage] : [],
+      );
+      expect(usage).toMatchObject([
+        { input: 42, output: 7, effort: "high", models: [{ model: ASKED }] },
+      ]);
+    });
+
+    // The client books a subagent started on an alias under the gateway's name.
+    it("leaves the usage of a crewmate's subagent on another model on its Anthropic id", async () => {
+      const { factory, spec } = boxedCrewmate(mappedAccess);
+      const { sent, events } = await turn(factory, spec, ASK_A_HELPER);
+      expect(sent, "the subagent asked for the gateway's Haiku").toContainEqual(
+        expect.stringMatching(/^gateway-team\/claude-haiku-/),
+      );
+      const parts = events.flatMap((event) =>
+        event.type === "turn_end" ? (event.usage?.models ?? []) : [],
+      );
+      expect(parts).toMatchObject([
+        { model: ASKED, input: 84, output: 14 },
+        { model: expect.stringMatching(/^claude-haiku-[\d-]+$/), input: 42, output: 7 },
+      ]);
+    });
+
+    it("gets its own name from a question", async () => {
+      const { factory, spec, home } = boxedCrewmate(mappedAccess);
+      const { sent } = await turn(
+        factory,
+        questionSessionSpec({
+          homeDir: home,
+          binding: spec.binding,
+          model: { provider: CLAUDE_MODEL_PROVIDER, id: ASKED },
+          instruction: "Answer in one word.",
+        }),
+      );
+      expect(sent).toEqual(sent.map(() => `gateway-team/${ASKED}`));
+    });
+
+    it("leaves the account's model list on Anthropic ids", async () => {
+      const home = scratchDir("infinitary-claude-access-names-");
+      for (const dir of ["account", "bin", "tmp"]) mkdirSync(join(home, dir));
+      // The client's Keychain lookups end here: no item is found.
+      writeFileSync(join(home, "bin", "security"), "#!/bin/sh\nexit 44\n", { mode: 0o755 });
+      vi.stubEnv("INFINITARY_CLAUDE_CLI", resolveClaudeExecutable() ?? sdkBundledClaudeClient());
+      const reported: (string | undefined)[] = [];
+      const rows = await readClaudeModelCatalog({
+        cwd: home,
+        timeoutMs: 10_000,
+        configDir: join(home, "account"),
+        settings: await mappedAccess(home),
+        personEnv: async () => ({}),
+        factory: ({ prompt, options }) => {
+          const client = query({
+            prompt,
+            options: {
+              ...options,
+              env: {
+                ...options.env,
+                HOME: home,
+                TMPDIR: join(home, "tmp"),
+                PATH: `${join(home, "bin")}:${process.env.PATH ?? ""}`,
+                DISABLE_AUTOUPDATER: "1",
+                HTTPS_PROXY: "http://127.0.0.1:9",
+                NO_PROXY: "127.0.0.1",
+              },
+            },
+          });
+          return {
+            close: () => client.close(),
+            supportedModels: async () => {
+              const models = await client.supportedModels();
+              reported.push(...models.map((model) => model.resolvedModel));
+              return models;
+            },
+          };
+        },
+      });
+      expect(reported, "the client names the gateway's models in its list").toContainEqual(
+        expect.stringMatching(/^gateway-team\//),
+      );
+      const ids = claudeServedModels(rows).map((model) => model.id);
+      expect(ids.length).toBeGreaterThan(0);
+      expect(ids).toEqual(ids.map(() => expect.stringMatching(/^claude-[a-z]+-[\d-]+$/)));
+    });
   });
 });
 

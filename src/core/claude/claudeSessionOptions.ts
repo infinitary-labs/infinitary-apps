@@ -496,11 +496,11 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       },
       // The person's own Claude configuration is not the app's: a session
       // imports no settings source on any machine. Of the person's own
-      // settings only the token command, address, its key, gateway headers and
-      // choice about the check of each site it reads reach it
-      // (`carriedAccess`), a company's usage reporting setup is passed on by
-      // the app's receiver (`claudeReporting.ts`), their proxy, certificate
-      // authority and other privacy choices come through
+      // settings only the token command, address, its key, gateway headers,
+      // gateway model names and choice about the check of each site it reads
+      // reach it (`carriedAccess`), a company's usage reporting setup is
+      // passed on by the app's receiver (`claudeReporting.ts`), their proxy,
+      // certificate authority and other privacy choices come through
       // `claudePersonEnv.ts`, and an organization's managed settings reach
       // the client whatever this says. Nor is a
       // project's configuration the app's: its settings

@@ -136,10 +136,10 @@ export type ClaudeSessionDeps = {
   query?: ClaudeQueryFactory;
   /**
    * The person's own Claude Code token command, address, its key, gateway
-   * headers and choice about the check of each site it reads, read as each
-   * client starts and handed to it (`carriedAccess` in `claudeAccess.ts`).
-   * Production reads them with the client library's settings reader; tests
-   * that leave it out hand the client none.
+   * headers and model names, and choice about the check of each site it
+   * reads, read as each client starts and handed to it (`carriedAccess` in
+   * `claudeAccess.ts`). Production reads them with the client library's
+   * settings reader; tests that leave it out hand the client none.
    */
   accessSettings?: () => Promise<ClaudeAccessSettings>;
   /**

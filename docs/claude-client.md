@@ -732,7 +732,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   its options one pinned function read off the spec (`claudeSessionOptions`):
   the account's own login folder,
   or the token command,
-  address, its key and gateway headers set up for Claude Code ("Access a company set up"),
+  address, its key, gateway headers and gateway model names set up for Claude Code ("Access a company set up"),
   the person's proxy and certificate authority ("A proxy and certificate authority") and their privacy choices ("What a person turned off"),
   and nothing ambient (`claudeEnvFor`),
   `settingSources: []`,
@@ -921,10 +921,10 @@ Infinitary never runs the command and never sees what it prints: the client does
 
 The organization's tier needs nothing from the app, because the client reads it in every session whatever `settingSources` says.
 Of the person's own settings the token command,
-the address, its fixed key and a gateway's custom headers (below) reach a session (`accessSettings` on the session deps),
+the address, its fixed key, a gateway's custom headers and its model names (both below) reach a session (`accessSettings` on the session deps),
 read again each time a client starts,
 and `settingSources` stays empty.
-All of them go in the client's environment (`carriedAccess`), never in its arguments:
+All but the model names go in the client's environment (`carriedAccess`), never in its arguments:
 the address, key and headers under Claude Code's own names,
 and the command as `INFINITARY_CLAUDE_TOKEN_COMMAND`,
 with one flag setting,
@@ -986,6 +986,26 @@ their login shell,
 whose one-time ask (`src/core/userBin.ts`) prints that key beside the reporting keys and the privacy switches ([below](#what-a-person-turned-off)),
 and nothing else;
 `claudeAccess.integration.test.ts` holds that the header reaches the gateway from each.
+
+A gateway can name the models its own way, which Claude Code handles with `modelOverrides`, a map from an Anthropic model id to the gateway's name for it.
+Where the person's own settings file names an address, its entries whose value is text are a flag setting of every client start.
+Where that file names no address, they stay out, even when the organization's tier names one: they may be another provider's names, which the direct connection would refuse.
+A command line can be read by every user of the computer, so a start with these names takes its flag settings from the file above.
+The client decides which requests they apply to:
+2.1.234 and 2.1.358 map a model they know by its full id,
+so an id a client is too old to know goes out as it is,
+and so does Haiku 4.5,
+which the app asks for without the date its full id carries.
+The client's own rule for an organization that limits models is that only the organization's `modelOverrides` then apply.
+On both versions the gateway's name comes back in what an alias in the model list resolves to and,
+when the gateway puts it in its replies,
+in the messages.
+A result's usage names it too for a subagent started on an alias;
+a model asked for by its id keeps that id there and at the session's start.
+The app reads those names back to the Anthropic id (`anthropicModelId`, `src/core/claude/claudeModelCatalog.ts`), so the model list, a reply's model and effort, and usage stay on it.
+Where several ids share one gateway name, or one id is mapped to another, the name stands for the model the session asked for, else the newest of them.
+In the model list a row that names a full id keeps it, and an alias's row stands for the newest of its own family.
+`claudeAccess.integration.test.ts` holds what a crewmate and a question send, and what the crewmate, its subagent and the model list report, on the client the product would run.
 
 When either tier sets a token command,
 or a fixed key as above,

@@ -1,5 +1,5 @@
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
-import { modelLine } from "@shared/modelListing";
+import { compareVersions as compareModelVersions, modelLine } from "@shared/modelListing";
 import type { ClaudeAccessSettings } from "./claudeAccess";
 import { compareVersions } from "./claudeCli";
 import { type IdleClaudeQueryFactory, withIdleClaudeQuery } from "./claudeIdleQuery";
@@ -57,6 +57,55 @@ const CONTEXT_VARIANT = /\[[^\]]*\]$/;
  * broken guard, not a caught drift.
  */
 const DATED_SNAPSHOT = /-\d{8}$/;
+
+/** A family and its version, as Anthropic names a model, rather than a gateway's own name. */
+const ANTHROPIC_ID = /^claude-[a-z]+-\d+(?:-\d+)*$/;
+
+/**
+ * The Anthropic id behind a model name the client reports. With the person's
+ * `modelOverrides` (`claudeAccess.ts`), clients 2.1.234 and 2.1.358 name the
+ * gateway's model in what an alias resolves to, in the usage of a subagent
+ * started on an alias, and in whatever name the gateway's reply carries; a
+ * model asked for by its id keeps that id at the session's start and in
+ * usage. Several ids may share one gateway name, or be another id's: the
+ * model `asked` for is then the one meant, else the newest of the family an
+ * `asked` alias names, else the newest, since the client's aliases name the
+ * newest model of a family.
+ */
+export function anthropicModelId(
+  name: string,
+  overrides: Readonly<Record<string, string>> = {},
+  asked?: string,
+): string {
+  const windowless = (text: string) => text.trim().replace(CONTEXT_VARIANT, "");
+  const ids = Object.keys(overrides).filter(
+    (id) => windowless(overrides[id] ?? "") === windowless(name),
+  );
+  const bare = canonicalClaudeModelId({ value: name });
+  const wanted = canonicalClaudeModelId({ value: asked ?? "" });
+  const own = ids.find((id) => canonicalClaudeModelId({ value: id }) === wanted);
+  if (own) return own;
+  // A gateway may name a model with an alias's word ("sonnet"), so only a full id is its own answer.
+  if (bare === wanted && ANTHROPIC_ID.test(wanted)) return name;
+  const meant = ids.length > 0 && ANTHROPIC_ID.test(bare) ? [name, ...ids] : ids;
+  const version = (id: string) => modelLine(canonicalClaudeModelId({ value: id })).version;
+  const family = meant.filter((id) => id.startsWith(`claude-${wanted}-`));
+  return (
+    (family.length > 0 ? family : meant).sort((a, b) =>
+      compareModelVersions(version(b), version(a)),
+    )[0] ?? name
+  );
+}
+
+/**
+ * What a row stands for, as `anthropicModelId` is asked for it. Client 2.1.358
+ * can give the row of a mapped alias the gateway's name as its `value` too;
+ * the family is then only in its label ("Sonnet").
+ */
+function rowAsks(row: ClaudeModelRow): string {
+  const named = row.value === row.resolvedModel && !ANTHROPIC_ID.test(canonicalClaudeModelId(row));
+  return (named && row.displayName?.trim().split(/\s/)[0]?.toLowerCase()) || row.value;
+}
 
 /**
  * One catalog row as the runnable model id Infinitary would name. The client's
@@ -196,6 +245,18 @@ export async function readClaudeModelCatalog(
       // i18n-exempt: a failed read falls back to the shipped list and is only logged.
       timeoutText: "Claude did not list its models in time.",
     },
-    (query) => query.supportedModels(),
+    async (query) =>
+      (await query.supportedModels()).map((row) =>
+        row.resolvedModel
+          ? {
+              ...row,
+              resolvedModel: anthropicModelId(
+                row.resolvedModel,
+                options.settings?.modelOverrides,
+                rowAsks(row),
+              ),
+            }
+          : row,
+      ),
   );
 }

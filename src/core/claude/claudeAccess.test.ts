@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import {
@@ -111,6 +111,48 @@ describe("Claude access set up for Claude Code", () => {
     expect(accessFlagSettings(read)).toEqual({
       apiKeyHelper: "~/bin/gateway-token --profile work",
       env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
+    });
+  });
+
+  // Issue 3322: a gateway that names models its own way refuses the plain Anthropic name.
+  it("takes the gateway's model names beside an address, and only entries that are text", async () => {
+    personalSettings(OWN_GATEWAY);
+    const modelOverrides = { "claude-sonnet-5": "team/claude-sonnet-5", "claude-opus-5": 5 };
+    // The library's reader drops a whole settings file that maps a model to anything but text, so
+    // the odd entry is laid over what it read.
+    const read = await readClaudeAccess(async (options) => {
+      const resolved = await planted()(options);
+      const sources = resolved.sources.map((tier) => ({
+        ...tier,
+        settings: { ...tier.settings, modelOverrides },
+      }));
+      return { ...resolved, sources } as unknown as typeof resolved;
+    });
+    expect(accessFlagSettings(read).modelOverrides).toEqual({
+      "claude-sonnet-5": "team/claude-sonnet-5",
+    });
+  });
+
+  it.each([
+    { sets: "nothing else", own: {}, organization: undefined },
+    {
+      sets: "a token command and headers",
+      own: {
+        apiKeyHelper: "~/bin/gateway-token",
+        env: { ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform" },
+      },
+      organization: undefined,
+    },
+    {
+      sets: "nothing else, under an organization's address",
+      own: {},
+      organization: { env: { ANTHROPIC_BASE_URL: "https://claude.corp.example.com" } },
+    },
+  ])("leaves model names out when the person's file sets $sets", async ({ own, organization }) => {
+    personalSettings({ ...own, modelOverrides: { "claude-sonnet-5": "team/claude-sonnet-5" } });
+    expect(accessFlagSettings(await readClaudeAccess(planted(organization)))).toEqual({
+      ...own,
+      ...(organization ? { gateway: "organization" } : {}),
     });
   });
 
@@ -486,6 +528,74 @@ describe("the person's Claude Code access as a client starts", () => {
     }
   });
 
+  // Every user of a computer can read a command line, so the names go in the private file.
+  it("carries the gateway's model names in the settings file, off the command line", async () => {
+    const dir = scratchDir("infinitary-claude-access-names-");
+    const [configDir, recordDir, temporary] = ["account", "record", "temporary"].map((name) => {
+      mkdirSync(join(dir, name));
+      return join(dir, name);
+    }) as [string, string, string];
+    for (const name of ["TMPDIR", "TEMP", "TMP"]) vi.stubEnv(name, temporary);
+    const access: ClaudeAccessSettings = {
+      env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
+      modelOverrides: { "claude-sonnet-5": "team-gwmk/claude-sonnet-5" },
+    };
+    const seen: { args: string; file: unknown; mode: number | undefined }[] = [];
+    const look = (options: Options | undefined) => {
+      const path = options?.settings;
+      const named = typeof path === "string";
+      seen.push({
+        args: startOf({
+          ...options,
+          pathToClaudeCodeExecutable: "/usr/local/bin/claude",
+        }).args.join("\n"),
+        file: named ? JSON.parse(readFileSync(path, "utf8")).modelOverrides : "no file",
+        mode: named ? statSync(path).mode & 0o777 : undefined,
+      });
+    };
+    for (const spec of [
+      codingSpec({ binding, model, cwd: "/worktree", recordDir }),
+      questionSessionSpec({ binding, model, homeDir: "/home/person", instruction: "Pick one." }),
+    ]) {
+      const { factory, harness } = scriptedClaudeQuery({
+        onInput: (_message, emit) => {
+          look(harness().options);
+          emit({ type: "result", subtype: "success", is_error: false, result: "Aye." });
+          emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+        },
+      });
+      const session = await scriptedClaudeFactory({
+        configDir,
+        query: factory,
+        accessSettings: async () => access,
+      }).open(spec);
+      await session.prompt("Say aye.");
+      session.dispose();
+      await session.closed();
+    }
+    await withIdleClaudeQuery(
+      {
+        timeoutMs: 5_000,
+        timeoutText: "not in time",
+        configDir,
+        settings: access,
+        factory: ({ options }) => {
+          look(options);
+          return { close: () => {} };
+        },
+      },
+      async () => {},
+    );
+    expect(seen).toHaveLength(3);
+    for (const start of seen) {
+      expect(start.args).not.toContain("gwmk");
+      expect(start.file).toEqual(access.modelOverrides);
+      if (process.platform !== "win32") expect(start.mode).toBe(0o600);
+    }
+    await scriptedRecordsFlushed();
+    await vi.waitFor(() => expect(readdirSync(temporary)).toEqual([]));
+  });
+
   /**
    * INF-19705: the client lays the variables in its own configuration file
    * over its environment and under its flag settings, so where that file may
@@ -649,6 +759,39 @@ describe("the settings file of each client the app starts", () => {
     harness().end();
     await session.closed();
     await vi.waitFor(() => expect(readdirSync(temporary)).toEqual([]));
+  });
+
+  // Issue 3322: a client's usage can name the gateway's model.
+  it.each(SESSIONS)("keeps a $kind's usage on the Anthropic id", async ({ spec }) => {
+    const { configDir, recordDir } = folders();
+    const { factory } = scriptedClaudeQuery({
+      onInput: (_message, emit) => {
+        emit({
+          type: "result",
+          subtype: "success",
+          is_error: false,
+          result: "Aye.",
+          modelUsage: { "team/haiku": { inputTokens: 42, outputTokens: 7 } },
+        });
+        emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+      },
+    });
+    const session = await scriptedClaudeFactory({
+      configDir,
+      query: factory,
+      accessSettings: async () => ({
+        ...SETTINGS,
+        modelOverrides: { "claude-haiku-5-5": "team/haiku" },
+      }),
+    }).open(spec(recordDir));
+    const models: unknown[] = [];
+    session.subscribe((event) => {
+      if (event.type === "turn_end") models.push(...(event.usage?.models ?? []));
+    });
+    await session.prompt("Say aye.");
+    session.dispose();
+    await session.closed();
+    expect(models).toMatchObject([{ model: "claude-haiku-5-5", input: 42, output: 7 }]);
   });
 
   it.each(SESSIONS)("goes when the $kind's client does not start", async ({ spec }) => {

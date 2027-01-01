@@ -17,15 +17,17 @@ export type HandedSettings = {
 /**
  * How a client start takes its flag settings. Settings that name environment
  * variables, which only a client whose own configuration file would replace
- * them has (`carriedAccess`), go in a file of mode 0600 named by its path;
- * others go as they are.
+ * them has, or a gateway's model names (`carriedAccess`) go in a file of mode
+ * 0600 named by its path, since every user of the computer can read a command
+ * line; others go as they are.
  *
  * The clients measured (2.1.234 and 2.1.358) read the file once, at their
  * start. It stays for their whole run so that a client which reads it again
  * finds it.
  */
 export async function handedSettings(settings: Options["settings"] = {}): Promise<HandedSettings> {
-  if (typeof settings === "string" || !settings.env) return { settings, remove: async () => {} };
+  if (typeof settings === "string" || !(settings.env || settings.modelOverrides))
+    return { settings, remove: async () => {} };
   await removeLeftFolders();
   const folder = await mkdtemp(join(tmpdir(), `${FOLDER}${process.pid}-`));
   const file = join(folder, "settings.json");

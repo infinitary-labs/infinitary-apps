@@ -41,7 +41,6 @@ import {
 } from "./claudeEvents";
 import { ClaudeFoldProgress } from "./claudeFoldProgress";
 import { type ClaudeInsideTools, claudeOwnPlaces, insideToolsOf } from "./claudeInsideTools";
-import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
 import { ClaudeOpeningResources } from "./claudeOpeningResources";
 import { withClaudePersonEnv } from "./claudePersonEnv";
@@ -859,6 +858,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const exit = new ClaudeClientExit();
     let query: Query;
     let costReports: ClaudeCostSubscription | undefined;
+    let access: Awaited<ReturnType<typeof accessForClient>>;
     const fileEventsGeneration = fseventsdGeneration();
     const calls = this.callUsage();
     try {
@@ -869,11 +869,6 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       // A session the client has recorded resumes; one it has not (no turn
       // yet) starts under the same id.
       const recorded = this.record.clientTranscript(this.id) !== null;
-      // A resume that names no model would get back the model the client
-      // swapped in (it restores its transcript's last one): ask for the one
-      // it swapped out instead.
-      if (this.model.wanted === undefined && recorded)
-        this.model.want(this.record.swappedFrom(this.id));
       const project = await this.opening.read(() => this.id);
       this.stagedPlugins = stagedSkillPlugins(project);
       // The client's own shell runs no command of an inside session.
@@ -887,8 +882,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const approval = this.spec.approval?.() ?? FULL_ACCESS;
       const permission = this.mode.ask(policy);
       const settings = await this.accessSettings();
-      const access = await accessForClient(settings, claudeEnvFor(env, configDir));
+      access = await accessForClient(settings, claudeEnvFor(env, configDir));
       this.onSettingsAccess = setsAccess(settings);
+      // A resume that names no model would get back the model the client
+      // swapped in (it restores its transcript's last one): ask for the one
+      // it swapped out instead. The transcript may hold a gateway's name for it.
+      if (this.model.wanted === undefined && recorded)
+        this.model.want(this.record.swappedFrom(this.id), access?.modelOverrides);
       const person = await this.deps.personEnv?.().catch(() => undefined);
       if (person) env = withClaudePersonEnv(env, person);
       costReports = await subscribeCostReports({
@@ -897,6 +897,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         sessionId: () => this.id,
         cwd: this.spec.cwd,
         calls,
+        modelId: (model) => this.model.canonical(model),
         stillServing: () => this.stillServing(mine),
         note: (line) => this.note(line),
       });
@@ -939,7 +940,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // last client said about its turn - a pushed reading, an error, a tool
     // in flight - classifies this one's.
     this.normalizer = createNormalizerState();
-    this.model.clientStarted();
+    this.normalizer.modelId = (name) => this.model.anthropic(name);
+    this.model.clientStarted(access?.modelOverrides);
     this.calls = calls;
     if (this.spec.builtins === "coding")
       this.emit({ type: "background_work_changed", count: undefined });
@@ -1119,7 +1121,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return new ClaudeCallUsage(
       (usage) =>
         this.emit({ type: "turn_end", taskId: this.taskId, usage: this.model.withEffort(usage) }),
-      (model) => canonicalClaudeModelId({ value: model }),
+      (model) => this.model.canonical(model),
     );
   }
 

@@ -9,7 +9,6 @@ import { resolveClaudeExecutable } from "./claudeCli";
 import type { ClaudeClientExit } from "./claudeClientProcess";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
 import type { ClaudeInsideTools } from "./claudeInsideTools";
-import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { clientRunsOnce } from "./claudeOrganizationHooks";
 import type { ClaudePermissionRead } from "./claudePermissionMode";
 import { clientWordsShown } from "./claudePersonEnv";
@@ -31,6 +30,8 @@ export async function subscribeCostReports(start: {
   sessionId: () => string;
   cwd: string;
   calls: ClaudeCallUsage;
+  /** The id `calls` knows a reported model by. */
+  modelId: (model: string) => string;
   /** Throws once the prompt this attachment serves is over. */
   stillServing: () => void;
   note: (line: string) => void;
@@ -46,8 +47,7 @@ export async function subscribeCostReports(start: {
   try {
     return await deps.costReports?.subscribe(
       start.sessionId(),
-      (report) =>
-        calls.report({ ...report, model: canonicalClaudeModelId({ value: report.model }) }),
+      (report) => calls.report({ ...report, model: start.modelId(report.model) }),
       company ? companyForward(company, env, note, { cwd: start.cwd }) : undefined,
     );
   } catch {

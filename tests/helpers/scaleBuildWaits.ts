@@ -9,7 +9,8 @@ import type { TaskService } from "@core/tasks/taskService";
 import type { Card } from "@shared/cards";
 import type { LoadSnapshot } from "@shared/load";
 import type { PlanPart } from "@shared/planParts";
-import { expect } from "vitest";
+import { RESOURCE_REFRESH_MS } from "@shared/resources";
+import { expect, vi } from "vitest";
 import type { scaleMeter } from "./scaleWork";
 import { seedDelivery } from "./taskDelivery";
 
@@ -104,9 +105,13 @@ export async function measureBuildWaits(
   };
   cardStore.upsert(plan);
   cards.set(cardId, plan);
+  const read = () => supervisor.cardActions.buildMenus.waits(cardId, "build", HOME);
+  // The line's first answer is news, which the task list tells; the reads after it find the same line.
+  read();
   await settled();
+  vi.setSystemTime(Date.now() + 2 * RESOURCE_REFRESH_MS);
   await measure("build menu's waits", async () => {
-    const said = supervisor.cardActions.buildMenus.waits(cardId, "build", HOME);
+    const said = read();
     payload(said);
     await settled();
     if (!said.ok) throw new Error("The seeded plan's approval opens no menu");

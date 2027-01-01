@@ -104,5 +104,5 @@ export function useBuildWaits(
       stop();
     };
   }, [cardId, actionId, of]);
-  return held?.of === of ? held.waits : null;
+  return { waits: held?.of === of ? held.waits : null, menuOpened };
 }

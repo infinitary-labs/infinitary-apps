@@ -567,6 +567,7 @@
   },
   "recordNoteCrewGuidanceDropped": "大副捨棄了排隊等著送給船員的引導訊息：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "引導訊息始終沒有送達（{why}）：{guidance}",
+  "recordNoteCrewHooksMissing": "此工作副本缺少專案的 Git Hook，因此在這裡提交或推送會略過它們的檢查；會告知船員設定好它們",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "other": "提交時的 lint 檢查有 {count} 項發現：{summary}"

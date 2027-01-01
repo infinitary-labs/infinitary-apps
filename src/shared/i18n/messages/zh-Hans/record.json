@@ -567,6 +567,7 @@
   },
   "recordNoteCrewGuidanceDropped": "大副撤回了等待交给其船员的引导：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "引导始终未能送达——{why}：{guidance}",
+  "recordNoteCrewHooksMissing": "此工作副本缺少项目的 Git 钩子，因此在这里提交或推送会跳过它们的检查；会告知船员设置好它们",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "other": "提交时的 lint 检查：{count} 条发现——{summary}"

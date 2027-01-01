@@ -189,6 +189,10 @@ and the container never writes to the project.
   the Claude client's own reads included.
   A setting a crewmate saves in its clone is read by its own git inside and never by the app's.
   A repository checked out inside the clone, such as a submodule, is asked by itself with plain settings, since the outer git would start one that reads the inner settings (`cloneCommands.ts`).
+  One question is asked by the clone's own settings:
+  which Git hooks run there,
+  after an install in a clone whose task's commands run on this computer (`src/core/workspace/copyHooks.ts`),
+  by two reads that start no program.
 - Git writes an index, a ref and a ref's log through a link, and a command inside can leave one.
   So the app reads and writes nothing in a clone whose git folder has a link where git writes (`ownGitDir`, `refuseLinksWithin`),
   and its own indexes are in the kept settings' folder (`withScratchIndex`).

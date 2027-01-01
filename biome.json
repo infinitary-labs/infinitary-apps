@@ -993,6 +993,8 @@
         "!src/core/workspace/worktreeRegistration.test.ts",
         "!src/core/workspace/keptCopy.windows.integration.test.ts",
         "!src/core/workspace/worktreeSeeds.integration.test.ts",
+        "!src/core/workspace/copyHooks.integration.test.ts",
+        "!src/core/workspace/copyHooks.bounded.test.ts",
         "!src/core/workspace/sharedFiles.integration.test.ts",
         "!src/core/workspace/sharedFiles.bounded.test.ts",
         "!src/core/workspace/ownCopy.bounded.test.ts",

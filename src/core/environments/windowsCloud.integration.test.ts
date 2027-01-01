@@ -116,7 +116,8 @@ describe.skipIf(!HERE)("a cloud sandbox from a Windows PC", () => {
       memoryMiB: 4096,
       network: "open",
       mounts: [],
-      env: {},
+      // Where the machine's own commands start, as a provider's do.
+      env: { WORKENV_WORKSPACE: "/" },
       labels: {},
       args: [],
       script: "while :; do sleep 60; done",

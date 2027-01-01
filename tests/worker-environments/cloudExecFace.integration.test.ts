@@ -100,9 +100,11 @@ async function execFace(refusal?: Error, loopback?: boolean) {
 
 /** The way to a gate and its key, as curl reads them. */
 const gateFile = (path: string): string[] =>
-  [...readFileSync(path, "utf8").matchAll(/"(?:Authorization: )?([^"]+)"/g)].map(
-    ([, one]) => one as string,
-  );
+  [
+    ...readFileSync(path, "utf8").matchAll(
+      /^(?:unix-socket|connect-to|header) = "(?:Authorization: )?([^"]+)"/gm,
+    ),
+  ].map(([, one]) => one as string);
 
 const codeOf = (child: ChildProcess) =>
   new Promise<number | null>((resolve) => child.once("close", resolve));

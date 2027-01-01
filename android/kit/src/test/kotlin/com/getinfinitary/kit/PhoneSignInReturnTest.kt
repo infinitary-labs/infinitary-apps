@@ -51,6 +51,17 @@ class PhoneSignInReturnTest {
         assertTrue(handed.isEmpty())
     }
 
+    /** Two sign-ins in a row can return to one port, as Slack's and X's do, and the system holds it a while after the first. */
+    @Test fun listensAgainOnThePortOfTheReturnBefore() = runBlocking {
+        val port = freePort()
+        repeat(2) { time ->
+            listener = PhoneSignInReturnListener.start(port) { PhoneSignInAnswer(200, "") }
+            assertNotNull("Listening, time ${time + 1}", listener)
+            assertTrue(ask(port, "GET /?code=x HTTP/1.1\r\nHost: 127.0.0.1:$port\r\n\r\n").startsWith("HTTP/1.1 200 "))
+            listener?.stop()
+        }
+    }
+
     /** A port something else holds is never shared: the return must reach this listener alone. */
     @Test fun aTakenPortIsRefused() = runBlocking {
         ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { taken ->

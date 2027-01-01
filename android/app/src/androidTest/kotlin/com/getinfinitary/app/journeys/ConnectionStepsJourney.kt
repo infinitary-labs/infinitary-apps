@@ -66,6 +66,11 @@ abstract class ConnectionStepsJourney : SubscriptionStepsJourney() {
         scrolledTo(By.res("sign-in-waiting"), "that the sign-in waits for the browser", 20_000)
     }
 
+    protected fun waits(name: String) {
+        val words = By.textContains("Finish signing in to $name in your browser.")
+        scrolledTo(By.res("sign-in-waiting").hasDescendant(words), "that $name waits for the browser", 20_000)
+    }
+
     /** The person approves on the page: where the browser is sent back to, and the same return of another sign-in. */
     protected fun approve(): Pair<String, String> = home("integrations-approve").let { it.getString("address") to it.getString("other") }
 

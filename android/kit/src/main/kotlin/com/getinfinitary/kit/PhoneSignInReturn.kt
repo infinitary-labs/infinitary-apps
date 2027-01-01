@@ -119,8 +119,10 @@ class PhoneSignInReturnListener private constructor(
             withContext(Dispatchers.IO) {
                 val server = ServerSocket()
                 try {
-                    // A taken port is refused, never shared: the browser's return must reach this listener alone.
-                    server.reuseAddress = false
+                    // Takes back a port the last return is still winding down on, which the system holds for a minute and
+                    // Slack's and X's sign-ins share. One something listens on is still refused, so the browser's return
+                    // reaches this listener alone.
+                    server.reuseAddress = true
                     server.bind(InetSocketAddress(InetAddress.getByName(host), port))
                 } catch (_: IOException) {
                     runCatching { server.close() }

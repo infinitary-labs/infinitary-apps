@@ -379,6 +379,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "card-threads.spec.ts",
       "file-drop.spec.ts",
       "holds-place.spec.ts",
+      "last-presses.spec.ts",
       "latency.check.spec.ts",
       "stage-reveals.spec.ts",
       "task-browser-asks.spec.ts",
@@ -701,7 +702,12 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // These journeys' scenarios read the task rows the model's task tools
     // write and look up, through lookUpTask in tests/e2e/providerRequest.ts (INF-9174).
-    paths: ["src/core/pi/taskTools.ts", "src/core/pi/listPages.ts", "src/core/tasks/taskQuery.ts"],
+    paths: [
+      "src/core/pi/taskTools.ts",
+      "src/core/pi/taskOverview.ts",
+      "src/core/pi/listPages.ts",
+      "src/core/tasks/taskQuery.ts",
+    ],
     specs: ["sequences.spec.ts", "filed-task-model.spec.ts", "sequences-claude.spec.ts"],
     request: true,
   },
@@ -862,6 +868,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "antigravity-on-computers.spec.ts",
       "browser-door-call.spec.ts",
       "device-setup.spec.ts",
+      "last-presses.spec.ts",
       "live-voice-sample.spec.ts",
       "live-voice-sections.spec.ts",
       "live-voice-style.spec.ts",

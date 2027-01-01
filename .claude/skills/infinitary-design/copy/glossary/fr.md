@@ -137,6 +137,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Graphics chip | puce graphique | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | stratégie de groupe | Windows’s own French name. |
 | guest (an anonymous viewer of a shared card) | invité | "Invité 3"; masculine default. |
+| guidance (a direction you have not confirmed) | à titre indicatif | The adjective is "indicatif"; approves nothing. |
 | guidance (words held for a crewmate) | instructions |  |
 | harness (the program the crew runs in, which enforces its rules) | environnement d’exécution | "Infinitary est son propre environnement d’exécution". |
 | header (a request's) | en-tête | Masculine: "un en-tête". |

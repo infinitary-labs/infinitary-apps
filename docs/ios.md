@@ -370,6 +370,7 @@ a new card,
 with "N new" coming beside the pager,
 draws the stage and neither the workspace nor the shown card,
 and a message on the shown card or a change to it draws it, with what changed on screen.
+It also checks that a waiting choice is sent when a project picked meanwhile keeps its card off Home.
 It also checks that the card stands at the height its loaded body gives it,
 and that a swipe makes one pane and one web view,
 both once the deck rests,
@@ -553,17 +554,32 @@ In either layout direction the card moves and leans with the finger, so it heads
 `PhoneSwipeDecision` resolves each side from typed facts only, from the buttons the shown side offers (the thread's foot carries the face's choices but leaves out Save secret and Bring into Secrets, so a throw from the thread and its menu offer neither): toward the main button presses the `default` action or a note's one button; the other way puts a note aside, presses a lone non-danger other button, or opens a popover menu (`PhoneSwipeMenuPopover`) above the pager's centre when there are two or more other buttons or a lone `danger` button (danger rows first and set apart, others in footer order, the card's no last; rows wake 300 ms after let-go; outside tap, Escape, a changed card or a lost computer closes it and glides the card back).
 A throw alone never presses a `danger` choice, an `onMac` choice, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, shows its reason in a dashed 48-point pill in the tab strip's place, the tabs fading under it, and returns (stepping to an unanswered required question), and on the other side opens the menu.
 A deciding let-go flies the card off from its first frame at the finger's speed on the row's release spring and frame driver, reading the card's answers in flight; a reading that fails glides the card back and its pane says why.
-A thrown choice or menu pick waits 4 seconds in `PhoneSwipeHold` with an Undo capsule (`arrow.uturn.backward`,
+With the switch on or off,
+a tapped choice,
+Got it and Done wait 4 seconds in the same `PhoneSwipeHold` as a thrown choice or menu pick,
+drawn as done at once and sent once their time is up,
+with an Undo capsule (`arrow.uturn.backward`,
 choice label and draining ring,
 Command-Z;
-beside the message box the pill leaves the label to VoiceOver) in the count's place;
-the next throw,
-a button tap,
+beside the message box the pill leaves the label to VoiceOver) in the count's place,
+which stands there alone after the last card.
+Which taps wait and which go at once is the desktop's rule (`PhoneSwipeDecision.waits`;
+`primitives/predicted-changes.md`,
+"The wait before a send"),
+and both kits replay the desktop's cases from `PressWait.json`.
+The next choice on another card,
+a press that goes at once,
 opening the menu,
-leaving the front or turning the switch off flushes it at once,
-and Undo,
-a changed or closed card,
-or losing reach drops it unsent and returns the card.
+leaving the front or turning the switch off sends the waiting one first,
+while a reply typed on another card or a switch to another tab leaves it waiting.
+Undo returns the same live card with its picks,
+words and pictures and puts no focus in the field,
+and a changed or closed card or losing reach drops the choice unsent and returns the card,
+in front unless the person has typed or moved on since.
+While the keyboard is up a tap on a choice only puts the keyboard down (INF-5449),
+so nothing waits.
+A tap made while the phone cannot change its computer waits for nothing,
+so the refusal shows at the tap.
 What counts as a changed card is one value, `PhoneSwipeCardVersion`:
 its offer,
 an author's own story joining or changing on someone else's merge card (`theirs.story`),
@@ -577,14 +593,23 @@ so the held choice still goes.
 The same value closes the swipe menu and the question before Discard or Review carefully, and returns a card still flying off.
 The open question's buttons stay in view when the card loses room (`PhoneQuestionHold`),
 as when a new card's count takes the pager from beside the message box to a row of its own at a large text size,
+with the scroll held until UIKit's scroller has the height SwiftUI gave, looked for 60 times a second for at most a second (`keepQuestion`),
+since SwiftUI puts back a scroll past the taller scroller's end;
 and they rest at the card's end once the top bar and the bottom row are back after reading;
 a fold opened, a body still growing or a scroll leaves what the captain reads where it is, as on Android (`docs/android/swipe-changed-card.md`).
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
 Cancel takes focus; Enter never confirms, and only a separate Discard press sends the choice.
-Undo flies the card back in from the side it was thrown to; a held card dropped because it changed, closed or lost reach comes back the same way once no finger or flight holds the deck, and the count's place says for 4 seconds that it was not sent and why.
+In the deck, Undo flies the card back in from the side it was thrown to; a held card dropped because it changed, closed or lost reach comes back the same way once no finger or flight holds the deck.
+A choice dropped because its question left puts its words, notes, picks and photos in the message box, as a refused one does ("Changes show at the tap").
+In the row and the deck alike, the count's place says for 4 seconds that it was not sent and why.
 A card whose choice went to be sent stays out of the deck (`PhoneSwipeHold.leaving`) until the stack drops it or its send settles, so it never shows again for a frame; a refusal brings it back with the session's notice.
 A tapped button in deck mode sends the card off the same way before removing it: main choice toward the main side, non-danger no toward the other side, and any other choice or corner put-aside downward.
-Each throw and tapped fly-off carries a token (`PhoneSwipeFlights`): Undo, a chevron, the count's menu, turning the switch off and the shown card closing cancel it, and a flight that lands cancelled neither holds nor sends its choice, nor presses a tapped button.
+Each throw and tapped fly-off carries a token (`PhoneSwipeFlights`):
+Undo,
+a chevron,
+the count's menu,
+turning the switch off and the shown card closing cancel it,
+and a flight that lands cancelled neither holds nor sends its choice.
 A throw on a card that cannot take a press right now resists with words in the reason pill (`PhoneSwipeWait`): still loading, sending, or out of reach; an undrawn note still takes the throw that puts it aside, as its minus does.
 Critique on a ready plan card (#426) and Advise on a Review finding card answer nothing,
 as on the Mac:
@@ -613,7 +638,8 @@ and `PhoneCardDeckPlaceTests` reads from a window's pixels that a 60-point drag 
 in either layout direction,
 moves the card's foot with the finger,
 leans its top the same way and shows the bookmark beyond the edge it moves away from;
-the `cards-swipe` part (`PhoneJourney+CardsSwipe.swift`) drives the switch,
+the `cards-undo` part (`PhoneJourney+CardsUndo.swift`) drives a tapped choice that waits with the switch off, on iPhone and iPad,
+and the `cards-swipe` part (`PhoneJourney+CardsSwipe.swift`) drives the switch,
 deck,
 throw,
 Undo,
@@ -1372,7 +1398,7 @@ and so does a pill that would leave the box's capsule under 104 points,
 or 200 during a call,
 as at a large text size on a narrow phone,
 where the pager stays under the card above a whole-width box (`PhoneLayout.besideRowFits`).
-While Swipe to decide holds a choice for Undo,
+While Home holds a choice for Undo,
 the pill shows Undo with its ring between the chevrons and keeps its width,
 without the choice's name and "N new",
 which would not fit beside the box and would move the pager under the card as each choice lands;
@@ -1827,7 +1853,11 @@ The send carries `replaces`, so the computer takes the old message back as it ke
 A message taken back reads Reverted before its faint bubble, its words struck, on the strip and in the Conversation, and a replacement folds the words it replaced under Edited in the Conversation; a reply withdrawn before any turn read the message reads Reverted before your first mate read it.
 While the first mate works, the box offers Interrupt (`PhoneInterrupt.swift`; `docs/composer.md`, "Interrupting your first mate"), as the computer says in `inf:firstmate:turn`.
 A computer too old to say so shows none, and neither does a phone that may change nothing.
-The button is a neutral circle with a filled rounded square (`interrupt-first-mate`), just before Call or Send, and before the button that puts the keyboard down while it is up.
+The small box beside a card's pager shows none either, since there is too little room there to tap the words without pressing it; a tap opens the box, and the button comes with the whole row.
+The button is a neutral circle with a filled rounded square (`interrupt-first-mate`),
+the first of the buttons after the words:
+before the one that puts the keyboard down while it is up,
+and before Call or Send.
 In an empty box it takes the field's end, so the hint stays where it was, or takes a shorter form that fits whole.
 A press names the turn the phone shows (`ReadOnlySession.interruptFirstmate`) and keeps the draft, its photos and its Replaces your last message mark.
 The button then rests and the first mate's line reads Interrupting… until the turn ends; a call goes on.
@@ -2079,7 +2109,7 @@ no input to a page the captain does not hold, has not confirmed on this phone or
 one question for a page taken on another screen;
 and a touch on the drawn page landing on that same place of the page at any zoom.
 The `browser` part (`PhoneJourney`) signs in to a local test site with a password and a code in Google Chrome,
-which `phone.yml` installs on a Mac that has none (`.github/actions/google-chrome`),
+which `phone.yml` installs on a Mac that has none (`.github/actions/google-chrome`) and which `pnpm test:phone` starts on no Mac someone uses (`docs/testing/installed-browsers.md`),
 returns control and checks the crewmate was woken once.
 
 ### The computer by its name
@@ -2131,7 +2161,17 @@ and Resuming work (`PhoneHomeUpdate`,
 `PhoneHomeUpdate.swift`).
 While it saves, the row keeps the names of the tasks it waits for closed under Running tasks, in the same capped box as the confirmation's names (`PhoneHomeUpdateNames`).
 A check whose answer carries no newer `checkedAt` than the one before failed: the line says updates could not be checked on that computer and the version known before is still available, and Update still installs it.
-Update checks first where the computer answers a check, then asks in a sheet as tall as its content: the open lines say only how many running tasks finish first, how many background jobs stop, the computers that follow by themselves after, and that it cannot be undone from the phone if the new version does not start; the task and job names wait under What stops, closed, in a box at most 200 points tall, so the two buttons always sit under them.
+Update checks first where the computer answers a check,
+then asks in a sheet as tall as its content:
+the open lines say only how many running tasks finish first,
+how many background jobs stop,
+the computers that follow by themselves after,
+the open terminals it ends,
+and that it cannot be undone from the phone if the new version does not start;
+the task and job names wait under What stops,
+closed,
+in a box at most 200 points tall,
+so the two buttons always sit under them.
 While it moves the phone reads again every few seconds; a computer silent for a few minutes after it began restarting says someone needs to check it at the computer.
 A refused or unconfirmed press says so on the line and is never repeated on its own.
 
@@ -2362,7 +2402,10 @@ The isolated phone check opens no browser: the simulator shares its computer's l
 
 Projects, Intelligence, Runbooks, Usage and Automation in the phone's Settings are the computer's own pages, read from the computer the phone controls and said in that computer's words (INF-3563).
 Each row's line is the page's state: how many projects, how many accounts and how many need a sign-in, how many runbooks are on and off, the period's tokens, and how many automations are active and paused.
-The phone asks what the computer's own Settings asks, over channels a paired view may ask (`PhoneRequest`'s Settings entries, `scripts/generate-phone-contract.ts`), and hands the answers as they came to one script, `SettingsWords.generated.js`.
+The phone asks what the computer's own Settings asks,
+over channels a paired view may ask (`PhoneRequest`'s Settings entries in `scripts/phone-requests.ts`),
+and hands the answers as they came to one script,
+`SettingsWords.generated.js`.
 `node scripts/generate-phone-settings.ts` bundles that script from `src/renderer/src/settings/phonePages.ts`, whose pure functions build each page's rows from the computer's own row rules and word owners: `rowView`, `accountsSummary` and `awayNote` (`accountRows.ts`), `quotaMicroMeterLook`, and the automation, usage, project and runbook words.
 The app runs it in JavaScriptCore (`PhoneSettingsWords`) with no page, network or timer, and draws the rows it answers, so no allowance rule, verdict or sentence is written a second time in Swift; `src/shared/quotaSignals.ts` stays the one home of quota math.
 A sentence the computer's own Settings says too has one owner both read, and the pages' own sentences are catalog messages (`settingsPhone…` in `docs/i18n.md`'s catalog); the phone sets the script's language to its own as it loads it, so the pages speak the phone's language, as the rest of the phone does.
@@ -2447,9 +2490,22 @@ Its rows and words come from the same script as the pages above (`phoneCommunity
 - **Added** lists what the person added, with Update, Turn back on for one that was stopped, and Remove, which asks first.
 - **Mine** lists what the person made and how it is shared (`docs/listing-share.md`, "Mine"), with Share, Share new version and Take back.
   Each starts the same task as on the computer, whose card asks before anything is public.
+  A shared item says which copy is ahead,
+  opens What changed in the same words and offers Bring it in,
+  Bring together,
+  Keep to myself and Unlink as the desktop row does,
+  and a listing no item matches asks which item it belongs to (`docs/listing-share.md`,
+  "Linked copies").
+  One module words both (`copyWords.ts`), and the phone reads nothing from GitHub: the computer answers what it last read there, then reads again.
+  A task named under What changed opens its record, closing Settings, and a commit opens in the phone's browser.
   The side is read again as the board's work changes while it shows.
 
 A press that raises a card closes Settings on that card on Home, unless the person left the page first.
+A task named under a change closes Settings too,
+and its record opens once the sheet is away;
+a task the board no longer lists, closed more than a week ago, is read from the computer first (`PhoneTasks.swift`, `unlistedRecord`).
+That read belongs to the tap: naming another task, opening a record or a card, and the person leaving Tasks each drop it.
+It waits while Settings or Filter is up, and a card that arrives and hides the side panel brings the panel back instead of dropping it.
 A press the computer refuses says why on its row, and on the item's page.
 
 A shared item opens on its own page over the side it was opened from, which Back names and returns to with its words and place kept (`PhoneCommunityItemPage.swift`, `phoneCommunityItem.ts`).
@@ -2467,6 +2523,9 @@ A picture is asked for as its tile comes into view, in the phone's theme alone, 
 A late answer never covers a newer one or an item opened since.
 
 A computer without `community-find` in its welcome is never asked for Find, nor one without `community-tabs` for Added and Mine; each side then says to update that computer in place of its rows.
+Without `linked-copies` Mine asks for the older reading and shows its rows alone,
+without `bring-shared-changes` neither bringing button shows,
+and without `new-version-keeps-github` Share new version waits where both copies changed.
 Without `community-item-pages` an item's page keeps what its row said and says to update that computer in place of what is in it, and without `listed-pictures` every panel shows its name.
 Out of reach the rows last read stay under a line that says why nothing can be changed,
 and a phone the computer lets only read shows them with every press off;
@@ -2509,7 +2568,7 @@ A chain of modifiers costs stack as well:
 each one adds a layer to the value a body builds,
 and `PhoneWorkspace.body` stands under everything Home first draws,
 so a group of signals it needs goes into one named `ViewModifier`,
-as `PhoneChromeSignals` and `PhoneCallInWorkspace` do.
+as `PhoneChromeSignals`, `PhoneCallInWorkspace` and `PhoneWaitingTask` do.
 `SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`), so a view that outgrows it ends the app in the first journey that draws it, with Swift's type decoding at the top of the crash log and the view's own name under it.
 The journeys' Debug build needs about 80 KB more for Home's first card than the Release build people run, so they reach the limit first; `PhoneMainStackTests` holds the app under test to a phone's size.
 

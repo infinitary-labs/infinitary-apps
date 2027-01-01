@@ -184,11 +184,13 @@ export const cutOffSchema = z.object({
 });
 
 /**
- * The progress a transport shows as a tool the model never called: context
- * compaction and a provider retry. They ride tool_start / tool_end so the
- * shell can show progress, and are never one of the model's tool calls.
+ * The work a transport shows as a tool the model never called: context
+ * compaction, a provider retry and a cache warm. They ride tool_start /
+ * tool_end so the shell can show progress, and are never one of the model's
+ * tool calls. A cache warm has only its end, which carries the warm
+ * request's usage to the ledger (docs/usage.md, "What a request was").
  */
-export const PROGRESS_TOOL_NAMES = ["compact_context", "retry"] as const;
+export const PROGRESS_TOOL_NAMES = ["compact_context", "retry", "cache_warm"] as const;
 
 export function isProgressTool(toolName: string): boolean {
   return (PROGRESS_TOOL_NAMES as readonly string[]).includes(toolName);
@@ -252,10 +254,11 @@ export const turnFailedSchema = z.object({
    */
   refused: z.object({ category: z.string().optional() }).optional(),
   /**
-   * The server's own reason for a request it refused, as a custom
-   * connection's guarded transport kept it: one cleaned line, cut, never a
-   * secret (docs/custom-api.md, "P1: guarded transport"). It rides beside
-   * `error`, never in it. Absent from every other backend, and on an older side.
+   * The server's own reason for a request it refused or failed: one cleaned
+   * line, cut, never a secret, kept by a custom connection's guarded transport
+   * (docs/custom-api.md, "P1: guarded transport"), by OpenRouter's refusals,
+   * and by Codex where its words would read as a lost sign-in (`codexFacts`).
+   * It rides beside `error`, never in it. Absent otherwise, and on an older side.
    */
   serverReason: z.string().optional(),
   /**

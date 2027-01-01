@@ -599,8 +599,9 @@ data class PhoneTask(
             /**
              * `manual`: a check a person must start, such as a GitLab manual job; it holds (`checkItemSchema`).
              * `failureAllowed`: a neutral check that failed where its project allows it; it holds nothing.
+             * `onReady`: a check of a draft that marking it ready starts; a skipped one is still to come.
              */
-            data class Item(val name: String, val state: String, val manual: Boolean?, val failureAllowed: Boolean?)
+            data class Item(val name: String, val state: String, val manual: Boolean?, val failureAllowed: Boolean?, val onReady: Boolean? = null)
         }
 
         data class RunChecks(val state: String, val startedAt: Double?, val finishedAt: Double?, val at: Double)
@@ -615,7 +616,7 @@ data class PhoneTask(
                         val c = PhoneFields.of(it)
                         CheckSnapshot(c.string("headSha"), c.list("items") { item ->
                             val i = PhoneFields.of(item)
-                            CheckSnapshot.Item(i.string("name"), i.string("state"), i.boolOr("manual"), i.boolOr("failureAllowed"))
+                            CheckSnapshot.Item(i.string("name"), i.string("state"), i.boolOr("manual"), i.boolOr("failureAllowed"), i.boolOr("onReady"))
                         }, c.boolOr("complete"), c.stringOr("problem"), c.boolOr("absenceDeclared"))
                     },
                     f.doubleOr("ciStartedAt"), f.doubleOr("ciFinishedAt"),

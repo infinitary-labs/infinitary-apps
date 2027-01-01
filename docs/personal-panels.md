@@ -33,7 +33,7 @@ FI3-1014 piece 6 added what a panel that draws tasks draws them with, so its row
 | `TaskStatusMark` | The task's status mark, one shape at every size, from a reading |
 | `taskStatusOf`, `taskStatusLabel` | A task's reading (`mark`, `word`, `reason`) and its words, from the task's fields |
 | `waitRecordedTime` | When a started task's wait was recorded, in the person's local time |
-| `NOW_GROUPS`, `NOW_GROUP_LABELS`, `nowGroupOf`, `nowGroupsOf` | The shared grouping the Tasks panel and the board name their lanes by: a task's own group, or the panel's, which keeps a working parent's live tree together |
+| `NOW_GROUPS`, `NOW_GROUP_TITLES`, `nowGroupOf`, `nowGroupsOf` | The shared grouping the Tasks panel and the board name their lanes by: a task's own group, or the panel's, which keeps a working parent's live tree together |
 | `focusWithRing` | Focus an element with the keyboard's ring, as the app's lists do |
 | `useInPlaceReveal` | The drift a group's rows open with |
 | `foldForSearch` | A task's key or title folded the way the app's own search folds it |
@@ -536,6 +536,7 @@ What the host knows about a panel that its code cannot say is one small dot by t
 Nothing above the panel's body moves it down: the frame's own line for a page that stopped answering stays where it was (`PanelStoppedLine`).
 On rest and on Tab focus the mark says its most urgent line (`docs/keyboard.md`, "Facts shown on rest"), in this order: stopped, failing, waiting on you, paused, declined; its tone is the warning color for stopped or failing, the captain's for a call waiting on them, and idle for paused or declined.
 A press, Enter or Space opens its details (`[data-panel-status-details]`), most urgent first, each section with the host's sentence and its one button: Retry, Ask the first mate, Ask again or Update panel; Esc or a press outside closes them and focus goes back to the mark.
+A button reads as working until the first mate's computer answers; one it refuses, or one pressed out of its reach, says why under the button until it is pressed again.
 A draft shows its own mark, without Update panel or Ask the first mate.
 The phone draws the same mark with the same details as a popover (`docs/ios.md`, "Panels").
 

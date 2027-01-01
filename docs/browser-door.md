@@ -470,6 +470,7 @@ The desktop app's own window never takes it, whatever its Size does to the page'
 - **Tasks and Panels are the rails' panels**, in the column under their own headers (`PanelMount`'s `column`).
   Tasks is always open and its header keeps Search alone, as the phone apps' Tasks has it.
 - **Settings is one sheet**, whose two sides are the first mate's computer and this phone.
+  Its switches and choices are drawn at the press over the same saved views as the wide window's (`usePhonePages`; `primitives/predicted-changes.md`).
   This phone holds Notifications, the browser's own ("Notifications", below), by the same reading as Settings -> Devices (`useNotificationsHere`, `src/renderer/src/settings/notificationsHere.ts`).
   Its pages read the same functions the phone apps' pages do (`src/renderer/src/settings/phonePages.ts`).
 - **The words** are the phone apps' own, from the same catalog (`docs/i18n.md`, "On the phone").
@@ -477,6 +478,26 @@ The desktop app's own window never takes it, whatever its Size does to the page'
 A window command for a part no phone page has does nothing there, and one for a card or the message box shows Home first (`phoneCommand`,
 `src/renderer/src/phone/phoneCommands.ts`; `docs/keyboard.md`, "On a phone's screen").
 No key cap is drawn beside a control.
+
+A card reads as in the iPhone app (`docs/ios.md`, "Cards on the phone"; `src/renderer/src/design/cards/phoneCard.ts`).
+Its body is the one scroller of the whole card, its top line, footer and replies included, so a finger that starts anywhere on the card moves the words.
+The footer holds the checks, the reply box and the buttons, in that order.
+It comes after the words while it and the top line take more than a quarter of the stage's room (`footerFollows`,
+the iPhone's `PhoneCardPane.pinShare`),
+and otherwise stays at the card's foot;
+the replies stand after a footer that follows,
+and before one that stays.
+Only heights that moving the footer does not change decide its place, and typing a reply or the keyboard it raises never moves it.
+One top line stays while the words are read:
+the kind,
+the task key,
+which shortens before the buttons do,
+and the corner's buttons;
+every other mark opens the words beside the title and scrolls away with it.
+On a phone held on its side, by the screen's own orientation, the top line scrolls away too while the footer follows.
+A reply being typed stays in view over the keyboard.
+What the top line and a footer that stays cover is said on the scroller itself (`coveredEdges`), and find, the reading keys, revision links and the reading place all measure from there.
+The desktop layout keeps its head and footer outside the scroller.
 
 A finger turns the cards (`src/renderer/src/phone/swipes.ts`): past 35% of the card's width, or on a quick flick, the next or previous card comes, as the pager's arrows do.
 A card's body is a frame, which keeps its touches from the page, so a document a paired browser loads carries a small script that says a sideways drag to the window (`src/shared/browserSwipes.ts`).
@@ -492,7 +513,7 @@ Swipe to decide,
 a text size of its own,
 and approvals the app keeps in the phone's own keychain.
 
-`tests/browser/phone-layout.test.tsx` drives the layout at 393 × 852 and across 960,
+`tests/browser/phone-layout.test.tsx` drives the layout at 393 × 852 and across 960, and a long card's room at three phone sizes,
 and `tests/e2e/browser-door-phone.spec.ts` a real paired tab.
 
 ## Pages it would open

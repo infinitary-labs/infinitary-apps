@@ -174,7 +174,7 @@ export function emittedAction(action: {
 }
 
 /**
- * The first mate's own card shown with a thread line (INF-5202): its id and
+ * The first mate's own card shown with words after its receipt, such as a thread line's (INF-5202): its id and
  * the words saying what that line did to the captain's question.
  */
 export type ShownWithLine = { shown: string; line: string };
@@ -516,7 +516,7 @@ export const ALLOWS_PARAM =
  */
 export function standingParam(): string {
   // i18n-exempt: a tool description served to a crewmate
-  return `Only on a card asking to send one write kept by ${appTool("github_write")} on your project, with at most one other action: the host adds another button, Yes, and make it standing, beside its send. Offer it when the task record, the rule's notes or your Already allowed list show the captain approved this same kind of write before. covers is the standing direction in the captain's voice, naming the kind of write and where, such as: Post replies to reporters on this project's issues. That click sends this write and asks the first mate to keep covers as a project direction heard from this card, so later writes it covers go with no card, naming it as ${appTool("github_write")} allowance.`;
+  return `Only on a card asking to send one write kept by ${appTool("github_write")} on your project, with at most one other action: the host adds another button, Yes, and make it standing, beside its send. Offer it when the task record, the rule's notes or your Already allowed list show the captain approved this same kind of write before. covers is the standing direction in the captain's voice, naming the kind of write and where, such as: Post replies to reporters on this project's issues. That click sends this write and asks the first mate to keep covers as a project direction confirmed by this card, so later writes it covers go with no card, naming it as ${appTool("github_write")} allowance.`;
 }
 
 function cardReadsRefusal(what: string): CardRefusedError {

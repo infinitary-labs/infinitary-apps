@@ -23,12 +23,14 @@ export function ProjectsPage({
   page,
   search,
   onSearch,
+  changes,
   onOpen,
 }: {
   page: PhoneProjects;
   /** The search's words, held above this page so they outlast a project's own page. */
   search: string;
   onSearch: (words: string) => void;
+  changes: PhoneChanges;
   onOpen: (id: string) => void;
 }) {
   const found = page.search
@@ -63,15 +65,20 @@ export function ProjectsPage({
           <Fragment key={list[0]?.id}>
             {group && <Heading title={group.name}>{group.line}</Heading>}
             <div className="phone-list">
-              {list.map((project) => (
-                <OpenRow
-                  key={project.id}
-                  id={project.id}
-                  title={project.name}
-                  line={project.line}
-                  onOpen={() => onOpen(project.id)}
-                />
-              ))}
+              {list.map((project) => {
+                const words = changes.words(project.id);
+                return (
+                  <Fragment key={project.id}>
+                    <OpenRow
+                      id={project.id}
+                      title={project.name}
+                      line={project.line}
+                      onOpen={() => onOpen(project.id)}
+                    />
+                    {words && <Problem words={words} />}
+                  </Fragment>
+                );
+              })}
             </div>
           </Fragment>
         );
@@ -85,17 +92,15 @@ export function ProjectsPage({
 export function ProjectPage({
   project,
   changes,
-  refresh,
+  configure,
 }: {
   project: PhoneProject;
   changes: PhoneChanges;
-  refresh: PhonePages["refresh"]["projects"];
+  configure: PhonePages["presses"]["configure"];
 }) {
   // The words of a project's choices are the shared rules' own, so each value goes back as it came.
   const save = (patch: Record<string, unknown>) =>
-    void changes.run(project.id, () =>
-      window.infinitary.repos.configure(project.id, patch as RepoPolicyPatch).then(refresh),
-    );
+    void configure(project.id, patch as RepoPolicyPatch);
   const { delivery, asks, mergeNotes, decisionCards, rigor, cost } = project;
   return (
     <>
@@ -200,7 +205,7 @@ export function ProjectPage({
           )}
         </section>
       )}
-      <Problem words={changes.problem?.id === project.id ? changes.problem.words : null} />
+      <Problem words={changes.words(project.id)} />
     </>
   );
 }

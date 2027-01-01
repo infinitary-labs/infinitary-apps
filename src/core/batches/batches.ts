@@ -564,6 +564,11 @@ export class Batches {
     return changeStanding({ options: this.options, record }, repoId, taskId, head);
   }
 
+  /** The change that holds a task's one place, at whatever version: in the open batch, in line or left out. */
+  placeOf(repoId: string, taskId: string): LinePlace | undefined {
+    return placeOf(this.record(repoId), taskId);
+  }
+
   /** Every send-back of a task's change, at any version, oldest first. */
   sentBack(repoId: string, taskId: string): BatchSendBack[] {
     return sentBackOf(this.record(repoId), taskId);
@@ -1004,6 +1009,8 @@ export class Batches {
     repo: RepoView,
     lap: (phase: string) => void,
   ): Promise<void> {
+    // Before the record is read: the pass combines with the versions that reading names.
+    if (this.options.practice) await this.practice.nameShown(repo, async (work) => work());
     let record = this.record(repoId);
     const former = record.open;
     if (former && !this.atBatchAddress(repo, former)) {

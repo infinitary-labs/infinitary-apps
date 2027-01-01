@@ -132,6 +132,22 @@ export const REQUEST_COPY = {
   "inf:task:steer": { fallback: "", prefix: "" },
   // The task browser's address field words a failure with no reason itself.
   "inf:browser:input": { fallback: "", prefix: "" },
+  // The Browser view words a failure with no reason itself.
+  "inf:browser:stop": { fallback: "", prefix: "" },
+  "inf:browser:reopen": { fallback: "", prefix: "" },
+  "inf:call:end": PRESS,
+  // The share panel shows why beside the switch or the note that was pressed.
+  "inf:card-links:post-switch": PRESS,
+  "inf:card-links:show-decision": { fallback: m.cardShareRefusedUnavailable(), prefix: "" },
+  "inf:card-link-input:remove": { fallback: m.cardLinkNoteRemoveFailed(), prefix: "" },
+  // Pause all from the menu or the palette says why in the window.
+  "inf:automation:pause-all": PRESS,
+  // A panel's status mark shows why beside the button that asked.
+  "inf:plugins:retry": PRESS,
+  "inf:plugins:update": PRESS,
+  "inf:plugins:allow": PRESS,
+  "inf:plugins:ask-firstmate": PRESS,
+  "inf:plugins:ask-again": PRESS,
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },

@@ -536,6 +536,7 @@ What the host knows about a panel that its code cannot say is one small dot by t
 Nothing above the panel's body moves it down: the frame's own line for a page that stopped answering stays where it was (`PanelStoppedLine`).
 On rest and on Tab focus the mark says its most urgent line (`docs/keyboard.md`, "Facts shown on rest"), in this order: stopped, failing, waiting on you, paused, declined; its tone is the warning color for stopped or failing, the captain's for a call waiting on them, and idle for paused or declined.
 A press, Enter or Space opens its details (`[data-panel-status-details]`), most urgent first, each section with the host's sentence and its one button: Retry, Ask the first mate, Ask again or Update panel; Esc or a press outside closes them and focus goes back to the mark.
+A button reads as working until the first mate's computer answers; one it refuses, or one pressed out of its reach, says why under the button until it is pressed again.
 A draft shows its own mark, without Update panel or Ask the first mate.
 The phone draws the same mark with the same details as a popover (`docs/ios.md`, "Panels").
 

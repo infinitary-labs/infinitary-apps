@@ -356,6 +356,16 @@ export async function sendPress<T>(
   }
 }
 
+/**
+ * The same, for a change the window draws nothing of: its control works until
+ * this answers with the home's own answer, or with why it was not made.
+ */
+export async function sendForAnswer<T>(send: () => Promise<T>): Promise<T> {
+  const sent = await sendPress(send);
+  if ("lost" in sent) throw new Error(m.phoneJoinUnconfirmed());
+  return sent.answer;
+}
+
 /** Whether a press whose answer was lost may still put back what it took from its field. */
 export function lostPressCarries({ presses }: Pick<ShellState, "presses">): boolean {
   return presses.some(

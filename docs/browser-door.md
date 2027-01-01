@@ -470,6 +470,7 @@ The desktop app's own window never takes it, whatever its Size does to the page'
 - **Tasks and Panels are the rails' panels**, in the column under their own headers (`PanelMount`'s `column`).
   Tasks is always open and its header keeps Search alone, as the phone apps' Tasks has it.
 - **Settings is one sheet**, whose two sides are the first mate's computer and this phone.
+  Its switches and choices are drawn at the press over the same saved views as the wide window's (`usePhonePages`; `primitives/predicted-changes.md`).
   This phone holds Notifications, the browser's own ("Notifications", below), by the same reading as Settings -> Devices (`useNotificationsHere`, `src/renderer/src/settings/notificationsHere.ts`).
   Its pages read the same functions the phone apps' pages do (`src/renderer/src/settings/phonePages.ts`).
 - **The words** are the phone apps' own, from the same catalog (`docs/i18n.md`, "On the phone").

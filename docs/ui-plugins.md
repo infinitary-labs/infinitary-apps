@@ -904,6 +904,13 @@ It lands on the task's record as the captain's, naming the panel: `inf:task:run`
 The app's own panels name none, as they carry no maker's name: their moves read as the record's own buttons' do (`panelTasks`'s `own`).
 The same grant gives `PanelProps.tasks.pin(taskId, pinned)` (INF-3127): it pins or unpins the task at the top of the Tasks panel through `inf:task:pin`, a fact on the task rather than a move, gated as a move is and naming the panel on the task's timeline line (`data.panel`) the same way.
 A move and a pin made there show at the press in every view of the task, as the app's own do (`primitives/predicted-changes.md`), and answer the panel with the home's words when it refuses.
+What a press in a panel asks of the panel's own work,
+a connected service or a setting shows as working on the panel's header until it is answered,
+and is refused at once,
+in words,
+while the first mate's computer is out of reach (`sendPanelAsk`,
+`src/renderer/src/plugins/panelAsks.ts`);
+what a page asks at no press shows nothing.
 `tasks.detail` joins the panel reads with its `{ id }` argument (`reads.subscribe("tasks.detail", { id }, listener)`), so a never-started Drop task can send the `review` its `dropEffects` list.
 `tasks.search` joins them too,
 with its `{ query }` argument:

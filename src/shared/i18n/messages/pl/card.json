@@ -1189,6 +1189,7 @@
   "cardSharePostsScripts": "Ta karta uruchamia skrypty, więc link pokazuje ten sam obraz co każdy inny link.",
   "cardSharePreview": "Strona, którą zobaczą inni",
   "cardShareReading": "Odczytywanie…",
+  "cardShareRecoveryHint": "Zamknij to i otwórz ponownie, żeby zobaczyć, co zapisano.",
   "cardShareRefusedChanged": "Karta zmieniła się, gdy ten panel był otwarty. Sprawdź stronę powyżej i naciśnij ponownie.",
   "cardShareRefusedClosed": "Udostępnianie linków jest na razie wstrzymane. Nic nie zostało wysłane.",
   "cardShareRefusedDisabled": "Twoja organizacja wyłączyła udostępnianie kart jako linków.",

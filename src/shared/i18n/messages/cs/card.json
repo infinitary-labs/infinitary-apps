@@ -1189,6 +1189,7 @@
   "cardSharePostsScripts": "Tato karta spouští skripty, takže odkaz ukazuje stejný obrázek jako každý jiný odkaz.",
   "cardSharePreview": "Stránka, kterou lidé uvidí",
   "cardShareReading": "Načítání…",
+  "cardShareRecoveryHint": "Zavřete toto okno a znovu ho otevřete, uvidíte, co se uložilo.",
   "cardShareRefusedChanged": "Karta se změnila, zatímco byl tento panel otevřený. Zkontrolujte stránku výše a stiskněte tlačítko znovu.",
   "cardShareRefusedClosed": "Sdílení přes odkaz je zatím uzavřené. Nic nebylo odesláno.",
   "cardShareRefusedDisabled": "Vaše organizace vypnula sdílení karet přes odkaz.",

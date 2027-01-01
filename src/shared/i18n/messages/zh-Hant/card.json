@@ -1027,6 +1027,7 @@
   "cardSharePostsScripts": "這張卡片會執行指令碼，所以連結顯示的圖片與其他所有連結相同。",
   "cardSharePreview": "別人看到的頁面",
   "cardShareReading": "讀取中…",
+  "cardShareRecoveryHint": "關閉後重新開啟，查看已儲存的內容。",
   "cardShareRefusedChanged": "此面板開啟期間卡片已變更。請檢查上方的頁面，然後再按一次。",
   "cardShareRefusedClosed": "連結分享暫時關閉。沒有送出任何內容。",
   "cardShareRefusedDisabled": "你的組織已關閉以連結分享卡片。",

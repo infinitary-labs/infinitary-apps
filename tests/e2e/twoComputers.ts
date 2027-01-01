@@ -96,45 +96,57 @@ const NEVER_DRAWN_MS = 5_000;
  * Ms from `root`'s page hearing the press to the frame it draws the press in:
  * `selector` found there, or with `gone` no longer found. `root` is the
  * `:root` of the window or of the panel frame the person presses and watches.
- * `hears` is the event that is the press; a drag's is its release.
+ * `hears` is the event that is the press; a drag's is its release. A press in
+ * one page that another draws, as a panel's row that shows a card, names the
+ * pressed page's `:root` as `pressed`.
  */
 export async function drawnAfter(
   root: Locator,
   drawn: { selector: string; gone?: true },
   press: () => Promise<void>,
   hears: "press" | "release" = "press",
+  pressed: Locator = root,
 ): Promise<number> {
+  const kinds = hears === "press" ? ["click", "keydown"] : ["pointerup"];
+  // Each page's clock starts at its own load, so the press and the frame meet on the time of day both start from.
+  const heardAt = await pressed.evaluateHandle((html, kinds) => {
+    const view = html.ownerDocument.defaultView as Window;
+    return {
+      at: new Promise<number>((resolve) => {
+        const heard = (event: Event) => {
+          for (const kind of kinds) view.removeEventListener(kind, heard, true);
+          resolve(view.performance.timeOrigin + event.timeStamp);
+        };
+        for (const kind of kinds) view.addEventListener(kind, heard, true);
+      }),
+    };
+  }, kinds);
   const waited = await root.evaluateHandle(
-    (html, { selector, gone, kinds }) => {
+    (html, { selector, gone }) => {
       const view = html.ownerDocument.defaultView as Window;
       const found = () => html.querySelector(selector) !== null;
       if (found() !== gone)
         throw new Error(`${selector} is ${gone ? "not drawn" : "already drawn"} before the press`);
       return {
-        after: new Promise<number>((resolve) => {
-          const heard = (event: Event) => {
-            for (const kind of kinds) view.removeEventListener(kind, heard, true);
-            const look = () =>
-              found() === gone
-                ? view.requestAnimationFrame(look)
-                : resolve(view.performance.now() - event.timeStamp);
-            view.requestAnimationFrame(look);
-          };
-          for (const kind of kinds) view.addEventListener(kind, heard, true);
+        at: new Promise<number>((resolve) => {
+          const look = () =>
+            found() === gone
+              ? view.requestAnimationFrame(look)
+              : resolve(view.performance.timeOrigin + view.performance.now());
+          view.requestAnimationFrame(look);
         }),
       };
     },
     {
       selector: drawn.selector,
       gone: drawn.gone === true,
-      kinds: hears === "press" ? ["click", "keydown"] : ["pointerup"],
     },
   );
   await press();
-  return waited.evaluate(
-    ({ after }, { selector, gone, limit }) =>
+  const drawnAt = await waited.evaluate(
+    ({ at }, { selector, gone, limit }) =>
       Promise.race([
-        after,
+        at,
         new Promise<never>((_, reject) => {
           const what = `${selector} ${gone ? "still drawn" : "not drawn"}`;
           setTimeout(() => reject(new Error(`${what} ${limit} ms after the press`)), limit);
@@ -142,4 +154,5 @@ export async function drawnAfter(
       ]),
     { selector: drawn.selector, gone: drawn.gone === true, limit: NEVER_DRAWN_MS },
   );
+  return drawnAt - (await heardAt.evaluate(({ at }) => at));
 }

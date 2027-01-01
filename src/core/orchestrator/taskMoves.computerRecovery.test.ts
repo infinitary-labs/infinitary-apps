@@ -440,6 +440,14 @@ describe("a started task moves to another computer (INF-1713, real git)", {
    * builder's live validation (#1112), and a move to the Mac mini asked while
    * the review read; the builder's turn after the pass has ended.
    */
+  /** A try counts as under way until its pack is removed, and a sweep meanwhile skips it. */
+  async function tryEnded(
+    h: { supervisor: { moves: { isCrossing(id: string): boolean } } },
+    id: string,
+  ) {
+    await vi.waitFor(() => expect(h.supervisor.moves.isCrossing(id)).toBe(false), REAL_GIT_WAIT);
+  }
+
   async function passedReviewWaiting(refuseReview = false) {
     const reviewer = fakeCrewmate();
     const h = await startedHere({ crewmates: [reviewer] });
@@ -607,6 +615,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     refuse = false;
     await h.supervisor.watch.sweepGates(Date.now());
     expect(h.tasks.get(reviewId)?.deviceId).toBeNull();
+    await tryEnded(h, reviewId);
     vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     await vi.waitFor(() => {
@@ -667,6 +676,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       .catch(() => undefined);
     expect(tries()).toBe(1);
     // Past it, the same failure again says nothing new.
+    await tryEnded(h, reviewId);
     vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     await vi.waitFor(() => {
@@ -676,6 +686,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     expect(told()).toHaveLength(1);
     expect(lines()).toHaveLength(1);
     // The third try lands it there.
+    await tryEnded(h, reviewId);
     vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     await vi.waitFor(() => {
@@ -716,6 +727,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
       expect(told()).toHaveLength(1);
     }, REAL_GIT_WAIT);
+    await tryEnded(h, reviewId);
     vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     await landed(MINI);
@@ -734,10 +746,11 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       expect(h.tasks.get(h.taskId)?.deviceId).toBe(AIR);
       expect(told()).toHaveLength(2);
     }, REAL_GIT_WAIT);
-    expect(told()[1]?.wake.facts).toMatchObject({
-      follows: true,
-      reason: told()[0]?.wake.facts.reason,
-    });
+    const [first, again] = told().map(({ wake }) => wake.facts);
+    expect(again).toMatchObject({ follows: true });
+    expect(again?.kind === "computer-move-unfinished" && again.reason).toBe(
+      first?.kind === "computer-move-unfinished" && first.reason,
+    );
     // Its copy on the Mac mini then cannot be packed, twice: told once, and tried only a while apart.
     let packFails = 2;
     const realOut = h.moveOut.getMockImplementation();
@@ -748,6 +761,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     });
     const packs = () => h.moveOut.mock.calls.filter(([, taskId]) => taskId === reviewId).length;
     const before = packs();
+    await tryEnded(h, reviewId);
     vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     await vi.waitFor(() => {
@@ -762,10 +776,12 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       .waitFor(() => expect(packs()).toBeGreaterThan(before + 1), { timeout: 3_000 })
       .catch(() => undefined);
     expect(packs()).toBe(before + 1);
+    await tryEnded(h, reviewId);
     vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     await vi.waitFor(() => expect(packs()).toBe(before + 2), REAL_GIT_WAIT);
     expect(told()).toHaveLength(3);
+    await tryEnded(h, reviewId);
     vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     // Its next try crosses to the Air.

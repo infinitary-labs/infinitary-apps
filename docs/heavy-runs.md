@@ -1050,13 +1050,22 @@ A computer without that field ignores it, and a move off it waits for its waitin
 A waiting run that leaves for a move keeps its place until the move ends, however long the move takes (INF-15034).
 The line names it among its ended runs with `place`, the part of its passing window it had used if it was first in line (`load-moved-places.md`), and the home keeps that place on the task's record in `line_places`, beside the run's join time, as it keeps every ended run ("A run that ended").
 When the move ends, the home marks each place due on the computer where the task now runs: the one it moved to once the move lands, or the one it left when the move failed before or after crossing, was cancelled, or ended because Infinitary stopped while the work crossed.
-A move that begins to wait for the task's independent review at its safe pause, since that review cannot run where the task goes ([A review that goes along](helper/review-goes-along.md)), gives its places back the same way to the computer the task runs on, and the task rejoins its line there while the move waits.
+A move that begins to wait for the task's independent review at its safe pause,
+since that review cannot run where the task goes ([A review that goes along](helper/review-goes-along.md)),
+gives its places back the same way to the computer the task runs on,
+and the task rejoins its line there while the move waits.
 The home's own line takes its due places on its next pass; a computer that runs work takes them from the `places` field of the `inf:computer:load` order, which the home sends at once, and answers their ids in `placed`, after which the home removes them from the record.
 A line that is given a place keeps it for `MOVED_PLACE_MS` (30 minutes): the task's next claim with the same processors and memory rejoins ahead of every run that joined after the first join, its wait counted from that join, and its passing window goes on where it stopped.
 A claim of that task and size already waiting behind that join, one that came before its place, moves ahead at once.
 An order sent again lists the same places, and the line gives none twice.
 A place that arrives after its move already ended is due at once, and none is given while the task is moving again or its move waits to leave.
-At each end of a move, and once when a move begins to wait for the task's review, the crewmate is woken once, with the computer the task runs on now and the processors and memory of each run that kept its place, none when no run left; it then runs the same command again, and a run with other processors or memory joins at the back.
+At each end of a move,
+and once when a move begins to wait for the task's review,
+the crewmate is woken once,
+with the computer the task runs on now and the processors and memory of each run that kept its place,
+none when no run left;
+it then runs the same command again,
+and a run with other processors or memory joins at the back.
 A computer without the `load-moved-places` change is sent no places, so a task that continues there rejoins its line at the back, and a place given to a line lives in memory, so a restart of that computer drops it.
 
 ## Waiting work that moves

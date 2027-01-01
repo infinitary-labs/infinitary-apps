@@ -167,7 +167,7 @@ test("the signals bring the bars back, and the reach line keeps the top one", ()
   const held = new PhoneChrome();
   held.reach(true);
   reading(held);
-  expect([held.hidden, held.barHidden]).toEqual([true, false]);
+  expect([held.hidden, held.barHeld]).toEqual([true, true]);
 
   // The page's own move of the words is no travel.
   const placed = new PhoneChrome();

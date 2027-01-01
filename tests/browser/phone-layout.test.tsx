@@ -70,7 +70,7 @@ const cardTitle = () => shownEntry()?.querySelector("[data-card-title]")?.textCo
 const MERGE = "fix(merge): read risk limits and review conditions together";
 const paragraph = (n: number) =>
   `<p>Paragraph ${n}. A merge direction can hold two risk rules, so a change that meets either one goes on without asking, and one that meets neither still asks. The reading keeps each rule whole and names the one it used.</p>`;
-const WORDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(paragraph).join("");
+const WORDS = Array.from({ length: 18 }, (_, index) => paragraph(index + 1)).join("");
 /** The phone's page, and the least room its words keep with the bars in place and while reading, px (INF-24186's plan). */
 const ROOMS = [
   { width: 402, height: 690, words: 460, reading: 610 },
@@ -467,6 +467,26 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
     .toBe(true);
   await userEvent.keyboard("{Escape}");
 
+  // Section: focus in a footer that follows the words, hidden bars or not, brings what it reached into sight.
+  await stageAtRest();
+  const inFooter = ["[data-card-actions] button", "[data-card-comment-row] textarea"];
+  for (const part of inFooter) {
+    await scrolledTo(0);
+    await scrolledTo(4);
+    await scrolledTo(200);
+    await barsStill();
+    expect(reading()).toBe(true);
+    const control = inShown(part);
+    expect(rect(part).top).toBeGreaterThan(cardEdges().bottom);
+    control.focus();
+    await barsStill();
+    await afterNextFrame();
+    expect(reading()).toBe(false);
+    expect(rect(part).top).toBeGreaterThanOrEqual(rect("[data-card-head]").bottom);
+    expect(rect(part).bottom).toBeLessThanOrEqual(cardEdges().bottom);
+    control.blur();
+  }
+
   // Section: a note's short footer stays at the card's foot, wherever its words stand.
   await userEvent.click(button(m.uiCardStackNext()));
   await expect.poll(cardTitle).toBe(TITLES[0]);
@@ -553,6 +573,20 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   expect(reading()).toBe(false);
   expect(wordsAt()).toBeCloseTo(held, 0);
   expect(rect("[data-card-foot]").bottom).toBeCloseTo(atRest.bottom - 1, 0);
+
+  // Section: a page up from a reading card passes no line unseen under the bars and the footer it brings back.
+  for (const key of ["{PageUp}", "{Shift>} {/Shift}"]) {
+    await readTo(900);
+    const firstLine = rect("[data-card-head]").bottom - wordsAt();
+    scroller().focus({ preventScroll: true });
+    expect(reading()).toBe(true);
+    await userEvent.keyboard(key);
+    await expect.poll(reading).toBe(false);
+    await stageAtRest();
+    await barsStill();
+    expect(wordsAt() + firstLine).toBeGreaterThan(rect("[data-card-head]").bottom + 100);
+    expect(wordsAt() + firstLine).toBeLessThanOrEqual(rect("[data-card-foot]").top);
+  }
 
   // Section: 24 px up, the card's top, a tap on its top line, a new window size and the page coming forward.
   await readTo(400);
@@ -659,6 +693,7 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   expect(bar().top).toBe(0);
   expect(cardEdges().top).toBeCloseTo(under, 0);
   expect(foot().top).toBeGreaterThan(height() - 1);
+  expect(rect("[data-card-foot]").top).toBeGreaterThanOrEqual(cardEdges().bottom - 1);
   bridge.push("inf:devices:this-mac", PAIRED);
   await expect.poll(() => document.querySelector("[data-phone-reach]")).toBeNull();
 
@@ -687,11 +722,14 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await expect.poll(cardTitle).toBe(TITLES[0]);
   await stageAtRest();
   await commands.emulateReducedMotion("reduce");
+  const footerStood = rect("[data-card-foot]").bottom;
   await readTo(400);
-  for (const each of [".phone-top", ".phone-foot"]) {
-    expect(window.getComputedStyle(one(each)).opacity).toBe("0");
-    expect(window.getComputedStyle(one(each)).transitionProperty).toBe("opacity");
+  for (const each of [one(".phone-top"), one(".phone-foot"), inShown("[data-card-foot]")]) {
+    const drawn = window.getComputedStyle(each);
+    expect(drawn.opacity).toBe("0");
+    expect([drawn.transitionProperty, drawn.transitionDuration]).toEqual(["opacity", "0.16s"]);
   }
+  expect(rect("[data-card-foot]").bottom).toBeCloseTo(footerStood, 0);
   expect([bar().top, foot().bottom]).toEqual([0, height()]);
   await barsBack();
   expect(window.getComputedStyle(one(".phone-foot")).opacity).toBe("1");

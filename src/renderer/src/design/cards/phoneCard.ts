@@ -223,26 +223,34 @@ function ownEdge(scroller: HTMLElement, name: string): number {
   return Number.parseFloat(scroller.style.getPropertyValue(name)) || 0;
 }
 
+/** How much of each edge of a card's scroller is covered while the page's bars stand in their places, px. */
+export function restingEdges(scroller: HTMLElement): { above: number; below: number } {
+  const rooms = barRooms(scroller);
+  return {
+    above: rooms.top + ownEdge(scroller, COVERED.above),
+    below: rooms.foot + ownEdge(scroller, COVERED.below),
+  };
+}
+
 /**
  * How much of each edge of a card's scroller is covered now, px, by the page's
  * bars and by its own top line and footer: none but on a phone's screen. While
  * the bars stand aside (phone/reading.ts) the words show under them.
  */
 export function coveredEdges(scroller: HTMLElement): { above: number; below: number } {
-  const head = ownEdge(scroller, COVERED.above);
-  const foot = ownEdge(scroller, COVERED.below);
-  const rooms = barRooms(scroller);
+  const rest = restingEdges(scroller);
+  const room = barRooms(scroller).top;
   const root = document.documentElement;
   const away =
     root.hasAttribute("data-phone-reading") &&
     scroller.closest('[data-stage-entry="shown"]') !== null;
-  if (!away) return { above: rooms.top + head, below: rooms.foot + foot };
+  if (!away) return rest;
   const at = scroller.scrollTop;
   const left = scroller.scrollHeight - scroller.clientHeight - at;
   const lifts = root.hasAttribute("data-phone-bar-stays") ? 0 : at;
   return {
-    above: Math.min(rooms.top, Math.max(0, rooms.top - lifts)) + head,
-    below: Math.min(rooms.foot + foot, Math.max(0, rooms.foot + foot - left)),
+    above: rest.above - Math.min(room, Math.max(0, lifts)),
+    below: Math.min(rest.below, Math.max(0, rest.below - left)),
   };
 }
 

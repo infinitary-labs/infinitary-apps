@@ -351,7 +351,12 @@ html[data-phone-reading]
   :is(.phone-top, .phone-foot, .phone-card-edge, [data-stage-entry="shown"] [data-card-plate]) {
   --bar-away: 1;
   --foot-away: 1;
-  transition-duration: var(--dur-med);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-phone-reading]
+    :is(.phone-top, .phone-foot, .phone-card-edge, [data-stage-entry="shown"] [data-card-plate]) {
+    transition-duration: var(--dur-med);
+  }
 }
 html[data-phone-reading][data-phone-bar-stays]
   :is(.phone-top, .phone-foot, .phone-card-edge, [data-stage-entry="shown"] [data-card-plate]) {
@@ -452,7 +457,9 @@ html[data-phone-reading] [data-stage-entry="shown"] [data-card-head-words] > [da
   html[data-phone-reading]:not([data-phone-riding])
     [data-stage-entry="shown"]
     [data-card-foot]:not([data-card-foot-follows]) {
+    --foot-away: 0;
     opacity: 0;
+    pointer-events: none;
   }
 }
 

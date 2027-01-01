@@ -47,10 +47,6 @@ export class PhoneChrome {
   /** Travel since the last change of direction, downward positive. */
   private run = 0;
 
-  get barHidden(): boolean {
-    return this.hidden && !this.barHeld;
-  }
-
   scrolled({ at, travel, zone, speed }: Reading): void {
     // The spring back from past an end is no travel.
     const within = Math.min(Math.max(0, at), Math.max(0, travel));

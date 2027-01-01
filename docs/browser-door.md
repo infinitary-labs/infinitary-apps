@@ -510,6 +510,7 @@ Nothing hides on a card that overflows its room by less than 120 px, during a li
 while the reach line shows, the top bar stays and only the rest goes.
 While the bars are away the card's top line shows the pager's count, and a task key or kind that does not fit whole beside it gives way.
 Hidden bars only move off the screen, so a screen reader still reaches them, and focus on one brings them back.
+A page up by key moves by the room the bars leave at rest, since it brings them back over the words.
 With less motion asked for, they fade where they stand.
 
 Nothing scrolls or resizes the card as the bars move (`src/renderer/src/phone/reading.ts`).

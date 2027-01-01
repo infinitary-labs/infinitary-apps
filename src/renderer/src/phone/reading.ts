@@ -50,11 +50,11 @@ export function showBars(): void {
   tell();
 }
 
+const STAYING_FOOTER = "[data-card-foot]:not([data-card-foot-follows])";
+
 /** The footer that stays at the card's foot, px; 0 while it follows the words or the card has none. */
 function stayingFooter(words: HTMLElement): number {
-  const footer = words.querySelector<HTMLElement>(
-    ":scope > [data-card-foot]:not([data-card-foot-follows])",
-  );
+  const footer = words.querySelector<HTMLElement>(`:scope > ${STAYING_FOOTER}`);
   return footer?.offsetHeight ?? 0;
 }
 
@@ -84,7 +84,7 @@ export function followReading(): () => void {
   let resting: number | undefined;
   /** Where the words stood at the last scroll heard. */
   let stood = 0;
-  /** They stay there as focus reaches the hidden footer, which a browser scrolls to before or after it says so. */
+  /** They stay there as focus reaches a hidden footer that stays, which a browser scrolls to before or after it says so. */
   let keeps = false;
 
   const changed = () => {
@@ -148,7 +148,7 @@ export function followReading(): () => void {
   const focused = (event: FocusEvent) => {
     const at = event.target;
     if (isControl(at)) {
-      if (chrome.hidden && words && at.closest("[data-card-foot]")) {
+      if (chrome.hidden && words && at.closest(STAYING_FOOTER)) {
         keeps = true;
         words.scrollTop = stood;
         // A browser that did not scroll for the focus owes no scroll event.

@@ -55,6 +55,8 @@ export function isolatedWorkspace(paths: AppPaths, allowReplayMerge = false): Wo
     // The stand-in project holds no commit, which a runbook naming `files` reads as a new project.
     projectFileNames: async () => [],
     taskReviewBase: async () => undefined,
+    landingReviewBase: async () => undefined,
+    reviewForkPoint: async () => undefined,
     builtOnAt: async () => undefined,
     reviewChangedFiles: async () => null,
     reviewChangeReading: async () => null,

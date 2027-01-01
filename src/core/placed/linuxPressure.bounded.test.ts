@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LINUX_STALL_CRITICAL_PERCENT, linuxMemoryPressure } from "./linuxPressure";
+import { linuxMemoryPressure } from "./linuxPressure";
 import { memoryUsedBytes } from "./memoryUsed";
 import { resourceCapacity } from "./resourceCapacity";
 
@@ -7,13 +7,7 @@ const MIB = 1024 ** 2;
 const GIB = 1024 ** 3;
 /** Installed memory from a small virtual server to a large one. */
 const INSTALLED_GIB = [1, 2, 4, 8, 16, 32, 64, 128, 512];
-const STALLS = [
-  undefined,
-  0,
-  LINUX_STALL_CRITICAL_PERCENT - 0.01,
-  LINUX_STALL_CRITICAL_PERCENT,
-  100,
-];
+const STALLS = [undefined, 0, 9.99, 10, 100];
 const RANK = { normal: 0, warning: 1, critical: 2 } as const;
 
 /** What placement and a run beside others may still use at this much available memory. */
@@ -77,5 +71,11 @@ describe("a Linux computer's memory level (#489)", () => {
     [128, 1023, "critical"],
   ] as const)("on %i GiB with %i MiB available is %s", (gib, mib, level) => {
     expect(linuxMemoryPressure(gib * GIB, mib * MIB)).toBe(level);
+  });
+
+  it("is critical once every task is stalled for 10 percent of the last ten seconds, where it is short", () => {
+    expect(linuxMemoryPressure(4 * GIB, 511 * MIB, 9.99)).toBe("warning");
+    expect(linuxMemoryPressure(4 * GIB, 511 * MIB, 10)).toBe("critical");
+    expect(linuxMemoryPressure(4 * GIB, 512 * MIB, 10)).toBe("normal");
   });
 });

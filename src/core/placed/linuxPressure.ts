@@ -5,10 +5,10 @@ import { memoryMarginBytes } from "./resourceCapacity";
  * The most available memory a Linux computer can have and still read as
  * short. A tenth of a large computer is many gigabytes, room enough for a run.
  */
-export const LINUX_SHORT_MAX_BYTES = 2 * 1024 ** 3;
+const LINUX_SHORT_MAX_BYTES = 2 * 1024 ** 3;
 
 /** The share of the last ten seconds in which no task could go on for want of memory, in percent, that reads as critical. */
-export const LINUX_STALL_CRITICAL_PERCENT = 10;
+const LINUX_STALL_CRITICAL_PERCENT = 10;
 
 /**
  * Linux's memory level, since its kernel reports none as macOS does.

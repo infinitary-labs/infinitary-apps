@@ -62,6 +62,7 @@ import { CardNewVersions } from "../../cards/CardNewVersions";
 import { CardRefusedLink } from "../../cards/CardRefusedLink";
 import { CardSound } from "../../cards/CardSound";
 import { ChatButton, LiveMessageList, ThreadSegments } from "../../cards/CardThread";
+import { bringIntoView } from "../../cards/cardFind";
 import { useCardReadingPlace } from "../../cards/cardReadingPlace";
 import { useCardTask } from "../../cards/cardTask";
 import {
@@ -92,7 +93,6 @@ import { CardProjectParts, CardTaskKey, KeyedText } from "../../cards/TaskKey";
 import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
 import { useBuildWaits } from "../../cards/useBuildWaits";
 import { Button, ResponseCard } from "../../design";
-import { bringIntoSight } from "../../design/cards/phoneCard";
 import { RiskChart, riskBodyInset, riskChartBox } from "../../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../../design/cards/riskRadar";
 import { thisDesktop } from "../../design/core/desktop";
@@ -437,9 +437,10 @@ export function StackedCard({
   );
   // A phone's footer scrolls with the words, so a key pressed over them can fail out of sight.
   useEffect(() => {
-    const body = bodyElement.current;
-    const words = body?.querySelector("[data-card-foot] [data-card-action-error]");
-    if (phone && error && body && words) bringIntoSight(words, body);
+    const words = bodyElement.current?.querySelector("[data-card-foot] [data-card-action-error]");
+    if (!phone || !error || !words) return;
+    const { top, bottom } = words.getBoundingClientRect();
+    bringIntoView(words, top, bottom);
   }, [phone, error]);
   // Past the last question a key goes on to the card's buttons: its
   // default, else its first that can be pressed. It presses nothing.

@@ -198,19 +198,6 @@ export function coveredEdges(scroller: HTMLElement): { above: number; below: num
   return { above: own(COVERED.above), below: own(COVERED.below) };
 }
 
-/** Scrolls `scroller` alone, by the least that shows `element`: `scrollIntoView` moves the page around the card too. */
-export function bringIntoSight(element: Element, scroller: HTMLElement): void {
-  // A footer that stays is never out of sight.
-  if (stands(element, scroller)) return;
-  const start = scroller.getBoundingClientRect().top;
-  const { above, below } = coveredEdges(scroller);
-  const { top, bottom } = element.getBoundingClientRect();
-  const over = top - (start + above);
-  const under = bottom - (start + scroller.clientHeight - below);
-  if (over < 0) scroller.scrollTop += over;
-  else if (under > 0) scroller.scrollTop += Math.min(under, over);
-}
-
 /** Whether `element` stays in place while `scroller` moves: a part of its pinned top line or footer. */
 export function stands(element: Element, scroller: HTMLElement): boolean {
   const row = element.closest("[data-card-head], [data-card-foot]");

@@ -54,13 +54,13 @@ test("one card changes one setting in every project, and names the one that chan
         const repos = await window.infinitary.repos.list();
         return ids.map((id) => repos.find((repo) => repo.id === id)?.autonomy);
       }, IDS);
-    const askAndApply = async (beforeApply?: () => Promise<void>) => {
+    const askAndApply = async (title: string, beforeApply?: () => Promise<void>) => {
       const input = promptInput(page);
       await input.fill(PROJECT_CHANGE_MANY_MARKER);
       await input.press("Enter");
-      const card = shownCard(page, TITLE);
+      const card = shownCard(page, title);
       await expect(card).toBeVisible({ timeout: 45_000 });
-      const body = cardBody(page, TITLE).locator("body");
+      const body = cardBody(page, title).locator("body");
       for (const name of PROJECTS)
         await expect(body.getByRole("row", { name: new RegExp(`^${name} `) })).toBeVisible();
       await beforeApply?.();
@@ -68,11 +68,11 @@ test("one card changes one setting in every project, and names the one that chan
       await runFromSearch(app, page, "focus.card-actions");
       await untilFocused(apply);
       await page.keyboard.press("Enter");
-      await expectNoCard(page, TITLE);
+      await expectNoCard(page, title);
     };
 
     await test.step("A project changed after the card went up is skipped and named", async () => {
-      await askAndApply(async () => {
+      await askAndApply(TITLE, async () => {
         await page.evaluate(
           (id) => window.infinitary.repos.configure(id, { rigor: "reviewed" }),
           "repo-handbook",
@@ -82,14 +82,24 @@ test("one card changes one setting in every project, and names the one that chan
       const note = englishOf(said("projectsChangeSkippedTitle", { count: 1 }));
       await expect(shownCard(page, note)).toBeVisible({ timeout: 15_000 });
       await expect(
-        cardBody(page, note).getByRole("row", { name: /^handbook The project changed since/ }),
+        cardBody(page, note).getByRole("row", {
+          name: `handbook ${englishOf(said("projectsChangeStale"))}`,
+        }),
       ).toBeVisible();
       await shownCard(page, note).getByRole("button", { name: "Got it" }).click();
       await expectNoCard(page, note);
     });
 
     await test.step("Asked again, one Apply change leaves every project changed", async () => {
-      await askAndApply();
+      const title = "Change handbook?";
+      await askAndApply(title, async () => {
+        for (const name of ["website", "billing"])
+          await expect(
+            cardBody(page, title).getByRole("row", {
+              name: `${name} ${englishOf(said("projectsChangeAlready"))}`,
+            }),
+          ).toBeVisible();
+      });
       await expect.poll(merges, { timeout: 15_000 }).toEqual([true, true, true]);
     });
   } finally {

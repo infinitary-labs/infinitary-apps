@@ -1,3 +1,4 @@
+import { batchBranchName } from "@shared/batchBranchName";
 import type { Card } from "@shared/cards";
 import type { DeviceView } from "@shared/devices";
 import { said, saidMark } from "@shared/i18n/said";
@@ -504,6 +505,27 @@ describe("the same change for several projects", () => {
     expect(body).toMatch(/<th>website<\/th><td>This project is kept on this computer/);
     expect(body).toMatch(/<th>docs<\/th><td[^>]*>Already set this way</);
     await f.changes.apply(f.arg(cardId));
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-api"]);
+  });
+
+  it("counts a save that reads the same but still does something as a change", async () => {
+    const f = fleet();
+    const off = { state: "off", at: 1, from: "person" } as const;
+    f.projects[0] = { ...(f.projects[0] as RepoView), reviewGate: off };
+    const gate = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { reviewGate: false },
+    });
+    await f.changes.apply(f.arg(gate.cardId));
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-api", "repo-docs"]);
+    f.changed.length = 0;
+    const wait = { name: "next", at: 1, listed: {}, state: "ready" } as const;
+    f.projects[1] = { ...(f.projects[1] as RepoView), batchNames: { wait } };
+    const name = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { batchBranch: batchBranchName(f.projects[1] as RepoView) },
+    });
+    await f.changes.apply(f.arg(name.cardId));
     expect(f.changed.map(([, id]) => id)).toEqual(["repo-api"]);
   });
 

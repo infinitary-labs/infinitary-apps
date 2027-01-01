@@ -791,10 +791,15 @@ function detailRows(
     now: words(key, now(key)),
     after: words(key, value),
     // Two computers may share a name, so Runs on compares ids. How a branch
-    // name takes effect is the request's, not a value the project keeps.
+    // name takes effect is the request's, not a value the project keeps. An
+    // off nobody recorded is recorded by saving it, and the name in use ends
+    // a name's wait, though the words read the same.
     same:
       key === "runsOn"
         ? (previous.runsOn ?? null) === value
-        : key === "batchBranchRules" || words(key, now(key)) === words(key, value),
+        : key === "batchBranchRules" ||
+          (words(key, now(key)) === words(key, value) &&
+            !(key === "reviewGate" && !previous.reviewGate) &&
+            !(key === "batchBranch" && previous.batchNames?.wait)),
   }));
 }

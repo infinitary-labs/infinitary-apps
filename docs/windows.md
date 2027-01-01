@@ -282,6 +282,10 @@ And `src/main/awakeHold.windows.integration.test.ts` runs the stay-awake hold in
 It runs `src/main/host/chrome/chromePictures.windows.integration.test.ts`, which takes a task browser's pictures one after another on a fresh page in the machine's own Edge, and in Chrome where it is installed (`docs/task-browser.md`, "Google Chrome as a second engine").
 It runs `src/main/host/taskBrowserPictures.windows.integration.test.ts` too (`docs/task-browser.md`, "The page itself").
 It takes the built-in task browser's pictures in a real Electron, one after another on a fresh page and after a scroll.
+It runs `src/main/host/chrome/chromeRows.integration.test.ts` and `src/main/host/taskBrowserRows.windows.integration.test.ts` too,
+which click the rows a page makes clickable by their refs,
+in the same Edge and Chrome and in the built-in task browser (`docs/task-browser.md`,
+"What a crewmate reads").
 It runs `src/main/host/panelCapture.windows.integration.test.ts` too ([personal panels](personal-panels.md), "Build, live").
 It photographs a docked personal panel in both themes in a real Electron, beside the app's window shown and minimized.
 It runs `src/main/crashFile.windows.integration.test.ts` too, where a run in a real Electron lets go of its crash files and Windows deletes the folder they are in (`docs/crash-file.md`).

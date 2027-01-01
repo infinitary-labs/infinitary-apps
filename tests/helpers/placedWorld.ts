@@ -51,9 +51,9 @@ import {
 } from "./anthropicDialect";
 import { claimedPort } from "./claimedPort";
 import { piStubRuntime } from "./piStubRuntime";
-import { runInLimit } from "./runInLimit";
 import { type PlacedHome, startPlacedHome } from "./placedHome";
 import { stopPlacedWorld, stops } from "./placedWorldStops";
+import { runInLimit } from "./runInLimit";
 import { scratchDir } from "./scratchDirs";
 import { throughCommandTool } from "./scriptedCalls";
 import type { ContractWorld } from "./sessionContract";

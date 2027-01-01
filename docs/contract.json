@@ -46729,8 +46729,7 @@
                               "secrets-bring",
                               "change-setting",
                               "answer-run-card",
-                              "run-terminal-step",
-                              "run-step-here"
+                              "run-terminal-step"
                             ]
                           },
                           "arg": {
@@ -49535,8 +49534,7 @@
                                 "secrets-bring",
                                 "change-setting",
                                 "answer-run-card",
-                                "run-terminal-step",
-                                "run-step-here"
+                                "run-terminal-step"
                               ]
                             },
                             "arg": {
@@ -59202,8 +59200,7 @@
                                   "secrets-bring",
                                   "change-setting",
                                   "answer-run-card",
-                                  "run-terminal-step",
-                                  "run-step-here"
+                                  "run-terminal-step"
                                 ]
                               },
                               "arg": {
@@ -106797,14 +106794,6 @@
                     "jobs"
                   ]
                 }
-              },
-              "terminals": {
-                "maxItems": 200,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "maxLength": 400
-                }
               }
             },
             "required": [
@@ -107006,14 +106995,6 @@
                     "jobs"
                   ]
                 }
-              },
-              "terminals": {
-                "maxItems": 200,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "maxLength": 400
-                }
               }
             },
             "required": [
@@ -107199,14 +107180,6 @@
                     "jobs"
                   ]
                 }
-              },
-              "terminals": {
-                "maxItems": 200,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "maxLength": 400
-                }
               }
             },
             "required": [
@@ -107391,14 +107364,6 @@
                     "task",
                     "jobs"
                   ]
-                }
-              },
-              "terminals": {
-                "maxItems": 200,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "maxLength": 400
                 }
               }
             },
@@ -107594,14 +107559,6 @@
                     "task",
                     "jobs"
                   ]
-                }
-              },
-              "terminals": {
-                "maxItems": 200,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "maxLength": 400
                 }
               }
             },
@@ -118133,10 +118090,6 @@
                                 "ssh": {
                                   "type": "boolean",
                                   "const": true
-                                },
-                                "here": {
-                                  "type": "boolean",
-                                  "const": true
                                 }
                               },
                               "required": [
@@ -118154,10 +118107,6 @@
                                   "type": "string"
                                 },
                                 "ssh": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
-                                "here": {
                                   "type": "boolean",
                                   "const": true
                                 }
@@ -119143,24 +119092,6 @@
                             "kind"
                           ]
                         }
-                      ]
-                    },
-                    "run": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "computer": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "computer"
                       ]
                     }
                   },
@@ -121028,10 +120959,6 @@
                           "ssh": {
                             "type": "boolean",
                             "const": true
-                          },
-                          "here": {
-                            "type": "boolean",
-                            "const": true
                           }
                         },
                         "required": [
@@ -121049,10 +120976,6 @@
                             "type": "string"
                           },
                           "ssh": {
-                            "type": "boolean",
-                            "const": true
-                          },
-                          "here": {
                             "type": "boolean",
                             "const": true
                           }
@@ -122038,24 +121961,6 @@
                       "kind"
                     ]
                   }
-                ]
-              },
-              "run": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "computer": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "id",
-                  "computer"
                 ]
               }
             },
@@ -123830,10 +123735,6 @@
                                 "ssh": {
                                   "type": "boolean",
                                   "const": true
-                                },
-                                "here": {
-                                  "type": "boolean",
-                                  "const": true
                                 }
                               },
                               "required": [
@@ -123851,10 +123752,6 @@
                                   "type": "string"
                                 },
                                 "ssh": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
-                                "here": {
                                   "type": "boolean",
                                   "const": true
                                 }
@@ -124840,24 +124737,6 @@
                             "kind"
                           ]
                         }
-                      ]
-                    },
-                    "run": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "computer": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "computer"
                       ]
                     }
                   },
@@ -126605,10 +126484,6 @@
                                 "ssh": {
                                   "type": "boolean",
                                   "const": true
-                                },
-                                "here": {
-                                  "type": "boolean",
-                                  "const": true
                                 }
                               },
                               "required": [
@@ -126626,10 +126501,6 @@
                                   "type": "string"
                                 },
                                 "ssh": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
-                                "here": {
                                   "type": "boolean",
                                   "const": true
                                 }
@@ -127615,24 +127486,6 @@
                             "kind"
                           ]
                         }
-                      ]
-                    },
-                    "run": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "computer": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "computer"
                       ]
                     }
                   },
@@ -140592,10 +140445,6 @@
                             "ssh": {
                               "type": "boolean",
                               "const": true
-                            },
-                            "here": {
-                              "type": "boolean",
-                              "const": true
                             }
                           },
                           "required": [
@@ -140613,10 +140462,6 @@
                               "type": "string"
                             },
                             "ssh": {
-                              "type": "boolean",
-                              "const": true
-                            },
-                            "here": {
                               "type": "boolean",
                               "const": true
                             }
@@ -141602,24 +141447,6 @@
                         "kind"
                       ]
                     }
-                  ]
-                },
-                "run": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "computer": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "computer"
                   ]
                 }
               },
@@ -143416,10 +143243,6 @@
                             "ssh": {
                               "type": "boolean",
                               "const": true
-                            },
-                            "here": {
-                              "type": "boolean",
-                              "const": true
                             }
                           },
                           "required": [
@@ -143437,10 +143260,6 @@
                               "type": "string"
                             },
                             "ssh": {
-                              "type": "boolean",
-                              "const": true
-                            },
-                            "here": {
                               "type": "boolean",
                               "const": true
                             }
@@ -144426,24 +144245,6 @@
                         "kind"
                       ]
                     }
-                  ]
-                },
-                "run": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "computer": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "computer"
                   ]
                 }
               },
@@ -146242,10 +146043,6 @@
                                 "ssh": {
                                   "type": "boolean",
                                   "const": true
-                                },
-                                "here": {
-                                  "type": "boolean",
-                                  "const": true
                                 }
                               },
                               "required": [
@@ -146263,10 +146060,6 @@
                                   "type": "string"
                                 },
                                 "ssh": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
-                                "here": {
                                   "type": "boolean",
                                   "const": true
                                 }
@@ -147252,24 +147045,6 @@
                             "kind"
                           ]
                         }
-                      ]
-                    },
-                    "run": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "computer": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "computer"
                       ]
                     }
                   },
@@ -149020,300 +148795,6 @@
               "text"
             ]
           }
-        ]
-      }
-    },
-    "inf:terminal:start-step": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "object",
-            "properties": {
-              "task": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
-              },
-              "generation": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              "computer": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
-              },
-              "command": {
-                "type": "string",
-                "minLength": 1
-              },
-              "cols": {
-                "type": "integer",
-                "minimum": 2,
-                "maximum": 1000
-              },
-              "rows": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 500
-              }
-            },
-            "required": [
-              "task",
-              "generation",
-              "computer",
-              "command",
-              "cols",
-              "rows"
-            ]
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
-      },
-      "response": {
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "started": {
-                "type": "boolean",
-                "const": true
-              },
-              "run": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              }
-            },
-            "required": [
-              "started",
-              "run"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "started": {
-                "type": "boolean",
-                "const": false
-              },
-              "words": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "started",
-              "words"
-            ]
-          }
-        ]
-      }
-    },
-    "inf:terminal:read": {
-      "effect": "read",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "object",
-            "properties": {
-              "run": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "after": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "cols": {
-                "type": "integer",
-                "minimum": 2,
-                "maximum": 1000
-              },
-              "rows": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 500
-              },
-              "waitMs": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 30000
-              }
-            },
-            "required": [
-              "run",
-              "after",
-              "cols",
-              "rows",
-              "waitMs"
-            ]
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
-      },
-      "response": {
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "state": {
-                "type": "string",
-                "const": "gone"
-              }
-            },
-            "required": [
-              "state"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "state": {
-                "type": "string",
-                "enum": [
-                  "open",
-                  "ended"
-                ]
-              },
-              "snapshot": {
-                "type": "boolean"
-              },
-              "from": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "to": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "data": {
-                "type": "string"
-              },
-              "cols": {
-                "type": "integer",
-                "minimum": 2,
-                "maximum": 1000
-              },
-              "rows": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 500
-              }
-            },
-            "required": [
-              "state",
-              "snapshot",
-              "from",
-              "to",
-              "data",
-              "cols",
-              "rows"
-            ]
-          }
-        ]
-      }
-    },
-    "inf:terminal:type": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "object",
-            "properties": {
-              "run": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "data": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 2048
-              }
-            },
-            "required": [
-              "run",
-              "data"
-            ]
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok"
-        ]
-      }
-    },
-    "inf:terminal:resize": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "object",
-            "properties": {
-              "run": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "cols": {
-                "type": "integer",
-                "minimum": 2,
-                "maximum": 1000
-              },
-              "rows": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 500
-              }
-            },
-            "required": [
-              "run",
-              "cols",
-              "rows"
-            ]
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok"
         ]
       }
     },
@@ -201392,8 +200873,7 @@
                                     "secrets-bring",
                                     "change-setting",
                                     "answer-run-card",
-                                    "run-terminal-step",
-                                    "run-step-here"
+                                    "run-terminal-step"
                                   ]
                                 },
                                 "arg": {
@@ -227384,8 +226864,7 @@
                               "secrets-bring",
                               "change-setting",
                               "answer-run-card",
-                              "run-terminal-step",
-                              "run-step-here"
+                              "run-terminal-step"
                             ]
                           },
                           "arg": {
@@ -232582,10 +232061,6 @@
                                 "ssh": {
                                   "type": "boolean",
                                   "const": true
-                                },
-                                "here": {
-                                  "type": "boolean",
-                                  "const": true
                                 }
                               },
                               "required": [
@@ -232603,10 +232078,6 @@
                                   "type": "string"
                                 },
                                 "ssh": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
-                                "here": {
                                   "type": "boolean",
                                   "const": true
                                 }
@@ -233592,24 +233063,6 @@
                             "kind"
                           ]
                         }
-                      ]
-                    },
-                    "run": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "computer": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "computer"
                       ]
                     }
                   },
@@ -235428,10 +234881,6 @@
                                 "ssh": {
                                   "type": "boolean",
                                   "const": true
-                                },
-                                "here": {
-                                  "type": "boolean",
-                                  "const": true
                                 }
                               },
                               "required": [
@@ -235449,10 +234898,6 @@
                                   "type": "string"
                                 },
                                 "ssh": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
-                                "here": {
                                   "type": "boolean",
                                   "const": true
                                 }
@@ -236438,24 +235883,6 @@
                             "kind"
                           ]
                         }
-                      ]
-                    },
-                    "run": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "computer": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "computer"
                       ]
                     }
                   },
@@ -269033,434 +268460,6 @@
                 "title",
                 "command"
               ]
-            }
-          ],
-          "items": false,
-          "minItems": 1,
-          "maxItems": 1
-        },
-        "response": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "const": "ran"
-                },
-                "exit": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "output": {
-                  "type": "string",
-                  "maxLength": 16000
-                }
-              },
-              "required": [
-                "status",
-                "exit",
-                "output"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "const": "not-run"
-                },
-                "reason": {
-                  "type": "string",
-                  "enum": [
-                    "declined",
-                    "closed",
-                    "folder-missing",
-                    "folder-version",
-                    "folder-edits"
-                  ]
-                },
-                "head": {
-                  "type": "string",
-                  "maxLength": 64
-                }
-              },
-              "required": [
-                "status",
-                "reason"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "const": "no-terminal"
-                }
-              },
-              "required": [
-                "status"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "const": "unknown"
-                }
-              },
-              "required": [
-                "status"
-              ]
-            }
-          ]
-        }
-      }
-    }
-  },
-  "terminalOrders": {
-    "change": "step-terminal-here",
-    "requests": {
-      "inf:computer-terminal:start": {
-        "effect": "change",
-        "request": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "object",
-              "properties": {
-                "run": {
-                  "type": "object",
-                  "properties": {
-                    "runId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "task": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "generation": {
-                      "type": "integer",
-                      "exclusiveMinimum": 0,
-                      "maximum": 9007199254740991
-                    },
-                    "title": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 200
-                    },
-                    "command": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "folder": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 1024
-                    },
-                    "version": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "runId",
-                    "task",
-                    "generation",
-                    "title",
-                    "command"
-                  ]
-                },
-                "cols": {
-                  "type": "integer",
-                  "minimum": 2,
-                  "maximum": 1000
-                },
-                "rows": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 500
-                }
-              },
-              "required": [
-                "run",
-                "cols",
-                "rows"
-              ]
-            }
-          ],
-          "items": false,
-          "minItems": 1,
-          "maxItems": 1
-        },
-        "response": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "const": "started"
-                }
-              },
-              "required": [
-                "status"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "const": "not-run"
-                },
-                "reason": {
-                  "type": "string",
-                  "enum": [
-                    "declined",
-                    "closed",
-                    "folder-missing",
-                    "folder-version",
-                    "folder-edits"
-                  ]
-                },
-                "head": {
-                  "type": "string",
-                  "maxLength": 64
-                }
-              },
-              "required": [
-                "status",
-                "reason"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "const": "no-terminal"
-                }
-              },
-              "required": [
-                "status"
-              ]
-            }
-          ]
-        }
-      },
-      "inf:computer-terminal:read": {
-        "effect": "read",
-        "request": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "object",
-              "properties": {
-                "run": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "after": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "cols": {
-                  "type": "integer",
-                  "minimum": 2,
-                  "maximum": 1000
-                },
-                "rows": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 500
-                },
-                "waitMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 30000
-                }
-              },
-              "required": [
-                "run",
-                "after",
-                "cols",
-                "rows",
-                "waitMs"
-              ]
-            }
-          ],
-          "items": false,
-          "minItems": 1,
-          "maxItems": 1
-        },
-        "response": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "state": {
-                  "type": "string",
-                  "const": "gone"
-                }
-              },
-              "required": [
-                "state"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "state": {
-                  "type": "string",
-                  "enum": [
-                    "open",
-                    "ended"
-                  ]
-                },
-                "snapshot": {
-                  "type": "boolean"
-                },
-                "from": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "to": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "data": {
-                  "type": "string"
-                },
-                "cols": {
-                  "type": "integer",
-                  "minimum": 2,
-                  "maximum": 1000
-                },
-                "rows": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 500
-                }
-              },
-              "required": [
-                "state",
-                "snapshot",
-                "from",
-                "to",
-                "data",
-                "cols",
-                "rows"
-              ]
-            }
-          ]
-        }
-      },
-      "inf:computer-terminal:type": {
-        "effect": "change",
-        "request": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "object",
-              "properties": {
-                "run": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "data": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 2048
-                }
-              },
-              "required": [
-                "run",
-                "data"
-              ]
-            }
-          ],
-          "items": false,
-          "minItems": 1,
-          "maxItems": 1
-        },
-        "response": {
-          "type": "object",
-          "properties": {
-            "ok": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "ok"
-          ]
-        }
-      },
-      "inf:computer-terminal:resize": {
-        "effect": "change",
-        "request": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "object",
-              "properties": {
-                "run": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "cols": {
-                  "type": "integer",
-                  "minimum": 2,
-                  "maximum": 1000
-                },
-                "rows": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 500
-                }
-              },
-              "required": [
-                "run",
-                "cols",
-                "rows"
-              ]
-            }
-          ],
-          "items": false,
-          "minItems": 1,
-          "maxItems": 1
-        },
-        "response": {
-          "type": "object",
-          "properties": {
-            "ok": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "ok"
-          ]
-        }
-      },
-      "inf:computer-terminal:ended": {
-        "effect": "read",
-        "request": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
             }
           ],
           "items": false,

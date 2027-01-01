@@ -668,9 +668,12 @@ import Testing
         #expect(phone.standing == .unavailable)
         home.approvers = []
         home.terminal = ["command": "infinitary approve-phone"]
+        home.waiting = [Self.waits("a", on: "card-secrets-use-a")]
         await phone.read()
         #expect(phone.standing == .none)
         #expect(phone.notice(.setUpFirst, computer: "build-server") == PhoneMessages.phoneCardsApprovalTurnOnHere())
+        #expect(phone.press("allow-once:5b0e", card: "card-secrets-use-a", answers: [], computer: "build-server")
+            == .says(PhoneMessages.phoneCardsApprovalTurnOnHere()))
 
         let nonce = "KFwMRYtL2Fa7-VGgpvg3387GIZScH1QuUXhvz_kfBVA"
         home.onEnroll = { home.terminal = ["command": "infinitary approve-phone", "offer": ["nonce": nonce, "expires": 600_000]] }

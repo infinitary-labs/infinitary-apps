@@ -285,11 +285,13 @@ class PhoneSecretsTest {
      * up before Secrets there is, shows a code over the home's nonce, and says where to start.
      */
     @Test fun aComputerNoOtherConfirmsForSetsThisPhoneUpInItsTerminal() = runTest {
-        val home = Home().apply { command = "infinitary approve-phone" }
+        val home = Home(listOf(row("a"))).apply { command = "infinitary approve-phone" }
         val secrets = PhoneSecrets(home, "Pixel", Keys(), backgroundScope)
         secrets.read()
         assertEquals(PhoneSecrets.Standing.None, secrets.standing)
         assertEquals(PhoneMessages.`phoneCardsApprovalTurnOnHere`(), secrets.notice(PhoneSecrets.Choice.SetUpFirst, "build-server"))
+        assertEquals(PhoneSecrets.Press.Says(PhoneMessages.`phoneCardsApprovalTurnOnHere`()),
+            secrets.press("allow-once:5b0e", card, emptyList(), "build-server"))
         secrets.setUp()
         assertEquals(PhoneSecrets.Standing.Offered, secrets.standing)
         val key = secrets.key.value!!

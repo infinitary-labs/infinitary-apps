@@ -6,20 +6,25 @@ import { typeInto } from "../e2e/windowKeys";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "./installedApp";
 
-/** Writes each run's shell and answer beside the step, then fails, or waits for the app's quit. */
+/**
+ * Writes each run's shell and answer beside the step, and off Windows the app's process that
+ * holds the shell; then fails, or waits for the app's quit.
+ */
 const COMMAND =
   process.platform === "win32"
     ? `$name = Read-Host 'Name'; Add-Content receipt "$PID $name"; if ($name -eq 'stay') { Start-Sleep 600 }; exit 3`
-    : `printf 'Name: '; read -r name; echo "$$ $name" >> receipt; [ "$name" = stay ] && sleep 600; exit 3`;
+    : `printf 'Name: '; read -r name; echo "$$ $name $PPID" >> receipt; [ "$name" = stay ] && sleep 600; exit 3`;
 
 /**
  * Runs a step's command inside its card in an installed app, whose archive,
  * file list and fuses a source checkout does not have (docs/terminals.md,
  * "The installed app"): a run that ends gives its exit status to the step,
- * and `quit` ends the app during a second, whose shell then ends too.
+ * and `quit` ends the app during a second, whose shell then ends too. The
+ * app's own process, `holder`, is not always the one launched: an AppImage
+ * that unpacks itself runs the app as its child.
  */
 export async function runStepInInstalledApp(
-  quit: (app: InstalledApp) => Promise<void>,
+  quit: (app: InstalledApp, holder: number) => Promise<void>,
 ): Promise<void> {
   const folder = realpathSync(scratchDir("infinitary-terminal-folder-"));
   const receipt = join(folder, "receipt");
@@ -49,10 +54,14 @@ export async function runStepInInstalledApp(
 
     await answer("stay");
     const ran = () => (existsSync(receipt) ? readFileSync(receipt, "utf8").trim() : "");
-    await expect.poll(ran, { timeout: 30_000 }).toMatch(/^\d+ go\r?\n\d+ stay$/);
-    const shell = Number(/(\d+) stay$/.exec(ran())?.[1]);
+    await expect.poll(ran, { timeout: 30_000 }).toMatch(/^\d+ go.*\r?\n\d+ stay( \d+)?$/);
+    const [, shell, holder] = (/(\d+) stay ?(\d*)$/.exec(ran()) ?? []).map(Number) as [
+      number,
+      number,
+      number,
+    ];
     expect(alive(shell)).toBe(true);
-    await quit(launched);
+    await quit(launched, holder);
     await expect.poll(() => alive(shell), { timeout: 30_000 }).toBe(false);
   } finally {
     await launched.close();

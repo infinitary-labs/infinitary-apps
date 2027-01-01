@@ -9,5 +9,7 @@ import { runStepInInstalledApp } from "./stepInCard";
  */
 test("the installed app runs a step's command in its card, and its quit ends the command", async () => {
   test.setTimeout(3 * 60_000);
-  await runStepInInstalledApp((app) => app.close());
+  await runStepInInstalledApp(async (_app, holder) => {
+    process.kill(holder, "SIGTERM");
+  });
 });

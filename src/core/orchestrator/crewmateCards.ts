@@ -21,7 +21,6 @@ import { SHARE_COMMAND } from "@shared/listingShare";
 import { checksLeftOut, runWithCarried, type ValidationScenario } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
-import { declaresPlan } from "@shared/planParts";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import type { RiskAssessment } from "@shared/risk";
@@ -43,7 +42,7 @@ import { type ContractChangeName, contractChange } from "../connection/contractC
 import type { CaptainPlace } from "../devices/captainPlaces";
 import { shareStrip } from "../listings/shareStrip";
 import { crewmateCardPicturesDir } from "../paths";
-import { lintCrewmateCard, refuseMissingFollows } from "../pi/cardLint";
+import { leavesFollowsToApp, lintCrewmateCard, refuseMissingFollows } from "../pi/cardLint";
 import {
   emittedAction,
   parseStableCardId,
@@ -1506,7 +1505,10 @@ export class CrewmateCards {
       return { ...input, actions: plan };
     }
     // Its tool left the lines to the app's own buttons, which a card that turns out no plan never gets.
-    if (declaresPlan(planDeclaredBy(input)) && this.takesChange(taskId, PLAN_CARD_BUTTONS))
+    if (
+      leavesFollowsToApp(planDeclaredBy(input), actions) &&
+      this.takesChange(taskId, PLAN_CARD_BUTTONS)
+    )
       refuseMissingFollows(actions);
     if (actions.some((action) => requestWriteEffectOf(action))) {
       // The host names the send, after where it goes (FI3-1571 piece 4), or

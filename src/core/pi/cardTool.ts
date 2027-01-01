@@ -4,7 +4,6 @@ import type { CardMutation } from "@shared/cards";
 import { servedNumber } from "@shared/i18n/format";
 import type { SqlViewName } from "@shared/personal/contracts";
 import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
-import { declaresPlan } from "@shared/planParts";
 import {
   copiedRequiredActionsSchema,
   declaredRequiredActionsSchema,
@@ -73,7 +72,7 @@ import {
   type FirstmateCardFolders,
   verifyCardImages,
 } from "./cardImages";
-import { refuseMissingFollows } from "./cardLint";
+import { leavesFollowsToApp, refuseMissingFollows } from "./cardLint";
 import {
   BROWSER_BUTTON_DESCRIPTION,
   BROWSER_HANDOFF_DESCRIPTION,
@@ -923,7 +922,8 @@ async function emitCard(
   const now = stepsNowOf(params.required_actions);
   const steps = (params.required_actions ?? []).filter((step) => !now.includes(step.id));
   const designOnly = params.design_only === true;
-  if (options.firstmate || !declaresPlan({ parts: params.parts ?? [], steps, designOnly }))
+  const declared = { parts: params.parts ?? [], steps, designOnly };
+  if (options.firstmate || !leavesFollowsToApp(declared, params.actions ?? []))
     refuseMissingFollows(params.actions ?? []);
   const sourceBody =
     params.body_file !== undefined

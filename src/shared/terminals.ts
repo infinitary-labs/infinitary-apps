@@ -84,7 +84,7 @@ export type TerminalTyped = z.infer<typeof terminalTypeSchema>;
 export const terminalResizeSchema = z.object({ run: runId, ...sizeFields });
 export type TerminalResize = z.infer<typeof terminalResizeSchema>;
 
-/** False once the shell ended, its computer no longer holds it: nothing was typed or sized. */
+/** False once the shell ended or its computer no longer holds it: nothing was typed or sized. */
 export const terminalTookSchema = z.object({ ok: z.boolean() });
 /** What the home answers a window's keys and size: also what a refused read says, where the same yes is missing. */
 export const terminalKeysSchema = terminalTookSchema.extend({ refused: z.string().optional() });

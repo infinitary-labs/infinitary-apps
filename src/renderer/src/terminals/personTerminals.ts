@@ -189,6 +189,9 @@ function press(): () => boolean {
   return () => mine === presses;
 }
 
+/** The shells on their way, each with whether the last press still asks for it. */
+const starts = new Set<{ computer: string; folder: string | undefined; stands: () => boolean }>();
+
 /** Open terminal: the last one comes back; with none, the places. */
 export async function openTerminals(): Promise<void> {
   const stands = press();
@@ -233,10 +236,14 @@ export function chooseTerminal(run: string): void {
  * meanwhile reaches no other computer.
  */
 export async function openTerminalOn(computer: string): Promise<void> {
-  // One press already has a shell coming.
-  if (get().starting) return bring();
   const stands = press();
   set({ picking: true, lit: computer, refusal: null, focus: false });
+  // An earlier press already has a shell coming there.
+  const coming = [...starts].find((each) => each.computer === computer);
+  if (coming) {
+    coming.stands = stands;
+    return bring();
+  }
   void readPlaces();
   await bring();
   if (!stands()) return;
@@ -262,15 +269,25 @@ export async function showTerminal(computer: string | undefined): Promise<void> 
   else await putUpPlaces(id);
 }
 
-/** Opens a shell, once per press: an ask the link dropped is asked again under the same name. */
+/**
+ * Opens a shell, one at a time in a place: an ask the link dropped is asked
+ * again under the same name. Only the shell the last press asked for comes up
+ * with the keyboard; an earlier one joins the tabs, or says why it did not open.
+ */
 export async function startTerminal(computer: string, folder?: string): Promise<void> {
-  if (get().starting) return;
+  const stands = press();
+  const coming = [...starts].find((each) => each.computer === computer && each.folder === folder);
+  if (coming) {
+    coming.stands = stands;
+    return;
+  }
   const { thisMac } = useShellStore.getState();
   if (computer !== TERMINAL_OWN_ID && isView(thisMac) && changesOff(thisMac)) {
     set({ picking: true, refusal: changesOffWords(thisMac), focus: true });
     return;
   }
-  const stands = press();
+  const start = { computer, folder, stands };
+  starts.add(start);
   set({ starting: true, refusal: null });
   const ask = {
     run: crypto.randomUUID(),
@@ -283,22 +300,23 @@ export async function startTerminal(computer: string, folder?: string): Promise<
       .open(ask)
       .catch(() => window.infinitary.terminal.open(ask));
     if (!answer.opened) {
-      set({ picking: true, refusal: answer.words, focus: true });
+      set({ refusal: answer.words, ...(start.stands() ? { picking: true, focus: true } : {}) });
       return;
     }
     const { terminal } = answer;
     const others = (get().terminals ?? []).filter(({ run }) => run !== terminal.run);
     set({
       terminals: [...others, terminal],
-      // A press since, such as on another tab, keeps the keyboard where it went.
-      ...(stands() ? { chosen: terminal.run, picking: false, focus: true } : {}),
+      ...(start.stands() ? { chosen: terminal.run, picking: false, focus: true } : {}),
       uncovered: [...get().uncovered, terminal.run],
     });
     void readTerminals();
   } catch (error) {
-    set({ picking: true, refusal: (error as Error).message, focus: true });
+    // Its words may name no computer, so they stand only beside the press they answer.
+    if (start.stands()) set({ picking: true, refusal: (error as Error).message, focus: true });
   } finally {
-    set({ starting: false });
+    starts.delete(start);
+    set({ starting: starts.size > 0 });
   }
 }
 

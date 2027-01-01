@@ -7,6 +7,7 @@ import {
   openTerminalOn,
   openTerminals,
   pickPlace,
+  startTerminal,
 } from "../../src/renderer/src/terminals/personTerminals";
 import { fakeBridge } from "./bridge";
 import { freshHome } from "./freshHome";
@@ -34,7 +35,7 @@ test("keys typed while another computer's terminal is on its way reach no open o
   const typed: [string, string][] = [];
   let listed = [on("laptop", "laptop-run")];
   const place = (computer: string) => ({ computer, name: computer, here: false, projects: [] });
-  bridge.answer("inf:terminal:places", { places: [place("laptop"), place("box")] });
+  bridge.answer("inf:terminal:places", { places: [place("laptop"), place("box"), place("shed")] });
   bridge.answer("inf:terminal:resize", { ok: true });
   bridge.answer("inf:terminal:read", (ask) => ({
     state: "open",
@@ -52,8 +53,13 @@ test("keys typed while another computer's terminal is on its way reach no open o
   let list = async () => ({ terminals: listed });
   bridge.answer("inf:terminal:list", () => list());
   let start: (() => void) | undefined;
+  const coming: { computer: string; run: string; go: (opens: boolean) => void }[] = [];
   bridge.answer("inf:terminal:open", async ({ run, computer }) => {
-    await new Promise<void>((go) => (start = go));
+    const opens = await new Promise<boolean>((go) => {
+      start = () => go(true);
+      coming.push({ computer, run, go });
+    });
+    if (!opens) return { opened: false, words: `no shell on ${computer}` };
     const terminal = on(computer, run);
     listed = [...listed, terminal];
     return { opened: true, terminal };
@@ -109,5 +115,57 @@ test("keys typed while another computer's terminal is on its way reach no open o
   (start as unknown as () => void)();
   await opening;
   await expect.poll(() => document.querySelectorAll('[role="tab"]').length).toBe(2);
+  expect(shown()).toBe("laptop-run");
+
+  // Two rows pressed while the first's shell starts: the second has the keyboard, the first joins the tabs.
+  listed = [on("laptop", "laptop-run")];
+  await openTerminals();
+  coming.length = 0;
+  typed.length = 0;
+  const startOn = (computer: string) => coming.find((each) => each.computer === computer);
+  void openTerminalOn("box");
+  await expect.poll(() => startOn("box")).toBeDefined();
+  void openTerminalOn("shed");
+  await expect.poll(() => startOn("shed")).toBeDefined();
+  // The same row again asks for no second shell.
+  await openTerminalOn("shed");
+  expect(coming.map(({ computer }) => computer)).toEqual(["box", "shed"]);
+  startOn("box")?.go(true);
+  await expect.poll(() => document.querySelectorAll('[role="tab"]').length).toBe(2);
+  await userEvent.keyboard("e");
+  expect(shown()).toBeUndefined();
+  startOn("shed")?.go(true);
+  await expect.poll(keyboard).toBe(startOn("shed")?.run);
+  await userEvent.keyboard("f");
+  await expect.poll(() => typed).toEqual([[startOn("shed")?.run, "f"]]);
+
+  // Back on the first row while it still starts, it is the one asked for again.
+  listed = [on("laptop", "laptop-run")];
+  await openTerminals();
+  coming.length = 0;
+  void openTerminalOn("box");
+  await expect.poll(() => startOn("box")).toBeDefined();
+  void openTerminalOn("shed");
+  await expect.poll(() => startOn("shed")).toBeDefined();
+  await openTerminalOn("box");
+  startOn("shed")?.go(true);
+  startOn("box")?.go(true);
+  await expect.poll(keyboard).toBe(startOn("box")?.run);
+
+  // A place that could not open says so, and takes nothing from the tab pressed since.
+  listed = [on("laptop", "laptop-run")];
+  await openTerminals();
+  coming.length = 0;
+  const refused = startTerminal("box");
+  await expect.poll(() => startOn("box")).toBeDefined();
+  // Return twice on one place asks for one shell.
+  void startTerminal("box");
+  expect(coming.length).toBe(1);
+  chooseTerminal("laptop-run");
+  startOn("box")?.go(false);
+  await refused;
+  await expect
+    .poll(() => document.querySelector("[data-terminal-words]")?.textContent)
+    .toBe("no shell on box");
   expect(shown()).toBe("laptop-run");
 });

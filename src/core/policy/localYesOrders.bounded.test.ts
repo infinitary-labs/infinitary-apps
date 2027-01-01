@@ -32,13 +32,13 @@ import { gateHomeOrder, gateTerminalUse } from "./localYesOrders";
  * off and each state the yes can be in for the asking home: none, its own
  * yes, a yes for another device only, its yes run out, a Not now still
  * holding and one run out, a yes ended early, an update yes for these
- * versions and for another pair, and an update yes already spent. The
+ * versions and for another pair, and an update yes already spent.
  * Reading, typing in and sizing a terminal the person opened hold to the same
  * yes: they share their channels with a step's terminal, which waits for none,
  * so the computer asks `gateTerminalUse` for them, checked here over the same
- * states. Listing and ending a terminal never wait. The
- * expected answer is worked out here from the rule's sentences: which orders
- * wait is typed below by name, never read from the gate's own list.
+ * states. Listing and ending a terminal never wait.
+ * The expected answer is worked out here from the rule's sentences: which
+ * orders wait is typed below by name, never read from the gate's own list.
  */
 
 /** The orders the rule names, typed from its words. */

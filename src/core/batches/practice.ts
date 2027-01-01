@@ -7,7 +7,6 @@ import {
   repairTrialOf,
 } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
-import { resolvedWorkBranch } from "@shared/workingBranch";
 import { gitAtUsualPriority } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import { recordedVersions } from "./branchVersions";
@@ -68,7 +67,7 @@ import {
   type Verdict,
   type WaitingTip,
 } from "./tip";
-import { type Ground, PRACTICE_BASE_REF, PRACTICE_REFS, startOnTip } from "./tipStart";
+import { branchInto, type Ground, PRACTICE_BASE_REF, PRACTICE_REFS, startOnTip } from "./tipStart";
 import { combineKey } from "./turnOptions";
 import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
@@ -774,8 +773,7 @@ export class BatchPractice {
 
   /** Undefined when this clone misses the open batch's version: nothing to stand on. */
   private async ground(repo: RepoView, plan: Plan, formed: number): Promise<Ground | undefined> {
-    const forge = this.host.options.forgeFor(repo);
-    const defaultBranch = await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch());
+    const defaultBranch = await branchInto(this.host.options, repo);
     const state = this.state(repo);
     const first = plan.line.some(
       (change) => neverTried(state, change) && !this.needsNoTry(state, plan, change),
@@ -1701,8 +1699,8 @@ export class BatchPractice {
   }
 
   /** The next batch for a start, from what the tip holds now (`./tipStart`). */
-  start(repo: RepoView): Promise<Combined | undefined> {
-    return startOnTip<Plan, State>(repo, {
+  async start(repo: RepoView): Promise<Combined | undefined> {
+    return startOnTip<Plan, State>(repo, await branchInto(this.host.options, repo), {
       plan: () => this.plan(repo),
       state: () => this.state(repo),
       stand: async (plan, ground) => (await this.stand(repo, plan, ground))?.tip,

@@ -17,20 +17,26 @@ const VERSIONS_KEPT = 1_000;
  * after that.
  */
 export class WorkUnder {
-  /** The commits under each version that the branch work goes into did not hold, by version. */
+  /** The commits under each version that the branch work goes into did not hold (`keyOf`). */
   private readonly commits = new Map<string, readonly string[]>();
+
+  /** A version and the project's branch: once that changed, the same version holds other work. */
+  private keyOf({ workingBranch }: RepoView, head: string): string {
+    return `${workingBranch?.trim() ?? ""} ${head}`;
+  }
 
   constructor(private readonly tasks: TaskService) {}
 
   /** Reads the versions not read yet; undefined when git is asked nothing. */
   load(repo: RepoView, changes: readonly BatchChange[]): Promise<void> | undefined {
     const heads = [...new Set(changes.map(({ head }) => head))].filter(
-      (head) => !this.commits.has(head),
+      (head) => !this.commits.has(this.keyOf(repo, head)),
     );
     return heads.length ? this.readCommits(repo, heads) : undefined;
   }
 
-  private async readCommits({ path, workingBranch }: RepoView, heads: string[]): Promise<void> {
+  private async readCommits(repo: RepoView, heads: string[]): Promise<void> {
+    const { path, workingBranch } = repo;
     const beyond = await reviewDiffBase(path, undefined, workingBranch);
     const listed = await git(path, ["rev-list", "--parents", "--ignore-missing", "--stdin"], {
       input: `${heads.join("\n")}\n^${beyond}\n`,
@@ -52,13 +58,13 @@ export class WorkUnder {
       for (const commit of under)
         for (const parent of parents.get(commit) ?? []) if (parents.has(parent)) under.add(parent);
       under.delete(head);
-      this.commits.set(head, [...under]);
+      this.commits.set(this.keyOf(repo, head), [...under]);
     }
   }
 
   /** What `change` holds that counts now, as one string; empty for nothing, or a version not read. */
   at(repo: RepoView, changes: readonly BatchChange[]): (change: BatchChange) => string {
-    const under = (head: string) => this.commits.get(head) ?? [];
+    const under = (head: string) => this.commits.get(this.keyOf(repo, head)) ?? [];
     const asked = [...new Set(changes.flatMap(({ head }) => under(head)))];
     const counting = new Map<string, { taskId: string; counts: string }[]>();
     for (const { taskId, head } of this.tasks.changesAt(repo.id, asked)) {

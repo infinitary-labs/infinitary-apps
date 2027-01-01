@@ -19,6 +19,7 @@ import { combine, LEFT_OUT_WORDS } from "../batches/combine";
 import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import type { TaskService } from "../tasks/taskService";
 import { unnamedBase } from "./baseFollow";
+import { WorkUnder } from "./workUnder";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -602,6 +603,36 @@ describe("a change whose record names no base, moved onto another task's version
       endedVersions: [{ head: batch, at: AT, tasks: [] }],
     });
     expect(await sitsOn()).toBeUndefined();
+  });
+
+  /**
+   * Intent: INF-25886 reads what a change is built on "once per version", and a batch never goes
+   * with another task's unapproved work: work that only the branch before held counts as other work
+   * once a project's work goes into a branch without it, so the answer kept then ends.
+   */
+  it("reads a version again once the project's work goes into another branch", async () => {
+    const { at: lives, approved, heads } = projects.unmerged;
+    const head = heads["the approved version"];
+    run(lives.home, "fetch", "--quiet", lives.work, head);
+    run(lives.home, "update-ref", "refs/remotes/origin/staging", approved);
+    const at = home(standInGit, { path: lives.home, startsAt: AT });
+    insertTask(at.tasks, { id: PARSER.id, repoId: REPO, branch: branchOf(PARSER) });
+    seedDelivery(at.tasks, PARSER.id, {
+      headSha: approved,
+      mergeAuthorization: approvalOf({ ...PARSER, head: approved }),
+    });
+    const panel = { taskId: LEGEND.id, branch: "fm/panel", head, title: "", body: "", at: 1 };
+    const under = new WorkUnder(at.tasks);
+    const holds = async (workingBranch: string) => {
+      at.repos.configure(REPO, { workingBranch });
+      const repo = at.repos.get(REPO);
+      if (!repo) throw new Error("the project was seeded");
+      await under.load(repo, [panel]);
+      return under.at(repo, [panel])(panel);
+    };
+    expect(await holds("staging")).toBe("");
+    expect(await holds("main")).toContain(approved);
+    expect(await holds("staging")).toBe("");
   });
 });
 

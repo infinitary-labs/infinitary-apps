@@ -1,6 +1,8 @@
 import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
-import { BASE_REF, type Combined, contains } from "./combine";
+import { resolvedWorkBranch } from "@shared/workingBranch";
+import type { BatchesOptions } from "./batches";
+import { type Combined, contains } from "./combine";
 import { goesBehind } from "./lineBehind";
 import { fetchedDefault } from "./stackReplay";
 import { keptTip, named, tipHead, type WaitingTip } from "./tip";
@@ -9,6 +11,12 @@ import { keptTip, named, tipHead, type WaitingTip } from "./tip";
 export const PRACTICE_REFS = "refs/infinitary/practice/";
 /** The default branch as the last run fetched it. */
 export const PRACTICE_BASE_REF = `${PRACTICE_REFS}base`;
+
+/** The branch a project's work goes into now: its setting, or else the host's default. */
+export const branchInto = (
+  { forgeFor }: Pick<BatchesOptions, "forgeFor">,
+  repo: RepoView,
+): Promise<string> => resolvedWorkBranch(repo.workingBranch, () => forgeFor(repo).defaultBranch());
 
 /** What git said of the plan's target, read again only once the target or the run is new. */
 export type Ground = {
@@ -46,7 +54,9 @@ type TipOwner<Plan, State> = {
  * try refused is left out with that try's reason. Only a change that left, moved or was reworded,
  * or an earlier batch beneath the tip, has the tip written again first, as a start during such a
  * write also does here: what the run beside it was writing is then dropped (`BatchPractice.stand`).
- * Undefined while the tip holds nothing, where a start tries the line itself (`BatchPractice.form`).
+ * Undefined while the tip holds nothing, or where `into`, the branch work goes into, was never
+ * fetched, as right after a project's branch changed: a start then fetches it and tries the line
+ * itself (`BatchPractice.form`).
  */
 export async function startOnTip<
   Plan extends {
@@ -57,19 +67,22 @@ export async function startOnTip<
     waiting: ReadonlyMap<string, { change: BatchChange; key: string }>;
   },
   State extends { tip?: WaitingTip; formed: number; refsCurrent?: boolean },
->(repo: RepoView, owner: TipOwner<Plan, State>): Promise<Combined | undefined> {
+>(repo: RepoView, into: string, owner: TipOwner<Plan, State>): Promise<Combined | undefined> {
   for (;;) {
     const plan = owner.plan();
     if (!plan?.line.length || plan.open) return undefined;
     const state = owner.state();
     const { formed } = state;
     const tip = state.tip ?? (await keptTip(repo.path));
-    const fetched = await fetchedDefault(repo.path, PRACTICE_BASE_REF);
-    if (!tip?.members.length || !fetched) return undefined;
+    const main = await fetchedDefault(repo.path, into, repo.origin ?? undefined);
+    if (!tip?.members.length || !main) return undefined;
     const ground: Ground = {
       target: plan.target,
-      defaultBranch: repo.workingBranch ?? "",
-      ...(await beneath(repo, fetched, tip.onto)),
+      defaultBranch: into,
+      main,
+      // A pull request adds what is past the place it leaves that branch, however far the branch
+      // moved on, so the tip needs no newer version beneath it than one the branch holds.
+      onto: (await contains(repo.path, main, tip.onto)) ? tip.onto : main,
       refsCurrent: state.refsCurrent ?? true,
       formed,
     };
@@ -94,22 +107,4 @@ export async function startOnTip<
     owner.started();
     return { base: on.onto, head: tipHead(on), members: named(on, now.waiting), leftOut };
   }
-}
-
-/**
- * What a start's tip stands on, and the default branch it goes onto: the place beneath the tip
- * where `fetched`, as the last run took that branch, holds it. A pull request adds what is past
- * the place it leaves that branch, however far that one moved on, so the tip needs no newer
- * version beneath it. A batch beneath the tip may have merged since that run: its merge fetched
- * the branch too (`BatchMerges.finish`), and the newer of the two holds what merged.
- */
-async function beneath(
-  { path }: RepoView,
-  fetched: string,
-  onto: string,
-): Promise<Pick<Ground, "main" | "onto">> {
-  if (await contains(path, fetched, onto)) return { main: fetched, onto };
-  const merged = await fetchedDefault(path, BASE_REF);
-  const main = merged && (await contains(path, merged, fetched)) ? merged : fetched;
-  return { main, onto: (await contains(path, main, onto)) ? onto : main };
 }

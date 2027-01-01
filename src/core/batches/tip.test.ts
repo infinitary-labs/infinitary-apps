@@ -23,6 +23,19 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
+/** What a merge's own fetch of the default branch waits for, where a test holds it. */
+const { merging } = vi.hoisted(() => ({ merging: {} as { fetch?: () => Promise<void> } }));
+vi.mock("./stackReplay", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./stackReplay")>();
+  return {
+    ...real,
+    fetchDefault: async (...of: Parameters<typeof real.fetchDefault>) => {
+      await merging.fetch?.();
+      return real.fetchDefault(...of);
+    },
+  };
+});
+
 // Integration budget (docs/test-cohorts/waiting-batch-tip.md): real git against a bare host.
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -160,6 +173,9 @@ function batchesAt(at: Host) {
     during,
     combined: combines,
     control: (control: BatchControl) => batches.control(id, control),
+    // On the row itself: the settings take no batched project whose address is a folder.
+    goesInto: (branch: string | null) =>
+      db.prepare("UPDATE repos SET working_branch = ? WHERE id = ?").run(branch, id),
     pass: () => batches.pass(id),
     later: (ms: number) => (now += ms),
     forge,
@@ -473,6 +489,78 @@ describe("the waiting batch's tip", () => {
       expect(run(at.bare, "merge-base", "main", home.forge.batchHead)).toBe(
         run(at.bare, "rev-parse", "main"),
       );
+    });
+
+  // Intent: INF-25886: a start waits for no pass, and "offers its turn whenever it only reads git"
+  // is docs/forge.md's rule for one: an approval goes ahead of the fetch a squash merge ends with.
+  it("saves an approval while the fetch after a squash merge is still under way", async () => {
+    const at = host();
+    const home = batchesAt(at);
+    home.forge.squash = () => lands(at, "src/title.ts", `export const title = "title";\n`);
+    await home.approve(page(at, "title", 1_000));
+    await home.settled();
+    const legend = page(at, "legend", 2_000);
+    let letGo = () => {};
+    const ends = new Promise<void>((resolve) => (letGo = resolve));
+    const reached = new Promise<void>((resolve) => {
+      merging.fetch = () => {
+        resolve();
+        return ends;
+      };
+    });
+    home.forge.report([{ name: "build", state: "success" }], "clean");
+    const pass = home.pass();
+    try {
+      await reached;
+      const saved = vi.fn();
+      void home.approve(legend).then(saved);
+      await vi.waitFor(() => expect(saved).toHaveBeenCalled());
+      expect(ids(home.record().open?.members)).toEqual(["task-title"]);
+    } finally {
+      merging.fetch = undefined;
+      letGo();
+    }
+    await pass;
+    await home.settled();
+    expect(ids(home.record().open?.members)).toEqual(["task-legend"]);
+  });
+
+  // Intent: INF-25886's first rule, "every change in an opened batch has an approval that stands":
+  // what only the branch before held is nobody's approved change once work goes into another.
+  for (const [when, before] of [
+    ["one never fetched", false],
+    ["one fetched before", true],
+  ] as const)
+    it(`starts with the approved changes alone once the project's work goes into another branch, ${when}`, async () => {
+      const at = host();
+      const home = batchesAt(at);
+      await home.control({ control: "pause" });
+      if (before) {
+        await home.approve(page(at, "title", 1_000));
+        await home.settled();
+      }
+      run(at.work, "checkout", "--quiet", "-B", "staging", "origin/main");
+      write(at.work, "src/unreleased.ts", "export {};\n");
+      run(at.work, "add", "-A");
+      run(at.work, "commit", "--quiet", "-m", "feat: unreleased");
+      run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/staging");
+      home.goesInto("staging");
+      if (!before) await home.approve(page(at, "title", 1_000));
+      await home.approve(page(at, "legend", 2_000));
+      await home.settled();
+      const unreleased = ["cat-file", "-e", "refs/infinitary/practice/head:src/unreleased.ts"];
+      expect(() => run(at.home, ...unreleased)).not.toThrow();
+
+      home.goesInto(null);
+      expect(await home.control({ control: "start-now" })).toBeUndefined();
+      await vi.waitFor(() => expect(home.forge.batchHead).toBeDefined(), { timeout: 10_000 });
+      await vi.waitFor(() =>
+        expect(ids(home.record().open?.members)).toEqual(["task-title", "task-legend"]),
+      );
+      expect(run(at.bare, "diff", "--name-only", "main", home.forge.batchHead as string)).toBe(
+        "src/legend.ts\nsrc/title.ts",
+      );
+      await home.pass();
     });
 
   // The same question's other half: the wait for the tries holds up neither the person nor the

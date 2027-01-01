@@ -3851,12 +3851,14 @@ combine and start compares it with the record as it is now (`UnnamedBases.judge`
 `src/core/orchestrator/workUnder.ts`) and has only the changes whose answer differs read again.
 The commits under a version never change,
 so git lists them for every version not listed before in one process,
-and is asked nothing after that.
+and is asked nothing after that until the project's work goes into another branch,
+which each version is then listed against anew.
 A mark stays with its version and is not read again.
 
 Evidence:
 `src/core/orchestrator/unnamedBase.bounded.test.ts` (real git: every place a branch may start against every state of the other task,
-also where that state came after the change was read, for a pass and for Start now),
+also where that state came after the change was read, for a pass and for Start now,
+and a version read again once the project's work goes into another branch),
 `unnamedBase.dropped.bounded.test.ts` (reads that drop) and `src/core/batches/combineResume.bounded.test.ts` (an approval that changes none of a combine's changes keeps its answer).
 
 ### The waiting batch's tip
@@ -3925,10 +3927,13 @@ fetches nothing and asks git nothing for each change,
 so it runs as many git processes behind 100 waiting changes as behind 15.
 The pull request adds what its branch holds past the place it left the default branch,
 so the tip needs no newer version of that branch beneath it.
-Only where that branch as the last run fetched it does not hold what lies beneath the tip,
-as right after the open batch merged,
-does the tip stand on the newer one that merge fetched (`BatchMerges.finish`),
-so the changes built on what merged go along.
+Each fetch of the branch work goes into keeps it for a start under a name of that branch's own (`fetchedDefault`, `src/core/batches/stackReplay.ts`),
+a merge's fetch too (`BatchMerges.finish`),
+so right after the open batch merged the changes built on what merged go along.
+Where that branch does not hold what lies beneath the tip,
+as once the project's work goes into another branch,
+the tip is written again onto it first,
+and nothing only the branch before held goes into the batch.
 Then it pushes the branch, whose commits went up before ("Sent ahead of a start" below), and opens the pull request;
 everything after that is the next pass's.
 A change still being tried, or not tried yet, waits for the next batch;
@@ -3938,7 +3943,7 @@ or an earlier batch lies beneath the tip,
 are the tip's commits written again first,
 at a program's usual priority (`gitAtUsualPriority`, `src/core/workspace/git.ts`),
 and the run that was writing them beside the start drops its own.
-Where the tip holds nothing, a push is still kept, the line holds a declared fix or git cannot read the tip,
+Where the tip holds nothing, the branch work goes into was never fetched, a push is still kept, the line holds a declared fix or git cannot read the tip,
 Start now is carried by a job instead, which forms the batch as one that comes due does.
 A change its last try left out for a reason other than a clash,
 such as a branch that moved,

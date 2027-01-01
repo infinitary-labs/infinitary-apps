@@ -32,6 +32,7 @@ import {
 import { atMergedVersion } from "./mergedVersion";
 import { stackReady } from "./stackPractice";
 import { fetchDefault } from "./stackReplay";
+import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
 
 /**
@@ -617,14 +618,19 @@ export class BatchMerges {
     try {
       const alone = squashed && members.length === 1 ? (members[0] as BatchMember) : undefined;
       // A start right after this merge stands on that branch as it is now (`startOnTip`),
-      // which `landedCommits` fetches too. The receipt here needs no reading, so none holds it up.
+      // which `landedCommits` fetches too. The receipt needs no reading, so a failed one is passed
+      // over, and a write goes ahead of it meanwhile.
       if (alone)
-        await fetchDefault({
-          repoDir: repo.path,
-          ...(repo.origin ? { remote: repo.origin } : {}),
-          defaultBranch: into,
-          ref: BASE_REF,
-        }).catch((caught: unknown) =>
+        await turnGitRead(
+          () =>
+            fetchDefault({
+              repoDir: repo.path,
+              ...(repo.origin ? { remote: repo.origin } : {}),
+              defaultBranch: into,
+              ref: BASE_REF,
+            }),
+          () => `merged-into:${JSON.stringify([repo.origin, into, squashed])}`,
+        ).catch((caught: unknown) =>
           console.warn(`[batches] fetching ${into} after a merge: ${failedRead(caught)}`),
         );
       landed =

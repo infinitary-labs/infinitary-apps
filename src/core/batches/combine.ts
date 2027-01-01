@@ -31,6 +31,7 @@ import {
   fetchedCommit,
   fetchInto,
   holdingBase,
+  keepFetched,
   mergedTree,
   noteRef,
   readRemote,
@@ -299,7 +300,10 @@ export async function combine(input: CombineInput): Promise<Combined> {
           belowUi,
         })
       : await git(repoDir, ["rev-parse", "--verify", `${input.onto}^{commit}`]);
-  if (input.onto === undefined) noteRef(refs, `refs/heads/${input.defaultBranch}`, base);
+  if (input.onto === undefined) {
+    noteRef(refs, `refs/heads/${input.defaultBranch}`, base);
+    await keepFetched({ ...input, remote: origin }, base);
+  }
   const changeRef = `${input.scratch ?? BATCH_REFS}change`;
   let head = input.probe?.head ?? input.tip?.at(-1)?.commit ?? base;
   const members: BatchMember[] = [...(input.probe?.members ?? input.tip ?? [])];

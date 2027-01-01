@@ -262,6 +262,8 @@ export class BesideWindow {
   /** That reading, or the end of the wait for it: what the window's first draw waits on. */
   private answering: Promise<void> | null = null;
   private welcomed = false;
+  /** Whether a first mate has answered this window since it opened. */
+  private everAnswered = false;
   private closed = false;
   /**
    * Start it here is stopping a command that does not answer, or letting the background job and
@@ -1418,6 +1420,7 @@ export class BesideWindow {
         this.show(null);
         this.startWindowsOver();
       }
+      this.everAnswered = true;
       return answered;
     });
     this.reading = reading;
@@ -1425,9 +1428,16 @@ export class BesideWindow {
     this.answering = this.firstAnswers(reading);
   }
 
-  /** A page started over loses its words too, so one that waits to follow a new copy keeps its page. */
+  /**
+   * A page started over loses its waiting send, pictures and files, so one
+   * that holds words keeps its page while it waits to follow a new copy, and
+   * while no first mate has answered it since it opened: that one reads
+   * everything again in place (docs/composer.md, "At launch").
+   */
   private startWindowsOver(): void {
-    if (!(this.followsNewCopy && this.holdsWords)) this.options.restartWindows();
+    if (this.holdsWords && this.followsNewCopy) return;
+    if (this.holdsWords && !this.everAnswered) this.options.readAgain();
+    else this.options.restartWindows();
   }
 
   /**

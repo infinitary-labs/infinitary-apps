@@ -7,7 +7,7 @@ import type { FirstMatesView, ShowFirstMateRefusal } from "@shared/firstMates";
 import type { FirstmateTurnView } from "@shared/firstmateTurn";
 import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
-import { isLostAnswer } from "@shared/lostAnswer";
+import { isLostAnswer, wentUnanswered } from "@shared/lostAnswer";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import type { TaskBoard, TaskStatus } from "@shared/tasks";
 import type { ShownTurn } from "@shared/turnIntents";
@@ -39,7 +39,13 @@ import { askThread } from "./askThread";
 import { type CardSlice, cardSlice } from "./cardActions";
 import { startCardDrafts } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
-import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
+import {
+  type ComposerSlice,
+  composerSlice,
+  firstRunUnread,
+  mainInputHeld,
+  mainSendWaits,
+} from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
 import { followPolicy } from "./followPolicy";
 import { followOverlayLending } from "./lendDraft";
@@ -116,7 +122,8 @@ type ShellCore = {
    */
   firstRun: FirstRunView | null;
   /**
-   * Whether the first read of `firstRun` has settled, answered or not.
+   * Whether the first read of `firstRun` has settled, answered or failed. One this computer's
+   * first mate was not yet there to answer is asked again once it is (`loadFirstRun`).
    * Until it has, a send waits (`mainSendWaits`): a fresh profile's gate
    * may be up, and a turn sent then would skip its welcome.
    */
@@ -579,6 +586,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
         });
     } else if (linkCameBack(before, thisMac)) {
       void windowReads.welcome(false);
+      // The gate's first read, refused while the first mate was away, is still owed (`loadFirstRun`).
+      if (firstRunUnread(get())) void get().loadFirstRun();
       get().confirmLost();
     }
   },
@@ -727,7 +736,10 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           .firstMates()
           .then((firstMates) => set({ firstMates }))
           .catch(() => {});
-    } catch {
+    } catch (error) {
+      // This computer's own first mate is still starting: nothing is settled, and a send pressed
+      // meanwhile waits on. The window reads the gate again once it is back (`applyThisMac`).
+      if (get().thisMac?.role === "home" && wentUnanswered(error, "inf:app:first-run")) return;
       // An unreadable core answer leaves the last known state in place. A
       // first read that fails still settles: sends go as they would with no
       // gate, rather than waiting for a read that may not come.

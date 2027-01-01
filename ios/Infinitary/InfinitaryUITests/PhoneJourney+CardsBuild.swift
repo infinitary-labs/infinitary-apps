@@ -21,6 +21,7 @@ extension PhoneJourney {
         app.scrollViews["card-scroll"].swipeUp()
         picture("swipe-build-plan")
         tapOnPhone(approve)
+        try await undoRunsOut()
         let filed = try await waitForFiledBuilds()
         XCTAssertNil(filed["settings"] as? [String: Any], "A plain press must carry no settings: \(filed)")
         for build in filed["builds"] as? [[String: Any]] ?? [] {
@@ -101,6 +102,7 @@ extension PhoneJourney {
         picture("swipe-build-picked")
 
         tapOnPhone(approve)
+        try await undoRunsOut()
         let filed = try await waitForFiledBuilds()
         for build in filed["builds"] as? [[String: Any]] ?? [] {
             XCTAssertEqual(build["model"] as? String, plan.modelKey, "\(build)")

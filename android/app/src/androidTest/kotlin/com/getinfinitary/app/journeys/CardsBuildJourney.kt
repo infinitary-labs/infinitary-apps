@@ -37,6 +37,7 @@ class CardsBuildJourney : CardPagesJourney() {
         requireAbsent(BUILD_PICKS, "Nothing picked draws no line")
         picture("swipe-build-plan")
         tap(By.res("card-action-approve"))
+        undoRunsOut()
         val filed = waitForFiledBuilds()
         assertTrue("A plain press carries no settings: $filed", filed.isNull("settings"))
         for (build in filed.builds()) {
@@ -102,6 +103,7 @@ class CardsBuildJourney : CardPagesJourney() {
         picture("swipe-build-picked")
 
         tap(approve)
+        undoRunsOut()
         for (build in waitForFiledBuilds().builds()) {
             assertEquals("$build", modelKey, build.getString("model"))
             assertEquals("$build", 1, build.getInt("priority"))

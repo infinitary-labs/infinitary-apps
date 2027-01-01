@@ -112,8 +112,7 @@ extension PhoneJourney {
         tapOnPhone(accept, repeatDiscarded: false)
         XCTAssertTrue(paste.waitForPresence(timeout: 20), app.debugDescription)
         let secondApproved = try await home("google-approve")
-        focusForPhoneTyping(paste, in: app)
-        paste.typeText(try XCTUnwrap(secondApproved["address"] as? String))
+        pasteGoogleAddress(try XCTUnwrap(secondApproved["address"] as? String))
         tapOnPhone(app.buttons["google-paste-send"], repeatDiscarded: false)
         // The computer keeps the sign-in on its own time after the paste, so the read waits for it.
         let rows = try await readPhoneUntil(30, read: {

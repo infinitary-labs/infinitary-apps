@@ -113,16 +113,14 @@ extension PhoneJourney {
         let other = try XCTUnwrap(approved["other"] as? String)
 
         // An address from another sign-in is refused, and the sign-in still waits.
-        focusForPhoneTyping(paste, in: app)
-        paste.typeText(other)
+        pasteGoogleAddress(other)
         tapOnPhone(app.buttons["google-paste-send"], repeatDiscarded: false)
         XCTAssertTrue(app.staticTexts["google-paste-refused"].waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(paste.exists, "The sign-in still waits for its own return")
         picture("google-paste-refused")
 
         // The browser's own address signs in there; the row names who it is.
-        focusForPhoneTyping(paste, in: app)
-        paste.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: other.count) + address)
+        pasteGoogleAddress(address, over: other)
         tapOnPhone(app.buttons["google-paste-send"], repeatDiscarded: false)
         let account = app.staticTexts["google-account"]
         XCTAssertTrue(account.waitForPresence(timeout: 30), app.debugDescription)
@@ -150,8 +148,7 @@ extension PhoneJourney {
         tapOnPhone(accept, repeatDiscarded: false)
         XCTAssertTrue(paste.waitForPresence(timeout: 20), app.debugDescription)
         let again = try await home("google-approve")
-        focusForPhoneTyping(paste, in: app)
-        paste.typeText(try XCTUnwrap(again["address"] as? String))
+        pasteGoogleAddress(try XCTUnwrap(again["address"] as? String))
         tapOnPhone(app.buttons["google-paste-send"], repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label BEGINSWITH %@", "Stops "), object: line, timeout: 30),
                        .completed, app.debugDescription)
@@ -162,6 +159,30 @@ extension PhoneJourney {
         picture("google-signed-in")
 
         try await signOutOfGoogle()
+    }
+
+    /// Pastes the address Google sent the browser to from its field's own menu, as the person does, in place of `held`, the
+    /// refused one the field still holds. Google's address names every permission the sign-in grants, about 650 characters
+    /// of them, which XCTest types at 60 a second.
+    func pasteGoogleAddress(_ address: String, over held: String? = nil) {
+        let field = app.textFields["google-paste"]
+        UIPasteboard.general.string = address
+        focusForPhoneTyping(field, in: app)
+        // A second tap where the first put the caret opens the field's menu.
+        tapOnPhone(field)
+        if let held {
+            XCTAssertEqual(field.value as? String, held, "The field keeps the refused address")
+            let all = app.menuItems["Select All"]
+            XCTAssertTrue(all.waitForPresence(timeout: 10), app.debugDescription)
+            tapOnPhone(all)
+            // The menu opens again over the selected words, and only then offers Cut.
+            XCTAssertTrue(app.menuItems["Cut"].waitForPresence(timeout: 10), app.debugDescription)
+        }
+        let paste = app.menuItems["Paste"]
+        XCTAssertTrue(paste.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(paste)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in field.value as? String == address }, object: nil, timeout: 10),
+                       .completed, "The field holds the pasted address alone\n\(app.debugDescription)")
     }
 
     /// Signs the one Google account out from its row, as the google and google-rows parts both end.

@@ -439,6 +439,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBrowser.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBrowserPage.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Browser.swift",
+    "scripts/installed-browser.ts",
     "tests/helpers/phoneBrowser.ts",
   ] },
   { parts: family("take"), files: [

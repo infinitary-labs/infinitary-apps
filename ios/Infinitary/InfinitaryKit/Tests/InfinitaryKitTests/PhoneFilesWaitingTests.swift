@@ -19,7 +19,8 @@ import Testing
 
         init() {
             drafts = PhoneCardDrafts(
-                send: { _, _ in .null },
+                // It keeps no words: each change is refused, so they stay on the phone alone.
+                send: { _, _ in .object(["refused": .string("closed")]) },
                 canSend: { [weak self] in self?.reach == true },
                 sendWaiting: { [weak self] pages in
                     // The list takes a moment to arrive, as on a real connection.
@@ -58,10 +59,9 @@ import Testing
                  "pictures": .number(Double(pictures)), "files": .number(0)])
     }
 
-    private static func draft(_ card: String, opening: String = "open-1", revision: Int = 0, words: String = "", waiting: [PhoneJSON]?) throws -> PhoneCardDraft {
-        var fields: [String: PhoneJSON] = ["cardId": .string(card), "lifecycle": .string(opening), "revision": .number(Double(revision)),
-                                           "answers": .array([]), "words": .string(words), "notes": .array([])]
-        if let waiting { fields["waiting"] = .array(waiting) }
+    private static func draft(_ card: String, waiting: [PhoneJSON]) throws -> PhoneCardDraft {
+        let fields: [String: PhoneJSON] = ["cardId": .string(card), "lifecycle": .string("open-1"), "revision": .number(0), "answers": .array([]),
+                                           "words": .string(""), "notes": .array([]), "waiting": .array(waiting)]
         return try #require(PhoneCardDraft(.object(fields)))
     }
 
@@ -111,13 +111,20 @@ import Testing
         #expect(home.drafts.waiting(card).isEmpty)
     }
 
-    /// A draft that only says what waits elsewhere holds nothing the phone typed or picked, so it takes none of it away.
-    @Test func aDraftThatOnlySaysWhatWaitsLeavesTheFieldsWords() throws {
+    /// Words the computer refused stay on the phone alone, and a draft that only says what waits elsewhere holds none, so it
+    /// takes none of them away: neither live nor, once the card ended, as the next welcome reads it.
+    @Test func aDraftThatOnlySaysWhatWaitsLeavesTheWordsOnlyThePhoneHolds() async throws {
         let home = Home()
         home.drafts.cards([PhoneCardDraftsTests.card("a")])
         home.welcome(knows: true)
-        home.drafts.welcome([try Self.draft("a", revision: 3, words: "After the tide", waiting: nil)])
+        home.drafts.type("a", words: "After the tide")
+        home.drafts.welcome([])
+        // Waits for the computer's answer.
+        _ = await home.drafts.minusPutsAside("a")
         home.drafts.heard(try Self.draft("a", waiting: [Self.elsewhere()]))
+        #expect(home.drafts.words["a"] == "After the tide")
+        home.drafts.cards([PhoneCardDraftsTests.card("a", ended: true)])
+        home.drafts.welcome([try Self.draft("a", waiting: [Self.elsewhere()])])
         #expect(home.drafts.words["a"] == "After the tide")
     }
 

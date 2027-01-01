@@ -8,7 +8,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -41,7 +40,8 @@ class PhoneFilesWaitingTest {
         /** Every list heard, as it came. */
         val heard = mutableListOf<List<JsonElement>>()
         val drafts = PhoneCardDrafts(
-            send = { _, _ -> JsonNull },
+            // It keeps no words: each change is refused, so they stay on the phone alone.
+            send = { _, _ -> json(mapOf("refused" to "closed")) },
             canSend = { reach },
             later = { PhoneDraftTimer {} },
             scope = scope,
@@ -77,10 +77,9 @@ class PhoneFilesWaitingTest {
     private fun elsewhere(device: String? = "mac-2", pictures: Int = 1) =
         mapOf("page" to "a", "device" to device, "name" to "MacBook Pro", "pictures" to pictures, "files" to 0)
 
-    private fun draft(card: String, revision: Int = 0, words: String = "", waiting: List<Any>?): PhoneCardDraft = PhoneCardDraft.read(json(buildMap {
-        putAll(mapOf("cardId" to card, "lifecycle" to "open-1", "revision" to revision, "answers" to emptyList<Any>(), "words" to words, "notes" to emptyList<Any>()))
-        if (waiting != null) put("waiting", waiting)
-    }))!!
+    private fun draft(card: String, waiting: List<Any>): PhoneCardDraft = PhoneCardDraft.read(json(mapOf(
+        "cardId" to card, "lifecycle" to "open-1", "revision" to 0, "answers" to emptyList<Any>(), "words" to "", "notes" to emptyList<Any>(), "waiting" to waiting,
+    )))!!
 
     private fun PhoneCardDrafts.waiting(card: PhoneCard) = PhoneWaitingForCard.of(card, elsewhere.value[card.id])
 
@@ -133,13 +132,21 @@ class PhoneFilesWaitingTest {
         home.end()
     }
 
-    /** A draft that only says what waits elsewhere holds nothing the phone typed or picked, so it takes none of it away. */
-    @Test fun aDraftThatOnlySaysWhatWaitsLeavesTheFieldsWords() {
+    /**
+     * Words the computer refused stay on the phone alone, and a draft that only says what waits elsewhere holds none, so it
+     * takes none of them away: neither live nor, once the card ended, as the next welcome reads it.
+     */
+    @Test fun aDraftThatOnlySaysWhatWaitsLeavesTheWordsOnlyThePhoneHolds() {
         val home = Home()
         home.drafts.cards(listOf(card("a")))
         home.welcome(knows = true)
-        home.drafts.welcome(listOf(draft("a", revision = 3, words = "After the tide", waiting = null)))
+        home.drafts.type("a", "After the tide")
+        home.drafts.welcome(emptyList())
+        home.settle()
         home.drafts.heard(draft("a", waiting = listOf(elsewhere())))
+        assertEquals("After the tide", home.drafts.words.value["a"])
+        home.drafts.cards(listOf(card("a", ended = true)))
+        home.drafts.welcome(listOf(draft("a", waiting = listOf(elsewhere()))))
         assertEquals("After the tide", home.drafts.words.value["a"])
         home.end()
     }

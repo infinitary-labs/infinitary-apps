@@ -308,7 +308,7 @@ class CardFieldTest {
         compose.onNodeWithTag("card-action-hold").performScrollTo().assertIsEnabled()
 
         fun said() = computer.invokes.lastOrNull { it["channel"].text == PhoneCardRequest.`waiting`.raw }
-            ?.get("args").list.single().list.flatMap { page -> page["cards"].list.map { it["card"].text to it["pictures"].whole } }
+            ?.let { it["args"].list.single().list }?.flatMap { page -> page["cards"].list.map { it["card"].text to it["pictures"].whole } }
         val picked = photo()
         compose.runOnIdle { photos.add(card.id, picked) }
         // The welcome's list is answered before the next one goes.

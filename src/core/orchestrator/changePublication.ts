@@ -55,6 +55,7 @@ import {
   checkOutWords,
   keepsNoDescription,
   lowerFirst,
+  reconciledMessage,
   sameDescription,
   storyAudience,
 } from "./changePublicationWords";
@@ -67,6 +68,7 @@ import {
   isMaintainerForkReview,
   lookupPriorStory,
   preparationTarget,
+  publishContributorReview,
   resolvePlacedBranchRead,
   resolveRangeHead,
   writesChangeDescription,
@@ -195,10 +197,6 @@ export const LOCAL_BRANCH_WORDS = {
   card: (own: string, checkedOut: string, passed: boolean) =>
     `No merge card was shown${passed ? ", and the story words you passed were not saved" : ""}. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
 } as const;
-
-function reconciledMessage(forge: Forge, change: ForgeChange): string {
-  return `Recorded the squash message for ${changeWords(forge, change)} at the current reading. No public text or merge approval changed.`;
-}
 
 export class ChangePublication {
   private readonly options: ChangeDeliveryOptions;
@@ -627,11 +625,10 @@ export class ChangePublication {
     if ("said" in located) throw new Error(located.said);
     if (!this.options.presentations) throw new Error("Saved change stories are unavailable.");
     const target = located.record.delivery?.checkTarget;
-    const selectedFork = target && isForkReview(target) ? target : undefined;
-    const contribution =
-      selectedFork && !located.elsewhere && taskContributesUpstream(located.record, located.repo);
-    if (contribution) selectedRequest ??= selectedFork.number;
-    const fork = contribution ? undefined : selectedFork;
+    const fork = isMaintainerForkReview(target, located.elsewhere, located.record, located.repo)
+      ? target
+      : undefined;
+    if (target && isForkReview(target) && !fork) selectedRequest ??= target.number;
     const forge = fork
       ? this.context.contributorForge(taskId, located.forge, fork, located.repo)
       : located.forge;
@@ -769,39 +766,15 @@ export class ChangePublication {
         contributionBranch = selected.branch;
       } else {
         noteStep(OPEN_STEPS.publishing);
-        try {
-          if (
-            !this.options.presentations ||
-            input.presentation === undefined ||
-            input.body !== undefined
-          )
-            return `Prepare the contributor review story with ${appTool("prepare_change")}, then pass presentation to ${appTool("open_change")}. The contributor's description stays unchanged.`;
-          if (input.base !== undefined && input.base !== selected.base)
-            return "The reviewed contributor change keeps its destination branch.";
-          const forge = this.context.contributorForge(
-            taskId,
-            located.forge,
-            selected,
-            located.repo,
-          );
-          const change = await this.options.presentations.publish(
-            taskId,
-            input.presentation,
-            forge,
-            selected.branch,
-            input.title,
-            "passed",
-            input.recovery,
-            input.around,
-          );
-          if (input.recovery?.squash) return reconciledMessage(forge, change);
-          await this.checks.run(taskId, "crewmate");
-          return `Published the crew's story in a comment on ${numberLabel(forge, selected.number)}. The contributor's description is unchanged. ${change.url ?? ""}`;
-        } catch (caught) {
-          if (isSignInForgeFailure(caught))
-            return crewSignInText(this.context.signInFact(located.forge, located.record.repoId));
-          return `Could not publish the contributor review story: ${caught instanceof Error ? caught.message : String(caught)}`;
-        }
+        return publishContributorReview({
+          taskId,
+          input,
+          selected,
+          located,
+          context: this.context,
+          presentations: this.options.presentations,
+          checks: this.checks,
+        });
       }
     }
     noteStep(OPEN_STEPS.contribution);

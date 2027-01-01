@@ -1,5 +1,6 @@
 import { hostedPresentation, type PresentationDestination } from "@shared/presentationDestination";
-import type { Forge } from "../forge";
+import type { Forge, ForgeChange } from "../forge";
+import { changeWords } from "./changeContext";
 
 /**
  * How a crewmate checks out an existing branch to deliver it (INF-3995): by
@@ -18,6 +19,11 @@ export function lowerFirst(words: string): string {
 export function keepsNoDescription(forge: Forge): string {
   // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
   return `${forge.place ?? "The project's host"} keeps no description for a pushed branch, so body was not published.`;
+}
+
+export function reconciledMessage(forge: Forge, change: ForgeChange): string {
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  return `Recorded the squash message for ${changeWords(forge, change)} at the current reading. No public text or merge approval changed.`;
 }
 
 /** Two descriptions alike as a host keeps them: line endings and trailing space aside. */

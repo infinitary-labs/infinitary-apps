@@ -8,11 +8,20 @@ import {
 } from "@shared/presentationDestination";
 import type { RepoView } from "@shared/repos";
 import { appTool } from "../axi/appToolWords";
-import { type Forge, type ForgeChange, presentationLines, readPresentationRegion } from "../forge";
+import {
+  type Forge,
+  type ForgeChange,
+  isSignInForgeFailure,
+  presentationLines,
+  readPresentationRegion,
+} from "../forge";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { git } from "../workspace/git";
-import { type Located, numberLabel } from "./changeContext";
+import type { ChangeChecks } from "./changeChecks";
+import { type ChangeContext, crewSignInText, type Located, numberLabel } from "./changeContext";
+import type { ChangePresentations } from "./changePresentations";
+import { reconciledMessage } from "./changePublicationWords";
 import { taskContributesUpstream } from "./workShape";
 
 /**
@@ -305,6 +314,47 @@ export async function guardOpenBeforePrepare(params: {
     // i18n-exempt: a tool refusal served to the crewmate
     return `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`;
   return undefined;
+}
+
+/** Publishes a maintainer review story in a comment on a contributor's fork without editing its description. */
+export async function publishContributorReview(params: {
+  taskId: string;
+  input: OpenChangeInput;
+  selected: MergeReview;
+  located: Located;
+  context: Pick<ChangeContext, "contributorForge" | "signInFact">;
+  presentations: Pick<ChangePresentations, "publish"> | undefined;
+  checks: Pick<ChangeChecks, "run">;
+}): Promise<string> {
+  const { taskId, input, selected, located, context, presentations, checks } = params;
+  try {
+    if (!presentations || input.presentation === undefined || input.body !== undefined)
+      // i18n-exempt: a tool refusal served to the crewmate
+      return `Prepare the contributor review story with ${appTool("prepare_change")}, then pass presentation to ${appTool("open_change")}. The contributor's description stays unchanged.`;
+    if (input.base !== undefined && input.base !== selected.base)
+      // i18n-exempt: a tool refusal served to the crewmate
+      return "The reviewed contributor change keeps its destination branch.";
+    const forge = context.contributorForge(taskId, located.forge, selected, located.repo);
+    const change = await presentations.publish(
+      taskId,
+      input.presentation,
+      forge,
+      selected.branch,
+      input.title,
+      "passed",
+      input.recovery,
+      input.around,
+    );
+    if (input.recovery?.squash) return reconciledMessage(forge, change);
+    await checks.run(taskId, "crewmate");
+    // i18n-exempt: a tool answer served to the crewmate
+    return `Published the crew's story in a comment on ${numberLabel(forge, selected.number)}. The contributor's description is unchanged. ${change.url ?? ""}`;
+  } catch (caught) {
+    if (isSignInForgeFailure(caught))
+      return crewSignInText(context.signInFact(located.forge, located.record.repoId));
+    // i18n-exempt: a tool failure served to the crewmate
+    return `Could not publish the contributor review story: ${caught instanceof Error ? caught.message : String(caught)}`;
+  }
 }
 
 /** Whether an open PR without a ledger on `taskId` has a closed-task story or an active owner. */

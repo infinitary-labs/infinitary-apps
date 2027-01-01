@@ -609,6 +609,63 @@ describe("ChangeMerge", () => {
       });
       expect(forge.calls.at(-1)).toBe("close fm/task-ab12cd34");
     });
+
+    it("deletes the task's own plain-host branch on discard even after opening a pull request in another project", async () => {
+      const own = plainHost();
+      const dotfiles = new FakeForge();
+      const { tasks, repos, service } = setup({
+        forge: own,
+        forgeFor: (repo) => (repo?.origin?.includes("octo/dotfiles") ? dotfiles : own),
+      });
+      await insertDirectPrTask(tasks, repos);
+      const { repo: other } = await repos.setup({ kind: "init", name: "dotfiles-private" });
+      repos.configure(other.id, { origin: "https://github.com/octo/dotfiles.git" });
+      await service.checks.checkOverall("ab12cd34");
+
+      dotfiles.change = null;
+      dotfiles.opened = {
+        number: 7,
+        url: "https://github.com/octo/dotfiles/pull/7",
+        headSha: "d07f11e5",
+        title: "fix: keep the shell aliases",
+      };
+      const otherBranch = "fm/dotfiles-aliases";
+      Object.assign(dotfiles, {
+        pull: async (number: number) => ({
+          number,
+          state: "open",
+          merged: false,
+          headSha: "d07f11e5",
+          base: "main",
+          branch: otherBranch,
+          headRepo: "octo/dotfiles",
+          title: "fix: keep the shell aliases",
+          readiness: "clean",
+        }),
+      });
+      const opened = await service.publication.open("ab12cd34", {
+        title: "fix: keep the shell aliases",
+        body: "The aliases needed in the second project.",
+        repository: "octo/dotfiles",
+        branch: otherBranch,
+      });
+      expect(opened).toContain("Opened pull request #7");
+      expect(tasks.get("ab12cd34")?.delivery?.checkTarget).toMatchObject({
+        repoId: other.id,
+        number: 7,
+        branch: otherBranch,
+      });
+
+      await expect(service.merges.close("ab12cd34")).resolves.toEqual({
+        ok: true,
+        text: "Deleted the pushed branch on git.example.com.",
+        textSaid: { m: "recordNoteMergeDeletedPushedBranchOn", a: { place: "git.example.com" } },
+      });
+      expect(own.calls.filter((call) => call.startsWith("close "))).toEqual([
+        "close fm/task-ab12cd34",
+      ]);
+      expect(dotfiles.calls.filter((call) => call.startsWith("close "))).toEqual([]);
+    });
   });
 
   describe("close", () => {

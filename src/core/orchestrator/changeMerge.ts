@@ -1734,7 +1734,7 @@ export class ChangeMerge {
       }
       const strict = authorStories.length > 0 || selectedReview !== undefined;
       const closedChanges: ForgeChange[] = [];
-      if (numbers.size > 0) {
+      if (hasChangeRequests(forge.kind) && numbers.size > 0) {
         let first = true;
         for (const number of numbers) {
           const found = await forge.changeFor(branch, { number });
@@ -1746,8 +1746,8 @@ export class ChangeMerge {
           closedChanges.push(found);
         }
       } else if (
-        !selectedReview &&
-        (!hasChangeRequests(forge.kind) || delivery?.prNumber === undefined)
+        !hasChangeRequests(forge.kind) ||
+        (!selectedReview && delivery?.prNumber === undefined)
       ) {
         const found = await forge.changeFor(branch);
         if (found) {

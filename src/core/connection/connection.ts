@@ -132,6 +132,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 /** The name on the local door's own certificate. */
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
+import { MESSAGE_COMPRESSION } from "./messageCompression";
 import { encodedOnce, type FrameAbout, Outbox, PHONE_PART_BYTES } from "./outbox";
 import { RequestOutcomes } from "./requestOutcomes";
 import { holdStaged } from "./stagedText";
@@ -507,7 +508,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const sockets = new WebSocketServer({
       noServer: true,
       clientTracking: false,
-      perMessageDeflate: false,
+      perMessageDeflate: MESSAGE_COMPRESSION,
       maxPayload: CONNECTION_MAX_FRAME_BYTES,
     });
     const send = (
@@ -1064,6 +1065,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       };
       clients.add(client);
       if (!viaDoor && !known.holds(device.id)) cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
+      // Times the round trip while the link is empty (docs/connection.md, "Pacing and liveness").
+      if (ws.extensions) client.out.mark();
       ws.on("close", () => {
         clients.delete(client);
         client.catchUp?.gone();

@@ -268,9 +268,12 @@ export class ChangePublication {
         const current = currentChange(located.record.delivery, located.branch);
         const branch = (await this.presentationBranch(taskId)) ?? current.branch;
         const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
-        const skipOpenCheck =
-          isMaintainerForkReview(fork, located.elsewhere, located.record, located.repo) ||
-          Boolean(fork && isForkReview(fork) && branch === fork.branch);
+        const skipOpenCheck = isMaintainerForkReview(
+          fork,
+          located.elsewhere,
+          located.record,
+          located.repo,
+        );
         // Only an open pull request with no closed-task saved story predates saved stories.
         const open =
           !ledger && !skipOpenCheck && hasChangeRequests(located.forge.kind)

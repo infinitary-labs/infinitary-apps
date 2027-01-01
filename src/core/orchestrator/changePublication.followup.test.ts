@@ -1029,15 +1029,18 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     );
   });
 
-  it("lets an upstream contribution prepare and open a story when its own fork pull request is selected", async () => {
+  it("updates the author description and still guards legacy PRs when an upstream contribution selects its own fork pull request", async () => {
     const ownFork = reviewOf({ id: "mr-own-fork", headRepo: "contributor/y", headRepoId: 99 });
-    const at = await legacyOpenPr({
+    const at = await closedTaskWithOpenPr({
+      checkedOutBranch: "fm/task-ab12cd34",
+      checkedOutHead: repaired,
+    });
+    seedDelivery(at.tasks, at.followupId, {
       contribution: UPSTREAM_ROUTE,
       mergeReviews: [ownFork],
       checkTarget: ownFork,
     });
-    const comments: { id: number; body: string }[] = [];
-    const meta = { requestId: null, rateLimit: null, retryAfterSeconds: null, link: null };
+    const commentCalls: string[] = [];
     const api: ForgeApi = {
       place: "GitHub",
       defaultPerPage: 100,
@@ -1050,14 +1053,9 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
         rerun: false,
         own: false,
       }),
-      call: async (method, _path, body) => {
-        if (method === "GET") return { status: 200, body: JSON.stringify(comments), ...meta };
-        const entry = {
-          id: comments.length + 1,
-          body: (JSON.parse(body ?? "{}") as { body?: string }).body ?? "",
-        };
-        comments.push(entry);
-        return { status: 201, body: JSON.stringify(entry), ...meta };
+      call: async (method, path) => {
+        commentCalls.push(`${method} ${path}`);
+        throw new Error(`Unexpected review comment API call: ${method} ${path}`);
       },
     };
     const pull = async (): Promise<ForgePull> => ({
@@ -1071,20 +1069,28 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
       readiness: "clean",
       headRepo: "contributor/y",
       headRepoId: 99,
-      title: at.story.title,
+      title: at.prTitle,
     });
     Object.assign(at.forge, { pull, api });
-    const story = v2Story(at.story, {
+    await at.prepare("Updated upstream contribution description while own fork PR is selected.");
+    expect(await at.open()).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(at.forge.change?.body).toContain(
+      "Updated upstream contribution description while own fork PR is selected",
+    );
+    expect(commentCalls).toEqual([]);
+
+    const legacy = await legacyOpenPr({
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork],
+      checkTarget: ownFork,
+    });
+    const legacyStory = v2Story(legacy.story, {
       taskId: "ab12cd34",
       head: repaired,
       validationRows: undefined,
     });
-    expect(await at.service.publication.preparePresentation("ab12cd34", story)).toContain(
-      "Prepared presentation 1 ",
+    expect(await legacy.service.publication.preparePresentation("ab12cd34", legacyStory)).toContain(
+      "This pull request predates saved stories",
     );
-    expect(
-      await at.service.publication.open("ab12cd34", { title: story.title, presentation: 1 }),
-    ).toContain("Published the crew's story");
-    expect(comments).toHaveLength(1);
   });
 });

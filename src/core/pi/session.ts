@@ -21,7 +21,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
-import type { BashOutcome } from "../jobs/jobManager";
+import type { AppReplyDelivery, BashOutcome } from "../jobs/jobManager";
 import { requestTimeoutErrorMessage } from "../session/bounds";
 import { digestsFrom, personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillNames } from "../session/projectResources";
@@ -127,11 +127,16 @@ export type PiSessionDeps = {
     command: string;
     cwd: string;
     background?: boolean;
+    signal?: AbortSignal;
+    backgroundOnAbort: true;
     /** What the session's shell carries beyond the host's environment (`SessionSpec.shell`). */
     shell?: TaskShell;
     /** The job the command became exited (`JobManager.run`). */
     jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
   }) => Promise<BashOutcome>;
+  /** Moves the owner's waiting commands to jobs on the computer running the shell. */
+  backgroundBash?: (ownerId: string, canRelease?: () => boolean) => boolean | Promise<boolean>;
+  noteAppReplyDelivery?: (ownerId: string, delivery: AppReplyDelivery) => void;
   /** A summary request's provider timeout; `SUMMARY_TIMEOUT_MS` unless a test shortens it. */
   summaryTimeoutMs?: number;
 };
@@ -423,11 +428,12 @@ async function openCoding(
   });
   await resourceLoader.reload();
 
-  const runBash = deps.runBash;
+  const { runBash, backgroundBash } = deps;
   const inside = spec.shell?.inside;
   // Pi's own call events start and end each command; the bash runner adds
   // its exit code, or the job it became and that job's end.
   const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
+  let rolling: PiRollingSession | undefined;
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
   const given: ToolDefinition[] = [
@@ -441,16 +447,20 @@ async function openCoding(
       : []),
     ...(runBash && !spec.fenced
       ? [
-          createEventBashTool(async (input, callId) => {
-            await inside?.give();
-            const outcome = await runBash({
+          createEventBashTool(async (input, callId, signal) => {
+            if (inside) await inside.give();
+            const running = runBash({
               ownerId: spec.owner,
               command: input.command,
               cwd: spec.cwd,
+              backgroundOnAbort: true,
+              ...(signal ? { signal } : {}),
               ...(input.background !== undefined ? { background: input.background } : {}),
               ...(spec.shell ? { shell: spec.shell } : {}),
               jobEnded: (end) => shellCalls.jobEnded(callId, end),
             });
+            rolling?.shellStarted();
+            const outcome = await running;
             shellCalls.answered(
               callId,
               outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
@@ -517,7 +527,7 @@ async function openCoding(
       digestsFrom(personal.digests, projectNames.partial),
     );
   endSpentRetries(session);
-  return new PiRollingSession(session, {
+  rolling = new PiRollingSession(session, {
     owner: spec.owner,
     maxModelTurns: request?.maxModelTurns ?? 0,
     servedPrefix: new ServedPrefix(),
@@ -535,7 +545,14 @@ async function openCoding(
       ? { persistent: { state: persistent, opens: spec.persistent?.opens === true } }
       : {}),
     shellCalls,
+    ...(deps.noteAppReplyDelivery
+      ? { noteAppReplyDelivery: (delivery) => deps.noteAppReplyDelivery?.(spec.owner, delivery) }
+      : {}),
+    ...(runBash && !spec.fenced && backgroundBash
+      ? { backgroundBash: (canRelease) => backgroundBash(spec.owner, canRelease) }
+      : {}),
   });
+  return rolling;
 }
 
 /**

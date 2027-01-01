@@ -40,7 +40,6 @@ async function wired(options: Parameters<typeof harness>[0] = {}) {
         return () => undefined;
       },
     },
-    jobs: { answering: () => undefined },
     browsers: h.browsers,
   });
   const change = (id: string) =>

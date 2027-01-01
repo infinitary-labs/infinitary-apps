@@ -33,7 +33,7 @@ import {
   isIntegrationAnswer,
   type TaskIntegrations,
 } from "../integrations";
-import { JOB_ID } from "../jobs/jobManager";
+import { JOB_ID, type JobManager } from "../jobs/jobManager";
 import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
 import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
@@ -134,22 +134,11 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
  * started run asks for its peak as it ends, and a command's own start for
  * each ask costs processors the line then lacks (INF-8835).
  *
- * A shell that answers within a limit (Pi's, 3 seconds, which it names in
- * `INFINITARY_SHELL_CAP_MS`) gets its answer within that limit, counted from
- * when the shell started (`INFINITARY_SHELL_STARTED_MS`) while that shell can
- * still answer, not from when this request arrives: a slow launcher must not
- * answer after Pi has already turned the command into a background job. A
- * request that arrives once that limit has run out counts from receipt. An
- * operation still running then goes on, and its answer is kept for a later
- * command of its tool, which gets it instead of running, even when the limit
- * has already run out. Overlapping commands that both run past the limit keep
- * both answers, read back oldest first, each once. Nothing is ever sent twice.
- *
- * The answer still has to come back through the shell, and a loaded Mac can
- * hold up that way back, or this process, past the limit, which no margin
- * covers. So a request tells its shell, by the id the shell gave it
- * (`INFINITARY_SHELL_ID`), that its command reached the app (`answering`):
- * the shell then waits for the answer rather than turning it into a job.
+ * Pi's shell limit releases the turn without cutting off its app commands.
+ * A Pi job waits through its app operation's own limit; the worker's limit
+ * covers startup and formatting. Without an owned Pi shell, file copies and
+ * bridged app tools can park before the worker's limit. An older launcher's
+ * cap can also park a reply for the next command of the same tool.
  */
 
 export type { TaskShell } from "../session/session";
@@ -223,16 +212,12 @@ export type AxiChannelOptions = {
   /** The app's own folder for the keys (`AppPaths.taskChannelDir`); emptied at open and close. */
   keysDir: string;
   /**
-   * Told the id of the shell a command came from once it reached the app
-   * (`JobManager.answering`), so that shell waits for its answer.
-   */
-  answering?: (shell: string) => void;
-  /**
    * Where a crewmate's shell that names itself is kept
    * (`CREW_SHELL_PROGRAM`), so the command door refuses what it leaves
    * running until its task closes. Without it, nothing is kept.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  shellJobs?: Pick<JobManager, "noteAppCommand">;
   /**
    * Resolves once everything the app saved before it is asked is on the disk
    * (`OnDisk`), which a command's answer waits for. Absent on a computer that
@@ -263,9 +248,7 @@ const CAP_MARGIN_MS = 750;
  * starts: its answer waits for the disk (`onDisk`), and one put by for that would
  * have the shell's next command read it back instead of running. It covers a disk
  * that keeps up, where the wait measured 20 ms at the middle and 168 at most; an
- * overloaded one took seconds, and still has a late command put by. Past the
- * shell's limit is safe, since a shell told its command reached the app waits up to
- * one limit more (`answering`).
+ * overloaded one took seconds, and still has a late command put by.
  */
 const LATE_ANSWER_MS = 250;
 /** The largest request a command sends: its arguments and working folder. */
@@ -294,12 +277,20 @@ function stopsBrowser(message: AxiCallMessage): boolean {
   return input?.page === undefined && !input?.withdraw;
 }
 
+type ActiveAppCommand = {
+  request: string;
+  jobId: string;
+  pending: () => boolean;
+  answered: boolean;
+};
+
 type Grant = {
   taskId: string;
   keyFile: string;
   digest: string;
   tools: TaskTools;
   kept: KeptAnswers<OpAnswer>;
+  active: Set<ActiveAppCommand>;
 };
 
 /** `cut`: the command was ended before it answered, so nothing it had read back was printed. */
@@ -417,8 +408,8 @@ export class AxiChannel {
   private readonly grants = new Map<string, Grant>();
   private readonly byDigest = new Map<string, Grant>();
   private readonly commands: CommandProcess;
-  /** Load claims, receipts and peak requests the host is answering itself, each ended by its grant's revoke or the quit. */
-  private readonly hostAnswered = new Map<AbortController, Grant>();
+  /** Commands whose wait ends when their grant is revoked or the app quits. */
+  private readonly liveAnswers = new Map<AbortController, Grant>();
   /** How many operations have begun, which places each one. */
   private begun = 0;
   private closed = false;
@@ -478,6 +469,7 @@ export class AxiChannel {
         digest: digestOf(key),
         tools,
         kept: new KeptAnswers(),
+        active: new Set(),
       };
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
@@ -581,6 +573,7 @@ export class AxiChannel {
           digest: "",
           tools,
           kept: new KeptAnswers(),
+          active: new Set(),
         },
         {
           tool,
@@ -603,7 +596,7 @@ export class AxiChannel {
     if (!grant) return;
     this.grants.delete(taskId);
     this.byDigest.delete(grant.digest);
-    for (const [controller, owner] of this.hostAnswered) if (owner === grant) controller.abort();
+    for (const [controller, owner] of this.liveAnswers) if (owner === grant) controller.abort();
     try {
       unlinkSync(grant.keyFile);
     } catch {
@@ -616,8 +609,8 @@ export class AxiChannel {
     if (this.closed) return;
     this.closed = true;
     this.commands.close();
-    for (const controller of this.hostAnswered.keys()) controller.abort();
-    this.hostAnswered.clear();
+    for (const controller of this.liveAnswers.keys()) controller.abort();
+    this.liveAnswers.clear();
     this.grants.clear();
     this.byDigest.clear();
     this.server.close();
@@ -626,11 +619,11 @@ export class AxiChannel {
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const received = Date.now();
+    response.setHeader("content-type", "text/plain; charset=utf-8");
     const end = new CommandEnd();
     response.once("close", () => end.end(response.writableFinished));
     const answer = (outcome: Outcome): void => {
       if (outcome.cut) end.end(false);
-      response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
       response.end(`${outcome.exitCode}\n${outcome.stdout}`);
     };
     // A web page could reach a loopback port too: it names another host
@@ -682,9 +675,6 @@ export class AxiChannel {
       answer({ exitCode: 0, stdout: "" });
       return;
     }
-    // Every answer from here comes back through the shell, a refusal too.
-    const shell = form.get("shell");
-    if (shell) this.options.answering?.(shell);
     // Firstmate 3000's name for a command is the same command.
     const tool = ownTaskCommand(form.get("tool") ?? "");
     const deadline = shellDeadline(received, form.get("cap"), form.get("started"));
@@ -714,17 +704,66 @@ export class AxiChannel {
       );
       return;
     }
-    answer(
-      await this.run(grant, {
-        tool,
-        argv: form.getAll("arg"),
-        bin: form.get("bin") || tool,
-        cwd: form.get("cwd") ?? "",
-        end,
-        deadline,
-        ...(appSpecs ? { toolSpecs: appSpecs } : {}),
-      }),
-    );
+    const command = {
+      tool,
+      argv: form.getAll("arg"),
+      bin: form.get("bin") || tool,
+      cwd: form.get("cwd") ?? "",
+      end,
+      deadline,
+      ...(appSpecs ? { toolSpecs: appSpecs } : {}),
+    };
+    const jobId = form.get("shell") ?? "";
+    const identity = JSON.stringify([command.tool, command.cwd, command.argv]);
+    let keptByThisShell = false;
+    for (const active of grant.active) {
+      if (active.request !== identity) continue;
+      if (active.answered && active.jobId === jobId) {
+        keptByThisShell = true;
+        continue;
+      }
+      if (!active.answered && !active.pending()) continue;
+      // i18n-exempt: a refusal the crewmate reads in English
+      const message = active.answered
+        ? `The result of this command is still due from job ${active.jobId}.`
+        : `This command is already running as job ${active.jobId}.`;
+      answer(failed(message, "BUSY"));
+      return;
+    }
+    // The load wrapper's control requests are typed, retryable exchanges, not job replies.
+    const control = tool === LOAD_COMMAND && loadOperation(command.argv);
+    const piJob = deadline === undefined && !control;
+    let active: ActiveAppCommand | undefined;
+    const release = () => {
+      if (active) grant.active.delete(active);
+    };
+    const job = this.options.shellJobs?.noteAppCommand(grant.taskId, jobId, piJob);
+    if (job) {
+      active = { request: identity, jobId, pending: job.pending, answered: false };
+      grant.active.add(active);
+    }
+    const owner = piJob && job ? new AbortController() : undefined;
+    // An app operation can outlast the launcher's idle timeout. Only a launcher
+    // that strips the padding can receive it before the exit code.
+    const keepAlive =
+      owner && form.get("transport") === "idle"
+        ? setInterval(() => response.write(" ".repeat(32)), 15_000)
+        : undefined;
+    keepAlive?.unref?.();
+    const disconnected = () => owner?.abort();
+    if (owner) response.once("close", disconnected);
+    try {
+      const outcome = await this.run(grant, command, owner);
+      if (!response.destroyed) {
+        // Repeated snapshots in one shell need only one guard for their shared exit.
+        if (active && !keptByThisShell && job?.keepReply(release)) active.answered = true;
+        answer(outcome);
+      }
+    } finally {
+      clearInterval(keepAlive);
+      response.off("close", disconnected);
+      if (!active?.answered) release();
+    }
   }
 
   private readBody(request: IncomingMessage): Promise<string | undefined> {
@@ -754,18 +793,41 @@ export class AxiChannel {
       deadline?: number;
       toolSpecs?: readonly BridgeToolSpec[];
     },
+    owner?: AbortController,
   ): Promise<Outcome> {
     if (command.tool === LOAD_COMMAND && loadOperation(command.argv))
       return this.answerLoad(grant, command);
-    // An operation that waits on another computer answers before this is stopped.
     const stopsAt = Date.now() + PROCESS_BOUND_MS;
     return new Promise((resolve) => {
       let giveUp = (): void => {};
-      const bound = setTimeout(() => {
-        giveUp();
-        resolve(lateOutcome(command));
-      }, PROCESS_BOUND_MS);
-      bound.unref?.();
+      let bound: ReturnType<typeof setTimeout> | undefined;
+      let finished = false;
+      let pending = 0;
+      const finish = (outcome: Outcome) => {
+        finished = true;
+        clearTimeout(bound);
+        if (owner) this.liveAnswers.delete(owner);
+        resolve(outcome);
+      };
+      const startLimit = () => {
+        bound = setTimeout(() => {
+          giveUp();
+          finish(lateOutcome(command));
+        }, PROCESS_BOUND_MS);
+        bound.unref?.();
+      };
+      if (owner) {
+        this.liveAnswers.set(owner, grant);
+        owner.signal.addEventListener(
+          "abort",
+          () => {
+            giveUp();
+            finish(stoppedOutcome(command));
+          },
+          { once: true },
+        );
+      }
+      startLimit();
       try {
         giveUp = this.commands.run(
           {
@@ -776,17 +838,26 @@ export class AxiChannel {
             version: this.options.version,
             ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
           },
-          (message) => this.call(grant, command, message, stopsAt),
-          (done) => {
+          async (message) => {
+            if (!owner) return this.call(grant, command, message, stopsAt);
+            // The worker is waiting on the host, not running the CLI. Its next
+            // processing budget starts when the last host call answers.
             clearTimeout(bound);
-            resolve(
-              done ? { exitCode: done.exitCode, stdout: done.stdout } : stoppedOutcome(command),
-            );
+            pending += 1;
+            try {
+              return await this.call(grant, command, message, stopsAt, owner.signal, true);
+            } finally {
+              pending -= 1;
+              if (pending === 0 && !finished) startLimit();
+            }
           },
+          (done) =>
+            finish(
+              done ? { exitCode: done.exitCode, stdout: done.stdout } : stoppedOutcome(command),
+            ),
         );
       } catch {
-        clearTimeout(bound);
-        resolve(interruptedOutcome(command, `${HERE.This} could not start the command right now.`));
+        finish(interruptedOutcome(command, `${HERE.This} could not start the command right now.`));
       }
     });
   }
@@ -803,7 +874,7 @@ export class AxiChannel {
   ): Promise<Outcome> {
     const stopsAt = Date.now() + PROCESS_BOUND_MS;
     const controller = new AbortController();
-    this.hostAnswered.set(controller, grant);
+    this.liveAnswers.set(controller, grant);
     let bound: ReturnType<typeof setTimeout> | undefined;
     try {
       const cli = loadAxi(this.options.version, async () => ({
@@ -829,7 +900,7 @@ export class AxiChannel {
       return await Promise.race([answered, late, ended]);
     } finally {
       clearTimeout(bound);
-      this.hostAnswered.delete(controller);
+      this.liveAnswers.delete(controller);
     }
   }
 
@@ -844,6 +915,7 @@ export class AxiChannel {
     message: AxiCallMessage,
     stopsAt: number,
     signal?: AbortSignal,
+    piJob = false,
   ): Promise<ChannelReply<OpAnswer>> {
     const { tool, deadline } = command;
     const keptFor =
@@ -921,13 +993,12 @@ export class AxiChannel {
       }
       return answer;
     });
-    // A copy or bridged app-tool verb may outlast its command: park it
-    // before the command's 60-second bound even on shells with no cap (such as
-    // Claude's) so a slow write never loses its answer while its effect lands.
+    // Without a Pi job to carry the result, park a copy or bridged app-tool
+    // answer before the worker's bound so a slow write can be read back.
     const putBy = startedDeadline(deadline);
     const settled = await within(
       work,
-      tool === FILES_COMMAND || isAppToolCommand(tool)
+      !piJob && (tool === FILES_COMMAND || isAppToolCommand(tool))
         ? Math.min(putBy ?? processEnds, processEnds)
         : putBy,
     );

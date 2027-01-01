@@ -178,6 +178,9 @@ export function placedTaskFolders(tasksDir: string, task: string, worktreesDir?:
 
 const modelRefSchema = z.object({ provider: z.string().min(1), id: z.string().min(1) });
 
+/** The job-exit rows served in this input, sent only to a worker that lists `pi-job-reply-delivery`. */
+const jobRepliesSchema = z.array(z.string().min(1).max(64)).optional();
+
 const sessionImageSchema = z.object({
   mimeType: z.string().min(1).max(64),
   data: z.string().min(1).max(PICTURE_DATA_MAX_CHARS),
@@ -870,6 +873,7 @@ export const workRequests = {
         exitCode: z.number().int().nullable(),
         durationMs: z.number().nonnegative(),
         tail: z.string(),
+        appCommand: z.literal(true).optional(),
         interrupted: z.enum(["quit", "crash", "client"]).optional(),
         /** Its crewmate stopped it by its id (`job-stopped-by-owner.md`). */
         stopped: z.literal("owner").optional(),
@@ -1239,6 +1243,7 @@ export const workOrders = {
       approval: crewApprovalSchema.optional(),
       /** The task's turned-on hooks now, for a computer that lists `personal-hooks.md`; absent is none. */
       hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
+      jobReplies: jobRepliesSchema,
     }),
     response: z.object({ turn: z.number().int().positive() }),
   },
@@ -1248,6 +1253,7 @@ export const workOrders = {
     request: ordered({
       text: z.string(),
       images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
+      jobReplies: jobRepliesSchema,
       /**
        * The app's own input, ahead of the steers still queued, as
        * `ModelSession.steerFirst` (`steer-first.md`); sent only to a computer
@@ -1266,7 +1272,7 @@ export const workOrders = {
    */
   "inf:session:background": {
     effect: "change",
-    request: ordered({}),
+    request: ordered({ afterGuidance: z.literal(true).optional() }),
     response: z.object({ moved: z.boolean() }),
   },
   "inf:session:abort": {

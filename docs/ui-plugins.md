@@ -618,7 +618,8 @@ A `--param` that reads as a plain number with no leading zero binds as a number,
 
 **Its own process.**
 The same `SqlEngine` and name proof run in a second `SqlService` (`services.agentSqlService`), so an agent's query never waits behind a panel's or delays one.
-It stops a statement at 2,000 ms, which keeps the call inside the agent's three-second shell, and stops its process after 60 s with no query (`SQL_AGENT_LIMITS`).
+It stops a statement at 2,000 ms, leaving time to return an answer before Pi's three-second foreground wait ends.
+It stops its process after 60 s with no query (`SQL_AGENT_LIMITS`).
 The caps are the panels' own: 4 KB of SQL, 32 params, 2,000 rows and 256 KB.
 
 **The agents' form of the views.**

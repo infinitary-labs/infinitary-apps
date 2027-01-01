@@ -4,13 +4,18 @@ import { REF_PATTERN } from "../../src/core/browser/outline";
 import { renderWake } from "../../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../../src/core/pi/bashWords";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
-import { type ProviderMessage, providerMessages, sinceLastAsked } from "./providerRequest";
+import {
+  isTaskRequest,
+  type ProviderMessage,
+  providerMessages,
+  sinceLastAsked,
+} from "./providerRequest";
 
 /**
  * A scripted crewmate's browser commands and how it reads their answers
  * (docs/axi-commands.md): the command it runs in its shell, the browser's
  * answer in the browser's own words, a command that ran past the shell's
- * limit read again with the next look, and the refs an outline names.
+ * limit read from its job exit, and the refs an outline names.
  */
 
 /** The choice beside a scripted browser request that leaves its task waiting. */
@@ -80,10 +85,8 @@ function stillRunning(text: string): boolean {
 type Reading = ProviderMessage & { broughtEnd?: true };
 
 /**
- * INF-634: the shell may legitimately become a job before the launcher
- * reaches the app, or after its bounded grace. Its receipt is not browser
- * output. Resume from that job's exit wake, or the wake that says a quit
- * stopped it, never by sending the action again. Exits that share a message
+ * The shell can become a job while the app operation still runs. Its receipt is not browser
+ * output. Read that job's exit wake or its Quit recovery wake. Exits that share a message
  * all end there and read as one answer. Keep message positions so handoff
  * scripts can still slice at their wake.
  *
@@ -214,6 +217,23 @@ export function jobEnd(
     from = to + "\n\n".length;
   }
   return undefined;
+}
+
+/** Reads a shell result from its job's wake, never from a foreground tool reply. */
+export function heardShellJob(requests: readonly string[], title: string, output: string): boolean {
+  return requests.some((body) => {
+    if (!isTaskRequest(body, title)) return false;
+    const pending = new Set<string>();
+    for (const message of providerMessages(body)) {
+      const id = message.role === "tool" ? receiptJob(message.text) : undefined;
+      if (id) pending.add(id);
+      if (message.role !== "user") continue;
+      for (const wake of servedWakes(message.text)) {
+        for (const job of pending) if (jobEnd(wake, job)?.printed?.includes(output)) return true;
+      }
+    }
+    return false;
+  });
 }
 
 /**

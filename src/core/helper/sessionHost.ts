@@ -472,7 +472,14 @@ export class SessionHost {
         // Likewise its hooks: none is Hooks off, or a home before the change.
         held.hooks = prompt.hooks;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
-        answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
+        answer = this.prompt(
+          held,
+          prompt.orderId,
+          prompt.text,
+          prompt.images,
+          leftOut,
+          prompt.jobReplies,
+        );
         break;
       }
       case "inf:session:steer": {
@@ -486,14 +493,26 @@ export class SessionHost {
           // The app's own input goes ahead of the steers still queued
           // (`steer-first.md`), where this session can put it there.
           if (steer.first && session.steerFirst) await session.steerFirst(steer.text, steer.images);
-          else await session.steer(steer.text, steer.images, steer.orderId);
+          else if (steer.jobReplies?.length && held.backend === "pi")
+            await session.steer(steer.text, steer.images, steer.orderId, steer.jobReplies);
+          else {
+            this.trackJobReplies(held, steer.orderId, steer.jobReplies);
+            try {
+              await session.steer(steer.text, steer.images, steer.orderId);
+            } catch (error) {
+              held.nonPiJobReplies?.delete(steer.orderId);
+              throw error;
+            }
+          }
           answer = { delivered: true };
         }
         break;
       }
-      case "inf:session:background":
-        answer = { moved: (await held.session?.backgroundCommands?.()) ?? false };
+      case "inf:session:background": {
+        const [move] = request as WorkOrderRequest<"inf:session:background">;
+        answer = { moved: (await held.session?.backgroundCommands?.(move.afterGuidance)) ?? false };
         break;
+      }
       case "inf:session:abort": {
         const [abort] = request as WorkOrderRequest<"inf:session:abort">;
         // Nothing open: nothing to do, now or when asked again.
@@ -676,6 +695,7 @@ export class SessionHost {
     held.opened = undefined;
     held.renewal = undefined;
     held.backend = null;
+    held.nonPiJobReplies = undefined;
     if (!session) return;
     this.jobEnds.clientEnded(held.task);
     this.tellWorking();
@@ -691,6 +711,7 @@ export class SessionHost {
     text: string,
     images: WorkOrderRequest<"inf:session:prompt">[0]["images"],
     leftOut = false,
+    jobReplies?: readonly string[],
   ): { turn: number } {
     const session = this.conversation(held);
     if (held.state.running) throw new Error("A turn is already running here.");
@@ -713,10 +734,13 @@ export class SessionHost {
       return { turn };
     }
     const join = listsChange(this.options.homeChanges?.(), JOINED_CREW_PROMPT);
+    this.trackJobReplies(held, orderId, jobReplies);
+    const args: Parameters<ModelSession["prompt"]> =
+      held.backend === "pi" && jobReplies?.length
+        ? [text, images, orderId, jobReplies]
+        : [text, images, orderId];
     const prompting =
-      join && session.promptOrJoin
-        ? session.promptOrJoin(text, images, orderId)
-        : session.prompt(text, images, orderId);
+      join && session.promptOrJoin ? session.promptOrJoin(...args) : session.prompt(...args);
     held.turnOver = prompting.then(
       (read) =>
         this.endAfterCompletions(held, () =>
@@ -779,6 +803,7 @@ export class SessionHost {
     // Closed, or this computer stopped, first: that turn already ended.
     const running = held.state.running;
     if (running?.turn !== turn || !held.session) return;
+    held.nonPiJobReplies?.delete(running.orderId);
     const undelivered = held.session.takeUndeliveredSteers();
     const unread = promptUnread === true || unstarted === "leftOut";
     held.settledPrompt = { orderId: running.orderId, unread };
@@ -958,9 +983,22 @@ export class SessionHost {
     return held;
   }
 
+  private trackJobReplies(held: Held, order: string, ids: readonly string[] | undefined): void {
+    if (held.backend === "pi" || !ids?.length || !this.options.noteAppReplyDelivery) return;
+    held.nonPiJobReplies ??= new Map();
+    held.nonPiJobReplies.set(order, ids);
+  }
+
   private record(held: Held, event: SessionEvent | PlacedEvent): void {
     if (event.type !== "tool_observation") held.endPending?.();
     this.outbox.record(held, event);
+    // Claude and Antigravity report when they take an input, without a Pi provider answer.
+    if (event.type === "input_read" && held.backend && held.backend !== "pi") {
+      const replies =
+        event.order === undefined ? undefined : held.nonPiJobReplies?.get(event.order);
+      if (event.order !== undefined) held.nonPiJobReplies?.delete(event.order);
+      this.options.noteAppReplyDelivery?.(held.task, { kind: "non-pi-input", ids: replies ?? [] });
+    }
     // Every turn's start and end is recorded, a crewmate's own continuation
     // included, so this is where staying awake hears them.
     if (

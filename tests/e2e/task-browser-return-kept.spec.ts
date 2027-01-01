@@ -5,7 +5,7 @@ import type { TaskDetail } from "@shared/tasks";
 import { RETURNED_NOTICE } from "../../src/core/browser/browserControl";
 import { BROWSER_RETURNED_OPENING } from "../../src/core/orchestrator/captainWakes";
 import { RETURN_CONTROL_LABEL, TAKE_CONTROL_LABEL } from "../../src/shared/taskBrowser";
-import { browserShellMessages } from "./browserScript";
+import { browserShellMessages, receiptJob } from "./browserScript";
 import { type LaunchedApp, launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
@@ -21,10 +21,10 @@ import { closeSite, browserView as view } from "./taskBrowser";
 
 // Outside issue #743: after Return control the view said control was back,
 // while the crewmate's first browser command still refused that the captain
-// held it. The refusal was a command's answer kept past the shell's limit
-// while Take control reopened a slow sign-in page.
+// held it. Take control reopens a slow sign-in page, so the snapshot
+// outlasts the shell's limit and the job exit brings its refusal.
 
-/** Longer than a Pi shell's window (3 s less a 0.75 s margin), so the command's answer is kept. */
+/** Longer than the foreground shell window, so the snapshot answers through its job. */
 const SIGN_IN_PAGE_MS = 5000;
 
 let launched: LaunchedApp;
@@ -37,7 +37,7 @@ test.afterAll(async () => {
   await launched.close();
 });
 
-test("a command kept while the captain took control looks afresh once he returns it", async () => {
+test("after a snapshot job reports who holds the page, a look after Return control reads it afresh", async () => {
   test.setTimeout(180_000);
   const { page } = launched;
   const mock = launched.mockProvider;
@@ -66,14 +66,12 @@ test("a command kept while the captain took control looks afresh once he returns
       return row ? window.infinitary.tasks.detail(row.id) : null;
     }, title);
   const heard = () =>
-    browserShellMessages(
-      providerMessages(
-        mock
-          .requestBodies()
-          .filter((body) => isTaskRequest(body, title))
-          .at(-1) ?? "{}",
-      ),
-    ).readings;
+    providerMessages(
+      mock
+        .requestBodies()
+        .filter((body) => isTaskRequest(body, title))
+        .at(-1) ?? "{}",
+    );
   try {
     await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${title}`);
     await promptInput(page).press("Enter");
@@ -101,10 +99,19 @@ test("a command kept while the captain took control looks afresh once he returns
     await expect
       .poll(async () => (await detail())?.outcome ?? "", { timeout: 90_000 })
       .toContain(RETURN_KEPT_ASKED);
-    // The shell's window ended before the snapshot ran, so its refusal was kept.
+    // Outside issue #2737: the snapshot finishes on its own job, with the refusal at that time.
+    const beforeReturn = heard();
+    const receipt = beforeReturn.findIndex(
+      (message) => message.role === "tool" && receiptJob(message.text) !== undefined,
+    );
+    expect(receipt).toBeGreaterThanOrEqual(0);
     expect(
-      heard().some(
-        (message) => message.role === "tool" && /^running: snapshot$/m.test(message.text),
+      browserShellMessages(beforeReturn).readings.some(
+        (message, index) =>
+          index > receipt &&
+          beforeReturn[index]?.role === "user" &&
+          message.role === "tool" &&
+          message.text.includes("The captain has control of this task's browser"),
       ),
     ).toBe(true);
 
@@ -115,13 +122,13 @@ test("a command kept while the captain took control looks afresh once he returns
     await expect
       .poll(async () => (await detail())?.outcome ?? "", { timeout: 120_000 })
       .toContain(RETURN_KEPT_BACK);
-    const messages = heard();
+    const messages = browserShellMessages(heard()).readings;
     const wake = messages.findIndex(
       (message) => message.role === "user" && message.text.includes(BROWSER_RETURNED_OPENING),
     );
     expect(wake).toBeGreaterThan(-1);
     const first = messages.slice(wake).find((message) => message.role === "tool")?.text ?? "";
-    // The bare command, as the wake asks: the page as it is now, never the kept refusal.
+    // The bare command reads the page as it is now, regardless of the earlier refusal.
     expect(first).not.toMatch(/^error: /m);
     expect(first).toContain("title: Sign in");
     expect(first).toContain(RETURNED_NOTICE);

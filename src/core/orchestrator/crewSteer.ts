@@ -55,7 +55,12 @@ import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
-import { moveWaitingCommands } from "./waitingCommands";
+import {
+  jobReplies,
+  moveWaitingCommands,
+  releasePiShellAfterSteer,
+  runsPi,
+} from "./waitingCommands";
 import {
   CAPTAIN_FILES_MISSING,
   type Crossing,
@@ -232,7 +237,10 @@ export class CrewSteer {
    */
   async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: LiveRunFacts }): Promise<void> {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
-    const moved = await moveWaitingCommands(this.core, taskId);
+    // Pi needs the warning on its steer queue before its shell stops waiting.
+    const moved = runsPi(this.core.tasks.get(taskId))
+      ? undefined
+      : await moveWaitingCommands(this.core, taskId);
     await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);
   }
 
@@ -1382,6 +1390,9 @@ export class CrewSteer {
     const input = candidates.length === 1 ? candidates[0] : undefined;
     if (!input) return;
     task.turn.noteHeard(input);
+    // A work host owns its own jobs; only release a local non-Pi delivery here.
+    if (task.session && !task.session.answersPrompts && !runsPi(task))
+      this.core.options.heardNonPiAppReplies?.(task.id, jobReplies(this.core, input.rows));
     task.heardRows ??= new Map();
     for (const row of input.rows) task.heardRows.set(row, this.core.now());
     markNoticesRead(this.core.options.inbox, input.rows);
@@ -1437,7 +1448,9 @@ export class CrewSteer {
     task.handedInputs = [...(task.handedInputs ?? []), input];
     for (const id of ids) this.steeringRows.add(id);
     try {
-      if (images) await session.steer(text, images, order);
+      const replies = jobReplies(this.core, ids);
+      if (replies.length) await session.steer(text, images, order, replies);
+      else if (images) await session.steer(text, images, order);
       else if (order) await session.steer(text, undefined, order);
       else await session.steer(text);
     } catch (caught) {
@@ -1451,6 +1464,7 @@ export class CrewSteer {
     } finally {
       for (const id of ids) this.steeringRows.delete(id);
     }
+    if (task.session === session) releasePiShellAfterSteer(this.core, task, ids, this.captainRows);
   }
 
   /**

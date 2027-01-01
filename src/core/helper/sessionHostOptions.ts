@@ -4,7 +4,7 @@ import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ProtectedPlaces } from "../files/fileReach";
 import type { TaskFiles } from "../files/taskFiles";
 import type { TaskIntegrations } from "../integrations";
-import type { RunningOutput } from "../jobs/jobManager";
+import type { AppReplyDelivery, RunningOutput } from "../jobs/jobManager";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { ShellGroups } from "../placed/shellGroups";
 import type { PageKeys } from "../secrets/bringSource";
@@ -76,6 +76,8 @@ export type SessionHostOptions = {
   oldestRunningJob?: (task: string) => { jobId: string; command: string } | undefined;
   /** What the task's shell commands still running have printed (`JobManager.runningOutputs`). */
   runningOutputs?: (task: string) => readonly RunningOutput[];
+  /** The delivery of an app reply kept by this computer's job runner. */
+  noteAppReplyDelivery?: (task: string, delivery: AppReplyDelivery) => void;
   /** Ends what a task's shell left running, when its conversation closes. */
   killJobs?: (task: string) => void;
   /**

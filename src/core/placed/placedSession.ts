@@ -84,6 +84,7 @@ export type PlacedSessionLink = {
   takesFirstSteer(): boolean;
   /** The computer lists the order that moves waiting commands (`background-commands.md`). */
   takesBackgroundCommands(): boolean;
+  takesJobReplies?(): boolean;
   /** Brings the record's copy home up to the computer's. */
   copy(): Promise<void>;
   /** What a turn the computer quit in the middle of failed with, in the person's words. */
@@ -129,6 +130,7 @@ export function promptOrderArgs(
   compaction: SessionCompaction | undefined,
   approval?: CrewApproval | undefined,
   hooks?: HookRun[] | undefined,
+  jobReplies?: readonly string[],
 ) {
   return [
     {
@@ -139,6 +141,7 @@ export function promptOrderArgs(
       ...(compaction ? { compaction } : {}),
       ...(approval ? { approval } : {}),
       ...(hooks?.length ? { hooks } : {}),
+      ...(jobReplies?.length ? { jobReplies } : {}),
     },
   ];
 }
@@ -287,14 +290,20 @@ export class PlacedSession implements ModelSession {
 
   readonly answersPrompts = true as const;
 
-  async prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
-    await this.promptOrJoin(text, images, order);
+  async prompt(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
+    await this.promptOrJoin(text, images, order, jobReplies);
   }
 
   promptOrJoin(
     text: string,
     images?: SessionImage[],
     order?: string,
+    jobReplies?: readonly string[],
   ): Promise<undefined | "unread"> {
     if (this.disposed) return Promise.reject(new Error(ENDED_TEXT));
     const orderId = order ?? `prompt:${randomUUID()}`;
@@ -309,7 +318,7 @@ export class PlacedSession implements ModelSession {
         reject,
       };
       this.prompts.set(orderId, asked);
-      this.send("inf:session:prompt", this.promptArgs(orderId, text, images)).then(
+      this.send("inf:session:prompt", this.promptArgs(orderId, text, images, jobReplies)).then(
         ({ turn }) => {
           if (this.prompts.get(orderId) !== asked) return;
           asked.turn = turn;
@@ -334,14 +343,24 @@ export class PlacedSession implements ModelSession {
     });
   }
 
-  promptOverflow(text: string, images?: SessionImage[], order?: string): number {
-    const args = this.promptArgs(order ?? `prompt:${randomUUID()}`, text, images);
+  promptOverflow(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): number {
+    const args = this.promptArgs(order ?? `prompt:${randomUUID()}`, text, images, jobReplies);
     return (
       orderFrameBytes("inf:session:prompt", args) + ORDER_ADDED_BYTES - CONNECTION_MAX_FRAME_BYTES
     );
   }
 
-  private promptArgs(orderId: string, text: string, images?: SessionImage[]) {
+  private promptArgs(
+    orderId: string,
+    text: string,
+    images?: SessionImage[],
+    jobReplies?: readonly string[],
+  ) {
     return promptOrderArgs(
       orderId,
       this.link.task,
@@ -350,11 +369,17 @@ export class PlacedSession implements ModelSession {
       this.link.compaction?.(),
       this.link.approval?.(),
       this.link.hooks?.(),
+      this.link.takesJobReplies?.() ? jobReplies : undefined,
     );
   }
 
-  async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
-    await this.steerThere(text, images, order, false);
+  async steer(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
+    await this.steerThere(text, images, order, false, jobReplies);
   }
 
   /**
@@ -370,6 +395,7 @@ export class PlacedSession implements ModelSession {
     images: SessionImage[] | undefined,
     order: string | undefined,
     first: boolean,
+    jobReplies?: readonly string[],
   ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_TEXT);
     const [args] = promptOrderArgs(
@@ -379,13 +405,20 @@ export class PlacedSession implements ModelSession {
       images,
       undefined,
     );
+    const replies = this.link.takesJobReplies?.() ? jobReplies : undefined;
     let keep = () => {};
     const keeping = new Promise<"kept">((resolve) => {
       keep = () => resolve("kept");
     });
     const asked = this.send(
       "inf:session:steer",
-      [{ ...args, ...(first ? { first: true as const } : {}) }],
+      [
+        {
+          ...args,
+          ...(first ? { first: true as const } : {}),
+          ...(replies?.length ? { jobReplies: replies } : {}),
+        },
+      ],
       keep,
     ).then(({ delivered }) => {
       // No turn ran there to take them: the words are left over, newest
@@ -418,11 +451,15 @@ export class PlacedSession implements ModelSession {
    * Its own order rather than a part of the steer's: the wake says whether a
    * command moved, and its words are recorded before they are sent.
    */
-  async backgroundCommands(): Promise<boolean> {
+  async backgroundCommands(afterGuidance?: true): Promise<boolean> {
     if (this.disposed || !this.link.inReach() || !this.link.takesBackgroundCommands()) return false;
     const answer = await this.link
       .order("inf:session:background", [
-        { orderId: `background:${randomUUID()}`, task: this.link.task },
+        {
+          orderId: `background:${randomUUID()}`,
+          task: this.link.task,
+          ...(afterGuidance ? { afterGuidance } : {}),
+        },
       ])
       .catch(() => undefined);
     return answer?.moved === true;

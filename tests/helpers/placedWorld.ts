@@ -705,6 +705,7 @@ export async function world(
               onChange: () => host?.jobsChanged(),
               onExit: (exit) => host?.jobExit(exit),
               belowUi: false,
+              keepAppReplies: () => homeChanges?.()?.includes("pi-job-reply-delivery") === true,
             })
           : undefined;
         runJobs = jobs;
@@ -721,11 +722,11 @@ export async function world(
               binDir: AXI_BIN_DIR,
               version: "9.9.9-test",
               keysDir: join(dir, "task-channel"),
+              ...(jobs ? { shellJobs: jobs } : {}),
               evidenceDir: (task) => tasks.folders(task).evidence,
               ...(options.leftovers
                 ? { taskFolder: (task: string) => tasks.folders(task).root }
                 : {}),
-              ...(jobs ? { answering: (shell: string) => jobs.answering(shell) } : {}),
               tell,
               ask,
               log: (line) =>
@@ -745,7 +746,17 @@ export async function world(
           factories: {
             pi: createPiSessionFactory({
               agentDir: join(dir, "pi-agent"),
-              ...(jobs ? { runBash: (input) => runInLimit(jobs, input) } : {}),
+              ...(jobs
+                ? {
+                    runBash: (input) => runInLimit(jobs, input),
+                    noteAppReplyDelivery: (owner, delivery) =>
+                      jobs.noteAppReplyDelivery(owner, delivery),
+                    backgroundBash: (ownerId, canRelease) =>
+                      canRelease
+                        ? jobs.backgroundAfterGuidance(ownerId, canRelease)
+                        : jobs.backgroundNow(ownerId),
+                  }
+                : {}),
             }),
             ...(options.claude ? { claude: options.claude.factory } : {}),
           },
@@ -756,6 +767,7 @@ export async function world(
                   ? {}
                   : { oldestRunningJob: (task: string) => jobs.oldestRunningJob(task) }),
                 runningOutputs: (task: string) => jobs.runningOutputs(task),
+                noteAppReplyDelivery: (task, delivery) => jobs.noteAppReplyDelivery(task, delivery),
                 killJobs: (task: string) => jobs.killForOwner(task),
               }
             : {}),

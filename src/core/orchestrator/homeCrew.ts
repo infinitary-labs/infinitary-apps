@@ -687,6 +687,8 @@ export function startHomeCrew({
     batchStanding: batches.standing.bind(batches),
     readBatches: (ask) => readBatches({ repos, batches, tasks, board: boardTasks }, ask),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
+    heardNonPiAppReplies: (task, ids) =>
+      jobs.noteAppReplyDelivery(task, { kind: "non-pi-input", ids }),
     killJobs: (taskId, also) => jobs.killForOwner(taskId, also),
     purgedFolders,
     leftovers: leftoverPrograms,

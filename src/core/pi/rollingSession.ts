@@ -18,6 +18,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { isMessageTooBig, isProviderRefusal } from "@shared/plainProblem";
 import type { Reasoning } from "@shared/reasoning";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
+import type { AppReplyDelivery } from "../jobs/jobManager";
 import type { ServedInstructions, ServedMessage, ServedState } from "../orchestrator/seat";
 import { modelTurnsErrorMessage } from "../session/bounds";
 import { compactionNow } from "../session/compaction";
@@ -155,9 +156,13 @@ export class PiRollingSession implements ModelSession {
   }> = [];
   private readonly servedPrefix: ServedPrefix;
   private servedPromptPending = false;
-  /** The order of the prompt open now, and of each steer queued into it not yet served, oldest first. */
+  private promptJobReplies: readonly string[] | undefined;
   private promptOrder: string | undefined;
-  private steerOrders: Array<{ textSha256: string; order: string }> = [];
+  private steerInputs: Array<{
+    textSha256: string;
+    order?: string;
+    jobReplies?: readonly string[];
+  }> = [];
   /** The words of the prompt open now and of each steer given into it, as their owners gave them. */
   private given: string[] = [];
   private lastAssistant: AssistantMessage | undefined;
@@ -175,6 +180,7 @@ export class PiRollingSession implements ModelSession {
   private readonly promptFinishes = new Set<Promise<void>>();
   /** The app's own inputs that go before every queued steer (`steerFirst`). */
   private readonly firstSteers = new WeakSet<object>();
+  private readonly guidanceSteers = new WeakSet<QueuedMessage>();
   /** Calls the tool gate let run in this prompt whose result Pi has not recorded yet. */
   private readonly executing = new Map<string, RunningCall>();
   /** A tool batch is running: from its first call until its turn ends. */
@@ -213,6 +219,8 @@ export class PiRollingSession implements ModelSession {
       persistent?: { state: PersistentState; opens: boolean };
       /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
       shellCalls?: ShellCalls;
+      backgroundBash?: (canRelease?: () => boolean) => boolean | Promise<boolean>;
+      noteAppReplyDelivery?: (delivery: AppReplyDelivery) => void;
       /** The runtime's summary guard; a local session has none (`guardSummaries`). */
       summaries?: SummaryGuard;
       /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
@@ -389,12 +397,18 @@ export class PiRollingSession implements ModelSession {
     return undefined;
   }
 
-  async prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
+  async prompt(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
     refuseUnreadablePictures(this.session.model, images);
     const parts = toImageContents(images);
     this.promptOrder = order;
-    this.steerOrders = [];
+    this.promptJobReplies = jobReplies;
+    this.steerInputs = [];
     this.given = [text];
     this.keptSteers = [];
     this.failure = undefined;
@@ -421,6 +435,7 @@ export class PiRollingSession implements ModelSession {
     } finally {
       this.resending = false;
       this.promptOpen = false;
+      this.promptJobReplies = undefined;
       this.executing.clear();
       this.inToolBatch = false;
       this.promptFinishes.delete(promptFinished);
@@ -546,7 +561,7 @@ export class PiRollingSession implements ModelSession {
       this.lastAssistant = undefined;
       const queue = steeringQueue(this.session.agent);
       queue?.messages.unshift(...steers.map(({ message }) => this.steerAgain(message)));
-      this.steerOrders.unshift(
+      this.steerInputs.unshift(
         ...steers.flatMap(({ textSha256, order }) => (order ? [{ textSha256, order }] : [])),
       );
     }
@@ -763,14 +778,50 @@ export class PiRollingSession implements ModelSession {
     return sent === "persistent" ? { ...reasoning, persistent: true } : reasoning;
   }
 
-  async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
+  async steer(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
     refuseUnreadablePictures(this.session.model, images);
     this.given.push(text);
-    // Pi 0.99 returns the queued input disposition; callers only need the
-    // queueing to finish, not its internal placement decision.
-    await this.session.steer(text, toImageContents(images));
-    if (order) this.steerOrders.push({ textSha256: sha256(text), order });
+    // Pi can take the steer as soon as it enters the queue.
+    const queued =
+      order || jobReplies?.length ? { textSha256: sha256(text), order, jobReplies } : undefined;
+    if (queued) this.steerInputs.push(queued);
+    try {
+      await this.session.steer(text, toImageContents(images));
+    } catch (error) {
+      if (queued) this.steerInputs = this.steerInputs.filter((steer) => steer !== queued);
+      throw error;
+    }
+  }
+
+  async backgroundCommands(afterGuidance?: true): Promise<boolean> {
+    if (this.stop || this.disposed) return false;
+    if (!afterGuidance) return (await this.options.backgroundBash?.()) ?? false;
+    // This order follows the steer. Track its queue entry, not unrelated messages Pi may read later.
+    const steer = steeringQueue(this.session.agent)?.messages.at(-1);
+    if (steer) this.guidanceSteers.add(steer);
+    this.releaseAfterGrace();
+    return false;
+  }
+
+  /** The runner has registered the shell; Pi's earlier tool-start event does not mean it has. */
+  shellStarted(): void {
+    if (steeringQueue(this.session.agent)?.messages.some((steer) => this.guidanceSteers.has(steer)))
+      this.releaseAfterGrace();
+  }
+
+  private releaseAfterGrace(): void {
+    const canRelease = () => !this.stop && !this.disposed;
+    if (!canRelease()) return;
+    // A work computer must be free to take Interrupt or a heavy-run warning during the grace.
+    void Promise.resolve(this.options.backgroundBash?.(canRelease)).catch((error: unknown) => {
+      console.warn("[pi] Could not release a shell after guidance:", error);
+    });
   }
 
   /**
@@ -1001,6 +1052,10 @@ export class PiRollingSession implements ModelSession {
       const message = (event as { message?: AssistantMessage }).message;
       if (message?.role === "assistant") {
         this.lastAssistant = message;
+        if (message.stopReason !== "error" && message.stopReason !== "aborted") {
+          // Release the guard before Pi executes tools requested in this answer.
+          this.options.noteAppReplyDelivery?.({ kind: "pi-answer", conversation: this.sessionId });
+        }
         this.noteOrdinary(message);
         if (this.cut && message.stopReason !== "error" && message.stopReason !== "aborted") {
           this.cut = false;
@@ -1105,9 +1160,9 @@ export class PiRollingSession implements ModelSession {
     return given ?? served;
   }
 
-  private takeSteerOrder(textSha256: string): string | undefined {
-    const at = this.steerOrders.findIndex((queued) => queued.textSha256 === textSha256);
-    return at < 0 ? undefined : this.steerOrders.splice(at, 1)[0]?.order;
+  private takeSteerInput(textSha256: string) {
+    const at = this.steerInputs.findIndex((queued) => queued.textSha256 === textSha256);
+    return at < 0 ? undefined : this.steerInputs.splice(at, 1)[0];
   }
 
   /**
@@ -1135,8 +1190,10 @@ export class PiRollingSession implements ModelSession {
       this.servedPromptPending = false;
       item.prefix = this.servedPrefix.take(this.session.messages, message);
     }
-    const order = item.prefix ? this.promptOrder : this.takeSteerOrder(item.textSha256);
+    const steer = item.prefix ? undefined : this.takeSteerInput(item.textSha256);
+    const order = item.prefix ? this.promptOrder : steer?.order;
     if (order) item.order = order;
+    const replies = item.prefix ? this.promptJobReplies : steer?.jobReplies;
     this.served.push(item);
     queueMicrotask(() => {
       const manager = this.session.sessionManager;
@@ -1144,6 +1201,13 @@ export class PiRollingSession implements ModelSession {
         .getEntries()
         .find((entry) => entry.type === "message" && entry.message === message);
       if (!saved) return;
+      if (replies?.length) {
+        this.options.noteAppReplyDelivery?.({
+          kind: "pi-input",
+          conversation: manager.getSessionId(),
+          ids: replies,
+        });
+      }
       for (const listener of this.readListeners) {
         listener({
           type: "input_read",

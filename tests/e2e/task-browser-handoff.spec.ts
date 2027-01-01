@@ -25,7 +25,7 @@ import {
   TASK_BROWSER_PAGE,
   VIEW_DRIVER_WORDS,
 } from "../../src/shared/taskBrowser";
-import { browserShellMessages } from "./browserScript";
+import { browserShellMessages, receiptJob, toolAnswers } from "./browserScript";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -727,22 +727,25 @@ test("the captain takes a task's browser while its crewmate's command runs, and 
       expect(outcome).toContain(
         `${MOCK_BROWSER_SAID.refusal} "The captain has control of this task's browser:`,
       );
-      // The wait ran past its Pi shell's 3-second limit: the command said it
-      // was still running, the crewmate's next looks read its answer, and no
-      // look ran it again - its only waits are that one and the one refused.
-      // What the crewmate heard is read the way it reads it: on a loaded Mac
-      // a look may itself pass the shell's limit, and its answer then arrives
-      // as a background job's message rather than a tool result (INF-1597).
+      // Outside issue #2737: the original wait returns via its job exit, without an AXI retry.
       const last = crewmateCalls().at(-1) ?? "{}";
-      const heard = browserShellMessages(providerMessages(last))
-        .readings.filter((message) => message.role === "tool")
-        .map((message) => message.text);
-      const running = heard.findIndex((text) => /^running: wait$/m.test(text));
-      const earlier = heard.findIndex((text) =>
-        /^earlier: Your earlier wait finished$/m.test(text),
+      const messages = providerMessages(last);
+      const receipt = messages.findIndex(
+        (message) => message.role === "tool" && receiptJob(message.text) !== undefined,
       );
-      expect(running).toBeGreaterThanOrEqual(0);
-      expect(earlier).toBeGreaterThan(running);
+      expect(receipt).toBeGreaterThanOrEqual(0);
+      const output = browserShellMessages(messages).readings.findIndex(
+        (message, index) =>
+          index > receipt &&
+          messages[index]?.role === "user" &&
+          message.role === "tool" &&
+          toolAnswers([message]).some((answer) =>
+            answer.includes(
+              `Waited 10 seconds; "${TASK_BROWSER_HANDOFF_READY_WORDS}" did not appear.`,
+            ),
+          ),
+      );
+      expect(output).toBeGreaterThan(receipt);
       const waits = providerToolCalls(last).filter((call) =>
         String(call.args.command ?? "").startsWith(`${BROWSER_COMMAND} wait `),
       );

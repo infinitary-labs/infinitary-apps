@@ -153,7 +153,7 @@ function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: numb
 
 /** Start the stand-in; `answer` decides each reply from the request it reads. */
 export async function startCodexStandIn(
-  answer: (request: CodexRequest) => CodexAnswer,
+  answer: (request: CodexRequest) => CodexAnswer | Promise<CodexAnswer>,
 ): Promise<CodexStandIn> {
   const requests: CodexRequest[] = [];
   const server = createServer((req, res) => {
@@ -176,7 +176,10 @@ export async function startCodexStandIn(
         raw,
       };
       requests.push(request);
-      writeAnswer(res, answer(request), request.inputTokens);
+      void Promise.resolve()
+        .then(() => answer(request))
+        .then((reply) => writeAnswer(res, reply, request.inputTokens))
+        .catch((error: unknown) => res.destroy(error instanceof Error ? error : undefined));
     });
   });
   // No WebSocket: Pi falls back to server-sent events, as it does when a socket fails before its stream starts.

@@ -629,8 +629,14 @@ export type ModelSession = {
    * `order` is the durable id of what this prompt delivers - its owner's
    * lane rows - so a conversation held on another computer starts it once
    * however often it is asked (src/core/placed/); a session here ignores it.
+   * `jobReplies` names the job exits served in this prompt, not others already queued.
    */
-  prompt(text: string, images?: SessionImage[], order?: string): Promise<void>;
+  prompt(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void>;
   /**
    * A session on another computer: a prompt is taken only once its read (`input_read`) names the
    * prompt's order, since that computer answers a prompt an update stopped before its model too. A
@@ -641,7 +647,12 @@ export type ModelSession = {
    * How many bytes past what one order to its computer carries this `prompt` would be, zero or
    * less when it fits; absent on a session here, where nothing bounds a prompt's size.
    */
-  promptOverflow?(text: string, images?: SessionImage[], order?: string): number;
+  promptOverflow?(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): number;
   /** Cancellation can finish before the prompt promise settles. */
   hasUnreadPrompt?(): boolean;
   /** A crewmate prompt that may join a client-started turn; returns unread when it did not read the prompt. */
@@ -649,9 +660,15 @@ export type ModelSession = {
     text: string,
     images?: SessionImage[],
     order?: string,
+    jobReplies?: readonly string[],
   ): Promise<undefined | "unread">;
-  /** Into the running turn at its next step; a one-shot rejects. `order` as for `prompt`. */
-  steer(text: string, images?: SessionImage[], order?: string): Promise<void>;
+  /** Into the running turn at its next step; a one-shot rejects. `order` and `jobReplies` as for `prompt`. */
+  steer(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void>;
   /**
    * The app's own input that must reach the turn's next request, ahead of
    * the steers still queued, which keep their order: the first mate's
@@ -665,7 +682,7 @@ export type ModelSession = {
    * client that moves a long one by itself; absent where a waiting command
    * never holds a steer back.
    */
-  backgroundCommands?(): Promise<boolean>;
+  backgroundCommands?(afterGuidance?: true): Promise<boolean>;
   /** Steers accepted that no turn took in, taken idle at a turn's end. */
   takeUndeliveredSteers(): string[];
   /**

@@ -18,6 +18,7 @@ import {
 import type { TaskView } from "../../src/shared/tasks";
 import { CHECK_WORDS, MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
+import { heardShellJob } from "./browserScript";
 import { cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
 import { askFirstmate, bubbleWords, mateBubble } from "./lastTurn";
@@ -459,6 +460,9 @@ test("the captain's words pass a soft hold once on the record, a fixed limit ref
     await send(`${SPAWN_PROMPT_MARKER} ${RULE_TITLE}`);
     const task = await boardRow((row) => row.title === RULE_TITLE);
     await cardTitled(REACH_RULE_DONE_TITLE);
+    expect(heardShellJob(mockProvider.requestBodies(), RULE_TITLE, REACH_RULE_CHANGE.title)).toBe(
+      true,
+    );
     const branch = (await detail(task.id)).repo?.branch;
     if (!branch) throw new Error("The started task has no branch.");
     await expect

@@ -12,6 +12,7 @@ import {
   MERGE_WORDS,
 } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
+import { heardShellJob } from "./browserScript";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -157,6 +158,7 @@ test("a project on a plain Git host: the work is sent up, the card names it ther
   // The seam found the sent-up working copy with no checks, and the scripted
   // crew explicitly declared it ready before offering the completion card.
   await expect(shownCard(page, MOCK_SENT_UP_CARD_TITLE)).toBeVisible({ timeout: 45_000 });
+  expect(heardShellJob(launched.mockProvider?.requestBodies() ?? [], title, "To ")).toBe(true);
   const board = await page.evaluate(() => window.infinitary.tasks.board());
   const task = board.tasks.find((row) => row.title === title);
   expect(task).toBeDefined();

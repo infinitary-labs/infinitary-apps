@@ -87,32 +87,17 @@ Its output goes to the app alone, never to the app's log.
 
 ## A shell's limit
 
-Pi's shell answers within 3 seconds and turns anything longer into a background job (`SYNC_CAP_MS`); it tells every command it runs that limit in `INFINITARY_SHELL_CAP_MS`, when the shell started in `INFINITARY_SHELL_STARTED_MS` and the shell's own id in `INFINITARY_SHELL_ID`, and the launcher passes all three on.
-The app keeps a command within it, counting from when the shell started while that shell can still answer, not from when the request arrives, so a slow launcher still answers before the shell gives up: an operation still running 750 milliseconds before the limit goes on in the browser, and the command prints `running: <command>` with how to read its answer.
-A request that arrives once that limit has already run out counts from when it arrives, as before, and a finished answer kept for the next command is given even then.
-A computer that runs work uses this same channel and this same shell, so its commands keep the same limit.
-That answer is kept for the task's next command:
-if it has finished by then,
-that command prints it under `earlier:` and does not run,
-saying so;
-if not,
-it refuses with `BUSY` and does not run either,
-but for the browser's `stop`:
-behind an open or a read still running it runs at once,
-ending it and any command waiting behind it,
-and those commands' answers are dropped;
-an action or a picture that finished is read back first.
+Pi waits up to 3 seconds for a shell command (`SYNC_CAP_MS`) on the home or work computer.
+See [Pi guidance and app replies](axi-commands/pi-guidance-and-app-replies.md) for when the shell moves sooner and how its answer reaches Pi.
+
+The listener also honors a deadline from an older launcher, with 750 milliseconds left for the answer to travel back.
+When an operation parks, the command prints `running: <command>` and how to read its answer.
+The next command of that tool reads the finished answer under `earlier:` without running, or refuses with `BUSY` if the answer is still running.
+The browser’s `stop` is an exception: it ends an open or a read and drops their parked answers, but reads a finished action or picture back first.
 A browser command's refusal only because the captain held the browser, or was asked to (`held` on the answer, set where `BrowserControl.held` makes it), did nothing, so it is never served: the next command runs in its place and reads who holds the browser now, so a command kept while the captain took control never answers after Return control that he still holds it.
 The bare browser command never refuses: any other kept refusal it reads goes under `earlier:` above a fresh look at the page.
 The bare command is the way to look again, so an action is never sent twice.
-A shell with no limit,
-such as the Claude client's,
-waits for every answer except file copies and bridged app-tool verbs,
-which still park before the command's one-minute bound so a slow effect never loses its answer.
-Every answer comes back through the shell that ran the command, and on a loaded Mac that way back, or the app's own process, can be held up past the limit, which no margin covers.
-So a request tells the shell whose id it carries that its command reached the app (`JobManager.answering`), and that shell waits for the answer to come back instead of turning it into a background job.
-It waits at most one limit more, so a shell that goes on with other work after the command still becomes a job.
-A shell whose command reaches the app only after its limit is already a background job by then.
+Without an owned Pi shell to carry the result, file copies and bridged app-tool verbs also park 750 milliseconds before the command process's one-minute bound, even with no launcher deadline.
 
 ## The runtime
 
@@ -214,8 +199,8 @@ The crewmate waits for the existing `write-answered` outcome instead of authorin
 `ask-ahead '<json list>'` asks the captain once for the calls a job needs before it makes them: one to eight rows, each `{"name", "action", "input", "reason"}`, its input an example in the action's own shape (`docs/integrations.md`, "Asking ahead").
 Nothing runs; it prints each row's state (asking, allowed, same or refused) under a note saying what waits on the app's card, and a list that is not JSON, not a list or malformed exits 2.
 A task on this Mac is granted it whenever the host has a command process, and a task on a computer that runs work where the home says it reaches them (`docs/integrations.md`, "On a computer that runs work").
-Its kept answers follow the shell's limit as the browser's do.
-There, a call waits on this Mac at most until 750 milliseconds before the command would be given up, so the command always prints an answer, and a call not yet sent then is never sent.
+A Pi job carries the integration command's reply, while an older launcher that sends a shell deadline can park it for a later command.
+On a work computer, a call not yet sent when the wait for the home ends is never sent later.
 
 ## The files command
 
@@ -224,8 +209,7 @@ The bare command names the computers, `ls <computer>:<folder>` lists a folder on
 A missing or extra target, or one with no computer before its path, exits 2 before reaching the app.
 Every decision stays the home's `FileRouter`: a refused path, a computer out of reach and a task that is not running each print its words as an error with exit 1 (`REFUSED`).
 A copy's help tells the crewmate to read it where it is and never to print, quote or paste its content.
-Its kept answers follow the shell's limit as the browser's do, and a later command that finds an earlier copy finished says so before its answer, with the words "this command was not run".
-On a computer that runs work, a call waits on this Mac at most until 750 milliseconds before the command would be given up, as the integrations command's does.
+A Pi job carries the original copy's reply, while a parked reply is read back by a later files command that says "this command was not run".
 
 ## The feedback command
 
@@ -433,7 +417,7 @@ exit 2 (`VALIDATION_ERROR`) naming the field and listing every flag of the verb 
 required ones first (`verbFlagLines`),
 so the retry needs no help read;
 a refusal quotes at most the first 80 characters of an argument and says how long it was (`quoteArgument`);
-and verbs past Pi's 3-second cap (or past the command's one-minute bound on shells without a cap) park and answer `running:`.
+and a verb without a Pi job to carry its reply parks and answers `running:` just before the command process's one-minute bound, or before the deadline an older launcher sends.
 Each bare command shows the task's state for it (such as open cards or delivery state) beside the command's bound verbs and help; on a computer that runs work it asks the home for that state (`inf:work:task-command-facts`) when the home lists the `task-command-facts` contract change, and with an older home or the home out of reach it shows the verbs and help alone.
 Command answers pass through `shapeAppToolAnswer` (`src/core/axi/appToolAnswers.ts`) in the command process,
 while the tool behind it keeps its own answer:
@@ -847,8 +831,18 @@ the switch turning it off,
 and the old name answering with its notice and keeping `note`.
 `shellGroups.test.ts` holds a shell's group as the crew's after the shell ended until its task closes, a group number reused after the shell ended as another group's, and a reused group number as its new shell's alone; for a Claude crewmate's shell, a group kept by its leader's birth stamp, still the crew's after the shell ended and not once another program took the number, the group of a shell that started the program as its child, and none kept for a program the app did not start or one that neither it nor its parent leads a group for; on Windows, a heavy run's programs the crew's from the run's own job made inside the shell's while its task is open, and not once it closes or a later job takes the shell's number.
 `crewShellJobs.bounded.test.ts` checks on the real grouping of Windows programs and the real caller check, in every case up to three jobs, each at the top or inside an earlier one, and three programs, each job claimed by no shell, an open task's shell, an open task's shell with another birth or a closed task's shell, that a program reads as the crew's exactly when an open task's shell job lists it and that its group is the innermost job listing it.
-`jobManager.test.ts` holds Pi's shell telling a command its limit, when that shell started, on the wall clock the channel reads, and carrying the task's shell, and a shell whose task command reached the app waiting past the limit for its answer, at most one limit more, `hostEnv.test.ts` that a child does not inherit `INFINITARY_SHELL_CAP_MS`, `INFINITARY_SHELL_STARTED_MS`, `INFINITARY_SHELL_ID` or the older `FM3000_SHELL_CAP_MS` from the process that started the app, and that extra still sets the Infinitary names, `claudeSession.test.ts` the Claude client's, with the crew shell program as its prefix unless the person set their own, `cardActions.browser.test.ts` that a task on this Mac is granted its browser's command and prompt line where its browser binds and none without one, and `crewActions.test.ts` that the record leaves the command out.
-The task browser journeys (`tests/e2e/task-browser*.spec.ts`) drive every browser journey through the command on Pi crewmates, and the booking journeys (`task-browser-booking.spec.ts`) on Claude crewmates too, in the hermetic app; the scripted crewmate reads its answers through one helper (`toolAnswers` and `lookingAgain` in `tests/e2e/browserScript.ts`), which looks again when the channel answered `running` or `BUSY`, and the take journey (`task-browser-handoff.spec.ts`) holds that its wait answered with `running`, its answer came with the next look, and it was run once.
+`jobManager.test.ts` holds Pi's shell outside the legacy deadline,
+owner-scoped promotion and quit recovery;
+`hostEnv.test.ts` holds that a child does not inherit `INFINITARY_SHELL_CAP_MS`,
+`INFINITARY_SHELL_STARTED_MS`,
+`INFINITARY_SHELL_ID` or the older `FM3000_SHELL_CAP_MS`,
+and that extra still sets the Infinitary names,
+`claudeSession.test.ts` the Claude client's,
+with the crew shell program as its prefix unless the person set their own,
+`cardActions.browser.test.ts` that a task on this Mac is granted its browser's command and prompt line where its browser binds and none without one,
+and `crewActions.test.ts` that the record leaves the command out.
+The task browser journeys (`tests/e2e/task-browser*.spec.ts`) drive browser commands on Pi, and the booking journeys (`task-browser-booking.spec.ts`) on Claude too.
+The take journey (`task-browser-handoff.spec.ts`) holds that a wait that outlasts the foreground shell is run once and its full answer arrives with the job's exit.
 When the shell itself becomes a background job, the helper ends the turn until that job's exit wake supplies its output, or until the wake after a restart says the quit stopped it, ignoring the receipt's partial output and unrelated or repeated job exits rather than running the browser action again.
 `tests/mockProvider.test.ts` exercises those answers through the provider's request interface using the shell tool's receipt and the host's rendered exit wake, including a job whose output itself asks for the next look.
 `channel.test.ts` also runs `infinitary-integrations-axi`: list, show and call reach only the integrations the task was granted, a refusal exits 1, a malformed input exits 2 before reaching them, and a task without the command is answered `NO_TOOL`.

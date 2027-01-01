@@ -18,6 +18,7 @@ import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudePersonEnv";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
 import { mountsSaid } from "../folderMounts";
@@ -406,6 +407,8 @@ export async function startConversations(options: {
     now: ticker.now,
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     ...(options.belowUi === undefined ? {} : { belowUi: options.belowUi }),
+    keepAppReplies: () =>
+      listsChange(options.homeChanges?.(), contractChange("pi-job-reply-delivery")),
   });
   // Each task's own browser, here beside its shell (docs/task-browser.md,
   // "On another computer"); with no channel, no crewmate here has one.
@@ -426,13 +429,12 @@ export async function startConversations(options: {
           ...(environments ? { environments } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.
           stopJob: (task, jobId) => jobs.stopOwned(task, jobId),
+          shellJobs: jobs,
           ...(options.leftBehind ? { leftBehind: options.leftBehind } : {}),
           evidenceDir: (task) => tasks.folders(task).evidence,
           taskFolder: (task) => tasks.folders(task).root,
           heldTasks: () => tasks.list().filter((task) => !tasks.state(task).closed),
           workingCopy: (task) => tasks.folders(task).work,
-          // A command that reached this computer keeps its shell waiting for its answer.
-          answering: (shell) => jobs.answering(shell),
           ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
           tell,
           ask: options.ask,
@@ -496,6 +498,11 @@ export async function startConversations(options: {
       pi: createPiSessionFactory({
         agentDir: join(options.dataDir, "pi-agent"),
         runBash: (input) => jobs.run(input),
+        noteAppReplyDelivery: (owner, delivery) => jobs.noteAppReplyDelivery(owner, delivery),
+        backgroundBash: (ownerId, canRelease) =>
+          canRelease
+            ? jobs.backgroundAfterGuidance(ownerId, canRelease)
+            : jobs.backgroundNow(ownerId),
         speedCapabilities: async (accountId, id) => {
           const accounts = await options.signedIn?.();
           return accountId ? accounts?.speedCapabilities?.(accountId, id) : undefined;
@@ -598,6 +605,7 @@ export async function startConversations(options: {
     runningJobCount: (task) => jobs.runningJobCount(task),
     oldestRunningJob: (task) => jobs.oldestRunningJob(task),
     runningOutputs: (task) => jobs.runningOutputs(task),
+    noteAppReplyDelivery: (task, delivery) => jobs.noteAppReplyDelivery(task, delivery),
     killJobs: (task) => jobs.killForOwner(task),
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     // A card must respect the same closed places as the files command on this computer.

@@ -93,7 +93,7 @@
     {
       "name": "jobs",
       "path": "src/core/jobs",
-      "about": "A crewmate's background commands and their exit wakes",
+      "about": "Crews' shell commands, background jobs, exit wakes and quit recovery",
       "group": "First mate and crew"
     },
     {
@@ -910,7 +910,7 @@
     {
       "from": "helper",
       "to": "jobs",
-      "why": "runs crewmates' background commands"
+      "why": "runs crewmates' commands, moves shell waits to jobs and releases repeat guards when a placed conversation receives a job reply"
     },
     {
       "from": "helper",
@@ -1120,7 +1120,7 @@
     {
       "from": "orchestrator",
       "to": "jobs",
-      "why": "wakes a crewmate when its job exits"
+      "why": "releases Pi shell waits after queuing guidance, wakes a crewmate at job exit and acknowledges a non-Pi job reply read here"
     },
     {
       "from": "orchestrator",
@@ -1360,7 +1360,7 @@
     {
       "from": "placed",
       "to": "session",
-      "why": "opens sessions there and recovers changes"
+      "why": "opens sessions there, recovers changes and carries the job-exit ids a prompt or steer serves"
     },
     {
       "from": "placed",
@@ -2100,7 +2100,7 @@
     {
       "from": "axi",
       "to": "jobs",
-      "why": "reads a background job's id shape"
+      "why": "associates app requests with Pi shells and blocks matching requests while they are unanswered or a late reply is still due"
     },
     {
       "from": "axi",
@@ -2115,7 +2115,7 @@
     {
       "from": "task commands",
       "to": "axi",
-      "why": "send each command, and each crew shell's number, over the task channel"
+      "why": "send each command and crew shell's number, and keep listening while a Pi app operation waits"
     },
     {
       "from": "workspace",
@@ -2255,7 +2255,7 @@
     {
       "from": "pi",
       "to": "jobs",
-      "why": "runs a custom connection's token command"
+      "why": "runs a custom connection's token command and releases shell waits on interrupt and safe stop"
     },
     {
       "from": "pi",

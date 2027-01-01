@@ -215559,6 +215559,10 @@
                   "tail": {
                     "type": "string"
                   },
+                  "appCommand": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "interrupted": {
                     "type": "string",
                     "enum": [
@@ -254424,6 +254428,14 @@
                       "files"
                     ]
                   }
+                },
+                "jobReplies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
                 }
               },
               "required": [
@@ -254499,6 +254511,14 @@
                     ]
                   }
                 },
+                "jobReplies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
                 "first": {
                   "type": "boolean",
                   "const": true
@@ -254548,6 +254568,10 @@
                   "type": "integer",
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
+                },
+                "afterGuidance": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

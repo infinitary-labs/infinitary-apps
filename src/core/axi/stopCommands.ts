@@ -4,6 +4,7 @@ import { AxiError } from "axi-sdk-js";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { TaskStopsAnswer } from "../tasks/taskStops";
 import type { AxiArguments, TaskAxiCli } from "./cli";
+import { renderReply } from "./keptReply";
 import type { ChannelReply } from "./protocol";
 
 /**
@@ -62,18 +63,11 @@ const KEEP_HELP = [
   `Run \`${STOPS_COMMAND} drop <id>\` if you removed the job yourself`,
 ];
 
-function output(reply: StopsReply): string {
-  if (reply.kind !== "answer")
-    throw new AxiError(
-      "The stops answer did not come back in time. Run the bare command to read them.",
-      "BUSY",
-    );
-  const answer = reply.answer;
-  if (answer.refused)
-    throw new AxiError(
-      answer.text ?? "Refused.",
-      answer.refused === "invalid" ? "VALIDATION_ERROR" : "REFUSED",
-    );
+function output(command: string, reply: StopsReply): string {
+  return renderReply({ name: STOPS_COMMAND, reader: "stops" }, command, reply, HELP, formatAnswer);
+}
+
+function formatAnswer(answer: TaskStopsAnswer): string {
   const body: Record<string, unknown> = {};
   if (answer.kept)
     return `${encode({ kept: answer.kept.id, label: answer.kept.label, folder: answer.kept.folder })}\n${encode({ help: KEEP_HELP })}\n`;
@@ -138,7 +132,7 @@ export function stopsAxi(
     connect,
     // i18n-exempt: served to the crew in English
     bare: "this task's stops and keeps, with their ids",
-    home: async (connection) => output(await connection.call("stops", "stops.list", {})),
+    home: async (connection) => output("stops", await connection.call("stops", "stops.list", {})),
     commands: {
       list: {
         usage: "list",
@@ -150,7 +144,7 @@ export function stopsAxi(
             throw new AxiError("list takes no arguments.", "VALIDATION_ERROR", [
               `Run \`${STOPS_COMMAND}\` alone for the same list`,
             ]);
-          return output(await connection.call("list", "stops.list", {}));
+          return output("list", await connection.call("list", "stops.list", {}));
         },
       },
       add: {
@@ -162,7 +156,7 @@ export function stopsAxi(
           if (typeof label !== "string" || !label.trim())
             throw new AxiError("Name what the stop stops with --label.", "VALIDATION_ERROR", HELP);
           const command = commandOf(args);
-          return output(await connection.call("add", "stops.add", { label, command }));
+          return output("add", await connection.call("add", "stops.add", { label, command }));
         },
       },
       keep: {
@@ -187,7 +181,10 @@ export function stopsAxi(
               "VALIDATION_ERROR",
               HELP.slice(3),
             );
-          return output(await connection.call("keep", "stops.keep", { label, check, remove }));
+          return output(
+            "keep",
+            await connection.call("keep", "stops.keep", { label, check, remove }),
+          );
         },
       },
       drop: {
@@ -203,14 +200,14 @@ export function stopsAxi(
                 "VALIDATION_ERROR",
                 LEFT_HELP,
               );
-            return output(await connection.call("drop", "stops.dropKept", { task, id }));
+            return output("drop", await connection.call("drop", "stops.dropKept", { task, id }));
           }
           const [id, extra] = args.positional;
           if (!id || extra !== undefined || !/^s[1-9][0-9]*$/.test(id))
             throw new AxiError("Name one stop by its id, such as s1.", "VALIDATION_ERROR", [
               `Run \`${STOPS_COMMAND}\` for the ids`,
             ]);
-          return output(await connection.call("drop", "stops.drop", { id }));
+          return output("drop", await connection.call("drop", "stops.drop", { id }));
         },
       },
       left: {
@@ -220,7 +217,7 @@ export function stopsAxi(
         run: async (args, connection) => {
           if (args.positional.length > 0)
             throw new AxiError("left takes no arguments.", "VALIDATION_ERROR", LEFT_HELP);
-          return output(await connection.call("left", "stops.left", {}));
+          return output("left", await connection.call("left", "stops.left", {}));
         },
       },
       rerun: {
@@ -235,7 +232,7 @@ export function stopsAxi(
               "VALIDATION_ERROR",
               LEFT_HELP,
             );
-          return output(await connection.call("rerun", "stops.rerun", { task, id }));
+          return output("rerun", await connection.call("rerun", "stops.rerun", { task, id }));
         },
       },
       end: {
@@ -250,7 +247,10 @@ export function stopsAxi(
               "VALIDATION_ERROR",
               LEFT_HELP,
             );
-          return output(await connection.call("end", "stops.end", { task, pid: Number(pid) }));
+          return output(
+            "end",
+            await connection.call("end", "stops.end", { task, pid: Number(pid) }),
+          );
         },
       },
     },

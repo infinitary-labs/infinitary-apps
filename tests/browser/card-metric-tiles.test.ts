@@ -22,12 +22,28 @@ const EMPHASIZED = "files <strong>skipped</strong>";
 /** A test name, which has no space or hyphen to break at. */
 const UNBROKEN = "test_checkout_flow_retries_after_timeout";
 
+/** Made-up long numbers, which a tile has to hold on one line. */
+const LONG = [
+  ["1,284,310", "files read"],
+  ["1,234,567", "lines checked"],
+  ["$1,234.56", "made-up total"],
+  ["99,999", "retries"],
+  ["60 s", "average build time"],
+] as const;
+
 /** Captions come bare, as the card guide writes them, or in mono as the reported figure had them. */
-async function draw(width: number, captions: readonly string[], captionClass: string) {
-  const body = `<div class="inf-metrics">${TILES.map(
-    ([value], i) =>
-      `<div class="inf-panel"><strong>${value}</strong><div class="${captionClass}">${captions[i]}</div></div>`,
-  ).join("")}</div>`;
+async function draw(
+  width: number,
+  captions: readonly string[],
+  captionClass: string,
+  figures: readonly (readonly [string, string])[] = TILES,
+) {
+  const body = `<div class="inf-metrics">${figures
+    .map(
+      ([value], i) =>
+        `<div class="inf-panel"><strong>${value}</strong><div class="${captionClass}">${captions[i]}</div></div>`,
+    )
+    .join("")}</div>`;
   const frame = document.createElement("iframe");
   frame.style.cssText = `width:${width}px;height:600px;border:0`;
   frame.srcdoc = `<!doctype html><html data-theme="light"><head><style>${frameStylesheet()}\n${appFonts}\nbody{margin:0;padding:0}</style></head><body>${body}</body></html>`;
@@ -42,7 +58,18 @@ async function draw(width: number, captions: readonly string[], captionClass: st
     const style = getComputedStyle(word);
     return { display: style.display, type: style.fontSize };
   });
+  const numbers = tiles.map((tile) => {
+    const box = tile.getBoundingClientRect();
+    const range = doc.createRange();
+    range.selectNodeContents(tile.firstElementChild as Element);
+    const rects = [...range.getClientRects()];
+    return {
+      lines: new Set(rects.map((r) => Math.round(r.top))).size,
+      spill: Math.max(0, ...rects.map((r) => Math.max(box.left - r.left, r.right - box.right))),
+    };
+  });
   return {
+    numbers,
     emphasis,
     columns: tiles.filter((tile) => tile.getBoundingClientRect().top === top).length,
     spill: tiles.map((tile) => {
@@ -71,11 +98,29 @@ it("keeps every number tile's caption inside its tile, at readable size, from a 
       ["inf-mono", captions.with(3, UNBROKEN)],
     ] as const) {
       const drawn = await draw(width, words, captionClass);
-      expect(drawn, `${width}px ${captionClass}`).toEqual({
+      expect(drawn, `${width}px ${captionClass}`).toMatchObject({
         emphasis: captionClass ? [] : [{ display: "inline", type: "12.5px" }],
         columns,
         spill: [0, 0, 0, 0, 0],
         type: ["12.5px", "12.5px", "12.5px", "12.5px", "12.5px"],
+      });
+    }
+  }
+});
+
+it("keeps a long number whole and inside its tile, from a full card to a phone's", async () => {
+  for (const count of [3, 5]) {
+    const figures = LONG.slice(0, count);
+    for (const width of [750, 510, 350, 320]) {
+      const drawn = await draw(
+        width,
+        figures.map(([, words]) => words),
+        "",
+        figures,
+      );
+      expect(drawn, `${count} tiles at ${width}px`).toMatchObject({
+        numbers: figures.map(() => ({ lines: 1, spill: 0 })),
+        spill: figures.map(() => 0),
       });
     }
   }

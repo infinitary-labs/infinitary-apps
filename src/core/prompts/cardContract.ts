@@ -201,7 +201,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   ),
   readBy(
     ["crewmate", "figures"],
-    'Number tiles are HTML, never SVG, so their captions wrap: a <div class="inf-metrics"> of <div class="inf-panel"> tiles, each a <strong> number and a <div> caption.',
+    'A row of separate numbers with captions is HTML tiles, never SVG, so the captions wrap: a <div class="inf-metrics"> of <div class="inf-panel">, each a <strong> number and a <div> caption; numbers to compare, a share or a trend stay a drawing.',
   ),
   composing(
     'A working-copy picture is an <img> whose src is its working-copy-relative path - a PNG, JPEG or WebP - and whose alt says what it proves, beside the sentence it illustrates; the host shows it fitted and whole. Pictures in one <figure class="inf-pictures"> are a group: the first large, the rest thumbnails, a <figcaption> as caption. A card holds up to 64 MB of pictures; never encode one into the body or name one by URL. Pictures offered as options each sit in their own <figure class="inf-option">, opening with <figcaption><b>2</b> its words</figcaption>, numbered as in the question; the app draws each as one box.',

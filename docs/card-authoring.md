@@ -1331,8 +1331,13 @@ Available hooks:
   A table directly in the body, or up to five boxes deep in it through folded sections, lists, panels, sections, figures and other boxes with no class but `inf-panel`, `inf-muted` or `inf-mono` and no style of their own, scrolls so; one in a table cell or any other box (a flex row or a grid may size it by its content), one with a style of its own, and one in a preview keep a table's own layout and are cut off at the card's edge when wider.
   A `<blockquote>` draws a hairline at its start, as the task record draws the captain's words; the class `inf-lit` lights one quote with the accent, and a `<span class="inf-quote-k">` inside it is its micro label.
 - Classes: `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, `inf-panel`, and `inf-metrics`.
-- Number tiles are HTML, not a drawing, so their captions wrap: a `<div class="inf-metrics">` of `<div class="inf-panel">` tiles, each a `<strong>` number and a `<div>` caption.
-  The tiles take as many columns as the card's width holds, at least 140px each, and their type keeps its size.
+- A row of separate numbers with captions is HTML tiles,
+  not a drawing,
+  so the captions wrap:
+  a `<div class="inf-metrics">` of `<div class="inf-panel">` tiles,
+  each a `<strong>` number and a `<div>` caption.
+  Numbers to compare, a share or a trend stay a drawing.
+  A row holds as many tiles as the card's width allows, each at least 140px and wide enough for its number, which never breaks; their type keeps its size.
 - Inline `style` attributes and a body's own `<style>` sheet both apply; the body's rules come after the design system's, so they win.
 
 ### Raising actions

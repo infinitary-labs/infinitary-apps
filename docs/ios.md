@@ -2489,6 +2489,10 @@ Under these buttons, the computer's own line says what the client file is and th
 A computer from before the `google-own-client-setup` change sends no `client`, so the row offers its sign-in as before and never asks it to keep a client.
 The phone check's computer names no client of its own, as a released build, so its google part sets up the stand-in's own client by pasting its file (`tests/helpers/phoneGoogle.ts`); its first sign-in leaves Drive unticked on the stand-in's page, as a client in Production with no end date, so the row shows the sign-in without Drive before Sign in again adds it.
 The isolated phone check opens no browser: the simulator shares its computer's loopback address, where the sign-in itself listens, so its google part pastes the address the stand-in Google sends the browser to (`tests/helpers/phoneGoogle.ts`), and `PhoneSignInReturnTests` drives the real listener with a real request.
+It pastes from the field's own menu rather than typing, since that address names every permission the sign-in grants and grows with them (`pasteGoogleAddress`).
+Its google-rows part starts on a computer that signed in by itself (`google-sign-in` there),
+so Google Cloud's steps and a second account run apart from the setup and the first sign-ins,
+which together ran near one part's time limit.
 
 ## Settings pages in the computer's words
 
@@ -3041,7 +3045,12 @@ INF-9448),
 `tasks-rest` (a task waiting on others and one put off by you listed last in Working under their sub-lines,
 INF-7344),
 `google` (Google's row in Settings,
+from its setup to its sign-in and Sign out,
 INF-3454),
+`google-rows` (that row once signed in:
+what Google Cloud still needs,
+checked again on the return,
+and a second account's own row),
 `settings-pages` (Settings' Projects,
 Intelligence,
 Runbooks,

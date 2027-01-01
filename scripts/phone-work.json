@@ -185,7 +185,13 @@
   },
   "google": {
     "iphone": {
-      "reads": 551,
+      "reads": 397,
+      "launches": 1
+    }
+  },
+  "google-rows": {
+    "iphone": {
+      "reads": 312,
       "launches": 1
     }
   },

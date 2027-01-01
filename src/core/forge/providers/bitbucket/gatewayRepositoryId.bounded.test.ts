@@ -139,8 +139,12 @@ async function fixture({ readable = true } = {}) {
         },
         options,
       ),
-    accountForge: () =>
-      new BitbucketForge({ kind: "bitbucket", host: "bitbucket.org", dir: "" }, options),
+    // A connection names no repository, but the gateway may ask for the one a path names.
+    accountForge: (_host, repository) =>
+      new BitbucketForge(
+        { kind: "bitbucket", host: "bitbucket.org", dir: "", ...repository },
+        options,
+      ),
     readChecks: async () => "checks pending",
     now: () => 1234,
     sleep: async () => {},

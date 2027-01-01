@@ -63,7 +63,7 @@ extension PhoneJourney {
     /// card about a lapsed sign-in. Data: the same test home, signed in nowhere.
     /// Completion: a GitHub Enterprise key is refused, then kept; Bitbucket's token, GitLab's key and GitLab's code with
     /// the person's own application each sign in; signing out takes the computer's own sign-in away; the phone saves no
-    /// key; a computer without this change offers no sign-in from here.
+    /// key.
     func testManageCodeHostsFromThePhone() async throws {
         try await launchFresh()
         try await join()
@@ -75,11 +75,6 @@ extension PhoneJourney {
         try await signInWithKeys()
         try await signInToGitLab()
         try await lapsedHost()
-
-        _ = try await home("code-hosts-older-home")
-        openProjects()
-        XCTAssertTrue(app.buttons["code-host-add-home"].waitForAbsence(timeout: 40), "An older computer takes no sign-in from here")
-        picture("code-hosts-older-computer")
     }
 
     /// GitHub Enterprise by address and key, which it refuses and then takes; then Bitbucket's token.

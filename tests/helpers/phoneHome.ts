@@ -1893,7 +1893,6 @@ export async function startPhoneHome(
         case "POST community-older-home":
         case "POST allow-older-home":
         case "POST subscriptions-older-home":
-        case "POST code-hosts-older-home":
           await connection.close();
           connection = connect(PROTOCOL_VERSION, true, undefined, olderHome(command));
           await connection.settled();

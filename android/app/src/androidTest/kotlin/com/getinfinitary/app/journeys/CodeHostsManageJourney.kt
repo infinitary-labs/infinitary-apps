@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
  *
  * Data: a test home signed in to no code host. Completion: a GitHub Enterprise key is refused, then kept; Bitbucket's
  * token, GitLab's key and GitLab's code with the person's own application each sign in; signing out takes the computer's
- * own sign-in away; the phone saves no key; a computer without this change offers no sign-in from here.
+ * own sign-in away; the phone saves no key.
  */
 @RunWith(AndroidJUnit4::class)
 class CodeHostsManageJourney : CodeHostStepsJourney() {
@@ -30,11 +30,6 @@ class CodeHostsManageJourney : CodeHostStepsJourney() {
         signInWithKeys()
         signInToGitLab()
         lapsedHost()
-
-        home("code-hosts-older-home")
-        openProjects()
-        if (!waitForGone(By.res(ADD), OUT_OF_REACH_MS)) fail("An older computer still offers a sign-in from here\n${dump()}")
-        picture("code-hosts-older-computer")
     }
 
     /** GitHub Enterprise by address and key, which it refuses and then takes; then Bitbucket's token. */

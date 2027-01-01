@@ -3097,7 +3097,7 @@ each way it can end);
 `bitbucket/bitbucketForge.test.ts` and `mergeWays.test.ts`;
 `src/core/orchestrator/ownBatchChange.test.ts`,
 `ownBatchChange.held.test.ts`,
-`ownBatches.test.ts` and `mergeReviews.test.ts` (a pull request named by number);
+`ownBatches.outside.test.ts` and `mergeReviews.test.ts` (a pull request named by number);
 and the journeys `tests/e2e/own-batches.spec.ts` on GitHub,
 `tests/e2e/gitlab-own-batches.spec.ts` on GitLab and `tests/e2e/bitbucket-own-batches.spec.ts` on Bitbucket,
 whose last batch goes through Bitbucket's merge queue.

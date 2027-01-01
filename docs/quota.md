@@ -394,7 +394,17 @@ When one turn carries several signals the sign-in wins, then a refusal, then a s
 A backend declares which kind of failure it reports (`ControlProfile.failureSignals`: `typed` for Claude, `text` for Pi); a typed backend's failure without a class is never read as a sign-in.
 The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the plain fallback until it has its own) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
 A typed `signed_out` takes the crewmate's sign-in path (`CrewTurns.turnComplete`); `no_headroom` and `refused` take the provider-failure path, and the account's fact - or, for a hold on one model, that model's - then holds the lane (`docs/inbox.md`, "A lane on a withheld account").
-A Pi failure is prose, with two typed exceptions.
+A Pi failure is prose, with three typed exceptions.
+ChatGPT's answer to a Codex request is read by its HTTP status and code,
+which the app's patch of Pi's Codex client keeps on the failed turn (`codex_error_answer`),
+and never by its words, which name neither ("Your authentication token has been invalidated.").
+A `401` is `signed_out` (`codexRefusesSignIn` in `src/shared/authFailure.ts`);
+an error inside a started reply that gives no status is one only when its code says so, such as `token_expired`.
+Every other answer, a `403` included, is an ordinary failed turn:
+where its words would read as a lost sign-in, the turn carries the app's words, with the service's kept in `serverReason` (`codexFacts` in `src/core/pi/codexAnswer.ts`).
+A task's line and the first mate's failure card close with that reason.
+A failure that is no answer of the service's, such as a lost connection, stays prose.
+`codexAnswer.bounded.test.ts` checks each status from 400 to 599, beside every code that says a refused sign-in and a list of others, against each reader of a failed turn.
 OpenRouter's `402` and `403` are named from its documented fields ("A limit set at OpenRouter" below),
 and xAI's `402` (credits spent) is read from where Pi's error puts the status,
 `xai API error (402): ...` or `402: ...`,

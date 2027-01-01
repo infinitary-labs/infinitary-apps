@@ -13,6 +13,7 @@ import { isMessageTooBig } from "@shared/plainProblem";
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
 import type { SessionEvent } from "../session/session";
 import { bedrockCode } from "./bedrock";
+import { codexFacts } from "./codexAnswer";
 import { customRefusalReason, customReplyRefusal } from "./customApiStream";
 import { openRouterFacts } from "./openRouterRefusal";
 import { reportedCountsOf } from "./usagePresence";
@@ -96,6 +97,7 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
             : { error }),
           ...customFactsOf(typed.message),
           ...openRouterFacts(typed.message as AssistantMessage),
+          ...codexFacts(typed.message as AssistantMessage, error),
           ...(spent ? { cutOff: spent } : {}),
           // Pi's overflow reading misses a request too big for the Codex
           // client's connection (`isMessageTooBig`), which is the same limit.

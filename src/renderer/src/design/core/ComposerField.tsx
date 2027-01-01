@@ -227,13 +227,18 @@ const unseen: React.CSSProperties = {
 let ruler: OffscreenCanvasRenderingContext2D | null | undefined;
 
 /** How wide a line of text sets in `style`'s font; undefined where nothing can measure. */
-function lineWidthIn(style: CSSStyleDeclaration): ((text: string) => number) | undefined {
+export function lineWidthIn(style: CSSStyleDeclaration): ((text: string) => number) | undefined {
   ruler ??=
     typeof OffscreenCanvas === "undefined" ? null : new OffscreenCanvas(1, 1).getContext("2d");
   const context = ruler;
   if (!context) return undefined;
-  context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  return (text) => context.measureText(text).width;
+  // The canvas is shared, so each measure sets its own font: a width function
+  // kept by one field must not measure in another's.
+  const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  return (text) => {
+    context.font = font;
+    return context.measureText(text).width;
+  };
 }
 
 export type ComposerFieldProps = Omit<

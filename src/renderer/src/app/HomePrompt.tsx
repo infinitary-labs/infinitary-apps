@@ -380,6 +380,7 @@ export const HomePrompt = memo(function HomePrompt({
         </div>
         <VoiceInput
           mode={recordingHere ? "recording" : "idle"}
+          transcribing={transcribing}
           width="100%"
           value={inputText}
           disabled={held}

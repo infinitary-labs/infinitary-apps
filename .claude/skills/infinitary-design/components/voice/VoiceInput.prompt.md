@@ -31,7 +31,7 @@ The radius stays `--prompt-radius` at every height: a pill at one line, a rounde
 The shell stays clear at every height - its hairline alone, never acrylic, never blur.
 In the card overlay (`docs/card-overlay.md`) the same input hangs 12px under the pager, typed only, no wider than the card or 560px, on the overlay's pill surface (`--bg-1`, `--line-1`, `--shadow-2`) so it reads over any scene; the newest round above it stands on the same surface at `--radius-m`.
 
-Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - or while recording).
+Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - while recording, or while a draft that holds words waits for its dictated words).
 While the first mate works, Interrupt stands just before Call or Submit: a neutral 32 px icon button, a filled 10 px rounded square, never red, since nothing is lost.
 Over the empty field it stands on the field's end and the centered hint keeps its place; a hint that would touch it takes a shorter form.
 Once pressed it rests at 0.4 opacity until the turn ends.
@@ -135,6 +135,11 @@ Recall and failed sends preserve file chips.
 
 Recording keeps the draft: the text stays, read-only and dimmed, and the foot row becomes abandon · waveform · accept · submit.
 With an empty draft the text row folds away, so recording from an empty input is the one-row waveform pill.
+While the words come back, a draft that holds words shows the foot row, and the row reads "transcribing what you said" in place of the key hint, in `--text-sm` `--fg-3`, one line in the send control's 32 px slot, so the box keeps its recording height whichever controls share the row; where the full form does not fit it reads "transcribing".
+While a draft records, Add files keeps its column, unseen and out of reach, and the line saying the draft replaces the last message stays, so when recording stops the draft does not re-wrap, the box does not grow, and both are usable while the words come back.
+The phone layout, which hides key hints, shows it too, though a paired browser has no dictation today; "Too long to send" still takes its place when the draft is over the limit.
+Once the words land or the pass fails the transcribing words go, and the foot row stays only where the draft needs it otherwise, as a multi-line draft does.
+An empty draft says it in its placeholder alone, so no row doubles it; its text row folds away while recording and comes back with that placeholder.
 The transcript lands at the caret, with a space before it only when the character before is not already a space (or the start), and a space after it only when the next character is not a space or closing punctuation.
 Esc abandons and never clears a draft.
 

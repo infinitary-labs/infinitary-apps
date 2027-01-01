@@ -17,7 +17,7 @@ import { currentDirection } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { cutText } from "@shared/textCut";
 import type React from "react";
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import { useAnimationLoop } from "../../character/motion";
 import { phoneLayoutNow } from "../../phone/phoneLayout";
 import { readLiveVoiceLevel } from "../../voice/liveVoiceLevel";
@@ -28,6 +28,7 @@ import {
   ComposerCountAnnouncer,
   ComposerField,
   type ImageAttachment,
+  lineWidthIn,
 } from "../core/ComposerField";
 import { thisDesktop } from "../core/desktop";
 import {
@@ -187,10 +188,64 @@ export function DictationMark({
   );
 }
 
+/**
+ * The main input's foot row while the words come back: one line in the send
+ * control's 32 px slot, so the row keeps its recording height whichever
+ * controls share it, in its narrow form where the full one does not fit.
+ */
+function FootTranscribing({ id }: { id: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const words = ref.current;
+    if (!words) return;
+    const fit = () => {
+      const style = getComputedStyle(words);
+      const width = lineWidthIn(style);
+      const room =
+        words.clientWidth -
+        Number.parseFloat(style.paddingLeft) -
+        Number.parseFloat(style.paddingRight);
+      setNarrow(width !== undefined && width(m.shellPromptTranscribing()) > room);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(words);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <span
+      ref={ref}
+      id={id}
+      data-voice-input-transcribing=""
+      style={{
+        flex: 1,
+        minWidth: 0,
+        height: SEND_SIZE,
+        lineHeight: `${SEND_SIZE}px`,
+        padding: `0 ${FIELD_PAD}px`,
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        fontSize: "var(--text-sm)",
+        color: "var(--fg-3)",
+      }}
+    >
+      {narrow ? m.shellPromptTranscribingShort() : m.shellPromptTranscribing()}
+    </span>
+  );
+}
+
 export type VoiceInputMode = "idle" | "recording";
 
 export type VoiceInputProps = {
   mode?: VoiceInputMode;
+  /**
+   * The words of a finished recording are coming back. A field that holds
+   * words shows its foot row and says so there, where the placeholder that
+   * says it for an empty field cannot show (design skill, "Recording keeps the draft").
+   */
+  transcribing?: boolean;
   /**
    * The empty field's centered hint. A list is one hint's forms, fullest
    * first: the field shows the first that fits its one line, else the last.
@@ -593,10 +648,12 @@ export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRem
  * The composer (design skill `components/voice/VoiceInput.prompt.md`;
  * `docs/composer.md`): a pill at one line that grows upward, one line at a
  * time, into a rounded rectangle. Rows top to bottom: the chips, the text,
- * and the foot row once the draft is multi-line or recording.
+ * and the foot row once the draft is multi-line, recording, or holds words
+ * whose dictation is still being transcribed.
  */
 export function VoiceInput({
   mode = "idle",
+  transcribing = false,
   keybindHint = m.uiVoiceHint(),
   disabled = false,
   value,
@@ -659,7 +716,8 @@ export function VoiceInput({
   const multiLine = text.includes("\n") || wrapped || hasChips;
   // A slash command being typed shows the foot row, whose hint names it.
   const slash = typingSlashCommand(text);
-  const foot = multiLine || recording || slash || replacing;
+  const awaitingWords = transcribing && !recording && text !== "";
+  const foot = multiLine || recording || slash || replacing || awaitingWords;
   const onCall = call?.face != null;
   const callAnywhere = onCall || call?.other != null;
   // The Call button stands where Submit does, while there is nothing to send.
@@ -689,8 +747,9 @@ export function VoiceInput({
         : replacing
           ? "replace"
           : "keys";
-  // A phone's screen has no keys to teach.
-  const hintShown = hint === "too-long" || !phoneLayoutNow();
+  // A phone's screen has no keys to teach, but still hears it is transcribing.
+  const saysTranscribing = awaitingWords && hint !== "too-long";
+  const hintShown = hint === "too-long" || saysTranscribing || !phoneLayoutNow();
 
   // Stable, so React never detaches them between commits: the field
   // measures the shell in its own layout effect, which runs before a
@@ -770,7 +829,8 @@ export function VoiceInput({
       data-file-drop={drop.over ? "over" : files ? "ready" : undefined}
       {...drop.handlers}
     >
-      {replacing && !recording && (
+      {/* Kept through recording a draft, so the box does not grow when it stops. */}
+      {replacing && showText && (
         <div
           data-voice-input-replaces=""
           style={{
@@ -830,9 +890,17 @@ export function VoiceInput({
           padding: "var(--space-3) 0",
         }}
       >
-        {files && !recording && !disabled ? (
-          // Held to the line's height, so the one-line pill never grows.
-          <span style={{ display: "flex", margin: "calc(-1 * var(--space-1)) 0" }}>
+        {files && !disabled ? (
+          // Held to the line's height, so the one-line pill never grows. While
+          // a draft records, its column stays, unseen and out of reach, so the
+          // draft does not re-wrap when the button comes back.
+          <span
+            style={{
+              display: "flex",
+              margin: "calc(-1 * var(--space-1)) 0",
+              ...(recording ? { visibility: "hidden" } : {}),
+            }}
+          >
             <AddFilesButton intake={files} />
           </span>
         ) : null}
@@ -957,7 +1025,13 @@ export function VoiceInput({
             </>
           ) : (
             <>
-              {hintShown ? <HintLine id={hintId} hint={hint} /> : <span style={{ flex: 1 }} />}
+              {saysTranscribing ? (
+                <FootTranscribing id={hintId} />
+              ) : hintShown ? (
+                <HintLine id={hintId} hint={hint} />
+              ) : (
+                <span style={{ flex: 1 }} />
+              )}
               <ComposerCount length={length} max={CONVERSE_TEXT_MAX_CHARS} />
               {interruptButton}
               {!disabled && sendable ? send : null}

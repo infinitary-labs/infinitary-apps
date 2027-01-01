@@ -2,9 +2,11 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { RepoDelivery } from "@shared/repos";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { unclampedQos } from "../../../tests/helpers/unclampedQos";
+import { homeProjectReadings } from "../homeProjectGit";
 import { APP_GIT_EMAIL, APP_GIT_NAME } from "./git";
 import { WorkspaceService } from "./workspaceService";
 
@@ -19,9 +21,11 @@ const git = (dir: string, args: string[]) =>
     { encoding: "utf8" },
   ).trim();
 
-// Issue #1577: a project whose merges stay on the computer measures reviews
-// and change counts from the local branch a merge lands in, never from the
-// hosted copy that local merges leave behind; every other project reads as before.
+// Issue #1577: a task whose merges stay on the computer measures reviews and
+// change counts from the local branch a merge lands in, never from the hosted
+// copy that local merges leave behind; every other task reads as before. The
+// pull request's review asked that the task's own delivery decide, not its
+// project's, since a task ships at its own.
 describe("local-only reviews measure from the landing branch (#1577)", () => {
   const dirs: string[] = [];
   afterEach(() => {
@@ -59,34 +63,87 @@ describe("local-only reviews measure from the landing branch (#1577)", () => {
     return { dir, main, head };
   }
 
-  const service = (landsLocally: boolean) =>
-    new WorkspaceService({} as never, { pool: false, landsLocally: () => landsLocally });
+  const TASK = "footer-task";
+
+  /**
+   * The home's readings for one project and one task, as `homeProjectReadings`
+   * wires them: the task's own delivery when it has one, else its project's.
+   */
+  function home(dir: string, project: RepoDelivery, task?: RepoDelivery, workingBranch?: string) {
+    const record = { id: TASK, shape: task ? { policies: { delivery: task } } : {} };
+    const ws = new WorkspaceService({} as never, {
+      pool: false,
+      ...homeProjectReadings(
+        () => ({ get: (id: string) => (id === TASK ? record : undefined) }) as never,
+        () => ({ list: () => [{ path: dir, delivery: project, workingBranch }] }) as never,
+      ),
+    });
+    return {
+      ws,
+      /** What the review, the merge card's count and the change reading take for the task's head. */
+      async read(head: string) {
+        const base = await ws.taskReviewBase(dir, TASK, false);
+        return {
+          base,
+          files: await ws.reviewChangedFiles(dir, head, undefined, base),
+          lines: await ws.changeLines(dir, head, undefined, base),
+          reading: await ws.reviewChangeReading(dir, head, base, [], false),
+        };
+      },
+    };
+  }
 
   it("lists only the task's file and its own lines while local main is ahead of origin/main", async () => {
     const { dir, main, head } = project();
-    const local = service(true);
-    expect(await local.reviewChangedFiles(dir, head)).toEqual(["footer.ts"]);
-    expect(await local.changeLines(dir, head)).toMatchObject({ base: main, added: 2, deleted: 0 });
-    expect(await local.landingReviewBase(dir)).toBe("refs/heads/main");
-    expect(await local.reviewForkPoint(dir, head)).toBe(main);
-    const reading = await local.reviewChangeReading(dir, head, undefined, [], false);
-    // Once the hosted copy catches up, a pull-request project reads the same change.
+    const local = home(dir, "local-only");
+    const read = await local.read(head);
+    expect(read.base).toBe("refs/heads/main");
+    expect(read.files).toEqual(["footer.ts"]);
+    expect(read.lines).toMatchObject({ base: main, added: 2, deleted: 0 });
+    expect(await local.ws.reviewForkPoint(dir, head, read.base)).toBe(main);
+    // Once the hosted copy catches up, a pull-request task reads the same change.
     git(dir, ["push", "-q", "origin", "main"]);
     git(dir, ["fetch", "-q", "origin"]);
-    expect(reading).toBe(await service(false).reviewChangeReading(dir, head, undefined, [], false));
+    expect(read.reading).toBe((await home(dir, "direct-pr").read(head)).reading);
   });
 
-  it("still measures a pull-request project from the hosted copy", async () => {
+  it("still measures a pull-request task from the hosted copy", async () => {
     const { dir, head } = project();
-    const hosted = service(false);
-    expect(await hosted.reviewChangedFiles(dir, head)).toEqual([
+    const read = await home(dir, "direct-pr").read(head);
+    expect(read.base).toBeUndefined();
+    expect(read.files).toEqual(["exports.ts", "footer.ts", "meter.ts", "totals.ts"]);
+    expect(read.lines).toMatchObject({ base: git(dir, ["rev-parse", "origin/main"]), added: 5 });
+  });
+
+  // The pull request's review: such a task starts from local main, so its pull request
+  // carries the earlier local merges too, and the review must list what the merge publishes.
+  it("measures a task that opens a pull request in a local-only project from the hosted copy", async () => {
+    const { dir, head } = project();
+    const read = await home(dir, "local-only", "direct-pr").read(head);
+    expect(read.base).toBeUndefined();
+    expect(read.files).toEqual(["exports.ts", "footer.ts", "meter.ts", "totals.ts"]);
+    expect(read.lines).toMatchObject({ added: 5 });
+  });
+
+  // The pull request's review: a task moved to local-only, as Not now on the fork card
+  // moves them (docs/forge.md), lands on local main whatever its project is set to.
+  it("measures a local-only task in a pull-request project from local main", async () => {
+    const { dir, main, head } = project();
+    const read = await home(dir, "direct-pr", "local-only").read(head);
+    expect(read.base).toBe("refs/heads/main");
+    expect(read.files).toEqual(["footer.ts"]);
+    expect(read.lines).toMatchObject({ base: main, added: 2 });
+  });
+
+  it("reads only the hosted copy for a reading that names no task", async () => {
+    const { dir, head } = project();
+    const { ws } = home(dir, "local-only");
+    expect(await ws.reviewChangedFiles(dir, head)).toEqual([
       "exports.ts",
       "footer.ts",
       "meter.ts",
       "totals.ts",
     ]);
-    expect(await hosted.landingReviewBase(dir)).toBeUndefined();
-    expect(await hosted.reviewForkPoint(dir, head)).toBe(git(dir, ["rev-parse", "origin/main"]));
   });
 
   // The review of #1577's first fix: a start takes origin's copy where it is ahead of the local
@@ -95,10 +152,10 @@ describe("local-only reviews measure from the landing branch (#1577)", () => {
     const { dir, main, head } = project();
     git(dir, ["update-ref", "refs/heads/main", git(dir, ["rev-parse", "origin/main"])]);
     git(dir, ["update-ref", "refs/remotes/origin/main", main]);
-    const local = service(true);
-    expect(await local.landingReviewBase(dir)).toBeUndefined();
-    expect(await local.reviewChangedFiles(dir, head)).toEqual(["footer.ts"]);
-    expect(await local.changeLines(dir, head)).toMatchObject({ base: main, added: 2 });
+    const read = await home(dir, "local-only").read(head);
+    expect(read.base).toBeUndefined();
+    expect(read.files).toEqual(["footer.ts"]);
+    expect(read.lines).toMatchObject({ base: main, added: 2 });
   });
 
   it("measures from the hosted copy where local main has diverged from it", async () => {
@@ -108,23 +165,19 @@ describe("local-only reviews measure from the landing branch (#1577)", () => {
     writeFileSync(join(dir, "hotfix.ts"), "export const hotfix = 1;\n");
     git(dir, ["add", "hotfix.ts"]);
     git(dir, ["commit", "-q", "-m", "merge hotfix.ts"]);
-    const local = service(true);
-    expect(await local.landingReviewBase(dir)).toBeUndefined();
-    expect(await local.reviewChangedFiles(dir, head)).toEqual(["footer.ts"]);
-    expect(await local.changeLines(dir, head)).toMatchObject({ base: main, added: 2 });
+    const read = await home(dir, "local-only").read(head);
+    expect(read.base).toBeUndefined();
+    expect(read.files).toEqual(["footer.ts"]);
+    expect(read.lines).toMatchObject({ base: main, added: 2 });
   });
 
   it("measures from a local working branch ahead of its hosted copy", async () => {
     const { dir, main, head } = project();
     git(dir, ["branch", "staging", "main"]);
     git(dir, ["update-ref", "refs/remotes/origin/staging", "origin/main"]);
-    const local = new WorkspaceService({} as never, {
-      pool: false,
-      landsLocally: () => true,
-      workingBranch: () => "staging",
-    });
-    expect(await local.workingReviewBase(dir, "staging", false)).toBe("refs/heads/staging");
-    expect(await local.reviewChangedFiles(dir, head)).toEqual(["footer.ts"]);
-    expect(await local.changeLines(dir, head)).toMatchObject({ base: main, added: 2 });
+    const read = await home(dir, "local-only", undefined, "staging").read(head);
+    expect(read.base).toBe("refs/heads/staging");
+    expect(read.files).toEqual(["footer.ts"]);
+    expect(read.lines).toMatchObject({ base: main, added: 2 });
   });
 });

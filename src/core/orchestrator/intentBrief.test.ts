@@ -327,7 +327,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "refs/heads/staging, the branch work goes into where the project lives now",
     );
     expect(renderReviewBrief(words, "local-only", { ...facts, base, baseLands: true })).toContain(
-      "refs/heads/staging, the local branch this project's merges land in",
+      "refs/heads/staging, the local branch this change's merge lands in",
     );
   });
 

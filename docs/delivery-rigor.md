@@ -809,10 +809,10 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A builder with a pull request already on record is still reviewed at its committed version, not that pull request's recorded head.
    That version is the commit the builder's working copy has checked out (`checkedOutHead`), as a story's is: the task's branch, or another branch the crewmate committed on and pushed from, so a task's branch left behind is never the version reviewed or proved.
 3. **The host briefs the reviewer** (`renderReviewBrief`, byte-stable like the escalation brief, its instruction text aligned to the no-mistakes review prompt): the fixed review instruction around the captain's verbatim words, the builder's branch at the assigned commit (worktrees share refs, so the diff of that commit against the branch work goes into - the project's working branch when set, else the default branch - is the change, never the live branch), and the builder's last report and the complete changed-file checklist at that head.
-   A project whose merges stay on the computer (local-only delivery) measures the checklist,
-   the change's line count and its reading from the local branch a merge lands in (`landingBranch`),
+   A task whose merges stay on the computer - its own delivery local-only, whatever its project's is (`deliveryForRecord`) - measures the checklist,
+   the change's line count and its reading from the local branch a merge lands in (`landingBranch`, through `ReviewBases.taskReviewBase`),
    when `origin`'s copy of it is missing or behind, never the copy that local merges leave behind;
-   where `origin`'s copy is ahead or has diverged, and in every other project, it reads `origin`'s (#1577).
+   where `origin`'s copy is ahead or has diverged, for a task that opens a pull request, and for a reading that names no task, it reads `origin`'s (#1577).
    The brief calls the base the landing branch only when the host measured from it (`ReviewBriefFacts.baseLands`).
    Where the checklist starts at that branch's fork point, the brief names that commit, so the reviewer's own diff starts where the list did (`ReviewBriefFacts.measuredFrom`).
    The reviewer runs on its builder's recorded computer, in a separate working copy at the assigned commit, with the evidence folder on that computer (`docs/helper.md`, "Independent reviews").

@@ -4,10 +4,12 @@
       "id": "local-only-review-base",
       "kind": "fix",
       "area": "projects",
-      "title": "Changes in a project kept on your computer list only their own files and lines",
-      "body": "In a project whose merges stay on your computer, a review's file list and a merge card's line counts now measure a change from the local branch it merges into. Before, they measured from the hosted copy of that branch, which local merges never reach, so work merged earlier showed up as part of every new change. A reviewer's instructions now also name the commit the file list starts from. Projects that merge through pull requests measure as before.",
+      "title": "Changes kept on your computer list only their own files and lines",
+      "body": "For a change whose merges stay on your computer, a review's file list and a merge card's line counts now measure it from the local branch it merges into. Before, they measured from the hosted copy of that branch, which local merges never reach, so work merged earlier showed up as part of every new change. A task's own delivery decides this, not its project's: a task that opens a pull request still measures from the hosted copy, so its review lists everything its pull request carries. A reviewer's instructions now also name the commit the file list starts from.",
       "noPicture": "No view changes: the same review and merge card show the change's own files and counts.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

@@ -545,14 +545,11 @@ export async function workBranchRef(
   repo: { workingBranch?: string | null } | undefined,
   workspace?: {
     taskReviewBase?(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined>;
-    landingReviewBase?(repoDir: string): Promise<string | undefined>;
   },
 ): Promise<string | undefined> {
   const own = await workspace?.taskReviewBase?.(repoDir, taskId, false).catch(() => undefined);
-  const landing = own ?? (await workspace?.landingReviewBase?.(repoDir).catch(() => undefined));
   return (
-    landing ??
-    (await reviewDiffBase(repoDir, undefined, repo?.workingBranch).catch(() => undefined))
+    own ?? (await reviewDiffBase(repoDir, undefined, repo?.workingBranch).catch(() => undefined))
   );
 }
 

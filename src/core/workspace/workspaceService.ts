@@ -200,11 +200,12 @@ export type WorkspaceServiceOptions = {
    */
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
   /**
-   * Whether a project's merges stay on this computer (local-only delivery):
-   * its reviews and change counts then measure from the local branch a merge
-   * lands in (`ReviewBases.landingReviewBase`), never `origin`'s copy of it.
+   * Whether a task's merges stay on this computer: its own delivery is
+   * local-only, whatever its project's is (`deliveryForRecord`). Its reviews
+   * and change counts then measure from the local branch a merge lands in
+   * (`ReviewBases.landingReviewBase`), never `origin`'s copy of it.
    */
-  landsLocally?: (repoDir: string) => boolean;
+  landsLocally?: (repoDir: string, taskId: string) => boolean;
   /** Whether the task's commands run in a container, so its working copy is a clone of its own (`makeTaskClone`). */
   ownClone?: (taskId: string) => boolean;
   /**
@@ -408,8 +409,8 @@ export class WorkspaceService {
 
   /**
    * Complete committed-file checklist for a review at a named head. Use the
-   * merge base of the branch work goes into (`measuredFrom`), as the
-   * reviewer's own diff does. Never
+   * merge base of the branch work goes into, the project's working branch
+   * when set, as the reviewer's own diff does. Never
    * fetch here: a review must describe the head the host actually named.
    */
   async reviewChangedFiles(
@@ -425,7 +426,7 @@ export class WorkspaceService {
     if (!(await resolveCommit(repoDir, headSha))) return null;
     const base =
       (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch)) ??
-      (await this.measuredFrom(repoDir, defaultBranch));
+      (await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)));
     return changedPaths(repoDir, `${base}...${headSha}`);
   }
 
@@ -461,7 +462,11 @@ export class WorkspaceService {
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
   ): Promise<boolean> {
-    return isAncestor(repoDir, commit, await this.measuredFrom(repoDir, defaultBranch));
+    return isAncestor(
+      repoDir,
+      commit,
+      await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)),
+    );
   }
 
   /**
@@ -484,7 +489,7 @@ export class WorkspaceService {
     if (!sha || !(await isAncestor(repoDir, sha, headSha))) return undefined;
     const fork = await git(repoDir, [
       "merge-base",
-      await this.measuredFrom(repoDir, defaultBranch),
+      await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)),
       headSha,
     ]).catch(() => null);
     return fork && (await isAncestor(repoDir, fork, sha)) ? sha : undefined;
@@ -496,8 +501,7 @@ export class WorkspaceService {
    * rebuild on a batch keeps the reading; an edited line, dropped line,
    * added change or spacing change does not (INF-148, INF-8988). `origin`'s
    * default branch is fetched when the reading needs it; a routed one
-   * (`routedReviewBase`) was fetched when it was named, and a local
-   * project's own branch needs none.
+   * (`routedReviewBase`) was fetched when it was named.
    */
   async reviewChangeReading(
     repoDir: string,
@@ -512,11 +516,6 @@ export class WorkspaceService {
      */
     fresh = true,
   ): Promise<string | null> {
-    const local = defaultBranch
-      ? undefined
-      : await this.reviewBases.landingReviewBase(repoDir, this.options.workingBranch?.(repoDir));
-    // A local branch needs no fetch, so it is read as `defaultBranch` is.
-    if (local) defaultBranch = local;
     const working = defaultBranch ? undefined : this.options.workingBranch?.(repoDir)?.trim();
     return readChangeReading(repoDir, headSha, {
       ...(defaultBranch ? { defaultBranch } : {}),
@@ -553,7 +552,11 @@ export class WorkspaceService {
     defaultBranch?: string,
   ): Promise<string[]> {
     try {
-      const base = await this.measuredFrom(repoDir, defaultBranch);
+      const base = await reviewDiffBase(
+        repoDir,
+        defaultBranch,
+        this.options.workingBranch?.(repoDir),
+      );
       const listed = await git(repoDir, [
         "rev-list",
         "--topo-order",
@@ -589,7 +592,11 @@ export class WorkspaceService {
   ): Promise<ChangeLineCount | null> {
     if (!(await resolveCommit(repoDir, headSha))) return null;
     try {
-      const main = await this.measuredFrom(repoDir, defaultBranch);
+      const main = await reviewDiffBase(
+        repoDir,
+        defaultBranch,
+        this.options.workingBranch?.(repoDir),
+      );
       const batch = await nearestAncestor(repoDir, headSha, batchBases);
       const under = batch
         ? await batchCountBase(repoDir, { batch, head: headSha, main, ownEarlier })
@@ -614,28 +621,19 @@ export class WorkspaceService {
   }
 
   /**
-   * The ref a review measures from, as every reading here takes it: the
-   * named `defaultBranch`, else the local branch a local project's merge
-   * lands in, else `reviewDiffBase`.
-   */
-  private async measuredFrom(repoDir: string, defaultBranch?: string): Promise<string> {
-    if (defaultBranch) return defaultBranch;
-    const working = this.options.workingBranch?.(repoDir);
-    return (
-      (await this.reviewBases.landingReviewBase(repoDir, working)) ??
-      reviewDiffBase(repoDir, undefined, working)
-    );
-  }
-
-  /**
-   * The local branch a local project's reviews measure from
+   * The local branch a local-only task's reviews measure from
    * (`ReviewBases.landingReviewBase`): where `workingBranch` lands when it is
-   * named, else where the project's work goes.
+   * named, else where the task's work goes.
    */
-  landingReviewBase(repoDir: string, workingBranch?: string): Promise<string | undefined> {
+  landingReviewBase(
+    repoDir: string,
+    taskId: string,
+    workingBranch?: string,
+  ): Promise<string | undefined> {
     return this.reviewBases.landingReviewBase(
       repoDir,
-      workingBranch ?? this.options.workingBranch?.(repoDir),
+      taskId,
+      workingBranch ?? this.options.workingBranch?.(repoDir, taskId),
     );
   }
 
@@ -649,7 +647,11 @@ export class WorkspaceService {
     headSha: string,
     defaultBranch?: string,
   ): Promise<string | undefined> {
-    const from = await this.measuredFrom(repoDir, defaultBranch).catch(() => undefined);
+    const from = await reviewDiffBase(
+      repoDir,
+      defaultBranch,
+      this.options.workingBranch?.(repoDir),
+    ).catch(() => undefined);
     if (!from) return undefined;
     return (await git(repoDir, ["merge-base", from, headSha]).catch(() => "")) || undefined;
   }

@@ -234,7 +234,7 @@ export class Reviews {
     let ownBase: string | undefined;
     // The commit the changed-file checklist was measured from, named only where it was read here.
     let measuredFrom: string | undefined;
-    // Whether `base` is the local branch a local project's merges land in (`landingReviewBase`).
+    // Whether `base` is the local branch a local-only task's merge lands in (`landingReviewBase`).
     let lands = false;
     let countThere: CountThere | undefined;
     // The reading measures from the batch or practice version a rebuild was built on (INF-8988).
@@ -294,7 +294,8 @@ export class Reviews {
         await followBase(this.options.tasks, builder.id, headSha);
         builtOn = this.options.tasks.graph.startedOn(this.options.tasks.get(builder.id));
       }
-      // A task's own branch is read in place of the project's (docs/forge.md, "A task's own branch").
+      // A local-only task's landing branch, or a task's own branch, is read in place of the
+      // project's (docs/forge.md, "A task's own branch").
       ownBase = await this.options.workspace.taskReviewBase(builder.repoDir, builder.id, true);
       // Only while the head still builds on it and took in nothing newer from the default branch.
       builtOnHead =
@@ -353,7 +354,11 @@ export class Reviews {
       const working = builder.repoId
         ? branchWorkGoesInto(builder, this.options.repos.get(builder.repoId))
         : undefined;
-      const landing = await this.options.workspace.landingReviewBase(builder.repoDir, working);
+      const landing = await this.options.workspace.landingReviewBase(
+        builder.repoDir,
+        builder.id,
+        working,
+      );
       lands = landing !== undefined;
       base =
         landing ??

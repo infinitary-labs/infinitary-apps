@@ -377,8 +377,8 @@ describe("the reviewed tier: the version a review reads (delivery rigor phase 2)
       repo.dispose();
     }
   });
-  // Issue #1577, the makers' reply: a project whose merges stay on the computer is reviewed
-  // against the local branch a merge lands in, and the brief names the commit its checklist
+  // Issue #1577, the makers' reply: a task whose merges stay on the computer, here by its
+  // project's local-only delivery, is reviewed against the local branch a merge lands in, and the brief names the commit its checklist
   // was measured from, so the reviewer's own diff starts where the list did.
   it("names the local landing branch and the measured commit for a local-only project", async () => {
     const repo = gitRepo();
@@ -446,7 +446,7 @@ describe("the reviewed tier: the version a review reads (delivery rigor phase 2)
         `the changed-file checklist below was measured from commit ${main}, where the head meets that branch, so git diff ${main} ${built} reads the same change`,
       );
       expect(brief).toContain(
-        `Changed-file checklist at ${built} (committed paths against refs/heads/main, the local branch this project's merges land in):`,
+        `Changed-file checklist at ${built} (committed paths against refs/heads/main, the local branch this change's merge lands in):`,
       );
       expect(brief).toContain('- "meter.test.ts"');
       expect(brief).not.toContain('- "totals.csv"');

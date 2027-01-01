@@ -81,9 +81,8 @@ export function homeCopies(
       const found = await copy(taskId);
       const base =
         (await workspace.routedReviewBase(found.repoDir, found.branch, branch)) ??
-        (branch
-          ? await workspace.workingReviewBase(found.repoDir, branch, false)
-          : await workspace.landingReviewBase(found.repoDir));
+        (await workspace.landingReviewBase(found.repoDir, taskId, branch)) ??
+        (branch ? await workspace.workingReviewBase(found.repoDir, branch, false) : undefined);
       return changeFileStats(found.repoDir, base, head, batchBases);
     },
     list: async () => workspace.listWorktreeDirs(),

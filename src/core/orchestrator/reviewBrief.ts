@@ -81,7 +81,7 @@ export type ReviewBriefFacts = {
    * stay on the computer, the local branch they land in (`baseLands`).
    */
   base?: string;
-  /** `base` is the local branch a local project's merges land in (`landingReviewBase`). */
+  /** `base` is the local branch a local-only task's merge lands in (`landingReviewBase`). */
   baseLands?: boolean;
   /**
    * The commit the changed-file checklist was measured from: where the head
@@ -552,7 +552,7 @@ export function reviewBriefParts(
     : facts.builtOn
       ? `${facts.builtOn.head}, the version it started on`
       : facts.base
-        ? `${facts.base}, ${sent ? "the default branch as last sent to this computer" : facts.baseLands ? "the local branch this project's merges land in" : "the branch work goes into where the project lives now"}`
+        ? `${facts.base}, ${sent ? "the default branch as last sent to this computer" : facts.baseLands ? "the local branch this change's merge lands in" : "the branch work goes into where the project lives now"}`
         : "the default branch";
   const range = changeRange(facts.headSha, facts.builtOn?.head ?? from, facts.onBatch);
   // No ref may name the commit a range starts at, so a reviewer's own clone can lack it where it holds the head.

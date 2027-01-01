@@ -360,7 +360,7 @@ export class ChangePublication {
     const goesInto = branchWorkGoesInto(record, repo);
     const landing = repo
       ? await this.options.workspace
-          ?.landingReviewBase?.(repo.path, goesInto)
+          ?.landingReviewBase?.(repo.path, taskId, goesInto)
           .catch(() => undefined)
       : undefined;
     if (!repo || (!goesInto && !landing)) return base;

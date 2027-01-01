@@ -1,5 +1,6 @@
 import { join, resolve } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
+import { deliveryForRecord } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { homeCopyKeeper } from "./computers/computers";
 import { type GitRouteHandle, isRepository, openGitRoute } from "./forge/gitEndpoint/openGitRoute";
@@ -35,8 +36,9 @@ export function homeProjectWorkspace(
 
 /**
  * What the home's readings of a project take from its record: the branch a
- * task's work goes into, and whether the project's merges stay on this
- * computer, so its reviews and counts measure from the local branch.
+ * task's work goes into, and whether the task's merges stay on this computer,
+ * so its reviews and counts measure from the local branch. The task's own
+ * delivery decides that over its project's, as it decides where the task ships.
  */
 export function homeProjectReadings(
   tasks: () => Pick<TaskService, "get">,
@@ -49,7 +51,12 @@ export function homeProjectReadings(
   return {
     workingBranch: (repoDir, taskId) =>
       branchWorkGoesInto(taskId ? tasks().get(taskId) : undefined, projectAt(repoDir)),
-    landsLocally: (repoDir) => projectAt(repoDir)?.delivery === "local-only",
+    landsLocally: (repoDir, taskId) => {
+      const project = projectAt(repoDir);
+      return (
+        deliveryForRecord(tasks().get(taskId) ?? {}, project?.delivery, project) === "local-only"
+      );
+    },
   };
 }
 

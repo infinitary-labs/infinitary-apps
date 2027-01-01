@@ -94,8 +94,8 @@ describe("a story's Before base is a commit its version starts from", () => {
     expect(kept()?.revisions.at(-1)).toMatchObject({ revision: 2, base });
   });
 
-  // Issue #1577's review: a project whose merges stay on the computer starts its story where the
-  // change meets the local branch it lands in, not where it meets origin's older copy.
+  // Issue #1577's review: a task whose merges stay on the computer, here by its project's
+  // local-only delivery, starts its story where the change meets the local branch it lands in, not where it meets origin's older copy.
   it("starts a local-only story from the local branch when origin's copy is behind it", async () => {
     const forge = Object.assign(new FakeForge(), {
       storyDestination: async () => storyFixture().destination,

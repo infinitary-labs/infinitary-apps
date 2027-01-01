@@ -34,7 +34,7 @@ it("never makes another while the store holds it back, or where there is no stor
   expect((await appIdentity(store, false)).key).toBe(first.key);
 });
 
-it("replaces a key the store can never open again only before an extension joined", async () => {
+it("replaces a key the store holds back only before an extension joined", async () => {
   const store = disposableCustody();
   const first = await appIdentity(store, true);
   let broken = true;
@@ -48,6 +48,18 @@ it("replaces a key the store can never open again only before an extension joine
   };
   await expect(appIdentity(failed, false)).rejects.toMatchObject({ gap: "no-key" });
   expect((await appIdentity(failed, true)).key).not.toBe(first.key);
+});
+
+it.each([
+  ["is gone from the store", undefined],
+  ["cannot be read as a key", "not a key"],
+])("makes another where the key %s, though an extension joined", async (_what, left) => {
+  const store = disposableCustody();
+  const first = await appIdentity(store, true);
+  await (left ? store.write("root", Buffer.from(left)) : store.remove?.("root"));
+  const next = await appIdentity(store, false);
+  expect(next.key).not.toBe(first.key);
+  expect((await appIdentity(store, false)).key).toBe(next.key);
 });
 
 it("joins nothing with a key the store did not keep", async () => {

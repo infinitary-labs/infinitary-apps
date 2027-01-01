@@ -848,7 +848,7 @@ export type HostOwnChromeWay = {
   keyOpen?: boolean;
   /** Lets the extension find this app; again while it does is nothing. Throws `HostOwnChromeRefused` for a key the secret store holds back. */
   start: (asked: {
-    /** No extension joined yet, so a key the store lost for good is made again. */
+    /** No extension joined yet, so even a key the store holds back may be made again. */
     fresh: boolean;
     /** Whether an extension that proved itself is one the person joined. */
     trusts: (key: string) => boolean;

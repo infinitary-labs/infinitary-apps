@@ -792,6 +792,21 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
     expect(JSON.stringify(h.events)).toContain("Your Chrome did not open the page.");
   });
 
+  it("keeps no claim of the captain's Chrome a crewmate's own button makes", async () => {
+    const h = await crewmateWithBrowser();
+    await h.emitCard.run({
+      ...REQUEST,
+      actions: REQUEST.actions.map((action) =>
+        "effect" in action
+          ? { ...action, effect: { ...action.effect, savedSite: "a.example", ownChrome: "use" } }
+          : action,
+      ),
+    } as typeof REQUEST);
+    expect(h.saved()?.actions.flatMap(({ effect }) => effect ?? [])).toEqual([
+      { kind: "open", target: "browser" },
+    ]);
+  });
+
   it.each([
     ["Chrome is closed", "closed", "open", false],
     ["its site asks first", "asks", "use", true],

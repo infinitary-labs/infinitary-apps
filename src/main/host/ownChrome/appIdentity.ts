@@ -19,8 +19,9 @@ type KeyStore = Required<Pick<SecretCustody, "read" | "write" | "remove">>;
 const KEY = { name: "ECDSA", namedCurve: "P-256" } as const;
 
 /**
- * `fresh` is no extension joined yet, so nothing is lost with a key the store
- * can no longer open: it is made again, where the store lets the old one go.
+ * `fresh` is no extension joined yet, so a key the store holds back is made
+ * again too, where the store lets the old one go. One that is gone or cannot
+ * be read is made again whatever joined: waiting would not bring it back.
  */
 export async function appIdentity(
   store: SecretCustody | undefined,

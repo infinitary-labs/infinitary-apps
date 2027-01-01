@@ -2560,7 +2560,9 @@ where the store is locked or does not answer, the way to Chrome stays closed,
 tasks use Infinitary's own browser,
 Settings says to unlock the store,
 and the app asks it again every half minute, silently.
-A key the store lost for good is made again only while no extension has joined, since a joined one answers the old key alone.
+A key the store holds back is never replaced once an extension has joined.
+One that is gone from the store, or cannot be read as a key, is made again even then.
+The joined extension answers the old key alone, so the person then removes it from Chrome and adds it again.
 Only a run from source on a folder of its own, as a test's is, keeps the key in its folder, and it never answers for the person's own app.
 
 What this leaves open:

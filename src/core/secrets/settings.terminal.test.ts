@@ -4,6 +4,7 @@ import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
 import { offerCode } from "./approvals";
+import { SECRET_APPROVER_FROM_CONTROLLER, SIGNED_SECRET_UPKEEP } from "./fromAWindow";
 import { ProtectedSecrets } from "./protected";
 import { SecretsSettings } from "./settings";
 import { APPROVER_BY_TERMINAL } from "./terminalEnrollments";
@@ -17,6 +18,8 @@ import { APPROVER_BY_TERMINAL } from "./terminalEnrollments";
 
 const PHONE = "3B9E1D52-7A4C-4F18-8D6E-2C5A9F0B7E41";
 const PAIRED = "paired-phone";
+const STUDIO = { id: "studio-mac", name: "Studio Mac", approves: true };
+const DESK = { id: "desk-linux", name: "Desk Linux", approves: false };
 const COMMAND = "infinitary approve-phone";
 
 function home() {
@@ -24,7 +27,7 @@ function home() {
   const custody = disposableCustody();
   const cards: string[] = [];
   const told: string[] = [];
-  let computer: string | undefined;
+  let computer: typeof STUDIO | undefined;
   let file: string | undefined;
   const settings = new SecretsSettings({
     open: (initialize) =>
@@ -40,7 +43,10 @@ function home() {
     },
     withdraw: () => {},
     changed: () => {},
-    confirmingComputer: () => computer,
+    paired: () => [PAIRED, ...(computer ? [computer.id] : [])],
+    controller: (id) => id === computer?.id,
+    approvingComputer: (id) => id === computer?.id && computer.approves,
+    computerName: (id) => (id === computer?.id ? computer.name : undefined),
     approvingPhone: (paired) => paired === PAIRED,
     terminal: {
       command: async () => COMMAND,
@@ -69,8 +75,8 @@ function home() {
     state: (text: string | undefined) => {
       file = text;
     },
-    computer: (name: string | undefined) => {
-      computer = name;
+    computer: (joined: typeof STUDIO | undefined) => {
+      computer = joined;
     },
   };
 }
@@ -107,11 +113,35 @@ describe("a home no computer can confirm for", () => {
     await f.offer();
     const [phone] = (await f.waiting()) as { statement: string }[];
     f.state(phone?.statement);
-    f.computer("Studio Mac");
+    f.computer(STUDIO);
     expect((await f.shown()).terminal).toBeUndefined();
     expect(await f.waiting()).toEqual({ state: "computer", computer: "Studio Mac" });
     expect(await f.settings.terminal.confirm()).toBe(false);
     expect((await f.settings.view()).devices).toEqual([]);
+  });
+
+  // docs/secrets.md, "Setting up from a computer that controls it": any controlling computer, a Linux one too,
+  // confirms the first approving device, and after that only a Mac or Windows PC.
+  it("leaves the first phone to a Linux computer that controls it, and the next to the terminal", async () => {
+    const f = home();
+    await f.offer();
+    const [phone] = (await f.waiting()) as { statement: string }[];
+    f.state(phone?.statement);
+    f.computer(DESK);
+    expect((await f.shown()).terminal).toBeUndefined();
+    expect(await f.waiting()).toEqual({ state: "computer", computer: "Desk Linux" });
+    expect(await f.settings.terminal.confirm()).toBe(false);
+
+    const desk = <T>(work: () => T) =>
+      f.from(work, DESK.id, [SECRET_APPROVER_FROM_CONTROLLER, SIGNED_SECRET_UPKEEP]);
+    await desk(() => f.settings.action({ kind: "ask-phone", paired: PAIRED }));
+    await f.offer();
+    const pass = (await desk(() => f.settings.approvals("desk-key"))).confirmHere?.[0]?.pass ?? "";
+    expect(await desk(() => f.settings.confirmEnrollment({ pass }))).toEqual({ saved: true });
+    expect((await f.shown()).device).toMatchObject({ label: "My phone", key: f.key });
+    expect(f.told).toEqual([]);
+
+    expect((await f.shown()).terminal).toMatchObject({ command: COMMAND });
   });
 
   it("takes no key from anything but a paired approving phone that shows the code", async () => {

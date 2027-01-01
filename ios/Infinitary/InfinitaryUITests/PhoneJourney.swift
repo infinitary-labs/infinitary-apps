@@ -1131,6 +1131,7 @@ import XCTest
         XCTAssertTrue(strandedNote.waitForPresence(timeout: 20), app.debugDescription)
         let turnOnHere = "To allow here, turn on Approves secret uses in Settings."
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", turnOnHere), object: strandedNote, timeout: 20), .completed, strandedNote.label)
+        waitForShownBodyRevealed()
         picture("secrets-use-terminal")
         openSettings()
         XCTAssertTrue(setUp.waitForPresence(timeout: 20), app.debugDescription)
@@ -1150,6 +1151,8 @@ import XCTest
         XCTAssertEqual(administered["code"] as? String, terminalCode, "The terminal shows the code this phone shows")
         XCTAssertEqual((administered["devices"] as? [Any])?.count, 1)
         XCTAssertTrue(app.staticTexts["approval-enrolled"].waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Code ")).firstMatch.exists,
+            "No second code follows the one the administrator compared")
         try await appearances("secrets-settings-terminal-enrolled", showing: app.staticTexts["approval-enrolled"])
         closeSettings()
         // A direct read asked before the approving devices changed cannot run (docs/secrets.md, "Brokered uses and bounded

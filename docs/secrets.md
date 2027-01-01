@@ -1649,6 +1649,9 @@ Secrets stays on there, because its storage also keeps the app's own sign-ins, w
   and raise no card;
   asking again for one already waiting answers that it waits,
   since its card can still finish.
+- Each of those answers also tells the crew to say how the person can set up a device that approves:
+  in Settings, Devices on a computer that controls the first mate,
+  or, with only a phone, on the phone ("Confirming a phone in the terminal").
 - Settings -> Devices in this computer's own window turns off Approves secret uses with the same note,
   and Remove on a saved decision and Stop approvals are off too,
   because each saves under this computer's own confirmation;
@@ -1956,7 +1959,7 @@ If no enrolled Mac or Windows PC controls the first mate and the home cannot con
 An enrolled phone does not block that exception; an enrolled controlling computer being offline does.
 `SecretEnrollments` selects the confirmation for the switch, the key offer and the unsigned save; an older controlling program gets only the unsigned path while the home cannot confirm.
 A phone or a computer that only runs work never confirms setup.
-A phone with no such computer at all is confirmed in the first mate's own terminal ("Confirming a phone in the terminal").
+A phone that none of these computers may confirm is confirmed in the first mate's own terminal ("Confirming a phone in the terminal").
 The asked device offers its key and the home raises a code card naming the confirming computer; on every other surface it offers only Not now.
 The home keeps the card's one-time pass for the window that turned the switch on (`SecretEnrollments`), and `inf:secrets:approvals` answers it to that window alone, as `confirmHere` with the card and the label of the device it sets up.
 That window's program (`MacApprover`, in its main process) adds Confirm and allow to the card there; a press asks that computer's own confirmation, naming the device and the first mate's computer, and only once the person confirms does it send the pass with `inf:secrets:enroll-confirm`.
@@ -2050,7 +2053,11 @@ Where a computer can confirm,
 that computer confirms and nothing here applies:
 the switch,
 the offer,
-the command and the save each ask again (`TerminalEnrollments`,
+the command and the save each ask `mayConfirmSetup` again,
+as "Setting up from a computer that controls it" does,
+which counts any computer that controls the home for the first device,
+a Linux one too,
+and a controlling Mac or Windows PC after it (`TerminalEnrollments`,
 `src/core/secrets/terminalEnrollments.ts`).
 
 The rule: no program the crew runs can make a device able to approve.
@@ -2061,7 +2068,8 @@ Pairing, the door's key, a file the home's own user can write and a request from
    Eight offers wait at once and twenty codes are drawn in ten minutes, so a program cannot draw codes until two agree.
    A home that kept no secret yet sets its storage up then.
 2. `inf:secrets:approvals` answers `terminal` to that phone: the line to run and, while its offer waits, the nonce.
-   The phone shows the line and eight digits of SHA-256 over its public key and the nonce (`offerCode`; `ApprovalKey.code` on both phones), which it works out itself.
+   Once approved, the phone shows no code here, since no window lists one to compare.
+   Until then it shows the line and eight digits of SHA-256 over its public key and the nonce (`offerCode`; `ApprovalKey.code` on both phones), which it works out itself.
 3. The person runs that line, `infinitary approve-phone` (`src/main/approvePhoneCommand.ts`), as the user the first mate runs as.
    It asks the running app at the phone door for the waiting phones,
    shows each one's name and code,

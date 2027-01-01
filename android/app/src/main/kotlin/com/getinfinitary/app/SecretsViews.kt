@@ -137,9 +137,11 @@ internal fun ApprovalsSection(session: PhoneSession, secrets: PhoneSecrets) {
                 }
                 PhoneSecrets.Standing.Enrolled -> {
                     Note(PhoneMessages.`phoneSettingsApprovalEnrolled`(`confirmation` = secrets.confirmation, `device` = device), "approval-enrolled")
-                    Text(PhoneMessages.`phoneSettingsApprovalCode`(`code` = code), style = PhoneFonts.mono, color = palette.muted)
-                    // No window on a computer that cannot confirm the person turns it off.
-                    if (terminal == null) Note(PhoneMessages.`phoneSettingsApprovalTurnOff`(`computer` = computer))
+                    // No window on a computer that cannot confirm the person lists this code or turns it off.
+                    if (terminal == null) {
+                        Text(PhoneMessages.`phoneSettingsApprovalCode`(`code` = code), style = PhoneFonts.mono, color = palette.muted)
+                        Note(PhoneMessages.`phoneSettingsApprovalTurnOff`(`computer` = computer))
+                    }
                 }
                 PhoneSecrets.Standing.Replaced -> Note(PhoneMessages.`phoneSettingsApprovalReplaced`(`computer` = computer, `device` = thisDevice))
                 else -> Note(

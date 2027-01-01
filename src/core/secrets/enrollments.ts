@@ -64,6 +64,19 @@ export type EnrollHost = {
 };
 
 /**
+ * Whether a paired computer may confirm a new approving device: any that
+ * controls this first mate for the first one, and an approving Mac or Windows
+ * PC after that. The terminal stands in only where no computer may.
+ */
+export function mayConfirmSetup(
+  host: Pick<EnrollHost, "controller" | "approvingComputer">,
+  devices: readonly ApprovalDevice[],
+  computer: string,
+): boolean {
+  return host.controller(computer) && (devices.length === 0 || host.approvingComputer(computer));
+}
+
+/**
  * Setting up an approving device (docs/secrets.md, "Signed removals" and
  * "Setting up from a computer that controls it"): the switch on a paired
  * device's row asks it to offer its key, and the code card the key raises is
@@ -95,9 +108,8 @@ export class SecretEnrollments {
     homeConfirms: boolean,
     upkeep: boolean,
   ): "local" | "signed" | undefined {
-    if (!devices || !this.host.controller(window)) return;
+    if (!devices || !mayConfirmSetup(this.host, devices, window)) return;
     if (!devices.length) return upkeep || !homeConfirms ? "local" : undefined;
-    if (!this.host.approvingComputer(window)) return;
     if (devices.some(({ paired }) => paired === window)) return upkeep ? "signed" : undefined;
     if (
       !homeConfirms &&

@@ -819,9 +819,9 @@ struct PhoneSettingsSheet: View {
                 case .enrolled:
                     Text(PhoneMessages.phoneSettingsApprovalEnrolled(confirmation: ApprovalKey.confirmation, device: device))
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-enrolled")
-                    Text(PhoneMessages.phoneSettingsApprovalCode(code: secrets.key?.code ?? "")).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted)
-                    // No window on a computer that cannot confirm the person turns it off.
+                    // No window on a computer that cannot confirm the person lists this code or turns it off.
                     if secrets.approvals?.terminal == nil {
+                        Text(PhoneMessages.phoneSettingsApprovalCode(code: secrets.key?.code ?? "")).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted)
                         Text(PhoneMessages.phoneSettingsApprovalTurnOff(computer: session.mac.name)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                     }
                 case .replaced:

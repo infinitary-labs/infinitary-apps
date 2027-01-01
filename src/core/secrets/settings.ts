@@ -59,7 +59,7 @@ import type { BrokeredUse, SecretBroker } from "./brokers";
 import { copyView, type SecretClipboard } from "./clipboard";
 import type { KeyringPassword } from "./custody";
 import { SecretUsesElsewhere } from "./elsewhere";
-import { SecretEnrollments } from "./enrollments";
+import { mayConfirmSetup, SecretEnrollments } from "./enrollments";
 import {
   acceptsWindowAction,
   askingWindow,
@@ -218,8 +218,8 @@ export type SecretsSettingsOptions = {
    * computer that only runs work.
    */
   controller?: (device: string) => boolean;
-  /** The name of a paired computer that controls this first mate and can confirm the person, if any. */
-  confirmingComputer?: () => string | undefined;
+  /** Every paired device's id, among which a computer may confirm a phone in place of the terminal. */
+  paired?: () => string[];
   /** Whether a paired device is a phone or tablet that may approve secret uses. */
   approvingPhone?: (paired: string) => boolean;
   /** How an administrator confirms a phone in this computer's terminal (`TerminalEnrollments`); absent, no phone waits for one. */
@@ -334,9 +334,18 @@ export class SecretsSettings {
       requesters: this.requesters,
     });
     this.appServices.registerBroker(this.gives.broker());
+    const setupRoles = {
+      controller: (device: string) => this.options.controller?.(device) === true,
+      approvingComputer: (device: string) => this.options.approvingComputer?.(device) === true,
+    };
     this.terminal = new TerminalEnrollments({
       owner: async (initialize) => (await this.ready(initialize))?.protected,
-      confirmingComputer: () => this.options.confirmingComputer?.(),
+      confirmingComputer: (devices) => {
+        const computer = this.options
+          .paired?.()
+          .find((paired) => mayConfirmSetup(setupRoles, devices, paired));
+        return computer && (this.options.computerName?.(computer) ?? computer);
+      },
       approvingPhone: (paired) => this.options.approvingPhone?.(paired) === true,
       user: this.options.terminal?.user ?? { uid: undefined, platform: "" },
       ...(this.options.terminal ? { command: this.options.terminal.command } : {}),
@@ -362,8 +371,7 @@ export class SecretsSettings {
       withdraw: (id, reason) => this.options.withdraw(id, reason),
       changed: () => this.options.changed(),
       say,
-      controller: (device) => this.options.controller?.(device) === true,
-      approvingComputer: (device) => this.options.approvingComputer?.(device) === true,
+      ...setupRoles,
       computerName: (device) => this.options.computerName?.(device),
       homeName: () => this.options.homeName?.(),
       ...(this.options.changedElsewhere ? { changedElsewhere: this.options.changedElsewhere } : {}),

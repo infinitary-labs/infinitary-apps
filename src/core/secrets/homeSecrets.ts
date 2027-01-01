@@ -96,7 +96,7 @@ export function startHomeSecrets({
     homeName,
     computerName: (device) => deviceById(device)?.name,
     approvingComputer,
-    confirmingComputer: () => devices.list().find((device) => approvingComputer(device.id))?.name,
+    paired: () => devices.list().map(({ id }) => id),
     approvingPhone: (id) => {
       const device = deviceById(id);
       return !!device && isPhone(device) && approvesSecretUses(device);

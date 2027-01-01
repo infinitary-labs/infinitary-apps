@@ -58,7 +58,7 @@ const CANNOT_CONFIRM =
   "the computer that keeps Secrets cannot confirm the captain, and no phone, Mac or Windows PC approves secret uses";
 // i18n-exempt: served to the asking agent, which reads English
 const REPORT_IT =
-  "Say in your report that the work needs it and that this computer cannot allow its use.";
+  "Say in your report that the work needs it, that this computer cannot allow its use yet, and how the captain can set up a device that can: Approves secret uses, in Settings, Devices on a computer that controls this first mate, or, with only a phone and a first mate on Linux or a Mac, in the phone's Settings, This phone, Secrets approvals, which shows what to run.";
 
 /**
  * What the crew's pre-check answers beside its typed result (docs/secrets.md,

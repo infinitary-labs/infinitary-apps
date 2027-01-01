@@ -24,8 +24,8 @@ export const TERMINAL_CODES_DRAWN = 20;
 
 export type TerminalHost = {
   owner: (initialize?: boolean) => Promise<ProtectedSecrets | undefined>;
-  /** The name of a paired computer that controls this home and can confirm the person. */
-  confirmingComputer: () => string | undefined;
+  /** The name of a paired computer that may confirm the next approving device beside `devices` (`mayConfirmSetup`). */
+  confirmingComputer: (devices: readonly ApprovalDevice[]) => string | undefined;
   /** Whether a paired device is a phone or tablet that may approve uses. */
   approvingPhone: (paired: string) => boolean;
   /** What the person types to confirm here (`infinitary approve-phone`); absent where it has no such way. */
@@ -75,7 +75,7 @@ export class TerminalEnrollments {
     if (!owner || (reading !== "available" && reading !== "uninitialized"))
       return { state: "unavailable" };
     if (await owner.canConfirm()) return { state: "here" };
-    const computer = this.host.confirmingComputer();
+    const computer = this.host.confirmingComputer(owner.authority()?.devices ?? []);
     return computer === undefined ? undefined : { state: "computer", computer };
   }
 
@@ -199,7 +199,7 @@ export class TerminalEnrollments {
       (homeConfirms) => {
         if (
           homeConfirms ||
-          this.host.confirmingComputer() !== undefined ||
+          this.host.confirmingComputer(authority.devices) !== undefined ||
           !this.live().includes(offer)
         )
           return false;

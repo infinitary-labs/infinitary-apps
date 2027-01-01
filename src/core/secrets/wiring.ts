@@ -153,7 +153,7 @@ export function startSecrets(options: {
   /** Whether a paired device is a computer that controls this first mate and sets up approving devices for it. */
   controller?: (device: string) => boolean;
   /** What a phone confirmed in this computer's terminal needs (docs/secrets.md, "Confirming a phone in the terminal"). */
-  confirmingComputer?: SecretsSettingsOptions["confirmingComputer"];
+  paired?: SecretsSettingsOptions["paired"];
   approvingPhone?: SecretsSettingsOptions["approvingPhone"];
   terminal?: SecretsSettingsOptions["terminal"];
   /** A paired device's name, for the feed line a change from its window adds. */
@@ -273,7 +273,7 @@ export function startSecrets(options: {
     ...(options.approvingComputer ? { approvingComputer: options.approvingComputer } : {}),
     ...(options.approvingMac ? { approvingMac: options.approvingMac } : {}),
     ...(options.controller ? { controller: options.controller } : {}),
-    ...(options.confirmingComputer ? { confirmingComputer: options.confirmingComputer } : {}),
+    ...(options.paired ? { paired: options.paired } : {}),
     ...(options.approvingPhone ? { approvingPhone: options.approvingPhone } : {}),
     ...(options.terminal ? { terminal: options.terminal } : {}),
     approvedInTerminal: (device) => options.note?.(said("secretsTerminalApprover", { device })),

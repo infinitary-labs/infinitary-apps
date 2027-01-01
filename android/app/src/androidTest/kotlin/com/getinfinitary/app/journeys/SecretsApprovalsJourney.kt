@@ -326,6 +326,7 @@ class SecretsApprovalsJourney : SecretsJourney() {
         assertEquals("The terminal shows the code this phone shows", terminalCode, administered.getString("code"))
         assertEquals(1, administered.getJSONArray("devices").length())
         requireVisible(By.res("approval-enrolled"), "the enrolled line", 20_000)
+        assertFalse("No second code follows the one the administrator compared", exists(By.textStartsWith("Code ")))
         picture("secrets-settings-terminal-enrolled")
         closeSettings()
         // A direct read asked before the approving devices changed cannot run (docs/secrets.md, "Brokered uses and bounded

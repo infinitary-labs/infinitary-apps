@@ -9,6 +9,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   rmSync,
   statSync,
   unlinkSync,
@@ -201,10 +202,10 @@ it("reads all a batch reads while every ref of the copy is locked", async () => 
     ],
   ];
 
-  const copy = join(dirname(at.home), "copy");
   for (const oldGit of [false, true])
     for (const [what, read, answer] of reads) {
-      rmSync(copy, { recursive: true, force: true });
+      // Never one folder again: git's upkeep after a fetch may still be at work in the last one.
+      const copy = mkdtempSync(join(dirname(at.home), "copy-"));
       cpSync(at.home, copy, { recursive: true });
       Object.assign(reading, { copy, oldGit, limited: 0, wrote: [] });
       const answered = await read(copy).catch((caught: unknown) => String(caught));

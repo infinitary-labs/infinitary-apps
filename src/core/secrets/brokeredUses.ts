@@ -64,7 +64,7 @@ export class BrokeredUses {
       recoveries: () => number;
       readEpoch: () => number;
       readAccess: ReadAccess;
-      current: () => Promise<boolean>;
+      current: (leave?: AbortSignal) => Promise<boolean>;
       authorizationCurrent: (authorityRevision: number) => boolean;
       /** Whether Always allowed applies now (`ProtectedSecretsOptions.standing`). */
       standing: () => boolean;
@@ -103,12 +103,14 @@ export class BrokeredUses {
     input: BrokeredUse,
     request: string,
     _expires: number,
+    signal?: AbortSignal,
   ): Promise<PreparedUse | UseGone | undefined> {
     if (this.host.stopped()) return undefined;
     const ready = this.ready;
     const adapter = this.brokers.get(input.broker);
     const recoveries = this.host.recoveries();
-    if (!ready || !adapter || !(await this.host.current())) return undefined;
+    if (!ready || !adapter || !(await this.host.current(signal))) return undefined;
+    if (signal?.aborted) return undefined;
     const prepared = await adapter.prepare(structuredClone(input.input));
     if (!prepared) return undefined;
     const facts = structuredClone(prepared.facts);
@@ -117,12 +119,12 @@ export class BrokeredUses {
     const written = this.host.writes(refs);
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
-      const entry = await ready.vault.entry(ref);
+      const entry = signal?.aborted ? undefined : await ready.vault.entry(ref);
       // A registered app service may use hidden credentials; registration alone is not approval.
       // A hand-over copies only a secret the crew's catalog lists.
-      if (!entry || (adapter.handsOver && !entry.discoverable)) {
+      if (!entry || signal?.aborted || (adapter.handsOver && !entry.discoverable)) {
         await prepared.dispose?.();
-        return { gone: true };
+        return signal?.aborted ? undefined : { gone: true };
       }
       entries.push(entry);
     }
@@ -193,7 +195,8 @@ export class BrokeredUses {
       },
     };
     try {
-      await ready.journal.append({
+      // Both lines are asked for at once, so they share one sync.
+      const requested = ready.journal.append({
         kind: "requested",
         request,
         intent: input.id,
@@ -206,12 +209,15 @@ export class BrokeredUses {
         ...(consent === "given" ? { given: true as const } : {}),
         ...(!consent && evaluation.allowedBy === "setting" ? { bySetting: true as const } : {}),
       });
-      if (consent !== "given" && (evaluation.effect === "allow" || permission))
-        await ready.journal.append({
-          kind: "approved",
-          request,
-          method: consent ?? (permission ? "short-read" : "rule"),
-        });
+      const approved =
+        consent !== "given" && (evaluation.effect === "allow" || permission)
+          ? ready.journal.append({
+              kind: "approved",
+              request,
+              method: consent ?? (permission ? "short-read" : "rule"),
+            })
+          : undefined;
+      await Promise.all([requested, approved]);
     } catch {
       await prepared.dispose?.();
       return undefined;
@@ -236,20 +242,26 @@ export class BrokeredUses {
             (kept.permissionEpoch === this.host.readEpoch() &&
               this.host.now() < (kept.permissionExpires ?? 0))));
     const current = async () => {
-      if (!(await this.host.current()) || !authorized() || prepared.stands?.() === false)
+      if (!(await this.host.current(signal)) || !authorized() || prepared.stands?.() === false)
         return false;
       for (const { ref, version, revision } of versions) {
+        if (signal?.aborted) return false;
         const entry = await ready.vault.entry(ref);
         if (!authorized() || !entry || entry.version !== version || entry.revision !== revision)
           return false;
       }
-      return authorized();
+      return !signal?.aborted && authorized();
     };
     return {
       digest,
       rule: permission ? "allow" : evaluation.effect,
+      ...(consent === "sign-in" && facts.read ? { signInRead: true as const } : {}),
       current,
       execute: async (began) => {
+        if (signal?.aborted) {
+          await end("cancelled");
+          return { state: "cancelled" };
+        }
         if (kept.permission && !this.host.readAccess.consume(kept.permission, key)) {
           await end("invalidated");
           return { state: "invalidated" };
@@ -277,7 +289,12 @@ export class BrokeredUses {
             }
             values[name] = opened.value;
           }
-          if (!(await current()) || !authorized()) {
+          const stands = !signal?.aborted && (await current());
+          if (signal?.aborted) {
+            await end("cancelled");
+            return { state: "cancelled" };
+          }
+          if (!stands || !authorized()) {
             await end("invalidated");
             return { state: "invalidated" };
           }

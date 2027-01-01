@@ -703,8 +703,10 @@ export class DecisionModels {
       signal,
     );
     for (const [id, answer] of Object.entries(fallback)) {
+      const nativeReason = answers[id]?.reason;
       answers[id] = {
         ...answer,
+        ...(nativeReason ? { nativeReason } : {}),
         detail: [
           `decision model ${native.id} failed: ${reasons}`,
           answer.source ? `answered by adapted:${answer.source}` : "no model could answer",

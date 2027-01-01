@@ -44,7 +44,7 @@ import type {
 } from "@shared/workSecrets";
 import { askingView, askingViewLists } from "../askedFromAView";
 import type { HostSecretsRecovery } from "../host";
-import { checkedFacts, secretAllowsWhere } from "./approvalCard";
+import { checkedFacts, secretAllowsLately, secretAllowsWhere } from "./approvalCard";
 import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approvals";
 import { type HiddenEntryInput, SecretAppServices } from "./appServices";
 import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
@@ -75,15 +75,9 @@ import {
 import { type HistoryItem, lastUseOf } from "./journal";
 import { allowedKept, withoutKept } from "./keptDecisions";
 import type { KeyPlace } from "./keyPlaces";
-import {
-  failedSeal,
-  keyringPasswordHere,
-  lockedCopy,
-  restartDetails,
-  sealReading,
-  unlockStorage,
-} from "./keyringFromAWindow";
+import { failedSeal, restartDetails, sealReading, unlockStorage } from "./keyringFromAWindow";
 import { type Offer, SecretOffers } from "./offers";
+import { pageFacts } from "./pageFacts";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
 import { runsFromPrivateCopy } from "./recipient";
@@ -119,7 +113,7 @@ import { SecretUseOffers } from "./useOffers";
 import type { VaultEntry } from "./vault";
 
 export type SecretsSettingsOptions = {
-  /** Waited on before a secret is used, which cannot be taken back (docs/devices.md). */
+  /** Waited on before a use that cannot be taken back (`SecretRequests.beforeUse`). */
   beforeUse?: () => Promise<void>;
   open?: (initialize: boolean) => Promise<ProtectedSecrets>;
   unlock?: () => Promise<SecretsUnlock>;
@@ -227,6 +221,7 @@ export { newReference } from "./references";
  * approval card a waiting use is decided on is `SecretUseOffers`' (`useOffers.ts`).
  * Asks to keep a secret, their cards and their Keep are `SecretAsks`' (`askToKeep.ts`);
  * app services' brokers and hidden entries are `SecretAppServices`' (`appServices.ts`),
+ * what every window's page shares is read by `pageFacts` (`pageFacts.ts`),
  * uses on a computer that runs work are `SecretUsesElsewhere`' (`elsewhere.ts`),
  * Backup, restore, Start over and the copies' sealed values are `SecretsRecovery`'
  * (`settingsRecovery.ts`), a phone's or a Mac's approvals are `SecretRemoteDecisions`'
@@ -251,9 +246,12 @@ export class SecretsSettings {
   /** The switch on each paired device's row in Settings -> Devices, and the code cards it leads to. */
   private readonly enrollments: SecretEnrollments;
   private viewEpoch = 0;
+  /** Asks every page to read again, and leaves `viewEpoch` as it is. */
+  private readonly announce: () => void;
   private readonly asks: SecretAsks;
   private readonly appServices: SecretAppServices;
   private readonly gives: SecretGives;
+  private readonly facts: ReturnType<typeof pageFacts>;
   private readonly usesElsewhere: SecretUsesElsewhere;
   private readonly recovery: SecretsRecovery;
   private readonly remoteDecisions: SecretRemoteDecisions;
@@ -261,8 +259,9 @@ export class SecretsSettings {
 
   constructor(private readonly options: SecretsSettingsOptions) {
     this.now = options.now ?? Date.now;
-    // Every published change invalidates older async snapshots, including ones
-    // that kept the same owner (for example an explicit history deletion).
+    // Every published change makes a read of the page's facts begun before it stale. A use's own
+    // receipt does not (`receiptChanged`): it changes only the history's size, which the next read has.
+    this.announce = options.changed;
     this.options = {
       ...options,
       changed: () => {
@@ -314,6 +313,13 @@ export class SecretsSettings {
       requesters: this.requesters,
     });
     this.appServices.registerBroker(this.gives.broker());
+    this.facts = pageFacts({
+      options: this.options,
+      ready: () => this.ready(),
+      owner: () => this.owner,
+      swept: () => this.appServices.sweeping,
+      epoch: () => this.viewEpoch,
+    });
     this.enrollments = new SecretEnrollments({
       owner: async () => (await this.ready())?.protected,
       offering: (group) => this.offers.offering(group),
@@ -487,7 +493,7 @@ export class SecretsSettings {
         this.options.settled?.(task, { ...receipt, state: receipt.state });
       }
     }
-    this.options.changed();
+    this.announce();
   }
 
   private track(owner: Owner, receipt: UseReceipt, task: string): void {
@@ -543,7 +549,7 @@ export class SecretsSettings {
     const owner = await this.ready().catch(() => undefined);
     const availability = (await owner?.protected.status().catch(() => null)) ?? "unavailable";
     const crewOff = owner
-      ? secretsCrewOff({ availability, allows: await secretAllowsWhere(owner.protected) })
+      ? secretsCrewOff({ availability, allows: await secretAllowsLately(owner.protected) })
       : false;
     if (this.lockedStart && (availability === "locked" || availability === "unavailable")) {
       const details = await restartDetails(this.options, availability, verifyTpm);
@@ -561,20 +567,12 @@ export class SecretsSettings {
     );
   }
 
-  view(): Promise<SecretsView> {
-    return this.draw(false);
-  }
-
   /**
-   * `gaveNoAnswer` draws again from a silence the last drawing waited for: asking
-   * the store again after each change would hold the page for as long as uses
-   * keep ending, and never say that the store is silent.
+   * Every window and row asks again at each change, so what takes a native read or a program is
+   * read once for all of them (`facts`); the rest is taken as it stands when that read ends.
    */
-  private async draw(gaveNoAnswer: boolean): Promise<SecretsView> {
-    const owner = await this.ready().catch(() => undefined);
-    // An entry a sweep is forgetting is not shown as left over.
-    await this.appServices.sweeping;
-    const epoch = this.viewEpoch;
+  async view(): Promise<SecretsView> {
+    const facts = await this.facts();
     const empty: SecretsView = {
       availability: this.options.open ? "unavailable" : "not-enabled",
       home: null,
@@ -591,11 +589,9 @@ export class SecretsSettings {
       devices: [],
       message: this.message,
     };
-    if (!owner) return empty;
+    if (!facts) return empty;
+    const { owner, metadata, availability, unanswered, setup, allows, desktop, noPassword } = facts;
     const authority = owner.protected.authority();
-    const metadata = await owner.protected.metadata();
-    const availability =
-      gaveNoAnswer && owner.protected.silent() ? "unavailable" : await owner.protected.status();
     const there = this.options.homeName?.() ?? HOME.the;
     // What an Allow said of a silent store is over once the store answers.
     if (
@@ -603,26 +599,15 @@ export class SecretsSettings {
       this.message === m.secretsApprovalUnanswered({ computer: there })
     )
       this.message = null;
-    // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
-    // A store that gives no answer is asked nothing more: each question would hold the page for its time limit.
-    const unanswered = availability === "unavailable" && owner.protected.silent();
-    const setup = unanswered ? undefined : await owner.protected.setup(availability);
-    const allows = await secretAllowsWhere(owner.protected);
-    // Only the crew-off notice on a package install names its way out by it.
-    const desktop =
-      this.options.install === "package" && secretsCrewOff({ availability, allows })
-        ? await this.options.desktop?.().catch(() => undefined)
-        : undefined;
-    const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
         : undefined;
     const history = owner.protected.history();
     const historyByRequest = new Map(history.map((item) => [item.request, item]));
-    const seal = sealReading(this.options);
-    const copyLocked = await lockedCopy(this.options, seal);
-    const snapshot: SecretsView = {
+    const seal = sealReading(this.options, facts.seal);
+    const copyLocked = !!seal && facts.copyLocked;
+    return {
       ...empty,
       message: this.message,
       availability,
@@ -666,7 +651,7 @@ export class SecretsSettings {
       alwaysAllowed: allowedKept(authority?.alwaysAllowed ?? [], metadata),
       ...(this.options.alwaysOff?.() ? { alwaysOff: true as const } : {}),
       history,
-      historyBytes: await owner.protected.storageUse(),
+      historyBytes: facts.historyBytes,
       reads: owner.protected.readPermissions(),
       allowances: owner.protected.taskAllowances().map((kept) => ({
         id: kept.id,
@@ -708,14 +693,11 @@ export class SecretsSettings {
       ...(seal ? { seal } : {}),
       ...(copyLocked ? { copyLocked: true as const } : {}),
       ...(unanswered ? { unanswered: true as const } : {}),
-      ...(!unanswered && (await keyringPasswordHere(this.options, availability, setup, copyLocked))
+      // The password opens only a locked copy, which a window that cannot see the seal is not told of.
+      ...(!unanswered && facts.keyringPassword && copyLocked === facts.copyLocked
         ? { keyringPassword: true }
         : {}),
     };
-    // Recovery can replace the owner; other changes can invalidate its snapshot
-    // while native status or metadata is being read.
-    if (this.owner !== owner) return this.view();
-    return this.viewEpoch === epoch ? snapshot : this.draw(unanswered);
   }
 
   /**
@@ -1493,8 +1475,11 @@ export class SecretsSettings {
     return this.appServices.takeBrokerResult(request);
   }
 
-  use(input: BrokeredUse): Promise<{ state: UseState; result?: unknown; why?: KeyUnavailable }> {
-    return this.appServices.use(input);
+  use(
+    input: BrokeredUse,
+    signal?: AbortSignal,
+  ): Promise<{ state: UseState; result?: unknown; why?: KeyUnavailable }> {
+    return this.appServices.use(input, signal);
   }
 
   keepHidden(input: HiddenEntryInput): Promise<string | undefined> {

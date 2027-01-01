@@ -6,7 +6,17 @@ import {
   type SecretAction,
   type SecretsView,
 } from "@shared/secrets";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { isView } from "../devices/viewWords";
@@ -55,22 +65,71 @@ function showCard(card: string): void {
 /** What was pressed: the switch, or an answer to the question under it. */
 type Press = "switch" | "keep" | "confirm";
 
+type OpenSecrets = {
+  view: SecretsView | null;
+  send: (action: SecretAction) => Promise<void>;
+};
+
+const OpenSecretsContext = createContext<OpenSecrets>({
+  view: null,
+  send: async () => undefined,
+});
+
+/**
+ * The one reading of Secrets every device's row under it draws its switch from.
+ * It opens Secrets only while one of those rows approves secret uses (`wanted`).
+ */
+export function OpenSecretsForRows({ wanted, children }: { wanted: boolean; children: ReactNode }) {
+  return <OpenSecretsContext value={useOpenSecrets(wanted)}>{children}</OpenSecretsContext>;
+}
+
 /** The Secrets view while storage is open, read again whenever Secrets change; null otherwise. */
-function useOpenSecrets() {
-  const [home, setView] = useState<SecretsView | null>(null);
-  const { view, keep, settle } = useKeptQuestion(home);
-  const read = useCallback(async (round = new ReadRound()) => {
-    const secrets = window.infinitary.secrets;
-    const offer = await round.ask("inf:secrets:shown", [], () => secrets.shown()).catch(() => null);
-    if (!offer?.shown) return setView(null);
-    const next = await round.ask("inf:secrets:view", [], () => secrets.view()).catch(() => null);
-    setView(next?.availability === "available" ? next : null);
+function useOpenSecrets(wanted: boolean): OpenSecrets {
+  const [view, setView] = useState<SecretsView | null>(null);
+  // The spell of being wanted that a read or a press belongs to: one that ends
+  // after its spell would leave an old view for the next row to draw first.
+  const spell = useRef(0);
+  const show = useCallback((during: number, next: SecretsView | null) => {
+    if (spell.current === during) setView(next?.availability === "available" ? next : null);
   }, []);
-  useEffect(() => windowReads.follow(read), [read]);
+  const read = useCallback(
+    async (round = new ReadRound()) => {
+      const during = spell.current;
+      const secrets = window.infinitary.secrets;
+      const offer = await round
+        .ask("inf:secrets:shown", [], () => secrets.shown())
+        .catch(() => null);
+      if (!offer?.shown) return show(during, null);
+      show(during, await round.ask("inf:secrets:view", [], () => secrets.view()).catch(() => null));
+    },
+    [show],
+  );
+  useEffect(() => (wanted ? windowReads.follow(read) : undefined), [wanted, read]);
   useEffect(() => {
+    if (!wanted) return;
     void read();
-    return window.infinitary.secrets.onChange(() => void read());
-  }, [read]);
+    const off = window.infinitary.secrets.onChange(() => void read());
+    return () => {
+      off();
+      spell.current += 1;
+      setView(null);
+    };
+  }, [wanted, read]);
+  const send = useCallback(
+    async (action: SecretAction) => {
+      const during = spell.current;
+      const next = await window.infinitary.secrets.action(action);
+      show(during, next);
+    },
+    [show],
+  );
+  return useMemo(() => ({ view, send }), [view, send]);
+}
+
+/** The line under a paired phone's, Mac's or Windows PC's summary and its switch, or nothing while Secrets are not open. */
+export function PhoneApprovals({ paired, name }: { paired: string; name: string }) {
+  const { view: home, send } = useContext(OpenSecretsContext);
+  const { view, keep, settle } = useKeptQuestion(home);
   const [busy, setBusy] = useState<Press | null>(null);
   const [error, setError] = useState<string | null>(null);
   const act = async (press: Press, action: SecretAction) => {
@@ -78,8 +137,7 @@ function useOpenSecrets() {
     setError(null);
     if (press === "keep" && action.kind === "answer") keep(action.pass);
     try {
-      const next = await window.infinitary.secrets.action(action);
-      setView(next.availability === "available" ? next : null);
+      await send(action);
     } catch {
       setError(SECRETS_WORDS.unavailable);
     } finally {
@@ -87,12 +145,6 @@ function useOpenSecrets() {
       setBusy((now) => (now === press ? null : now));
     }
   };
-  return { view, act, busy, error };
-}
-
-/** The line under a paired phone's, Mac's or Windows PC's summary and its switch, or nothing while Secrets are not open. */
-export function PhoneApprovals({ paired, name }: { paired: string; name: string }) {
-  const { view, act, busy, error } = useOpenSecrets();
   // In a window on another computer the switch is that computer's own window's (docs/secrets.md).
   const there = useShellStore((s) => (isView(s.thisMac) ? s.thisMac.name : null));
   const approval = view ? phoneApprovalOf(view, paired) : null;

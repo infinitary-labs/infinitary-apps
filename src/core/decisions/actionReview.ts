@@ -1,4 +1,4 @@
-import type { ReviewVerdict } from "@shared/actionGate";
+import type { ReviewFailure, ReviewVerdict } from "@shared/actionGate";
 import type { AutoReviewRules } from "@shared/approvalMode";
 import type {
   DecisionAnswer,
@@ -120,7 +120,24 @@ export type ActionReviewModels = {
   allowsUse(id: DecisionUseId): boolean;
 };
 
-export type ReviewAnswer = { verdict: ReviewVerdict; source?: string; version?: string };
+export type ReviewAnswer = {
+  verdict: ReviewVerdict;
+  /** Why a `failed` verdict came. */
+  failure?: ReviewFailure;
+  source?: string;
+  version?: string;
+};
+
+/**
+ * Why no option came back. A native model's use that Secrets ended is named
+ * over what its fallback then met, since it is what the person can mend.
+ */
+export function reviewFailureOf(answer: DecisionAnswer | undefined): ReviewFailure {
+  if (answer?.outcome === "abstained") return "unsure";
+  const reasons = [answer?.nativeReason, answer?.reason];
+  if (reasons.some((reason) => reason?.startsWith("secrets-"))) return "secrets";
+  return reasons.includes("timeout") ? "timeout" : "no-answer";
+}
 
 /** The verdict an answer comes to: an answered option, or `failed` for anything else. */
 export function reviewVerdictOf(answer: DecisionAnswer | undefined): ReviewVerdict {
@@ -149,11 +166,16 @@ export async function reviewAction(
   signal?: AbortSignal,
   deadlineMs: number = ACTION_REVIEW_DEADLINE_MS,
 ): Promise<ReviewAnswer> {
-  if (!models.allowsUse(ACTION_REVIEW_USE)) return { verdict: "failed" };
+  if (!models.allowsUse(ACTION_REVIEW_USE)) return { verdict: "failed", failure: "no-answer" };
   const controller = new AbortController();
   const stop = () => controller.abort();
   signal?.addEventListener("abort", stop, { once: true });
-  const timer = setTimeout(stop, deadlineMs);
+  let expired = false;
+  const timer = setTimeout(() => {
+    expired = true;
+    // i18n-exempt: an abort reason, never shown
+    controller.abort(new DOMException("The review's time ran out.", "TimeoutError"));
+  }, deadlineMs);
   try {
     const late = new Promise<undefined>((resolve) =>
       controller.signal.addEventListener("abort", () => resolve(undefined), { once: true }),
@@ -169,10 +191,13 @@ export async function reviewAction(
         .catch(() => undefined),
       late,
     ]);
-    if (!answers || controller.signal.aborted) return { verdict: "failed" };
+    if (!answers || controller.signal.aborted)
+      return { verdict: "failed", failure: expired ? "timeout" : "no-answer" };
     const answer = answers.review;
+    const verdict = reviewVerdictOf(answer);
     return {
-      verdict: reviewVerdictOf(answer),
+      verdict,
+      ...(verdict === "failed" ? { failure: reviewFailureOf(answer) } : {}),
       ...(answer?.source ? { source: answer.source } : {}),
       ...(answer?.version ? { version: answer.version } : {}),
     };

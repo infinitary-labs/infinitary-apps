@@ -206,14 +206,14 @@ and neither its batch-mates' notes nor `main`'s newer ones count for it.
 The batch's own run then reads every change's note at once:
 `batch-checks.yml`'s `notes` job runs `node scripts/release-notes.ts batch --base <the main version the batch left>` with full history on the batch's version.
 It refuses a batch with any change since that version,
-one commit per change or one merge commit for an outside pull request (below),
+one commit per change or one merge commit for a reviewed pull request (below),
 that no note or exclusion covers,
 as `check` counts it for the alpha,
 and runs `ledgerProblems` the same way,
 so a change with no note of its own fails the batch before it merges.
 It reads each change's docs site declaration against the pages that change's own commit edits.
 A batch's regenerated commit is no change of its own: a commit carrying the trailer `Batch-regenerated: phone`, with one parent, whose every file the `.gitattributes` of that parent marks `linguist-generated`, needs no note in the batch or at the alpha (`Repo.regenerated`; `docs/testing.md`, "The swept batch"), and the changes whose sources it follows carry their own.
-An outside pull request in a batch,
+A reviewed pull request in a batch,
 an outside contributor's or one on a branch of the project,
 is one change:
 the app carries it as one merge commit whose first parent is the batch so far and whose second is the pull request's approved head,

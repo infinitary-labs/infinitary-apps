@@ -466,7 +466,8 @@ No event tells of a pull request someone opens: a watch does, so each new one ca
 On GitHub its `path` is `/repos/OWNER/NAME/pulls?state=open`, its `fields` are `number,title,user.login,head.sha,head.ref`, and `tell` is `new`, so a closed pull request wakes nobody.
 A newer push changes `head.sha`, so its line arrives again, which a review bound to one version needs.
 The app's own batches and the crew's pull requests are in that list too: the rule's words say which to skip, such as those on branches the crew owns.
-The review grants nothing: each pull request still waits for the captain's click on its merge card ("An outside pull request in a batch" in [forge](forge.md)).
+The review grants nothing: each pull request still waits for the captain's click on its merge card,
+unless the project's autonomy or a standing direction already lets the app merge one on a branch of the project ("An outside pull request in a batch" in [forge](forge.md)).
 
 ### When every look fails
 

@@ -15,10 +15,11 @@ import type { MergeGuard } from "./changeMerge";
  * The rule (outside request #3698's approved plan; docs/forge.md, "An outside pull request in a
  * batch"): a reviewed pull request goes into a batch only at the version its approval covers, and
  * never when its branch is a batch's or the task's own, nor one another open task owns. Its author
- * hears an approving review only when they are not the person who clicked.
+ * hears an approving review only on the captain's click, and only when they are not the captain.
  *
  * A bounded check of a pull request on a branch of the project itself: every kind of branch, by
- * every base, by whether the project allows merge commits, by who opened it; then every version
+ * every base, by whether the project allows merge commits, by who opened it, by whose approval
+ * merges it; then every version
  * it can show, by every way its approval can have been carried, by the version the merge is asked
  * for, through the real reading and merge. What each case should do is typed from the rule.
  */
@@ -47,6 +48,8 @@ const JOINS = new Set<string>([
   BRANCHES["a person's"],
   BRANCHES["a name that only looks like a batch's"],
 ]);
+const goesWith = (branch: string, base: string, merge: boolean) =>
+  JOINS.has(branch) && base === "main" && merge;
 const AUTHORS: Record<string, PullAuthor | undefined> = {
   "the person": { handle: "mae", id: OWNER },
   "someone else": { handle: "lin", id: "77" },
@@ -72,7 +75,10 @@ async function project(merge: boolean) {
   return made;
 }
 
-const guardAt = (head: string): MergeGuard => ({
+const ISSUERS = ["captain", "autonomy", "direction", undefined] as const;
+
+const guardAt = (head: string, issuer: MergeGuard["issuer"]): MergeGuard => ({
+  issuer,
   head,
   prNumber: 23,
   unattended: true,
@@ -86,41 +92,42 @@ describe("a reviewed pull request on a branch of the project", () => {
     for (const [kind, branch] of Object.entries(BRANCHES))
       for (const base of ["main", "release-2"])
         for (const merge of [true, false])
-          for (const [who, author] of Object.entries(AUTHORS)) {
-            const { at, lined, approvedAt } = await project(merge);
-            at.host.pull = openPull({ branch, base, ...(author ? { author } : {}) });
-            const review = await at.prepare();
-            const answer = await at.service.reviews.mergeReview(
-              at.task.id,
-              review.id,
-              guardAt(HEAD),
-            );
-            const sent = {
-              marked: review.batch === true,
-              lined: lined.map(({ head, number, fork, projectBranch }) => ({
-                head,
-                number,
-                fork,
-                projectBranch,
-              })),
-              approvedAt,
-              alone: at.forge.calls.some((call) => call.startsWith("putIn")),
-            };
-            const goes = JOINS.has(branch) && base === "main" && merge;
-            if (goes) joined += 1;
-            const expected = {
-              marked: goes,
-              lined: goes ? [{ head: HEAD, number: 23, fork: "x/y", projectBranch: true }] : [],
-              approvedAt: goes && who === "someone else" ? [HEAD] : [],
-              alone: !goes,
-            };
-            if (JSON.stringify(sent) !== JSON.stringify(expected))
-              wrong.push(
-                `${kind} branch into ${base}, merge commits ${merge ? "allowed" : "refused"}, opened by ${who}: ${JSON.stringify(sent)}, expected ${JSON.stringify(expected)}. ${answer.text}`,
+          for (const [who, author] of Object.entries(AUTHORS))
+            for (const issuer of goesWith(branch, base, merge) ? ISSUERS : ISSUERS.slice(0, 1)) {
+              const { at, lined, approvedAt } = await project(merge);
+              at.host.pull = openPull({ branch, base, ...(author ? { author } : {}) });
+              const review = await at.prepare();
+              const answer = await at.service.reviews.mergeReview(
+                at.task.id,
+                review.id,
+                guardAt(HEAD, issuer),
               );
-          }
+              const sent = {
+                marked: review.batch === true,
+                lined: lined.map(({ head, number, fork, projectBranch }) => ({
+                  head,
+                  number,
+                  fork,
+                  projectBranch,
+                })),
+                approvedAt,
+                alone: at.forge.calls.some((call) => call.startsWith("putIn")),
+              };
+              const goes = goesWith(branch, base, merge);
+              if (goes) joined += 1;
+              const expected = {
+                marked: goes,
+                lined: goes ? [{ head: HEAD, number: 23, fork: "x/y", projectBranch: true }] : [],
+                approvedAt: goes && who === "someone else" && issuer === "captain" ? [HEAD] : [],
+                alone: !goes,
+              };
+              if (JSON.stringify(sent) !== JSON.stringify(expected))
+                wrong.push(
+                  `${kind} branch into ${base}, merge commits ${merge ? "allowed" : "refused"}, opened by ${who}, approved by ${issuer}: ${JSON.stringify(sent)}, expected ${JSON.stringify(expected)}. ${answer.text}`,
+                );
+            }
     expect(wrong).toEqual([]);
-    expect(joined).toBe(6);
+    expect(joined).toBe(24);
   });
 
   it("goes in line at the version its approval covers and at no other", async () => {
@@ -169,7 +176,7 @@ describe("a reviewed pull request on a branch of the project", () => {
           const answer = await at.service.reviews.mergeReview(
             at.task.id,
             review.id,
-            guardAt(asked),
+            guardAt(asked, "captain"),
           );
           const goes = shows === covers && asked === covers;
           if (goes) went += 1;

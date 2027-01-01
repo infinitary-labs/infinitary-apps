@@ -327,7 +327,7 @@ export function createOwnBatches(owners: {
         member.branch,
         member.head,
         forge,
-        // An outside pull request's story is kept by its number, its branch being its author's.
+        // A reviewed pull request's story is kept by its number, its branch being its author's.
         member.fork !== undefined ? member.number : undefined,
       );
       return { region, projectText: story.projectText ?? "" };

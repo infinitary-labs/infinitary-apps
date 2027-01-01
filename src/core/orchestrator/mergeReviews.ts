@@ -85,7 +85,7 @@ type Reread =
 function projectBranchWords(branch: string, theirs: boolean): string[] {
   return [
     // i18n-exempt: served to the reviewing crewmate, never shown to a person
-    `The captain's click puts this pull request in line for the project's next batch instead of merging it alone${theirs ? ", and approves it on the host at once under the captain's sign-in" : ""}. The batch carries its commits unchanged under a merge commit, so the pull request reads merged when that batch merges. Say on its merge card that it waits for its batch, and that its owner can still merge it on the host themselves.`,
+    `The captain's click puts this pull request in line for the project's next batch instead of merging it alone${theirs ? ", and approves it on the host at once under the captain's sign-in; a merge without their click sends no approval" : ""}. The batch carries its commits unchanged under a merge commit, so the pull request reads merged when that batch merges. Say on its merge card that it waits for its batch, and that its owner can still merge it on the host themselves.`,
     // i18n-exempt: served to the reviewing crewmate, never shown to a person
     `Its branch, ${branch}, is the captain's or a teammate's in this project: never rebase or force-push it, and leave its title and description as they are. A newer push needs a new review with ${appTool("check_change")} pull and a new merge card.`,
     // i18n-exempt: served to the reviewing crewmate, never shown to a person
@@ -254,7 +254,6 @@ export class MergeReviews {
     if (
       pull.headRepo.toLowerCase() === project.toLowerCase() &&
       (!pull.branch ||
-        pull.branch === record.branch ||
         isBatchBranch(pull.branch, repo?.batch) ||
         this.options.tasks
           .listLive()

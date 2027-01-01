@@ -1427,9 +1427,18 @@ test("a newer push to a reviewed pull request on a project branch waits for a ne
     execFileSync("git", ["-C", repo.repoDir, ...args], { stdio: "pipe" })
       .toString()
       .trim();
+  // e2e-fixture: input -- Two versions that each change a file, so a batch that took either would keep it.
+  const commit = (text: string, subject: string) => {
+    writeFileSync(join(repo.repoDir, "meter.txt"), text);
+    git("add", "meter.txt");
+    git("commit", "--quiet", "-m", subject);
+    return git("rev-parse", "HEAD");
+  };
   git("switch", "--quiet", "-c", "contribution", "main");
-  git("commit", "--quiet", "--allow-empty", "-m", "fix: read the meter on time");
-  const reviewed = git("rev-parse", "HEAD");
+  const reviewed = commit("The meter reads on time.\n", "fix: read the meter on time");
+  const newer = commit("The meter reads early.\n", "fix: a newer push");
+  git("branch", "--quiet", "--force", "newer-push");
+  git("reset", "--quiet", "--hard", reviewed);
   git("switch", "--quiet", "main");
   const origin = "https://github.com/o/r.git";
   const github = await startGitHubStub();
@@ -1475,24 +1484,39 @@ test("a newer push to a reviewed pull request on a project branch waits for a ne
     await input.fill(`${SPAWN_PROMPT_MARKER} r ${CONTRIBUTOR_REVIEW_MARKER}`);
     await input.press("Enter");
     await expect(shownCard(page, CONTRIBUTOR_REVIEW_TITLE)).toBeVisible({ timeout: 45_000 });
-    const main = hosted("rev-parse", "main");
-    const newer = git(
-      "commit-tree",
-      `${reviewed}^{tree}`,
-      "-p",
-      reviewed,
-      "-m",
-      "fix: a newer push",
+    const task = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find((row) =>
+      row.title.includes(CONTRIBUTOR_REVIEW_MARKER),
     );
-    git("update-ref", "refs/heads/contribution", newer);
-    hosted("fetch", "--quiet", repo.repoDir, "contribution");
+    if (!task) throw new Error("The review task was not recorded");
+    const main = hosted("rev-parse", "main");
+    hosted("fetch", "--quiet", repo.repoDir, "newer-push");
     serve(newer);
-    const readsOfPull = () =>
-      github.requests().filter((each) => each === `GET /repos/o/r/pulls/${CONTRIBUTOR_PULL}`)
-        .length;
-    const before = readsOfPull();
     await pressKey(page.getByRole("button", { name: MERGE_WORDS.batch, exact: true }), "Enter");
-    await expect.poll(readsOfPull, { timeout: 30_000 }).toBeGreaterThan(before + 1);
+    // The kept approval settles on its refusal: it covers the reviewed version and waits for a
+    // repair or a new review, where a merge that went through would wait on the batch.
+    await expect
+      .poll(
+        () =>
+          readSavedData(userDataDir, (db) => {
+            const approval = new TaskStore(db).get(task.id)?.delivery?.mergeAuthorization;
+            return (
+              approval && {
+                status: approval.status,
+                covers: approval.approvedHead,
+                waiting: approval.waiting && {
+                  on: approval.waiting.on,
+                  head: approval.waiting.head,
+                },
+              }
+            );
+          }),
+        { timeout: 30_000 },
+      )
+      .toEqual({
+        status: "standing",
+        covers: reviewed,
+        waiting: { on: "repair", head: reviewed },
+      });
     expect(github.reviews()).toEqual([]);
     expect(github.merges()).toEqual([]);
     expect(github.requests()).not.toContain("POST /repos/o/r/pulls");

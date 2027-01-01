@@ -1670,34 +1670,51 @@ describe("an approval that ends while its change waits, wired to the task record
 
   // Review finding on this piece: an outside pull request in line is its author's branch, so the
   // merge's removal finds it by its version, and its review crewmate hears it as an outside one.
-  it("tells an outside pull request's review crewmate, by the version the removal finds", async () => {
-    const at = home();
-    const review = {
-      id: "review-23",
-      kind: "github",
-      host: "github.com",
-      owner: "acme",
-      name: "meter",
-      number: 23,
-      headSha: EXPORT.head,
-      headRepo: "contributor/y",
-      base: "main",
-      branch: "contributor-branch",
-      batch: true,
-    } as MergeReview;
-    const outside = approvalOf(EXPORT, {
-      review,
-      target: { ...approvalOf(EXPORT).target, branch: "contributor-branch", prNumber: 23 },
-    });
-    at.approve(EXPORT, outside);
-    await at.pass();
-    expect(at.members()).toEqual([EXPORT.id]);
-    await stop(removing(at), EXPORT.id);
-    await at.pass();
-    expect(notices(at, EXPORT.id).crewmate).toMatchObject([
-      { kind: "approval-left-line", place: "batch", head: EXPORT.head, outside: true },
-    ]);
-  });
+  it.each([
+    { whose: "an outside pull request's", headRepo: "contributor/y", facts: { outside: true } },
+    {
+      whose: "a project branch's",
+      headRepo: "acme/meter",
+      facts: { outside: true, projectBranch: true },
+    },
+  ])(
+    "tells $whose review crewmate, by the version the removal finds",
+    async ({ headRepo, facts }) => {
+      const at = home();
+      const review = {
+        id: "review-23",
+        kind: "github",
+        host: "github.com",
+        owner: "acme",
+        name: "meter",
+        number: 23,
+        headSha: EXPORT.head,
+        headRepo,
+        base: "main",
+        branch: "contributor-branch",
+        batch: true,
+      } as MergeReview;
+      const outside = approvalOf(EXPORT, {
+        review,
+        target: { ...approvalOf(EXPORT).target, branch: "contributor-branch", prNumber: 23 },
+      });
+      at.approve(EXPORT, outside);
+      await at.pass();
+      expect(at.members()).toEqual([EXPORT.id]);
+      await stop(removing(at), EXPORT.id);
+      await at.pass();
+      const [notice, ...more] = notices(at, EXPORT.id).crewmate;
+      expect(more).toEqual([]);
+      if (!notice) throw new Error("the review crewmate heard nothing");
+      expect(notice).toMatchObject({ kind: "approval-left-line", place: "batch", ...facts });
+      expect(notice).toHaveProperty("head", EXPORT.head);
+      expect(renderWake({ facts: notice })).toContain(
+        facts.projectBranch
+          ? "approval of the pull request"
+          : "approval of the outside pull request",
+      );
+    },
+  );
 
   /**
    * INF-7453's state when the first mate stopped it: left out of the open batch for a clash with

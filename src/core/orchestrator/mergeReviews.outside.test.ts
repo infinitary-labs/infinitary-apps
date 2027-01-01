@@ -527,6 +527,7 @@ describe("a pull request on a branch of the project a batched project's click pu
       ...entry,
     });
     const guard: MergeGuard = {
+      issuer: "captain",
       head: HEAD,
       prNumber: 23,
       unattended: false,
@@ -549,6 +550,7 @@ describe("a pull request on a branch of the project a batched project's click pu
     batches.placeOf = () => place({ place: "left-out" });
     await at.service.reviews.mergeReview(at.task.id, review.id, guard);
     expect(lined.map((change) => change.number)).toEqual([23, 23]);
+    expect(approvedAt).toEqual([HEAD]);
   });
 });
 

@@ -992,7 +992,9 @@ export class ChangeMerge {
    * to the pull request at the approved version and the version goes in
    * line, carrying the crew's story words. One on a branch of the project
    * gets that review only when someone else opened it, since a host refuses
-   * an author's approval of their own. Nothing is merged now. Undefined when the project no longer allows a merge commit: it merges alone.
+   * an author's approval of their own, and only on the captain's click,
+   * never on an approval the app gave itself. Nothing is merged now.
+   * Undefined when the project no longer allows a merge commit: it merges alone.
    */
   async outsideInLine(
     taskId: string,
@@ -1021,7 +1023,8 @@ export class ChangeMerge {
     const fork = isForkReview(review);
     if (
       fork ||
-      pullIsTheirs(review.author, review.host, this.options.forgeAccounts?.(review.host) ?? [])
+      (guard.issuer === "captain" &&
+        pullIsTheirs(review.author, review.host, this.options.forgeAccounts?.(review.host) ?? []))
     )
       await approveOnce(this.options.tasks, taskId, review, forge, change.headSha, () =>
         this.context.now(),

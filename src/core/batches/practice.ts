@@ -100,7 +100,7 @@ const TRIES_MOST_MS = 60 * 60_000;
  * `clashes`: it clashes on a held batch's early run, where practice tells no rebuild until
  * that run's commit becomes the batch's version.
  * `clashes-change`: it clashes with the change `ahead` names, and no crewmate rebuilds it: none is
- * told yet, or none can be, as for an outside pull request.
+ * told yet, or none can be, as for a reviewed pull request.
  * `clashes-branch`: the same with the branch work goes into. `moved`: its pushed branch is no
  * longer at the approved version. `refused`: the batch cannot take it, for `reason`.
  */

@@ -868,8 +868,8 @@ export interface Forge {
   closeWithNote?(change: ForgeChange, note: string): Promise<void>;
   /**
    * Approve pull request `number` at version `head` with a review that says
-   * nothing more, under the person's own sign-in: what an outside pull
-   * request's author sees at the captain's click when it joins the next
+   * nothing more, under the person's own sign-in: what the author of a pull
+   * request someone else opened sees at the captain's click when it joins the next
    * batch (docs/forge.md, "An outside pull request in a batch"). Sent once;
    * the caller never repeats one whose outcome is unknown.
    */

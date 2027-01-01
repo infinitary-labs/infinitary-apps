@@ -82,8 +82,8 @@ export function batchDescription(
   /** The title of a held batch's fix its early run carries last, not approved yet (`repairSet.fixes[].trial`). */
   fix?: string,
   /**
-   * The sentences after the list: the outside pull requests the batch carries
-   * (`BATCH_DESCRIPTION_WORDS.outside`) and the generated files it kept (`generatedKept`).
+   * The sentences after the list: the reviewed pull requests the batch carries
+   * (`BATCH_DESCRIPTION_WORDS.outside` and `.projectBranch`) and the generated files it kept (`generatedKept`).
    */
   notes: readonly string[] = [],
 ): BatchDescription {

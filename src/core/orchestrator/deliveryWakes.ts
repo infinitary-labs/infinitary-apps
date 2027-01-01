@@ -333,7 +333,7 @@ export type DeliveryFacts =
       kind: "batch-sent-back";
       exactOffer?: true;
       /**
-       * The change is an outside pull request the task reviewed: its author
+       * The change is a pull request the task reviewed: an outside one's author
        * repairs it, after a reply the captain's click sends (docs/forge.md,
        * "An outside pull request in a batch").
        */
@@ -371,7 +371,7 @@ export type DeliveryFacts =
        * and place is a new end.
        */
       ended: string;
-      /** An outside pull request its review task put in line: the branch is its author's. */
+      /** A pull request its review task put in line: the branch is its author's. */
       outside?: true;
       /** Beside `outside`: its branch is the project's own, the captain's or a teammate's. */
       projectBranch?: true;
@@ -388,7 +388,7 @@ export type DeliveryFacts =
       head: string;
       /** The change ahead it clashed with, by task key and title. */
       ahead: { task: string; title: string };
-      /** An outside pull request its review task put in line: the branch is its author's. */
+      /** A pull request its review task put in line: the branch is its author's. */
       outside?: true;
       /** Beside `outside`: its branch is the project's own, the captain's or a teammate's. */
       projectBranch?: true;

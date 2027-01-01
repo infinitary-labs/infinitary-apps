@@ -5,7 +5,7 @@ Merging it through its own card now puts the approved version in line for the ne
 
 What a crewmate that reviews such a pull request is now told, each in its one home:
 
-- `check_change pull`'s answer says the click puts it in line, whether an approving review goes out with it, that the card says it waits for its batch and that its owner can still merge it where the project lives, never to rewrite its branch, and that a task holds one place in line (`projectBranchWords`, `mergeReviews.ts`).
+- `check_change pull`'s answer says the click puts it in line, whether an approving review goes out with it and that only the captain's click sends one, that the card says it waits for its batch and that its owner can still merge it where the project lives, never to rewrite its branch, and that a task holds one place in line (`projectBranchWords`, `mergeReviews.ts`).
 - The `batch-sent-back` wake, and the same step from the check watch, asks on a card who fixes a failure in its code, where an outside pull request's asks its author for changes (`BATCH_SENT_BACK_WORDS.projectBranch`).
 - The step for one left out of its batch names an ordinary merge commit as the only update (`COVERED_PROJECT_BRANCH_LEFT_OUT_STEP`), as does the `batch-clash-merged` wake.
 - The `approval-left-line` wake no longer calls such a pull request outside.

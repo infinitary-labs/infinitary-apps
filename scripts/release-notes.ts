@@ -255,7 +255,7 @@ class Repo {
    * file took minutes once the ledger held thousands. No rename detection, so
    * a renamed note counts as added where it took its new name, as a lookup of
    * that one path saw it. A merge reads as what it adds to its first parent,
-   * so the merge commit that carries an outside pull request credits a note
+   * so the merge commit that carries a reviewed pull request credits a note
    * it adds itself; a note a merge only passes along keeps its older adding
    * commit, which the topological order lists after the merge.
    */
@@ -636,8 +636,8 @@ function change(repo: Repo, flags: Map<string, string | true>): string {
 
 /**
  * A batch - one commit per approved change since `--base`'s merge base with
- * HEAD, or one merge commit for an outside pull request with the
- * contributor's commits behind it, kept as they are when it merges - leaves
+ * HEAD, or one merge commit for a reviewed pull request with its
+ * author's commits behind it, kept as they are when it merges - leaves
  * each change covered by a note or an exclusion, as the alpha's check counts
  * it, and the ledger consistent: `change` for every change of the batch at
  * once, on the commits that reach the default branch.

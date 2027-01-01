@@ -78,7 +78,7 @@ export type CombineInput = {
   defaultBranch: string;
   /**
    * Whether the project's host allows a merge commit, as last read. False
-   * leaves every outside pull request out, since only a merge commit keeps
+   * leaves every reviewed pull request out, since only a merge commit keeps
    * its author's commits; absent, it is not known yet and the merge decides.
    */
   mergeCommits?: boolean;
@@ -241,7 +241,7 @@ export type Combined = {
      * it waits").
      */
     stackLanded?: true;
-    /** An outside pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
+    /** A reviewed pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
     alone?: true;
     /** It does not build on the approved version of the change it is built on (`after`). */
     behind?: true;

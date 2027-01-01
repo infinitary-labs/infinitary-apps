@@ -156,7 +156,7 @@ export type BatchCredit = z.infer<typeof batchCreditSchema>;
 /**
  * A change in the open batch: its own commit on the batch branch, and the
  * credit that commit carries, absent on records saved before credit was kept
- * and for an outside pull request, whose own commits keep their names.
+ * and for a reviewed pull request, whose own commits keep their names.
  */
 export const batchMemberSchema = batchChangeSchema.extend({
   /** Current approved parent whose verified replay let this member keep its earlier boundary. */
@@ -1395,8 +1395,8 @@ export const SQUASH_ONLY_WORDS =
   "Batched pull requests are not offered for this project: it allows only squash merges, and a batch keeps one commit for each change.";
 
 /**
- * The merge a batch takes, from what the host allows. A batch holding an
- * outside pull request (`outside`) merges with a merge commit alone, a batch
+ * The merge a batch takes, from what the host allows. A batch holding a
+ * reviewed pull request (`outside`) merges with a merge commit alone, a batch
  * of one included: a squash or a rebase would write new commits in place of
  * its author's, and the host would not read that pull request merged. Any
  * other batch keeps the commits the app wrote, with their credit: a rebase
@@ -1699,7 +1699,7 @@ export const batchesViewSchema = z.object({
            * checks: it goes in line again once they pass.
            */
           rejoins: z.boolean(),
-          /** An outside pull request that its kept approval merges alone (`BatchLeftOut.alone`). */
+          /** A reviewed pull request that its kept approval merges alone (`BatchLeftOut.alone`). */
           alone: z.boolean(),
         }),
       ),

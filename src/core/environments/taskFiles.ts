@@ -298,10 +298,11 @@ export class TaskFiles {
       await this.#give(files);
       const written: string[] = [];
       for (const path of new Set(this.#namedIn(said))) {
-        if (!isWithin(this.#at.cwd, path) || !(await this.#mayCross(path))) continue;
+        if (!isWithin(this.#at.cwd, path)) continue;
+        // First, since most are words of a sentence, and one too long for a file's name fails the walk.
         const found = await stat(path).catch(() => undefined);
         // A program can keep a file's own time of writing, but not its time of change.
-        if (!found?.isFile() || found.ctimeMs < began) continue;
+        if (!found?.isFile() || found.ctimeMs < began || !(await this.#mayCross(path))) continue;
         if ((await stampOf(path)) !== files.get(path)?.here) written.push(path);
       }
       await this.#send(files, written);

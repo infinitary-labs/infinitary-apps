@@ -104,6 +104,14 @@ test("the view reads what is open each time it comes back, waits on no hung link
   await expect.poll(keyboardIn("[data-terminal-places]")).toBe(true);
   await away();
 
+  // The places the last look left take it first, until the list names one opened elsewhere.
+  listed = [onBox("fourth", undefined)];
+  const opening = openTerminals();
+  await expect.poll(keyboardIn("[data-terminal-places]")).toBe(true);
+  await opening;
+  await expect.poll(keyboardIn('[data-terminal-shown="fourth"]')).toBe(true);
+  await away();
+
   slow = false;
   listed = [onBox("second", "switch")];
   await openTerminals();

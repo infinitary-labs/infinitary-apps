@@ -257,9 +257,10 @@ export async function openTerminals(asked = pressesSoFar()): Promise<void> {
   const s = get();
   const open = tabbedTerminals(s);
   const last = open.find(({ run }) => run === s.chosen) ?? open.at(-1);
-  // The card put up the places if the list it had before this read was empty.
-  if (last) set({ chosen: last.run, picking: false });
-  else if (terminalsShown()) await putUpPlaces();
+  // The card put up the places if the list it had before this read was empty, and they took the keyboard.
+  if (last) {
+    if (s.picking || last.run !== s.chosen) showAndAsk({ chosen: last.run, picking: false });
+  } else if (terminalsShown()) await putUpPlaces();
 }
 
 /** New terminal: the places it can open on. */

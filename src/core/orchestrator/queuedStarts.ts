@@ -16,7 +16,7 @@ import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { gateFacts, liveGate } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import type { CloudHolds } from "./cloudHold";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import { handToFirstmate } from "./firstmateHandoff";
 import { levelGateEnd } from "./intake";
@@ -308,12 +308,13 @@ export class QueuedStarts {
         this.core.options.tasks.placement.setPlacementWait(taskId, null);
       }
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
-      // The captain's pictures its brief will carry: a model that takes text only is skipped.
-      const images = briefCarriesPictures(
+      // The captain's pictures and video frames its brief will carry.
+      const needs = await briefPictureNeeds(
         this.core.options.tasks,
         taskId,
         shape,
         options.message?.attachments,
+        options.message?.files,
       );
       const choice =
         automatic && repo
@@ -324,7 +325,7 @@ export class QueuedStarts {
               shape,
               {
                 ignoreAsk,
-                images,
+                ...needs,
                 captainStart: this.captainStarts.has(taskId),
                 anyway:
                   options.anyway === true ||
@@ -435,7 +436,7 @@ export class QueuedStarts {
         selected?.routed ??
         (ready
           ? await this.core.placement.routeTask(taskId, record.prompt, shape, target, {
-              images,
+              ...needs,
               // A review put back in line still prefers another provider than its builder's (R9).
               ...reviewAvoids(this.core.options.router, { shape, parentId: record.parentId }),
             })

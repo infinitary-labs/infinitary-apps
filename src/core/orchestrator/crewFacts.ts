@@ -68,7 +68,9 @@ import {
   innerKindOf,
   laneTurnText,
   rowAttachments,
+  rowFrames,
   type WakeFacts,
+  withoutFrames,
 } from "./wakes";
 import { deliverableOf } from "./workShape";
 
@@ -505,14 +507,33 @@ export class CrewFacts {
    * The pictures the rows' messages keep copies of, read back for the turn
    * or steer that serves them. A copy that is missing or changed blocks the
    * rows: they stay on the lane, and the feed says so once - never a
-   * delivery without the picture the captain attached.
+   * delivery without the picture the captain attached. Frames of a video are
+   * no such picture: a brief goes without them, saying so, when its open
+   * conversation's model reads text only or a frame's copy is gone, and the
+   * rows returned are the ones to word (docs/task-capture.md, "Videos ride
+   * as frames").
    */
-  rowPictures(taskId: string, rows: readonly InboxRow[]): { images?: TurnImage[]; blocked?: true } {
+  rowPictures(
+    taskId: string,
+    rows: readonly InboxRow[],
+  ): { rows: readonly InboxRow[]; images?: TurnImage[]; blocked?: true } {
+    const framed = rows.flatMap(rowFrames);
+    const model = this.core.tasks.get(taskId)?.session?.modelRef();
+    if (framed.length > 0 && model && this.core.options.router?.takesFrames(model) !== true)
+      return this.rowPictures(
+        taskId,
+        rows.map((row) => withoutFrames(row, "text-only")),
+      );
     const refs = rowAttachments(rows);
-    if (refs.length === 0) return {};
+    if (refs.length === 0) return { rows };
     try {
-      return { images: loadImages(refs) };
+      return { rows, images: loadImages(refs) };
     } catch (caught) {
+      if (caught instanceof AttachmentUnavailableError && framed.includes(caught.attachment))
+        return this.rowPictures(
+          taskId,
+          rows.map((row) => withoutFrames(row, "gone")),
+        );
       const first = rows[0]?.id;
       if (first !== undefined && !this.blockedPictureRows.has(first)) {
         this.blockedPictureRows.add(first);
@@ -526,7 +547,7 @@ export class CrewFacts {
           taskId,
         });
       }
-      return { blocked: true };
+      return { rows, blocked: true };
     }
   }
 

@@ -46,7 +46,13 @@ import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { seatTool } from "../axi/appToolWords";
 import { contractChange } from "../connection/contractChanges";
 import { providerWord } from "../placed/placedAccounts";
-import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
+import type {
+  PictureNeeds,
+  PreparedRouteOptions,
+  RouteOptions,
+  RouteResult,
+  Router,
+} from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -269,14 +275,14 @@ export class TaskPlacement {
    * ones that computer is signed in to, with its own reading of the
    * allowance (docs/helper.md, "Its own sign-ins"). Never this Mac's for a
    * task there. `route` carries a reviewer's provider to prefer away from
-   * and whether the captain's pictures ride its first turn.
+   * and what its first turn's pictures ask.
    */
   async routeTask(
     taskId: string,
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso"> & PictureNeeds = {},
     publish?: (routed: RouteResult | undefined) => void,
   ): Promise<RouteResult | undefined> {
     const router = this.options.router;
@@ -351,7 +357,7 @@ export class TaskPlacement {
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images" | "taskId"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "taskId"> & PictureNeeds = {},
   ): Promise<ReturnType<Router["reviewerModels"]> | undefined> {
     const prepared = await this.prepared(machine, route);
     return prepared?.router.reviewerModels(prompt, shape, prepared.options);
@@ -369,7 +375,7 @@ export class TaskPlacement {
     shape: WorkShape,
     shapeAt: (level: Slot) => WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images" | "taskId"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "taskId"> & PictureNeeds = {},
   ): Promise<
     | {
         models: ReturnType<Router["reviewerModels"]>["models"];
@@ -410,7 +416,7 @@ export class TaskPlacement {
    */
   private async prepared(
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images" | "taskId"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "taskId"> & PictureNeeds = {},
   ): Promise<{ router: Router; options: PreparedRouteOptions } | undefined> {
     const router = this.options.router;
     if (!router) return undefined;

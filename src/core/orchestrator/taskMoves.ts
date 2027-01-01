@@ -22,7 +22,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { runQueuedTaskAccountSwitch, type SwitchMove, switchTaskAccount } from "./accountSwitch";
 import { type ComputerMoveEligibility, moveHoldsLane } from "./computerMoveEligibility";
 import { type AppMoveCheck, ComputerMoves, type ReadMoveOptions } from "./computerMoves";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -333,12 +333,12 @@ export class TaskMoves {
     const router = this.options.router;
     if (!router) return undefined;
     const pool = await this.poolWhere(taskId);
-    const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
+    const needs = await briefPictureNeeds(this.options.tasks, taskId, record.shape ?? undefined);
     const shape = this.host.queuedShape(record);
     return router.prepare({
       ...(pool ? { pool } : {}),
       ...reviewAvoids(router, { shape, parentId: record.parentId }),
-      images,
+      ...needs,
     });
   }
 
@@ -379,11 +379,11 @@ export class TaskMoves {
     const record = this.options.tasks.get(taskId);
     if (!router || !record) return undefined;
     const pool = await this.poolWhere(taskId);
-    const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
+    const needs = await briefPictureNeeds(this.options.tasks, taskId, record.shape ?? undefined);
     return router.inOrder(async () => {
       const current = this.options.tasks.get(taskId);
       if (!current || current.status !== "active") return undefined;
-      const prepared = await router.prepare({ ...(pool ? { pool } : {}), images });
+      const prepared = await router.prepare({ ...(pool ? { pool } : {}), ...needs });
       const shape = repairShape(this.host.queuedShape(current), taskId);
       const preview = router.preview(current.prompt, shape, { ...prepared, taskId });
       const choice = preview.result.choice;

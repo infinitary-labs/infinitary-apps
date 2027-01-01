@@ -4,7 +4,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { isBuilder } from "@shared/builder";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
-import type { TurnImage } from "@shared/cards";
+import { TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
 import { NO_POLICY } from "@shared/managedPolicy";
@@ -26,6 +26,8 @@ import type { KnowledgeService } from "../knowledge/knowledgeService";
 import { type MessageFile, rebindTextPointers, type TextHandover } from "../overflow";
 import { crewmateSourceCardsDir } from "../paths";
 import { startDirectionCrewWords } from "../prompts/startDirection";
+import type { PictureNeeds } from "../routing/router";
+import type { PiModelRef } from "../routing/routingEngine";
 import { type CrewServing, crewServing } from "../runbooks/runbooks";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { currentReceipt } from "../storage/changeProjection";
@@ -39,6 +41,12 @@ import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
 import { UPDATED_USER_WORDS_PRECEDENCE, USER_WORDS_PRECEDENCE } from "./briefLines";
+import {
+  briefVideoFrames,
+  framedInPlace,
+  framesCanRide,
+  framesElsewhereLines,
+} from "./briefVideoFrames";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
@@ -88,6 +96,7 @@ import {
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
+import { type WakeBody, withAttachmentsKept } from "./wakes";
 import {
   basisFacts,
   branchFromSource,
@@ -163,27 +172,41 @@ function briefPictureRefs(
 }
 
 /**
- * Whether a fresh crewmate's first turn would carry the captain's pictures
- * (`CrewBrief.briefPictures`), from the same sources. Routing reads it as
- * the turn's need, so a model whose def takes text only is skipped with its
- * reason instead of taking the task and refusing them at its first prompt
- * (docs/routing.md, "Pictures"). A copy that is gone rides no turn, so it
- * asks for nothing.
+ * What a fresh crewmate's first turn asks of its model, from the sources
+ * `CrewBrief.briefPictures` reads (docs/routing.md, "Pictures"). The captain's
+ * pictures are a need: a model whose def takes text only is skipped with its
+ * reason instead of taking the task and refusing them at its first prompt. A
+ * picture whose copy is gone rides no turn, so it asks for nothing. A video's
+ * frames are an extra (`RouteOptions.frames`), asked for only while they can
+ * ride (`framesCanRide`). Every start, move and review routes on this answer.
  */
-export function briefCarriesPictures(
+export async function briefPictureNeeds(
   tasks: TaskService,
   taskId: string,
   shape: { basis?: string } | undefined,
   extra: readonly AttachmentRef[] = [],
-): boolean {
+  extraFiles: readonly MessageFile[] = [],
+): Promise<PictureNeeds> {
   const sources = briefSources(tasks, taskId, shape?.basis);
-  return briefPictureRefs(tasks, sources, extra).some((ref) => {
+  const pictures = briefPictureRefs(tasks, sources, extra).some((ref) => {
     try {
       return existsSync(attachmentPath(ref));
     } catch {
       return false;
     }
   });
+  if (pictures) return { images: true };
+  const files = [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles];
+  return (await framesCanRide(files)) ? { frames: true } : {};
+}
+
+/** A brief as its lane row holds it: with the pictures `CrewBrief.briefPictures` rides, or its words alone. */
+export function briefRow(
+  brief: string,
+  pictures: { riding: readonly AttachmentRef[]; frames: number },
+): WakeBody {
+  if (pictures.riding.length === 0) return brief;
+  return withAttachmentsKept(brief, pictures.riding, 0, 0, { frames: pictures.frames });
 }
 
 /** What a brief reads of the supervisor beyond its options. */
@@ -233,13 +256,17 @@ export class CrewBrief {
    * escalated from, the attempt it replaces - then `extra`, each picture
    * once. As many as one message may carry ride the first turn; every
    * copy is delivered to the task’s hand-over folder and named by its path there; a
-   * copy that is gone is counted, never sent as words alone.
+   * copy that is gone is counted, never sent as words alone. `model` is the
+   * one the crewmate opened on: a video's frames ride only where it reads
+   * pictures. `frames` counts the riding pictures, the last ones, that are a
+   * video's frames.
    */
   async briefPictures(
     taskId: string,
     extra: readonly AttachmentRef[],
     extraFiles: readonly MessageFile[],
-  ): Promise<BriefAttachments & { riding: AttachmentRef[]; images?: TurnImage[] }> {
+    model?: PiModelRef,
+  ): Promise<BriefAttachments & { riding: AttachmentRef[]; frames: number; images?: TurnImage[] }> {
     const tasks = this.options.tasks;
     const basis = tasks.get(taskId)?.shape?.basis;
     const sources = briefSources(tasks, taskId, basis);
@@ -293,6 +320,24 @@ export class CrewBrief {
     }
     const binaryHanded =
       binaryFiles.length > 0 ? await handOverFiles(host, binaryFiles) : undefined;
+    const handedNames = new Set(binaryHanded?.handed.map((file) => file.name));
+    const handedFiles = found.flatMap(({ file, path }) =>
+      path && file.kind === "file" && handedNames.has(file.name) ? [{ name: file.name, path }] : [],
+    );
+    const inPlace = await Promise.all(
+      referencedFiles.map(async (file) =>
+        (await framedInPlace(file))
+          ? [{ name: file.name, path: file.path, stays: true as const }]
+          : [],
+      ),
+    );
+    const videos = await briefVideoFrames(
+      [...handedFiles, ...inPlace.flat()],
+      TURN_IMAGES_MAX - riding.length,
+      () => model !== undefined && this.options.router?.takesFrames(model) === true,
+    );
+    riding.push(...videos.riding);
+    images.push(...videos.images);
     const copiedText = await Promise.all(
       texts.map(async ({ file, path }) => ({
         name: file.name,
@@ -310,6 +355,8 @@ export class CrewBrief {
       section: [
         renderPicturesSection(facts),
         binaryHanded ? handedFilesLines(binaryHanded.handed, binaryHanded.missing) : "",
+        ...videos.lines,
+        ...framesElsewhereLines(referencedFiles),
         refLines,
         ...copiedText.map(
           (file) =>
@@ -320,6 +367,7 @@ export class CrewBrief {
         .join("\n"),
       textHandovers,
       riding,
+      frames: videos.riding.length,
       ...(images.length > 0 ? { images } : {}),
     };
   }

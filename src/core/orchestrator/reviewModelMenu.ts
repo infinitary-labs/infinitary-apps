@@ -7,7 +7,7 @@ import { hasModelMenu, type ReviewModelPick, type ReviewModels } from "@shared/r
 import type { WorkShape } from "@shared/routingPolicy";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import { reviewAvoids } from "./reviewAvoids";
 import { reviewedTaskOf } from "./reviewCard";
@@ -117,19 +117,19 @@ export class ReviewModelMenu {
     };
   }
 
-  /** The route a start of this review takes: another provider than the task's, and whether its brief carries pictures. */
-  private route(subject: Subject) {
-    const images = briefCarriesPictures(this.core.options.tasks, subject.task.id, subject.shape);
+  /** The route a start of this review takes: another provider than the task's, and what its brief's pictures ask. */
+  private async route(subject: Subject) {
+    const { tasks } = this.core.options;
     return {
       ...reviewAvoids(this.core.options.router, {
         shape: subject.shape,
         parentId: subject.reviewerId,
       }),
-      images,
+      ...(await briefPictureNeeds(tasks, subject.task.id, subject.shape)),
     };
   }
 
-  private menu(subject: Subject, prefer?: string) {
+  private async menu(subject: Subject, prefer?: string) {
     return this.core.placement.reviewerMenu(
       subject.task.prompt,
       subject.shape,
@@ -138,7 +138,7 @@ export class ReviewModelMenu {
         ...(prefer ? { review_model: prefer } : {}),
       }),
       subject.task.deviceId ?? null,
-      { ...this.route(subject), taskId: subject.task.id },
+      { ...(await this.route(subject)), taskId: subject.task.id },
     );
   }
 
@@ -157,7 +157,7 @@ export class ReviewModelMenu {
       reviewId: subject.task.id,
       brief: subject.task.prompt,
       shape: subject.shape,
-      route: this.route(subject),
+      route: await this.route(subject),
       started: subject.started,
     });
     this.directions.set(key, { at: now, pick });

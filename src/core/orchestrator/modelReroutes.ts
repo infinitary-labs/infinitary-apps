@@ -6,7 +6,7 @@ import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type { ComputerPool, ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { moveAccount } from "./moveAccount";
@@ -318,7 +318,7 @@ export class ModelReroutes {
       // Routing again is no move to a model named: a name the start gave was not the newest choice.
       const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
       const avoids = reviewAvoids(router, { shape, parentId: record.parentId });
-      const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
+      const needs = await briefPictureNeeds(this.options.tasks, taskId, record.shape ?? undefined);
       const custom = isCustomApiProvider(from.provider);
       // Each model there is ranked on the account that would serve it now,
       // passing over one whose allowance there is spent or that failed to
@@ -331,7 +331,7 @@ export class ModelReroutes {
         router.prepare({
           ...(serving ? { pool: ranked(serving) } : {}),
           ...avoids,
-          images,
+          ...needs,
         });
       const prepared = await prepare(pool);
       // A replacement no account there serves is passed over for the next,

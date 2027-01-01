@@ -5,7 +5,7 @@ import {
   type Slot,
   slotSchema,
 } from "@shared/modelSlots";
-import { providerEnters, providerFencesReaders } from "@shared/providers";
+import { backendForProvider, providerEnters, providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
   type IntelligenceBucket,
@@ -14,7 +14,7 @@ import {
   servedModelKey,
   servedProviderOf,
 } from "@shared/quota";
-import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
+import { CREW_NEAR_FLOOR_PERCENT, type SpendBand } from "@shared/quotaSignals";
 import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { RuleId, WorkShape } from "@shared/routingPolicy";
 import type { RunsIn } from "@shared/runsIn";
@@ -215,12 +215,20 @@ export type RouteOptions = {
    */
   pool?: RoutingPool;
   /**
-   * The turn routed for carries the captain's pictures (`briefCarriesPictures`
+   * The turn routed for carries the captain's pictures (`briefPictureNeeds`
    * in `orchestrator/crewBrief.ts`): a model whose def takes text only is
    * skipped with its reason (`capability.ts`), never chosen to refuse them
    * at its first prompt.
    */
   images?: boolean;
+  /**
+   * Frames of the captain's video can ride the turn, and no picture of
+   * theirs does: a model that reads pictures is chosen where one would serve
+   * as well (`Router.evaluate`), and otherwise the pick is the one made
+   * without them. An extra, never a need: frames alone skip, hold and lower
+   * nothing (docs/routing.md, "Pictures").
+   */
+  frames?: boolean;
   /**
    * The task routed for: a model is offered unless every account that would
    * serve it leaves that task's project out of its Use on
@@ -230,7 +238,24 @@ export type RouteOptions = {
   taskId?: string;
 };
 
+/** What a brief's pictures ask of the model (`briefPictureNeeds`): one of the two, or neither. */
+export type PictureNeeds = Pick<RouteOptions, "images" | "frames">;
+
 export type PreparedRouteOptions = RouteOptions & { placed: PlacedWorkData };
+
+/** How dear a pick's spend band is: a near spent account, then credits, are never worth frames. */
+const FRAMES_BAND_COST: Record<SpendBand, number> = {
+  room: 0,
+  conserve: 0,
+  unknown: 0,
+  near_floor: 1,
+  credits: 2,
+};
+
+function chosenBandCost(preview: RoutePreview): number {
+  const chosen = preview.candidates?.find((candidate) => candidate.outcome === "chosen");
+  return FRAMES_BAND_COST[chosen?.band ?? "unknown"];
+}
 
 /**
  * Binds the pure routing engine to live inputs (quota catalog, Pi
@@ -339,7 +364,7 @@ export class Router {
    * from a judgment: `shape` is what the host established about the work
    * and `tierFor` maps it to a slot through the captain's table. `prompt`
    * is only what the turn will send, for the context-window check, and
-   * `options.images` whether the captain's pictures ride with it.
+   * `options.images` and `options.frames` what its pictures ask.
    *
    * R0 is the one rule that names a model instead of a slot: the captain's
    * `override_model_id` becomes a one-off pin for this call only - matched
@@ -624,7 +649,61 @@ export class Router {
     };
   }
 
+  /**
+   * Whether a video's frames may ride a prompt to this model: only one known
+   * to read pictures. A model of a provider served by its own client has no
+   * def here and reads them; a Pi model with none is not known to.
+   */
+  takesFrames(ref: PiModelRef): boolean {
+    const capability = this.options.capabilityFor?.(ref);
+    if (capability) return capability.input.includes("image");
+    return backendForProvider(servedProviderOf(ref.provider)) !== "pi";
+  }
+
+  /**
+   * One evaluation, with a video's frames weighed last (`RouteOptions.frames`):
+   * the pick made without them stands unless a model that reads pictures
+   * serves the same preference - the same named model, pin or level - without
+   * passing over a review's preferred model, landing on a provider the review
+   * avoids more, or spending a nearer spent account or credits.
+   */
   private evaluate(prompt: string, shape: WorkShape, options: PreparedRouteOptions): RoutePreview {
+    const { frames, ...rest } = options;
+    const plain = this.evaluateNeeds(prompt, shape, rest);
+    const choice = plain.result.choice;
+    if (!frames || rest.images || !choice || this.takesFrames(choice)) return plain;
+    const reading = this.evaluateNeeds(prompt, shape, {
+      ...rest,
+      images: true,
+      // A Pi model with no def passes the pictures check, and would hide one known to read them.
+      only: (model) =>
+        (this.takesFrames(model) || this.options.capabilityFor?.(model) !== undefined) &&
+        (!rest.only || rest.only(model)),
+    });
+    const other = reading.result.choice;
+    const avoidance = ({ provider }: PiModelRef) =>
+      provider === rest.avoidProvider ? 2 : provider === rest.avoidAlso ? 1 : 0;
+    if (
+      other &&
+      this.takesFrames(other) &&
+      reading.preferenceRank === plain.preferenceRank &&
+      (!reading.result.preferPassed || plain.result.preferPassed) &&
+      avoidance(other) <= avoidance(choice) &&
+      chosenBandCost(reading) <= chosenBandCost(plain)
+    )
+      return reading;
+    plain.reasons.push(
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      "frames of the attached video do not ride: no model that reads pictures serves this as well",
+    );
+    return plain;
+  }
+
+  private evaluateNeeds(
+    prompt: string,
+    shape: WorkShape,
+    options: PreparedRouteOptions,
+  ): RoutePreview {
     const {
       input,
       pins,

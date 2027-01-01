@@ -477,6 +477,73 @@ The steer decides this and records its row in one step, with nothing a start cou
 The first mate's own copy of a message rides the first four and one line saying how many more came: starting or steering a crewmate from that message gives the crewmate every picture.
 A reply under a crewmate's card already goes straight to that crewmate with its copies (`docs/card-threads.md`), and a reply under a first mate card is a captain message like any other.
 
+## Videos ride as frames
+
+A video the captain attaches to a message reaches the crewmate it starts the way any kept file does: its copy is delivered into the task's `temp/handover/` folder and the brief names its path.
+The Codex backend refuses OpenAI's native video tool (`video_read`,
+answered "Unsupported tool type"),
+and Pi's messages carry text and pictures only,
+so no model a crewmate runs on is handed the video itself.
+Its brief carries frames instead (`briefVideoFrames` in `src/core/orchestrator/briefVideoFrames.ts`,
+`videoFrameSheets` in `src/core/videoFrames.ts`):
+for each delivered file whose name ends in `.mp4`,
+`.m4v`,
+`.mov`,
+`.webm` or `.mkv`,
+FFmpeg takes frames spread evenly over the video,
+the first frame at or past the middle of each equal share so the last share is sampled too,
+seeking to each one rather than decoding the video up to it,
+so an hour of video costs about what a minute does,
+and lays them four to a JPEG sheet,
+two by two,
+each frame at most 960 pixels on its longer side.
+A video too large to keep a copy of,
+a reference that stays where it lies (`framedInPlace`),
+is framed the same way where it stays when that is the first mate's computer and it is still the size its message recorded;
+its line says the video stays there,
+as its own reference line says.
+A referenced video on another computer gets no frames, and a line says so (`framesElsewhereLines`).
+A video gets one sheet for every four seconds,
+and the sheets take only the places the captain's own pictures and earlier videos leave of `TURN_IMAGES_MAX`,
+so a long video is sampled more thinly;
+the crewmate takes more frames from the video in its hand-over folder when it needs them.
+The sheets ride the first turn as pictures and the brief's inbox row keeps them as the app's own copies, as the captain's pictures do, so a retried first turn carries them too.
+The row counts them (`frames` on `attachments-kept`):
+a retry on a model not known to read pictures,
+or once a sheet's copy is gone,
+goes without the frames and says so (`framesOutLine`),
+and only a missing picture of the captain's own still stops it.
+One line per video in the brief's pictures section says how long it is,
+how many sheets ride,
+how to read them and the second each frame was taken at,
+as FFmpeg reports it (`showinfo`),
+and where the video itself is.
+Frames are an extra: a video never stops, holds or fails a start.
+When no frames ride,
+the line gives the reason instead and the crewmate has the file alone (`NO_FRAMES_WHY`):
+its model is not known to read pictures,
+no place is left,
+the computer has no FFmpeg,
+FFmpeg cannot read the file as a video,
+making them took too long,
+or making them failed in any other way,
+such as an FFmpeg that cannot be run or a sheet that cannot be saved.
+One limit, a minute (`FRAMES_WAIT_MS`), covers all of a message's videos together; a video it runs out on has no frames, those framed before it keep theirs.
+FFmpeg is the person's own,
+found on the host search path (`hostEnv()`,
+with Windows' program endings,
+`programOnSearchPathLater`),
+and it runs where the brief is written,
+on the first mate's computer,
+whichever computer the crewmate runs on;
+Infinitary ships none.
+The video is decoded as it is, so a QuickTime recording needs no rewrapping first.
+Routing prefers a model that reads pictures while frames can ride (`briefPictureNeeds`),
+and only where it serves the task as well as the model the task would start on without the video (`docs/routing.md`,
+"Pictures").
+A video's sound does not ride: Pi's messages have no sound part.
+A steer's videos and a video sent to the first mate stay files.
+
 ## What capture does not do
 
 No card renders a task id.

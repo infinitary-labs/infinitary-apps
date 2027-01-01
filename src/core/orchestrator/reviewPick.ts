@@ -1,6 +1,6 @@
 import { englishOf, type Said, said, saidPart } from "@shared/i18n/said";
 import type { WorkShape } from "@shared/routingPolicy";
-import type { RouteOptions, RouteResult, Router } from "../routing/router";
+import type { PictureNeeds, RouteOptions, RouteResult, Router } from "../routing/router";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import {
@@ -35,7 +35,7 @@ export function reviewPick(
     reviewId: string;
     brief: string;
     shape: WorkShape;
-    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images">;
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso"> & PictureNeeds;
     started: ReviewStart;
     /** The words the person sent with a Critique or Advise press. */
     words?: string;

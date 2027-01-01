@@ -60,7 +60,7 @@ import {
   signInHold,
   unservedSystems,
 } from "../routing/placementEngine";
-import type { RouteResult, Router } from "../routing/router";
+import type { PictureNeeds, RouteResult, Router } from "../routing/router";
 import type { TaskRecord } from "../storage/taskRecords";
 import { runsInOf } from "../tasks/taskRunsIn";
 import type { TaskService } from "../tasks/taskService";
@@ -368,8 +368,8 @@ export class AutomaticPlacement {
    * The chosen computer never changes, including when the first answer was lost.
    * A wait carries its words when every computer was compared and none chosen,
    * and the held route when it waits for the level its task asked for.
-   * `images` says the captain's pictures ride its first turn, so each
-   * computer's model is one that reads them (docs/routing.md, "Pictures").
+   * `PictureNeeds` are what its first turn's pictures ask of each computer's
+   * model (docs/routing.md, "Pictures").
    */
   async choose(
     record: TaskRecord,
@@ -378,7 +378,6 @@ export class AutomaticPlacement {
     shape: WorkShape,
     options: {
       ignoreAsk?: boolean;
-      images?: boolean;
       /**
        * The captain started it with Start now: it starts as it did before
        * directions could keep a task off every computer, never held for
@@ -391,9 +390,9 @@ export class AutomaticPlacement {
        * most among those refused for room alone (`evaluatePlacement`).
        */
       anyway?: boolean;
-    } = {},
+    } & PictureNeeds = {},
   ): Promise<AutomaticChoice | AutomaticWait | undefined> {
-    const needs = options.images ? { images: true } : {};
+    const needs: PictureNeeds = { images: options.images, frames: options.frames };
     const existing = this.options.tasks.get(record.id)?.placement;
     if (existing && existing.reservation !== "ended") {
       // Reconcile the SAME preparation. Saved readings are never scheduling inputs.

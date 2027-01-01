@@ -58,7 +58,7 @@ import {
   routineRepairReviewDeferred,
 } from "./carefulRepair";
 import { checkedOutHead } from "./checkedOutHead";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
 import {
@@ -599,8 +599,8 @@ export class Reviews {
         });
         // Independent: the ladder prefers a provider other than the builder's.
         const avoids = reviewAvoids(this.options.router, { shape: asked });
-        // The builder's pictures ride its brief (its basis): a model that takes text only is skipped.
-        const images = briefCarriesPictures(this.options.tasks, assessorId, asked);
+        // The builder's pictures ride its brief (its basis).
+        const needs = await briefPictureNeeds(this.options.tasks, assessorId, asked);
         // A model a standing direction calls for reviews it (INF-5021). It
         // runs on this Mac, and never waits: a wait would end the approval.
         const router = this.options.router;
@@ -617,7 +617,7 @@ export class Reviews {
             reviewId: assessorId,
             brief,
             shape: asked,
-            route: { ...avoids, images },
+            route: { ...avoids, ...needs },
             started: "repair",
           },
         );
@@ -629,7 +629,7 @@ export class Reviews {
           const router = this.options.router;
           const prepared = await router?.prepare({
             ...avoids,
-            images,
+            ...needs,
           });
           const current = this.options.tasks.get(builder.id);
           if (

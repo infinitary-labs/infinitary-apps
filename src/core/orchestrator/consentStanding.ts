@@ -220,11 +220,11 @@ export function requestState(
   card: RequestCard | undefined,
   kept: boolean,
 ): { state: OneState; by: ConsentBy } {
-  // i18n-exempt: served to the model, never shown.
   switch (permission.state) {
     case "requested": {
-      if (!card) return { state: "unasked", by: "nobody yet" };
-      if (card.asks) return { state: "waiting", by: "nobody yet" };
+      if (!card || card.asks)
+        // i18n-exempt: served to the model, never shown.
+        return { state: card ? "waiting" : "unasked", by: "nobody yet" };
       if (card.putOff) return { state: "put-off", by: "captain" };
       if (!card.ending) return { state: "withdrawn", by: card.author };
       return { state: "withdrawn", by: card.ending.by ? ENDED_BY[card.ending.by] : "unknown" };

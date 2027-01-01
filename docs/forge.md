@@ -3543,7 +3543,17 @@ Once its base merged:
 - a clash with the default branch and with no change that fits, with no batch open and the change built on none: bring it up to date with the default branch at the version the practice read (`waiting` `main`), whatever combined ahead of it, read by trying the change against the default branch alone (`versionsClash`);
 - a clash with an unheld open batch's version alone: rebuild on it, as "A change rebuilt on an open batch" says;
 - any other clash, including one against a held batch's verified snapshot, with another waiting change, with both the default branch and a waiting change that fits, or a version rebuilt on a batch whose own difference no longer combines: rebuild on the practice version (`waiting` `line`).
-  That version carries the open batch's changes and every waiting change that fits, those approved after it included, so its return pushes none of them out: the captain's choice, "Behind every change that fits", which replaces INF-7484's rule that each change rebuilds on only the ones approved before it (INF-17171).
+  That version carries the open batch's changes and every waiting change on the waiting batch's tip as it is told,
+  those approved after it included,
+  so its return pushes none of them out:
+  the captain's choice,
+  "Behind every change that fits",
+  which replaces INF-7484's rule that each change rebuilds on only the ones approved before it (INF-17171).
+  A change still to be tried then,
+  as while the tip is built again,
+  is not on that version,
+  since the crewmate is told at once rather than after that try (INF-24958):
+  one rebuilt version that clashes with a change that joined the tip meanwhile is told once more.
   It stops before the first waiting change that would wait for this one, such as a part built on it, since each would then wait for the other (`freeOf`, `src/core/batches/lineBehind.ts`).
   A version rebuilt on a batch is told why by the first change ahead it clashes with (`LEFT_OUT_WORDS.aheadInLine`); with none, when the version it is told onto is not the open batch's own, by what it no longer combines with beneath them, the open batch's changes (`LEFT_OUT_WORDS.clashesBatch`) or the branch work goes into (`LEFT_OUT_WORDS.conflict`), rather than by its batch reason, which asks for a rebuild on the batch's version and would send its crewmate onto a version without the changes ahead (INF-10344).
 
@@ -3554,8 +3564,13 @@ the captain's choice:
 a host's push triggers watch branches and tags alone,
 so it starts no check run on any project and shows in no branch list.
 The crewmate fetches it by that ref; a host that refuses the push tells nothing, and the change is left out as the batch forms.
+A push the host never answered, as one the time limit cut, is asked again after the next try or by the next run.
+Each can take its whole time limit while other changes wait for their first try,
+so a run sends no more once the host lost two (`LOST_PUSHES_MOST`), a deletion among them,
+and the next run asks for what is left.
 The record keeps each published ref (`BatchRecord.practiced`), and a pass deletes it with a push once no told rebuild names it, a ref already gone counting as deleted, so a task that closes or is told again leaves none behind.
 Every clashing change is told as soon as its own try ends,
+before any other change is tried (`BatchPractice.bringUp`),
 so several crewmates rebuild at the same time,
 each on the tip as it is;
 one whose rebuilt version clashes with another that came back first is tried and told again (INF-19268,
@@ -3593,6 +3608,8 @@ a stacked pull request approved before the change whose branch it is stacked on 
 and read as waiting for that change while it is skipped,
 a stacked pull request whose branch is an open task's with no change in line read as waiting for that task,
 a host that refuses the practice ref,
+a push of that ref that was lost asked again after the next try,
+a host that loses every push sent two in a run while every change is still tried,
 a version rebuilt on a practice version whose open batch drops a change,
 told nothing while it still fits behind the change ahead and told once,
 on a version that carries that change and with no batch reason,
@@ -3613,6 +3630,7 @@ and its rebuilt version told again only when a later change clashes with it),
 `practice.behind.test.ts` (real git:
 a change told a version carrying four later changes that fit,
 whose return pushes none of them out,
+one told while a change behind it is still to be tried,
 a batch formed on time without it,
 told again only when a change it clashes with leaves,
 and one version for a clash with the default branch and a waiting change),
@@ -3650,6 +3668,15 @@ those behind it are carried over the place it had in one git process (`standingT
 `carriedOver`),
 up to the first that no longer goes along.
 That one and those behind it are tried again, one per short turn.
+A change in line that was never tried at its version goes ahead of those tries (`BatchPractice.next`),
+so a new approval's first result waits for no repeat (INF-24958).
+It is tried beside the tip, on what the tip holds then:
+one that fits reads as fitting and one that clashes is told at once,
+but it joins the tip only in its own turn, behind every change ahead of it in line,
+which costs it one more try.
+So of two waiting changes that clash, the one that joined the line later is still the one to rebuild.
+One built on a change still owed a try waits for that one,
+and one left out only for want of such a change says nothing before its turn.
 A carried change that edited a file the move changed (`editedWhereMoved`) is read once more against its own version (`wholeVersions`),
 since two changes that made one same edit hold it once,
 in the first one's commit.
@@ -3724,7 +3751,12 @@ and a batch that forms by itself, with one other move at every step:
 it leaves behind no change that was in line when it came due and fits,
 and forms once nothing moves;
 and the moves again with a change whose mark names a version the default branch already holds:
-it stays on the tip and every run ends),
+it stays on the tip and every run ends;
+and the moves again while the tip is built again under two changes just approved:
+each is tried before any other is tried again,
+the one that came later is the one told to rebuild,
+one built on a change still to be tried waits for that one,
+and every clash is told before another change is tried),
 `practice.waits.test.ts` (real git: that change tried once, those behind it tried too, and a due batch that takes them),
 `tip.test.ts` (real git:
 a tip read back after a restart,
@@ -4861,11 +4893,16 @@ so it goes only when it is empty and an hour old (`removeLeftOverLocks`).
 
 On a Mac the app runs its git below the UI (`atUtilityQos`, `src/core/utilityQos.ts`),
 where a busy Mac can hold a fetch back past that limit with a second of work done.
-So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`).
+So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`),
+and so does the push of a version a crewmate is asked to rebuild on (`pushRef`).
 A practice run's stay below the UI (`CombineInput.belowUi`),
-except while a batch that came due waits for its tries:
-a fetch held back then holds that batch back.
-All git with no time limit stays below too.
+except while a batch that came due waits for its tries,
+since a fetch held back then holds that batch back,
+and for the first try of a change in line, whose approval waits for that answer (INF-24958):
+all of that try's git runs at the usual priority, whether it has a time limit or not (`gitAtUsualPriority`,
+`src/core/workspace/git.ts`),
+and so does the run's fetch of the default branch.
+A change tried again, one tried while its own checks still run and all other git with no time limit stay below.
 The limit itself is the same for both:
 a longer one would leave a pass as slow and hold the project's turn longer for a host that never answers.
 

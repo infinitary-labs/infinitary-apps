@@ -36,6 +36,7 @@ O menu no fim de uma linha tem:
 Os botões abaixo de cada grupo e abaixo de **Conexões** conectam algo novo, como **GitHub**, **Google** ou **Servidor MCP**.
 Você também pode pedir ao seu imediato que conecte algo.
 Fazer login é sempre com você, então seu imediato traz um cartão que abre esta aba.
+Você também pode conectar Google, Notion, Linear, Atlassian, Slack, X, Discord e servidores MCP de um iPhone, iPad ou celular Android que controle seu imediato; veja [Ajustes no celular](/pt-br/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub, GitLab, GitHub Enterprise e Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

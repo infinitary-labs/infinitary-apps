@@ -36,6 +36,7 @@ El menú al final de una fila tiene:
 Los botones debajo de cada grupo y debajo de **Conexiones** conectan algo nuevo, como **GitHub**, **Google** o **Servidor MCP**.
 También puedes pedirle a tu primer oficial que conecte algo.
 Un inicio de sesión siempre te corresponde a ti, así que tu primer oficial te trae una tarjeta que abre esta pestaña.
+También puedes conectar Google, Notion, Linear, Atlassian, Slack, X, Discord y servidores MCP desde un iPhone, iPad o teléfono Android que controle a tu primer oficial; consulta [Configuración en el teléfono](/es/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub, GitLab, GitHub Enterprise y Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

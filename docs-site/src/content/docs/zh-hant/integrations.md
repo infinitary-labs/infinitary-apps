@@ -36,6 +36,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 每一組下方和 **連線** 下方的按鈕可以連結新的東西，例如 **GitHub**、**Google** 或 **MCP 伺服器**。
 你也可以請大副幫你連結。
 登入一定要由你自己完成，所以大副會給你一張卡片，用來開啟這個分頁。
+你也可以從控制大副的 iPhone、iPad 或 Android 手機連結 Google、Notion、Linear、Atlassian、Slack、X、Discord 和 MCP 伺服器；請參閱[手機上的設定](/zh-hant/iphone-and-ipad/#settings-on-the-phone)。
 
 ## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

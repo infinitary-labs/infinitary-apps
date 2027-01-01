@@ -36,6 +36,7 @@ description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続し
 各グループの下と **接続** の下のボタンで、**GitHub**、**Google**、**MCP サーバー** など、新しいものを接続します。
 一等航海士に接続を頼むこともできます。
 サインインは必ずあなた自身が行うので、一等航海士はこのタブを開くカードを届けます。
+Google、Notion、Linear、Atlassian、Slack、X、Discord、MCP サーバーは、一等航海士を操作する iPhone、iPad、または Android スマートフォンからも接続できます。[スマートフォンの設定](/ja/iphone-and-ipad/#settings-on-the-phone)を参照してください。
 
 ## GitHub、GitLab、GitHub Enterprise、Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

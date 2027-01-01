@@ -36,6 +36,7 @@ Das Menü am Ende einer Zeile enthält:
 Die Schaltflächen unter jeder Gruppe und unter **Verbindungen** verbinden etwas Neues, zum Beispiel **GitHub**, **Google** oder **MCP-Server**.
 Du kannst auch deinen ersten Offizier bitten, etwas zu verbinden.
 Eine Anmeldung machst immer du selbst, deshalb bringt dir dein erster Offizier eine Karte, die diesen Tab öffnet.
+Google, Notion, Linear, Atlassian, Slack, X, Discord und MCP-Server kannst du auch von einem iPhone, iPad oder Android-Telefon aus verbinden, das deinen ersten Offizier steuert; siehe [Einstellungen auf dem Telefon](/de/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub, GitLab, GitHub Enterprise und Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

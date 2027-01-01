@@ -206,6 +206,10 @@ Tippe unter **Intelligenz** auf ein Konto, um dich dort erneut anzumelden, es um
 Dein Computer schließt jede Anmeldung ab und behält sie; dein Telefon behält nichts.
 Dein Telefon fragt nach Face ID, deinem Fingerabdruck oder deinem Code, bevor es ein Abo verbindet, erneuert oder trennt; richte darauf also zuerst einen Code ein.
 Wenn dein erster Offizier noch kein Abo hat, beginnt die Startseite des Telefons mit **Verbinde ein Abo, um anzufangen**.
+Wähl unter **Integrationen** bei **Integration hinzufügen**, was du verbinden willst: Notion, Linear, Atlassian, Slack, X, Discord oder einen eigenen MCP-Server.
+Tippe auf eine verbundene Integration, um dich dort erneut anzumelden oder sie zu trennen und um zu lesen, was sie ohne Rückfrage tun darf; ändern kannst du das in Infinitary auf einem Computer.
+Auch diese Anmeldungen behält dein Computer, und dein Telefon fragt nach derselben Bestätigung, bevor es eine davon verbindet, erneuert oder trennt.
+Wenn dein Computer noch keine Anmeldung behalten kann, sagt die Seite das, bevor du anfängst, und was es behebt.
 **Community** hat drei Seiten: **Suchen** durchsucht die Leitfäden und Panels, die andere teilen, **Hinzugefügt** aktualisiert oder entfernt, was du hinzugefügt hast, und **Von mir** teilt, was du gemacht hast, oder nimmt es zurück.
 Unter **Von mir** steht bei einem geteilten Eintrag, welche Kopie sich seit dem letzten Teilen geändert hat: deine, die auf GitHub oder beide.
 **Was sich geändert hat** beschreibt es in Worten, und **Übernehmen** oder **Zusammenführen** setzt ein Crewmitglied an, das dich auf einer Karte fragt, bevor sich deine Kopie ändert.

@@ -36,6 +36,7 @@ Le menu au bout d’une ligne propose :
 Les boutons sous chaque groupe et sous **Connexions** connectent quelque chose de nouveau, comme **GitHub**, **Google** ou **Serveur MCP**.
 Vous pouvez aussi demander à votre second de connecter quelque chose.
 Une connexion reste toujours à faire par vous, donc votre second vous apporte une carte qui ouvre cet onglet.
+Vous pouvez aussi connecter Google, Notion, Linear, Atlassian, Slack, X, Discord et des serveurs MCP depuis un iPhone, un iPad ou un téléphone Android qui contrôle votre second ; voir [Les réglages sur le téléphone](/fr/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub, GitLab, GitHub Enterprise et Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

@@ -36,6 +36,7 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 每组下方和“**连接**”下方的按钮用于连接新的东西，例如“**GitHub**”“**Google**”或“**MCP 服务器**”。
 你也可以让大副去连接某个东西。
 登录始终由你本人完成，因此大副会给你送来一张卡片，用来打开这个标签页。
+你也可以从控制大副的 iPhone、iPad 或 Android 手机上连接 Google、Notion、Linear、Atlassian、Slack、X、Discord 和 MCP 服务器；参见[手机上的设置](/zh-hans/iphone-and-ipad/#settings-on-the-phone)。
 
 ## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

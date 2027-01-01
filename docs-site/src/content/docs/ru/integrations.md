@@ -36,6 +36,7 @@ description: Подключите GitHub, GitLab, Bitbucket, Google и серв�
 Кнопки под каждой группой и под списком **Подключения** подключают что-то новое, например **GitHub**, **Google** или **Сервер MCP**.
 Можно также попросить старпома что-нибудь подключить.
 Вход всегда выполняете вы сами, поэтому старпом присылает вам карточку, которая открывает эту вкладку.
+Google, Notion, Linear, Atlassian, Slack, X, Discord и серверы MCP можно подключить и с iPhone, iPad или телефона Android, который управляет вашим старпомом; см. [Настройки на телефоне](/ru/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub, GitLab, GitHub Enterprise и Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

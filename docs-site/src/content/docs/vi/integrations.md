@@ -36,6 +36,7 @@ Menu ở cuối mỗi hàng có:
 Các nút bên dưới mỗi nhóm và bên dưới **Kết nối** kết nối thứ gì đó mới, chẳng hạn **GitHub**, **Google** hoặc **Máy chủ MCP**.
 Bạn cũng có thể nhờ thuyền phó kết nối một thứ gì đó.
 Việc đăng nhập luôn do bạn thực hiện, nên thuyền phó sẽ mang đến cho bạn một thẻ mở thẻ mục này.
+Bạn cũng có thể kết nối Google, Notion, Linear, Atlassian, Slack, X, Discord và máy chủ MCP từ iPhone, iPad hoặc điện thoại Android đang điều khiển thuyền phó của bạn; xem [Cài đặt trên điện thoại](/vi/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub, GitLab, GitHub Enterprise và Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

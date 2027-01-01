@@ -146,6 +146,7 @@ Luego la ventana dice «Conecta una para tu primer oficial en» y el nombre de e
 Elige tu proveedor e inicia sesión como te lo pida, en la computadora en la que estás.
 Cuando una suscripción puede responder, se abre el cuadro de mensaje y tu primer oficial está listo.
 También puedes conectarla desde un iPhone, iPad o teléfono Android que controle a este primer oficial; consulta [Configuración en el teléfono](/es/iphone-and-ipad/#settings-on-the-phone).
+El mismo teléfono conecta tus integraciones, como Notion, Slack o Discord.
 Consulta [Primer inicio](/es/first-launch/#connect-a-subscription).
 
 ## Configúralo solo con un teléfono {#set-it-up-with-only-a-phone}

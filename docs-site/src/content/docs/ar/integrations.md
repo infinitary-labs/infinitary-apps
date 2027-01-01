@@ -36,6 +36,7 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 تربط الأزرار أسفل كل مجموعة وأسفل **الاتصالات** شيئًا جديدًا، مثل **GitHub** أو **Google** أو **خادم MCP**.
 يمكنك أيضًا أن تطلب من نائب القبطان ربط شيء ما.
 تسجيل الدخول قرارك دائمًا، لذا يرسل إليك نائب القبطان بطاقة تفتح هذا القسم.
+يمكنك أيضًا ربط Google وNotion وLinear وAtlassian وSlack وX وDiscord وخوادم MCP من iPhone أو iPad أو هاتف Android يتحكم في نائب القبطان؛ انظر [الإعدادات على الهاتف](/ar/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub وGitLab وGitHub Enterprise وBitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

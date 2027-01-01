@@ -146,6 +146,7 @@ Windows PC はパスワードを尋ねないため、Windows PC から参加す�
 プロバイダーを選び、今使っているコンピューターで、そのプロバイダーの求める方法でサインインします。
 サブスクリプションが応答できるようになると、メッセージ欄が使えるようになり、一等航海士の準備が整います。
 この一等航海士を操作する iPhone、iPad、または Android スマートフォンからも接続できます。[スマートフォンの設定](/ja/iphone-and-ipad/#settings-on-the-phone)を参照してください。
+同じスマートフォンから、Notion、Slack、Discord などの連携も接続できます。
 [初回起動](/ja/first-launch/#connect-a-subscription)を参照してください。
 
 ## スマートフォンだけで設定する {#set-it-up-with-only-a-phone}

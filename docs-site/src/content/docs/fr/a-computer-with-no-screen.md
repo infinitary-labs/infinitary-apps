@@ -146,6 +146,7 @@ La fenêtre indique ensuite « Connectez-en un pour votre second sur » suivi 
 Choisissez votre fournisseur et connectez-vous de la façon qu’il demande, sur l’ordinateur devant lequel vous êtes.
 Quand un abonnement peut répondre, la zone de message s’ouvre et votre second est prêt.
 Vous pouvez aussi le connecter depuis un iPhone, un iPad ou un téléphone Android qui contrôle ce second ; voir [Les réglages sur le téléphone](/fr/iphone-and-ipad/#settings-on-the-phone).
+Le même téléphone connecte vos intégrations, comme Notion, Slack ou Discord.
 Voir [Premier lancement](/fr/first-launch/#connect-a-subscription).
 
 ## Configurer avec un téléphone seulement {#set-it-up-with-only-a-phone}

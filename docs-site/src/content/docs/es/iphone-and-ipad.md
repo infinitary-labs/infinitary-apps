@@ -206,6 +206,10 @@ En **Inteligencia**, toca una cuenta para volver a iniciar sesión en ella, camb
 Tu computadora termina cada inicio de sesión y lo guarda; tu teléfono no guarda nada.
 Tu teléfono pide Face ID, tu huella o tu código antes de conectar, renovar o desconectar una suscripción, así que primero configura un código en él.
 Cuando tu primer oficial todavía no tiene ninguna suscripción, el inicio del teléfono empieza con **Conecta una suscripción para empezar**.
+En **Integraciones**, elige qué conectar debajo de **Agregar una integración**: Notion, Linear, Atlassian, Slack, X, Discord o un servidor MCP propio.
+Toca una que ya conectaste para volver a iniciar sesión en ella o desconectarla, y para leer lo que puede hacer sin preguntar; eso lo cambias en Infinitary en una computadora.
+Tu computadora también guarda estos inicios de sesión, y tu teléfono pide la misma confirmación antes de conectar, renovar o desconectar cada uno.
+Si tu computadora todavía no puede guardar un inicio de sesión, la página lo dice antes de que empieces, y qué lo resuelve.
 **Comunidad** tiene tres lados: **Buscar** encuentra los manuales y paneles que comparte la gente, **Agregados** actualiza o quita los que agregaste y **Míos** comparte lo que hiciste o lo retira.
 En **Míos**, un elemento compartido dice qué copia cambió desde la última vez que lo compartiste: la tuya, la de GitHub o ambas.
 **Qué cambió** lo cuenta en palabras, e **Incorporar** o **Unir ambas** pone a trabajar a un tripulante que te pregunta en una tarjeta antes de que cambie tu copia.

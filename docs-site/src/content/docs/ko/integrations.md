@@ -36,6 +36,7 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 각 그룹 아래와 **연결** 아래의 버튼은 **GitHub**, **Google**, **MCP 서버**처럼 새로운 것을 연결해요.
 일등항해사에게 연결해 달라고 요청할 수도 있어요.
 로그인은 언제나 선장님이 직접 하므로, 일등항해사는 이 탭을 여는 카드를 가져와요.
+Google, Notion, Linear, Atlassian, Slack, X, Discord와 MCP 서버는 일등항해사를 제어하는 iPhone, iPad 또는 Android 휴대폰에서도 연결할 수 있어요. [휴대폰의 설정](/ko/iphone-and-ipad/#settings-on-the-phone)을 보세요.
 
 ## GitHub, GitLab, GitHub Enterprise, Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

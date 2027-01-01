@@ -205,6 +205,10 @@ Sous **Intelligence**, touchez un compte pour vous y reconnecter, le renommer, l
 Votre ordinateur termine chaque connexion et la garde ; votre téléphone ne garde rien.
 Votre téléphone demande Face ID, votre empreinte ou votre code avant de connecter, de renouveler ou de déconnecter un abonnement ; définissez-y donc d’abord un code.
 Quand votre second n’a pas encore d’abonnement, l’accueil du téléphone commence par **Connectez un abonnement pour commencer**.
+Sous **Intégrations**, choisissez quoi connecter sous **Ajouter une intégration** : Notion, Linear, Atlassian, Slack, X, Discord ou un serveur MCP à vous.
+Touchez une intégration connectée pour vous y reconnecter ou la déconnecter, et pour lire ce qu’elle peut faire sans demander ; cela se change dans Infinitary sur un ordinateur.
+Votre ordinateur garde aussi ces connexions, et votre téléphone demande la même confirmation avant de connecter, de renouveler ou de déconnecter chacune d’elles.
+Si votre ordinateur ne peut pas encore garder de connexion, la page le dit avant que vous commenciez, et ce qui y remédie.
 **Communauté** a trois volets : **Rechercher** trouve les procédures et panneaux que les gens partagent, **Ajoutés** met à jour ou retire ceux que vous avez ajoutés, et **De moi** partage ce que vous avez créé ou le retire.
 Sous **De moi**, un élément partagé dit quelle copie a changé depuis votre dernier partage : la vôtre, celle sur GitHub ou les deux.
 **Ce qui a changé** le raconte avec des mots, et **Intégrer** ou **Réunir les deux** lance un équipier qui vous demande votre accord sur une carte avant que votre copie change.

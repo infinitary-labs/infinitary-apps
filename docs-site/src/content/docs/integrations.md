@@ -36,6 +36,7 @@ The menu at the end of a row has:
 The buttons under each group and under **Connections** connect something new, such as **GitHub**, **Google** or **MCP server**.
 You can also ask your first mate to connect something.
 A sign-in is always yours to make, so your first mate brings you a card that opens this tab.
+You can also connect Google, Notion, Linear, Atlassian, Slack, X, Discord and MCP servers from an iPhone, iPad or Android phone that controls your first mate; see [Settings on the phone](/iphone-and-ipad/#settings-on-the-phone).
 
 ## GitHub, GitLab, GitHub Enterprise and Bitbucket
 

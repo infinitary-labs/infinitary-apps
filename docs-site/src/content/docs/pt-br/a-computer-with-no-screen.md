@@ -146,6 +146,7 @@ A janela então diz “Conecte uma para o seu imediato em” e o nome daquele co
 Escolha seu provedor e faça login do jeito que ele pedir, no computador em que você está.
 Quando uma assinatura consegue responder, a caixa de mensagem se abre e seu imediato está pronto.
 Você também pode conectá-la de um iPhone, iPad ou celular Android que controle este imediato; veja [Ajustes no celular](/pt-br/iphone-and-ipad/#settings-on-the-phone).
+O mesmo celular conecta suas integrações, como Notion, Slack ou Discord.
 Veja [Primeira abertura](/pt-br/first-launch/#connect-a-subscription).
 
 ## Configurar só com um celular {#set-it-up-with-only-a-phone}

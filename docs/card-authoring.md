@@ -445,7 +445,12 @@ There is no overall level anywhere - not on the chart, the strip, the task recor
 **The declaration.**
 A crewmate's merge card passes `risk`, a top-level `emit_card` parameter whose own description carries every rule, so it reaches a Claude crewmate whole (`docs/claude-client.md`).
 It rates every dimension `low`, `medium` or `high`, with `why`, one line of at most 100 characters.
-The card tool refuses a merge card with no risk, a risk with a dimension left out or a level off the scale, and a risk on any other card, each in words that name the fix (`RISK_MISSING_REFUSAL`, `src/core/pi/cardTool.ts`), at every rigor level.
+The card tool refuses a merge card with no risk,
+a risk with a dimension left out or a level off the scale,
+and a risk on any other card,
+each in words that name the fix (`RISK_MISSING_REFUSAL`,
+`src/core/pi/mergeCardFacts.ts`),
+at every rigor level.
 The refusal is recorded like any other ("A refused merge card").
 The first mate's schema has no risk, so its cards carry none.
 The description points at the Rigor levels runbook's `radar.md` section: before publishing, the crewmate reads its standing directions against the reading, since a direction may name one to set care, leave the merge to the captain or make it wait (`docs/delivery-rigor.md`, "Directions that read the risk radar").
@@ -478,7 +483,12 @@ A past card keeps the chart of the version the captain saw.
 
 A file the captain is to open, edit, attach or send rides the crewmate's card, never a path in its words (INF-3757, direction C).
 A path names a file on one computer, and the captain may be at another.
-The crewmate names each file in emit_card's `files`: an absolute path, or one relative to its working copy, to a regular, non-empty file of at most 1 GB (`CARD_FILES_PARAM`, `src/core/pi/cardTool.ts`).
+The crewmate names each file in emit_card's `files`:
+an absolute path,
+or one relative to its working copy,
+to a regular,
+non-empty file of at most 1 GB (`CARD_FILES_PARAM`,
+`src/core/pi/cardParamWords.ts`).
 The host keeps one checked copy at 0600 in the task's `cards` folder on the computer the crewmate runs on, named by the file's id, `<taskId>-<the first 32 hex of its sha256>.file` (`keepCardFiles`, `src/core/pi/cardFiles.ts`).
 That copy outlives the temporary folder the file came from and goes with the task's other card copies.
 A task browser's download whose key the crewmate was not given is named by its copy, and the card keeps the whole file (`docs/task-browser.md`, "A key in a download").
@@ -1374,6 +1384,7 @@ with no dot:
 resting on it shows the direction's words beside the card and a click opens it in Knowledge,
 so a card names a direction and never quotes it (`docs/knowledge.md`,
 "Directions a card names").
+One sentence in `CARD_AUTHORING` tells every author so: the whole `d:` id as plain text, and the direction's words only where a card asks to confirm a change to them ("Old and new wording" above).
 
 ### Pull request numbers
 

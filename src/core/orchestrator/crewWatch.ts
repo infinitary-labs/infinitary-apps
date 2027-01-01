@@ -3,6 +3,7 @@ import { formatDurationShort } from "@shared/durationWords";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
 import { englishOf, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
+import { failureSaid } from "@shared/i18n/saidError";
 import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
@@ -35,6 +36,7 @@ import { IDLE_CLIENT_LOOK_MS } from "./crewSessions";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
+import { folderGone } from "./missingFolder";
 import { NamedTaskWakes } from "./namedTaskWakes";
 import { refusedKind } from "./promptContext";
 import { sendQuietLooks } from "./quietLook";
@@ -776,6 +778,13 @@ export class CrewWatch {
       this.orphanTaskGuidance(taskId, record, saidPart("recordNoteCrewWhySubscriptionGone"));
       return;
     }
+    // Its folder is gone from this computer: no try can open its conversation,
+    // so the guidance is kept on its timeline, not retried.
+    if (folderGone(record, this.core.options.tasks)) {
+      this.core.restarts.recordRestartOutcome(taskId, "stopped", saidPart("restartWhyFolderGone"));
+      this.orphanTaskGuidance(taskId, record, saidPart("restartWhyFolderGone"));
+      return;
+    }
     // A task a previous process left idle or interrupted: resume and
     // deliver - this is what makes a quit-with-recorded-guidance heal at
     // the next boot instead of losing the message. A held lane waits for
@@ -817,11 +826,7 @@ export class CrewWatch {
         this.core.restarts.recordRestartOutcome(taskId, "waiting", caught.message);
         return;
       }
-      this.core.restarts.recordRestartOutcome(
-        taskId,
-        "stopped",
-        caught instanceof Error ? caught.message : String(caught),
-      );
+      this.core.restarts.recordRestartOutcome(taskId, "stopped", failureSaid(caught));
       this.core.options.inbox.release(ids);
     }
   }
@@ -1415,6 +1420,11 @@ export class CrewWatch {
    */
   afterTurnReadOwed(record: TaskRecord): boolean {
     return this.checkWatch?.afterTurnReadOwed(record) === true;
+  }
+
+  /** Whether the check watch reads the task's pushed change (`CheckWatcher.readsPushed`). */
+  readsPushed(record: TaskRecord): boolean {
+    return this.checkWatch?.readsPushed(record) === true;
   }
 
   /**

@@ -324,6 +324,13 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // card on Home.
   { parts: [...family("cards"), ...family("panels"), "body-field"], files: ["ios/Infinitary/InfinitaryApp/PhoneTypingWebView.swift"] },
   { parts: ["cards-reads"], files: ["tests/helpers/phoneCardReads.ts"] },
+  { parts: ["cards-directions"], files: [
+    "ios/Infinitary/CardRuntime/cardDirections.ts",
+    "ios/Infinitary/InfinitaryApp/PhoneCardDirectionView.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDirection.swift",
+    "ios/Infinitary/InfinitaryApp/PhonePanelCardPane.swift",
+    "tests/helpers/phoneCardDirections.ts",
+  ] },
   // The made-up home of real size and what the big-home part sends to it and reads of the phone.
   { parts: ["big-home"], files: ["tests/helpers/phoneBigHome.ts"] },
   // A card's camera and microphone: the row, the chip, the page's own side and the test home's three cards. The call part
@@ -530,6 +537,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: [...family("cards"), ...family("panels")], files: ["scripts/generate-phone-cards.ts"] },
   // The page behind a card's or a panel's frame in its color scheme.
   { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/pageScheme.ts"] },
+  // The person's own press, which both pages ask native code for once their own activation is gone.
+  { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/personPress.ts"] },
   // A held press: both the cards and panels parts draw pictures in frames that carry the rule, and both scroll their
   // frames natively under the watch that tells the frame a press moved.
   { parts: [...family("cards"), ...family("panels")], files: [

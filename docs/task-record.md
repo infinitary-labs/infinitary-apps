@@ -260,6 +260,7 @@ keeps its own reason,
 and a backend that says only in prose what failed keeps its words,
 since they can be a sign-in's or a provider's;
 its task stays open either way.
+A folder a takeover could not bring back never returns by itself, so a message to that task is refused at once instead (`docs/devices.md`, "What the takeover brings back").
 One turn still closes its task: a review whose copy the app could not move to the builder's newer version ends with that refusal, folder or not.
 A computer that runs work reads its own disk and sends the folder with the failure (`src/shared/contract-changes/missing-folder.md`).
 

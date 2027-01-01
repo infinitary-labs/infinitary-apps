@@ -138,6 +138,7 @@
   "taskFilesNone": "Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.",
   "taskFilesOpenPicture": "Abrir imagem: {alt}",
   "taskFilesPlayRecording": "Reproduzir gravação: {caption}",
+  "taskFolderGone": "{task} não pode continuar: a pasta dela não está no computador onde seu imediato mora. Nada foi enviado nem iniciado. Para refazer o trabalho, abandone a tarefa e pressione “Iniciar de novo”.",
   "taskGroupBacklog": "Backlog",
   "taskGroupLanded": "Concluídas, 7 d",
   "taskGroupPutOffByYou": "Adiado por você",

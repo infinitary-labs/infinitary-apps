@@ -79,7 +79,7 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | The outside request first | rounds only | | GitHub files no work. |
 | The line in the commit | shared | `scripts/intake/outside-issue.mjs` | Every builder writes the line, and GitHub and the rounds read it with one script. |
 | The review | shared | `reviewer` | Both judge a version by it; only the crew runs one, or acts on its steps. |
-| A version that conflicts with main | rounds only | | GitHub asks the author to bring `main` in; only the crew pushes it. |
+| A version that conflicts with main | rounds only | | Only the crew brings `main` in on an author's branch. |
 | Carrying it to the merge | rounds only | | It starts from the maintainer's click on a card. |
 | The send task | shared | `checker`, `scripts/intake/shadow/gate.mjs` | A draft passes the same checks on both sides. |
 | What is odd | shared | `reader`, `drafter`, `judge`, `checker`, `reviewer`, `confirmer` | GitHub holds odd drafts; local picks reserve a card for unclear, costly choices. |
@@ -1672,11 +1672,18 @@ Its post job, the only one that may write, reads GitHub again and leaves one com
 - the pull request is open, targets `main`, comes from another copy of the project that still exists, is labeled `accepted` and is no draft;
 - the version it read is still the newest, and neither the crew pushed it nor a maintainer approved it;
 - it is the crew's turn ("Whose turn it is"), and the author did not answer a request about this same version, which a person reads;
+- no review passed this version, or it lacks more than `main`;
 - no such comment names this version yet, so a version never gets two;
 - no review gave this version back with its run card ("The review").
 
-When a conflict is all that is left, the comment asks its author to bring `main` in.
-After the maintainer's merge click the crew still does that ("Carrying it to the merge").
+When a conflict is all that is left on a version no review passed, the comment asks its author to bring `main` in.
+
+**A version a review passed that lacks only `main`** gets no comment:
+the crew brings `main` in on the author's branch ("A version that conflicts with main"),
+as it does after the maintainer's merge click ("Carrying it to the merge").
+An author's push would be a new version that needs its whole review again, while the crew's update starts on the pass the version has, in its place in line ("Check starts").
+A passed version that lacks anything else too, edits by maintainers among them, needs a push or a click only its author can make, so its comment asks for all of it, `main` included.
+
 An author who answered a request about their commits' account is not asked for it again.
 
 **A pull request that adds a catalog language** is the maintainers' to keep up to date with `main` ("Carrying it to the merge").
@@ -1703,7 +1710,7 @@ Setting `GITHUB_ASKS_BASICS` in `scripts/intake/sending.mjs` to false on `main` 
 Started by hand, it only shows what it would ask unless `dry_run` is turned off.
 
 **The silence timer** (`docs/public-ci.md`, "Intake") closes what its author leaves.
-A version that a review passed or a maintainer approved, and that lacks only `main`, it never closes:
+A version that a review passed or a maintainer approved after the script asked its author for `main` alone, it never closes:
 after 14 days it gives the pull request back with an `accepted` mark, and the crew brings `main` in ("A version that conflicts with main").
 That comment names the version, so the script does not ask about it again.
 `tests/missing-basics.bounded.test.ts` checks the comment and the timer over every order of up to four events.
@@ -1729,6 +1736,7 @@ Just before each start it reads GitHub again and starts the version only while a
 - both required checks passed on that version;
 - GitHub lists all its files, and none is or was in `.github/`;
 - no other open pull request has the same branch;
+- GitHub says that it merges into `main` without a conflict;
 - fewer than three other outside versions are running, none of them by the same author;
 - fewer than 60 other outside versions started in the last 24 hours, whoever started them.
 
@@ -1763,11 +1771,25 @@ A lost run counts for none of these and holds no start and no rerun:
 one GitHub still lists as `queued` whose `updated_at` is more than 24 hours old.
 GitHub can lose a run before giving it a job, and then neither starts it nor lets anyone cancel it, so waiting for its end would never stop.
 
+**A passed version that conflicts with `main`** cannot merge as it stands, so the script passes over it and says so on its run's page.
+It spends none of the day's starts, holds back no other version, and keeps its place until the crew's update brings `main` in ("A version that conflicts with main").
+GitHub works out whether a version merges only once something asks, so the script waits up to a minute for that answer, and looks again later when none comes.
+A conflict stops no rerun of a version already started, since GitHub reruns a run on the merge it first checked.
+
 A version it may not start yet waits for a later look, which needs nothing from anyone.
 An author's new push needs a new review and a new pass.
 When room opens, the version whose review passed it first goes first, whatever its pull request number and whether its checks start or run again.
 One that may not go even then, such as one whose author has another version running, holds back no other.
 Passing the same version again keeps its place; a pass after a later triage mark other than `accepted`, or on an author's new version, joins the end of the line.
+
+**An author's version that only brings `main` in** needs its own review and pass like any other push, but its pass can keep the earlier version's place.
+It only brings `main` in when,
+by a merge or a rebase,
+the author's own added and removed lines are those of the version a review passed,
+but for what joining them with `main` needs,
+and the reviewed behavior is as it was.
+The review then names that version in the pass's last line, `<!-- infinitary-review-pass v1 sha=<version> place=<earlier passed version> -->`.
+`place` only moves the version in line: it passes nothing, and it counts only while the pass it leads back to still does, through as many such versions and crew updates as there were.
 
 **A version that changes `.github/`** starts on the maintainer's click on the review's run card ("The review").
 
@@ -2079,10 +2101,13 @@ If it would merge the version as it stands and the version changes nothing in `.
 It rereads the newest version, state, labels and comments, then posts one comment with `github_write`, with the intake direction's id as `allowance`:
 the crewmate line ("What a round answers"),
 "A review of version `<first 7 characters>` found nothing to change before its checks run.
-GitHub starts them by itself once it has room, so nothing waits on you.",
+GitHub starts them by itself once it has room, and a maintainer brings `main` in if it conflicts, so nothing waits on you.",
 and alone on the last line `<!-- infinitary-review-pass v1 sha=<version's full commit id> -->`.
+When the version only brings `main` in since one a review passed, that line also names the earlier version as `place=`, so it keeps its place ("Check starts").
 It never passes a version it has not read whole, and it posts no pass for a version that changes `.github/`.
 It then reports the pass, which frees its place among the 3 that read ("Check starts"), and watches the version's runs.
+Until they start, it reads at least once a day whether GitHub says that `main` conflicts with that version, since GitHub then asks its author for nothing and passes over the version.
+When it does, the crewmate brings `main` in ("A version that conflicts with main").
 When the newest `outside-start.yml` run failed naming this pull request,
 GitHub refused the start:
 the crewmate checks each condition of "Check starts" itself and,
@@ -2164,8 +2189,20 @@ On a project that merges in batches, `check_change pull`'s answer says whether t
 The review reads and judges the change as it would while runs wait.
 When it would ask for changes, or GitHub says the author allows no edits by maintainers, or resolving the conflict would change the reviewed behavior,
 it uses the review reply rule for a `changes-requested` reply, which also asks the author to bring `main` in.
-Otherwise it takes step 1 of "Carrying it to the merge" in its working copy, pushing nothing,
-and shows the run card, which also names each file that conflicted and how the merge resolved it.
+Otherwise the crew brings `main` in, both for a version the review passes now and for one it passed before `main` conflicted with it.
+It takes step 1 of "Carrying it to the merge" in its working copy, pushing nothing.
+
+It shows no card when all of these hold (the maintainer's directions `d:d-iv2d2b` and `d:d-m261wr`):
+
+- the version changes nothing in `.github/`;
+- the update changes no check file (`docs/public-ci.md`, "Outside contributors") to anything but what `main` holds;
+- `GITHUB_STARTS` is true on `main`.
+
+It then takes steps 2 to 4 of that section, with the intake direction's id as `allowance` for the comment: it comments, pushes the update and reviews it.
+Once that review finds nothing to change, it posts a pass for the update's own version ("The review").
+An update of a version a review passed keeps that version's place ("Check starts").
+
+In any other case it shows the run card, which also names each file that conflicted and how the merge resolved it.
 Its first action is then Update and run its checks.
 That click is the yes for steps 2 to 5 of that section for this update and for its checks.
 When no review passed the version it updates, step 5 says how those checks start.

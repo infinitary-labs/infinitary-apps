@@ -363,6 +363,7 @@ It reads the door's address, pin and key from the door's folder at each dial, as
   A first mate that starts, or starts again, so welcomes the window within a tenth of a second of opening its door (`DOOR_RETRY_MS`, `src/main/view/localWindow.ts`).
   A welcome that could not replay what the window missed makes the window read everything again, as a view's does; with nothing paired the connection keeps no pushes to replay, so a window that missed any reads everything again (`docs/connection.md`, "The handshake and the numbering").
   Every welcome after the first, replayed or not, counts in `thisMac`'s `linkBack`; `linkCameBack` also recognizes a view coming into reach, including on its first reading.
+  In a paired browser only `linkBack` counts, since what its page asks before the first welcome waits for it (`docs/browser-door.md`, "What a visit reads first").
   `OneTimeReads` holds the window’s one-time reads (`windowReads.follow`) beside the catalog’s `ReadExecutor`.
   On either phone `session.follow` holds reads for the lifetime of the open screen.
   Each welcome asks again once per channel and argument list, even if the words stayed In reach.

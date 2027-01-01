@@ -1042,6 +1042,23 @@
   "recordTagsEdit": "Sửa nhãn",
   "recordTagsFailed": "Không thể lưu thay đổi đối với các nhãn.",
   "recordTagsNone": "Chưa gắn nhãn",
+  "recordTakeoverBack": "Đã tạo lại bản sao làm việc từ phần đã đẩy lên ({head}) sau khi tiếp quản từ {computer}.",
+  "recordTakeoverCommits": {
+    "plural": "count",
+    "other": "{count} commit chưa được đẩy lên"
+  },
+  "recordTakeoverCommitsMore": {
+    "plural": "count",
+    "other": "{count} commit trở lên chưa được đẩy lên"
+  },
+  "recordTakeoverKept": "Đã tìm thấy bản sao làm việc trong thư mục riêng của tác vụ, có đủ mọi commit đã ghi nhận, sau khi tiếp quản từ {computer}.",
+  "recordTakeoverLeft": "Không có bản sao làm việc nào của tác vụ này được chuyển sang, nên nó không thể tiếp tục: {why}. Phần việc của nó nằm trên {computer}, trong {folder}.",
+  "recordTakeoverLeftCommits": "Không có bản sao làm việc nào của tác vụ này được chuyển sang, nên nó không thể tiếp tục: {why}. Phần việc của nó nằm trên {computer}, trong {folder}, với {commits}.",
+  "recordTakeoverPartly": "Đã tạo lại bản sao làm việc từ phần đã đẩy lên ({head}). Chỉ có trên {computer}, trong {folder}: {commits}.",
+  "recordTakeoverWhyFailed": "không thể tạo bản sao làm việc của nó",
+  "recordTakeoverWhyNotCloned": "không thể clone {project}",
+  "recordTakeoverWhyNotFound": "không tìm thấy nhánh nào của nó đã được đẩy lên",
+  "recordTakeoverWhyNotRead": "không thể kết nối tới nơi nó được đẩy lên",
   "recordToldCrewmate": "Bạn đã nói với thủy thủ: {words}",
   "recordToldCrewmateSomething": "Bạn đã nói gì đó với thủy thủ.",
   "recordTryAgain": "Thử lại",

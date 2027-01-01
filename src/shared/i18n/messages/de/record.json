@@ -1083,6 +1083,25 @@
   "recordTagsEdit": "Tags bearbeiten",
   "recordTagsFailed": "Deine Änderung an den Tags konnte nicht gespeichert werden.",
   "recordTagsNone": "Keine Tags",
+  "recordTakeoverBack": "Arbeitskopie nach der Übernahme von {computer} aus dem gepushten Stand ({head}) neu erstellt.",
+  "recordTakeoverCommits": {
+    "plural": "count",
+    "one": "{count} nicht gepushter Commit",
+    "other": "{count} nicht gepushte Commits"
+  },
+  "recordTakeoverCommitsMore": {
+    "plural": "count",
+    "one": "{count} oder mehr nicht gepushte Commits",
+    "other": "{count} oder mehr nicht gepushte Commits"
+  },
+  "recordTakeoverKept": "Arbeitskopie nach der Übernahme von {computer} in ihrem eigenen Ordner gefunden, mit allen verzeichneten Commits.",
+  "recordTakeoverLeft": "Für diese Aufgabe kam keine Arbeitskopie herüber, daher kann sie nicht weitergehen: {why}. Ihre Arbeit liegt auf {computer}, in {folder}.",
+  "recordTakeoverLeftCommits": "Für diese Aufgabe kam keine Arbeitskopie herüber, daher kann sie nicht weitergehen: {why}. Ihre Arbeit liegt auf {computer}, in {folder}, mit {commits}.",
+  "recordTakeoverPartly": "Arbeitskopie aus dem gepushten Stand ({head}) neu erstellt. Nur auf {computer}, in {folder}: {commits}.",
+  "recordTakeoverWhyFailed": "ihre Arbeitskopie konnte nicht erstellt werden",
+  "recordTakeoverWhyNotCloned": "{project} konnte nicht geklont werden",
+  "recordTakeoverWhyNotFound": "kein gepushter Branch von ihr wurde gefunden",
+  "recordTakeoverWhyNotRead": "der Ort, an den sie gepusht wurde, war nicht erreichbar",
   "recordToldCrewmate": "Du hast dem Crewmitglied gesagt: {words}",
   "recordToldCrewmateSomething": "Du hast dem Crewmitglied etwas gesagt.",
   "recordTryAgain": "Erneut versuchen",

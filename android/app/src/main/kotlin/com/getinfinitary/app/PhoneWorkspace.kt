@@ -650,8 +650,9 @@ fun PhoneWorkspace(
         fun openFromScene(id: String) { if (wide) { rail = PhoneTab.Tasks; record = id; if (maximizedChoice) foldPrefs.maximize(false) } else sceneRecord = id }
         // The same object for as long as the workspace shows, since every card's page reads it.
         val openScene by rememberUpdatedState<(String) -> Unit> { id -> openFromScene(id) }
-        val cardOpeners = remember(session, focus, draft) {
-            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote, browser = { browser = it })
+        val cardOpeners = remember(session, focus, draft, panels) {
+            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote, browser = { browser = it },
+                direction = { panels.opensDirection })
         }
         fun openConversation() { conversation.afresh(); sheet = PhoneSheet.Conversation }
 

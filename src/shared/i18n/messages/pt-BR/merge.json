@@ -55,6 +55,7 @@
   "mergeRecheckUnasked": "{changes}, e não foi possível reler suas diretrizes nesta versão",
   "mergeRecheckUnsure": "{changes}, e ao relê-las nesta versão, o modelo de decisão não conseguiu determinar se alguma diretriz abrange esta mesclagem",
   "mergeRecheckWords": "suas palavras sobre a tarefa mudaram",
+  "mergeRefusedBranchGone": "Não foi possível mesclar: o branch {branch} não está no seu projeto no computador onde seu imediato mora. Nada mudou, e este cartão continua aqui.",
   "mergeRefusedCommitted": "Um commit mais recente foi feito no branch desta tarefa depois que este cartão apareceu, então não mesclei. Mesclar volta quando o cartão mostrar esse commit.",
   "mergeRefusedEarlier": "Uma versão anterior do Infinitary mostrou este cartão, então não mesclei. Mesclar volta quando o cartão for mostrado de novo.",
   "mergeRefusedUnpushed": "O branch desta tarefa tem commits mais recentes que não receberam push, então não mesclei. O tripulante precisa fazer push deles e mostrar o cartão de novo.",

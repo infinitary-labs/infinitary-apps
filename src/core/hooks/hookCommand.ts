@@ -564,8 +564,33 @@ function wordPath({ word, script, top }: LineWord, places: HookPlaces): string |
   return project && top ? resolve(project, expanded) : undefined;
 }
 
-const under = (path: string, folder: string) =>
-  path === folder || path.startsWith(`${folder}${sep}`);
+/** A path as a disk that ignores the case and form of letters reads it, or wider: ß reads as SS. */
+const folded = (path: string) => path.normalize("NFC").toUpperCase();
+
+/** Whether two paths lead to one folder, as the disk itself numbers its folders. */
+async function sameFolder(path: string, other: string): Promise<boolean> {
+  try {
+    // Whole numbers: a Windows folder's is past what a plain number holds exactly.
+    const [one, two] = await Promise.all([
+      stat(path, { bigint: true }),
+      stat(other, { bigint: true }),
+    ]);
+    return one.dev === two.dev && one.ino === two.ino;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether `path` is under `folder`, in whatever letter case it names it.
+ * The disk says whether two spellings are one folder: a Mac's or a Windows
+ * PC's can tell letter case apart, for one drive or one folder alone.
+ */
+async function under(path: string, folder: string): Promise<boolean> {
+  if (path === folder || path.startsWith(`${folder}${sep}`)) return true;
+  const named = path.split(sep).slice(0, folder.split(sep).length).join(sep);
+  return folded(named) === folded(folder) && (await sameFolder(named, folder));
+}
 
 /** A file a command names; a program's bytes are not held, since no copy of it is kept. */
 export type NamedHookFile = HookFile & { data?: Buffer };
@@ -605,7 +630,8 @@ async function fileAt(
 ): Promise<number | "large" | undefined> {
   const inside =
     path !== undefined &&
-    (under(path, places.home) || (places.project !== undefined && under(path, places.project)));
+    ((await under(path, places.home)) ||
+      (places.project !== undefined && (await under(path, places.project))));
   if (!inside) return undefined;
   const index = files.findIndex((file) => file.path === path);
   if (index >= 0) return index;

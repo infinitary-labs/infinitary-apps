@@ -476,9 +476,18 @@ export class CheckWatcher {
 
   /** A named pull request, or a branch-only or local change the app reads (`readsBranch`, `readsLocal`). */
   private watchesChange(record: TaskRecord): boolean {
+    return this.readsPushed(record) || this.host.readsLocal?.(record) === true;
+  }
+
+  /**
+   * Whether this watch reads the change where the project lives, and with it
+   * the commits the working copy holds past it (`readUnpushed`): a standing
+   * watch, a named pull request or a branch-only change (`readsBranch`).
+   */
+  readsPushed(record: TaskRecord): boolean {
     const delivery = record.delivery;
     if (delivery?.ciWatch || delivery?.prNumber !== undefined) return true;
-    return this.host.readsBranch?.(record) === true || this.host.readsLocal?.(record) === true;
+    return this.host.readsBranch?.(record) === true;
   }
 
   private lastRead(record: TaskRecord): number {

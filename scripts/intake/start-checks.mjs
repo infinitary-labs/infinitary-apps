@@ -6,7 +6,11 @@
  * one exact version once a review passed that version: the review leaves `passMark` as the last line
  * of its comment, and only a comment from a person's account that can write to the project counts.
  * The crew's own update of a passed version with main starts on that pass, in its place in line, so
- * one script holds the limits for both and no two crewmates start checks on the same room.
+ * one script holds the limits for both and no two crewmates start checks on the same room. An author's
+ * version that only brings main in needs its own pass, which can name the version whose place it keeps.
+ *
+ * A version that conflicts with main cannot merge as it stands, so it starts nothing and spends none of
+ * the day's starts; it keeps its place for the version that brings main in.
  *
  * A version starts in two steps, since GitHub's Macs are what the line waits for: every run that takes
  * no Mac first, then `contributors-mac` once all of those passed. A crew update of a version that
@@ -39,6 +43,7 @@ import {
   fileReads,
   ownFiles,
   readPass,
+  readPlace,
   REQUIRED,
   requiredStates,
   WRITERS,
@@ -93,6 +98,7 @@ const STAY = 5 * 60 * 60_000;
 /** Who GitHub says started a run that a workflow's own token allowed or reran. */
 const BOT = "github-actions[bot]";
 const NO_MACS = "since the version the crew brought up to date passed every check";
+const CONFLICTS = "it conflicts with main, and keeps its place until main is brought in";
 /** Room for everything, which leaves a verdict only the reasons that waiting does not end. */
 const ROOM = { busy: false, othersRunning: 0, wholeRunning: false, authorRunning: false, startedToday: 0 };
 
@@ -132,6 +138,9 @@ function rerunsHeld(facts) {
 
 const authorHeld = (facts) => (facts.authorRunning ? "another version of the same author is running" : null);
 
+/** Why a version that GitHub does not say merges into main may not start, or null. */
+const mergeHeld = (merges) => (merges ? null : merges === false ? CONFLICTS : "GitHub has not worked out whether it merges into main");
+
 /** Why a version's waiting runs may not start, or null when they may. */
 export function startVerdict(facts) {
   const pull = pullRefusal(facts);
@@ -145,7 +154,7 @@ export function startVerdict(facts) {
   if (facts.waiting === 0) return "no run waits on its newest version";
   if (facts.linux === "running") return "its Linux checks have not ended";
   if (facts.linux === "failed") return "its Linux checks have not all passed";
-  return startsHeld(facts) ?? authorHeld(facts);
+  return mergeHeld(facts.merges) ?? startsHeld(facts) ?? authorHeld(facts);
 }
 
 /** Why one ended run may not run its failed and cancelled jobs again, or null when it may. */
@@ -185,7 +194,7 @@ const keyOf = (run) => `${run.head_repository?.full_name}@${run.head_sha}`;
 const versionOf = (pull) => `${pull.head.repo?.full_name}@${pull.head.sha}`;
 
 /** The reads of one run of this script, each through GitHub's API. */
-function reader({ github, owner, repo, now }) {
+function reader({ github, owner, repo, now, pause }) {
   const at = { owner, repo };
   const project = `${owner}/${repo}`;
   const { actions, git, issues, pulls, repos } = github.rest;
@@ -273,6 +282,15 @@ function reader({ github, owner, repo, now }) {
     },
     open: () => github.paginate(pulls.list, { ...at, state: "open", per_page: 100 }),
     pull: async (number) => (await pulls.get({ ...at, pull_number: number })).data,
+    /** A pull request once GitHub says whether it merges into main, which it works out only when asked and answers with null until then. */
+    async pullToMerge(number) {
+      let pull = await reads.pull(number);
+      for (let look = 1; look < LOOKS && pull.state === "open" && pull.mergeable === null; look += 1) {
+        await pause(LOOK_PAUSE_MS);
+        pull = await reads.pull(number);
+      }
+      return pull;
+    },
     /** The newest run of each workflow on one version of a pull request, its newest unless named. */
     runsOf: (pull, sha = pull.head.sha) =>
       reads.runsAt({ head_sha: sha, head_branch: pull.head.ref, head_repository: pull.head.repo }),
@@ -298,20 +316,34 @@ function reader({ github, owner, repo, now }) {
      * A pass on a version the crew's updates lead from counts as this one's: its pull request has waited since
      * then, and an update sent to the end of the line would be out of date again by its turn.
      * `from` names those versions.
+     * A pass that names an earlier version's place moves its own version up to that one's pass, and passes
+     * nothing else: only a pass of `sha` or of a version in `from` makes `passed` a time at all.
      */
     async decision(comments, sha) {
-      const from = await crewUpdatedFrom({ github, owner, repo, comments, head: sha, canWrite: reads.canWrite });
+      const updatedFrom = (head) => crewUpdatedFrom({ github, owner, repo, comments, head, canWrite: reads.canWrite });
+      const from = await updatedFrom(sha);
       const versions = [sha, ...from];
-      let passed = null;
+      let passes = [];
       let turned = null;
       for (const comment of comments) {
         const mark = readMark(comment.body);
         const turnsBack = mark !== null && mark !== "accepted";
-        const passes = versions.includes(readPass(comment.body));
-        if (!(turnsBack || passes) || !(await reads.canWrite(comment.user))) continue;
-        if (turnsBack) [passed, turned] = [null, Date.parse(comment.created_at)];
-        else [passed, turned] = [passed ?? Date.parse(comment.created_at), null];
+        const version = readPass(comment.body);
+        if (!(turnsBack || version) || !(await reads.canWrite(comment.user))) continue;
+        const time = Date.parse(comment.created_at);
+        if (turnsBack) [passes, turned] = [[], time];
+        else {
+          passes.push({ version, place: readPlace(comment.body), time });
+          if (versions.includes(version)) turned = null;
+        }
       }
+      if (!passes.some(({ version }) => versions.includes(version))) return { passed: null, turned, from };
+      const kept = new Set(versions);
+      // A set hands the loop what is added to it meanwhile, so each place is followed back once, and a cycle ends.
+      for (const each of kept)
+        for (const { version, place } of passes)
+          if (version === each && place) for (const earlier of [place, ...(await updatedFrom(place))]) kept.add(earlier);
+      const passed = Math.min(...passes.filter(({ version }) => kept.has(version)).map(({ time }) => time));
       return { passed, turned, from };
     },
     async decided(pull) {
@@ -424,7 +456,7 @@ function reader({ github, owner, repo, now }) {
      * that this step is a Mac run to delete instead, which takes no room.
      */
     async start(number) {
-      const [pull, open] = [await reads.pull(number), await reads.open()];
+      const [pull, open] = [await reads.pullToMerge(number), await reads.open()];
       const { waiting, whole, linux, due: runs } = await reads.stage(pull);
       const { passed, turned, from } = await reads.decided(pull);
       const states = await requiredStates({ github, owner, repo, sha: pull.head.sha });
@@ -444,6 +476,7 @@ function reader({ github, owner, repo, now }) {
         ),
         waiting,
         linux,
+        merges: pull.mergeable,
         whole,
         startedToday: startedToday.length,
         ...room,
@@ -451,7 +484,7 @@ function reader({ github, owner, repo, now }) {
       // The day's count goes by this run, so it goes first: a start GitHub cuts short still counts.
       runs.sort((a, b) => Number(b.name === START_SIGN) - Number(a.name === START_SIGN));
       const why = startVerdict(facts);
-      const may = startVerdict({ ...facts, ...ROOM }) === null;
+      const may = startVerdict({ ...facts, ...ROOM, merges: facts.merges !== false }) === null;
       if (may && linux === "passed" && !whole)
         for (const sha of from) if (await reads.passedEverything(pull, sha)) return { runs, why: null, held: false, drop: true };
       const held = why !== null && may;
@@ -513,7 +546,7 @@ function reader({ github, owner, repo, now }) {
           `query($owner: String!, $repo: String!, $label: String!, $after: String) {
             repository(owner: $owner, name: $repo) {
               pullRequests(states: OPEN, labels: [$label], first: 50, after: $after) {
-                nodes { number headRefOid headRepository { nameWithOwner } comments(last: 100) { nodes { body createdAt author { __typename login } } } }
+                nodes { number headRefOid mergeable headRepository { nameWithOwner } comments(last: 100) { nodes { body createdAt author { __typename login } } } }
                 pageInfo { hasNextPage endCursor }
               }
             }
@@ -521,7 +554,7 @@ function reader({ github, owner, repo, now }) {
           { ...at, label: ACCEPTED, after },
         );
         const { nodes, pageInfo } = repository.pullRequests;
-        for (const { number, headRefOid: sha, headRepository, comments } of nodes) {
+        for (const { number, headRefOid: sha, mergeable, headRepository, comments } of nodes) {
           const said = comments.nodes.map(({ body, createdAt, author }) => ({
             body,
             created_at: createdAt,
@@ -529,7 +562,13 @@ function reader({ github, owner, repo, now }) {
           }));
           const { passed } = await reads.decision(said, sha);
           if (passed !== null || said.some((comment) => readPass(comment.body) === sha))
-            found.push({ number, sha, version: `${headRepository?.nameWithOwner}@${sha}`, passed: passed ?? Number.MAX_VALUE });
+            found.push({
+              number,
+              sha,
+              version: `${headRepository?.nameWithOwner}@${sha}`,
+              passed: passed ?? Number.MAX_VALUE,
+              conflicts: mergeable === "CONFLICTING",
+            });
         }
         if (!pageInfo.hasNextPage) return found;
         after = pageInfo.endCursor;
@@ -579,7 +618,7 @@ export async function startChecks({
   if (context.eventName === "workflow_dispatch" && pullNumber) {
     const number = Number(pullNumber);
     if (!Number.isInteger(number) || number <= 0) return core.setFailed(`No pull request number: ${JSON.stringify(pullNumber)}`);
-    const reads = reader({ github, owner, repo, now });
+    const reads = reader({ github, owner, repo, now, pause });
     const { runs, why, drop } = await reads.start(number);
     const ids = runs.map((run) => run.id).join(", ");
     say(number, why ? `would not start: ${why}` : drop ? `would delete the Mac run ${ids}, ${NO_MACS}` : `would start runs ${ids}`);
@@ -672,18 +711,24 @@ export async function startChecks({
     let waits = false;
     let main;
     await reads.startedToday();
-    for (const { number, sha, version, named, ended } of await reads.line()) {
+    for (const { number, sha, version, named, conflicts, ended } of await reads.line()) {
       const place = `${number}@${sha}`;
       const noStart = reads.held(version).start;
       // A version whose Linux checks ran may need only its Mac run deleted, which takes no room.
       const mayDrop = reads.startedLately(version) && !needsMacs.has(place);
-      if (named && !settled.has(place) && (mayDrop || !(noStart && waits))) {
-        const { waiting, linux, full } = await reads.stage(await reads.pull(number));
+      // A batch can make many versions conflict at once, so the list's own word spares reading each of them.
+      if (conflicts) say(number, `passed over: ${CONFLICTS}`);
+      else if (named && !settled.has(place) && (mayDrop || !(noStart && waits))) {
+        const pull = await reads.pullToMerge(number);
+        const { waiting, linux, full } = await reads.stage(pull);
         if (waiting === 0 || linux === "failed") {
           if (waiting > 0) say(number, "takes no Mac: its Linux checks have not all passed");
           settled.add(place);
         } else if (linux === "running") waits = true;
-        else if (noStart && linux === "waiting") {
+        else if (!pull.mergeable) {
+          say(number, `passed over: ${mergeHeld(pull.mergeable)}`);
+          waits ||= pull.mergeable === null;
+        } else if (noStart && linux === "waiting") {
           say(number, `waits, as every version not yet started does: ${noStart}`);
           waits = true;
         } else {
@@ -715,7 +760,7 @@ export async function startChecks({
   };
 
   for (;;) {
-    const reads = reader({ github, owner, repo, now });
+    const reads = reader({ github, owner, repo, now, pause });
     if (!(await reads.on())) {
       core.info("The setting is off: nothing was started.");
       return finish();

@@ -717,7 +717,7 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     id: z.string().regex(KNOWLEDGE_ID_EXACT).or(z.string().regex(DIRECTION_ID_EXACT)),
     gesture: z.enum(FRAME_TASK_GESTURES).optional(),
     revision: z.number().int().positive().optional(),
-    /** Where the reference sits in the frame's viewport; only a `rest` carries it. */
+    /** Where the reference sits in the frame's viewport: on a `rest`, and on a direction's `open`, which a phone answers beside the link. */
     box: frameBoxSchema.optional(),
   }),
   z.object({ fm: fmMarker, type: z.literal("pong"), seq: correlationId }),

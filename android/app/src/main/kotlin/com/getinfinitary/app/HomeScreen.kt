@@ -118,6 +118,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneCardDirection
 import com.getinfinitary.kit.PhoneCardDraw
 import com.getinfinitary.kit.PhoneCardDeparture
 import com.getinfinitary.kit.PhoneCardDrafts
@@ -668,6 +669,8 @@ internal fun CardPage(
     var drewBody by remember(bodyKey, retries, keepsBody) { mutableStateOf(false) }
     val factsPlace = remember { CardFactsPlace() }
     val facts = remember(bodyKey, retries) { CardFactsSlot(factsPlace) }
+    // The direction whose link was pressed in this body; a new body, or a card that leaves the front, takes it down.
+    var direction by remember(bodyKey, retries, shown) { mutableStateOf<PhoneCardDirection?>(null) }
     val draw = PhoneCardDraw.of(CardBody.supported, drewBody, stopped)
     // The choices row keeps the press it was given while its own inputs stay the same, and a stop changes none of them, so a
     // press reads whether the body stopped now; otherwise it sends a stopped card's saved answers as a fresh reading.
@@ -681,6 +684,8 @@ internal fun CardPage(
         onDispose { bodies.remove(card.id) }
     }
     val bodyRead: (JsonElement) -> Unit = { reading = it }
+    // The body view outlives a card's turn at the front, so it reads the current one's state.
+    val showDirection by rememberUpdatedState<(PhoneCardDirection) -> Unit> { if (shown) direction = it }
     val inputMode = LocalInputModeManager.current
     val scroll = rememberScrollState()
     val scrollMeasuresAgain = remember { MeasuresAgain() }
@@ -1471,6 +1476,7 @@ internal fun CardPage(
                             override fun annotate(note: JsonElement, box: CardBody.NoteBox) { notes.annotated(note, box) }
                             override fun annotationIdle() { notes.sync() }
                             override fun pointExit() { notes.pointAt = false }
+                            override fun direction(pressed: PhoneCardDirection) { showDirection(pressed) }
                         }
                         // A body parked while another tab showed comes back as it was; its draft stayed attached while it waited.
                         val parked = keeper?.take(card.id, bodyKey)
@@ -1501,6 +1507,13 @@ internal fun CardPage(
                         scrollMeasuresAgain.now()
                     },
                 )
+                    direction?.let { pressed ->
+                        val open = openers?.direction?.invoke()
+                        // The body view sits inside the card's side padding, which the link's place is measured from.
+                        Box(Modifier.padding(horizontal = PhoneTheme.space4)) {
+                            CardDirectionPopover(pressed, open?.let { { direction = null; it(pressed) } }) { direction = null }
+                        }
+                    }
                     // The note editor sits inside the card under the part it notes, as wide as the card's field (INF-3746).
                     notes.pick?.let { pick ->
                         NoteEditor(

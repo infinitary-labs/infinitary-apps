@@ -646,7 +646,11 @@ export class CrewStarts {
           repoDir,
           headSha ? { headSha } : branchFrom.base,
           preparedPublicationRemote(this.core.options.tasks.get(taskId)),
-          record?.branch || this.branchStem(taskId, record, title),
+          record?.branch
+            ? record.delivery?.headSha
+              ? { pushed: record.branch }
+              : record.branch
+            : this.branchStem(taskId, record, title),
         );
       }
       cwd ??= task.workspace?.cwd ?? "";

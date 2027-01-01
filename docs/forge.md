@@ -3124,6 +3124,9 @@ so the earlier version's files count as the change's own.
 Where those commits cannot be told apart, the combine leaves the change out, and the count reads from the version as it stands.
 A change on another computer is counted the same way there; one whose computer predates this (`own-earlier-line-count.md`) counts from the version as it stands.
 The nearest version is found in one read of the history for all of them together (`nearestAncestor`, `src/core/workspace/ancestry.ts`), so a long batch history adds no git command.
+A version whose history the clone cannot read is one the change does not build on;
+the damaged version is then found by halves and asked about alone,
+so the other versions answer as before (`readablyHeldIn`).
 The count is the net diff from that version, not a sum of each commit's edits or of the batch's changes.
 A review round counts the reviewed version from the same batch versions (`countBasesOf`, `src/core/orchestrator/reviewCarry.ts`),
 so a change built on a waiting batch's version reads its own size in the review history and on the first mate's task row,
@@ -3280,7 +3283,9 @@ The recheck never adds a member to the open batch or changes what a held batch c
 A version in line, other than a fix or a stacked change no rebuild was told for (`untoldStack`), whose branch builds on the version its crewmate was told to rebuild on, or on the open batch's version, is marked as built on it on the next pass (`onBatch`, `builtOnBatch`, `BatchRebuilds.markRebuilt`), read from git's history whatever repair was declared, so one whose repair came back to the captain on a new merge card goes the same way (`batchVersionIn`).
 A stacked change marked this way still goes only while the batch so far holds its stacked branch, as any stacked change does (`carries`, read before its rebuilt version's own difference).
 A rebuild instruction that names the branch work goes into remains an instruction, but does not supply a batch mark.
-Git versions that branch already holds are not candidates for a new batch mark, and the combine disregards a kept mark on one.
+Git versions that branch already holds are not candidates for a new batch mark,
+and the combine and the waiting batch's tip both disregard a kept mark on one (`markLanded`,
+`src/core/batches/combine.ts`).
 A held batch's version is not offered directly to arbitrary waiting changes: a declared fix built on it is carried from the held version, and declaring a fix drops any `onBatch` mark (`markFix`); provisional next-batch practice against a verified held snapshot publishes an immutable practice ref instead ("A change rebuilt while it waits").
 It goes in line behind the changes that version carries and behind every other change that waited when it came back, ahead of those that joined since (`placed`, `src/core/batches/line.ts`), in the next batch once the batch merges or when its changes go back in line, and behind them when an open batch that never held is combined again with them still in it (`carried`); no combine of a batch that held takes it, so it waits for the next batch.
 The combine carries it as its own difference from that version, as a held batch's fix is carried, so it goes onto the default branch after a rebase merge or onto the batch combined again (`combine`).
@@ -3600,6 +3605,10 @@ A carried change that edited a file the move changed (`editedWhereMoved`) is rea
 since two changes that made one same edit hold it once,
 in the first one's commit.
 Only those are read, since that merges each again, which took 8 of 10 seconds for 70 changes of one project.
+A rebuilt change whose mark in line (`onBatch`) names another version than the one it joined under counts as moved,
+unless the default branch already holds the marked version:
+the try disregarded that mark and read the version from the branch,
+so the change stays (`markLanded`).
 One built on another change's version, one whose generated files were left out and an outside pull request are not carried over such a place: their own try reads them.
 When the version beneath moves, `movedOnto` decides:
 
@@ -3664,7 +3673,10 @@ the approval ending,
 the tip moving and a batch forming;
 and a batch that forms by itself, with one other move at every step:
 it leaves behind no change that was in line when it came due and fits,
-and forms once nothing moves),
+and forms once nothing moves;
+and the moves again with a change whose mark names a version the default branch already holds:
+it stays on the tip and every run ends),
+`practice.waits.test.ts` (real git: that change tried once, those behind it tried too, and a due batch that takes them),
 `tip.test.ts` (real git:
 a tip read back after a restart,
 the changes behind one that left carried over with none tried again,
@@ -4790,11 +4802,22 @@ a new title alone goes on with it (`standingPush`).
 While new batches are paused, a new batch's kept push waits as the line does, unless an answer asked for it (`BatchRecord.goesUp`).
 A fetch or a branch listing of a combine cut at the limit is tried once more before it ends the pass (`readRemote`, `src/core/batches/stackReplay.ts`).
 
+On a Mac the app runs its git below the UI (`atUtilityQos`, `src/core/utilityQos.ts`),
+where a busy Mac can hold a fetch back past that limit with a second of work done.
+So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`).
+A practice run's stay below the UI (`CombineInput.belowUi`),
+except while a batch that came due waits for its tries:
+a fetch held back then holds that batch back.
+All git with no time limit stays below too.
+The limit itself is the same for both:
+a longer one would leave a pass as slow and hold the project's turn longer for a host that never answers.
+
 Evidence:
 `src/core/batches/batches.presses.test.ts` (a push that lands after the limit,
 one that never lands,
 one the app closed on),
-`batches.presses.bounded.test.ts` and `combine.test.ts` ("goes on when one read is cut and the next one answers").
+`batches.presses.bounded.test.ts` and `combine.test.ts` ("goes on when one read is cut and the next one answers"),
+and `passPriority.git.test.ts` (which git runs below the UI).
 
 ### Leftover batch branches
 

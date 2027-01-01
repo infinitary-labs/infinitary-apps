@@ -366,6 +366,39 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    // These journeys reach cardTool.ts through what imports it, and its owners only one
+    // import further than rule 14 reads (docs/testing/card-tool-owners.md).
+    paths: [
+      "src/core/pi/cardEffects.ts",
+      "src/core/pi/cardParamWords.ts",
+      "src/core/pi/emittedCard.ts",
+      "src/core/pi/mergeCardFacts.ts",
+    ],
+    specs: [
+      "browser-door-page-file.spec.ts",
+      "card-threads.spec.ts",
+      "file-drop.spec.ts",
+      "holds-place.spec.ts",
+      "latency.check.spec.ts",
+      "stage-reveals.spec.ts",
+      "task-browser-asks.spec.ts",
+      "task-browser-booking.spec.ts",
+      "task-browser-copy.spec.ts",
+      "task-browser-dialogs.spec.ts",
+      "task-browser-handoff.spec.ts",
+      "task-browser-reach.spec.ts",
+      "task-browser-return-kept.spec.ts",
+      "task-browser-saved-sign-ins.spec.ts",
+      "task-browser-small-view.spec.ts",
+      "task-browser-start.spec.ts",
+      "task-browser-view.spec.ts",
+      "task-browser.spec.ts",
+      "task-move.spec.ts",
+      "view.spec.ts",
+    ],
+    request: true,
+  },
+  {
     // These journeys reach the inbox store through what imports it, and its lane holds and the
     // list helper both share only one import further than rule 14 reads
     // (docs/testing/inbox-store-owners.md).

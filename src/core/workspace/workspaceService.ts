@@ -80,6 +80,8 @@ import {
   markedTaskOf,
   markTaskBranch,
   nameTaskBranch,
+  type PushedTaskBranch,
+  pushedTipOf,
   type TaskBranchStem,
   takeLeftoverBranch,
   taskBranches,
@@ -671,7 +673,8 @@ export class WorkspaceService {
    * Creates the task's worktree on the branch the repository already marks
    * as the task's, else on `named` - the name its record holds, one made
    * now from a stem (`taskBranchName`), a moving task's own branch
-   * (`MovingTaskBranch`), `fm/task-<id>` when none - marked as the task's,
+   * (`MovingTaskBranch`), the one its record pushed before, begun again at
+   * what was pushed (`PushedTaskBranch`), `fm/task-<id>` when none - marked as the task's,
    * starting at the
    * dispatch base (`dispatchBase`). A warm tree from the pool is taken when
    * one is idle for the repository - moved to the task's path and switched
@@ -697,7 +700,7 @@ export class WorkspaceService {
     repoDir?: string,
     startAt?: DispatchBase | { headSha: string; previousHead?: string; copy?: string },
     remote?: { origin: string; pushOrigin?: string },
-    named?: string | TaskBranchStem | MovingTaskBranch,
+    named?: string | TaskBranchStem | MovingTaskBranch | PushedTaskBranch,
     fromBranch?: string,
   ): Promise<TaskWorkspace> {
     const started = Date.now();
@@ -773,13 +776,17 @@ export class WorkspaceService {
     const existingHead = existing ? await this.branchHead(repo, branch) : null;
     if (at && existing && existingHead !== at.headSha)
       throw new Error("The task's branch holds another commit; nothing was replaced.");
+    const pushedTip =
+      !existing && typeof named === "object" && "pushed" in named
+        ? await pushedTipOf(repo, branch)
+        : undefined;
     if (remote) await inheritWorktreeRemotes(repo, repo, remote, branch);
     await letGoOf(cwd);
     try {
       const base: DispatchBase = at
         ? { sha: at.headSha, ref: at.headSha, fetch: "none" }
-        : existing
-          ? { sha: existingHead ?? "", ref: branch, fetch: "none" }
+        : existing || pushedTip
+          ? { sha: existingHead ?? pushedTip ?? "", ref: branch, fetch: "none" }
           : startAt && "sha" in startAt
             ? startAt
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
@@ -1048,7 +1055,13 @@ export class WorkspaceService {
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
     const { repoDir, branch, authored } = workspace;
     await bringTaskBranch(workspace.cwd);
-    const head = await git(repoDir, ["rev-parse", `${branch}^{commit}`]);
+    const head = await git(repoDir, [
+      "rev-parse",
+      "--verify",
+      "--quiet",
+      `${branch}^{commit}`,
+    ]).catch(() => "");
+    if (!head) throw new Error(`The branch ${branch} is not in ${repoDir}.`);
     const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
       () => "",
     );

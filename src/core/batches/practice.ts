@@ -17,7 +17,6 @@ import {
   type CombineInput,
   combine as combineChanges,
   deleteRef,
-  fetchDefault,
   LEFT_OUT_WORDS,
   mergedBaseIn,
   PRACTICE_REF_PREFIX,
@@ -51,7 +50,7 @@ import {
   stackPracticeKey,
   stackStands,
 } from "./stackPractice";
-import { stackRefsStand } from "./stackReplay";
+import { fetchDefault, stackRefsStand } from "./stackReplay";
 import {
   keepTip,
   keptTip,
@@ -675,14 +674,21 @@ export class BatchPractice {
     );
   }
 
+  /** A due batch waits on the tries, so a busy Mac holding their reads back holds it back too. */
+  private belowUi(repoId: string): boolean {
+    return !this.states.get(repoId)?.due;
+  }
+
   /** Undefined when this clone misses the open batch's version: nothing to stand on. */
   private async ground(repo: RepoView, plan: Plan, formed: number): Promise<Ground | undefined> {
     const forge = this.host.options.forgeFor(repo);
     const defaultBranch = await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch());
+    const belowUi = this.belowUi(repo.id);
     const main = await fetchDefault({
       repoDir: repo.path,
       defaultBranch,
       ref: PRACTICE_BASE_REF,
+      belowUi,
       ...(repo.origin ? { remote: repo.origin } : {}),
     });
     const onto = plan.trial?.head ?? plan.open?.head ?? main;
@@ -696,7 +702,13 @@ export class BatchPractice {
     );
     const refsCurrent =
       lastStack < 0 ||
-      (await stackRefsStand(repo.path, repo.origin ?? "origin", refs.slice(0, lastStack + 1)));
+      (await stackRefsStand(
+        repo.path,
+        repo.origin ?? "origin",
+        refs.slice(0, lastStack + 1),
+        undefined,
+        belowUi,
+      ));
     return { target: plan.target, defaultBranch, main, onto, refsCurrent, formed };
   }
 
@@ -715,6 +727,7 @@ export class BatchPractice {
     const stood = await standingTip(
       repo.path,
       moved,
+      ground.main,
       plan.waiting,
       (members) =>
         ground.refsCurrent &&
@@ -879,6 +892,7 @@ export class BatchPractice {
       ...(record.regenerated !== undefined ? { regenerates: true } : {}),
       keep: TIP_HEAD_REF,
       scratch: PRACTICE_REFS,
+      belowUi: true,
       merged: mergedWith,
       versions: recordedVersions(record),
       ...(options.unmergedBase ? { unmergedBase: options.unmergedBase } : {}),
@@ -907,6 +921,7 @@ export class BatchPractice {
     this.show(repo, plan, ground, state, change);
     const result = await (this.host.options.combine ?? combineChanges)({
       ...this.combineInput(repo, plan, ground),
+      belowUi: this.belowUi(repo.id),
       tip: membersOf(tip),
       changes: [change],
     });

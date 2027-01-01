@@ -65,6 +65,7 @@ Une consigne **Partout** n’a aucun nom à côté, puisque tout le monde la lit
 Cliquez sur une consigne pour la lire, ou sur le lien qui les compte, comme **Toutes les consignes (6)**, pour les voir toutes.
 
 Une carte qui nomme une consigne affiche son identifiant, comme `d:release-review`, sous forme de lien : placez-y le pointeur ou le clavier pour lire la consigne, ou cliquez dessus pour l’ouvrir dans **Connaissances**.
+Sur votre iPhone, iPad ou téléphone Android, touchez l’identifiant pour lire la consigne, puis **Ouvrir dans Connaissances** pour l’ouvrir dans **Accueil**.
 
 Pour changer ou retirer une consigne, dites-le à votre second, par exemple « arrête de me demander avant de fusionner dans website ».
 Connaissances n’a aucun bouton qui modifie lui-même une consigne.

@@ -153,6 +153,7 @@
   "taskFilesNone": "Żadna karta tego zadania nie zawiera jeszcze pliku, obrazu, nagrania ani klipu dźwiękowego.",
   "taskFilesOpenPicture": "Otwórz obraz: {alt}",
   "taskFilesPlayRecording": "Odtwórz nagranie: {caption}",
+  "taskFolderGone": "{task} nie może być kontynuowane: na komputerze, na którym działa twój pierwszy oficer, brakuje folderu tego zadania. Nic nie zostało wysłane ani uruchomione. Aby wykonać pracę od nowa, porzuć zadanie i naciśnij „Uruchom ponownie”.",
   "taskGroupBacklog": "Backlog",
   "taskGroupLanded": "Gotowe, 7 dni",
   "taskGroupPutOffByYou": "Odroczone przez ciebie",

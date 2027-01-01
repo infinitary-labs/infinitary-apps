@@ -189,6 +189,7 @@ The conditions it reads again before each start, and its limits, are in `docs/ou
   A rerun that ends in the minute between two such jobs, or after a refused write ended one, gets no note until the version's next run ends.
 - It has no model.
   It checks out only its own scripts, never the pull request's code, reads what a contributor wrote as data and uses no secret beyond its own token.
+- It passes over a version that conflicts with `main`, which spends no start and keeps its place in line until `main` is brought in.
 - It starts a version only when its files are certain ("The files a pull request changes"), none is in `.github/`, and git's own id of that folder is the same as in the `main` the version holds.
   A version whose files GitHub cannot give waits alone, and the line goes on.
 - Its token's only write is Actions runs, so it cannot merge, push, approve a review, comment or label; the note it starts can comment and label.
@@ -407,7 +408,10 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   One job, which only reads, finds what each open outside pull request's newest version lacks: its size, a conflict with `main`, a release note, a language, a commit's account or edits by maintainers.
   It reads a pull request's files as text from git and never checks out, imports or runs one.
   A second job, on `main` alone, holds the issue and pull request writes and takes only those findings, as data.
-  It posts one comment a version, on an `accepted` pull request only, and applies its `changes-requested` mark itself, since a bot's comment starts no workflow.
+  It posts one comment a version,
+  on an `accepted` pull request only and never on one a review passed that lacks only `main`,
+  and applies its `changes-requested` mark itself,
+  since a bot's comment starts no workflow.
 - **Whose turn it is.**
   `whose-turn.yml` runs every 30 minutes on hosted Ubuntu and reads every open outside issue and pull request (`docs/outside-intake.md`, "Whose turn it is").
   It corrects the labels that say whose turn it is where a failed, late or overlapping run of the scripts above left them wrong or missing (`scripts/turn-labels.mjs`).

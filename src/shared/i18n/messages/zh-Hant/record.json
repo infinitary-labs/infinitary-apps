@@ -1042,6 +1042,23 @@
   "recordTagsEdit": "編輯標籤",
   "recordTagsFailed": "無法儲存你對標籤的變更。",
   "recordTagsNone": "沒有標籤",
+  "recordTakeoverBack": "從 {computer} 接手後，已用推送過的內容（{head}）重新建立工作副本。",
+  "recordTakeoverCommits": {
+    "plural": "count",
+    "other": "{count} 個未推送的提交"
+  },
+  "recordTakeoverCommitsMore": {
+    "plural": "count",
+    "other": "{count} 個或更多未推送的提交"
+  },
+  "recordTakeoverKept": "從 {computer} 接手後，在任務自己的資料夾中找到了工作副本，記錄中的提交都在。",
+  "recordTakeoverLeft": "這項任務沒有工作副本轉移過來，所以無法繼續：{why}。它的工作在 {computer} 的 {folder} 中。",
+  "recordTakeoverLeftCommits": "這項任務沒有工作副本轉移過來，所以無法繼續：{why}。它的工作在 {computer} 的 {folder} 中，其中有 {commits}。",
+  "recordTakeoverPartly": "已用推送過的內容（{head}）重新建立工作副本。只在 {computer} 的 {folder} 中：{commits}。",
+  "recordTakeoverWhyFailed": "無法建立它的工作副本",
+  "recordTakeoverWhyNotCloned": "無法複製 {project}",
+  "recordTakeoverWhyNotFound": "找不到它推送過的分支",
+  "recordTakeoverWhyNotRead": "無法連線到它推送到的位置",
   "recordToldCrewmate": "你告訴船員：{words}",
   "recordToldCrewmateSomething": "你對船員說了些什麼。",
   "recordTryAgain": "再試一次",

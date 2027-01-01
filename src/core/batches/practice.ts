@@ -10,12 +10,7 @@ import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { gitAtUsualPriority } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
-import {
-  type BatchBranchVersion,
-  recordedVersions,
-  tipVersion,
-  withShownVersion,
-} from "./branchVersions";
+import { recordedVersions } from "./branchVersions";
 import { clashPartner } from "./clashPartner";
 import {
   BASE_REF,
@@ -50,6 +45,7 @@ import { unanswered } from "./pushing";
 import { tellStackMain } from "./rebuild";
 import { trialStands } from "./repairSet";
 import { forgetAhead } from "./sentAhead";
+import { nameShown, namingTip } from "./shownTip";
 import {
   type PracticeReads,
   practiceBatchKey,
@@ -65,11 +61,9 @@ import {
   movedOnto,
   named,
   reworded,
-  shownTip,
   standingTip,
   TIP_WRITING_REF,
   type TipMember,
-  tipHead,
   triedKey,
   type Verdict,
   type WaitingTip,
@@ -630,37 +624,9 @@ export class BatchPractice {
     );
   }
 
-  /**
-   * Name in the record what the clone already shows as the tip when the app starts: a build before
-   * `BatchRecord.shownVersions` named none, and moved the ref for a try alone, whose changes nobody
-   * can say now. Once for each start, `take`n in a turn at the project's record.
-   */
-  async nameShown(repo: RepoView, take: (work: () => void) => Promise<unknown>): Promise<void> {
-    const state = this.state(repo);
-    if (state.named) return;
-    const tip = await keptTip(repo.path);
-    const shown = await shownTip(repo.path);
-    await take(() => {
-      if (state.named || !this.host.stillAt(repo)) return;
-      const record = this.host.record(repo.id);
-      const known = recordedVersions(record);
-      const kept = tip?.members.length
-        ? tipVersion(record, { onto: tip.onto, head: tipHead(tip), members: membersOf(tip) })
-        : undefined;
-      const membersAt = (at: string) => known.find(({ head }) => head === at)?.members ?? [];
-      let showing: BatchBranchVersion | undefined;
-      if (shown && shown === kept?.head) showing = kept;
-      // A tip with no change on it shows the version beneath, which is none of the waiting batch's.
-      else if (shown && !(tip && shown === tipHead(tip)))
-        showing = { head: shown, members: membersAt(shown) };
-      let next = record;
-      if (kept && !known.some(({ head }) => head === kept.head))
-        next = withShownVersion(next, kept, this.host.options.now());
-      if (next.shownVersions?.find((version) => version.shown)?.head !== showing?.head)
-        next = withShownVersion(next, showing, this.host.options.now());
-      if (next !== record) this.host.save(repo.id, next);
-      state.named = true;
-    });
+  /** Name in the record what the clone already shows, once for each start (`./shownTip`). */
+  nameShown(repo: RepoView, take: (work: () => void) => Promise<unknown>): Promise<void> {
+    return nameShown(this.host, repo, this.state(repo), take);
   }
 
   /** One run: a try, a tell or a step of the tip at a time, until nothing is owed. */
@@ -1536,14 +1502,11 @@ export class BatchPractice {
       if (!now.stands || now.plan.line.length !== plan.line.length) return false;
       const record = this.host.record(repo.id);
       const moved = state.kept !== tip;
-      const version = tip.members.length
-        ? tipVersion(record, { onto: tip.onto, head: tipHead(tip), members: membersOf(tip) })
-        : undefined;
       this.saveShown(
         repo,
         this.show(repo, now.plan, ground, state),
         worked || moved,
-        moved ? withShownVersion(record, version, this.host.options.now()) : record,
+        moved ? namingTip(record, tip, this.host.options.now()) : record,
       );
       named = moved;
       // A stack's disposition waits while the batch is stale; an early run decides nothing.

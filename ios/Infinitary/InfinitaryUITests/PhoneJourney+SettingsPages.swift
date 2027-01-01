@@ -125,7 +125,12 @@ extension PhoneJourney {
         XCTAssertTrue(first.waitForAbsence(timeout: 10), "One computer's accounts show at a time")
         let away = settingsPart("intelligence-away-dev_phone_builder")
         XCTAssertTrue(away.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(other.label, "Builder Mac: \(away.label)", "VoiceOver reads the pick by the group's own away note")
+        // Both are looked up in one read of the screen: Builder Mac can go from connecting to out of reach at any moment,
+        // and a read of each would then compare the pick before it with the note after it.
+        let screen = try XCTUnwrap(PhoneScreen(app), "The app's tree could not be read")
+        let pick = try XCTUnwrap(screen.first("intelligence-computer-dev_phone_builder", .button), app.debugDescription)
+        let note = try XCTUnwrap(screen.first("intelligence-away-dev_phone_builder"), app.debugDescription)
+        XCTAssertEqual(pick.label, "Builder Mac: \(note.label)", "VoiceOver reads the pick by the group's own away note")
         waitForSteadyTarget(group)
         picture("settings-intelligence-computers")
 

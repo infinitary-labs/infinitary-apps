@@ -53,6 +53,7 @@ import {
   pressMoveKey,
   recordWindowKeys,
   sendQuestionKey,
+  typesInTerminal,
 } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
 import { leavingWindows } from "../leavingWindows";
@@ -400,6 +401,10 @@ export function registerIpc(options: IpcOptions): void {
   });
   handleInvoke("inf:keyboard:record", rendererSource, (event, recording) => {
     recordWindowKeys(event.sender, recording);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:keyboard:terminal", rendererSource, (event, typing) => {
+    typesInTerminal(event.sender, typing);
     return { ok: true as const };
   });
 

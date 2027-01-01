@@ -396,6 +396,7 @@ export const DESKTOP_SUITES = [
   "task-tag-keys.spec.ts",
   "task-time-totals.spec.ts",
   "task-timeline-tab.spec.ts",
+  "terminal-here.spec.ts",
   "terminal-step.spec.ts",
   "their-own-story.spec.ts",
   "timeline-migration.spec.ts",

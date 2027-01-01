@@ -3,6 +3,13 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A shell may write forever, and its screen is memory on the computer that
+  // runs it (docs/terminals.md, "Nothing lost, nothing twice").
+  "src/core/terminals/terminals.ts": {
+    LIMITS: physical(
+      "a window further back than the kept characters gets the kept screen and its lines whole, a shell that writes faster than they are drawn waits, and the end of an ended terminal's output stays in its step's thread",
+    ),
+  },
   // Chromium keeps the single-instance lock's socket in the temporary folder
   // on Linux (docs/saved-data/temporary-folder.md).
   "src/core/storage/temporaryFolder.ts": {

@@ -358,6 +358,14 @@ export const shellChannels = {
     request: z.tuple([z.boolean()]),
     response: okSchema,
   },
+  // The person types in a terminal (docs/keyboard.md, "In a terminal"): its
+  // Control keys reach the shell instead of running a command, until they leave it.
+  "inf:keyboard:terminal": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
+  },
   // The window's own buttons where the app draws them (design skill readme,
   // "Linux desktop conventions"): minimize, maximize or restore - one button
   // that toggles - and close. Answers the asking window's state after it.

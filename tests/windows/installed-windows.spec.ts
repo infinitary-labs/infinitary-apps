@@ -52,9 +52,11 @@ import {
 import { expectOpaqueVoid } from "../e2e/opaqueVoid";
 import { promptInput } from "../e2e/prompt";
 import { dockFrameElement, reportLine, startedLine, taskKey } from "../e2e/rails";
+import { keyboard } from "../e2e/terminalStepCard";
 import { pausesOf, suspendOnWindows } from "../helpers/pausedProcess";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchInstalled } from "../installed/installedApp";
+import { runStepInInstalledApp } from "../installed/stepInCard";
 import { checkHomeJoins } from "./homeJoins";
 import { verifyPowerShellTaskCommands } from "./powershellAxiCheck";
 import {
@@ -70,8 +72,8 @@ import {
   holdLockAsStandIn,
   keepWorkRunStacks,
   messageWindows,
+  pressDesktopKey,
   pressDialogButton,
-  pressQuitKey,
   ps,
   removalEntries,
   runProcesses,
@@ -643,7 +645,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
         const children = childApps(window.pid).map((app) => app.pid);
         const seen = Date.now();
         // The person quits that window on purpose with its own key, which runs the tray's Quit.
-        const quitKey = pressQuitKey(window.pid);
+        const quitKey = pressDesktopKey(window.pid, "Ctrl+Q");
         const quitReading = JSON.stringify({ ...quitKey, children }, null, 2);
         keep("takeover-quit-input.json", quitReading);
         expect(quitKey.status, quitReading).toBe("sent");
@@ -1049,6 +1051,26 @@ test("the Windows installer installs for this person, offers Git, starts the com
   });
 
   await checkHomeJoins({ executable, appData, localAppData, gitRoot, evidence, keep });
+
+  await test.step("a step runs in a terminal inside its card, and quitting ends its command", async () => {
+    await runStepInInstalledApp(async ({ page, process: app }) => {
+      const pid = app.pid as number;
+      const children = childApps(pid).map((child) => child.pid);
+      const seen = Date.now();
+      // Ctrl+Q is the shell's while the terminal holds the keyboard (docs/keyboard.md, "In a terminal").
+      const leaveKey = pressDesktopKey(pid, "F6");
+      expect(leaveKey.status, JSON.stringify(leaveKey)).toBe("sent");
+      await expect(keyboard(page)).not.toBeFocused();
+      const quitKey = pressDesktopKey(pid, "Ctrl+Q");
+      const reading = JSON.stringify({ ...quitKey, children }, null, 2);
+      keep("terminal-quit-input.json", reading);
+      expect(quitKey.status, reading).toBe("sent");
+      await expect
+        .poll(() => app.exitCode, { message: "Ctrl+Q ends the app", timeout: 60_000 })
+        .not.toBeNull();
+      await expect.poll(() => stillRunning(children, seen), { timeout: 30_000 }).toEqual([]);
+    });
+  });
 
   await test.step("removing it in Windows Settings' way keeps the saved work", async () => {
     const [entry] = removalEntries();

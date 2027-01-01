@@ -708,7 +708,7 @@ export function childApps(
 }
 
 /** The native input reading distinguishes a disappearing window from a focus failure. */
-export type QuitKeyReading = {
+export type DesktopKeyReading = {
   readonly status:
     | "window-missing"
     | "window-lost"
@@ -721,16 +721,23 @@ export type QuitKeyReading = {
   readonly clicked: boolean;
 };
 
-/** Clicks the window's inert drag strip if needed, then sends one real desktop Ctrl+Q. */
-export function pressQuitKey(pid: number): QuitKeyReading {
-  return ps<QuitKeyReading>(
+/** The window commands a check presses, as Windows' SendKeys writes them. */
+const DESKTOP_KEYS = { "Ctrl+Q": "^q", F6: "{F6}" } as const;
+
+/**
+ * Clicks the window's inert drag strip if needed, then sends one real desktop
+ * key. Playwright's own keyboard skips the main process, which hears a window
+ * command first (docs/keyboard.md).
+ */
+export function pressDesktopKey(pid: number, key: keyof typeof DESKTOP_KEYS): DesktopKeyReading {
+  return ps<DesktopKeyReading>(
     `
     $ErrorActionPreference = 'Stop'
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -TypeDefinition @'
     using System;
     using System.Runtime.InteropServices;
-    public static class QuitInput {
+    public static class DesktopInput {
       [StructLayout(LayoutKind.Sequential)] public struct Point { public int x, y; }
       [StructLayout(LayoutKind.Sequential)] struct Rect { public int left, top, right, bottom; }
       [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
@@ -774,40 +781,40 @@ export function pressQuitKey(pid: number): QuitKeyReading {
     }
 '@
     function foreground {
-      $handle = [QuitInput]::GetForegroundWindow()
+      $handle = [DesktopInput]::GetForegroundWindow()
       $owner = [uint32]0
-      [void][QuitInput]::GetWindowThreadProcessId($handle, [ref]$owner)
+      [void][DesktopInput]::GetWindowThreadProcessId($handle, [ref]$owner)
       @{ hwnd = $handle.ToInt64(); pid = $owner }
     }
-    $targetPid = [uint32]$env:QUIT_PID
+    $targetPid = [uint32]$env:PRESS_PID
     $p = Get-Process -Id $targetPid -ErrorAction SilentlyContinue
     $window = if ($p) { $p.MainWindowHandle } else { [IntPtr]::Zero }
     $before = foreground
     $reading = @{ target = $window.ToInt64(); before = $before; after = $before; clicked = $false }
     if ($window -eq [IntPtr]::Zero) { $reading.status = 'window-missing' }
-    elseif (-not [QuitInput]::IsTarget($window, $targetPid)) { $reading.status = 'window-lost' }
+    elseif (-not [DesktopInput]::IsTarget($window, $targetPid)) { $reading.status = 'window-lost' }
     else {
       if ($before.hwnd -ne $window.ToInt64()) {
-        $reading.clicked = [QuitInput]::ClickCaption($window)
+        $reading.clicked = [DesktopInput]::ClickCaption($window)
         if ($reading.clicked) {
           # Wait for Windows to process the one click; never send another.
           $clock = [Diagnostics.Stopwatch]::StartNew()
-          while ([QuitInput]::GetForegroundWindow() -ne $window -and
-                 [QuitInput]::IsTarget($window, $targetPid) -and $clock.ElapsedMilliseconds -lt 3000) {
+          while ([DesktopInput]::GetForegroundWindow() -ne $window -and
+                 [DesktopInput]::IsTarget($window, $targetPid) -and $clock.ElapsedMilliseconds -lt 3000) {
             Start-Sleep -Milliseconds 25
           }
         }
       }
       $reading.after = foreground
-      if (-not [QuitInput]::IsTarget($window, $targetPid)) { $reading.status = 'window-lost' }
+      if (-not [DesktopInput]::IsTarget($window, $targetPid)) { $reading.status = 'window-lost' }
       elseif ($reading.after.hwnd -ne $window.ToInt64()) {
         $reading.status = if ($reading.clicked) { 'not-foreground' } else { 'caption-unreachable' }
       } else {
-        [System.Windows.Forms.SendKeys]::SendWait('^q')
+        [System.Windows.Forms.SendKeys]::SendWait($env:PRESS_KEYS)
         $reading.status = 'sent'
       }
     }
     $reading`,
-    { QUIT_PID: String(pid) },
+    { PRESS_PID: String(pid), PRESS_KEYS: DESKTOP_KEYS[key] },
   );
 }

@@ -9,14 +9,14 @@ The earlier hosted investigation and what it observed are `docs/windows-feasibil
 ## What is built
 
 `electron-builder.win.yml` extends the shared `electron-builder.yml` and builds one NSIS installer, `Infinitary-<version>-windows-x64-setup.exe`, and a zip of the same app folder, `Infinitary-<version>-windows-x64.zip`.
-It keeps only Windows x64's own native code: the speech library, koffi's addon, the SQLite build and the terminal helper.
+It keeps only Windows x64's own native code: the speech library, koffi's addon, the SQLite build, the terminal helper and node-pty's ConPTY files.
 The speech library imports the Visual C++ v14 runtime,
 which a fresh Windows 11 lacks,
 so the build's afterPack step copies `msvcp140.dll`,
 `msvcp140_1.dll`,
 `vcruntime140.dll` and `vcruntime140_1.dll` unmodified from the build machine's Visual Studio redist folder beside `onnxruntime_binding.node` (`scripts/place-windows-vc-runtime.mjs`),
 and fails the build when no Visual Studio with the C++ build tools is there.
-Native modules are not rebuilt, as on Linux: better-sqlite3 carries a Node-API build for Windows x64 that Electron loads as it is.
+Native modules are not rebuilt, as on Linux: better-sqlite3 and node-pty carry a Node-API build for Windows x64 that Electron loads as it is.
 The load supervisor (`scripts/load-supervisor.c`) is a POSIX program, so a Windows build skips it and the installer ships no `load-bin`.
 The installer and the program carry the committed `packaging/build/icon.ico`, rendered from the same picture as the Mac and Linux icons (`scripts/render-app-ico.mjs`); electron-builder ships it unchanged, so the build runs no icon tool of its own.
 The task commands (`resources/axi-bin/`) are POSIX shell scripts that talk to the app over loopback with curl, so they run in Git Bash unchanged; each crew task command also ships an identical `.cmd` launcher beside it (found by name through `PATHEXT` from PowerShell and Command Prompt) that runs the script in the app's Git Bash through `infinitary-crew-shell`, while `infinitary-axi` gets none (`docs/axi-commands.md`, "The launcher").
@@ -410,7 +410,10 @@ That journey checks, in order:
    The PC's first mate offers no add by address, since Windows' own ssh keeps no control connection.
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
    These steps are in `tests/windows/homeJoins.ts`.
-7. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
+7. A step's command runs in the terminal inside its card and ends with a failing status;
+   then, while a second run waits, F6 takes the keyboard out of the terminal, where Ctrl+Q would go to the shell, and Ctrl+Q quits the app,
+   which ends that command (`docs/terminals.md`, "The installed app").
+8. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
 
 The card overlay's own job installs the checked installer, silently and without opening it, and runs `tests/windows/card-overlay-windows.spec.ts`, the card overlay's journey (`docs/card-overlay.md`, "On Windows").
 Its machine has no Git for Windows, so the app would offer it at the overlay's launch: the job closes the window the install opened and unpacks its own pinned portable Git, the same release, into `%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it, before installing the app again.

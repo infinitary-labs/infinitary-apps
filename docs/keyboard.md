@@ -12,6 +12,7 @@ The captain chose complete keyboard access with conventional controls and custom
 | What is saved, which keys a command may take, clashes, the installed map and a refused change | `src/shared/keymap.ts` (`savedKeymapSchema`, `bindingProblem`, `clashesWith`, `resolveBindings`, `keymapRefusal`) |
 | The installed map, the window's commands heard before the page, and recording | `src/main/keyboard.ts` (`InstalledKeymap`, `followWindowCommands`, `recordWindowKeys`) |
 | Where the keys are kept | `ShellPreferencesService.keymap` (the `keyboard` settings row) on the Mac that holds the first mate, `ViewLook.keymap` on one that controls it, switched by the shell's `SwitchablePreferences` (`src/main/shell.ts`) |
+| Keys while a terminal holds the keyboard | `src/main/keyboard.ts` (`typesInTerminal`, `pressInTerminal`), told by the `inf:keyboard:terminal` request; `src/renderer/src/terminals/TerminalView.tsx` |
 | The size commands' handlers | `src/main/windowSize.ts` (`sizeCommands`), held once by `src/main/shell.ts` (`Shell.size`) |
 | The app menu: the app's name in About, Hide and Quit, the size items, Check for Updates…, Settings…, Keyboard Settings…, Reset All Keys… and the Help menu's What’s New | `src/main/appMenu.ts` (`nameAppMenu`, `installAppMenu`, `resetAllKeysAfterAsking`) |
 | The shell's window commands: told to the page by id | `src/main/keyboard.ts` (`shellCommands`), the `inf:keyboard:command` push (`src/shared/ipc.ts`) |
@@ -605,6 +606,19 @@ Focus enters a part where a person starts in it:
 
 The main process hears F6, so the page never sees the key, and a focus a script moves shows no ring unless it is asked to: every landing goes through `focusWithRing` (`src/renderer/src/design/focus.ts`), which asks Chromium for the ring (`focusVisible`).
 A panel's page counts an ask for focus it was born with as an earlier one, never a new one.
+
+## In a terminal
+
+A terminal in a card (`docs/terminals.md`) gives its shell every key but the window's own, and never holds the keyboard:
+
+- F6 and ⇧F6 leave it as they leave any part; Esc and Tab go to the shell.
+- On a Mac the ⌘ keys stay the window's, ⌘C and ⌘V included, and every Control key goes to the shell.
+- On Linux and Windows Ctrl with a letter goes to the shell.
+  The window's own Ctrl keys take Shift as well, as terminals there do: Ctrl+Shift+C copies, Ctrl+Shift+V pastes and Ctrl+Shift+K searches commands.
+- Dictation does not type into it.
+
+The main process hears window keys before the page, so the terminal tells it when it takes and gives up the keyboard (`typesInTerminal`); a page that loads anew starts with none.
+Before Return runs a step's command the terminal takes only that Return.
 
 ## Side-by-side views
 
@@ -1368,7 +1382,99 @@ and its rules are in `docs/live-voice/mute-key.md`.
 
 ## Tests
 
-- Unit: `src/shared/keyReminders.test.ts` (when a reminder shows, the keys a press keeps, ⌘1 to ⌘4 stopping together, a changed key showing it again), `src/main/keyReminders.test.ts` (the switch and the keys pressed kept across a restart), `src/shared/keyPresets.test.ts` (each preset's keys survive the resolve and the rules, each hint names the preset's own key, Legacy is the catalog's, ⌘1 to ⌘4 in every preset, which presets are offered), `src/shared/keyboard.test.ts` (the catalog, who runs each window command, chords, scopes, repeat, changed keys, two-key shortcuts, accelerators, hints), `src/shared/keymap.test.ts` (what is saved, which keys a command may take, clashes, the installed map, a refused change, the changes Keyboard settings makes, a panel's commands and their first-come keys, every refusal worded from the catalog), `src/renderer/src/plugins/panelCards.test.ts` (a panel's commands listed, refused and run), `src/main/keyboard.test.ts` (a window command runs once and its key is cancelled, held or not; ordinary dispatch tells the shell the command's id without the key or typed text; every other key reaches the page; two keys, their wait with no time limit, the next keys told to the page, a plain first key when not typing and an arrow second; recording; installs; a movement key pressed into the page or handed to the frame holding focus, and never pressing another), `src/renderer/src/app/regions.test.ts` (the directional part commands' nearest part), `src/main/shell.test.ts` (a view's keys are its own), `src/core/preferences/shellPreferences.test.ts` (the `keyboard` row), `src/renderer/src/settings/keyRecorder.test.ts` (the recorder's keys, verdicts and saves), `composerKeys.test.ts` (the shell keys and recall through `messageKey`), `src/renderer/src/app/composer.test.ts` ("going to the main message"), `commandRefusals.test.ts` (why each command cannot run), `commandRows.test.ts` (command search's list, matching by a label's and other words, the app's own panels' commands in another language, and arrows), `src/shared/appPanelWords.test.ts` (the app's own panels' commands worded from the catalog, their English the manifest's), `footerGroups.test.ts` (the order the choice keys press a card's buttons), `CardThread.test.tsx` (the thread's Collapse thread and its latest line, pressed by a key or the pointer), `src/main/appMenu.test.ts` (the release View boundary and the Help menu's What’s New, greyed out until a note was shown, and its key), `src/main/rendererRecovery.test.ts` (crash recovery, the one-minute limit and exits that do not reload), `src/panels/now/nav.test.ts` (the Tasks list's stops and keys), `boardTiles.test.ts` (the task board's arrows), `boardMoves.test.ts` (its menu's entries), `SettingsScreen.test.tsx` (the tabs' keys and their one Tab stop), `src/renderer/src/settings/panelsWords.test.ts` (Settings → Panels' rows and their arrows), `src/renderer/src/plugins/panelDrag.test.ts` (a panel's ⌥ and arrow chords), `railStore.test.ts` (a panel's body asked to take focus), `panelCards.test.ts` (an ask's way in and F6's ask for focus), `frameRealm/panelProps.test.ts` (both heard in a frame, and a panel's keys read from its view state, each marked with its command), `frameRealm/keyClicks.test.ts` (a panel page's mouse click on a marked control told to the window, and no other click), `src/renderer/src/plugins/panelActions.test.ts` (`keys.clicked` answered only while the page holds focus, for its own panel, and never for a draft), `src/renderer/src/app/keyHints.test.ts` (a panel's keys: its own commands that have one, as each system draws them, following a change), `keymap.test.ts` (a key saved under a retired command carried over), `cardKeys.test.ts` (the card's reading keys), `heldKeys.test.ts` (a held Enter presses once), `frameController.test.ts` ("a card body's keyboard": `keys`, `escape` from the current document only, `focus` to a born document; "stepping through a card body's questions") and `bridge.test.ts` (the `escape` envelope).
+- Unit:
+  `src/shared/keyReminders.test.ts` (when a reminder shows,
+  the keys a press keeps,
+  ⌘1 to ⌘4 stopping together,
+  a changed key showing it again),
+  `src/main/keyReminders.test.ts` (the switch and the keys pressed kept across a restart),
+  `src/shared/keyPresets.test.ts` (each preset's keys survive the resolve and the rules,
+  each hint names the preset's own key,
+  Legacy is the catalog's,
+  ⌘1 to ⌘4 in every preset,
+  which presets are offered),
+  `src/shared/keyboard.test.ts` (the catalog,
+  who runs each window command,
+  chords,
+  scopes,
+  repeat,
+  changed keys,
+  two-key shortcuts,
+  accelerators,
+  hints),
+  `src/shared/keymap.test.ts` (what is saved,
+  which keys a command may take,
+  clashes,
+  the installed map,
+  a refused change,
+  the changes Keyboard settings makes,
+  a panel's commands and their first-come keys,
+  every refusal worded from the catalog),
+  `src/renderer/src/plugins/panelCards.test.ts` (a panel's commands listed,
+  refused and run),
+  `src/main/keyboard.test.ts` (a window command runs once and its key is cancelled,
+  held or not;
+  ordinary dispatch tells the shell the command's id without the key or typed text;
+  every other key reaches the page;
+  which keys a terminal's shell gets on each system;
+  two keys,
+  their wait with no time limit,
+  the next keys told to the page,
+  a plain first key when not typing and an arrow second;
+  recording;
+  installs;
+  a movement key pressed into the page or handed to the frame holding focus,
+  and never pressing another),
+  `src/renderer/src/app/regions.test.ts` (the directional part commands' nearest part),
+  `src/main/shell.test.ts` (a view's keys are its own),
+  `src/core/preferences/shellPreferences.test.ts` (the `keyboard` row),
+  `src/renderer/src/settings/keyRecorder.test.ts` (the recorder's keys,
+  verdicts and saves),
+  `composerKeys.test.ts` (the shell keys and recall through `messageKey`),
+  `src/renderer/src/app/composer.test.ts` ("going to the main message"),
+  `commandRefusals.test.ts` (why each command cannot run),
+  `commandRows.test.ts` (command search's list,
+  matching by a label's and other words,
+  the app's own panels' commands in another language,
+  and arrows),
+  `src/shared/appPanelWords.test.ts` (the app's own panels' commands worded from the catalog,
+  their English the manifest's),
+  `footerGroups.test.ts` (the order the choice keys press a card's buttons),
+  `CardThread.test.tsx` (the thread's Collapse thread and its latest line,
+  pressed by a key or the pointer),
+  `src/main/appMenu.test.ts` (the release View boundary and the Help menu's What’s New,
+  greyed out until a note was shown,
+  and its key),
+  `src/main/rendererRecovery.test.ts` (crash recovery,
+  the one-minute limit and exits that do not reload),
+  `src/panels/now/nav.test.ts` (the Tasks list's stops and keys),
+  `boardTiles.test.ts` (the task board's arrows),
+  `boardMoves.test.ts` (its menu's entries),
+  `SettingsScreen.test.tsx` (the tabs' keys and their one Tab stop),
+  `src/renderer/src/settings/panelsWords.test.ts` (Settings → Panels' rows and their arrows),
+  `src/renderer/src/plugins/panelDrag.test.ts` (a panel's ⌥ and arrow chords),
+  `railStore.test.ts` (a panel's body asked to take focus),
+  `panelCards.test.ts` (an ask's way in and F6's ask for focus),
+  `frameRealm/panelProps.test.ts` (both heard in a frame,
+  and a panel's keys read from its view state,
+  each marked with its command),
+  `frameRealm/keyClicks.test.ts` (a panel page's mouse click on a marked control told to the window,
+  and no other click),
+  `src/renderer/src/plugins/panelActions.test.ts` (`keys.clicked` answered only while the page holds focus,
+  for its own panel,
+  and never for a draft),
+  `src/renderer/src/app/keyHints.test.ts` (a panel's keys:
+  its own commands that have one,
+  as each system draws them,
+  following a change),
+  `keymap.test.ts` (a key saved under a retired command carried over),
+  `cardKeys.test.ts` (the card's reading keys),
+  `heldKeys.test.ts` (a held Enter presses once),
+  `frameController.test.ts` ("a card body's keyboard":
+  `keys`,
+  `escape` from the current document only,
+  `focus` to a born document;
+  "stepping through a card body's questions") and `bridge.test.ts` (the `escape` envelope).
 - E2E: `tests/e2e/release-menu.spec.ts` (the developer boundary in development, stamped local packages and release, a real crashed page recovered and a second crash stopped), `tests/e2e/window-size.spec.ts` (the size keys, the menu and the picker share one saved size), `tests/e2e/keyboard-routing.spec.ts` (⌘L from a card drawn inline, a card served at its own host, a card's reply, the Tasks panel and Settings; command search from inside a card, its reasons, Escape and running a row; the reply, card, task and Settings keys from inside a card; putting a card with unsent answers aside from command search without a confirmation) and `tests/e2e/multiline-composer.spec.ts` (the shell keys with undo, Ctrl+P and recall).
   `tests/e2e/key-reminder.spec.ts`:
   a mouse click on Put aside shows its key at the bottom of the window and Enter on it shows none,
@@ -1392,6 +1498,7 @@ and its rules are in `docs/live-voice/mute-key.md`.
   `tests/e2e/keyboard-presets.spec.ts`: one journey per preset, each driven by its own keys - Vim chosen on a new profile with no Legacy, Emacs on a Mac, VS Code, Tmux driven by its prefix mid-sentence with its prefix moved in the Prefix row and Reset, and an updated profile on Legacy with its changed key - each picked in the Preset row, keeping its changes across another pick, and Reset all keys returning to it.
   `tests/e2e/keyboard-settings.spec.ts`: opening Keyboard settings from command search, recording a key, a refused key, a key moved from another command, a two-key shortcut, and a restart that keeps them all in the window, the hints and the app menu until Reset all keys.
   `tests/e2e/row-press-card-appears.spec.ts`: a decision a Tasks row pointed at appears without taking the focus a press begun since holds in the Tasks panel, also when the window hears of that press only after the card took focus, and that press's click opens the next row's record.
+  `tests/e2e/terminal-here.spec.ts`: a step run in its card by keys alone, its prompt answered there, F6 out of the terminal, and Close terminal.
   `tests/e2e/whats-new.spec.ts`: Show what's new from command search and the Help menu, bringing an open release note to the front and a closed one back read-only, from Settings and the first mate, by a key recorded for it, and refused before any note.
   `tests/e2e/task-board.spec.ts`: Open task board from the Tasks header in both states and by ⌘B, one board on a repeat, the arrows through every lane, Enter to a record, the board kept while it pages, the selected tile as the turn's hint, Find on task board and Show dropped tasks from command search, Esc in its order, and a fresh board after Hide.
   `tests/e2e/task-board-moves.spec.ts`: Space opens a tile's menu, the arrows and Enter pick Start now, Esc lets go of its confirmation with focus back on the tile, and Move the selected task opens the menu from command search.

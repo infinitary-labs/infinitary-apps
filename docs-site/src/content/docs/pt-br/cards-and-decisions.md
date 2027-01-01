@@ -450,6 +450,9 @@ Quando você adia um passo até que algo aconteça, como uma versão, seu imedia
 Uma etapa que precisa de permissões de administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.
 Na janela do Infinitary em um computador que a etapa indica, **Executar no Terminal** abre o comando no seu próprio terminal lá.
 Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
+**Executar aqui** abre um terminal no próprio cartão, em qualquer janela do Infinitary em um computador que controle seu imediato.
+Ele mostra o mesmo comando e só o executa no computador que a etapa indica quando você pressiona Return.
+Responda ali mesmo ao que o comando pedir, como uma senha; fechar a janela não interrompe nada.
 Como terminou volta para a conversa do cartão com o final da saída, e uma etapa concluída pelo sucesso do comando se conclui sozinha.
 Se a etapa indicar o Mac ou o computador Linux do seu imediato, você também pode escolher **Executar via SSH** na janela de outro computador.
 Confira o computador, a conta e o comando, digite a senha de administrador se necessário e escolha **Executar comando**.

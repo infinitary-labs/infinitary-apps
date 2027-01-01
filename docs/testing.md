@@ -3196,7 +3196,14 @@ Each Mac job that ran journeys keeps its own, named for its lane, `parallel`, `d
 - `e2e-failures-<lane>` is kept 7 days, the others 14 days.
   None can fail the job, and none runs when a stage the suite needs kept it from starting.
 - **Every stage reports**: each stage waits only on the stages it needs, never on every stage before it (INF-663).
-  The unit suite, the client check and the replay gate need the install; the e2e suite needs the build and the recorder, never the signing; the signing stage needs the install, and runs after the one journey stage its job has; the package smoke needs the build and the signed dev Electron; the four package checks need the package.
+  The unit suite,
+  the client check and the replay gate need the install;
+  the e2e suite needs the build and the recorder,
+  never the signing;
+  the signing stage needs the install,
+  and runs after the one journey stage its job has;
+  the package smoke needs the build and the signed dev Electron;
+  the five package checks need the package.
   Each stage but the e2e suite, which every Mac job runs a group of, runs in exactly one of the three Mac jobs, and every Mac job installs and builds for itself, since both take seconds beside handing a build from one machine to another.
   So a red unit test still leaves the e2e suite's and the package's results on the run, the linux-checks lane's checks and build each run whatever another of them did, and each Linux test group runs on its own machine whatever another did.
   The job still ends red on any failure, so `release.yml` still refuses to sign.

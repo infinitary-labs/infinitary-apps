@@ -2161,7 +2161,17 @@ and Resuming work (`PhoneHomeUpdate`,
 `PhoneHomeUpdate.swift`).
 While it saves, the row keeps the names of the tasks it waits for closed under Running tasks, in the same capped box as the confirmation's names (`PhoneHomeUpdateNames`).
 A check whose answer carries no newer `checkedAt` than the one before failed: the line says updates could not be checked on that computer and the version known before is still available, and Update still installs it.
-Update checks first where the computer answers a check, then asks in a sheet as tall as its content: the open lines say only how many running tasks finish first, how many background jobs stop, the computers that follow by themselves after, and that it cannot be undone from the phone if the new version does not start; the task and job names wait under What stops, closed, in a box at most 200 points tall, so the two buttons always sit under them.
+Update checks first where the computer answers a check,
+then asks in a sheet as tall as its content:
+the open lines say only how many running tasks finish first,
+how many background jobs stop,
+the computers that follow by themselves after,
+the open terminals it ends,
+and that it cannot be undone from the phone if the new version does not start;
+the task and job names wait under What stops,
+closed,
+in a box at most 200 points tall,
+so the two buttons always sit under them.
 While it moves the phone reads again every few seconds; a computer silent for a few minutes after it began restarting says someone needs to check it at the computer.
 A refused or unconfirmed press says so on the line and is never repeated on its own.
 

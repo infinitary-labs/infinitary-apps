@@ -302,7 +302,8 @@ type Grant = {
   kept: KeptAnswers<OpAnswer>;
 };
 
-type Outcome = { exitCode: number; stdout: string };
+/** `cut`: the command was ended before it answered, so nothing it had read back was printed. */
+type Outcome = { exitCode: number; stdout: string; cut?: true };
 
 function digestOf(key: string): string {
   return createHash("sha256").update(key).digest("hex");
@@ -355,12 +356,16 @@ function loadOperation(argv: string[]): boolean {
 function interruptedOutcome(command: { tool: string; argv: string[] }, message: string): Outcome {
   const operation = command.argv[0];
   if (command.tool !== LOAD_COMMAND || (operation !== "claim" && operation !== "receipt"))
-    return failed(message, "FAILED");
+    return { ...failed(message, "FAILED"), cut: true };
   const answer = failed(
     message,
     operation === "claim" ? "CLAIM_UNAVAILABLE" : "RECEIPT_UNAVAILABLE",
   );
-  return { ...answer, stdout: `${answer.stdout}retrySeconds: ${RESOURCE_REFRESH_MS / 1000}\n` };
+  return {
+    ...answer,
+    stdout: `${answer.stdout}retrySeconds: ${RESOURCE_REFRESH_MS / 1000}\n`,
+    cut: true,
+  };
 }
 
 /** A command that did not answer within its minute. */
@@ -624,6 +629,7 @@ export class AxiChannel {
     const end = new CommandEnd();
     response.once("close", () => end.end(response.writableFinished));
     const answer = (outcome: Outcome): void => {
+      if (outcome.cut) end.end(false);
       response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
       response.end(`${outcome.exitCode}\n${outcome.stdout}`);
     };
@@ -757,7 +763,6 @@ export class AxiChannel {
       let giveUp = (): void => {};
       const bound = setTimeout(() => {
         giveUp();
-        command.end.end(false);
         resolve(lateOutcome(command));
       }, PROCESS_BOUND_MS);
       bound.unref?.();
@@ -774,7 +779,6 @@ export class AxiChannel {
           (message) => this.call(grant, command, message, stopsAt),
           (done) => {
             clearTimeout(bound);
-            if (!done) command.end.end(false);
             resolve(
               done ? { exitCode: done.exitCode, stdout: done.stdout } : stoppedOutcome(command),
             );
@@ -813,17 +817,11 @@ export class AxiChannel {
           ) as ReturnType<LoadConnection["call"]>,
       }));
       const late = new Promise<Outcome>((resolve) => {
-        bound = setTimeout(() => {
-          command.end.end(false);
-          resolve(lateOutcome(command));
-        }, PROCESS_BOUND_MS);
+        bound = setTimeout(() => resolve(lateOutcome(command)), PROCESS_BOUND_MS);
         bound.unref?.();
       });
       const ended = new Promise<Outcome>((resolve) =>
-        controller.signal.addEventListener("abort", () => {
-          command.end.end(false);
-          resolve(stoppedOutcome(command));
-        }),
+        controller.signal.addEventListener("abort", () => resolve(stoppedOutcome(command))),
       );
       const answered = answerTaskAxiCommand(cli, command.argv).then(
         (outcome) => outcome ?? stoppedOutcome(command),

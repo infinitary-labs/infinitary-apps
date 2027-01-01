@@ -202,14 +202,17 @@ jobs:
       # Chrome starts the built app's own `chrome-relay`, as it does a person's.
       - run: pnpm build
         timeout-minutes: 15
+      - name: Name the Chrome it drives
+        run: |
+          chrome="$(node --input-type=module -e 'import { chromium } from "@playwright/test"; console.log(chromium.executablePath())')"
+          test -e "$chrome"
+          echo "INFINITARY_TEST_OWN_CHROME=$chrome" >> "$GITHUB_ENV"
       - name: Drive a task's pages in it
         run: |
-          INFINITARY_TEST_OWN_CHROME="$(node --input-type=module -e 'import { chromium } from "@playwright/test"; console.log(chromium.executablePath())')"
-          export INFINITARY_TEST_OWN_CHROME
-          test -e "$INFINITARY_TEST_OWN_CHROME"
           # A person's Chrome has windows, which draw a page no one looks at unlike a headless one.
           export INFINITARY_TEST_OWN_CHROME_WINDOW=1
           export INFINITARY_TEST_OWN_CHROME_APP="$GITHUB_WORKSPACE"
+          # A screen, and a session of its own (docs/testing/step-own-session.md); Windows has no setsid and needs neither.
           screen=()
-          [ "$RUNNER_OS" = Linux ] && screen=(xvfb-run -a)
+          [ "$RUNNER_OS" = Windows ] || screen=(setsid --wait xvfb-run -a -s "-screen 0 1280x1024x24")
           "${screen[@]}" pnpm exec vitest run src/main/host/ownChrome/ownChrome.integration.test.ts

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { cardLeave } from "../e2e/stack";
 import { keyboard, openHere, openStep, pane, screen, seed, thread } from "../e2e/terminalStepCard";
 import { pressKey, typeInto } from "../e2e/windowKeys";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -38,11 +39,35 @@ async function openOwnTerminal(page: Page): Promise<void> {
   await typeInto(shown.getByRole("textbox"), "exit");
   await page.keyboard.press("Enter");
   await expect(page.locator("[data-terminal-shown]")).toHaveCount(0);
+  // The places come back in its stead, and a card folds the task list away in a window under
+  // 1,192 px, as on a small screen.
+  await expect(page.locator("[data-terminal-places]")).toBeVisible();
+  await pressKey(cardLeave(page), "Enter");
+  await expect(page.locator("[data-terminals]")).toHaveCount(0);
 }
 
-/** A part of the check under a limit of its own, as a key sent to an app that stopped answering waits for ever. */
-const part = <T>(name: string, body: () => Promise<T>) =>
-  test.step(name, body, { timeout: 60_000 });
+/**
+ * A part of the check under a limit of its own, as a key sent to an app that stopped answering
+ * waits for ever. One that fails leaves a picture and the window's size.
+ */
+async function part(page: Page, name: string, body: () => Promise<unknown>): Promise<void> {
+  try {
+    await test.step(name, body, { timeout: 60_000 });
+  } catch (error) {
+    await keepWindow(page).catch((reason: Error) =>
+      console.warn(`No picture of the window: ${reason.message}`),
+    );
+    throw error;
+  }
+}
+
+async function keepWindow(page: Page): Promise<void> {
+  const evidence = process.env.INFINITARY_INSTALLED_EVIDENCE;
+  if (!evidence) return;
+  await page.screenshot({ path: join(evidence, "stopped-at.png"), timeout: 10_000 });
+  const size = await page.evaluate(() => `${window.innerWidth} x ${window.innerHeight}`);
+  console.warn(`The window was ${size} when the check stopped.`);
+}
 
 /**
  * Opens a terminal of the person's own, then runs a step's command inside its card in an installed app, whose archive,
@@ -67,8 +92,10 @@ export async function runStepInInstalledApp(
   try {
     const { page } = launched;
     const filed = row;
-    await part("a terminal of one's own opens, runs a line and ends", () => openOwnTerminal(page));
-    await part("the step's card opens", () => openStep(page, filed));
+    await part(page, "a terminal of one's own opens, runs a line and ends", () =>
+      openOwnTerminal(page),
+    );
+    await part(page, "the step's card opens", () => openStep(page, filed));
     const answer = async (name: string) => {
       await openHere(page);
       await page.keyboard.press("Enter");
@@ -76,7 +103,7 @@ export async function runStepInInstalledApp(
       await typeInto(keyboard(page), name);
       await page.keyboard.press("Enter");
     };
-    await part("a command that fails gives the step its exit status", async () => {
+    await part(page, "a command that fails gives the step its exit status", async () => {
       await answer("go");
       await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "ended");
       await expect
@@ -84,7 +111,7 @@ export async function runStepInInstalledApp(
         .toContain("exited with status 3");
     });
 
-    await part("a second command starts", () => answer("stay"));
+    await part(page, "a second command starts", () => answer("stay"));
     const ran = () => (existsSync(receipt) ? readFileSync(receipt, "utf8").trim() : "");
     await expect.poll(ran, { timeout: 30_000 }).toMatch(/^\d+ go.*\r?\n\d+ stay( \d+)?$/);
     const [, shell, holder] = (/(\d+) stay ?(\d*)$/.exec(ran()) ?? []).map(Number) as [

@@ -200,6 +200,7 @@ Each Linux package's check and the packaged Mac app's run it (`tests/installed/i
 and so does the Windows installer's journey.
 When the packaged Mac app's check fails,
 its job keeps the trace,
+a picture of the window where it stopped,
 the app's output and,
 if the app stopped answering,
 a sample of its main process for 7 days as the `installed-terminal-failure` artifact.

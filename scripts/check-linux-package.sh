@@ -483,9 +483,10 @@ case "$SYSTEM" in
     in_box "$MENU_ICON" | tee "$EVIDENCE/menu-icon.txt" || fail "a desktop finds no picture of the menu entry's icon"
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary installed-package
-    # Nothing the package requires brings a font to openSUSE's bare image, and
-    # without one Chromium ends the app once it draws text outside the page,
-    # so the terminal journey gets the fonts a desktop would have.
+    # With no font installed the app closes when Settings opens, where the
+    # terminal journey starts, and the package requires none. These fonts
+    # stand in until it does, and hide that fault from this check: remove
+    # them then.
     in_box "install -D -m 644 -t /usr/share/fonts/check '$WORKSPACE/ios/Infinitary/InfinitaryApp/Fonts/SpaceGrotesk.ttf' '$WORKSPACE/ios/Infinitary/InfinitaryApp/Fonts/JetBrainsMono.ttf'"
     journey_in_box /usr/bin/infinitary installed-terminal
     ;;

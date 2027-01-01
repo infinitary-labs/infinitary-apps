@@ -379,8 +379,7 @@ that first order applies the same restart rule again with the ranks it names,
 picking among the saved runs even if they have started or left since,
 so a run that only became first after the restart keeps its window.
 A warning or critical pressure reading,
-macOS's own or the level Linux works out ([helper.md](helper.md),
-"Resource observations"),
+macOS's own or the level Linux works out ([its rule](helper/linux-memory-level.md)),
 suspends new admissions,
 passing ones included;
 normal pressure and fresh capacity allow the same line to advance.

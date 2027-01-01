@@ -4,5 +4,6 @@
   "activityMadePicture": "صنع صورة: {path}",
   "activityMadeVideo": "صنع مقطع فيديو: {path}",
   "activityPanelLinesLabel": "أسطر النشاط",
+  "activityPanelQuiet": "هادئ",
   "activitySearchedWebWith": "بحث في الويب باستخدام {source} عن \"{query}\""
 }

@@ -375,6 +375,12 @@ const REFUSALS: Readonly<
   "regions.down": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.up": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.right": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
+  "firstmate.tap": (s) =>
+    s.view !== "home"
+      ? m.refuseSettingsIsOpen()
+      : shownEntry(s)
+        ? m.refuseACardCoversTheFirstMate()
+        : null,
   "crew.browse": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()

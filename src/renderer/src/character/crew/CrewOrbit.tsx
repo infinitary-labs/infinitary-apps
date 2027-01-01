@@ -1119,6 +1119,8 @@ export function CrewOrbit({
                 }}
                 type="button"
                 className="fm-crew-model-name"
+                // A name takes its own direction, so a cut one keeps its dots at its end.
+                dir="auto"
                 data-crew-model-name={id}
                 aria-label={[name, moveWords?.(id)].filter(Boolean).join(FACT_GAP)}
                 aria-expanded={inspecting === id}
@@ -1188,7 +1190,7 @@ export function CrewOrbit({
             data-computer-reachable={cluster.reachable}
             style={{ left: 0, top: 0, transform: clusterNameTransform(cluster, extent) }}
           >
-            <span>{cluster.name}</span>
+            <span dir="auto">{cluster.name}</span>
             {!cluster.reachable &&
               (cluster.away ? (
                 <span className="fm-computer-away">

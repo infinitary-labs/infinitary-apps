@@ -4,5 +4,6 @@
   "activityMadePicture": "画像を作成：{path}",
   "activityMadeVideo": "動画を作成：{path}",
   "activityPanelLinesLabel": "アクティビティの行",
+  "activityPanelQuiet": "静か",
   "activitySearchedWebWith": "{source} でウェブを検索：「{query}」"
 }

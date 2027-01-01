@@ -1,3 +1,4 @@
+import { formatPercent } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect } from "react";
 import { Button } from "../design";
@@ -100,7 +101,7 @@ export function VoiceNotice({
               flexShrink: 0,
             }}
           >
-            {Math.round(notice.fraction * 100)}%
+            {formatPercent(Math.round(notice.fraction * 100))}
           </span>
         </>
       )}

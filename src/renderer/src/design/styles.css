@@ -137,6 +137,10 @@ html[data-window-material="translucent"][data-window-solid] body {
 [data-card-body]:focus-visible {
   box-shadow: var(--focus-ring-inset);
 }
+/* A collapsed panel's facts end at the edge of the box that clips them. */
+[data-panel-summary]:focus-visible {
+  box-shadow: var(--focus-ring-inset);
+}
 /* A scrolled card body fades its top 12 px instead of cutting a line flush
    under the chrome above (ResponseCard). The focused body drops the fade,
    which would fade its ring's top edge too. */

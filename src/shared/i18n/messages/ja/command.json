@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "中断, 停止, 止める, キャンセル, 終了, 固まる, 動かない, 一等航海士",
   "commandFirstmateReply": "会話を開く",
   "commandFirstmateReplyWords": "会話, チャット, 履歴, 返信, メッセージ, カード",
+  "commandFirstmateTap": "一等航海士をタップ",
+  "commandFirstmateTapWords": "タップ, つつく, 反応, 手を振る, 動き, 一等航海士",
   "commandFocusCardActions": "カードのボタンへ移動",
   "commandFocusCardBody": "カードの本文へ移動",
   "commandFocusCardReply": "カードの返信欄へ移動",

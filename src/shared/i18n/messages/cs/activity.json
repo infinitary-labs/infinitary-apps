@@ -4,5 +4,6 @@
   "activityMadePicture": "Vytvořil obrázek: {path}",
   "activityMadeVideo": "Vytvořil video: {path}",
   "activityPanelLinesLabel": "Řádky aktivity",
+  "activityPanelQuiet": "klid",
   "activitySearchedWebWith": "Hledal na webu „{query}“ pomocí služby {source}"
 }

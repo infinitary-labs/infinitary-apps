@@ -1,5 +1,5 @@
 import { FACT_GAP } from "@shared/factGap";
-import { formatDateTime, formatNumber } from "@shared/i18n/format";
+import { formatDateTime, formatNumber, formatPercent } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useMinute } from "./useMinute";
 
@@ -924,10 +924,6 @@ function WhyBar({ candidate, floorPercent }: { candidate: TaskWhyModel; floorPer
       <span className="why-bar-floor" style={{ insetInlineStart: `${floorPercent}%` }} />
     </span>
   );
-}
-
-function formatPercent(percent: number): string {
-  return `${formatNumber(Math.round(percent))}%`;
 }
 
 /**

@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "interrumpir, parar, detener, cancelar, terminar, atascado, desatascar, colgado, primer oficial",
   "commandFirstmateReply": "Abrir la conversación",
   "commandFirstmateReplyWords": "conversación, chat, historial, respuesta, mensaje, tarjetas",
+  "commandFirstmateTap": "Tocar a tu primer oficial",
+  "commandFirstmateTapWords": "tocar, toque, reaccionar, saludar, moverse, primer oficial",
   "commandFocusCardActions": "Ir a los botones de la tarjeta",
   "commandFocusCardBody": "Ir al cuerpo de la tarjeta",
   "commandFocusCardReply": "Ir a la respuesta de la tarjeta",

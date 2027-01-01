@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Карточка закрывает компьютеры",
+  "refuseACardCoversTheFirstMate": "Карточка закрывает старпома",
   "refuseACardCoversTheProjects": "Карточка закрывает проекты",
   "refuseARecordingIsRunning": "Идёт запись",
   "refuseBrowserTabCannotBeFound": "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти",

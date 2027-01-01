@@ -4,5 +4,6 @@
   "activityMadePicture": "A créé une image : {path}",
   "activityMadeVideo": "A créé une vidéo : {path}",
   "activityPanelLinesLabel": "Lignes d’activité",
+  "activityPanelQuiet": "calme",
   "activitySearchedWebWith": "A cherché sur le web avec {source} : « {query} »"
 }

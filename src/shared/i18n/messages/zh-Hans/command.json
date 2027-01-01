@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "中断, 停止, 取消, 结束, 卡住, 卡死, 没反应, 大副",
   "commandFirstmateReply": "打开对话",
   "commandFirstmateReplyWords": "对话, 聊天, 历史, 回复, 消息, 卡片",
+  "commandFirstmateTap": "轻点大副",
+  "commandFirstmateTapWords": "轻点, 戳, 互动, 反应, 挥手, 动一动, 大副",
   "commandFocusCardActions": "前往卡片的按钮",
   "commandFocusCardBody": "前往卡片正文",
   "commandFocusCardReply": "前往卡片的回复框",

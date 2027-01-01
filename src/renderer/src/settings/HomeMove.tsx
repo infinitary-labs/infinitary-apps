@@ -2,6 +2,7 @@ import type { DeviceView } from "@shared/devices";
 import { wordedDeviceLabel } from "@shared/devices";
 import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import type { HomeMoveGap, HomeMoveProgress, HomeMoveReady } from "@shared/homeMove";
+import { formatPercent } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
@@ -86,7 +87,7 @@ export function useHomeMove(
 function countOf(progress: HomeMoveProgress): string | null {
   if (progress.total === undefined || progress.done === undefined || progress.total === 0)
     return null;
-  return `${Math.min(100, Math.floor((progress.done / progress.total) * 100))}%`;
+  return formatPercent(Math.min(100, Math.floor((progress.done / progress.total) * 100)));
 }
 
 /**

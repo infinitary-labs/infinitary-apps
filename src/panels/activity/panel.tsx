@@ -244,7 +244,7 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
   useEffect(() => {
     if (!rail || lines === null) return;
     if (newest === null) {
-      rail.summarize([{ text: "quiet" }]);
+      rail.summarize([{ text: m.activityPanelQuiet() }]);
       return;
     }
     rail.summarize([

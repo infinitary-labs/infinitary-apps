@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "interrompre, arrêter, annuler, terminer, bloqué, débloquer, figé, second",
   "commandFirstmateReply": "Ouvrir la conversation",
   "commandFirstmateReplyWords": "conversation, discussion, historique, réponse, message, cartes",
+  "commandFirstmateTap": "Toucher votre second",
+  "commandFirstmateTapWords": "toucher, tapoter, réagir, saluer, bouger, second",
   "commandFocusCardActions": "Aller aux boutons de la carte",
   "commandFocusCardBody": "Aller au corps de la carte",
   "commandFocusCardReply": "Aller à la réponse de la carte",

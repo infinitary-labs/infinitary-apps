@@ -75,6 +75,7 @@
   width: 64px;
   height: 20px;
   margin: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
 }

@@ -297,6 +297,20 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCancelWords());
     },
   },
+  // The tap a pointer gives the first mate (character/Firstmate.tsx), by name.
+  "firstmate.tap": {
+    get label() {
+      return m.commandFirstmateTap();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandFirstmateTapWords());
+    },
+  },
   "crew.browse": {
     get label() {
       return m.commandCrewBrowse();

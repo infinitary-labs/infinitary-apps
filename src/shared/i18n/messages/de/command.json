@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "unterbrechen, stoppen, anhalten, abbrechen, beenden, hängt, festgefahren, erster Offizier",
   "commandFirstmateReply": "Unterhaltung öffnen",
   "commandFirstmateReplyWords": "Unterhaltung, Chat, Verlauf, Antwort, Nachricht, Karten",
+  "commandFirstmateTap": "Deinen ersten Offizier antippen",
+  "commandFirstmateTapWords": "antippen, anstupsen, reagieren, winken, Bewegung, erster Offizier",
   "commandFocusCardActions": "Zu den Tasten der Karte gehen",
   "commandFocusCardBody": "Zum Inhalt der Karte gehen",
   "commandFocusCardReply": "Zur Antwort der Karte gehen",

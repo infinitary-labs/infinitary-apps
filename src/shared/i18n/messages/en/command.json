@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "interrupt, stop, cancel, end, stuck, unstuck, hung, first mate",
   "commandFirstmateReply": "Open the conversation",
   "commandFirstmateReplyWords": "conversation, chat, history, reply, message, cards",
+  "commandFirstmateTap": "Tap the first mate",
+  "commandFirstmateTapWords": "tap, poke, pat, react, wave, fidget, first mate",
   "commandFocusCardActions": "Go to the card's buttons",
   "commandFocusCardBody": "Go to the card's body",
   "commandFocusCardReply": "Go to the card's reply",

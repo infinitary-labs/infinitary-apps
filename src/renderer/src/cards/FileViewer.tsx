@@ -9,7 +9,7 @@ import {
   fileViewFromFrameSchema,
 } from "@shared/fileViewer";
 import type { FileViewCommand, FileViewToFrame } from "@shared/fileViewerBridge";
-import { formatNumber } from "@shared/i18n/format";
+import { formatNumber, formatPercent } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { FRAME_ALLOW_WITH_SOUND, FRAME_SANDBOX } from "@shared/plugins/containment";
 import type React from "react";
@@ -300,7 +300,7 @@ export function FileViewer({
     kind === "pdf" && pages ? (
       <>
         <span dir="ltr">{`${formatNumber(pages.page)} / ${formatNumber(pages.pages)}`}</span>
-        {`${FACT_GAP}${formatNumber(Math.round(pages.zoom * 100))}%`}
+        {`${FACT_GAP}${formatPercent(Math.round(pages.zoom * 100))}`}
       </>
     ) : (kind === "video" || kind === "sound") && media ? (
       clock(media.duration)

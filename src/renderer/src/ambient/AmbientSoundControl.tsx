@@ -1,4 +1,5 @@
 import type { SavedOwnStyle } from "@shared/ambientOwn";
+import { formatPercent } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { ambientStyleIn } from "@shared/preferences";
 import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -300,7 +301,7 @@ export function AmbientSoundControl() {
             style={{ "--ambient-fill": `${volume}%` } as CSSProperties}
           />
           <span className="ambient-volume-percent" aria-hidden="true">
-            {volume}%
+            {formatPercent(volume)}
           </span>
         </div>
       </div>

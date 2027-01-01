@@ -79,6 +79,8 @@ try {
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${answeredByCrewmateChange}.md`))) throw new Error(`No contract change ${answeredByCrewmateChange}`);
   // A phone lists it, so its home sends it the panels that read settings (`settings-current`).
   const settingsCurrentChange = "settings-current";
+  const panelModelsChange = "panel-models";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${panelModelsChange}.md`))) throw new Error(`No contract change ${panelModelsChange}`);
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${settingsCurrentChange}.md`))) throw new Error(`No contract change ${settingsCurrentChange}`);
   // INF-4794: the computer pushes cards to a phone that hands it a registration once its welcome lists this change.
   // INF-5445 piece 2: each open card's unsent draft follows the captain to and from the phone once both list this change,
@@ -361,6 +363,7 @@ public enum PhoneContract {
     public static let cardAnswerSkipped = ${JSON.stringify(answerSkippedChange)}
     public static let cardAnsweredByCrewmate = ${JSON.stringify(answeredByCrewmateChange)}
     public static let settingsCurrent = ${JSON.stringify(settingsCurrentChange)}
+    public static let panelModels = ${JSON.stringify(panelModelsChange)}
     public static let cardDrafts = ${JSON.stringify(cardDraftsChange)}
     public static let reviewModelMenu = ${JSON.stringify(reviewModelMenuChange)}
     public static let endedCardDrafts = ${JSON.stringify(endedCardDraftsChange)}
@@ -676,7 +679,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ...Object.entries({
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
       secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
-      cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
+      cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange, panelModels: panelModelsChange,
       cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, reviewModelMenu: reviewModelMenuChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),

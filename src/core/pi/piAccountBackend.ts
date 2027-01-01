@@ -27,7 +27,11 @@ import {
 import { COPILOT_PROVIDER_ID, copilotEnterpriseHost, copilotGitHubLogin } from "./copilotMeter";
 import { CustomApiAccountOwner } from "./customApiAccounts";
 import { CustomApiCatalog, customCatalog } from "./customApiModels";
-import { createModelRuntime, refreshCatalogInBackground } from "./modelRuntime";
+import {
+  catalogRefreshFailed,
+  createModelRuntime,
+  refreshCatalogInBackground,
+} from "./modelRuntime";
 import { buildAuthInteraction } from "./piAuthInteraction";
 
 /**
@@ -508,6 +512,14 @@ export class PiAccountBackend implements AccountBackend {
     }
     const dates = [shipped, overlay].filter((at): at is number => typeof at === "number" && at > 0);
     return dates.length > 0 ? Math.max(...dates) : undefined;
+  }
+
+  /** A catalog refresh is not an account grant. Only a custom connection checks each id itself. */
+  catalogCheck(accountId: string, providerId: string): { failed: boolean; checkedAt?: number } {
+    const runtime = this.settledRuntime(accountId);
+    if (runtime && catalogRefreshFailed(runtime, providerId)) return { failed: true };
+    const checkedAt = this.custom.checkedAt(accountId);
+    return checkedAt === undefined ? { failed: false } : { failed: false, checkedAt };
   }
 
   /**

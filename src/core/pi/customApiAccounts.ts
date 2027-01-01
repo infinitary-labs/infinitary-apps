@@ -936,6 +936,13 @@ export class CustomApiAccountOwner {
     if (!live || live.closed || held(live)) return false;
     return modelId ? this.proofMatches(live.stored, modelId) : this.allChecked(live.stored);
   }
+  /** A connection's list is only as recent as its oldest matching model check. */
+  checkedAt(accountId: string): number | undefined {
+    const stored = this.live.get(accountId)?.stored;
+    if (!stored?.input.models.length || !this.checked(accountId)) return undefined;
+    const oldest = Math.min(...stored.input.models.map(({ id }) => stored.proofs[id]!.checkedAt));
+    return Number.isFinite(oldest) ? oldest : undefined;
+  }
   unchecked(accountId: string): string[] {
     const live = this.live.get(accountId);
     if (!live || live.closed) return [];

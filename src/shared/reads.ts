@@ -53,7 +53,7 @@ import {
  * it from the same table (the reconciliation the proposal asked for).
  *
  * Deliberately absent, by design: `cards.list` (a plugin must not read other
- * emitters' card content) and anything account- or auth-shaped.
+ * emitters' card content), account records and credentials.
  *
  * Invalidation is declared per entry and executed by the host
  * (src/renderer/src/plugins/reads/executor.ts): an event predicate, a push
@@ -434,6 +434,15 @@ export const readCatalog = {
     toRequest: () => [],
     invalidate: { valueFromPush: "inf:plugins:personal" },
     description: "The personal panels the core has mounted, with their state (dev-only).",
+  }),
+  "models.catalog": entry({
+    channel: "inf:models:catalog",
+    args: noArgs,
+    toRequest: () => [],
+    // A list landing pushes quota; age alone can also make it stale.
+    invalidate: { pushes: ["inf:quota"], pollMs: 60_000, pollWhileSeen: true },
+    // i18n-exempt: read by whoever writes a panel, never shown in the app
+    description: "Each signed-in account's visible models and how fresh its list is.",
   }),
   "quota.snapshot": entry({
     channel: "inf:quota:snapshot",

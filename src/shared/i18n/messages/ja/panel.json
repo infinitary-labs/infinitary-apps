@@ -142,6 +142,7 @@
   "panelReadsKnowledgeFindings": "乗組員が得た知見と、その確認の程度",
   "panelReadsKnowledgeGraph": "乗組員が学んだ考えのつながり",
   "panelReadsKnowledgeIdeas": "乗組員が学んだ考え",
+  "panelReadsModels": "各アカウントのモデル一覧",
   "panelReadsPullRequests": "プルリクエスト",
   "panelReadsSettings": "外観、音楽、その他いくつかの設定",
   "panelReadsTaskAsks": "作業を始めたあなたのメッセージと、その作業の進み具合",

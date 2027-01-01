@@ -148,6 +148,7 @@
   "panelReadsKnowledgeFindings": "что выяснил ваш экипаж и насколько это проверено",
   "panelReadsKnowledgeGraph": "как связаны идеи, которые узнал ваш экипаж",
   "panelReadsKnowledgeIdeas": "идеи, которые узнал ваш экипаж",
+  "panelReadsModels": "список моделей для каждого из ваших аккаунтов",
   "panelReadsPullRequests": "ваши пул-реквесты",
   "panelReadsSettings": "ваши настройки оформления, музыки и некоторые другие",
   "panelReadsTaskAsks": "ваши сообщения, с которых началась работа, и как идёт эта работа",

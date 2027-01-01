@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panel-models",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "A panel can show which models each account offers",
+      "body": "A panel can now show models you have never used and tell you when an account's list is old, unconfirmed or could not be read. It names each account as an allowance panel does, without its sign-in email.",
+      "noPicture": "This adds a read for panels, not a built-in view. Each panel chooses how to show the list.",
+      "noDocsSite": "Only the panel programming contract changes. The read and its states are documented in the panel writing guide.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

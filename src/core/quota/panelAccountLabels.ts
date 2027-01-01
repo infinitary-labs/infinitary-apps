@@ -26,12 +26,19 @@ export function stampPanelAccountLabels(
 
 function stampRow(row: QuotaProviderView, claudeAccountIds: readonly string[]): QuotaProviderView {
   const { panelAccountLabel: _was, ...rest } = row;
-  if (servedProviderOf(row.provider) !== CLAUDE_PROVIDER_ID) {
-    return row.accountLabel === undefined ? rest : { ...rest, panelAccountLabel: row.accountLabel };
-  }
-  const place = row.accountId === undefined ? -1 : claudeAccountIds.indexOf(row.accountId);
-  if (place < 0) return rest;
-  return { ...rest, panelAccountLabel: placeName(place) };
+  const label = panelAccountLabel(row.provider, row.accountId, row.accountLabel, claudeAccountIds);
+  return label === undefined ? rest : { ...rest, panelAccountLabel: label };
+}
+
+export function panelAccountLabel(
+  provider: string,
+  accountId: string | undefined,
+  label: string | undefined,
+  claudeAccountIds: readonly string[],
+): string | undefined {
+  if (servedProviderOf(provider) !== CLAUDE_PROVIDER_ID) return label;
+  const place = accountId === undefined ? -1 : claudeAccountIds.indexOf(accountId);
+  return place < 0 ? undefined : placeName(place);
 }
 
 function placeName(place: number): string {

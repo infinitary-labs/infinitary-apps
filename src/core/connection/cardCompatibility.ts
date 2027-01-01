@@ -80,12 +80,11 @@ export const USAGE_WRAPPED_CHOICES = contractChange("usage-wrapped-choices");
 export const USAGE_WRAPPED_OPENED = contractChange("usage-wrapped-opened");
 
 /**
- * The panel read `settings.current` (`settings-current.md`). A view without
- * it decodes a panel's reads as a closed list, so `unreadLook` names the read
- * and `lookFor` leaves out each panel that declares it.
+ * Older views decode a panel's reads as a closed list. `unreadLook` names
+ * each missing read so `lookFor` can omit only the panels that declare it.
  */
 export const SETTINGS_CURRENT = contractChange("settings-current");
-const SETTINGS_READ = "settings.current";
+export const PANEL_MODELS = contractChange("panel-models");
 
 /** Where devices find a home says when it cannot add a computer by its address (`device-adds-by-address.md`). */
 export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");
@@ -568,7 +567,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
-    return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
+    return panelsFor(value, unread);
   }
   if (integrationRowsRead(channel, unread)) {
     type Listed = {
@@ -615,8 +614,9 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   return { ...look, appearance: appearanceFor(look.appearance, unread) };
 }
 
-function panelsWithoutSettingsRead(value: object): unknown {
-  const keep = (panel: { reads?: readonly string[] }) => !panel.reads?.includes(SETTINGS_READ);
+function panelsFor(value: object, unread: readonly string[]): unknown {
+  const keep = (panel: { reads?: readonly string[] }) =>
+    !panel.reads?.some((read) => unread.includes(read));
   const snapshot = value as {
     extensions?: { reads?: string[] }[];
     drafts?: { reads?: string[] }[];

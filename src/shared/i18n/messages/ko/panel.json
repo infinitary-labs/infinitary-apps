@@ -142,6 +142,7 @@
   "panelReadsKnowledgeFindings": "선원들이 찾은 내용과 확인된 정도",
   "panelReadsKnowledgeGraph": "선원들이 배운 개념이 이어지는 방식",
   "panelReadsKnowledgeIdeas": "선원들이 배운 개념",
+  "panelReadsModels": "계정별 모델 목록",
   "panelReadsPullRequests": "내 끌어오기 요청",
   "panelReadsSettings": "모양, 음악 및 몇 가지 다른 설정",
   "panelReadsTaskAsks": "작업을 시작한 내 메시지와 그 작업의 진행 상황",

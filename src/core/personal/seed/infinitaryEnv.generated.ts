@@ -71,6 +71,7 @@ declare module "@infinitary/contracts" {
   export type PanelReadName =
     | "computers.resources"
     | "quota.snapshot"
+    | "models.catalog"
     | "tasks.board"
     | "tasks.detail"
     | "tasks.search"
@@ -142,6 +143,22 @@ declare module "@infinitary/contracts" {
       label: string;
       reading: PanelComputerResourceReading;
     }[];
+  };
+
+  /**
+   * \`models.catalog\`: only a current list confirms access. A stale list is
+   * old, a fallback is unverified, and a failed or unavailable read gives no
+   * list. \`readAt\` is the account's catalog time in epoch ms, not quota time.
+   */
+  export type PanelModelCatalog = {
+    provider: string;
+    accountLabel?: string;
+    /** Absent when the Claude sign-in is unread or Claude Code's configured access determines who pays. */
+    billing?: "subscription" | "pay_per_use";
+    status: "current" | "stale" | "fallback" | "failed" | "unavailable";
+    readAt?: number;
+    /** Model ids, excluding hidden and inaccessible models. */
+    models?: string[];
   };
 
   /** One window of one account's quota, as the app's own sensor reads it. */
@@ -1215,7 +1232,9 @@ declare module "@infinitary/contracts" {
                                     ? PanelKnowledgeDirectionRead
                                     : N extends "settings.current"
                                       ? PanelSettings
-                                      : PanelFeedLine[];
+                                      : N extends "models.catalog"
+                                        ? PanelModelCatalog[]
+                                        : PanelFeedLine[];
 
   // --- the app's own record, through SQL -------------------------------------
 
@@ -2175,7 +2194,7 @@ declare module "@infinitary/contracts" {
     commands?: PanelCommandDeclaration[];
     /**
      * The app's own reads this panel is served through \`PanelProps.reads\`
-     * (\`quota.snapshot\`, \`tasks.board\`, \`tasks.detail\`, \`feed.recent\`,
+     * (\`quota.snapshot\`, \`models.catalog\`, \`tasks.board\`, \`tasks.detail\`, \`feed.recent\`,
      * \`forge.changes\`). Undeclared is unserved.
      */
     reads?: PanelReadName[];

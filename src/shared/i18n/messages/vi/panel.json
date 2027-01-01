@@ -142,6 +142,7 @@
   "panelReadsKnowledgeFindings": "những gì thủy thủ đoàn tìm ra và mức độ kiểm chứng",
   "panelReadsKnowledgeGraph": "cách các ý tưởng thủy thủ đoàn đã học liên kết với nhau",
   "panelReadsKnowledgeIdeas": "các ý tưởng thủy thủ đoàn đã học",
+  "panelReadsModels": "danh sách mô hình của từng tài khoản của bạn",
   "panelReadsPullRequests": "các pull request của bạn",
   "panelReadsSettings": "giao diện, nhạc nền và một vài cài đặt khác của bạn",
   "panelReadsTaskAsks": "các tin nhắn của bạn đã bắt đầu công việc, và công việc đó đang ở đâu",

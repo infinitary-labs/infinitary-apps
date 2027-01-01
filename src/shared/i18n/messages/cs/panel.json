@@ -148,6 +148,7 @@
   "panelReadsKnowledgeFindings": "co vaše posádka zjistila a jak dobře to bylo ověřeno",
   "panelReadsKnowledgeGraph": "jak spolu souvisejí poznatky vaší posádky",
   "panelReadsKnowledgeIdeas": "poznatky, které se vaše posádka naučila",
+  "panelReadsModels": "seznam modelů pro každý váš účet",
   "panelReadsPullRequests": "vaše pull requesty",
   "panelReadsSettings": "váš vzhled, hudbu a několik dalších nastavení",
   "panelReadsTaskAsks": "tvoje zprávy, které spustily práci, a jak daleko ta práce je",

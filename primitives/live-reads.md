@@ -83,7 +83,9 @@ Access is declared, and the host enforces it: a plugin manifest's `capabilities.
 The grant is added by the host from the manifest or the card's saved lists (`ReadGrant`, passed to `toRequest`), never by the subscriber, whose args are strict.
 The host also marks every frame that is not the app's own (`panel`), and its `feed.recent` and `tasks.detail` then name each Claude account without its sign-in email, as `v_feed_v1` does.
 An undeclared read throws at the call in one wording for both realms (`undeclaredReadMessage`), and a frame's undeclared read is refused as `read_not_declared`.
-The catalog deliberately has no card-content read (a plugin must not read other emitters' cards) and nothing account- or auth-shaped; no published view carries an account id or a path.
+The catalog deliberately has no card-content read (a plugin must not read other emitters' cards) and no account records or credentials;
+`models.catalog` and `quota.snapshot` name accounts by panel label,
+and no published view carries an account id or a path.
 
 ## Compositions
 

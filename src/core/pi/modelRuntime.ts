@@ -429,6 +429,13 @@ export function modelLookup(
 
 const refreshing = new Set<Promise<unknown>>();
 
+// Pi's getError() combines unrelated providers and configuration errors.
+const failedCatalogs = new WeakMap<ModelRuntime, ReadonlySet<string>>();
+
+export function catalogRefreshFailed(runtime: ModelRuntime, providerId: string): boolean {
+  return failedCatalogs.get(runtime)?.has(providerId) ?? false;
+}
+
 function tracked<T>(work: Promise<T>): Promise<T> {
   refreshing.add(work);
   const settle = () => refreshing.delete(work);
@@ -486,6 +493,7 @@ async function refreshInBackground(
       signal: AbortSignal.timeout(MODEL_REFRESH_TIMEOUT_MS),
       ...(force ? { force } : {}),
     });
+    failedCatalogs.set(runtime, new Set(result.errors.keys()));
     cut = result.aborted;
     landed = !result.aborted && result.errors.size === 0;
   } catch {

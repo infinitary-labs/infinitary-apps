@@ -4,6 +4,7 @@ import { primeClaudeExecutable } from "./claude/claudeCli";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { signOutCodexHome } from "./codex/savedResets";
 import type { HostCapabilities } from "./host";
+import { panelModels } from "./models/panelModels";
 import type { AppPaths } from "./paths";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
 import { readClientAllowance, usesClientMeter } from "./quota/providers/claudeClient";
@@ -77,5 +78,9 @@ export function startHomeAccounts({
         usesClientMeter(atHome) ? (now) => readClientAllowance(dir, now) : undefined,
     },
   });
-  return { own, claudeBackend };
+  const modelReads = {
+    servedModels: own.served,
+    panelModels: () => panelModels(own.vault, own.served, own.antigravity, piBackend),
+  };
+  return { own, claudeBackend, modelReads };
 }

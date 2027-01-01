@@ -95,6 +95,7 @@ The Lessons runbook supplies the lesson skill and its tested card parts through 
 The plan has a personal panel read the app's own data (the task board, the feed, quota) through the read catalog (captain decision Q3).
 Step 4 serves it:
 `manifest.json` `reads` names any of `quota.snapshot`,
+`models.catalog`,
 `tasks.board`,
 `feed.recent` and - since git integration PR 1.2 - `forge.changes`,
 the captain's open proposed changes read with the captain's in-app sign-in (`PANEL_READ_NAMES`,
@@ -121,6 +122,21 @@ The list never reaches a panel, since it holds the emails.
 A panel's or a card's `feed.recent` and `tasks.detail` name them the same way: every frame that is not the app's own asks with `{ panel: true }` (`isAppPlugin`, `src/shared/plugins/appPlugin.ts`), and the home writes each such email anywhere in the answer, a saved fact's fills included, as that name (`panelNamed`, `src/shared/panelSignIns.ts`; `panel-read-names.md`).
 The app's own Activity panel and a task's record read without it and keep the email.
 The `quota` and `tasks-and-feed` skills teach the read beside the instrument and the honesty rules; their fixtures (`quota-glance`, `crew-reports`) are written on it, and the e2e feeds the quota one through the fixture seam (`INFINITARY_QUOTA_FIXTURE_DIR`).
+
+Declare `models.catalog` separately and call `reads.subscribe("models.catalog", listener)` for the home computer's signed-in accounts, including connections with no quota window.
+Each `PanelModelCatalog` gives the `provider` and the same `accountLabel` as `quota.snapshot`, never an account id or sign-in identity.
+`billing` is `subscription` or `pay_per_use`.
+For Claude, only a confirmed subscription sign-in gives `subscription`.
+When the sign-in has not been read or Claude Code's configured access determines who pays, `billing` is absent.
+For a custom connection, `provider` is always `custom`, not the connection's `fm-custom-…` provider id used by `quota.snapshot`.
+Only `status: "current"` confirms the account's visible `models` (model ids); `[]` then means none, after excluding hidden models, ones the runtime cannot serve and held models.
+`readAt` is the account list's time in epoch milliseconds, or the oldest matching check for a custom connection, not the allowance time.
+A periodically refreshed list turns `stale` after one refresh interval.
+A custom connection stays `current` with its original `readAt` while its saved checks still match: only saving or asking for a check tests its models.
+`fallback` lists runtime candidates without a verifiable account reading, never a grant.
+A failed read (`failed`) and a list not in hand or an account not serving (`unavailable`) carry no models.
+The read starts no check and makes no claims about release dates or primary models, which these lists do not establish.
+A panel may show past use separately, never as evidence of access.
 
 Task panels use `PanelTaskRow.waitingCardId`, not `flags.needsYou`, for "waiting on you".
 It names a reachable shown ready decision on a live task, or null (including hidden, Working and closed rows).

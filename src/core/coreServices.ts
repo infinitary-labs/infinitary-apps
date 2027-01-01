@@ -209,6 +209,7 @@ export type CoreServices = {
   slots: ModelSlots;
   /** The runtime catalog reads (docs/model-lists.md); never awaited on a user path. */
   servedModels: ServedModels;
+  panelModels: () => import("@shared/personal/contracts").PanelModelCatalog[];
   /** Settles once the usage report's last sends have ended, or after `QUIT_SEND_MS` when they have not. */
   stopLivenessSweep: () => Promise<void>;
   /**

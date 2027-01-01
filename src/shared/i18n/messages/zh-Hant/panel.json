@@ -142,6 +142,7 @@
   "panelReadsKnowledgeFindings": "船員的發現及其查證程度",
   "panelReadsKnowledgeGraph": "船員學到的概念如何相互關聯",
   "panelReadsKnowledgeIdeas": "船員學到的概念",
+  "panelReadsModels": "每個帳號的模型清單",
   "panelReadsPullRequests": "你的 pull request",
   "panelReadsSettings": "你的外觀、音樂和其他幾項設定",
   "panelReadsTaskAsks": "開始了工作的你的訊息，以及這些工作進展到哪裡",

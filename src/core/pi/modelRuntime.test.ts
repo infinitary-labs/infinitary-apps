@@ -7,6 +7,7 @@ import { stopPlacedWorld } from "../../../tests/helpers/placedWorldStops";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   catalogRefreshesSettled,
+  catalogRefreshFailed,
   createCatalogRuntime,
   createModelRuntime,
   MODEL_REFRESH_TIMEOUT_MS,
@@ -132,6 +133,9 @@ describe("createModelRuntime", () => {
     const catalogBaseUrl = await startCatalog(({ status }) => status(500, "nope"));
     const { runtime, refreshed } = await createWithRefresh({ ...signedInStore(), catalogBaseUrl });
     await refreshed;
+    // #3776: one provider's error must not invalidate another provider's panel row.
+    expect(catalogRefreshFailed(runtime, "xai")).toBe(true);
+    expect(catalogRefreshFailed(runtime, "openrouter")).toBe(false);
     expect(staticGrokIds(runtime)).toContain("grok-4.3");
     expect(runtime.getAvailableSnapshot().length).toBeGreaterThan(0);
   });

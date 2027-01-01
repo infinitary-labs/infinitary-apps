@@ -144,6 +144,7 @@
   "panelReadsKnowledgeFindings": "what your crew found, with how well it was checked",
   "panelReadsKnowledgeGraph": "how the ideas your crew learned connect",
   "panelReadsKnowledgeIdeas": "the ideas your crew learned",
+  "panelReadsModels": "your accounts' model lists",
   "panelReadsPullRequests": "your pull requests",
   "panelReadsSettings": "your look, music and a few other settings",
   "panelReadsTaskAsks": "your messages that started work, and where that work stands",

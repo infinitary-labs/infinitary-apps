@@ -45389,13 +45389,14 @@
                         "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                       },
                       "reads": {
-                        "maxItems": 19,
+                        "maxItems": 20,
                         "type": "array",
                         "items": {
                           "type": "string",
                           "enum": [
                             "computers.resources",
                             "quota.snapshot",
+                            "models.catalog",
                             "tasks.board",
                             "tasks.detail",
                             "tasks.search",
@@ -99444,6 +99445,59 @@
           "active",
           "problem"
         ]
+      }
+    },
+    "inf:models:catalog": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "accountLabel": {
+              "type": "string"
+            },
+            "billing": {
+              "type": "string",
+              "enum": [
+                "subscription",
+                "pay_per_use"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "current",
+                "stale",
+                "fallback",
+                "failed",
+                "unavailable"
+              ]
+            },
+            "readAt": {
+              "type": "number"
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "provider",
+            "status"
+          ]
+        }
       }
     },
     "inf:models:available": {
@@ -195866,6 +195920,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "models.catalog",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -196583,6 +196638,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "models.catalog",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -197401,6 +197457,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "models.catalog",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -236459,6 +236516,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "models.catalog",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -237176,6 +237234,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "models.catalog",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -237854,6 +237913,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "models.catalog",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",

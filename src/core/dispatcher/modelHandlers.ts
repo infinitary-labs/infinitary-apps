@@ -11,6 +11,7 @@ type ModelHandlers = {
     | `inf:settings:firstmate-account:${string}`
     | `inf:settings:local-orchestrator:${string}`
     | "inf:models:available"
+    | "inf:models:catalog"
     | "inf:models:slots"
     | "inf:models:slots:set"
     | "inf:models:slots:reset"
@@ -79,6 +80,7 @@ export function modelHandlers(services: CoreServices, emit: CoreEventSink): Mode
     // user's own models.json providers. Everything else served stays
     // reachable by name through the slot view's `byName`.
     "inf:models:available": () => services.slots.listedOf(services.availableModels()),
+    "inf:models:catalog": () => services.panelModels(),
 
     "inf:models:slots": () => services.slots.view(),
 

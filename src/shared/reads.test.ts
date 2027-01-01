@@ -31,6 +31,7 @@ describe("the read catalog", () => {
       "knowledge.graph",
       "knowledge.refs",
       "knowledge.uses",
+      "models.catalog",
       "observe.live",
       "observe.session",
       "observe.sessions",

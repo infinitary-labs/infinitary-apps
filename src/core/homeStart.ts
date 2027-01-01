@@ -87,7 +87,7 @@ export async function openHomeStart({
     await late.modelNews();
     return slots().newModels(providerId);
   };
-  const { own, claudeBackend } = startHomeAccounts({
+  const { own, claudeBackend, modelReads } = startHomeAccounts({
     atHome: () => late.atHome(),
     host,
     paths,
@@ -99,7 +99,7 @@ export async function openHomeStart({
     onCatalogSettled: () => late.onCatalogSettled(),
     newModels: boardNewModels,
   });
-  const { vault, served, checkAccount } = own;
+  const { vault, checkAccount } = own;
   startTimings.mark("pi-accounts");
   await vault.warm();
   startTimings.mark("account-warm");
@@ -139,7 +139,7 @@ export async function openHomeStart({
         const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);
         return read ? claudeCrewMode(read) : null;
       },
-      servedModels: served,
+      ...modelReads,
       checkModels: checkAccount,
     } satisfies Partial<CoreServices>,
   };

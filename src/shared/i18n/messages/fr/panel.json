@@ -146,6 +146,7 @@
   "panelReadsKnowledgeFindings": "ce que votre équipage a trouvé, et à quel point c’est vérifié",
   "panelReadsKnowledgeGraph": "les liens entre les idées que votre équipage a apprises",
   "panelReadsKnowledgeIdeas": "les idées que votre équipage a apprises",
+  "panelReadsModels": "la liste des modèles de chacun de vos comptes",
   "panelReadsPullRequests": "vos demandes de tirage",
   "panelReadsSettings": "votre apparence, votre musique et quelques autres réglages",
   "panelReadsTaskAsks": "vos messages qui ont lancé du travail, et où en est ce travail",

@@ -817,6 +817,7 @@ describe("ipc contract", () => {
       "inf:live-voice:openai-key:set",
       "inf:live-voice:sample",
       "inf:models:available",
+      "inf:models:catalog",
       "inf:models:check",
       "inf:models:reasoning:persistent:set",
       "inf:models:reasoning:set",

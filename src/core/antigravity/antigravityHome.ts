@@ -73,8 +73,8 @@ export class AntigravityHome {
   private readonly log: (line: string) => void;
   /** When each account's last background check started, forgotten when the account signs in. */
   private readonly checkedAt = new Map<string, number>();
-  /** The last failure logged for each account, so a failure logs once until its reason changes. */
-  private readonly loggedFailure = new Map<string, string>();
+  /** A failure logs once per reason; a later offer from a session supersedes it. */
+  private readonly offerFailures = new Map<string, { why: string; at: number }>();
   /** The pass of background checks running now; a trigger meanwhile joins it. */
   private checks: Promise<void> | undefined;
   /** This start's move onto one account (`settleAntigravityAccounts`), begun in `connect`. */
@@ -383,7 +383,7 @@ export class AntigravityHome {
       this.logFailure(id, checked.why);
       return checked;
     }
-    this.loggedFailure.delete(id);
+    this.offerFailures.delete(id);
     if (this.offers.note(id, checked.offered, checked.levels))
       await this.served?.refresh(id).catch(() => {});
     if (checked.tierChanged) await vault.health(id, { refresh: true }).catch(() => {});
@@ -408,9 +408,17 @@ export class AntigravityHome {
     return last > 0 && this.now() - last < OFFERS_FRESH_MS;
   }
 
+  /** An unchanged offer still dates the list; a failed check leaves the old offers in hand. */
+  offerRead(accountId: string): number | "failed" | undefined {
+    const at = this.offers.heardAt(accountId);
+    const failure = this.offerFailures.get(accountId);
+    return failure && (at === undefined || at <= failure.at) ? "failed" : at;
+  }
+
   private logFailure(accountId: string, why: string): void {
-    if (this.loggedFailure.get(accountId) === why) return;
-    this.loggedFailure.set(accountId, why);
+    const previous = this.offerFailures.get(accountId);
+    this.offerFailures.set(accountId, { why, at: this.now() });
+    if (previous?.why === why) return;
     // i18n-exempt: a log line for developers
     this.log(`${accountId}: the offer check kept the offers in hand (${why})`);
   }

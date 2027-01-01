@@ -201,7 +201,8 @@ nobody offered stays the panel's own.
 ## The app's own data, tasks and cards
 
 `reads` in `manifest.json` names the app data the panel is served: `quota.snapshot` (the
-latest quota reading across signed-in accounts, or `null` before the first), `tasks.board`
+latest quota reading across signed-in accounts, or `null` before the first), `models.catalog`
+(each signed-in account's model list and its status), `tasks.board`
 (open, underway and recently closed work with the projects' counts), `tasks.detail` (one
 task in full, by id), `tasks.search` (closed tasks the board no longer lists, found by words
 anywhere in their record, best first, each with a `match` that `taskMatchLine` words), `feed.recent` (the activity log, oldest first), `forge.changes` (the
@@ -212,6 +213,15 @@ listener)` - delivers the current value at once and
 again on every change, and returns the unsubscribe; a name the manifest did not declare
 throws. Values are read-only and typed in `infinitary-env.d.ts` (`PanelReadValue`). A server
 module has no reads.
+
+For `models.catalog`, show an account's `models` as available only when its `status` is `current`;
+then `[]` means no visible models. A `stale` list is old and a `fallback` lists unverified
+candidates. Neither confirms access. `failed` means the read failed; `unavailable` means the
+account is not serving or has no list in hand. Neither carries `models`. `readAt` is the
+catalog time in epoch milliseconds, not the quota time. A custom connection stays `current`
+while its saved model checks still match, however old `readAt` is. Past use does not prove access.
+If `billing` is absent, the Claude sign-in is unread or Claude Code's configured access
+determines who pays. Do not guess.
 
 `settings.current` reads the captain's app settings a panel may show, by name: declare it in `reads`, then call `reads.subscribe("settings.current", { names: ["ambient-music", "theme"] }, listener)`.
 Each name delivers its value (`PanelSettingValues`): `ambient-music` is `{ on, paused, style, volume }`, `theme` is `{ theme }`, and `font`, `window-wash`, `window-size`, `crew-model-names`, `crew-labels`, `notifications`, `cost-limit`, `summary-point`, `personal-resources` and `panels-switch` read the same way.

@@ -1028,6 +1028,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "destructive",
     "Ends by force and starts again the command whose first mate does not answer, the first mate's own run included",
   ],
+  "inf:app:restart-here": [
+    "destructive",
+    "Stops the first mate running from the work's kept copy and starts it again from the window's own copy; every crewmate pauses mid-work",
+  ],
   "inf:app:stop-command": [
     "destructive",
     "Stops the first mate and crew a command started; the first mate runs inside what it would stop, and every crewmate stops mid-work",

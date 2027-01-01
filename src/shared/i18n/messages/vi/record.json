@@ -596,6 +596,7 @@
     "plural": "count",
     "other": "{count} lượt điều hướng chưa đọc"
   },
+  "recordNoteCrewRenewedFromHandoff": "đã bắt đầu một cuộc trò chuyện mới từ bản bàn giao ({count}/{limit}); cuộc trò chuyện trước được giữ lại",
   "recordNoteCrewRequestLimited": "đã trả lời {tool} thay cho thủy thủ sau {waited} không có tiến triển; bước cuối cùng của nó: {step}",
   "recordNoteCrewRestartedAfterCrashes": "thuyền phó đã khởi động lại nó trong một cuộc trò chuyện mới, vì ứng dụng đã dừng bất ngờ hai lần liên tiếp khi lượt của nó đang chạy; cuộc trò chuyện trước được giữ lại",
   "recordNoteCrewRestartedAfterRefusals": "thuyền phó đã khởi động lại nó trong một cuộc trò chuyện mới, vì thử thêm lần nữa trong cuộc trò chuyện trước có lẽ cũng sẽ bị từ chối; cuộc trò chuyện trước được giữ lại",

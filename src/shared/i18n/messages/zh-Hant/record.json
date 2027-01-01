@@ -596,6 +596,7 @@
     "plural": "count",
     "other": "{count} 則引導未讀"
   },
+  "recordNoteCrewRenewedFromHandoff": "已依據交接檔案開始新的對話（第 {count} 次，共 {limit} 次）；先前的對話會保留",
   "recordNoteCrewRequestLimited": "{tool} 過了 {waited} 仍沒有進展，已替船員回應；它的最後一步：{step}",
   "recordNoteCrewRestartedAfterCrashes": "大副已在新的對話中重新開始它，因為它這一輪執行時應用程式連續兩次意外停止；先前的對話會保留",
   "recordNoteCrewRestartedAfterRefusals": "大副已在新的對話中重新開始它，因為在先前的對話中再試一次很可能還會被拒絕；先前的對話會保留",

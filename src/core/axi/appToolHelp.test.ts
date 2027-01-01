@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { validateToolArgs } from "../session/toolArgs";
-import { bindTools } from "../session/tools";
+import { bindTools, type CrewmateTool, type CrewmateToolDelegate } from "../session/tools";
 import {
   type AppToolConnection,
   type AppToolReply,
@@ -31,14 +31,20 @@ import { parseAxiArguments, runTaskAxiCli } from "./cli";
  * word, and a command's own help an index of its verbs.
  */
 
-/** What a crewmate on commands is served: the tools as `crewmateSessionSpec` binds them. */
-const COMMAND_SPECS: readonly BridgeToolSpec[] = CREWMATE_TOOLS.filter((tool) =>
-  isBridgedAppTool(tool.name),
-).map((tool) => ({
-  name: tool.name,
-  description: tool.description,
-  parameters: tool.parameters as unknown as JsonSchema,
-}));
+function specsOf(
+  tools: readonly { name: string; description: string; parameters: unknown }[],
+): readonly BridgeToolSpec[] {
+  return tools
+    .filter((tool) => isBridgedAppTool(tool.name))
+    .map((tool) => ({
+      name: tool.name,
+      description: tool.description,
+      parameters: tool.parameters as JsonSchema,
+    }));
+}
+
+/** Every tool a crewmate can hold, under its description as no task has narrowed it. */
+const COMMAND_SPECS = specsOf(CREWMATE_TOOLS);
 
 type Row = { flag: string; type: string; description: string };
 type VerbHelp = {
@@ -57,13 +63,13 @@ function rows(help: VerbHelp): Row[] {
   return [...(help.required ?? []), ...(help.optional ?? [])];
 }
 
-async function helpText(command: string, argv: string[]): Promise<string> {
+async function helpText(command: string, argv: string[], specs = COMMAND_SPECS): Promise<string> {
   const saved = process.exitCode;
   process.exitCode = 0;
   let out = "";
   try {
     await runTaskAxiCli(
-      appToolAxi(command, COMMAND_SPECS, "0.0.0-test", async (): Promise<AppToolConnection> => {
+      appToolAxi(command, specs, "0.0.0-test", async (): Promise<AppToolConnection> => {
         throw new Error("help must not connect");
       }),
       argv,
@@ -345,15 +351,15 @@ function isListType(type: string): boolean {
 
 describe("task command help gives back what each typed tool's schema gives", () => {
   /**
-   * Formal verification (bounded check): every flag of every one of the 28
+   * Formal verification (bounded check): every flag of every one of the 29
    * bridged tools, as a crewmate on commands is served them, at every depth,
    * in concise help and in `--full` help.
    * Rule: a verb's help gives back each of its schema's fields with its type,
    * whether it is required, each allowed value and each limit, required
    * flags first, and no field is left out (INF-11338).
    */
-  it("gives back every field, requirement, allowed value and limit of all 28 tools, concise and full", async () => {
-    expect(VERBS).toHaveLength(28);
+  it("gives back every field, requirement, allowed value and limit of all 29 tools, concise and full", async () => {
+    expect(VERBS).toHaveLength(29);
     let jsonFlags = 0;
     for (const { command, verb, spec } of VERBS) {
       for (const argv of [
@@ -398,6 +404,25 @@ describe("task command help gives back what each typed tool's schema gives", () 
     }
     // Each JSON flag was read back, not skipped: report's six, emit's nine and so on, twice.
     expect(jsonFlags).toBeGreaterThan(60);
+  });
+
+  // #547: asked for a fresh conversation, a crewmate with no prompt line for renew
+  // read report's help and reported the wish to the first mate instead.
+  it("points from report's help to renew, only in a task that holds renew", async () => {
+    const reportHelp = (
+      delegate: CrewmateToolDelegate,
+      tools: readonly CrewmateTool[] = CREWMATE_TOOLS,
+    ) => helpText("infinitary-task-axi", ["report", "--help"], specsOf(bindTools(tools, delegate)));
+    const reports: CrewmateToolDelegate = { taskId: "t1", onReport: () => "" };
+    const renews = { ...reports, onRenewConversation: () => "" };
+    expect(await reportHelp(renews)).toContain("infinitary-task-axi renew");
+    // A fenced reader and a computer under an older home hold report without renew.
+    expect(await reportHelp(reports)).not.toContain("infinitary-task-axi renew");
+    // A computer that runs work has the callback for a reader too, whose grant leaves the verb out.
+    const granted: readonly CrewmateTool[] = CREWMATE_TOOLS.filter(
+      (tool) => tool.name !== "renew_conversation",
+    );
+    expect(await reportHelp(renews, granted)).not.toContain("infinitary-task-axi renew");
   });
 
   it("shows progress's plan states and the story's fields, the shapes the evaluation saw refused", async () => {
@@ -602,11 +627,11 @@ describe("task command help gives back what each typed tool's schema gives", () 
 
   /**
    * Intent: INF-13056's approved plan, part concise-help: concise help is a
-   * fraction of the same 28 tools' whole text. The
+   * fraction of the same 29 tools' whole text. The
    * plan's 0.4 rested on an estimate of the first sentences' length; the
    * first sentences these descriptions have make 0.6 the bound that holds.
    */
-  it("keeps the 28 verbs' concise help within 0.6 times the bridged tools' text", async () => {
+  it("keeps the 29 verbs' concise help within 0.6 times the bridged tools' text", async () => {
     const toolText = CREWMATE_TOOLS.filter((tool) => isBridgedAppTool(tool.name)).reduce(
       (sum, tool) =>
         sum +

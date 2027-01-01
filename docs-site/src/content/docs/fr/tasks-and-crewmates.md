@@ -286,6 +286,15 @@ Pendant l’attente :
 
 Le changement est conservé si vous quittez l’app, et chaque étape reçoit une ligne dans l’**Activité** de la tâche.
 
+## Continuer dans une nouvelle conversation {#continue-in-a-fresh-conversation}
+
+Une longue tâche peut se poursuivre dans une nouvelle conversation plutôt que dans une conversation résumée.
+Demandez-le avec vos mots, par exemple « Commence une nouvelle conversation à partir d’une passation quand celle-ci devient longue ».
+L’équipier écrit un fichier de passation, et une nouvelle conversation dans la même tâche part de ce fichier, de la consigne et de vos consentements actuels.
+La tâche garde sa clé, sa branche, sa copie de travail et ses cartes, et la conversation précédente est conservée.
+L’onglet **Activité** de la tâche reçoit une ligne quand la nouvelle conversation commence.
+Une tâche peut le faire 20 fois, et votre second est prévenu si elle ne le peut plus.
+
 ## Demander avant de fusionner {#asking-before-merging}
 
 Chaque projet soit demande avant de fusionner, soit fusionne seul.

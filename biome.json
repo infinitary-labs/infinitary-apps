@@ -411,6 +411,7 @@
         "!src/core/claude/claudeFirstmateSession.integration.test.ts",
         "!src/core/claude/claudeFirstmateSummary.integration.test.ts",
         "!src/core/claude/claudeLateTurnCut.integration.test.ts",
+        "!src/core/pi/renewTool.integration.test.ts",
         "!src/core/pi/piLateTurnCut.integration.test.ts",
         "!src/core/claude/claudeFolderMove.integration.test.ts",
         "!src/core/claude/claudeLoginProbe.test.ts",

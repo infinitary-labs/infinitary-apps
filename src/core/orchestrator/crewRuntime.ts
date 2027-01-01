@@ -15,6 +15,7 @@ import type { TaskWorkspace } from "../workspace/workspaceService";
 import type { CommittedVersion } from "./carefulReview";
 import type { HeldDirections } from "./crewDirections";
 import type { FoldToTell } from "./crewFolds";
+import type { RenewalRequest } from "./crewRenewals";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
@@ -273,6 +274,8 @@ export type TaskRuntime = {
    */
   openedAt?: import("./repairLane").ConversationLevel;
   unsubscribe?: () => Promise<void>;
+  /** A fresh conversation this one asked for, opened once its turn ends (`CrewRenewals.ask`). */
+  renewalAsked?: RenewalRequest;
   clientJobs?: number;
   /** When the client's background work last went from none to some: the job bound's clock. */
   clientJobsSince?: number;

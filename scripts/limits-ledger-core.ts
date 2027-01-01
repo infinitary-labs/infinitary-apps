@@ -10,6 +10,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Linux names a socket in at most 107 bytes and Chromium aborts the app past it, so a longer temporary folder gives way to one inside the data folder, then /tmp",
     ),
   },
+  "src/core/pi/renewTool.ts": {
+    MAX_HANDOFF_BYTES: physical("no handoff fits past it, so reading stops one byte past it"),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

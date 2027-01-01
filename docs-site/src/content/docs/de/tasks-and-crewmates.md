@@ -286,6 +286,15 @@ Solange die Änderung wartet:
 
 Die Änderung bleibt erhalten, wenn du die App beendest, und jeder Schritt bekommt eine Zeile in der **Aktivität** der Aufgabe.
 
+## In einer neuen Unterhaltung weitermachen {#continue-in-a-fresh-conversation}
+
+Eine lange Aufgabe kann in einer neuen Unterhaltung weitergehen statt in einer zusammengefassten.
+Bitte darum mit deinen Worten, etwa „Beginne aus einer Übergabe eine neue Unterhaltung, wenn diese lang wird“.
+Das Crewmitglied schreibt eine Übergabedatei, und eine neue Unterhaltung in derselben Aufgabe beginnt mit dieser Datei, dem Auftrag und deinen aktuellen Zustimmungen.
+Die Aufgabe behält ihren Schlüssel, ihren Branch, ihre Arbeitskopie und ihre Karten, und die frühere Unterhaltung bleibt erhalten.
+Der Tab **Aktivität** der Aufgabe bekommt eine Zeile, wenn die neue Unterhaltung beginnt.
+Eine Aufgabe kann das 20-mal tun, und dein erster Offizier erfährt, wenn es nicht mehr geht.
+
 ## Vor dem Zusammenführen fragen {#asking-before-merging}
 
 Jedes Projekt fragt entweder vor dem Zusammenführen oder führt selbst zusammen.

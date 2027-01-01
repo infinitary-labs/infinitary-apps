@@ -1190,7 +1190,7 @@ describe("the Secrets command's disposable operation proof", () => {
     expect(macChannel.grant("mac-task", {}).env[AXI_BASH_ENV]).toBeUndefined();
   });
 
-  it("runs all 24 bridged app-tool verbs a launcher runs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
+  it("runs all 25 bridged app-tool verbs a launcher runs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
     // Intent: INF-9584 part 1 (command-bridge) — every verb through the real launcher,
     // forged key reaches nothing, refusals exit 1, malformed calls exit 2, slow verbs park.
     const channel = await openChannel();
@@ -1256,6 +1256,13 @@ describe("the Secrets command's disposable operation proof", () => {
         tool: "start_program",
         argv: ["--title", "Fan out", "--bound", "4"],
         expected: { title: "Fan out", bound: 4 },
+      },
+      {
+        command: "infinitary-task-axi",
+        verb: "renew",
+        tool: "renew_conversation",
+        argv: ["--handoff", "NEXT_STEPS.md"],
+        expected: { handoff: "NEXT_STEPS.md" },
       },
       {
         command: "infinitary-task-axi",
@@ -1502,7 +1509,7 @@ describe("the Secrets command's disposable operation proof", () => {
       },
     ];
 
-    expect(cases).toHaveLength(24);
+    expect(cases).toHaveLength(25);
 
     for (const c of cases) {
       calls.length = 0;

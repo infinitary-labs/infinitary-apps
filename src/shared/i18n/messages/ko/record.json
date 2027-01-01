@@ -596,6 +596,7 @@
     "plural": "count",
     "other": "읽지 않은 지시 {count}개"
   },
+  "recordNoteCrewRenewedFromHandoff": "인계 파일에서 새 대화를 시작했어요({limit}회 중 {count}회). 이전 대화는 보관돼요",
   "recordNoteCrewRequestLimited": "{waited} 동안 진행이 없어 선원 대신 {tool}에 답했어요. 마지막 단계: {step}",
   "recordNoteCrewRestartedAfterCrashes": "차례가 실행되는 동안 앱이 두 번 연속 예기치 않게 멈춰서 일등항해사가 새 대화에서 다시 시작했어요. 이전 대화는 보관돼요",
   "recordNoteCrewRestartedAfterRefusals": "이전 대화에서 다시 시도해도 또 거부될 가능성이 커서 일등항해사가 새 대화에서 다시 시작했어요. 이전 대화는 보관돼요",

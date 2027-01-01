@@ -9,7 +9,7 @@ import type { TaskEvent, TaskEventKind } from "./taskEventStore";
  *
  * Every kind of line stays but the few of `FOLDING_KINDS`, and of those
  * each line holding a key of `KEPT_KEYS` stays, and the newest line of each
- * key of `NEWEST_KEYS`. The store's keyed reads take only these keys, and
+ * key of `NEWEST_KEYS`, the newest failed turn and the newest card reply. The store's keyed reads take only these keys, and
  * `scripts/timeline-readers.ts` fails on a reader that looks through a
  * timeline for any other.
  */
@@ -72,6 +72,8 @@ export const KEPT_KEYS = {
     "crewStarted",
     // The go a first start rests on, written once (`TaskStarts.recordGo`).
     "startGo",
+    // Each fresh conversation a crewmate asked for: what its limits count (`CrewRenewals.ask`).
+    "renewal",
     // A merge approval, one line for each: when its merge began to wait
     // (`mergeSpans`).
     "mergeAuthorization",
@@ -156,7 +158,7 @@ END`;
 
 /** A line of which only the newest is read back: its facts are `newestFactsOf`. */
 // i18n-exempt: SQL, never shown to a person
-export const NEWEST_LINE = `kind = 'failed' OR (kind = 'note' AND CASE WHEN json_valid(data_json) THEN
+export const NEWEST_LINE = `kind IN ('failed', 'replied') OR (kind = 'note' AND CASE WHEN json_valid(data_json) THEN
   ${NEWEST_KEYS.note.map((key) => `json_type(data_json, '$.${key}') IS NOT NULL`).join("\n  OR ")}
 END)`;
 
@@ -164,6 +166,8 @@ END)`;
 export function newestFactsOf(event: Pick<TaskEvent, "kind" | "data">): string[] {
   // A failed turn saved without its error still reads back by its words.
   if (event.kind === "failed") return [...NEWEST_KEYS.failed];
+  // A card reply is work that moved since a fresh conversation (`CrewRenewals.ask`).
+  if (event.kind === "replied") return ["replied"];
   if (event.kind !== "note") return [];
   return NEWEST_KEYS.note.flatMap((key) => {
     const fact = event.data?.[key];

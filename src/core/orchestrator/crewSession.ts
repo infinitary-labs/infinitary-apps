@@ -54,6 +54,7 @@ import {
 } from "../session/session";
 import { isFileToken } from "../session/tokenFile";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
+import type { RenewalRecord } from "./crewRenewals";
 import { approvalOwner, type MergeIssuer, mergeApprover } from "./mergeIssuerWords";
 import { crossingTold, type MovePath } from "./moveCrossing";
 import { type RestartStanding, restartStandingWords } from "./restartStanding";
@@ -324,6 +325,8 @@ export type CrewmateRestart =
    * twice in a row under its turn, and the first mate restarted it (`CrewRenewals.unstick`).
    */
   | { from: string; changed: "crashed" }
+  /** The crewmate asked for it, with the handoff it wrote (`CrewRenewals.ask`). */
+  | { from: string; changed: "asked"; handoff: string; renewal: RenewalRecord }
   /**
    * A repair of the approved change opened on the same task after its builder
    * rested while its approval waited (INF-10951 part 2; `repairLane.ts`): at
@@ -461,35 +464,39 @@ export function crewmateRestartText(input: {
   const why =
     restart.changed === "unopenable"
       ? "your earlier conversation could not be reopened, so you continue in a new one."
-      : restart.changed === "context"
-        ? restart.summaryRefused
-          ? // i18n-exempt: served to the crewmate, never shown to a person
-            "the provider refused to summarize your earlier conversation, so you continue in a new one."
-          : "your earlier conversation reached the model's context limit, so you continue in a new one."
-        : restart.changed === "refused"
-          ? "another try in your earlier conversation would likely have been refused again, so the first mate restarted you in a new one."
-          : restart.changed === "repair"
+      : restart.changed === "asked"
+        ? // i18n-exempt: served to the crew in English
+          "you asked for a fresh conversation, so you continue in one that starts from your handoff."
+        : restart.changed === "context"
+          ? restart.summaryRefused
             ? // i18n-exempt: served to the crewmate, never shown to a person
-              `${mergeApprover(restart.issuer)} approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it.`
-            : restart.changed === "crashed"
+              "the provider refused to summarize your earlier conversation, so you continue in a new one."
+            : "your earlier conversation reached the model's context limit, so you continue in a new one."
+          : restart.changed === "refused"
+            ? "another try in your earlier conversation would likely have been refused again, so the first mate restarted you in a new one."
+            : restart.changed === "repair"
               ? // i18n-exempt: served to the crewmate, never shown to a person
-                "the app stopped unexpectedly twice in a row while your earlier conversation's turn ran, so the first mate restarted you in a new one. That turn may have started what brought it down, such as a build or test that used up the computer's memory: check what it ran before you run it again."
-              : restart.changed === "moved"
-                ? `your task moved to ${restart.to}, which cannot reopen a conversation another provider held, so you continue in a new one.`
-                : restart.changed === "computer" && restart.leftBehind
-                  ? `your task moved to ${restart.to} while ${restart.leftBehind.on}, where it ran, was out of reach, so nothing came from ${restart.leftBehind.on}. Your working copy starts at commit ${restart.leftBehind.head.slice(0, 7)}, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them.${crossingWords("away", restart.leftBehind.on)} Check your working copy against your record before you act, and redo what it lacks. When ${restart.leftBehind.on} is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on ${restart.leftBehind.on}, so use the ones your messages name now.`
-                  : restart.changed === "computer" && restart.joined
-                    ? // i18n-exempt: served to the crewmate, never shown to a person
-                      `your first mate moved to ${restart.to}, the computer your task already ran on, and took over the work that computer ran for it. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your messages name now. Paths in your earlier messages and your brief that name your task's folders name the old ones, so use the ones your messages name now.`
-                    : restart.changed === "computer"
-                      ? `your task moved to ${restart.to}, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your messages name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your messages name now.${restart.left ? crossingWords(restart.left.home ? "home" : "computer", restart.left.on, restart.left.inContainer) : ""}`
-                      : restart.changed.includes("prompt")
-                        ? // i18n-exempt: served to the crewmate, never shown to a person
-                          `${promptChangeWords(restart.parts)}. ${kept}`
-                        : `${HERE.this}'s own instructions and skills changed since your earlier conversation began. ${kept}`;
+                `${mergeApprover(restart.issuer)} approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it.`
+              : restart.changed === "crashed"
+                ? // i18n-exempt: served to the crewmate, never shown to a person
+                  "the app stopped unexpectedly twice in a row while your earlier conversation's turn ran, so the first mate restarted you in a new one. That turn may have started what brought it down, such as a build or test that used up the computer's memory: check what it ran before you run it again."
+                : restart.changed === "moved"
+                  ? `your task moved to ${restart.to}, which cannot reopen a conversation another provider held, so you continue in a new one.`
+                  : restart.changed === "computer" && restart.leftBehind
+                    ? `your task moved to ${restart.to} while ${restart.leftBehind.on}, where it ran, was out of reach, so nothing came from ${restart.leftBehind.on}. Your working copy starts at commit ${restart.leftBehind.head.slice(0, 7)}, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them.${crossingWords("away", restart.leftBehind.on)} Check your working copy against your record before you act, and redo what it lacks. When ${restart.leftBehind.on} is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on ${restart.leftBehind.on}, so use the ones your messages name now.`
+                    : restart.changed === "computer" && restart.joined
+                      ? // i18n-exempt: served to the crewmate, never shown to a person
+                        `your first mate moved to ${restart.to}, the computer your task already ran on, and took over the work that computer ran for it. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your messages name now. Paths in your earlier messages and your brief that name your task's folders name the old ones, so use the ones your messages name now.`
+                      : restart.changed === "computer"
+                        ? `your task moved to ${restart.to}, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your messages name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your messages name now.${restart.left ? crossingWords(restart.left.home ? "home" : "computer", restart.left.on, restart.left.inContainer) : ""}`
+                        : restart.changed.includes("prompt")
+                          ? // i18n-exempt: served to the crewmate, never shown to a person
+                            `${promptChangeWords(restart.parts)}. ${kept}`
+                          : `${HERE.this}'s own instructions and skills changed since your earlier conversation began. ${kept}`;
   return [
     `Your conversation has restarted: ${why} Your earlier conversation is not in this one.`,
     `You are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with ${appTool("tasks")} (key ${input.taskKey}) before you act, and do not redo work it shows done.${input.earlier ? ` If you need more, the transcript of your earlier conversation is saved at ${input.earlier}; read only the parts you need.` : ""}`,
+    ...(restart.changed === "asked" ? [handoffWords(restart.handoff)] : []),
     ...(restart.changed === "repair"
       ? [repairRules(restart.head, restart.issuer, restart.exactOffer)]
       : []),
@@ -503,6 +510,16 @@ export function crewmateRestartText(input: {
     ...(told ? [told] : []),
     ...(standing ? [standing] : []),
     "The message that brought you back follows.",
+  ].join("\n\n");
+}
+
+/** The earlier conversation's handoff, whole, with what it may and may not decide. */
+function handoffWords(handoff: string): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return [
+    "Check git and your task's record first, then start from the handoff's next action. Do not ask again what an open card already asks.",
+    "Your earlier conversation wrote the handoff below. Your brief and the captain's words outrank it, and it grants no consent.",
+    `<handoff>\n${handoff}\n</handoff>`,
   ].join("\n\n");
 }
 

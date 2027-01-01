@@ -30,7 +30,7 @@ import type {
   PlacedSecretUseAnswer,
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
-import type { TasksRead } from "@shared/workTools";
+import type { RenewalAsk, TasksRead } from "@shared/workTools";
 import { parseWithZodRefusal, zodRefusal } from "@shared/zodRefusal";
 import { type Static, type TObject, type TUnsafe, Type } from "typebox";
 import { z } from "zod";
@@ -522,6 +522,11 @@ export type CrewmateToolDelegate = {
    */
   onStartProgram?: (input: StartProgramInput, signal?: AbortSignal) => Awaitable<string>;
   /**
+   * Ask for a fresh conversation in this task that starts from a handoff
+   * (docs/inbox.md, "A crewmate's own fresh conversation"). Returns the tool text.
+   */
+  onRenewConversation?: (input: RenewalAsk, signal?: AbortSignal) => Awaitable<string>;
+  /**
    * One progress line onto this crewmate's own timeline (P2), with the
    * whole plan when the note carries one (FI3-734). Returns the tool text.
    */
@@ -954,8 +959,15 @@ export type CrewmateTool<N extends string = string, T extends TObject = TObject>
   /**
    * The tool bound to one crewmate's callbacks, or undefined when the
    * callbacks it needs are absent - then neither runtime serves it.
+   * `granted` names the list being bound, before any entry drops out for a
+   * missing callback, so a name in it does not show that tool is served. A
+   * tool that points at another checks that one's callback and its name: a
+   * computer that runs work holds callbacks for tools its grant leaves out.
    */
-  bind: (delegate: CrewmateToolDelegate) => BoundTool<N, T> | undefined;
+  bind: (
+    delegate: CrewmateToolDelegate,
+    granted?: ReadonlySet<string>,
+  ) => BoundTool<N, T> | undefined;
 };
 
 /**
@@ -997,7 +1009,8 @@ export function bindTools(
   tools: readonly CrewmateTool[],
   delegate: CrewmateToolDelegate,
 ): BoundTool[] {
-  return tools.flatMap((tool) => tool.bind(delegate) ?? []);
+  const granted = new Set(tools.map((tool) => tool.name));
+  return tools.flatMap((tool) => tool.bind(delegate, granted) ?? []);
 }
 
 /** An entry whose callbacks the caller always supplies. */

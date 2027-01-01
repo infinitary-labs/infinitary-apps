@@ -619,6 +619,7 @@
     "one": "{count} steer unread",
     "other": "{count} steers unread"
   },
+  "recordNoteCrewRenewedFromHandoff": "started a fresh conversation from its handoff ({count} of {limit}); the earlier one is kept",
   "recordNoteCrewRequestLimited": "answered {tool} for the crewmate after {waited} with no progress; its last step: {step}",
   "recordNoteCrewRestartedAfterCrashes": "the first mate restarted it in a new conversation, because the app stopped unexpectedly twice in a row while its turn ran; the earlier one is kept",
   "recordNoteCrewRestartedAfterRefusals": "the first mate restarted it in a new conversation, because another try in the earlier one would likely be refused again; the earlier one is kept",

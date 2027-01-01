@@ -286,6 +286,15 @@ Enquanto ela espera:
 
 A mudança é mantida se você sair do app, e cada passo ganha uma linha na **Atividade** da tarefa.
 
+## Continuar em uma conversa nova {#continue-in-a-fresh-conversation}
+
+Uma tarefa longa pode seguir em uma conversa nova em vez de uma resumida.
+Peça com as suas palavras, por exemplo "Comece uma conversa nova a partir de uma passagem quando esta ficar longa".
+O tripulante escreve um arquivo de passagem, e uma conversa nova na mesma tarefa começa a partir desse arquivo, do pedido e dos seus consentimentos atuais.
+A tarefa mantém a chave, o branch, a cópia de trabalho e os cartões, e a conversa anterior é guardada.
+A aba **Atividade** da tarefa ganha uma linha quando a conversa nova começa.
+Uma tarefa pode fazer isso 20 vezes, e o seu imediato é avisado se não puder mais.
+
 ## Perguntar antes de mesclar {#asking-before-merging}
 
 Cada projeto pergunta antes de mesclar ou mescla por conta própria.

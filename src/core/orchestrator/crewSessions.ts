@@ -63,6 +63,7 @@ import { waitsForItsOpen } from "./crewFacts";
 import { type FoldToTell, foldRecoveryText, foldTold, heardFold, returnedFold } from "./crewFolds";
 import { CrewHandover } from "./crewHandover";
 import { crewHostedTools } from "./crewHostedTools";
+import { noteRenewed } from "./crewRenewals";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
@@ -1368,6 +1369,7 @@ export class CrewSessions {
       // A context or refusal restart is already on its lane (`restarting`).
       if (!restarting) this.recordRestart(task.id, task.key, machine, fresh);
       if (fresh.changed === "context") task.contextRecovered = true;
+      if (fresh.changed === "asked") noteRenewed(this.core.options.tasks, record.id, fresh.renewal);
     }
     const movedThere = this.core.options.tasks.get(record.id)?.shape?.computer_move;
     if (movedThere?.restartFrom !== undefined) {

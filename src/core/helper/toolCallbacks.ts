@@ -105,6 +105,8 @@ const PLACED_REPLACES_REFUSAL =
 
 /** A crewmate's query over the record's views, asked of the home (`agent-sql.md`). */
 const AGENT_SQL = contractChange("agent-sql");
+/** A home without it has no handler for the ask, so no tool is served (`crew-renewal.md`). */
+const CREW_RENEWAL = contractChange("crew-renewal");
 
 /** A read of several runs together (`read-many-runs.md`). */
 const READ_MANY_RUNS = contractChange("read-many-runs");
@@ -235,6 +237,8 @@ export function toolCallbacks(
       toolSignal,
     );
   const forwarded = forwardedCallbacks(send, asks.withDeadline);
+  if (!listsChange(options.homeChanges?.() ?? null, CREW_RENEWAL))
+    delete forwarded.onRenewConversation;
   const media: PlacedMedia = {
     task: asks.task,
     tasks: options.tasks,

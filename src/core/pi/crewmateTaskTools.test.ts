@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { validateToolArguments } from "@earendil-works/pi-ai";
 import { CHECK_DECLARATION_VERDICTS } from "@shared/checkRepair";
 import { Type } from "typebox";
@@ -121,6 +123,7 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     callback: "onStartProgram",
   },
   note_progress: { params: { text: "Reproduced it" }, callback: "onProgress" },
+  renew_conversation: { params: { handoff: "NEXT_STEPS.md" }, callback: "onRenewConversation" },
   report: {
     params: { text: "Done and verified", summary: "The search reads keys." },
     callback: "onReport",
@@ -345,8 +348,10 @@ describe("the crewmate tool spec", () => {
       const call = CALLS[spec.name];
       if (!call) throw new Error(`no call for ${spec.name}`);
       const media = scratchDir("infinitary-tool-story-");
-      const piDelegate = { ...crewmateToolDelegate(), picturesDir: media, cwd: media };
-      const claudeDelegate = { ...crewmateToolDelegate(), picturesDir: media, cwd: media };
+      writeFileSync(join(media, "NEXT_STEPS.md"), "## Next action\nRun the parser.\n");
+      const places = { picturesDir: media, cwd: media, evidenceDir: media };
+      const piDelegate = { ...crewmateToolDelegate(), ...places };
+      const claudeDelegate = { ...crewmateToolDelegate(), ...places };
       const piTool = createCrewmateTools(piDelegate).find((tool) => tool.name === spec.name);
       const claudeTool = claudeCrewmateTools(claudeDelegate).find(
         (tool) => tool.name === spec.name,

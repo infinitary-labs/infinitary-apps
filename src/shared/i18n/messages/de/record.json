@@ -619,6 +619,7 @@
     "one": "{count} Lenkhinweis ungelesen",
     "other": "{count} Lenkhinweise ungelesen"
   },
+  "recordNoteCrewRenewedFromHandoff": "hat aus der Übergabe eine neue Unterhaltung begonnen ({count} von {limit}); die frühere bleibt erhalten",
   "recordNoteCrewRequestLimited": "{tool} für das Crewmitglied nach {waited} ohne Fortschritt beantwortet; letzter Schritt: {step}",
   "recordNoteCrewRestartedAfterCrashes": "der erste Offizier hat sie in einer neuen Unterhaltung neu gestartet, weil die App zweimal hintereinander unerwartet beendet wurde, während ihr Durchgang lief; die frühere bleibt erhalten",
   "recordNoteCrewRestartedAfterRefusals": "der erste Offizier hat sie in einer neuen Unterhaltung neu gestartet, weil ein weiterer Versuch in der früheren wahrscheinlich wieder abgelehnt würde; die frühere bleibt erhalten",

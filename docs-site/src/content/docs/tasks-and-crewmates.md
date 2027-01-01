@@ -286,6 +286,15 @@ While it waits:
 
 The change is kept if you quit, and each step gets a line in the task's **Activity**.
 
+## Continue in a fresh conversation
+
+A long task can go on in a new conversation instead of a summarized one.
+Ask for it in your words, such as "Start a fresh conversation from a handoff when this one gets long".
+The crewmate writes a handoff file, and a new conversation in the same task starts from that file, the brief and your current consents.
+The task keeps its key, branch, working copy and cards, and the earlier conversation is kept.
+The task's **Activity** gets a line when the new conversation starts.
+A task can do this 20 times, and your first mate is told if it can no longer.
+
 ## Asking before merging
 
 Each project either asks before merging or merges on its own.

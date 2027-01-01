@@ -14,7 +14,7 @@ import { requiredActionRevisionInputSchema } from "./requiredActions";
 import { SQL_LIMITS, sqlAnswerSchema } from "./sql";
 import { placedCardAnswerSchema, placedCardSchema } from "./workCards";
 import { WORKFLOW_RUNS_A_READ } from "./workflowRuns";
-import { asked } from "./workIdentity";
+import { asked, commitSchema } from "./workIdentity";
 import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
 
 /**
@@ -53,6 +53,27 @@ export const handoverFileSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
 });
 export type HandoverFile = z.infer<typeof handoverFileSchema>;
+
+/** The longest handoff a conversation may be renewed from. */
+export const MAX_HANDOFF_LENGTH = 32_000;
+
+/** A handoff's length in Unicode characters, as its limit counts them. */
+export function handoffLength(text: string): number {
+  return [...text].length;
+}
+
+/** A crewmate's ask for a fresh conversation, as its tool read it where the crewmate runs. */
+export const renewalAskSchema = z.object({
+  handoff: z
+    .string()
+    .min(1)
+    .refine((text) => handoffLength(text) <= MAX_HANDOFF_LENGTH),
+  /** The working copy's uncommitted state (`workingTreeDigest`); absent without a repository. */
+  tree: z.string().max(64).optional(),
+  /** The newest commit made in the working copy; absent when none was, or without a repository. */
+  commit: commitSchema.optional(),
+});
+export type RenewalAsk = z.infer<typeof renewalAskSchema>;
 
 /**
  * A `tasks` read as its caller typed it, which the home reads and shortens
@@ -154,6 +175,15 @@ export const WORK_TOOL_REQUESTS = {
         stop: z.boolean().optional(),
       }),
     }),
+    response: toolTextSchema,
+  },
+  /** Ask for a fresh conversation (`crew-renewal.md`); an older home lacks it. */
+  "inf:work:renew": {
+    tool: "renew_conversation",
+    slot: "onRenewConversation",
+    carries: ["input"],
+    effect: "change",
+    request: asked({ input: renewalAskSchema }),
     response: toolTextSchema,
   },
   "inf:work:progress": {

@@ -12,7 +12,12 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { APP_TOOL_COMMANDS, appCommandDescription, isBridgedAppTool } from "../axi/appToolRegistry";
+import {
+  APP_TOOL_COMMANDS,
+  type AppToolVerbDef,
+  appCommandDescription,
+  isBridgedAppTool,
+} from "../axi/appToolRegistry";
 import { DISTINCTIVE_BRIDGED_APP_TOOLS } from "../axi/appToolWords";
 import { READER_RECORD_REFUSAL, sandboxedCrewSpec } from "../axi/crewCommandTool";
 import { builderCommandsNote } from "../prompts/builderText";
@@ -137,9 +142,13 @@ describe.each<Backend>(["pi", "claude", "antigravity"])("a %s crewmate", (backen
         `\`${def.command}\`: ${appCommandDescription(def, held)}\n`,
       );
       // Each held verb has its call template (INF-13056, part `call-templates`), but a guide's,
-      // whose whole command the prompt names beside its moment.
-      for (const verb of held.filter((v) => v !== "guide"))
+      // whose whole command the prompt names beside its moment, and an unlisted one, which has no
+      // line in the fixed prompt (#547: the prompt budget is not raised for it).
+      const unlisted = def.verbs.filter((v: AppToolVerbDef) => v.unlisted).map((v) => v.verb);
+      for (const verb of held.filter((v) => v !== "guide" && !unlisted.includes(v)))
         expect(spec.instructions.base).toContain(`  - \`${def.command} ${verb}`);
+      for (const verb of unlisted)
+        expect(spec.instructions.base).not.toContain(`${def.command} ${verb}`);
     }
     expect(spec.instructions.base).toContain(
       '  - `infinitary-task-axi report --text "<The report: outcome first, then what you verified>" --summary "<summary>" [--check-back-minutes <minutes> --check-back-waiting-for "<What you wait for.>"] [--needs-firstmate "<needs_firstmate>"]`',

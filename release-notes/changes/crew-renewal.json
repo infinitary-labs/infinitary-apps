@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-renewal",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A crewmate can continue in a fresh conversation from its own handoff",
+      "body": "A long task could only go on with its conversation summarized, or be handed to a new task. Now a crewmate asked to do so writes a handoff file, and Infinitary opens a fresh conversation in the same task that starts from that file, the brief and your current consents. Cards, their threads and the earlier conversation are kept. A task can do this 20 times, and your first mate is told if it stops being able to. Summaries in place stay the default.",
+      "noPicture": "No new screen or setting: the task's timeline gains one line when a crewmate starts fresh.",
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

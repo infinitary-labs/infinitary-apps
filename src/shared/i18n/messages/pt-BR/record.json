@@ -642,6 +642,7 @@
     "many": "{count} orientações não lidas",
     "other": "{count} orientações não lidas"
   },
+  "recordNoteCrewRenewedFromHandoff": "começou uma conversa nova a partir da sua passagem ({count} de {limit}); a anterior fica guardada",
   "recordNoteCrewRequestLimited": "respondeu a {tool} pelo tripulante depois de {waited} sem progresso; a última etapa: {step}",
   "recordNoteCrewRestartedAfterCrashes": "o imediato reiniciou o tripulante em uma nova conversa, porque o app parou inesperadamente duas vezes seguidas durante o turno dele; a anterior fica guardada",
   "recordNoteCrewRestartedAfterRefusals": "o imediato reiniciou o tripulante em uma nova conversa, porque outra tentativa na anterior provavelmente seria recusada de novo; a anterior fica guardada",

@@ -296,8 +296,11 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   a response request still pending,
   or a message no turn has read to its end that its crewmate read after the answered card was written, or has not read yet, whenever it was sent or handed over,
   from the first mate, from the Crewmate tab or as a reply under another card of the task.
-  A turn that read such a message and left a background job or a check-back going for its crewmate leaves it held too (`noteQuestionsRead`, `docs/saved-data/read-questions.md`),
-  until a turn ends with neither or, for a reply under another card, its crewmate answers there.
+  A turn that read such a message and left a background job or a check-back going for its crewmate,
+  or ended for a fresh conversation the crewmate asked for,
+  leaves it held too (`noteQuestionsRead`,
+  `docs/saved-data/read-questions.md`),
+  until a turn ends with none of these or, for a reply under another card, its crewmate answers there.
   The host's own lines, a card's outcome and a message set aside to the first mate hold nothing.
   `CardService.holdingAnswer` is the one reader of both,
   for the close and for what a note's button says it does,

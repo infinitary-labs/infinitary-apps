@@ -41,6 +41,11 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/core/integrations/answerWatch.ts": {
     LINE_MAX: "a longer added line is told cut with an ellipsis; the first mate makes the same read to see it whole",
   },
+  // A task's fresh conversations each spend the plan's allowance. 20 is not measured: it is a fuse,
+  // so that a chain of them cannot run unattended (#547).
+  "src/core/orchestrator/crewRenewals.ts": {
+    RENEWAL_LIMIT: "refused naming the count, and the first mate is told once; the task goes on in the same conversation, summarized as it usually is",
+  },
   "src/core/orchestrator/reportPlausibility.ts": {
     MIN_REPORT_WORDS: "refused naming the bound; the crewmate stays steerable to report again",
   },

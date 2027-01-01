@@ -917,7 +917,6 @@ export class CrewSteer {
       ...(attachments?.length ? { pictures: attachments } : {}),
       ...(filesBlock ? { filesBlock } : {}),
     };
-    const reviewBuilder = this.core.reviewBuilderOf(this.core.options.tasks.get(taskId));
     const hasImages = Boolean(images?.length);
     const withPictures = (guidance: WakeBody): WakeBody =>
       split &&
@@ -1144,7 +1143,7 @@ export class CrewSteer {
           this.recordSteer(taskId, message, source, "recorded-held", held);
           return "recorded-held";
         }
-        if (reviewBuilder || task.session.controlProfile.steer === "followup-queue") {
+        if (!this.core.watch.takesSteersMidTurn(task)) {
           const queued = enqueue();
           task.queuedSteers.push({ inboxId: queued, since: this.core.now() });
           this.recordSteer(taskId, message, source, "queued-next-turn", queued);
@@ -1466,8 +1465,7 @@ export class CrewSteer {
     const session = task.session;
     const fold = task.fold;
     if (!session || !fold || task.turn.closing || !task.turn.running) return;
-    if (session.controlProfile.steer === "followup-queue") return;
-    if (this.core.reviewBuilderOf(this.core.options.tasks.get(task.id)) !== undefined) return;
+    if (!this.core.watch.takesSteersMidTurn(task)) return;
     if (this.core.facts.outOfReach(task.id) || this.core.updates.heldForUpdate(task.id)) return;
     const told = this.core.sessions.foldToTell(task);
     if (!told) return;

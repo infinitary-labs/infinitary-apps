@@ -9,17 +9,17 @@ import {
 } from "./appToolWords";
 
 /**
- * INF-9584 part 3 (`served-words`): every served mention of the 28 bridged
+ * INF-9584 part 3 (`served-words`): every served mention of the bridged
  * crewmate app tools goes through one helper. Direction d:d-ujycf8 then left
  * commands as the only way a seat reaches them, so it names `<command> <verb>`.
  */
 describe("appToolWords (INF-9584 part 3)", () => {
   it("names every bridged tool by a command and verb of its own", () => {
-    expect(BRIDGED_APP_TOOL_NAMES).toHaveLength(28);
-    expect(DISTINCTIVE_BRIDGED_APP_TOOLS).toHaveLength(20);
+    expect(BRIDGED_APP_TOOL_NAMES).toHaveLength(29);
+    expect(DISTINCTIVE_BRIDGED_APP_TOOLS).toHaveLength(21);
     const named = BRIDGED_APP_TOOL_NAMES.map((tool) => appTool(tool));
     for (const words of named) expect(words).toMatch(/^infinitary-[a-z]+-axi [a-z-]+$/);
-    expect(new Set(named).size).toBe(28);
+    expect(new Set(named).size).toBe(29);
     expect(appTool("emit_card")).toBe("infinitary-card-axi emit");
     expect(appTool("note_progress")).toBe("infinitary-task-axi progress");
   });

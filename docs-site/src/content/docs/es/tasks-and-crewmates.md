@@ -286,6 +286,15 @@ Mientras espera:
 
 El cambio se conserva si sales de la app, y cada paso recibe una línea en la **Actividad** de la tarea.
 
+## Continuar en una conversación nueva {#continue-in-a-fresh-conversation}
+
+Una tarea larga puede seguir en una conversación nueva en lugar de una resumida.
+Pídelo con tus palabras, por ejemplo «Empieza una conversación nueva desde un traspaso cuando esta se alargue».
+El tripulante escribe un archivo de traspaso, y una conversación nueva en la misma tarea parte de ese archivo, del encargo y de tus consentimientos actuales.
+La tarea conserva su clave, su rama, su copia de trabajo y sus tarjetas, y la conversación anterior se guarda.
+La pestaña **Actividad** de la tarea suma una línea cuando empieza la conversación nueva.
+Una tarea puede hacerlo 20 veces, y tu primer oficial recibe aviso si ya no puede.
+
 ## Preguntar antes de fusionar {#asking-before-merging}
 
 Cada proyecto pregunta antes de fusionar o fusiona por su cuenta.

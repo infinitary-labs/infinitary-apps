@@ -286,6 +286,15 @@ Trong lúc chờ:
 
 Thay đổi vẫn được giữ nếu bạn thoát ứng dụng, và mỗi bước có một dòng trong mục **Hoạt động** của tác vụ.
 
+## Tiếp tục trong một cuộc trò chuyện mới {#continue-in-a-fresh-conversation}
+
+Một tác vụ dài có thể đi tiếp trong một cuộc trò chuyện mới thay vì một cuộc đã tóm tắt.
+Hãy yêu cầu bằng lời của bạn, chẳng hạn "Khi cuộc này dài ra, hãy bắt đầu cuộc mới từ bản bàn giao".
+Thủy thủ viết một tệp bàn giao, và một cuộc trò chuyện mới trong cùng tác vụ bắt đầu từ tệp đó, đề bài và những đồng ý hiện tại của bạn.
+Tác vụ giữ nguyên khóa, nhánh, bản làm việc và thẻ, còn cuộc trò chuyện trước được lưu lại.
+Thẻ mục **Hoạt động** của tác vụ có thêm một dòng khi cuộc trò chuyện mới bắt đầu.
+Một tác vụ có thể làm vậy 20 lần, và thuyền phó của bạn được báo khi không làm được nữa.
+
 ## Hỏi trước khi gộp {#asking-before-merging}
 
 Mỗi dự án hoặc hỏi trước khi gộp, hoặc tự động gộp.

@@ -1,0 +1,11 @@
+reviewed ar/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed de/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed es/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed fr/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed ja/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed ko/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed pt-br/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed ru/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed vi/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed zh-hans/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a
+reviewed zh-hant/tasks-and-crewmates.md #continue-in-a-fresh-conversation read=0edda72261ad4054 lines=04312e4e,5f771ce8,8ea3cee9,d33560fb,de705568,419000d2,5afd1e7a

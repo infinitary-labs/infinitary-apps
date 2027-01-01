@@ -642,6 +642,7 @@
     "many": "{count} orientations non lues",
     "other": "{count} orientations non lues"
   },
+  "recordNoteCrewRenewedFromHandoff": "a commencé une nouvelle conversation à partir de sa passation ({count} sur {limit}) ; la précédente est conservée",
   "recordNoteCrewRequestLimited": "a répondu à {tool} pour l’équipier après {waited} sans avancée ; sa dernière étape : {step}",
   "recordNoteCrewRestartedAfterCrashes": "le second a relancé l’équipier dans une nouvelle conversation, car l’app s’est arrêtée de façon inattendue deux fois de suite pendant son tour ; la précédente est conservée",
   "recordNoteCrewRestartedAfterRefusals": "le second a relancé l’équipier dans une nouvelle conversation, car un nouvel essai dans la précédente serait sans doute encore refusé ; la précédente est conservée",

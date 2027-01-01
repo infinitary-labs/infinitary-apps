@@ -229,6 +229,17 @@ const FACTS: Fact[] = [
     expected: 1,
   },
   {
+    name: "a fresh conversation its limits count",
+    write: ({ tasks }) =>
+      tasks.note(TASK, "Fresh conversation", {
+        news: false,
+        data: { renewal: { handoff: "a1", plan: "[]", committed: true } },
+      }),
+    read: ({ tasks }) =>
+      tasks.timeline(TASK).flatMap((event) => (event.data?.renewal ? [event.data.renewal] : [])),
+    expected: [{ handoff: "a1", plan: "[]", committed: true }],
+  },
+  {
     name: "when the first mate set its hold",
     write: ({ tasks, now }) =>
       tasks.turns.hold(TASK, { until: now() + 86_400_000, reason: "an outside review" }),

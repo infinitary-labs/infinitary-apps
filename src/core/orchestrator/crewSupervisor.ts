@@ -1688,12 +1688,13 @@ export class CrewSupervisor {
       if (task.turn.closing) this.jobEnds.clientClosed(task.id);
       else this.jobEnds.clientStopping(task.id);
       // A turn this quit cuts here with no lane row to deliver again - a
-      // Claude client's own continuation - is carried on by the next
-      // start's sweep; a turn's rows go again on their own (`resetInFlight`).
+      // Claude client's own continuation - or only a restart's reason is
+      // carried on by the next start's sweep; other rows go again on their
+      // own (`resetInFlight`).
       if (
         !task.turn.closing &&
         task.turn.running &&
-        task.turn.rows.length === 0 &&
+        this.facts.onlyRestarts(task.turn.rows) &&
         task.turn.pause?.row === undefined &&
         this.facts.machineOf(task.id) === LOCAL_MACHINE_ID
       )

@@ -1106,9 +1106,13 @@ export class CrewWatch {
     return this.core.reviewBuilderOf(this.core.options.tasks.get(task.id)) !== undefined;
   }
 
-  /** Whether a steer reaches the running turn, as `CrewSteer.steerCrewmate` decides it. */
+  /** Whether a steer, or a fold's line, reaches the running turn: `CrewSteer`'s rule too. */
   takesSteersMidTurn(task: TaskRuntime): boolean {
-    return !this.isReview(task) && task.session?.controlProfile.steer !== "followup-queue";
+    return (
+      !this.isReview(task) &&
+      !task.renewalAsked &&
+      task.session?.controlProfile.steer !== "followup-queue"
+    );
   }
 
   /**

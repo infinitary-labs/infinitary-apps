@@ -665,6 +665,7 @@
     "many": "{count} nieprzeczytanych wskazówek",
     "other": "{count} nieprzeczytanej wskazówki"
   },
+  "recordNoteCrewRenewedFromHandoff": "rozpoczęto nową rozmowę od pliku przekazania ({count} z {limit}); wcześniejsza zostaje zachowana",
   "recordNoteCrewRequestLimited": "na wywołanie {tool} odpowiedziano członkowi załogi po {waited} bez postępu; ostatni krok: {step}",
   "recordNoteCrewRestartedAfterCrashes": "pierwszy oficer uruchomił je ponownie w nowej rozmowie, bo aplikacja dwukrotnie z rzędu nieoczekiwanie zatrzymała się w trakcie jego tury; wcześniejsza rozmowa zostaje zachowana",
   "recordNoteCrewRestartedAfterRefusals": "pierwszy oficer uruchomił je ponownie w nowej rozmowie, bo kolejna próba we wcześniejszej prawdopodobnie znów zostałaby odrzucona; wcześniejsza rozmowa zostaje zachowana",

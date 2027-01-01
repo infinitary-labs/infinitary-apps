@@ -91,7 +91,7 @@ export function inSeatCommands(text: string): string {
     );
 }
 
-/** All 28 bridged crewmate app tool names, in registry order. */
+/** All 29 bridged crewmate app tool names, in registry order. */
 export const BRIDGED_APP_TOOL_NAMES: readonly BridgedAppToolName[] = APP_TOOL_COMMANDS.flatMap(
   (entry) => entry.verbs.map((verb) => verb.tool),
 );

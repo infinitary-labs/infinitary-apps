@@ -596,6 +596,7 @@
     "plural": "count",
     "other": "未読のメッセージ{count}件"
   },
+  "recordNoteCrewRenewedFromHandoff": "引き継ぎファイルから新しい会話を始めました（{limit} 回中 {count} 回目）。以前の会話は残っています",
   "recordNoteCrewRequestLimited": "{waited} の間進展がなかったため、乗組員に代わって {tool} に応答しました。最後のステップ：{step}",
   "recordNoteCrewRestartedAfterCrashes": "ターンの実行中にアプリが2回続けて予期せず停止したため、一等航海士が新しい会話で再開しました。以前の会話は残っています",
   "recordNoteCrewRestartedAfterRefusals": "以前の会話でもう一度試してもおそらくまた拒否されるため、一等航海士が新しい会話で再開しました。以前の会話は残っています",

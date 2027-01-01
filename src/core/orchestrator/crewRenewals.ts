@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import type { ReplyRefused } from "@shared/customReplyRules";
 import { englishOf, said } from "@shared/i18n/said";
 import { failureSaid } from "@shared/i18n/saidError";
+import { planOf } from "@shared/taskPlan";
+import type { RenewalAsk } from "@shared/workTools";
 import { seatTool } from "../axi/appToolWords";
 import { capWithOverflow } from "../overflow";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -8,10 +11,12 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
+import type { CrewmateRestart } from "./crewSession";
 import { CONTEXT_CONTINUE_TEXT } from "./noticeWakes";
 import { crashHeldWake, type SpentMove, stuckWake } from "./outageWakes";
 import { crewRefusedCard } from "./refusedAccounts";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
+import { deliverableOf, hasMerge } from "./workShape";
 
 export { CONTEXT_CONTINUE_TEXT };
 
@@ -23,6 +28,54 @@ function unstickElse(): string {
   // i18n-exempt: a tool answer served to the agent, not shown to a person
   return `unstick restart takes only a task stuck at its provider or whose conversation is full; ${seatTool("steer_crewmate")} reaches this one, and starts its next turn if it is stopped; on the captain's words, override_model_id moves it to the model they name.`;
 }
+
+/** The most fresh conversations one task may ask for. */
+export const RENEWAL_LIMIT = 20;
+
+/**
+ * What a renewal's timeline note keeps, so the limits survive a restart of
+ * the app with no column of their own.
+ */
+export type RenewalRecord = {
+  /** The newest commit made in the working copy by then (`newestCommitMade`). */
+  commit?: string;
+  tree?: string;
+  /** SHA-256 of the handoff. */
+  handoff: string;
+  plan: string;
+  /** Whether the conversation it ended brought a new commit. */
+  committed: boolean;
+};
+
+/** An accepted ask, held in memory until its conversation's turn ends. */
+export type RenewalRequest = { text: string; record: RenewalRecord };
+
+/** The one counted timeline line, written once the fresh conversation is accepted. */
+export function noteRenewed(
+  tasks: Pick<TaskService, "timeline" | "note">,
+  taskId: string,
+  renewal: RenewalRecord,
+): void {
+  const count = tasks.timeline(taskId).filter((event) => event.data?.renewal).length + 1;
+  tasks.note(
+    taskId,
+    said("recordNoteCrewRenewedFromHandoff", {
+      count: String(count),
+      limit: String(RENEWAL_LIMIT),
+    }),
+    { news: false, data: { renewal } },
+  );
+}
+
+/** Timeline events that show work moved since the last renewal. */
+const MOVED_EVENTS: ReadonlySet<string> = new Set([
+  "report",
+  "card_raised",
+  "card_resolved",
+  "answered",
+  "replied",
+  "steered",
+]);
 
 /** The task's timeline line when a new conversation replaces a full one, or one its provider refused to summarize. */
 const renewedNote = (summaryRefused: boolean) =>
@@ -433,6 +486,149 @@ export class CrewRenewals {
   }
 
   /**
+   * A crewmate's ask for a fresh conversation in its task. Accepted, it waits
+   * for the turn to end: where the session can stop safely the app ends the
+   * turn, and elsewhere the crewmate ends it, never by an abort. A refusal is
+   * the tool's answer and changes nothing.
+   */
+  // i18n-exempt: served to the crew in English
+  async ask(task: TaskRuntime, input: RenewalAsk, signal?: AbortSignal): Promise<string> {
+    const { options, jobEnds } = this.core;
+    // The ask belongs to the turn that made it.
+    if (task.turn.stopOf(signal).aborted || !task.turn.busy)
+      // i18n-exempt: a tool answer served to the crew
+      return "Refused: the turn that asked has ended or was stopped. Ask again in a turn of its own.";
+    const record = options.tasks.get(task.id);
+    if (
+      !record ||
+      this.core.tasks.get(task.id) !== task ||
+      TaskService.isClosed(record) ||
+      task.turn.closing ||
+      record.pendingSettle
+    )
+      // i18n-exempt: a tool answer served to the crew
+      return "Refused: your task is closing, so no fresh conversation opens.";
+    const shape = record.shape;
+    if (
+      this.core.moves.isMoving(task.id) ||
+      shape?.model_switch ||
+      shape?.computer_move ||
+      shape?.effort_switch ||
+      task.turn.accountSwitchQueued
+    )
+      // i18n-exempt: a tool answer served to the crew
+      return "Refused: your task is moving or switching model or account. Ask again once it has.";
+    if (task.renewalAsked)
+      // i18n-exempt: a tool answer served to the crew
+      return "A fresh conversation already waits for this turn to end. End your turn now.";
+    const commands = [...jobEnds.clientTasks(task.id).values()].map((job) => job.command);
+    if (commands.length > 0 || (task.clientJobs ?? 0) > 0)
+      // i18n-exempt: a tool answer served to the crew
+      return `Refused: your client runs background commands of its own, which would end with this conversation${commands.length ? `: ${commands.join("; ")}` : ""}. Wait for them or stop them, then ask again.`;
+
+    const timeline = options.tasks.timeline(task.id);
+    const renewals = timeline.flatMap((event, index) => {
+      const renewal = event.data?.renewal as RenewalRecord | undefined;
+      return renewal ? [{ renewal, index }] : [];
+    });
+    if (renewals.length >= RENEWAL_LIMIT) {
+      this.tellStopped(task, record, "limit", renewals.length);
+      // i18n-exempt: a tool answer served to the crew
+      return `Refused: your task has had ${RENEWAL_LIMIT} fresh conversations, the most one may. Go on in this one.`;
+    }
+    const last = renewals.at(-1);
+    // Labels and states only: folding a long history moves a step's `since`.
+    const plan = JSON.stringify(
+      (planOf(timeline)?.items ?? []).map(({ label, state }) => [label, state]),
+    );
+    const handoff = createHash("sha256").update(input.handoff).digest("hex");
+    const newCommit = input.commit !== undefined && input.commit !== last?.renewal.commit;
+    // Without a repository to read, no conversation is held to a commit.
+    const committed = newCommit || input.tree === undefined;
+    if (last) {
+      if (handoff === last.renewal.handoff)
+        // i18n-exempt: a tool answer served to the crew
+        return "Refused: the handoff is the same as the last one. Write where the work stands now.";
+      const moved =
+        newCommit ||
+        input.tree !== last.renewal.tree ||
+        plan !== last.renewal.plan ||
+        timeline.slice(last.index + 1).some((event) => MOVED_EVENTS.has(event.kind));
+      if (!moved)
+        // i18n-exempt: a tool answer served to the crew
+        return "Refused: nothing new since your last fresh conversation: no commit or changed file, report, card, message or plan move. Go on in this one.";
+      // Only a task that delivers a change is expected to commit.
+      if (!committed && !last.renewal.committed && hasMerge(record, deliverableOf(record))) {
+        this.tellStopped(task, record, "no-commit", renewals.length);
+        // i18n-exempt: a tool answer served to the crew
+        return "Refused: two conversations in a row brought no new commit. Go on in this one and commit your work.";
+      }
+    }
+    const commit = input.commit ?? last?.renewal.commit;
+    task.renewalAsked = {
+      text: input.handoff,
+      record: {
+        ...(commit ? { commit } : {}),
+        ...(input.tree ? { tree: input.tree } : {}),
+        handoff,
+        plan,
+        committed,
+      },
+    };
+    // Not awaited: the stop waits for this very call to return.
+    task.session?.stopSafely?.().catch((caught: unknown) => {
+      console.warn("[crew] a turn could not be stopped for its fresh conversation:", caught);
+    });
+    // i18n-exempt: a tool answer served to the crew
+    return "Accepted: a fresh conversation opens once this turn ends and starts from your handoff. End your turn now, with no further tool calls.";
+  }
+
+  /** The first mate hears once per task that renewals stopped. */
+  private tellStopped(
+    task: TaskRuntime,
+    record: TaskRecord,
+    why: "limit" | "no-commit",
+    renewals: number,
+  ): void {
+    this.core.routeCrewEvent(
+      task.id,
+      {
+        once: `renewals-stopped:${task.id}`,
+        facts: {
+          kind: "renewals-stopped",
+          task: { id: task.id, title: task.title },
+          crewmate: task.crewmate,
+          key: record.key || task.id,
+          why,
+          renewals,
+        },
+      },
+      "agent",
+    );
+  }
+
+  /** Whether an accepted ask can be served at this idle boundary. */
+  ready(task: TaskRuntime): boolean {
+    // A command its client started after the ask would end with the
+    // conversation, so this boundary does not serve it and drops the ask.
+    return task.renewalAsked !== undefined && !((task.clientJobs ?? 0) > 0);
+  }
+
+  /** Let the conversation go and open the fresh one it asked for. */
+  async renew(task: TaskRuntime, asked: RenewalRequest): Promise<void> {
+    // A turn that began since the last one ended owns this conversation now.
+    if (task.turn.busy || this.core.tasks.get(task.id) !== task) return;
+    const from = this.core.options.tasks.get(task.id)?.sessionFile;
+    if (!from) return this.core.turns.deliverPendingToTask(task);
+    await this.reopen(task, {
+      from,
+      changed: "asked",
+      handoff: asked.text,
+      renewal: asked.record,
+    });
+  }
+
+  /**
    * A conversation over the model's context limit is let go, and the
    * crewmate opens a fresh one through the restart path, which tells it why
    * and serves its brief and where the earlier transcript is kept. It runs
@@ -448,18 +644,32 @@ export class CrewRenewals {
     const from = this.core.options.tasks.get(task.id)?.sessionFile;
     const summaryRefused = this.summaryRefused(task.id);
     this.core.options.tasks.note(task.id, renewedNote(summaryRefused), { news: false });
+    await this.reopen(
+      task,
+      from
+        ? { from, changed: "context", ...(summaryRefused ? { summaryRefused } : {}) }
+        : undefined,
+      summaryRefused,
+    );
+  }
+
+  /**
+   * Release a crewmate's conversation and carry its task on in the one `restart` asks for.
+   * `summaryRefused` is why the conversation ended, for the wake when none can open.
+   */
+  private async reopen(
+    task: TaskRuntime,
+    restart: CrewmateRestart | undefined,
+    summaryRefused = false,
+  ): Promise<void> {
     this.core.sessions.releaseSession(task);
     this.core.tasks.delete(task.id);
     try {
-      if (!from) throw new Error("its earlier conversation is not on its record");
-      const resumed = await this.core.sessions.resumeTask(task.id, "renewal", undefined, {
-        from,
-        changed: "context",
-        ...(summaryRefused ? { summaryRefused } : {}),
-      });
-      resumed.contextRecovered = true;
-      // The failed turn held only the brief, which the restart serves: the
-      // new conversation still takes its turn, on the restart's words.
+      if (!restart) throw new Error("its earlier conversation is not on its record");
+      const resumed = await this.core.sessions.resumeTask(task.id, "renewal", undefined, restart);
+      if (restart.changed === "context") resumed.contextRecovered = true;
+      // The turn that ended held only what the restart serves: the new
+      // conversation still takes its turn, on the restart's words.
       this.core.turns.carryOn(resumed);
     } catch (caught) {
       // The restart stays on its lane, said once, and opens fresh once a
@@ -478,6 +688,13 @@ export class CrewRenewals {
           news: true,
         },
       );
+      // i18n-exempt: served to the crew in English
+      const what =
+        restart?.changed === "asked"
+          ? "it asked for a fresh conversation"
+          : summaryRefused
+            ? "the provider refused to summarize its conversation"
+            : "its conversation reached the model's context limit";
       this.core.routeCrewEvent(
         task.id,
         {
@@ -487,7 +704,7 @@ export class CrewRenewals {
             crewmate: task.crewmate,
             // i18n-exempt: a wake served to the first mate, not shown to a person
             error: capWithOverflow(
-              `${summaryRefused ? "the provider refused to summarize its conversation" : "its conversation reached the model's context limit"}, and a new one could not open: ${message}`,
+              `${what}, and a new one could not open: ${message}`,
               "turn-error",
             ),
           },

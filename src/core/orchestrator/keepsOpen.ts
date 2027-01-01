@@ -130,7 +130,7 @@ function readAt({ tasks }: Works, taskId: string, row: InboxRow): number | undef
 /**
  * A turn that finished ends the questions it and the turns before it read,
  * unless its crewmate still works past it (`carriesOn` for a turn that stopped
- * partway): then the answer may be what that work brings, and the questions
+ * partway or ends for its own fresh conversation): then the answer may be what that work brings, and the questions
  * outlive their rows. Runs before those rows are acked, once the report's
  * check-back is recorded.
  */

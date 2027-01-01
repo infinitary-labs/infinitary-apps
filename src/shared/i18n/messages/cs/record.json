@@ -665,6 +665,7 @@
     "many": "{count} nepřečteného nasměrování",
     "other": "{count} nepřečtených nasměrování"
   },
+  "recordNoteCrewRenewedFromHandoff": "začal novou konverzaci ze svého předávacího souboru ({count} z {limit}); ta dřívější zůstává uložena",
   "recordNoteCrewRequestLimited": "za člena posádky odpověděl na {tool} po {waited} bez postupu; jeho poslední krok: {step}",
   "recordNoteCrewRestartedAfterCrashes": "první důstojník ho restartoval v nové konverzaci, protože se aplikace během jeho kola dvakrát po sobě neočekávaně ukončila; ta dřívější zůstává uložena",
   "recordNoteCrewRestartedAfterRefusals": "první důstojník ho restartoval v nové konverzaci, protože další pokus v té dřívější by byl nejspíš znovu odmítnut; ta dřívější zůstává uložena",

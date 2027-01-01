@@ -37,6 +37,7 @@ This document is what keeps that durable record honest at scale: what is bounded
     a conversation's fold,
     a working copy's start,
     a failed turn,
+    a card reply,
     and the newest gate verdict on a call while it is a stop the captain's yes can lift;
   - a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check").
 

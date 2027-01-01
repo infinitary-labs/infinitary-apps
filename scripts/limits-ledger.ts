@@ -46,6 +46,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a samples file answers 200 reads and 200 calls; one entry with no args answers every ask of its name",
     ),
   },
+  "src/shared/workTools.ts": {
+    MAX_HANDOFF_LENGTH: physical("a longer handoff is refused with its count, to be shortened"),
+  },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.

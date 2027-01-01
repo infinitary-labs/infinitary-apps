@@ -653,6 +653,44 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     );
   });
 
+  // Issue #547: a fresh conversation follows the turn's end,
+  // an ongoing task's too, whose turn ends on its commit.
+  it("opens an ongoing task's fresh conversation once its commit is done", async () => {
+    const crewmate = fakeCrewmate({ resume: { backend: "pi", sessionFile: "/tmp/s1.jsonl" } });
+    const fresh = fakeCrewmate({
+      sessionId: "s2",
+      resume: { backend: "pi", sessionFile: "/tmp/s2.jsonl" },
+    });
+    const h = liveSetup(crewmate, { crewmates: [fresh] });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Tokyo clock",
+      intent: { goal: "g", userWords: "w", kind: "personal-ui" },
+      shape: { ongoing: true },
+    });
+    await tick();
+    let commit = () => {};
+    h.personal.commitTurn.mockImplementationOnce(
+      (taskId, message) =>
+        new Promise((resolve) => {
+          commit = () => {
+            h.commits.push({ taskId, message });
+            resolve({ committed: true, sha: "abcdef0123456789", touched: [], findings: [] });
+          };
+        }),
+    );
+    await h.specs.at(-1)?.onRenewConversation?.({ handoff: "Next: the second zone." });
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+
+    await vi.waitFor(() => expect(h.personal.commitTurn).toHaveBeenCalled());
+    await tick();
+    expect(fresh.promptCalls).toHaveLength(0);
+    commit();
+    await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
+    expect(fresh.promptCalls[0]).toContain("Next: the second zone.");
+    expect(h.commits).toHaveLength(1);
+  });
+
   // INF-3307's audit, row 16: a personal task whose conversation was let go
   // between turns is still building in the workspace's eyes; cancelling it
   // then must end that, or the workspace credits later edits to a closed task.

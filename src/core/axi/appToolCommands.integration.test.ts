@@ -149,11 +149,11 @@ async function runCli(
 describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
   // Intent (INF-15538's approved plan, part 6): an unsafe data reader's own three tools are
   // commands too, under the first mate's names for the same tools.
-  it("maps all 28 bridged crewmate tools across the 7 commands, the reader's 3 among them", () => {
-    expect(BRIDGED_SPECS).toHaveLength(28);
+  it("maps all 29 bridged crewmate tools across the 7 commands, the reader's 3 among them", () => {
+    expect(BRIDGED_SPECS).toHaveLength(29);
     expect(APP_TOOL_COMMANDS).toHaveLength(7);
     const totalVerbs = APP_TOOL_COMMANDS.reduce((sum, cmd) => sum + cmd.verbs.length, 0);
-    expect(totalVerbs).toBe(28);
+    expect(totalVerbs).toBe(29);
     for (const reader of ["web_read", "integrations", "use_integration"]) {
       expect(appCommandForTool(reader)?.command).toBe("infinitary-app-axi");
     }
@@ -209,7 +209,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
 
   /**
    * Formal verification (fixed-seed property test, Layer 1):
-   * Rule: Every valid parameter object for any of the 28 bridged crewmate
+   * Rule: Every valid parameter object for any of the 29 bridged crewmate
    * tools parses back to the identical parameter object, whether it is
    * written as flags (each boolean bare, as `--no-<flag>`, or with true or
    * false after a space or `=`), as one inline `--input` object, or split
@@ -224,7 +224,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
    * to exactly the object its JSON form gives; a separately seeded generator
    * writes each such object that way, so the cases above stay as they were.
    */
-  it("round-trips 280 fixed-seed schema-generated calls across all 28 tools as flags, inline --input and both, through bash and PowerShell quoting where a launcher runs them", () => {
+  it("round-trips fixed-seed schema-generated calls across every bridged tool as flags, inline --input and both, through bash and PowerShell quoting where a launcher runs them", () => {
     const rng = mulberry32(0x9584_0001);
     const flatRng = mulberry32(0x9709_0001);
     const CASES_PER_TOOL = 10;

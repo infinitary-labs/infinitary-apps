@@ -1730,7 +1730,7 @@ and the runner then serves the seat (`servedAsCommands`):
 every bridged tool the builder holds,
 the shared host's and the module's alike,
 moves into the shell stand-in below,
-the prompt's command lines name exactly those,
+the prompt's command lines name those the app's own lines would (a verb such as `renew` appears only in its command's help),
 and the module's own words name them as commands (`inCommandWords`).
 A first mate case is served the app's own command tool over the case's tools ("The first mate's commands" in `docs/axi-commands.md`),
 with the prompt's command list and the case's words naming commands;
@@ -1749,7 +1749,7 @@ A first mate case spends that growth only on requests that read help and nothing
 the runner allows it the requests its module states and one more for each such request,
 up to its first-use reads,
 so a refused call it tries again costs it one of the module's own.
-The allowance counts help by command, never by verb: the prompt gives each verb's call template and asks for a verb's help only for a flag its template does not show.
+The allowance counts help by command, never by verb: the prompt gives the call template of each verb that has one there and asks for a verb's help only for a flag its template does not show.
 A seat reads help whole:
 each request's tool-result allowance carries the bytes of every help its commands print,
 the command's own and each verb's it holds (`commandHelpBytes`),

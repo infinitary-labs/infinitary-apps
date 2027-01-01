@@ -74,12 +74,17 @@ import { deliverableOf } from "./workShape";
 
 /**
  * A restart kept on its lane before its new conversation opens, so the lane's
- * sweep can open and serve it (`CrewSessions.waitingRestart`). Each replaces a
- * conversation that could not go on, or opens a repair.
+ * sweep can open and serve it (`CrewSessions.waitingRestart`), or serve it to
+ * a conversation that opened and never read it. Each replaces a conversation
+ * that could not go on or asked to be replaced, or opens a repair.
  */
 export function waitsForItsOpen({ changed }: Pick<CrewmateRestart, "changed">): boolean {
   return (
-    changed === "context" || changed === "refused" || changed === "crashed" || changed === "repair"
+    changed === "context" ||
+    changed === "refused" ||
+    changed === "crashed" ||
+    changed === "asked" ||
+    changed === "repair"
   );
 }
 
@@ -434,6 +439,17 @@ export class CrewFacts {
   }
 
   /**
+   * Whether a turn's rows are none but restart reasons, none at all included.
+   * No such row starts a turn for an open crewmate (`served`), so a turn that
+   * ended with its work unfinished needs a carry-on row of its own.
+   */
+  onlyRestarts(rows: readonly number[]): boolean {
+    return rows.every(
+      (id) => this.core.options.inbox.get(id)?.facts?.kind === "conversation-restart",
+    );
+  }
+
+  /**
    * Whether the lane holds guidance a turn will serve, due now or waiting
    * out its grace or backoff: the idle ladder's "moving" witness
    * (docs/report-sort.md). A row due or last tried longer ago than
@@ -479,15 +495,15 @@ export class CrewFacts {
     // A renewed conversation's reason rides the next full turn (`runTurn`),
     // never a turn of its own and never a mid-turn steer; why the app
     // stopped a turn part way is a turn of its own, never a mid-turn steer.
-    // A context or refusal restart that waited for a model, with no crewmate
-    // here, is the turn of its own that opens its new conversation, its
-    // brief and guidance served (`CrewSessions.waitingRestart`).
+    // A restart of `waitsForItsOpen` with no crewmate here is a turn of its
+    // own, its brief and guidance served: it opens the new conversation
+    // (`CrewSessions.waitingRestart`), or reaches the one that opened and
+    // never read it.
     const sessionFile = task ? undefined : this.core.options.tasks.get(taskId)?.sessionFile;
     const waited = (row: InboxRow) =>
       row.facts?.kind === "conversation-restart" &&
       waitsForItsOpen(row.facts.restart) &&
-      sessionFile !== undefined &&
-      row.facts.restart.from === sessionFile;
+      sessionFile !== undefined;
     const rest = withoutOlderNotices(this.core.options.inbox, taskId, rows).filter(
       (row) =>
         (row.facts?.kind !== "conversation-restart" || waited(row)) &&

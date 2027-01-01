@@ -147,6 +147,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A retry that succeeds is a clean turn: its report is kept, and the guidance is acknowledged.
   Each attempt's measured usage is recorded either way; only the provisional failure and its closing text are withheld.
 - A turn the client began by itself, such as a Claude crewmate's turn after a background command ended (`docs/claude-client.md`), carries no lane row.
+  A fresh conversation's first turn may carry only its restart's reason, which starts no turn for an open crewmate, so a provider failure there leaves the same row, and a cut there leaves the quit's.
   When the provider fails it, the host leaves one carry-on row on the lane (`turn-resumed`, `stopped: "provider"`) and releases it through `releaseAfterProviderFailure` at once, so it rides the same backoff, wakes the first mate once as an outage, and goes out as the crewmate's next turn when it is due; a carry-on row already waiting from such a failure counts one more failure instead of a second row (`CrewTurns.endTurn`).
   A lost sign-in, a turn too long for its model and a context-limit failure leave no row and keep their own paths.
   The restart's carry-on notice does not count that row, since it waits on the provider, not on a restart (`CrewWatch.announceCarryOn`).
@@ -1212,3 +1213,24 @@ A third unchanged failed completion, or a tenth unchanged working one, raises on
 The task owner commits its source checkpoint and repetition record in the same transaction as the inbox's once-identity and queued wake.
 Recovery repeats that identity rather than creating another logical notice; the first mate judges usefulness and any response within the original scope.
 The source-side incremental reader, work-computer delivery and deterministic work checks are documented in [completed-operation repetition](tool-repetition.md).
+
+## A crewmate's own fresh conversation
+
+A crewmate asks for a fresh conversation in its task with `renew_conversation` and a handoff file from its evidence folder, up to 32,000 characters (`CrewRenewals.ask`).
+The prompt gives `infinitary-task-axi renew` no line, since only a crewmate asked for a fresh conversation calls it; `infinitary-task-axi --help` lists it.
+The ask waits for the turn to end: a session with a safe stop is stopped once its running calls finish, and any other is left to end by itself, never aborted.
+It lasts for that turn alone: an end that is failed, cut, paused or interrupted drops it, as does a background command the client started meanwhile, and the earlier conversation goes on.
+While it waits, nothing is steered into the running turn: a message stays on the lane for the conversation that goes on.
+The new conversation is told why, then the handoff word for word, the brief, the current list and policies, and the waiting messages; the earlier one is kept.
+An ask is refused while the working copy cannot be read,
+while the task closes,
+moves or switches model,
+effort or account,
+while the client runs background commands of its own,
+past 20 fresh conversations,
+with the same handoff or nothing new since the last one, and, on a task that delivers a change, after two conversations in a row with no new commit.
+A new commit is one made in the task's working copy since the last fresh conversation (`newestCommitMade`), never one it inherited, checked out, pulled, merged or rebased.
+The log is judged loosely at the edges: an amend that changes nothing, a cherry-pick, a commit later reset away or a host commit in a shared workspace counts,
+and a commit made elsewhere and brought in, or by a tool that writes no HEAD log, does not.
+The first mate is told once when a limit stops them, and the crewmate goes on in the same conversation, summarized as it usually is.
+The limits are read from the task's timeline notes, which a long task keeps (`keptLines.ts`), and an ask the app quits under is dropped, leaving the earlier conversation.

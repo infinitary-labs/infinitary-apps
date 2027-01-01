@@ -83,6 +83,8 @@ export class CrewLane {
     // A runtime let go as its turn ended takes no more turns.
     if (this.core.tasks.get(task.id) !== task) return;
     if (task.turn.closing || !task.session || task.turn.busy) return;
+    // What arrives now is for the fresh conversation this one asked for.
+    if (task.renewalAsked) return;
     if (this.core.facts.laneHeld(task.id)) return;
     // In the backlog or stopped, only rows a send let through go (`CrewFacts.admit`), none after.
     const admitted = this.core.facts.admitted(task.id);

@@ -40,6 +40,7 @@ export function workComputerCrew(options: {
     });
   /** Whether that computer holds the conversations open: not once it restarted. */
   let holds = true;
+  let started = 0;
   let hear: (contact: { deviceId: string; contact: "in-reach" | "gone" }) => void = () => {};
   const lost = new Set<(error: Error) => void>();
   const devices = new WorkDevices();
@@ -61,7 +62,9 @@ export function workComputerCrew(options: {
         };
       // Each contact's first ask, before the roster.
       if (channel === "inf:session:release-update") return { stopped: [], withdrawn: [] };
-      const { task, text } = (args as { task: string; text?: string }[])[0] ?? { task: "" };
+      const { task, text, spec } = (
+        args as { task: string; text?: string; spec?: { fresh?: true } }[]
+      )[0] ?? { task: "" };
       if (channel === "inf:session:open") {
         await options.open?.(task);
         return {
@@ -71,7 +74,8 @@ export function workComputerCrew(options: {
             model: MODEL,
             controlProfile: PI_CONTROL_PROFILE,
             streaming: false,
-            resume: `/there/${task}.jsonl`,
+            // A new conversation asked for in place of one is a file of its own.
+            resume: spec?.fresh ? `/there/${task}-${++started}.jsonl` : `/there/${task}.jsonl`,
           },
         };
       }

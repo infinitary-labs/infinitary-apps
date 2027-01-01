@@ -12,6 +12,7 @@ import {
   type TypedFailure,
   turnRefusalWords,
 } from "@shared/plainProblem";
+import type { RenewalAsk } from "@shared/workTools";
 import { computerBehind } from "../connection/contractChanges";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
@@ -234,7 +235,7 @@ export class CrewTurns {
     const fold = this.core.sessions.foldToTell(task);
     // A retry leaves out the words its conversation already holds from the
     // turn its provider failed, and says so (`HeldWords`).
-    const held = options.rows ? this.held.of(task.id, task.session?.sessionId) : new Set<number>();
+    const held = this.held.of(task.id, task.session?.sessionId);
     const laneOf = (rows: readonly InboxRow[]) => {
       const fresh = rows.filter((row) => !held.has(row.id));
       const parts = [
@@ -252,6 +253,17 @@ export class CrewTurns {
     if (options.rows?.some((row) => held.has(row.id)))
       ({ text: laneText, images: laneImages } = laneOf(options.rows));
     const foldsHeard = this.core.facts.foldsHeard(task.id);
+    // A restart's words the conversation holds are left out as any held row's
+    // are, the retry line said once.
+    const leadingFresh = leading.filter((row) => !held.has(row.id));
+    const leadingText = [
+      leadingFresh.length < leading.length && !options.rows?.some((row) => held.has(row.id))
+        ? PROVIDER_FAILED_RETRY_LINE
+        : undefined,
+      leadingFresh.length > 0 ? laneTurnText(leadingFresh) : undefined,
+    ]
+      .filter((part) => part !== undefined)
+      .join("\n\n");
     // Every Persistent turn says the time now, so it is never a held fact.
     const timeBudget = timeBudgetNoteFor(this.core, task.id, task);
     const compose = (
@@ -263,7 +275,7 @@ export class CrewTurns {
     ) =>
       composePrompt(this.core, task.id, {
         label: task.key || task.id,
-        ...(leading.length > 0 ? { leading: laneTurnText(leading) } : {}),
+        ...(leadingText ? { leading: leadingText } : {}),
         ...(kept !== undefined ? { kept } : {}),
         ...(fold !== undefined ? { fold } : {}),
         lane: laneText,
@@ -852,11 +864,17 @@ export class CrewTurns {
     task.priorityTurn = undefined;
     const { text: closing, headline } = closingWords(this.core.options.tasks.get(task.id), task);
     const finalText = this.heardStoryReported(task, read) ? undefined : closing;
-    // A paused turn's last words are where it stopped, never its report.
+    // A failed, cut, paused or interrupted end does not serve an ask for a fresh conversation.
+    const renewing =
+      !providerError && !options.interrupted && !paused && !cut && this.renewals.ready(task);
+    // An ask lasts for its own turn, so one this end will not serve is dropped.
+    if (!renewing) task.renewalAsked = undefined;
+    // A paused turn's last words are where it stopped, never its report,
+    // and so are those of one that ends for its own fresh conversation.
     const candidate =
       quiet || providerError || cut
         ? undefined
-        : paused
+        : paused || renewing
           ? task.explicitReport
           : (task.explicitReport ?? finalText);
     // The tool's own headline belongs to the tool's report, never to a
@@ -915,18 +933,24 @@ export class CrewTurns {
     const outage = this.core.options.inbox.holds.outage(task.id);
     const inFlight = task.turn.takeRows();
     // A turn the client began by itself, such as after a background
-    // command's notice, carries no lane row, so the honest retry below would
-    // have nothing to release and the crewmate would wait for news. A
-    // provider failure there leaves one host carry-on row that rides the
-    // retry; a carry-on row already waiting from an earlier such failure
-    // carries it instead of a second one.
+    // command's notice, carries no lane row, and a fresh conversation's first
+    // turn may carry only its restart's reason, which starts no turn for an
+    // open crewmate: either would wait for news. A provider failure there
+    // leaves one host carry-on row that rides the retry; a carry-on row
+    // already waiting from an earlier such failure carries it instead of a
+    // second one. A cut with only the reason leaves the quit's carry-on row.
+    const restartsOnly = this.core.facts.onlyRestarts(inFlight);
+    if (cut && !quiet && inFlight.length > 0 && restartsOnly)
+      this.core.options.inbox.enqueue(task.id, {
+        facts: { kind: "turn-resumed", stopped: "quit" },
+      });
     if (
       providerError !== undefined &&
       !signInFailure &&
       !tooLong &&
       !overflowed &&
       !quiet &&
-      inFlight.length === 0
+      restartsOnly
     ) {
       const waiting = this.core.options.inbox
         .allFor(task.id)
@@ -1216,7 +1240,13 @@ export class CrewTurns {
       const reportEventId = recordEnd();
       let noted: number[] = [];
       if (!providerError && !cutByUpdate && !cut)
-        noteQuestionsRead(this.core, task.id, consumed, paused !== undefined && !report);
+        noteQuestionsRead(
+          this.core,
+          task.id,
+          consumed,
+          // A fresh conversation goes on with what this turn read, whether or not it reported.
+          (paused !== undefined && !report) || (renewing && !turnError),
+        );
       if (!providerError && !cutByUpdate && !cut && consumed.length) {
         // The ordered remote event lane supplies the same completed-turn
         // boundary. An interrupted, paused or failed turn proves no miss.
@@ -1277,7 +1307,9 @@ export class CrewTurns {
     // finished. A commit that fails keeps the task open and tells the
     // Firstmate instead (`commitFailed`), so it never reads as finished.
     if (!turnError && !options.interrupted && !quiet && ongoing) {
-      void commitLiveTurn(this.core, task, report || "ongoing work turn", ongoing);
+      const committed = commitLiveTurn(this.core, task, report || "ongoing work turn", ongoing);
+      // The fresh conversation opens once the commit is done; the lane holds meanwhile.
+      if (renewing) void committed.then(() => this.afterTurn(task, false, true));
       return;
     }
     // Closing words are written now, after every steer the turn read; the rows it left unread are
@@ -1429,7 +1461,8 @@ export class CrewTurns {
     }
     // After the sort: a put-off still holds the report of the turn that heard it.
     if (leftJob) this.core.cards.putOffs.noteOwnMove(task.id);
-    this.afterTurn(task, recoverContext);
+    const renew = renewing && !turnError;
+    this.afterTurn(task, recoverContext, renew);
   }
 
   /**
@@ -1445,10 +1478,13 @@ export class CrewTurns {
   }
 
   /** Every idle boundary hands off its deferred work through this one exit. */
-  private afterTurn(task: TaskRuntime, recoverContext = false): void {
+  private afterTurn(task: TaskRuntime, recoverContext = false, renew = false): void {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
+    // Taken at this boundary whichever branch below owns it, so no ask outlives its turn.
+    const asked = renew ? task.renewalAsked : undefined;
+    task.renewalAsked = undefined;
     const deliver = () => this.deliverPendingToTask(task, { announce: true });
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
@@ -1469,6 +1505,8 @@ export class CrewTurns {
       // Delivery waits for the look's answer, so a look that awaits
       // anything before it claims the pause never loses that race.
       void this.core.moves.runComputerMove(task.id, deliver);
+    } else if (asked) {
+      void this.renewals.renew(task, asked);
     } else if (this.core.options.tasks.get(task.id)?.shape?.effort_switch) {
       // A change of effort asked mid-turn reopens the same conversation at
       // the new effort here, after any reopen above that would carry it,
@@ -1500,6 +1538,11 @@ export class CrewTurns {
   /** What a spent allowance's wake says of one task it pauses (`CrewRenewals.spentMove`). */
   spentMove(taskId: string): ReturnType<CrewRenewals["spentMove"]> {
     return this.renewals.spentMove(taskId);
+  }
+
+  /** A crewmate's ask for a fresh conversation (`CrewRenewals.ask`). */
+  askRenewal(task: TaskRuntime, input: RenewalAsk, signal?: AbortSignal): Promise<string> {
+    return this.renewals.ask(task, input, signal);
   }
 
   unstick(

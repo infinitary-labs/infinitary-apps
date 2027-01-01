@@ -10,6 +10,7 @@ import { catalogEntry } from "@shared/providers";
 import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
 import { planOf } from "@shared/taskPlan";
 import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
+import type { RenewalAsk } from "@shared/workTools";
 import { CARD_AXI_COMMAND, CHANGE_AXI_COMMAND, TASK_AXI_COMMAND } from "../axi/appToolRegistry";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import { protectedPlaces } from "../files/fileReach";
@@ -366,6 +367,13 @@ export class CrewToolHooks {
       ...(!reader && this.programs.servedTo(task.id)
         ? { onStartProgram: (input) => this.programs.start(task, input) }
         : {}),
+      // A reader has no evidence folder of its own to hand off from.
+      ...(reader
+        ? {}
+        : {
+            onRenewConversation: (input: RenewalAsk, signal?: AbortSignal) =>
+              this.core.turns.askRenewal(task, input, signal),
+          }),
       onProgress: (text, plan) => this.core.reportIntake.noteProgress(task, text, plan),
       onReport: (text, summary, declared) => {
         if (!reader) return this.core.turns.recordReportFromSession(task, text, summary, declared);

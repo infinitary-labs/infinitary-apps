@@ -365,14 +365,22 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     DID_NAME_MAX: physical("clipped with an ellipsis on the line; the action itself is unchanged"),
   },
   "src/core/browser/diagnostics.ts": {
-    TEXT_MAX: physical("clipped; the rest of the console line or address is not kept"),
+    TEXT_MAX: physical("a console line is clipped and its rest not kept; an address is kept to 4,096 characters, hidden, then clipped where it is shown"),
+  },
+  "src/core/browser/hiddenValues.ts": {
+    HEAD_MIN: physical(
+      "a shorter value is always remembered whole; a longer one past the lengths kept is known by at least this much of its start, and what follows reads hidden",
+    ),
+    VALUE_MIN: physical(
+      "a shorter value is not remembered, since it is too often an ordinary number; it still reads hidden where the page's words show it",
+    ),
   },
   "src/core/browser/outline.ts": {
     FULL_TEXT_MAX: physical("clipped; the answer counts the characters left unread, no way on"),
     NAME_MAX: physical("cut short and marked so; snapshot @ref reads the passage in full"),
   },
   "src/core/browser/pageNotices.ts": {
-    NOTICE_MAX: physical("clipped with an ellipsis; the rest of the notice is not kept"),
+    NOTICE_MAX: physical("clipped with an ellipsis where it is shown; up to 4,096 characters are kept until then, so a key is hidden whole first"),
   },
   "src/core/browser/siteAsks.ts": {
     REACH_QUEUE_MAX: physical(

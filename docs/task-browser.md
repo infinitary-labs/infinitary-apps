@@ -726,7 +726,8 @@ A late response to a request from the captain's time cannot recreate that reques
 
 The network list contains only method, address, resource type and pending, response status or failed outcome.
 Every network address omits credentials, query and fragment, even before a handback; non-web addresses are not quoted.
-Once the browser has been returned or uses a signed-in site, a key in a known format in an address reads as `[key hidden]` ("A signed-in page").
+Once the browser has been returned or uses a signed-in site, a key in a known format in an address, and any value the browser's pages have hidden, reads as `[key hidden]` ("A signed-in page").
+An address is kept up to 4,096 characters and shown up to 300.
 Neither the host event seam nor the list carries request or response bodies, headers, cookies or failure text.
 These observations do not retry a request or change the connection guard, final-submission rule, hidden-input rule or captain-control refusal.
 The command still exposes no page script execution.
@@ -989,12 +990,20 @@ The host reads that from typed facts - the captain returned control, the browser
   A link's address is hidden once it is read without its query, so an address that only looks like it holds a key still loses its query.
   A search or a wait for words never finds it, and an answer that hid one says what reads `[key hidden]` and how to bring that key into Secrets when the task needs it.
   The formats are an explicit list of issuers' own prefixes and frames, shared with the diagnostics redaction (`KEY_FORMATS`): a key in another format still reads, so the list is a floor, never a claim that nothing else is a key (`docs/secrets.md`), and adding a format is a decision of its own.
-- Words shaped like a key read as `[key hidden]` too, in the same places but an address the browser reports (`hidePageKeys` in `src/core/browser/keyShapes.ts`), since a site may show a key it just made as plain text in no issuer's format, such as a developer console's new app keys.
+  A format may be told by what stands before it:
+  a Healthchecks hosted ping address is `hc-ping.com/` and a UUID,
+  and the UUID alone is hidden,
+  in one piece of text or in two that touch (`hostedPings` in `src/core/browser/keyShapes.ts`).
+  A UUID by itself is no format, so a document's or an account's id reads.
+- Words shaped like a key read as `[key hidden]` too,
+  in the page's words (`hidePageKeys` in `src/core/browser/keyShapes.ts`),
+  since a site may show a key it just made as plain text in no issuer's format,
+  such as a developer console's new app keys.
   A run of letters, digits and a key's own punctuation (`+ / = _ - . % ~`) is shaped like a key when it has 20 characters or more, capitals and small letters, under 70% of its letters in words (three small letters or more, after a capital or not), and no file's extension at its end; so `getElementsByTagName2`, `Q3Report_Final_v2.pdf`, a date, an order number, an email address, a commit's hash and an id of only capitals and digits still read.
   Just after a key's label - one of the last two pieces of text read names a key, secret, token, password, passcode, credential or bearer, or the words themselves do, as in `API key: ...` - 16 characters are enough, letters with digits count as well as capitals with small letters, a hexadecimal run with a digit and a letter always counts, and only a run with 90% of its letters in words reads, such as a token's own name.
   A container passes no label down, so a label reaches only what follows it closely (`labelledNodes`).
   An address written in the page's words is judged piece by piece between its slashes and query marks, so a webhook's secret path or a code in its query reads hidden and the rest of the address reads.
-  The page's own address, a link's and the network list's keep the address rule above (bare, and a known format hidden), since they name pages the crewmate moves between and reports, such as a document's id.
+  No shape is judged in the page's own address, a link's or the network list's, since they name pages the crewmate moves between and reports, such as a document's id.
   A shape tells no key from an id shaped like one,
   so an id such as an OAuth client's reads hidden too,
   and the crewmate brings it into Secrets or asks the captain for it;
@@ -1002,6 +1011,38 @@ The host reads that from typed facts - the captain returned control, the browser
   or a short or hexadecimal one under no label,
   still reads,
   so the shape is a floor as the formats are.
+- A value the page's words hid,
+  by any of these rules,
+  is hidden everywhere the browser's pages reach the crewmate from then on (`HiddenValues`,
+  `src/core/browser/hiddenValues.ts`):
+  the rest of the page's words,
+  a link's address,
+  the page's own,
+  its title,
+  the pages list,
+  the Also open line,
+  the network list,
+  a frame's or a refused site's host,
+  the one-time notice after the captain opens or returns the browser,
+  and the browser's own notes about a page that moved,
+  opened or closed.
+  Each page is judged whole before any of it is answered (`pageKeyRule`),
+  and an answer that names a page it does not read,
+  as the pages list does,
+  judges that page first (`judgeNamedPages`,
+  `src/core/browser/crewmateCommands.ts`).
+  A page that cannot be read within 2 seconds has its address judged as words after a key's label are, for that answer alone, so an id in it reads hidden until the page is read.
+  A value is matched whole, in any letter case, with or without the spaces between its groups of digits, and under up to five layers of percent escapes.
+  What lies past five layers, and the path of an address over 16,384 characters, reads hidden.
+  A `data:` address, which holds its own content, is given by its kind alone.
+  Neither counts as a key by itself, so neither refuses a picture.
+  A value over 256 characters,
+  or past 16 lengths with the same first 6 characters,
+  is known by its own first 16 to 256 characters,
+  and what follows them reads hidden too;
+  one under 16 characters is always kept whole.
+  The browser keeps a digest of each value, keyed by a secret of its own, never the value, and forgets them when it ends; past 20,000 values the oldest goes.
+  The crewmate follows a link whose address reads hidden by its ref, and cannot quote the address.
 - Recovery codes read as `[key hidden]` too, though they are far shorter than a key (`PageCodes` in `src/core/browser/recoveryCodes.ts`), in the same places as words shaped like a key.
   Only words naming them tell a code, such as recovery, backup, emergency or one-time codes, and those words may stand anywhere on the page, its title and buttons included, before the codes or after.
   Then a line of nothing but codes, with their numbers and bullets, reads hidden, and so does each of its codes wherever else the page shows it, as on a button that copies one.
@@ -1039,6 +1080,7 @@ The host reads that from typed facts - the captain returned control, the browser
   When the browser gives no page snapshot, or another site's frame that is still on the page could not be read, nothing tells,
   so the picture is refused with words to try once more.
   Nor is a page that shows a hidden key or recovery code, element pictures included.
+  A value the browser has hidden before counts as one wherever a later page draws it.
   That includes a key the page draws as text and the accessibility tree leaves out,
   in the same places as such a field.
   The host keeps every word a page draws, in reading order, on the page's first node (`drawnText`, `BrowserNode.drawnText`),
@@ -2596,7 +2638,8 @@ the title and address,
 the pages list,
 a dialog,
 a refused choice's options,
-a link's address and the network list,
+a link's address, which its ref still opens, and the network list,
+a page that cannot be read listed with no id,
 never found by a search or a wait,
 refusing every picture,
 a link whose host looks like a key still read without its query,
@@ -2612,6 +2655,7 @@ with a picture refused for the key alone;
 and a page of recovery codes the same way,
 with a button beside each that copies it.
 It also holds which lines name a ref for a key they hide.
+`hiddenValues.bounded.test.ts` checks that a value the page's words hid reads hidden in every answer that names an address, over nine kinds of value and nine ways an address holds one.
 `src/core/secrets/bringPage.test.ts` holds a press moving such a key into Secrets:
 a bounded check of every kind of place,
 every change between the card and the press,

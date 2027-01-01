@@ -546,6 +546,12 @@ test("crew in cloud sandboxes sit in their provider's group, by computer alone",
     await runFromSearch(app.app, page, "crew-grouping.project");
     const cloudGroups = page.locator('[data-computer-cluster^="cloud:"]');
     await expect(cloudGroups).toHaveCount(0);
+    // The group names go with the render; the seats follow together on the next drawn frame.
+    await expect
+      .poll(async () =>
+        Object.values(await crewSeats(page)).filter((group) => group?.startsWith("cloud:")),
+      )
+      .toEqual([]);
     const byProject = await crewSeats(page);
     for (const id of ["web-e2b", "web-boat", "web-unpicked"])
       expect(byProject[id], id).toBe(byProject["web-home"]);

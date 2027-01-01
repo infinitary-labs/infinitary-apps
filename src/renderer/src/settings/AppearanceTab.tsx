@@ -339,7 +339,7 @@ export function AppearanceTab() {
                   onChange={(event) => setWashStrength(Number(event.target.value))}
                   style={{ accentColor: "var(--accent)" }}
                 />
-                <span style={{ minWidth: "3ch", textAlign: "end", fontFamily: "var(--font-mono)" }}>
+                <span style={{ minWidth: "5ch", textAlign: "end", fontFamily: "var(--font-mono)" }}>
                   {formatPercent(washStrength)}
                 </span>
               </label>
@@ -546,7 +546,7 @@ function SoundRows() {
                 onChange={(event) => setAmbientVolume(Number(event.target.value))}
                 style={{ accentColor: "var(--accent)" }}
               />
-              <span style={{ minWidth: "3ch", textAlign: "end", fontFamily: "var(--font-mono)" }}>
+              <span style={{ minWidth: "5ch", textAlign: "end", fontFamily: "var(--font-mono)" }}>
                 {formatPercent(ambientVolume)}
               </span>
             </label>

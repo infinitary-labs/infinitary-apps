@@ -17,7 +17,7 @@
       "title": "Tap your first mate from the keyboard",
       "body": "Command search now has Tap the first mate, which does what a click on the character does. You can give it a key in Settings.",
       "noPicture": "The reaction is an animation, which a still picture cannot show.",
-      "docsSite": ["keyboard"],
+      "noDocsSite": "Only the generated Keyboard page describes what each command does.",
       "provenance": { "origin": "change" }
     }
   ],

@@ -76,6 +76,12 @@ test("the collapsed Tasks counts draw their ring whole, and command search taps 
 
     const character = page.getByRole("img", { name: m.crewFirstmateLabel({ state: "idle" }) });
     await expect(character).toBeVisible();
+    // An idle first mate also fidgets by itself after a while. A pointer on a
+    // crewmate holds the stage's time still, so only the command can start one.
+    const name = page.locator('[data-crew-model-name="links"]');
+    await name.hover({ force: true });
+    await expect(name).toHaveAttribute("aria-expanded", "true");
+    await expect(character).toBeVisible();
     await runFromSearch(app, page, "firstmate.tap");
     await expect(
       page.getByRole("img", { name: m.crewFirstmateLabel({ state: "fidget" }) }),

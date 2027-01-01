@@ -1,3 +1,5 @@
+import { formatPercent } from "@shared/i18n/format";
+
 /** How a window is being spent against its reset clock, as `QuotaMeter` names it. */
 export type QuotaMeterPace = "ahead" | "on_pace" | "behind" | "unknown";
 
@@ -10,7 +12,7 @@ export type QuotaMicroMeterLook = {
   fill: number;
   bar: QuotaMeterTone;
   figure: QuotaFigureTone;
-  /** The number as written: "74%", or "–" for a window that was not read. */
+  /** The number as the language writes it: "74%" in English, or "–" for a window that was not read. */
   text: string;
   /** Where the reset clock's marker sits, 0-100, when the window has one. */
   clock?: number;
@@ -51,7 +53,7 @@ export function quotaMicroMeterLook(meter: {
           : percentRemaining < 50
             ? "warn"
             : "fg-1",
-    text: known ? `${Math.round(percentRemaining)}%` : "–",
+    text: known ? formatPercent(Math.round(percentRemaining)) : "–",
     ...(typeof clockPercent === "number"
       ? { clock: Math.max(0, Math.min(100, clockPercent)) }
       : {}),

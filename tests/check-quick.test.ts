@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { runStep } from "../scripts/check-changed.ts";
 import { checkSteps, fixSteps, phoneGenerators } from "../scripts/check-quick.ts";
 import { HOST_MODULES } from "../scripts/phone-card-modules.ts";
 
@@ -37,6 +38,12 @@ describe("check:quick's phone generators", () => {
     expect(
       phoneGenerators(["ios/Infinitary/InfinitaryApp/SettingsWords.generated.js"], modules),
     ).toContain("generate-phone-settings");
+  });
+
+  it("generates the phone conversation fixture when the helper it reads changes", () => {
+    expect(phoneGenerators(["scripts/conversation-fixture.ts"], modules)).toEqual([
+      "generate-phone-conversation",
+    ]);
   });
 });
 
@@ -124,5 +131,19 @@ describe("check:quick's steps", () => {
         ),
       ),
     ).toEqual([]);
+  });
+
+  // Follow-up for Windows check:quick: Node cannot spawn bare pnpm there, since pnpm is pnpm.cmd;
+  // the running pnpm's own script through Node, or the shell fallback, must start it instead.
+  it("spawns pnpm steps with and without the running pnpm's own script", async () => {
+    const step = { label: "biome version", command: "pnpm", args: ["exec", "biome", "--version"] };
+    const running = await runStep(step);
+    expect(running.ok, running.output).toBe(true);
+    expect(running.output).toMatch(/\d+\.\d+\.\d+/);
+    const env = { ...process.env };
+    delete env.npm_execpath;
+    const bare = await runStep(step, env);
+    expect(bare.ok, bare.output).toBe(true);
+    expect(bare.output).toMatch(/\d+\.\d+\.\d+/);
   });
 });

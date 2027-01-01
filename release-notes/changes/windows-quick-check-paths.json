@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-quick-check-paths",
+      "reason": "Developer tooling only: makes pnpm check:quick work on Windows by starting pnpm safely, using platform-correct release-note manifest names and forward-slash doc paths, and normalizing the phone conversation fixture's temp path. Nothing in the shipped app changes."
+    }
+  ]
+}

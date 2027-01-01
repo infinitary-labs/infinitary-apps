@@ -146,6 +146,7 @@ import {
   commandHolding,
   commandPipe,
   holdCommandPipe,
+  keepsOnlyOthers,
   keepsStarterBesideGrant,
   lastUnaskedStop,
   lockHeldByAnother,
@@ -547,7 +548,7 @@ export async function startApp(
   let reopen: () => void = () => {};
 
   // It joins too when it opens between two commands, where a start entry
-  // will start the next: it waits for that one, under its notice, and
+  // will start the next for a first mate here: it waits for that one, under its notice, and
   // starts no first mate of its own unless the person chose Start it here
   // (docs/run.md, "When the command stops").
   // The start entry's own restart wait; a development run may stand in a shorter one.
@@ -607,6 +608,14 @@ export async function startApp(
   // A command started, or waited for, while a move is placed here or taken back would only be
   // refused as this window is (`ArrivingHeldError`): the window says so itself.
   const arriving = !windowless && (await arrivingHere(dataDir)) !== null;
+  // Asked once for both, and only where it decides: before a start, or before a wait for the next
+  // command. A window that starts none because this computer only keeps others' first mates waits
+  // for none either.
+  let othersOnly: Promise<boolean> | undefined;
+  const keepsOthersOnly = () =>
+    (othersOnly ??= keepsOnlyOthers(holding, joinedHere.folder(), {
+      standIns: readStandIns(app.isPackaged, process.env),
+    }));
   const starter =
     windowless ||
     move ||
@@ -615,6 +624,7 @@ export async function startApp(
     ownStartEntry(dataDir) === "mac-daemon" ||
     dataFolderRefusal(dataDir, privacy) ||
     joinedHere.read() ||
+    (await keepsOthersOnly()) ||
     !keepsStarterBesideGrant(holding, grantFollowed(work.place.dataDir, joinedHere))
       ? null
       : commandStarter(starterOptions);
@@ -650,12 +660,16 @@ export async function startApp(
       besideRun = true;
       commandStart = starter.start();
     }
-  } else if (!besideRun && !windowless && !startsHere && !arriving)
+  } else if (!besideRun && !windowless && !startsHere && !arriving) {
     besideRun = betweenStops(readRunStatus(dataDir), ownStartEntry(dataDir), {
       now: Date.now(),
       waitMs: entryWaitMs(restartWaitMs),
       startedHere: startedHere(dataDir),
     });
+    // Never read for a folder a move or a refusal keeps this launch out of.
+    if (besideRun && !move && !dataFolderRefusal(dataDir, privacy))
+      besideRun = !(await keepsOthersOnly());
+  }
   if (besideRun) app.setPath("userData", windowProfileDir(dataDir));
   // A window launch on the folder's own lock that opens beside no run asks a window that holds the
   // lock to answer, which a run never does (`lockHolderKind`), so a refused launch knows a window is

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "view-keeps-look-after-leaving-first",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Your theme and crew grouping stay after leaving the first computer you joined",
+      "body": "On a computer with no first mate of its own that had joined more than one, leaving the first one could stop the window from saving your theme and crew grouping. Now the window controls the first mate it still keeps, and your choices are saved. A computer that holds an organization's policy behaves as before.",
+      "noPicture": "Settings look the same; the change is that a choice made there is kept.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

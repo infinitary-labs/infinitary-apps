@@ -9,9 +9,12 @@ import {
 } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
+import { FirstMates, PRIMARY } from "@core/devices/firstMates";
+import { createKeyIdentity } from "@core/devices/identity";
 import { RUN_AGENT_ENV } from "@core/helper/background";
 import { stopRequested } from "@core/helper/unaskedStop";
 import { RUN_STOP_FOR_FILE } from "@core/helper/windowsTask";
+import { deviceGrantSchema } from "@shared/devices";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir, socketScratchDir } from "../../tests/helpers/scratchDirs";
 import { runEnd } from "./besideRun";
@@ -26,6 +29,7 @@ import {
   followInstalledProgram,
   holdCommandPipe,
   holderIsWindow,
+  keepsOnlyOthers,
   keepsStarterBesideGrant,
   lastUnaskedStop,
   lockHeldByAnother,
@@ -1418,5 +1422,67 @@ describe("following the installed app", () => {
       cases += 1;
     }
     expect(cases).toBe(729);
+  });
+});
+
+// Issue #2179: the list rule alone, one of the conditions that leave a window without a starter. A
+// policy source keeps a computer out of it: a policy may close computer windows, and the command then
+// runs a first mate here.
+describe("which computers start no command", () => {
+  // Formal verification, bounded check: six list states, four states of a policy folder, with and
+  // without a command holding the data folder. Registry values and profiles are not read here.
+  it("starts none only with no command, no first mate of its own and no policy source", async () => {
+    const identity = createKeyIdentity("MacBook Air");
+    const grant = (deviceId: string) =>
+      deviceGrantSchema.parse({
+        at: "192.168.1.11:47615",
+        homeKey: identity.pin,
+        deviceId,
+        kind: "view",
+        key: identity.key,
+        cert: identity.cert,
+      });
+    const left = (list: FirstMates, id: string) =>
+      list.leave(id, { name: "Mac", reason: "left", at: 3 });
+    const joinedFirst = (list: FirstMates) => list.joinAsTop(grant("first"), 1, "Mac Studio");
+    const keptToo = (list: FirstMates) => list.add(grant("kept"), 2, "MacBook Pro");
+    // Six list states, each after whether it then has a first mate of its own.
+    const lists: [own: boolean, take: (list: FirstMates) => unknown][] = [
+      [true, () => {}],
+      [true, keptToo],
+      [false, joinedFirst],
+      [false, (list) => [joinedFirst(list), keptToo(list)]],
+      [false, (list) => [joinedFirst(list), keptToo(list), left(list, PRIMARY)]],
+      [true, (list) => [joinedFirst(list), left(list, keptToo(list)), left(list, PRIMARY)]],
+    ];
+    // An empty policy folder, then one with a file, a drop-in and an unreadable file.
+    const sources: ((dir: string) => void)[] = [
+      () => {},
+      (dir) => writeFileSync(join(dir, "managed-policy.json"), '{"disableRemoteAccess":true}'),
+      (dir) => {
+        mkdirSync(join(dir, "managed-policy.d"));
+        writeFileSync(join(dir, "managed-policy.d", "10.json"), '{"updateChannel":"stable"}');
+      },
+      (dir) => mkdirSync(join(dir, "managed-policy.json")),
+    ];
+    const held = scratchDir("infinitary-run-held-");
+    markRunning(held, 4242, new Date("2026-10-25T17:00:00Z"), undefined, true);
+    symlinkSync(`${hostname()}-4242`, join(held, "SingletonLock"));
+    const holdings = [scratchDir("infinitary-run-none-"), held].map((dataDir) =>
+      commandHolding(dataDir, (pid) => pid === 4242),
+    );
+    expect(holdings.map((holding) => holding.running)).toEqual([false, true]);
+    for (const [nthList, [own, take]] of lists.entries())
+      for (const [nthSource, hold] of sources.entries()) {
+        const joinedDir = scratchDir("infinitary-run-list-");
+        take(new FirstMates(joinedDir, () => {}));
+        const policyDir = scratchDir("infinitary-run-policy-");
+        hold(policyDir);
+        for (const holding of holdings)
+          expect(
+            await keepsOnlyOthers(holding, joinedDir, { standIns: { policyDir } }),
+            `list ${nthList}, source ${nthSource}, running ${holding.running}`,
+          ).toBe(!holding.running && !own && nthSource === 0);
+      }
   });
 });

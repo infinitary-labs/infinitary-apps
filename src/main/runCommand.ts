@@ -5,6 +5,7 @@ import { readFile, readlink } from "node:fs/promises";
 import { connect, createServer } from "node:net";
 import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
+import { FirstMates } from "@core/devices/firstMates";
 import { runIdentity } from "@core/helper/runAgent";
 import {
   RUN_RECORD_FILE,
@@ -14,6 +15,7 @@ import {
 } from "@core/helper/windowsTask";
 import { captureLoginPath, hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
+import { hasPolicySource } from "@core/policy/managedPolicy";
 import type { DataRefusal } from "@core/storage/dataFolderRefusal";
 import { APP_IDENTITIES } from "@shared/codeNames";
 import { COMPUTER } from "@shared/deviceNames";
@@ -430,6 +432,23 @@ export function keepsStarterBesideGrant(
   grant: boolean,
 ): boolean {
   return !grant || (holding.running && (!holding.known || holding.owned !== null));
+}
+
+/**
+ * Whether a window starts no command, and waits for no next one, because this computer only keeps
+ * others' first mates (issue #2179). A command here finds nothing to run and ends, leaving a window
+ * opened for it beside nothing, as after leaving the first one joined, which removes `home.json`.
+ * Never while a command holds the folder: the window needs its starter to open beside that one as
+ * its owner. Never with a policy source here: a policy may close computer windows, and the command
+ * then runs a first mate on this computer.
+ */
+export async function keepsOnlyOthers(
+  holding: { running: boolean },
+  joinedDir: string,
+  policy: Parameters<typeof hasPolicySource>[0],
+): Promise<boolean> {
+  if (holding.running || new FirstMates(joinedDir).read().own) return false;
+  return !(await hasPolicySource(policy));
 }
 
 /**

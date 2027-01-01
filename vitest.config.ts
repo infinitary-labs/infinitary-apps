@@ -562,6 +562,7 @@ export default defineConfig({
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
+            "./tests/helpers/backgroundOfThisFile.ts",
             "./tests/helpers/waitWindow.ts",
             "./tests/helpers/readRecorder.ts",
           ],

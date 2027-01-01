@@ -282,8 +282,8 @@ export const DID_NAME_MAX = 40;
 /** A control in the captain's line: its name quoted, or its kind. */
 export function nameOf(entry: RefEntry): string {
   if (entry.name) return quoted(clip(entry.name, DID_NAME_MAX));
-  if (entry.role === CLICKABLE) return "a control";
-  return `a ${entry.role === EDITOR ? "textbox" : entry.role || "control"}`;
+  const kind = entry.role === EDITOR ? "textbox" : entry.role === CLICKABLE ? "" : entry.role;
+  return `a ${kind || "control"}`;
 }
 
 /** The host an address names, lower case, for the guard's record of it. */

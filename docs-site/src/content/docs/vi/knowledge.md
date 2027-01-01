@@ -65,6 +65,7 @@ Một chỉ dẫn **Mọi nơi** không có tên bên cạnh, vì ai cũng đọ
 Nhấn vào một chỉ dẫn để đọc nó, hoặc vào liên kết đếm chúng, chẳng hạn **Tất cả 6 chỉ dẫn**, để xem tất cả.
 
 Thẻ nhắc đến một chỉ dẫn hiển thị mã của chỉ dẫn đó, chẳng hạn `d:release-review`, dưới dạng liên kết: đặt con trỏ hoặc bàn phím lên đó để đọc chỉ dẫn, hoặc nhấn vào để mở chỉ dẫn trong **Kiến thức**.
+Trên iPhone, iPad hoặc điện thoại Android, chạm vào mã để đọc chỉ dẫn, rồi nhấn **Mở trong Kiến thức** để mở chỉ dẫn đó ở **Trang chủ**.
 
 Để thay đổi hoặc ngừng dùng một chỉ dẫn, hãy nói với thuyền phó, chẳng hạn “đừng hỏi tôi trước khi gộp trong website nữa”.
 Kiến thức không có nút nào tự thay đổi một chỉ dẫn.

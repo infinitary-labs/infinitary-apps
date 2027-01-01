@@ -8,7 +8,7 @@ import {
 } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
-import { quotaSnapshotViewSchema } from "@shared/quota";
+import { formatResetText, quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
 import { runbookViewSchema } from "@shared/runbooks";
 import { deviceSignInsSchema } from "@shared/signIns";
@@ -171,6 +171,74 @@ describe("the phone's Intelligence page for a pay-per-use account", () => {
   it("says no month without the home's reading", () => {
     expect(states(null).get("acct_b1")).not.toMatch(/this month/);
   });
+});
+
+// Issue #646: the row on the desktop and both phones is one view (`rowView`), so a five-hour
+// reading that outlives its reset is told apart from what is left now in all three.
+it("keeps a five-hour reading past its reset, dimmed and with its age instead of its reset", () => {
+  const reset = NOW + 60 * 60_000;
+  const weekReset = NOW + 5 * 24 * 60 * 60_000;
+  const meters = (now: number) =>
+    intelligencePage({
+      accounts: [account("acct_ag", "Google", { providerId: ANTIGRAVITY_PROVIDER_ID })],
+      snapshot: quotaSnapshotViewSchema.parse({
+        generatedAt: new Date(NOW).toISOString(),
+        fetchedAt: NOW,
+        providers: [
+          {
+            provider: "antigravity",
+            label: "Antigravity",
+            accountId: "acct_ag",
+            status: "ok",
+            stale: false,
+            measuredAt: NOW,
+            windows: [
+              {
+                id: "model:gemini:5h",
+                label: "session (Gemini)",
+                percentRemaining: 0,
+                resetText: "resets 1:00pm",
+                resetsAtMs: reset,
+              },
+              {
+                id: "model:gemini:7d",
+                label: "weekly (Gemini)",
+                percentRemaining: 80,
+                resetText: "resets Tue",
+                resetsAtMs: weekReset,
+              },
+            ],
+          },
+        ],
+      }),
+      providers,
+      devices: [],
+      firstmateAccount: null,
+      home: "Studio",
+      now,
+    }).groups.flatMap((group) => group.rows.flatMap((row) => row.meters));
+  // Each reset is worded from its instant by the device drawing the row, not in the words kept with the reading.
+  const week = (now: number) => ({
+    label: "weekly (Gemini)",
+    text: "80%",
+    stale: false,
+    reset: formatResetText(weekReset, now),
+  });
+  const session = { label: "session (Gemini)", text: "0%" };
+  expect(meters(reset - 1)).toMatchObject([
+    {
+      ...session,
+      stale: false,
+      bar: "danger",
+      figure: "danger",
+      reset: formatResetText(reset, reset - 1),
+    },
+    week(reset - 1),
+  ]);
+  expect(meters(reset)).toMatchObject([
+    { ...session, stale: true, bar: "idle", figure: "fg-3", reset: "as of 1h ago" },
+    week(reset),
+  ]);
 });
 
 describe("the phone's Intelligence page with a computer that runs work", () => {

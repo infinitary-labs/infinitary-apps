@@ -38,7 +38,7 @@ Trang này làm cùng việc thiết lập đó bằng tay, với các lệnh.
 
 ## 1. Cài Infinitary {#1-install-infinitary}
 
-Trên [trang tải xuống](https://getinfinitary.com/downloads/#linux), sao chép liên kết của gói cài đặt dành cho hệ thống của máy tính đó.
+Trên [trang tải xuống](https://getinfinitary.com/vi/downloads/#linux), sao chép liên kết của gói cài đặt dành cho hệ thống của máy tính đó.
 Sau đó, trên máy tính không có màn hình, tải gói xuống và cài đặt.
 Trên Ubuntu:
 

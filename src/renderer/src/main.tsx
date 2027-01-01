@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { followAmbientMusic } from "./ambient/ambient";
 import { followCaretBlink } from "./app/caretBlink";
 import { followColorTheme } from "./app/colorTheme";
+import { firstReads } from "./app/firstReads";
 import { followFonts } from "./app/fonts";
 import { LanguageRoot } from "./app/LanguageRoot";
 import { documentLanguage, followLanguage } from "./app/language";
@@ -58,6 +59,8 @@ const chip = isCallChipPage();
 if (!overlay && !chip) startWindow();
 
 function startWindow(): void {
+  // Before the panels start below, whose reads include the board.
+  if (thisDesktop().inBrowser) firstReads.start();
   // The figures stop while the window is parked past a display's edge (character/motion.ts).
   followWindowParked();
   // The core's snapshot mounts the captain's own panels and the ones he

@@ -30,6 +30,7 @@ import {
 } from "@shared/quota";
 import {
   CREW_NEAR_FLOOR_PERCENT,
+  cycleEnded,
   providerScopes,
   type ScopeSignals,
   windowSignals,
@@ -99,6 +100,12 @@ export function measuredAgeText(measuredAt: number, now: number): string {
   return m.settingsSubscriptionsAsOfDays({ days: String(Math.floor(hours / 24)) });
 }
 
+function readingAge(row: QuotaProviderView, now: number): string {
+  return row.measuredAt !== undefined
+    ? measuredAgeText(row.measuredAt, now)
+    : m.settingsSubscriptionsStale();
+}
+
 export type RowKind =
   | "ok"
   | "stale"
@@ -129,6 +136,8 @@ export type RowView = {
     pace: "ahead" | "on_pace" | "behind" | "unknown";
     resetText?: string;
     clock?: number;
+    /** A last-known reading, drawn dimmed: the whole row's, or a limit whose cycle has ended. */
+    stale: boolean;
   }[];
   verdict?: Verdict;
   /** Paying past the allowance, in one line, beside a reading's meters (`creditsLine`). */
@@ -294,10 +303,7 @@ function verdictFor(kind: RowKind, row: QuotaProviderView | undefined, now: numb
     return { text: m.settingsSubscriptionsPaused(), tone: "neutral" } as Verdict;
   if (kind === "stale" && row) {
     return {
-      text:
-        row.measuredAt !== undefined
-          ? measuredAgeText(row.measuredAt, now)
-          : m.settingsSubscriptionsStale(),
+      text: readingAge(row, now),
       tone: "warn",
     } as Verdict;
   }
@@ -480,13 +486,17 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
     // it sent is worded here, in the zone of the device drawing the row.
     const resetText =
       window.resetsAtMs === undefined ? window.resetText : formatResetText(window.resetsAtMs, now);
+    const ended = row !== undefined && cycleEnded(row.provider, window, now);
+    // Its reset is behind it, so the reading's age stands where the reset stood.
+    const when = ended ? readingAge(row, now) : resetText;
     return {
       id: window.id,
       label: window.label,
       ...(window.percentRemaining !== undefined ? { percent: window.percentRemaining } : {}),
       pace: window.pace ?? "unknown",
-      ...(resetText ? { resetText } : {}),
+      ...(when ? { resetText: when } : {}),
       ...(signals.kind === "measured" ? { clock: signals.timeRemainingPercent } : {}),
+      stale: kind === "stale" || ended,
     };
   });
   const verdict = verdictFor(kind, row, now);

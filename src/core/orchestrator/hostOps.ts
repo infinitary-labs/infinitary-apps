@@ -52,6 +52,7 @@ import type { CrewCore } from "./crewCore";
 import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
 import { stallCardId } from "./idleLadder";
+import { folderGone, folderGoneText } from "./missingFolder";
 import { awaitsGo } from "./readyGo";
 import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
@@ -1022,8 +1023,10 @@ export class HostOps {
       // Reopening a saved plan builds nothing, so what the plan waits on holds none of it.
       if (this.core.cards.putOffs.savedOn(record.id).length > 0) return undefined;
       const { blockers } = waits();
-      return blockers.length
-        ? startWaitRefusal(record, handle, blockers, audience, true, chainHead(graph, record))
+      if (blockers.length)
+        return startWaitRefusal(record, handle, blockers, audience, true, chainHead(graph, record));
+      return folderGone(record, this.core.options.tasks)
+        ? folderGoneText(record, audience)
         : undefined;
     }
     if (
@@ -1035,7 +1038,10 @@ export class HostOps {
         ? m.taskStartWithFirstmate({ task: handle })
         : // i18n-exempt: served to the first mate's start tools, never shown to a person
           `${handle} is assigned to you and was handed to you already; no crewmate starts on it. ${inSeatCommands(FIRSTMATE_TASK_CLOSE_WORDS)}`;
-    if (this.startsUnsaved(record)) return undefined;
+    if (this.startsUnsaved(record))
+      return folderGone(record, this.core.options.tasks)
+        ? folderGoneText(record, audience)
+        : undefined;
     if (record.status !== "open" || record.kind !== "work") {
       return `Cannot start ${handle} now: it is ${describeStatus(record)}, not queued work.${record.status === "dropped" ? (audience === "tool" ? ` On the captain’s request, use ${seatTool("update_task")} start_again to create a replacement.` : " Use Start again on its record to create a replacement.") : ""}`;
     }
@@ -1413,7 +1419,11 @@ export class HostOps {
     panel?: string,
   ): string | undefined {
     const record = this.core.options.tasks.get(taskId);
-    if (record?.status === "active" && record.backlogSince != null) {
+    if (
+      record?.status === "active" &&
+      record.backlogSince != null &&
+      !folderGone(record, this.core.options.tasks)
+    ) {
       this.startFromBacklog(record, "captain", from, panel);
       return undefined;
     }

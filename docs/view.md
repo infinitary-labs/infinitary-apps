@@ -363,6 +363,7 @@ It reads the door's address, pin and key from the door's folder at each dial, as
   A first mate that starts, or starts again, so welcomes the window within a tenth of a second of opening its door (`DOOR_RETRY_MS`, `src/main/view/localWindow.ts`).
   A welcome that could not replay what the window missed makes the window read everything again, as a view's does; with nothing paired the connection keeps no pushes to replay, so a window that missed any reads everything again (`docs/connection.md`, "The handshake and the numbering").
   Every welcome after the first, replayed or not, counts in `thisMac`'s `linkBack`; `linkCameBack` also recognizes a view coming into reach, including on its first reading.
+  In a paired browser only `linkBack` counts, since what its page asks before the first welcome waits for it (`docs/browser-door.md`, "What a visit reads first").
   `OneTimeReads` holds the window’s one-time reads (`windowReads.follow`) beside the catalog’s `ReadExecutor`.
   On either phone `session.follow` holds reads for the lifetime of the open screen.
   Each welcome asks again once per channel and argument list, even if the words stayed In reach.
@@ -457,7 +458,12 @@ the digest in its name is of the kept file's bytes,
 and the answered bytes differ from those for a UTF-16 log or one with a byte order mark;
 a log the home cannot answer reads as one that could not be read (`docs/card-authoring.md`,
 "Proof logs").
-A card's file for the captain saves into this Mac's Downloads: the window's own process asks the other Mac for it a piece of 1 MB at a time (`inf:cards:file`, a `views` read of the card's file answering that piece as base64 with the whole file's size and sha256) and saves it here once it arrives whole (`docs/card-authoring.md`, "Files for the captain").
+A card's file for the captain saves into this Mac's Downloads:
+the window's own process asks the other Mac for it a piece of 1 MB at a time (`inf:cards:file`,
+a `views` read of the card's file answering that piece as base64 with the whole file's size and sha256),
+or reads the pieces from the copy this Mac's own work keeps when the file was made here,
+and saves it here once it arrives whole (`docs/card-authoring.md`,
+"Files for the captain").
 A card's demo recording plays in this app's picture viewer a range at a time (a GIF demo is asked whole, in the same pieces, each time Play is pressed): each range is asked of the other Mac at most one piece of 1 MB at a time (`inf:cards:media`, a `views` read of a minted recording name, an offset and a length, answering that piece as base64 and the whole file's size), never kept, since the player asks again for what it needs.
 
 ## What the first mate asks of a window

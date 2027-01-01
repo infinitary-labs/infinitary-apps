@@ -1518,10 +1518,15 @@ The phone's Settings → Appearance holds Group crew animation, this device's ow
 Three pills sit under its name with the line "Set on this iPhone only.
 Your computer and your other devices keep their own choice."
 (iPad on an iPad); they are one Tab stop whose left and right arrows move the choice.
-The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
+The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, crew work in a cloud sandbox, or the choice is other than By computer.
 A device with no saved choice takes the computer's current choice once: the phone reads it at each reach (`inf:settings:crew-grouping:get`) and from the preferences push, and saves the first it hears as its own (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is (`PhoneCrewGrouping.drawn`).
 Under a home without `crew-grouping`, the scene groups by computer.
 By project or with No grouping, the crew scene seats each crewmate in the group the desktop's rule picks (`PhoneCrewGroups`, a port of `crewGroups.ts`), and `PhoneCrewGroupsTests` replays that rule's own readings (`PhoneCrewGroups.generated.json`, from `scripts/generate-phone-scene.ts`).
+By computer,
+crew in cloud sandboxes sit in their provider's group after every computer,
+as on the desktop (`docs/crew-orbits.md`,
+"Crew in cloud sandboxes"),
+and freeze and dim with the first mate's computer's own crew while the phone cannot reach it.
 With No grouping, every crewmate in reach sits on the first mate's ring, which has no name, and an away computer's crew keep that computer's group.
 By project, the first mate's ring takes the middle project's name while its crew sit there, and otherwise has no name and no name button, as on the desktop.
 The middle project is the one project of the person's own with crew, else the phone's own project focus ("The project filter" below), as the window's focus on the desktop; a summary's light falls on its computer's crew, while the focus alone still lights its project, as on the desktop.

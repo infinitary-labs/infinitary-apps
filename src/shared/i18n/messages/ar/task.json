@@ -183,6 +183,7 @@
   "taskFilesNone": "لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.",
   "taskFilesOpenPicture": "فتح الصورة: {alt}",
   "taskFilesPlayRecording": "تشغيل التسجيل: {caption}",
+  "taskFolderGone": "لا يمكن أن تستمر {task}: مجلدها مفقود من الحاسوب الذي يقيم عليه نائب القبطان. لم يُرسل شيء ولم يبدأ شيء. لإنجاز العمل من جديد، أسقط المهمة ثم اضغط «بدء من جديد».",
   "taskGroupBacklog": "المؤجلة",
   "taskGroupLanded": "دُمجت، 7 أيام",
   "taskGroupPutOffByYou": "أجّلتَها",

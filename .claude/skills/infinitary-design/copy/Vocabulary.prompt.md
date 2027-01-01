@@ -85,6 +85,7 @@ The right column is the whole list of allowed forms; pick the one the sentence n
 | project key (FM3K-9) | allowed, in mono: it is how the person refers to the row |
 | clone | allowed: the word for bringing a project to this computer from where it lives; "cloned", never "copied" |
 | pull request, PR | allowed: "pull request"; "PR #N" in mono, a link to its page wherever the surface takes a click (`components/cards/TaskRecord`, "Pull request links"). On a plain Git host the change is the pushed branch; a project kept on this computer has a local branch |
+| a standing direction on a card | its whole id in the text (`d:release-review`), which the app links with its words; never its words quoted, except a change to them in a `data-inf-wording` figure |
 | the checks; CI, green, red beside them | allowed: "the checks passed", "the checks failed", "the checks are running". "CI", "green" and "red" may sit beside "the checks"; they do not replace it |
 | Continue: | allowed as a filing's title prefix, the app's own convention. Only the verb around it changes: "starts once it is merged" |
 | where a project lives, by name (GitHub, GitLab, git.example.com) | allowed after "on", for a project whose changes are offered there: "on GitHub", "merged on GitHub", "on git.example.com" - the provider's name is the person's, a host's address is the thing itself. Never on a project kept on this computer or one whose changes merge locally, and never as a stand-in for "where it lives" in a sentence about a host in general |

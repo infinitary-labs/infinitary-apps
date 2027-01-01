@@ -453,6 +453,8 @@ let firstRunApplied = 0;
 let firstmateStatesHeard = 0;
 /** The same for the turn a window can interrupt, which has a push of its own. */
 let firstmateTurnsHeard = 0;
+/** The same for the first mate's lines beside a message, drawn or not. */
+let firstmateRepliesHeard = 0;
 
 /** The newest round as the older one once a new message is sent: everything but its own older round. */
 function olderRound({ previous: _previous, ...round }: LastTurn): LastRound {
@@ -745,9 +747,15 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   },
   loadLastTurn: async () => {
     const seq = get().lastTurnSeq;
+    const heard = firstmateRepliesHeard;
     try {
       const lastTurn = await window.infinitary.conversation.lastTurn();
-      if (get().lastTurnSeq === seq) set({ lastTurn });
+      if (get().lastTurnSeq !== seq) return;
+      // A line heard since the ask may be newer than this answer (docs/architecture.md,
+      // section 17). Asked again, not dropped: no push tells of a message taken back or
+      // tried again, and a line heard before any round was read was not drawn.
+      if (heard !== firstmateRepliesHeard) return await get().loadLastTurn();
+      set({ lastTurn });
     } catch {
       // An unreadable answer leaves the area as it is.
     }
@@ -887,6 +895,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     if (event.type === "firstmate_writing")
       set({ firstmateWriting: { askId: event.askId, text: event.text } });
     if (event.type === "firstmate_reply") {
+      firstmateRepliesHeard += 1;
       const reply = {
         text: event.text,
         ...(event.problem ? { problem: true } : {}),

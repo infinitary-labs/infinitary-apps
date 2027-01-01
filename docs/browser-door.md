@@ -340,8 +340,33 @@ Typefaces and other files that are neither script nor style sheet are served the
 - The door checks each file against the copy's list before it answers, so files an update replaced under a running app are never kept by a wrong name.
 - An asset asked for under another build's id, by a tab opened before an update, is served from `out/renderer` while this build has it, and is not kept.
 
-Every other answer says `no-store`: the page, pairing, challenges, frames, the worker, the manifest and its icons.
+The app's own panel modules and typefaces under `/frame/<key>/` (`browserKeepsFrameFile`, `src/shared/browserFrames.ts`) are kept the same way, under the key instead of a build's id:
+one key lasts one run of the app, which has one build, so a browser downloads them again once after the first mate's app restarts.
+The door packs a frame's text in Brotli as it sends it, for a browser that takes it; the bytes a browser unpacks are the host's own, so a module's integrity pin holds.
+
+Every other answer says `no-store`:
+the page,
+pairing,
+challenges,
+every other frame file (a card's or panel's document,
+a personal panel's modules,
+a card's pictures),
+the worker,
+the manifest and its icons.
 `browserCopy.bounded.test.ts` checks this over every kind of answer, and that one address never means two contents.
+
+### What a visit reads first
+
+One connection carries the window's answers in the order it asked, so on a phone's link whatever is asked before the cards keeps the first card waiting.
+In a browser the window (`FirstReads`, `src/renderer/src/app/firstReads.ts`):
+
+- asks for the task board only once the first card, or the stage without one, can be read (`canBeRead`);
+- starts the page of a panel out of sight only then too, while a panel in sight starts at once;
+- with a saved [project focus](project-focus.md#the-card-stack), asks for the board at once and shows the cards only after it, since the board says which of them the focus holds back;
+- asks for the board once per visit: reaching the computer the first time is no return, since what the page asked before then waited for it (`linkCameBack`, `src/renderer/src/devices/viewWords.ts`).
+
+A board the computer refuses lets the cards show; one lost with the connection is asked again once it is back, and the cards wait for that.
+`firstReads.bounded.test.ts` runs these rules over the window's own store in every order of the answers.
 
 ### The opening screen
 

@@ -55,6 +55,7 @@
   "mergeRecheckUnasked": "{changes}, a twoich wytycznych nie udało się ponownie odczytać dla tej wersji",
   "mergeRecheckUnsure": "{changes}, a po ponownym odczytaniu tej wersji modelowi decyzji nie udało się ustalić, czy jakaś wytyczna obejmuje to scalenie",
   "mergeRecheckWords": "zmieniły się twoje słowa dotyczące zadania",
+  "mergeRefusedBranchGone": "Nie udało się scalić: gałęzi {branch} nie ma w twoim projekcie na komputerze, na którym działa twój pierwszy oficer. Nic się nie zmieniło, a ta karta zostaje tutaj.",
   "mergeRefusedCommitted": "Po pojawieniu się tej karty na gałęzi tego zadania powstał nowszy commit, więc nie doszło do scalenia. Przycisk scalenia wróci, gdy karta go pokaże.",
   "mergeRefusedEarlier": "Tę kartę pokazała wcześniejsza wersja Infinitary, więc nie doszło do scalenia. Przycisk scalenia wróci, gdy karta zostanie pokazana ponownie.",
   "mergeRefusedUnpushed": "Gałąź tego zadania ma nowsze commity, których nie wypchnięto, więc nie doszło do scalenia. Członek załogi musi je wypchnąć i pokazać kartę ponownie.",

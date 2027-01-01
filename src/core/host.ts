@@ -220,6 +220,19 @@ export const CLIENT_CERTIFICATE_REFUSED = "ERR_BAD_SSL_CLIENT_AUTH_CERT";
 /** An element's place on the page, in the page's own viewport pixels. */
 export type HostBrowserBox = { x: number; y: number; width: number; height: number };
 
+/** What choosing an option from the element a ref names came to. */
+export type HostChosen =
+  /** A native list took it. */
+  | { kind: "chosen" }
+  /** A list the page draws itself: the option to press with real input. */
+  | { kind: "option"; target: number }
+  /** A closed list, which shows its options once pressed. */
+  | { kind: "closed" }
+  | { kind: "no-match"; options: string[] }
+  /** `apart`: the options of that label sit in different lists. */
+  | { kind: "ambiguous"; apart: boolean }
+  | { kind: "not-a-list" | "disabled" | "covered" };
+
 export type HostConsoleLevel = "log" | "debug" | "info" | "warning" | "error";
 /** Only diagnostic metadata crosses the host seam, never payloads or headers. */
 export type HostBrowserNetwork =
@@ -249,7 +262,8 @@ export type HostPageEvents = {
   /**
    * The page raised a dialog (docs/task-browser.md, "A page's dialog"): the
    * host holds the page's call until the core answers, then answers the
-   * dialog in the frame that raised it.
+   * dialog in the frame that raised it. A leave question the host kept from
+   * being drawn is over as it is told, and takes no answer.
    */
   onDialog: (dialog: HostPageDialog) => Promise<HostDialogAnswer>;
   /**
@@ -289,7 +303,8 @@ export type HostPageEvents = {
 /**
  * A page's dialog (`HostPageEvents.onDialog`): its kind as the engine names
  * it (`alert`, `confirm`, `prompt` or `beforeunload`), its message, the
- * address of the frame that raised it, a prompt's own filled-in answer, and
+ * address of the frame that raised it (the page's own, for a leave question
+ * the host kept from being drawn), a prompt's own filled-in answer, and
  * `ended`, which settles once the dialog is gone however it closed.
  */
 export type HostPageDialog = {
@@ -539,15 +554,10 @@ export type HostBrowserPage = {
   press: (key: BrowserKey) => Promise<void>;
   scroll: (direction: "up" | "down" | "top" | "bottom") => Promise<void>;
   /**
-   * Choose a list's option by its label or value: `chosen`, the option
-   * labels when none matched, or `not-a-list` for an element that is not one.
+   * Choose a list's option by its label or value. With `orType`, a field
+   * that takes typed words answers `not-a-list`, for the typing to fill.
    */
-  choose: (
-    target: number,
-    option: string,
-  ) => Promise<
-    { kind: "chosen" } | { kind: "no-match"; options: string[] } | { kind: "not-a-list" }
-  >;
+  choose: (target: number, option: string, options?: { orType?: boolean }) => Promise<HostChosen>;
   capture: (options: {
     fullPage: boolean;
     /** Photograph only this element; null when it has no visible box. */

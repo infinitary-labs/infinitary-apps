@@ -361,6 +361,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       letterCommandRan: () => invoke("inf:keyboard:letter-ran"),
       record: (recording) => invoke("inf:keyboard:record", recording),
       onRecorded: (listener) => subscribe("inf:keyboard:recorded", listener),
+      terminal: (typing) => invoke("inf:keyboard:terminal", typing),
       reminders: () => invoke("inf:keyboard:reminders"),
       onReminders: (listener) => subscribe("inf:keyboard:reminders", listener),
       setReminders: (on) => invoke("inf:keyboard:reminders:set", on),
@@ -711,6 +712,13 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       input: (taskId, input) =>
         readableRequest("inf:browser:input", () => invoke("inf:browser:input", taskId, input)),
       size: (taskId, size) => invoke("inf:browser:size", taskId, size),
+    },
+    terminal: {
+      startStep: (step) =>
+        readableRequest("inf:terminal:start-step", () => invoke("inf:terminal:start-step", step)),
+      read: (ask) => invoke("inf:terminal:read", ask),
+      type: (typed) => invoke("inf:terminal:type", typed),
+      resize: (size) => invoke("inf:terminal:resize", size),
     },
     projects: {
       list: () => invoke("inf:projects:list"),

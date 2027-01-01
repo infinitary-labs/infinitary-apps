@@ -440,6 +440,7 @@ describe("ipc contract", () => {
       "inf:keyboard:run",
       "inf:keyboard:save",
       "inf:keyboard:send",
+      "inf:keyboard:terminal",
       // INF-10846's approved plan: the yes a person gives at a work computer's own window, which
       // that computer's helper keeps, so no home's protocol carries it.
       "inf:local-yes:work-answer",
@@ -1003,6 +1004,10 @@ describe("ipc contract", () => {
       "inf:tasks:opened",
       "inf:tasks:search",
       "inf:tasks:secret",
+      "inf:terminal:read",
+      "inf:terminal:resize",
+      "inf:terminal:start-step",
+      "inf:terminal:type",
       "inf:usage:reporting",
       "inf:usage:summary",
       "inf:usage:task-costs",

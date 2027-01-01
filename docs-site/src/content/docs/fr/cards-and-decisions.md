@@ -450,6 +450,9 @@ Quand vous reportez une étape jusqu'à ce que quelque chose arrive, comme une v
 Une étape qui demande des droits d’administrateur, comme reconstruire le système d’un Mac, affiche sa commande exacte en entier, avec **Copier**.
 Dans la fenêtre d’Infinitary sur un ordinateur que l’étape nomme, **Exécuter dans Terminal** ouvre la commande dans votre propre terminal sur place.
 Votre terminal affiche à nouveau la commande et ne l’exécute que lorsque vous appuyez sur Retour ; fermer la fenêtre n’exécute rien.
+**Exécuter ici** ouvre plutôt un terminal dans la carte elle-même, dans toute fenêtre d’Infinitary sur un ordinateur qui contrôle votre second.
+Il affiche la même commande et ne l’exécute sur l’ordinateur que l’étape nomme que lorsque vous appuyez sur Retour.
+Répondez sur place à ce que demande la commande, comme un mot de passe ; fermer la fenêtre n’arrête rien.
 Son issue revient dans le fil de la carte avec la fin de sa sortie, et une étape terminée par la réussite de sa commande se termine d’elle-même.
 Si l’étape indique le Mac ou l’ordinateur Linux de votre second, vous pouvez aussi choisir **Exécuter via SSH** dans une fenêtre sur un autre ordinateur.
 Vérifiez l’ordinateur, le compte et la commande, saisissez le mot de passe administrateur si nécessaire, puis choisissez **Exécuter la commande**.

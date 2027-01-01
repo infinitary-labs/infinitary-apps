@@ -273,6 +273,12 @@ A final payment is asked the same way, on a review card (`TaskBrowser.prompt.md`
 When the site never confirms, the crewmate's decision says the outcome is unknown and that it did not pay again, with `Treat as not booked` and `Open browser and check`, the default; its strip is the same request strip.
 While that request stands the strip is attention: `--warn-dim` behind it with `--radius-m`, `--space-2` inside it, and the line reads `paused for your help`; while the captain has control it is the captain's violet (`--captain-dim`) and reads `you have control`.
 The card's open-browser action does not answer it: the card docks beside the page while the captain has control (`TaskBrowser.prompt.md`, "The request beside the page"), and the captain's Return control takes it down, as it does when the captain took the browser from the task's record, so the captain never comes back to a request the captain has already answered.
+**A terminal in a step's card.**
+Run here on a step that names a command opens a terminal (`docs/terminals.md`, "A step in its card") in the live attachment's place, a `--line-1` hairline above it.
+Its first line names the computer in `--fg-1`, or offers the step's computers as grouped pills before the command runs, then the folder in mono `--fg-3`, with Close terminal at the end as a small `ghost` Button while nothing runs.
+The terminal sits on `--bg-0` with `--radius-m`: the command in mono `--text-sm` after an `--accent` `$`, then the shell's own text in the window's type and colors with an `--accent` cursor.
+Under it one line says what it waits for or why it stopped, in `--warn` when the person must know, and the key that leaves it in `--fg-3` at the end.
+A lost link dims the terminal; a covered one shows only why, with Show terminal as a small `secondary` Button.
 **A sound strip.**
 A card body may carry sound clips (`docs/card-authoring.md`, "Sound clips"): in the body each is its figure with a Listen button the bridge draws at its start, the demo Play button's look with the clip's length (`Listen 2:10`), above the author's caption; a surface that plays no sound draws no button.
 A press plays the clip in a strip of host chrome in the live attachment's place and style, above any file rows: the micro label `Sound`, a 28 px icon Button for Play, Pause or Replay, the caption in `--fg-2` that gives way with an ellipsis and the whole caption on hover, a seek slider in `--accent` that takes the rest, and the time in mono `--fg-3` (`0:42 / 2:10`).

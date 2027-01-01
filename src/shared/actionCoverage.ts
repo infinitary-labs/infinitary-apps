@@ -404,6 +404,15 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "The captain's own presses and typing in a task's browser while they have control; nothing is set",
   ],
+  "inf:terminal:start-step": [
+    "consent",
+    "The captain's Return at a step's command in its card; a terminal is theirs alone",
+  ],
+  "inf:terminal:type": [
+    "window",
+    "The captain's own keys in a terminal, which the first mate never reads or types in; nothing is set",
+  ],
+  "inf:terminal:resize": ["window", "The room a window gives a terminal; nothing is set"],
   "inf:browsers:invite": [
     "credential",
     "A browser's one-use link is a credential the first mate never holds; only Settings -> Devices shows it",
@@ -1063,6 +1072,7 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:keyboard:letter-ran": ["window", "The window confirms it ran a single-letter shortcut"],
   "inf:keyboard:record": ["window", "Keyboard settings recording the person's own presses"],
+  "inf:keyboard:terminal": ["window", "The window leaves the keys a terminal uses to it"],
   "inf:window:control": ["window", "The window's own minimize, maximize and close buttons"],
   "inf:window:solid": [
     "window",

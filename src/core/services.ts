@@ -92,6 +92,7 @@ import { attachCrewFacts } from "./tasks/homeTaskProtocol";
 import { startHomeWorkPresentation } from "./tasks/homeWorkPresentation";
 import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
+import { homeTerminals } from "./terminals/terminalRoutes";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { UnsentWords } from "./update/unsentWords";
@@ -998,8 +999,10 @@ async function buildServices(
     sharing,
     directionCards,
   });
+  const terminals = homeTerminals(workDevices, devices);
   const terminalSteps = startTerminalSteps({
     ...homeUse,
+    terminals,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
   const end = await endHomeStart({
@@ -1099,6 +1102,8 @@ async function buildServices(
       return Promise.all([usageStopped, browsersSaved]).then(() => {});
     },
     stopWorkPresentation: () => workPresentation.dispose(),
+    terminalSteps,
+    terminals,
     stopContainerAsks: () => void environments.questions.end(),
     stopGitRoute: () => {
       // Each container's relay carries to that endpoint, so it goes first.

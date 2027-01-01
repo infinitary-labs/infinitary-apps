@@ -37,6 +37,7 @@ patchedDependencies:
   '@modelcontextprotocol/client@2.3.1': ff5a7c36192b31865c4de7d7b5d9df5fb81c50a600386bb92c24beea71683694
   '@vitest/runner@4.1.12': 46b3334bfd5c58d1d94dd8d5dd71c5867ed42c6f5c5a80e0bc1e172cfbc10429
   '@vitest/spy@4.1.12': 984b94963d76820fc2d6bf6bcfb05cab976a59aa47bc1b44a90867c8b7cb0688
+  '@xterm/headless@6.0.0': 481e59f84336e3bf0ce03777519e4d22ba1ea0e93323bd31e84bbc43751de13e
   electron-updater@6.8.9: db243dcd24bacaa90e5193bf12c04711afd2e5af0269e86a1d766c4864aaae19
   electron-vite@5.0.0: 60e136d369686e9fbedf28afd014aeee35f6fbf0f78f7d0c277bfb63d93ecb7c
   playwright-core@1.62.1: ecb4d51a25f82c23efc7e0d905040d0df6fae451292dd3b1861b7c9220dba02b
@@ -80,6 +81,12 @@ importers:
       '@toon-format/toon':
         specifier: 4.1.1
         version: 4.1.1
+      '@xterm/addon-serialize':
+        specifier: 0.14.0
+        version: 0.14.0
+      '@xterm/headless':
+        specifier: 6.0.0
+        version: 6.0.0(patch_hash=481e59f84336e3bf0ce03777519e4d22ba1ea0e93323bd31e84bbc43751de13e)
       axi-sdk-js:
         specifier: 0.1.13
         version: 0.1.13
@@ -98,6 +105,9 @@ importers:
       koffi:
         specifier: 3.2.1
         version: 3.2.1
+      node-pty:
+        specifier: 1.1.0
+        version: 1.1.0
       onnxruntime-common:
         specifier: 1.24.3
         version: 1.24.3
@@ -180,6 +190,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 4.1.12
         version: 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
+      '@xterm/xterm':
+        specifier: 6.0.0
+        version: 6.0.0
       ajv:
         specifier: 8.20.0
         version: 8.20.0
@@ -204,6 +217,9 @@ importers:
       marked:
         specifier: 18.0.11
         version: 18.0.11
+      node-api-headers:
+        specifier: 1.9.0
+        version: 1.9.0
       pdfjs-dist:
         specifier: 4.10.38
         version: 4.10.38
@@ -1881,6 +1897,15 @@ packages:
     resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
     engines: {node: '>=10.0.0'}
 
+  '@xterm/addon-serialize@0.14.0':
+    resolution: {integrity: sha512-uteyTU1EkrQa2Ux6P/uFl2fzmXI46jy5uoQMKEOM0fKTyiW7cSn0WrFenHm5vO5uEXX/GpwW/FgILvv3r0WbkA==}
+
+  '@xterm/headless@6.0.0':
+    resolution: {integrity: sha512-5Yj1QINYCyzrZtf8OFIHi47iQtI+0qYFPHmouEfG8dHNxbZ9Tb9YGSuLcsEwj9Z+OL75GJqPyJbyoFer80a2Hw==}
+
+  '@xterm/xterm@6.0.0':
+    resolution: {integrity: sha512-TQwDdQGtwwDt+2cgKDLn0IRaSxYu1tSUjgKarSDkUM0ZNiSRXFpjxEsvc/Zgc5kq5omJ+V0a8/kIM2WD3sMOYg==}
+
   abbrev@5.0.0:
     resolution: {integrity: sha512-/XrFJgzQQQHpti1raDJC6m4ws6aNktmjBlhk8Fdlk7LwCEuDoieEJJY9OFHjfiFJFFRM2tK+Ky/IsfbbmlMu1w==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -3349,9 +3374,15 @@ packages:
     resolution: {integrity: sha512-vLBWCKb+7LWsX+TbfzWOkw0W81m377tyx3hOweBTjO43CXZnRGS1/JPWs20fr0PgZyDXk6ROYrylsEycK8raDA==}
     engines: {node: '>=22.12.0'}
 
+  node-addon-api@7.1.1:
+    resolution: {integrity: sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==}
+
   node-addon-api@8.9.2:
     resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
     engines: {node: ^18 || ^20 || >= 21}
+
+  node-api-headers@1.9.0:
+    resolution: {integrity: sha512-2oNILP4jXwRB4ywnYKjVk1YyJ96n2D4EOVJO6S3oYZ5PtbJrw3Yt9TpAuX3nBLMuzn74rnfGQrv13pS9vC+YiA==}
 
   node-api-version@0.2.1:
     resolution: {integrity: sha512-2xP/IGGMmmSQpI1+O/k72jF/ykvZ89JeuKX3TLJAYPDVLUalrshrLHkeVcCCZqG/eEa635cr8IBYzgnDvM2O8Q==}
@@ -3376,6 +3407,9 @@ packages:
 
   node-int64@0.4.0:
     resolution: {integrity: sha512-O5lz91xSOeoXP6DulyHfllpq+Eg00MWitZIbtPfoSEvqIHdl5gfcY6hYzDWnj0qD5tz52PI08u9qUvSVeUBeHw==}
+
+  node-pty@1.1.0:
+    resolution: {integrity: sha512-20JqtutY6JPXTUnL0ij1uad7Qe1baT46lyolh2sSENDd4sTzKZ4nmAFkeAARDKwmlLjPx6XKRlwRUxwjOy+lUg==}
 
   node-releases@2.0.53:
     resolution: {integrity: sha512-D9UOmYG3UH1V+ENW56t5QXBwJw1YEY18ruVeus89Rw+SyIgjPkCO84bRzO3uNIYosJbNwiabWVn48o3uJLjxFQ==}
@@ -5936,6 +5970,12 @@ snapshots:
 
   '@xmldom/xmldom@0.8.15': {}
 
+  '@xterm/addon-serialize@0.14.0': {}
+
+  '@xterm/headless@6.0.0(patch_hash=481e59f84336e3bf0ce03777519e4d22ba1ea0e93323bd31e84bbc43751de13e)': {}
+
+  '@xterm/xterm@6.0.0': {}
+
   abbrev@5.0.0: {}
 
   accepts@2.0.0:
@@ -7717,7 +7757,11 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
+  node-addon-api@7.1.1: {}
+
   node-addon-api@8.9.2: {}
+
+  node-api-headers@1.9.0: {}
 
   node-api-version@0.2.1:
     dependencies:
@@ -7752,6 +7796,10 @@ snapshots:
       which: 7.0.0
 
   node-int64@0.4.0: {}
+
+  node-pty@1.1.0:
+    dependencies:
+      node-addon-api: 7.1.1
 
   node-releases@2.0.53: {}
 

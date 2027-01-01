@@ -18,6 +18,10 @@ allowBuilds:
   # Node-API builds the package carries but fails without usable Node headers,
   # and pnpm patches packages in the pass that failure ends.
   better-sqlite3: false
+  # Its package carries macOS and Windows builds, and its install script would
+  # have node-gyp download Node's headers to compile the Linux one; our
+  # postinstall compiles that one itself (scripts/ready-node-pty.ts).
+  node-pty: false
   # koffi is a direct dep for the host Keychain FFI (CD-5=B) and also arrives
   # transitively via pi-tui. It must be allowed to install its prebuilds.
   koffi: true
@@ -98,6 +102,9 @@ minimumReleaseAge: 0
 #   keeps what each passing test used of its limit on that clock
 #   (docs/testing/near-limit-tests.md). Re-make them on an upgrade;
 #   tests/wait-window.test.ts fails while either is missing.
+# - @xterm/headless: drops the package.json field naming a module build the
+#   package does not ship, which Vite refuses to resolve. Drop it once a
+#   release names a file it holds.
 # - electron-vite: its CommonJS shim goes after a main chunk's last real
 #   import, found by parsing the chunk, never inside a string or comment that
 #   reads like an import (electron-vite 6.0.0-beta.4, docs/architecture.md
@@ -127,6 +134,7 @@ patchedDependencies:
   '@modelcontextprotocol/client@2.3.1': patches/@modelcontextprotocol__client@2.3.1.patch
   '@vitest/runner@4.1.12': patches/@vitest__runner@4.1.12.patch
   '@vitest/spy@4.1.12': patches/@vitest__spy@4.1.12.patch
+  '@xterm/headless@6.0.0': patches/@xterm__headless@6.0.0.patch
   electron-updater@6.8.9: patches/electron-updater@6.8.9.patch
   electron-vite@5.0.0: patches/electron-vite@5.0.0.patch
   playwright-core@1.62.1: patches/playwright-core@1.62.1.patch

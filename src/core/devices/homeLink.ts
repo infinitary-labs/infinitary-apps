@@ -68,6 +68,9 @@ import { FIRST_HOME_NUMBER, type HeardTakeOver } from "./homeNumber";
 import { keptRoutes } from "./reachAnother";
 import type { AnswerWait, SlowAnswers } from "./slowAnswers";
 
+/** Asks the home answers once there is something new, so a long wait is no slow answer. */
+const WAITS_FOR_NEWS: ReadonlySet<string> = new Set(["inf:terminal:read"]);
+
 /** A window tells each of two homes with one number of the other (`tellTwoHomes`). */
 const STANDBY_OTHER_HOME = "inf:standby:other-home";
 
@@ -1505,7 +1508,9 @@ export class HomeLink {
     );
     if (!packed) return Promise.reject(new Error(FRAME_REFUSAL));
     return new Promise((resolve, reject) => {
-      const wait = this.options.slowAnswers?.asked(channel, id);
+      const wait = WAITS_FOR_NEWS.has(channel)
+        ? undefined
+        : this.options.slowAnswers?.asked(channel, id);
       this.pending.set(id, {
         resolve: (value) => {
           wait?.ended("answered");

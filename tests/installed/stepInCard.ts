@@ -59,8 +59,11 @@ export async function runStepInInstalledApp(
   }
 }
 
+/** A container's first process never reads an orphan's status, so an ended shell stays a zombie there. */
 function alive(pid: number): boolean {
   try {
+    if (process.platform === "linux")
+      return !/^State:\s*Z/m.test(readFileSync(`/proc/${pid}/status`, "utf8"));
     process.kill(pid, 0);
     return true;
   } catch {

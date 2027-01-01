@@ -72,8 +72,8 @@ import {
   holdLockAsStandIn,
   keepWorkRunStacks,
   messageWindows,
+  pressDesktopKey,
   pressDialogButton,
-  pressQuitKey,
   ps,
   removalEntries,
   runProcesses,
@@ -645,7 +645,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
         const children = childApps(window.pid).map((app) => app.pid);
         const seen = Date.now();
         // The person quits that window on purpose with its own key, which runs the tray's Quit.
-        const quitKey = pressQuitKey(window.pid);
+        const quitKey = pressDesktopKey(window.pid, "Ctrl+Q");
         const quitReading = JSON.stringify({ ...quitKey, children }, null, 2);
         keep("takeover-quit-input.json", quitReading);
         expect(quitKey.status, quitReading).toBe("sent");
@@ -1057,9 +1057,10 @@ test("the Windows installer installs for this person, offers Git, starts the com
       const pid = app.pid as number;
       const children = childApps(pid).map((child) => child.pid);
       // Ctrl+Q is the shell's while the terminal holds the keyboard (docs/keyboard.md, "In a terminal").
-      await page.keyboard.press("F6");
+      const leaveKey = pressDesktopKey(pid, "F6");
+      expect(leaveKey.status, JSON.stringify(leaveKey)).toBe("sent");
       await expect(keyboard(page)).not.toBeFocused();
-      const quitKey = pressQuitKey(pid);
+      const quitKey = pressDesktopKey(pid, "Ctrl+Q");
       const reading = JSON.stringify({ ...quitKey, children }, null, 2);
       keep("terminal-quit-input.json", reading);
       expect(quitKey.status, reading).toBe("sent");

@@ -435,11 +435,6 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     await h.supervisor.disposeAll();
   });
 
-  /**
-   * A builder with a review that passed the code and now waits, idle, for the
-   * builder's live validation (#1112), and a move to the Mac mini asked while
-   * the review read; the builder's turn after the pass has ended.
-   */
   /** A try counts as under way until its pack is removed, and a sweep meanwhile skips it. */
   async function tryEnded(
     h: { supervisor: { moves: { isCrossing(id: string): boolean } } },
@@ -448,6 +443,11 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     await vi.waitFor(() => expect(h.supervisor.moves.isCrossing(id)).toBe(false), REAL_GIT_WAIT);
   }
 
+  /**
+   * A builder with a review that passed the code and now waits, idle, for the
+   * builder's live validation (#1112), and a move to the Mac mini asked while
+   * the review read; the builder's turn after the pass has ended.
+   */
   async function passedReviewWaiting(refuseReview = false) {
     const reviewer = fakeCrewmate();
     const h = await startedHere({ crewmates: [reviewer] });
@@ -743,8 +743,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     // A move's one ending is kept by when it was asked: time passes before the next, as it always does.
     vi.setSystemTime(Date.now() + 1_000);
     expect((await h.supervisor.moves.requestComputerMove(h.taskId, AIR, "captain")).ok).toBe(true);
-    // The review's move off the Mac mini waits for that computer's confirmation, which may come after
-    // any one sweep, so the sweeps go on as the gate sweep's would until its first try there is told.
+    // The sweeps go on, as the gate sweep's would, until the review's first try there is told.
     await vi.waitFor(
       async () => {
         await h.supervisor.watch.sweepGates(Date.now());

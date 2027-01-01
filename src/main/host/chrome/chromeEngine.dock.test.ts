@@ -470,17 +470,18 @@ it.each(["alert", "confirm", "prompt"])(
 // and only a Dock click or a passkey's window takes the front from the app the
 // person has there.
 describe("in every order of three steps", () => {
-  const orders = STEPS.flatMap((a) => STEPS.flatMap((b) => STEPS.map((c) => [a, b, c])));
-
-  it.each([
+  const settings = [
     { stage: true, canHide: true },
     { stage: true, canHide: false },
     { stage: false, canHide: true },
     { stage: false, canHide: false },
-  ])(
-    "hands over and leaves the front for each Dock click and never for a page, starting with Stage Manager on: $stage, Chrome hides: $canHide",
-    async ({ stage, canHide }) => {
-      expect(orders).toHaveLength(343);
+  ];
+
+  it.each(settings.flatMap((setting) => STEPS.map((first) => ({ ...setting, first }))))(
+    "hands over and leaves the front for each Dock click and never for a page, starting with Stage Manager on: $stage, Chrome hides: $canHide, then $first",
+    async ({ stage, canHide, first }) => {
+      const orders = STEPS.flatMap((b) => STEPS.map((c) => [first, b, c]));
+      expect(orders).toHaveLength(49);
       const made = await macs(orders.map(() => ({ stage, canHide })));
       // `docked`: each window, and whether it is in the Dock.
       const expected = orders.map(() => ({ stage, docked: [true], handed: 0 }));

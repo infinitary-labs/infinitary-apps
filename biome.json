@@ -18,6 +18,7 @@
       "!.lavish",
       "!src/core/runbooks/parts/map.js",
       "!src/core/runbooks/parts/map.*.js",
+      "!tests/fixtures/clickable-rows",
       "!tests/share-page/cards",
       "!tests/helpers/readLedger.json",
       "!src/core/storage/migrationOrder.generated.ts",

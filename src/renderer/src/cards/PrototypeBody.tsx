@@ -671,7 +671,7 @@ function cardFrameSpec(
   };
   // A gesture that opens something over the window or in the browser, or
   // moves the captain's focus, counts only from a frame that holds focus,
-  // asked as a panel's gesture is: the page first, then where Chromium keeps
+  // asked as a panel's gesture is: of the page and of where Chromium keeps
   // focus, since the page goes on naming a panel's frame the shell focused
   // after the captain's click moved into this one (../plugins/frames/frameFocus).
   const fromCaptain = (then: () => void) => {

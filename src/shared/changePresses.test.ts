@@ -85,7 +85,71 @@ describe("the change table", () => {
         pictures: true,
       },
     });
-    expect(pressOf("inf:converse", ["Hello"])).toBeUndefined();
+  });
+
+  it("has moved every message and task change onto the ledger", () => {
+    const talkAndTasks = changing.filter((channel) =>
+      /^inf:(converse$|conversation:|firstmate:|tasks?:)/.test(channel),
+    );
+    expect(talkAndTasks.length).toBeGreaterThan(10);
+    expect(talkAndTasks.filter((channel) => !CHANGE_PRESSES[channel])).toEqual([]);
+  });
+
+  it("reads each message and task press off its own request", () => {
+    expect(pressOf("inf:converse", ["Hello"])).toEqual({ kind: "send", round: { you: "Hello" } });
+    expect(
+      pressOf("inf:converse", [
+        { text: "Read this", files: [{ text: "high water 09:14" }], replaces: "ask-1" },
+      ]),
+    ).toEqual({
+      kind: "send",
+      round: {
+        you: "Read this",
+        words: "Read this",
+        files: [{ name: "pasted-text.txt", bytes: 16, pasted: true }],
+      },
+      replaces: "ask-1",
+    });
+    expect(pressOf("inf:conversation:take-back", [{ askId: "ask-1" }])).toEqual({
+      kind: "takeBack",
+      ask: "ask-1",
+    });
+    expect(pressOf("inf:firstmate:interrupt", [{ turnId: "turn-1" }])).toEqual({
+      kind: "interruptTurn",
+      turn: "turn-1",
+    });
+    expect(pressOf("inf:firstmate:try-again", [{ askId: "ask-1" }])).toEqual({
+      kind: "tryAgain",
+      ask: "ask-1",
+    });
+    expect(pressOf("inf:task:steer", ["t1", " Use the spare lamps "])).toEqual({
+      kind: "steer",
+      task: "t1",
+      line: { text: "Use the spare lamps" },
+    });
+    const runs = [
+      ["start-task", { kind: "start", task: "t1", move: "start-task" }],
+      ["start-anyway", { kind: "start", task: "t1", move: "start-anyway" }],
+      ["continue-task", { kind: "start", task: "t1", move: "continue-task" }],
+      ["answer-done", { kind: "finish", task: "t1", ending: "answer-done" }],
+      ["drop-task", { kind: "drop", task: "t1" }],
+      ["stop-task", { kind: "drop", task: "t1" }],
+      ["queue-task", { kind: "queue", task: "t1" }],
+      ["unqueue-task", { kind: "unqueue", task: "t1" }],
+      // Only the home can name the task Start again files.
+      ["start-again", undefined],
+    ] as const;
+    for (const [op, press] of runs) expect(pressOf("inf:task:run", ["t1", op])).toEqual(press);
+    expect(pressOf("inf:task:switch-model", ["t1", { model: "tide-small" }])).toEqual({
+      kind: "model",
+      task: "t1",
+      to: { model: "tide-small" },
+    });
+    expect(pressOf("inf:task:switch-model", ["t1", null])).toEqual({
+      kind: "modelSwitch",
+      task: "t1",
+      now: false,
+    });
   });
 
   it("reads no card press off a change a Settings section draws over its own view", () => {

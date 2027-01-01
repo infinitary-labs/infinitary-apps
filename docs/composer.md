@@ -231,7 +231,14 @@ A round is one thing the captain did and what came back: a message and the reply
   A round from a core without the change carries no `askId` or `sentAt`, and draws no revert icon.
   The iPhone and iPad app offers the same take back and replacement: the revert icon beside the newest bubble, and a long press on it for Revert your last message and Edit your last message, which recalls the words as Up does (`docs/ios.md`, "Talk and tasks").
 - **What stays.**
-  A message sent becomes the newest round at once (`user_turn`, which carries its `askId` and `sentAt`, so a message sent from a card, the command or the phone can be taken back too), the round it follows becomes the older one, and the round before that leaves; one sent while the first mate is busy keeps the spinning mark.
+  A message sent becomes the newest round at the press,
+  marked Sending… until the home has it (`primitives/predicted-changes.md`;
+  the home's `user_turn` carries its `askId` and `sentAt`,
+  so a message sent from a card,
+  the command or the phone can be taken back too),
+  the round it follows becomes the older one,
+  and the round before that leaves;
+  one sent while the first mate is busy keeps the spinning mark.
   After a spoken message the window reads the last turn again, since a call's request may have replaced the round it follows (`docs/live-voice.md`, "The bridge").
   A new card round does the same once the strip reads it.
   When a line of the first mate's arrives while such a read is out, the window asks again instead of drawing that read (`loadLastTurn`, `store.ts`),
@@ -588,8 +595,11 @@ What the press does to the turn is `docs/firstmate-runaway-hardening.md`, "The p
   It goes by itself at the first mate's next sign of life, and any other notice keeps its place above it.
   It never says the app will end the turn, since only a press does.
 - **A press** asks nothing first, names the turn the window showed and puts the cursor in the message box; the draft, its files and its Replaces your last message mark stay.
-  Until the turn ends, the button is at rest and the first mate's line reads Interrupting…
+  From the press until the turn ends, the button is at rest and the first mate's line reads Interrupting…
 - **Try again** stands beside Interrupted on the round above the box and in the conversation (`TryAgain`), and puts that message back to the first mate; a press in one window takes it from the others.
+  In the conversation each round names its message (`askId`); a page from an older home names none, so there it stands only on the messages the last turn names.
+  From the press until its answer, the round reads Sending…
+- **A press that was not made** goes back, and the line below the message box says why (`primitives/predicted-changes.md`).
 
 A window that may change nothing on its first mate's computer shows none of these.
 
@@ -664,6 +674,7 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   `tests/browser/interrupt-first-mate.test.tsx` (the Interrupt button's place in the box,
   its key,
   the quiet line and Try again),
+  `tests/browser/conversation-try-again.test.tsx` (Try again in the open conversation),
   `tests/browser/card-overlay-interrupt.test.tsx` (the same in the overlay's box),
   `tests/e2e/interrupt-first-mate.spec.ts` (a turn that hangs is ended,
   then Try again has the message answered),

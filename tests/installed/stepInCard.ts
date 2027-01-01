@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { keyboard, openHere, openStep, pane, screen, seed, thread } from "../e2e/terminalStepCard";
 import { pressKey, typeInto } from "../e2e/windowKeys";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -41,6 +41,10 @@ async function openOwnTerminal(page: Page): Promise<void> {
   await expect(page.locator("[data-terminal-shown]")).toHaveCount(0);
 }
 
+/** A part of the check under a limit of its own, as a key sent to an app that stopped answering waits for ever. */
+const part = <T>(name: string, body: () => Promise<T>) =>
+  test.step(name, body, { timeout: 60_000 });
+
 /**
  * Opens a terminal of the person's own, then runs a step's command inside its card in an installed app, whose archive,
  * file list and fuses a source checkout does not have (docs/terminals.md,
@@ -63,8 +67,9 @@ export async function runStepInInstalledApp(
   if (!row) throw new Error("The step filed no row");
   try {
     const { page } = launched;
-    await openOwnTerminal(page);
-    await openStep(page, row);
+    const filed = row;
+    await part("a terminal of one's own opens, runs a line and ends", () => openOwnTerminal(page));
+    await part("the step's card opens", () => openStep(page, filed));
     const answer = async (name: string) => {
       await openHere(page);
       await page.keyboard.press("Enter");
@@ -72,14 +77,15 @@ export async function runStepInInstalledApp(
       await typeInto(keyboard(page), name);
       await page.keyboard.press("Enter");
     };
-    await answer("go");
-    await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "ended");
-    const { id } = row;
-    await expect
-      .poll(async () => (await thread(page, id)).join("\n"))
-      .toContain("exited with status 3");
+    await part("a command that fails gives the step its exit status", async () => {
+      await answer("go");
+      await expect(pane(page)).toHaveAttribute("data-step-terminal-state", "ended");
+      await expect
+        .poll(async () => (await thread(page, filed.id)).join("\n"))
+        .toContain("exited with status 3");
+    });
 
-    await answer("stay");
+    await part("a second command starts", () => answer("stay"));
     const ran = () => (existsSync(receipt) ? readFileSync(receipt, "utf8").trim() : "");
     await expect.poll(ran, { timeout: 30_000 }).toMatch(/^\d+ go.*\r?\n\d+ stay( \d+)?$/);
     const [, shell, holder] = (/(\d+) stay ?(\d*)$/.exec(ran()) ?? []).map(Number) as [

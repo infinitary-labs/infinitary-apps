@@ -296,19 +296,24 @@ export function bringIntoView(element: Element, top: number, bottom: number): vo
 const DRAWING_EDGE = 8;
 
 /**
- * Brings the nearest edge of a card's page that is wholly out of sight into
- * sight. A browser draws no frame for such a page, and the page waits for one
+ * Brings the nearest edge of a card's page that is out of sight into sight.
+ * A browser draws no frame for such a page, and the page waits for one
  * before it says where a match, a question, a section or a note stands: asked
- * there, it would never answer. A page any of which shows stays where it is.
+ * there, it would never answer. A page already in sight by `DRAWING_EDGE` stays
+ * where it is. The unseen card under a resting list is drawn smaller, so what
+ * the window measures is taken back to the scroller's own pixels.
  */
 export function wakePage(page: HTMLElement): void {
   for (let scroller = scrollerOf(page); scroller; scroller = scrollerOf(scroller)) {
     if (stands(page, scroller)) continue;
     const box = page.getBoundingClientRect();
-    const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const scale = page.offsetWidth ? box.width / page.offsetWidth : 1;
+    const from = scroller.getBoundingClientRect().top;
+    const top = scroller.clientTop;
     const covered = coveredEdges(scroller);
-    const above = top + covered.above + DRAWING_EDGE - box.bottom;
-    const below = box.top - (top + scroller.clientHeight - covered.below - DRAWING_EDGE);
+    const above = top + covered.above + DRAWING_EDGE - (box.bottom - from) / scale;
+    const below =
+      (box.top - from) / scale - (top + scroller.clientHeight - covered.below - DRAWING_EDGE);
     if (above > 0) scroller.scrollTop -= above;
     else if (below > 0) scroller.scrollTop += below;
   }

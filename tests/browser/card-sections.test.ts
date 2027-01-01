@@ -1,4 +1,4 @@
-import type { Card } from "@shared/cards";
+import type { Card, CardThread } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -31,6 +31,18 @@ const TITLE = "Where notes and markers are stored";
 const CARD = "card-sections";
 const OTHER = "card-other";
 const VERSION = "offer-1/life-1";
+
+/** Replies that fill more than the card's height. */
+const LONG_THREAD: CardThread = {
+  cardId: CARD,
+  messages: Array.from({ length: 30 }, (_, i) => ({
+    id: i + 1,
+    cardId: CARD,
+    who: i % 2 ? "crewmate" : "captain",
+    text: `Reply ${i + 1} about where the markers are kept.`,
+    at: i + 1,
+  })),
+};
 
 /** The folds open in the card's page, and the words lit there. */
 const pageNow = () => inCardBody(TITLE, drawnNow);
@@ -193,6 +205,26 @@ async function fromTheRestingList(
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => dialog.query()).toBeNull();
   expect(resting()).toBe(false);
+  await expect.poll(async () => Math.round(await below("storage"))).toBe(32);
+
+  // The card was left down in its replies, its page's words far out of sight above them.
+  await listAtRest(bridge, card);
+  bridge.push("inf:cards:thread", LONG_THREAD);
+  await expect
+    .poll(() => inShown("[data-thread-messages]").textContent)
+    .toContain(LONG_THREAD.messages.at(-1)?.text);
+  await stageAtRest();
+  scroller().scrollTop = scroller().scrollHeight;
+  const left = scroller().scrollTop;
+  const words = cardBodyFrame(TITLE)?.getBoundingClientRect();
+  expect(words?.bottom).toBeLessThan(scroller().getBoundingClientRect().top - 400);
+  expect(await showCardSection({ ...as, section: section("heading", "Retired") })).toEqual({
+    shown: false,
+    why: "not-drawn",
+  });
+  expect(resting()).toBe(true);
+  expect(scroller().scrollTop).toBe(left);
+  expect(await showCardSection({ ...as, section: storage })).toEqual({ shown: true, words: "lit" });
   await expect.poll(async () => Math.round(await below("storage"))).toBe(32);
 }
 

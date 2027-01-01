@@ -44,6 +44,7 @@ import { SettingsStore } from "@core/storage/settingsStore";
 import { UsageStore } from "@core/storage/usageStore";
 import { SETTLE_FOLD } from "@core/tasks/taskFeed";
 import { TaskService } from "@core/tasks/taskService";
+import { cleanupsSettled } from "@core/workspace/git";
 import { RepoRegistry } from "@core/workspace/repoRegistry";
 import {
   WorkspaceService as RealWorkspaceService,
@@ -348,6 +349,7 @@ export function readSteers(crewmate: FakeCrewmate): void {
  * pool's folder under the app folder: one still running when the file's scratch folders are
  * removed makes the app folder again, and the run's temp check fails on it. Each step can start
  * the next, a retire its park and a park its deletion, so they are waited for in that order.
+ * The cleanup a local merge or a fetch leaves running is waited for last (`cleanupsSettled`).
  */
 function closesEndWithTheCase(supervisor: CrewSupervisor, workspace: WorkspaceService): void {
   if (!(workspace instanceof RealWorkspaceService)) return;
@@ -355,6 +357,7 @@ function closesEndWithTheCase(supervisor: CrewSupervisor, workspace: WorkspaceSe
     await supervisor.settling.closing.workspacesRetired();
     await workspace.poolSettled();
     await workspace.deletionsSettled();
+    await cleanupsSettled();
   });
 }
 

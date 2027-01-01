@@ -71,6 +71,8 @@ it.each(["streamSimple", "stream"] as const)(
         profile?.[1] === accessKeyId ? "profile" : auth === `Bearer ${apiKey}` ? "key" : "other",
       );
       response.writeHead(403, {
+        // Keep the server reply on the client’s test calendar so clock-skew retries are not in play.
+        date: new Date().toUTCString(),
         "content-type": "application/json",
         "x-amzn-errortype": "AccessDeniedException",
       });

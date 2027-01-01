@@ -18,6 +18,7 @@ import { axiProcessRunBundle } from "./tests/helpers/axiProcessRunBundle.ts";
 import { chromiumLaunchOptions } from "./tests/helpers/browserChromiumTemp.ts";
 import { browserCommands } from "./tests/helpers/browserCommands.ts";
 import { browserLibraries } from "./tests/helpers/browserLibraries.ts";
+import { TEST_TIME_ZONE } from "./tests/helpers/calendarClock";
 import TimeBalancedSequencer from "./tests/helpers/timeBalancedSequencer.ts";
 
 /**
@@ -495,6 +496,8 @@ const shared: ViteUserConfig = {
   },
 };
 
+const runnerCalendarSetup = "./tests/helpers/testDateSetup.ts";
+
 const withShared = (projects: ViteUserConfig[]) =>
   projects.map((project) => mergeConfig(shared, project));
 
@@ -509,7 +512,9 @@ export default defineConfig({
           maxWorkers: inMemory,
           include: ["src/shared/**/*.test.ts"],
           isolate: false,
+          env: { TZ: TEST_TIME_ZONE },
           setupFiles: [
+            runnerCalendarSetup,
             "./tests/helpers/fileMemory.ts",
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
@@ -528,7 +533,9 @@ export default defineConfig({
           include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
           exclude: ["src/shared/**/*.test.ts", "tests/browser/**", ...integration, ...isolatedUnit],
           isolate: false,
+          env: { TZ: TEST_TIME_ZONE },
           setupFiles: [
+            runnerCalendarSetup,
             "./tests/helpers/fileMemory.ts",
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
@@ -547,7 +554,9 @@ export default defineConfig({
           maxWorkers: inMemory,
           include: isolatedUnit,
           isolate: true,
+          env: { TZ: TEST_TIME_ZONE },
           setupFiles: [
+            runnerCalendarSetup,
             "./tests/helpers/fileMemory.ts",
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",

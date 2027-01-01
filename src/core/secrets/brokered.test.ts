@@ -768,3 +768,44 @@ describe("protected brokered delivery", () => {
     expect(f.received).toHaveLength(1);
   });
 });
+
+// Issue 3976, and its constraint that only OAuth clients are encoded: HTTP Basic
+// (RFC 7617) sends the pair as it is, while an OAuth client's ID and secret are
+// each encoded first (RFC 6749 §2.3.1).
+it.each([
+  { client: false, sent: "made-up user:pa+ss:%41" },
+  { client: true, sent: "made-up%20user:pa%2Bss%3A%2541" },
+])(
+  "sends a Basic pair encoded only for an OAuth client (OAuth client: $client)",
+  async ({ client, sent }) => {
+    let authorization: string | null = null;
+    const broker = httpSecretBroker({
+      id: "basic",
+      label: "Basic",
+      resolve: () => ({
+        url: "https://service.example/token",
+        method: "POST",
+        credentials: {
+          key: {
+            ref: "secret-ref-1",
+            delivery: {
+              kind: "basic",
+              user: "made-up user",
+              ...(client ? { oauthClient: true as const } : {}),
+            },
+          },
+        },
+        operation: "Send a key",
+        read: false,
+        result: "The service's answer",
+      }),
+      send: async (_url, init) => {
+        authorization = new Headers(init.headers).get("authorization");
+        return new Response();
+      },
+    });
+    const prepared = await broker.prepare({});
+    await prepared?.run({ key: Buffer.from("pa+ss:%41", "utf8") });
+    expect(authorization).toBe(`Basic ${Buffer.from(sent, "utf8").toString("base64")}`);
+  },
+);

@@ -47,7 +47,7 @@ export function addClient(
     credentials.client = {
       ref: signIn.clientKey,
       delivery: signIn.rawKey
-        ? { kind: "basic", user: signIn.clientId }
+        ? { kind: "basic", user: signIn.clientId, oauthClient: true }
         : // i18n-exempt: the HTTP authorization scheme's own name
           { kind: "header", name: "authorization", prefix: "Basic " },
     };

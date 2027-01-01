@@ -39,6 +39,8 @@ export type SignInStandInOptions = {
   tokenElsewhere?: boolean;
   /** The sign-in gives each app a key of its own and takes it this way at its token address (RFC 7591 §3.2.1). */
   clientAuth?: "client_secret_basic" | "client_secret_post";
+  /** The id and secret a registration hands out in place of the stand-in's own, with `clientAuth`. */
+  issued?: { id: string; secret: string };
   /** The server refuses every key, even one the sign-in just issued. */
   refuseKeys?: boolean;
   /** The sign-in's document never answers. */
@@ -145,6 +147,25 @@ function read(request: IncomingMessage): Promise<string> {
   });
 }
 
+/**
+ * A Basic header's id and secret as Authentik 2026.5.3 reads them
+ * (`extract_client_auth`): split at the first colon, then each part
+ * percent-decoded, a "+" left as it is.
+ */
+function basicClient(header: string | undefined): { id: string; secret: string } | undefined {
+  const basic = /^Basic (.+)$/.exec(header ?? "")?.[1];
+  if (!basic) return undefined;
+  const pair = Buffer.from(basic, "base64").toString("utf8");
+  const colon = pair.indexOf(":");
+  const unquote = (part: string) =>
+    part.replace(/(?:%[0-9a-f]{2})+/gi, (run) =>
+      Buffer.from(run.replaceAll("%", ""), "hex").toString("utf8"),
+    );
+  return colon < 0
+    ? { id: unquote(pair), secret: "" }
+    : { id: unquote(pair.slice(0, colon)), secret: unquote(pair.slice(colon + 1)) };
+}
+
 function json(reply: ServerResponse, status: number, body: unknown) {
   reply.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
   reply.end(JSON.stringify(body));
@@ -224,6 +245,20 @@ export async function serveSignIn<Server extends SignedInServer>(
     };
   };
 
+  /** The client a request shows itself as, the way `clientAuth` asks; undefined for one refused. */
+  const authenticated = (request: IncomingMessage, body: URLSearchParams): string | undefined => {
+    const basic = basicClient(request.headers.authorization);
+    const client = basic?.id ?? body.get("client_id") ?? "";
+    const registered = clients.get(client);
+    const secret = basic ? basic.secret : body.get("client_secret");
+    return !registered ||
+      (registered.secret !== undefined && secret !== registered.secret) ||
+      (options.clientAuth === "client_secret_basic" && !basic) ||
+      (options.clientAuth === "client_secret_post" && basic)
+      ? undefined
+      : client;
+  };
+
   const answer = (side: "page" | "token") => (request: IncomingMessage, reply: ServerResponse) => {
     void (async () => {
       const url = new URL(request.url ?? "/", issuer);
@@ -255,8 +290,8 @@ export async function serveSignIn<Server extends SignedInServer>(
           json(reply, 400, { error: "invalid_redirect_uri" });
           return;
         }
-        const id = `client-${clients.size + 1}`;
-        const secret = options.clientAuth ? token() : undefined;
+        const id = options.issued?.id ?? `client-${clients.size + 1}`;
+        const secret = options.clientAuth ? (options.issued?.secret ?? token()) : undefined;
         clients.set(id, { id, redirects, ...(secret ? { secret } : {}) });
         json(reply, 201, {
           client_id: id,
@@ -314,19 +349,8 @@ export async function serveSignIn<Server extends SignedInServer>(
         (side === "token" || !options.tokenElsewhere)
       ) {
         tokenHosts.push(request.headers.host ?? "");
-        const basic = /^Basic (.+)$/.exec(request.headers.authorization ?? "")?.[1];
-        const [basicId, basicSecret] = basic
-          ? Buffer.from(basic, "base64").toString("utf8").split(":")
-          : [];
-        const client = basicId ?? body.get("client_id") ?? "";
-        const registered = clients.get(client);
-        const secret = basic ? basicSecret : body.get("client_secret");
-        if (
-          !registered ||
-          (registered.secret !== undefined && secret !== registered.secret) ||
-          (options.clientAuth === "client_secret_basic" && !basic) ||
-          (options.clientAuth === "client_secret_post" && basic)
-        ) {
+        const client = authenticated(request, body);
+        if (client === undefined) {
           json(reply, 401, { error: "invalid_client" });
           return;
         }
@@ -363,6 +387,11 @@ export async function serveSignIn<Server extends SignedInServer>(
         return;
       }
       if (request.method === "POST" && url.pathname === "/revoke") {
+        // RFC 7009 §2.1: a client with a secret shows itself here as at the token address.
+        if (options.clientAuth && authenticated(request, body) === undefined) {
+          json(reply, 401, { error: "invalid_client" });
+          return;
+        }
         const revoking = body.get("token") ?? "";
         revoked.push(revoking);
         access.delete(revoking);

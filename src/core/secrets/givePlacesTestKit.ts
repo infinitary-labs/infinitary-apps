@@ -310,7 +310,8 @@ export const PLACES: Record<string, (h: GiveHome) => Promise<Joined>> = {
   },
   "mcp-app": async (h) => {
     const port = await claimedPort();
-    const app = { id: "1234567890.0987654321", redirect: mcpOwnAppReturn(port), secret: VALUE };
+    // A web address as the client ID, which the check of a given secret must encode (issue 3976).
+    const app = { id: "https://notes.example/mcp", redirect: mcpOwnAppReturn(port), secret: VALUE };
     const notes = await serveSignInNotes("modern", {
       register: false,
       clientAuth: "client_secret_basic",

@@ -370,6 +370,22 @@ describe("an MCP server that asks for a sign-in", () => {
     },
   );
 
+  // Issue 3976: a registered client's ID and secret are the sign-in's to choose.
+  it("signs in, renews and is forgotten as a registered client whose ID holds a colon", async () => {
+    const world = await signInWorld("modern", {
+      clientAuth: "client_secret_basic",
+      issued: { id: "urn:notes:client:7", secret: "made-up:s+cret %41/=" },
+    });
+    await world.add();
+    allowIntegrationReads(world.service);
+    world.standIn.expireAccess();
+    expect((await world.list()).refused).toBeUndefined();
+    expect(world.standIn.renewals).toHaveLength(1);
+    await world.service.remove("mcp-notes");
+    expect(world.standIn.lasting.size).toBe(0);
+    expect(await world.secrets.entries()).toEqual([]);
+  });
+
   it.each([
     [
       "in a private network",

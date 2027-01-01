@@ -809,7 +809,7 @@ test("a window on another computer shows Secrets needing recovery there, with St
       );
     const before = await availability();
     expect(["lost", "tampered"]).toContain(before);
-    await pressKey(startOver, "Enter");
+    await pressKey(startOver, "Enter", { whileOff: true });
     // Pressed anyway, nothing starts over on the first mate's computer.
     expect(await availability()).toBe(before);
   } finally {

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "run-temp-root-fs-spy-diagnostic",
+      "reason": "Test-only: the temp-root regression checks a stream method that Node still exposes. The leak guard and app behavior do not change."
+    }
+  ]
+}

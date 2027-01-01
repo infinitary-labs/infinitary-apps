@@ -88,7 +88,11 @@ most likely from the kernel's out-of-memory killer (INF-5632),
 so two run there,
 and a file that outgrows a worker's place on GitHub's runner runs alone (`docs/test-cohorts/integration-files-alone.md`).
 The guard checks environment names, clock/timer identities and the stack formatter (`Error.prepareStackTrace`, through which Vitest maps a stack to source lines) after each test and after file teardown; it fails rather than silently repairing a leak.
-After file teardown it also fails a file that leaves Vitest spies on `node:fs`'s own objects, as `vi.mock("node:fs", { spy: true })` does: that autospy spies the methods of Node's real `fs`, `fs.promises` and stream prototypes in place, and a spied `ReadStream.prototype.open` leaves every later `createReadStream` in the worker unopened (`tests/run-temp-root.test.ts`).
+After file teardown it fails files that leave spies on Node's own `fs`,
+`fs.promises` or stream prototypes,
+as `vi.mock("node:fs", { spy: true })` can;
+on Node 24,
+a spied `ReadStream.prototype.open` keeps every later `createReadStream` in the worker from opening (`tests/run-temp-root.test.ts`).
 Module mocks, `node:fs` autospies, stubbed globals/environment, the Claude SDK's import-time `NoDefaultCurrentDirectoryInExePath` write, and electron-builder code whose `builder-util` installs source-map-support on load belong in `unit-isolated`, never on an environment allowlist.
 The guard clears `NoDefaultCurrentDirectoryInExePath` before its snapshot, so that write fails on a computer whose shell already sets it to `1`, as crew shells do, and not only on CI (`tests/run-temp-root.test.ts`).
 New unit files default to guarded sharing; add state-mutating files to the isolated list.

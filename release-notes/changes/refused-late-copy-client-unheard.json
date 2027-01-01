@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "refused-late-copy-client-unheard",
+      "reason": "Internal: finishes the way back to the whole conversation when a provider refuses a late first mate turn's shorter copy while another message waits, which on Claude told a failure that had not happened. No release ran that copy before the change this one builds on, so nobody has met it."
+    }
+  ]
+}

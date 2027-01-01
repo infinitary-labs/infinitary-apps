@@ -4,6 +4,7 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
+  ReadStream,
   readdirSync,
   readFileSync,
   rmdirSync,
@@ -13,6 +14,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
 import { findFolderHolders } from "../src/core/placed/folderHolders";
@@ -833,10 +835,9 @@ describe("shared-code process-state guard", () => {
     expect(run.output).toContain("Error.prepareStackTrace");
   }, 120_000);
 
-  // A shared unit file that autospied node:fs left ReadStream's open spied, and
-  // later files in its worker hung on a file hash whose read stream never
-  // opened (replyFiles.restart and crewSteer.pictures on Linux); the guard
-  // fails the file that leaves the spies.
+  // On Node 24, a shared file that autospied node:fs left ReadStream's open spied.
+  // Later files hung hashing a file because its read stream never opened
+  // (replyFiles.restart and crewSteer.pictures on Linux).
   it("refuses a file that leaves Vitest spies on node:fs's own objects", () => {
     const run = runFixture(
       scratchDir("infinitary-shared-code-"),
@@ -845,7 +846,13 @@ describe("shared-code process-state guard", () => {
     );
     expect(run.status).toBe(1);
     expect(run.output).toContain("isolatedUnit");
-    expect(run.output).toContain('"fs.ReadStream.prototype.open"');
+    // Vitest echoes test source as well as the reported values. Match only the diff entries.
+    const output = stripVTControlCharacters(run.output);
+    expect(output).toMatch(/^\+ +"fs\.ReadStream\.prototype\.close",$/m);
+    // Node 26 no longer exposes the legacy open method. The fixture runs on the same Node.
+    if (Object.hasOwn(ReadStream.prototype, "open")) {
+      expect(output).toMatch(/^\+ +"fs\.ReadStream\.prototype\.open",$/m);
+    }
   }, 120_000);
 
   // A crew computer's shell already holds the value the Claude SDK writes on import

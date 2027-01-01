@@ -40,6 +40,11 @@ export class ClaudeSessionRecord {
   private readonly mirrors = new Set<Promise<void>>();
   /** The client's transcript stopped extending the app's copy, and the log says so. */
   private divergedNoted = false;
+  /**
+   * The last settled prompt's messages and the conversation its client read them in, which can be
+   * a cut copy the session has left since.
+   */
+  private served: { conversation: string; pushed: Pushed[] } | undefined;
 
   constructor(
     readonly store: SessionRecordStore,
@@ -270,12 +275,46 @@ export class ClaudeSessionRecord {
     });
   }
 
+  forgetServed(): void {
+    this.served = undefined;
+  }
+
+  /** A settled prompt's messages, stamped once the client read any of them. */
+  keepServed(
+    conversation: string,
+    pushed: Pushed[],
+    personalDigests: PersonalResourceDigests | undefined,
+  ): void {
+    this.served = { conversation, pushed };
+    if (pushed.some((entry) => entry.acked))
+      this.stampServed(conversation, pushed, personalDigests);
+  }
+
+  /**
+   * Where the last prompt and its steers landed in the recorded transcript
+   * (R2 provenance), read from the app's copy as it stands; `current` is the
+   * conversation the session goes on in. The client writes its transcript on
+   * its own schedule, so a location it has not written yet is null here; the
+   * sidecar's served stamp keeps the ids to find it by once it has. Its turn
+   * close reads it at once, so this copy pass is the one the main thread
+   * waits for.
+   */
+  servedState(current: string): ServedState | undefined {
+    if (!this.served) return undefined;
+    const { conversation, pushed } = this.served;
+    this.mirrorNow(conversation);
+    const state = this.locate(conversation, pushed);
+    // The session let go of the entries of a copy it left before this read, their last.
+    if (conversation !== current) this.release(conversation);
+    return state;
+  }
+
   /**
    * The durable join for a settled prompt: the ids the client acknowledged
    * each message by, which is how its transcript names them (the prompt as
    * its own entry, a folded steer as an attachment naming it as its source).
    */
-  stampServed(
+  private stampServed(
     sessionId: string,
     pushed: Pushed[],
     personalDigests: PersonalResourceDigests | undefined,
@@ -322,7 +361,7 @@ export class ClaudeSessionRecord {
    * The prefix is the chain of recorded entries the prompt was appended to.
    * A message the copy does not hold keeps null locations, never a guess.
    */
-  locate(sessionId: string, pushed: Pushed[]): ServedState {
+  private locate(sessionId: string, pushed: Pushed[]): ServedState {
     const { byUuid } = this.store.index(sessionId);
     const asServed = (message: Pushed): ServedMessage & { found: boolean } => {
       const entry = message.acked ? this.inputEntry(sessionId, message.uuid) : undefined;

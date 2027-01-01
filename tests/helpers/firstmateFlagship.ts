@@ -114,6 +114,7 @@ export function setupWithFlagship(options: {
   const repos = new RepoRegistry(db, paths.fleetDir);
   const events: FmEvent[] = [];
   let cards: Card[] = [];
+  const cardsEverUp = new Set<string>();
   const tasks = new TaskService({ db, strict: true });
   const inbox = new InboxStore(db);
   const supervisor = new CrewSupervisor({
@@ -128,6 +129,7 @@ export function setupWithFlagship(options: {
     broadcastEvent: (event) => events.push(event),
     broadcastCards: (snapshot) => {
       cards = snapshot;
+      for (const card of snapshot) cardsEverUp.add(card.id);
     },
   });
   // Per-account headroom, mutable mid-test to simulate exhaustion/reset.
@@ -299,6 +301,8 @@ export function setupWithFlagship(options: {
     settings,
     events,
     cards: () => cards,
+    /** The id of every card a broadcast ever carried, however soon it was withdrawn. */
+    cardsEverUp,
     db,
     inbox,
     specs,

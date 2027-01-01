@@ -15,9 +15,11 @@ import {
   writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
 import { answersTool } from "../../../tests/helpers/claudeSeatHarness";
+import { manualClock } from "../../../tests/helpers/manualClock";
 import { PI_CONTRACT_MODEL, piContractModels } from "../../../tests/helpers/piContractWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seatSpec } from "../../../tests/helpers/seatSession";
+import { BoundsWatcher } from "../session/bounds";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
 import { catalogRefreshesSettled, createModelRuntime } from "./modelRuntime";
@@ -84,8 +86,12 @@ async function world() {
   const root = scratchDir("infinitary-pi-late-cut-");
   const cwd = join(root, "home");
   mkdirSync(cwd);
+  // As the app opens it: Pi's factory under the watcher of the seat's time bounds.
+  const factory = new BoundsWatcher(manualClock()).factory(
+    createPiSessionFactory({ agentDir: join(root, "pi") }),
+  );
   const open = async (resume?: SessionResume) => {
-    const session = await createPiSessionFactory({ agentDir: join(root, "pi") }).open(
+    const session = await factory.open(
       seatSpec({
         cwd,
         sessionsDir: join(root, "sessions"),
@@ -194,6 +200,34 @@ it("answers the same turn in the whole conversation when the provider refuses th
     "9",
     "10",
   ]);
+});
+
+it("answers a message waiting beside a refused cut conversation once, whole, with no failure", async () => {
+  const w = await world();
+  expect(await w.session.cutForLateTurn?.()).toBe(true);
+  const first = w.stub.requests.length;
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  w.stub.answer((request, res) => {
+    void (request.n === first + 1 ? released : Promise.resolve()).then(() =>
+      refusesCut(request, res),
+    );
+  });
+  const turn = w.session.prompt(input(9));
+  await vi.waitFor(() => expect(w.stub.requests).toHaveLength(first + 1));
+  await w.session.steer("[user] And the pier lights?");
+  expect(read(w.stub.requests[first])).not.toContain("And the pier lights?");
+  release();
+  await turn;
+  const served = read(w.stub.requests.at(-1));
+  expect(states(w.stub.requests.at(-1))).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+  expect(served.split("Captain's words in turn 9.")).toHaveLength(2);
+  expect(served.split("And the pier lights?")).toHaveLength(2);
+  expect(cuts(w.events)).toEqual([{ type: "late_cut", outcome: "refused" }]);
+  expect(failures(w.events)).toBe(0);
+  expect(w.session.takeUndeliveredSteers()).toEqual([]);
 });
 
 it("still goes back after an outage in the cut conversation and a restart", async () => {

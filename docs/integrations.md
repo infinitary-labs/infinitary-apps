@@ -831,7 +831,10 @@ That sign-in registers nothing; its loopback listens at port 47613 on 127.0.0.1 
 The secret goes to the sign-in the way the server's documents offer:
 in the form when they offer `client_secret_post` and not `client_secret_basic`,
 otherwise as Basic,
-the ID and the secret each percent-encoded before the colon joins them (RFC 6749 §2.3.1),
+with `%` in the ID or the secret, and a colon in the ID, percent-encoded,
+so a server that decodes as RFC 6749 §2.3.1 says reads them back,
+and every other character as it is,
+since some servers decode nothing,
 as for a client the sign-in registered itself;
 the code is still tied by PKCE,
 so an app the sign-in lets go without a secret signs in with its ID alone,

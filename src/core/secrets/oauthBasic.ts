@@ -1,13 +1,15 @@
 /**
- * What follows "Basic " for an OAuth client with a secret. RFC 6749 §2.3.1
- * encodes the ID and the secret each before the colon joins them, so a colon
- * in an ID that is a web address does not read as the join. A space goes as
- * "%20", never "+": a server that only percent-decodes, as Authentik does,
- * would keep the "+".
+ * What follows "Basic " for an OAuth client with a secret. Only what a server
+ * that decodes as RFC 6749 §2.3.1 says would misread is percent-encoded: "%"
+ * in either value, and a colon in the ID, which would read as the join, as one
+ * in a web address does. Everything else goes as it is, because some servers
+ * decode nothing and would refuse an encoded secret; so a server that reads
+ * "+" as a space still refuses a secret holding one.
  */
 export function oauthBasic(clientId: string, secret: string): string {
+  const percent = (value: string) => value.replaceAll("%", "%25");
   return Buffer.from(
-    `${encodeURIComponent(clientId)}:${encodeURIComponent(secret)}`,
+    `${percent(clientId).replaceAll(":", "%3A")}:${percent(secret)}`,
     "utf8",
   ).toString("base64");
 }

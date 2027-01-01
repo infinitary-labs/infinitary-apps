@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "settings",
       "title": "An app whose ID holds a colon can sign in to an MCP server",
-      "body": "Signing in to an MCP server with your own app now works when the app's Client ID or secret holds a colon or another reserved character, such as a Client ID that is a web address. Before, some sign-in services answered invalid_client.",
+      "body": "Signing in to an MCP server with your own app now works when the app's Client ID holds a colon, such as a Client ID that is a web address. Before, some sign-in services answered invalid_client.",
       "noPicture": "No screen changes: the sign-in that was refused now completes.",
       "noDocsSite": "The docs site does not describe how an app's ID and secret are sent; adding a server with your own app works as the pages say.",
       "provenance": { "origin": "change" }

@@ -771,10 +771,11 @@ describe("protected brokered delivery", () => {
 
 // Issue 3976, and its constraint that only OAuth clients are encoded: HTTP Basic
 // (RFC 7617) sends the pair as it is, while an OAuth client's ID and secret are
-// each encoded first (RFC 6749 §2.3.1).
+// encoded first (RFC 6749 §2.3.1), and only where a decoding server would misread
+// them: "%" in either, and a colon in the ID.
 it.each([
-  { client: false, sent: "made-up user:pa+ss:%41" },
-  { client: true, sent: "made-up%20user:pa%2Bss%3A%2541" },
+  { client: false, sent: "https://notes.example/%41:pa+ss:%41" },
+  { client: true, sent: "https%3A//notes.example/%2541:pa+ss:%2541" },
 ])(
   "sends a Basic pair encoded only for an OAuth client (OAuth client: $client)",
   async ({ client, sent }) => {
@@ -790,7 +791,7 @@ it.each([
             ref: "secret-ref-1",
             delivery: {
               kind: "basic",
-              user: "made-up user",
+              user: "https://notes.example/%41",
               ...(client ? { oauthClient: true as const } : {}),
             },
           },

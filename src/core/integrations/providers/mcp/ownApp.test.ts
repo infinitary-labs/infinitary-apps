@@ -40,6 +40,8 @@ const APP_SECRET = "own-app-secret-5f1c9e";
 /** A client ID that is a web address, and a made-up secret of characters RFC 6749 §2.3.1 encodes. */
 const URL_ID = "https://notes.example/mcp";
 const RESERVED_SECRET = "made-up:s+cret %41/=";
+/** A made-up secret a server that decodes nothing takes as it is: reserved characters, no "%". */
+const AS_SENT_SECRET = "made-up:s+cret /=~@&#";
 const closing: (() => Promise<void> | void)[] = [];
 
 afterEach(async () => {
@@ -53,6 +55,7 @@ async function ownAppWorld(
     clientAuth?: "client_secret_basic" | "client_secret_post";
     token?: string;
     tokenElsewhere?: boolean;
+    headerAsSent?: boolean;
     /** Secrets gave the app's secret to this server's address before any sign-in there. */
     given?: boolean;
   } = {},
@@ -66,6 +69,7 @@ async function ownAppWorld(
     ...(app.clientAuth ? { clientAuth: app.clientAuth } : {}),
     ...(app.token ? { endpoints: { token: app.token } } : {}),
     ...(app.tokenElsewhere ? { tokenElsewhere: true } : {}),
+    ...(app.headerAsSent ? { headerAsSent: true } : {}),
     ownApp: {
       id,
       redirect: mcpOwnAppReturn(port),
@@ -252,19 +256,26 @@ describe("an MCP server that signs in only with the person's own app", () => {
   // app's by a server that splits at the first colon, which answered invalid_client.
   // A typed secret's first trade is the OAuth library's; one given through Secrets
   // is traded, renewed and revoked by the Secrets broker.
+  // The choice on pull request #3985: a server that decodes nothing still takes
+  // a secret with no "%" as it did before.
+  const webAddress = { id: URL_ID, secret: RESERVED_SECRET, headerAsSent: false };
+  const asSent = { id: APP_ID, secret: AS_SENT_SECRET, headerAsSent: true };
   it.each([
-    { how: "typed", given: false },
-    { how: "given through Secrets", given: true },
+    { app: "a web address as ID", how: "typed", given: false, ...webAddress },
+    { app: "a web address as ID", how: "given through Secrets", given: true, ...webAddress },
+    { app: "a server that decodes nothing", how: "typed", given: false, ...asSent },
+    { app: "a server that decodes nothing", how: "given through Secrets", given: true, ...asSent },
   ])(
-    "shows an app whose ID is a web address, its secret $how, at every use of the Basic header",
-    async ({ given }) => {
+    "is taken at every use of the Basic header: $app, the secret $how",
+    async ({ id, secret, headerAsSent, given }) => {
       const world = await ownAppWorld({
-        id: URL_ID,
-        secret: RESERVED_SECRET,
+        id,
+        secret,
+        headerAsSent,
         clientAuth: "client_secret_basic",
         given,
       });
-      await world.add(given ? undefined : { clientId: URL_ID, clientSecret: RESERVED_SECRET });
+      await world.add(given ? undefined : { clientId: id, clientSecret: secret });
       expect(world.row()?.health).toBe("ok");
 
       allowIntegrationReads(world.service);

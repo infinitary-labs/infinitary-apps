@@ -41,6 +41,11 @@ export type SignInStandInOptions = {
   clientAuth?: "client_secret_basic" | "client_secret_post";
   /** The id and secret a registration hands out in place of the stand-in's own, with `clientAuth`. */
   issued?: { id: string; secret: string };
+  /**
+   * The token address reads a Basic header as it is sent, percent-decoding
+   * nothing, as a server that skips RFC 6749 §2.3.1 does.
+   */
+  headerAsSent?: boolean;
   /** The server refuses every key, even one the sign-in just issued. */
   refuseKeys?: boolean;
   /** The sign-in's document never answers. */
@@ -150,17 +155,22 @@ function read(request: IncomingMessage): Promise<string> {
 /**
  * A Basic header's id and secret as Authentik 2026.5.3 reads them
  * (`extract_client_auth`): split at the first colon, then each part
- * percent-decoded, a "+" left as it is.
+ * percent-decoded, a "+" left as it is; `asSent` splits the same way and decodes nothing.
  */
-function basicClient(header: string | undefined): { id: string; secret: string } | undefined {
+function basicClient(
+  header: string | undefined,
+  asSent: boolean,
+): { id: string; secret: string } | undefined {
   const basic = /^Basic (.+)$/.exec(header ?? "")?.[1];
   if (!basic) return undefined;
   const pair = Buffer.from(basic, "base64").toString("utf8");
   const colon = pair.indexOf(":");
   const unquote = (part: string) =>
-    part.replace(/(?:%[0-9a-f]{2})+/gi, (run) =>
-      Buffer.from(run.replaceAll("%", ""), "hex").toString("utf8"),
-    );
+    asSent
+      ? part
+      : part.replace(/(?:%[0-9a-f]{2})+/gi, (run) =>
+          Buffer.from(run.replaceAll("%", ""), "hex").toString("utf8"),
+        );
   return colon < 0
     ? { id: unquote(pair), secret: "" }
     : { id: unquote(pair.slice(0, colon)), secret: unquote(pair.slice(colon + 1)) };
@@ -247,7 +257,7 @@ export async function serveSignIn<Server extends SignedInServer>(
 
   /** The client a request shows itself as, the way `clientAuth` asks; undefined for one refused. */
   const authenticated = (request: IncomingMessage, body: URLSearchParams): string | undefined => {
-    const basic = basicClient(request.headers.authorization);
+    const basic = basicClient(request.headers.authorization, options.headerAsSent === true);
     const client = basic?.id ?? body.get("client_id") ?? "";
     const registered = clients.get(client);
     const secret = basic ? basic.secret : body.get("client_secret");

@@ -223,7 +223,15 @@ The captain's call of 2026-10-01 (task FI3-436, on a reviewed plan): ember and c
 So for someone new, the first crewmate on the home stage carries its state in a word directly under it - "Working" while it is ember, "Idle" once it is cyan - and each word is taught once per profile.
 No tour, legend, setting or dismiss control; colors, motion, the hover summary, the Tasks dots and the welcome note do not change.
 
-`src/renderer/src/character/crew/stateWords.ts` is the pure, time-injected rule (like the character machine); `CrewOrbit` reads the painted frames on a 200 ms clock of its own (so it works while reduced motion holds one still frame, and its seconds are real seconds whatever the stage rate) and draws the one word on the anchors the model names use, 4 px under the solid: `--text-xs`, `--fg-2`, never the state's color.
+`src/renderer/src/character/crew/stateWords.ts` is the pure,
+time-injected rule (like the character machine);
+`CrewOrbit` reads the painted frames on a 200 ms clock of its own (so it works while reduced motion holds one still frame,
+and its seconds are real seconds whatever the stage rate) and draws the one word on the anchors the model names use,
+4 px under the solid (under the ring,
+where the crewmate wears one):
+`--text-xs`,
+`--fg-2`,
+never the state's color.
 The clock runs only while the crew can be seen (`figuresSeen` in `character/motion.ts`, `docs/renderer.md` "When the figures can be seen"); a stretch unseen longer than 1.5 s is a stalled clock, so each crewmate holds its state for 1 s again once shown.
 
 - **When a word appears.**

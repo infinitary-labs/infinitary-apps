@@ -512,6 +512,12 @@ Each crewmate's label shows one thing, the captain's choice in Settings → Appe
 | Off | no label |
 
 Captain-approved after the playable prototype: the label follows each crewmate’s painted frame, 4 px above its glyph sphere, in secondary 11 px text with a 128 px maximum width.
+Where the crewmate wears a ring,
+waiting on you or on a background wait,
+the 4 px is measured from the ring,
+so the ring never runs through the letters (`crewRingLift`,
+`crew/crewmate.ts`);
+the press target of an unnamed cluster crewmate stays on its glyph.
 It follows the sequenced task board (including reroutes, title changes and a builder's new short title on its reviewer's label) and, for Model, the available catalog, including by-name offerings (`crewLabelNames`, `crew/useCrewBoard.ts`).
 An unknown model falls back to its ID; before assignment a model label stays empty (captain: “when it's not assigned yet, just leave it empty”).
 Known OpenRouter maker prefixes are removed for display by the namespace-keyed exact map in `src/shared/modelDisplayName.ts`.
@@ -541,7 +547,10 @@ A computer that shows another's first mate keeps its own choice, as it keeps the
 The first mate changes it through the `crew-labels` line when asked; a panel reads and changes `crew-labels`, and still reads and changes the older `crew-model-names`, whose visible means anything but Off and whose turning on shows Short title after Off and keeps any other choice (`docs/ui-plugins.md`).
 The phone apps draw no crew labels and have no such row.
 
-A crewmate's state word ("Working" while ember, "Idle" once cyan) is a second line on the same anchors, 4 px under the solid, drawn for someone new until each word has been seen in full (docs/first-launch.md "The crewmate's state words").
+A crewmate's state word ("Working" while ember,
+"Idle" once cyan) is a second line on the same anchors,
+4 px under the solid or the ring it wears,
+drawn for someone new until each word has been seen in full (docs/first-launch.md "The crewmate's state words").
 It reads these frames - only phase `orbiting` with the working blend settled - and follows every orbit, whether or not model names show.
 It hides with the character's frame behind cards, hides while its crewmate's summary is open, and never changes a color, a motion or a summary.
 

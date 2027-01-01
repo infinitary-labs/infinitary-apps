@@ -283,6 +283,29 @@ export const CAPTAIN_LIGHT = {
   line: 1.2,
 } as const;
 
+/** The travelling arc's line, the widest of the wait ring's. */
+const WAIT_ARC_LINE = 1.4;
+
+/**
+ * How far a crewmate's rings reach past its solid's edge, `size * 0.4` from
+ * its centre, scene px: the name above and the state word below stand that
+ * much farther out, so no ring runs through their letters. It eases with the
+ * ring, and takes the beacon at the top of its swell so a breath never moves
+ * the words.
+ */
+export function crewRingLift(
+  f: Pick<CrewmateFrame, "size" | "captain" | "wait" | "batch">,
+): number {
+  const past = (share: number, line: number, blend = 0) =>
+    Math.max(0, f.size * (share - 0.4) + line / 2) * blend;
+  return Math.max(
+    past(CAPTAIN_LIGHT.ring * (1 + CAPTAIN_LIGHT.swell / 2), CAPTAIN_LIGHT.line, f.captain),
+    f.batch
+      ? past(BATCH_GATE.ring, BATCH_GATE.line, f.wait)
+      : past(WAIT_LIGHT.ring, WAIT_ARC_LINE, f.wait),
+  );
+}
+
 /**
  * The beacon (INF-1543): the Tasks row's Waiting on you ring round the
  * solid, under a soft halo, breathing; a settled frame holds it at mid light.
@@ -364,7 +387,7 @@ function drawWaitRing(
   if (f.waitArc === undefined) return;
   ctx.lineCap = "round";
   ctx.strokeStyle = rgba(mixRgb(colors.accent, WHITE_HOT, 0.2), 0.9 * k);
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = WAIT_ARC_LINE;
   ctx.beginPath();
   ctx.arc(px, py, r, f.waitArc, f.waitArc + WAIT_LIGHT.arc);
   ctx.stroke();

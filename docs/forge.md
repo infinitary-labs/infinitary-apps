@@ -4766,6 +4766,14 @@ a new title alone goes on with it (`standingPush`).
 While new batches are paused, a new batch's kept push waits as the line does, unless an answer asked for it (`BatchRecord.goesUp`).
 A fetch or a branch listing of a combine cut at the limit is tried once more before it ends the pass (`readRemote`, `src/core/batches/stackReplay.ts`).
 
+A git stopped just as it makes a ref's lock can leave that lock behind, empty, and every later write of that ref then fails.
+So a batch's fetch, which the limit can stop, writes no ref:
+it answers the commit it fetched,
+and a git with no limit then keeps that commit at the batch's own ref (`fetchInto`).
+A pass the limit ended leaves nothing that stops the next one.
+A lock that is there when the ref is written may be another git's,
+so it goes only when it is empty and an hour old (`removeLeftOverLocks`).
+
 On a Mac the app runs its git below the UI (`atUtilityQos`, `src/core/utilityQos.ts`),
 where a busy Mac can hold a fetch back past that limit with a second of work done.
 So a pass's fetches, listings and batch pushes run at a program's usual priority, still below the drawing's (`readRemote`, `pushBatch`).
@@ -4781,7 +4789,7 @@ Evidence:
 one that never lands,
 one the app closed on),
 `batches.presses.bounded.test.ts` and `combine.test.ts` ("goes on when one read is cut and the next one answers"),
-and `passPriority.git.test.ts` (which git runs below the UI).
+`passPriority.git.test.ts` (which git runs below the UI) and `fetchInto.bounded.test.ts` (each batch read while every ref is locked, and each lock a write can meet).
 
 ### Leftover batch branches
 

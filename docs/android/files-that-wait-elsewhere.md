@@ -10,6 +10,12 @@ The phone tells the computer how many photos wait in each card's field here (`Te
 the whole list at every welcome,
 an empty one included,
 and again when a count changes.
-The fields' photos live with the workspace, so leaving it says none wait.
+The fields' photos live with the workspace, so leaving it drops them from the list.
+Opening another computer ends the first one's connection before the workspace leaves,
+so the first one hears that none wait at the phone's next welcome there.
+A connection with no card fields behind it,
+as the one that reads each computer's cards again after Android dropped alerts (`PhoneHome.resync`),
+sends no list,
+so a photo that waits in the app in the background keeps its line.
 From a computer that does not list the `files-waiting-elsewhere` change the phone shows no line, and sends it no list.
-`PhoneFilesWaitingTest` checks the words and the list in every order of four events, and `CardsDraftsJourney` both against the home's real core.
+`PhoneFilesWaitingTest` checks the words and the list in every order of four events, with and without fields behind the connection, and `CardsDraftsJourney` both against the home's real core.

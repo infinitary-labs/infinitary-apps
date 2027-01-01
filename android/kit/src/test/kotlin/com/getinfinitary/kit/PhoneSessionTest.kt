@@ -782,7 +782,8 @@ class PhoneSessionTest {
 
     /**
      * docs/card-authoring.md, "Files that wait elsewhere": the phone says the whole list at every welcome, an empty one
-     * included, and again as a count changes, and never to a computer whose welcome does not name the change.
+     * included, and again as a count changes, never to a computer whose welcome does not name the change, and never from a
+     * connection with no card field behind it, which cannot tell what waits.
      */
     @Test fun thePhoneSaysWhatWaitsInItsFieldsAtEveryWelcomeAndToNoOlderComputer() = runTest {
         val h = harness()
@@ -808,6 +809,10 @@ class PhoneSessionTest {
         h.session.start()
         val first = join(null, PhoneContract.filesWaiting)
         assertTrue("The hello names the change", first.sent.first()["changes"].list.any { it.text == PhoneContract.filesWaiting })
+        assertEquals("A connection with no field behind it says nothing", emptyList<Any>(), lists(first))
+        h.session.drafts.photosWait(emptyMap())
+        runCurrent()
+        take(first)
         assertEquals("A phone that holds nothing says so", listOf(emptyList<Any>()), lists(first).distinct())
         h.session.drafts.photosWait(mapOf("c-chart" to 2, "gone" to 1))
         runCurrent()

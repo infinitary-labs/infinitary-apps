@@ -74,7 +74,7 @@ import Testing
             let entries = reading["waiting"].list.compactMap { Self.waiting($0, now: now) }
             #expect(entries.count == reading["waiting"].list.count)
             let at = entries.compactMap(\.heardAt).first.map { Date(timeIntervalSince1970: $0 / 1000) } ?? now
-            let when = PhoneFormats.since(at, now: now)
+            let when = now.timeIntervalSince(at) < 86_400 ? PhoneFormats.time(at) : PhoneFormats.monthDayTime(at)
             let lines = PhoneWaitingLine.lines(entries, own: "phone-1", now: now)
             #expect(lines.map(\.words) == reading["lines"].list.map { ($0["words"].text ?? "").replacingOccurrences(of: "{when}", with: when) },
                     "\(reading["name"].text ?? "")")

@@ -50,7 +50,8 @@ internal fun FilesElsewhere(session: PhoneSession, card: PhoneCard, modifier: Mo
 
 /**
  * Tells the computer how many photos wait in each card's field here, which other screens show as waiting on this phone
- * (docs/android.md). The fields' photos go with the workspace, so leaving it says none wait.
+ * (docs/android/files-that-wait-elsewhere.md). The fields' photos go with the workspace, so leaving it drops the counts.
+ * Opening another computer ends this one's connection first, so this one hears that none wait at the phone's next welcome.
  */
 @Composable
 internal fun TellPhotosWaiting(session: PhoneSession, photos: CardFieldPhotos) = LaunchedEffect(session, photos) {

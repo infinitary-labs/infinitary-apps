@@ -89,9 +89,13 @@ internal class PhonePhotosWaiting(
 ) {
     /** This run of the app: what an earlier run held went with it. */
     private val page = UUID.randomUUID().toString()
-    private var counts = emptyMap<String, Int>()
-    /** The cards last said, each with its count and opening. */
-    private var told = emptyList<Triple<String, Int, String>>()
+    /**
+     * The photos in every card's field; null until the fields first say, since a connection with no field behind it, as the
+     * one that reads the cards again while the app is out of sight, cannot tell whether a photo waits.
+     */
+    private var counts: Map<String, Int>? = null
+    /** The cards last said, each with its count and opening; null before the first list. */
+    private var told: List<Triple<String, Int, String>>? = null
     private var sending = false
     private var again = false
 
@@ -104,7 +108,7 @@ internal class PhonePhotosWaiting(
     /** Says the list as it stands: a new connection knows nothing the last one was told. */
     fun tell(openings: Map<String, String>) {
         // Out of reach, or to a computer that does not know the request: the next welcome says it.
-        if (!canSend()) return
+        if (counts == null || !canSend()) return
         told = held(openings)
         if (sending) { again = true; return }
         sending = true
@@ -120,12 +124,12 @@ internal class PhonePhotosWaiting(
     }
 
     private fun held(openings: Map<String, String>): List<Triple<String, Int, String>> =
-        counts.filter { (card, count) -> count > 0 && card in openings }.toSortedMap().map { (card, count) -> Triple(card, count, openings.getValue(card)) }
+        counts.orEmpty().filter { (card, count) -> count > 0 && card in openings }.toSortedMap().map { (card, count) -> Triple(card, count, openings.getValue(card)) }
 
-    private fun list(): List<JsonElement> = if (told.isEmpty()) emptyList() else listOf(PhoneJson.obj(
-        "page" to JsonPrimitive(page),
-        "cards" to JsonArray(told.map { (card, count, _) ->
+    private fun list(): List<JsonElement> {
+        val cards = told.orEmpty().map { (card, count, _) ->
             PhoneJson.obj("card" to JsonPrimitive(card), "pictures" to JsonPrimitive(count), "files" to JsonPrimitive(0))
-        }),
-    ))
+        }
+        return if (cards.isEmpty()) emptyList() else listOf(PhoneJson.obj("page" to JsonPrimitive(page), "cards" to JsonArray(cards)))
+    }
 }

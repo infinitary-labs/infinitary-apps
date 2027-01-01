@@ -200,6 +200,11 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             resolve();
           });
         }),
+      onLeaving: (leave) =>
+        subscribe("inf:window:leaving", () => {
+          const left = () => void invoke("inf:window:left").catch(() => {});
+          leave().then(left, left);
+        }),
     },
     conversation: {
       send: (text) => invoke("inf:converse", text),
@@ -294,6 +299,10 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       configure: (repoId, changes) =>
         readableRequest("inf:repos:configure", () =>
           invoke("inf:repos:configure", repoId, changes),
+        ),
+      batchNameFiles: (repoId, name) =>
+        readableRequest("inf:repos:batch-name-files", () =>
+          invoke("inf:repos:batch-name-files", repoId, name),
         ),
       applyFileSettings: (repoId, commit) =>
         readableRequest("inf:repos:apply-file-settings", () =>
@@ -452,6 +461,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         remove: (browserId) => invoke("inf:browsers:remove", browserId),
         tailscaleCertificate: () => invoke("inf:browsers:tailscale-certificate"),
         tailscalePermission: () => invoke("inf:browsers:tailscale-permission"),
+        anyDevice: (asked) => invoke("inf:browsers:any-device", asked),
         onBrowsers: (listener) => subscribe("inf:browsers", listener),
         notificationsHere: () => invoke("inf:browsers:notifications-here"),
         notifyHere: () => invoke("inf:browsers:notify-here"),
@@ -460,8 +470,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       onResources: (listener) => subscribe("inf:computers:resources", listener),
       resourcesForUse: () => invoke("inf:computers:resources", RESOURCE_TASK_USE_DEMAND),
       directions: () => invoke("inf:computers:directions"),
-      containerApps: (deviceId, guests) =>
-        invoke("inf:computers:container-apps", deviceId, ...(guests ? [guests] : [])),
+      containerApps: (deviceId, more) =>
+        invoke("inf:computers:container-apps", deviceId, ...(more ? [more] : [])),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
       addresses: () => invoke("inf:devices:addresses"),
@@ -520,6 +530,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       showFirstMate: (id) => invoke("inf:devices:show-first-mate", id),
       takeOver: (firstMate) => invoke("inf:devices:take-over", firstMate),
       setUpWork: () => invoke("inf:devices:set-up-work"),
+      setRecordAside: () => invoke("inf:devices:set-record-aside"),
       setUpHere: (reads) => invoke("inf:devices:set-up-here", reads),
       openSharing: () => invoke("inf:devices:open-sharing"),
       followAdded: () => invoke("inf:devices:follow-added"),
@@ -1162,6 +1173,12 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             ? invoke("inf:accounts:sign-in", accountId, options)
             : invoke("inf:accounts:sign-in", accountId),
         )) as FirstmateApi["accounts"]["signIn"],
+      tryAgain: (accountId, deviceId) =>
+        readableRequest("inf:accounts:try-again", () =>
+          deviceId
+            ? invoke("inf:accounts:try-again", accountId, deviceId)
+            : invoke("inf:accounts:try-again", accountId),
+        ),
       remove: (accountId, deviceId) =>
         readableRequest("inf:accounts:remove", () =>
           deviceId
@@ -1363,6 +1380,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         target
           ? invoke("inf:integrations:client", kind, file, target)
           : invoke("inf:integrations:client", kind, file),
+      forgetClient: (kind) => invoke("inf:integrations:forget-client", kind),
       onChange: (listener) => subscribe("inf:integrations", listener),
     },
     observe: {

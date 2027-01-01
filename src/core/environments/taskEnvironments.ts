@@ -7,7 +7,8 @@ import {
   CONTAINER_RUNTIMES,
   type ContainerRuntime,
   type EnvironmentKind,
-  isGuest,
+  isVirtualMachine,
+  isWindowsRuntime,
   RUNTIME_NAMES,
   type RuntimeFact,
 } from "@shared/runsIn";
@@ -26,19 +27,27 @@ import type { AnswerReading, InsideLoopback } from "../browser/pageAnswers";
 import { environmentGitRoute } from "../hostEnv";
 import { KeyedTurns } from "../keyedTurns";
 import type { TaskLoad } from "../placed/loadLine";
-import { hostPlatform } from "../platform";
 import type { LeftoverSweep } from "../tasks/leftoverPrograms";
-import { enterInside, forgetInside, type InsideCopy } from "../workspace/insideCopy";
+import {
+  enterInside,
+  forgetInside,
+  type InsideCopy,
+  submodulesInside,
+  takeOverInside,
+} from "../workspace/insideCopy";
 import { syncTaskClone, withCloneTurn } from "../workspace/taskClone";
+import { UnsupportedWork } from "../workspace/workMove";
 import { pathExists } from "../workspace/worktreeLink";
 import type { CloudHosts, Hosts } from "./cloudDriver";
 import type { MachineHooks } from "./cloudMachines";
-import { containerHost, execFace, PROGRAMS } from "./containerDriver";
+import { containerHost, enterText, holdsAny, PROGRAMS } from "./containerDriver";
 import { type ContainerRoom, holdRoom } from "./containerRoom";
 import { dialInside } from "./dialInside";
 import type { DriverHost, HostSpec } from "./driverHost";
+import { enterScript } from "./enterScript";
 import { newEnvironmentId, taskOfEnvironment } from "./environmentId";
 import { gitCarrier } from "./gitCarrier";
+import { insidePath, pathHere } from "./insidePaths";
 import { projectBase } from "./projectBase";
 import { RELAY_MISSING, RelayInside } from "./relayInside";
 import { runtimeFact, runtimeRefusal } from "./runtimeFacts";
@@ -53,10 +62,18 @@ type Kept = At & {
   spec: HostSpec;
   /** The working copy and these folders are inside, and count there. Until it is written, those on this computer do. */
   entered?: { kept: readonly string[]; lent: readonly string[] };
-  /** All that only it held came here, and no command ran in it since (`#rest`). */
-  home?: boolean;
+  /**
+   * All that a reading carries came here, and no command ran in it since
+   * (`#rest`). What none carries was asked then too, while the machine still
+   * ran; `true` alone says that this has no answer.
+   */
+  home?: true | Uncarried;
 };
+/** What a move off it needs to know of its working copy: the submodules to check out here, or why the work must stay. */
+type Uncarried = { submodules?: string[]; stays?: string };
 const KEPT_FILE = "environment.json";
+/** The same record of a cloud sandbox its task has left, until it is deleted. */
+const LEFT_FILE = "environment-left.json";
 /** Which bytes of the task's files both sides have (`TaskFiles`). */
 const CROSSED_FILE = "environment-files.json";
 
@@ -65,24 +82,12 @@ const RELAY_AGAIN_MS = 1_000;
 /** As long as the same question of this computer's own loopback, and the start of the program that asks it. */
 const PROBE_MS = 5_000;
 
-/** What crosses into a command's variables, when the caller has it. Never a key, a sign-in or a path. */
-const CROSSES = [
-  "GIT_AUTHOR_NAME",
-  "GIT_AUTHOR_EMAIL",
-  "GIT_COMMITTER_NAME",
-  "GIT_COMMITTER_EMAIL",
-  "GIT_EDITOR",
-  "GIT_TERMINAL_PROMPT",
-  "GIT_CONFIG_PARAMETERS",
-  "CARGO_NET_GIT_FETCH_WITH_CLI",
-] as const;
-
 // i18n-exempt: said to the first mate and an agent beside a failure's kind and field
 const WORDS = {
-  windows:
-    "A container cannot hold a Windows computer's folders at their own paths, so its projects run in a working copy or on another computer",
   noCloud: "Only the first mate's computer runs work at a cloud provider, since it holds the key",
   gone: "This task's container or virtual machine is gone",
+  sandboxGone:
+    "its cloud sandbox is gone, and work it held since the last turn ended may be lost with it",
   leaving:
     "the person is disconnecting the account this sandbox runs in, so its work is on its way home",
   closed: "This task has closed",
@@ -340,7 +345,6 @@ export class TaskEnvironments {
   }
 
   async #open(task: OpenTask): Promise<TaskEnvironment> {
-    if (hostPlatform() === "win32") throw new Error(WORDS.windows);
     const route = environmentGitRoute(task.taskId);
     if (!route) throw new Error(WORDS.noGitRoute);
     this.#letGo(task.taskId);
@@ -366,7 +370,7 @@ export class TaskEnvironments {
               workspace: { mode, path: task.cwd, source: task.cwd },
               folders: await sharedFolders(task),
             }
-          : { workspace: { mode, path: task.cwd } }),
+          : { workspace: { mode, path: insidePath(task.cwd) } }),
         labels: { task: task.taskId },
       };
       const room = this.#takeRoom(task.taskId, { runtime: task.runtime, spec });
@@ -448,20 +452,22 @@ export class TaskEnvironments {
     asleep: boolean,
   ): Promise<{ start: Start; files: TaskFiles }> {
     const { cwd, taskId, folders, lent = [] } = task;
-    const { start, address } = this.#copyIn(kept);
-    if (asleep) return { start, files: this.#filesIn(taskId, kept) };
+    const copy = this.#copyIn(kept);
+    const { start } = copy;
+    if (asleep) return { start, files: this.#filesIn(taskId, cwd, kept) };
+    const inside = folders.map((folder) => insidePath(folder));
     // i18n-exempt: a shell script run inside
-    await scriptInside(start, 'mkdir -p -- "$@"', folders);
+    await scriptInside(start, 'mkdir -p -- "$@"', inside);
     if (!kept.entered) {
       kept.entered = { kept: folders.filter((folder) => !lent.includes(folder)), lent };
       const entered = await withCloneTurn(cwd, async () => {
-        await enterInside(cwd, { id: kept.id, path: cwd, start, address });
+        await enterInside(cwd, copy);
         await writeKept(this.#keptFile(taskId), kept);
         return true;
       });
       if (!entered) throw new Error(WORDS.noClone);
     }
-    const files = this.#filesIn(taskId, kept);
+    const files = this.#filesIn(taskId, cwd, kept);
     await files.give();
     return { start, files };
   }
@@ -476,16 +482,15 @@ export class TaskEnvironments {
       path,
       start: (command) => host().exec(id, command),
       address: (options) => host().gitAddress(id, path, options),
-      ...(home ? { home } : {}),
+      ...(home ? { home: true } : {}),
     };
   }
 
-  #filesIn(taskId: string, kept: Kept): TaskFiles {
+  #filesIn(taskId: string, cwd: string, kept: Kept): TaskFiles {
     let files = this.#files.get(kept.id);
     if (!files) {
-      const { id, spec } = kept;
+      const { id } = kept;
       const hosts = this.#host(kept);
-      const path = spec.workspace?.path as string;
       const host = () => {
         if (this.#resting.has(id)) return hosts.quiet;
         const leaves = kept.runtime === CLOUD && this.#leaving.has(kept.connection);
@@ -495,7 +500,7 @@ export class TaskEnvironments {
         id,
         // The app's commands are the crewmate's work too, such as one that reads a page served inside.
         start: (command) => host().exec(id, command),
-        cwd: path,
+        cwd,
         ...(kept.entered ?? { kept: [], lent: [] }),
         note: join(this.#options.folderOf(taskId), CROSSED_FILE),
       });
@@ -524,14 +529,125 @@ export class TaskEnvironments {
    */
   async #end(taskId: string, kept: Kept): Promise<void> {
     const host = this.#hostOf(kept)?.work;
-    if (host && kept.entered && !kept.home && (await found(host, kept))) {
-      const copy = this.#copyIn(kept);
-      await this.#filesIn(taskId, kept).bringKept();
-      await syncTaskClone(copy.path, { copy, whole: true });
-    }
+    if (!kept.home) await this.#bringAll(taskId, kept);
     await host?.destroy(kept.id);
     this.#files.delete(kept.id);
     forgetInside(kept.id);
+  }
+
+  /**
+   * All that only the environment holds, brought here; nothing for one that
+   * is gone for good, which it answers. `keep` names files git ignores that come too.
+   */
+  async #bringAll(
+    taskId: string,
+    kept: Kept,
+    keep: readonly string[] = [],
+  ): Promise<"brought" | "gone"> {
+    const host = this.#hostOf(kept)?.work;
+    if (!host || !kept.entered || !(await found(host, kept))) return "gone";
+    const copy = this.#copyIn(kept);
+    const cwd = pathHere(copy.path);
+    if (!cwd) throw new Error(WORDS.noClone);
+    const files = this.#filesIn(taskId, cwd, kept);
+    await files.bringKept();
+    await syncTaskClone(cwd, { copy, whole: true });
+    if (keep.length) await files.bringIgnored(keep);
+    return "brought";
+  }
+
+  /**
+   * Brings the work of a task in a cloud sandbox to its working copy here,
+   * for a move off it (docs/helper/off-a-cloud-sandbox.md). The sandbox
+   * stays as it is until `leaveCloud`. It throws when anything the sandbox
+   * holds of the work did not arrive or cannot, such as a repository of its
+   * own in the working copy, for a merge or the like under way in it,
+   * and for one that is gone with work in it: the task's next turn there opens
+   * another from what is here, and can move. One that stopped with its work
+   * home starts only for `keep`, or when it was not asked before it stopped,
+   * since the account may start none now.
+   */
+  bringHome(taskId: string, keep: readonly string[] = []): Promise<void> {
+    return this.#inTurn(taskId, async () => {
+      const kept = await readKept(this.#keptFile(taskId));
+      if (kept?.runtime !== CLOUD) return;
+      let held = kept.home;
+      if (keep.length || typeof held !== "object") {
+        // Without `home`, so that the sandbox itself is read.
+        const { home: _, ...whole } = kept;
+        if ((await this.#bringAll(taskId, whole, keep)) === "brought")
+          held = await this.#uncarried(whole);
+        else if (keep.length || (kept.entered && !kept.home)) throw new Error(WORDS.sandboxGone);
+      }
+      const { stays, submodules = [] } = typeof held === "object" ? held : {};
+      if (stays !== undefined) throw new UnsupportedWork(stays);
+      const cwd = kept.entered && kept.spec.workspace?.path;
+      if (cwd) await withCloneTurn(cwd, () => takeOverInside(cwd, submodules));
+    });
+  }
+
+  /** What no reading of the sandbox carries (`submodulesInside`). */
+  async #uncarried(kept: Kept): Promise<Uncarried> {
+    try {
+      return { submodules: await submodulesInside(this.#copyIn(kept), kept.entered?.kept ?? []) };
+    } catch (error) {
+      if (error instanceof UnsupportedWork) return { stays: error.message };
+      throw error;
+    }
+  }
+
+  /**
+   * From here the working copy on this computer is the one that counts, and
+   * its sandbox only waits to be deleted (`deleteLeft`). Called once the task's
+   * record says it runs here, and again by a launch that finds it said so.
+   */
+  leaveCloud(taskId: string): Promise<void> {
+    return this.#inTurn(taskId, async () => {
+      const file = this.#keptFile(taskId);
+      const kept = await readKept(file);
+      if (kept?.runtime !== CLOUD) return;
+      this.#letGo(taskId);
+      this.#lost.delete(taskId);
+      this.#files.delete(kept.id);
+      forgetInside(kept.id);
+      await this.#records.run(kept.id, () =>
+        rename(file, join(this.#options.folderOf(taskId), LEFT_FILE)),
+      );
+      await rm(join(this.#options.folderOf(taskId), CROSSED_FILE), { force: true });
+      await rm(this.#enterPath(taskId), { force: true });
+    });
+  }
+
+  /** The sandbox a task has left, for its stops to run in, or nothing once it is gone. */
+  async leaving(taskId: string): Promise<LeftoverSweep["environment"]> {
+    const left = await readKept(this.#leftFile(taskId));
+    if (!left) return undefined;
+    // Nothing runs in a machine that stopped, and one of an account the person removed went with it.
+    const hosts = left.home || !left.entered ? undefined : this.#hostOf(left);
+    let enter: string | undefined;
+    if (hosts && (await found(hosts.work, left).catch(() => undefined))) {
+      const { parameters = [] } = environmentGitRoute(taskId) ?? {};
+      enter = await this.#writeEnter(leftName(taskId), left, parameters);
+    }
+    return {
+      name: this.#nameOf(left),
+      ...(enter ? { enter } : {}),
+      close: () => this.deleteLeft(taskId),
+    };
+  }
+
+  /** Deletes the sandbox a task has left, if one is still there. It throws while its provider does not. */
+  deleteLeft(taskId: string): Promise<void> {
+    return this.#inTurn(taskId, () => this.#deleteLeft(taskId));
+  }
+
+  /** Its work came here before the task left it, so nothing is read from it again. */
+  async #deleteLeft(taskId: string): Promise<void> {
+    const left = await readKept(this.#leftFile(taskId));
+    if (!left) return;
+    await this.#hostOf(left)?.work.destroy(left.id);
+    await rm(this.#leftFile(taskId), { force: true });
+    await rm(this.#enterPath(leftName(taskId)), { force: true });
   }
 
   /** Brings all that only a machine holds here before it stops, and notes it when no command has run since. */
@@ -540,17 +656,26 @@ export class TaskEnvironments {
     const file = this.#keptFile(taskId);
     const kept = await readKept(file);
     if (kept?.id !== id || !kept.entered || kept.home) return;
+    let home: NonNullable<Kept["home"]>;
     this.#resting.add(id);
     try {
       const copy = this.#copyIn(kept);
-      await this.#filesIn(taskId, kept).bringKept();
-      await syncTaskClone(copy.path, { copy, whole: true });
+      const cwd = pathHere(copy.path);
+      if (!cwd) throw new Error(WORDS.noClone);
+      await this.#filesIn(taskId, cwd, kept).bringKept();
+      await syncTaskClone(cwd, { copy, whole: true });
+      home = await this.#uncarried(kept).catch((error: unknown) => {
+        // The work is here all the same, so a close need not start the machine again.
+        // i18n-exempt: a log line
+        this.#options.log?.(`${id}: ${String(error)}`);
+        return true;
+      });
     } finally {
       this.#resting.delete(id);
     }
     await this.#records.run(id, async () => {
       const now = await readKept(file);
-      if (now?.id === id && still()) await writeKept(file, { ...now, home: true });
+      if (now?.id === id && still()) await writeKept(file, { ...now, home });
     });
   }
 
@@ -584,6 +709,10 @@ export class TaskEnvironments {
     return join(this.#options.folderOf(taskId), KEPT_FILE);
   }
 
+  #leftFile(taskId: string): string {
+    return join(this.#options.folderOf(taskId), LEFT_FILE);
+  }
+
   #enterPath(taskId: string): string {
     return join(this.#options.stateDir, "enter", taskId);
   }
@@ -595,16 +724,16 @@ export class TaskEnvironments {
   async #writeEnter(taskId: string, kept: Kept, parameters: readonly string[]): Promise<string> {
     const path = this.#enterPath(taskId);
     await mkdir(join(this.#options.stateDir, "enter"), { recursive: true, mode: 0o700 });
-    const { runtime } = kept;
-    const text = enterScript({
-      face:
-        runtime === CLOUD
-          ? (this.#account(kept.connection)?.enter ?? [])
-          : execFace(runtime, this.#options),
-      id: kept.id,
-      // The clone is the person's, and a command inside can run as root.
-      parameters: [...parameters, "'safe.directory=*'"],
-    });
+    // The clone is the person's, and a command inside can run as root.
+    const settings = [...parameters, "'safe.directory=*'"];
+    const text =
+      kept.runtime === CLOUD
+        ? enterScript({
+            face: this.#account(kept.connection)?.enter ?? [],
+            id: kept.id,
+            parameters: settings,
+          })
+        : await enterText({ ...this.#options, runtime: kept.runtime }, kept.id, settings);
     const draft = `${path}.${randomUUID().slice(0, 8)}`;
     await writeFile(draft, text, { mode: 0o700 });
     await chmod(draft, 0o700);
@@ -681,7 +810,10 @@ export class TaskEnvironments {
    */
   async closing(taskId: string): Promise<LeftoverSweep["environment"]> {
     const kept = await readKept(this.#keptFile(taskId));
-    if (!kept) return undefined;
+    if (!kept) {
+      const left = await this.leaving(taskId);
+      return left && { ...left, close: () => this.close(taskId) };
+    }
     const enter = this.#enterPath(taskId);
     // Nothing runs in a machine that stopped, and a stop would start it.
     const runs = !kept.home && this.#hostOf(kept) !== undefined && (await pathExists(enter));
@@ -721,7 +853,7 @@ export class TaskEnvironments {
     const { provider } = await live.hosts.work.facts();
     return {
       name: live.name,
-      ...(live.task.runtime !== CLOUD && isGuest(live.task.runtime) && { guest: true }),
+      ...(live.task.runtime !== CLOUD && isVirtualMachine(live.task.runtime) && { guest: true }),
       ...(provider === null ? {} : { provider }),
       exec: (command, values) => live.hosts.work.exec(live.id, command, values),
     };
@@ -781,9 +913,11 @@ export class TaskEnvironments {
       this.#letGo(taskId);
       this.#lost.delete(taskId);
       const kept = await readKept(this.#keptFile(taskId));
-      if (!kept) return;
-      await this.#end(taskId, kept);
-      await this.#forget(taskId);
+      if (kept) {
+        await this.#end(taskId, kept);
+        await this.#forget(taskId);
+      }
+      await this.#deleteLeft(taskId);
     });
   }
 
@@ -800,7 +934,8 @@ export class TaskEnvironments {
    * before, so a task that opens meanwhile keeps its own. A runtime no task
    * here has used is not asked: Podman's first answer makes a store of its own
    * in the person's home folder. Answers with the runtimes that did not say
-   * what they hold; one no longer installed holds nothing.
+   * what they hold. A container app no longer installed holds nothing, but an
+   * environment of WSL or Hyper-V stays when Windows no longer lets the app at it.
    */
   async sweep(isOpen: (taskId: string) => boolean): Promise<EnvironmentKind[]> {
     const unanswered: EnvironmentKind[] = [];
@@ -813,6 +948,8 @@ export class TaskEnvironments {
           if (isOpen(taskId)) return;
           const kept = await readKept(this.#keptFile(taskId));
           try {
+            if ((await readKept(this.#leftFile(taskId)))?.id === id)
+              return await this.#deleteLeft(taskId);
             if (kept?.id !== id) return await host.destroy(id);
             await this.#end(taskId, kept);
             await this.#forget(taskId);
@@ -832,7 +969,10 @@ export class TaskEnvironments {
       asked.add(command);
       if (!(await pathExists(join(stateDir, command)))) continue;
       const { state } = await this.fact(runtime);
-      if (state === "stopped") unanswered.push(runtime);
+      const left = isWindowsRuntime(runtime)
+        ? state !== "ready" && (await holdsAny({ runtime, stateDir }))
+        : state === "stopped";
+      if (left) unanswered.push(runtime);
       if (state === "ready") await clean({ runtime });
     }
     const accounts: string[] = await readdir(join(stateDir, CLOUD)).catch(() => []);
@@ -910,6 +1050,9 @@ const sameAt = (one: At, other: At) =>
   one.runtime === CLOUD
     ? other.runtime === CLOUD && one.connection === other.connection
     : one.runtime === other.runtime;
+
+/** The name of the way into a sandbox its task has left, beside the one it may have now. */
+const leftName = (taskId: string) => `${taskId}.left`;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -1012,38 +1155,4 @@ async function writeKept(file: string, kept: Kept): Promise<void> {
   const draft = `${file}.${randomUUID().slice(0, 8)}`;
   await writeFile(draft, JSON.stringify(kept), { mode: 0o600 });
   await rename(draft, file);
-}
-
-const quoted = (word: string) => `'${word.replaceAll("'", "'\\''")}'`;
-
-function enterScript(of: {
-  face: readonly string[];
-  id: string;
-  parameters: readonly string[];
-}): string {
-  // i18n-exempt: a shell script
-  const inside = [
-    // A folder that is not shared is not there; the command then starts in the clone.
-    'cd -- "$1" 2>/dev/null',
-    'if command -v bash >/dev/null 2>&1; then exec bash -c "$2"; fi',
-    'exec sh -c "$2"',
-  ].join("\n");
-  return `#!/bin/sh
-# Written by Infinitary: runs a command in this task's environment, as bash -c
-# would on the computer. enter -c <command>
-if [ "$1" != -c ] || [ $# -ne 2 ]; then
-  echo "enter -c <command>" >&2
-  exit 64
-fi
-command=$2
-GIT_TERMINAL_PROMPT=0
-GIT_CONFIG_PARAMETERS=${quoted(of.parameters.join(" "))}
-export GIT_TERMINAL_PROMPT GIT_CONFIG_PARAMETERS
-set --
-for name in ${CROSSES.join(" ")}; do
-  eval "[ -z \\"\\\${$name+set}\\" ]" || set -- "$@" --env "$name"
-done
-exec /bin/sh ${of.face.map(quoted).join(" ")} exec "$@" ${quoted(of.id)} -- \\
-  /bin/sh -c ${quoted(inside)} workenv "$PWD" "$command"
-`;
 }

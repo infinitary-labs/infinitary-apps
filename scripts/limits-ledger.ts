@@ -14,6 +14,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "bounds in-memory parsed card bodies to 32 LRU entries; evicting an older body only re-parses it on the next read with identical output",
     ),
   },
+  // A quit or a switch to another first mate waits for each window to send the choice it still holds for Undo.
+  "src/main/leavingWindows.ts": {
+    LEAVING_LIMIT_MS: physical(
+      "a window that no longer answers would hold the quit or the switch; past two seconds the app goes on with it, and the card is still open on its first mate",
+    ),
+  },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
   "src/shared/listings.ts": {
     LISTED_WORDS_MAX: physical(
@@ -28,6 +34,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     BATCH_BRANCH_NAME_MAX: outside(
       "the field takes no more, since GitHub refuses a longer ref; the person or the first mate gives a shorter name",
     ),
+  },
+  // The captain's approved plan for new versions asks for one or two sentences for people.
+  "src/shared/versionNotes.ts": {
+    VERSION_NOTE_MAX: {
+      rests: "consent",
+      way: "a longer note is refused and the crewmate says it in one or two sentences; one an author wrote by hand is cut, and their repository holds the whole",
+    },
   },
   // A shared panel's pictures, drawn from made-up answers (docs/listing-share.md, "A panel's pictures").
   "src/shared/panelPreview.ts": {
@@ -333,6 +346,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the most memory-sized limit on any computer; a mount past it is refused in words naming the cap, and the next mounts once a panel is closed",
     ),
   },
+  // A window's record of its own slow waits (docs/freeze-recorder.md, "A window's own waits").
+  "src/main/windowWaits.ts": {
+    WAIT_LINES_MAX: physical(
+      "the oldest line goes, since the file is written whole for each wait; the newest waits are the ones someone asks about",
+    ),
+  },
   "src/main/host/claudeKeychainTool.ts": {
     MAX_OUTPUT: physical("the read counts as incomplete or untrusted; the next refresh retries"),
   },
@@ -410,11 +429,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
-  },
-  "src/shared/cardNoteWhere.ts": {
+    NOTE_SETTINGS_MAX: physical(
+      "a note rides one connection frame beside its reply, so a preview with more settings keeps those nearest the pick",
+    ),
     NOTE_WHERE_PHRASE_MAX: record(
       "the approved plan bounds each place phrase near 120 characters; a longer one is cut with an ellipsis, around the picked words for a line",
     ),
+  },
+  "src/shared/cardNoteWhere.ts": {
     EXCERPT_MAX: physical(
       "the frame keeps only a pick's first 240 characters as its excerpt, so only those are compared",
     ),
@@ -601,6 +623,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/placement.ts": {
     RESOLVED_TOOL_LIMIT: record("none needed: no resolved set can exceed it"),
+    SANDBOX_LACKS_MAX: record(
+      "the refusal says so, and the crewmate names what is missing in fewer words and puts the rest in its report",
+    ),
     FLOOR_REJECTIONS: record("the start is held until that level's reset, then placed again"),
   },
   "src/shared/protocolVersion.ts": {

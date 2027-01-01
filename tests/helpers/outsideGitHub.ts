@@ -38,6 +38,8 @@ export type Run = {
   triggering_actor: { login: string };
   /** When attempt 2 started, once there is one. */
   allowed_at?: string;
+  /** Whether it holds the batch's Mac lanes. */
+  macs?: boolean;
 };
 export type Pull = {
   number: number;
@@ -49,6 +51,10 @@ export type Pull = {
   base: { ref: string; sha: string };
   head: { sha: string; ref: string; repo: { full_name: string } | null };
   changed_files: number;
+  /** Whether it merges into main without a conflict, as GitHub last said; null until GitHub worked that out. */
+  mergeable: boolean | null;
+  /** What GitHub says of that once a read asked for it; null when it never does. */
+  merges: boolean | null;
 };
 export type Comment = { user: { login: string; type: string }; body: string; created_at: string };
 export type World = {
@@ -67,6 +73,8 @@ export type World = {
   /** The failed jobs of each run, by name. */
   jobs: Record<number, string[]>;
   permissions: Record<string, string>;
+  /** Each version that only brings main in, whoever pushed it, and the version it came from. */
+  broughtIn: Record<string, string>;
   setting: string;
   nextId: number;
 };
@@ -78,7 +86,11 @@ const WORKFLOWS: Record<string, { id: number; path: string }> = {
   batch: { id: 4, path: ".github/workflows/batch-pull-request.yml" },
   release: { id: 5, path: ".github/workflows/release.yml" },
   main: { id: 6, path: ".github/workflows/main.yml" },
+  "contributors-mac": { id: 7, path: ".github/workflows/contributors-mac.yml" },
 };
+/** The runs GitHub makes for a new version, and the ones it made before the Mac lanes got a run of their own. */
+export const SPLIT = ["ci", "contributors", "contributors-mac"];
+export const WHOLE = ["ci", "contributors"];
 export const iso = (ms: number) => new Date(ms).toISOString();
 export const MAINTAINER = "maintainer";
 export const MAIN = "d".repeat(40);
@@ -99,6 +111,7 @@ export const emptyWorld = (): World => ({
   states: {},
   jobs: {},
   permissions: { [MAINTAINER]: "admin" },
+  broughtIn: {},
   setting: readFileSync(new URL(`../../${SETTING_FILE}`, import.meta.url), "utf8"),
   nextId: 52_000_000_000,
 });
@@ -129,7 +142,7 @@ export function addRun(world: World, name: string, given: Partial<Run>): Run {
 }
 
 /** Puts a new version on a pull request: its runs wait, and both required checks pass. */
-export function addVersion(world: World, pull: Pull, sha: string, names = ["ci", "contributors"]) {
+export function addVersion(world: World, pull: Pull, sha: string, names = SPLIT) {
   pull.head.sha = sha;
   world.states[sha] = REQUIRED.map(() => "success");
   for (const name of names)
@@ -137,6 +150,7 @@ export function addVersion(world: World, pull: Pull, sha: string, names = ["ci",
       head_sha: sha,
       head_branch: pull.head.ref,
       head_repository: pull.head.repo,
+      macs: name === (names.includes("contributors-mac") ? "contributors-mac" : "contributors"),
     });
 }
 
@@ -145,7 +159,7 @@ export function addPull(
   world: World,
   number: number,
   login: string,
-  { sha = number.toString(16).padStart(40, "a"), ref = `fix-${number}` } = {},
+  { sha = number.toString(16).padStart(40, "a"), ref = `fix-${number}`, names = SPLIT } = {},
 ): Pull {
   const pull: Pull = {
     number,
@@ -156,11 +170,13 @@ export function addPull(
     base: { ref: "main", sha: MAIN },
     head: { sha, ref, repo: { full_name: `${login}/infinitary-apps` } },
     changed_files: 1,
+    mergeable: true,
+    merges: true,
   };
   world.pulls.push(pull);
   world.files[number] = [{ filename: "src/core/tasks/board.ts" }];
   world.comments[number] = [];
-  addVersion(world, pull, sha);
+  addVersion(world, pull, sha, names);
   return pull;
 }
 
@@ -171,10 +187,21 @@ export const say = (world: World, number: number, body: string, user = MAINTAINE
 export const updateMark = (from: string, to: string) =>
   `<!-- infinitary-crew-update v1 from=${from} to=${to} -->`;
 
+/** Main moves, and a pull request's newest version now conflicts with it, or no longer does. */
+export const mainMoves = (pull: Pull, merges: boolean | null) =>
+  Object.assign(pull, { mergeable: null, merges });
+
+/** A version that only brings main in, as its author pushes it: with no mark, so nothing but its own review passes it. */
+export function bringMainIn(world: World, pull: Pull, sha: string) {
+  world.broughtIn[sha] = pull.head.sha;
+  addVersion(world, pull, sha);
+  mainMoves(pull, true);
+}
+
 /** The crew brings a pull request up to date with main, as docs/outside-intake.md, "Carrying it to the merge", says. */
 export function bringUpToDate(world: World, pull: Pull, sha: string) {
   say(world, pull.number, `Brought up to date with main.\n\n${updateMark(pull.head.sha, sha)}`);
-  addVersion(world, pull, sha);
+  bringMainIn(world, pull, sha);
 }
 
 /** The commits GitHub knows, one version among them. */
@@ -188,6 +215,7 @@ const commitsWith = (world: World, sha: string): Commits => {
 };
 
 type Asked = Record<string, unknown>;
+type Write = "approve" | "rerun" | "delete";
 /** A comment as GraphQL answers `query`: only the fields it names, with a bot's login cut short. */
 const answerTo = (query: string) => (comment: Comment) =>
   Object.fromEntries(
@@ -212,8 +240,8 @@ export function outsideGitHub(
     refuse = () => false,
     unread = () => false,
   }: {
-    onWrite?: (kind: "approve" | "rerun", run: Run) => void;
-    refuse?: (kind: "approve" | "rerun", run: Run) => boolean;
+    onWrite?: (kind: Write, run: Run) => void;
+    refuse?: (kind: Write, run: Run) => boolean;
     unread?: (read: "comparison" | "list" | "folder", of: string) => boolean;
   } = {},
 ) {
@@ -260,6 +288,13 @@ export function outsideGitHub(
     renumbering.set(run.id, 2);
     return { data: {} };
   };
+  const remove = (id: unknown) => {
+    const run = runOf(id);
+    if (refuse("delete", run)) throw Object.assign(new Error("Forbidden"), { status: 403 });
+    onWrite("delete", run);
+    writes.push(`delete ${run.id}`);
+    world.runs.splice(world.runs.indexOf(run), 1);
+  };
   const mustRead = (read: "comparison" | "list" | "folder", of: string) => {
     if (unread(read, of)) throw Object.assign(new Error("Bad Gateway"), { status: 502 });
   };
@@ -267,6 +302,12 @@ export function outsideGitHub(
     const pull = world.pulls.find((each) => each.number === number);
     if (!pull) throw Object.assign(new Error("Not Found"), { status: 404 });
     return pull;
+  };
+  /** Answers a read of a pull request, which is what has GitHub work out whether it merges. */
+  const asRead = <Answer>(pull: Pull, answer: (pull: Pull) => Answer) => {
+    const given = answer(pull);
+    pull.mergeable = pull.merges;
+    return given;
   };
   const github = {
     rest: {
@@ -276,13 +317,22 @@ export function outsideGitHub(
           data: Object.assign(runs(asked), { workflow_runs: runs(asked) }),
         }),
         listJobsForWorkflowRun: async ({ run_id }: Asked) => ({
-          data: (world.jobs[run_id as number] ?? []).map((name, index) => ({
-            id: index + 1,
-            run_id,
-            name,
-            status: "completed",
-            conclusion: "failure",
-          })),
+          data: [
+            ...(world.jobs[run_id as number] ?? []).map((name) => ({
+              name,
+              conclusion: "failure",
+              labels: ["ubuntu-24.04"],
+            })),
+            ...(["success", "failure"].includes(String(runOf(run_id).conclusion))
+              ? [
+                  {
+                    name: "One that passed",
+                    conclusion: "success",
+                    labels: [runOf(run_id).macs ? "macos-15" : "ubuntu-24.04"],
+                  },
+                ]
+              : []),
+          ].map((job, index) => ({ id: index + 1, run_id, status: "completed", ...job })),
         }),
         getWorkflowRun: async ({ run_id }: Asked) => {
           const run = runOf(run_id);
@@ -299,6 +349,7 @@ export function outsideGitHub(
         },
         approveWorkflowRun: async ({ run_id }: Asked) => go("approve", run_id),
         reRunWorkflowFailedJobs: async ({ run_id }: Asked) => go("rerun", run_id),
+        deleteWorkflowRun: async ({ run_id }: Asked) => remove(run_id),
       },
       issues: {
         listComments: async ({ issue_number }: Asked) => ({
@@ -314,7 +365,9 @@ export function outsideGitHub(
       },
       pulls: {
         list: async () => ({ data: world.pulls.filter((pull) => pull.state === "open") }),
-        get: async ({ pull_number }: Asked) => ({ data: structuredClone(pullOf(pull_number)) }),
+        get: async ({ pull_number }: Asked) => ({
+          data: asRead(pullOf(pull_number), ({ merges: _, ...pull }) => structuredClone(pull)),
+        }),
         listFiles: async ({ pull_number }: Asked) => {
           mustRead("list", String(pull_number));
           return { data: world.files[pull_number as number] ?? [] };
@@ -354,12 +407,15 @@ export function outsideGitHub(
             .filter(
               (pull) => pull.state === "open" && pull.labels.some((each) => each.name === label),
             )
-            .map((pull) => ({
-              number: pull.number,
-              headRefOid: pull.head.sha,
-              headRepository: pull.head.repo && { nameWithOwner: pull.head.repo.full_name },
-              comments: { nodes: (world.comments[pull.number] ?? []).map(answerTo(query)) },
-            })),
+            .map((pull) =>
+              asRead(pull, ({ number, head, mergeable }) => ({
+                number,
+                headRefOid: head.sha,
+                mergeable: mergeable === null ? "UNKNOWN" : mergeable ? "MERGEABLE" : "CONFLICTING",
+                headRepository: head.repo && { nameWithOwner: head.repo.full_name },
+                comments: { nodes: (world.comments[number] ?? []).map(answerTo(query)) },
+              })),
+            ),
           pageInfo: { hasNextPage: false, endCursor: null },
         },
       },

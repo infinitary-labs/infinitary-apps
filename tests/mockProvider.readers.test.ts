@@ -23,10 +23,11 @@ import {
   PENDING_RESPONSES_END,
   PENDING_RESPONSES_OPENING,
 } from "../src/core/orchestrator/reportWakes";
-import { renderWake } from "../src/core/orchestrator/wakes";
+import { laneTurnText, renderWake, type TypedWake } from "../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../src/core/pi/bashWords";
 import { type CrewDelegate, createCrewTools } from "../src/core/pi/crewTools";
 import { createTasksQueryTool } from "../src/core/pi/taskTools";
+import type { InboxRow } from "../src/core/storage/inboxStore";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../src/core/storage/sessionReader";
 import type { TaskQueryRow } from "../src/core/tasks/taskQuery";
 import { SHARE_COMMAND } from "../src/shared/listingShare";
@@ -35,6 +36,7 @@ import {
   browserShellMessages,
   firstSentence,
   knownRefOf,
+  lookingAgain,
   refOf,
   shellJobsRunning,
   toolAnswers,
@@ -775,6 +777,60 @@ describe("a crewmate's browser answers, as the browser scripts read them", () =>
       expect(read(ids).pending).toBe(false);
       expect(read(ids).readings.at(-1)).toEqual({ role: "tool", text: joined });
       expect(read([...ids, "5b67feea"]).pending).toBe(true);
+    });
+  });
+
+  describe("an exit that follows other words in its message", () => {
+    const wait = `${BROWSER_COMMAND} wait 'Booking confirmed'`;
+    const exit = (jobId: string, tail: string): TypedWake => ({
+      facts: {
+        kind: "job-exit",
+        to: "crewmate",
+        jobId,
+        command: wait,
+        exitCode: 0,
+        durationMs: 7000,
+        tail,
+      },
+    });
+    const question: TypedWake = {
+      facts: { kind: "check-back-ask", command: wait, runMs: 420_000, boundMs: 7_200_000 },
+    };
+    const steer: TypedWake = {
+      facts: { kind: "response-request", requestId: "69e50aae", guidance: "Read the meter again." },
+    };
+    /** The conversation up to the message in which the app's own lane joins these rows. */
+    const body = (...wakes: TypedWake[]) =>
+      JSON.stringify({
+        messages: [
+          { role: "user", content: "Watch the page." },
+          chatResult(backgroundJobReceipt("j1")),
+          { role: "assistant", content: "Still waiting." },
+          {
+            role: "user",
+            content: laneTurnText(wakes.map((wake) => ({ ...wake, cuts: 0 }) as InboxRow)),
+          },
+        ],
+      });
+
+    it.each([
+      ["the host's question about the command", question],
+      ["a steer", steer],
+    ])("is the command's answer, and %s stays the message", (_what, words) => {
+      const printed = 'page: My bookings\nrefs: none\n\nheading "My bookings" (level 1)';
+      const messages = providerMessages(body(words, exit("j1", printed)));
+      const { readings, pending } = browserShellMessages(messages);
+      expect(pending).toBe(false);
+      expect(readings[1]).toEqual({ role: "tool", text: printed });
+      expect(readings[3]).toMatchObject({ role: "user", text: renderWake(words) });
+      expect(toolAnswers(messages, 3)).toEqual([]);
+      const other = providerMessages(body(words, exit("j2", printed)));
+      expect(browserShellMessages(other).pending).toBe(true);
+    });
+
+    it("has the script look again when the browser still works on the command", () => {
+      const again = lookingAgain(body(question, exit("j1", "running: wait")), () => undefined);
+      expect(again).toEqual([browser()]);
     });
   });
 

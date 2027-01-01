@@ -106797,6 +106797,14 @@
                     "jobs"
                   ]
                 }
+              },
+              "terminals": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 400
+                }
               }
             },
             "required": [
@@ -106998,6 +107006,14 @@
                     "jobs"
                   ]
                 }
+              },
+              "terminals": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 400
+                }
               }
             },
             "required": [
@@ -107183,6 +107199,14 @@
                     "jobs"
                   ]
                 }
+              },
+              "terminals": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 400
+                }
               }
             },
             "required": [
@@ -107367,6 +107391,14 @@
                     "task",
                     "jobs"
                   ]
+                }
+              },
+              "terminals": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 400
                 }
               }
             },
@@ -107562,6 +107594,14 @@
                     "task",
                     "jobs"
                   ]
+                }
+              },
+              "terminals": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 400
                 }
               }
             },
@@ -269428,36 +269468,81 @@
           "maxItems": 1
         },
         "response": {
-          "type": "object",
-          "properties": {
-            "end": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "exit": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    "output": {
-                      "type": "string",
-                      "maxLength": 16000
-                    }
-                  },
-                  "required": [
-                    "exit",
-                    "output"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "ran"
+                },
+                "exit": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "output": {
+                  "type": "string",
+                  "maxLength": 16000
+                }
+              },
+              "required": [
+                "status",
+                "exit",
+                "output"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "not-run"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "declined",
+                    "closed",
+                    "folder-missing",
+                    "folder-version",
+                    "folder-edits"
                   ]
                 },
-                {
-                  "type": "null"
+                "head": {
+                  "type": "string",
+                  "maxLength": 64
                 }
+              },
+              "required": [
+                "status",
+                "reason"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "no-terminal"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "status"
               ]
             }
-          },
-          "required": [
-            "end"
           ]
         }
       }

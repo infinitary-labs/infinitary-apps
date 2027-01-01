@@ -411,7 +411,7 @@ That journey checks, in order:
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
    These steps are in `tests/windows/homeJoins.ts`.
 7. A step's command runs in the terminal inside its card and ends with a failing status;
-   then Ctrl+Q quits the app while a second run waits,
+   then, while a second run waits, F6 takes the keyboard out of the terminal, where Ctrl+Q would go to the shell, and Ctrl+Q quits the app,
    which ends that command and opens no other copy (`docs/terminals.md`,
    "The installed app").
 8. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.

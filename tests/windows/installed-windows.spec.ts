@@ -52,6 +52,7 @@ import {
 import { expectOpaqueVoid } from "../e2e/opaqueVoid";
 import { promptInput } from "../e2e/prompt";
 import { dockFrameElement, reportLine, startedLine, taskKey } from "../e2e/rails";
+import { keyboard } from "../e2e/terminalStepCard";
 import { pausesOf, suspendOnWindows } from "../helpers/pausedProcess";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchInstalled } from "../installed/installedApp";
@@ -1052,17 +1053,22 @@ test("the Windows installer installs for this person, offers Git, starts the com
   await checkHomeJoins({ executable, appData, localAppData, gitRoot, evidence, keep });
 
   await test.step("a step runs in a terminal inside its card, and quitting ends its command and starts nothing", async () => {
-    await runStepInInstalledApp(async ({ process: app }) => {
+    await runStepInInstalledApp(async ({ page, process: app }) => {
       const pid = app.pid as number;
       const children = childApps(pid).map((child) => child.pid);
-      const ended = new Promise((done) => app.once("exit", done));
+      // Ctrl+Q is the shell's while the terminal holds the keyboard (docs/keyboard.md, "In a terminal").
+      await page.keyboard.press("F6");
+      await expect(keyboard(page)).not.toBeFocused();
       const quitKey = pressQuitKey(pid);
       const reading = JSON.stringify({ ...quitKey, children }, null, 2);
       keep("terminal-quit-input.json", reading);
       expect(quitKey.status, reading).toBe("sent");
-      await ended;
+      await expect
+        .poll(() => app.exitCode, { message: "Ctrl+Q ends the app", timeout: 60_000 })
+        .not.toBeNull();
       await expect.poll(() => stillRunning(children), { timeout: 30_000 }).toEqual([]);
-      // Ending the command must not open the app again, which a second copy would show by now.
+      // Ending the command must not open the app again. A copy it opened would stay: it opens on
+      // the profile's own folder, whose lock the app that quit, on its throwaway one, never held.
       const until = Date.now() + 5_000;
       while (Date.now() < until) expect(topAppProcesses()).toEqual([]);
     });

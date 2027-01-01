@@ -23,6 +23,7 @@ So a window that closes, reloads or loses its link ends nothing, and another win
 The shell runs as the account that service runs as and raises no rights itself; a command that needs an administrator asks for the password in the terminal, as `sudo` does.
 Quitting or updating Infinitary on that computer ends its terminals, as closing a terminal window does.
 So every place that asks before an update or restart of it, its button in Settings or on a card, names the steps whose terminals are open there (`src/renderer/src/terminals/openTerminals.ts`).
+For its own update the first mate's computer sends those names with the rest the update stops (`stops.terminals`, `src/shared/homeUpdate.ts`), which a window that controls it and both phone apps show.
 
 The home passes each ask on to that computer and keeps none of it (`TerminalRoutes`):
 the `inf:computer-terminal:*` orders start a shell,

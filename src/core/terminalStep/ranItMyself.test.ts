@@ -97,7 +97,7 @@ async function stepOnTheBuildBox() {
       standIns: {},
       terminals: {
         start: async () => ({ status: "no-terminal" }),
-        ended: async () => undefined,
+        ended: async () => ({ status: "unknown" }),
       },
       tell: (wake) => wakes.push(wake),
     });

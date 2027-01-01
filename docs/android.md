@@ -742,7 +742,13 @@ Each of the computer's Google accounts is its own row, with the iPhone's Add ano
 #### Updating the computer
 
 The computer's page in Settings shows Infinitary on the computer, with where its update stands, Update as the main button, Check for updates beside it where the computer answers one, and Update later; the line under the message box shows the same words while the versions differ, an update moves or the last one failed, as on the iPhone (`docs/ios.md`, "Updating the computer"; `PhoneHomeUpdate`, `HomeUpdateControls.kt`).
-Update checks first where the computer answers a check, then asks in a dialog whose open lines carry only counts, the computers that follow and that it cannot be undone, with the names closed under What stops in a box at most 200dp tall; a phone that only reads still sends Update, Update later and Check for updates.
+Update checks first where the computer answers a check,
+then asks in a dialog whose open lines carry only counts,
+the computers that follow,
+the open terminals it ends and that it cannot be undone,
+with the names closed under What stops in a box at most 200dp tall;
+a phone that only reads still sends Update,
+Update later and Check for updates.
 While the update waits for words typed or dictated at the computer,
 the line says so;
 while the computer saves work,

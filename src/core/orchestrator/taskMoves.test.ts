@@ -608,8 +608,9 @@ describe("a started task's move", () => {
     expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([]);
   });
 
-  // #1112: a review that passed but stays open waits for something else than its reading.
-  it("says what a passed independent review still waits for: its live validation read, or the first mate's answer", async () => {
+  // #1112: a review that passed but stays open waits for something else than its reading;
+  // one that only waits for its live validation read goes along (docs/helper/review-goes-along.md).
+  it("lets a passed independent review that waits for its live validation go along, and says when it waits for the first mate's answer", async () => {
     const h = await withComputers();
     started(h, "t1");
     seedTask(h.tasks, {
@@ -621,9 +622,7 @@ describe("a started task's move", () => {
     });
     const head = "4f1c2a9b8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b";
     h.tasks.delivery.recordChangeEvidence("r1", { headSha: head, passedHead: head });
-    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([
-      "its independent review reads its live validation",
-    ]);
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([]);
     h.tasks.turns.recordReport("r1", {
       text: "The code is clean.",
       declared: { needsFirstmate: "The pass is in; please also look at the header." },

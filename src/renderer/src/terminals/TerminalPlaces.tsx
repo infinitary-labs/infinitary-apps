@@ -2,9 +2,16 @@ import * as m from "@shared/i18n/messages.generated";
 import type { TerminalPlace } from "@shared/personTerminals";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { commandMatches } from "../app/commandRows";
+import { useStageFocusable } from "../cards/SurfaceReveal";
 import { Input } from "../design/core/Input";
 import { focusWithRing } from "../design/focus";
-import { leavePlaces, startTerminal, terminalFocused, usePersonTerminals } from "./personTerminals";
+import {
+  keyboardIsOurs,
+  leavePlaces,
+  startTerminal,
+  terminalFocused,
+  usePersonTerminals,
+} from "./personTerminals";
 
 /** A list this long gets a field that narrows it; a shorter one is read at a glance. */
 const FIELD_FROM = 9;
@@ -34,7 +41,8 @@ export function TerminalPlaces({ back }: { back: boolean }) {
   const lit = usePersonTerminals((s) => s.lit);
   const starting = usePersonTerminals((s) => s.starting);
   const refusal = usePersonTerminals((s) => s.refusal);
-  const focus = usePersonTerminals((s) => s.focus);
+  const focusable = useStageFocusable();
+  const focus = usePersonTerminals((s) => s.focus === true) && focusable;
   const [query, setQuery] = useState("");
   const [at, setAt] = useState<number | null>(null);
   const list = useId();
@@ -65,7 +73,7 @@ export function TerminalPlaces({ back }: { back: boolean }) {
   useEffect(() => {
     if (!focus || places === null) return;
     const target = keys.current?.querySelector<HTMLElement>("input") ?? keys.current;
-    if (target) focusWithRing(target, { preventScroll: true });
+    if (target && keyboardIsOurs()) focusWithRing(target, { preventScroll: true });
     terminalFocused();
   }, [focus, places]);
   useLayoutEffect(() => {

@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { chromium, expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { TERMINAL_OWN_ID, TERMINALS_PER_COMPUTER } from "@shared/personTerminals";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
@@ -11,14 +11,11 @@ import { readLocalYes } from "../../src/core/policy/localYes";
 import { askDoor } from "../../src/core/policy/localYesDoor";
 import { createManagedPolicy } from "../../src/core/policy/managedPolicy";
 import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
-import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
-import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { ask, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
-import { pairTab } from "./pairedBrowser";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { shownEntry } from "./stack";
@@ -546,32 +543,6 @@ test("a computer whose policy asks for a yes opens none without it, and shows no
     await stop();
     managedPolicy.stop();
     giveBack();
-    await launched.close();
-  }
-});
-
-test("a paired browser page opens the first mate's computer by key, and no computer of its own", async () => {
-  test.setTimeout(120_000);
-  const port = await claimedPort();
-  const launched = await launchApp({
-    withMockProvider: true,
-    env: { INFINITARY_BROWSER_DOOR_PORT: String(port) },
-  });
-  const browser = await chromium.launch(chromiumLaunchOptions({}));
-  try {
-    const tab = await browser.newPage();
-    await pairTab(launched.app, launched.page, tab);
-    await tab.keyboard.press(`Control+${TERMINAL_KEY}`);
-    await expect(litPlace(tab)).toHaveAttribute("data-terminal-place", TERMINAL_HOME_ID);
-    await expect(placeOn(tab, TERMINAL_OWN_ID)).toHaveCount(0);
-    await openLit(tab);
-    await run(tab, 'echo "there $PPID"');
-    await expect(screen(tab)).toContainText(
-      `there ${await launched.app.evaluate(() => process.pid)}`,
-    );
-    expect(await listed(launched.page)).toMatchObject([{ computer: TERMINAL_HOME_ID }]);
-  } finally {
-    await browser.close();
     await launched.close();
   }
 });

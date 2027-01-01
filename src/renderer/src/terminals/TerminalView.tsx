@@ -23,6 +23,7 @@ export function TerminalView({
   height,
   covered,
   focus,
+  mayFocus,
   onFocused,
   onReturn,
   onState,
@@ -37,6 +38,8 @@ export function TerminalView({
   covered: boolean;
   /** The person's press asks for the keyboard here. */
   focus: boolean;
+  /** Asked as the keyboard would move: false leaves it where the person put it since. */
+  mayFocus?: (() => boolean) | undefined;
   onFocused: () => void;
   onReturn: (size: TerminalSize) => void;
   onState: (state: SessionState) => void;
@@ -127,9 +130,9 @@ export function TerminalView({
 
   useEffect(() => {
     if (!terminal || !focus || covered) return;
-    terminal.focus();
+    if (mayFocus?.() ?? true) terminal.focus();
     onFocused();
-  }, [terminal, focus, covered, onFocused]);
+  }, [terminal, focus, covered, mayFocus, onFocused]);
 
   // The window the person types in sizes the terminal; every other draws it at that size.
   useEffect(() => {

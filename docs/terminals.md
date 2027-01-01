@@ -82,6 +82,10 @@ The view is the stage's own entry, as wide as a card, with the card's Maximize a
   It opens no shell and types nothing.
   A computer's row in Settings → Devices has Open terminal, which starts in its home folder.
   Until that terminal is up no other has the keyboard, so what the person types meanwhile reaches no other computer.
+- **The keyboard** goes to a terminal or the list of places only if the person began no press elsewhere since they asked, or it was in the terminals already (`docs/keyboard.md`, "Cards and frames").
+  A shell that starts late, one the first mate shows and one that follows an ended terminal still show, and the caret stays where the person put it.
+  The first mate's takes no keyboard from a message half written either.
+  While a terminal is on its way the card area holds the keyboard, and letters and Return typed ahead reach nothing.
 
 `src/core/terminals/personTerminals.bounded.test.ts` checks the limit, one shell per ask and a policy's end over every order of five steps.
 

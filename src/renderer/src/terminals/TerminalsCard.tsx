@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { lendOwnFinder } from "../cards/cardFind";
+import { useStageFocusable } from "../cards/SurfaceReveal";
 import { Button, IconButton } from "../design";
 import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
@@ -17,6 +18,7 @@ import {
   endTerminal,
   followTerminals,
   keepTerminal,
+  keyboardIsOurs,
   lendDrawnTerminal,
   pickPlace,
   putUpPlaces,
@@ -170,7 +172,8 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
   const ending = usePersonTerminals((s) => (s.ending?.run === run ? s.ending : null));
   const refusal = usePersonTerminals((s) => s.refusal);
   const uncovered = usePersonTerminals((s) => s.uncovered.includes(run));
-  const focus = usePersonTerminals((s) => s.focus && !s.ending);
+  const focusable = useStageFocusable();
+  const focus = usePersonTerminals((s) => s.focus === true && !s.ending) && focusable;
   const selected = usePersonTerminals((s) => s.selected);
   const details = useShellStore((s) => s.privateDetailsShown);
   const gone = usePersonTerminals((s) => s.gone.some((each) => each.run === run));
@@ -269,6 +272,7 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
             height="100%"
             covered={covered}
             focus={focus}
+            mayFocus={keyboardIsOurs}
             onFocused={terminalFocused}
             onReturn={() => {}}
             onState={follow}

@@ -5,6 +5,7 @@ import { redactObserveText } from "@shared/redact";
 import { TERMINAL_SIZE } from "@shared/terminals";
 import { create } from "zustand";
 import { mainMessageRefusal } from "../app/composer";
+import { pressesSoFar } from "../app/presses";
 import { shownEntry, TERMINALS_ENTRY_ID } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
@@ -30,8 +31,8 @@ export type PersonTerminalsState = {
   ending: { run: string; running: string | null } | null;
   /** Terminals the person opened or uncovered in this window while personal details are hidden. */
   uncovered: readonly string[];
-  /** The person's press asks for the keyboard, once what the view shows is drawn. */
-  focus: boolean;
+  /** The view asks for the keyboard, once what it shows is drawn; "held" keeps it on the stage for a terminal on its way. */
+  focus: boolean | "held";
   /** Runs whose service went away while this window showed them: their last lines stay until ended here. */
   gone: readonly PersonTerminal[];
   /** Something is selected in the terminal shown. */
@@ -55,6 +56,46 @@ export const usePersonTerminals = create<PersonTerminalsState>(() => ({
 
 const set = usePersonTerminals.setState;
 const get = usePersonTerminals.getState;
+
+/** The window's presses as the person asked for a terminal; -1 once that ask is answered. */
+let askedAt = -1;
+
+/** The card area holds the keyboard for what was asked for, as it does for a card on its way. */
+const stage = () => document.querySelector<HTMLElement>("[data-stage]");
+const waitsOnStage = () => askedAt !== -1 && document.activeElement === stage() && terminalsShown();
+
+/**
+ * Whether the view may take the keyboard (docs/keyboard.md, "Cards and
+ * frames"): it has it already, or the person began no press since they asked.
+ */
+export function keyboardIsOurs(): boolean {
+  const inside = document.activeElement?.closest("[data-terminals]") != null;
+  return inside || waitsOnStage() || pressesSoFar() === askedAt;
+}
+
+function holdKeyboard(): void {
+  if (!keyboardIsOurs()) return;
+  askedAt = pressesSoFar();
+  stage()?.focus({ preventScroll: true });
+}
+
+/** Keys typed ahead are for the terminal on its way: no press elsewhere, and none of the window's own keys. */
+function typedAhead(event: KeyboardEvent): void {
+  if (!waitsOnStage() || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key.length !== 1 && event.key !== "Enter") return;
+  event.preventDefault();
+}
+
+/** Changes what the view shows and asks for the keyboard there, which the stage holds until that is drawn. */
+function showAndAsk(next: Partial<PersonTerminalsState>, focus: true | "held" = true): void {
+  window.addEventListener("keydown", typedAhead, true);
+  holdKeyboard();
+  set({ ...next, focus });
+  // From Settings the stage is there only once the window has drawn it.
+  requestAnimationFrame(() => {
+    if (get().focus && document.activeElement !== stage()) holdKeyboard();
+  });
+}
 
 /** What the drawn terminal lends the window's commands. */
 export type DrawnTerminal = {
@@ -131,11 +172,9 @@ function settle(terminals: PersonTerminal[]): void {
           before.slice(0, at).findLast(({ run }) => left.some((each) => each.run === run)) ??
           left[0]
         )?.run ?? null);
-  set({
-    terminals,
-    ...(next === s.chosen ? {} : { chosen: next, focus: true }),
-    ...(s.ending && !left.some(({ run }) => run === s.ending?.run) ? { ending: null } : {}),
-  });
+  const ending = left.some(({ run }) => run === s.ending?.run) ? s.ending : null;
+  if (next === s.chosen) set({ terminals, ending });
+  else showAndAsk({ terminals, ending, chosen: next });
 }
 
 let placeReads = 0;
@@ -184,7 +223,8 @@ async function bring(): Promise<void> {
 
 let presses = 0;
 /** Counts a press; the answer says whether it is still the last one once what it waited for came. */
-function press(): () => boolean {
+function press(asked = pressesSoFar()): () => boolean {
+  askedAt = asked;
   const mine = ++presses;
   return () => mine === presses;
 }
@@ -193,9 +233,9 @@ function press(): () => boolean {
 const starts = new Set<{ computer: string; folder: string | undefined; stands: () => boolean }>();
 
 /** Open terminal: the last one comes back; with none, the places. */
-export async function openTerminals(): Promise<void> {
-  const stands = press();
-  set({ picking: false, refusal: null, focus: true });
+export async function openTerminals(asked = pressesSoFar()): Promise<void> {
+  const stands = press(asked);
+  showAndAsk({ picking: false, refusal: null });
   await bring();
   if (!stands()) return;
   const s = get();
@@ -214,7 +254,7 @@ export async function pickPlace(): Promise<void> {
 
 /** The list of places, `lit` first. */
 export async function putUpPlaces(lit: string | null = null): Promise<void> {
-  set({ picking: true, lit, refusal: null, focus: true });
+  showAndAsk({ picking: true, lit, refusal: null });
   void readPlaces();
   await bring();
 }
@@ -222,7 +262,7 @@ export async function putUpPlaces(lit: string | null = null): Promise<void> {
 /** Back from the places to the terminal behind them. */
 export function leavePlaces(): void {
   press();
-  set({ picking: false, refusal: null, focus: true });
+  showAndAsk({ picking: false, refusal: null });
 }
 
 export function chooseTerminal(run: string): void {
@@ -232,12 +272,13 @@ export function chooseTerminal(run: string): void {
 
 /**
  * Where a computer's terminal goes: the one last opened there, or its home
- * folder. Until that one is up no terminal is, so what the person types
- * meanwhile reaches no other computer.
+ * folder. Until that one is up no terminal is, and the stage holds the keyboard
+ * for it, so what the person types meanwhile reaches no other computer.
  */
 export async function openTerminalOn(computer: string): Promise<void> {
-  const stands = press();
-  set({ picking: true, lit: computer, refusal: null, focus: false });
+  const asked = pressesSoFar();
+  const stands = press(asked);
+  showAndAsk({ picking: true, lit: computer, refusal: null }, "held");
   // An earlier press already has a shell coming there.
   const coming = [...starts].find((each) => each.computer === computer);
   if (coming) {
@@ -249,14 +290,20 @@ export async function openTerminalOn(computer: string): Promise<void> {
   if (!stands()) return;
   const there = tabbedTerminals(get()).filter((each) => each.computer === computer);
   const last = there.find(({ run }) => run === get().chosen) ?? there.at(-1);
-  if (last) set({ chosen: last.run, picking: false, focus: true });
-  else await startTerminal(computer);
+  if (last) showAndAsk({ chosen: last.run, picking: false });
+  else await startTerminal(computer, undefined, asked);
 }
 
 /** The first mate points at a computer: its terminal if one is open, or its place, and starts nothing. */
 export async function showTerminal(computer: string | undefined): Promise<void> {
-  if (!computer) return openTerminals();
-  const stands = press();
+  // No press of the person's brings it, so words they are in the middle of keep the keyboard.
+  const field = document.activeElement;
+  const writing =
+    (field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement) &&
+    field.value !== "";
+  const asked = writing ? -1 : pressesSoFar();
+  if (!computer) return openTerminals(asked);
+  const stands = press(asked);
   await readPlaces();
   const place = get().places?.find((each) =>
     computer === "this" ? each.here : each.computer === computer,
@@ -265,17 +312,21 @@ export async function showTerminal(computer: string | undefined): Promise<void> 
   await bring();
   if (!stands()) return;
   const last = tabbedTerminals(get()).findLast((each) => each.computer === id);
-  if (last) set({ chosen: last.run, picking: false, refusal: null, focus: true });
+  if (last) showAndAsk({ chosen: last.run, picking: false, refusal: null });
   else await putUpPlaces(id);
 }
 
 /**
  * Opens a shell, one at a time in a place: an ask the link dropped is asked
- * again under the same name. Only the shell the last press asked for comes up
- * with the keyboard; an earlier one joins the tabs, or says why it did not open.
+ * again under the same name. Only the shell the last press asked for comes up;
+ * an earlier one joins the tabs, or says why it did not open.
  */
-export async function startTerminal(computer: string, folder?: string): Promise<void> {
-  const stands = press();
+export async function startTerminal(
+  computer: string,
+  folder?: string,
+  asked = pressesSoFar(),
+): Promise<void> {
+  const stands = press(asked);
   const coming = [...starts].find((each) => each.computer === computer && each.folder === folder);
   if (coming) {
     coming.stands = stands;
@@ -283,12 +334,12 @@ export async function startTerminal(computer: string, folder?: string): Promise<
   }
   const { thisMac } = useShellStore.getState();
   if (computer !== TERMINAL_OWN_ID && isView(thisMac) && changesOff(thisMac)) {
-    set({ picking: true, refusal: changesOffWords(thisMac), focus: true });
+    showAndAsk({ picking: true, refusal: changesOffWords(thisMac) });
     return;
   }
   const start = { computer, folder, stands };
   starts.add(start);
-  set({ starting: true, refusal: null });
+  showAndAsk({ starting: true, refusal: null }, "held");
   const ask = {
     run: crypto.randomUUID(),
     computer,
@@ -300,20 +351,22 @@ export async function startTerminal(computer: string, folder?: string): Promise<
       .open(ask)
       .catch(() => window.infinitary.terminal.open(ask));
     if (!answer.opened) {
-      set({ refusal: answer.words, ...(start.stands() ? { picking: true, focus: true } : {}) });
+      if (start.stands()) showAndAsk({ picking: true, refusal: answer.words });
+      else set({ refusal: answer.words });
       return;
     }
     const { terminal } = answer;
     const others = (get().terminals ?? []).filter(({ run }) => run !== terminal.run);
-    set({
+    const opened = {
       terminals: [...others, terminal],
-      ...(start.stands() ? { chosen: terminal.run, picking: false, focus: true } : {}),
       uncovered: [...get().uncovered, terminal.run],
-    });
+    };
+    if (start.stands()) showAndAsk({ ...opened, chosen: terminal.run, picking: false });
+    else set(opened);
     void readTerminals();
   } catch (error) {
     // Its words may name no computer, so they stand only beside the press they answer.
-    if (start.stands()) set({ picking: true, refusal: (error as Error).message, focus: true });
+    if (start.stands()) showAndAsk({ picking: true, refusal: (error as Error).message });
   } finally {
     starts.delete(start);
     set({ starting: starts.size > 0 });
@@ -342,7 +395,7 @@ export async function endTerminal(sure = false): Promise<void> {
 }
 
 export function keepTerminal(): void {
-  set({ ending: null, focus: true });
+  showAndAsk({ ending: null });
 }
 
 function dropGone(run: string): void {
@@ -368,10 +421,11 @@ export function terminalGone(run: string): void {
 }
 
 export function uncoverTerminal(run: string): void {
-  set({ uncovered: [...get().uncovered, run], focus: true });
+  showAndAsk({ uncovered: [...get().uncovered, run] });
 }
 
 export function terminalFocused(): void {
+  askedAt = -1;
   if (get().focus) set({ focus: false });
 }
 

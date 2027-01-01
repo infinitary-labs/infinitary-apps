@@ -20,7 +20,7 @@ export function ownPlace(card: Card, hold: StageHold): OwnCardPlace {
 }
 
 /** The writer whose close-out releases the card: another writer's, else its author's. */
-function writerOf(card: Card, hold: StageHold): CardWriter {
+export function writerOf(card: Card, hold: StageHold): CardWriter {
   if (hold.writer === "firstmate") return { kind: "firstmate" };
   if (hold.writer?.startsWith("crewmate:"))
     return { kind: "crewmate", taskId: hold.writer.slice("crewmate:".length) };

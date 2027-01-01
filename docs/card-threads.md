@@ -117,8 +117,10 @@ The crewmate is gone, so a captain reply on its kept note goes to the first mate
 A captain reply keeps the card on the stage, in its place, until the answer and close-out.
 Every reply stamps `Card.sentBackAt`, retaining the shown version until close-out; the stamp survives reload and restart, and a later arrival does not dismiss the card.
 The optional fourth `inf:cards:reply` argument an older view sends, whether the card was leaving, is read no more.
-Every write in between lands on the record and paints the thread; the card does not redraw.
+Every write in between lands on the record and paints the thread; the card body and choices stay in place.
 A card already on the stage that its crewmate revises keeps showing what it showed and redraws in place at its crewmate's turn end.
+While the stage holds a different offer for a turn, the desktop card says under its title whose turn must end, or that a reply still needs an answer first (`Card.pendingRevision`).
+The line belongs to the stack snapshot, not the offer, and needs neither an open thread nor a revision message.
 A card awaiting an answer never collapses into its task record while it waits.
 
 **The first mate's own cards** keep working as they did (the captain's Q3 A): they go up and redraw at once, and its turn's end is its close-out.

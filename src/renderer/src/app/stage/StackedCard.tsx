@@ -1098,6 +1098,7 @@ export function StackedCard({
         place={card.place}
         model={cardModelWords(card)}
         revised={card.changes ? revisedLine(card.changes) : undefined}
+        pendingRevision={card.pendingRevision}
         asked={
           card.asked ? (
             <AskedLine

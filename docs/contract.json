@@ -47944,6 +47944,14 @@
                 "marks"
               ]
             },
+            "pendingRevision": {
+              "type": "string",
+              "enum": [
+                "crewmate",
+                "firstmate",
+                "answer"
+              ]
+            },
             "asked": {
               "type": "object",
               "properties": {
@@ -50747,6 +50755,14 @@
                   "removed",
                   "rewritten",
                   "marks"
+                ]
+              },
+              "pendingRevision": {
+                "type": "string",
+                "enum": [
+                  "crewmate",
+                  "firstmate",
+                  "answer"
                 ]
               },
               "asked": {
@@ -60319,6 +60335,14 @@
                     "removed",
                     "rewritten",
                     "marks"
+                  ]
+                },
+                "pendingRevision": {
+                  "type": "string",
+                  "enum": [
+                    "crewmate",
+                    "firstmate",
+                    "answer"
                   ]
                 },
                 "asked": {
@@ -227955,6 +227979,14 @@
                 "removed",
                 "rewritten",
                 "marks"
+              ]
+            },
+            "pendingRevision": {
+              "type": "string",
+              "enum": [
+                "crewmate",
+                "firstmate",
+                "answer"
               ]
             },
             "asked": {

@@ -1,6 +1,7 @@
 import { cardFileSchema } from "@shared/cardFiles";
 import { type CardNote, noteText } from "@shared/cardNotes";
 import { cardNavigationParts } from "@shared/cardParts";
+import { cardPlacesSchema } from "@shared/cardPlace";
 import {
   type Card,
   type CardAnswer,
@@ -31,13 +32,13 @@ import { revisionLinks } from "../orchestrator/cardNavigation";
 import { revisionLine } from "../orchestrator/revisionLine";
 import {
   type CardReads,
+  cardAnswerFor,
   cardPushFor,
   legacyCardSnapshot,
   pastCardFor,
   SENT_FILES,
   SENT_PICTURES,
   THREAD_CHANNELS,
-  threadAnswerFor,
   threadLinesFor,
   withoutFileKinds,
 } from "./cardCompatibility";
@@ -975,7 +976,7 @@ describe("change link fact compatibility", () => {
         (messages: unknown[]) => [{ cardId: "revision-demo", messages }],
       ]) {
         const heard = (revisionSaid: boolean) =>
-          threadAnswerFor(channel, answer(saved), { ...reads, revisionSaid }, true);
+          cardAnswerFor(channel, answer(saved), { ...reads, revisionSaid }, true);
         expect(heard(false)).toEqual(answer(older));
         expect(heard(true)).toEqual(answer(saved));
       }
@@ -1197,6 +1198,47 @@ describe("what a card file's bytes said it is", () => {
     const thread = { notes: [{ kind: "paragraph", excerpt: "The gauge reads 1.2 bar." }] };
     expect(withoutFileKinds(thread)).toBe(thread);
   });
+});
+
+it("sends a pending revision only to windows that can read it, on lists, rows and pushes", () => {
+  const shown = cardSchema.parse({
+    id: "card-t1-checks",
+    author: "crewmate",
+    taskId: "t1",
+    priority: 30,
+    title: "Review the checks",
+    meta: "now",
+    body: "<p>Check the queue.</p>",
+    actions: [],
+    status: "ready",
+    createdAt: 1,
+    offerId: "original",
+  });
+  const pending = { ...shown, pendingRevision: "crewmate" };
+  const entry = {
+    seq: 1,
+    channel: "inf:cards",
+    frame: JSON.stringify({ t: "push", seq: 1, channel: "inf:cards", payload: [pending] }),
+  };
+  for (const changes of [[], ["card-pending-revision"]]) {
+    const reads = cardReadsFor({ protocolVersion: "16.0.0", changes });
+    const schema = changes.length ? cardSchema : cardSchema.omit({ pendingRevision: true });
+    const pushed = JSON.parse(cardPushFor(entry, OWN_SPELLING, reads)).payload;
+    const listed = cardAnswerFor("inf:cards:list", [pending], reads, true);
+    const expected = changes.length ? pending : shown;
+    for (const cards of [listed, pushed]) {
+      expect(schema.array().parse(cards)).toEqual([expected]);
+    }
+    const other = { ...shown, id: "card-t2-checks" };
+    const place = { place: "inside", holder: "run", holderPlace: { place: "on_stack" } };
+    const places = [shown, other].map(({ id }) => ({ id, place }));
+    const rows = [pending, other];
+    const result = cardAnswerFor("inf:cards:places", { places, rows }, reads, true);
+    expect(cardPlacesSchema.extend({ rows: schema.array() }).parse(result)).toEqual({
+      places,
+      rows: [expected, other],
+    });
+  }
 });
 
 // #656 (`card-app-note.md`): Infinitary's own notes carry `appNote` so no

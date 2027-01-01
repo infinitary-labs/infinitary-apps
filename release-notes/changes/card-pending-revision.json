@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "card-pending-revision",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card tells you when a new version is waiting",
+      "body": "On desktop, the thread can say a card changed before you see the change. A line under the title now tells you what the new version is waiting for. It disappears when the card updates.",
+      "picture": {
+        "dark": "card-pending-revision-dark.webp",
+        "light": "card-pending-revision-light.webp",
+        "alt": "A card says a new version is waiting for the crewmate’s turn to end. The thread beside it already describes the change."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

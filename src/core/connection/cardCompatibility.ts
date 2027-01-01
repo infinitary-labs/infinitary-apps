@@ -358,6 +358,7 @@ export const CARD_LIVE_READS = contractChange("card-live-reads");
 
 /** A note Infinitary wrote from its own copy, marked `appNote` (`card-app-note.md`). */
 export const CARD_APP_NOTE = contractChange("card-app-note");
+export const CARD_PENDING_REVISION = contractChange("card-pending-revision");
 /** Whether a listed card has a thread (`card-has-thread.md`). */
 export const CARD_HAS_THREAD = contractChange("card-has-thread");
 
@@ -866,6 +867,7 @@ export type CardReads = {
   modelEffort?: boolean;
   /** Whether the view reads `appNote` on Infinitary's own notes (`CARD_APP_NOTE`). */
   appNote?: boolean;
+  pendingRevision?: boolean;
   /** Whether the view reads `hasThread` on a listed card (`CARD_HAS_THREAD`). */
   hasThread?: boolean;
 };
@@ -907,11 +909,13 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       actions,
       asked,
       appNote,
+      pendingRevision,
       hasThread,
       ...card
     }) => ({
       ...card,
       ...(reads.appNote && appNote !== undefined ? { appNote } : {}),
+      ...(reads.pendingRevision && pendingRevision ? { pendingRevision } : {}),
       ...(reads.hasThread && hasThread !== undefined ? { hasThread } : {}),
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
       ...(asked !== undefined ? { asked: askedFor(asked, reads.askedReplied === true) } : {}),
@@ -961,6 +965,7 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.askedReplied === true &&
     reads.modelEffort === true &&
     reads.appNote === true &&
+    reads.pendingRevision === true &&
     reads.hasThread === true
   );
 }
@@ -993,13 +998,17 @@ function readsEveryLineField(reads: CardReads, sharedCards: boolean): boolean {
   );
 }
 
-/** An answer or push on `channel` with each card line as this view reads it. */
-export function threadAnswerFor(
+export function cardAnswerFor(
   channel: string,
   value: unknown,
   reads: CardReads,
   sharedCards: boolean,
 ): unknown {
+  if (channel === "inf:cards:list") return legacyCardSnapshot(value, reads);
+  if (channel === "inf:cards:places" && value && typeof value === "object" && "rows" in value) {
+    const rows = legacyCardSnapshot(value.rows, reads);
+    return rows === value.rows ? value : { ...value, rows };
+  }
   if (!THREAD_CHANNELS.has(channel) || readsEveryLineField(reads, sharedCards)) return value;
   return threadLinesFor(value, {
     sharing: sharedCards,
@@ -1029,7 +1038,7 @@ export function cardPushFor(
     : spelled;
   if (!readsEveryLineField(reads, sharedCards) && THREAD_CHANNELS.has(entry.channel)) {
     const frame = JSON.parse(text);
-    const payload = threadAnswerFor(entry.channel, frame.payload, reads, sharedCards);
+    const payload = cardAnswerFor(entry.channel, frame.payload, reads, sharedCards);
     return JSON.stringify({
       ...frame,
       payload: reads.fileKinds ? payload : withoutFileKinds(payload),

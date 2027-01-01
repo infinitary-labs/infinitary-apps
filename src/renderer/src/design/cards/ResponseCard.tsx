@@ -1,3 +1,4 @@
+import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
 import { useRef } from "react";
@@ -156,6 +157,7 @@ export type ResponseCardProps = {
    * "Rewritten 14:02"; design skill `components/cards/ResponseCard.prompt.md`).
    */
   revised?: React.ReactNode;
+  pendingRevision?: Card["pendingRevision"];
   /**
    * The "You asked" line under the title and the revised line: when the
    * captain sent the message the card is about and their words, the start
@@ -319,6 +321,7 @@ export function ResponseCard({
   surface = true,
   headExtra,
   revised,
+  pendingRevision,
   asked,
   unsafeData,
   capture,
@@ -338,7 +341,8 @@ export function ResponseCard({
   const leadRef = useRef<HTMLDivElement>(null);
   const titleAway = useTitleAway(leadRef);
   const ownLead = !chrome || typeof chrome === "function";
-  const lead = !bare && ownLead && Boolean(title || revised || asked || unsafeData);
+  const lead =
+    !bare && ownLead && Boolean(title || pendingRevision || revised || asked || unsafeData);
   const backToTitle = titleAway && title ? <BackToTitle title={title} lead={leadRef} /> : null;
   return (
     <section
@@ -617,6 +621,23 @@ export function ResponseCard({
                 >
                   {/* The title's own words keep an element of their own beside the chrome. */}
                   {aside ? <span>{titleWords ?? title}</span> : (titleWords ?? title)}
+                </div>
+              )}
+              {pendingRevision && (
+                <div
+                  role="status"
+                  data-card-pending-revision=""
+                  style={{
+                    padding: `var(--space-1) ${asideRoom} 0 0`,
+                    fontSize: "var(--text-sm)",
+                    color: "var(--fg-2)",
+                  }}
+                >
+                  {pendingRevision === "answer"
+                    ? m.cardPendingRevisionAnswer()
+                    : pendingRevision === "crewmate"
+                      ? m.cardPendingRevisionCrewmate()
+                      : m.cardPendingRevisionFirstmate()}
                 </div>
               )}
               {revised && (

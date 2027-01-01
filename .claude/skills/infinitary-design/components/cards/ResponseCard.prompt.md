@@ -35,6 +35,8 @@ Resting on the project part opens the project's summary and on the number part t
 Every card about a task has it the same way, and a card about no task draws none; the key rides as its own field too, never inside the meta text.
 A card from a task that runs on another computer names where it runs right after the meta line, in the meta line's voice, "Fix the footer on Mac mini" (`../devices/RunsOn.prompt.md`).
 The place rides as its own field too: the meta line gives way first, and the place keeps its whole words, cut only when they are longer than all the room there is.
+While the desktop card still shows an older version, one wrapping status line under the title (`--space-1`, `--text-sm`, `--fg-2`) says whose turn the new version waits for, or that the captain's message still needs an answer.
+It leaves when the card changes, without replacing the revised line for the version still shown.
 A card revised since the captain last saw it says so under its title, in one quiet line - `--font-mono` `--text-xs` `--fg-3`, the meta line's voice, `--space-1` under the title - reading "Revised 14:02 2 parts new 1 removed": the time the shown version was written, then how many of its parts are new since then and how many parts of the version last seen are gone, each clause only when it is not zero.
 A part is a paragraph, a list item, a table row, a figure or a question; the app compares the two versions itself and the author marks nothing.
 Beside each new part the body draws a change bar: a 2 px `--accent` rule at `--radius-pill`, the part's height, in the margin 8 px left of the body's text, all bars in that one column whatever the part - nothing inside the part changes, so a figure, a table row and a question are marked the same way as a paragraph.

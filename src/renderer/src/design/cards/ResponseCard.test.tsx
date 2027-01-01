@@ -105,6 +105,30 @@ describe("ResponseCard chrome", () => {
     expect(research).not.toContain(m.cardQuickAnswer());
   });
 
+  it("explains a held version separately from changes to the version on screen", () => {
+    const render = (pendingRevision?: "crewmate" | "firstmate" | "answer") =>
+      renderToStaticMarkup(
+        <ResponseCard
+          title="Queue checks"
+          revised="Two parts new"
+          pendingRevision={pendingRevision}
+        >
+          Check the queue.
+        </ResponseCard>,
+      );
+    expect(render()).not.toContain("data-card-pending-revision");
+    for (const [wait, words] of [
+      ["crewmate", m.cardPendingRevisionCrewmate()],
+      ["firstmate", m.cardPendingRevisionFirstmate()],
+      ["answer", m.cardPendingRevisionAnswer()],
+    ] as const) {
+      const card = render(wait);
+      expect(card).toContain(`>${words}</div>`);
+      expect(card.indexOf(words)).toBeGreaterThan(card.indexOf("Queue checks"));
+      expect(card.indexOf(words)).toBeLessThan(card.indexOf("Two parts new"));
+    }
+  });
+
   it("draws the unsafe data line under the title only on a reader's card", () => {
     const reader = renderToStaticMarkup(
       <ResponseCard

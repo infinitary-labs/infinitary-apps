@@ -1315,6 +1315,70 @@ describe("CardService", () => {
     expect(waits()).toEqual(["answer", undefined]);
   });
 
+  it("marks only a newer held offer, even without a thread, and leaves the shown choices alone", () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    const author = { kind: "crewmate", taskId: "t1" } as const;
+    const id = cards.emitCrewmateCard("t1", decision, "m");
+    const snapshot = () => cards.snapshot().find((card) => card.id === id);
+    expect(snapshot()?.pendingRevision).toBeUndefined();
+    cards.closeOut(author, "idle");
+    const original = snapshot();
+    cards.emitCrewmateCard("t1", { ...decision, id }, "m");
+    expect(snapshot()).toEqual(original);
+    for (const title of ["Take the left path?", "Take the right path?"]) {
+      cards.emitCrewmateCard("t1", { ...decision, id, title, actions: [] }, "m");
+      expect(snapshot()).toEqual({ ...original, pendingRevision: "crewmate" });
+      expect(cards.get(id)?.pendingRevision).toBeUndefined();
+      expect(cards.shown(id)?.offerId).toBe(original?.offerId);
+    }
+    cards.closeOut(author, "report");
+    expect(snapshot()?.pendingRevision).toBe("crewmate");
+    cards.closeOut(author, "idle");
+    expect(snapshot()).toMatchObject({ title: "Take the right path?", actions: [] });
+    expect(snapshot()?.pendingRevision).toBeUndefined();
+  });
+
+  it("clears the pending revision when a seen card is withdrawn mid-turn", () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    const author = { kind: "crewmate", taskId: "t1" } as const;
+    const id = cards.emitCrewmateCard("t1", decision, "m");
+    cards.closeOut(author, "idle");
+    cards.seen(id, cards.snapshot()[0]?.offerId as string);
+    cards.emitCrewmateCard("t1", { ...decision, id, title: "Take the right path?" }, "m");
+    expect(cards.ended.stack()[0]?.pendingRevision).toBe("crewmate");
+    cards.close(id, author, "Both paths are closed.");
+    const ended = cards.ended.stack()[0];
+    expect(ended).toMatchObject({ title: decision.title, ended: { by: "crewmate" }, actions: [] });
+    expect(ended?.pendingRevision).toBeUndefined();
+  });
+
+  it("names the writer of a held revision rather than the card's original author", () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    const id = cards.emitCrewmateCard("t1", decision, "m");
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "idle");
+    const question = cards.addMessage(id, "captain", "Is there a third route?");
+    const answer = cards.contribute(
+      { actor: "firstmate" },
+      { ...decision, id, title: "Two routes", reply: "Only two routes are open." },
+      { expectedRevision: cards.get(id)?.offerId, answersMessage: question.id },
+    );
+    expect(answer).toMatchObject({ effect: "revised", display: "held" });
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "idle");
+    expect(cards.snapshot()[0]).toMatchObject({
+      title: decision.title,
+      pendingRevision: "firstmate",
+    });
+    cards.closeOut({ kind: "firstmate" }, "turn-end");
+    expect(cards.snapshot()[0]?.title).toBe("Two routes");
+    expect(cards.snapshot()[0]?.pendingRevision).toBeUndefined();
+  });
+
   // INF-770 direction A: a reply never moves a card, whatever waits behind it.
   it("keeps a replied-under card shown in its place across a restart until the answer", () => {
     const { tasks, make, cardStore } = setup();
@@ -1335,6 +1399,7 @@ describe("CardService", () => {
     const waiting = cards.snapshot().find((card) => card.id === asked);
     expect(waiting).toMatchObject({ awaiting: "answer", title: decision.title });
     expect(waiting?.sentBackAt).toBeDefined();
+    expect(waiting?.pendingRevision).toBeUndefined();
     expect(cardStore.awaitingAuthor(asked)).toBe(true);
 
     const later = cards.addFirstmateCard({ ...decision, id: "later", title: "Later" });
@@ -1356,6 +1421,7 @@ describe("CardService", () => {
       "m",
     );
     expect(restored.get(asked)?.body).toBe("<p>Revised.</p>");
+    expect(restored.snapshot().find((card) => card.id === asked)?.pendingRevision).toBe("answer");
     expect(restored.snapshot().find((card) => card.id === asked)?.body).toBe(decision.body);
 
     // The author answers: its report leaves the card in its place, waiting
@@ -1367,10 +1433,12 @@ describe("CardService", () => {
     });
     restored.closeOut({ kind: "crewmate", taskId: "t1" }, "report");
     expect(restored.snapshot().find((card) => card.id === asked)?.awaiting).toBe("close-out");
+    expect(restored.snapshot().find((card) => card.id === asked)?.pendingRevision).toBe("crewmate");
     expect(restored.snapshot().map((card) => card.id)).toEqual([asked, other, later]);
     restored.closeOut({ kind: "crewmate", taskId: "t1" }, "idle");
     const answered = restored.snapshot().find((card) => card.id === asked);
     expect(answered?.body).toBe("<p>Revised.</p>");
+    expect(answered?.pendingRevision).toBeUndefined();
     expect(answered?.awaiting).toBeUndefined();
     expect(answered?.sentBackAt).toBeUndefined();
     expect(restored.snapshot().map((card) => card.id)).toEqual([asked, other, later]);

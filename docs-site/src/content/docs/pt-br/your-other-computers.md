@@ -235,7 +235,6 @@ O Infinitary envia a esse computador o histórico do projeto, e o trabalho de ca
 
 Quando o app escolhe o computador de uma tarefa, suas diretrizes permanentes podem dizer qual deles pega trabalho, como “faça o trabalho de cobrança no iMac” ou “não enquanto eu estiver usando”.
 Ele as lê quando a tarefa começa, e a tarefa espera enquanto uma diretriz mantém trabalho novo fora de um computador por enquanto.
-Ele só segue uma diretriz sobre alguém usar um computador quando um dos seus próprios modelos faz a escolha, não o **Jev** nem outro modelo de decisão.
 Um computador com Linux não consegue saber se alguém está usando ele.
 Uma tarefa que você começa com **Começar agora** começa mesmo assim.
 Ajustes → **Dispositivos** cita a diretriz na linha de cada computador, e a **Atividade** da tarefa diz qual diretriz ela seguiu.

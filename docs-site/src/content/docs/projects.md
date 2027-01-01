@@ -183,6 +183,10 @@ To send all of a project's new tasks there, choose **Cloud sandbox** under **Run
 To send one task, tell your first mate before it starts, such as "run the docs fix in a cloud sandbox".
 When you approve a plan, the menu beside the button offers it too, under **Computer**.
 
+To send one kind of work there, give your first mate a standing direction, such as "docs work runs in a cloud sandbox".
+Where a project's **Runs on** is **Automatic**, such a task then starts in a sandbox when the model that reads your directions finds that a sandbox can do it, and on a computer otherwise.
+A busy computer alone never sends a task there.
+
 When you choose **Cloud sandbox** for a project, Infinitary names the providers its code would go to, which charge your account there while a sandbox runs.
 It sends nothing there before you press **Allow**, and a provider you connect later asks for its own yes.
 When one task is the first to go, a card asks instead.
@@ -190,11 +194,15 @@ It says what the monthly limit is and about how many tasks that covers.
 **Allow** also covers the project's later tasks, and **Run on a computer** starts the task on a computer.
 A new task goes to the first of those providers, in your order, whose key works and whose monthly limit has room.
 A task that no provider can take waits, for example while the monthly limit is reached or the provider is paused, and never runs on a computer instead.
+That holds for a task that you or its project sent there.
+One that a standing direction sends there starts on a computer instead, also while its project still needs your **Allow**.
+The card that asks for it quotes the direction, and **Run on a computer** then also stops it asking about that project until another direction sends work there.
 Its details say why it waits, and later which provider runs it and what it has cost so far.
 A task that has started stays with its provider until you move it out.
 To do that, press **Move to a computer** on its record, or tell your first mate.
 Its files and commits come to the computer where your first mate lives, the sandbox is deleted once they arrive, and the same conversation goes on there.
 When a crewmate says that its sandbox lacks something the work needs, such as Xcode, a card asks whether to move the task.
+A task that a standing direction sent there moves by itself.
 
 The API key stays in [Secrets](/secrets/) on the computer where your first mate lives, so that computer runs these tasks.
 It has to be a Mac or a Linux computer for now.

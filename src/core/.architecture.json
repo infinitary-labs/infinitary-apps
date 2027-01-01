@@ -1369,7 +1369,7 @@
     {
       "from": "placed",
       "to": "workspace",
-      "why": "copies working copies in git bundles, and reads what each folder alone holds on a Mac disk"
+      "why": "copies working copies in git bundles, reads what each folder alone holds on a Mac disk, and which kinds of app a project holds"
     },
     {
       "from": "plugins",
@@ -3584,7 +3584,7 @@
     {
       "from": "environments",
       "to": "storage",
-      "why": "keeps each account at a provider with its limit and the projects allowed there, and what each machine costs"
+      "why": "keeps each account at a provider with its limit and the projects allowed there, what each machine costs, and which directions Automatic may not ask about again"
     },
     {
       "from": "pi",
@@ -3614,7 +3614,7 @@
     {
       "from": "placed",
       "to": "environments",
-      "why": "asks a computer which container runtimes are ready"
+      "why": "asks a computer which container runtimes are ready, and whether a cloud sandbox could take a task that is about to start"
     }
   ],
   "machines": [

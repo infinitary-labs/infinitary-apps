@@ -235,7 +235,6 @@ Infinitary envoie à cet ordinateur l’historique du projet, et le travail de c
 
 Quand l’app choisit l’ordinateur d’une tâche, vos consignes permanentes peuvent dire lequel prend le travail, comme « fais le travail de facturation sur l’iMac » ou « pas pendant que je l’utilise ».
 Elle les lit au démarrage de la tâche, et la tâche attend tant qu’une consigne écarte pour l’instant le nouveau travail d’un ordinateur.
-Elle ne suit une consigne sur l’utilisation d’un ordinateur que lorsqu’un de vos propres modèles fait le choix, pas **Jev** ni un autre modèle de décision.
 Un ordinateur Linux ne peut pas savoir si quelqu’un l’utilise.
 Une tâche que vous lancez avec **Démarrer maintenant** démarre quand même.
 Réglages → **Appareils** cite la consigne sur la ligne de chaque ordinateur, et l’**Activité** de la tâche indique quelle consigne elle a suivie.

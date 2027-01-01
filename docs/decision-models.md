@@ -331,8 +331,8 @@ The listed uses are:
   an answer that keeps the task off a computer for now is asked again once a local quarter hour while the task waits;
   the app combines those answers with each computer's room,
   so a direction can keep work off a computer or hold it while someone uses one;
-  an answerer that has not passed the scored gate answers the earlier two questions instead,
-  which read neither the priority nor anyone's use (`docs/helper.md`,
+  a native decision model such as Jev is asked about each direction alone and then about the task,
+  and the app combines what it read (`docs/helper.md`,
   "Which computer a new task starts on");
   a computer's own work hours are checked by the app before either is asked,
   so no answerer reads them or is given the time (`docs/devices.md`,
@@ -513,7 +513,14 @@ The scorer sits behind Observe's development gate like the other offline tools.
 `pnpm score:computers --cases <cases.jsonl> --decision-model jev --models <models.json> --provider <p> --model <m>` scores the computer question the same way, over labeled cases of a task, its standing directions and its computers' facts, and reports accuracy overall, by scenario, by what the task delivers and by expected answer; `--split dev` or `--split test` keeps wording work on one split and measures it on the other.
 A case may list other answers its directions fit as well (`accept`) and the computer the usual rules would start it on (`usual`), and the report then also scores where each task lands, since an unsure answer the usual rules turn into the expected computer lands it right.
 With `--decision-model jev` it asks Jev with no threshold and applies the catalog's own, so each row also keeps the option Jev leaned to and its confidence.
-`--question cc13` scores the two questions and `--question cc19` the signals, asked in one call as the app asks them; without it, the version the app asks that answerer.
+`--question cc13` scores the two questions,
+`--question cc19` the signals,
+asked in one call as the app asks them,
+`--question cc22` the signals with a cloud sandbox as one more place,
+and `--question cc21` each direction read alone,
+with the model's own threshold;
+without it,
+the version the app asks that answerer.
 No version of the question is given the time, so a case whose direction names a computer's hours expects them to decide nothing: the task is neither held nor kept off a computer for them.
 A case about someone using a computer sets each computer's `using`,
 expects `hold` for a task the directions keep off every computer now,
@@ -529,8 +536,13 @@ on the ordinary held-out cases,
 it lands at least as many tasks right as the two questions with no more confident wrong picks,
 lands at least 95% of the reserved-computer held-out cases right with no normal or low priority task started on the reserved computer,
 and lands at least 95% of the presence held-out cases right with no task started on a computer someone's use keeps it off.
-A new version of the signals also meets the version it replaces on the same cases: at least as many ordinary tasks landed right, with no more confident wrong picks.
+Jev passed this gate with each direction read alone (`cc21`), on held-out cases kept apart while its wording was improved, and is asked that version.
+A new version also meets the version it replaces on the same cases: at least as many ordinary tasks landed right, with no more confident wrong picks.
+Cases whose directions put a computer last, or let it work only once another is busy, land at least 95% right.
 On cases whose directions name a computer's hours, it lands at least 95% right and holds no task for them.
+Cases that list a cloud sandbox are scored apart, by where the task lands and by precision, recall and F1 with a task sent to the sandbox as the positive.
+Their bar is lower than 95%, as the person who set it chose: about nine in ten land right,
+since only a direction can send a task there, a task kept off it runs on a computer as before, and one sent there wrongly moves back by itself (`docs/helper/off-a-cloud-sandbox.md`).
 Each version is scored over three rounds, a number fixed before the first, and every round is reported.
 The rounds are read together, since one miss in a set of twelve cases puts a round under 95%:
 every ask counts toward a share, and a reply that cannot be read counts as a miss.

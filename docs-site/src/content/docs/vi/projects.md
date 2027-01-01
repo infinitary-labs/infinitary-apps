@@ -183,6 +183,10 @@ Kết nối E2B, boat.dev hoặc Agent37 một lần trong **Cài đặt → Tí
 Để gửi một tác vụ, hãy bảo thuyền phó trước khi tác vụ bắt đầu, chẳng hạn "chạy phần sửa tài liệu trong một sandbox đám mây".
 Khi bạn duyệt một kế hoạch, menu bên cạnh nút cũng có lựa chọn này, ở mục **Máy tính**.
 
+Để gửi một loại công việc đến đó, hãy đưa cho thuyền phó một chỉ dẫn cố định, chẳng hạn “việc tài liệu chạy trong sandbox đám mây”.
+Khi **Chạy trên** của dự án là **Tự động**, tác vụ như vậy bắt đầu trong sandbox nếu mô hình đọc chỉ dẫn của bạn thấy sandbox làm được, còn không thì bắt đầu trên một máy tính.
+Chỉ riêng việc máy tính đang bận không bao giờ đưa tác vụ đến đó.
+
 Khi bạn chọn **Sandbox đám mây** cho một dự án, Infinitary nêu tên các nhà cung cấp mà mã của dự án sẽ được gửi đến, và họ tính tiền vào tài khoản của bạn ở đó trong lúc sandbox chạy.
 Infinitary không gửi gì đến đó trước khi bạn nhấn **Cho phép**, và nhà cung cấp bạn kết nối sau này cần một lần cho phép riêng.
 Khi một tác vụ là tác vụ đầu tiên đến đó, một thẻ sẽ hỏi bạn thay vào đó.
@@ -190,11 +194,15 @@ Thẻ nêu giới hạn hằng tháng và giới hạn đó đủ cho khoảng b
 **Cho phép** cũng áp dụng cho các tác vụ sau này của dự án, còn **Chạy trên máy tính** bắt đầu tác vụ trên một máy tính.
 Tác vụ mới đến nhà cung cấp đầu tiên trong số đó, theo thứ tự của bạn, có khóa dùng được và còn chỗ trong giới hạn hằng tháng.
 Tác vụ mà không nhà cung cấp nào nhận được sẽ chờ, chẳng hạn khi đã chạm giới hạn hằng tháng hoặc nhà cung cấp đang tạm dừng, và không bao giờ chạy trên máy tính thay vào đó.
+Điều đó áp dụng cho tác vụ mà bạn hoặc dự án của nó đã gửi đến đó.
+Tác vụ mà một chỉ dẫn cố định gửi đến đó thì bắt đầu trên một máy tính thay vào đó, kể cả khi dự án của nó còn cần bạn nhấn **Cho phép**.
+Thẻ hỏi việc này trích dẫn chỉ dẫn đó, và **Chạy trên máy tính** cũng khiến thẻ thôi hỏi về dự án đó cho đến khi một chỉ dẫn khác gửi công việc đến đó.
 Phần chi tiết của tác vụ cho biết vì sao tác vụ chờ, rồi sau đó nhà cung cấp nào đang chạy và đến giờ đã tốn bao nhiêu.
 Tác vụ đã bắt đầu ở lại với nhà cung cấp của nó cho đến khi bạn chuyển nó ra.
 Để chuyển, nhấn **Chuyển sang một máy tính** trong hồ sơ của tác vụ, hoặc bảo thuyền phó.
 Các tệp và commit của tác vụ về máy tính nơi thuyền phó của bạn sống, sandbox bị xóa sau khi chúng đến nơi, và cuộc trò chuyện đó tiếp tục ở đấy.
 Khi một thủy thủ nói sandbox của mình thiếu thứ mà công việc cần, chẳng hạn Xcode, một thẻ sẽ hỏi có chuyển tác vụ hay không.
+Tác vụ mà một chỉ dẫn cố định đã gửi đến đó sẽ tự chuyển.
 
 Khóa API ở lại trong [Bí mật](/vi/secrets/) trên máy tính nơi thuyền phó của bạn sống, nên máy tính đó chạy các tác vụ này.
 Hiện tại, máy đó phải là máy Mac hoặc máy tính Linux.

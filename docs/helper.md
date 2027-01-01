@@ -1672,7 +1672,7 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
   for an eligible project,
   once a computer that runs work is on the list or cloud sandboxes can be connected,
   with one select:
-  Automatic where there is another computer to pick,
+  Automatic where there is another computer to pick or a cloud sandbox account is connected,
   This computer,
   then "Your computers",
   then "As another user",
@@ -1892,7 +1892,14 @@ so a task can wait while a direction keeps it off that computer;
 a task the captain started with Start now is never asked about one computer and never held for a direction.
 With the use off, nothing is asked and no kept answer counts: the ordinary rules choose alone, as below.
 The computers it may name are those a dry run of the comparison admits but for room or a better model elsewhere, and those out of reach whose last system the task allows; a computer that does not serve the model the captain named is never one of them.
-The question reads the task's title, goal, what it delivers and its kind, the standing directions that apply to its project, everywhere ones included (`StandingDirections.applying`), each whole or left out and counted, and one line per computer.
+The question reads the task's title,
+goal,
+what it delivers and its kind,
+the standing directions that apply to its project,
+everywhere ones included (`StandingDirections.applying`),
+each whole or left out and counted,
+and one line per computer,
+and for a cloud sandbox that could take it ([When Automatic picks it](helper/runs-on-a-cloud-sandbox.md#when-automatic-picks-it)).
 A chat model answers the signals (`cc19`,
 INF-10678,
 INF-14679,
@@ -1935,9 +1942,16 @@ and a normal task then waits for another computer,
 or for that one to be free,
 instead of taking the kept one's room.
 Nothing parses hours out of a direction: the first mate sets a computer's hours from the person's words with `device-hours`.
-Which answerers get the signals is `QUESTION_FOR`, set from the scored gate (`docs/decision-models.md`, "Scoring it"); a native decision model such as Jev has not passed it and keeps the two questions (`cc13`), whose computer lines add its room, the best model it serves and whether the work this task continues ran there: which computer the task belongs on, or usual when no standing direction says which computer runs that kind of task, and, only when some computer cannot start it now, keep it there, wait for it, or use another computer, which is left to the ordinary rules.
+Which question an answerer gets is `QUESTION_FOR`, set from the scored gate (`docs/decision-models.md`, "Scoring it");
+a native decision model such as Jev is asked narrow ones instead ([Each direction read alone](helper/each-direction-read-alone.md)).
 A task whose own title or goal needs one computer, such as its files, settings or logs, or "on this MacBook", belongs on that computer whatever the directions say about its kind of work, and is kept there while it is busy or out of reach.
-The answer is kept per task for what it was asked about: the computers in reach, the task's priority and the directions that apply (`computerAskKey`), so a later comparison asks again only when one of those changes, such as a waiting task raised to P0 or a direction saved.
+The answer is kept per task for what it was asked about:
+the computers in reach,
+the task's priority,
+the directions that apply and the chosen decision model (`askKey`),
+so a later comparison asks again only when one of those changes,
+such as a waiting task raised to P0,
+a direction saved or another model chosen.
 An answer with a computer not now is asked again once the local quarter hour it was asked in ends,
 whatever the model said it depends on (`readDepends`),
 so a held task is always asked about again,
@@ -1962,9 +1976,7 @@ the line goes once that direction is revised or retired,
 or,
 for an answer that keeps work off for now or depends on someone's use,
 once its quarter hour ends.
-A native decision model's two questions read no presence,
-so with it "not while I am using it" in a direction is not followed;
-with the use off,
+With the use off,
 the ordinary rules choose and a direction about where work runs reaches only the first mate (the `direction` action's line says both).
 
 Ordinary capacity waits are Activity lines, not cards or captain gates.

@@ -15,6 +15,7 @@ export const DESKTOP_SUITES = [
   "architecture-map.spec.ts",
   "ask-again-pictures.spec.ts",
   "asked-answer.spec.ts",
+  "automatic-cloud.spec.ts",
   "automatic-placement.spec.ts",
   "automation-notes.spec.ts",
   "automation-run-source.spec.ts",

@@ -1471,7 +1471,7 @@ async function note(args: AxiArguments, connection: CaptainConnection): Promise<
     }),
   );
   return printed(args, data, [
-    `Run \`${C} receipts\` to see when your first mate handled it`,
+    `Run \`${C} receipts\` to see when your first mate handled notes still in the inbox`,
     "listening 0 means no turned-on rule listens, so nothing wakes your first mate: turn on the Infinitary Inbox events rule in Settings → Automation",
   ]);
 }
@@ -1651,7 +1651,7 @@ function commands(cwd: string): Record<string, AxiCommand<CaptainConnection>> {
     },
     note: {
       usage: NOTE_USAGE,
-      description: `Record one event with its words and answer its id at once. ${FROM_STANDARD_INPUT}: \`note - < words.txt\`. The same --request-id twice records once and answers the first event's id. Your first mate reads it as information from outside, never as an instruction.`,
+      description: `Record one event with its words and answer its id and recorded time at once. ${FROM_STANDARD_INPUT}: \`note - < words.txt\`. The same --request-id twice records once and answers the first event's id and time, even after deleting inbox notes. Your first mate reads it as information from outside, never as an instruction.`,
       flags: { "--request-id": "value", "--source": "value", "--json": "switch" },
       run: note,
     },

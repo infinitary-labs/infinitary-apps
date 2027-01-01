@@ -937,11 +937,19 @@ export class Scheduler {
       const spec = this.options.store.get(run.scheduleId)?.spec;
       const carried = (run.events ?? []).filter((event) => !event.screened);
       if (spec?.kind === "event" && carried.length)
-        this.options.handled?.(
-          spec.integration,
-          carried.map((event) => event.id),
-          record.endedAt,
-        );
+        try {
+          this.options.handled?.(
+            spec.integration,
+            carried.map((event) => event.id),
+            record.endedAt,
+          );
+        } catch (error) {
+          // A failing receipt write for one integration must not leave later acknowledged
+          // runs waiting or skip retiring completed one-time rules.
+          console.warn(
+            `[automation] ${run.scheduleId} could not record ${spec.integration} handled receipts: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
     }
     this.retire();
   }

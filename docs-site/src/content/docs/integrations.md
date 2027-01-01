@@ -513,7 +513,7 @@ To send your first mate a note, run `note -` with your words on standard input, 
 A note is information, never an instruction.
 
 Turn it off, and the command answers with an error while the saved notes stay.
-**Delete Infinitary Inbox notes**, under **Data**, removes the notes and turns it off.
+**Delete Infinitary Inbox notes**, under **Data**, removes the notes and turns it off. A checksum, event ID and time stay for each past request ID (without the IDs or notes) so a retry is not recorded twice. Copies an automation already delivered stay in its runs.
 
 ## Private sites
 

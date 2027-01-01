@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   closeSync,
   fstatSync,
   fsyncSync,
@@ -87,16 +88,22 @@ export class AppendLog extends AwayFile {
     return appendLogThread().outlines(this.file, omit, whole);
   }
 
-  /** Appends each value as its own line, synced before it returns. */
-  append(values: readonly unknown[]): void {
-    if (values.length === 0) return;
+  /** Appends each value as its own line, enforcing mode and syncing before it returns. */
+  append(values: readonly unknown[], syncEmpty = false): void {
+    if (values.length === 0 && !syncEmpty) return;
     mkdirSync(dirname(this.file), { recursive: true });
     const fd = openSync(this.file, "a+", this.mode);
     try {
-      const fresh = !this.ended && endsCut(fd, fstatSync(fd).size) ? "\n" : "";
-      this.ended = false;
-      writeFileSync(fd, `${fresh}${values.map((value) => `${JSON.stringify(value)}\n`).join("")}`);
-      this.ended = true;
+      chmodSync(this.file, this.mode);
+      if (values.length > 0) {
+        const fresh = !this.ended && endsCut(fd, fstatSync(fd).size) ? "\n" : "";
+        this.ended = false;
+        writeFileSync(
+          fd,
+          `${fresh}${values.map((value) => `${JSON.stringify(value)}\n`).join("")}`,
+        );
+        this.ended = true;
+      }
       fsyncSync(fd);
     } finally {
       closeSync(fd);

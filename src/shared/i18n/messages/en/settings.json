@@ -1490,6 +1490,7 @@
   "settingsIntegrationsAskerLine": "{asker} asks: Infinitary does not ask; {asker} asks before reading or changing what others own or see.",
   "settingsIntegrationsCheckNow": "Check now",
   "settingsIntegrationsCliCrewReach": "Crewmates' commands can still read the sign-in GitHub CLI keeps for your own use.",
+  "settingsIntegrationsCommandDeleteLead": "Removes every note your scripts sent and the inbox's key, and turns the inbox off. A checksum, event ID and time stay for each past request ID (without the IDs or notes) so a retry is not recorded twice. Copies an automation already delivered stay in its runs.",
   "settingsIntegrationsCommandExample": "Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note - < note.txt to send your first mate the words in note.txt.",
   "settingsIntegrationsCommandIntro": "Lets your own programs and AI agents on {computer} read and act on your cards and tasks as you.",
   "settingsIntegrationsCommandOffKept": "Off. The saved notes stay, and the command answers with an error until you turn it on.",

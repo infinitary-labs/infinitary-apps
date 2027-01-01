@@ -513,7 +513,7 @@ Um deinem ersten Offizier eine Notiz zu senden, führe `note -` aus und gib dein
 Eine Notiz ist eine Information, nie eine Anweisung.
 
 Schalt ihn aus, und der Befehl antwortet mit einem Fehler, während die gespeicherten Notizen bleiben.
-**Infinitary-Posteingangsnotizen löschen** unter **Daten** entfernt die Notizen und schaltet ihn aus.
+**Infinitary-Posteingangsnotizen löschen** unter **Daten** entfernt die Notizen und schaltet ihn aus. Für jede frühere Anfrage-ID bleiben eine Prüfsumme, die Ereignis-ID und die Zeit (ohne die IDs oder Notizen), damit ein erneuter Versuch nicht doppelt aufgezeichnet wird. Kopien, die eine Automatisierung bereits zugestellt hat, bleiben in ihren Läufen.
 
 ## Private Websites {#private-sites}
 

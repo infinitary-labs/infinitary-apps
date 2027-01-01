@@ -1490,6 +1490,7 @@
   "settingsIntegrationsAskerLine": "{asker} fragt: Infinitary fragt nicht; {asker} fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.",
   "settingsIntegrationsCheckNow": "Jetzt prüfen",
   "settingsIntegrationsCliCrewReach": "Befehle von Crewmitgliedern können die Anmeldung, die GitHub CLI für deine eigene Nutzung aufbewahrt, weiterhin lesen.",
+  "settingsIntegrationsCommandDeleteLead": "Entfernt alle Notizen, die deine Skripte gesendet haben, sowie den Schlüssel des Posteingangs und schaltet den Posteingang aus. Für jede frühere Anfrage-ID bleiben eine Prüfsumme, die Ereignis-ID und die Zeit (ohne die IDs oder Notizen), damit ein erneuter Versuch nicht doppelt aufgezeichnet wird. Kopien, die eine Automatisierung bereits zugestellt hat, bleiben in ihren Läufen.",
   "settingsIntegrationsCommandExample": "Führe ihn allein aus, um zu sehen, was auf dich wartet, oder mit card, task, say, watch und den übrigen. Ergänze note - < note.txt, um deinem ersten Offizier den Text aus note.txt als Notiz zu senden.",
   "settingsIntegrationsCommandIntro": "Lässt deine eigenen Programme und KI-Agenten auf {computer} in deinem Namen deine Karten und Aufgaben lesen und bearbeiten.",
   "settingsIntegrationsCommandOffKept": "Aus. Die gespeicherten Notizen bleiben, und der Befehl antwortet mit einem Fehler, bis du ihn einschaltest.",

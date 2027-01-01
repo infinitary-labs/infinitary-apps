@@ -1456,6 +1456,7 @@
   "settingsIntegrationsAskerLine": "{asker} hỏi: Infinitary không hỏi; {asker} hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.",
   "settingsIntegrationsCheckNow": "Kiểm tra ngay",
   "settingsIntegrationsCliCrewReach": "Lệnh của thủy thủ vẫn có thể đọc thông tin đăng nhập mà GitHub CLI giữ cho bạn tự dùng.",
+  "settingsIntegrationsCommandDeleteLead": "Xóa mọi ghi chú mà các tập lệnh của bạn đã gửi cùng khóa của hộp thư và tắt hộp thư. Với mỗi ID yêu cầu trước đây, chỉ còn lại mã kiểm tra, ID sự kiện và thời gian (không giữ ID hay ghi chú) để lần thử lại không bị ghi hai lần. Các bản sao mà tự động hóa đã chuyển vẫn ở lại trong các lần chạy của nó.",
   "settingsIntegrationsCommandExample": "Chạy riêng lệnh này để xem điều gì đang chờ bạn, hoặc chạy cùng card, task, say, watch và các lệnh còn lại. Thêm note - < note.txt để gửi cho thuyền phó ghi chú có nội dung trong note.txt.",
   "settingsIntegrationsCommandIntro": "Cho phép các chương trình và tác nhân AI của riêng bạn trên {computer} đọc và xử lý thẻ và tác vụ thay mặt bạn.",
   "settingsIntegrationsCommandOffKept": "Đang tắt. Các ghi chú đã lưu vẫn còn, và lệnh sẽ báo lỗi cho đến khi bạn bật lại.",

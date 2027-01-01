@@ -513,7 +513,7 @@ Pour envoyer une note à votre second, lancez `note -` avec vos mots sur l’ent
 Une note est une information, jamais une instruction.
 
 Désactivez-la, et la commande répond par un refus tandis que les notes enregistrées restent.
-**Supprimer les notes de la boîte de réception Infinitary**, sous **Données**, supprime les notes et la désactive.
+**Supprimer les notes de la boîte de réception Infinitary**, sous **Données**, supprime les notes et la désactive. Une somme de contrôle, l’identifiant d’événement et l’heure restent enregistrés pour chaque identifiant de requête passé (sans les identifiants ni les notes) afin qu’une nouvelle tentative ne soit pas enregistrée deux fois. Les copies déjà transmises par une automatisation restent dans ses exécutions.
 
 ## Sites privés {#private-sites}
 

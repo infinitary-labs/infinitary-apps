@@ -1524,6 +1524,7 @@
   "settingsIntegrationsAskerLine": "{asker} demande : Infinitary ne demande pas ; {asker} demande avant de lire ou de modifier ce que d’autres possèdent ou voient.",
   "settingsIntegrationsCheckNow": "Vérifier maintenant",
   "settingsIntegrationsCliCrewReach": "Les commandes des équipiers peuvent encore lire la connexion que GitHub CLI garde pour votre propre usage.",
+  "settingsIntegrationsCommandDeleteLead": "Supprime toutes les notes envoyées par vos scripts ainsi que la clé de la boîte de réception, et désactive celle-ci. Une somme de contrôle, l’identifiant d’événement et l’heure restent enregistrés pour chaque identifiant de requête passé (sans les identifiants ni les notes) afin qu’une nouvelle tentative ne soit pas enregistrée deux fois. Les copies déjà transmises par une automatisation restent dans ses exécutions.",
   "settingsIntegrationsCommandExample": "Lancez-la seule pour voir ce qui vous attend, ou avec card, task, say, watch et les autres. Ajoutez note - < note.txt pour envoyer à votre second une note avec le texte de note.txt.",
   "settingsIntegrationsCommandIntro": "Permet à vos propres programmes et agents d’IA sur {computer} de lire vos cartes et vos tâches et d’agir dessus en votre nom.",
   "settingsIntegrationsCommandOffKept": "Désactivée. Les notes enregistrées restent, et la commande répond par une erreur jusqu’à ce que vous l’activiez.",

@@ -1503,11 +1503,20 @@ Turning it on (the section's switch, `inf:integrations:sign-in` with the kind `i
 That rule, Infinitary Inbox events, is made and turned on unless a rule on the inbox is already there; one kept from before the inbox was last deleted listens to the new inbox again, its edits and state kept (`Inbox.added`, wired in `src/core/orchestrator/homeAutomation.ts`).
 Since INF-1894 the inbox is the switch and the notes of the captain's own command, `infinitary-axi`, which enters through the connection's local door (`docs/axi-commands.md`, "Infinitary from your terminal"); its old name `infinitary-inbox-axi` answers the same until the captain retires it.
 Its folder, `userData/integrations/inbox/` (0700), holds the mark that it was turned on (`key`, 0600, the inbox's own key before the command, which admits nothing now), the log (`events.jsonl`, 0600), and, once something ran the old name, when it last ran and from which working folder (`old-name.json`, 0600, only the newest run) and each folder its warning card named (`old-name-warned.json`, 0600).
+Beside it,
+`userData/integrations/inbox-request-ids.jsonl` (0600) keeps one line per deleted event that carried a `--request-id`:
+only its SHA-256 hex digest,
+original event id and first-recorded epoch timestamp (`sha256`,
+`id`,
+`at`),
+with no note text,
+source or plaintext request id,
+until Reset Infinitary wipes the data folder.
 A program runs `infinitary-axi note -` with the words on standard input,
 or `infinitary-axi note "<words>"`,
 with an optional `--request-id` and `--source`,
-and gets the event's id at once;
-the same request id twice records the event once and answers the first id.
+and gets the event's id and first-recorded ISO timestamp (`at`) at once;
+the same request id twice records the event once and answers the first id and timestamp, including after Delete Infinitary Inbox notes and turning the inbox back on.
 Its receipt says how many turned-on rules listen, so a program can tell an event that was saved but woke nobody.
 `receipts --after <cursor>` lists each event recorded and each one handled after a cursor, oldest first, a hundred a read.
 An event is handled once a first mate turn handled the rule's delivery that carried it (`Scheduler.noteDecision`'s `handled` hook), and the log keeps that mark, so trimming a rule's history never loses it.
@@ -1533,7 +1542,18 @@ The card goes up once per folder, under an id the folder names: the inbox keeps 
 Pausing or deleting the rule in Automation stops the wakes, and the inbox still records.
 Asked to turn the inbox on, the first mate's `integration-add` with the kind `inbox` offers one card, "Turn on the Infinitary command", whose Open Integrations opens Settings -> Integrations with the box's switch focused (`item` `inbox`, `primitives/app-actions.md`), where only the captain's own switch turns it on; it is refused while the inbox is already on.
 The switch is the inbox's pause (INF-1567, the captain's direction C: "the switch is the pause, and Delete moves to Data"): off sets the connection's `paused` setting, the same one a row's Pause sets, so the command refuses every verb with "infinitary-axi is off", the rule's look is refused and it is told nothing, and the key and the log stay; on clears it, and the same line works again.
-Deleting it, in the tab's Data section, deletes the key, the log, the old name's last run and the folders it warned about (`inf:integrations:remove`), and the command is off until it is turned on again.
+Deleting it,
+in the tab's Data section,
+first appends any unrecorded request-id digests from `events.jsonl` to `inbox-request-ids.jsonl` (0600) and then deletes the folder (key,
+log,
+the old name's last run and the folders it warned about,
+`inf:integrations:remove`),
+and the command is off until it is turned on again.
+Copies an Automation rule already delivered stay in its runs.
+Because `Inbox.binding()` declares `localRemove: true`,
+a local read or write failure during deletion propagates out of `IntegrationsService.remove` instead of clearing settings,
+pause state or the connection reference;
+only `ENOENT` treats `events.jsonl` or `inbox-request-ids.jsonl` as absent.
 A development or test run may name the link's folder with `INFINITARY_INBOX_LINK_DIR`, so nothing touches the real `/usr/local/bin`.
 The inbox has no replies to a sender, attachments, voice, phone or network door, and no bundled bridge.
 
@@ -1606,7 +1626,19 @@ Read the owner's current rules before adding one.
 | Linear, Discord | the rules give no clear leave for this use | plus |
 
 The Infinitary command's box, the inbox's, sits under Connections, with no row and no chip: its switch turns it and its rule on the first time, and after that pauses and resumes it, keeping its key and notes ("The inbox").
-The Data section closes the tab, under the inbox: Delete Google content, and Delete X content while an X row is there, one row for each kind that deletes only that kind's words, each armed on the first press and run on the second, as Purge task data is ([Task retention](task-retention.md#words-from-outside)), and, while the inbox is kept, Delete Infinitary Inbox notes, armed and run the same way, which deletes its key and log.
+The Data section closes the tab,
+under the inbox:
+Delete Google content,
+and Delete X content while an X row is there,
+one row for each kind that deletes only that kind's words,
+each armed on the first press and run on the second,
+as Purge task data is ([Task retention](task-retention.md#words-from-outside)),
+and,
+while the inbox is kept,
+Delete Infinitary Inbox notes,
+armed and run the same way,
+which deletes its key and log while keeping a checksum,
+event ID and time beside the folder for each past request ID so retries are not recorded twice (copies already delivered by an automation stay in its runs).
 Delete Google content shows whether or not Google is connected, since what the agents read can outlive a connection removed by an earlier version.
 Settings -> Projects holds no sign-in.
 A card's `open` effect that names `projects` with a forge host in `signIn` lands on this tab (`openedSection`), so older cards and the host's "Sign in to GitHub again" card still arrive where the sign-in lives, and so does one with `forgeSignInOn`, which starts that computer's own sign-in under its row; one naming GitHub by its kind, `signIn: "github"`, starts github.com's code sign-in as `github.com` does (`integrationSignIn`), and the card tool refuses a `sign_in` that names no sign-in; one with `signIn: "google"` lands here and opens the setup or notice for the first Google row, as that row's Sign in again does, or for a first account when none is connected, and the notice's accept opens Google's page.

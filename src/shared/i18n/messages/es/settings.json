@@ -1524,6 +1524,7 @@
   "settingsIntegrationsAskerLine": "Pregunta {asker}: Infinitary no pregunta; {asker} pregunta antes de leer o cambiar lo que otros poseen o ven.",
   "settingsIntegrationsCheckNow": "Comprobar ahora",
   "settingsIntegrationsCliCrewReach": "Los comandos de los tripulantes aún pueden leer el inicio de sesión que GitHub CLI guarda para tu propio uso.",
+  "settingsIntegrationsCommandDeleteLead": "Elimina todas las notas enviadas por tus scripts y la clave de la bandeja, y desactiva la bandeja. Para cada ID de solicitud anterior se conservan una suma de comprobación, el ID del evento y la hora (sin los ID ni las notas) para que un reintento no se registre dos veces. Las copias que una automatización ya entregó permanecen en sus ejecuciones.",
   "settingsIntegrationsCommandExample": "Ejecútalo solo para ver qué te espera, o con card, task, say, watch y los demás. Añade note - < note.txt para enviar a tu primer oficial una nota con el texto de note.txt.",
   "settingsIntegrationsCommandIntro": "Permite que tus propios programas y agentes de IA en {computer} lean tus tarjetas y tareas y actúen sobre ellas en tu nombre.",
   "settingsIntegrationsCommandOffKept": "Desactivado. Las notas guardadas se conservan, y el comando responde con un error hasta que lo actives.",

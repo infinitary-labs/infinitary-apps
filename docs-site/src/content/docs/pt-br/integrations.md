@@ -513,7 +513,7 @@ Para enviar uma nota ao seu imediato, execute `note -` com suas palavras na entr
 Uma nota é informação, nunca uma instrução.
 
 Desative-o, e o comando responde com um erro, enquanto as notas salvas ficam.
-**Excluir notas da Caixa de entrada do Infinitary**, em **Dados**, remove as notas e o desativa.
+**Excluir notas da Caixa de entrada do Infinitary**, em **Dados**, remove as notas e o desativa. Uma soma de verificação, o ID do evento e a hora permanecem para cada ID de solicitação anterior (sem os IDs nem as notas) para que uma nova tentativa não seja registrada duas vezes. As cópias que uma automação já entregou permanecem em suas execuções.
 
 ## Sites privados {#private-sites}
 

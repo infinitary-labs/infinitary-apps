@@ -1558,6 +1558,7 @@
   "settingsIntegrationsAskerLine": "{asker} se ptá: aplikace Infinitary se neptá; {asker} se ptá před čtením nebo změnou toho, co vlastní nebo vidí ostatní.",
   "settingsIntegrationsCheckNow": "Zkontrolovat teď",
   "settingsIntegrationsCliCrewReach": "Příkazy členů posádky si dál mohou přečíst přihlášení, které GitHub CLI uchovává pro vaše vlastní použití.",
+  "settingsIntegrationsCommandDeleteLead": "Odstraní všechny poznámky, které odeslaly vaše skripty, i klíč schránky a schránku vypne. Pro každé dřívější ID požadavku zůstává kontrolní součet, ID události a čas (bez samotných ID či poznámek), aby se opakovaný pokus nezaznamenal dvakrát. Kopie, které už automatizace doručila, zůstávají v jejích bězích.",
   "settingsIntegrationsCommandExample": "Spusťte ho samotný a uvidíte, co na vás čeká, nebo s card, task, say, watch a dalšími. Přidejte note - < note.txt a pošlete prvnímu důstojníkovi poznámku s obsahem souboru note.txt.",
   "settingsIntegrationsCommandIntro": "Vaše vlastní programy a agenti AI, které spouští {computer}, mohou vaším jménem číst vaše karty a úkoly a pracovat s nimi.",
   "settingsIntegrationsCommandOffKept": "Vypnuto. Uložené poznámky zůstávají a příkaz odpovídá chybou, dokud ho nezapnete.",

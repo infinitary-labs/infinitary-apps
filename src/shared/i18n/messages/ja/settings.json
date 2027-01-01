@@ -1456,6 +1456,7 @@
   "settingsIntegrationsAskerLine": "{asker} が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に {asker} が確認します。",
   "settingsIntegrationsCheckNow": "今すぐ確認",
   "settingsIntegrationsCliCrewReach": "乗組員のコマンドは、GitHub CLI があなた自身のために保持しているサインインを今も読み取れます。",
+  "settingsIntegrationsCommandDeleteLead": "スクリプトが送信したすべてのメモと受信箱のキーを削除し、受信箱をオフにします。過去のリクエスト ID ごとにチェックサム、イベント ID、時刻だけが残るため（ID 本体やメモは残りません）、再試行が二重に記録されることはありません。自動化がすでに届けたコピーは、その実行履歴に残ります。",
   "settingsIntegrationsCommandExample": "そのまま実行すると、あなたを待っているものが表示されます。card、task、say、watch などを付けても実行できます。note - < note.txt を付けると、note.txt の内容を一等航海士にメモとして送れます。",
   "settingsIntegrationsCommandIntro": "{computer}上のあなた自身のプログラムや AI エージェントが、あなたとしてカードやタスクを読んで操作できるようにします。",
   "settingsIntegrationsCommandOffKept": "オフです。保存されたメモは残り、オンにするまでコマンドはエラーを返します。",

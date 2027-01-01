@@ -1558,6 +1558,7 @@
   "settingsIntegrationsAskerLine": "Pyta {asker}: Infinitary nie pyta; {asker} pyta, zanim odczyta lub zmieni to, co należy do innych lub co inni widzą.",
   "settingsIntegrationsCheckNow": "Sprawdź teraz",
   "settingsIntegrationsCliCrewReach": "Polecenia członków załogi nadal mogą odczytać logowanie, które GitHub CLI przechowuje do Twojego własnego użytku.",
+  "settingsIntegrationsCommandDeleteLead": "Usuwa wszystkie notatki wysłane przez twoje skrypty oraz klucz skrzynki i wyłącza skrzynkę. Dla każdego poprzedniego identyfikatora żądania pozostają suma kontrolna, identyfikator zdarzenia i czas (bez samych identyfikatorów ani notatek), dzięki czemu ponowna próba nie zostanie zapisana dwa razy. Kopie dostarczone już przez automatyzację pozostają w jej uruchomieniach.",
   "settingsIntegrationsCommandExample": "Uruchom je samo, aby zobaczyć, co na ciebie czeka, albo z card, task, say, watch i pozostałymi. Dodaj note - < note.txt, aby wysłać pierwszemu oficerowi notatkę z treścią pliku note.txt.",
   "settingsIntegrationsCommandIntro": "Pozwala twoim własnym programom i agentom AI, które uruchamia {computer}, odczytywać twoje karty i zadania i działać na nich jako ty.",
   "settingsIntegrationsCommandOffKept": "Wyłączone. Zapisane notatki zostają, a polecenie odpowiada błędem, dopóki go nie włączysz.",

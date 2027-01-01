@@ -1626,6 +1626,7 @@
   "settingsIntegrationsAskerLine": "يسأل {asker}: لا يسأل Infinitary؛ يسأل {asker} قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.",
   "settingsIntegrationsCheckNow": "التحقق الآن",
   "settingsIntegrationsCliCrewReach": "لا تزال أوامر أفراد الطاقم قادرة على قراءة تسجيل الدخول الذي يحفظه GitHub CLI لاستخدامك الخاص.",
+  "settingsIntegrationsCommandDeleteLead": "يزيل كل ملاحظة أرسلتها نصوصك البرمجية ومفتاح صندوق الوارد، ويوقف صندوق الوارد. تبقى لكل معرّف طلب سابق قيمة تحقق ومعرّف الحدث والوقت (من دون المعرّفات أو الملاحظات) كي لا تُسجَّل إعادة المحاولة مرتين. وتبقى النسخ التي سلّمتها الأتمتة بالفعل في تشغيلاتها.",
   "settingsIntegrationsCommandExample": "شغّله وحده لترى ما ينتظرك، أو مع card وtask وsay وwatch وغيرها. أضف note - < note.txt لإرسال ملاحظة إلى نائب القبطان بالكلمات الموجودة في note.txt.",
   "settingsIntegrationsCommandIntro": "يتيح لبرامجك ووكلاء الذكاء الاصطناعي الخاصين بك على {computer} قراءة بطاقاتك ومهامك والتصرف فيها باسمك.",
   "settingsIntegrationsCommandOffKept": "متوقف. تبقى الملاحظات المحفوظة، ويجيب الأمر بخطأ إلى أن تفعّله.",

@@ -513,7 +513,7 @@ Lần đầu bạn bật nó, nó cũng bật một tự động hóa, **Sự ki
 Ghi chú là thông tin, không bao giờ là chỉ dẫn.
 
 Khi tắt, lệnh sẽ trả về lỗi trong khi các ghi chú đã lưu vẫn còn.
-**Xóa ghi chú Hộp thư Infinitary**, trong **Dữ liệu**, sẽ xóa các ghi chú và tắt lệnh.
+**Xóa ghi chú Hộp thư Infinitary**, trong **Dữ liệu**, sẽ xóa các ghi chú và tắt lệnh. Với mỗi ID yêu cầu trước đây, chỉ còn lại mã kiểm tra, ID sự kiện và thời gian (không giữ ID hay ghi chú) để lần thử lại không bị ghi hai lần. Các bản sao mà tự động hóa đã chuyển vẫn ở lại trong các lần chạy của nó.
 
 ## Trang riêng tư {#private-sites}
 

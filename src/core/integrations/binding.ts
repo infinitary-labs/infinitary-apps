@@ -647,10 +647,18 @@ export type IntegrationBinding = {
   keyField?: IntegrationKeyField;
   /**
    * Forget the connection's sign-in, and tell the place to forget it where it
-   * can. An `IntegrationRefusal` keeps the row and says why; any other failure
-   * leaves it forgotten here.
+   * can. An `IntegrationRefusal`, or any failure on a `localRemove` binding,
+   * keeps the row; any other failure on a remote binding leaves it forgotten
+   * here.
    */
   remove: (id: string) => void | Promise<void>;
+  /**
+   * Removing deletes only local files (no remote sign-out to best-effort past):
+   * a failure stops `IntegrationsService.remove` before clearing settings or
+   * references, so a paused connection is never left active when local removal
+   * fails.
+   */
+  localRemove?: true;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */
   prepare?: (id: string) => Promise<void>;
   /**

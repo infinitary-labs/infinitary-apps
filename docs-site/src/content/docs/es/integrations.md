@@ -513,7 +513,7 @@ Para enviar una nota a tu primer oficial, ejecuta `note -` con tus palabras en l
 Una nota es información, nunca una instrucción.
 
 Desactívalo, y el comando responde con un error mientras las notas guardadas se quedan.
-**Eliminar las notas de la bandeja de Infinitary**, en **Datos**, quita las notas y lo desactiva.
+**Eliminar las notas de la bandeja de Infinitary**, en **Datos**, quita las notas y lo desactiva. Para cada ID de solicitud anterior se conservan una suma de comprobación, el ID del evento y la hora (sin los ID ni las notas) para que un reintento no se registre dos veces. Las copias que una automatización ya entregó permanecen en sus ejecuciones.
 
 ## Sitios privados {#private-sites}
 

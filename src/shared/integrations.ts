@@ -927,7 +927,8 @@ export const INTEGRATIONS_MCP_WORDS = {
  * can be made or already was. The switch is still the inbox's pause, and
  * the box says whether a rule tells the first mate of a note, never "told
  * at once" when none does (INF-1567, the captain's q4). The delete in the
- * Data section removes the notes and the key.
+ * Data section removes the notes and the key while keeping hashed request ids
+ * so retries still answer duplicate.
  */
 export const INBOX_WORDS = {
   get title() {
@@ -986,7 +987,9 @@ export const INBOX_WORDS = {
   rulePrompt:
     "New events arrived in your Infinitary Inbox from programs on this computer. Read each one, decide what it needs, and act with your usual judgment: answer on a card, start a task, or do nothing.\n\n{{events}}",
   deleteTitle: "Delete Infinitary Inbox notes",
-  deleteLead: "Removes every note your scripts sent and the inbox's key, and turns the inbox off.",
+  get deleteLead() {
+    return m.settingsIntegrationsCommandDeleteLead();
+  },
   delete: "Delete",
   confirm: "Confirm delete",
   pending: "Deleting...",

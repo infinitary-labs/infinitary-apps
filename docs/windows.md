@@ -301,6 +301,7 @@ which keeps a copy of read-only files and moves one off this computer inside tha
 whose `rmSync` refuses a read-only file on Windows (`docs/devices.md`,
 "Keeping a copy on another computer").
 It runs `src/core/helper/windowsHeldTask.windows.integration.test.ts` too, the PowerShell that starts a PC's work while Windows holds the start back (`docs/helper/a-start-windows-holds-back.md`).
+It runs `tests/windows/oneTask.windows.integration.test.ts` too, which reads one scheduled task, and runs a step under the fresh Windows check's shell, while two programs add and delete other tasks.
 It runs `src/core/placed/loadCancel.windows.integration.test.ts` too, which cancels a heavy run of a native program and one of a Git Bash script by its id through the real launcher under Git Bash and expects each to exit 143 with the ended line ([heavy runs](heavy-runs.md), "Cancelling a run").
 It runs `src/core/browser/pageStarts.windows.integration.test.ts` too,
 which keeps a task page's Node listener started by `--start` serving through a crewmate's turn when its browser stops during the turn,
@@ -342,6 +343,9 @@ The job makes each fresh machine over into a PC a person has, so it must only ev
 - `.github/windows-person/person-step.ps1` is the shell of every step that runs the project's code or the app:
   Task Scheduler starts the step in that person's session with that person's rights,
   and the job gets its output and exit code.
+  It watches that task through `Schedule.Service`, which reads one task by its name:
+  Get-ScheduledTask reads every task to find one and fails when the app deletes another meanwhile.
+  The journeys read a task the same way (`runTask`, `tests/windows/windowsMachine.ts`), and only Task Scheduler's own not-found answer counts as no task.
 - `.github/windows-person/read-machine.ps1`, run as that person before anything installs, fails the job when they are an administrator, have no Explorer, or can reach a Git or a runtime file.
 
 The machine is Windows Server 2025, not Windows 11: GitHub's hosted Windows 11 is Arm only, where the x64 app would run emulated.

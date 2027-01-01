@@ -183,6 +183,10 @@ Pour y envoyer toutes les nouvelles tâches d’un projet, choisissez **Sandbox 
 Pour envoyer une seule tâche, dites-le à votre second avant qu’elle commence, par exemple « exécute la correction de la doc dans une sandbox cloud ».
 Quand vous approuvez un plan, le menu à côté du bouton la propose aussi, sous **Ordinateur**.
 
+Pour y envoyer un type de travail, donnez à votre second une consigne permanente, comme « le travail sur la documentation s’exécute dans une sandbox cloud ».
+Si **S’exécute sur** d’un projet est réglé sur **Automatique**, une telle tâche démarre dans une sandbox quand le modèle qui lit vos consignes juge qu’une sandbox peut la faire, et sur un ordinateur sinon.
+Un ordinateur occupé ne suffit jamais à y envoyer une tâche.
+
 Quand vous choisissez **Sandbox cloud** pour un projet, Infinitary nomme les fournisseurs à qui son code serait envoyé et qui facturent votre compte chez eux tant qu’une sandbox tourne.
 Il n’y envoie rien avant que vous appuyiez sur **Autoriser**, et un fournisseur connecté plus tard demande son propre accord.
 Quand une seule tâche est la première à y aller, c’est une carte qui demande.
@@ -190,11 +194,15 @@ Elle indique la limite mensuelle et le nombre approximatif de tâches qu’elle 
 **Autoriser** vaut aussi pour les tâches suivantes du projet, et **Exécuter sur un ordinateur** lance la tâche sur un ordinateur.
 Une nouvelle tâche va au premier de ces fournisseurs, dans votre ordre, dont la clé fonctionne et dont la limite mensuelle laisse de la place.
 Une tâche qu’aucun fournisseur ne peut prendre attend, par exemple quand la limite mensuelle est atteinte ou que le fournisseur est en pause, et ne s’exécute jamais sur un ordinateur à la place.
+Cela vaut pour une tâche que vous ou son projet y avez envoyée.
+Une tâche qu’une consigne permanente y envoie démarre plutôt sur un ordinateur, y compris tant que son projet attend votre **Autoriser**.
+La carte qui le demande cite la consigne, et **Exécuter sur un ordinateur** fait aussi cesser la question pour ce projet jusqu’à ce qu’une autre consigne y envoie du travail.
 Ses détails disent pourquoi elle attend, puis quel fournisseur l’exécute et ce qu’elle a coûté jusqu’ici.
 Une tâche commencée reste chez son fournisseur jusqu’à ce que vous l’en sortiez.
 Pour cela, appuyez sur **Déplacer vers un ordinateur** dans sa fiche, ou dites-le à votre second.
 Ses fichiers et ses commits arrivent sur l’ordinateur où vit votre second, la sandbox est supprimée une fois qu’ils sont arrivés, et la même conversation continue là.
 Quand un équipier dit qu’il manque à sa sandbox quelque chose dont le travail a besoin, comme Xcode, une carte demande s’il faut déplacer la tâche.
+Une tâche qu’une consigne permanente y a envoyée est déplacée d’elle-même.
 
 La clé API reste dans [Secrets](/fr/secrets/), sur l’ordinateur où vit votre second, c’est donc cet ordinateur qui exécute ces tâches.
 Pour l’instant, ce doit être un Mac ou un ordinateur Linux.

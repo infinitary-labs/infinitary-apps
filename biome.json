@@ -528,6 +528,7 @@
         "!src/core/placed/ownSpace.integration.test.ts",
         "!src/core/placed/diskWatch.integration.test.ts",
         "!src/core/placed/placementFacts.integration.test.ts",
+        "!src/core/placed/projectApps.integration.test.ts",
         "!src/core/placed/placementSlowHost.integration.test.ts",
         "!src/core/placed/loadLine.integration.test.ts",
         "!src/core/placed/loadCancel.integration.test.ts",

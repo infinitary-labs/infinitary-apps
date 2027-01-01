@@ -873,7 +873,7 @@ async function buildServices(
       homeName,
       decisions,
       knowledge,
-      environments,
+      places: { environments, cloud },
     });
   const { keptRunning, leftoverPrograms, leftBehind } = startHomeLeftovers({
     paths,

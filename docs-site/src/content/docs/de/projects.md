@@ -183,6 +183,10 @@ Um alle neuen Aufgaben eines Projekts dorthin zu schicken, wähle **Cloud-Sandbo
 Um eine einzelne Aufgabe zu schicken, sag es deinem ersten Offizier, bevor sie startet, etwa „führ die Korrektur der Doku in einer Cloud-Sandbox aus“.
 Wenn du einen Plan genehmigst, bietet das Menü neben dem Button sie ebenfalls an, unter **Computer**.
 
+Um eine Art von Arbeit dorthin zu schicken, gib deinem ersten Offizier eine Vorgabe, etwa „Arbeit an der Doku läuft in einer Cloud-Sandbox“.
+Steht **Läuft auf** bei einem Projekt auf **Automatisch**, startet eine solche Aufgabe in einer Sandbox, wenn das Modell, das deine Vorgaben liest, sie dort für machbar hält, und sonst auf einem Computer.
+Ein ausgelasteter Computer allein schickt nie eine Aufgabe dorthin.
+
 Wenn du für ein Projekt **Cloud-Sandbox** wählst, nennt Infinitary die Anbieter, an die sein Code ginge und die dein Konto dort belasten, solange eine Sandbox läuft.
 Es sendet nichts dorthin, bevor du **Erlauben** drückst, und ein Anbieter, den du später verbindest, braucht seine eigene Zustimmung.
 Wenn eine einzelne Aufgabe als erste dorthin geht, fragt stattdessen eine Karte.
@@ -190,11 +194,15 @@ Sie nennt das Monatslimit und für wie viele Aufgaben es ungefähr reicht.
 **Erlauben** gilt auch für die späteren Aufgaben des Projekts, und **Auf einem Computer ausführen** startet die Aufgabe auf einem Computer.
 Eine neue Aufgabe geht an den ersten dieser Anbieter in deiner Reihenfolge, dessen Schlüssel funktioniert und dessen Monatslimit noch Platz hat.
 Eine Aufgabe, die kein Anbieter übernehmen kann, wartet, etwa solange das Monatslimit erreicht oder der Anbieter pausiert ist, und läuft nie stattdessen auf einem Computer.
+Das gilt für eine Aufgabe, die du oder ihr Projekt dorthin geschickt habt.
+Eine Aufgabe, die eine Vorgabe dorthin schickt, startet stattdessen auf einem Computer, auch solange ihrem Projekt noch dein **Erlauben** fehlt.
+Die Karte, die danach fragt, zitiert die Vorgabe, und mit **Auf einem Computer ausführen** fragt sie für dieses Projekt auch nicht mehr, bis eine andere Vorgabe Arbeit dorthin schickt.
 Ihre Details sagen, warum sie wartet, und später, welcher Anbieter sie ausführt und was sie bisher gekostet hat.
 Eine begonnene Aufgabe bleibt bei ihrem Anbieter, bis du sie von dort wegholst.
 Drücke dafür **Auf Computer verschieben** in ihrem Protokoll, oder sag es deinem ersten Offizier.
 Ihre Dateien und Commits kommen auf den Computer, auf dem dein erster Offizier lebt, die Sandbox wird gelöscht, sobald sie angekommen sind, und dieselbe Unterhaltung geht dort weiter.
 Wenn ein Crewmitglied sagt, dass seiner Sandbox etwas für die Arbeit fehlt, etwa Xcode, fragt eine Karte, ob die Aufgabe umziehen soll.
+Eine Aufgabe, die eine Vorgabe dorthin geschickt hat, zieht von selbst um.
 
 Der API-Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf dem Computer, auf dem dein erster Offizier lebt, deshalb führt dieser Computer diese Aufgaben aus.
 Er muss vorerst ein Mac oder ein Linux-Computer sein.

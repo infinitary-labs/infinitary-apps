@@ -235,7 +235,6 @@ Infinitary schickt diesem Computer den Verlauf des Projekts, und die Arbeit jede
 
 Wenn die App den Computer für eine Aufgabe auswählt, können deine Vorgaben sagen, welcher Arbeit übernimmt, etwa „erledige Abrechnungsarbeit auf dem iMac“ oder „nicht, während ich ihn benutze“.
 Sie liest sie, wenn die Aufgabe startet, und die Aufgabe wartet, solange eine Vorgabe neue Arbeit vorerst von einem Computer fernhält.
-Einer Vorgabe dazu, ob jemand einen Computer benutzt, folgt sie nur, wenn eines deiner eigenen Modelle auswählt, nicht **Jev** oder ein anderes Entscheidungsmodell.
 Ein Linux-Computer kann nicht erkennen, ob ihn gerade jemand benutzt.
 Eine Aufgabe, die du mit **Jetzt starten** startest, startet trotzdem.
 Einstellungen → **Geräte** zitiert die Vorgabe in der Zeile jedes Computers, und die **Aktivität** der Aufgabe sagt, welcher Vorgabe sie gefolgt ist.

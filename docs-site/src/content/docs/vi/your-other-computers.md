@@ -235,7 +235,6 @@ Infinitary gửi cho máy tính đó lịch sử của dự án, và công việ
 
 Khi ứng dụng chọn máy tính cho một tác vụ, các chỉ dẫn cố định của bạn có thể nói máy nào nhận công việc, chẳng hạn “chạy công việc hóa đơn trên iMac” hoặc “đừng dùng khi tôi đang dùng nó”.
 Ứng dụng đọc chúng khi tác vụ bắt đầu, và tác vụ sẽ chờ trong lúc một chỉ dẫn tạm thời không cho công việc mới chạy trên một máy tính.
-Ứng dụng chỉ làm theo chỉ dẫn về việc có người đang dùng máy tính khi một trong các mô hình của chính bạn đưa ra lựa chọn, không phải **Jev** hay một mô hình quyết định khác.
 Máy tính Linux không biết được có ai đang dùng nó hay không.
 Một tác vụ bạn bắt đầu bằng **Bắt đầu ngay** vẫn bắt đầu.
 Cài đặt → **Thiết bị** trích dẫn chỉ dẫn trên hàng của từng máy tính, và **Hoạt động** của tác vụ cho biết nó đã theo chỉ dẫn nào.

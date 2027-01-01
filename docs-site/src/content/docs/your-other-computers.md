@@ -235,7 +235,6 @@ Infinitary sends that computer the project's history, and each task's work comes
 
 When the app picks the computer for a task, your standing directions can say which one takes work, such as "run billing work on the iMac" or "not while I am using it".
 It reads them when the task starts, and the task waits while a direction keeps new work off a computer for now.
-It follows a direction about someone using a computer only while one of your own models makes the choice, not **Jev** or another decision model.
 A Linux computer cannot tell whether someone is using it.
 A task you start with **Start now** starts anyway.
 Settings → **Devices** quotes the direction on each computer's row, and the task's **Activity** says which direction it followed.

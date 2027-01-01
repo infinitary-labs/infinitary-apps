@@ -307,7 +307,7 @@ Runs on says only Cloud sandbox, and names no account.
 - **The key** is a hidden entry in Secrets that only the `cloud-sandboxes` broker opens, and only for that provider's own address (`docs/secrets.md`, "App sign-ins").
   No key is written inside, given to a program the driver starts or put in a log.
 
-A task no account can take waits as queued work,
+A task that was named for a cloud sandbox and that no account can take waits as queued work,
 never runs on a computer instead,
 and says what is missing:
 a provider,
@@ -317,6 +317,7 @@ a pause,
 a refused key,
 room under the limit or a model that works there (`CloudHolds`,
 `src/core/orchestrator/cloudHold.ts`).
+A task Automatic sent there by a standing direction never waits: it starts on a computer ([When Automatic picks it](helper/runs-on-a-cloud-sandbox.md#when-automatic-picks-it)).
 The words are those of the account nearest to taking it.
 A change to an account, or to anything its row shows, tries every waiting task again at once (`onRowsChanged`), and so does the ready sweep.
 
@@ -324,6 +325,8 @@ Where the project's yes is all a waiting task lacks, the app puts up one card fo
 It names the account, the tasks that wait, that a yes also covers the project's later tasks, the account's monthly limit and about how many tasks that is, at 5 cents a task.
 Allow is the same yes as the one on the project's page, and only the person's own press gives it.
 Run on a computer starts those tasks as if no cloud sandbox were on the list, and the project's next task that names one asks again.
+The same card asks where a standing direction would have Automatic send a project's work there.
+It quotes the direction and names the task, which runs on a computer meanwhile, and Run on a computer stops Automatic asking until another direction sends that project's work there.
 
 The keys are on the first mate's computer, so that computer runs the task's conversation.
 A started task leaves its sandbox only for that computer,
@@ -450,6 +453,8 @@ its commands, edit and page run there, its commit comes home, and closing the ta
 the client's own Read, Edit, Write and Bash calls work there, and no sign-in of the client's is on it.
 `tests/containers/leave-cloud-sandbox.spec.ts` takes two tasks out of one, by the card and from the record:
 their commit, edits and evidence come home before the machine is deleted, and a provider that refuses the key keeps both where they are.
+`tests/containers/automatic-cloud.spec.ts` has Automatic start two tasks in one on a standing direction's word:
+the record quotes the direction, and the task whose sandbox lacks something goes on at the first mate's computer with no card.
 The journey suite's machines have no container runtime, so it has a configuration of its own, and `INFINITARY_CONTAINER_RUNTIME` names the runtime.
 A change to the container driver also runs it on Apple `container`, after `pnpm build`:
 
@@ -471,7 +476,7 @@ and `src/core/environments/driverHost.bounded.test.ts` the real host over a care
 `tests/helpers/everyOrder.ts` lets one waiting step through at a time and tries every choice.
 The driver's checks let the actors run between choices only until their promise jobs are done (`settle: "microtasks"`), since the memory runtime answers through promises alone.
 
-Five are for cloud sandboxes.
+Seven are for cloud sandboxes.
 `src/core/environments/cloudSandboxes.bounded.test.ts` checks that no order of connecting,
 allowing,
 pausing,
@@ -488,6 +493,11 @@ and with the provider lost at each point of the move, one side still has all of 
 the card,
 an ask and a cancel takes a task out of a sandbox somebody named without the captain's yes,
 or deletes a sandbox before its work came home.
+`src/core/placed/automaticPlacementCloud.bounded.test.ts` checks that no mix of direction, room, offer and declared needs has Automatic pick a sandbox no direction names,
+and `src/core/orchestrator/cloudAutomatic.bounded.test.ts` that no order of starting,
+allowing,
+refusing and naming has it send code without the yes,
+wait for the yes or move a task that has its place.
 `src/core/storage/cloudSpending.bounded.test.ts` checks that no order of reserving, settling and ending passes the monthly limit,
 `src/core/environments/cloudMachines.bounded.test.ts` that no order of work, reading, time, a restart, a failed request and changed limits gives a machine more time or cost than the person allows,
 and `tests/worker-environments/cloudDriver.bounded.test.ts` holds the cloud driver to the container driver's rules.

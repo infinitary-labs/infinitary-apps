@@ -3083,6 +3083,12 @@ export async function startPhoneHome(
   keepControlConnection(control);
   const controlPort = await claimedPort();
   await new Promise<void>((resolve) => control.listen(controlPort, "127.0.0.1", resolve));
+  const pairedPhone = async (name: string) => {
+    const invitation = await core.dispatch("inf:devices:invite", [{ kind: "mac" }]);
+    await connection.settled();
+    const grant = await claimLink(invitation.link, { kind: "mac", system: "ios", name });
+    return { grant, client: await startScriptedClient(grant) };
+  };
   return {
     url: `http://127.0.0.1:${controlPort}/${token}`,
     observations: () => [
@@ -3098,14 +3104,7 @@ export async function startPhoneHome(
     asPhone: async <Result>(
       work: (ask: Awaited<ReturnType<typeof startScriptedClient>>["ask"]) => Promise<Result>,
     ): Promise<Result> => {
-      const invitation = await core.dispatch("inf:devices:invite", [{ kind: "mac" }]);
-      await connection.settled();
-      const grant = await claimLink(invitation.link, {
-        kind: "mac",
-        system: "ios",
-        name: "Settings test phone",
-      });
-      const client = await startScriptedClient(grant);
+      const { client, grant } = await pairedPhone("Settings test phone");
       try {
         return await work(client.ask.bind(client));
       } finally {
@@ -3114,14 +3113,7 @@ export async function startPhoneHome(
       }
     },
     checkPublishedClient: async () => {
-      const invitation = await core.dispatch("inf:devices:invite", [{ kind: "mac" }]);
-      await connection.settled();
-      const grant = await claimLink(invitation.link, {
-        kind: "mac",
-        system: "ios",
-        name: "Contract test phone",
-      });
-      const client = await startScriptedClient(grant);
+      const { client, grant } = await pairedPhone("Contract test phone");
       try {
         const answer = await client.ask("inf:cards:list", []);
         if (

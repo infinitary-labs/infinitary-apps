@@ -8,7 +8,7 @@ import { useShellStore } from "../app/store";
 import { coveredEdges } from "../design/cards/phoneCard";
 import { FRAME_COLLECT_TIMEOUT_MS, type FrameController } from "../plugins/frames/frameController";
 import { controllerOf } from "../plugins/frames/frameFocus";
-import { closeCardFind, holds, shownStageEntry, useCardFind } from "./cardFind";
+import { closeCardFind, holds, shownStageEntry, useCardFind, wakePage } from "./cardFind";
 import { bodyFrameOf } from "./cardVisual";
 import { revealInCard } from "./RevisionNavigation";
 
@@ -166,6 +166,7 @@ export async function showCardSection(wanted: SectionWanted): Promise<SectionSho
   const words = wanted.words?.trim();
   const read = words ? await controller.findRead() : undefined;
   if (!here()) return CHANGED;
+  wakePage(frame);
   const box = await controller.findSection(section, read?.seq ?? 0);
   if (!here()) return CHANGED;
   if (!box) return NOT_DRAWN;

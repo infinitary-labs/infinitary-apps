@@ -292,6 +292,28 @@ export function bringIntoView(element: Element, top: number, bottom: number): vo
   }
 }
 
+/** How much of a page comes into sight for it to draw, px. */
+const DRAWING_EDGE = 8;
+
+/**
+ * Brings the nearest edge of a card's page that is wholly out of sight into
+ * sight. A browser draws no frame for such a page, and the page waits for one
+ * before it says where a match, a question, a section or a note stands: asked
+ * there, it would never answer. A page any of which shows stays where it is.
+ */
+export function wakePage(page: HTMLElement): void {
+  for (let scroller = scrollerOf(page); scroller; scroller = scrollerOf(scroller)) {
+    if (stands(page, scroller)) continue;
+    const box = page.getBoundingClientRect();
+    const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const covered = coveredEdges(scroller);
+    const above = top + covered.above + DRAWING_EDGE - box.bottom;
+    const below = box.top - (top + scroller.clientHeight - covered.below - DRAWING_EDGE);
+    if (above > 0) scroller.scrollTop -= above;
+    else if (below > 0) scroller.scrollTop += below;
+  }
+}
+
 /**
  * Whether a frame is drawn tall enough to hold a box in its page, so the box
  * is where the window shows it: a frame takes its page's new height a moment
@@ -346,7 +368,10 @@ function paint(current: number, reveal: boolean, from: number): void {
     if (lastMark.get(part.frame) === index && !(reveal && index >= 0)) continue;
     lastMark.set(part.frame, index);
     const spans = part.spans.map((span): [number, number] => [span.start, span.end]);
-    if (reveal && index >= 0) revealing = true;
+    if (reveal && index >= 0) {
+      revealing = true;
+      wakePage(part.frame);
+    }
     void controllerOf(part.frame)
       ?.findMark(part.seq, spans, index)
       .then((box) => {

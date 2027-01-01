@@ -17,6 +17,7 @@ import {
   answerStack,
   bodyDrawn,
   inCardBody,
+  inFrameTitled,
   inShown,
   pickFromCardMenu,
   shownEntry,
@@ -388,6 +389,31 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
     .poll(async () => {
       const top = await match();
       return top >= rect("[data-card-head]").bottom && top < rect("[data-card-body]").bottom;
+    })
+    .toBe(true);
+  await userEvent.keyboard("{Escape}");
+
+  // Section: Find brings a match in the checks into sight from the card's top, where they are wholly out of sight.
+  await scrolledTo(0);
+  expect(rect("[data-card-facts]").top).toBeGreaterThan(rect("[data-card-body]").bottom);
+  await pickFromCardMenu(m.uiCardFind());
+  await expect.element(find).toHaveFocus();
+  await userEvent.keyboard("2,342");
+  const inChecks = () =>
+    inFrameTitled(`${MERGE} facts`, () => {
+      const range = [...(CSS.highlights.get("inf-find-current") ?? [])][0] as Range | undefined;
+      const box = range?.getBoundingClientRect();
+      return box ? { top: box.top, bottom: box.bottom } : null;
+    });
+  await expect
+    .poll(async () => {
+      const found = await inChecks();
+      const page = rect("[data-card-facts] iframe").top;
+      return (
+        found !== null &&
+        page + found.top >= rect("[data-card-head]").bottom &&
+        page + found.bottom <= rect("[data-card-body]").bottom
+      );
     })
     .toBe(true);
   await userEvent.keyboard("{Escape}");

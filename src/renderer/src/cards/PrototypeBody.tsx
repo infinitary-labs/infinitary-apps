@@ -62,7 +62,7 @@ import {
   useAnnotationBridge,
 } from "./annotationBridge";
 import { CARD_BODY_WORDS } from "./cardBodyWords";
-import { closeCardFindFrom } from "./cardFind";
+import { closeCardFindFrom, wakePage } from "./cardFind";
 import { useDraftFill } from "./draftFill";
 import { DrawnAtWidth } from "./drawnAtWidth";
 import { ExpandPartContext } from "./expandPart";
@@ -965,6 +965,7 @@ function useQuestions(
       // A frame's own script cannot take focus (FRAME_ALLOW): a key's step
       // gives the frame focus first, and its bridge moves it to the question.
       if (ask.keyboard) frameRef.current?.focus({ preventScroll: true });
+      if (frameRef.current) wakePage(frameRef.current);
       return landed(frameRef.current, await controller.question(ask));
     };
     questionRef.current = step;
@@ -1009,6 +1010,7 @@ function useBodyReveal(
         (!latest.current.admit || latest.current.admit());
       if (!frame || !admitted() || !(await frameDrawn(frame)) || !admitted()) return false;
       if (keyboard) frame.focus({ preventScroll: true });
+      wakePage(frame);
       const box = await controllerRef.current?.reveal(
         offer,
         latest.current.revisionStart?.(start) ?? start,

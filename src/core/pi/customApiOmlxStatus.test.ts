@@ -34,8 +34,8 @@ async function fixture(handler: (request: IncomingMessage, reply: ServerResponse
 // its real name typed by hand. Its model status states both. The answers below
 // are a disposable oMLX 0.8.9's own, serving Qwen3-1.7B-4bit under the alias
 // `agentic` with the additional alias `coder`, and an embedding model; paths
-// are removed, and the last two status entries are added: a model oMLX hides
-// and one whose levels the status names.
+// are removed. Added to that reading: a status entry for a model oMLX hides,
+// and a gpt-oss-20b-MLX-8bit entry in both answers whose levels the status names.
 describe("sizes and real names from oMLX's model status", () => {
   const KEY = "sk-synthetic-omlx-0123456789";
   const LIST = {

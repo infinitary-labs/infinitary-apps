@@ -124,7 +124,7 @@ describe("Settings-approved token commands (accepted enterprise access plan)", (
   });
 
   // Outside issue #3987: oMLX's model status is optional as model info is, and
-  // oMLX guards it with its admin key where the list may take none.
+  // oMLX refuses it without the API key even where its list takes none.
   it("never renews the token when an oMLX server refuses its model status", async () => {
     const command = helper();
     const requests: { path?: string; token?: string }[] = [];

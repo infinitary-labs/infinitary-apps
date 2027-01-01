@@ -80,7 +80,6 @@ export async function measureBuildWaits(
     title: "Plan the meter",
     status: "idle",
     deviceId: computerId,
-    startedAt: Date.now(),
   });
   seedDelivery(tasks, id, {
     requiredActionOffer: {

@@ -34,7 +34,7 @@ let menuOpened = () => {};
 function Line() {
   const read = useBuildWaits("card-plan", "approve");
   menuOpened = read.menuOpened;
-  return <p data-line>{buildsElsewhereWords(read.waits).join(" ")}</p>;
+  return <p data-line>{buildsElsewhereWords(read.waits, undefined).join(" ")}</p>;
 }
 const elsewhere = () => document.querySelector("[data-line]")?.textContent;
 

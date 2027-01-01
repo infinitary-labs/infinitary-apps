@@ -285,6 +285,8 @@ struct PhoneCardPane: View {
     /// How many picks the open card holds that were brought over from an ended card that asked the same.
     var broughtOver: Int { card.isPast ? 0 : session.cardDrafts.broughtOver[card.id]?.count ?? 0 }
     var takesReply: Bool { card.takesReplies && !card.isPast }
+    /// The face draws the reply field: an ask to keep a secret has it only on the thread's back, and an open note takes its place.
+    var faceTakesReply: Bool { takesReply && pick == nil && !asksSecret }
     /// INF-5608 piece 2: whether the card's buttons carry the field's photos and notes, or wait; a past card sends none.
     var carry: PhoneChoiceCarry {
         card.isPast ? .nothing : .reading(photos: photos.count, notes: notes.count, homeTakes: session.homeTakesChoiceAttachments)
@@ -648,9 +650,10 @@ struct PhoneCardPane: View {
     }
 
     /// The latest line and Card turn the card over, carrying a typing captain's focus to the other side's field; a send
-    /// turns it too, but drops the keyboard, as it did before, so the whole card shows above where the keyboard was.
+    /// turns it too, but drops the keyboard, as it did before, so the whole card shows above where the keyboard was. A
+    /// face with no reply field lets the keyboard go.
     func turnOver(back: Bool) {
-        if replyFocus != nil { pendingFocus = back ? .back : .face; replyFocus = pendingFocus }
+        if replyFocus != nil { pendingFocus = back ? .back : faceTakesReply ? .face : nil; replyFocus = pendingFocus }
         turned = back
     }
 
@@ -709,15 +712,16 @@ struct PhoneCardPane: View {
         turned = true
     }
 
-    /// The back is drawn at the face's angle first, then turns in; turned away, it leaves once the turn ends.
+    /// The back is drawn at the face's angle first, then turns in; turned away, it leaves once the turn ends. A turn taken
+    /// back halfway finds the field already there, which takes no focus as it appears, so the turn's end spends what waits.
     func turn(to back: Bool) {
         if reduceMotion {
             flipped = back; backMounted = back
         } else if back {
             backMounted = true
-            DispatchQueue.main.async { withAnimation(PhoneTheme.surfaceMove) { flipped = showsBack } }
+            DispatchQueue.main.async { withAnimation(PhoneTheme.surfaceMove) { flipped = showsBack } completion: { if showsBack { pendingFocus = nil } } }
         } else {
-            withAnimation(PhoneTheme.surfaceMove) { flipped = false } completion: { if !showsBack { backMounted = false } }
+            withAnimation(PhoneTheme.surfaceMove) { flipped = false } completion: { if !showsBack { backMounted = false; pendingFocus = nil } }
         }
     }
 

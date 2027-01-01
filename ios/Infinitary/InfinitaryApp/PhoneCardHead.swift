@@ -29,11 +29,11 @@ extension PhoneCardPane {
                     .accessibilityIdentifier("card-quick")
             }
             if updateWaits {
-                // The bar stays in place, so the word shows wherever the card is read while typing. It takes the key's place,
-                // so the row never asks for more than a narrow card's width.
+                // The bar stays in place, so the word shows wherever the card is read while typing. It takes the key's place
+                // and shortens as the key does, so the row never asks for more than a narrow card's width.
                 Button(action: showUpdate) {
                     Text(PhoneCardWords.threadCardUpdated).font(PhoneFont.caption).foregroundStyle(PhoneTheme.accent).lineLimit(1)
-                        .fixedSize().frame(minHeight: 44).contentShape(Rectangle())
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain).layoutPriority(2).accessibilityIdentifier("card-update-waits")
             }
             if let task, !updateWaits {

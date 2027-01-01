@@ -87,7 +87,7 @@ internal fun CardBar(
             }
             // The word takes the key's place, so the bar never grows past a narrow card.
             if (onUpdate != null) Text(
-                PhoneCardWords.threadCardUpdated, style = PhoneFonts.caption, color = palette.accent, maxLines = 1,
+                PhoneCardWords.threadCardUpdated, style = PhoneFonts.caption, color = palette.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onUpdate).wrapContentHeight().testTag("card-update-waits"),
             )
             // The key of a task on the board opens its record, as the iPhone's does; a key the board does not hold reads as words.

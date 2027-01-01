@@ -17,7 +17,7 @@ export function startHomeLeftovers({
   devices,
   homeName,
   runs,
-  environments,
+  commandsRunIn: { environments, shellGroups },
 }: {
   paths: Pick<AppPaths, "crewmatesDir">;
   keptJobs: KeptJobs;
@@ -27,7 +27,10 @@ export function startHomeLeftovers({
   homeName: () => string;
   /** This computer's heavy-run line now. */
   runs: Parameters<LeftoverPrograms["leftBehind"]>[0];
-  environments: ClosingEnvironments;
+  commandsRunIn: {
+    environments: ClosingEnvironments;
+    shellGroups: Parameters<typeof leftoverProgramsAt>[5];
+  };
 }): { keptRunning: KeptRunning; leftoverPrograms: LeftoverPrograms; leftBehind: LeftBehindHere } {
   // The jobs the captain asked to keep, run where each runs (docs/leftover-programs.md, "Kept running").
   const keptRunning = keptRunningAt(keptJobs, workDevices, devices, homeName);
@@ -41,6 +44,7 @@ export function startHomeLeftovers({
     tasks,
     (job, say) => keptRunning.remove(keptJobId(job), { say }),
     environments,
+    shellGroups,
   );
   // Jobs a closed task left running on a computer it moved off, which a
   // quit kept its close from deciding, are decided once now.

@@ -227,7 +227,7 @@ export const LEDGER: Ledger = {
       stands("older", "a computer whose contract lists kept-files-there keeps the files apart itself; an older one has its cleanup order held instead", 1),
     ],
     "src/core/tasks/leftoverPrograms.ts": [
-      stands("owns", FILES_THERE, 1),
+      stands("owns", FILES_THERE, 2),
       stands("one record", "a task that has not started may name no computer yet, which only its record tells", 1),
     ],
     "src/core/tasks/seedTask.ts": [stands("one record", RECORD_FIELD, 1)],

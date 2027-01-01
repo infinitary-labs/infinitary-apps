@@ -37,7 +37,7 @@ import { exaFreeUrl } from "../search/exaSearch";
 import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import type { SessionBinding, SessionFactories } from "../session/session";
 import { grokVideoStandIns, readStandIns } from "../standIns";
-import { placedLeftovers } from "../tasks/leftoverPrograms";
+import { placedLeftovers, placedLetGo } from "../tasks/leftoverPrograms";
 import { RESTING_PASS_MS, RestingTaskFiles } from "../tasks/restingTaskFiles";
 import { VideoRequests } from "../video/videoRequests";
 import { sessionCommitName } from "../workspace/commitName";
@@ -632,6 +632,11 @@ export async function startConversations(options: {
       pauses: diskPausesAt(options.dataDir),
       ...(environments ? { environments } : {}),
     }),
+    ...(options.shellGroups
+      ? {
+          letGo: placedLetGo(tasks, options.shellGroups, environments ? { environments } : {}),
+        }
+      : {}),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

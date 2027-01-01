@@ -1,9 +1,6 @@
-import { execFile } from "node:child_process";
 import {
   appendFileSync,
   chmodSync,
-  constants,
-  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -12,11 +9,19 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import { englishOf, type Said } from "@shared/i18n/said";
 import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
+import {
+  alive,
+  detached,
+  endedPids,
+  killAll,
+  MachineWorld,
+  running,
+  WAIT,
+} from "../../../tests/helpers/leftoverStandIns";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PlacedTasks } from "../helper/placedTasks";
 import { readProcesses } from "../placed/processResources";
@@ -37,76 +42,10 @@ import { TEMP_DIR_NAME } from "./taskTemp";
 /** A note as an agent reads it: its words, or its fact's English. */
 const words = (line: string | Said): string => (typeof line === "string" ? line : englishOf(line));
 
-const exec = promisify(execFile);
-
 // Measured on the Mac mini: the discard about 1.2 s and the guards about
 // 2.5 s, most of it the two-second wait that puts a program before the
 // task's start; a 10 s budget covers the slower case several times over.
 vi.setConfig({ testTimeout: 10_000 });
-
-/**
- * Each wait names its own window, and every read in it is asynchronous with
- * a time limit of its own: a poll that blocked the test's thread once let a
- * wait that could not pass run to the load clock's wall cap instead of
- * failing at its window with what it saw.
- */
-const WAIT = { timeout: 5_000, interval: 100 };
-const READ = { encoding: "utf8" as const, timeout: 2_000 };
-
-async function stateOf(pid: number): Promise<string> {
-  try {
-    return (await exec("/bin/ps", ["-o", "stat=", "-p", String(pid)], READ)).stdout.trim();
-  } catch {
-    return "";
-  }
-}
-
-/** Whether a program with this number is still running (a zombie counts as gone). */
-async function running(pid: number): Promise<boolean> {
-  const state = await stateOf(pid);
-  return state !== "" && !state.startsWith("Z");
-}
-
-/**
- * Starts a program the system adopts, as `qemu -daemonize` or a backgrounded
- * `tart run` is: the shell that starts it exits at once, so ending the
- * crewmate's session and its shell commands never reaches it. `ownGroup`
- * gives it a process group of its own, as a heavy run's is.
- */
-async function detached(
-  script: string,
-  cwd: string,
-  pidFile: string,
-  ownGroup = false,
-): Promise<number> {
-  if (ownGroup) {
-    // `set -m` gives no group of its own where the shell has no terminal
-    // (dash on Linux ignores it), so a short-lived Node starts the program
-    // in a session of its own (setsid on both systems) and exits.
-    const starter = `const c = require("node:child_process").spawn("/bin/sh", ["-c", process.argv[1]], { detached: true, stdio: "ignore" }); require("node:fs").writeFileSync(process.argv[2], String(c.pid)); c.unref();`;
-    await exec(process.execPath, ["-e", starter, script, pidFile], { cwd, timeout: 2_000 });
-  } else {
-    const start = `(${script} </dev/null >/dev/null 2>&1 & echo $! > "$1")`;
-    await exec("/bin/sh", ["-c", start, "sh", pidFile], { cwd, timeout: 2_000 });
-  }
-  const pid = Number(readFileSync(pidFile, "utf8").trim());
-  // Its number is known before the background shell has run `exec`: the
-  // program counts as started once the system names it sleep.
-  await vi.waitFor(async () => {
-    const { stdout } = await exec("/bin/ps", ["-o", "comm=", "-p", String(pid)], READ);
-    expect(stdout.trim()).toMatch(/(^|\/)sleep$/);
-  }, WAIT);
-  return pid;
-}
-
-function killAll(pids: readonly number[]): void {
-  for (const pid of pids)
-    try {
-      process.kill(pid, "SIGKILL");
-    } catch {
-      // Already gone, as the close left it.
-    }
-}
 
 describe("a closed task's leftover programs", () => {
   /**
@@ -529,94 +468,6 @@ class GuardWorld {
   private async program(script: string, name: string, ownGroup = false): Promise<number> {
     const pid = await detached(script, this.folder, join(this.root, `${name}.pid`), ownGroup);
     this.pids.push(pid);
-    return pid;
-  }
-}
-
-/** Those of the programs still running, by the name the test gave them. */
-async function alive(pids: Record<string, number>): Promise<Record<string, number>> {
-  const still: Record<string, number> = {};
-  for (const [name, pid] of Object.entries(pids)) if (await running(pid)) still[name] = pid;
-  return still;
-}
-
-const endedPids = (programs: readonly { pid: number; outcome: string }[] = []): number[] =>
-  programs
-    .filter(({ outcome }) => outcome === "ended")
-    .map(({ pid }) => pid)
-    .sort();
-
-/** Apple's program for a virtual machine, which Docker Desktop's, Colima's and tart's run as; qemu on Linux. */
-const MACHINE =
-  process.platform === "darwin" ? "com.apple.Virtualization.VirtualMachine" : "qemu-system-x86_64";
-
-/**
- * Stand-in machines around one task, holding files as a real one does: its
- * disk open for writing, and a file of the task's folder a container mounts.
- * Each is a copy of Node under the machine's name, since a Mac refuses to run
- * a copy of its own programs and names a linked one by its target. Setting
- * the title names it on Linux, where Node renames its main thread.
- */
-class MachineWorld {
-  private readonly pids: number[] = [];
-  private readonly outside: string;
-
-  constructor(
-    private readonly folder: string,
-    root: string,
-  ) {
-    this.outside = join(root, "outside");
-    mkdirSync(this.outside);
-    writeFileSync(join(folder, "mounted.txt"), "a file a container reads");
-    copyFileSync(process.execPath, join(this.outside, MACHINE), constants.COPYFILE_FICLONE);
-    chmodSync(join(this.outside, MACHINE), 0o755);
-  }
-
-  async start() {
-    // Keeps its disk in the folder, so only its age keeps it.
-    const older = await this.machine("older", this.folder);
-    // Birth stamps count whole seconds: the task starts two seconds later.
-    await new Promise((resolve) => setTimeout(resolve, 2_100));
-    const startedAt = Date.now();
-    const shared = await this.machine("shared", this.outside);
-    const own = await this.machine("own", this.folder);
-    const ordinary = await detached(
-      `exec sleep 306 3<"${join(this.folder, "mounted.txt")}"`,
-      this.outside,
-      join(this.outside, "ordinary.pid"),
-    );
-    this.pids.push(ordinary);
-    return { startedAt, stay: { older, shared }, end: { own, ordinary } };
-  }
-
-  end(): void {
-    killAll(this.pids);
-  }
-
-  private async machine(name: string, diskFolder: string): Promise<number> {
-    const ready = join(this.outside, `${name}.ready`);
-    const pidFile = join(this.outside, `${name}.pid`);
-    const script = `const fs = require("node:fs"); process.title = process.argv[1]; fs.openSync(process.argv[2], "a+"); fs.openSync(process.argv[3], "r"); fs.writeFileSync(process.argv[4], ""); setTimeout(() => {}, 300_000);`;
-    const start = `(exec "$1" -e "$2" "$3" "$4" "$5" "$6" </dev/null >/dev/null 2>&1 & echo $! > "$7")`;
-    await exec(
-      "/bin/sh",
-      [
-        "-c",
-        start,
-        "sh",
-        join(this.outside, MACHINE),
-        script,
-        MACHINE,
-        join(diskFolder, `${name}.img`),
-        join(this.folder, "mounted.txt"),
-        ready,
-        pidFile,
-      ],
-      { cwd: this.outside, timeout: 2_000 },
-    );
-    const pid = Number(readFileSync(pidFile, "utf8").trim());
-    this.pids.push(pid);
-    await vi.waitFor(() => expect(existsSync(ready)).toBe(true), WAIT);
     return pid;
   }
 }

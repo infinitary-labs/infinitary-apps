@@ -103,6 +103,16 @@ const ANTIGRAVITY_SEAT_TOOL_RULE = `Your tools are served by the app's tool serv
 // i18n-exempt: served to the first mate's model, never shown
 const CLAUDE_SEAT_COMMANDS_RULE = `Call ${SEAT_COMMAND_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${SEAT_COMMAND_TOOL_NAME} and ${READ_MORE_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${READ_MORE_TOOL_NAME}; you have no other tool.`;
 
+/**
+ * What a Claude crewmate's wait ends (docs/leftover-programs.md, "When a
+ * waiting crewmate's client lets go"): only a Claude client lets go while
+ * idle, so the rule is its note's, never the stops line every crewmate reads.
+ * The app learns of a stop from the command that registers it, so a stop
+ * registered by a later command keeps nothing.
+ */
+// i18n-exempt: served to a crewmate model, never shown to a person
+export const CLAUDE_LEFT_RUNNING_RULE = `A program your bash leaves running with & or nohup ends once you have waited about a minute with no background command of yours running, unless the same command registered its stop with \`${STOPS_COMMAND} add\`.`;
+
 /** The backends a crewmate runs on; each placement renders its own note. */
 export type CrewmateBackend = "pi" | "claude" | "antigravity";
 
@@ -122,7 +132,7 @@ export function crewmateBackendNote(backend: CrewmateBackend, commandTool?: stri
       return "Your bash never blocks a turn: a command that finishes within 3 seconds returns now; anything longer continues as a background job and its result arrives as your next message, so keep working or end your turn instead of waiting. Pass background true for known-long commands like builds and full test suites; a blocking waiter is a fine way to be woken by an outside event.";
     case "claude":
       // i18n-exempt: served only to the crewmate's model
-      return `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, ${run ?? "run in your bash"} - ${outputs} - and a turn's final text is read as a report only when you made none.${run ? "" : ` ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE}`} Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.`;
+      return `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, ${run ?? "run in your bash"} - ${outputs} - and a turn's final text is read as a report only when you made none.${run ? "" : ` ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE}`} Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor. ${CLAUDE_LEFT_RUNNING_RULE}`;
     case "antigravity":
       // i18n-exempt: served only to the crewmate's model
       return `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's commands, ${run ?? "run in your shell"} - ${outputs}. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;

@@ -8,10 +8,20 @@
  * request #3600): the home hears that the move ended each command, with where
  * its output is, and the task's waiting heavy runs keep their places.
  */
+import { once } from "node:events";
+import { mkdirSync } from "node:fs";
 import type { PlacedSpec } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
+import {
+  commandShell,
+  killIfRunning,
+  leftBy,
+  leftIn,
+  pidOf,
+} from "../../../tests/helpers/finishedCommands";
 import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
 import { placed, sessionHostHooks, TASK } from "../../../tests/helpers/sessionHostWorld";
+import { claimShellGroup, ShellGroups } from "../placed/shellGroups";
 import { PlacedTasks } from "./placedTasks";
 
 sessionHostHooks();
@@ -120,4 +130,112 @@ describe("the idle detach order", () => {
       if (!claude.released()) claude.endClient();
     }
   });
+
+  // The ask on this defect: "make sure a finished run can never leave
+  // processes behind again" (`commandShell` is the command that left 40).
+  it.skipIf(process.platform === "win32")(
+    "ends what the task's finished commands left running when its idle client goes, and names what else holds its folders",
+    async () => {
+      const claude = await scriptedClaudeWorld();
+      const shellGroups = new ShellGroups();
+      const at = await placed({ claude, shellGroups });
+      const spec: PlacedSpec = { ...at.spec, binding: { backend: "claude" }, model: claude.model };
+      const work = new PlacedTasks(at.dataDir).folders(TASK).work;
+      const left: number[] = [];
+      try {
+        claude.answer({ text: "The suite ran." });
+        await at.order("inf:session:open", [{ orderId: "open:1", task: TASK, spec }]);
+        await at.order("inf:session:prompt", [
+          { orderId: "prompt:1", task: TASK, text: "Run the suite." },
+        ]);
+        await at.ended(1);
+        mkdirSync(work, { recursive: true });
+        // One of the task's commands, its shell leading a group of its own as
+        // the client starts it, named to the app as the crew shell names it.
+        const command = commandShell(work);
+        expect(await claimShellGroup(shellGroups, TASK, pidOf(command))).toBe(true);
+        // Another program in the same folder, from a shell that is not the task's.
+        const other = commandShell(work);
+        await Promise.all([once(command, "exit"), once(other, "exit")]);
+        const leftover = await leftBy(pidOf(command));
+        left.push(leftover);
+        const outsider = await leftBy(pidOf(other));
+        left.push(outsider);
+
+        expect(
+          await at.order("inf:session:detach", [{ orderId: "detach:1", task: TASK, idle: true }]),
+        ).toEqual({
+          ok: true,
+          letGo: true,
+          leftovers: {
+            programs: [
+              { pid: leftover, name: "sleep", outcome: "ended", started: expect.any(String) },
+            ],
+            stillRunning: [{ pid: outsider, name: "sleep", started: expect.any(String) }],
+            holders: "checked",
+          },
+        });
+        expect(claude.released()).toBe(true);
+        expect(await leftIn(pidOf(command))).toEqual([]);
+        expect(await leftIn(pidOf(other))).toEqual([outsider]);
+      } finally {
+        for (const pid of left) killIfRunning(pid);
+        if (!claude.released()) claude.endClient();
+      }
+    },
+    30_000,
+  );
+
+  /**
+   * The review of this change on #2154: the home sends the plain detach order
+   * when it quits or renews the conversation, and the moved one when it moves
+   * the task to another account or model, none of which is a wait, so neither
+   * ends what the task's commands left.
+   */
+  for (const [form, moved] of [
+    ["plain", {}],
+    ["moved", { moved: true }],
+  ] as const) {
+    it.skipIf(process.platform === "win32")(
+      `ends nothing the task's commands left running at a ${form} detach order`,
+      async () => {
+        const claude = await scriptedClaudeWorld();
+        const shellGroups = new ShellGroups();
+        const at = await placed({ claude, shellGroups });
+        const spec: PlacedSpec = {
+          ...at.spec,
+          binding: { backend: "claude" },
+          model: claude.model,
+        };
+        const work = new PlacedTasks(at.dataDir).folders(TASK).work;
+        let leftover: number | undefined;
+        try {
+          claude.answer({ text: "The suite ran." });
+          await at.order("inf:session:open", [{ orderId: "open:1", task: TASK, spec }]);
+          await at.order("inf:session:prompt", [
+            { orderId: "prompt:1", task: TASK, text: "Run the suite." },
+          ]);
+          await at.ended(1);
+          mkdirSync(work, { recursive: true });
+          const command = commandShell(work);
+          expect(await claimShellGroup(shellGroups, TASK, pidOf(command))).toBe(true);
+          await once(command, "exit");
+          leftover = await leftBy(pidOf(command));
+
+          expect(
+            await at.order("inf:session:detach", [{ orderId: "detach:1", task: TASK, ...moved }]),
+          ).toEqual({
+            ok: true,
+            letGo: true,
+          });
+          expect(claude.released()).toBe(true);
+          expect(await leftIn(pidOf(command))).toEqual([leftover]);
+        } finally {
+          if (leftover !== undefined) killIfRunning(leftover);
+          if (!claude.released()) claude.endClient();
+        }
+      },
+      30_000,
+    );
+  }
 });

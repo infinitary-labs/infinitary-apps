@@ -768,6 +768,8 @@ export type CrewSupervisorOptions = {
     leave?(taskId: string): Promise<LeftoversReport | undefined>;
     /** Runs what an open task registered in the cloud sandbox it left (`LeftoverPrograms.stopInLeft`). */
     stopInLeft?(taskId: string): Promise<void>;
+    /** Its client here let go: what its commands left running ends (`LeftoverPrograms.letGo`). */
+    letGo?(taskId: string): Promise<void>;
   };
   /**
    * Runs each part of a task's close, and each crewmate turn's end, as a

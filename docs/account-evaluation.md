@@ -1884,7 +1884,7 @@ the bridged tools leave the served tools,
 and the prompt gains the command lines the app serves.
 The fork speaks the served words:
 the Claude crewmate note names its outputs as commands,
-says a bash call running only the app's tool commands needs no description and drops its rule for full tool names,
+says a bash call running only the app's tool commands needs no description, ends with its rule on what a crewmate's wait ends and drops its rule for full tool names,
 as `crewmateBackendNote` serves it,
 and in the prompt and every text the app or the crewmate wrote in the history each bridged tool's full `mcp__infinitary__` name and each distinctive short name is named as its command;
 a shell call's printed output is left as it was.

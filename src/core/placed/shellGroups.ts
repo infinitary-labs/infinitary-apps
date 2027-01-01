@@ -1,21 +1,27 @@
 import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
+import { loadGroupExists } from "./loadGroup";
+import { crewShellGroupOf } from "./loopbackCaller";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
 import { type WindowsJobs, windowsJobs } from "./windowsProcesses";
 
 /**
  * A crewmate shell's own process group (docs/axi-commands.md, "Never the
- * crew's"): whose task it is, whether the shell that leads it has ended, and
- * the leader's birth stamp when the app read it (`claimShellGroup`), which a
- * program that later took the group's number does not share.
+ * crew's"): whose task it is, whether the shell that leads it has ended, the
+ * leader's birth stamp when the app read it (`claimShellGroup`), which a
+ * program that later took the group's number does not share, and the ids of
+ * the stops its commands registered and have not dropped (`keepStoppedGroup`).
  */
-export type ShellGroup = { owner: string; shellEnded: boolean; started?: string };
+export type ShellGroup = { owner: string; shellEnded: boolean; started?: string; stops?: string[] };
+
+/** How often each kept shell group is checked for still existing (`ShellGroups`). */
+const SHELL_GROUP_CHECK_MS = 5_000;
 
 /**
  * The process groups crewmate shells started in, each kept after its shell
- * ends until its task closes (`forgetClosed`, `forget`): a program the shell left
- * running, with `&` or nohup, is still in its group. A program that starts a
- * group of its own, as setsid and tmux do, is not.
+ * ends until its task closes (`forgetClosed`, `forget`) or the group is gone:
+ * a program the shell left running, with `&` or nohup, is still in its group.
+ * A program that starts a group of its own, as setsid and tmux do, is not.
  *
  * It is kept apart from `ProcessRoots.addGroup`, whose groups end with the run
  * that declared them and decide whose processor, memory and leftover programs
@@ -25,9 +31,16 @@ export class ShellGroups {
   private readonly groups = new Map<number, ShellGroup>();
   private readonly owners = new Map<string, Set<number>>();
   private readonly listeners = new Set<(group: number, shell: ShellGroup | null) => void>();
+  private checking: NodeJS.Timeout | undefined;
 
-  /** `open` says whether an owner's task is still open; absent, every owner's is. */
-  constructor(private readonly open: (owner: string) => boolean = () => true) {}
+  /**
+   * `open` says whether an owner's task is still open; absent, every owner's
+   * is. `checkMs` is how often each kept group is checked for still existing.
+   */
+  constructor(
+    private readonly open: (owner: string) => boolean = () => true,
+    private readonly checkMs = SHELL_GROUP_CHECK_MS,
+  ) {}
 
   /** A shell started leading `group` for `owner`, born at `started` when known; the answer marks its end. */
   add(group: number, owner: string, started?: string): () => void {
@@ -40,6 +53,10 @@ export class ShellGroups {
     const owned = this.owners.get(owner) ?? new Set<number>();
     owned.add(group);
     this.owners.set(owner, owned);
+    if (!this.checking) {
+      this.checking = setInterval(() => this.forgetGone(), this.checkMs);
+      this.checking.unref();
+    }
     this.say(group);
     return () => {
       shell.shellEnded = true;
@@ -61,6 +78,43 @@ export class ShellGroups {
   of(group: number): ShellGroup | undefined {
     const shell = this.groups.get(group);
     return shell && this.open(shell.owner) ? { ...shell } : undefined;
+  }
+
+  /** A command in `group` registered stop `id`; a group the system numbered anew starts without one (`add`). */
+  markStop(group: number, id: string): void {
+    const shell = this.groups.get(group);
+    // Replaced, never pushed to: `of` hands out shallow copies.
+    if (shell) shell.stops = [...(shell.stops ?? []), id];
+  }
+
+  /** `owner` dropped its stop `id`, so the group it was registered from no longer holds it. */
+  dropStop(owner: string, id: string): void {
+    for (const group of this.owners.get(owner) ?? []) {
+      const shell = this.groups.get(group);
+      const stops = shell?.stops?.filter((stop) => stop !== id);
+      if (!shell || !stops) continue;
+      if (stops.length > 0) shell.stops = stops;
+      else delete shell.stops;
+    }
+  }
+
+  /**
+   * An emptied group never refills, and the system may give its number to
+   * anyone's new group, whose programs would count as the crew's once that
+   * group's own leader ends (`inCrewShell`). A Mac and Linux give a number
+   * out again only after cycling through the others, so a check every few
+   * seconds forgets the old group first.
+   */
+  private forgetGone(): void {
+    for (const [group, shell] of this.groups) {
+      if (loadGroupExists(group)) continue;
+      this.groups.delete(group);
+      this.owners.get(shell.owner)?.delete(group);
+      this.say(group);
+    }
+    if (this.groups.size > 0) return;
+    clearInterval(this.checking);
+    this.checking = undefined;
   }
 
   forgetClosed(owners: Iterable<string>): void {
@@ -140,5 +194,34 @@ export async function claimShellGroup(
   if (!leader.started) return false;
   if (descendsFrom(leader.pid, options.appPid ?? process.pid, byPid) !== true) return false;
   groups.add(leader.pid, owner, leader.started);
+  return true;
+}
+
+/**
+ * A crewmate's command registered stop `id` (`infinitary-stops-axi add`) from
+ * the program `pid`, which the launcher names: the group of `owner`'s that
+ * program is in keeps what it holds through a waiting crewmate's let-go
+ * while that stop stays registered, since the crewmate meant to keep it and
+ * the close runs its stop (docs/leftover-programs.md). A number naming a
+ * program gone, in no group the app keeps or in another task's marks nothing.
+ */
+export async function keepStoppedGroup(
+  groups: Pick<ShellGroups, "of" | "markStop">,
+  owner: string,
+  pid: number,
+  id: string,
+  read: () => Promise<ProcessReading[] | null> = readProcesses,
+): Promise<boolean> {
+  const rows = await read();
+  if (!rows) return false;
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const row = byPid.get(pid);
+  if (!row || row.exited) return false;
+  const found = crewShellGroupOf(row, byPid, (group) => {
+    const shell = groups.of(group);
+    return shell?.owner === owner ? shell : undefined;
+  });
+  if (!found) return false;
+  groups.markStop(found.group, id);
   return true;
 }

@@ -1,8 +1,13 @@
+import { execFile } from "node:child_process";
 import { readFile, readlink } from "node:fs/promises";
+import { basename } from "node:path";
+import { promisify } from "node:util";
 import type { ProgramOutcome } from "@shared/leftoverPrograms";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { cutText } from "@shared/textCut";
+import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { inCrewShell } from "./loopbackCaller";
 import { procOpenFiles, procPids, procWrittenFiles, readLsof } from "./openFiles";
 import {
   descendsFrom,
@@ -10,9 +15,12 @@ import {
   readProcesses,
   readProcessPass,
 } from "./processResources";
-import { isRuntime, mayBeShared } from "./sharedRuntimes";
+import { isRuntime, mayBeShared, type Writes } from "./sharedRuntimes";
+import type { ShellGroup } from "./shellGroups";
 import { programName, readWindowsPlaces } from "./windowsProcesses";
 import { prefixesOf, under } from "./workingFolders";
+
+const exec = promisify(execFile);
 
 /**
  * The programs still holding a closed task's folders, and their end
@@ -56,37 +64,33 @@ const POLL_MS = 100;
 /** A Mac's birth stamp counts whole seconds. */
 const BIRTH_PRECISION_MS = 1000;
 
+/** What lsof lists of one program against the folders: its name, whether it holds one, and where it writes. */
+type LsofProgram = { name: string; holds: boolean; writes: Writes };
+
 /**
- * The open files of this user's programs as lsof lists them on a Mac
- * (`-F pcatn`: process, command, access, type, name), kept only for names
- * under the folders. The working folder is one of the names. A file or disk
- * open for writing (`w`, or `u` for both) tells whose machine a runtime is.
+ * The programs lsof lists on a Mac (`-F pcfatn`: process, command, file,
+ * access, type, name), each with whether a name it holds is under the
+ * folders, the working folder being one of the names. A file or disk open
+ * for writing (`w`, or `u` for both) tells whose machine a runtime is.
  */
-export function holdersFromLsof(
+function lsofPrograms(
   text: string,
   prefixes: readonly string[],
-  excluded: readonly string[] = [],
-): Map<number, NamedHolder> {
-  const holders = new Map<number, NamedHolder>();
-  let pid = 0;
-  let name = "";
+  excluded: readonly string[],
+): Map<number, LsofProgram> {
+  const programs = new Map<number, LsofProgram>();
+  let program: LsofProgram | undefined;
   let access = "";
   let type = "";
-  let holds = false;
-  let writes = { inside: false, outside: false };
-  const settle = () => {
-    if (pid > 0 && holds) holders.set(pid, { name, shared: mayBeShared(name, writes) });
-  };
   for (const line of text.split("\n")) {
     const field = line[0];
     const value = line.slice(1);
     if (field === "p") {
-      settle();
-      pid = Number(value);
-      name = "";
-      holds = false;
-      writes = { inside: false, outside: false };
-    } else if (field === "c") name = value;
+      program = { name: "", holds: false, writes: { inside: false, outside: false } };
+      const pid = Number(value);
+      if (pid > 0) programs.set(pid, program);
+    } else if (!program) continue;
+    else if (field === "c") program.name = value;
     else if (field === "f") {
       access = "";
       type = "";
@@ -94,12 +98,23 @@ export function holdersFromLsof(
     else if (field === "t") type = value;
     else if (field === "n") {
       const inside = under(value, prefixes);
-      if (inside && !under(value, excluded)) holds = true;
+      if (inside && !under(value, excluded)) program.holds = true;
       if ((access === "w" || access === "u") && (type === "REG" || type === "BLK"))
-        writes[inside ? "inside" : "outside"] = true;
+        program.writes[inside ? "inside" : "outside"] = true;
     }
   }
-  settle();
+  return programs;
+}
+
+/** The programs lsof lists as holding one of the folders, each by its name and whether it may be shared. */
+export function holdersFromLsof(
+  text: string,
+  prefixes: readonly string[],
+  excluded: readonly string[] = [],
+): Map<number, NamedHolder> {
+  const holders = new Map<number, NamedHolder>();
+  for (const [pid, { name, holds, writes }] of lsofPrograms(text, prefixes, excluded))
+    if (holds) holders.set(pid, { name, shared: mayBeShared(name, writes) });
   return holders;
 }
 
@@ -137,12 +152,19 @@ async function procHolders(
     const held = names.map((name) => name.replace(/ \(deleted\)$/, ""));
     if (!held.some((name) => under(name, prefixes) && !under(name, excluded))) continue;
     const name = (await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "")).trim();
-    const written = isRuntime(name) ? await procWrittenFiles(pid) : [];
-    const inside = written.filter((file) => under(file, prefixes)).length;
-    const writes = { inside: inside > 0, outside: inside < written.length };
+    const writes = isRuntime(name) ? await procWrites(pid, prefixes) : NO_WRITES;
     holders.set(pid, { name, shared: mayBeShared(name, writes) });
   }
   return holders;
+}
+
+const NO_WRITES: Writes = { inside: false, outside: false };
+
+/** Where a program on Linux has files open for writing, against the folders. */
+async function procWrites(pid: number, prefixes: readonly string[]): Promise<Writes> {
+  const written = await procWrittenFiles(pid);
+  const inside = written.filter((file) => under(file, prefixes)).length;
+  return { inside: inside > 0, outside: inside < written.length };
 }
 
 /**
@@ -342,4 +364,125 @@ export async function endHolder(
   return (await goneWithin(holder, KILL_WAIT_MS, wait, read))
     ? result("killed")
     : result("survived");
+}
+
+/** Each program's own short name as the system lists it; one it cannot name is left out. */
+async function programNames(pids: readonly number[]): Promise<Map<number, string>> {
+  const names = new Map<number, string>();
+  if (pids.length === 0) return names;
+  const platform = hostPlatform();
+  if (platform === "linux") {
+    for (const pid of pids) {
+      const comm = (await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "")).trim();
+      if (comm) names.set(pid, comm);
+    }
+  } else if (platform === "win32") {
+    for (const [pid, { image }] of readWindowsPlaces(pids, { image: true }) ?? [])
+      if (image) names.set(pid, programName(image));
+  } else {
+    // ps exits 1 when a listed program is gone, and still lists the others.
+    const listed = await exec("/bin/ps", ["-o", "pid=,comm=", "-p", pids.join(",")], {
+      env: hostEnv({ LC_ALL: "C" }),
+      encoding: "utf8",
+      timeout: RESOURCE_READ_TIMEOUT_MS,
+    }).then(
+      ({ stdout }) => stdout,
+      (failed: { stdout?: unknown }) => (typeof failed.stdout === "string" ? failed.stdout : ""),
+    );
+    for (const line of listed.split("\n")) {
+      const match = /^\s*(\d+)\s+(.+)$/.exec(line);
+      if (match?.[1] && match[2]) names.set(Number(match[1]), basename(match[2].trim()));
+    }
+  }
+  return names;
+}
+
+/**
+ * Where each of the programs writes against the folders, as a holder of them
+ * is judged (docs/leftover-programs.md, "A shared machine"): its files and
+ * disks open for writing, or on Windows, which does not list them, whether
+ * its program file is under them. One the system says nothing of is left
+ * out, and so counts as writing nowhere.
+ */
+async function writesOf(
+  pids: readonly number[],
+  folders: readonly string[],
+): Promise<Map<number, Writes>> {
+  const writes = new Map<number, Writes>();
+  if (pids.length === 0) return writes;
+  const prefixes = await prefixesOf(folders);
+  const platform = hostPlatform();
+  if (platform === "linux")
+    for (const pid of pids) writes.set(pid, await procWrites(pid, prefixes));
+  else if (platform === "win32") {
+    for (const [pid, { image }] of readWindowsPlaces(pids, { image: true }) ?? [])
+      if (image) writes.set(pid, { inside: under(image, prefixes), outside: false });
+  } else {
+    const listed = await readLsof(["-F", "pcfatn", "-p", pids.join(",")], {
+      timeoutMs: RESOURCE_READ_TIMEOUT_MS,
+    });
+    for (const [pid, program] of lsofPrograms(listed ?? "", prefixes, []))
+      writes.set(pid, program.writes);
+  }
+  return writes;
+}
+
+/**
+ * Ends what a task's shell commands left running in their own process groups
+ * (`ShellGroups`; docs/leftover-programs.md, "When a waiting crewmate's client
+ * lets go"): each program still in a group `shells` keeps, wherever it works
+ * now and whoever adopted it, other than the app, what it still runs, a
+ * group another live task declared (`ownedElsewhere`), and a virtual machine
+ * or container runtime other work may share, judged by where it writes
+ * against the task's `folders` as at the close (`mayBeShared`): such a
+ * machine stays in the group of the command that started it, as
+ * `podman machine start` leaves it on a Mac. A program whose name was not
+ * read is left too, since it may be such a machine and one that cannot be
+ * told counts as shared. A group number the system gave a new group
+ * meanwhile is told apart by its leader's birth while that leader lives
+ * (`inCrewShell`), and is no longer kept once the old group was found gone
+ * (`ShellGroups`). Each ends as `endHolder` ends a holder; while the process
+ * table cannot be read, nothing is signalled. `names` reads the programs'
+ * names in place of the system's own reading.
+ */
+export async function endShellLeftovers(
+  shells: (group: number) => ShellGroup | undefined,
+  folders: readonly string[],
+  options: Pick<HolderOptions, "appPid" | "ownedElsewhere"> & {
+    graceMs?: number;
+    names?: (pids: readonly number[]) => Promise<Map<number, string>>;
+  } = {},
+): Promise<ProgramOutcome[]> {
+  const rows = await readProcesses();
+  if (!rows) return [];
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const family = ownFamily(rows, options.appPid ?? process.pid, true);
+  const members = rows.filter(
+    (row) =>
+      !row.exited &&
+      row.pid > 1 &&
+      !family.has(row.pid) &&
+      !options.ownedElsewhere?.(row) &&
+      inCrewShell(row, byPid, shells),
+  );
+  const names = await (options.names ?? programNames)(members.map((row) => row.pid));
+  const named = members.flatMap((row) => {
+    const name = names.get(row.pid);
+    return name === undefined ? [] : [{ row, name }];
+  });
+  const writes = await writesOf(
+    named.filter(({ name }) => isRuntime(name)).map(({ row }) => row.pid),
+    folders,
+  );
+  const left = named.filter(
+    ({ row, name }) => !mayBeShared(name, writes.get(row.pid) ?? NO_WRITES),
+  );
+  return Promise.all(
+    left.map(({ row, name }) =>
+      endHolder(
+        { pid: row.pid, started: row.started, name: cutText(name, 64) },
+        options.graceMs !== undefined ? { graceMs: options.graceMs } : {},
+      ),
+    ),
+  );
 }

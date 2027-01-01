@@ -1,11 +1,14 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
+import { access } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { Said } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
   keepsAtClose,
   LEFTOVERS_DATA_KEY,
+  LET_GO_DATA_KEY,
   type LeftoversReport,
+  type LetGoReport,
   leftoversKept,
   leftoversLine,
   leftoversLineSaid,
@@ -17,8 +20,14 @@ import {
 import { gitCleanupKey, hostEnv, takeGitCreated } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
-import { endHolder, findFolderHolders, type HolderOptions } from "../placed/folderHolders";
+import {
+  endHolder,
+  endShellLeftovers,
+  findFolderHolders,
+  type HolderOptions,
+} from "../placed/folderHolders";
 import { processRoots } from "../placed/processRoots";
+import type { ShellGroup, ShellGroups } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import { removeUnlocking } from "../removePastRefusals";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -300,6 +309,102 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
   };
 }
 
+export type LetGoSweep = {
+  /** The process groups its shell commands ran in that it ends (`letGoShellsOf`). */
+  shells: (group: number) => ShellGroup | undefined;
+  /** Its working copy and temporary folder, whose holders it names and leaves running. */
+  folders: readonly string[];
+  /**
+   * Its commands run in a container: as at the close, the folders' holders
+   * are not looked for, since the runtime's virtual machine holds them for
+   * every task's container.
+   */
+  inContainer?: boolean;
+  holders?: HolderOptions;
+  graceMs?: number;
+};
+
+/**
+ * What a waiting crewmate's let-go does about what its commands left running
+ * (docs/leftover-programs.md, "When a waiting crewmate's client lets go"): it
+ * ends every program still in the process groups `shells` names, then names
+ * each other program still holding the task's folders without ending it,
+ * since its task is still open and a person's terminal or editor may be one
+ * of them. A virtual machine or container runtime other work may share is
+ * neither ended nor named.
+ */
+export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
+  const programs = await endShellLeftovers(input.shells, input.folders, {
+    ...(input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
+    ...(input.holders?.appPid !== undefined ? { appPid: input.holders.appPid } : {}),
+    ...(input.holders?.ownedElsewhere ? { ownedElsewhere: input.holders.ownedElsewhere } : {}),
+  });
+  const present = await Promise.all(
+    input.folders.map((folder) =>
+      access(folder).then(
+        () => folder,
+        () => undefined,
+      ),
+    ),
+  );
+  const reading = await findFolderHolders(
+    input.inContainer ? [] : present.filter((folder) => folder !== undefined),
+    input.holders,
+  );
+  if (reading.status !== "checked") return { programs, stillRunning: [], holders: reading.status };
+  const reported = new Map(programs.map(({ pid, started }) => [pid, started]));
+  return {
+    programs,
+    // A machine other work may share holds every folder its containers mount,
+    // so naming it would say nothing of this task's programs.
+    stillRunning: reading.holders.filter(
+      ({ pid, started, shared }) => !shared && reported.get(pid) !== started,
+    ),
+    holders: "checked",
+  };
+}
+
+/**
+ * The groups `groups` keeps for `owner` while its task is open, as its
+ * let-go sweeps them: a group holding a stop its command registered and the
+ * crewmate has not dropped is left for the close, which runs the stop.
+ */
+export function letGoShellsOf(
+  groups: Pick<ShellGroups, "of">,
+  owner: string,
+): (group: number) => ShellGroup | undefined {
+  return (group) => {
+    const shell = groups.of(group);
+    return shell?.owner === owner && !shell.stops?.length ? shell : undefined;
+  };
+}
+
+/**
+ * The let-go's sweep on a computer that runs work (`inf:session:detach`): the
+ * same guards as its close's, and the report goes home in the order's answer.
+ */
+export function placedLetGo(
+  tasks: PlacedTasksPart,
+  groups: Pick<ShellGroups, "of">,
+  { environments, ...timing }: { graceMs?: number; environments?: ClosingEnvironments } = {},
+): (task: string) => Promise<LetGoReport> {
+  return async (task) => {
+    const folders = tasks.folders(task);
+    return sweepLetGo({
+      shells: letGoShellsOf(groups, task),
+      folders: [folders.work, folders.temp],
+      ...((await environments?.closing(task)) ? { inContainer: true } : {}),
+      holders: {
+        ownedElsewhere: ownedByOtherTask(
+          task,
+          (owner) => tasks.has(owner) && !tasks.state(owner).closed,
+        ),
+      },
+      ...timing,
+    });
+  };
+}
+
 /**
  * Runs the stops registered inside a container, in it, even when another task
  * carries the work on, since what they stop goes with it. One that has no
@@ -460,6 +565,8 @@ export function unplaced(record: Pick<TaskRecord, "status" | "deviceId">): boole
 
 export type LeftoverProgramsOptions = {
   crewmatesDir: string;
+  /** The process groups the crew's shell commands here ran in (`ShellGroups`). */
+  shellGroups?: Pick<ShellGroups, "of">;
   /** The home's record of the jobs closes kept running; at `<userData>/kept` when absent. */
   keptJobs?: KeptJobs;
   /**
@@ -498,6 +605,61 @@ export function noteLeftovers(
       leftoversUnresolved: kept.stops.length > 0 || kept.programs.length > 0,
       ...(report.keptInFile ? { leftoversKeptInFile: true } : {}),
     },
+  });
+}
+
+/** Programs as a let-go's line names them: each by its name and number, or by its number alone. */
+function programsNamed(programs: readonly { pid: number; name: string }[]): string {
+  return programs.map(({ pid, name }) => (name ? `${name} (${pid})` : String(pid))).join(", ");
+}
+
+/**
+ * The one timeline line a let-go writes, saved as a fact (docs/i18n.md,
+ * "Saved facts"): what it ended or could not end, and what else still holds
+ * the task's folders. A program gone before its end request ended by itself
+ * and goes unsaid; a let-go with nothing left to say writes no line.
+ */
+export function letGoLine(report: LetGoReport): { text: string; said: Said } | undefined {
+  const ended = report.programs.filter(
+    ({ outcome }) => outcome === "ended" || outcome === "killed",
+  );
+  const survived = report.programs.filter(({ outcome }) => outcome === "survived");
+  const what: SaidPart | undefined =
+    ended.length > 0 && survived.length > 0
+      ? saidPart("taskLetGoEndedNotEnded", {
+          ended: programsNamed(ended),
+          survived: programsNamed(survived),
+        })
+      : ended.length > 0
+        ? saidPart("taskLetGoEnded", { programs: programsNamed(ended) })
+        : survived.length > 0
+          ? saidPart("taskLetGoNotEnded", { programs: programsNamed(survived) })
+          : undefined;
+  const folders: SaidPart | undefined =
+    report.holders === "unreadable"
+      ? saidPart("taskLetGoFoldersUnchecked")
+      : report.stillRunning.length > 0
+        ? saidPart("taskLetGoFoldersInUse", { programs: programsNamed(report.stillRunning) })
+        : undefined;
+  if (what && folders) return saidLine(said("taskLetGoLineAnd", { what, folders }));
+  const only = what ?? folders;
+  return only ? saidLine(said("taskLetGoLine", { what: only })) : undefined;
+}
+
+/** A let-go's line is news when a program it tried to end survived or another still holds the folders. */
+export function noteLetGo(
+  tasks: Pick<TasksPart, "note">,
+  taskId: string,
+  report: LetGoReport,
+  computerId: string | null = null,
+): void {
+  const line = letGoLine(report);
+  if (!line) return;
+  tasks.note(taskId, line.text, {
+    news:
+      report.stillRunning.length > 0 ||
+      report.programs.some(({ outcome }) => outcome === "survived"),
+    data: { said: line.said, [LET_GO_DATA_KEY]: report, leftoversComputerId: computerId },
   });
 }
 
@@ -600,6 +762,40 @@ export class LeftoverPrograms {
   private readonly running = new Set<string>();
 
   /**
+   * A waiting crewmate's client here let go (`CrewSessions.letGoIdleClients`):
+   * what its commands left running ends, and the line names what it ended and
+   * what still holds its folders (`sweepLetGo`).
+   */
+  async letGo(taskId: string): Promise<void> {
+    const { tasks, shellGroups } = this.options;
+    const record = tasks.get(taskId);
+    if (!record || closed(record) || !shellGroups) return;
+    const report = await sweepLetGo({
+      shells: letGoShellsOf(shellGroups, taskId),
+      folders: this.foldersOf(record),
+      ...((await this.options.environments?.closing(taskId)) ? { inContainer: true } : {}),
+      holders: {
+        ...(record.startedAt !== null ? { startedAt: record.startedAt } : {}),
+        ownedElsewhere: ownedByOtherTask(taskId, (owner) => {
+          const other = tasks.get(owner);
+          return other !== undefined && !closed(other);
+        }),
+      },
+      ...(this.options.graceMs !== undefined ? { graceMs: this.options.graceMs } : {}),
+    });
+    noteLetGo(tasks, taskId, report);
+  }
+
+  /** Only a task here has its folders here; one on another computer has them swept there. */
+  private foldersOf(record: TaskRecord): string[] {
+    if (record.deviceId) return [];
+    return [
+      ...(record.worktreeDir && record.workspaceState === "present" ? [record.worktreeDir] : []),
+      join(this.options.crewmatesDir, record.id, TEMP_DIR_NAME),
+    ];
+  }
+
+  /**
    * What finished tasks left on this Mac, which the notices list and a
    * cleanup look acts on (docs/leftover-programs.md, "What a close leaves").
    * A task counts once its close here has finished its own cleanup.
@@ -630,15 +826,7 @@ export class LeftoverPrograms {
     // One that runs here takes the kept jobs too. Any other finds them running
     // here, listed under this computer until its own close decides them.
     const takesKeeps = handTo !== undefined && next !== undefined && !unplaced(next);
-    // Only a task here has its folders here; one on another computer has them swept there.
-    const folders = record.deviceId
-      ? []
-      : [
-          ...(record.worktreeDir && record.workspaceState === "present"
-            ? [record.worktreeDir]
-            : []),
-          join(taskFolder, TEMP_DIR_NAME),
-        ];
+    const folders = this.foldersOf(record);
     // One on another computer has its container there.
     const environment = record.deviceId
       ? undefined
@@ -799,12 +987,14 @@ export function leftoverProgramsAt(
   tasks: LeftoverProgramsOptions["tasks"],
   removeKept: NonNullable<LeftoverProgramsOptions["removeKept"]>,
   environments: ClosingEnvironments,
+  shellGroups: Pick<ShellGroups, "of">,
 ): LeftoverPrograms {
   return new LeftoverPrograms({
     crewmatesDir,
     keptJobs,
     removeKept,
     environments,
+    shellGroups,
     pauses: diskPausesAt(dirname(crewmatesDir)),
     tasks,
     log: (line) => console.warn(`[leftovers] ${line}`),

@@ -1921,7 +1921,7 @@ The picks task acts once on each checked unflagged recommendation under the dire
     since `declined` would close the issue with the other part unfinished,
     and it changes no label;
   - it goes out once,
-    though a crew reply came after the author's newest act,
+    though a crew reply came after the newest outside act,
     while the issue is open and no outside comment came after the crew's last reply;
     with a newer comment,
     the next round answers both in one reply;
@@ -2372,7 +2372,9 @@ It checks each draft:
   whose asks follow-up names the picks task that replaced it;
   that picks task's `decisions` hold each offer row's pick as the answer named `inf-build-` followed by the row's ask id (never the `inf-build-always-` tick),
   and reading its card with `tasks` `card` shows which issue each row's ask id belongs to.
-  Each new outside act gets one crew reply, so a reply passes only when no crew reply came after its author's newest act.
+  Each new outside act gets one crew reply, so a reply passes only when no crew reply came after the item's newest outside act:
+  the last time its author or any other outside account opened it,
+  wrote on it or pushed to it.
   Only the exception below, and the bullets that say so, let another pass.
   On an issue,
   a comment by the workflow's bot (`github-actions[bot]`) counts as the crew's,
@@ -2391,19 +2393,25 @@ It checks each draft:
     or,
     for a bug's reply after its reproduce step alone,
     `pr-welcome` is its only one;
-  - every crew reply after its author's newest act,
+  - every crew reply after the newest outside act,
     one or several,
     its first or a later one,
     carries no mark and gave no result of that step or evaluation.
+    A crew reply before that act holds nothing:
+    when someone else wrote after a bug's welcome and the crew answered them with no mark,
+    only that answer counts,
+    though the reporter wrote nothing since the welcome.
 
-  The entry names each of those replies by its comment id,
+  The send task reads each of those replies' mark by its comment id,
+  as for a thank-you.
+  One posted before that step or evaluation reported its result gave none,
+  and neither did one by the workflow's bot with no mark,
+  so neither needs more.
+  The entry names any other by its comment id,
   with the task that drafted or sent it,
-  which a search of the task record for that id finds.
-  The send task reads its mark by that id,
-  as for a thank-you,
-  and what it said from that task's record;
-  one by the workflow's bot with no mark never gives a result,
-  and one it cannot trace is cannot tell.
+  which a search of the task record for that id finds,
+  and the send task reads in that task's record what it said:
+  one it cannot trace is cannot tell.
   The next check holds the draft to the record instead.
 - **What the crew's tasks found or did**: every claim of a task's work, such as whether, where and on which version a bug reproduced, where its fix stands, or that a plan step started, matches the reports in the task record at send time of the tasks its entry names, each read with `tasks` and a wait of the open side-effect task whose goal names the draft's issue or the step a wait was built on.
   A task's summary, the draft's own line on why it follows this method, and an earlier reply are no evidence; a claim of a task's work that the reports of the tasks its entry names do not show is cannot tell, and one whose entry names no task is odd ("What is odd").
@@ -2475,7 +2483,7 @@ It checks each draft:
   has not started,
   its goal does not say the maintainer stopped the work,
   and no open thank-you send task names it.
-  One for work GitHub could not match passes though a crew reply already came after the author's newest act,
+  One for work GitHub could not match passes though a crew reply already came after the newest outside act,
   as long as no outside comment came after the crew's last reply,
   the issue carries no `released` or `declined`,
   nor `pr-welcome` while it is open unless all of its work shipped ("An open issue that welcomes a pull request"),
@@ -2498,11 +2506,11 @@ It checks each draft:
 - **The reply that part of an issue shipped**, which a round drafts for work GitHub could not match ("A round for waiting tasks"):
   the send task reads the waiting task its entry names and checks where the work is out as for a thank-you,
   whether or not that work was made for the issue.
-  It passes though a crew reply already came after the author's newest act,
+  It passes though a crew reply already came after the newest outside act,
   as long as the issue is open with `pr-welcome`,
   the welcome came before the release holding the work and is the crew's newest reply with a mark,
-  no crew reply after it told of that release,
-  each traced as under every write,
+  no crew reply after it told of that release (one posted before the release was published did not,
+  and any later one is traced as under every write),
   and no outside comment came after the crew's last reply.
   Check it with `node scripts/intake/draft-check.mjs --welcome-release`, passing `--item-kind issue`, `--author`, `--release`, `--release-url` and `--prerelease`.
   It leaves the issue and its labels as they are,
@@ -2511,14 +2519,14 @@ It checks each draft:
   the send task runs that section's own tests ("A fix the report did not lead to") on the tasks the entry names,
   runs `release-holds.mjs` for the release the reply names, or for work on a phone app checks its store ("Phone work in a round's reply"),
   and passes `draft-check.mjs` `--prerelease` as for any release.
-  It passes though a crew reply already came after the author's newest act,
+  It passes though a crew reply already came after the newest outside act,
   as long as no outside comment came after the crew's last reply and the issue carries no `released`, `answered` or `declined`, nor `pr-welcome` while it is open unless all of its work shipped ("An open issue that welcomes a pull request").
   Once the reply reached GitHub,
   its report asks the first mate to drop the waiting task with a `drop` line ("For the first mate").
 - **A reply the crew's own later work makes owed**:
   a change of the crew's landed after its last reply and settles an item that nobody outside wrote on since.
   Two replies pass for that,
-  though a crew reply already came after the author's newest act:
+  though a crew reply already came after the newest outside act:
   the `answered` one to an open pull request,
   saying that `main` now does what it adds or meets the need it was opened for,
   and the `pr-welcome` one to an open bug,
@@ -2549,7 +2557,7 @@ It checks each draft:
   something the crew told an issue misleads whoever acts on it,
   and nobody outside wrote since to be answered.
   One reply with no mark passes for that,
-  though a crew reply already came after the author's newest act,
+  though a crew reply already came after the newest outside act,
   in three cases:
   - on an idea,
     an earlier reply got wrong or left out what `main` or a published release already does about it;

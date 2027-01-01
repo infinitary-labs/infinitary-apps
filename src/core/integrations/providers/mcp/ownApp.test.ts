@@ -40,8 +40,6 @@ const APP_SECRET = "own-app-secret-5f1c9e";
 /** A client ID that is a web address, and a made-up secret of characters RFC 6749 §2.3.1 encodes. */
 const URL_ID = "https://notes.example/mcp";
 const RESERVED_SECRET = "made-up:s+cret %41/=";
-/** A made-up secret a server that decodes nothing takes as it is: reserved characters, no "%". */
-const AS_SENT_SECRET = "made-up:s+cret /=~@&#";
 const closing: (() => Promise<void> | void)[] = [];
 
 afterEach(async () => {
@@ -256,10 +254,10 @@ describe("an MCP server that signs in only with the person's own app", () => {
   // app's by a server that splits at the first colon, which answered invalid_client.
   // A typed secret's first trade is the OAuth library's; one given through Secrets
   // is traded, renewed and revoked by the Secrets broker.
-  // The choice on pull request #3985: a server that decodes nothing still takes
-  // a secret with no "%" as it did before.
+  // Pull request #3985: a sign-in that works today keeps working, so an ID with
+  // no colon reaches a server that decodes nothing as it is, whatever the secret holds.
   const webAddress = { id: URL_ID, secret: RESERVED_SECRET, headerAsSent: false };
-  const asSent = { id: APP_ID, secret: AS_SENT_SECRET, headerAsSent: true };
+  const asSent = { id: APP_ID, secret: RESERVED_SECRET, headerAsSent: true };
   it.each([
     { app: "a web address as ID", how: "typed", given: false, ...webAddress },
     { app: "a web address as ID", how: "given through Secrets", given: true, ...webAddress },

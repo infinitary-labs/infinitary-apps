@@ -659,7 +659,8 @@ test("a task that moves between computers is drawn waiting, crossing and landed,
     await sayCrewMoves(app, {
       [staying]: { toName: "Studio Mac 2", crewMove: { from, to: empty, state: "moving" } },
     });
-    await expect.poll(groups).toEqual(["home", studio, empty]);
+    // Both were paired in the same moment, so their ids alone decide which comes first.
+    await expect.poll(async () => (await groups()).sort()).toEqual(["home", studio, empty].sort());
     await sayCrewMoves(app, { [staying]: { crewMove: null } });
     await expect.poll(stays).toEqual([`crossing:home>${empty}`, `returning:home>${empty}`, ""]);
     await expect.poll(groups).toEqual(["home", studio]);

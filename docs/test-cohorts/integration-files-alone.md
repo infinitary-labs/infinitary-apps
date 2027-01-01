@@ -5,10 +5,18 @@ Repo rule: this is how this repository's tests run, and no app behavior reads it
 Linux runs four integration files side by side (`integrationWorkers` in `scripts/job-cores.ts`).
 GitHub's hosted Ubuntu runner has four cores,
 15,980 MiB of memory and 3,070 MiB of swap.
-Vitest's own process takes about 2,200 MiB of it and the rest of the machine about 450,
-so four files fit when each holds at most about 3,300 MiB,
-the programs it starts included.
+Vitest's own process takes about 1,900 MiB of it beside these files and the rest of the machine about 450,
+so four files fit when together they hold at most about 13,600 MiB,
+3,400 each,
+the programs they start included.
 A file that holds more runs with no other file beside it.
+
+One file holds more and still runs beside others.
+`tests/catalog-merges.test.ts` holds about 3,900 MiB while it bundles the phone's word catalog,
+and takes about a quarter of an hour,
+which would be added whole to its group's time if it ran alone.
+It fits beside the three next largest,
+`src/core/core.outsidePlaces.integration.test.ts` and `tests/journey-groups.test.ts` at 3,300 MiB each and `tests/heavy-run-place.test.ts` at 3,100.
 
 `integrationAlone` in `vitest.config.ts` lists those files.
 They run as the project `integration-alone`:
@@ -29,6 +37,8 @@ at 3,100 and 2,700 MiB,
 at the end of one branch check's part.
 Together they filled the runner's memory and its swap in each of three measured runs,
 and GitHub lost the runner in three real ones.
+With the two on their own,
+the same part left at least 4,100 MiB free and swapped nothing.
 
 To measure a file,
 run it on `ubuntu-24.04` from a diagnostic branch (`docs/testing.md`, "A diagnostic branch") and add up the memory of its worker and every program under it,

@@ -434,7 +434,7 @@ const isolatedUnit = [
   "src/core/orchestrator/firstmateRefusedModel.test.ts",
 ];
 
-// Integration files that hold more than a worker's place, about 3,300 MiB, on
+// Integration files that hold more than a worker's place, about 3,400 MiB, on
 // GitHub's hosted 16 GB Ubuntu runner, so each runs with no other file beside
 // it. The runner was lost three times with both of these beside two other large
 // files. Each figure is the file's most there, run on its own, with the programs

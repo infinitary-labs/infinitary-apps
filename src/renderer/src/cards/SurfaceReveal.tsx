@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { bodyReadingTop } from "./cardKeys";
+import { bodyReadingTop } from "./bodyReadingTop";
 import { handleCardCursorKey } from "./cardVisual";
 import { messageDrawn, noteMessageDrawn } from "./drawnMessages";
 

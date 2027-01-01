@@ -6,8 +6,8 @@ import { installedBindings, installedKeymap } from "../design/core/installedKeys
 import { focusWithRing } from "../design/focus";
 import { controllerOf } from "../plugins/frames/frameFocus";
 import { offersPointAt } from "./annotationBridge";
+import { bodyReadingTop } from "./bodyReadingTop";
 import { bringIntoView, shownStageEntry } from "./cardFind";
-import { bodyReadingTop } from "./cardKeys";
 import { CARD_BUTTONS, onCardButtons } from "./footerLift";
 
 /**

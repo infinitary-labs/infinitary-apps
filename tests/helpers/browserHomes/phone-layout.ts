@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { SETTLE_FACTS_OPEN } from "@shared/cards";
-import type { RiskReport } from "@shared/risk";
+import type { RiskAssessment } from "@shared/risk";
 import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
@@ -23,7 +23,7 @@ type Input = {
 };
 
 /** The declared risk of the merge card in the captain's picture on INF-24186. */
-const RISK: RiskReport = {
+const RISK: RiskAssessment = {
   declared: {
     blast: { level: "low", why: "One reader of one project setting." },
     behavior: { level: "medium", why: "A direction with two rules now passes more changes." },

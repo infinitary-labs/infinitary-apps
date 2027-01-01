@@ -13,6 +13,12 @@ stopEachTest();
 
 const INSTALLING = { state: "waiting", ending: "updated", installing: true };
 
+/** The notice the window shows. */
+function shown(at: ReturnType<typeof besideShell>) {
+  const mac = at.shell.thisMac();
+  return mac.role === "home" ? mac.command : undefined;
+}
+
 describe("the window beside a command while an update is being installed", () => {
   it("says so and starts nothing here, however the command ended, and offers it once that is over", async () => {
     const command = commandRun();
@@ -30,17 +36,15 @@ describe("the window beside a command while an update is being installed", () =>
       { running: false, run: null, lastStop: null },
     ]) {
       at.command.records = records;
-      await expect.poll(() => at.shell.thisMac().command).toEqual(INSTALLING);
+      await expect.poll(() => shown(at)).toEqual(INSTALLING);
       expect(at.shell.startHere()).toBe(false);
     }
     // An installer that failed, or was stopped, opened nothing: the person can start it here.
     installing = false;
-    await expect
-      .poll(() => at.shell.thisMac().command)
-      .toMatchObject({ state: "stopped", ending: "crashed" });
+    await expect.poll(() => shown(at)).toMatchObject({ state: "stopped", ending: "crashed" });
     // One that begins after the notice offered it takes the offer back.
     installing = true;
-    await expect.poll(() => at.shell.thisMac().command).toEqual(INSTALLING);
+    await expect.poll(() => shown(at)).toEqual(INSTALLING);
     expect(at.shell.startHere()).toBe(false);
     expect(at.starter.start).not.toHaveBeenCalled();
     expect(at.relaunch).not.toHaveBeenCalled();

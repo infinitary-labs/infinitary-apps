@@ -90,8 +90,8 @@ export function startsInstalledBrowser(text: string): boolean {
         : [];
     if (/scripts\/installed-browser(\.ts)?$/.test(from)) return names.includes("installedBrowser");
     return (
-      /helpers\/chromeEngineSite$/.test(from) &&
-      names.some((name) => ["chrome", "installed"].includes(name))
+      /helpers\/(chromeEngineSite|browserProgram)$/.test(from) &&
+      names.some((name) => ["chrome", "installed", "starts"].includes(name))
     );
   });
 }

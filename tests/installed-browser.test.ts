@@ -100,11 +100,11 @@ describe("the one way to an installed browser", () => {
     "scripts/release-announce.ts":
       "asks the owner before it draws the release card, on hosted Linux",
     "scripts/windows-feasibility/browser.ts": "started by probes.ts, which asks the owner first",
-    "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts":
-      "reads the mode of the sandbox helper beside the Edge the owner found",
     "src/main/host/chrome/findChrome.test.ts": "the finder's own test, on invented files",
     "tests/fixtures/opened-window/entry.ts":
       "started by task-browser-opened-window.spec.ts in the journeys' environment, which pins the engine",
+    "tests/helpers/browserProgram.ts":
+      "reads the mode of the sandbox helper beside the Edge the owner found",
     "tests/installed-browser.test.ts": "this check's planted files",
     "tests/own-session-steps.test.ts": "a stand-in program of that name",
     "tests/release-workflows-journey-requests.test.ts": "a workflow step's own words",
@@ -159,14 +159,16 @@ describe("the one way to an installed browser", () => {
         startsInstalledBrowser(readFileSync(join(ROOT, file), "utf8")),
     );
     expect(Object.keys(INSTALLED_BROWSER_FILES).toSorted()).toEqual(starting);
-    const at = (place: string) =>
-      Object.keys(INSTALLED_BROWSER_FILES).filter(
-        (file) => INSTALLED_BROWSER_FILES[file] === place,
+    const at = (...places: string[]) =>
+      Object.keys(INSTALLED_BROWSER_FILES).filter((file) =>
+        places.includes(INSTALLED_BROWSER_FILES[file] ?? ""),
       );
     const mac = new Set<string>(MAC_UNIT_FILES);
-    expect(starting.filter((file) => mac.has(file))).toEqual(at("mac").toSorted());
+    expect(starting.filter((file) => mac.has(file))).toEqual(at("mac", "macAndWindows").toSorted());
     const windows = new Set(windowsOnlyTests(ROOT));
-    expect(starting.filter((file) => windows.has(file))).toEqual(at("windows").toSorted());
+    expect(starting.filter((file) => windows.has(file))).toEqual(
+      at("windows", "macAndWindows").toSorted(),
+    );
     const policy = readFileSync(
       join(ROOT, ".github/workflows/installed-browser-policy.yml"),
       "utf8",

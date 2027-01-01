@@ -17,7 +17,6 @@ import {
   wholeCoreFiles,
 } from "./heavy-run-place.ts";
 import {
-  INSTALLED_BROWSER_FILES,
   installedBrowserPlace,
   installedBrowserRefusal,
 } from "./installed-browser.ts";
@@ -819,7 +818,7 @@ export function summaryLines(
  * local rounds pass, so their pass never reads as these files'.
  */
 export function owedLines({ owed, toMergeBatch }: Pick<LocalPick, "owed" | "toMergeBatch">): string[] {
-  const mac = owed.filter((file) => INSTALLED_BROWSER_FILES[file] === "mac");
+  const mac = owed.filter((file) => MAC_LISTED.has(file));
   return [
     ...(owed.length === 0
       ? []

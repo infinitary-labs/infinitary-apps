@@ -15,6 +15,8 @@ import { findInstalledBrowser } from "../src/main/host/chrome/findChrome.ts";
 export const INSTALLED_BROWSER_PLACES = {
   mac: "a Mac check machine: verify.yml's `mac_unit_files` request for an edited file, and the merge batch's Mac unit job",
   windows: "a Windows check machine: windows.yml's tests job, which the branch check starts",
+  macAndWindows:
+    "a Mac check machine: verify.yml's `mac_unit_files` request for an edited file, and the merge batch's Mac unit job; and a Windows one: windows.yml's tests job, which the branch check starts",
   policy: "a hosted Linux machine: installed-browser-policy.yml, requested on the branch",
   linux: "Linux: the branch check",
 } as const;
@@ -30,6 +32,7 @@ export const INSTALLED_BROWSER_FILES: Readonly<Record<string, InstalledBrowserPl
   "src/main/host/chrome/chromeEngine.profiles.integration.test.ts": "mac",
   "src/main/host/chrome/chromePictures.windows.integration.test.ts": "windows",
   "src/main/host/chrome/chromeReach.integration.test.ts": "mac",
+  "src/main/host/chrome/chromeRows.integration.test.ts": "macAndWindows",
   "src/main/host/chrome/installedBrowserPolicy.integration.test.ts": "policy",
 };
 

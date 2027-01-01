@@ -50,6 +50,7 @@ Their machines are `INSTALLED_BROWSER_FILES`:
 | --- | --- | --- |
 | those of `scripts/mac-unit-tests.ts` | the request below | the merge batch's Mac unit job, which runs the whole list |
 | those of `.github/windows-tests/` | the branch check's Windows job (`windows.yml`) | the same |
+| `chromeRows.integration.test.ts`, on both lists | both of the above | both of the above |
 | `installedBrowserPolicy.integration.test.ts` | `installed-browser-policy.yml` on the branch | the same, when its rows select it |
 | the Linux ones | the branch check | the branch check |
 

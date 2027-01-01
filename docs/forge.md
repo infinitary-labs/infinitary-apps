@@ -1700,6 +1700,7 @@ An outside action that waits on work, such as closing a work item, is its own ta
 - **Reads** reach whatever the token may read: there is no read list.
 - **Writes** go at once only under the task's own repository, the project key and slug compared without case, in any of the server's REST APIs; any other repository, project or the account asks like any other write.
   Deleting the repository itself is refused.
+  A path holding `;`, escaped or not, is refused: the server drops it and what follows from a path word, so these limits would judge another word than the one it acts on.
   A raw merge (`pull-requests/<N>/merge`), auto-merge (`pull-requests/<N>/auto-merge`, which merges later at whatever version is there), rebase (`/rest/git/.../pull-requests/<N>/rebase`) or ref sync (`/rest/sync/.../synchronize`, which brings a fork's branch up to date as GitHub's merge-upstream does), a default branch change (`defaultBranch` in the repository's own write, `default-branch`), a write to the main branch through `branch-utils` or `branches`, and a commit through `browse` on the main branch are refused with the same pointer to the merge card.
   The task's own pull request is opened, and its saved description replaced, only through `open_change`.
 - **Its comments**: a comment a crewmate sends (`POST .../pull-requests/<N>/comments`) is kept on the task by its id, as on Bitbucket.

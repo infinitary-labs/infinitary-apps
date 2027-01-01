@@ -278,6 +278,18 @@ describe("the gateway on a Bitbucket Data Center repository, through crewmate to
     expect(seen).toEqual([]);
   });
 
+  // The server drops a `;` and what follows it from a path word before routing.
+  it.each([
+    ["POST", `${OWN}/pull-requests/3/merge;x`],
+    ["PUT", `${OWN}/default-branch%3Bx`],
+    ["DELETE", "/rest/api/latest/projects/PRJ/repos;x/app"],
+    ["POST", "/rest/api/latest/projects;x/PRJ/repos/app/pull-requests/1/comments"],
+  ])("sends nothing for a path holding a `;`: %s %s", async (method, path) => {
+    const { write, seen } = await fixture();
+    expect((await write.run({ method, path })).text).toContain("The path holds a `;`");
+    expect(seen).toEqual([]);
+  });
+
   it.each([
     ["PUT", "pull-requests/36", '{"description":"Raw replacement","version":2}'],
     ["POST", "pull-requests", '{"title":"fix","fromRef":{"id":"refs/heads/inf/fix-notes"}}'],

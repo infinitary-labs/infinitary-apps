@@ -1,9 +1,9 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import type { Said } from "@shared/i18n/said";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { browserRuleValues, type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
-import type { Said } from "@shared/i18n/said";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
 import { afterEach, describe, expect, it } from "vitest";

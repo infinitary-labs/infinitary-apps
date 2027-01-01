@@ -153,6 +153,7 @@ export class PageEvents {
           // A request still waits while the captain's take has not yet passed the page to them.
           const waiting = browser.control === "waiting" || browser.control === "taking";
           this.core.stop(taskId, "gone");
+          // i18n-exempt: read by the crewmate in its next command's answer, never shown to a person
           this.core.stopped.set(
             taskId,
             closed ? "had its window closed" : `stopped working (${reason})`,

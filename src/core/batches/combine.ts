@@ -162,9 +162,10 @@ export type CombineInput = {
   onto?: string;
   /**
    * The ref that keeps the combined version until the next combine of its
-   * kind, so a practice combine never replaces the batch's own.
+   * kind, so a practice combine never replaces the batch's own. False keeps
+   * nothing: a try whose commits no one is to build on.
    */
-  keep?: string;
+  keep?: string | false;
   /**
    * The project's batches took a generated commit before (`BatchRecord.regenerated`): a change
    * whose merge clashes only in files both sides mark generated goes in with the batch's copy
@@ -314,6 +315,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
       waiting: [...waiting],
       refs: new Map(refs),
     });
+  const mergedWhole = (version: string) =>
+    !!input.versions?.some(({ head, landed }) => landed && head === version);
   for (let change of input.changes) {
     if (input.enough?.(members.length)) break;
     reached();
@@ -458,7 +461,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
       change.onBatch || based === "behind" || based === "unread"
         ? {}
         : await readFrom(reading, !!stackFrom);
-    if (read.on && !isFix) change = { ...change, onBatch: read.on };
+    if (read.on && !isFix)
+      change = { ...change, onBatch: { head: read.on.head, members: read.on.members } };
     // Rebuilt on an open batch's version: it goes right behind the changes that version
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
@@ -518,6 +522,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
         taskId: change.taskId,
         version: onBatch.head,
         members: onBatch.members,
+        landed: mergedWhole(onBatch.head),
         stands: (version) => standsAhead({ taskId: change.taskId, head: version }),
         from: start,
         theirs: change.head,
@@ -669,6 +674,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
           taskId: change.taskId,
           version: version.head,
           members: version.members,
+          landed: mergedWhole(version.head),
           stands: (head) => standsAhead({ taskId: change.taskId, head }),
           from: start ?? version.head,
           theirs: change.head,
@@ -768,7 +774,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
     members[members.length - 1] = { ...last, commit: head };
   }
   // Kept until the next combine, so the written commits outlive a cleanup before their push.
-  if (!input.probe) await git(input.repoDir, ["update-ref", input.keep ?? HEAD_REF, head]);
+  if (!input.probe && input.keep !== false)
+    await git(input.repoDir, ["update-ref", input.keep ?? HEAD_REF, head]);
   return { base, head, members, leftOut, ...(waiting.length ? { waiting } : {}) };
 }
 
@@ -849,7 +856,7 @@ export async function clashesWithBatch(input: {
    * version of the change's own still stands in the batch or merged: the work
    * the combine carries is tried (`ownWork`), and one it cannot carry clashes.
    */
-  own?: Pick<Parameters<typeof ownWork>[0], "taskId" | "members" | "stands">;
+  own?: Pick<Parameters<typeof ownWork>[0], "taskId" | "members" | "landed" | "stands">;
   /**
    * For a change no mark covers: what the combine reads its branch against
    * (`readFrom`), with the task that merged at `merged` as `after`, so the
@@ -896,7 +903,7 @@ export async function clashesWithBatch(input: {
     if (under) {
       const { taskId, stands } = unmarked;
       version = under.head;
-      own = { taskId, members: under.members, stands: (at) => stands({ taskId, head: at }) };
+      own = { ...under, taskId, stands: (at) => stands({ taskId, head: at }) };
     }
   }
   if (!version || !start)

@@ -945,7 +945,7 @@ async function main(): Promise<void> {
     if (!args.includes("--run")) return;
     process.exitCode = runMacRounds(
       files,
-      (command) => spawnSync("pnpm", command, { cwd: ROOT, stdio: "inherit" }).status,
+      (command) => runVitest(command, { cwd: ROOT }),
       report,
     );
     return;

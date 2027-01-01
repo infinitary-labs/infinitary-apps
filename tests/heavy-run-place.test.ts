@@ -1,6 +1,14 @@
 import { execFile, execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { delimiter, dirname, join } from "node:path";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
@@ -1517,6 +1525,101 @@ process.exit(runVitest(args, { env: hold ? { ...process.env, ...passHold(hold) }
       await expect.poll(runs).toEqual([]);
     } finally {
       await stopDetached(repeat);
+    }
+  });
+
+  it("focused-rounds main() invokes Vitest directly through Node rather than pnpm", () => {
+    const dir = realpathSync(scratchDir("infinitary-focused-main-"));
+    const checkout = join(dir, "work");
+    const bin = join(dir, "bin");
+    const sample = "src/shared/sample.test.ts";
+    const vitestLog = join(dir, "vitest-calls.log");
+    const pnpmLog = join(dir, "pnpm-calls.log");
+    const env = {
+      PATH: [bin, dirname(process.execPath), process.env.PATH].filter(Boolean).join(delimiter),
+      HOME: dir,
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+    };
+    mkdirSync(join(checkout, dirname(sample)), { recursive: true });
+    mkdirSync(join(checkout, "tests"), { recursive: true });
+    writeFileSync(join(checkout, sample), "export {};\n");
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.name=focused", "-c", "user.email=focused@localhost", ...args],
+        {
+          cwd: checkout,
+          env,
+          encoding: "utf8",
+        },
+      ).trim();
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-q", "-m", "chore: sample test");
+    const head = git("rev-parse", "HEAD");
+
+    mkdirSync(join(checkout, "node_modules", "vitest"), { recursive: true });
+    writeFileSync(
+      join(checkout, "node_modules", "vitest", "vitest.mjs"),
+      `import { appendFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+appendFileSync(${JSON.stringify(vitestLog)}, JSON.stringify(process.argv.slice(2)) + "\\n");
+const report = process.argv.find((arg) => arg.startsWith("--outputFile.json="));
+if (report) {
+  writeFileSync(
+    report.slice("--outputFile.json=".length),
+    JSON.stringify({
+      testResults: [
+        {
+          name: resolve(${JSON.stringify(sample)}),
+          status: "passed",
+          assertionResults: [{ status: "passed", fullName: "a case" }],
+        },
+      ],
+    }),
+  );
+}
+process.exit(0);
+`,
+    );
+
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(
+      join(bin, "pnpm"),
+      `#!${process.execPath}
+const { appendFileSync } = require("node:fs");
+appendFileSync(${JSON.stringify(pnpmLog)}, JSON.stringify(process.argv.slice(2)) + "\\n");
+process.exit(1);
+`,
+    );
+    chmodSync(join(bin, "pnpm"), 0o755);
+
+    const run = spawnSync(
+      process.execPath,
+      [
+        resolve(repoRoot, "scripts/focused-rounds.ts"),
+        "--root",
+        checkout,
+        "--version",
+        head,
+        "--files",
+        sample,
+      ],
+      { cwd: repoRoot, env, encoding: "utf8" },
+    );
+
+    expect(existsSync(pnpmLog), run.stdout + run.stderr).toBe(false);
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    expect(run.stdout).toContain(`- \`${sample}\`: passed 3 of 3 rounds`);
+    const calls = readFileSync(vitestLog, "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as string[]);
+    expect(calls).toHaveLength(3);
+    for (const args of calls) {
+      expect(args[0]).toBe("run");
+      expect(args.at(-1)).toBe(sample);
     }
   });
 });

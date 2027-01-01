@@ -227,6 +227,14 @@ import type {
   TaskDetail,
 } from "./tasks";
 import type {
+  TerminalChunk,
+  TerminalRead,
+  TerminalResize,
+  TerminalStepStart,
+  TerminalStepStarted,
+  TerminalTyped,
+} from "./terminals";
+import type {
   PresenceSettings,
   UpdateChannel,
   UpdateInstallOptions,
@@ -582,6 +590,8 @@ export type FirstmateApi = SignInsApi & {
     /** Records keys in Keyboard settings: the window's keys pass to it until it stops. */
     record: (recording: boolean) => Promise<{ ok: true }>;
     onRecorded: (listener: (key: RecordedKey) => void) => () => void;
+    /** Whether the person types in a terminal, whose keys the window leaves to it. */
+    terminal: (typing: boolean) => Promise<{ ok: true }>;
     /** The key reminder's switch and the keys pressed (docs/keyboard.md, "The key reminder"). */
     reminders: () => Promise<import("./keyReminders").KeyReminders>;
     onReminders: (listener: (value: import("./keyReminders").KeyReminders) => void) => () => void;
@@ -1083,6 +1093,15 @@ export type FirstmateApi = SignInsApi & {
     onBoardJson: (listener: (board: string) => void) => () => void;
     /** Every board change after the first push; `applyTaskBoardDelta` folds one onto a board. */
     onBoardDelta: (listener: (delta: TaskBoardDelta) => void) => () => void;
+  };
+  /** A terminal inside Infinitary, on whichever computer its shell runs (docs/terminals.md). */
+  terminal: {
+    /** The person's Return at the prompt in a step's card. */
+    startStep: (step: TerminalStepStart) => Promise<TerminalStepStarted>;
+    /** What the shell wrote after what this window drew; waits a moment for something new. */
+    read: (ask: TerminalRead) => Promise<TerminalChunk>;
+    type: (typed: TerminalTyped) => Promise<{ ok: boolean }>;
+    resize: (size: TerminalResize) => Promise<{ ok: boolean }>;
   };
   /**
    * A task's own browser, as the captain watches it (docs/task-browser.md,

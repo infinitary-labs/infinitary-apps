@@ -327,6 +327,7 @@ export function viewOf(
     : null;
   const answerNote = options.cards.answerNoteForTask?.(record.id);
   const awayCard = graph.awayCards.get(record.id);
+  const hereRun = open ? record.delivery?.captainAction?.opened : undefined;
   const crewStop =
     record.status === "active" && record.backlogSince != null
       ? options.tasks.starts.crewStopOf(record)
@@ -438,6 +439,7 @@ export function viewOf(
             state: record.delivery.captainAction.state,
             result: captainActionResult(record.delivery.captainAction),
             ...(open ? { wayBack: stepWayBack(options.tasks.graph, record) } : {}),
+            ...(hereRun?.here ? { run: { id: hereRun.runId, computer: hereRun.computer } } : {}),
           },
         }
       : {}),

@@ -388,6 +388,12 @@
       "path": "src/core/terminalStep",
       "about": "Checks the exact command and target, opens a terminal or runs over SSH and records the outcome",
       "group": "Other computers"
+    },
+    {
+      "name": "terminals",
+      "path": "src/core/terminals",
+      "about": "The shells a card's terminal runs, each with its kept screen, and the way to them on any computer",
+      "group": "Other computers"
     }
   ],
   "outside": [
@@ -3280,6 +3286,51 @@
       "from": "helper",
       "to": "terminalStep",
       "why": "opens a named terminal step on a work computer"
+    },
+    {
+      "from": "terminalStep",
+      "to": "terminals",
+      "why": "starts a step's command in its card's terminal and hears how it ended"
+    },
+    {
+      "from": "dispatcher",
+      "to": "terminals",
+      "why": "passes a controlling window's reads, keys and size to a terminal"
+    },
+    {
+      "from": "helper",
+      "to": "terminals",
+      "why": "runs and answers the terminals a work computer holds"
+    },
+    {
+      "from": "terminals",
+      "to": "placed",
+      "why": "orders a work computer's terminal"
+    },
+    {
+      "from": "terminals",
+      "to": "helper",
+      "why": "finds the display a program in the shell may open on"
+    },
+    {
+      "from": "terminals",
+      "to": "terminalStep",
+      "why": "uses the login environment a step's own terminal gets"
+    },
+    {
+      "from": "terminals",
+      "to": "storage",
+      "why": "clears the module path a Windows shell must not inherit"
+    },
+    {
+      "from": "terminals",
+      "to": "shared",
+      "why": "reads terminal shapes and limits"
+    },
+    {
+      "from": "terminals",
+      "to": "the system",
+      "why": "runs the person's shell in a pseudoterminal"
     },
     {
       "from": "helper",

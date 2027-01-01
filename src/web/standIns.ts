@@ -355,6 +355,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:keyboard:letter-ran": () => ok,
   "inf:keyboard:send": () => ({ sent: false }),
   "inf:keyboard:record": () => ok,
+  "inf:keyboard:terminal": () => ok,
 
   // The card overlay is the desktop app's: its row says this window has none.
   "inf:overlay:settings": () => ({ ...DEFAULT_CARD_OVERLAY, problem: "unsupported" }),

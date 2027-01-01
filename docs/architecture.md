@@ -320,6 +320,7 @@ The session factory is the seam a session placed on another computer opens throu
 | Agent runtime | `@earendil-works/pi-coding-agent` + `@earendil-works/pi-ai`, pinned minor, in-process in main |
 | IPC | contextBridge + typed channel map, zod 4 validated both directions |
 | DB | better-sqlite3 (WAL) |
+| Terminal | node-pty runs the shell, @xterm/headless keeps its screen, xterm.js draws it (`docs/terminals.md`) |
 | Voice | `@huggingface/transformers` 4.x, whisper-large-v3-turbo (pinned HF revision) on WebGPU: `onnxruntime-node` in the voice helper process, onnxruntime-web in a window worker on an Intel Mac; a call's speech detector, Silero VAD, on `onnxruntime-node` in the main process (`docs/live-voice.md`, "A quiet call") |
 | Quota | in-process first-party usage fetches with Infinitary-managed keys + routing engine |
 | Packaging | electron-builder ≥ 26.8.2, macOS universal, and Linux x64 packages (`docs/linux-packages.md`) |
@@ -982,7 +983,23 @@ Still planned, and separate from the sessions above, is the rest of device setup
 
 The app's own release workflows and Homebrew cask distribution carry the releases, with **proper signing and notarization** in place of ad-hoc signing (captain-directed).
 
-- **Build**: electron-builder ≥ 26.8.2 (older versions carry the pnpm-dedupe asar bug; never downgrade), `--mac dir --universal`; both-arch native prebuilds via pnpm `supportedArchitectures`; every native package listed in `mac.x64ArchFiles` (koffi's `@koromix/koffi-darwin-{arm64,x64}` addons for the host Keychain FFI, clipboard helpers, better-sqlite3 prebuilds, and the app's own git trees `Contents/Resources/git/darwin-{arm64,x64}` - identical per-arch copies, not lipo fodder); no Claude client in the package at all (F14: the machine's own Claude Code serves a Claude account, `src/shared/claudeClient.ts`; the SDK's platform binaries are excluded from `files`); `electron-builder.dev.yml` overlay (distinct appId/productName) for local builds; anything spawned as a standalone node process in `asarUnpack`.
+- **Build**:
+  electron-builder ≥ 26.8.2 (older versions carry the pnpm-dedupe asar bug;
+  never downgrade),
+  `--mac dir --universal`;
+  both-arch native prebuilds via pnpm `supportedArchitectures`;
+  every native package listed in `mac.x64ArchFiles` (koffi's `@koromix/koffi-darwin-{arm64,x64}` addons for the host Keychain FFI,
+  clipboard helpers,
+  better-sqlite3 prebuilds,
+  node-pty's addon and its `spawn-helper`,
+  and the app's own git trees `Contents/Resources/git/darwin-{arm64,x64}` - identical per-arch copies,
+  not lipo fodder);
+  no Claude client in the package at all (F14:
+  the machine's own Claude Code serves a Claude account,
+  `src/shared/claudeClient.ts`;
+  the SDK's platform binaries are excluded from `files`);
+  `electron-builder.dev.yml` overlay (distinct appId/productName) for local builds;
+  anything spawned as a standalone node process in `asarUnpack`.
   `patches/@electron__universal@2.0.3.patch` makes the merge's file listing (`getAllAppFiles`) read each file's first four bytes and ask `file` only when they are a thin or fat Mach-O magic number in either byte order or cannot be read, so the bundled source tree no longer spawns one process per file; every file keeps the type the unpatched listing gives it.
   `tests/universal-file-types.test.ts` holds the patched listing equal to the unpatched one on the dependency's own package files and the package's own native binaries.
 - **Bundling**: electron-vite 5 writes the main process as ES modules and puts a CommonJS shim (`__filename`, `__dirname`, `require`) into every main chunk that names one of them.

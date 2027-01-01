@@ -128,6 +128,8 @@ import type { TaskProtocol } from "./tasks/taskProtocol";
 import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
+import type { TerminalSteps } from "./terminalStep/terminalSteps";
+import type { TerminalRoutes } from "./terminals/terminalRoutes";
 import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
 import type { UnsentWords } from "./update/unsentWords";
 import type { HomeVideos } from "./video/homeVideos";
@@ -222,6 +224,9 @@ export type CoreServices = {
   stopStartReads: () => Promise<void>;
   /** Ends every question to a container app as the quit begins, so none starts while the rest lets go; `stopGitRoute` waits for those still finishing. */
   stopContainerAsks: () => void;
+  /** A step run in a terminal inside its card, and every terminal a window reads (docs/terminals.md). */
+  terminalSteps: Pick<TerminalSteps, "here">;
+  terminals: Pick<TerminalRoutes, "read" | "type" | "resize" | "dispose">;
   /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). Settles once no question to a container app runs. */
   stopGitRoute: () => Promise<void>;
   corrections?: ReturnType<typeof startCorrections>;

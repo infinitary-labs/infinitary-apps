@@ -106,6 +106,7 @@ import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
+import { StepTerminalPane, useStepTerminal } from "../../terminals/StepTerminalPane";
 import { homeTakesBuildMenu, homeTakesBuildWaits } from "../buildSettings";
 import type { CardMount } from "../cardActions";
 import { endedUnsent } from "../cardDrafts";
@@ -493,6 +494,8 @@ export function StackedCard({
   const meta = cardMetaWords(card.meta);
   const found = useCardTask(card);
   const task = firstmate ? null : found;
+  // The terminal open in a step's card (docs/terminals.md, "A step in its card").
+  const stepTerminal = useStepTerminal(card, found?.requiredAction?.run);
   const groups = footerGroups(footerActions);
   const [discardOffer, askDiscard] = useState<string | null>(null);
   const offer = JSON.stringify([card.id, card.lifecycleId, card.offerId, card.currentUpdateId]);
@@ -1210,7 +1213,8 @@ export function StackedCard({
             card.newVersions?.length ||
             sound ||
             secretAsk ||
-            secretBring) ? (
+            secretBring ||
+            stepTerminal) ? (
             <>
               {error && <ActionError text={error} />}
               {refusedLink !== null && (
@@ -1235,6 +1239,14 @@ export function StackedCard({
                   onBring={() =>
                     void onAction(secretBring.pass, "chrome", undefined, undefined, card)
                   }
+                />
+              )}
+              {stepTerminal && (
+                <StepTerminalPane
+                  card={card}
+                  open={stepTerminal}
+                  theme={theme}
+                  maximized={maximized}
                 />
               )}
               {card.files?.length ? (

@@ -29,6 +29,7 @@ import { hasModelMenu } from "@shared/reviewModels";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS, SECRET_USE_CARD, secretRowsProblem } from "@shared/secrets";
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
+import { TERMINAL_HERE_OP } from "@shared/terminalStep";
 import type { MarkedThrough } from "@shared/through";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
@@ -417,6 +418,9 @@ export class CardActions {
     // here, and the card stays up saying where to answer (docs/secrets.md).
     if (chosen.effect?.kind === "host" && chosen.effect.op === "secrets-keep")
       throw new Error(SECRET_ASK_CARD_WORDS.elsewhere);
+    // Run here opens a terminal in the window that pressed it (docs/terminals.md), never as a choice.
+    if (chosen.effect?.kind === "host" && chosen.effect.op === TERMINAL_HERE_OP)
+      throw new Error(m.cardRequiredActionHereElsewhere());
     // Bring into Secrets goes with its ticked rows on `inf:secrets:bring`, never as a choice.
     if (chosen.effect?.kind === "host" && chosen.effect.op === "secrets-bring")
       throw new Error(SECRET_BRING_CARD_WORDS.fine);

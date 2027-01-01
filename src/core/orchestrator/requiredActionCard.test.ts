@@ -2,7 +2,11 @@ import type { CaptainAction, RequiredAction } from "@shared/requiredActions";
 import { TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import { type TerminalStepReads, terminalStepFor } from "../connection/terminalStepCompatibility";
-import { REQUIRED_ACTION_TERMINAL, requiredActionCard } from "./requiredActionCard";
+import {
+  REQUIRED_ACTION_HERE,
+  REQUIRED_ACTION_TERMINAL,
+  requiredActionCard,
+} from "./requiredActionCard";
 
 // The #399 plan (docs/required-actions.md, "A step that runs in your
 // terminal"): a step's card draws its command whole in mono with Copy (the
@@ -96,6 +100,7 @@ describe("a terminal step's card", () => {
       "failed",
       "confirm",
       REQUIRED_ACTION_TERMINAL,
+      REQUIRED_ACTION_HERE,
     ]);
   });
 
@@ -105,6 +110,7 @@ describe("a terminal step's card", () => {
       ["Not now", false],
       ["It failed", false],
       ["Run in Terminal", false],
+      ["Run here", false],
       ["I ran it myself", true],
     ]);
     expect(body).toContain("Your confirmation runs nothing.");
@@ -117,10 +123,14 @@ describe("a terminal step's card as each window and phone reads it", () => {
   const WHERE: [string, TerminalStepReads, string[]][] = [
     [
       "Infinitary's window on a named computer",
-      { reads: true, here: ["this-mac"] },
-      ["confirm", REQUIRED_ACTION_TERMINAL],
+      { reads: true, here: ["this-mac"], inCard: true },
+      ["confirm", REQUIRED_ACTION_TERMINAL, REQUIRED_ACTION_HERE],
     ],
-    ["a window on another computer", { reads: true, here: ["dev-9"] }, ["confirm"]],
+    [
+      "a window on another computer",
+      { reads: true, here: ["dev-9"], inCard: true },
+      ["confirm", REQUIRED_ACTION_HERE],
+    ],
     ["a phone", { reads: true, here: [] }, ["confirm"]],
     ["a window from before terminal steps", { reads: false, here: ["this-mac"] }, ["confirm"]],
   ];

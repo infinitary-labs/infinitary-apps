@@ -366,6 +366,20 @@ export const CHANGE_PRESSES: { [C in ViewChangeChannel]: PressClass<C> } = {
     shows: "nothing",
     why: "The window's own word that someone is at it",
   },
+
+  // A step's terminal
+  "inf:terminal:start-step": {
+    shows: "working",
+    why: "The computer that runs the command says whether it started",
+  },
+  "inf:terminal:type": {
+    shows: "nothing",
+    why: "What a typed key shows is the shell's to say",
+  },
+  "inf:terminal:resize": {
+    shows: "nothing",
+    why: "The terminal is drawn at the size its computer answers with",
+  },
   ...SETTINGS_CHANGE_PRESSES,
 };
 

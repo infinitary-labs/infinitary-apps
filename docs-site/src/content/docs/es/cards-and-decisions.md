@@ -450,6 +450,9 @@ Cuando pospones un paso hasta que pase algo, como una versión, tu primer oficia
 Un paso que necesita permisos de administrador, como reconstruir el sistema de un Mac, muestra su comando exacto completo, con **Copiar**.
 En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Terminal** abre el comando en tu propia terminal allí.
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
+**Ejecutar aquí** abre en cambio una terminal en la propia tarjeta, en cualquier ventana de Infinitary de un ordenador que controle a tu primer oficial.
+Muestra el mismo comando y solo lo ejecuta en el ordenador que nombra el paso cuando pulsas Return.
+Responde ahí mismo a lo que pida el comando, como una contraseña; cerrar la ventana no detiene nada.
 Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
 Si el paso indica el Mac o el ordenador Linux de tu primer oficial, también puedes elegir **Ejecutar por SSH** en una ventana de otro ordenador.
 Comprueba el ordenador, la cuenta y el comando, escribe la contraseña de administrador si hace falta y elige **Ejecutar comando**.

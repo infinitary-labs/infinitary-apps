@@ -36,7 +36,7 @@ import {
   queueStartedRefusal,
 } from "@shared/taskQueue";
 import type { CrewStop } from "@shared/tasks";
-import { TERMINAL_STEP_OP } from "@shared/terminalStep";
+import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -398,6 +398,9 @@ export class HostOps {
         return {};
       case TERMINAL_STEP_OP:
         void this.terminalSteps?.start(effect.arg);
+        return {};
+      // Run here opens in the window that pressed it and never comes as a choice (`CardActions`).
+      case TERMINAL_HERE_OP:
         return {};
       case "retry-firstmate":
         this.core.hooks().retryConverse();

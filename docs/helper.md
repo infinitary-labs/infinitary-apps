@@ -796,7 +796,9 @@ The shared feed samples every two seconds while crew work goes on - a crewmate's
 - Every connection transition discards that computer's cached observation and sequence history and invalidates its pending read.
   A late answer from an earlier connection cannot populate the new one, and an epoch change without reconnect is refused.
 - Concurrent readers share one request per computer.
-  A request that has not answered within five seconds returns unknown; it stays single-flight until it answers or disconnects, so an unresponsive computer cannot accumulate requests.
+  A request that has not answered within five seconds of the main thread's free time returns unknown (`docs/helper/time-that-ages-no-reading.md`);
+  it stays single-flight until it answers or disconnects,
+  so an unresponsive computer cannot accumulate requests.
   Disposal releases listeners, clears readings and invalidates pending answers.
 - A computer that is out of reach or speaks an older protocol is not asked.
   It remains available for the existing manual placement paths; missing observations never change its task placement.
@@ -1853,9 +1855,16 @@ A Windows home's own system is one a project cannot declare, so its tasks inheri
 The resolver marks each platform field it filled that way (`inherited`), and the start's snapshot keeps the mark and what each computer said it runs.
 
 `inf:computer:placement` collects fresh compatibility separately from resource sampling: execution system/architecture, executable identities, read-only access to the exact credential-stripped project origin, and that computer's actual served model list.
-Its facts expire after ten seconds, include request travel, and invalidate on every connection transition; a timeout or missing fact is unknown, never spare capacity.
+Its facts expire after ten seconds (`docs/helper/time-that-ages-no-reading.md`),
+include request travel,
+and invalidate on every connection transition;
+a timeout or missing fact is unknown,
+never spare capacity.
 Every computer reads each fact side by side and answers with what it has when its limit ends the read: a check still waiting, such as the project's host answering slowly, reads unknown on its own, and the facts already read still count.
-This computer's limit is Automatic's five seconds; a computer that runs work ends its read a second sooner (`PLACEMENT_FACTS_ANSWER_MS`), since the home's five seconds run from before the ask leaves and cover its way there and the answer's way back, and sign-ins it has not listed by then read as unknown.
+This computer's limit is Automatic's five seconds of its main thread's free time;
+a computer that runs work ends its read a second sooner (`PLACEMENT_FACTS_ANSWER_MS`),
+since the home's five seconds run from before the ask leaves and cover its way there and the answer's way back,
+and sign-ins it has not listed by then read as unknown.
 A project check the limit cut short says so (`projectUnanswered`), apart from a listing git refused or failed on its own: the computer stays out, but it is compared for room too, so while room also refuses it the task waits for room, as it would had the host answered in time (`waitRejections`).
 A project host that answers sometimes under the limit and sometimes over it then never switches a room wait to another kind, which Activity would say again and which would start the wait's time again (outside issue #1161).
 A computer's identity names the system whose CPU and memory its readings measure, the same for every user of it, never a username, pairing id, address or display name.

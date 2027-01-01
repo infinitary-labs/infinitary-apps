@@ -269,14 +269,18 @@ export class TaskPlacement {
    * ones that computer is signed in to, with its own reading of the
    * allowance (docs/helper.md, "Its own sign-ins"). Never this Mac's for a
    * task there. `route` carries a reviewer's provider to prefer away from
-   * and whether the captain's pictures ride its first turn.
+   * and whether the captain's pictures ride its first turn, and a queued
+   * start's that it may still wait (`decideHeld`).
    */
   async routeTask(
     taskId: string,
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images"> = {},
+    {
+      mayWait = false,
+      ...route
+    }: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images"> & { mayWait?: boolean } = {},
     publish?: (routed: RouteResult | undefined) => void,
   ): Promise<RouteResult | undefined> {
     const router = this.options.router;
@@ -291,8 +295,14 @@ export class TaskPlacement {
     }
     return router.inOrder(async () => {
       const options = await router.prepare({ ...route, ...(pool ? { pool } : {}) });
-      const routed = decideHeld(router, taskId, prompt, shape, options, (bucket) =>
-        this.host.heldModel(machine ?? LOCAL_MACHINE_ID, bucket),
+      const routed = decideHeld(
+        router,
+        taskId,
+        prompt,
+        shape,
+        options,
+        (bucket) => this.host.heldModel(machine ?? LOCAL_MACHINE_ID, bucket),
+        { mayWait },
       );
       // A review created after routing becomes visible before the next work read.
       publish?.(routed);

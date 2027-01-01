@@ -614,6 +614,7 @@
         "!src/core/orchestrator/keepsOpen.bounded.test.ts",
         "!src/core/orchestrator/starts.automatic.test.ts",
         "!src/core/orchestrator/starts.lost.test.ts",
+        "!src/core/orchestrator/starts.unchangedWait.test.ts",
         "!src/core/orchestrator/starts.placedAccount.test.ts",
         "!src/core/orchestrator/taskMoves.computer.test.ts",
         "!src/core/orchestrator/taskMoves.computerCarryOn.test.ts",

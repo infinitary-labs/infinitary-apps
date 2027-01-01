@@ -156,6 +156,8 @@ export type WindowFacts = {
   answerDoneReady?: boolean;
   /** The shown card ended with something unsent, so Send my answers stands beside its Close. */
   answersToSend?: boolean;
+  /** The shown card offers Share new version of what its work changed. */
+  shareVersionReady?: boolean;
   /** The shown card offers Share in its menu (docs/card-links.md). */
   shareReady?: boolean;
   /** The shown card was shared and counts what came in from its links. */
@@ -309,6 +311,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   ...CARD_CHOICE_COMMANDS,
   "cards.clear-brought-over",
   "cards.done",
+  "cards.share-version",
   "cards.decline",
   "cards.minimize",
   "cards.maximize",
@@ -461,6 +464,8 @@ const REFUSALS: Readonly<
     if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);
     return notesToGotIt(s).length > 0 ? null : m.refuseNoNoteIsWaiting();
   },
+  "cards.share-version": (s, facts) =>
+    cardRefusal(s) ?? (facts.shareVersionReady ? null : m.refuseThisCardHasNoNewVersion()),
   "cards.decline": (s, facts) =>
     cardRefusal(s) ?? (facts.declineReady ? null : m.refuseThisCardHasNoWayToSay()),
   "cards.maximize": cardRefusal,

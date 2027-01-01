@@ -82,6 +82,7 @@ describe("the command catalog", () => {
       "project-focus.clear",
       "cards.done",
       "cards.got-it-all", // Issue #3258: closing many notes at once is chosen by name, never one stray key.
+      "cards.share-version", // The approved plan: a finished change's Share new version, chosen by name.
       "cards.decline",
       "cards.maximize",
       "cards.link-input", // INF-14427's plan: a shared card's From the link view, chosen by name.
@@ -220,6 +221,7 @@ describe("the command catalog", () => {
       "cards.done",
       // Issue #3258: Got it on every waiting merge note, from the window.
       "cards.got-it-all",
+      "cards.share-version",
       "cards.decline",
       "cards.maximize",
       // INF-14427's plan: the shell opens the shown card's Share panel.

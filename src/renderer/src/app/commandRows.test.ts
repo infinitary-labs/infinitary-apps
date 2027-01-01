@@ -193,6 +193,13 @@ describe("command search's list", () => {
         keys: undefined,
         refusal: null,
       },
+      // The approved plan: a finished change's Share new version is a command too.
+      {
+        id: "cards.share-version",
+        label: "Share a new version of what this card changed",
+        keys: undefined,
+        refusal: null,
+      },
       {
         id: "cards.decline",
         label: "End the card with none of its choices",
@@ -302,6 +309,7 @@ describe("command search's list", () => {
       ["cards.minimize-all", "⌥⇧⌘M"],
       ["cards.done", undefined],
       ["cards.got-it-all", undefined],
+      ["cards.share-version", undefined],
       ["cards.decline", undefined],
       ["cards.maximize", undefined],
       ["cards.share", "⇧⌘S"],

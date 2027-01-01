@@ -123,7 +123,9 @@ const shell = () => useShellStore.getState();
 describe("Got it on every merge note (issue #3258)", () => {
   beforeEach(() => {
     noteDone.mockClear();
-    vi.stubGlobal("window", { infinitary: { cards: { noteDone, list: async () => [] } } });
+    vi.stubGlobal("window", {
+      infinitary: { cards: { noteDone, list: async () => [] }, app: { fence: async () => {} } },
+    });
     resetShell();
   });
   afterEach(() => {

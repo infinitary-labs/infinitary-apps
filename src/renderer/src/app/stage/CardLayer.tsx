@@ -67,6 +67,7 @@ import type { CardFind } from "../../design/cards/CardFind";
 import { CardMenu } from "../../design/cards/CardMenu";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
 import { type CardViewSwitch, drawsLane } from "../../design/cards/CardStack";
+import { leadHeight } from "../../design/cards/cardLead";
 import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
@@ -240,7 +241,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const conversationKeys = useCommandKeys("firstmate.reply");
   const finding = useCardFind((s) => s.open);
   const putEveryCardAside = useShellStore((s) => s.putEveryCardAside);
-  const gotItAll = useGotItAll();
+  const headPresses = { onPutAllAside: putEveryCardAside, ...useGotItAll() };
   const cards = useShellStore((s) => s.cards);
   const replyNotes = useShellStore((s) => s.replyNotes);
   const entrancesReady = useShellStore((s) => s.cardsSnapshotLoaded);
@@ -774,6 +775,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     `${layout.windowWidth}:${layout.left}:${layout.right}:${dragging}:${theme}:${maximized}`,
     shownReady,
     (id) => noteMotionRef.current("height", id),
+    stage.revealed,
   );
   useLayoutEffect(() => {
     lastShown.current = card && view ? { entry: card, view } : null;
@@ -1087,6 +1089,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             top: body.scrollTop,
             height: body.clientHeight,
             scrollHeight: body.scrollHeight,
+            lead: leadHeight(body),
           }),
         }
       : null;
@@ -1519,8 +1522,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               if (isHeldEntry(entry)) closeHeldEntry(entry.id);
               else closeCard(entry.id, entry);
             }}
-            onPutAllAside={putEveryCardAside}
-            {...gotItAll}
+            {...headPresses}
             onDone={(row) => void pressNote(row.id, row)}
             onBringBack={(row) => void focusCard(row.id)}
           />
@@ -1611,8 +1613,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                   if (isHeldEntry(entry)) closeHeldEntry(entry.id);
                   else closeCard(entry.id, entry);
                 }}
-                onPutAllAside={putEveryCardAside}
-                {...gotItAll}
+                {...headPresses}
                 onDone={(row) => void pressNote(row.id, row)}
                 onBringBack={(row) => void focusCard(row.id)}
               />

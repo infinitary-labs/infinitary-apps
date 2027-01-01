@@ -313,6 +313,12 @@ export type HoldOverride = {
    * captain's own words replace it but never the other way round.
    */
   direction?: { id: string; revision: number };
+  /**
+   * The card whose own words these are: the one whose button they pressed,
+   * empty where nothing says which it was. Absent where they typed them, and
+   * on an override saved before it was kept.
+   */
+  card?: string;
   at: number;
 };
 

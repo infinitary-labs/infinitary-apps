@@ -15,6 +15,7 @@ import {
   START_DIRECTION_STARTED,
 } from "../prompts/startDirection";
 import { formatServedLocalTime } from "../prompts/timeZone";
+import { wordsCardFact } from "../storage/choiceLine";
 import type { TaskRecord } from "../storage/taskRecords";
 import { pressAsksFirst, tagWaitWords } from "../tasks/planChain";
 import { eventStartWait, startTimeOf } from "../tasks/queueWait";
@@ -104,6 +105,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     captainPressedStart: supervisor.hostOps.captainStartPending(taskId),
   });
   type Quoted = { from?: string; quote?: string; refusesMergeClick?: true; turnOnly?: true };
+  /** The words a line quotes, and the card whose own words they are (`CitedWords.card`). */
+  type Quote = { words: string; card?: string };
   const quotedOn = (record: TaskRecord, named: Quoted, lead: string) =>
     captainWordsIn(host.authority(), { ...named, lead }, (cite) =>
       supervisor.overrides.citedCaptainWords(record.id, cite, { partOf: true }),
@@ -117,13 +120,13 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     record: TaskRecord,
     named: Pick<Quoted, "quote">,
     edit?: "when-ready" | "wait-removal" | "waits-ended",
-  ): { refused: string } | { passed?: string } => {
+  ): { refused: string } | { passed?: Quote } => {
     const facts = { ...cardHold(record.id), ...(edit ? { edit } : {}) };
     const refused = cardHeldStartRefusal(record, facts);
     if (!refused) return {};
     if (!host.authority().typed) return { refused };
     const cited = quotedOn(record, { quote: named.quote, turnOnly: true }, "");
-    if (cited.ok) return { passed: cited.words };
+    if (cited.ok) return { passed: cited };
     const unquoted = cited.text.trim();
     return { refused: cardHeldStartRefusal(record, { ...facts, unquoted }) ?? refused };
   };
@@ -141,7 +144,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     landed: TaskRecord,
     repoIds: readonly (string | null)[],
     input: Quoted & { direction?: string },
-  ): string | undefined => {
+  ): Quote | undefined => {
     const useOn = !!supervisor.mergeDirections?.enabled();
     const asksLess = repoIds.filter((repoId) =>
       mergeAsksLess(
@@ -165,11 +168,15 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     const cited = quotedOn(landed, { ...input, refusesMergeClick: true }, "Not updated:");
     if (!cited.ok) throw new TaskGraphRefusal(`${cited.text} ${AUTONOMY_ON_WAYS}`);
     if (cited.direction || cited.mergeClick) throw new TaskGraphRefusal(MERGE_OFFER_READS);
-    return cited.words;
+    return cited;
   };
   /** The captain's quoted words on the task's line, for what no other line quotes them. */
-  const quoteNoted = (taskId: string, line: Said): void =>
-    tasks.note(taskId, line, { news: true, actor: "firstmate" });
+  const quoteNoted = (taskId: string, line: Said, quote: Quote): void =>
+    tasks.note(taskId, line, {
+      news: true,
+      actor: "firstmate",
+      data: wordsCardFact(quote.card),
+    });
   /**
    * The open parts under a task whose override changed (INF-1939 friction 5):
    * a part does not carry its parent's override, so the captain's words reach
@@ -249,7 +256,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         : undefined;
     if (input.from || input.quote) {
       const cited = quotedOn(record, input, "Not started:");
-      return cited.ok ? { words: cited.words } : { refused: cited.text };
+      return cited.ok
+        ? { words: cited.words, ...(cited.card === undefined ? {} : { card: cited.card }) }
+        : { refused: cited.text };
     }
     if (input.reason) return { reason: input.reason };
     const who = stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate";
@@ -525,7 +534,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           };
           // INF-6091 finding 1: when-ready would let the ready sweep start
           // what the first mate's own open card still asks about.
-          let startQuote: string | undefined;
+          let startQuote: Quote | undefined;
           if (input.startPolicy === "when-ready" && record.status !== "active") {
             const held = cardQuestion(record, input, "when-ready");
             if ("refused" in held) throw new TaskGraphRefusal(held.refused);
@@ -648,10 +657,15 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               if (mergingQuote)
                 quoteNoted(
                   record.id,
-                  said("recordNoteMergingOnYourWords", { words: mergingQuote }),
+                  said("recordNoteMergingOnYourWords", { words: mergingQuote.words }),
+                  mergingQuote,
                 );
               if (startQuote)
-                quoteNoted(record.id, said("recordNoteStartOnYourWords", { words: startQuote }));
+                quoteNoted(
+                  record.id,
+                  said("recordNoteStartOnYourWords", { words: startQuote.words }),
+                  startQuote,
+                );
               priorityTold = supervisor.notePriority(record.id, record.priority);
               return changed;
             },
@@ -1024,6 +1038,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           words: cited.words,
           ...("mergeClick" in cited && cited.mergeClick ? { mergeClick: true as const } : {}),
           ...(cited.direction ? { direction: cited.direction } : {}),
+          ...("card" in cited && cited.card !== undefined ? { card: cited.card } : {}),
         };
         host.asks.attach(record.id, "update_task", undefined, "tie");
         const declared = supervisor.overrides.declareOverride(record.id, {
@@ -1125,7 +1140,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         const run = host.asks.startOrigin();
         if (run?.kind === "automation") tasks.capture.saveStartedRun(record.id, run);
         if (held.passed)
-          quoteNoted(record.id, said("recordNoteStartOnYourWords", { words: held.passed }));
+          quoteNoted(
+            record.id,
+            said("recordNoteStartOnYourWords", { words: held.passed.words }),
+            held.passed,
+          );
         tookEffect(record.id, startedReply(record.title));
       }
       return text;
@@ -1138,7 +1157,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
       host.asks.attach(from.id, "link_tasks", undefined, "tie");
       // INF-6091 finding 1: removing the last wait of when-ready work lets
       // the ready sweep start what the first mate's own open card asks about.
-      let startQuote: string | undefined;
+      let startQuote: Quote | undefined;
       if (input.remove && input.type === "blocks" && to.startPolicy === "when-ready") {
         // The ready sweep's own rule: an approved base answers a wait too,
         // and a tag-moment task's hold names the merged parts under a
@@ -1170,7 +1189,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
       // A refusal comes back as text; only an edge that now differs took effect.
       if (linked() !== before) {
         if (startQuote)
-          quoteNoted(to.id, said("recordNoteStartOnYourWords", { words: startQuote }));
+          quoteNoted(
+            to.id,
+            said("recordNoteStartOnYourWords", { words: startQuote.words }),
+            startQuote,
+          );
         host.asks.attach(to.id, "link_tasks");
         host.asks.attach(from.id, "link_tasks");
         host.turn.replyFacts.app = `${input.remove ? "Unlinked" : "Linked"} ${from.key} and ${to.key}`;

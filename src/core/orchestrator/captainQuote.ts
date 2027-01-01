@@ -39,3 +39,32 @@ export function quoted(said: string, quote: string): string | undefined {
       return written.slice(at, at + words.length);
   return undefined;
 }
+
+/**
+ * One text of the captain's that holds a card's own words: the label of the
+ * button they pressed, or a message typed under a card, which carries the
+ * words they pointed at and its settings' labels. `card` is that card's id,
+ * empty where nothing says which it was, and `typed` what they typed in it.
+ */
+export type CardWords = { text: string; card: string; typed: readonly string[] };
+
+/**
+ * The quote as `quoted` finds it in one of `said`, with the card whose own
+ * words it is: none when the captain typed it, which is looked for first.
+ */
+export function quotedFrom(
+  said: readonly string[],
+  cardWords: readonly CardWords[],
+  quote: string,
+): { words: string; card?: string } | undefined {
+  const typed = said.flatMap((text) => cardWords.find((held) => held.text === text)?.typed ?? text);
+  for (const text of typed) {
+    const words = quoted(text, quote);
+    if (words !== undefined) return { words };
+  }
+  for (const { text, card } of cardWords) {
+    const words = quoted(text, quote);
+    if (words !== undefined) return { words, card };
+  }
+  return undefined;
+}

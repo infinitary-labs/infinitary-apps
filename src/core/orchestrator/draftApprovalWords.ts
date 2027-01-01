@@ -12,6 +12,21 @@ export function draftOnlyWords(review: NonNullable<TaskDelivery["draftHandoff"]>
 }
 
 /**
+ * Whether the draft's Approval state names a changes request: the click
+ * starts checks, and the merge that waits for them never passes one.
+ */
+export function draftNamesChanges(
+  review: KeptPullReview | undefined,
+  own: Pick<TaskDelivery, "checks"> | undefined,
+): boolean {
+  return (
+    !!review?.signInMaySkip &&
+    review.state === "changes-requested" &&
+    !!own?.checks?.items.some((item) => item.onReady)
+  );
+}
+
+/**
  * What the merge click does with the crew's review draft, as the Approval
  * state says it: who the host would ask, code owners marked, or who its
  * rules let approve where it asks no one by itself; that no one would be
@@ -27,13 +42,16 @@ export function draftApprovalWords(
   gateOn: boolean,
   own: Pick<TaskDelivery, "checks"> | undefined,
 ): Said {
-  if (review?.signInMaySkip) {
-    if (!own?.checks?.items.some((item) => item.onReady))
-      return said("settleApprovalDraftSignInMaySkip");
-    if (review.state !== "changes-requested") return said("settleApprovalDraftSignInMaySkipChecks");
+  if (review && draftNamesChanges(review, own)) {
     const who = reviewWho(review);
     return who ? said("settleApprovalChangesBy", { who }) : said("settleApprovalChanges");
   }
+  if (review?.signInMaySkip)
+    return said(
+      own?.checks?.items.some((item) => item.onReady)
+        ? "settleApprovalDraftSignInMaySkipChecks"
+        : "settleApprovalDraftSignInMaySkip",
+    );
   if (!gateOn) return said("settleApprovalDraftSwitchOff");
   if (review?.projectRule && review.state === "approved")
     return said("settleApprovalDraftApproved");

@@ -2325,10 +2325,13 @@ A changes request,
 a review the host cannot state,
 a version repaired since,
 a draft marked ready by someone else,
-one a person took back to a draft after the click, whoever marks it ready again (`sent.returned`), and the words **Send for review** all wait on `review` as before.
+one a person took back to a draft after the click, whoever marks it ready again, and the words **Send for review** all wait on `review` as before.
 GitHub reads every rule that holds a pull request as one `blocked`,
 so such a merge passes the branch's other rules too,
 as an administrator's click at once does.
+Every reading that finds it a draft again keeps the return on the click's send (`sent.returned`),
+a check watch's round while checks run included;
+one that falls between two readings, or in the first minute after the ready request, when a read may only trail it, goes unseen, and the click still carries.
 
 The click marks the draft ready through the host's ready step (`Forge.markReady`) before anything else the merge checks (`ChangeMerge.sendForReview`): only the task's own draft, under the captain's kept approval, at most once per approval.
 The captain's approval, its newer words and the approved version are read once more in the host's last step before the request goes out, and a change there sends nothing.

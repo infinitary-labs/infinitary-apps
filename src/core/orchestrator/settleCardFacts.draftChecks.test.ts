@@ -55,12 +55,14 @@ function stripOf(names: string[], review: PullReview = { state: "required" }) {
   const parts = (facts.strip("t1") ?? "").split(
     /(?=<span class="inf-foot-(?:state|rest)|<span data-fact=|<\/p>)/,
   );
-  return (fact: string) =>
-    parts
-      .find((part) => part.includes(`data-fact="${fact}"`))
+  const part = (fact: string) => parts.find((item) => item.includes(`data-fact="${fact}"`));
+  const words = (fact: string) =>
+    part(fact)
       ?.replace(/<svg.*?<\/svg>/, "")
       .replace(/<[^>]*>/g, "")
       .trim();
+  const level = (fact: string) => part(fact)?.match(/data-level="(\w+)"/)?.[1];
+  return Object.assign(words, { level });
 }
 
 // Outside issue #3747: the card says which checks the click starts instead of "Checks passed", and
@@ -80,10 +82,12 @@ describe("a merge card's draft whose click starts checks", () => {
 
   it("names a changes request already there, which the waiting merge never passes", () => {
     const by = (changesBy?: PullReview["changesBy"]) =>
-      stripOf(["lint"], { state: "changes-requested", ...(changesBy ? { changesBy } : {}) })(
-        "approval",
-      );
-    expect(by([{ name: "bob" }])).toBe("Approval changes requested by @bob");
-    expect(by()).toBe("Approval changes requested");
+      stripOf(["lint"], { state: "changes-requested", ...(changesBy ? { changesBy } : {}) });
+    const bob = by([{ name: "bob" }]);
+    expect(bob("approval")).toBe("Approval changes requested by @bob");
+    expect(by()("approval")).toBe("Approval changes requested");
+    // The mark a ready pull request's card gives the same words.
+    expect(bob.level("approval")).toBe("warn");
+    expect(stripOf(["lint"]).level("approval")).toBe("waiting");
   });
 });

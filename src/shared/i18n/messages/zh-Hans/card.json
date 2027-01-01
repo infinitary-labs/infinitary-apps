@@ -601,6 +601,7 @@
   "cardHeadingWhatChanged": "改了什么",
   "cardHeadingWhy": "原因",
   "cardIntegrationAskAccount": "已作为 {account} 登录。",
+  "cardKeptWords": "你输入但未发送的文字",
   "cardKnowledgeConceptRef": "概念 {id}：{title}",
   "cardKnowledgeFindingRef": "发现 {id}：{title}",
   "cardKnowledgeRetired": "已停用",

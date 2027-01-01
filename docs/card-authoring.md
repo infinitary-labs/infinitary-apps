@@ -1419,6 +1419,10 @@ The form carries the two closed facts the host needs, and the bridge reads them 
 
 - **A question is a `name`.**
   Every control of one question shares it; a control with no name is not a question.
+  A text field with no name is refused on every card (`unnamedFieldRefusal` in `src/core/pi/cardLint.ts`),
+  since what a person types there would reach no one;
+  a `readonly` or `disabled` one passes,
+  and so does a preview's own control when the preview carries its settings in a named hidden field or stages them with `inf.stage`.
 - **Choices arrive unpicked; the recommendation is a mark** (contract 4.56, FI3-517 direction A: "highlight recommended options but always still require user explicitly choosing it").
   A radio, checkbox or select question is written with nothing `checked` or `selected`, a select opens on an empty `<option value="">Choose</option>`, and the input or `<option>` the author recommends carries `data-inf-recommended`, which the app tags Recommended without picking it.
   The bridge compares the captain's pick with the marked options to say whether an answer is `changed` or `as proposed`.
@@ -1484,7 +1488,7 @@ The host side (`src/shared/plugins/bridge.ts`, `FrameController`, `StackedCard` 
 - A revision keeps the captain's picks by name: every new document of the card gets the shell's draft back with the `form` message, and the bridge reapplies each choice answer, including recommended picks, whose name the new body still has (an option that no longer exists is left at the new proposal).
   The shell's draft takes another window's or the app's change to a choice even when the body on screen could not show it, such as a revised card's new option arriving while the earlier body still shows, so the new document starts from that change rather than the earlier pick (`src/renderer/src/app/cardDrafts.ts`; the phone's `PhoneCardDrafts` alike).
   The body on screen keeps such an answer too: the bridge's readings carry it for that question until the captain touches it, so a reading the body sends for another question never sends the earlier pick back (`fillForm`, `src/shared/plugins/frameFormScript.ts`).
-  A renamed question starts fresh; a revised proposal never overrides a pick.
+  A renamed question starts fresh, and the words typed in the old one show on the card as kept ("Words a revision has no field for"); a revised proposal never overrides a pick.
   The bridge then dresses the new document as a pick of the captain's would, so each restored pick shows on its tradeoff chart mark and a question the captain may skip, answered by the draft, shows no Default ring (`startForm`, `src/shared/plugins/frameFormScript.ts`).
 - The same `collect` reply carries the question definitions the fresh reading saw - each name's prompt, kind, options with their labels and the authored proposal - which the core records beside the choice and never words into the wake (`docs/card-evidence.md`).
 - Picks are shell draft state, saved in the window's own storage on that computer until the card closes, so a restart or a reopened window gives them back (INF-2710: the captain chose "Keep picks across restarts", reversing their Q4 A).
@@ -1502,6 +1506,51 @@ The host side (`src/shared/plugins/bridge.ts`, `FrameController`, `StackedCard` 
 
 What this gives up against host-drawn questions, stated so nobody rediscovers it: two authors' questions can look different, nothing lints a missing recommendation, an option without a bound `<label>` reads as its value alone, and a Something else row's words are the author's to get right.
 The frame stylesheet dresses a plain `fieldset`, `legend`, radio and checkbox rows and a `textarea` on-brand; an author restyles them freely.
+
+### Words a revision has no field for
+
+Words the captain typed and has not sent outlive the field they were typed in (outside request #3711).
+When a revision renames,
+removes or hides that field,
+or it never had a name,
+the new version shows the words at the end of the body,
+under "Words you typed that were not sent",
+each text in a block with the bridge's own Copy.
+The same holds for the words of a Something else row the new version no longer offers.
+A row it still offers gets them back whole in its own field, past the limit or not, which stays hidden while the row is not picked.
+The host draws the block on the desktop and both phones alike, since all three run the one bridge (`src/shared/plugins/frameKeptScript.ts`).
+
+- **A field that keeps its name keeps its words**, as before, and nothing is drawn beside it.
+  A field that holds the words again, such as one another window's draft filled, takes them out of the block.
+- **Kept words are never an answer.**
+  No press or reply carries them, no count reads them, and the author never gets them.
+  They ride the card's draft as entries beside its questions,
+  under the prefix every reader already drops (`KEPT_WORDS_ANSWER` and the three marks after it,
+  `src/shared/cardAnswers.ts`;
+  `questionAnswers`),
+  so another window,
+  a phone and a restart show them too,
+  and they go when the draft does.
+- **Only typed words are kept.**
+  An option,
+  a value the page set,
+  such as a hidden field's,
+  a slider,
+  a color or a password is not,
+  and neither are words a reply's answers already took from any field,
+  kept ones copied into it included (`CardDrafts.replied`).
+  A preview's own text is not drawn beside a new version whose hidden field or `inf.stage` still holds it as a setting;
+  a version that dropped the preview or that setting shows it like any words.
+  A field typed in counts only once the captain changed what the author wrote.
+- **The author is told which field, never what it held.**
+  A write whose body drops or renames a field with unsent words answers with that field's name,
+  or "a text field with no name",
+  and asks it to keep a standing question's name (`droppedWordsNotice`,
+  `src/core/orchestrator/unsentWords.ts`).
+  A field the version before had already dropped is not named again,
+  and neither is a preview's own field while the version still has the preview.
+
+A draft holds 64 KiB, so words past that are kept only in the window they were typed in.
 
 ### Something else
 
@@ -1521,7 +1570,7 @@ Its exemption for a preview's controls ended for named controls with INF-8777's 
   From 400 a mono count above it, at its end edge, reads "412 / 500"; past 500 the count turns to `--warn` and the field reads `aria-invalid`.
   Past the limit the question counts as unanswered, even one the captain may skip, so the default waits and its click focuses the field.
   A footer click's reading leaves those words out, so no button sends them cut.
-  The draft keeps their first 500 characters, so a redrawn body, such as one whose thread opened, brings back those and drops the rest.
+  The draft keeps them whole, so a redrawn body, such as one whose thread opened, brings them all back.
   It shows only while the row is picked, and picking the row moves focus into it, except when the bridge restores a revision's draft.
   Picking another option hides it and keeps its words, which are sent only with the row.
 - **The answer.**
@@ -1535,7 +1584,8 @@ Its exemption for a preview's controls ended for named controls with INF-8777's 
   `data-inf-options-only` on a question's `<fieldset>` or `<select>` passes the check.
   It is the author's mark for the check alone: the app draws nothing for it, because a tag saying so gave the captain nothing to act on (the captain, 2026-10-09: "this is not useful / actionable to the user at all").
 - **Revisions and past cards.**
-  A revision gets the written words back by name under its own Something else row, and a body that no longer has one leaves the question at its proposal.
+  A revision gets the written words back by name under its own Something else row,
+  and a body that no longer has one leaves the question at its proposal and shows the words as kept ("Words a revision has no field for").
   A past card shows the field with the words that were sent; unsent words written there outlive a restart like any pick.
 
 ### The card's one field
@@ -1701,7 +1751,8 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   so a step from the keyboard goes on from it,
   but as unchanged:
   its window keeps it and the shared draft never holds it.
-  Neither is a question: they are never counted as one, and no press or reply carries them (`questionAnswers`,
+  Words a revision has no field for are named the same way ("Words a revision has no field for").
+  None of these is a question: they are never counted as one, and no press or reply carries them (`questionAnswers`,
   `src/shared/cardAnswers.ts`).
 
 ## An answer task's card is its deliverable

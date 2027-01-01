@@ -84,6 +84,7 @@ import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
 import { openReviewQuestions } from "./reviewCard";
 import { revisionLine } from "./revisionLine";
+import { droppedWordsNotice } from "./unsentWords";
 import { requestNames, waitingRequestsOn } from "./validationQuestion";
 
 /**
@@ -1137,6 +1138,11 @@ export class CardThreads {
     }
     const stamped = this.stack.evidence.stamp(revised);
     const updated = stamped.card;
+    const droppedWords = droppedWordsNotice(
+      card.body,
+      revised.body,
+      this.host.unsentWords?.(card.id),
+    ).trim();
     // The stage keeps what it showed until the writer's own turn ends: a
     // crewmate's always, the first mate's while the card waits on its
     // author. A card not yet on the stage takes the write with it.
@@ -1183,6 +1189,7 @@ export class CardThreads {
         effect: "revised",
         unchanged: ["author", "task", "lifecycle", "answerer"],
         display: staged ? "held" : "available",
+        ...(droppedWords ? { droppedWords } : {}),
         ...(replyLine ? this.lineResult(replyLine, answerFacts) : {}),
       };
       this.recordContribution(facts, card.id, caller, result);

@@ -741,6 +741,7 @@
   "cardHeadingWhatChanged": "ما الذي تغيّر",
   "cardHeadingWhy": "السبب",
   "cardIntegrationAskAccount": "تم تسجيل الدخول باسم {account}.",
+  "cardKeptWords": "كلمات كتبتها ولم تُرسل",
   "cardKnowledgeConceptRef": "مفهوم {id}: {title}",
   "cardKnowledgeFindingRef": "نتيجة {id}: {title}",
   "cardKnowledgeRetired": "مُستبعَد",

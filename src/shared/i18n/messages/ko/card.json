@@ -601,6 +601,7 @@
   "cardHeadingWhatChanged": "바뀐 점",
   "cardHeadingWhy": "이유",
   "cardIntegrationAskAccount": "{account}(으)로 로그인됨.",
+  "cardKeptWords": "입력했지만 보내지 않은 내용",
   "cardKnowledgeConceptRef": "개념 {id}: {title}",
   "cardKnowledgeFindingRef": "발견 {id}: {title}",
   "cardKnowledgeRetired": "폐기됨",

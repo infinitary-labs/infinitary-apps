@@ -1203,6 +1203,8 @@ export type CrewSupervisorOptions = {
    * it off, through the drafts' one writer (`CardDrafts.kept`).
    */
   keptCardDraft?: (cardId: string) => import("@shared/putOff").KeptCardDraft | undefined;
+  /** Which fields of an open card hold words the captain has not sent, for the author whose revision drops one (`CardDrafts.unsentWords`). */
+  unsentCardWords?: (cardId: string) => import("./unsentWords").UnsentWords;
   /** The drafts' one writer, for a card that ends while it holds what the captain has not sent (`EndedCards`). */
   endedCardDrafts?: import("./cardDrafts").EndedDrafts;
   /**

@@ -80,6 +80,7 @@ import { isRunCard, RunCards } from "./runCards";
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { hasMergeLine } from "./settleWords";
 import { StackOrder } from "./stackRanks";
+import { droppedWordsNotice } from "./unsentWords";
 
 /**
  * The card stack (the primitives review's P4 and P6, docs/card-threads.md):
@@ -874,6 +875,17 @@ export class CardService {
   /** The id the host's own offer card for an `app_change` ask goes up under (`CardEmits`). */
   offerCardId(stableId: string): string {
     return this.emits.offerCardId(stableId);
+  }
+
+  /**
+   * What the author of an open card's revision is told of the captain's
+   * unsent words it has no field for (`droppedWordsNotice`), read before the
+   * revision is written. Empty for a new card.
+   */
+  droppedWords(cardId: string | undefined, body: string | undefined): string {
+    const before = cardId === undefined ? undefined : this.cards.get(cardId)?.body;
+    if (cardId === undefined || !body || before === body) return "";
+    return droppedWordsNotice(before, body, this.host.unsentWords?.(cardId));
   }
 
   /** What an emit's id names for its caller (`CardThreads`). */

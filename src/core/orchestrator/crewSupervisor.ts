@@ -512,6 +512,7 @@ export class CrewSupervisor {
       chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
       recommendAgain: (card) => this.cardActions.recommendAgain(card.id),
       ...(options.keptCardDraft ? { keptDraft: options.keptCardDraft } : {}),
+      ...(options.unsentCardWords ? { unsentWords: options.unsentCardWords } : {}),
       ...(options.endedCardDrafts ? { endedDrafts: options.endedCardDrafts } : {}),
       ...(options.giveBackCardDraft ? { giveBackDraft: options.giveBackCardDraft } : {}),
       checkCardResponse: (_taskId, response, card) =>

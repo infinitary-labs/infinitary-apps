@@ -413,7 +413,8 @@ async function readStopPs(
 }
 
 export async function readStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
-  const stdout = await readStopSelection("/usr/bin/pgrep", ["-g", String(group), ".*"], until);
+  const list = () => readStopSelection("/usr/bin/pgrep", ["-g", String(group), ".*"], until);
+  const stdout = await list();
   if (stdout === null) return null;
   if (!stdout) return [];
   const pids = stdout.split(/\s+/);
@@ -422,7 +423,17 @@ export async function readStopGroup(group: number, until: number): Promise<StopP
     hostPlatform() === "linux"
       ? await readLinuxStopMembers(pids.map(Number), until)
       : await readStopPs(["-p", pids.join(",")], until);
-  return rows?.filter((row) => row.group === group) ?? null;
+  const members = rows?.filter((row) => row.group === group);
+  if (!members) return null;
+  if (members.length && members.every((row) => row.exited)) {
+    const exited = new Set(members.map((row) => String(row.pid)));
+    const current = await list();
+    if (current === null) return null;
+    if (!current) return [];
+    const remaining = current.split(/\s+/);
+    if (!remaining.every((pid) => exited.has(pid))) return null;
+  }
+  return members;
 }
 
 export async function readStopMembers(

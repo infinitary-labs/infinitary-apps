@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "Background commands finish when their shell exits",
-      "body": "A command no longer stays listed as running just because a program it started still holds its output pipe. Infinitary allows pending reads to finish within a bounded window before reporting the shell’s result. Programs left running can still write, but their later output is not saved with that result. Cancelling a job still stops the groups it is watching when process lookups are unavailable.",
+      "body": "A command no longer stays listed as running just because a program it started still holds its output pipe. Infinitary allows pending reads to finish within a bounded window before reporting the shell’s result. Programs left running can still write, but their later output is not saved with that result. Cancelling a job returns without waiting for the grace period once only exited processes remain, and still stops the groups it is watching when process lookups are unavailable.",
       "noPicture": "This changes command completion and cancellation, not how the app looks.",
       "provenance": { "origin": "change" }
     }

@@ -1124,14 +1124,8 @@ describe("a job's exit wake", () => {
   });
 });
 
-/** Whether a process group still has a program in it. */
-function groupAlive(group: number): boolean {
-  try {
-    process.kill(-group, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== "ESRCH";
-  }
+async function groupHasLivingMember(group: number): Promise<boolean | undefined> {
+  return (await readProcesses())?.some((row) => row.group === group && !row.exited);
 }
 
 // INF-11899 part H: a crewmate waited an hour on its own earlier test job,
@@ -1164,7 +1158,7 @@ describe.skipIf(process.platform === "win32")(
     it("stops the job and the group a program it started leads, and tells its end once, as its owner's stop", async () => {
       const { jobs, exits } = manager();
       const { jobId, group } = await startJob(jobs);
-      expect(groupAlive(group)).toBe(true);
+      expect(await groupHasLivingMember(group)).toBe(true);
 
       // A second stop while the first waits for the end says it was already stopped.
       const [stop, again] = await Promise.all([
@@ -1175,7 +1169,7 @@ describe.skipIf(process.platform === "win32")(
       expect(stop).toEqual(
         expect.objectContaining({ jobId, already: false, groups: 2, signal: "TERM", left: [] }),
       );
-      expect(groupAlive(group)).toBe(false);
+      expect(await groupHasLivingMember(group)).toBe(false);
       expect(again).toEqual({ jobId, already: true, groups: 0 });
 
       await expect.poll(() => jobs.hasRunningJobs("t1"), { timeout: 5_000 }).toBe(false);
@@ -1279,8 +1273,16 @@ describe.skipIf(process.platform === "win32")(
       16_000,
     );
 
-    it.each(["new member", "stale member", "zombie sample", "timed-out sample", "replaced leader"])(
-      "does not escalate a retired group with a %s",
+    const groupCases = [
+      "new member",
+      "stale member",
+      "zombie sample",
+      "exited group",
+      "timed-out sample",
+      "replaced leader",
+    ];
+    it.each(groupCases)(
+      "does not escalate a retired group but still checks the other group with a %s",
       async (status) => {
         vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
         const root = 2_000_000_000;
@@ -1312,11 +1314,20 @@ describe.skipIf(process.platform === "win32")(
         const { jobs } = manager(undefined, {
           groupExists,
           processes: async () => [rootRow, belowRow],
+          stopGroup: async (group) => {
+            if (group !== below) return null;
+            const zombie = { ...belowRow, exited: true };
+            if (status === "exited group") return [zombie];
+            if (status === "stale member") return [];
+            if (status === "zombie sample") return [zombie, { ...belowRow, pid: below + 1 }];
+            return null;
+          },
           stopMembers: async () => {
             if (status === "timed-out sample") return new Promise<never>(() => {});
             if (status === "new member") return [{ ...belowRow, pid: below + 1 }];
             if (status === "replaced leader") return [{ ...belowRow, started: "linux:200" }];
-            if (status === "zombie sample") return [{ ...belowRow, exited: true }];
+            if (status === "zombie sample" || status === "exited group")
+              return [{ ...belowRow, exited: true }];
             return performance.now() < JOB_STOP_GRACE_MS ? [belowRow] : [];
           },
         });
@@ -1332,16 +1343,25 @@ describe.skipIf(process.platform === "win32")(
           await vi.advanceTimersByTimeAsync(500);
           Object.assign(child, { exitCode: 143 });
           child.emit("close", 143, null);
-          await vi.advanceTimersByTimeAsync(7500);
-          const replaced = status === "replaced leader";
-          expect(await stopped).toMatchObject({ groups: 2, signal: replaced ? "TERM" : "KILL" });
-          if (!replaced) expect(await stopped).toMatchObject({ unverified: true });
+          let result: Awaited<typeof stopped>;
+          void stopped.then((stop) => {
+            result = stop;
+          });
+          await vi.advanceTimersByTimeAsync(250);
+          if (status === "exited group") {
+            expect(result).toMatchObject({ groups: 2, signal: "TERM", left: [] });
+            expect(result).not.toHaveProperty("unverified");
+          }
+          await vi.advanceTimersByTimeAsync(7250);
+          const retired = status === "replaced leader" || status === "exited group";
+          expect(await stopped).toMatchObject({ groups: 2, signal: retired ? "TERM" : "KILL" });
+          if (!retired) expect(await stopped).toMatchObject({ unverified: true });
           expect(rootProbes).toEqual([0, 250]);
           expect(groupExists(root)).toBe(true);
           expect(signal.mock.calls.filter(([pid]) => pid === -root || pid === -below)).toEqual([
             [-root, "SIGTERM"],
             [-below, "SIGTERM"],
-            ...(replaced ? [] : [[-below, "SIGKILL"]]),
+            ...(retired ? [] : [[-below, "SIGKILL"]]),
           ]);
         } finally {
           signal.mockRestore();
@@ -1417,7 +1437,7 @@ describe.skipIf(process.platform === "win32")(
       expect(await jobs.stopOwned("t2", jobId)).toBeUndefined();
       expect(await jobs.stopOwned("t2", "0000beef")).toBeUndefined();
       expect(jobs.hasRunningJobs("t1")).toBe(true);
-      expect(groupAlive(group)).toBe(true);
+      expect(await groupHasLivingMember(group)).toBe(true);
       expect(exits).toEqual([]);
 
       jobs.killForOwner("t1");

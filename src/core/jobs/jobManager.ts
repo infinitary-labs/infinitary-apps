@@ -664,11 +664,10 @@ export class JobManager {
       : ((await withinStopBudget(lookupUntil - JOB_STOP_POLL_MS, () => this.readJob(job))) ??
         undefined);
     const root = job.child.pid;
+    const readGroup = this.options.stopGroup ?? readStopGroup;
     const fallback =
       !reading && !job.windows && root && !ended(job)
-        ? await withinStopBudget(lookupUntil, () =>
-            (this.options.stopGroup ?? readStopGroup)(root, lookupUntil),
-          )
+        ? await withinStopBudget(lookupUntil, () => readGroup(root, lookupUntil))
         : null;
     // While the table was read another stop may have begun, which this one
     // reports as already stopped, or the job may have exited by itself.
@@ -708,20 +707,37 @@ export class JobManager {
             const members = found?.filter((row) => watching.has(row.group)) ?? [];
             const remaining = until - performance.now();
             if (remaining <= 0) return rows && matchingStopMembers(members, rows, watching);
-            if (!reading && members.length) {
+            if (!reading) {
               reading = true;
               const deadline = Math.min(until, performance.now() + RESOURCE_READ_TIMEOUT_MS);
-              void withinStopBudget(deadline, () => readMembers(members, deadline)).then(
-                (sample) => {
-                  if (!active) return;
-                  reading = false;
-                  rows = sample;
-                  for (const row of sample ?? []) {
-                    const birth = births.get(row.pid);
-                    if (birth !== undefined && birth !== row.started) watching.delete(row.pid);
-                  }
-                },
-              );
+              void (async () => {
+                const sample = members.length
+                  ? await withinStopBudget(deadline, () => readMembers(members, deadline))
+                  : null;
+                if (!active) return;
+                rows = sample;
+                const excludeReusedLeader = (row: StopProcess) => {
+                  const birth = births.get(row.pid);
+                  if (birth !== undefined && birth !== row.started) watching.delete(row.pid);
+                };
+                for (const row of sample ?? []) excludeReusedLeader(row);
+                const liveGroups = new Set(
+                  (sample ?? []).filter((row) => !row.exited).map((row) => row.group),
+                );
+                await Promise.all(
+                  [...watching]
+                    .filter((group) => !liveGroups.has(group))
+                    .map(async (group) => {
+                      const whole = await withinStopBudget(deadline, () =>
+                        readGroup(group, deadline),
+                      );
+                      if (!active || !whole) return;
+                      for (const row of whole) excludeReusedLeader(row);
+                      if (whole.length && whole.every((row) => row.exited)) watching.delete(group);
+                    }),
+                );
+                reading = false;
+              })();
             }
             const delay = Math.min(remaining, JOB_STOP_POLL_MS);
             await new Promise<void>((resolve) =>

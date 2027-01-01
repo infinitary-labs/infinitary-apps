@@ -939,7 +939,8 @@ The job's own process group takes a termination signal, and so does each group a
 On macOS and Linux the stop keeps watching those groups even if the shell leaves the running list while the stop is in progress.
 When the full process table is unavailable, it tries a scoped lookup of the shell's group but cannot discover additional groups.
 It probes for group presence every 250 ms independently of the scoped reads, which run subprocesses on the programs' thread rather than the window thread.
-It permanently stops watching a group observed absent or whose leader is found with a different birth stamp.
+It permanently stops watching a group observed absent, confirmed to contain only exited processes,
+or whose leader is found with a different birth stamp.
 After `JOB_STOP_GRACE_MS` (5 seconds) it sends a kill signal to every group still watched, even if the process reads are unavailable.
 Presence probes cannot detect a group number disappearing and being reused between samples.
 On Windows the job's shell leads a Windows job of its own, which holds every program the shell starts, a heavy run's job inside it included, and the stop ends that whole job by force at once, found by the shell's number and birth (`killGroup`).

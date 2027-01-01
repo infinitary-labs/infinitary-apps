@@ -262,18 +262,6 @@ struct PhoneChoiceStyle: ButtonStyle {
     }
 }
 
-/// A pressed control whose change only the computer can judge: its words give way to the spinner in the room they hold.
-struct PhoneWorkingMark: ViewModifier {
-    let on: Bool
-    func body(content: Content) -> some View {
-        content.opacity(on ? 0 : 1).overlay { if on { ProgressView().accessibilityLabel(PhoneMessages.phoneComposerWorking()) } }
-    }
-}
-
-extension View {
-    func phoneWorking(_ on: Bool) -> some View { modifier(PhoneWorkingMark(on: on)) }
-}
-
 /// A choice's drawn face, which a plain choice and a review button with its model menu (`PhoneReviewSplit`) share.
 struct PhoneChoiceFace: ViewModifier {
     let kind: PhoneChoiceStyle.Kind
@@ -312,6 +300,18 @@ struct PhoneChoiceFace: ViewModifier {
             .padding(.vertical, (44 - PhoneChoiceRow.drawnHeight) / 2)
             .contentShape(Rectangle())
     }
+}
+
+/// A pressed control whose change only the computer can judge: its words give way to the spinner in the room they hold.
+struct PhoneWorkingMark: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        content.opacity(on ? 0 : 1).overlay { if on { ProgressView().accessibilityLabel(PhoneMessages.phoneComposerWorking()) } }
+    }
+}
+
+extension View {
+    func phoneWorking(_ on: Bool) -> some View { modifier(PhoneWorkingMark(on: on)) }
 }
 
 /// The Mac's footer row: choices keep their own width, sit at the trailing edge and wrap onto another line

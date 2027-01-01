@@ -122,13 +122,6 @@ internal fun described(state: String?, follows: String?): Modifier {
     return if (words.isEmpty()) Modifier else Modifier.semantics { stateDescription = words }
 }
 
-/** Beside a pressed row while only the computer can judge the press: the app's small spinner. */
-@Composable
-internal fun WorkingMark(modifier: Modifier = Modifier) = CircularProgressIndicator(
-    modifier.size(12.dp).testTag("working-mark").semantics { contentDescription = PhoneMessages.`phoneComposerWorking`() },
-    color = LocalPalette.current.muted, strokeWidth = 1.5.dp,
-)
-
 /** A choice's drawn face, which [PhoneButton] and a review button with its model menu ([ReviewModelButton]) share. */
 internal fun Modifier.choiceFace(
     palette: PhonePalette, primary: Boolean, danger: Boolean, muted: Boolean, chosen: Boolean, armed: Boolean, enabled: Boolean,
@@ -154,6 +147,13 @@ internal fun Modifier.choiceFace(
         } else Modifier)
         .heightIn(min = 37.dp).alpha(if (enabled || chosen || armed) 1f else 0.45f)
 }
+
+/** Beside a pressed row while only the computer can judge the press: the app's small spinner. */
+@Composable
+internal fun WorkingMark(modifier: Modifier = Modifier) = CircularProgressIndicator(
+    modifier.size(12.dp).testTag("working-mark").semantics { contentDescription = PhoneMessages.`phoneComposerWorking`() },
+    color = LocalPalette.current.muted, strokeWidth = 1.5.dp,
+)
 
 /** The color of a choice's words. */
 internal fun choiceWords(palette: PhonePalette, primary: Boolean, danger: Boolean, muted: Boolean): Color = when {

@@ -990,7 +990,7 @@ describe("starting a reviewed outside version", () => {
       expect(title).toBe(`Conflict near its turn · #2160 at ${pull.head.sha}`);
       expect(world.runs.some((each) => each.display_title)).toBe(false);
       expect(Object.keys(handing.on)).toEqual(["workflow_dispatch"]);
-      expect(handing.permissions).toEqual({});
+      expect(handing.permissions).toEqual({ contents: "none" });
       expect(Object.keys(handing.jobs)).toEqual(["hand-over"]);
       const only = handing.jobs["hand-over"] as (typeof handing.jobs)[string];
       expect(only.permissions).toBeUndefined();

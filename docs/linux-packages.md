@@ -300,7 +300,10 @@ The install, open and crew-turn step has a 30-minute limit on x64 and arm64, sep
 On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).
 The release's fuses turn off the Node inspector Playwright's Electron launcher needs, so it reaches the window through Chromium's debugging port (`tests/installed/installedApp.ts`).
 It checks that no process of the app runs with `--no-sandbox`, that the app reports the package's version, and that a crewmate takes a task on a project in a worktree the system's git made and reports.
-`tests/installed/installed-terminal.spec.ts` then runs a step in a terminal inside its card (`docs/terminals.md`, "The installed app").
+`tests/installed/installed-terminal.spec.ts` then opens a terminal of the person's own and runs a step in a terminal inside its card (`docs/terminals.md`, "The installed app").
+On openSUSE the check puts two of this repository's fonts into the container between the two journeys:
+nothing the package requires brings a font to openSUSE's bare image,
+and without one Chromium's own text drawing ends the app (`SkFontMgr_FontConfigInterface.cpp`, "Not implemented").
 Before them,
 on every system but the AppImage and Nix,
 the check reads the system's own hicolor index and requires each installed picture of the desktop entry's icon to sit in a folder the index lists,

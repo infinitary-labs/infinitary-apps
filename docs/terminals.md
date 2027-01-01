@@ -198,6 +198,11 @@ one command ends with a failing status,
 and quitting the app ends another.
 Each Linux package's check and the packaged Mac app's run it (`tests/installed/installed-terminal.spec.ts`),
 and so does the Windows installer's journey.
+When the packaged Mac app's check fails,
+its job keeps the trace,
+the app's output and,
+if the app stopped answering,
+a sample of its main process for 7 days as the `installed-terminal-failure` artifact.
 
 ## A lost link
 

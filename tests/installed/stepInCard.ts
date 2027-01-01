@@ -23,8 +23,7 @@ const OWN =
 
 /**
  * A terminal of the person's own (docs/terminals.md, "Your own terminals"), opened from this
- * computer's row in Devices: a window key never reaches the app through the debugging port. Keys
- * alone lead there, as a system with no fonts ends the app at a mouse press.
+ * computer's row in Devices: a window key never reaches the app through the debugging port.
  */
 async function openOwnTerminal(page: Page): Promise<void> {
   await pressKey(page.getByRole("button", { name: "Settings", exact: true }), "Enter");

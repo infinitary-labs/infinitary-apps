@@ -182,12 +182,13 @@ store_case() {
 }
 
 # As a person, never root: Chromium refuses to run as root with its sandbox on.
+# What follows the executable picks the journeys; with none, every one runs.
 journey_in_box() {
   docker exec -u "$(id -u):$(id -g)" -w "$WORKSPACE" \
     -e HOME=/tmp/person -e DISPLAY="$DISPLAY" -e CI=1 \
     -e INFINITARY_INSTALLED_APP="$1" -e INFINITARY_INSTALLED_VERSION="$VERSION" \
     -e INFINITARY_INSTALLED_EVIDENCE="$EVIDENCE" -e INFINITARY_INSTALLED_SECRET_POLICY="$SECRET_POLICY" \
-    "$NAME" "${JOURNEY[@]}"
+    "$NAME" "${JOURNEY[@]}" "${@:2}"
 }
 
 start_box() {
@@ -481,7 +482,12 @@ case "$SYSTEM" in
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "$MENU_ICON" | tee "$EVIDENCE/menu-icon.txt" || fail "a desktop finds no picture of the menu entry's icon"
     in_box "command -v git"
-    journey_in_box /usr/bin/infinitary
+    journey_in_box /usr/bin/infinitary installed-package
+    # Nothing the package requires brings a font to openSUSE's bare image, and
+    # without one Chromium ends the app once it draws text outside the page,
+    # so the terminal journey gets the fonts a desktop would have.
+    in_box "install -D -m 644 -t /usr/share/fonts/check '$WORKSPACE/ios/Infinitary/InfinitaryApp/Fonts/SpaceGrotesk.ttf' '$WORKSPACE/ios/Infinitary/InfinitaryApp/Fonts/JetBrainsMono.ttf'"
+    journey_in_box /usr/bin/infinitary installed-terminal
     ;;
   arch)
     start_box

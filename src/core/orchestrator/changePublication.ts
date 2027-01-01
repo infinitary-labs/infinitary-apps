@@ -30,9 +30,11 @@ import {
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
+import { TaskGraph } from "../tasks/taskGraph";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
 import { requireNamed, requireNamedRange } from "../workspace/naming";
 import { checkedOutRefFor } from "../workspace/workspaceService";
+import { newestBase } from "./baseFollow";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -296,6 +298,24 @@ export class ChangePublication {
     return git(dir, ["merge-base", "--is-ancestor", base, head]).then(
       () => "descends" as const,
       () => "unrelated" as const,
+    );
+  }
+
+  /** The prerequisite is read independently of the story, just as it is for the batch. */
+  async holdsPatchBase(taskId: string, branch: string | undefined, base: string, head: string) {
+    const checkout = branch ?? (await this.presentationBranch(taskId));
+    const current = () => {
+      const { tasks } = this.options;
+      const record = tasks.get(taskId);
+      if (!record?.branch || checkout !== record.branch) return undefined;
+      const under = tasks.graph.startedOn(record);
+      if (!under || under.task.repoId !== record.repoId) return undefined;
+      return TaskGraph.mergedAt(under.task) ?? newestBase(tasks, record)?.newest;
+    };
+    return (
+      current() === base &&
+      (await this.startingCommit(taskId, base, head)) === "descends" &&
+      current() === base
     );
   }
 

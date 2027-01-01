@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "stacked-story-patch-base",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A rebased stacked change can keep its original Before evidence",
+      "body": "When a prerequisite is repaired, a replacement change story can keep its original Before evidence while measuring the patch from the repaired prerequisite.",
+      "noPicture": "Story preparation changes; the Before and After views are drawn as they were.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

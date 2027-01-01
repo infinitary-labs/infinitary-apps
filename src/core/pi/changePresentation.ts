@@ -147,15 +147,15 @@ const SHORT_HEX_COMMIT = /^[0-9a-f]{4,39}$/i;
 const FULL_HEX_COMMIT = /^[0-9a-f]{40,64}$/;
 
 /**
- * When base or head is given as a short commit id the repository holds, refuse
+ * When a version is given as a short commit id the repository holds, refuse
  * before the schema's pattern check so the refusal prints its full commit id.
  */
 async function fullCommitIdsFit(
-  input: { base?: unknown; head?: unknown },
+  input: { base?: unknown; patchBase?: unknown; head?: unknown },
   worktree: string,
 ): Promise<void> {
   const problems: string[] = [];
-  for (const field of ["base", "head"] as const) {
+  for (const field of ["base", "patchBase", "head"] as const) {
     const value = input[field];
     if (typeof value !== "string" || FULL_HEX_COMMIT.test(value) || !SHORT_HEX_COMMIT.test(value))
       continue;
@@ -319,7 +319,11 @@ export async function stageChangePresentation(
     }
     // Last, so a refused picture or part keeps no file: a kept file is
     // content-addressed and reused by the next preparation.
-    const files = await keepStoryFiles(draft.files ?? [], draft, fileRoot);
+    const files = await keepStoryFiles(
+      draft.files ?? [],
+      { base: draft.patchBase ?? draft.base, head: draft.head },
+      fileRoot,
+    );
     const {
       publishable: _publishable,
       views: _sourceViews,

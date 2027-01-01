@@ -2270,6 +2270,9 @@ Every publication check still compares the audience: a saved revision is never p
 The one exception is a change already approved on its pushed branch whose project only became readable by more people: its batch's pull request carries its story at the audience read now, and an accepted repair confirms it again there, since its words were already written for a stranger (`widenedAudience`).
 A first revision's Before base must be a commit in the project that its version descends from, looked up in the project's folder beside the version (`ChangePublication.startingCommit`); a later revision keeps the first base.
 A saved base is the one exception when it names no commit there, such as a full id mistyped from a short one: the next revision may name a base its version descends from instead (INF-6536).
+For a replacement on a repaired prerequisite, keep `base` and the Before evidence from the saved story, and give the prerequisite’s approved commit separately as `patchBase`.
+Preparation checks that this task’s own branch contains that approved commit and measures any selected project files from it, not from the historical Before commit.
+This does not move the task’s approval or queue it: the batch still pins the child’s patch to the prerequisite it carries, independently of the story’s Before evidence.
 Each refusal says which differs, the Before base or the project; where the version itself has not reached that folder, nothing is looked up.
 The saved story is a soft hold (`story`): when the captain's recorded override passes it, a new pull request takes `body` instead.
 The same override passes the story at the merge, ordinary or past the branch rules, at the version it covers (INF-1365): the merge goes without a current published story, while its checks, review, approval, version and the host's rules still hold.
@@ -2370,7 +2373,7 @@ The Careful hold and the review attestation read the record itself, never the dr
 A story may name files the merge card offers the captain to save (INF-7850): the change's own files, and files made from a version of it, such as a render.
 `files` takes up to 50 entries (`presentationFileDraftSchema`, `src/shared/changePresentation.ts`).
 `{path}` names a file the change adds or edits by its project path, and preparation reads it from the story's `head` commit, never the working copy (`keepStoryFiles`, `src/core/pi/cardFiles.ts`).
-It must be a regular file there that the change touches between `base` and `head`; a path outside the project, a folder, a link, an empty file, one over 1 GB and a Git LFS pointer are refused, and a refusal names the path, never content.
+It must be a regular file there that the change touches between `patchBase` (if given, otherwise `base`) and `head`; a path outside the project, a folder, a link, an empty file, one over 1 GB and a Git LFS pointer are refused, and a refusal names the path, never content.
 `{path, madeFrom}` names a file made from a version by its absolute or working-copy-relative path, as emit_card's `files` does ("Files for the captain", `docs/card-authoring.md`), and `madeFrom` must be a commit in the project; an LFS file's real bytes come this way.
 Each is kept as a card file is, in the task's `cards` folder, and the saved story records the copy with `project` for a file in the change and `from`, the version it was read or made from (`presentationFileSchema`).
 The merge card's files come only from the story: emit_card still refuses `files` on a saved-story card.

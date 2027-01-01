@@ -140834,6 +140834,10 @@
                       "additionalProperties": false
                     }
                   },
+                  "patchBase": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40,64}$"
+                  },
                   "sections": {
                     "maxItems": 8,
                     "type": "array",
@@ -142219,6 +142223,10 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      "patchBase": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40,64}$"
                       },
                       "sections": {
                         "maxItems": 8,

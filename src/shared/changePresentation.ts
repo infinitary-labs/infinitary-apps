@@ -146,6 +146,7 @@ export const changePresentationDraftSchema = z
   .strictObject({
     title: z.string().trim().min(1).max(200),
     base: head,
+    patchBase: head.optional(),
     head,
     publishable: z.literal(true),
     why: z.array(words).min(1).max(2),
@@ -268,6 +269,7 @@ export const stagedChangePresentationSchema = savedPresentationShape
     cardSections: true,
   })
   .extend({
+    patchBase: head.optional(),
     sections: z.array(stagedCardSectionSchema).max(CARD_SECTIONS_MAX).optional(),
   })
   .superRefine(evidenceRelations)

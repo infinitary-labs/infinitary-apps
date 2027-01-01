@@ -137,6 +137,12 @@ const STORY_SHRINK =
 /** What the project says of a story's Before base, read beside its version. */
 export type StartingCommit = "descends" | "missing" | "unrelated" | "unread";
 type ReadStartingCommit = (taskId: string, base: string, head: string) => Promise<StartingCommit>;
+type ReadPatchBase = (
+  taskId: string,
+  branch: string | undefined,
+  base: string,
+  head: string,
+) => Promise<boolean>;
 
 /** Serialization, retained receipts and the all-files-first barrier; never merge authority. */
 // i18n-exempt: refusal served only to the crewmate
@@ -195,8 +201,11 @@ export class ChangePresentations {
    */
   private startsFrom?: ReadStartingCommit;
 
-  startingCommitsFrom(read: ReadStartingCommit): void {
+  private holdsPatchBase?: ReadPatchBase;
+
+  startingCommitsFrom(read: ReadStartingCommit, holdsPatchBase: ReadPatchBase): void {
     this.startsFrom = read;
+    this.holdsPatchBase = holdsPatchBase;
   }
 
   async prepare(
@@ -254,6 +263,16 @@ export class ChangePresentations {
             throw new Error(
               "Keep the story's original project; reconcile a changed project identity before publishing.",
             );
+          if (staged.patchBase !== undefined) {
+            if (!prior || prior.base !== staged.base)
+              throw new Error(
+                "Use patchBase only on a replacement that keeps the original Before base.",
+              );
+            if (!(await this.holdsPatchBase?.(taskId, branch, staged.patchBase, staged.head)))
+              throw new Error(
+                "The committed version must descend from patchBase, the current approved commit of this branch’s prerequisite. Rebase on that commit and prepare the story again.",
+              );
+          }
           if (!prior || prior.base !== staged.base) {
             // A later revision keeps the first base; the one exception is a
             // first base that names no commit in the project, which nothing
@@ -279,7 +298,7 @@ export class ChangePresentations {
           // The home names the computer holding each kept file: the one this
           // task runs on, never what the staged story claimed.
           const deviceId = this.options.tasks.get(taskId)?.deviceId;
-          const { sections: given, ...rest } = staged;
+          const { sections: given, patchBase: _patchBase, ...rest } = staged;
           const cardSections =
             staged.version === 2 && given
               ? filledSections(given, (id) => this.options.cardSection?.(taskId, id))

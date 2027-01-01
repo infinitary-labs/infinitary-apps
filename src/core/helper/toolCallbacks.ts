@@ -110,6 +110,7 @@ function filesForHome<File extends { kind?: unknown }>(
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
+const STACKED_STORY_PATCH_BASE = contractChange("stacked-story-patch-base");
 
 /** A plan card's parts past an older home's count (`plan-parts-uncapped.md`). */
 const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
@@ -121,13 +122,15 @@ const PLAN_PART_ANSWER_KINDS = contractChange("plan-part-answer-kinds");
 const OLDER_HOME_PART_KINDS: readonly (string | undefined)[] = [undefined, "implement", "plan"];
 
 /**
- * An older home's strict story schema refuses a story with files or card
- * sections whole, so such a story is refused here, before anything is sent.
+ * An older home rejects story fields it does not know; refuse before sending any media.
  */
 function olderHomeStoryRefusal(
   story: StagedChangePresentation | undefined,
   homeChanges: readonly string[] | null,
 ): string | undefined {
+  if (story?.patchBase !== undefined && !listsChange(homeChanges, STACKED_STORY_PATCH_BASE))
+    // i18n-exempt: served to the crewmate as a tool answer
+    return `Refused: ${HOME.the} runs an older Infinitary that cannot read patchBase separately from the Before commit. Nothing was sent; report the gap to the first mate.`;
   if (story?.sections?.length && !listsChange(homeChanges, STORY_SECTIONS))
     // i18n-exempt: served to the crewmate as a tool answer
     return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.`;

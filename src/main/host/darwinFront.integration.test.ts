@@ -10,9 +10,12 @@ function toldByMacOS(): number | undefined {
   return pid === undefined ? undefined : Number(pid);
 }
 
-/** The name of a process's program by macOS's own command. */
+/**
+ * The name of a process's program by macOS's own command, which prints
+ * `executable path=` on macOS 27 and `"CFBundleExecutablePath"=` before it.
+ */
 const programByMacOS = (pid: number) =>
-  /executable path="(?:.*\/)?([^/"]+)"/.exec(
+  /(?:executable path|ExecutablePath"?)\s*=\s*"(?:.*\/)?([^/"]+)"/.exec(
     ask(["info", "-only", "executablepath", `${pid}`]),
   )?.[1];
 

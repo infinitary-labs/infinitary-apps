@@ -51,7 +51,8 @@ internal fun FilesElsewhere(session: PhoneSession, card: PhoneCard, modifier: Mo
 /**
  * Tells the computer how many photos wait in each card's field here, which other screens show as waiting on this phone
  * (docs/android/files-that-wait-elsewhere.md). The fields' photos go with the workspace, so leaving it drops the counts.
- * Opening another computer ends this one's connection first, so this one hears that none wait at the phone's next welcome.
+ * Opening another computer ends this one's connection first, so this one hears that none wait at the phone's next welcome;
+ * while a choice held for Undo is still being sent the connection stays (`PhoneHome.letGo`), and this one hears it at once.
  */
 @Composable
 internal fun TellPhotosWaiting(session: PhoneSession, photos: CardFieldPhotos) = LaunchedEffect(session, photos) {

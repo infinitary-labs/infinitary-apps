@@ -1187,7 +1187,7 @@ The line is no control, holds no press and changes nothing in Swipe to decide.
   an empty one included,
   and again when a count changes or a card that holds some ends or opens anew.
   Typing sends nothing, and no name or byte goes.
-- A photo taken with a card in Swipe to decide still counts while its Undo stands, since the press has not gone.
+- A photo still counts while the choice, Got it or Done it goes with waits for Undo, tapped or thrown in Swipe to decide, since the press has not gone.
 - The hello lists the `files-waiting-elsewhere` change; a computer whose welcome does not is never sent a list, and no line shows from it.
   A phone its computer lets only read sends no list, since the list is a change like any other.
 

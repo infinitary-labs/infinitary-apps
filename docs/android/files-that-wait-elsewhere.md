@@ -13,6 +13,8 @@ and again when a count changes.
 The fields' photos live with the workspace, so leaving it drops them from the list.
 Opening another computer ends the first one's connection before the workspace leaves,
 so the first one hears that none wait at the phone's next welcome there.
+While a choice held for Undo is still being sent, that connection stays for up to 2 seconds (`PhoneHome.letGo`),
+and the first one hears it at once.
 A connection with no card fields behind it,
 as the one that reads each computer's cards again after Android dropped alerts (`PhoneHome.resync`),
 sends no list,

@@ -53,7 +53,11 @@ macOS's share of the GPU was 30.3 points at the 40% wash,
 ## What moved with it
 
 - `--line-1` is 0.20 in dark and 0.18 in light, so hairlines read over the material.
-- `--fg-3` is `#7a86a0` in dark and `#5f6a83` in light: dim text (times, keys, group labels) was at 3.6:1 on the opaque void and would fall under 3:1 on every desktop; lifted one step it reads 5.5:1 on the void.
+- `--fg-3` is `#7a86a0` in dark and `#5f6a83` in light:
+  dim text (times,
+  keys,
+  group labels) was at 3.6:1 on the opaque void and would fall under 3:1 on every desktop;
+  lifted one step it reads 5.5:1 on the void.
 - `--halo-boost` (1.2) is read by the character like `--wire-boost`, and lifts the ambient glow and the composited halo.
 - The captain's theme is also the window's: `src/main/app.ts` writes `nativeTheme.themeSource` from the shell preferences and follows every write, so a dark material never sits under light tokens or the reverse.
 

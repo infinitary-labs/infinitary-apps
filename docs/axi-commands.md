@@ -735,7 +735,15 @@ and `infinitary-task-axi program`,
 whose script runs in the app's program process,
 a realm that is no security boundary (`docs/programs.md`,
 "The runner").
-It also refuses the load wrapper's commands, which the sandbox keeps from reaching the app in the shell: `infinitary-load-axi run`, which the channel refuses anyway, and the wrapper's own `claim`, `receipt` and `peak` about its program's process group, which a line sent from the app's process does not have.
+It also refuses the load wrapper's commands,
+which the sandbox keeps from reaching the app in the shell:
+`infinitary-load-axi run`,
+which the channel refuses anyway,
+and the wrapper's own `claim`,
+`receipt` and `peak` about its program's process group,
+which a line sent from the app's process does not have,
+and every `infinitary-wait-axi` call (including `--help` and `-h`),
+since it never crosses the task channel.
 Each refusal says why, and the load wrapper's say to run the program in the shell without it.
 Every other way a Claude crewmate holds to start a program refuses alike under such a policy (`sandboxedCrewSpec`):
 the command tool of a crewmate with no task channel ("With no task channel") refuses a line holding `infinitary-task-axi program` in this tool's words,

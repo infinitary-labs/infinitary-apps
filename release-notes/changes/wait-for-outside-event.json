@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "wait-for-outside-event",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Crewmates wait for a web address or file without extra turns",
+      "body": "A crewmate can now wait for a web address to answer or for a file to appear until a time limit passes, instead of spending turns checking again and again. It runs like any other approved action and wakes up when the wait finishes.",
+      "noPicture": "No screen changes: crewmates wait in the background and resume when done.",
+      "noDocsSite": "No docs site page describes how a crewmate waits for a web address or file.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

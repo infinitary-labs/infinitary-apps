@@ -140,6 +140,7 @@ const SECRET_BRINGS_ELSEWHERE = contractChange("secret-brings-elsewhere");
 
 /** Jobs the captain asked to keep running past a close (`kept-jobs.md`). */
 const KEPT_JOBS = contractChange("kept-jobs");
+const WAIT_COMMAND_CHANGE = contractChange("wait-command");
 /** A move's rehearsal there (`landing-rehearsal.md`). */
 const LANDING_REHEARSAL = contractChange("landing-rehearsal");
 
@@ -593,6 +594,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    */
   takesStops(machine: string): boolean {
     return this.keepsTaskCommands(machine) && this.listsStops(machine);
+  }
+
+  takesWait(machine: string): boolean {
+    return this.keepsTaskCommands(machine) && this.listsChange(machine, WAIT_COMMAND_CHANGE);
   }
 
   /**

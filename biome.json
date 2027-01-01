@@ -902,6 +902,7 @@
         "!tests/helpers/ownBatchesHome.test.ts",
         "!tests/helpers/phonePanels.test.ts",
         "!src/core/axi/windowsLauncher.integration.test.ts",
+        "!src/core/axi/waitCommand.integration.test.ts",
         "!src/core/axi/secretTaskFolder.test.ts",
         "!src/core/axi/secretAskStatus.test.ts",
         "!src/core/axi/captainCommands.test.ts",

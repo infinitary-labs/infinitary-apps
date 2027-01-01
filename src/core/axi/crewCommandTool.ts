@@ -9,6 +9,7 @@ import {
   isVirtualMachine,
   RUNTIME_APPS,
 } from "@shared/runsIn";
+import { WAIT_COMMAND } from "@shared/waitCommand";
 import { Type } from "typebox";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import { hostPlatform } from "../platform";
@@ -143,6 +144,9 @@ function outsideSandbox(words: readonly string[]): string | undefined {
   // i18n-exempt: served to a crewmate's model in English
   if (command === LOAD_COMMAND && verb !== undefined && LOAD_WRAPPER_VERBS.has(verb))
     return `${SANDBOXED}, which keeps the ${LOAD_COMMAND} run wrapper from reaching Infinitary, and ${LOAD_COMMAND} ${verb} ${verb === "run" ? "is that wrapper, while this tool starts no program" : "is its own request about its program's process group"}, so nothing was sent: run the program in your shell without the wrapper.`;
+  // i18n-exempt: served to a crewmate's model in English
+  if (command === WAIT_COMMAND)
+    return `${SANDBOXED}, and this tool starts no program, so nothing started: run ${WAIT_COMMAND} directly in your shell.`;
   // i18n-exempt: served to a crewmate's model in English
   if (command === SECRETS_COMMAND && verb === "inject")
     return `${SANDBOXED}, and ${SECRETS_COMMAND} inject would start its program outside it, so nothing was asked.`;
@@ -569,6 +573,9 @@ function outsideItsPlace(place: Place, words: readonly string[]): string | undef
   const [typed = "", verb] = words;
   const command = ownTaskCommand(typed);
   const flags = words.includes("--") ? words.slice(0, words.indexOf("--")) : words;
+  // i18n-exempt: served to a crewmate's model in English
+  if (command === WAIT_COMMAND)
+    return `${contained(place)}, and ${WAIT_COMMAND} is not in the container: wait with a short loop in a background command in your shell instead.`;
   if (flags.includes("--help")) return undefined;
   // i18n-exempt: served to a crewmate's model in English
   if (startsProgram(words))

@@ -488,6 +488,7 @@ export type CrewMachines = {
    * cannot tell.
    */
   takesStops?(machine: string): boolean;
+  takesWait?(machine: string): boolean;
   /**
    * Whether that computer serves show_merge_card (INF-3717 piece 2): every
    * one admitted to work on this contract major does. One on another major

@@ -31,7 +31,11 @@ import {
   crewmateTempDir,
 } from "../paths";
 import { catalogRefreshesSettled, createModelRuntime } from "../pi/modelRuntime";
-import { CREWMATE_LOAD_LINE, CREWMATE_WINDOWS_LOAD_LINE } from "../pi/piResources";
+import {
+  CREWMATE_LOAD_LINE,
+  CREWMATE_WAIT_LINE,
+  CREWMATE_WINDOWS_LOAD_LINE,
+} from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { languageCompletionHeadings } from "../prompts/captainLanguage";
 import {
@@ -795,6 +799,26 @@ it("shows a crewmate followup's priority and an unsafe data reader none", () => 
   // It files no markers either (docs/agents-reach.md): one that gives them is refused.
   for (const words of [test, search, "priority <high", '"priority"', '"markers"'])
     expect(reader).not.toContain(words);
+});
+
+it("serves CREWMATE_WAIT_LINE to a plain crewmate with wait on and never to a fenced reader", () => {
+  const root = scratchDir("crew-wait-line-");
+  const shown = (fenced: boolean) =>
+    crewmateSessionSpec(
+      appPathsFor(root),
+      {
+        machineId: LOCAL_MACHINE_ID,
+        taskId: "task-1",
+        cwd: root,
+        model: { provider: "openai-codex", id: "gpt-5.5" },
+        shell: { env: {}, path: [] },
+        wait: true,
+        ...(fenced ? { fenced: true as const } : {}),
+      },
+      fakeBinding("test-account"),
+    ).instructions.base;
+  expect(shown(false)).toContain(CREWMATE_WAIT_LINE);
+  expect(shown(true)).not.toContain(CREWMATE_WAIT_LINE);
 });
 
 // The approved video plan: `generate_video` and its one line are served

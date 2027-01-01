@@ -69,12 +69,14 @@ it("opens a session whose shell enters its task's container, with no word of the
   expect(contained.opened).toEqual([{ cwd: contained.task()?.worktreeDir, runtime: "docker" }]);
   expect(contained.spec?.shell?.enter).toBe(ENTER);
   expect(contained.spec?.instructions.base).not.toContain("infinitary-load-axi run");
+  expect(contained.spec?.instructions.base).not.toContain("infinitary-wait-axi");
 
   const plain = await started(null);
   await vi.waitFor(() => expect(plain.crewmate.promptCalls).toHaveLength(1));
   expect(plain.opened).toEqual([]);
   expect(plain.spec?.shell?.enter).toBeUndefined();
   expect(plain.spec?.instructions.base).toContain("infinitary-load-axi run");
+  expect(plain.spec?.instructions.base).toContain("infinitary-wait-axi");
 });
 
 // The second is INF-18980's goal: "The app asks once per project before that project's code first

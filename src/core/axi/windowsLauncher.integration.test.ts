@@ -33,6 +33,7 @@ const CREW_COMMANDS = [
   "infinitary-share-axi",
   "infinitary-stops-axi",
   "infinitary-task-axi",
+  "infinitary-wait-axi",
 ] as const;
 
 /** Deterministic PRNG (Mulberry32) for seeded property checks. */

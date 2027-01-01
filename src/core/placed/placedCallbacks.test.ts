@@ -323,6 +323,41 @@ describe("a task that runs on a computer that runs work", () => {
       // Secrets discovery is metadata only and still needs this work major.
       expect(home.placed.takesSecrets(at.deviceId)).toBe(lists);
       expect(home.placed.answersFiles(at.deviceId)).toBe(lists);
+      expect(home.placed.takesWait(at.deviceId)).toBe(false);
+    },
+  );
+
+  it.each([
+    {
+      label: "current major with wait-command",
+      currentMajor: true,
+      changes: ["wait-command"],
+      expected: true,
+    },
+    {
+      label: "current major without wait-command",
+      currentMajor: true,
+      changes: [],
+      expected: false,
+    },
+    {
+      label: "previous major with wait-command",
+      currentMajor: false,
+      changes: ["wait-command"],
+      expected: false,
+    },
+  ])(
+    "gates takesWait on both task commands and wait-command ($label)",
+    async ({ currentMajor, changes, expected }) => {
+      const version = currentMajor ? PROTOCOL_VERSION : `${CONTRACT_CHANGES.major - 1}.0.0`;
+      const at = await world(undefined, {
+        protocolVersion: version,
+        changes,
+        taskChannel: await bundleAxiProcess(),
+      });
+      const home = at.home();
+      await expect.poll(() => home.devices.version(at.deviceId)?.contract).toBe(version);
+      expect(home.placed.takesWait(at.deviceId)).toBe(expected);
     },
   );
 

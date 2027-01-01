@@ -460,6 +460,7 @@ export class CrewToolHooks {
     | "secretsCatalog"
     | "secretUses"
     | "stops"
+    | "wait"
   > {
     const {
       browsers: availableBrowsers,
@@ -474,9 +475,9 @@ export class CrewToolHooks {
       share,
     } = this.core.options;
     const browsers = this.core.options.browserDisabled?.(task.id) ? undefined : availableBrowsers;
+    const inContainer = Boolean(this.core.options.tasks.get(task.id)?.runsIn);
     // A container is counted in the line once, as it starts, and no command in it waits there.
-    const hasLoad =
-      load?.available(machine) === true && !this.core.options.tasks.get(task.id)?.runsIn;
+    const hasLoad = load?.available(machine) === true && !inContainer;
     // The command stays for cancel; its words on declaring a run come only with the line on.
     const schedulerOff = hasLoad && load?.scheduled?.(machine) === false;
     const loadOnWindows = hasLoad && load?.onWindows?.(machine) === true;
@@ -492,6 +493,7 @@ export class CrewToolHooks {
         ...(loadOnWindows ? { loadOnWindows: true } : {}),
         // Its stops are kept and run there, beside its shell (docs/leftover-programs.md).
         ...(machines?.takesStops?.(machine) ? { stops: true } : {}),
+        ...(!inContainer && machines?.takesWait?.(machine) ? { wait: true } : {}),
         ...(browserEligible ? { browserEligible: true as const } : {}),
         ...(browserEligible && browsers ? { browser: browsers.forTask(task.id) } : {}),
         ...(integrations && machines?.takesIntegrations?.(machine)
@@ -535,6 +537,7 @@ export class CrewToolHooks {
       ...(schedulerOff ? { schedulerOff: true } : {}),
       ...(loadOnWindows ? { loadOnWindows: true } : {}),
       ...(taskStops ? { stops: true } : {}),
+      ...(!inContainer ? { wait: true } : {}),
       ...(browser ? { browser } : {}),
       ...(reach ? { integrations: reach } : {}),
       ...(otherFiles ? { files: otherFiles } : {}),

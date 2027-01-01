@@ -533,6 +533,7 @@ describe("electron-builder configuration", () => {
       "infinitary-secrets-axi",
       // INF-3447 piece 1's stops command, which registers how to stop what a task leaves running.
       "infinitary-stops-axi",
+      "infinitary-wait-axi",
       // INF-9584 part 1's six bridged crewmate app-tool commands.
       "infinitary-task-axi",
       "infinitary-card-axi",
@@ -569,6 +570,7 @@ describe("electron-builder configuration", () => {
       "infinitary-share-axi",
       "infinitary-stops-axi",
       "infinitary-task-axi",
+      "infinitary-wait-axi",
     ]) {
       const cmdPath = join(root, "resources/axi-bin", `${name}.cmd`);
       expect(lstatSync(cmdPath).isFile(), `${name}.cmd`).toBe(true);

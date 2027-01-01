@@ -67,6 +67,16 @@ if [ "$tool" = infinitary-load-axi ] && [ "$#" -eq 0 ] && [ -z "${INFINITARY_LOA
   [ -z "$bash" ] || exec "$bash" "${0%/*}/infinitary-load-run" _list
 fi
 
+if [ "$tool" = infinitary-wait-axi ]; then
+  bash=/bin/bash
+  [ -x "$bash" ] || bash=$(command -v bash) || bash=
+  if [ -z "$bash" ]; then
+    printf 'error: nothing started: infinitary-wait-axi needs bash, and this computer has none at /bin/bash or on its search path\ncode: NO_BASH\n' >&2
+    exit 127
+  fi
+  exec "$bash" "${0%/*}/infinitary-wait-run" "$@"
+fi
+
 address=${INFINITARY_AXI_ADDRESS:-${FM3000_AXI_ADDRESS:-}}
 key=${INFINITARY_AXI_KEY:-${FM3000_AXI_KEY:-}}
 cap=${INFINITARY_SHELL_CAP_MS:-${FM3000_SHELL_CAP_MS:-}}

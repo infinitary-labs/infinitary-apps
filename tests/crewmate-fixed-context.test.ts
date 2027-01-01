@@ -165,6 +165,7 @@ function promptFor(
     undefined,
     // It opens its guides, as every session but the few `crewGuides.test.ts` names does.
     true,
+    true,
   )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}\n\n${crewmateFoldersNote(TASK_FOLDERS)}\n\n${crewmateComputersNote(TASK_COMPUTERS)}\n\n${crewmateTimeZoneNote(TASK_TIME_ZONE)}`;
 }
 
@@ -660,6 +661,7 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       "Integrations reach places outside your projects",
       "infinitary-load-axi",
       "infinitary-stops-axi",
+      "infinitary-wait-axi",
       "infinitary-secrets-axi",
       "<infinitary_source>",
     ]) {

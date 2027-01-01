@@ -61,6 +61,7 @@ const CREW_COMMANDS = [
   "infinitary-share-axi",
   "infinitary-stops-axi",
   "infinitary-task-axi",
+  "infinitary-wait-axi",
 ] as const;
 
 // Ordinary-use reading used to drive LoadLine admission in Windows checks.
@@ -555,6 +556,21 @@ export async function verifyPowerShellTaskCommands(options: {
       ) {
         throw new Error(
           `${ps.name} infinitary-task-axi progress --text-file failed (status=${appFileCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appFileCall.stdout} stderr=${appFileCall.stderr}`,
+        );
+      }
+
+      const waitCall = await runPsNative(
+        ps.exe,
+        `infinitary-wait-axi --file '${noteFile}' --timeout 5`,
+        env,
+        dir,
+      );
+      if (
+        waitCall.status !== 0 ||
+        !waitCall.stdout.includes("infinitary-wait-axi held: file exists:")
+      ) {
+        throw new Error(
+          `${ps.name} infinitary-wait-axi --file failed (status=${waitCall.status}): stdout=${waitCall.stdout} stderr=${waitCall.stderr}`,
         );
       }
 

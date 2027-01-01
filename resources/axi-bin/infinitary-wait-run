@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# i18n-exempt: served to a crewmate's shell and model in English
+WAIT_MAX_TIMEOUT_SECONDS=86400
+
+usage() {
+  cat <<'EOF'
+Usage:
+  infinitary-wait-axi --file <path> --timeout <seconds> [--interval <seconds>]
+  infinitary-wait-axi --url <http(s)-url> --timeout <seconds> [--interval <seconds>]
+
+Wait in your own shell until a file exists or an HTTP(S) URL answers with a
+2xx/3xx status, or until the timeout passes. Start it as a background
+command with a shell time limit longer than the wait; its exit wakes you.
+
+Exit codes:
+  0    Condition held
+  124  Timed out before the condition held
+  2    Invalid arguments
+  127  Required curl binary is unavailable for --url
+EOF
+}
+
+fail() {
+  printf 'error: %s\ncode: VALIDATION_ERROR\n' "$1" >&2
+  exit 2
+}
+
+url=""
+file_path=""
+timeout_raw=""
+interval_raw="1"
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --url)
+      [ "$#" -ge 2 ] || fail "--url requires a value"
+      url="$2"
+      shift 2
+      ;;
+    --url=*)
+      url="${1#--url=}"
+      shift
+      ;;
+    --file)
+      [ "$#" -ge 2 ] || fail "--file requires a value"
+      file_path="$2"
+      shift 2
+      ;;
+    --file=*)
+      file_path="${1#--file=}"
+      shift
+      ;;
+    --timeout)
+      [ "$#" -ge 2 ] || fail "--timeout requires a value"
+      timeout_raw="$2"
+      shift 2
+      ;;
+    --timeout=*)
+      timeout_raw="${1#--timeout=}"
+      shift
+      ;;
+    --interval)
+      [ "$#" -ge 2 ] || fail "--interval requires a value"
+      interval_raw="$2"
+      shift 2
+      ;;
+    --interval=*)
+      interval_raw="${1#--interval=}"
+      shift
+      ;;
+    --command | --command=*)
+      fail "infinitary-wait-axi supports only --url and --file; run a command directly in your shell instead"
+      ;;
+    *)
+      fail "unknown argument: $1"
+      ;;
+  esac
+done
+
+if [ -n "$url" ] && [ -n "$file_path" ]; then
+  fail "pass only one of --url or --file"
+fi
+if [ -z "$url" ] && [ -z "$file_path" ]; then
+  fail "pass either --url <url> or --file <path>"
+fi
+if [ -z "$timeout_raw" ]; then
+  fail "--timeout is required"
+fi
+
+case "$timeout_raw" in
+  '' | *[!0-9]*)
+    fail "--timeout must be a positive integer number of seconds"
+    ;;
+esac
+timeout_seconds=$((10#$timeout_raw))
+if [ "$timeout_seconds" -lt 1 ] || [ "$timeout_seconds" -gt "$WAIT_MAX_TIMEOUT_SECONDS" ]; then
+  fail "--timeout must be between 1 and ${WAIT_MAX_TIMEOUT_SECONDS} seconds"
+fi
+timeout_raw="$timeout_seconds"
+
+if ! LC_ALL=C awk -v v="$interval_raw" 'BEGIN { exit !(v ~ /^[0-9]+(\.[0-9]+)?$/ && v + 0 > 0 && v + 0 <= 60) }'; then
+  fail "--interval must be a positive number up to 60 seconds"
+fi
+
+if [ -n "$url" ]; then
+  case "$url" in
+    http://* | https://*) ;;
+    *) fail "--url must start with http:// or https://" ;;
+  esac
+  curl_bin="/usr/bin/curl"
+  [ -x "$curl_bin" ] || curl_bin=$(command -v curl) || curl_bin=""
+  if [ -z "$curl_bin" ]; then
+    printf 'infinitary-wait-axi did not start: curl is not available to check a URL\n' >&2
+    exit 127
+  fi
+fi
+
+now_ms() {
+  if [ -r /proc/uptime ]; then
+    LC_ALL=C awk '{ printf "%d\n", $1 * 1000 }' /proc/uptime
+    return
+  fi
+  if [ -n "${EPOCHREALTIME:-}" ]; then
+    local val="${EPOCHREALTIME/,/.}"
+    local s="${val%.*}"
+    local frac="${val#*.}"
+    frac="${frac}000"
+    printf '%s%s\n' "$s" "${frac:0:3}"
+    return
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    local mono_ms
+    if mono_ms=$(perl -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -e 'printf "%d\n", clock_gettime(CLOCK_MONOTONIC) * 1000' 2>/dev/null); then
+      case "$mono_ms" in
+        '' | *[!0-9]*) ;;
+        *)
+          printf '%s\n' "$mono_ms"
+          return
+          ;;
+      esac
+    fi
+  fi
+  printf '%s000\n' "$(date +%s)"
+}
+
+interval_ms=$(LC_ALL=C awk -v v="$interval_raw" 'BEGIN { printf "%d", (v + 0) * 1000 }')
+[ "$interval_ms" -ge 50 ] || interval_ms=50
+start_ms=$(now_ms)
+deadline_ms=$((start_ms + timeout_raw * 1000))
+
+while :; do
+  if [ -n "$file_path" ]; then
+    if [ -e "$file_path" ]; then
+      printf 'infinitary-wait-axi held: file exists: %s\n' "$file_path"
+      exit 0
+    fi
+  else
+    current_ms=$(now_ms)
+    remaining_ms=$((deadline_ms - current_ms))
+    if [ "$remaining_ms" -le 0 ]; then
+      printf 'infinitary-wait-axi timed out after %ss: URL did not answer: %s\n' "$timeout_raw" "$url"
+      exit 124
+    fi
+    try_cap=$(LC_ALL=C awk -v r="$remaining_ms" 'BEGIN { m = r / 1000; if (m < 0.1) m = 0.1; if (m > 10) m = 10; printf "%.3f", m }')
+    if "$curl_bin" -q -g -fs --max-time "$try_cap" -o /dev/null -- "$url"; then
+      printf 'infinitary-wait-axi held: URL answered: %s\n' "$url"
+      exit 0
+    fi
+  fi
+
+  current_ms=$(now_ms)
+  remaining_ms=$((deadline_ms - current_ms))
+  if [ "$remaining_ms" -le 0 ]; then
+    if [ -n "$file_path" ]; then
+      printf 'infinitary-wait-axi timed out after %ss: file did not appear: %s\n' "$timeout_raw" "$file_path"
+    else
+      printf 'infinitary-wait-axi timed out after %ss: URL did not answer: %s\n' "$timeout_raw" "$url"
+    fi
+    exit 124
+  fi
+
+  sleep_ms=$interval_ms
+  if [ "$sleep_ms" -gt "$remaining_ms" ]; then
+    sleep_ms=$remaining_ms
+  fi
+  sleep_s=$(LC_ALL=C awk -v m="$sleep_ms" 'BEGIN { printf "%.3f", m / 1000 }')
+  sleep "$sleep_s"
+done

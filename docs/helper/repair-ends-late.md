@@ -12,7 +12,7 @@ since stopping it would lose what the crewmate declared (`RequestsToTheirEnd`,
 - The crewmate hears the end once:
   as the call's answer while a call still waits for it,
   and otherwise as one message (`repair-ended-late`,
-  `src/core/orchestrator/deliveryWakes.ts`) with that answer,
+  `src/core/orchestrator/repairWakes.ts`) with that answer,
   a refusal's reason included,
   or with what stopped it.
 - Work with no end after an hour is given up (`WORK_END_MS`), and the message says so.

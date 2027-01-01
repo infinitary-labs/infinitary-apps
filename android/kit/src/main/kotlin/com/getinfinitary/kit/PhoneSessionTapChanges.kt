@@ -25,6 +25,9 @@ internal class PhoneSessionTapChanges(
     private val tap: () -> Unit,
     private val readTurn: () -> Unit,
     private val noteUsage: (PhoneDiagnosticEvent) -> Unit,
+    /** Whether a press, as its request's arguments name it, adds a card's projects. */
+    private val adds: (List<JsonElement>) -> Boolean,
+    private val adding: (card: String) -> Unit,
 ) {
     private val welcomes: Int get() = sessionWelcomes()
     private val changeRefusal: String? get() = sessionChangeRefusal()
@@ -95,6 +98,7 @@ internal class PhoneSessionTapChanges(
     private fun refuse(id: Int, words: String?) { step(PhoneIntentLedger.Event.Refused(id), words) }
 
     suspend fun shown(kind: PhoneIntent.Kind, channel: String, args: List<JsonElement>, restore: (() -> Unit)?, taps: Boolean): JsonElement {
+        val card = args.firstOrNull().text?.takeIf { channel == PhoneCardRequest.`act`.raw && adds(args) }
         val id = begin(kind, restore)
         try {
             val value = accepted(invoke(channel, args))
@@ -105,6 +109,7 @@ internal class PhoneSessionTapChanges(
             }
             if (taps) tap()
             refold()
+            card?.let(adding)
             return value
         } catch (error: Throwable) {
             when (error) {

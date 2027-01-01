@@ -146,6 +146,7 @@ infinitary link
 在你面前的這台電腦上選擇你的供應商，並依照它的要求登入。
 訂閱方案可以回應後，訊息框會開啟，你的大副也就準備好了。
 你也可以從控制這位大副的 iPhone、iPad 或 Android 手機連結訂閱方案；請參閱[手機上的設定](/zh-hant/iphone-and-ipad/#settings-on-the-phone)。
+要從那支手機加入私人專案，也請在手機設定的 **專案** 中登入專案所在處。
 請參閱[第一次啟動](/zh-hant/first-launch/#connect-a-subscription)。
 
 ## 只用手機設定 {#set-it-up-with-only-a-phone}

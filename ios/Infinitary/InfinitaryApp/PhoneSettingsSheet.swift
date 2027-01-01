@@ -270,7 +270,7 @@ struct PhoneSettingsSheet: View {
             if case .project(let id) = detail, let project = settings.projects?.projects.first(where: { $0.id == id }) {
                 PhoneProjectView(project: project, settings: settings, back: back)
             } else if let page = settings.projects {
-                PhoneProjectsView(page: page, open: { open(.project($0)) }, back: back)
+                PhoneProjectsView(page: page, subscriptions: subscriptions, open: { open(.project($0)) }, back: back)
             }
         case .automation:
             if case .review = detail, let rule = settings.rule, let review = rule.review {

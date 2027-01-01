@@ -13,7 +13,7 @@ const family = (name: string) => ALL.filter((part) => part.split("-")[0] === nam
 const SETTINGS = [
   "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "google-rows", "settings-pages",
   "settings-community", "settings-items", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
-  "cards-capture", "cards-keyring", "subscriptions-manage",
+  "cards-capture", "cards-keyring", "subscriptions-manage", "code-hosts-manage",
 ];
 const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // The launch path: what every part builds, signs, starts and draws from launch through joining to Home's first card,
@@ -456,10 +456,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // The keys of a task's browser, whose words still being composed an app-hosted check reads (PhoneBrowserKeysTests).
   { parts: ["browser", "rest"], files: ["ios/Infinitary/InfinitaryApp/PhoneBrowserSurface.swift"] },
   // INF-24981: the computer's subscriptions from the phone. Every other part's computer has one, so Home never leads with it.
-  { parts: family("subscriptions"), files: [
+  { parts: family("subscriptions"), files: ["tests/helpers/phoneSignIns.ts"] },
+  // INF-24984: signing in to code hosts from the phone, in the same steps.
+  { parts: family("code"), files: ["tests/helpers/phoneCodeHosts.ts"] },
+  { parts: [...family("subscriptions"), ...family("code")], files: [
     "ios/Infinitary/InfinitaryApp/PhoneSubscriptionSheet.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSubscriptions.swift",
-    "tests/helpers/phoneSignIns.ts",
   ] },
   // Outside request #1382: a task's browser on the phone. Its page and rules are the kit's own tests' too.
   { parts: ["browser"], files: [
@@ -513,8 +515,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsPlace.swift",
   ] },
   // INF-3563: the Settings list reads its five computer rows in the join-read part too, so what answers them is
-  // both parts'; each page's own drawing is the settings parts'. The subscription's steps come from the same bundle.
-  { parts: [...family("settings"), "join-read", ...family("subscriptions")], files: [
+  // both parts'; each page's own drawing is the settings parts'. The sign-in steps come from the same bundle.
+  { parts: [...family("settings"), "join-read", ...family("subscriptions"), ...family("code")], files: [
     "ios/Infinitary/InfinitaryApp/SettingsWords.generated.js",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCommunity.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingDraws.swift",
@@ -526,7 +528,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCommunityCopy.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCommunityItemPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCommunityPage.swift",
-    "ios/Infinitary/InfinitaryApp/PhoneProjectsPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneRunbooksPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSettingsParts.swift",
     "ios/Infinitary/InfinitaryApp/PhoneUsagePage.swift",
@@ -534,6 +535,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // Its rows open the subscription's steps, which the subscriptions-manage part drives.
   { parts: [...family("settings"), "subscriptions-manage"], files: ["ios/Infinitary/InfinitaryApp/PhoneIntelligencePage.swift"] },
+  // Its rows open a code host's steps, which the code-hosts-manage part drives.
+  { parts: [...family("settings"), "code-hosts-manage"], files: ["ios/Infinitary/InfinitaryApp/PhoneProjectsPage.swift"] },
   { parts: family("pick"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneMenuTapProbe.swift",
   ] },

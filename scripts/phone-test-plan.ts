@@ -217,6 +217,10 @@ export const PHONE_PARTS = [
   // added, renewed and removed, against stand-in providers (tests/helpers/phoneSignIns.ts); each asks for Face ID.
   { name: "subscriptions", test: "testSubscriptionsFromThePhone", photos: false, devices: ["ipad"], why: "the first choices stand in Home's wide layout, and the steps open as the iPad's own sheet over it" },
   { name: "subscriptions-manage", test: "testManageSubscriptionsFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "the steps open as the iPad's own sheet over Settings, and are driven by keys" },
+  // INF-24984: a private repository added from the phone with the sign-in it needs, then, in a part of its own, each kind
+  // of code host signed in to and out of, against stand-in hosts (tests/helpers/phoneCodeHosts.ts); each asks for Face ID.
+  { name: "code-hosts", test: "testCodeHostsFromThePhone", photos: false, devices: ["ipad"], why: "the sign-in an Add project card needs opens as the iPad's own sheet over Home's wide layout" },
+  { name: "code-hosts-manage", test: "testManageCodeHostsFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "the steps open as the iPad's own sheet over Settings, and are driven by keys" },
   // Outside request #386: the phone answers a move's reach check through the test home's real core, and while out of
   // reach takes another address, kept only where the computer's own key answered (tests/helpers/phoneMoveReach.ts).
   { name: "move-reach", test: "testMoveReachFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "Your computer opens as the iPad's own sheet, where Reach it at another address opens its field in the computer's row and is driven by keys" },

@@ -2,6 +2,7 @@ import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
 import type { BatchNames } from "./batches/batchNames";
 import type { CoreEventSink } from "./events";
+import type { ForgeSignIns } from "./forge";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import type { Scheduler } from "./orchestrator/scheduler";
@@ -34,6 +35,7 @@ export function startHomeProjects({
   projectPanels,
   workspace,
   batchNames,
+  signIns,
 }: {
   repos: RepoRegistry;
   tasks: TaskService;
@@ -51,6 +53,8 @@ export function startHomeProjects({
   projectPanels: Pick<ProjectPanels, "countOf">;
   workspace: Pick<WorkspaceService, "projectFilesHead">;
   batchNames: Pick<BatchNames, "prepare">;
+  /** Names the projects that wait for a sign-in in its view, for a phone that pressed Add. */
+  signIns: Pick<ForgeSignIns, "bindWaiting" | "waitingChanged">;
 }) {
   const projectContributions = new ProjectContributions({
     repos,
@@ -87,12 +91,14 @@ export function startHomeProjects({
     raiseCard: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     tell: (facts) => notify({ facts }),
     broadcast: (event) => broadcastEvent(event),
+    onWaiting: () => signIns.waitingChanged(),
     // What a folder about to be added brings, for its setup card.
     runbooksIn: async (path) =>
       (await listRunbookFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
     panelsIn: async (path) =>
       (await listPanelFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
   });
+  signIns.bindWaiting(() => projectSetups.waiting());
   supervisor.hostOps.setProjectSetup({
     add: (offer, answers) => {
       void projectSetups.add(offer, answers).catch((error: unknown) => {

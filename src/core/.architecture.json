@@ -850,7 +850,7 @@
     {
       "from": "forge",
       "to": "workspace",
-      "why": "runs git and checks commit names"
+      "why": "runs git, checks commit names and names the projects that wait for a sign-in"
     },
     {
       "from": "batches",

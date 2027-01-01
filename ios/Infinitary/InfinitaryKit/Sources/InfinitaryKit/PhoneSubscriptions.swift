@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// One step of connecting, renewing or managing a subscription, as the computer's script answers it
+/// One step of connecting, renewing or managing a subscription or a code host's sign-in, as the computer's script answers it
 /// (src/renderer/src/settings/phoneSignIn.ts, `PhoneSignInStep`).
 public struct PhoneSignInStep: Decodable, Sendable, Equatable {
     public struct Choice: Decodable, Sendable, Equatable, Identifiable {
@@ -19,6 +19,8 @@ public struct PhoneSignInStep: Decodable, Sendable, Equatable {
         public let send: String
         public let sending: Bool
         public let answer: Answer?
+        /// A key this app keeps to itself until its owner's yes, never given to the script.
+        public let held: Bool?
     }
     public struct Page: Decodable, Sendable, Equatable { public let label: String; public let url: String }
     public struct Button: Decodable, Sendable, Equatable, Identifiable {
@@ -52,7 +54,7 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
     public let problem: String?
 }
 
-/// Subscriptions from the phone (docs/ios.md, "Subscriptions from the phone"). The computer's script holds every rule
+/// Subscriptions and code hosts from the phone (docs/ios.md, "Subscriptions from the phone" and "Code hosts from the phone"). The computer's script holds every rule
 /// and sentence; this asks the owner's yes, carries requests and hands typed answers to the one sign-in that asked.
 /// The sign-in runs and stays on the computer. Everything here is in memory alone.
 @MainActor @Observable public final class PhoneSubscriptions {
@@ -75,7 +77,12 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
     @ObservationIgnored private var accounts: PhoneJSON = .array([])
     @ObservationIgnored private var providers: PhoneJSON = .array([])
     @ObservationIgnored private var devices: PhoneJSON = .array([])
+    @ObservationIgnored private var forges: PhoneJSON = .null
     @ObservationIgnored private var moreAtHome = false
+    /// A typed key and the ask it goes with, from Send until its owner answers; then sent once or forgotten.
+    @ObservationIgnored private var key: (ask: String?, text: String)?
+    /// A card's Add was pressed here, and its project may come to wait for a sign-in.
+    public private(set) var watching = false
     /// The prompt whose typed answer left, until the computer's next step takes its place.
     private var answering: String?
 
@@ -88,10 +95,13 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
             let args: [PhoneJSON]?
             let url: String?
             let text: String?
+            /// On a `confirm`, that it covers the held key; on a `send`, where the key goes.
+            let typed: PhoneJSON?
         }
         let state: PhoneJSON
         let step: PhoneSignInStep?
         let effects: [Effect]
+        let watching: Bool?
     }
 
     public init(session: ReadOnlySession, script: String?, gate: @escaping Gate, copy: @escaping @MainActor (String) -> Void) {
@@ -100,6 +110,7 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
         self.gate = gate
         self.copy = copy
         session.onSignInFlow = { [weak self] flow in self?.happen("flow", ["flow": flow]) }
+        session.onAdding = { [weak self] card in self?.added(from: card) }
     }
 
     /// Home shows the way to a first subscription in place of an empty stage.
@@ -131,6 +142,26 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
         happen("again", ["account": .string(key)])
     }
 
+    /// Signs in to where projects live: the first mate's computer, or one that runs work. A card names the host.
+    public func signInToCodeHost(_ host: String? = nil, device: String? = nil, from place: Place) async {
+        self.place = place
+        await read()
+        happen("forge", Self.given(["signIn": host, "deviceId": device]))
+    }
+
+    public func manageCodeHost(_ key: String, device: String? = nil, from place: Place) {
+        self.place = place
+        happen("forge-manage", Self.given(["key": key, "deviceId": device]))
+    }
+
+    /// Add was pressed on a card: a project that needs a sign-in first opens its step here.
+    private func added(from card: String) {
+        guard step == nil else { return }
+        place = .home
+        happen("setup", ["card": .string(card)])
+        Task { await read() }
+    }
+
     public func press(_ id: String) { happen("press", ["id": .string(id)]) }
 
     /// One of Home's own choices.
@@ -144,6 +175,7 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
     /// Typed words go to the one sign-in and prompt the field names; an address or a name goes to the script.
     public func enter(_ text: String) {
         guard let field = step?.field, !sending else { return }
+        if field.held == true { key = (nil, text); happen("ready"); return }
         guard let answer = field.answer else { happen("typed", ["value": .string(text)]); return }
         answering = answer.promptId
         Task {
@@ -164,14 +196,16 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
 
     /// Reads the accounts, the providers and the other computers again. One out of reach keeps the last reading.
     public func read() async {
-        async let accounts = ask(.accounts), providers = ask(.providers), shown = ask(.devicesShown)
+        async let accounts = ask(.accounts), providers = ask(.providers), shown = ask(.devicesShown), forges = ask(.forges)
         let read = (await accounts, await providers)
+        let places = await forges
         let devices = await shown?["shown"].flag == true ? await ask(.deviceSignIns) : nil
         guard !Task.isCancelled else { return }
         if let value = read.0 { self.accounts = value }
         if let value = read.1 { self.providers = value }
         if let devices { self.devices = .array(devices.list) }
-        if step != nil { happen("look") }
+        if let places { self.forges = places }
+        if state != .null { happen("look") }
         buildHome()
     }
 
@@ -193,7 +227,7 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
             "takes": .bool(session.homeNamesSignIns || session.contact != "in-reach"),
             "canChange": .bool(session.canChange || session.contact != "in-reach"),
             "reached": .bool(session.contact == "in-reach"),
-            "accounts": accounts, "providers": providers, "devices": devices,
+            "accounts": accounts, "providers": providers, "devices": devices, "forges": forges,
         ])
     }
 
@@ -205,22 +239,34 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
         guard let out = try? words.page("signIn", ["state": state, "event": .object(event), "facts": facts], as: Output.self) else { return }
         state = out.state
         step = out.step
+        watching = out.watching == true
         if step == nil { page = nil }
         if let answering, step?.field?.answer?.promptId != answering { self.answering = nil }
         for effect in out.effects { run(effect) }
+        if step?.field?.held != true { key = nil }
     }
 
     private func run(_ effect: Output.Effect) {
         switch effect.do {
         case "confirm":
             guard let id = effect.id, let reason = effect.reason else { return }
+            if effect.typed?.flag == true { key?.ask = id } else { key = nil }
             Task {
                 let answer: String = switch await gate(reason) { case .yes: "yes"; case .no: "no"; case .noLock: "no-lock" }
+                if answer != "yes", key?.ask == id { key = nil }
                 happen("confirmed", ["id": .string(id), "answer": .string(answer)])
             }
         case "send":
             guard let id = effect.id, let request = effect.channel.flatMap(PhoneRequest.init(rawValue:)) else { return }
-            send(id, request, effect.args ?? [])
+            guard let typed = effect.typed?.text else { send(id, request, effect.args ?? []); return }
+            // The key leaves in the one request its owner said yes to, or not at all.
+            guard let key, key.ask == id, case .object(var first) = effect.args?.first else {
+                happen("sent", ["id": .string(id), "ok": .bool(false)])
+                return
+            }
+            self.key = nil
+            first[typed] = .string(key.text)
+            send(id, request, [.object(first)] + (effect.args?.dropFirst() ?? []))
         case "open":
             if let url = effect.url.flatMap(URL.init(string:)), ["https", "http"].contains(url.scheme ?? "") { page = url }
         case "copy": if let text = effect.text { copy(text) }

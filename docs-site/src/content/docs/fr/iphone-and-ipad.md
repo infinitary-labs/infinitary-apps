@@ -205,6 +205,9 @@ Sous **Intelligence**, touchez un compte pour vous y reconnecter, le renommer, l
 Votre ordinateur termine chaque connexion et la garde ; votre téléphone ne garde rien.
 Votre téléphone demande Face ID, votre empreinte ou votre code avant de connecter, de renouveler ou de déconnecter un abonnement ; définissez-y donc d’abord un code.
 Quand votre second n’a pas encore d’abonnement, l’accueil du téléphone commence par **Connectez un abonnement pour commencer**.
+Sous **Projets**, **Là où vos projets sont hébergés** liste les hébergeurs de code auxquels votre ordinateur est connecté : touchez **Se connecter à un hébergeur de code** pour vous connecter à GitHub, GitHub Enterprise, GitLab ou Bitbucket, ou touchez-en un pour vous y reconnecter ou vous en déconnecter.
+Quand vous touchez le bouton d’ajout sur la carte d’un projet privé, votre téléphone ouvre la connexion dont ce projet a besoin, et le projet s’ajoute de lui-même une fois que vous êtes connecté.
+Votre téléphone confirme chacune de ces connexions de la même façon et ne garde aucune clé.
 **Communauté** a trois volets : **Rechercher** trouve les procédures et panneaux que les gens partagent, **Ajoutés** met à jour ou retire ceux que vous avez ajoutés, et **De moi** partage ce que vous avez créé ou le retire.
 Sous **De moi**, un élément partagé dit quelle copie a changé depuis votre dernier partage : la vôtre, celle sur GitHub ou les deux.
 **Ce qui a changé** le raconte avec des mots, et **Intégrer** ou **Réunir les deux** lance un équipier qui vous demande votre accord sur une carte avant que votre copie change.

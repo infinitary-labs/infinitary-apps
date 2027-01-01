@@ -206,6 +206,9 @@ Em **Inteligência**, toque em uma conta para fazer login nela de novo, renomeá
 Seu computador conclui cada login e o guarda; seu celular não guarda nada.
 Seu celular pede o Face ID, sua impressão digital ou seu código antes de conectar, renovar ou desconectar uma assinatura, então defina um código nele primeiro.
 Quando seu imediato ainda não tem nenhuma assinatura, o início do celular começa com **Conecte uma assinatura para começar**.
+Em **Projetos**, **Onde seus projetos ficam** lista os hosts de código em que seu computador fez login: toque em **Fazer login em um host de código** para fazer login no GitHub, GitHub Enterprise, GitLab ou Bitbucket, ou toque em um deles para fazer login de novo ou sair.
+Quando você toca no botão de adicionar no cartão de um projeto privado, seu celular abre o login de que esse projeto precisa, e o projeto é adicionado sozinho assim que você faz login.
+Seu celular confirma cada um desses logins da mesma forma e não guarda nenhuma chave.
 **Comunidade** tem três lados: **Buscar** encontra os manuais e painéis que as pessoas compartilham, **Adicionados** atualiza ou remove os que você adicionou, e **Meus** compartilha o que você fez ou o retira.
 Em **Meus**, um item compartilhado diz qual cópia mudou desde a última vez que você o compartilhou: a sua, a do GitHub ou as duas.
 **O que mudou** conta isso em palavras, e **Trazer mudanças** ou **Juntar as duas** põe um tripulante para trabalhar, que pergunta a você em um cartão antes de a sua cópia mudar.

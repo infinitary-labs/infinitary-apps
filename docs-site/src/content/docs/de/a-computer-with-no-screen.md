@@ -146,6 +146,7 @@ Das Fenster sagt dann „Verbinde eins für deinen ersten Offizier auf“ und de
 Wähl deinen Anbieter und melde dich so an, wie er es verlangt, auf dem Computer, an dem du sitzt.
 Sobald ein Abo antworten kann, öffnet sich das Nachrichtenfeld und dein erster Offizier ist bereit.
 Du kannst es auch von einem iPhone, iPad oder Android-Telefon aus verbinden, das diesen ersten Offizier steuert; siehe [Einstellungen auf dem Telefon](/de/iphone-and-ipad/#settings-on-the-phone).
+Um von diesem Telefon aus ein privates Projekt hinzuzufügen, melde dich dort auch bei dem Dienst an, bei dem es liegt, in den Einstellungen unter **Projekte**.
 Siehe [Der erste Start](/de/first-launch/#connect-a-subscription).
 
 ## Nur mit einem Telefon einrichten {#set-it-up-with-only-a-phone}

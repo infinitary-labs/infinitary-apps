@@ -23,7 +23,8 @@ import Testing
         func send(_ message: URLSessionWebSocketTask.Message) async throws {
             guard case .string(let text) = message,
                   let frame = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return }
-            let own: Set<String> = [PhoneRequest.accountAdd.rawValue, PhoneRequest.authAnswer.rawValue, PhoneRequest.installClient.rawValue]
+            let own: Set<String> = [PhoneRequest.accountAdd.rawValue, PhoneRequest.authAnswer.rawValue, PhoneRequest.installClient.rawValue,
+                                    PhoneRequest.forgeKeySignIn.rawValue]
             if frame["t"] as? String == "hello" {
                 say(["t": "welcome", "epoch": "sign-ins", "seq": 0, "catchUp": "reload", "access": "full",
                      "protocolVersion": PhoneContract.version, "changes": [PhoneContract.namedSignIns]])
@@ -141,6 +142,43 @@ import Testing
         #expect(t.event("answered")?["away"].flag == true)
         let heard = String(decoding: try JSONEncoder().encode(t.events), as: UTF8.self)
         #expect(!heard.contains("the-key"), "The script never holds what was typed")
+    }
+
+    private static let holdsKey = """
+    "step":{"id":"key","title":"Sign in","lines":[],"choices":[],"links":[],"buttons":[],"field":{"label":"Key","secret":true,\
+    "send":"Sign in","sending":false,"held":true}}
+    """
+    private static func confirmKey(_ id: String) -> String {
+        "{\(holdsKey),\"effects\":[{\"do\":\"confirm\",\"id\":\"\(id)\",\"reason\":\"Sign in\",\"typed\":true}]}"
+    }
+    private static func sendKey(_ id: String) -> String {
+        "{\(holdsKey),\"effects\":[{\"do\":\"send\",\"id\":\"\(id)\",\"channel\":\"inf:forges:sign-in-key\",\"typed\":\"key\","
+            + "\"args\":[{\"kind\":\"gitlab\",\"address\":\"gitlab.com\"}]}]}"
+    }
+
+    @Test func aHeldKeyLeavesOnceInTheRequestItsOwnerConfirmed() async throws {
+        let t = try await Harness(["forge": ["{\(Self.holdsKey)}"], "ready": [Self.confirmKey("one")],
+                                   "confirmed": [Self.sendKey("one")], "sent": [Self.sendKey("one"), "{\(Self.holdsKey)}"]])
+        defer { t.session.stop() }
+        await t.subscriptions.signInToCodeHost("gitlab.com", from: .home)
+        t.subscriptions.enter("the-key")
+        try await t.until("The key never left") { t.event("sent")?["ok"].flag == false }
+        #expect(t.computer.asked(.forgeKeySignIn) == [.array([.object([
+            "kind": .string("gitlab"), "address": .string("gitlab.com"), "key": .string("the-key"),
+        ])])], "A second send finds no key to take")
+        let heard = String(decoding: try JSONEncoder().encode(t.events), as: UTF8.self)
+        #expect(!heard.contains("the-key"), "The script never holds what was typed")
+    }
+
+    @Test func aHeldKeyIsForgottenWhenItsOwnerSaysNo() async throws {
+        let t = try await Harness(["forge": ["{\(Self.holdsKey)}"], "ready": [Self.confirmKey("one")],
+                                   "confirmed": [Self.sendKey("one")], "sent": ["{\(Self.holdsKey)}"]], answers: [.no])
+        defer { t.session.stop() }
+        await t.subscriptions.signInToCodeHost("gitlab.com", from: .home)
+        t.subscriptions.enter("the-key")
+        try await t.until("The send never came back") { t.event("sent") != nil }
+        #expect(t.event("confirmed")?["answer"].text == "no")
+        #expect(t.computer.asked(.forgeKeySignIn).isEmpty)
     }
 
     @Test func opensOnlyAWebPageAndCopiesTheCode() async throws {

@@ -206,6 +206,9 @@ Under **Intelligence**, press an account to sign in to it again, rename it, paus
 Your computer finishes each sign-in and keeps it; your phone keeps nothing.
 Your phone asks for Face ID, your fingerprint or your passcode before it connects, renews or disconnects a subscription, so set a passcode on it first.
 When your first mate has no subscription yet, the phone's home leads with **Connect a subscription to begin**.
+Under **Projects**, **Where your projects live** lists the code hosts your computer is signed in to: press **Sign in to a code host** to sign in to GitHub, GitHub Enterprise, GitLab or Bitbucket, or press one to sign in again or sign out.
+When you press Add on a card for a private project, your phone opens the sign-in that project needs, and the project is added by itself once you are signed in.
+Your phone confirms each of these sign-ins the same way and keeps no key.
 **Community** has three sides: **Find** searches the runbooks and panels people share, **Added** updates or removes the ones you added, and **Mine** shares what you made or takes it back.
 In **Mine**, a shared item says which copy changed since you last shared it: yours, the one on GitHub, or both.
 **What changed** tells it in words, and **Bring it in** or **Bring together** starts a crewmate that asks you on a card before your copy changes.

@@ -6,6 +6,7 @@ import {
 } from "@shared/antigravity";
 import type { SetupClient } from "@shared/clientSetup";
 import { hereAs } from "@shared/deviceNames";
+import type { ForgesView } from "@shared/forges";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -24,13 +25,31 @@ import {
   signInPlace,
   wordedPlace,
 } from "@shared/signIns";
+import {
+  forgeAsked,
+  forgeLeft,
+  forgePress,
+  forgeSent,
+  forgeSettled,
+  forgeStep,
+  forgeStopped,
+  forgeTurn,
+  forgeTyped,
+  forgeWent,
+  isHomeStop,
+  type PhoneForge,
+  type PhoneForgeEvent,
+  restops,
+  stillOwed,
+} from "./phoneForgeSignIn";
+import { afterYes, ask, type OwnerEffect, type Pending } from "./phoneOwnerYes";
 
 /**
  * Connecting, renewing and managing subscriptions from a phone (docs/ios.md,
  * "Subscriptions from the phone"): one pure step, `signInPage`, from what
  * was and what happened to what is, what to draw and what to do. Both phone
  * apps run it and draw its step, so neither holds a rule or a sentence of
- * its own.
+ * its own. `phoneForgeSignIn.ts` holds the steps for where projects live.
  *
  * Two rules live here and in what the apps do with `confirm` and `answer`:
  *
@@ -38,7 +57,9 @@ import {
  *   `send` that follows the owner's yes to that one request;
  * - what is typed never enters this script. A field that asks for the
  *   sign-in's answer names the one sign-in and prompt it is for, and the
- *   app sends the typed words there and nowhere else.
+ *   app sends the typed words there and nowhere else. A field that is `held`
+ *   asks for a key: the app keeps it, says `ready`, and puts it in the one
+ *   `send` whose `confirm` was `typed`.
  */
 
 export type PhoneSignInFacts = {
@@ -52,12 +73,9 @@ export type PhoneSignInFacts = {
   accounts: AccountView[];
   providers: ProviderView[];
   devices: DeviceSignIns[];
+  /** The home's sign-ins to where projects live; absent until read. */
+  forges?: ForgesView | null;
 };
-
-type Request = { channel: string; args: unknown[] };
-
-/** What a request to add, renew or remove would do, held until its owner says yes to it. */
-type Pending = { id: string; reason: string; request: Request; does: "start" | "remove" };
 
 type At =
   | "closed"
@@ -71,7 +89,8 @@ type At =
   | "rename"
   | "remove"
   | "ended"
-  | "connected";
+  | "connected"
+  | "forge";
 
 export type PhoneSignInState = {
   at: At;
@@ -99,12 +118,19 @@ export type PhoneSignInState = {
   problem?: string;
   /** Sign-ins stopped here whose stop the home has not confirmed. */
   cancels: string[];
+  /** Requests for a code host's code left before their answer, which names the code to stop. */
+  left?: string[];
+  /** The step of a code host's sign-in, at `forge`. */
+  forge?: PhoneForge;
+  /** A card's Add was pressed here: its project may come to wait for a sign-in until then. */
+  watch?: { card: string; until: number };
 };
 
 export type PhoneSignInEvent = {
   /** A name the app makes at random for each event: the sign-in it starts, or the ask it makes. */
   fresh: string;
 } & (
+  | PhoneForgeEvent
   | { type: "connect"; deviceId?: string; providerId?: string }
   | { type: "manage"; accountId: string; deviceId?: string }
   /** A card's Sign in, by the account's key across computers (`id` or `id@computer`). */
@@ -125,8 +151,7 @@ export type PhoneSignInEvent = {
 );
 
 export type PhoneSignInEffect =
-  | { do: "confirm"; id: string; reason: string }
-  | ({ do: "send"; id: string } & Request)
+  | OwnerEffect
   | { do: "open"; url: string }
   | { do: "copy"; text: string }
   /** Read the accounts and providers again. */
@@ -153,6 +178,8 @@ export type PhoneSignInStep = {
     sending: boolean;
     /** Where the typed words go, and only there; absent, they come back as `typed`. */
     answer?: { signInId: string; promptId: string };
+    /** A key the app keeps to itself: Send says `ready`, never what was typed. */
+    held?: true;
   };
   links: { label: string; url: string }[];
   buttons: { id: string; label: string; tone: "primary" | "plain" | "danger"; busy?: boolean }[];
@@ -171,6 +198,8 @@ export type PhoneSignInOutput = {
   /** Nothing to draw: the sheet is down. */
   step: PhoneSignInStep | null;
   effects: PhoneSignInEffect[];
+  /** Nothing is drawn yet, and the home's news may still open a step. */
+  watching?: true;
 };
 
 const LEADING = 3;
@@ -183,8 +212,18 @@ const DEVICE_CODE = "device_code";
 export function signInPage({ state, event, facts }: PhoneSignInInput): PhoneSignInOutput {
   const from: PhoneSignInState = state ?? { at: "closed", cancels: [] };
   const effects: PhoneSignInEffect[] = [];
-  const next = settle(turn(from, event, facts, effects), facts);
-  return { state: next, step: draw(next, facts), effects };
+  const next = forgeSettled(
+    settle(turn(from, event, facts, effects), facts),
+    facts,
+    event.type,
+    effects,
+  );
+  return {
+    state: next,
+    step: draw(next, facts),
+    effects,
+    ...(next.watch ? { watching: true as const } : {}),
+  };
 }
 
 /* What happened */
@@ -196,22 +235,38 @@ function turn(
   effects: PhoneSignInEffect[],
 ): PhoneSignInState {
   switch (event.type) {
+    case "forge":
+    case "forge-manage":
+      return forgeTurn(stopped(state, facts, effects), event, facts, effects);
+    case "setup":
+    case "ready":
+      return forgeTurn(state, event, facts, effects);
     case "connect": {
-      const opened = open(stopped(state, effects), { at: "choose" }, event.deviceId, effects);
+      const opened = open(
+        stopped(state, facts, effects),
+        { at: "choose" },
+        event.deviceId,
+        effects,
+      );
       return event.providerId
         ? choose(opened, event.providerId, event.fresh, facts, effects)
         : opened;
     }
     case "manage":
       return open(
-        stopped(state, effects),
+        stopped(state, facts, effects),
         { at: "manage", accountId: event.accountId },
         event.deviceId,
         effects,
       );
     case "again": {
       const { accountId, deviceId } = accountOn(event.account);
-      const opened = open(stopped(state, effects), { at: "manage", accountId }, deviceId, effects);
+      const opened = open(
+        stopped(state, facts, effects),
+        { at: "manage", accountId },
+        deviceId,
+        effects,
+      );
       return again(opened, event.fresh, facts, effects);
     }
     case "press":
@@ -237,18 +292,19 @@ function turn(
     case "flow":
       return hear(state, event.flow, effects);
     case "reached": {
-      for (const id of state.cancels) cancel(id, effects);
+      // The home's stop of a code names none, so a code's waits for what runs there now (`look`).
+      for (const id of state.cancels) if (!isHomeStop(id)) cancel(id, effects);
       if (state.at === "flow" && state.signInId) read(state.signInId, effects);
       // Asked again, the computer joins the install that runs there or says how it stands.
       if (state.installing) install(state, effects);
       else if (state.at === "install") lookForClients(state, effects);
-      if (state.at !== "closed") effects.push({ do: "refresh" });
+      if (state.at !== "closed" || state.cancels.some(isHomeStop)) effects.push({ do: "refresh" });
       return state;
     }
     case "look":
-      return state;
+      return restops(state, facts, effects);
     case "closed":
-      return { at: "closed", cancels: stopped(state, effects).cancels };
+      return { ...stillOwed(stopped(state, facts, effects)), at: "closed" };
   }
 }
 
@@ -269,15 +325,18 @@ function press(
     case "close":
     case "done":
       effects.push({ do: "close" });
-      return { at: "closed", cancels: stopped(state, effects).cancels };
+      return { ...stillOwed(stopped(state, facts, effects)), at: "closed" };
+  }
+  if (state.at === "forge") return forgePress(state, id, fresh, facts, effects);
+  switch (id) {
     case "cancel": {
-      const next = stopped(clear, effects);
+      const next = stopped(clear, facts, effects);
       return next.accountId
         ? { ...next, at: "manage" }
         : { ...without(next, "providerId"), at: "choose" };
     }
     case "another":
-      return open(stopped(state, effects), { at: "choose" }, state.deviceId, effects);
+      return open(stopped(state, facts, effects), { at: "choose" }, state.deviceId, effects);
     case "again":
       return again(clear, fresh, facts, effects);
     case "retry":
@@ -388,6 +447,7 @@ function typed(
   effects: PhoneSignInEffect[],
 ): PhoneSignInState {
   if (state.pending) return state;
+  if (state.at === "forge") return forgeTyped(state, value, fresh, facts, effects);
   if (state.at === "enterprise") {
     const host = githubEnterpriseHost(value);
     return host
@@ -476,34 +536,28 @@ function again(
   );
 }
 
-function ask(
-  state: PhoneSignInState,
-  pending: Pending,
-  effects: PhoneSignInEffect[],
-): PhoneSignInState {
-  effects.push({ do: "confirm", id: pending.id, reason: pending.reason });
-  return { ...state, pending };
-}
-
-/** The one place a request to add, renew or remove leaves from: its own yes, once. */
+/** The owner's answer: a request to add, renew or remove leaves on its own yes, once (`afterYes`). */
 function confirmed(
   state: PhoneSignInState,
   event: Extract<PhoneSignInEvent, { type: "confirmed" }>,
   effects: PhoneSignInEffect[],
 ): PhoneSignInState {
   const { pending } = state;
-  if (!pending || pending.id !== event.id) return state;
+  const answer = afterYes(pending, event, effects);
+  if (!pending || answer === null) return state;
   const rest = without(state, "pending");
-  if (event.answer !== "yes")
+  if (answer !== "yes")
     return {
       ...rest,
       ...problem(
-        event.answer === "no"
+        answer === "no"
           ? m.settingsPhoneConnectNotConfirmed()
-          : m.settingsPhoneConnectNoLock(),
+          : state.at === "forge"
+            ? m.settingsPhoneForgeNoLock()
+            : m.settingsPhoneConnectNoLock(),
       ),
     };
-  effects.push({ do: "send", id: pending.id, ...pending.request });
+  if (state.at === "forge") return forgeWent(rest, pending);
   if (pending.does === "remove") return { ...rest, working: pending.id };
   return {
     ...without(rest, "flow", "chose", "sending", "problem"),
@@ -521,10 +575,15 @@ function sent(
   effects: PhoneSignInEffect[],
 ): PhoneSignInState {
   const { id, ok } = event;
-  if (id.startsWith("cancel:"))
-    return ok
-      ? { ...state, cancels: state.cancels.filter((entry) => `cancel:${entry}` !== id) }
-      : state;
+  if (id.startsWith("cancel:")) {
+    const stop = id.slice("cancel:".length);
+    if (isHomeStop(stop))
+      return event.away ? { ...state, cancels: [...state.cancels, stop] } : state;
+    return ok ? { ...state, cancels: state.cancels.filter((entry) => entry !== stop) } : state;
+  }
+  const left = forgeLeft(state, event, effects);
+  if (left) return left;
+  if (forgeAsked(state, id)) return forgeSent(state, event, facts, effects);
   if (id.startsWith("read:")) {
     if (!ok || state.at !== "flow" || id !== `read:${state.signInId}`) return state;
     if (event.value) return hear(state, event.value as NamedSignInFlow, effects);
@@ -567,7 +626,7 @@ function sent(
   if (id === "rename") return { ...rest, at: "manage" };
   if (id === "pause" || id === "resume") return rest;
   effects.push({ do: "close" });
-  return { at: "closed", cancels: state.cancels };
+  return { ...stillOwed(state), at: "closed" };
 }
 
 /** One sign-in's newest standing; one this phone did not start, or an older step of it, changes nothing. */
@@ -656,7 +715,12 @@ function lookForClients(state: PhoneSignInState, effects: PhoneSignInEffect[]): 
 }
 
 /** Leaves whatever runs: its sign-in is told to stop, again on each return until the home says it heard; an install is asked for no more. */
-function stopped(state: PhoneSignInState, effects: PhoneSignInEffect[]): PhoneSignInState {
+function stopped(
+  state: PhoneSignInState,
+  facts: PhoneSignInFacts,
+  effects: PhoneSignInEffect[],
+): PhoneSignInState {
+  if (state.at === "forge") return forgeStopped(state, facts, effects);
   const { signInId } = state;
   const rest = without(
     state,
@@ -679,7 +743,7 @@ function open(
   deviceId: string | undefined,
   effects: PhoneSignInEffect[],
 ): PhoneSignInState {
-  const next = { ...to, deviceId, cancels: state.cancels };
+  const next = { ...stillOwed(state), ...to, deviceId };
   lookForClients(next, effects);
   effects.push({ do: "refresh" });
   return next;
@@ -794,6 +858,7 @@ function draw(state: PhoneSignInState, facts: PhoneSignInFacts): PhoneSignInStep
 }
 
 function body(state: PhoneSignInState, facts: PhoneSignInFacts): PhoneSignInStep {
+  if (state.at === "forge") return forgeStep(state, facts);
   const computer = placeOf(state, facts);
   const name = nameOf(state, facts);
   const base = (id: string, title: string): PhoneSignInStep => ({

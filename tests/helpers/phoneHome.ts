@@ -67,6 +67,7 @@ import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, raiseLateCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
 import { keepChoiceEngine, phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
+import { standInCodeHosts } from "./phoneCodeHosts";
 import {
   type ControlAnswer,
   type ControlRequest,
@@ -175,6 +176,7 @@ export async function startPhoneHome(
   mkdirSync(paths.authDir, { recursive: true });
   // The held-turn script streams Anthropic tool results; Pi still owns every model session.
   const signIns = options.subscriptions ? standInSignIns(root) : undefined;
+  const codeHosts = options.codeHosts ? await standInCodeHosts(root) : undefined;
   const models = JSON.parse(mockModelsJson(provider.port));
   models.providers[MOCK_PROVIDER_ID].api = "anthropic-messages";
   // A computer nobody connected a subscription to yet serves no model at all.
@@ -594,6 +596,7 @@ export async function startPhoneHome(
           cardRequests.push({ channel, args });
         newCards.refuse(channel, args);
         signIns?.heard(channel);
+        codeHosts?.heard(channel);
         taskBrowser.heard(channel);
         if (channel === "inf:cards:draft")
           draftChanges.push(structuredClone((args as unknown[])[1]));
@@ -1890,6 +1893,7 @@ export async function startPhoneHome(
         case "POST community-older-home":
         case "POST allow-older-home":
         case "POST subscriptions-older-home":
+        case "POST code-hosts-older-home":
           await connection.close();
           connection = connect(PROTOCOL_VERSION, true, undefined, olderHome(command));
           await connection.settled();
@@ -3057,6 +3061,7 @@ export async function startPhoneHome(
             controlBody(request),
           );
           result ??= await signIns?.command(core, `${request.method} ${command}`);
+          result ??= await codeHosts?.command(core, `${request.method} ${command}`);
           result ??= await panels.command(`${request.method} ${command}`);
           result ??= await bigHome.command(`${request.method} ${command}`, () =>
             controlBody(request),
@@ -3166,6 +3171,7 @@ export async function startPhoneHome(
       google.close();
       await core.dispose();
       signIns?.close();
+      await codeHosts?.close();
       await settingsSeed?.close();
       await provider.close();
       await googleStandIn.close();

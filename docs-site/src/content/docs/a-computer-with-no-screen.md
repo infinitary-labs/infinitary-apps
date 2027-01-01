@@ -146,6 +146,7 @@ The window then reads "Connect one for your first mate on" that computer's name,
 Pick your provider and sign in the way it asks, on the computer you are at.
 When a subscription can answer, the message box opens and your first mate is ready.
 You can also connect it from an iPhone, iPad or Android phone that controls this first mate; see [Settings on the phone](/iphone-and-ipad/#settings-on-the-phone).
+To add a private project from that phone, sign in to where it lives there too, in its Settings under **Projects**.
 See [First launch](/first-launch/#connect-a-subscription).
 
 ## Set it up with only a phone

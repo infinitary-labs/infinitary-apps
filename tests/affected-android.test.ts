@@ -172,6 +172,8 @@ describe("a change to the Settings words bundle", () => {
       "secrets-approvals",
       "subscriptions",
       "subscriptions-manage",
+      "code-hosts",
+      "code-hosts-manage",
       "fold",
       "keys",
       "stylus",

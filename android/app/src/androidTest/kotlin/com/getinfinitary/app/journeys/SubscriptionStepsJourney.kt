@@ -10,11 +10,14 @@ import org.json.JSONObject
 import org.junit.Assert.fail
 
 /**
- * What the two subscription journeys share: reading and pressing the steps, and the computer's accounts as its stand-in
- * providers leave them (tests/helpers/phoneSignIns.ts), so nobody signs in to anything real. The emulator's screen lock
+ * What the subscription and code-host journeys share: reading and pressing the steps, and the computer's accounts as its
+ * stand-in providers leave them (tests/helpers/phoneSignIns.ts), so nobody signs in to anything real. The emulator's screen lock
  * PIN stands in for a person's.
  */
 abstract class SubscriptionStepsJourney : SecretsJourney() {
+    /** Where the test home keeps the sign-in requests it heard. */
+    protected open val record = "sign-ins-state"
+
     /**
      * A part of Home's first choices or of the step shown, scrolled to as a person scrolls: on a small phone either can
      * run past the screen, and a row below its view still reads as on screen, where a tap would land on what covers it.
@@ -87,7 +90,7 @@ abstract class SubscriptionStepsJourney : SecretsJourney() {
         scrolledTo(By.res(tag), "$tag back in light", 20_000)
     }
 
-    protected fun asked(): List<String> = home("sign-ins-state", method = "GET").getJSONArray("asked").strings()
+    protected fun asked(): List<String> = home(record, method = "GET").getJSONArray("asked").strings()
 
     protected fun accounts(): List<JSONObject> = home("sign-ins-state", method = "GET").getJSONArray("accounts").objects()
 

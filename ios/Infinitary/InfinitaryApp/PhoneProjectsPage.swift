@@ -2,9 +2,11 @@ import InfinitaryKit
 import SwiftUI
 
 /// Settings → Projects on the phone: each project, with how it differs from a new one in the computer's row words.
+/// Under them, the sign-ins to where projects live (docs/ios.md, "Code hosts from the phone").
 /// Adding or removing a project, and its folder, need the computer and stay there.
 struct PhoneProjectsView: View {
     let page: PhoneProjectsPage
+    let subscriptions: PhoneSubscriptions?
     let open: (String) -> Void
     let back: () -> Void
 
@@ -23,8 +25,70 @@ struct PhoneProjectsView: View {
         return (lists + [page.projects.filter(\.personal)]).filter { !$0.isEmpty }
     }
 
+    private var stops: [PhoneStop] {
+        let projects = groups.joined().map { project in PhoneStop(id: "project-\(project.id)", press: { open(project.id) }) }
+        guard let places = page.places, places.add != nil else { return projects }
+        return projects + places.groups.flatMap { group in
+            group.rows.map { row in PhoneStop(id: Self.stop(group, row), press: { manage(group, row) }) }
+                + [PhoneStop(id: Self.add(group), press: { signIn(group) })]
+        }
+    }
+    private static func stop(_ group: PhoneProjectsPage.Places.Group, _ row: PhoneProjectsPage.Places.Row) -> String {
+        "code-host-\(group.id)-\(row.key)"
+    }
+    private static func add(_ group: PhoneProjectsPage.Places.Group) -> String { "code-host-add-\(group.id)" }
+    private func manage(_ group: PhoneProjectsPage.Places.Group, _ row: PhoneProjectsPage.Places.Row) {
+        subscriptions?.manageCodeHost(row.key, device: group.device, from: .settings)
+    }
+    private func signIn(_ group: PhoneProjectsPage.Places.Group) {
+        Task { await subscriptions?.signInToCodeHost(device: group.device, from: .settings) }
+    }
+
+    @ViewBuilder private func places(_ places: PhoneProjectsPage.Places, _ ring: PhoneStopRing) -> some View {
+        PhoneSectionLabel(places.title)
+        ForEach(places.groups) { group in
+            VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                if let label = group.label {
+                    Text(label).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+                }
+                if let empty = group.empty {
+                    PhoneNoteLine(empty, color: PhoneTheme.muted).accessibilityIdentifier("code-host-empty-\(group.id)")
+                } else {
+                    PhoneList {
+                        ForEach(group.rows, id: \.key) { row in
+                            Button { manage(group, row) } label: {
+                                HStack(spacing: PhoneTheme.space3) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(row.name).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
+                                        Text(row.line).font(PhoneFont.caption)
+                                            .foregroundStyle(row.danger ? PhoneTheme.warning : PhoneTheme.secondary)
+                                    }
+                                    .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                    if places.add != nil { PhoneSymbol.rowChevron.foregroundStyle(PhoneTheme.muted).accessibilityHidden(true) }
+                                }
+                                .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PhoneRowStyle()).allowsHitTesting(places.add != nil).phoneStop(Self.stop(group, row), ring)
+                            .accessibilityIdentifier(Self.stop(group, row))
+                        }
+                    }
+                }
+                if let add = places.add {
+                    PhoneChoiceRow {
+                        Button(add) { signIn(group) }.buttonStyle(PhoneChoiceStyle(.secondary)).phoneStop(Self.add(group), ring)
+                            .accessibilityIdentifier(Self.add(group))
+                    }
+                }
+            }
+        }
+        if let foot = places.foot { PhoneNoteLine(foot).accessibilityIdentifier("code-host-foot") }
+    }
+
     var body: some View {
-        PhoneStopsPage(stops: groups.joined().map { project in PhoneStop(id: "project-\(project.id)", press: { open(project.id) }) }, back: back) { ring in
+        // The steps' sheet over this page has fields of its own, which keep the keys while it is up.
+        PhoneStopsPage(stops: stops, active: subscriptions?.step == nil, back: back) { ring in
             if let empty = page.empty {
                 PhoneNoteLine(empty, color: PhoneTheme.muted).accessibilityIdentifier("projects-empty")
             }
@@ -58,6 +122,7 @@ struct PhoneProjectsView: View {
                 }
             }
             PhoneNoteLine(page.foot).accessibilityIdentifier("projects-foot")
+            if let places = page.places { self.places(places, ring) }
         }
     }
 }

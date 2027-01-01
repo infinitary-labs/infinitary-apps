@@ -8,6 +8,7 @@ import { type DeviceView, deviceRunsWork, deviceTakesWork } from "@shared/device
 import type { FmEvent } from "@shared/events";
 import { FACT_GAP } from "@shared/factGap";
 import { withoutSignIn } from "@shared/forge";
+import type { ForgeWaitingProject } from "@shared/forges";
 import { cardWordsMark, englishOf, type Said, said, saidMark, saidPart } from "@shared/i18n/said";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD } from "@shared/placement";
 import {
@@ -91,6 +92,8 @@ export type ProjectSetupsOptions = {
   runbooksIn?: (path: string) => Promise<number>;
   /** How many panels its `.infinitary/panels/` brings there (docs/project-files.md, "Panels"), which arrive off. */
   panelsIn?: (path: string) => Promise<number>;
+  /** The setups waiting for a sign-in changed (`waiting`). */
+  onWaiting?: () => void;
 };
 
 function specKey(spec: RepoSetupSpec): string {
@@ -161,7 +164,13 @@ type WaitingProjectSetup = {
   work?: string;
   dropped?: true;
   batchKey?: string;
+  /** The setup card whose press it waits for. */
+  card: string;
+  block?: ForgeWaitingProject["block"];
 };
+
+/** What a setup keeps to go on after a sign-in. */
+type RetainedSetup = Pick<WaitingProjectSetup, "work" | "dropped" | "batchKey" | "card">;
 
 const NOT_READY_REASON = "the app was not ready to add projects yet.";
 
@@ -178,6 +187,25 @@ export class ProjectSetups {
   private folderComputers: SetupFolderComputers | undefined;
 
   constructor(private readonly options: ProjectSetupsOptions) {}
+
+  /** The projects waiting for a sign-in, by the host each waits on. */
+  waiting(): ForgeWaitingProject[] {
+    return [...this.waitingForSignIn.values()].map(({ host, choice, card, block }) => ({
+      host,
+      project: choice.name.slice(0, 200),
+      card,
+      ...(block ? { block } : {}),
+    }));
+  }
+
+  private keepWaiting(entry: WaitingProjectSetup): void {
+    this.waitingForSignIn.set(entry.key, entry);
+    this.options.onWaiting?.();
+  }
+
+  private dropWaiting(key: string): void {
+    if (this.waitingForSignIn.delete(key)) this.options.onWaiting?.();
+  }
 
   /** The computers that run work a folder may be added from, once the computer port is up. */
   bindFolders(computers: SetupFolderComputers): void {
@@ -567,6 +595,7 @@ export class ProjectSetups {
       retainOnSignIn: {
         ...(offer.work ? { work: offer.work } : {}),
         ...(offer.dropped ? { dropped: true as const } : {}),
+        card: setupCardId(offer.setup),
       },
     });
     this.tellSingleOutcome(offer, outcome);
@@ -610,6 +639,7 @@ export class ProjectSetups {
         retainOnSignIn: {
           ...(offer.work ? { work: offer.work } : {}),
           batchKey,
+          card: batchKey,
         },
       });
       rows.push(outcome);
@@ -631,7 +661,7 @@ export class ProjectSetups {
   async resumeAfterSignIn(host: string): Promise<number> {
     const matched = [...this.waitingForSignIn.values()].filter((entry) => entry.host === host);
     if (matched.length === 0) return 0;
-    for (const entry of matched) this.waitingForSignIn.delete(entry.key);
+    for (const entry of matched) this.dropWaiting(entry.key);
     const dispatch = this.dispatch;
     if (!dispatch) {
       for (const entry of matched) {
@@ -696,8 +726,8 @@ export class ProjectSetups {
   }
 
   private clearWaiting(item: Pick<ProjectSetupOffer, "setup" | "clone">): void {
-    this.waitingForSignIn.delete(specKey(item.setup));
-    if (item.clone) this.waitingForSignIn.delete(specKey(item.clone));
+    this.dropWaiting(specKey(item.setup));
+    if (item.clone) this.dropWaiting(specKey(item.clone));
   }
 
   private tellSingleOutcome(
@@ -737,10 +767,10 @@ export class ProjectSetups {
   private async runChoice(
     dispatch: CoreDispatch,
     choice: ResolvedSetupChoice,
-    options: { retainOnSignIn?: { work?: string; dropped?: true; batchKey?: string } },
+    options: { retainOnSignIn?: RetainedSetup },
   ): Promise<Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>> {
     const key = specKey(choice.spec);
-    this.waitingForSignIn.delete(key);
+    this.dropWaiting(key);
     let repo: RepoView;
     try {
       const result = await dispatch("inf:repos:setup", [choice.spec]);
@@ -751,10 +781,12 @@ export class ProjectSetups {
     } catch (error) {
       const refusal = error instanceof SignInRequiredError ? error.refusal : undefined;
       if (refusal && options.retainOnSignIn) {
-        this.waitingForSignIn.set(key, {
+        const { block, organization, page } = refusal;
+        this.keepWaiting({
           host: refusal.host,
           key,
           choice,
+          ...(block && organization && page ? { block: { kind: block, organization, page } } : {}),
           ...options.retainOnSignIn,
         });
       }

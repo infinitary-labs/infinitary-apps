@@ -36,7 +36,7 @@ fun interface PhoneSettingsScript {
  * The pushes the computer's own Settings pages read again on, as the iPhone's `ReadOnlySession` lists them: an allowance
  * reading, a sign-in on a computer that runs work, and with `SETTINGS_EVENTS` an automation or a project.
  */
-internal val SETTINGS_PUSHES = setOf("inf:quota", "inf:models:changed", "inf:devices:sign-ins")
+internal val SETTINGS_PUSHES = setOf("inf:quota", "inf:models:changed", "inf:devices:sign-ins", "inf:forges")
 internal val SETTINGS_EVENTS = setOf(
     "firstmate_note", "personalized", "repo_setup", "repo_configured", "repo_runs_on", "repo_batch", "repo_queue", "repo_unregistered",
 )
@@ -122,6 +122,8 @@ class PhoneSettings(
         Accounts, Quota, Providers, Flagship, Devices, Automations, Names, Summary, Repos, Folder, Books, Integrations,
         /** This computer's accounts as Projects reads them, apart from Intelligence's, which a refusal here must not empty. */
         ProjectAccounts,
+        /** The sign-ins to where projects live. */
+        Forges,
     }
 
     private sealed interface Answer {
@@ -346,8 +348,9 @@ class PhoneSettings(
             val folder = async { ask(PhoneRequest.`projectsFolder`) }
             val names = async { ask(PhoneRequest.`automationProjects`) }
             val accounts = async { ask(PhoneRequest.`accounts`) }
+            val forges = async { ask(PhoneRequest.`forges`) }
             val devices = readDevices()
-            listOf(repos.await(), folder.await(), names.await(), accounts.await(), devices)
+            listOf(repos.await(), folder.await(), names.await(), accounts.await(), devices, forges.await())
         }
         if (!keep(listOf(Reading.Repos to read[0]), begun)) {
             if (!away) _projects.value = null
@@ -357,6 +360,7 @@ class PhoneSettings(
         take(Reading.Names, read[2], JsonArray(emptyList()))
         take(Reading.ProjectAccounts, read[3], JsonArray(emptyList()))
         take(Reading.Devices, read[4], JsonNull)
+        take(Reading.Forges, read[5], JsonNull)
         buildProjects()
     }
 
@@ -367,6 +371,7 @@ class PhoneSettings(
                 "repos" to repos, "projects" to (answers[Reading.Names] ?: JsonArray(emptyList())),
                 "folder" to (answers[Reading.Folder]["path"] ?: JsonNull),
                 "devices" to (answers[Reading.Devices] ?: JsonNull), "accounts" to (answers[Reading.ProjectAccounts] ?: JsonArray(emptyList())),
+                "forges" to (answers[Reading.Forges] ?: JsonNull), "manages" to JsonPrimitive(home.canChange),
                 "home" to JsonPrimitive(home.name),
             ), PhoneProjectsPage.serializer(), _projects.value)
         }

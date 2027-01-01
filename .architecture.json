@@ -374,7 +374,7 @@
     {
       "from": "ios",
       "to": "core",
-      "why": "reads a paired Mac over the connection, calls its first mate, starts and answers its subscription sign-ins, and asks a computer that keeps a copy to take over"
+      "why": "reads a paired Mac over the connection, calls its first mate, starts and answers its subscription and code-host sign-ins, and asks a computer that keeps a copy to take over"
     },
     {
       "from": "ios",
@@ -385,6 +385,11 @@
       "from": "ios",
       "to": "model providers",
       "why": "opens the sign-in page of a subscription the person connects on that computer"
+    },
+    {
+      "from": "ios",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "opens the page that takes a code, makes a key or approves the app"
     },
     {
       "from": "ios",

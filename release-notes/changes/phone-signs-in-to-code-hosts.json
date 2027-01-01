@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "phone-signs-in-to-code-hosts",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Sign in to your code hosts from your phone",
+      "body": "On an iPhone, iPad or Android phone that controls your first mate, you can now sign in to and out of GitHub, GitHub Enterprise, GitLab and Bitbucket, with no computer window open. Add a private project from its card and the phone opens the sign-in it needs; the project is then added by itself and your crew can push to it. Settings, Projects lists the sign-ins. Your computer keeps each one; the phone asks for Face ID, your fingerprint or your passcode first and keeps no key.",
+      "noPicture": "The steps are drawn by the phone apps, whose screens are photographed only by their device checks; the docs page on iPhone and iPad says where each one opens.",
+      "docsSite": [
+        "iphone-and-ipad",
+        "a-computer-with-no-screen"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -30,6 +30,8 @@ export type SignInRefusal = {
   /** With `organization-blocks`: the organization the host named, and the host's page that ends it. */
   organization?: string;
   page?: string;
+  /** How the organization stops it, for a screen; the text already says it to a model. */
+  block?: ProjectBlock["kind"];
   ways: SignInWay[];
   text: string;
 };
@@ -76,6 +78,7 @@ export function blockRefusal(block: ProjectBlock, context: string): SignInRefusa
     host: block.host,
     organization: block.organization,
     page: block.page,
+    block: block.kind,
     ways:
       block.kind === "sso"
         ? []
@@ -135,6 +138,6 @@ export class SignInRequiredError extends Error {
  * (`renderHold`, `wakeOnSettle`).
  */
 export function renderSignInRefusal(refusal: SignInRefusal): string {
-  const { text, ...structured } = refusal;
+  const { text, block: _block, ...structured } = refusal;
   return `${text}\n\`\`\`json\n${JSON.stringify(structured, null, 2)}\n\`\`\``;
 }

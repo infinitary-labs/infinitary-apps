@@ -18,11 +18,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 
 /**
- * One step of connecting, renewing or managing a subscription, as the computer's script answers it
+ * One step of connecting, renewing or managing a subscription or a code host's sign-in, as the computer's script answers it
  * (src/renderer/src/settings/phoneSignIn.ts, `PhoneSignInStep`), the iPhone kit's struct of the same name.
  */
 @Serializable
@@ -52,6 +53,8 @@ data class PhoneSignInStep(
         val send: String,
         val sending: Boolean,
         val answer: Answer? = null,
+        /** A key this app keeps to itself until its owner's yes, never given to the script. */
+        val held: Boolean = false,
     )
     @Serializable data class Page(val label: String, val url: String)
     @Serializable data class Button(val id: String, val label: String, val tone: Tone, val busy: Boolean = false)
@@ -84,6 +87,8 @@ interface SubscriptionsHome {
     /** The computer runs a sign-in under the name this phone gives it (`named-sign-ins`). */
     val namesSignIns: Boolean
     var onFlow: ((JsonElement) -> Unit)?
+    /** The computer took a press that adds the projects of this card. */
+    var onAdding: ((card: String) -> Unit)?
 }
 
 val PhoneSession.subscriptionsHome: SubscriptionsHome
@@ -94,10 +99,11 @@ val PhoneSession.subscriptionsHome: SubscriptionsHome
         override val canChange get() = this@subscriptionsHome.canChange
         override val namesSignIns get() = signIns.named
         override var onFlow by this@subscriptionsHome.signIns::onFlow
+        override var onAdding by this@subscriptionsHome::onAdding
     }
 
 /**
- * Subscriptions from the phone (docs/android/subscriptions.md), the iPhone kit's `PhoneSubscriptions`.
+ * Subscriptions and code hosts from the phone (docs/android/subscriptions.md), the iPhone kit's `PhoneSubscriptions`.
  * The computer's script holds every rule and sentence; this asks the owner's yes, carries requests and hands typed
  * answers to the one sign-in that asked. The sign-in runs and stays on the computer. Everything here is in memory alone,
  * and every member is used on one thread, as the session's are.
@@ -121,6 +127,8 @@ class PhoneSubscriptions(
         val page: String? = null,
         /** The prompt whose typed answer left, until the computer's next step takes its place. */
         val answering: String? = null,
+        /** A card's Add was pressed here, and its project may come to wait for a sign-in. */
+        val watching: Boolean = false,
     ) {
         /** The typed answer is on its way. */
         val sending: Boolean
@@ -134,12 +142,16 @@ class PhoneSubscriptions(
     private var accounts: JsonElement = JsonArray(emptyList())
     private var providers: JsonElement = JsonArray(emptyList())
     private var devices: JsonElement = JsonArray(emptyList())
+    private var forges: JsonElement = JsonNull
     private var moreAtHome = false
+    /** A typed key and the ask it goes with, from Send until its owner answers; then sent once or forgotten. */
+    private class Key(val text: String, var ask: String? = null)
+    private var key: Key? = null
     /** The script runs elsewhere and answers later, so each event waits for the one before it. */
     private val turn = Mutex()
 
     @Serializable
-    private data class Output(val state: JsonElement, val step: PhoneSignInStep? = null, val effects: List<Effect>)
+    private data class Output(val state: JsonElement, val step: PhoneSignInStep? = null, val effects: List<Effect>, val watching: Boolean = false)
     @Serializable
     private data class Effect(
         @SerialName("do") val kind: String,
@@ -149,9 +161,14 @@ class PhoneSubscriptions(
         val args: List<JsonElement> = emptyList(),
         val url: String? = null,
         val text: String? = null,
+        /** On a `confirm`, that it covers the held key; on a `send`, where the key goes. */
+        val typed: JsonElement? = null,
     )
 
-    init { home.onFlow = { flow -> happen("flow", "flow" to flow) } }
+    init {
+        home.onFlow = { flow -> happen("flow", "flow" to flow) }
+        home.onAdding = ::added
+    }
 
     /** The computer runs the sign-ins this phone starts, and this phone may start one. */
     val manages: Boolean get() = home.namesSignIns && home.canChange
@@ -175,6 +192,26 @@ class PhoneSubscriptions(
         happen("again", "account" to JsonPrimitive(key))
     }
 
+    /** Signs in to where projects live: the first mate's computer, or one that runs work. A card names the host. */
+    suspend fun signInToCodeHost(host: String? = null, device: String? = null, from: Place) {
+        _state.update { it.copy(place = from) }
+        read()
+        happen("forge", *given("signIn" to host, "deviceId" to device))
+    }
+
+    fun manageCodeHost(key: String, device: String? = null, from: Place) {
+        _state.update { it.copy(place = from) }
+        happen("forge-manage", *given("key" to key, "deviceId" to device))
+    }
+
+    /** Add was pressed on a card: a project that needs a sign-in first opens its step here. */
+    private fun added(card: String) {
+        if (_state.value.step != null) return
+        _state.update { it.copy(place = Place.Home) }
+        happen("setup", "card" to JsonPrimitive(card))
+        scope.launch { read() }
+    }
+
     fun press(id: String) = happen("press", "id" to JsonPrimitive(id))
 
     /** One of Home's own choices. */
@@ -189,6 +226,7 @@ class PhoneSubscriptions(
         val now = _state.value
         val field = now.step?.field ?: return
         if (now.sending) return
+        if (field.held) { key = Key(text); return happen("ready") }
         val answer = field.answer ?: return happen("typed", "value" to JsonPrimitive(text))
         _state.update { it.copy(answering = answer.promptId) }
         scope.launch {
@@ -217,12 +255,14 @@ class PhoneSubscriptions(
         coroutineScope {
             val accounts = async { ask(PhoneRequest.`accounts`) }
             val providers = async { ask(PhoneRequest.`providers`) }
+            val forges = async { ask(PhoneRequest.`forges`) }
             val devices = async { if (ask(PhoneRequest.`devicesShown`)?.get("shown").flag) ask(PhoneRequest.`deviceSignIns`) else null }
             accounts.await()?.let { this@PhoneSubscriptions.accounts = it }
             providers.await()?.let { this@PhoneSubscriptions.providers = it }
             devices.await()?.let { this@PhoneSubscriptions.devices = JsonArray(it.list) }
+            forges.await()?.let { this@PhoneSubscriptions.forges = it }
         }
-        if (_state.value.step != null) happen("look")
+        if (held !is JsonNull) happen("look")
         buildHome()
     }
 
@@ -233,7 +273,7 @@ class PhoneSubscriptions(
         scope.launch { buildHome() }
     }
 
-    fun stop() { home.onFlow = null }
+    fun stop() { home.onFlow = null; home.onAdding = null }
 
     private suspend fun buildHome() = turn.withLock {
         val built = page("signInHome", "facts" to facts(), "more" to JsonPrimitive(moreAtHome)) { PhoneJson.format.decodeFromString(PhoneSignInHome.serializer(), it) }
@@ -245,7 +285,7 @@ class PhoneSubscriptions(
         "takes" to JsonPrimitive(home.namesSignIns || !home.inReach),
         "canChange" to JsonPrimitive(home.canChange || !home.inReach),
         "reached" to JsonPrimitive(home.inReach),
-        "accounts" to accounts, "providers" to providers, "devices" to devices,
+        "accounts" to accounts, "providers" to providers, "devices" to devices, "forges" to forges,
     )
 
     private fun happen(type: String, vararg fields: Pair<String, JsonElement>) {
@@ -257,11 +297,13 @@ class PhoneSubscriptions(
                 held = out.state
                 _state.update { was ->
                     was.copy(
-                        step = out.step, page = if (out.step == null) null else was.page,
+                        step = out.step, watching = out.watching, page = if (out.step == null) null else was.page,
                         answering = was.answering?.takeIf { out.step?.field?.answer?.promptId == it },
                     )
                 }
                 out.effects.forEach(::run)
+                // A key typed since this event was asked for waits for its own.
+                if (out.step?.field?.held != true) key = null
             }
         }
     }
@@ -277,19 +319,27 @@ class PhoneSubscriptions(
             "confirm" -> {
                 val id = effect.id ?: return
                 val reason = effect.reason ?: return
+                if (effect.typed.flag) key?.ask = id else key = null
                 scope.launch {
                     val answer = when (gate(reason)) {
                         PhoneBrowserGate.Answer.Yes -> "yes"
                         PhoneBrowserGate.Answer.No -> "no"
                         PhoneBrowserGate.Answer.NoLock -> "no-lock"
                     }
+                    if (answer != "yes" && key?.ask == id) key = null
                     happen("confirmed", "id" to JsonPrimitive(id), "answer" to JsonPrimitive(answer))
                 }
             }
             "send" -> {
                 val id = effect.id ?: return
                 val request = PhoneRequest.entries.firstOrNull { it.raw == effect.channel } ?: return
-                scope.launch { send(id, request, effect.args) }
+                val typed = effect.typed.text ?: run { scope.launch { send(id, request, effect.args) }; return }
+                // The key leaves in the one request its owner said yes to, or not at all.
+                val text = key?.takeIf { it.ask == id }?.text
+                val first = effect.args.firstOrNull() as? JsonObject
+                if (text == null || first == null) return happen("sent", "id" to JsonPrimitive(id), "ok" to JsonPrimitive(false))
+                key = null
+                scope.launch { send(id, request, listOf(JsonObject(first + (typed to JsonPrimitive(text)))) + effect.args.drop(1)) }
             }
             "open" -> effect.url?.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { url -> _state.update { it.copy(page = url) } }
             "copy" -> effect.text?.let(copy)

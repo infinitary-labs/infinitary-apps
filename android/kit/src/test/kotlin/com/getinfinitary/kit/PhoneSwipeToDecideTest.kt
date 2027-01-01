@@ -219,7 +219,10 @@ class PhoneSwipeToDecideTest {
     /** An account's Sign in opens this phone's own sheet and answers nothing yet, so it is neither the computer's nor a throw's. */
     @Test fun aThrowNeverSignsASubscriptionIn() {
         val notNow = action("later", "Not now", declines = true)
-        for (effect in listOf(mapOf("kind" to "host", "op" to "restore-account", "arg" to "acct-1"), mapOf("kind" to "open", "target" to "subscriptions"))) {
+        for (effect in listOf(
+            mapOf("kind" to "host", "op" to "restore-account", "arg" to "acct-1"), mapOf("kind" to "open", "target" to "subscriptions"),
+            mapOf("kind" to "open", "target" to "projects", "signIn" to "github.com"),
+        )) {
             val signIn = action("sign-in", "Sign in", default = true, effect = effect)
             val lapsed = card(author = "host", actions = listOf(notNow, signIn))
             assertFalse(PhoneSwipeDecision.onMac(signIn, lapsed))

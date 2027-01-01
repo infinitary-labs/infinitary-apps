@@ -141,7 +141,7 @@ import Observation
     /// computer that runs work, an automation or a project. The page that is open reads again.
     public private(set) var settingsRevision = 0
     /// The pushes and events the computer's own Settings pages read again on.
-    private static let settingsPushes: Set<String> = ["inf:quota", "inf:models:changed", "inf:devices:sign-ins"]
+    private static let settingsPushes: Set<String> = ["inf:quota", "inf:models:changed", "inf:devices:sign-ins", "inf:forges"]
     private static let settingsEvents: Set<String> = [
         "firstmate_note", "personalized", "repo_setup", "repo_configured", "repo_runs_on", "repo_batch", "repo_queue", "repo_unregistered",
     ]
@@ -347,6 +347,8 @@ import Observation
     public var onSignInEnded: ((String) -> Void)?
     /// A sign-in some phone or window named, whole after one of its steps (docs/ios.md, "Subscriptions from the phone").
     public var onSignInFlow: ((PhoneJSON) -> Void)?
+    /// The computer took a press that adds the projects of this card.
+    public var onAdding: ((_ card: String) -> Void)?
     /// The computer takes a sign-in's return from this phone (`sign-in-return`), said in its welcome or folded into major 16.
     public private(set) var homeTakesSignInReturn = false
     /// The computer removes a client file kept before its account signs in.

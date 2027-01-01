@@ -211,13 +211,26 @@ object PhoneSwipeDecision {
     }
 
     /**
-     * Whether an action signs a subscription in, which this phone does (docs/android/subscriptions.md). It
-     * opens a sheet and answers nothing yet, so no throw presses it.
+     * Whether an action signs in to a subscription or a code host, which this phone does
+     * (docs/android/subscriptions.md). It opens a sheet, so no throw presses it.
      */
     fun signsIn(action: JsonElement): Boolean {
         val effect = action["effect"]
         return (effect["kind"].text == "host" && effect["op"].text == "restore-account") ||
-            (effect["kind"].text == "open" && effect["target"].text == "subscriptions")
+            (effect["kind"].text == "open" && effect["target"].text == "subscriptions") ||
+            codeHost(action) != null
+    }
+
+    /** The code host an action signs in to, as its `signIn` names it, and the computer that runs work it is for. */
+    fun codeHost(action: JsonElement): Pair<String, String?>? {
+        val effect = action["effect"]
+        if (effect["kind"].text != "open" || effect["target"].text != "projects") return null
+        val there = effect["forgeSignInOn"]
+        val device = there["deviceId"].text
+        val host = there["host"].text
+        if (device != null && host != null) return (there["account"].text?.let { "$host#$it" } ?: host) to device
+        // Google's own sign-in is under Settings, Integrations.
+        return effect["signIn"].text?.takeIf { it != PhoneGoogleWords.kind }?.let { it to null }
     }
 
     fun isDanger(action: JsonElement): Boolean = action["danger"].flag || action["variant"].text == "danger"

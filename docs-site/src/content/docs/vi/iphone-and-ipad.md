@@ -206,6 +206,9 @@ Trong **Trí tuệ**, nhấn một tài khoản để đăng nhập lại, đổ
 Máy tính của bạn hoàn tất mỗi lần đăng nhập và giữ thông tin đó; điện thoại không giữ gì cả.
 Điện thoại hỏi Face ID, vân tay hoặc mật mã của bạn trước khi kết nối, gia hạn hoặc ngắt kết nối một gói đăng ký, nên hãy đặt mật mã trên điện thoại trước.
 Khi thuyền phó của bạn chưa có gói đăng ký nào, màn hình chính của điện thoại mở đầu bằng **Kết nối gói đăng ký để bắt đầu**.
+Trong **Dự án**, **Nơi lưu trữ dự án** liệt kê các máy chủ mã nguồn mà máy tính của bạn đã đăng nhập: nhấn **Đăng nhập vào máy chủ mã nguồn** để đăng nhập vào GitHub, GitHub Enterprise, GitLab hoặc Bitbucket, hoặc nhấn một mục để đăng nhập lại hay đăng xuất.
+Khi bạn nhấn nút thêm trên thẻ của một dự án riêng tư, điện thoại mở phần đăng nhập mà dự án đó cần, và dự án tự được thêm sau khi bạn đăng nhập.
+Điện thoại xác nhận từng lần đăng nhập này theo cùng cách đó và không giữ khóa nào.
 **Cộng đồng** có ba mặt: **Tìm** tìm các quy trình và bảng mọi người chia sẻ, **Đã thêm** cập nhật hoặc gỡ những gì bạn đã thêm, và **Của tôi** chia sẻ những gì bạn làm ra hoặc rút lại.
 Trong **Của tôi**, một mục đã chia sẻ cho biết bản nào đã thay đổi kể từ lần chia sẻ gần nhất: bản của bạn, bản trên GitHub hoặc cả hai.
 **Có gì thay đổi** kể lại bằng lời, còn **Đưa vào** hoặc **Gộp hai bản** giao việc cho một thuyền viên, người sẽ hỏi bạn trên một thẻ trước khi bản của bạn thay đổi.

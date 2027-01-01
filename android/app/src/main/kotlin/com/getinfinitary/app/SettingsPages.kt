@@ -663,9 +663,12 @@ private fun projectGroups(page: PhoneProjectsPage): List<List<PhoneProjectsPage.
     return (lists + listOf(page.projects.filter { it.personal })).filter { it.isNotEmpty() }
 }
 
-/** Settings → Projects: each project with how it differs from a new one. Adding or removing one stays on the computer. */
+/**
+ * Settings → Projects: each project with how it differs from a new one, and the sign-ins to where projects live.
+ * Adding or removing a project stays on the computer.
+ */
 @Composable
-internal fun ProjectsPage(page: PhoneProjectsPage, open: (String) -> Unit) {
+internal fun ProjectsPage(page: PhoneProjectsPage, subscriptions: PhoneSubscriptions?, open: (String) -> Unit) {
     val palette = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4)) {
         page.empty?.let { NoteLine(it, palette.muted, tag = "projects-empty") }
@@ -693,7 +696,43 @@ internal fun ProjectsPage(page: PhoneProjectsPage, open: (String) -> Unit) {
             }
         }
         NoteLine(page.foot, tag = "projects-foot")
+        page.places?.let { CodeHosts(it, subscriptions) }
     }
+}
+
+/** The sign-ins to where projects live, each opening what this phone may do with it. */
+@Composable
+private fun CodeHosts(places: PhoneProjectsPage.Places, subscriptions: PhoneSubscriptions?) {
+    val palette = LocalPalette.current
+    val scope = rememberCoroutineScope()
+    SectionLabel(places.title)
+    for (group in places.groups) Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        group.label?.let { Text(it, style = PhoneFonts.caption, color = palette.secondary) }
+        val empty = group.empty
+        if (empty != null) NoteLine(empty, palette.muted, tag = "code-host-empty-${group.id}")
+        else Rows(group.rows) { row ->
+            val stop = if (places.add == null) Modifier.focusable() else Modifier.clickable(role = Role.Button) {
+                subscriptions?.manageCodeHost(row.key, group.device, PhoneSubscriptions.Place.Settings)
+            }
+            Row(
+                Modifier.fillMaxWidth().then(stop).heightIn(min = 48.dp).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3)
+                    .testTag("code-host-${group.id}-${row.key}"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(row.name, style = PhoneFonts.body, color = palette.text)
+                    Text(row.line, style = PhoneFonts.caption, color = if (row.danger) palette.warning else palette.secondary)
+                }
+                if (places.add != null) RowChevron()
+            }
+        }
+        places.add?.let { words ->
+            PhoneButton(words, tag = "code-host-add-${group.id}") {
+                scope.launch { subscriptions?.signInToCodeHost(device = group.device, from = PhoneSubscriptions.Place.Settings) }
+            }
+        }
+    }
+    places.foot?.let { NoteLine(it, tag = "code-host-foot") }
 }
 
 /**

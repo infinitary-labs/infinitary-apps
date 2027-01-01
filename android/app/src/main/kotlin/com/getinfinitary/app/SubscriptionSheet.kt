@@ -80,7 +80,7 @@ internal fun SubscriptionSteps(session: PhoneSession, subscriptions: PhoneSubscr
     val reach by session.reach.collectAsState()
     val reached by session.reachCount.collectAsState()
     val step = state.step?.takeIf { state.place == place }
-    val needed = step != null || (place == PhoneSubscriptions.Place.Home && firstRun?.gateOpen == true)
+    val needed = step != null || (place == PhoneSubscriptions.Place.Home && (firstRun?.gateOpen == true || state.watching))
     LaunchedEffect(subscriptions, needed, revision) { if (needed) session.follow { subscriptions.read() } }
     if (place == PhoneSubscriptions.Place.Home) {
         LaunchedEffect(subscriptions, reach, reached) { subscriptions.returned() }

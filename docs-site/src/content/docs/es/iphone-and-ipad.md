@@ -206,6 +206,9 @@ En **Inteligencia**, toca una cuenta para volver a iniciar sesión en ella, camb
 Tu computadora termina cada inicio de sesión y lo guarda; tu teléfono no guarda nada.
 Tu teléfono pide Face ID, tu huella o tu código antes de conectar, renovar o desconectar una suscripción, así que primero configura un código en él.
 Cuando tu primer oficial todavía no tiene ninguna suscripción, el inicio del teléfono empieza con **Conecta una suscripción para empezar**.
+En **Proyectos**, **Donde se alojan tus proyectos** muestra los sitios de código en los que tu computadora tiene la sesión iniciada: toca **Iniciar sesión en el sitio que aloja el código** para iniciar sesión en GitHub, GitHub Enterprise, GitLab o Bitbucket, o toca uno para volver a iniciar sesión o cerrarla.
+Cuando tocas el botón para agregar en la tarjeta de un proyecto privado, tu teléfono abre el inicio de sesión que ese proyecto necesita, y el proyecto se agrega solo en cuanto inicias sesión.
+Tu teléfono confirma cada uno de estos inicios de sesión de la misma manera y no guarda ninguna clave.
 **Comunidad** tiene tres lados: **Buscar** encuentra los manuales y paneles que comparte la gente, **Agregados** actualiza o quita los que agregaste y **Míos** comparte lo que hiciste o lo retira.
 En **Míos**, un elemento compartido dice qué copia cambió desde la última vez que lo compartiste: la tuya, la de GitHub o ambas.
 **Qué cambió** lo cuenta en palabras, e **Incorporar** o **Unir ambas** pone a trabajar a un tripulante que te pregunta en una tarjeta antes de que cambie tu copia.

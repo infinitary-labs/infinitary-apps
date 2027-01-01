@@ -93,6 +93,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | clipboard | schránka | Where Copy value puts a secret's value. |
 | clone | klonovat | "naklonováno", never "zkopírováno". |
 | cloud sandbox (a provider's, where a task's commands run) | cloudový sandbox | Masculine, plural "cloudové sandboxy". |
+| code host (where a project's repositories live, such as GitHub) | hostitel kódu | Masculine animate ("přihlásit se k hostiteli kódu"). |
 | collection | kolekce | |
 | collector (an organization's OpenTelemetry collector) | kolektor | Masculine, "kolektor OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | hledání příkazů | |

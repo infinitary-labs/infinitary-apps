@@ -25,6 +25,7 @@ import {
   type ForgeSignInState,
   type ForgeStartProblem,
   type ForgesView,
+  type ForgeWaitingProject,
   isForgeHostName,
 } from "@shared/forges";
 import type { HostCommitNames } from "../workspace/commitName";
@@ -356,6 +357,7 @@ export class ForgeSignIns {
   private flight: Flight | undefined;
   private starting: { host: string; abort: AbortController } | undefined;
   private ended: ForgesView["ended"] = null;
+  private waiting: () => ForgeWaitingProject[] = () => [];
   private readonly checking = new Map<string, Promise<void>>();
   private readonly onServers = new Map<string, ForgeSignInProvider>();
   /** GitHub CLI's last answer per host, kept a minute; one ask at a time per host. */
@@ -405,6 +407,7 @@ export class ForgeSignIns {
   }
 
   view(): ForgesView {
+    const waiting = this.waiting();
     const signIns = this.signedInHosts().map((key) => {
       const host = hostOfSignInKey(key);
       const record = this.options.store.facts(key);
@@ -455,6 +458,7 @@ export class ForgeSignIns {
       flow: this.flight?.flow ?? null,
       ended: this.ended,
       ...(this.options.cli?.find() ? { githubCli: true } : {}),
+      ...(waiting.length > 0 ? { waiting } : {}),
     };
   }
 
@@ -1367,6 +1371,15 @@ export class ForgeSignIns {
 
   private serverFor(kind: string): ForgeServer | undefined {
     return this.options.servers?.find((server) => server.kind === kind);
+  }
+
+  /** Where the projects waiting for a sign-in are read from (`ProjectSetups.waiting`). */
+  bindWaiting(read: () => ForgeWaitingProject[]): void {
+    this.waiting = read;
+  }
+
+  waitingChanged(): void {
+    this.pushView();
   }
 
   private pushView(): void {

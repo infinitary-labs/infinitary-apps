@@ -112,6 +112,7 @@ describe("INF-3379's recorded phone requests", () => {
       "panels-files",
       "panels-folded",
       "subscriptions",
+      "code-hosts",
       "weak-link",
       "sent-rows",
     ]);

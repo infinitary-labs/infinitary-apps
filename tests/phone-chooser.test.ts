@@ -321,6 +321,7 @@ describe("the Duo and iPad passes of a branch request", () => {
       "big-home",
       "call",
       "cards-swipe",
+      "code-hosts-manage",
       "join-read",
       "move-reach",
       "panels",

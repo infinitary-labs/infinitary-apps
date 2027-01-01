@@ -146,6 +146,7 @@ Windows PC는 암호를 묻지 않으므로, Windows PC에서 참여하려면 �
 지금 앞에 있는 컴퓨터에서 제공자를 고르고 그 제공자가 요청하는 방식으로 로그인하세요.
 구독이 답할 수 있게 되면 메시지 상자가 열리고 일등항해사가 준비돼요.
 이 일등항해사를 제어하는 iPhone, iPad 또는 Android 휴대폰에서도 연결할 수 있어요. [휴대폰의 설정](/ko/iphone-and-ipad/#settings-on-the-phone)을 보세요.
+그 휴대폰에서 비공개 프로젝트를 추가하려면 휴대폰 설정의 **프로젝트**에서 프로젝트가 있는 곳에도 로그인하세요.
 [처음 실행하기](/ko/first-launch/#connect-a-subscription)를 보세요.
 
 ## 휴대폰만으로 설정하기 {#set-it-up-with-only-a-phone}

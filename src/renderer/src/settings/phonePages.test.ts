@@ -6,6 +6,7 @@ import {
   automationRunSchema,
   eventsWords,
 } from "@shared/automation";
+import { forgesViewSchema } from "@shared/forges";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { quotaSnapshotViewSchema } from "@shared/quota";
@@ -994,5 +995,98 @@ describe("connecting and changing subscriptions from the phone's Intelligence pa
     const shown = waiting({ older: true });
     expect(shown.add).toBeUndefined();
     expect(shown.foot).toBe("Update Infinitary on Studio to make changes.");
+  });
+});
+
+// INF-24984's words: "signs in to, and out of, where their projects live ... from Settings, Projects".
+// The journeys press these rows on one computer; this file owns what they cannot see: a second
+// computer's own group, a phone that may not change them, and a computer that has not said.
+describe("where projects live on the phone's Projects page", () => {
+  const github = {
+    host: "github.com",
+    name: "GitHub",
+    login: "mei",
+    state: "ok" as const,
+    since: 1,
+  };
+  const forges = (signIns: object[]) =>
+    forgesViewSchema.parse({ signIns, hosts: [], flow: null, ended: null });
+  const mini = (signIns?: object[]) =>
+    deviceSignInsSchema.parse({
+      deviceId: "mini",
+      name: "Mac mini",
+      onThisMac: false,
+      reach: "in-reach",
+      signIns: {
+        providers: [],
+        accounts: [],
+        quota: { generatedAt: new Date(NOW).toISOString(), fetchedAt: NOW, providers: [] },
+        ...(signIns ? { forges: { signIns, hosts: [] } } : {}),
+      },
+    });
+  const places = (
+    view: ReturnType<typeof forges> | null,
+    devices: ReturnType<typeof mini>[] = [],
+    manages = true,
+  ) =>
+    projectsPage({ repos: [], folder: null, devices, forges: view, manages, home: "Studio" })
+      .places;
+
+  it("lists each sign-in and how it stands, and offers another", () => {
+    const shown = places(
+      forges([
+        { ...github, projects: 1 },
+        {
+          host: "gitlab.com",
+          name: "GitLab",
+          login: "mei-lab",
+          state: "needs_reauth",
+          since: 1,
+          projects: 0,
+        },
+      ]),
+    );
+    expect(shown?.groups).toEqual([
+      {
+        id: "home",
+        rows: [
+          {
+            key: "github.com",
+            name: "GitHub",
+            line: expect.stringContaining("mei"),
+            danger: false,
+          },
+          {
+            key: "gitlab.com",
+            name: "GitLab",
+            line: expect.stringContaining(m.settingsForgeSignInAgainState()),
+            danger: true,
+          },
+        ],
+      },
+    ]);
+    expect(shown?.add).toBe(m.settingsPhoneForgeAdd());
+    expect(shown?.foot).toBeUndefined();
+  });
+
+  it("names where to sign in on a phone that may not", () => {
+    const shown = places(forges([]), [], false);
+    expect(shown?.groups[0]?.empty).toBe(m.settingsPhoneForgeNone({ computer: "Studio" }));
+    expect(shown?.add).toBeUndefined();
+    expect(shown?.foot).toBe(m.settingsPhoneForgeThere({ home: "Studio" }));
+  });
+
+  it("gives a computer that runs work its own group, and leaves out one that has not said", () => {
+    const shown = places(forges([{ ...github, projects: 1 }]), [mini([])]);
+    expect(shown?.groups.map(({ id, label }) => ({ id, label }))).toEqual([
+      { id: "home", label: "Studio" },
+      { id: "mini", label: "Mac mini" },
+    ]);
+    expect(shown?.groups[1]?.empty).toBe(m.settingsPhoneForgeNone({ computer: "Mac mini" }));
+    expect(places(forges([]), [mini()])?.groups.map(({ id }) => id)).toEqual(["home"]);
+  });
+
+  it("says nothing until the home's sign-ins are read", () => {
+    expect(places(null)).toBeUndefined();
   });
 });

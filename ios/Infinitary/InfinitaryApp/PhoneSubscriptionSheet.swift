@@ -207,7 +207,8 @@ struct PhoneSubscriptionSteps: ViewModifier {
 
     private struct Reads: Hashable { let needed: Bool; let revision: Int }
     private var reads: Reads {
-        Reads(needed: place == .home && session.firstRun?.gateOpen == true || shown != nil, revision: session.settingsRevision)
+        Reads(needed: place == .home && session.firstRun?.gateOpen == true || shown != nil
+            || place == .home && subscriptions?.watching == true, revision: session.settingsRevision)
     }
     private var shown: PhoneSignInStep? { subscriptions.flatMap { $0.place == place ? $0.step : nil } }
     private var up: Binding<Bool> { Binding(get: { shown != nil }, set: { if !$0 { subscriptions?.close() } }) }

@@ -26,6 +26,9 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
 import { FACT_GAP } from "@shared/factGap";
+import { forgePlace, kindByName } from "@shared/forge";
+import { signInKind } from "@shared/forgeKinds";
+import type { ForgesView } from "@shared/forges";
 import { joinedRow } from "@shared/i18n/direction";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -35,7 +38,7 @@ import type { AccountSpend, QuotaSnapshotView } from "@shared/quota";
 import { hostTakesBatches, projectDeliveryChoices, type RepoView } from "@shared/repos";
 import type { ProjectRunbookView, RunbookView } from "@shared/runbooks";
 import { runbookName, runbooksSummary } from "@shared/runbookWords";
-import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
+import { type ComputerForges, type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import type { ProjectView } from "@shared/tasks";
 import { DEFAULT_USAGE_QUERY, type UsageSummary, type UsageUnit, usageValue } from "@shared/usage";
 import type { UsagePeriod } from "@shared/usageReadArgs";
@@ -999,9 +1002,37 @@ export type PhoneProject = {
   notes: { text: string; warn: boolean }[];
 };
 
+/** One sign-in to where projects live; pressing it manages that one. */
+export type PhoneForgeRow = {
+  key: string;
+  /** The code host's name. */
+  name: string;
+  /** Who the host says it is, and how it stands. */
+  line: string;
+  danger: boolean;
+};
+
+export type PhoneForgeGroup = {
+  /** "home", or the id of the computer that runs work. */
+  id: string;
+  /** The computer's name, once there is more than one. */
+  label?: string;
+  rows: PhoneForgeRow[];
+  empty?: string;
+};
+
 export type PhoneProjects = {
   summary: string;
   projects: PhoneProject[];
+  /** The sign-ins to where projects live; absent until the home's are read. */
+  places?: {
+    title: string;
+    groups: PhoneForgeGroup[];
+    /** Sign in to another, on a phone that may. */
+    add?: string;
+    /** Where to, on a phone that may not. */
+    foot?: string;
+  };
   empty?: string;
   foot: string;
 };
@@ -1019,6 +1050,63 @@ function costOf(limit: CostLimit | null | undefined): PhoneProject["cost"] {
   };
 }
 
+function forgeRow(entry: ForgesView["signIns"][number] | ComputerForges["signIns"][number]) {
+  const kind = signInKind(entry.server?.kind ?? kindByName(entry.host)) ?? "git";
+  const name = forgePlace({ kind, host: entry.host }) ?? entry.host;
+  const state =
+    entry.state === "needs_reauth"
+      ? m.settingsForgeSignInAgainState()
+      : entry.state === "unavailable"
+        ? m.settingsForgeSignedInUnreachable({ host: name })
+        : m.settingsForgeSignedIn();
+  return {
+    key: entry.key ?? entry.host,
+    name,
+    line: joinedRow([...(entry.login ? [entry.login] : []), state]),
+    danger: entry.state === "needs_reauth",
+  };
+}
+
+/** Where projects live, by computer: each clones and pushes with its own sign-ins. */
+function forgePlaces(
+  forges: ForgesView,
+  devices: DeviceSignIns[],
+  home: string,
+  manages: boolean | undefined,
+): NonNullable<PhoneProjects["places"]> {
+  const group = (
+    id: string,
+    computer: string,
+    signIns: ForgesView["signIns"] | ComputerForges["signIns"],
+  ): PhoneForgeGroup => ({
+    id,
+    ...(devices.length > 0 ? { label: computer } : {}),
+    rows: signIns.map(forgeRow),
+    ...(signIns.length === 0 ? { empty: m.settingsPhoneForgeNone({ computer }) } : {}),
+  });
+  return {
+    title: m.settingsIntegrationsPlacesTitle(),
+    groups: [
+      group("home", home, forges.signIns),
+      // A computer that has not said its sign-ins is left out, never shown as having none.
+      ...devices.flatMap((device) =>
+        device.signIns?.forges
+          ? [
+              group(
+                device.deviceId,
+                wordedPlace(signInPlace(device)).label,
+                device.signIns.forges.signIns,
+              ),
+            ]
+          : [],
+      ),
+    ],
+    ...(manages
+      ? { add: m.settingsPhoneForgeAdd() }
+      : { foot: m.settingsPhoneForgeThere({ home }) }),
+  };
+}
+
 /** Settings → Projects on the phone: each project and the standing choices its row holds. */
 export function projectsPage(input: {
   repos: RepoView[];
@@ -1030,6 +1118,10 @@ export function projectsPage(input: {
   devices: DeviceSignIns[] | null;
   /** This computer's accounts, for the accounts each project may use; absent from an older phone. */
   accounts?: AccountView[];
+  /** The home's sign-ins to where projects live; absent from an older phone. */
+  forges?: ForgesView | null;
+  /** This phone signs in to and out of them here (`phoneForgeSignIn.ts`). */
+  manages?: boolean;
   home: string;
 }): PhoneProjects {
   const { repos, folder, devices, home } = input;
@@ -1171,6 +1263,9 @@ export function projectsPage(input: {
       entries.map((entry) => (entry.kind === "one" ? entry.repo : (entry.repos[0] as RepoView))),
     ),
     projects,
+    ...(input.forges
+      ? { places: forgePlaces(input.forges, devices ?? [], home, input.manages) }
+      : {}),
     ...(repos.every((repo) => repo.kind === "personal")
       ? { empty: PHONE_SETTINGS_WORDS.noProjects(home) }
       : {}),

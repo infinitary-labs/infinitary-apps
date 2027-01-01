@@ -819,6 +819,10 @@ describe("batch project-setup proposals", () => {
       expect(wakes).toHaveLength(1);
       expect(wakes[0]).toMatchObject({ kind: "project-setup", outcome: "failed", name: "alori" });
 
+      // The setup says which card waits on which host, for a phone to open that sign-in.
+      const waiting = { host: "github.com", project: "alori", card: cards[0]?.id };
+      expect(setups.waiting()).toEqual([waiting]);
+
       // Another host signing in does not retry a github.com setup.
       expect(await setups.resumeAfterSignIn("gitlab.com")).toBe(0);
       expect(setupCalls).toBe(1);
@@ -826,6 +830,7 @@ describe("batch project-setup proposals", () => {
       // github.com signing in retries once with the captain's chosen settings and work.
       expect(await setups.resumeAfterSignIn("github.com")).toBe(1);
       expect(setupCalls).toBe(2);
+      expect(setups.waiting()).toEqual([]);
       expect(configuredPatch).toEqual({ autonomy: true, rigor: "reviewed" });
       expect(wakes).toHaveLength(2);
       expect(wakes[1]).toMatchObject({

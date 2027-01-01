@@ -169,6 +169,28 @@ export const forgeSignInEndSchema = z
   .strict();
 export type ForgeSignInEnd = z.infer<typeof forgeSignInEndSchema>;
 
+/**
+ * A project whose setup was pressed and waits for a sign-in on `host`; the
+ * home adds it once one is ready there. `card` is the setup card that asked.
+ */
+export const forgeWaitingProjectSchema = z
+  .object({
+    host: z.string().min(1).max(253),
+    project: z.string().min(1).max(200),
+    card: z.string().min(1).max(200),
+    /** The host's organization that stops a sign-in which works elsewhere (`ProjectBlock`). */
+    block: z
+      .object({
+        kind: z.enum(["not-approved", "sso"]),
+        organization: z.string().min(1).max(100),
+        page: z.string().url().max(2048),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+export type ForgeWaitingProject = z.infer<typeof forgeWaitingProjectSchema>;
+
 export const forgesViewSchema = z
   .object({
     signIns: z.array(forgeSignInViewSchema),
@@ -179,6 +201,8 @@ export const forgesViewSchema = z
     ended: forgeSignInEndSchema.nullable(),
     /** GitHub CLI is installed on this computer, so a GitHub host can sign in through it. */
     githubCli: z.boolean().optional(),
+    /** The projects waiting to be added until a sign-in is ready; absent when none wait. */
+    waiting: z.array(forgeWaitingProjectSchema).optional(),
   })
   .strict();
 export type ForgesView = z.infer<typeof forgesViewSchema>;
@@ -241,15 +265,15 @@ export function forgeStartProblemText(
 ): string {
   switch (problem) {
     case "not-allowed":
-      return `${host} does not allow this application to sign in with a code. Edit the application on ${host}, turn on ${FORGE_BROWSER_WORDS.deviceGrant}, save, and try again.`;
+      return m.settingsForgeStartNotAllowed({ host, grant: FORGE_BROWSER_WORDS.deviceGrant });
     case "client":
-      return `${host} did not accept this application. Check the Application ID, turn off Confidential on the application, and try again.`;
+      return m.settingsForgeStartClient({ host });
     case "scope":
-      return `This application lacks api or write_repository. Edit the application on ${host}, select both, save, and try again.`;
+      return m.settingsForgeStartScope({ host });
     case "not-found":
-      return `${host} did not find this application. Check that you pasted the whole Application ID from ${host}, or use a key instead.`;
+      return m.settingsForgeStartNotFound({ host });
     case "unreachable":
-      return `Could not reach ${host}. Check the address and your connection, then try again.`;
+      return m.settingsForgeStartUnreachable({ host });
     default:
       return FORGE_BROWSER_WORDS.failed;
   }
@@ -258,15 +282,19 @@ export function forgeStartProblemText(
 export const FORGE_BROWSER_WORDS = {
   applicationId: "Application ID",
   register: "Register Infinitary once per server",
-  start: "Get a sign-in code",
+  get start() {
+    return m.settingsForgeBrowserStart();
+  },
   useKey: "Use a key instead",
   useBrowser: "Use browser sign-in",
   /** GitLab's own label for the application setting that allows the code sign-in. */
   deviceGrant: "Device authorization grant",
-  failed:
-    "Could not start browser sign-in. Check the address and Application ID, or use a key instead.",
-  requires:
-    "Browser sign-in needs GitLab 17.9 or newer. If your server limits registration, ask its administrator for an Application ID or use a key.",
+  get failed() {
+    return m.settingsForgeStartFailed();
+  },
+  get requires() {
+    return m.settingsForgeBrowserNeeds();
+  },
 } as const;
 
 export function forgeApplicationsPage(host: string): string {
@@ -442,7 +470,7 @@ export function forgeKeyScopesText(kind: string, host: string | null = null): st
   const scopes = signInHost(kind)?.keyScopes;
   if (!scopes?.length) return null;
   const name = SERVER_VIEWS[kind as SignInKind]?.name ?? kind;
-  return `Choose Create API token with scopes, pick ${name} as the app, and tick these scopes: ${scopes.join(", ")}.`;
+  return m.settingsForgeKeyScopes({ name, scopes: scopes.join(", ") });
 }
 
 export function forgeKeyProblemText(
@@ -453,19 +481,22 @@ export function forgeKeyProblemText(
   const where = host ?? "that address";
   switch (problem) {
     case "address":
-      return `Enter your ${server.name} address, such as ${forgeAddressExample(server.kind)}.`;
+      return m.settingsForgeKeyAddress({
+        name: server.name,
+        example: forgeAddressExample(server.kind),
+      });
     case "public-host":
       return `${where} signs in with its own button above.`;
     case "key":
-      return `That is not a key from ${where}. Copy the whole key and paste it again.`;
+      return m.settingsForgeKeyNotKey({ host: where });
     case "refused":
-      return `${where} did not accept that key. Make a new one and try again.`;
+      return m.settingsForgeKeyRefused({ host: where });
     case "unreachable":
-      return `Could not reach ${where}. Check the address and your connection.`;
+      return m.settingsForgeKeyUnreachable({ host: where });
     case "not-server":
       if (host && serverFactsAt(server.kind, host))
         return m.settingsForgeKeyNotDataCenter({ host });
-      return `${where} did not answer as ${server.name} does. Check the address.`;
+      return m.settingsForgeKeyNotServer({ host: where, name: server.name });
   }
 }
 

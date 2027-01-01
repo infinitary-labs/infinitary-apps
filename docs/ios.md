@@ -2690,6 +2690,52 @@ for accounts on the home and on a computer that runs work,
 and the `subscriptions` and `subscriptions-manage` parts of the phone check drive the app against stand-in providers (`tests/helpers/phoneSignIns.ts`);
 no check signs in to a real provider.
 
+## Code hosts from the phone
+
+A person with only a phone signs in to, and out of, where their projects live,
+on every phone that controls the first mate,
+so a private repository can be added and pushed to.
+The steps are drawn, confirmed and sent as "Subscriptions from the phone" says: one script, one owner's yes for each request, and nothing kept on the phone.
+The sign-in runs on the computer and stays there (`docs/forge.md`, "Where a sign-in is kept"), over the requests its own Settings makes (`inf:forges:*`).
+
+Where the steps open:
+
+- **A card's Sign in.**
+  An `open` action that names a host (`signIn`) opens that host's sign-in on the phone (`PhoneSwipeDecision.codeHost`).
+  The app's own card waits for the sign-in to work;
+  a card from anyone else is answered by its press, as on the computer.
+  A swipe or a throw never starts one.
+- **Add on an Add project card.**
+  The phone follows the card it pressed for a minute;
+  once the computer says that card's project waits for a sign-in (`ForgesView.waiting`), the sign-in opens, and nothing asks the owner before a press.
+  The computer adds the project by itself once the sign-in is ready.
+- **Projects in Settings.**
+  **Where your projects live** lists the sign-ins of each computer that runs work, and **Sign in to a code host** adds one.
+
+| Host | Its steps |
+| --- | --- |
+| GitHub | a code to type on GitHub's page |
+| GitHub Enterprise | its address, then a key; GitHub's own address gets the code instead |
+| GitLab | its address, then a key, or a code with the Application ID of an application the person registered (`docs/forge.md`, "Registering the application") |
+| Bitbucket | its address, then an API token |
+
+An organization that has not approved the app, or that asks for its own sign-on, is named with the page to open,
+and **Sign in again** tries once more.
+GitHub CLI's sign-in needs a terminal on the computer, so the phone names it only there, as the last way left, and on a sign-in GitHub CLI made.
+
+Three rules hold across every order of presses, answers, drops and replies:
+
+- A request to sign in, sign in again or sign out leaves only after its owner confirmed that one request.
+- A typed key goes straight from its field into the confirmed request for the host on screen, never into the script's state, and a "no" drops it.
+- The phone stops no code that it has read to be someone else's.
+  The computer runs one code at a time for everyone and its stop names none (`inf:forges:cancel`),
+  so a code started between the phone's last reading and the stop's arrival can still be the one stopped.
+
+`src/renderer/src/settings/phoneForgeSignIn.ts` holds the steps and `phoneForgeSignIn.test.ts` what each says;
+`tests/phone-forge-sign-in-rules.bounded.test.ts` runs the three rules through every order of events up to its bound;
+the `code-hosts` and `code-hosts-manage` parts of the phone check drive the app against stand-in hosts with a real repository over git (`tests/helpers/phoneCodeHosts.ts`);
+no check signs in to a real host.
+
 ## Settings pages in the computer's words
 
 Projects, Intelligence, Runbooks, Usage and Automation in the phone's Settings are the computer's own pages, read from the computer the phone controls and said in that computer's words (INF-3563).
@@ -2745,6 +2791,7 @@ The personal workspace sits in a list of its own under the projects, since the S
 Each saves through the computer's project settings (`inf:repos:configure`) as it is chosen and reads back what the computer kept; a choice the project's setup fixes shows as fixed, with the computer's reason.
 Choosing an amount of its own for the cost limit uncovers the amount at the page's foot, and the page brings it into view, since a sheet shorter than the page, as an iPad's is, would uncover it out of sight.
 An iPhone types the amount on the decimal pad and an iPad on its full keyboard's numbers, since an iPad shows a decimal pad as a popover beside the field and a tap outside a popover only closes it: the first tap on Save would save nothing.
+Under the projects sit the sign-ins to where they live ("Code hosts from the phone").
 Adding or removing a project, its folder and where it runs stay on the computer.
 
 Runbooks lists the built-in runbooks and the person's own, each with the computer's switch (`inf:settings:runbooks:set`), then one group per project whose own files bring runbooks, each row naming its repository and commit, what waits on the person, and Apply for a change the person did not merge (`inf:settings:runbooks:apply`; `docs/runbooks.md`, "From a project").

@@ -341,6 +341,7 @@ import Testing
         for effect: [String: PhoneJSON] in [
             ["kind": .string("host"), "op": .string("restore-account"), "arg": .string("acct-1")],
             ["kind": .string("open"), "target": .string("subscriptions")],
+            ["kind": .string("open"), "target": .string("projects"), "signIn": .string("github.com")],
         ] {
             let signIn = action("sign-in", label: "Sign in", default: true, effect: .object(effect))
             let lapsed = try makeCard(author: "host", actions: [notNow, signIn])

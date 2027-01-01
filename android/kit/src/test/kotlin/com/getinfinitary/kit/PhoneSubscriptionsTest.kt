@@ -37,6 +37,7 @@ class PhoneSubscriptionsTest {
         override val canChange = true
         override val namesSignIns = true
         override var onFlow: ((JsonElement) -> Unit)? = null
+        override var onAdding: ((String) -> Unit)? = null
         fun sent(channel: PhoneRequest) = asked.filter { it.first == channel }.map { it.second }
     }
 
@@ -67,6 +68,14 @@ class PhoneSubscriptionsTest {
             "field" to mapOf("label" to "Key", "secret" to true, "send" to "Submit", "sending" to false,
                 "answer" to mapOf("signInId" to "one", "promptId" to "p1")),
         )
+        val holdsKey = mapOf(
+            "id" to "key", "title" to "Sign in", "lines" to emptyList<String>(), "choices" to emptyList<String>(),
+            "links" to emptyList<String>(), "buttons" to emptyList<String>(),
+            "field" to mapOf("label" to "Key", "secret" to true, "send" to "Sign in", "sending" to false, "held" to true),
+        )
+        val confirmsKey = out(holdsKey, mapOf("do" to "confirm", "id" to "one", "reason" to "Sign in", "typed" to true))
+        val sendsKey = out(holdsKey, mapOf("do" to "send", "id" to "one", "channel" to "inf:forges:sign-in-key", "typed" to "key",
+            "args" to listOf(mapOf("kind" to "gitlab", "address" to "gitlab.com"))))
         val add = mapOf("do" to "send", "id" to "one", "channel" to "inf:accounts:add", "args" to listOf("xai"))
     }
 
@@ -112,6 +121,39 @@ class PhoneSubscriptionsTest {
         assertFalse(t.subscriptions.state.value.sending)
         assertTrue(t.event("answered")["away"].flag)
         assertFalse("The script never holds what was typed", t.events.any { PhoneJson.write(it).contains("the-key") })
+    }
+
+    @Test fun aHeldKeyLeavesOnceInTheRequestItsOwnerConfirmed() = runTest {
+        val t = Harness(this, listOf(PhoneBrowserGate.Answer.Yes, PhoneBrowserGate.Answer.Yes))
+        t.says["forge"] = out(holdsKey)
+        t.says["ready"] = confirmsKey
+        t.says["confirmed"] = sendsKey
+        t.subscriptions.signInToCodeHost("gitlab.com", from = PhoneSubscriptions.Place.Home)
+        runCurrent()
+        t.subscriptions.enter("the-key")
+        runCurrent()
+        val sent = listOf(listOf(StandInComputer.json(mapOf("kind" to "gitlab", "address" to "gitlab.com", "key" to "the-key"))))
+        assertEquals(sent, t.home.sent(PhoneRequest.`forgeKeySignIn`))
+        // A second send finds no key to take.
+        t.says["press"] = sendsKey
+        t.subscriptions.press("again")
+        runCurrent()
+        assertEquals(sent, t.home.sent(PhoneRequest.`forgeKeySignIn`))
+        assertFalse(t.event("sent")["ok"].flag)
+        assertFalse("The script never holds what was typed", t.events.any { PhoneJson.write(it).contains("the-key") })
+    }
+
+    @Test fun aHeldKeyIsForgottenWhenItsOwnerSaysNo() = runTest {
+        val t = Harness(this, listOf(PhoneBrowserGate.Answer.No))
+        t.says["forge"] = out(holdsKey)
+        t.says["ready"] = confirmsKey
+        t.says["confirmed"] = sendsKey
+        t.subscriptions.signInToCodeHost("gitlab.com", from = PhoneSubscriptions.Place.Home)
+        runCurrent()
+        t.subscriptions.enter("the-key")
+        runCurrent()
+        assertEquals("no", t.event("confirmed")["answer"].text)
+        assertEquals(emptyList<Any>(), t.home.sent(PhoneRequest.`forgeKeySignIn`))
     }
 
     @Test fun opensOnlyAWebPageAndCopiesTheCode() = runTest {

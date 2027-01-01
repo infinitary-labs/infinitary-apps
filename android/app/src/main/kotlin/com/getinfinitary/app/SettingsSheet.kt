@@ -924,7 +924,7 @@ private fun ComputerSettingsPage(
         null -> {
             Heading(page.title)
             when (page) {
-                SettingsPage.Projects -> pages.projects?.let { ProjectsPage(it) { id -> open(SettingsDetail.Project(id), false) } }
+                SettingsPage.Projects -> pages.projects?.let { ProjectsPage(it, LocalSubscriptions.current) { id -> open(SettingsDetail.Project(id), false) } }
                 SettingsPage.Intelligence -> pages.intelligence?.let { IntelligencePage(it, LocalSubscriptions.current) }
                 SettingsPage.Runbooks -> pages.runbooks?.let { RunbooksPage(it, settings, changes) }
                 SettingsPage.Usage -> pages.usage?.let { UsagePage(it, settings) }

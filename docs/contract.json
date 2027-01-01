@@ -79818,6 +79818,61 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "card": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "block": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "not-approved",
+                        "sso"
+                      ]
+                    },
+                    "organization": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "page": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "organization",
+                    "page"
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "project",
+                "card"
+              ]
+            }
           }
         },
         "required": [
@@ -80626,6 +80681,61 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "card": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "block": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "not-approved",
+                        "sso"
+                      ]
+                    },
+                    "organization": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "page": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "organization",
+                    "page"
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "project",
+                "card"
+              ]
+            }
           }
         },
         "required": [
@@ -80997,6 +81107,61 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "card": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "block": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "not-approved",
+                        "sso"
+                      ]
+                    },
+                    "organization": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "page": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "organization",
+                    "page"
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "project",
+                "card"
+              ]
+            }
           }
         },
         "required": [
@@ -81334,6 +81499,61 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "card": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "block": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "not-approved",
+                        "sso"
+                      ]
+                    },
+                    "organization": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "page": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "organization",
+                    "page"
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "project",
+                "card"
+              ]
+            }
           }
         },
         "required": [
@@ -246534,6 +246754,61 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "card": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "block": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "not-approved",
+                        "sso"
+                      ]
+                    },
+                    "organization": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "page": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "organization",
+                    "page"
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "project",
+                "card"
+              ]
+            }
           }
         },
         "required": [

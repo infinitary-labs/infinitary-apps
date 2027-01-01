@@ -344,6 +344,11 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   Once anyone has signed in here, the app's start and quit add one line each - `app start: signed in since <createdAt>` / `app quit: ..., last read ok` or `not signed in` - so a sign-in that dies while the app is closed is bracketed by the quit that last saw it and the start after.
   A packaged app's console reaches no file, and the owner's first real sign-in (revoked on GitHub while the app was closed, 2026-09-24/25) left no local trace of when GitHub began refusing it; the log is that trace, and the `signed in` lines count the sign-ins this install made.
   The view rides `inf:forges` (read `inf:forges:list`; `inf:forges:sign-in|cancel|sign-out`).
+  Its `waiting` names each project whose Add waits for a sign-in,
+  with its card,
+  its host and any organization that stops it (`ProjectSetups.waiting`),
+  so the phone that pressed Add opens that sign-in (`docs/ios.md`,
+  "Code hosts from the phone").
 - **Short-lived sign-ins** (the owner's first real sign-in, 2026-09-24/25): GitHub gives every OAuth App registered since its 2026-08-14 change eight-hour sign-ins by default, in the device flow too (changelog "Multiple redirect URIs and token refresh for OAuth apps"; docs "Authorizing OAuth apps" -> expiring access tokens).
   The answer then carries `expires_in`, a `refresh_token` (six months without use) and `refresh_token_expires_in`.
   The app once kept only the access token, so the owner's sign-in died eight hours in, while the app was closed, with no revoke in the captain's security log.

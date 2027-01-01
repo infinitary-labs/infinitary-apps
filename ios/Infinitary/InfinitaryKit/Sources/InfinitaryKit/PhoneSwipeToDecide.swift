@@ -228,12 +228,25 @@ public enum PhoneSwipeDecision {
                 && !PhoneSecrets.refusesUse(action, on: card))
     }
 
-    /// Whether an action signs a subscription in, which this phone does (docs/ios.md, "Subscriptions from the phone"). It
-    /// opens a sheet and answers nothing yet, so no throw presses it.
+    /// Whether an action signs in to a subscription or a code host, which this phone does (docs/ios.md, "Subscriptions from
+    /// the phone" and "Code hosts from the phone"). It opens a sheet, so no throw presses it.
     public static func signsIn(_ action: PhoneJSON) -> Bool {
         let effect = action["effect"]
         return (effect["kind"].text == "host" && effect["op"].text == "restore-account")
             || (effect["kind"].text == "open" && effect["target"].text == "subscriptions")
+            || codeHost(action) != nil
+    }
+
+    /// The code host an action signs in to, as its `signIn` names it, and the computer that runs work it is for.
+    public static func codeHost(_ action: PhoneJSON) -> (host: String, device: String?)? {
+        let effect = action["effect"]
+        guard effect["kind"].text == "open", effect["target"].text == "projects" else { return nil }
+        let there = effect["forgeSignInOn"]
+        if let device = there["deviceId"].text, let host = there["host"].text {
+            return (there["account"].text.map { "\(host)#\($0)" } ?? host, device)
+        }
+        // Google's own sign-in is under Settings, Integrations.
+        return effect["signIn"].text.flatMap { $0 == PhoneGoogleWords.kind ? nil : ($0, nil) }
     }
 
     /// Whether an action opens the task's browser for the person, which this phone shows (docs/ios.md, "A task's browser").

@@ -356,8 +356,30 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let cost: Cost?
         public let notes: [Note]
     }
+    /// The sign-ins to where projects live, by computer.
+    public struct Places: Decodable, Sendable, Equatable {
+        public struct Row: Decodable, Sendable, Equatable {
+            public let key: String
+            public let name: String
+            public let line: String
+            public let danger: Bool
+        }
+        public struct Group: Decodable, Sendable, Equatable, Identifiable {
+            public let id: String
+            public let label: String?
+            public let rows: [Row]
+            public let empty: String?
+            /// The computer that runs work; none for the first mate's own.
+            public var device: String? { id == "home" ? nil : id }
+        }
+        public let title: String
+        public let groups: [Group]
+        public let add: String?
+        public let foot: String?
+    }
     public let summary: String
     public let projects: [Project]
+    public let places: Places?
     public let empty: String?
     public let foot: String
 }

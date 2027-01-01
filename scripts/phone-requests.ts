@@ -36,6 +36,9 @@ export const requests = {
   accountAdd: "inf:accounts:add", accountSignIn: "inf:accounts:sign-in", accountRemove: "inf:accounts:remove",
   accountRename: "inf:accounts:rename", accountEnabled: "inf:accounts:set-enabled",
   authAnswer: "inf:auth:prompt-reply", authCancel: "inf:auth:cancel", authFlow: "inf:auth:flow",
+  // Signing in to and out of where projects live from the phone (docs/ios.md, "Code hosts from the phone").
+  forges: "inf:forges:list", forgeSignIn: "inf:forges:sign-in", forgeBrowserSignIn: "inf:forges:sign-in-browser",
+  forgeKeySignIn: "inf:forges:sign-in-key", forgeCancel: "inf:forges:cancel", forgeSignOut: "inf:forges:sign-out",
   missingClients: "inf:auth:missing-clients", installClient: "inf:auth:install-client",
   automations: "inf:automation:list", automationHistory: "inf:automation:history", automationPreview: "inf:automation:preview",
   automationProjects: "inf:projects:list",

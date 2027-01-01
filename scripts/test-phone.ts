@@ -826,6 +826,7 @@ const onePart = async () => {
   fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-") || values.part![0] === "cards-new-version", call: ["call", "cards-capture"].includes(values.part![0]!),
     browser: values.part![0] === "browser", keyring: values.part![0] === "cards-keyring",
     subscriptions: values.part![0]!.startsWith("subscriptions"),
+    codeHosts: values.part![0]!.startsWith("code-hosts"),
     launch: values.test?.includes(PHONE_STORE_TEST) });
   writeFileSync(join(evidence, "published-client.json"), JSON.stringify(await fixture.checkPublishedClient(), null, 2));
   const destination = ["-parallel-testing-enabled", "NO", "-destination", `platform=iOS Simulator,id=${owned}`,

@@ -17,6 +17,8 @@ export type PhoneHomeStarts = {
   keyring?: boolean;
   /** No subscription connected yet, and stand-in providers to connect (tests/helpers/phoneSignIns.ts). */
   subscriptions?: boolean;
+  /** Signed in nowhere, with stand-in code hosts to sign in to (tests/helpers/phoneCodeHosts.ts). */
+  codeHosts?: boolean;
 };
 
 /**

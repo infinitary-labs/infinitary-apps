@@ -791,6 +791,7 @@ async function buildServices(
     projectPanels,
     workspace,
     batchNames: ownBatches.batchNames,
+    signIns: forgeSignIns,
   });
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.

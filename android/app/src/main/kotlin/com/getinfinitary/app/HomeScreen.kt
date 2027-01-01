@@ -872,6 +872,10 @@ internal fun CardPage(
     fun signIn(action: JsonElement) {
         val steps = subscriptions ?: return session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id)
         deck?.hold?.flush()
+        PhoneSwipeDecision.codeHost(action)?.let { (host, device) ->
+            session.launch { steps.signInToCodeHost(host, device, PhoneSubscriptions.Place.Home) }
+            return
+        }
         val account = action["effect"]["arg"].text
         if (account != null) perform { steps.signInAgain(account); null } else steps.connect(from = PhoneSubscriptions.Place.Home)
     }
@@ -936,7 +940,12 @@ internal fun CardPage(
         if (action["confirmDiscard"].flag) { discard = action; return }
         if (PhoneTheirs.carefulQuestion(card.value, action) != null) { careful = action; return }
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
-        if (PhoneSwipeDecision.signsIn(action)) { signIn(action); return }
+        if (PhoneSwipeDecision.signsIn(action)) {
+            // The app's own card waits for the sign-in; anyone else's is answered by its press, as on the computer.
+            if (subscriptions != null && PhoneSwipeDecision.codeHost(action) != null && card.value["author"].text != "host") prepareChoice(action)?.let(::pressNow)
+            signIn(action)
+            return
+        }
         if (PhoneSwipeDecision.opensBrowser(action)) { openBrowser(action); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.hold?.flush(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.hold?.flush(); bringSecrets(bring); return }

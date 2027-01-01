@@ -94,6 +94,8 @@
     "src/renderer/src/accounts/customApiFailures.ts",
     // A phone's sign-in step is pure; tests run it against a real first mate.
     "src/renderer/src/settings/phoneSignIn.ts",
+    "src/renderer/src/settings/phoneForgeSignIn.ts",
+    "src/renderer/src/settings/phoneOwnerYes.ts",
     "src/renderer/src/settings/phoneUrl.ts",
     "src/renderer/src/accounts/signInFlow.ts",
     "src/renderer/src/settings/modelsWords.ts",

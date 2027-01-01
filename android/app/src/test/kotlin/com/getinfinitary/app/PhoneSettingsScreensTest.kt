@@ -519,7 +519,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
                     Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4),
                     verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
                 ) {
-                    ProjectsPage(projects) {}
+                    ProjectsPage(projects, null) {}
                     AutomationPage(automation, settings, changes = true, open = {}, review = {})
                 }
             }

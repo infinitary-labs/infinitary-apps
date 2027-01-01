@@ -146,6 +146,7 @@ Infinitary 随后会自己向在那里运行的 Infinitary 要一条链接。
 在你面前的这台电脑上，选择你的服务商，并按它的要求登录。
 当订阅可以回答时，消息框会打开，你的大副就准备好了。
 你也可以从控制这位大副的 iPhone、iPad 或 Android 手机上连接订阅；参见[手机上的设置](/zh-hans/iphone-and-ipad/#settings-on-the-phone)。
+要从那台手机添加私有项目，也请在手机设置的 **项目** 中登录项目的托管处。
 参见[首次启动](/zh-hans/first-launch/#connect-a-subscription)。
 
 ## 只用手机设置 {#set-it-up-with-only-a-phone}

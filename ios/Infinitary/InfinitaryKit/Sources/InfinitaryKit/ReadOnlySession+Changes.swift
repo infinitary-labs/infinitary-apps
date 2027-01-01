@@ -10,12 +10,15 @@ extension ReadOnlySession {
     @discardableResult
     public func change(_ kind: PhoneIntent.Kind, _ channel: PhoneCardRequest, _ args: [PhoneJSON],
                        restore: (@MainActor () -> Void)? = nil) async throws -> PhoneJSON {
+        let adds = channel == .act && cards.first { $0.id == args.first?.text }?.actions
+            .contains { $0["id"].text == args.dropFirst().first?.text && $0["effect"]["op"].text == "add-project" } == true
         let id = begin(kind, restore)
         do {
             let result = try await ask(channel, args)
             if let refusal = result["refusal"].text { refuse(id, refusal); throw PhoneRequestError(refusal) }
             accept(id)
             if channel == .act { noteUsage(.cardAnswered) }
+            if adds, let card = args.first?.text { onAdding?(card) }
             return result
         } catch { settle(id, after: error); throw error }
     }

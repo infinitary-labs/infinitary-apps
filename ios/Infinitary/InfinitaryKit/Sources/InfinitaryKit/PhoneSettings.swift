@@ -45,6 +45,8 @@ import Observation
         case accounts, quota, providers, flagship, devices, automations, names, summary, repos, folder, books, integrations
         /// This computer's accounts as Projects reads them, apart from Intelligence's, which a refusal here must not empty.
         case projectAccounts
+        /// The sign-ins to where projects live.
+        case forges
     }
     private enum Answer { case value(PhoneJSON), away, refused }
 
@@ -251,7 +253,7 @@ import Observation
         // The projects the repositories belong to come with them, so a project of several reads as one group.
         let begun = draws.tick()
         async let repos = ask(.projects), folder = ask(.projectsFolder), names = ask(.automationProjects)
-        async let accounts = ask(.accounts)
+        async let accounts = ask(.accounts), forges = ask(.forges)
         let devices = await readDevices()
         let (own, place, groups) = (await repos, await folder, await names)
         guard keep([(.repos, own)], begun: begun) else {
@@ -262,6 +264,7 @@ import Observation
         take(.names, groups, otherwise: .array([]))
         take(.devices, devices, otherwise: .null)
         take(.projectAccounts, await accounts, otherwise: .array([]))
+        take(.forges, await forges, otherwise: .null)
         buildProjects()
     }
 
@@ -270,6 +273,7 @@ import Observation
         projects = page("projects", [
             "repos": repos, "projects": answers[.names] ?? .array([]), "folder": answers[.folder]?["path"] ?? .null,
             "devices": answers[.devices] ?? .null, "accounts": answers[.projectAccounts] ?? .array([]),
+            "forges": answers[.forges] ?? .null, "manages": .bool(session.canChange),
             "home": .string(session.mac.name),
         ], keeping: projects)
     }

@@ -256,6 +256,9 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/phoneSignIn.ts": [
       stands("owns", "each computer keeps its own accounts and providers, so a sign-in started on a phone reads the lists of the computer it is on", 4),
     ],
+    "src/renderer/src/settings/phoneForgeSignIn.ts": [
+      stands("owns", "each computer clones and pushes with its own sign-ins to where projects live, so one made or removed on a phone reads and changes those of the computer it is on", 5),
+    ],
     "src/renderer/src/settings/modelChecks.ts": [
       stands("owns", "each computer names its own accounts, so a row's model check line is kept under its account and the computer it is on", 1),
     ],

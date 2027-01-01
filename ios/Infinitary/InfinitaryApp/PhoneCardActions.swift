@@ -80,6 +80,10 @@ extension PhoneCardPane {
             if let bring = PhoneSecretBring.of(card) { bringSecrets(bring) }
             return
         }
+        press(action)
+    }
+
+    private func press(_ action: PhoneJSON) {
         let id = action["id"].text
         let label = card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback()
         let flyDirection = PhoneSwipeDecision.tapDirection(for: action, on: drawnCard)
@@ -104,7 +108,11 @@ extension PhoneCardPane {
     /// The card stays up until the computer sees the account signed in: this only opens the steps.
     private func signIn(_ action: PhoneJSON) {
         guard let subscriptions else { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name); return }
-        if let account = action["effect"]["arg"].text { perform { await subscriptions.signInAgain(account) } }
+        if let (host, device) = PhoneSwipeDecision.codeHost(action) {
+            // The app's own card waits for the sign-in; anyone else's is answered by its press, as on the computer.
+            if card.value["author"].text != "host" { press(action) }
+            Task { await subscriptions.signInToCodeHost(host, device: device, from: .home) }
+        } else if let account = action["effect"]["arg"].text { perform { await subscriptions.signInAgain(account) } }
         else { subscriptions.connect(from: .home) }
     }
 

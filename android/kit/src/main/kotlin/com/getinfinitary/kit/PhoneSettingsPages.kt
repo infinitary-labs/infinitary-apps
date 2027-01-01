@@ -232,9 +232,19 @@ data class PhoneUsagePage(
 data class PhoneProjectsPage(
     val summary: String,
     val projects: List<Project>,
+    /** The sign-ins to where projects live, by computer. */
+    val places: Places? = null,
     val empty: String? = null,
     val foot: String,
 ) {
+    @Serializable
+    data class Places(val title: String, val groups: List<PlaceGroup>, val add: String? = null, val foot: String? = null)
+    @Serializable
+    data class PlaceGroup(val id: String, val label: String? = null, val rows: List<PlaceRow>, val empty: String? = null) {
+        /** The computer that runs work; none for the first mate's own. */
+        val device: String? get() = id.takeIf { it != "home" }
+    }
+    @Serializable data class PlaceRow(val key: String, val name: String, val line: String, val danger: Boolean)
     @Serializable
     data class Delivery(val title: String, val description: String, val fixed: String? = null, val value: String, val choices: List<PhoneChoice>)
     @Serializable

@@ -9,3 +9,10 @@ A typed code or key is never saved with the screen's state, so a rotation keeps 
 `PhoneSubscriptionsTest` holds what the app adds to the script,
 and the `subscriptions` and `subscriptions-manage` journeys drive it against stand-in providers (`tests/helpers/phoneSignIns.ts`),
 on a phone and the tablet.
+
+## Code hosts
+
+Signing in to and out of GitHub, GitHub Enterprise, GitLab and Bitbucket takes the same sheet and the iPhone's steps and rules (`docs/ios.md`, "Code hosts from the phone").
+It opens from a card's Sign in, from Add on a card whose project needs it, and from Projects in Settings.
+A typed key stays in the sheet until the owner's yes and is dropped on a no.
+The `code-hosts` and `code-hosts-manage` journeys drive it against stand-in hosts (`tests/helpers/phoneCodeHosts.ts`).

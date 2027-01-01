@@ -1,0 +1,328 @@
+import XCTest
+
+/// The integrations and integrations-manage parts (scripts/phone-test-plan.ts): their tests and the steps only they take.
+extension PhoneJourney {
+    /// INF-24987: with no computer window open, a person connects Notion and a server of their own in the phone's browser.
+    /// Data: a test home whose secret store has no keyring yet, and stand-in services (tests/helpers/phoneIntegrations.ts);
+    /// nobody signs in to anything real. The simulator shares the test home's loopback address, where the sign-in itself
+    /// listens, so the phone asks for the address the browser ended on; the caught way is the Android journey's and
+    /// PhoneSignInReturnTests'.
+    /// Completion: the page says the computer cannot keep a sign-in before one starts, and nothing is asked of it; a
+    /// question backed out of asks nothing; another sign-in's return is refused and the sign-in still waits; a cancelled
+    /// sign-in takes nothing, its own return included; a return that reaches the computer while the phone is away still
+    /// connects, and the phone says so once it is back.
+    func testIntegrationsFromThePhone() async throws {
+        try await launchFresh()
+        try await join()
+        _ = try await home("empty-cards")
+        try await nowhereToKeep()
+        try await connectsNotion()
+        let joined = try await connections()
+        let own = try XCTUnwrap(joined["own"] as? String)
+        try await cancels(own)
+        try await answersLate()
+        let end = try await connections()
+        XCTAssertEqual(connected(end), ["Notion", "Notes"])
+        XCTAssertEqual(end["asked"] as? [String], Array(repeating: "inf:integrations:add", count: 3), "Each sign-in had its own yes")
+    }
+
+    /// INF-24987: the same person connects Slack and X through apps of their own and Discord with its bot's token, then
+    /// reads what each may do, signs in again and disconnects. Data: the same test home, whose stand-ins take one app, and
+    /// one token, each.
+    /// Completion: each app step shows the value to copy; the typed secrets are nowhere on the phone; a refused token says
+    /// so; what Discord may do without asking follows the computer and is never asked to change; a lapsed Slack signs in
+    /// again; X is gone once disconnected; a computer without this change is named as the one to update.
+    func testManageIntegrationsFromThePhone() async throws {
+        try await launchFresh()
+        try await join()
+        _ = try await home("empty-cards")
+        _ = try await home("biometry-enroll")
+        _ = try await home("integrations-own-app-port")
+        openConnections()
+        try await slackAndX()
+        try await discord()
+        try await rulesShown()
+        try await signsInAgain()
+        try await disconnects()
+        let asked = try await connections()["asked"] as? [String]
+        XCTAssertEqual(asked, ["add", "add", "discord", "discord", "sign-in-again", "remove"].map { "inf:integrations:\($0)" },
+                       "Every change had its own yes, and no rule was asked to change")
+        closeConnections()
+
+        _ = try await home("integrations-older-home")
+        openConnections()
+        XCTAssertTrue(app.buttons["connection-add-notion"].waitForAbsence(timeout: 40), "An older computer takes no sign-in from here")
+        bring(settingsPart("connections-unable"))
+        settingsShows(settingsPart("connections-unable"), "Update Infinitary on Test Mac mini to make changes.")
+        picture("integrations-older-computer")
+    }
+
+    private func nowhereToKeep() async throws {
+        _ = try await home("integrations-no-keyring")
+        openConnections()
+        let blocked = settingsPart("connections-blocked")
+        XCTAssertTrue(blocked.waitForPresence(timeout: 20), app.debugDescription)
+        bring(blocked)
+        settingsShows(blocked, "The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring")
+        let notion = app.buttons["connection-add-notion"]
+        XCTAssertFalse(notion.isEnabled, "Notion is not offered yet")
+        XCTAssertTrue(notion.label.contains("Test Mac mini cannot keep a sign-in yet"), notion.label)
+        picture("integrations-no-keyring")
+        let asked = try await connections()["asked"] as? [String]
+        XCTAssertEqual(asked, [])
+        closeConnections()
+        _ = try await home("integrations-keyring")
+        openConnections()
+    }
+
+    private func connectsNotion() async throws {
+        addConnection("notion")
+        settingsShows(signInPart("sign-in-title"), "Add Notion")
+        try await appearances("integrations-notion", showing: signInPart("sign-in-title"))
+        pressStep("send")
+        let cancel = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(cancel, repeatDiscarded: false)
+        signInSays("problem", "Not confirmed. Nothing was changed.")
+        let asked = try await connections()["asked"] as? [String]
+        XCTAssertEqual(asked, [])
+        _ = try await home("biometry-enroll")
+
+        try await signIn(first: true)
+        signInSays("waiting", "Finish signing in to Notion in your browser.")
+        signInSays("foot", "Test Mac mini finishes the sign-in and keeps it. This phone keeps nothing.")
+        picture("integrations-waiting")
+        let (address, other) = try await approve()
+        enter("address", other)
+        pressStep("send")
+        signInSays("problem", "That address is not this sign-in's.")
+        signInSays("waiting", "Finish signing in to Notion in your browser.")
+        picture("integrations-refused")
+        let waiting = try await connections()
+        XCTAssertEqual(connected(waiting), [])
+        enter("address", address, over: other)
+        pressStep("send")
+        settingsShows(signInPart("sign-in-title"), "Notion is connected on Test Mac mini.")
+        picture("integrations-connected")
+        pressStep("done")
+        XCTAssertTrue(app.buttons["connection-Notion"].waitForPresence(timeout: 20), app.debugDescription)
+    }
+
+    private func cancels(_ own: String) async throws {
+        addConnection("mcp")
+        enter("name", "Notes")
+        enter("runs", own)
+        try await signIn()
+        _ = try await approve()
+        pressStep("cancel")
+        let runs = app.textFields["sign-in-field-runs"]
+        XCTAssertTrue(runs.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertEqual(runs.value as? String, own, "The form keeps what was typed")
+        let left = try await readPhoneUntil(20, read: { try await connections() }, until: { $0["waiting"] is NSNull })
+        XCTAssertTrue(left["waiting"] is NSNull, "The computer still waits for a cancelled sign-in")
+        let late = try await home("integrations-bring-back")
+        XCTAssertNotEqual(late["status"] as? Int, 200, "The computer takes no return of a cancelled sign-in")
+        let after = try await connections()
+        XCTAssertEqual(connected(after), ["Notion"])
+    }
+
+    private func answersLate() async throws {
+        try await signIn()
+        _ = try await approve()
+        _ = try await home("offline")
+        XCTAssertTrue(app.textFields["sign-in-field-address"].waitForAbsence(timeout: 40), app.debugDescription)
+        settingsShows(signInPart("sign-in-line-0"), "Test Mac mini is out of reach.")
+        picture("integrations-out-of-reach")
+        let back = try await home("integrations-bring-back")
+        XCTAssertEqual(back["status"] as? Int, 200)
+        _ = try await home("online")
+        settingsShows(signInPart("sign-in-title"), "Notes is connected on Test Mac mini.")
+        pressStep("done")
+        XCTAssertTrue(app.buttons["connection-Notes"].waitForPresence(timeout: 20), app.debugDescription)
+    }
+
+    private func slackAndX() async throws {
+        let values = try await connections()
+        let slack = try XCTUnwrap(values["slack"] as? [String: String])
+        addConnection("slack")
+        settingsShows(signInPart("sign-in-how-0-value"), "\"display_information\"")
+        XCTAssertTrue(settingsPart("sign-in-how-0-link").exists, app.debugDescription)
+        try await appearances("integrations-slack", showing: signInPart("sign-in-how-0"))
+        enter("clientId", try XCTUnwrap(slack["id"]))
+        XCTAssertFalse(signInButton("send").isEnabled, "Slack's app needs its secret too")
+        enter("clientSecret", try XCTUnwrap(slack["secret"]), secret: true)
+        try await signIn(first: true)
+        try await finish("Slack")
+
+        let address = try XCTUnwrap(values["back"] as? String)
+        addConnection("x")
+        settingsShows(signInPart("sign-in-how-1-value"), address)
+        pressStep("how-1-copy")
+        picture("integrations-x")
+        // What Copy took, pasted into a field as a person would on X's page.
+        let id = app.textFields["sign-in-field-clientId"]
+        bring(id)
+        focusForPhoneTyping(id, in: app)
+        tapOnPhone(id)
+        let paste = app.menuItems["Paste"]
+        XCTAssertTrue(paste.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(paste)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in id.value as? String == address }, object: nil, timeout: 10), .completed,
+                       "Copy takes exactly the address, not \(String(describing: id.value))")
+        enter("clientId", try XCTUnwrap((values["x"] as? [String: String])?["id"]), over: address)
+        try await signIn()
+        try await finish("X")
+    }
+
+    private func discord() async throws {
+        addConnection("discord")
+        enter("token", "not-the-token", secret: true)
+        pressStep("send")
+        try await confirmWithFace(asked: askedCount)
+        signInSays("problem", "Discord refused that token.")
+        pressStep("retry")
+        let values = try await connections()
+        enter("token", try XCTUnwrap(values["discord"] as? String), secret: true)
+        picture("integrations-discord")
+        pressStep("send")
+        try await confirmWithFace(asked: askedCount)
+        settingsShows(signInPart("sign-in-title"), "Discord is connected on Test Mac mini.")
+        pressStep("done")
+        let saved = try await home("phone-files-typed")
+        XCTAssertEqual(saved["files"] as? [String], [], "The phone saves nothing typed into a sign-in")
+    }
+
+    /// What Discord may do without asking, before and after a window on the computer changes it; an iPad's keyboard
+    /// reaches the row and the rule by itself.
+    private func rulesShown() async throws {
+        let reads = app.buttons["sign-in-rule-reads"]
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let rows = try await connections()["rows"] as? [[String: Any]] ?? []
+            let id = try XCTUnwrap(rows.first { $0["name"] as? String == "Discord" }?["id"] as? String)
+            XCTAssertTrue(app.buttons["connection-Discord"].waitForPresence(timeout: 20), app.debugDescription)
+            pressByKeyboard(id)
+            XCTAssertTrue(reads.waitForPresence(timeout: 20), app.debugDescription)
+            pressByKeyboard("rule-reads")
+        } else {
+            openConnection("Discord")
+            bring(reads)
+            tapOnPhone(reads, repeatDiscarded: false)
+        }
+        XCTAssertTrue(reads.label.contains("Always allowed"), reads.label)
+        let action = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "List the bot's servers")).firstMatch
+        XCTAssertTrue(action.waitForPresence(timeout: 10), "The group opens its actions\n\(app.debugDescription)")
+        settingsShows(signInPart("sign-in-rules-note"), "Change these in Settings → Integrations, in Infinitary on a computer.")
+        bring(reads)
+        try await appearances("integrations-rules", showing: reads)
+        closeSteps()
+        _ = try await home("integrations-rule")
+        openConnection("Discord")
+        settingsShows(reads, "Asks you")
+        closeSteps()
+    }
+
+    private func signsInAgain() async throws {
+        _ = try await home("integrations-lapse")
+        let row = app.buttons["connection-Slack"]
+        XCTAssertTrue(row.waitForPresence(timeout: 20), app.debugDescription)
+        settingsShows(row, "needs a sign-in again")
+        picture("integrations-lapsed")
+        openConnection("Slack")
+        try await signIn("again")
+        try await finish("Slack")
+        let rows = try await connections()["rows"] as? [[String: Any]] ?? []
+        XCTAssertEqual(rows.first { $0["name"] as? String == "Slack" }?["health"] as? String, "ok")
+    }
+
+    private func disconnects() async throws {
+        openConnection("X")
+        pressStep("remove")
+        XCTAssertTrue(signInButton("remove-yes").waitForPresence(timeout: 20), app.debugDescription)
+        picture("integrations-remove")
+        pressStep("cancel")
+        pressStep("remove")
+        pressStep("remove-yes")
+        try await confirmWithFace(asked: askedCount)
+        settingsShows(signInPart("sign-in-line-0"), "X keeps your app's access until you remove it in X's settings.")
+        pressStep("done")
+        XCTAssertTrue(app.buttons["connection-X"].waitForAbsence(timeout: 20), app.debugDescription)
+        let left = try await connections()
+        XCTAssertEqual(connected(left), ["Slack", "Discord"])
+    }
+
+    // MARK: Reading and pressing the page
+
+    private func connections() async throws -> [String: Any] { try await home("integrations-state", method: "GET") }
+    private func askedCount() async throws -> Int { (try await connections()["asked"] as? [String] ?? []).count }
+    private func connected(_ state: [String: Any]) -> [String] { (state["rows"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String } }
+
+    private func openConnections() {
+        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        let row = app.buttons["phone-settings-integrations"]
+        XCTAssertTrue(row.waitForPresence(timeout: 20), app.debugDescription)
+        waitForSteadyTarget(row)
+        tapOnPhone(row, repeatDiscarded: false)
+        XCTAssertTrue(settingsPart("google-section").waitForPresence(timeout: 20) || app.buttons["google-set-up"].exists, app.debugDescription)
+    }
+
+    private func closeConnections() {
+        let close = app.buttons["close-phone-settings"]
+        tapOnPhone(close, repeatDiscarded: false)
+        XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
+    }
+
+    private func addConnection(_ what: String) {
+        let add = app.buttons["connection-add-\(what)"]
+        XCTAssertTrue(add.waitForPresence(timeout: 20), app.debugDescription)
+        bring(add)
+        waitUntilEnabled(add)
+        tapOnPhone(add, repeatDiscarded: false)
+        XCTAssertTrue(signInPart("sign-in-title").waitForPresence(timeout: 20), app.debugDescription)
+    }
+
+    private func openConnection(_ name: String) {
+        let row = app.buttons["connection-\(name)"]
+        XCTAssertTrue(row.waitForPresence(timeout: 20), app.debugDescription)
+        bring(row)
+        tapOnPhone(row, repeatDiscarded: false)
+        XCTAssertTrue(signInButton("remove").waitForPresence(timeout: 20), app.debugDescription)
+    }
+
+    /// Scrolls until a person could press it: down the page first, then back up.
+    private func bring(_ element: XCUIElement) {
+        for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: .slow) }
+        for _ in 0..<8 where !element.isHittable { app.swipeDown(velocity: .slow) }
+        waitForSteadyTarget(element)
+    }
+
+    private func enter(_ id: String, _ words: String, secret: Bool = false, over old: String = "") {
+        let field = secret ? app.secureTextFields["sign-in-field-\(id)"] : app.textFields["sign-in-field-\(id)"]
+        XCTAssertTrue(field.waitForPresence(timeout: 20), app.debugDescription)
+        bring(field)
+        focusForPhoneTyping(field, in: app)
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + words)
+    }
+
+    /// Sends the form, or signs in again, with its owner's yes; the computer then opens the page whose address is asked for.
+    private func signIn(_ how: String = "send", first: Bool = false) async throws {
+        bring(signInButton(how))
+        pressStep(how)
+        try await confirmWithFace(first: first, asked: askedCount)
+        XCTAssertTrue(app.textFields["sign-in-field-address"].waitForPresence(timeout: 30), app.debugDescription)
+    }
+
+    /// The person approves on the page: where the browser is sent back to, and the same return of another sign-in.
+    private func approve() async throws -> (address: String, other: String) {
+        let approved = try await home("integrations-approve")
+        return (try XCTUnwrap(approved["address"] as? String), try XCTUnwrap(approved["other"] as? String))
+    }
+
+    private func finish(_ name: String) async throws {
+        let (address, _) = try await approve()
+        enter("address", address)
+        pressStep("send")
+        settingsShows(signInPart("sign-in-title"), "\(name) is connected on Test Mac mini.")
+        pressStep("done")
+        XCTAssertTrue(app.buttons["connection-\(name)"].waitForPresence(timeout: 20), app.debugDescription)
+    }
+}

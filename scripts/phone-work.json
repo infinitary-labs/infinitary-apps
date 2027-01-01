@@ -363,6 +363,26 @@
       "launches": 1
     }
   },
+  "integrations": {
+    "iphone": {
+      "reads": 1500,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 1600,
+      "launches": 1
+    }
+  },
+  "integrations-manage": {
+    "iphone": {
+      "reads": 1900,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 2100,
+      "launches": 1
+    }
+  },
   "move-reach": {
     "ipad": {
       "reads": 478,

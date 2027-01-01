@@ -168,6 +168,8 @@
   "InfinitaryUITests/PhoneJourney/testSecretBringFromPhone",
   "InfinitaryUITests/PhoneJourney/testSecretsApprovals",
   "InfinitaryUITests/PhoneJourney/testSentPicturesAndFiles",
+  "InfinitaryUITests/PhoneJourney/testIntegrationsFromThePhone",
+  "InfinitaryUITests/PhoneJourney/testManageIntegrationsFromThePhone",
   "InfinitaryUITests/PhoneJourney/testManageSubscriptionsFromThePhone",
   "InfinitaryUITests/PhoneJourney/testSettingsCommunity",
   "InfinitaryUITests/PhoneJourney/testSettingsItems",

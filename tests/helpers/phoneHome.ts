@@ -86,6 +86,7 @@ import { phoneHeavyCards } from "./phoneHeavyCards";
 import { type PhoneHomeControls, phoneFaceCommand, phoneHomeKeys } from "./phoneHomeControls";
 import { type PhoneHomeStarts, phoneHomeStandIns, setPhoneHomeEnv } from "./phoneHomeEnv";
 import { phoneHomeUpdateStandIn } from "./phoneHomeUpdate";
+import { startPhoneIntegrations } from "./phoneIntegrations";
 import { phoneKeyring } from "./phoneKeyring";
 import {
   LAUNCH_HOME_NAME,
@@ -200,6 +201,8 @@ export async function startPhoneHome(
   let sqlEntry: string | undefined;
   const keyring = options.keyring ? phoneKeyring() : undefined;
   const chrome = await phoneBrowser(root, options);
+  const custody = disposableCustody();
+  const integrations = options.integrations ? await startPhoneIntegrations(custody) : undefined;
   const host: Parameters<typeof startCore>[0] = {
     frameLib,
     ...chrome.capabilities,
@@ -224,7 +227,7 @@ export async function startPhoneHome(
     ...phoneHomeStandIns,
     // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
     secrets: {
-      ...(keyring?.secrets ?? { custody: disposableCustody() }),
+      ...(keyring?.secrets ?? { custody }),
       authentication: phoneSecretsElsewhere.authentication(() => {
         secretConfirms += 1;
       }),
@@ -232,6 +235,7 @@ export async function startPhoneHome(
   };
   let core = await startCore(host);
   signIns?.installs(core);
+  integrations?.join(core);
   const scene = phoneSceneFixture(core, userData, () => connection.settled());
   const driftCard = phoneSceneDrift(core);
   const google = phoneGoogleControls(core, googleStandIn);
@@ -594,6 +598,7 @@ export async function startPhoneHome(
           cardRequests.push({ channel, args });
         newCards.refuse(channel, args);
         signIns?.heard(channel);
+        integrations?.heard(channel);
         taskBrowser.heard(channel);
         if (channel === "inf:cards:draft")
           draftChanges.push(structuredClone((args as unknown[])[1]));
@@ -1890,6 +1895,7 @@ export async function startPhoneHome(
         case "POST community-older-home":
         case "POST allow-older-home":
         case "POST subscriptions-older-home":
+        case "POST integrations-older-home":
           await connection.close();
           connection = connect(PROTOCOL_VERSION, true, undefined, olderHome(command));
           await connection.settled();
@@ -3057,6 +3063,7 @@ export async function startPhoneHome(
             controlBody(request),
           );
           result ??= await signIns?.command(core, `${request.method} ${command}`);
+          result ??= await integrations?.command(core, `${request.method} ${command}`);
           result ??= await panels.command(`${request.method} ${command}`);
           result ??= await bigHome.command(`${request.method} ${command}`, () =>
             controlBody(request),
@@ -3166,6 +3173,7 @@ export async function startPhoneHome(
       google.close();
       await core.dispose();
       signIns?.close();
+      await integrations?.close();
       await settingsSeed?.close();
       await provider.close();
       await googleStandIn.close();

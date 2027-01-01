@@ -1,11 +1,14 @@
 package com.getinfinitary.app.journeys
 
 import android.graphics.Rect
+import android.os.Build
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
 import org.json.JSONObject
 import org.junit.Assert.fail
 
@@ -78,6 +81,38 @@ abstract class SubscriptionStepsJourney : SecretsJourney() {
         eventually("The computer never heard the request the person confirmed", 30_000) { asked().size > before }
     }
 
+    /**
+     * The provider's page opens over the app, and Back brings the app forward. A browser's first start can take many
+     * seconds, and a page that comes up late would cover the app again; an emulator with no browser opens none.
+     */
+    protected fun returnToApp() {
+        val opens = device.executeShellCommand("cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com")
+        if ('/' in opens && device.wait(Until.gone(By.pkg(PACKAGE).depth(0)), BROWSER_MS) != true) {
+            fail("The provider's page never opened over the app\n${dump()}")
+        }
+        repeat(4) {
+            if (waitFor(By.res("sign-in-title"), 2_000) != null) return
+            back()
+        }
+        scrolledTo(By.res("sign-in-title"), "the app, back from the provider's page")
+    }
+
+    protected fun pressByKeyboard(tag: String) {
+        tabTo(tag)
+        device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
+    }
+
+    protected fun tabTo(tag: String) {
+        repeat(20) {
+            // A stop a key scrolled into view can be missing from the cached nodes.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
+            if (waitFor(By.res(tag).focused(true), 500) != null) return
+            device.pressKeyCode(KeyEvent.KEYCODE_TAB)
+            CardNodes.awaitSettled()
+        }
+        fail("Tab never reached $tag\n${dump()}")
+    }
+
     protected fun looks(name: String, tag: String) {
         picture(name)
         night(true)
@@ -87,7 +122,7 @@ abstract class SubscriptionStepsJourney : SecretsJourney() {
         scrolledTo(By.res(tag), "$tag back in light", 20_000)
     }
 
-    protected fun asked(): List<String> = home("sign-ins-state", method = "GET").getJSONArray("asked").strings()
+    protected open fun asked(): List<String> = home("sign-ins-state", method = "GET").getJSONArray("asked").strings()
 
     protected fun accounts(): List<JSONObject> = home("sign-ins-state", method = "GET").getJSONArray("accounts").objects()
 
@@ -96,6 +131,7 @@ abstract class SubscriptionStepsJourney : SecretsJourney() {
     protected fun account(provider: String): JSONObject? = accounts().firstOrNull { it.getString("providerId") == provider }
 
     protected companion object {
+        const val BROWSER_MS = 60_000L
         const val CODEX = "openai-codex"
         const val CLAUDE = "anthropic-claude"
         const val GROK = "xai"

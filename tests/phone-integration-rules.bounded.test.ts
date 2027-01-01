@@ -413,8 +413,7 @@ class World {
         address: addressOf(attempt),
       });
       if (status !== 200) this.reached.refused += 1;
-      else if (attempt !== mine)
-        this.broken.push("a return was taken by another sign-in");
+      else if (attempt !== mine) this.broken.push("a return was taken by another sign-in");
       this.happen({ type: "returned", id: waiting, pasted: false, status });
     } catch {
       this.reached.refused += 1;
@@ -510,7 +509,6 @@ async function everyOrder(moves: readonly Move[], typing: boolean) {
       await freeSpentMemory();
     }
     front = next;
-    if (process.env.ORDERS) console.log(front[0]?.length, front.length, total.orders);
   }
   return total;
 }

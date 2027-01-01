@@ -240,12 +240,12 @@ extension PhoneJourney {
         XCTAssertEqual(kept?["label"] as? String, "Side projects", "What was typed is dropped")
     }
 
-    private func pressByKeyboard(_ stop: String) {
+    func pressByKeyboard(_ stop: String) {
         arrowTo(NSPredicate(format: "identifier == %@", "phone-settings-ring-\(stop)"), stop)
         app.typeKey("\n", modifierFlags: [])
     }
 
-    private func arrowTo(_ ring: NSPredicate, _ stop: String) {
+    func arrowTo(_ ring: NSPredicate, _ stop: String) {
         let drawn = app.descendants(matching: .any).matching(ring).firstMatch
         for _ in 0..<12 {
             app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
@@ -277,16 +277,16 @@ extension PhoneJourney {
 
     // MARK: Reading and pressing the steps
 
-    private func signInPart(_ id: String) -> XCUIElement { settingsPart(id) }
-    private func signInButton(_ id: String) -> XCUIElement { app.buttons["sign-in-\(id)"] }
+    func signInPart(_ id: String) -> XCUIElement { settingsPart(id) }
+    func signInButton(_ id: String) -> XCUIElement { app.buttons["sign-in-\(id)"] }
     private func choice(_ provider: String) -> XCUIElement { app.buttons["sign-in-choice-provider:\(provider)"].firstMatch }
 
-    private func signInSays(_ part: String, _ words: String) {
+    func signInSays(_ part: String, _ words: String) {
         XCTAssertTrue(signInPart("sign-in-\(part)").waitForPresence(timeout: 30), app.debugDescription)
         settingsShows(signInPart("sign-in-\(part)"), words)
     }
 
-    private func pressStep(_ id: String) {
+    func pressStep(_ id: String) {
         let button = signInButton(id)
         waitUntilEnabled(button)
         waitForSteadyTarget(button)
@@ -302,21 +302,24 @@ extension PhoneJourney {
         tapOnPhone(send, repeatDiscarded: false)
     }
 
-    private func closeSteps() {
+    func closeSteps() {
         let close = app.buttons["sign-in-close"]
         tapOnPhone(close, repeatDiscarded: false)
         XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
     }
 
-    /// The person's own yes: the simulator's Face ID, whose first use here asks the system's own question first.
-    private func confirmWithFace(first: Bool = false) async throws {
+    private func confirmWithFace(first: Bool = false) async throws { try await confirmWithFace(first: first) { try await self.signIns().asked.count } }
+
+    /// The person's own yes: the simulator's Face ID, whose first use here asks the system's own question first. `asked`
+    /// counts the requests the computer heard.
+    func confirmWithFace(first: Bool = false, asked count: () async throws -> Int) async throws {
         if first {
             let permitted = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["OK"]
             if permitted.waitForPresence(timeout: 5) { tapOnPhone(permitted, repeatDiscarded: false) }
         }
-        let before = try await signIns().asked.count
+        let before = try await count()
         _ = try await home("face-in-view")
-        let asked = try await readPhoneUntil(30, read: { try await signIns().asked.count }, until: { $0 > before })
+        let asked = try await readPhoneUntil(30, read: { try await count() }, until: { $0 > before })
         _ = try await home("face-away")
         XCTAssertGreaterThan(asked, before, "The computer never heard the request the person confirmed\n\(app.debugDescription)")
     }

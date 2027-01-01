@@ -369,6 +369,7 @@ const OLDER: Record<string, readonly string[]> = {
   "carried-older-home": BEFORE_CALLS,
   "allow-older-home": [ALLOW_MENU],
   "subscriptions-older-home": ["named-sign-ins"],
+  "integrations-older-home": ["integrations-from-a-phone"],
 };
 export const olderHome = (command = ""): readonly string[] => {
   const without = OLDER[command];

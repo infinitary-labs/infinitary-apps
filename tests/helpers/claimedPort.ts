@@ -36,7 +36,7 @@ export function portClaims(start = randomInt(CLAIMED_PORTS.count)): PortClaims {
         const port = CLAIMED_PORTS.first + ((next + tried) % CLAIMED_PORTS.count);
         const claim = await listening(port + CLAIMED_PORTS.count);
         if (!claim) continue;
-        if (await free(port)) {
+        if (await portFree(port)) {
           // The worker exits with its claims held; the system drops them then.
           claim.unref();
           claims.push(claim);
@@ -79,7 +79,7 @@ function closed(server: Server): Promise<void> {
  * there: a listener on every address can answer a dial to loopback while a
  * bind to loopback alone still succeeds on macOS.
  */
-async function free(port: number): Promise<boolean> {
+export async function portFree(port: number): Promise<boolean> {
   const server = await listening(port);
   if (!server) return false;
   await closed(server);

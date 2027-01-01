@@ -58,6 +58,8 @@ export type AndroidPartRow = {
   keyring?: boolean;
   /** The part connects the computer's first subscription, so the runner starts its home with none and stand-in providers (`tests/helpers/phoneSignIns.ts`). */
   subscriptions?: boolean;
+  /** The part connects integrations, so the runner starts its home with a stand-in for each (`tests/helpers/phoneIntegrations.ts`). */
+  integrations?: boolean;
 } & (
   | { devices?: undefined; onlyOn?: undefined }
   | { devices: readonly AndroidTier[]; why: string; onlyOn?: true }
@@ -69,6 +71,7 @@ const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/jour
 const CARD_PAGES = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardPagesJourney.kt";
 const SUBSCRIPTION_STEPS = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/SubscriptionStepsJourney.kt";
 const GOOGLE_SETTINGS = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/GoogleSettingsJourney.kt";
+const CONNECTION_STEPS = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/ConnectionStepsJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 const SETTINGS_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/SettingsJourney.kt";
 /**
@@ -219,6 +222,9 @@ export const ANDROID_PARTS = [
   // A computer's subscriptions from the phone (docs/android/subscriptions.md), against stand-in providers.
   { name: "subscriptions", test: "com.getinfinitary.app.journeys.SubscriptionsJourney", iphone: "subscriptions", subscriptions: true, owns: [SUBSCRIPTION_STEPS, SETTINGS_SCRIPT], devices: ["tablet"], why: "the first subscription's choices stand in the wide layout's Home, and the steps open as a sheet over it" },
   { name: "subscriptions-manage", test: "com.getinfinitary.app.journeys.SubscriptionsManageJourney", iphone: "subscriptions-manage", subscriptions: true, owns: [SUBSCRIPTION_STEPS, SETTINGS_SCRIPT], devices: ["tablet"], why: "the steps open as a sheet over the wide layout's Settings, and are driven by a keyboard" },
+  // A computer's integrations from the phone (docs/android/integrations.md), against a stand-in for each kind of sign-in.
+  { name: "integrations", test: "com.getinfinitary.app.journeys.IntegrationsJourney", iphone: "integrations", integrations: true, owns: [SUBSCRIPTION_STEPS, CONNECTION_STEPS, SETTINGS_SCRIPT], devices: ["tablet"], why: "the steps open as a sheet over the wide layout's Settings" },
+  { name: "integrations-manage", test: "com.getinfinitary.app.journeys.IntegrationsManageJourney", iphone: "integrations-manage", integrations: true, owns: [SUBSCRIPTION_STEPS, CONNECTION_STEPS, SETTINGS_SCRIPT], devices: ["tablet"], why: "the long app steps lay out in a sheet over the wide layout's Settings, and are driven by a keyboard" },
   // A move's reach check asked of the phone, and Reach it at another address while the computer is out of reach.
   { name: "move-reach", test: "com.getinfinitary.app.journeys.MoveReachJourney", iphone: "move-reach", reach: true, devices: ["tablet"], why: "Your computer opens as a sheet half the tablet's height, which must open whole as the keyboard comes up for its address field" },
   // The keyboard's room over a card (docs/android.md, "Home cards"): these parts read the screen through `KeyboardJourney`

@@ -57,8 +57,13 @@ const FACES = {
   "POST face-away": "face-away",
 } as const;
 
-/** What the subscriptions journeys type into a sign-in's field, which the phone saves nowhere. */
-const TYPED_ON_PHONE = ["phone-claude-code#state", "invented-phone-key"];
+/** What the subscriptions and integrations journeys type into a sign-in's field, which the phone saves nowhere. */
+const TYPED_ON_PHONE = [
+  "phone-claude-code#state",
+  "invented-phone-key",
+  "phone-slack-secret",
+  "phone-discord-token",
+];
 
 /** The simulator's Face ID and the app's saved files, or undefined for a command about neither. */
 export async function phoneFaceCommand(

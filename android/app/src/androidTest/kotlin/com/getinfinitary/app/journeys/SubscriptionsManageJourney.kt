@@ -1,6 +1,5 @@
 package com.getinfinitary.app.journeys
 
-import android.os.Build
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -138,22 +137,6 @@ class SubscriptionsManageJourney : SubscriptionStepsJourney() {
         assertEquals(true, account(OPENROUTER)?.getBoolean("enabled"))
         device.pressKeyCode(KeyEvent.KEYCODE_ESCAPE)
         if (!waitForGone(By.res("sign-in-title"), 10_000)) fail("The steps stayed after Escape\n${dump()}")
-    }
-
-    private fun pressByKeyboard(tag: String) {
-        tabTo(tag)
-        device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
-    }
-
-    private fun tabTo(tag: String) {
-        repeat(20) {
-            // A stop a key scrolled into view can be missing from the cached nodes.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
-            if (waitFor(By.res(tag).focused(true), 500) != null) return
-            device.pressKeyCode(KeyEvent.KEYCODE_TAB)
-            CardNodes.awaitSettled()
-        }
-        fail("Tab never reached $tag\n${dump()}")
     }
 
     /** The first mate's own card about a lapsed sign-in: Sign in opens that account's steps, and Move offers the other. */

@@ -2,7 +2,6 @@ package com.getinfinitary.app.journeys
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.fail
@@ -107,25 +106,5 @@ class SubscriptionsJourney : SubscriptionStepsJourney() {
         eventually("The box never took a message again", 20_000) { device.findObject(By.res("message-input"))?.isEnabled }
         assertEquals(listOf(CODEX), providers())
         assertEquals("Each add had its own yes", 4, asked().count { it == "inf:accounts:add" })
-    }
-
-    /**
-     * The provider's page opens over the app, and Back brings the app forward. A browser's first start can take many
-     * seconds, and a page that comes up late would cover the app again; an emulator with no browser opens none.
-     */
-    private fun returnToApp() {
-        val opens = device.executeShellCommand("cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com")
-        if ('/' in opens && device.wait(Until.gone(By.pkg(PACKAGE).depth(0)), BROWSER_MS) != true) {
-            fail("The provider's page never opened over the app\n${dump()}")
-        }
-        repeat(4) {
-            if (waitFor(By.res("sign-in-title"), 2_000) != null) return
-            back()
-        }
-        scrolledTo(By.res("sign-in-title"), "the app, back from the provider's page")
-    }
-
-    private companion object {
-        const val BROWSER_MS = 60_000L
     }
 }

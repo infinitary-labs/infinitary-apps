@@ -21,7 +21,8 @@ import { commandSearch, pressWindowKey, runFromSearch } from "./windowKeys";
  * it on every note about work that already merged, the ones put aside
  * included, and leaves every other card: a decision, a saved answer's Done, a
  * note about work that did not merge, and merged notes with a thread or
- * unsent words. Signal: the saved cards and task states, read back after the
+ * unsent words. The press waits 4 seconds under one Undo, which brings every
+ * note back. Signal: the saved cards and task states, read back after the
  * press and after a restart. Hidden Electron with the mock provider; no
  * sign-in or real data.
  */
@@ -121,6 +122,10 @@ const rows = (page: Page) => list(page).getByRole("option");
 const gotItAll = (page: Page) => list(page).locator("[data-card-list-got-it-all]");
 const openList = (page: Page) =>
   page.locator('[data-card-view-switch] [data-card-view="list"] button').click();
+const undo = (page: Page) => page.locator("[data-card-undo]");
+/** Lets a wait that was ended run past its 4 seconds, by the window's own clock. */
+const pastTheWait = (page: Page) =>
+  page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 4_500)));
 const openTitles = (page: Page) =>
   page.evaluate(async () =>
     (await window.infinitary.cards.list()).map((card) => card.title).toSorted(),
@@ -153,6 +158,24 @@ test("one press takes Got it on every merge note and leaves every other card", a
       await expect(gotItAll(page)).toHaveText(
         m.uiCardGotItAll({ count: MERGED.length + ASIDE.length }),
       );
+    });
+
+    await test.step("one Undo takes the whole press back, and nothing was sent", async () => {
+      const all = m.uiCardGotItAll({ count: MERGED.length + ASIDE.length });
+      const before = await openTitles(page);
+      await gotItAll(page).click();
+      await expect(rows(page)).toHaveCount(STAY.length);
+      await expect(list(page).locator("[data-card-list-aside]")).toHaveCount(0);
+      await expect(undo(page)).toHaveCount(1);
+      await expect(undo(page)).toHaveAccessibleName(m.phoneCardsSwipeUndoChoice({ choice: all }));
+      expect(await openTitles(page)).toEqual(before);
+      await undo(page).click();
+      await expect(rows(page)).toHaveCount(MERGED.length + STAY.length);
+      await expect(list(page).locator("[data-card-list-aside]")).toHaveCount(1);
+      await expect(gotItAll(page)).toHaveText(all);
+      await expect(undo(page)).toHaveCount(0);
+      await pastTheWait(page);
+      expect(await openTitles(page)).toEqual(before);
     });
 
     await test.step("one press closes the counted notes, the ones put aside included", async () => {

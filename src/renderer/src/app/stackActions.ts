@@ -1,5 +1,6 @@
 import { type Card, type CardPressInput, onStage } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
+import * as m from "@shared/i18n/messages.generated";
 import type { PanelCardEmit, StoreValue } from "@shared/personal/contracts";
 import {
   DEFAULT_PANEL_CARD_HEIGHT,
@@ -982,9 +983,12 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       if (changesOff(s.thisMac)) return;
       // Judged at the press, not from the count drawn before it.
       const pressed: Promise<void>[] = [];
-      pressTogether(() => {
-        for (const card of notesToGotIt(s)) pressed.push(s.pressNote(card.id, card, input));
-      });
+      pressTogether(
+        () => {
+          for (const card of notesToGotIt(s)) pressed.push(s.pressNote(card.id, card, input));
+        },
+        (count) => m.uiCardGotItAll({ count }),
+      );
       await Promise.all(pressed);
     },
     bringBackEveryCard: () => {

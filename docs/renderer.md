@@ -606,6 +606,9 @@ so the count in the button's words is what the press takes.
 `gotItAll.ts` leaves out a note this window holds something unsent for: a typed reply, a comment, a paste, a file or a picture, an answer picked in its body, a reply on its way or a press on its way.
 Each note goes through `pressNote`, the press its own Got it makes, so the computer records each one alone and a refusal brings only that note back.
 The presses go together (`pressTogether`), so the stage moves once.
+They wait 4 seconds for Undo as one press, and the pill names it in the button's own words ([the wait before a send](../primitives/predicted-changes.md#the-wait-before-a-send)).
+Undo brings every note back in one move: the put-aside ones to the put-aside fold, and the shown entry stays the one that was shown before the press.
+A note that changes while it waits comes back alone with the reason, and the others go on time.
 A refused note from the stage comes back behind the card being read, with the reason on it.
 One that was put aside goes back to the put-aside fold, and the reason stands in the line above the message box.
 The press asks nothing first: it closes no task, sends no words and approves nothing, and each note stays in the conversation.

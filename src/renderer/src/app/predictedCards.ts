@@ -61,16 +61,18 @@ export type PredictionSlice = {
   pressNotice: { card: string | null; words: string } | null;
   dismissPressNotice: () => void;
   /**
-   * The press Undo can take back, drawn in `presses` and not sent yet
-   * (./pressWait.ts); `label` is the choice's own words.
+   * The press Undo can take back, on one card or on several pressed as one,
+   * drawn in `presses` and not sent yet (./pressWait.ts); `label` is the
+   * choice's own words.
    */
   waitingPress: (WaitingPress & { label: string }) | null;
   /**
    * Draws a press that closes its card and sends it once its wait is over.
    * False when the window draws nothing of it, so its caller sends it now.
+   * Those held within one `pressTogether` wait as one press.
    */
   holdPress: (hold: PressHold) => boolean;
-  /** Undo: the card is back as it was, and nothing is sent. */
+  /** Undo: every card of the press is back as it was, and nothing is sent. */
   undoPress: () => void;
   /** The pointer or the keyboard came to Undo, or left it: the time stands still while either is there. */
   restOnUndo: (on: boolean) => void;
@@ -112,12 +114,31 @@ export type PressHold = {
   ended: (gone?: string) => void;
 };
 
-type Held = PressHold & {
-  id: number;
+type HeldCard = PressHold & { id: number };
+
+/** The one press that waits, on a card or on several. */
+type Held = {
+  /** By the number ./pressWait.ts knows each by. */
+  cards: ReadonlyMap<string, HeldCard>;
+  /** What Undo names, for the cards that still wait. */
+  label: (count: number) => string;
+  /** Made by one `pressTogether`, so it brings no single card forward. */
+  together: boolean;
   /** The captain's presses counted as it was made. */
   pressesThen: number;
-  /** It was pressed from the resting list, where its row comes back. */
+  /** It was pressed from the resting list, where its rows come back. */
   listed: boolean;
+  /** The entry that was shown as it was made. */
+  shown: string | undefined;
+  /** The entries that were new as it was made: Undo brings back those marks, and no others. */
+  wasNew: readonly string[];
+};
+
+/** What one `pressTogether` made: the requests that left, and the presses that wait. */
+type Gathered = {
+  sent: { event: SentEvent; at: number }[];
+  holds: { card: HeldCard; drawn: Press }[];
+  label: ((count: number) => string) | undefined;
 };
 
 type Heard = { cards?: Card[]; thread?: { cardId: string; messages: CardMessage[] } };
@@ -144,9 +165,9 @@ type Sent = {
 
 const sentRequests = new Map<number, Sent>();
 /** Presses held until everything pressed together has left, so the stage moves once. */
-let gathering: { event: SentEvent; at: number }[] | null = null;
+let gathering: Gathered | null = null;
 /** Draws what gathered: set by the slice, which alone writes the store. */
-let drawGathered: (sent: readonly { event: SentEvent; at: number }[]) => void = () => {};
+let drawGathered: (gathered: Gathered) => void = () => {};
 /** The press Undo can take back: what sends it and what its card is told. The machine's own state is in the store. */
 let held: Held | null = null;
 /** Counts down, so no waiting press shares a number with a request's. */
@@ -326,7 +347,12 @@ export function predictionSlice(
   };
 
   /** The one step: what happened moves the ledger, and the window draws its lists again. */
-  const advance = (event: PressEvent, heard: Heard = {}, released?: ReleasedEvent): void => {
+  const advance = (
+    event: PressEvent,
+    heard: Heard = {},
+    released?: ReleasedEvent,
+    wasNew: readonly string[] = [],
+  ): void => {
     const home = homeOf(get(), heard);
     const first = stepLedger(get().presses, event, home);
     const then = released && stepLedger(first.presses, released, home);
@@ -364,14 +390,14 @@ export function predictionSlice(
         holdOf(s),
         typingInShownCard(),
       );
-      noticed = reconciled.noticed;
       const after = { ...s, ...reconciled.state, cards: drawn };
       const front = shownEntry(after)?.id;
       const onStack = new Set(stackOf(after).map((entry) => entry.id));
-      // One the captain took back comes to the front by their own press, so it is never new.
+      // One the captain took back is as new as it was before the press (`wasNew`), and no arrival.
       const undone = new Set(
         back.flatMap(({ press, end }) => (end === "undone" ? [press.intent.card] : [])),
       );
+      noticed = undone.size > 0 ? 0 : reconciled.noticed;
       const returned = [...new Set([...s.returnedCardIds, ...returning])].filter(
         (id) => id !== front && onStack.has(id) && !undone.has(id),
       );
@@ -381,7 +407,9 @@ export function predictionSlice(
         cards: drawn,
         ...reconciled.state,
         returnedCardIds: returned,
-        unreadCardIds: [...new Set([...reconciled.state.unreadCardIds, ...returned])],
+        unreadCardIds: [...new Set([...reconciled.state.unreadCardIds, ...returned])].filter(
+          (id) => !undone.has(id) || wasNew.includes(id),
+        ),
       };
     });
     // A card landed behind the shown one: the character's notice pulse, a
@@ -456,7 +484,6 @@ export function predictionSlice(
     }
     if (pressed.length > 0) advance({ kind: "pressed", presses: pressed });
   };
-  drawGathered = draw;
 
   /** Rings when the time is up; a rest or an end of the wait stops it. */
   const armWait = (): void => {
@@ -469,38 +496,44 @@ export function predictionSlice(
       );
   };
 
-  /** Sends a press whose wait is over: its request's own press is drawn before the waiting one goes, so nothing moves. */
-  const sendHeld = (hold: Held): Promise<void> => {
-    pressesAtHold = hold.pressesThen;
-    let answered: Promise<unknown>;
+  /** Sends what waited, in one move: each request's own press is drawn before the waiting one goes, so nothing moves. */
+  const sendHeld = (from: Held, cards: readonly HeldCard[]): Promise<void> => {
+    const answers: Promise<unknown>[] = [];
+    const send = () => {
+      for (const card of cards) answers.push(card.send());
+    };
+    pressesAtHold = from.pressesThen;
     try {
-      answered = hold.send();
+      if (from.together) pressTogether(send);
+      else send();
     } finally {
       pressesAtHold = undefined;
     }
-    advance({ kind: "released", id: hold.id, end: "sent" });
-    return answered.then(
-      () => {},
-      () => {},
-    );
+    advance({ kind: "released", ids: cards.map(({ id }) => id), end: "sent" });
+    return Promise.allSettled(answers).then(() => {});
   };
 
-  const undoHeld = (hold: Held): void => {
+  const undoHeld = (from: Held, cards: readonly HeldCard[]): void => {
     // A list pressed down to its last card gave way to that card, open (`LIST_LEAST`).
     const gaveWay = stackOf(get()).length < LIST_LEAST;
-    advance({ kind: "released", id: hold.id, end: "undone" });
-    hold.ended();
-    const index = stackOf(get()).findIndex((entry) => entry.id === hold.card.id);
-    // Put aside in another window meanwhile: it is back there, and Undo sends nothing.
-    if (index < 0) return;
+    const ids = cards.map(({ id }) => id);
+    advance({ kind: "released", ids, end: "undone" }, {}, undefined, from.wasNew);
+    for (const card of cards) card.ended();
+    const stack = stackOf(get()).map((entry) => entry.id);
+    const back = cards.map(({ card }) => card.id).filter((id) => stack.includes(id));
+    // Each was put aside, here or in another window meanwhile: it is back there.
+    if (back.length === 0) return;
     if (get().view !== "home") set({ view: "home" });
-    if (hold.listed && gaveWay && stackOf(get()).length >= LIST_LEAST) set({ listOpen: false });
-    if (hold.listed && listRests(get())) get().lightListRow(index);
-    else get().focusCard(hold.card.id, pressesSoFar(), true);
+    if (from.listed && gaveWay && stack.length >= LIST_LEAST) set({ listOpen: false });
+    // Several pressed as one come back around the entry that was shown, which may be one of them.
+    const front = from.together ? back.find((id) => id === from.shown) : back[0];
+    if (front === undefined) return;
+    if (from.listed && listRests(get())) get().lightListRow(stack.indexOf(front));
+    else get().focusCard(front, pressesSoFar(), true);
   };
 
   /** A dropped press's card is back already, with the list or the link's word that ended it. */
-  const endDropped = (hold: Held, why: DropReason): void => {
+  const endDropped = (from: Held, hold: HeldCard, why: DropReason): void => {
     if (why === "forgotten") {
       hold.ended();
       return;
@@ -520,75 +553,121 @@ export function predictionSlice(
       return;
     }
     hold.ended();
-    set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [id]: words } }));
+    set((s) => saidOnCard(s, id, words));
     if (!stackOf(get()).some((entry) => entry.id === id)) return;
-    if (pressesSoFar() === hold.pressesThen) get().focusCard(id, hold.pressesThen);
+    if (!from.together && pressesSoFar() === from.pressesThen)
+      get().focusCard(id, from.pressesThen);
     else requestCharacterNotice();
   };
 
-  /** Does what the wait says, in order; settles once what it sent has been answered. */
-  const obey = (out: readonly WaitOutput[], hold: Held | null): Promise<void> => {
-    let sent = Promise.resolve();
+  /** Does what the wait says; settles once what it sent has been answered. */
+  const obey = (
+    out: readonly WaitOutput[],
+    from: Held | null,
+    heard?: { event: PressEvent; cards: Card[] },
+  ): Promise<void> => {
+    const sent: HeldCard[] = [];
+    const back: HeldCard[] = [];
+    const dropped: { card: HeldCard; why: DropReason }[] = [];
     for (const one of out) {
-      if (!hold || one.press !== String(hold.id)) continue;
-      if (one.do === "send") sent = sendHeld(hold);
-      else if (one.do === "back") undoHeld(hold);
-      else {
-        advance({ kind: "released", id: hold.id, end: "dropped" });
-        endDropped(hold, one.why);
-      }
+      const card = from?.cards.get(one.press);
+      if (!card) continue;
+      if (one.do === "send") sent.push(card);
+      else if (one.do === "back") back.push(card);
+      else dropped.push({ card, why: one.why });
     }
-    return sent;
+    const gone: ReleasedEvent | undefined =
+      dropped.length > 0
+        ? { kind: "released", ids: dropped.map(({ card }) => card.id), end: "dropped" }
+        : undefined;
+    // One move: the list that ends a wait also draws its card again.
+    if (heard) advance(heard.event, { cards: heard.cards }, gone);
+    else if (gone) advance(gone);
+    if (!from) return Promise.resolve();
+    for (const { card, why } of dropped) endDropped(from, card, why);
+    if (back.length > 0) undoHeld(from, back);
+    return sent.length > 0 ? sendHeld(from, sent) : Promise.resolve();
   };
 
-  /** One step of the wait (./pressWait.ts) for the press held now. */
-  const stepHeld = (event: WaitEvent): Promise<void> => {
+  /** One step of the wait (./pressWait.ts) for the press held now; a list it is told of is drawn with it. */
+  const stepHeld = (event: WaitEvent, heard?: Parameters<typeof obey>[2]): Promise<void> => {
     const before = get().waitingPress;
     const { waiting, out } = stepWait(before, event, performance.now());
-    if (waiting === before && out.length === 0) {
-      if (event.kind === "time") armWait();
-      return Promise.resolve();
-    }
-    const hold = held;
-    if (!waiting) held = null;
-    set({ waitingPress: waiting && before ? { ...waiting, label: before.label } : null });
-    armWait();
-    return obey(out, hold);
+    const from = held;
+    if (waiting !== before) {
+      if (!waiting) held = null;
+      set({
+        waitingPress:
+          waiting && from ? { ...waiting, label: from.label(waiting.presses.length) } : null,
+      });
+      armWait();
+    } else if (event.kind === "time") armWait();
+    return obey(out, from, heard);
   };
 
-  const hold = (press: PressHold): boolean => {
-    const id = -(holdIds + 1);
-    const at = Date.now();
-    const drawnAs = drawnPress(press.change, id, at, homeOf(get()), get().presses);
-    if (!drawnAs) return false;
+  const holdTogether = (
+    made: Gathered["holds"],
+    { label, together }: Pick<Held, "label" | "together">,
+  ): void => {
     const { waiting, out } = stepWait(
       get().waitingPress,
-      { kind: "press", press: String(id), card: press.card, waits: true },
+      {
+        kind: "press",
+        presses: made.map(({ card }) => ({ press: String(card.id), card: card.card })),
+        waits: true,
+      },
       performance.now(),
     );
+    const waits = new Set(waiting?.presses.map(({ press }) => press));
+    const fresh = made.filter(({ card }) => waits.has(String(card.id)));
     // Its card already waits: the press is an echo, and ends as nothing.
-    if (waiting?.press !== String(id)) {
-      press.ended();
-      return true;
-    }
-    holdIds += 1;
+    for (const { card } of made) if (!waits.has(String(card.id))) card.ended();
+    if (!waiting || fresh.length === 0) return;
     const earlier = held;
     held = null;
     void obey(out, earlier);
-    held = { ...press, id, pressesThen: pressesSoFar(), listed: listRests(get()) };
+    held = {
+      cards: new Map(fresh.map(({ card }) => [String(card.id), card])),
+      label,
+      together,
+      pressesThen: pressesSoFar(),
+      listed: listRests(get()),
+      shown: shownEntry(get())?.id,
+      wasNew: get().unreadCardIds,
+    };
+    const again = new Set(fresh.map(({ card }) => card.card.id));
     set((s) => ({
-      waitingPress: { ...waiting, label: press.label },
-      cardActionErrors: keyedBy(s.cardActionErrors, (card) => card !== press.card.id),
-      pressNotice: s.pressNotice?.card === press.card.id ? null : s.pressNotice,
+      waitingPress: { ...waiting, label: label(fresh.length) },
+      cardActionErrors: keyedBy(s.cardActionErrors, (card) => !again.has(card)),
+      pressNotice: s.pressNotice?.card && again.has(s.pressNotice.card) ? null : s.pressNotice,
     }));
-    advance({ kind: "pressed", presses: [{ ...drawnAs, state: "waiting" }] });
+    advance({
+      kind: "pressed",
+      presses: fresh.map(({ drawn }) => ({ ...drawn, state: "waiting" })),
+    });
     armWait();
     // What changed between the press and here is told now, not when the time is up.
     void stepHeld({ kind: "cards", cards: homeCardsOf(get()).map(waitCardOf) });
     if (linkNow().off !== null) void stepHeld({ kind: "unreachable" });
     // The panel over another app goes with its last card, and Undo with it (docs/card-overlay.md).
     if (isCardOverlayPage() && stackOf(get()).length === 0) void stepHeld({ kind: "leave" });
+  };
+
+  const hold = (press: PressHold): boolean => {
+    holdIds += 1;
+    const id = -holdIds;
+    const drawn = drawnPress(press.change, id, Date.now(), homeOf(get()), get().presses);
+    if (!drawn) return false;
+    const one = { card: { ...press, id }, drawn };
+    if (gathering) gathering.holds.push(one);
+    else holdTogether([one], { label: () => press.label, together: false });
     return true;
+  };
+
+  drawGathered = ({ sent, holds, label }) => {
+    draw(sent);
+    const [first] = holds;
+    if (first) holdTogether(holds, { label: label ?? (() => first.card.label), together: true });
   };
 
   return {
@@ -603,7 +682,11 @@ export function predictionSlice(
     undoPress: () => void stepHeld({ kind: "undo" }),
     restOnUndo: (on) => void stepHeld({ kind: "rest", on }),
     pressGoesNow: (cardId) =>
-      void stepHeld({ kind: "press", press: "now", card: { id: cardId }, waits: false }),
+      void stepHeld({
+        kind: "press",
+        presses: [{ press: "now", card: { id: cardId } }],
+        waits: false,
+      }),
     letPressGo: () => stepHeld({ kind: "leave" }),
     dropWaitingPress: () => void stepHeld({ kind: "unreachable" }),
     followChange: (event) => {
@@ -621,7 +704,7 @@ export function predictionSlice(
           together: gathering !== null,
         });
         const one = { event, at: Date.now() };
-        if (gathering) gathering.push(one);
+        if (gathering) gathering.sent.push(one);
         else draw([one]);
         return;
       }
@@ -638,29 +721,11 @@ export function predictionSlice(
       if (event.outcome === "accepted") waitForList(event.id, sent);
       else get().confirmLost();
     },
-    applyCards: (cards, reading) => {
-      const { out } = stepWait(
-        get().waitingPress,
+    applyCards: (cards, reading) =>
+      void stepHeld(
         { kind: "cards", cards: cards.map(waitCardOf) },
-        performance.now(),
-      );
-      const [dropped] = out;
-      const hold = held;
-      if (dropped?.do !== "drop" || !hold) {
-        advance({ kind: "heard", reading }, { cards });
-        return;
-      }
-      // One move: the list that ends the wait also draws its card again.
-      held = null;
-      set({ waitingPress: null });
-      armWait();
-      advance(
-        { kind: "heard", reading },
-        { cards },
-        { kind: "released", id: hold.id, end: "dropped" },
-      );
-      endDropped(hold, dropped.why);
-    },
+        { event: { kind: "heard", reading }, cards },
+      ),
     applyThread: (cardId, messages, reading) =>
       advance({ kind: "heard", reading }, { thread: { cardId, messages } }),
     noteReading: (reading, heard) =>
@@ -712,13 +777,16 @@ export function predictionSlice(
   };
 }
 
-/** Draws every press `send` makes in one move. */
-export function pressTogether(send: () => void): void {
+/**
+ * Draws every press `send` makes in one move. Those that wait for Undo wait as
+ * one press, which Undo names by `label` for the cards that still wait.
+ */
+export function pressTogether(send: () => void, label?: Gathered["label"]): void {
   if (gathering) {
     send();
     return;
   }
-  const gathered: { event: SentEvent; at: number }[] = [];
+  const gathered: Gathered = { sent: [], holds: [], label };
   gathering = gathered;
   try {
     send();

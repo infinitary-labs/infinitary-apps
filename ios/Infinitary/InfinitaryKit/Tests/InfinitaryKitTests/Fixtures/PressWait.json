@@ -1,5 +1,5 @@
 {
-  "about": "The 4 second wait with Undo after a press that closes a card (primitives/predicted-changes.md, \"The wait before a send\"). src/renderer/src/app/pressWait.test.ts replays it, and an app that adds Undo replays the same cases. `at` is milliseconds since the case began; `out` is what each step must do, in order. `choices` says which card buttons wait.",
+  "about": "The 4 second wait with Undo after a press that closes a card (primitives/predicted-changes.md, \"The wait before a send\"). src/renderer/src/app/pressWait.test.ts replays it, and an app that adds Undo replays the same cases. `at` is milliseconds since the case began; `out` is what each step must do, in order. A press on several cards lists each card's own press in `presses`; they wait as one. `choices` says which card buttons wait.",
   "waitMs": 4000,
   "cases": [
     {
@@ -952,6 +952,263 @@
           "do": "leave",
           "out": []
         }
+      ]
+    },
+    {
+      "name": "one press on several notes sends them all together once its 4 seconds are over",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        { "at": 3999, "do": "time", "out": [] },
+        {
+          "at": 4000,
+          "do": "time",
+          "out": [{ "do": "send", "press": "read-a" }, { "do": "send", "press": "read-b" }, { "do": "send", "press": "read-c" }]
+        },
+        { "at": 8000, "do": "time", "out": [] }
+      ]
+    },
+    {
+      "name": "Undo brings every note of one press back and none is ever sent",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 3000,
+          "do": "undo",
+          "out": [{ "do": "back", "press": "read-a" }, { "do": "back", "press": "read-b" }, { "do": "back", "press": "read-c" }]
+        },
+        { "at": 4000, "do": "time", "out": [] },
+        { "at": 4100, "do": "leave", "out": [] }
+      ]
+    },
+    {
+      "name": "the pointer on Undo holds the time of every note of one press",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        { "at": 1000, "do": "rest", "on": true, "out": [] },
+        { "at": 60000, "do": "time", "out": [] },
+        { "at": 60000, "do": "rest", "on": false, "out": [] },
+        { "at": 62999, "do": "time", "out": [] },
+        {
+          "at": 63000,
+          "do": "time",
+          "out": [{ "do": "send", "press": "read-a" }, { "do": "send", "press": "read-b" }, { "do": "send", "press": "read-c" }]
+        }
+      ]
+    },
+    {
+      "name": "a press on another card sends every note of one press first",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 1000,
+          "do": "press",
+          "press": "merge",
+          "card": { "id": "d", "lifecycle": "life-d-1", "offer": "offer-d-1" },
+          "waits": true,
+          "out": [{ "do": "send", "press": "read-a" }, { "do": "send", "press": "read-b" }, { "do": "send", "press": "read-c" }]
+        },
+        { "at": 2000, "do": "undo", "out": [{ "do": "back", "press": "merge" }] }
+      ]
+    },
+    {
+      "name": "one press on several notes sends the press that waited before it",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "press": "merge",
+          "card": { "id": "d", "lifecycle": "life-d-1", "offer": "offer-d-1" },
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 1000,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": [{ "do": "send", "press": "merge" }]
+        },
+        { "at": 4999, "do": "time", "out": [] },
+        {
+          "at": 5000,
+          "do": "time",
+          "out": [{ "do": "send", "press": "read-a" }, { "do": "send", "press": "read-b" }, { "do": "send", "press": "read-c" }]
+        }
+      ]
+    },
+    {
+      "name": "a second press on one of several waiting notes does nothing",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 1000,
+          "do": "press",
+          "press": "merge",
+          "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" },
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 4000,
+          "do": "time",
+          "out": [{ "do": "send", "press": "read-a" }, { "do": "send", "press": "read-b" }, { "do": "send", "press": "read-c" }]
+        }
+      ]
+    },
+    {
+      "name": "a note that changes leaves one press, and the others keep their time",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 1000,
+          "do": "cards",
+          "cards": [
+            { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" },
+            { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-2" },
+            { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" }
+          ],
+          "out": [{ "do": "drop", "press": "read-b", "why": "changed" }]
+        },
+        { "at": 3999, "do": "time", "out": [] },
+        { "at": 4000, "do": "time", "out": [{ "do": "send", "press": "read-a" }, { "do": "send", "press": "read-c" }] }
+      ]
+    },
+    {
+      "name": "a note closed elsewhere leaves one press, and Undo brings the others back",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 1000,
+          "do": "cards",
+          "cards": [
+            { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" },
+            { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" }
+          ],
+          "out": [{ "do": "drop", "press": "read-a", "why": "closed" }]
+        },
+        { "at": 2000, "do": "undo", "out": [{ "do": "back", "press": "read-b" }, { "do": "back", "press": "read-c" }] }
+      ]
+    },
+    {
+      "name": "a lost link drops every note of one press",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 1000,
+          "do": "unreachable",
+          "out": [
+            { "do": "drop", "press": "read-a", "why": "unreachable" },
+            { "do": "drop", "press": "read-b", "why": "unreachable" },
+            { "do": "drop", "press": "read-c", "why": "unreachable" }
+          ]
+        },
+        { "at": 4000, "do": "time", "out": [] }
+      ]
+    },
+    {
+      "name": "a window that closes sends every note of one press at once",
+      "steps": [
+        {
+          "at": 0,
+          "do": "press",
+          "presses": [
+            { "press": "read-a", "card": { "id": "a", "lifecycle": "life-a-1", "offer": "offer-a-1" } },
+            { "press": "read-b", "card": { "id": "b", "lifecycle": "life-b-1", "offer": "offer-b-1" } },
+            { "press": "read-c", "card": { "id": "c", "lifecycle": "life-c-1", "offer": "offer-c-1" } }
+          ],
+          "waits": true,
+          "out": []
+        },
+        {
+          "at": 1000,
+          "do": "leave",
+          "out": [{ "do": "send", "press": "read-a" }, { "do": "send", "press": "read-b" }, { "do": "send", "press": "read-c" }]
+        },
+        { "at": 4000, "do": "time", "out": [] }
       ]
     }
   ],

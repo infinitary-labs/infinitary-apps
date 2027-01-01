@@ -21,6 +21,7 @@ It is a 28 px pill on `--bg-2` with a `--line-1` hairline: the undo icon, "Undoâ
 A long choice ends in an ellipsis at 320 px, and its label says it whole with âŒ˜Z. The pointer moved onto it, or the keyboard on it, stops the ring and the time; coming up under a still pointer does not.
 The arrows, their dots and their keys page on, since moving to another card is a likely next step; paging neither sends the choice nor ends the wait.
 On the resting list and the conversation, which show a count and no arrows, it stands in the count's place alone.
+One press on several cards shows one Undo that names the whole press, such as "Undo Got it on 8 merge notes", and brings every card back in one move.
 Undo is wider than the number, so the arrows, the view switch and the New badge move outward while it stands, and back when it goes.
 While the pointer is on the pager they hold their places until it leaves, so an arrow never slides from under a pointer that pages with it.
 In the card overlay it stands inside the pager's pill without a hairline of its own, and on its own ground when it stands alone.

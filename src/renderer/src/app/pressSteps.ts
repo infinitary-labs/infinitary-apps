@@ -41,7 +41,8 @@ export type StepEvent<P> =
   | { kind: "pressed"; presses: readonly P[] }
   | { kind: "settled"; id: number; outcome: ChangeOutcome; readings: number }
   | { kind: "waited"; id: number }
-  | { kind: "released"; id: number; end: "sent" | "undone" | "dropped" }
+  /** One waiting press ended, on every card it still held or on some of them. */
+  | { kind: "released"; ids: readonly number[]; end: "sent" | "undone" | "dropped" }
   | { kind: "heard" };
 
 /** What one ledger knows of its presses, over the home's word as it stands at this step. */
@@ -77,8 +78,8 @@ export function stepPresses<P extends HeldPress>(
   else if (event.kind === "waited")
     change(event.id, (press) => (press.state === "accepted" ? { ...press, due: true } : press));
   else if (event.kind === "released") {
-    const press = presses.find((entry) => entry.id === event.id);
-    if (press?.state === "waiting") drop(press, event.end);
+    for (const press of before)
+      if (press.state === "waiting" && event.ids.includes(press.id)) drop(press, event.end);
   } else if (event.kind === "settled") {
     const press = presses.find((entry) => entry.id === event.id);
     if (press?.state === "sent") {

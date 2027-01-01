@@ -79,7 +79,7 @@ A press is `sent`, then `accepted`, `refused` or `lost`:
 
 A list that shows the change, or a card that changed or left meanwhile, ends the press quietly; a button's or a Got it's refusal that comes after that is still said.
 Presses on one card's place settle in the order made, and so do the replies in one thread and the sightings of one card.
-Several presses made as one, such as putting every card aside, are drawn in one move (`pressTogether`).
+Several presses made as one, such as putting every card aside, are drawn in one move (`pressTogether`); those that wait for Undo wait as one press.
 
 ### The wait before a send
 
@@ -89,6 +89,7 @@ It is `waiting` first: drawn as done, held in that window alone and not sent.
 The crew hear nothing of it, and another window still shows the card and can answer it.
 The note, picks, files and pictures stay in the card's draft until the send, so Undo brings back the same live page, with the caret in the field.
 A window holds one waiting press.
+One press may close several cards, as Got it on every merge note does: they wait the same 4 seconds under one Undo, and go or come back together in one move.
 
 It ends one way, once:
 
@@ -100,10 +101,12 @@ It ends one way, once:
   or the window, its tab or the app closes.
   Its request then takes the ledger's own path, as `sent`.
 - **Taken back**: Undo, the undo key (`docs/keyboard.md`, "The undo key") or `cards.undo`; nothing is sent and nothing is recorded.
+  Every card of the press comes back as it stood, one that was put aside put aside again.
 - **Dropped**:
   the link to the first mate's computer went, however briefly,
   or a list shows the card revised, ended, closed or gone.
   It is never sent later, and the card says why.
+  In a press on several cards a list drops only the cards it shows changed, and the others keep their time; a lost link drops them all.
   When the question it answered is gone, the window's one line does,
   and what the press carried goes to the message box, as for a refusal (`refusedPress.ts`).
 

@@ -4,6 +4,7 @@ import type { CardAction, CardActionSource } from "@shared/cards";
 import { cardActionSchema } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import {
+  type CardPress,
   choiceWaits,
   stepWait,
   UNDO_MS,
@@ -38,9 +39,12 @@ const fixture = JSON.parse(
   }[];
 };
 
-function eventOf({ do: kind, press, card, waits, on, cards }: Step): WaitEvent {
-  if (kind === "press")
-    return { kind, press: press as string, card: card as WaitCard, waits: waits as boolean };
+function eventOf({ do: kind, press, card, presses, waits, on, cards }: Step): WaitEvent {
+  if (kind === "press") {
+    // A press on one card names that card; one on several lists each card's own press.
+    const made = (presses ?? [{ press, card }]) as CardPress[];
+    return { kind, presses: made, waits: waits as boolean };
+  }
   if (kind === "rest") return { kind, on: on as boolean };
   if (kind === "cards") return { kind, cards: cards as WaitCard[] };
   return { kind } as WaitEvent;

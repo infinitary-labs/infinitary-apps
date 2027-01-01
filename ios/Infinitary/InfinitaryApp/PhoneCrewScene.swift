@@ -394,8 +394,11 @@ struct PhoneBrowsingKeys: UIViewRepresentable {
         view.yieldsToPresentations = yieldsToPresentations
         view.yieldsToTextInput = yieldsToTextInput
         view.onLost = onLost
+        let resumes = active && !view.active
         view.active = active
         view.sync()
+        // The field just left may still hold the keys inside this update.
+        if resumes, yieldsToTextInput { DispatchQueue.main.async { view.sync() } }
     }
     static func dismantleUIView(_ view: Responder, coordinator: ()) {
         view.active = false

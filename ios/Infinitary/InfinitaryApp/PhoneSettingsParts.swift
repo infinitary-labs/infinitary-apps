@@ -23,6 +23,9 @@ struct PhoneStopRing: Equatable {
 struct PhoneStopsPage<Content: View>: View {
     let stops: [PhoneStop]
     var active = true
+    /// The page has fields of its own. One holds the keys before its focus state says so, and a page redrawn in between
+    /// would otherwise take them back, closing the keyboard as it opens.
+    var hasFields = false
     var uncovered: String?
     let back: () -> Void
     @ViewBuilder let content: (PhoneStopRing) -> Content
@@ -36,7 +39,7 @@ struct PhoneStopsPage<Content: View>: View {
                     .padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
             }
             // The page reuses the scene's native keyboard owner, as the Settings list does.
-            .background(PhoneBrowsingKeys(active: active, returnOpens: true) { key in
+            .background(PhoneBrowsingKeys(active: active, returnOpens: true, yieldsToTextInput: hasFields) { key in
                 switch key {
                 case .up: move(-1, proxy)
                 case .down, .next: move(1, proxy)

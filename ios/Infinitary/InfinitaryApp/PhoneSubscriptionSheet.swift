@@ -26,7 +26,7 @@ struct PhoneSubscriptionSheet: View {
 
     var body: some View {
         NavigationStack {
-            PhoneStopsPage(stops: stops, active: !typing && subscriptions.page == nil, back: subscriptions.close) { ring in
+            PhoneStopsPage(stops: stops, active: !typing && subscriptions.page == nil, hasFields: true, back: subscriptions.close) { ring in
                 PhoneStepHead(title: step.title, lines: step.lines)
                 if let code = step.code {
                     Text(code).font(.custom("JetBrainsMono-Regular", size: 28, relativeTo: .title)).textSelection(.enabled)

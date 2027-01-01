@@ -82,7 +82,7 @@ struct PhoneCommunityView: View {
     }
 
     private var side: some View {
-        PhoneStopsPage(stops: stops, active: !finding && page.item == nil, back: back) { ring in
+        PhoneStopsPage(stops: stops, active: !finding && page.item == nil, hasFields: true, back: back) { ring in
             if let sides = page.sides {
                 PhonePills(name: sides.name, choices: sides.choices, value: sides.value, choose: showSide)
                     .accessibilityIdentifier(Self.sidesStop).phoneStop(Self.sidesStop, ring)

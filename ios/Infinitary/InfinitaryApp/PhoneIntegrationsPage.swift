@@ -119,7 +119,7 @@ struct PhoneConnectionSheet: View {
 
     var body: some View {
         NavigationStack {
-            PhoneStopsPage(stops: stops, active: typing == nil && connections.page == nil, back: connections.close) { ring in
+            PhoneStopsPage(stops: stops, active: typing == nil && connections.page == nil, hasFields: true, back: connections.close) { ring in
                 PhoneStepHead(title: step.title, lines: step.lines)
                 if !step.how.isEmpty { how(ring) }
                 if !step.choices.isEmpty { PhoneSignInChoices(choices: step.choices, ring: ring) { connections.press($0) } }

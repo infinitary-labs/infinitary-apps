@@ -107,7 +107,7 @@ struct PhoneProjectView: View {
 
     var body: some View {
         // Choosing an amount of its own uncovers the amount under the choice, at the page's foot.
-        PhoneStopsPage(stops: stops, active: !amountFocused, uncovered: choseAmount && project.cost?.value == "amount" ? "amount" : nil,
+        PhoneStopsPage(stops: stops, active: !amountFocused, hasFields: true, uncovered: choseAmount && project.cost?.value == "amount" ? "amount" : nil,
                        back: back) { ring in
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                 PhonePageName(project.name)

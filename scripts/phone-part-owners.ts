@@ -11,7 +11,7 @@ const family = (name: string) => ALL.filter((part) => part.split("-")[0] === nam
 // The parts whose journeys open Settings and read what it draws (scripts/phone-owner-witnesses.ts finds the rest of a
 // page's readers); Settings opens on a press, so its sheet is no part's launch path.
 const SETTINGS = [
-  "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "settings-pages",
+  "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "google-rows", "settings-pages",
   "settings-community", "settings-items", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
   "cards-capture",
 ];

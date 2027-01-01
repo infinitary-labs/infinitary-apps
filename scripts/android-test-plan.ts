@@ -61,6 +61,7 @@ const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/
 const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
 const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
 const CARD_PAGES = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardPagesJourney.kt";
+const GOOGLE_SETTINGS = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/GoogleSettingsJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 const SETTINGS_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/SettingsJourney.kt";
 /**
@@ -181,10 +182,12 @@ export const ANDROID_PARTS = [
   { name: "rest", test: "com.getinfinitary.app.journeys.CharacterAndPastChoicesJourney", iphone: "rest", owns: [TALK_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "the tablet's own photo picker, and the crew scene, its crewmates and Appearance drawn beside the wide layout's sidebar" },
   // The session and its socket on real slow links, outages and silences: minutes of waiting, so a part of its own.
   { name: "weak-link", test: "com.getinfinitary.kit.PhoneWeakLinkTest", iphone: "weak-link", kit: true },
-  // Google in Settings (docs/android.md, "Google in Settings"): the sign-in's setup, notice, caught and pasted returns,
-  // Google Cloud's return checks and Sign out, against the test home's stand-in Google; then the computer's own update
-  // under the message box, which the iPhone checks in talk-drafts.
-  { name: "google", test: "com.getinfinitary.app.journeys.GoogleJourney", iphone: "google", owns: [SETTINGS_SCRIPT] },
+  // Google in Settings (docs/android.md, "Google in Settings"), against the test home's stand-in Google: the sign-in's
+  // setup, notice, caught and pasted returns and Sign out, then the computer's own update under the message box, which
+  // the iPhone checks in talk-drafts; and, on a computer already signed in, Google Cloud's return checks and a second
+  // account. Both read the row through `GoogleSettingsJourney`, which only they do.
+  { name: "google", test: "com.getinfinitary.app.journeys.GoogleJourney", iphone: "google", owns: [GOOGLE_SETTINGS, SETTINGS_SCRIPT] },
+  { name: "google-rows", test: "com.getinfinitary.app.journeys.GoogleRowsJourney", iphone: "google-rows", owns: [GOOGLE_SETTINGS, SETTINGS_SCRIPT] },
   // The computer's own Settings pages (docs/android.md, "Settings pages in the computer's words"): Intelligence,
   // Automation, Usage, Projects and Runbooks in the words the computer's own script gives, with the changes the phone
   // may make, the script's two engines and a restart after the sandbox dies.

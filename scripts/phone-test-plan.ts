@@ -175,6 +175,8 @@ export const PHONE_PARTS = [
   { name: "card-questions", test: "testCardQuestionSteps", photos: false },
   // INF-3454: Google's row in the phone's Settings, signing in to the test home's stand-in Google and out again.
   { name: "google", test: "testGoogleSignInAndOut", photos: false },
+  // What that row says and does once signed in: Google Cloud's two steps, a second account's own row, and each Sign out.
+  { name: "google-rows", test: "testGoogleRowsOnceSignedIn", photos: false },
   // INF-3563: Settings' pages on a home that holds accounts, rules, usage, projects and runbooks: what each shows,
   // what the phone may change, and the keys that reach it.
   { name: "settings-pages", test: "testSettingsPages", photos: false, devices: ["ipad"], why: "the project amount field gets the iPad's numbers-and-punctuation keyboard in place of its pop-up number pad" },

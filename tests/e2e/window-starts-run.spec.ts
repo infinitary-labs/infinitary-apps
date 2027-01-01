@@ -714,7 +714,7 @@ test("Start it here ends a command that does not answer and opens beside the one
     expect(await standIn.signal(LABEL, "SIGKILL", second)).toBe("sent");
     await expect.poll(() => standIn?.runs(LABEL).length, { timeout: 60_000 }).toBe(3);
     const [, , third] = standIn.runs(LABEL) as [number, number, number];
-    await expect.poll(() => profileHolder(userDataDir), { timeout: 60_000 }).toBe(third);
+    await waitForProfileHolder(userDataDir, third);
     expect(noted()).toBe(second);
     let said = await waitBeside([START_HERE_ARG, LET_GO_JOB_ARG], third);
     expect(said).toContain("[app] Start it here found the folder held by a run");
@@ -752,7 +752,7 @@ test("Start it here ends a command that does not answer and opens beside the one
     expect(await standIn.signal(LABEL, "SIGKILL", third)).toBe("sent");
     await expect.poll(() => standIn?.runs(LABEL).length, { timeout: 60_000 }).toBe(4);
     const [, , , fourth] = standIn.runs(LABEL) as [number, number, number, number];
-    await expect.poll(() => profileHolder(userDataDir), { timeout: 60_000 }).toBe(fourth);
+    await waitForProfileHolder(userDataDir, fourth);
     expect(noted()).toBe(third);
     said = await waitBeside([], fourth);
     expect(said).toContain("[app] the launch found the folder held by a run");
@@ -810,6 +810,23 @@ function launcherSwitch(arg: string): boolean {
 /** The process holding a browser profile folder, by the lock Chromium keeps there (`<host>-<pid>`). */
 function profileHolder(dir: string): number {
   return Number(readlinkSync(join(dir, "SingletonLock")).split("-").at(-1));
+}
+
+async function waitForProfileHolder(dir: string, pid: number): Promise<void> {
+  await expect
+    .poll(
+      () => {
+        try {
+          return profileHolder(dir);
+        } catch (error) {
+          // Chromium removes the old lock before its replacement creates a new one.
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+          return undefined;
+        }
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(pid);
 }
 
 /**

@@ -1,8 +1,14 @@
 import { generateKeyPairSync } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { standInPlay } from "../scripts/android-play-handover.ts";
 import { STEP_JOB } from "../scripts/android-release-steps.ts";
 import { look, print, readPhones, soleBuild } from "../scripts/android-soak-check.ts";
+
+const pause = vi.hoisted(() => vi.fn<(milliseconds: number) => Promise<void>>());
+vi.mock("node:timers/promises", async (load) => {
+  const timers = await load<typeof import("node:timers/promises")>();
+  return { ...timers, setTimeout: pause.mockImplementation(timers.setTimeout) };
+});
 
 // INF-23272's approved plan, parts soak-check and build start (docs/android/soak-check.md): the hourly look follows a
 // build from testers to everyone, halts a public one that must stop, wakes the crew once for each thing, and starts an
@@ -381,12 +387,12 @@ describe("the phone counts", () => {
   };
   const asked = { version: "0.3.0", since: START - 24 * HOUR, now: START };
 
-  /** A reader that gives these answers in turn, noting each question and when it came. */
+  /** A reader that gives these answers in turn, noting each question. */
   const reader = (...answers: (() => Response)[]) => {
-    const questions: { url: URL; authorization: string | null; at: number }[] = [];
+    const questions: { url: URL; authorization: string | null }[] = [];
     const request = (async (url: string | URL, init?: RequestInit) => {
       const authorization = new Headers(init?.headers).get("authorization");
-      questions.push({ url: new URL(url), authorization, at: performance.now() });
+      questions.push({ url: new URL(url), authorization });
       return answers[Math.min(questions.length, answers.length) - 1]!();
     }) as typeof fetch;
     return { request, questions };
@@ -440,11 +446,21 @@ describe("the phone counts", () => {
       () => Response.json({ error: "counts unavailable" }, { status: 503 }),
       () => Response.json(ANSWER),
     );
-    await expect(readPhones("counts-token", asked, request)).resolves.toMatchObject({
-      value: ANSWER,
+    const requested = Promise.withResolvers<number>();
+    const elapsed = Promise.withResolvers<void>();
+    pause.mockImplementationOnce((milliseconds) => {
+      requested.resolve(milliseconds);
+      return elapsed.promise;
     });
-    // Node's timers can fire a millisecond early.
-    expect(questions[1]!.at - questions[0]!.at).toBeGreaterThanOrEqual(1_999);
+    const reading = readPhones("counts-token", asked, request);
+    try {
+      expect(await Promise.race([requested.promise, reading])).toBe(2_000);
+      expect(questions).toHaveLength(1);
+    } finally {
+      elapsed.resolve();
+    }
+    await expect(reading).resolves.toMatchObject({ value: ANSWER });
+    expect(questions).toHaveLength(2);
   });
 
   it("takes no counts from an answer of another shape", async () => {

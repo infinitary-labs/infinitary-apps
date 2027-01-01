@@ -88,7 +88,7 @@ extension PhoneJourney {
         XCTAssertEqual(asked, [])
         _ = try await home("biometry-enroll")
 
-        try await signsInThrough(first: true)
+        try await signsInThrough()
         signInSays("waiting", "Finish signing in to Notion in your browser.")
         signInSays("foot", "Test Mac mini finishes the sign-in and keeps it. This phone keeps nothing.")
         picture("integrations-waiting")
@@ -100,7 +100,7 @@ extension PhoneJourney {
         picture("integrations-refused")
         let waiting = try await connectionsState()
         XCTAssertEqual(connectedNames(waiting), [])
-        enterConnectionField("address", address, over: other)
+        enterConnectionField("address", address, over: true)
         pressStep("send")
         settingsShows(signInPart("sign-in-title"), "Notion is connected on Test Mac mini.")
         picture("integrations-connected")
@@ -151,7 +151,7 @@ extension PhoneJourney {
         enterConnectionField("clientId", try XCTUnwrap(slack["id"]))
         XCTAssertFalse(signInButton("send").isEnabled, "Slack's app needs its secret too")
         enterConnectionField("clientSecret", try XCTUnwrap(slack["secret"]), secret: true)
-        try await signsInThrough(first: true)
+        try await signsInThrough()
         try await finishSignIn("Slack")
 
         let address = try XCTUnwrap(values["back"] as? String)
@@ -169,7 +169,7 @@ extension PhoneJourney {
         tapOnPhone(paste)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in id.value as? String == address }, object: nil, timeout: 10), .completed,
                        "Copy takes exactly the address, not \(String(describing: id.value))")
-        enterConnectionField("clientId", try XCTUnwrap((values["x"] as? [String: String])?["id"]), over: address)
+        enterConnectionField("clientId", try XCTUnwrap((values["x"] as? [String: String])?["id"]), over: true)
         try await signsInThrough()
         try await finishSignIn("X")
     }
@@ -295,19 +295,24 @@ extension PhoneJourney {
         waitForSteadyTarget(element)
     }
 
-    private func enterConnectionField(_ id: String, _ words: String, secret: Bool = false, over old: String = "") {
+    private func enterConnectionField(_ id: String, _ words: String, secret: Bool = false, over old: Bool = false) {
         let field = secret ? app.secureTextFields["sign-in-field-\(id)"] : app.textFields["sign-in-field-\(id)"]
         XCTAssertTrue(field.waitForPresence(timeout: 20), app.debugDescription)
         bringConnection(field)
         focusForPhoneTyping(field, in: app)
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + words)
+        // A tap leaves the caret inside words longer than the field, so what is there is chosen whole and typed over.
+        if old { app.typeKey("a", modifierFlags: .command) }
+        field.typeText(words)
+        guard !secret else { return }
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in field.value as? String == words }, object: nil, timeout: 10), .completed,
+                       "The field holds exactly what was typed, not \(String(describing: field.value))")
     }
 
     /// Sends the form, or signs in again, with its owner's yes; the computer then opens the page whose address is asked for.
-    private func signsInThrough(_ how: String = "send", first: Bool = false) async throws {
+    private func signsInThrough(_ how: String = "send") async throws {
         bringConnection(signInButton(how))
         pressStep(how)
-        try await confirmWithFace(first: first, asked: askedCount)
+        try await confirmWithFace(asked: askedCount)
         XCTAssertTrue(app.textFields["sign-in-field-address"].waitForPresence(timeout: 30), app.debugDescription)
     }
 

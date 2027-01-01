@@ -197,4 +197,18 @@ test("the installed package opens sandboxed, reports its version and runs a crew
       await page.screenshot({ path: join(evidence, "crew-turn.png"), animations: "disabled" });
     }
   });
+
+  // INF-25681: on a computer with no font the window drew no words, and
+  // opening Settings ended the whole app, its main process included.
+  await test.step("it draws its words and stays open when Settings opens", async () => {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    const tab = page.getByRole("tab", { name: "Appearance", exact: true });
+    await expect(tab).toBeVisible();
+    await tab.click();
+    await expect(page.getByRole("radiogroup", { name: "Theme", exact: true })).toBeVisible();
+    const evidence = process.env.INFINITARY_INSTALLED_EVIDENCE;
+    if (evidence) {
+      await page.screenshot({ path: join(evidence, "settings.png"), animations: "disabled" });
+    }
+  });
 });

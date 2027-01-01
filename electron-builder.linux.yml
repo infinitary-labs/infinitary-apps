@@ -199,6 +199,13 @@ rpm:
     - alsa-lib
     # openSUSE ships GBM as libgbm1 and nothing there provides mesa-libgbm.
     - (mesa-libgbm or libgbm1)
+    # A font: with none, the window draws no words and Chromium ends the app
+    # as Settings opens (docs/linux-packages.md, "A font"). openSUSE's
+    # package comes first; the others are what Fedora's fontconfig already
+    # brings. Never font(:lang=en), which Fedora's fontconfig requires:
+    # hundreds of openSUSE packages provide it, symbol fonts among them, and
+    # zypper may choose any.
+    - (dejavu-fonts or default-fonts-core-sans or dejavu-sans-fonts)
 appImage:
   # An AppImage cannot require git; the app asks when the system has none
   # (src/main/linuxStartup.ts).

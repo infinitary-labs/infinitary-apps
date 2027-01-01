@@ -474,9 +474,14 @@ case "$SYSTEM" in
     # openSUSE names some of the package's requirements its own way, such as
     # GBM's libgbm1, so zypper must find every one of them in openSUSE's own
     # repositories. The package carries no signature, which zypper asks about
-    # from a local file unless told.
-    package_in_box "zypper --non-interactive --no-refresh install --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
+    # from a local file unless told. Recommended packages stay off, as some
+    # people keep them: they would bring the fonts the package must bring
+    # itself (docs/linux-packages.md, "A font"). Never add a font to this
+    # box, or the journey opens Settings with one the package did not bring.
+    package_in_box "zypper --non-interactive --no-refresh install --no-recommends --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
     in_box "rpm -q infinitary" | tee "$EVIDENCE/rpm-installed.txt"
+    in_box "fc-list : family | sort -u" | tee "$EVIDENCE/fonts.txt"
+    [[ -s "$EVIDENCE/fonts.txt" ]] || fail "the package left no font on openSUSE with recommended packages off"
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "$MENU_ICON" | tee "$EVIDENCE/menu-icon.txt" || fail "a desktop finds no picture of the menu entry's icon"

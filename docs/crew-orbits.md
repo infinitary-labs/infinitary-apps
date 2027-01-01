@@ -421,7 +421,7 @@ While a crewmate's summary is open, from a pointer rest or its focused name, the
 The light follows the summary, not the pointer, so it changes after the summary's beat and a sweep across the crew does not flicker; leaving, Esc or a press puts back the held focus, a pill's rest or no light.
 A crewmate whose project the board does not name leaves the window's light as it is, and a Tasks row or an Activity line lighting a crewmate (its brackets) lights no project.
 The phone's crew scene draws the same light from the same value (`docs/ios.md`).
-The light is the last thing the orbit's frame passes through before it is painted (`lightFrame`, `src/renderer/src/character/crew/focusLight.ts`), so every painter and label reads the same alpha.
+The light is the last thing the orbit's frame passes through before it is painted (`lightFrame`, `src/renderer/src/character/crew/focusLight.ts`), so it reaches every painter and label, a name's alpha without the depth fade.
 
 ## Verification
 

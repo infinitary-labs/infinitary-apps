@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { seededRandom } from "../../../../../tests/helpers/seededRandom";
 import { crewModelLabelPlacement, crewModelLabelsVisible, crewNameOpacity } from "./modelLabels";
 import { CrewOrbit, DEFAULT_ORBIT } from "./orbit";
+import { warpCrewmate } from "./warp";
 
 describe("single active orbit labels", () => {
   it("hides an empty roster and shows any one occupied orbit", () => {
@@ -41,11 +43,7 @@ describe("crewModelLabelPlacement", () => {
 // shape toward the back of the orbit.
 describe("a name's opacity", () => {
   it("is full wherever its seated crewmate circles, in every seeded crew", () => {
-    let seed = 20;
-    const random = () => {
-      seed = (seed * 9301 + 49297) % 233280;
-      return seed / 233280;
-    };
+    const random = seededRandom(20);
     let dimmedShapes = 0;
     for (let run = 0; run < 200; run++) {
       const model = new CrewOrbit(0, { ...DEFAULT_ORBIT }, random);
@@ -56,6 +54,32 @@ describe("a name's opacity", () => {
         if (cm.alpha < 0.8) dimmedShapes++;
         expect(crewNameOpacity(cm), `run ${run}, ${cm.id}`).toBe(1);
       }
+    }
+    expect(dimmedShapes).toBeGreaterThan(0);
+  });
+
+  it("stays full while the corkscrew warp takes its crewmate behind the first mate", () => {
+    const model = new CrewOrbit(0, { ...DEFAULT_ORBIT }, seededRandom(20));
+    for (let i = 0; i < 6; i++) model.spawn(`t${i}`, "working", 0);
+    const { crew } = model.update(DEFAULT_ORBIT.spawnMs * 4, true);
+    let dimmedShapes = 0;
+    for (let tv = 0; tv < 10; tv += 0.25) {
+      const warp = {
+        variant: "corkscrew",
+        et: 0.5,
+        k: 1,
+        sp: 1,
+        tv,
+        t: 0,
+        coreR: 81,
+        heat: 0,
+      } as const;
+      crew.forEach((cm, i) => {
+        const f = { ...cm };
+        warpCrewmate(f, i, crew.length, warp);
+        if (f.alpha < cm.alpha * 0.8) dimmedShapes++;
+        expect(crewNameOpacity(f), `${f.id} at ${tv}`).toBe(1);
+      });
     }
     expect(dimmedShapes).toBeGreaterThan(0);
   });

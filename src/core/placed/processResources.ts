@@ -207,6 +207,26 @@ function linuxProcessTime(
   return { cpuMs: ((user + system) * 1000) / ticks, started: `linux:${born}` };
 }
 
+function linuxStatFields(stat: string): string[] | undefined {
+  // The kernel puts one space between fields. This runs for every program on the
+  // main thread, where splitting all 52 fields by a pattern held it past 50 ms.
+  const end = stat.lastIndexOf(")");
+  return end < 0 ? undefined : stat.slice(end + 2).split(" ", 20);
+}
+
+function linuxStatIdentity(pid: number, fields: readonly string[]): StopProcess | undefined {
+  const group = Number(fields[2]);
+  const birth = fields[19];
+  if (!Number.isSafeInteger(group) || group < 0 || !birth || !/^\d+$/.test(birth)) return;
+  const state = fields[0] ?? "";
+  return {
+    pid,
+    group,
+    started: `linux:${birth}`,
+    ...(state.includes("Z") || state.includes("X") ? { exited: true } : {}),
+  };
+}
+
 /**
  * One program's row from its /proc/PID/stat and /proc/PID/statm, with the
  * meanings `ps -axo pid,ppid,pgid,time,rss,lstart,stat` gives: resident pages
@@ -224,14 +244,11 @@ export function linuxProcess(
   ticks: number | undefined,
   bootMs: number | undefined,
 ): ProcessReading | undefined {
-  const end = stat.lastIndexOf(")");
-  if (end < 0) return undefined;
-  // The kernel puts one space between fields. This runs for every program on the
-  // main thread, where splitting all 52 fields by a pattern held it past 50 ms.
-  const fields = stat.slice(end + 2).split(" ", 20);
+  const fields = linuxStatFields(stat);
+  if (!fields) return;
+  const identity = linuxStatIdentity(pid, fields);
   const state = fields[0] ?? "";
   const parent = Number(fields[1]);
-  const group = Number(fields[2]);
   const born = fields[19];
   const pages = Number(statm.split(" ", 2)[1]);
   if (
@@ -239,20 +256,15 @@ export function linuxProcess(
     pid <= 0 ||
     !Number.isSafeInteger(parent) ||
     parent < 0 ||
-    !Number.isSafeInteger(group) ||
-    group < 0 ||
-    !born ||
-    !/^\d+$/.test(born) ||
+    !identity ||
     !Number.isSafeInteger(pages) ||
     pages < 0
   )
     return undefined;
   const time = ticks === undefined ? undefined : linuxProcessTime(fields, ticks);
   return {
-    pid,
+    ...identity,
     parent,
-    group,
-    started: `linux:${born}`,
     residentBytes: pages * pageSize,
     ...(time
       ? {
@@ -262,7 +274,6 @@ export function linuxProcess(
             : { bornMs: bootMs + (Number(born) * 1000) / ticks }),
         }
       : {}),
-    ...(state.includes("Z") || state.includes("X") ? { exited: true } : {}),
     ...(state.includes("T") || state.includes("t") ? { stopped: true } : {}),
   };
 }
@@ -369,6 +380,20 @@ async function psPass(): Promise<{ rows: ProcessReading[] | null; failed?: strin
 
 export type StopProcess = Pick<ProcessReading, "pid" | "group" | "started" | "exited">;
 
+function emptySelection(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    error.code === 1 &&
+    "stdout" in error &&
+    typeof error.stdout === "string" &&
+    !error.stdout.trim() &&
+    "stderr" in error &&
+    typeof error.stderr === "string" &&
+    !error.stderr.trim()
+  );
+}
+
 async function readStopPs(selection: readonly string[]): Promise<StopProcess[] | null> {
   try {
     const { stdout } = await exec(
@@ -381,15 +406,24 @@ async function readStopPs(selection: readonly string[]): Promise<StopProcess[] |
       },
     );
     return stdout.trim() ? processesFromPs(stdout) : [];
-  } catch (caught) {
-    const error = caught as { code?: unknown; stdout?: string; stderr?: string };
-    return error.code === 1 && !error.stdout?.trim() && !error.stderr?.trim() ? [] : null;
+  } catch (error) {
+    return emptySelection(error) ? [] : null;
   }
 }
 
 export async function readStopGroup(group: number): Promise<StopProcess[] | null> {
-  const rows = await readStopPs(hostPlatform() === "linux" ? ["-s", String(group)] : ["-ax"]);
-  return rows?.filter((row) => row.group === group && !row.exited) ?? null;
+  try {
+    const { stdout } = await exec("/usr/bin/pgrep", ["-g", String(group), ".*"], {
+      env: hostEnv({ LC_ALL: "C" }),
+      timeout: RESOURCE_READ_TIMEOUT_MS,
+    });
+    const pids = stdout.trim().split(/\s+/);
+    if (!pids.every((pid) => /^[1-9]\d*$/.test(pid))) return null;
+    const rows = await readStopPs(["-p", pids.join(",")]);
+    return rows?.filter((row) => row.group === group) ?? null;
+  } catch (error) {
+    return emptySelection(error) ? [] : null;
+  }
 }
 
 export async function readStopMembers(
@@ -403,18 +437,19 @@ export async function readStopMembers(
     let stat: string;
     try {
       stat = await readFile(`/proc/${pid}/stat`, "utf8");
-    } catch (caught) {
-      const error = caught as NodeJS.ErrnoException;
-      if (error.code === "ENOENT" || error.code === "ESRCH") continue;
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        (error.code === "ENOENT" || error.code === "ESRCH")
+      )
+        continue;
       return null;
     }
-    const end = stat.lastIndexOf(")");
-    const fields = stat.slice(end + 2).split(" ", 20);
-    const state = fields[0] ?? "";
-    const group = Number(fields[2]);
-    const birth = fields[19] ?? "";
-    if (end < 0 || !Number.isSafeInteger(group) || !/^\d+$/.test(birth)) return null;
-    rows.push({ pid, group, started: `linux:${birth}`, exited: state === "Z" || state === "X" });
+    const fields = linuxStatFields(stat);
+    const row = fields && linuxStatIdentity(pid, fields);
+    if (!row) return null;
+    rows.push(row);
   }
   return rows;
 }

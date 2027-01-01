@@ -30,7 +30,7 @@ describe("a run's end line on Windows", () => {
   });
 });
 
-describe("the load command's help", () => {
+describe("the load command", () => {
   const { argv, exitCode } = process;
   afterEach(() => {
     process.argv = argv;
@@ -38,7 +38,7 @@ describe("the load command's help", () => {
   });
 
   /** What the command prints in a shell working in `cwd`, through the thread the app runs commands in. */
-  const printed = (args: string[], cwd: string) =>
+  const printed = (args: string[], cwd: string, data: unknown = { runs: [] }) =>
     new Promise<string>((resolve) => {
       process.argv = [...argv];
       let tell: (message: AxiParentMessage) => void = () => {};
@@ -53,7 +53,7 @@ describe("the load command's help", () => {
               type: "result",
               run: message.run,
               id: message.id,
-              reply: { kind: "answer", answer: { data: { runs: [] } } },
+              reply: { kind: "answer", answer: { data } },
             } as never);
         },
       });
@@ -67,6 +67,26 @@ describe("the load command's help", () => {
         version: "9.9.9-test",
       });
     });
+
+  it.each([
+    [{ left: [], signal: "KILL" }, "Its original group has no processes still running."],
+    [
+      { left: [12345], unverified: true, signal: "KILL" },
+      "Cleanup could not be confirmed for every group checked. Still running: 1 process (12345).",
+    ],
+  ] as const)(
+    "reports known job cleanup and unknown coverage separately",
+    async (outcome, result) => {
+      vi.mocked(hostPlatform).mockReturnValue("linux");
+      const text = await printed(["cancel", "job-id"], "/tmp", {
+        job: { jobId: "job-id", already: false, groups: 1, unread: true, ...outcome },
+      });
+      expect(text).toContain(
+        "The process list was unavailable, so it could not check for additional groups.",
+      );
+      expect(text).toContain(result);
+    },
+  );
 
   it.each([
     ["win32", "C:\\work\\shop", true],

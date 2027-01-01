@@ -66,7 +66,10 @@ const turn = () => new Promise((resolve) => setImmediate(resolve));
 
 function manager(
   now?: () => number,
-  options?: Pick<ConstructorParameters<typeof JobManager>[0], "processes" | "stopGroup">,
+  options?: Pick<
+    ConstructorParameters<typeof JobManager>[0],
+    "processes" | "stopGroup" | "groupExists"
+  >,
 ) {
   const exits: JobExit[] = [];
   const db = openInMemoryDatabase();
@@ -1180,12 +1183,14 @@ describe.skipIf(process.platform === "win32")(
       expect(await jobs.stopOwned("t1", jobId)).toBeUndefined();
     });
 
-    it.each(["readable", "unreadable", "later unreadable", "unverifiable"])(
-      "handles stop of the original group after shell exit when the process table is %s",
+    it.each(["readable", "unreadable", "later unreadable", "unverifiable", "live shell"])(
+      "handles explicit stop with a process table case of %s",
       async (table) => {
         let reads = 0;
         const { jobs, exits } = manager(undefined, {
-          ...(table === "unverifiable" ? { stopGroup: async () => null } : {}),
+          ...(table === "unverifiable" || table === "live shell"
+            ? { stopGroup: async () => null }
+            : {}),
           processes: () =>
             table === "readable" || (table === "later unreadable" && ++reads === 1)
               ? readProcesses()
@@ -1198,6 +1203,7 @@ describe.skipIf(process.platform === "win32")(
           ownerId: "t1",
           cwd,
           command: `
+          ${table === "live shell" ? "trap '' TERM;" : ""}
           (
             trap '' TERM
             : > ready
@@ -1223,12 +1229,16 @@ describe.skipIf(process.platform === "win32")(
             return pid;
           }, 3000);
           const stopped = jobs.stopOwned("t1", outcome.jobId);
-          await vi.waitFor(() => expect(jobs.runningJobCount("t1")).toBe(0), 3000);
-          expect(exits).toHaveLength(1);
+          if (table !== "live shell") {
+            await vi.waitFor(() => expect(jobs.runningJobCount("t1")).toBe(0), 3000);
+            expect(exits).toHaveLength(1);
+          }
           const result = await stopped;
           if (table === "unverifiable") {
-            expect(result).toMatchObject({ signal: "TERM", unread: true });
+            expect(result).toMatchObject({ signal: "TERM", unread: true, unverified: true });
             expect(result?.left).toBeUndefined();
+          } else if (table === "live shell") {
+            expect(result).toMatchObject({ signal: "KILL", unread: true });
           } else {
             expect(result).toMatchObject({ signal: "KILL", left: [] });
             expect(result?.left).not.toContain(writer);
@@ -1240,6 +1250,66 @@ describe.skipIf(process.platform === "win32")(
         expect(existsSync(join(cwd, "released"))).toBe(table === "unverifiable");
       },
       12_000,
+    );
+
+    it.each(["new member", "stale member"])(
+      "retires an absent group and reports incomplete cleanup with a %s",
+      async (status) => {
+        vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+        const root = 2_000_000_000;
+        const below = root + 1;
+        const rootRow = {
+          pid: root,
+          parent: 1,
+          group: root,
+          started: "linux:100",
+          cpuMs: 0,
+          residentBytes: 0,
+        };
+        const belowRow = { ...rootRow, pid: below, parent: root, group: below };
+        const child = Object.assign(new ChildProcess(), { pid: root });
+        vi.mocked(spawn).mockReturnValueOnce(child);
+        const kill = process.kill.bind(process);
+        const signal = vi
+          .spyOn(process, "kill")
+          .mockImplementation((pid, sig) =>
+            pid === -root || pid === -below ? true : kill(pid, sig),
+          );
+        let reads = 0;
+        let rootProbes = 0;
+        const groupExists = (group: number) => group !== root || ++rootProbes > 1;
+        const { jobs } = manager(undefined, {
+          groupExists,
+          processes: async () =>
+            ++reads === 1
+              ? [rootRow, belowRow]
+              : [rootRow, status === "new member" ? { ...belowRow, pid: below + 1 } : belowRow],
+        });
+        try {
+          const outcome = await jobs.run({
+            ownerId: "t1",
+            cwd: "/tmp",
+            command: "test",
+            background: true,
+          });
+          if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+          const stopped = jobs.stopOwned("t1", outcome.jobId);
+          await vi.advanceTimersByTimeAsync(500);
+          child.exitCode = 143;
+          child.emit("close", 143, null);
+          await vi.advanceTimersByTimeAsync(7500);
+          expect(await stopped).toMatchObject({ signal: "TERM", groups: 2, unverified: true });
+          expect(rootProbes).toBe(1);
+          expect(groupExists(root)).toBe(true);
+          expect(signal.mock.calls.filter(([pid]) => pid === -root || pid === -below)).toEqual([
+            [-root, "SIGTERM"],
+            [-below, "SIGTERM"],
+          ]);
+        } finally {
+          signal.mockRestore();
+          vi.useRealTimers();
+        }
+      },
     );
 
     // #2088: a stop names the processes it found that the table still lists after it, and only those.

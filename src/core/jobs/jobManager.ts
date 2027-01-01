@@ -649,9 +649,7 @@ export class JobManager {
    * owner never learns of another's job. The job's own group takes a
    * termination signal, and so does each group a program under it leads: a
    * heavy run that took its own place in the line runs in a group of its
-   * own, which the job's signal alone never reaches. After `JOB_STOP_GRACE_MS`
-   * only a group with a verified original member, including the still-live
-   * owned shell, can take a kill signal. On Windows the job is ended at once,
+   * own, which the job's signal alone never reaches. On Windows the job is ended at once,
    * a heavy run's job inside it included (`killGroup`). The reply names verified
    * survivors and identifies incomplete cleanup. Its exit is still told once,
    * marked as its owner's stop.
@@ -693,46 +691,52 @@ export class JobManager {
       left = (await this.waitEnded(job, reading?.found, JOB_STOP_KILL_MS)).left;
     } else {
       const watching = new Set([root, ...groups.map((group) => group.id)]);
+      const births = new Map(groups.map(({ id, started }) => [id, started]));
+      const leader = found?.find((row) => row.pid === root);
+      if (leader) births.set(root, leader.started);
       const groupExists = this.options.groupExists ?? loadGroupExists;
-      const retireAbsent = () => {
-        for (const group of watching) if (!groupExists(group)) watching.delete(group);
-      };
-      const active = () => found?.filter((row) => watching.has(row.group)) ?? [];
       const readMembers = this.options.stopMembers ?? readStopMembers;
-      const observe = (members: StopProcess[], until: number) =>
-        members.length ? withinStopBudget(until, () => readMembers(members, until)) : null;
-      const wait = async (ms: number) => {
+      const wait = async (ms: number): Promise<StopProcess[] | null> => {
         const until = performance.now() + ms;
         let rows: StopProcess[] | null = null;
-        for (;;) {
-          retireAbsent();
-          if (!watching.size) return [];
-          const members = active();
-          if (performance.now() >= until)
-            return rows && matchingStopMembers(members, rows, watching);
-          rows = await observe(members, until);
-          const delay = Math.min(until - performance.now(), JOB_STOP_POLL_MS);
-          if (delay > 0)
-            await new Promise((resolve) => setTimeout(resolve, Math.ceil(delay)).unref?.());
+        let reading = false;
+        let active = true;
+        try {
+          for (;;) {
+            for (const group of watching) if (!groupExists(group)) watching.delete(group);
+            if (!watching.size) return [];
+            const members = found?.filter((row) => watching.has(row.group)) ?? [];
+            const remaining = until - performance.now();
+            if (remaining <= 0) return rows && matchingStopMembers(members, rows, watching);
+            if (!reading && members.length) {
+              reading = true;
+              const deadline = Math.min(until, performance.now() + RESOURCE_READ_TIMEOUT_MS);
+              void withinStopBudget(deadline, () => readMembers(members, deadline)).then(
+                (sample) => {
+                  if (!active) return;
+                  reading = false;
+                  rows = sample;
+                  for (const row of sample ?? []) {
+                    const birth = births.get(row.pid);
+                    if (birth !== undefined && birth !== row.started) watching.delete(row.pid);
+                  }
+                },
+              );
+            }
+            const delay = Math.min(remaining, JOB_STOP_POLL_MS);
+            await new Promise<void>((resolve) =>
+              setTimeout(() => resolve(), Math.ceil(delay)).unref(),
+            );
+          }
+        } finally {
+          active = false;
         }
       };
       let living = await wait(JOB_STOP_GRACE_MS);
       if (watching.size) {
-        const originals = active();
-        const until = performance.now() + JOB_STOP_POLL_MS;
-        const fresh = await observe(originals, until);
-        retireAbsent();
-        const verified = fresh && matchingStopMembers(originals, fresh, watching);
-        for (const group of watching) {
-          if (
-            (group === root && !ended(job)) ||
-            verified?.some((member) => member.group === group)
-          ) {
-            signalGroup(group, "SIGKILL");
-            signal = "KILL";
-          }
-        }
-        living = signal === "KILL" ? await wait(JOB_STOP_KILL_MS) : watching.size ? verified : [];
+        for (const group of watching) signalGroup(group, "SIGKILL");
+        signal = "KILL";
+        living = await wait(JOB_STOP_KILL_MS);
       }
       left = living?.map((member) => member.pid);
       if (watching.has(root) && !ended(job) && !left?.includes(root)) {
@@ -934,7 +938,7 @@ async function withinStopBudget<T>(until: number, read: () => Promise<T>): Promi
   try {
     const result = await Promise.race([
       new Promise<null>((resolve) => {
-        timeout = setTimeout(resolve, remaining).unref?.();
+        timeout = setTimeout(() => resolve(null), remaining).unref();
       }),
       read(),
     ]);

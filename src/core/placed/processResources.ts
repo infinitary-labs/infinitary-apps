@@ -5,7 +5,7 @@ import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import type { ProcessResources } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { programOutput } from "../programThread";
+import { programEnd, programOutput } from "../programThread";
 import { execFailure } from "./execFailure";
 import { addProgram, type MemorySize } from "./heldMemory";
 import { readProcTable } from "./linuxProcesses";
@@ -380,60 +380,49 @@ async function psPass(): Promise<{ rows: ProcessReading[] | null; failed?: strin
 
 export type StopProcess = Pick<ProcessReading, "pid" | "group" | "started" | "exited">;
 
-function emptySelection(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    error.code === 1 &&
-    "stdout" in error &&
-    typeof error.stdout === "string" &&
-    !error.stdout.trim() &&
-    "stderr" in error &&
-    typeof error.stderr === "string" &&
-    !error.stderr.trim()
-  );
+async function readStopSelection(
+  file: string,
+  args: readonly string[],
+  until: number,
+): Promise<string | null> {
+  const remaining = Math.ceil(until - performance.now());
+  if (remaining <= 0) return null;
+  try {
+    const end = await programEnd(
+      { file, args, env: hostEnv({ LC_ALL: "C" }), maxBuffer: 16 * 1024 * 1024 },
+      remaining,
+    );
+    if (!end || end.error || end.over || end.late || end.stopped) return null;
+    if (end.code === 0) return end.stdout.trim();
+    return end.code === 1 && !end.stdout.trim() && !end.stderr.trim() ? "" : null;
+  } catch {
+    return null;
+  }
 }
 
 async function readStopPs(
   selection: readonly string[],
   until: number,
 ): Promise<StopProcess[] | null> {
-  const remaining = Math.ceil(until - performance.now());
-  if (remaining <= 0) return null;
-  try {
-    const { stdout } = await exec(
-      "/bin/ps",
-      [...selection, "-o", "pid=,ppid=,pgid=,time=,rss=,lstart=,stat="],
-      {
-        env: hostEnv({ LC_ALL: "C" }),
-        maxBuffer: 16 * 1024 * 1024,
-        timeout: remaining,
-      },
-    );
-    return stdout.trim() ? processesFromPs(stdout) : [];
-  } catch (error) {
-    return emptySelection(error) ? [] : null;
-  }
+  const stdout = await readStopSelection(
+    "/bin/ps",
+    [...selection, "-o", "pid=,ppid=,pgid=,time=,rss=,lstart=,stat="],
+    until,
+  );
+  return stdout === null ? null : stdout ? processesFromPs(stdout) : [];
 }
 
 export async function readStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
-  const remaining = Math.ceil(until - performance.now());
-  if (remaining <= 0) return null;
-  try {
-    const { stdout } = await exec("/usr/bin/pgrep", ["-g", String(group), ".*"], {
-      env: hostEnv({ LC_ALL: "C" }),
-      timeout: remaining,
-    });
-    const pids = stdout.trim().split(/\s+/);
-    if (!pids.every((pid) => /^[1-9]\d*$/.test(pid))) return null;
-    const rows =
-      hostPlatform() === "linux"
-        ? await readLinuxStopMembers(pids.map(Number), until)
-        : await readStopPs(["-p", pids.join(",")], until);
-    return rows?.filter((row) => row.group === group) ?? null;
-  } catch (error) {
-    return emptySelection(error) ? [] : null;
-  }
+  const stdout = await readStopSelection("/usr/bin/pgrep", ["-g", String(group), ".*"], until);
+  if (stdout === null) return null;
+  if (!stdout) return [];
+  const pids = stdout.split(/\s+/);
+  if (!pids.every((pid) => /^[1-9]\d*$/.test(pid))) return null;
+  const rows =
+    hostPlatform() === "linux"
+      ? await readLinuxStopMembers(pids.map(Number), until)
+      : await readStopPs(["-p", pids.join(",")], until);
+  return rows?.filter((row) => row.group === group) ?? null;
 }
 
 export async function readStopMembers(

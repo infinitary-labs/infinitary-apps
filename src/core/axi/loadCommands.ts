@@ -70,7 +70,7 @@ function jobStopped(stop: JobStop): string {
   // i18n-exempt: a command answer served to a model in English
   const killed =
     !stop.windows && stop.signal === "KILL"
-      ? "; a kill signal was sent to verified groups still running after 5 seconds"
+      ? "; a kill signal was sent to groups still watched after 5 seconds"
       : "";
   const left = stop.left;
   const processes = (count: number) =>
@@ -214,7 +214,7 @@ export function loadAxi(
       cancel: {
         usage: "cancel <id>",
         description:
-          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs whose start named this command, by the id it gave: a job's own group and the groups it is known to have started take a termination signal. After 5 seconds it sends a kill signal only to groups it can still verify. It names any verified processes still running and says when cleanup could not be confirmed. The job's end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
+          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs whose start named this command, by the id it gave: a job's own group and the groups it is known to have started take a termination signal. After 5 seconds it sends a kill signal to groups still watched, excluding those seen to disappear or whose leader was found to have changed. It names any verified processes still running and says when cleanup could not be confirmed. The job's end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
         flags: {},
         run: async (args, connection) => {
           const [hold, ...rest] = args.positional;

@@ -1227,7 +1227,9 @@ describe.skipIf(process.platform === "win32")(
         const signals: { event: string; at: number; listed: number }[] = [];
         const mark = (event: string) =>
           signals.push({ event, at: performance.now(), listed: jobs.runningJobCount("t1") });
-        child.once("exit", (_code, signal) => mark(`exit ${signal}`));
+        child.once("exit", (_code: number | null, signal: NodeJS.Signals | null) =>
+          mark(`exit ${signal}`),
+        );
         const kill = process.kill.bind(process);
         const probe = vi.spyOn(process, "kill").mockImplementation((pid, sig) => {
           const sent = kill(pid, sig);
@@ -1250,39 +1252,35 @@ describe.skipIf(process.platform === "win32")(
             expect(jobs.runningJobCount("t1")).toBe(0);
             expect(exits).toHaveLength(1);
           }
-          if (table === "unverifiable") {
-            expect(escalated).toBeUndefined();
-            expect(result).toMatchObject({ signal: "TERM", unread: true, unverified: true });
-            expect(result?.left).toBeUndefined();
+          if (table === "live shell") {
+            expect(exited?.event).toBe("SIGKILL");
+            expect(escalated?.event).toBe("exit SIGKILL");
+            expect(result).toMatchObject({ signal: "KILL", unread: true });
           } else {
-            if (table === "live shell") {
-              expect(exited?.event).toBe("SIGKILL");
-              expect(escalated?.event).toBe("exit SIGKILL");
-              expect(result).toMatchObject({ signal: "KILL", unread: true });
-            } else {
-              expect(escalated).toMatchObject({ event: "SIGKILL", listed: 0 });
-              expect(result).toMatchObject({ signal: "KILL", left: [] });
-            }
-            const writerRows = await readStopMembers(
-              [{ pid: writer, group: root, started: process.platform === "linux" ? "linux:" : "" }],
-              performance.now() + 2500,
-            );
-            expect(writerRows).not.toBeNull();
-            expect(writerRows?.filter((row) => !row.exited)).toEqual([]);
-            if (table === "later unreadable") expect(reads).toBe(1);
+            expect(escalated).toMatchObject({ event: "SIGKILL", listed: 0 });
+            expect(result).toMatchObject({ signal: "KILL" });
+            if (table === "unverifiable") expect(result).toMatchObject({ unread: true });
+            else expect(result).toMatchObject({ left: [] });
           }
+          const writerRows = await readStopMembers(
+            [{ pid: writer, group: root, started: process.platform === "linux" ? "linux:" : "" }],
+            performance.now() + 2500,
+          );
+          expect(writerRows).not.toBeNull();
+          expect(writerRows?.filter((row) => !row.exited)).toEqual([]);
+          if (table === "later unreadable") expect(reads).toBe(1);
         } finally {
           probe.mockRestore();
           writeFileSync(join(cwd, "release"), "");
           await closed;
         }
-        expect(existsSync(join(cwd, "released"))).toBe(table === "unverifiable");
+        expect(existsSync(join(cwd, "released"))).toBe(false);
       },
       16_000,
     );
 
-    it.each(["new member", "stale member", "zombie sample", "timed-out sample"])(
-      "retires an absent group and reports incomplete cleanup with a %s",
+    it.each(["new member", "stale member", "zombie sample", "timed-out sample", "replaced leader"])(
+      "does not escalate a retired group with a %s",
       async (status) => {
         vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
         const root = 2_000_000_000;
@@ -1304,14 +1302,20 @@ describe.skipIf(process.platform === "win32")(
           .mockImplementation((pid, sig) =>
             pid === -root || pid === -below ? true : kill(pid, sig),
           );
-        let rootProbes = 0;
-        const groupExists = (group: number) => group !== root || ++rootProbes > 1;
+        const rootProbes: number[] = [];
+        const groupExists = (group: number) => {
+          if (group !== root) return true;
+          const now = performance.now();
+          rootProbes.push(now);
+          return now < 250 || now >= 500;
+        };
         const { jobs } = manager(undefined, {
           groupExists,
           processes: async () => [rootRow, belowRow],
           stopMembers: async () => {
             if (status === "timed-out sample") return new Promise<never>(() => {});
             if (status === "new member") return [{ ...belowRow, pid: below + 1 }];
+            if (status === "replaced leader") return [{ ...belowRow, started: "linux:200" }];
             if (status === "zombie sample") return [{ ...belowRow, exited: true }];
             return performance.now() < JOB_STOP_GRACE_MS ? [belowRow] : [];
           },
@@ -1326,15 +1330,18 @@ describe.skipIf(process.platform === "win32")(
           if (outcome.kind !== "job") throw new Error("The shell did not become a job");
           const stopped = jobs.stopOwned("t1", outcome.jobId);
           await vi.advanceTimersByTimeAsync(500);
-          child.exitCode = 143;
+          Object.assign(child, { exitCode: 143 });
           child.emit("close", 143, null);
           await vi.advanceTimersByTimeAsync(7500);
-          expect(await stopped).toMatchObject({ signal: "TERM", groups: 2, unverified: true });
-          expect(rootProbes).toBe(1);
+          const replaced = status === "replaced leader";
+          expect(await stopped).toMatchObject({ groups: 2, signal: replaced ? "TERM" : "KILL" });
+          if (!replaced) expect(await stopped).toMatchObject({ unverified: true });
+          expect(rootProbes).toEqual([0, 250]);
           expect(groupExists(root)).toBe(true);
           expect(signal.mock.calls.filter(([pid]) => pid === -root || pid === -below)).toEqual([
             [-root, "SIGTERM"],
             [-below, "SIGTERM"],
+            ...(replaced ? [] : [[-below, "SIGKILL"]]),
           ]);
         } finally {
           signal.mockRestore();

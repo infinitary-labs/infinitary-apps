@@ -17,11 +17,59 @@ import { createEventBashTool } from "../pi/bashTool";
 import { windowsBash } from "../pi/windowsBash";
 import { NOT_THE_TASKS } from "../placed/groupOwners";
 import { LoadLine } from "../placed/loadLine";
-import { readProcesses } from "../placed/processResources";
+import { readProcesses, readStopGroup, readStopMembers } from "../placed/processResources";
 import { ShellGroups } from "../placed/shellGroups";
 import { windowsJobs } from "../placed/windowsProcesses";
+import * as programThread from "../programThread";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManager";
+
+describe("scoped stop process reads", () => {
+  it.runIf(process.platform !== "win32")(
+    "reads a live process and its group on the programs thread",
+    async () => {
+      const run = vi.spyOn(programThread, "programEnd");
+      try {
+        const until = () => performance.now() + 3000;
+        const rows = await readStopMembers([{ pid: process.pid, group: 0, started: "" }], until());
+        const own = rows?.find((row) => row.pid === process.pid);
+        expect(own?.group).toBeGreaterThan(0);
+        if (!own) throw new Error("The scoped process lookup did not find this process");
+        const group = await readStopGroup(own.group, until());
+        expect(group).toContainEqual(expect.objectContaining({ pid: own.pid, group: own.group }));
+        expect(run.mock.calls.map(([program]) => program.file)).toEqual(
+          process.platform === "linux"
+            ? ["/bin/ps", "/usr/bin/pgrep"]
+            : ["/bin/ps", "/usr/bin/pgrep", "/bin/ps"],
+        );
+      } finally {
+        run.mockRestore();
+      }
+    },
+  );
+
+  it("distinguishes an empty selection from an unavailable reading", async () => {
+    const run = vi.spyOn(programThread, "programEnd");
+    const empty = { stdout: "", stderr: "", code: 1, signal: null, stopped: false };
+    try {
+      run
+        .mockResolvedValueOnce(empty)
+        .mockResolvedValueOnce({ ...empty, stderr: "bad selection" })
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ ...empty, over: "stdout" })
+        .mockRejectedValueOnce(new Error("worker unavailable"));
+      const until = () => performance.now() + 1000;
+      const members = [{ pid: 123, group: 123, started: "" }];
+      expect(await readStopGroup(123, until())).toEqual([]);
+      expect(await readStopGroup(123, until())).toBeNull();
+      expect(await readStopMembers(members, until())).toBeNull();
+      expect(await readStopMembers(members, until())).toBeNull();
+      expect(await readStopGroup(123, until())).toBeNull();
+    } finally {
+      run.mockRestore();
+    }
+  });
+});
 
 const exec = promisify(execFile);
 

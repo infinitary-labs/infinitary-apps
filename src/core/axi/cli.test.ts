@@ -357,7 +357,7 @@ describe("the isolated task AXI runtime", () => {
       groups: 2,
       left: [8424, 7812],
       result:
-        "Its process group and 1 more that programs it started lead, such as a heavy run in its own place, took a termination signal; a kill signal was sent to verified groups still running after 5 seconds. 2 of the 5 processes it found still run, processes 8424, 7812. Its end reaches you once, as a job you stopped, which may wait until they end.",
+        "Its process group and 1 more that programs it started lead, such as a heavy run in its own place, took a termination signal; a kill signal was sent to groups still watched after 5 seconds. 2 of the 5 processes it found still run, processes 8424, 7812. Its end reaches you once, as a job you stopped, which may wait until they end.",
     });
   });
 

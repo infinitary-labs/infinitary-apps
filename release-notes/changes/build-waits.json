@@ -9,7 +9,7 @@
       "picture": {
         "dark": "build-waits-dark.webp",
         "light": "build-waits-light.webp",
-        "alt": "A plan card with the Computer choices open beside its approve button, each computer with its heavy runs waiting, and a line above the buttons naming the computer the builds run on and the one the plan ran on"
+        "alt": "A plan card with the Computer choices open beside its approve button: one computer has 14 heavy runs waiting, and the picked one has 2"
       },
       "noDocsSite": "The docs site names the menu and not each of its rows.",
       "provenance": {

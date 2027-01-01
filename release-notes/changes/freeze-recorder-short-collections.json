@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "freeze-recorder-short-collections",
+      "kind": "fix",
+      "area": "other",
+      "title": "Alpha versions no longer cause some of their own short pauses",
+      "body": "Alpha versions keep a record of the app's short pauses, and keeping it could itself make the window pause for a moment, several times an hour. It no longer does. Pauses with other causes can still happen.",
+      "noPicture": "No view changes: the window answers typing and clicks without these short pauses, which a still picture cannot show.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

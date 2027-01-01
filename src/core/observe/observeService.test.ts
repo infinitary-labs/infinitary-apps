@@ -5,13 +5,14 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import type { BackendId } from "@shared/providers";
 import type { WorkShape } from "@shared/routingPolicy";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { AntigravityRecord } from "../antigravity/antigravityRecord";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { ANTIGRAVITY_TOKEN } from "../session/session";
 import { openInMemoryDatabase } from "../storage/db";
+import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { UsageStore } from "../storage/usageStore";
 import { seedTask, type TaskSeed } from "../tasks/seedTask";
@@ -276,6 +277,100 @@ describe("ObserveService", () => {
     expect(unknown.model).toBeNull();
     expect(unknown.usage).toMatchObject({ records: 1, priced: 0, reported: { input: 0 } });
     expect(unknown.usage?.cost).toBeUndefined();
+  });
+
+  // A bug fixed: the open pane reads every task each two seconds, and
+  // reading a long record's tasks, usage or routing in one turn froze the
+  // window each time.
+  it("leaves the main thread to other work between pages of a long record, newest task first", async () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true });
+    const service = new ObserveService({
+      enabled: true,
+      db,
+      tasks,
+      settings: new SettingsStore(db),
+      repos: new RepoRegistry(db, join(tmpdir(), "infinitary-fleet-unused")),
+    });
+    const ids = Array.from({ length: 220 }, (_, at) => `long${at}`);
+    for (const [at, id] of ids.entries())
+      seedTask(tasks, taskRow({ id, title: `task ${at}`, createdAt: 1_000 + at }));
+
+    let turn = 0;
+    let counting = true;
+    const count = () => {
+      turn += 1;
+      if (counting) setImmediate(count);
+    };
+    // Small reads are not enough: every page read in a row before the first
+    // turn would hold the window as long as the whole record at once.
+    type Read = { turn: number; named: string | readonly string[] | undefined };
+    const pages: { turn: number; named: readonly string[] }[] = [];
+    const usage: Read[] = [];
+    const routing: Read[] = [];
+    const getMany = tasks.getMany.bind(tasks);
+    vi.spyOn(tasks, "getMany").mockImplementation((named) => {
+      pages.push({ turn, named });
+      return getMany(named);
+    });
+    const { byTask } = UsageStore.prototype;
+    const { routedRules } = DecisionStore.prototype;
+    const spies = [
+      vi.spyOn(UsageStore.prototype, "byTask").mockImplementation(function (
+        this: UsageStore,
+        named,
+      ) {
+        usage.push({ turn, named });
+        return byTask.call(this, named);
+      }),
+      vi.spyOn(DecisionStore.prototype, "routedRules").mockImplementation(function (
+        this: DecisionStore,
+        named,
+      ) {
+        routing.push({ turn, named });
+        return routedRules.call(this, named);
+      }),
+    ];
+    setImmediate(count);
+    const list = await service.list().finally(() => {
+      counting = false;
+      for (const spy of spies) spy.mockRestore();
+    });
+
+    expect(list.map((session) => session.id)).toEqual([FIRSTMATE_SESSION_ID, ...ids.reverse()]);
+    expect(pages.reduce((sum, page) => sum + page.named.length, 0)).toBe(220);
+    expect(Math.max(...pages.map((page) => page.named.length))).toBeLessThanOrEqual(50);
+    expect(new Set(pages.map((page) => page.turn)).size).toBe(pages.length);
+    expect(routing).toEqual(pages);
+    expect(usage).toEqual([...pages, { turn: expect.any(Number), named: [FIRSTMATE_SESSION_ID] }]);
+  });
+
+  // The change that reads in pages promises the rows in the order they had:
+  // tasks of several projects made at one moment under one number are told
+  // apart only by which was saved first.
+  it("lists tasks made at one moment last saved first, whatever their ids and states", async () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true });
+    const saved = [
+      { id: "m", repoId: "harbour", status: "queued" },
+      { id: "z", repoId: "nimbus", status: "idle" },
+      { id: "a", repoId: "gauge", status: "idle" },
+    ] as const;
+    for (const { id, repoId, status } of saved) {
+      tasks.projects.ensureForRepo({ id: repoId, name: repoId });
+      seedTask(tasks, taskRow({ id, title: `Import ${repoId}`, repoId, status }));
+    }
+    const service = new ObserveService({
+      enabled: true,
+      db,
+      tasks,
+      settings: new SettingsStore(db),
+      repos: new RepoRegistry(db, join(tmpdir(), "infinitary-fleet-unused")),
+    });
+
+    const list = await service.list();
+
+    expect(list.map((session) => session.id)).toEqual([FIRSTMATE_SESSION_ID, "a", "z", "m"]);
   });
 
   it("refuses list and detail when the gate is off", async () => {

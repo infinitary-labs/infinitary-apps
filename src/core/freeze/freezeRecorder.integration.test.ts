@@ -27,6 +27,7 @@ import {
   type FreezeIncident,
   type FreezeLine,
   FreezeRecorder,
+  HEARTBEAT_MS,
   PASS_RECORD_MAX_LINES,
   RECORD_MAX_LINES,
   type WindowState,
@@ -502,6 +503,27 @@ describe("the freeze recorder", () => {
     expect(gc?.ms).toBeGreaterThanOrEqual(gc?.fullMs ?? Number.POSITIVE_INFINITY);
     const [written] = readFreezes(recordPath).filter((line) => line.incidentId === seen.incidentId);
     expect(written).toMatchObject({ gc });
+  });
+
+  // A bug fixed: the recorder caused most of the stalls it recorded with no
+  // call path. Each heartbeat left a stopped collection profiler registered
+  // with V8, and the next collection called every one of them.
+  it("leaves a collection after half a minute of heartbeats as short as any other", () => {
+    setFlagsFromString("--expose-gc");
+    const collect = runInNewContext("gc") as (options: { type: "minor" }) => void;
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      startRecording(join(scratchDir("infinitary-freeze-gc-rest-"), "freezes.jsonl"));
+      collect({ type: "minor" });
+      vi.advanceTimersByTime(30_000);
+      const before = process.threadCpuUsage();
+      collect({ type: "minor" });
+      const spent = process.threadCpuUsage(before);
+      // In microseconds of processor time, which a busy computer does not stretch.
+      expect(spent.user + spent.system).toBeLessThan(HEARTBEAT_MS * 1_000);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   // The captain's pick on INF-4076: "Start timing each minute-pass step",
@@ -1189,6 +1211,64 @@ describe("the freeze recorder", () => {
     expect(seen.step?.ran?.map((each) => each.name)).toEqual(["board-push"]);
   });
 
+  // docs/freeze-recorder.md: `gc` holds the collections between the heartbeat
+  // before a stall and the one that ended it. A stall can follow a single
+  // heartbeat at once, before the main thread has heard of the collections
+  // that ran ahead of it. A collection in an immediate always runs so: Node
+  // tells of it in the next check phase, after the heartbeat it made due.
+  it("gives each of two stalls in a row only the collections that ran in it", async () => {
+    setFlagsFromString("--expose-gc");
+    const collect = runInNewContext("gc") as () => void;
+    const beats = watchBeats();
+    const lines = startRecording(join(scratchDir("infinitary-freeze-gc-row-"), "freezes.jsonl"));
+    await beats.next();
+    await new Promise((resolve) => setImmediate(resolve));
+    collect();
+    await beats.next();
+    holdAfterRest(FREEZE_THRESHOLD_MS * 4);
+    await beats.next();
+    collect();
+    spinMainThread(FREEZE_THRESHOLD_MS * 4);
+    const [first, second] = await vi.waitFor(() =>
+      ["holdAfterRest", "spinMainThread"].map((name) => {
+        const line = lines.find((each) => each.frames.some((frame) => frame.name === name));
+        assert(line, `Expected the stall of ${name}`);
+        return line;
+      }),
+    );
+
+    expect(first?.gc?.fullMs ?? 0).toBe(0);
+    expect(second?.gc?.fullMs).toBeGreaterThan(0);
+  });
+
+  // docs/freeze-recorder.md: a stall whose collections did not come in time is
+  // told from one with none. A timer as long as the heartbeat's and set after
+  // it runs right behind it, so its hold comes between the heartbeat that
+  // ended the first stall and the phase that sends that stall's collections.
+  it("marks a stall's collections unknown when they come too late, and never one that had none", async () => {
+    setFlagsFromString("--expose-gc");
+    const collect = runInNewContext("gc") as () => void;
+    const beats = watchBeats();
+    const lines = startRecording(join(scratchDir("infinitary-freeze-gc-late-"), "freezes.jsonl"));
+    await beats.next();
+    setTimeout(() => spinMainThread(1_500), HEARTBEAT_MS);
+    collect();
+    holdAfterRest(FREEZE_THRESHOLD_MS * 4);
+    const [first, second] = await vi.waitFor(
+      () =>
+        ["holdAfterRest", "spinMainThread"].map((name) => {
+          const line = lines.find((each) => each.frames.some((frame) => frame.name === name));
+          assert(line, `Expected the stall of ${name}`);
+          return line;
+        }),
+      { timeout: 5_000 },
+    );
+
+    expect(first).toMatchObject({ gcUnknown: true });
+    expect(first).not.toHaveProperty("gc");
+    expect(second).not.toHaveProperty("gcUnknown");
+  });
+
   // INF-15537's quiet-heartbeat part: a gap the watchdog could not see takes
   // its processor time from the heartbeat just before it, which the ending
   // heartbeat carries, never from an older message: counted from the
@@ -1312,10 +1392,17 @@ describe("the recorder's memory reading", () => {
     });
     recorder.start();
     await expect.poll(() => readMemoryRecord(recordPath)).toHaveLength(1);
-    expect(readMemoryRecord(recordPath)[0]).toMatchObject({
+    const [reading] = readMemoryRecord(recordPath);
+    expect(reading).toMatchObject({
       pid: process.pid,
       footprintBytes: 1024 * 1024 * 1024,
     });
+    // docs/freeze-recorder.md: absent only where nothing follows the heap. This
+    // reading is taken in the turn the recorder starts in, before it can hear
+    // of any collection.
+    expect(reading?.heapPeakBytes).toBeGreaterThanOrEqual(
+      reading?.heapTotalBytes ?? Number.POSITIVE_INFINITY,
+    );
     expect(footprint).toHaveBeenCalledOnce();
   });
 

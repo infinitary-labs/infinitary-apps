@@ -1,3 +1,9 @@
+import {
+  constants,
+  type NodeGCPerformanceDetail,
+  type PerformanceEntry,
+  PerformanceObserver,
+} from "node:perf_hooks";
 import { GCProfiler } from "node:v8";
 import type { Worker } from "node:worker_threads";
 import { forgeOf } from "@shared/forge";
@@ -171,9 +177,9 @@ const waitsSchema = z.object({
 
 /**
  * The main thread's garbage collections between the heartbeat before a stall
- * and the one that ended it, as V8's collection profiler timed them on the
- * main thread: `ms`, every collection's pause in all, `fullMs`, the part spent
- * in full collections (mark-sweep-compact), and `count`, how many there were.
+ * and the one that ended it, as Node timed them on the main thread: `ms`,
+ * every collection's pause in all, `fullMs`, the part spent in full
+ * collections (mark-sweep-compact), and `count`, how many there were.
  * Their time is part of the stall's `wallMs` and `cpuMs`.
  */
 const gcSchema = z.object({
@@ -182,6 +188,22 @@ const gcSchema = z.object({
   count: z.number().int().positive(),
 });
 export type GcReading = z.infer<typeof gcSchema>;
+
+/** A collection's entry, whose `detail` Node's types leave out. */
+type CollectionEntry = PerformanceEntry & { readonly detail: NodeGCPerformanceDetail };
+
+/** The reading of the collections Node timed on the main thread, or none where none ran. */
+function gcOf(collections: readonly PerformanceEntry[]): GcReading | undefined {
+  if (!collections.length) return undefined;
+  let ms = 0;
+  let fullMs = 0;
+  for (const each of collections) {
+    ms += each.duration;
+    const { kind } = (each as CollectionEntry).detail;
+    if (kind === constants.NODE_PERFORMANCE_GC_MAJOR) fullMs += each.duration;
+  }
+  return { ms: Math.round(ms), fullMs: Math.round(fullMs), count: collections.length };
+}
 
 /**
  * How long the main thread was ready to run and had no processor
@@ -269,8 +291,10 @@ export const freezeLineSchema = z.object({
   waits: waitsSchema.optional(),
   // Optional for old records only.
   ready: readySchema.optional(),
-  // Optional for old records and stalls with no collection in them.
+  // Optional for old records, stalls with no collection in them, and those `gcUnknown` marks.
   gc: gcSchema.optional(),
+  // Only on a stall whose collections had not come when its line had to be written.
+  gcUnknown: z.literal(true).optional(),
   // Optional for old records, hosts with no such reading, and stalls before the first one.
   system: systemMemorySchema.optional(),
   // Optional for old records and hosts where scheduling/load readings are unavailable.
@@ -393,8 +417,10 @@ export class FreezeRecorder {
   /** When the wait for the recorder's threads runs out, set as it begins. */
   private endBy: number | undefined;
   private beat: ReturnType<typeof setInterval> | undefined;
-  /** V8's collection profiler on the main thread, read and started again at each heartbeat. */
+  /** V8's collection profiler on the main thread, started again each time it is read (`noteHeapReached`). */
   private collections: GCProfiler | undefined;
+  /** Hears each collection on the main thread, in the event loop's next check phase after it ran. */
+  private collectionWatch: PerformanceObserver | undefined;
   private write: ReturnType<typeof setInterval> | undefined;
   private stopSteps: (() => void) | undefined;
   /** When the run's awake time was last added to the tally, on the monotonic clock. */
@@ -550,11 +576,10 @@ export class FreezeRecorder {
       pass: (pass) => worker.postMessage({ pass }),
     });
     // Each heartbeat takes its stamp on the process's monotonic clock, the
-    // speed probe's time, the main thread's collections since the last
-    // heartbeat, its processor time, the process's page faults and resident
-    // memory and, when it changed, the windows' state, read every
-    // WINDOW_READ_BEATS. The stamp is taken first, so a stall's length is the
-    // gap between two beats' starts.
+    // speed probe's time, the main thread's processor time, the process's
+    // page faults and resident memory and, when it changed, the windows'
+    // state, read every WINDOW_READ_BEATS. The stamp is taken first, so a
+    // stall's length is the gap between two beats' starts.
     //
     // A heartbeat posts a message only when it ends a silence near the line,
     // carries a changed window state, or is the first: a message every beat
@@ -563,6 +588,11 @@ export class FreezeRecorder {
     // span before a stall from what the main thread took then, never from an
     // older message. It posts from a millisecond short of the line, since the
     // watchdog compares stamps rounded to microseconds and decides itself.
+    //
+    // Node reports a collection only in the check phase after it ran, so the
+    // collections between a late heartbeat and the one before it follow in a
+    // message of their own from that phase. The heartbeat never waits for it:
+    // the watchdog would miss a stall that began in between.
     const windowState = this.options.windowState;
     const taskWrites = this.options.taskWrites;
     const lateNs = BigInt(Math.max(0, thresholdMs - 1)) * 1_000_000n;
@@ -570,16 +600,36 @@ export class FreezeRecorder {
     let shown: WindowState | undefined;
     let fastestNs: number | undefined;
     let before: BeatReading | undefined;
+    // The newest heartbeat on the clock the collections are timed on.
+    let beatClockMs = 0;
+    let heard: PerformanceEntry[] = [];
     this.collections = new GCProfiler();
     this.collections.start();
+    // A reading before the first collection has a peak too: the heap is followed from here.
+    this.memory?.heapReached(0);
+    const collectionWatch = new PerformanceObserver((list) => {
+      heard.push(...list.getEntries());
+      this.noteHeapReached();
+    });
+    this.collectionWatch = collectionWatch;
+    collectionWatch.observe({ type: "gc" });
+    const sendCollections = (from: number, to: number) => {
+      const ran = [...heard, ...collectionWatch.takeRecords()];
+      heard = ran.filter((each) => each.startTime >= to);
+      const gc = gcOf(ran.filter((each) => each.startTime >= from && each.startTime < to));
+      worker.postMessage({ collections: gc ? { gc } : {} });
+    };
     const beat = () => {
       const at = process.hrtime.bigint();
+      const from = beatClockMs;
+      const to = performance.now();
+      beatClockMs = to;
       Atomics.store(beatClock, 0, at);
       const probeNs = this.speedProbe();
       fastestNs = fastestNs === undefined ? probeNs : Math.min(fastestNs, probeNs);
       Atomics.store(beatClock, 1, BigInt(probeNs));
       Atomics.store(beatClock, 2, BigInt(fastestNs));
-      const gc = this.collected();
+      const late = before !== undefined && at - before.at >= lateNs;
       let window: WindowState | undefined;
       if (windowState && beats++ % WINDOW_READ_BEATS === 0) {
         const now = windowState();
@@ -603,16 +653,19 @@ export class FreezeRecorder {
       };
       const runs = ran;
       ran = [];
-      if (!before || window || at - before.at >= lateNs) {
+      if (!before || window || late) {
         worker.postMessage({
           ...reading,
           fastestNs,
           ...(window ? { window } : {}),
-          ...(gc ? { gc } : {}),
+          ...(late ? { collectionsFollow: true } : {}),
           ...(runs.length ? { ran: runs } : {}),
           ...(before ? { before } : {}),
         });
       }
+      if (late) setImmediate(sendCollections, from, to);
+      // Whatever was heard by a heartbeat on time ran before it.
+      else heard = [];
       before = reading;
     };
     beat();
@@ -638,34 +691,24 @@ export class FreezeRecorder {
   }
 
   /**
-   * The main thread's collections since the last heartbeat. V8's collection
-   * profiler times each one on the main thread as it happens, so the
-   * heartbeat that ends a stall carries the collections inside it; stopping
-   * and starting it again costs about a microsecond in Electron.
+   * Gives the memory record the heap's size as each collection since the last
+   * read began, which only V8's collection profiler keeps.
+   *
+   * Only a collection heard reads it, never a heartbeat. A stopped
+   * `GCProfiler` stays registered with V8 until it is itself collected, and
+   * each one registered writes the heap's statistics as the next collection
+   * begins: 3,000 of them, 30 seconds of heartbeats, made a collection of a
+   * fifth of a millisecond take 50.
    */
-  private collected(): GcReading | undefined {
-    const profiler = this.collections;
-    if (!profiler) return undefined;
-    const read = profiler.stop();
-    const next = new GCProfiler();
-    next.start();
-    this.collections = next;
+  private noteHeapReached(): void {
+    if (!this.collections) return;
+    const read = this.collections.stop();
+    this.collections = new GCProfiler();
+    this.collections.start();
     const statistics = read?.statistics ?? [];
     this.memory?.heapReached(
       Math.max(0, ...statistics.map((each) => each.beforeGC.heapStatistics.totalHeapSize)),
     );
-    if (!statistics.length) return undefined;
-    let micros = 0;
-    let fullMicros = 0;
-    for (const each of statistics) {
-      micros += each.cost;
-      if (each.gcType === "MarkSweepCompact") fullMicros += each.cost;
-    }
-    return {
-      ms: Math.round(micros / 1000),
-      fullMs: Math.round(fullMicros / 1000),
-      count: statistics.length,
-    };
   }
 
   /** What is left of `WRITERS_END_WAIT_MS`, counted from the first time this is asked. */
@@ -694,6 +737,8 @@ export class FreezeRecorder {
     this.stopSteps = undefined;
     if (this.beat) clearInterval(this.beat);
     this.beat = undefined;
+    this.collectionWatch?.disconnect();
+    this.collectionWatch = undefined;
     this.collections?.stop();
     this.collections = undefined;
     if (this.write) {

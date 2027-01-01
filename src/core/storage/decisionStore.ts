@@ -813,13 +813,33 @@ export class DecisionStore {
     }
     if (options.chosen) where.push("provider IS NOT NULL");
     // Each count of task ids keeps a statement of its own; the callers ask
-    // for one task or every one. A `json_each` list would keep one statement
-    // but sorts every read in a temporary tree instead of seeking the index.
+    // for one task. A `json_each` list would keep one statement but sorts
+    // every read in a temporary tree instead of seeking the index.
     const rows = prepared(
       this.db,
       `SELECT ${ROUTING_COLUMNS} FROM decisions WHERE ${where.join(" AND ")} ORDER BY at ASC, id ASC`,
     ).all(...params) as RoutingRow[];
     return rows.map(fromRoutingRow);
+  }
+
+  /**
+   * The rule and slot of each of these tasks' newest routing decision, by
+   * `at`, then id, seeking once per task. A task never routed is absent. It
+   * reads those columns alone for a list read every two seconds: `routing`'s
+   * `named` parses each row's whole `facts_json`, some 15 KB a row.
+   */
+  routedRules(taskIds: readonly string[]): Map<string, Pick<RoutingDecision, "rule" | "served">> {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT latest.task_id, latest.rule, latest.served
+       FROM json_each(?) AS asked CROSS JOIN decisions AS latest
+       WHERE latest.id = (
+         SELECT id FROM decisions WHERE kind = 'routing' AND task_id = asked.value
+           ORDER BY at DESC, id DESC LIMIT 1
+       )`,
+    ).all(JSON.stringify(taskIds)) as Pick<RoutingRow, "task_id" | "rule" | "served">[];
+    return new Map(rows.map(({ task_id, rule, served }) => [task_id, { rule, served }]));
   }
 
   /**

@@ -307,6 +307,7 @@ Betreibt deine Organisation einen eigenen KI-Server, wähl unter **Konto hinzuf�
 Gib ihr einen Namen, die Adresse des Servers, einen Schlüssel, falls er einen braucht, und die Modelle, die genutzt werden sollen.
 **Vom Server abrufen** listet die Modelle des Servers auf: Tipp in **Modelle filtern**, um die Liste einzugrenzen, drück ein Modell, um es hinzuzufügen, oder drück es noch einmal, um es wieder zu entfernen, oder drück **N angezeigte hinzufügen**, um jedes Chatmodell der Liste hinzuzufügen.
 Jedes Modell, das du aus der Liste hinzufügst, übernimmt die Kontext- und Ausgabegrößen, die der Server angibt. Nennt seine Modellliste keine, wie bei einem LiteLLM-Server, liest Infinitary für die Größen zusätzlich einmal die Modellinformationen von LiteLLM; eine Größe, die du eintippst, gilt immer.
+Kommen alle Modelle der Liste von einem oMLX-Server, liest Infinitary zusätzlich einmal den Modellstatus von oMLX: Jedes Modell übernimmt seine Ausgabegröße, und ein Modell, das unter einem Alias aufgeführt ist, erscheint auch unter seinem echten Namen.
 Nennt der Server gar keine Größen, bietet ein Modell, dessen Denkaufwand-Profil im Katalog Größen nennt, **Diese Größen verwenden** an: Das füllt beide Felder aus, und du kannst sie ändern; die eigenen Grenzen deines Servers können niedriger sein als die des Katalogs.
 **Speichern** prüft jedes Modell, bevor deine Crew es nutzen kann.
 Danach wählst du auf der **Modelltafel**, ob deine Crew diese Modelle nutzt.

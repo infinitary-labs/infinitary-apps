@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "omlx-model-status",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Custom API connections read output sizes and real model names from oMLX",
+      "body": "When you fetch the models of a Custom API connection to an oMLX server, each model now takes the output size oMLX states, beside the context window it already took, so Save can check it without a size typed by hand. A model oMLX lists under an alias now also appears under its real name, and oMLX's embedding, reranker and speech models are marked as not chat models. Infinitary asks oMLX's model status once, only for a list oMLX owns, reads nothing from it but names, sizes, reasoning levels and model types, and leaves the list as it was when oMLX does not answer it. A size you type still stands.",
+      "picture": {
+        "dark": "omlx-model-status-dark.webp",
+        "light": "omlx-model-status-light.webp",
+        "alt": "A Custom API connection's models fetched from an oMLX server: the alias agentic followed by its real name Qwen3-1.7B-4bit and the alias coder, an embedding model marked Not a chat model, and the agentic line with 40960 context and 32768 output tokens filled in"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

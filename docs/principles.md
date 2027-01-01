@@ -283,3 +283,10 @@ This is the other exception to INF-1621's rule.
 It holds only once slowing the crew has failed for 30 seconds, and the app takes its limit off once there is room.
 The app itself stops no program there.
 How it works is in [helper/when-slowing-fails.md](helper/when-slowing-fails.md).
+
+## What the terminal is for (captain, 2026-12-31)
+
+The captain approved adding two sentences to the Scope of [STRATEGY.md](../STRATEGY.md), choosing "Add the two sentences shown" on the plan for a terminal on any computer they own:
+"It holds a terminal for one purpose: the captain's own commands on their own computers.
+It opens one step deeper than the work, the crew never works or reads in it, and work is never arranged there."
+Infinitary is still not a terminal or session manager.

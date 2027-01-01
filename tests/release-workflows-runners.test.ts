@@ -847,10 +847,12 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "missing-basics.yml:read",
     "missing-basics.yml:post",
     // GitHub's review of outside pull requests, whose readers hold the intake plan's token and read
-    // strangers' words, and whose post job holds a write token (docs/outside-intake.md, "Reviewed on GitHub").
+    // strangers' words, whose try job runs what one of them wrote, and whose post job holds a write
+    // token (docs/outside-intake.md, "Reviewed on GitHub").
     "outside-review.yml:list",
     "outside-review.yml:checks",
     "outside-review.yml:review",
+    "outside-review.yml:try",
     "outside-review.yml:look",
     "outside-review.yml:second",
     "outside-review.yml:decide",

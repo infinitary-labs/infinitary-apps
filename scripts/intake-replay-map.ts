@@ -157,6 +157,8 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "Reproduced on GitHub": ["list"],
   // It describes GitHub's side, as "On GitHub" does.
   "Reviewed on GitHub": [],
+  // Only a review's crewmate acts on it, and no replay case runs that seat.
+  "Main's checks from GitHub": [],
   // Only GitHub's closers read it, which scripts/evals/intake-closing.ts scores.
   "Fixed or repeated": [],
   "Closed on GitHub": [],

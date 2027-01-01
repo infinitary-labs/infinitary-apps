@@ -60,9 +60,17 @@ const get = usePersonTerminals.getState;
 /** The window's presses as the person asked for a terminal; -1 once that ask is answered. */
 let askedAt = -1;
 
-/** The card area holds the keyboard for what was asked for, as it does for a card on its way. */
+/**
+ * The card area holds the keyboard for what was asked for, as it does for a card
+ * on its way. Once the card is up it may have taken it whole (`landLostFocus`),
+ * while the terminal in it is still to be drawn.
+ */
 const stage = () => document.querySelector<HTMLElement>("[data-stage]");
-const waitsOnStage = () => askedAt !== -1 && document.activeElement === stage() && terminalsShown();
+function waitsHere(): boolean {
+  const at = document.activeElement;
+  const held = at === stage() || at?.getAttribute("data-stage-entry-id") === TERMINALS_ENTRY_ID;
+  return held && askedAt !== -1 && terminalsShown();
+}
 
 /**
  * Whether the view may take the keyboard (docs/keyboard.md, "Cards and
@@ -70,7 +78,7 @@ const waitsOnStage = () => askedAt !== -1 && document.activeElement === stage() 
  */
 export function keyboardIsOurs(): boolean {
   const inside = document.activeElement?.closest("[data-terminals]") != null;
-  return inside || waitsOnStage() || pressesSoFar() === askedAt;
+  return inside || waitsHere() || pressesSoFar() === askedAt;
 }
 
 function holdKeyboard(): void {
@@ -81,7 +89,7 @@ function holdKeyboard(): void {
 
 /** Keys typed ahead are for the terminal on its way: no press elsewhere, and none of the window's own keys. */
 function typedAhead(event: KeyboardEvent): void {
-  if (!waitsOnStage() || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (!waitsHere() || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key.length !== 1 && event.key !== "Enter") return;
   event.preventDefault();
 }

@@ -82,6 +82,9 @@ test("a terminal that starts late, is shown by the first mate or follows an ende
   await expect.poll(() => start).toBeDefined();
   await expect.poll(() => document.activeElement?.matches("[data-stage]")).toBe(true);
   await userEvent.keyboard("s{Enter}");
+  // The card takes the keyboard whole once it is up, as it does on a slow computer before its terminal is drawn.
+  document.querySelector<HTMLElement>("[data-window-region=card]")?.focus();
+  await userEvent.keyboard("s{Enter}");
   expect(box().value).toBe("");
   expect(bridge.requests("inf:terminal:open").length).toBe(1);
   start?.();

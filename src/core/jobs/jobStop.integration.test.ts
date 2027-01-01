@@ -15,7 +15,9 @@ import { ComputerBrowsers } from "../helper/browsers";
 import { hostEnv } from "../hostEnv";
 import { createEventBashTool } from "../pi/bashTool";
 import { windowsBash } from "../pi/windowsBash";
+import * as platform from "../platform";
 import { NOT_THE_TASKS } from "../placed/groupOwners";
+import * as linuxProcesses from "../placed/linuxProcesses";
 import { LoadLine } from "../placed/loadLine";
 import { readProcesses, readStopGroup, readStopMembers } from "../placed/processResources";
 import { ShellGroups } from "../placed/shellGroups";
@@ -26,7 +28,7 @@ import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManage
 
 describe("scoped stop process reads", () => {
   it.runIf(process.platform !== "win32")(
-    "reads a live process and its group on the programs thread",
+    "reads a live process on the programs thread and its group through the platform reader",
     async () => {
       const run = vi.spyOn(programThread, "programEnd");
       try {
@@ -38,9 +40,7 @@ describe("scoped stop process reads", () => {
         const group = await readStopGroup(own.group, until());
         expect(group).toContainEqual(expect.objectContaining({ pid: own.pid, group: own.group }));
         expect(run.mock.calls.map(([program]) => program.file)).toEqual(
-          process.platform === "linux"
-            ? ["/bin/ps", "/usr/bin/pgrep"]
-            : ["/bin/ps", "/usr/bin/pgrep", "/bin/ps"],
+          process.platform === "linux" ? ["/bin/ps"] : ["/bin/ps", "/usr/bin/pgrep", "/bin/ps"],
         );
       } finally {
         run.mockRestore();
@@ -48,8 +48,41 @@ describe("scoped stop process reads", () => {
     },
   );
 
+  it.each([false, true])(
+    "reads an exited Linux group without launching commands (new member: %s)",
+    async (newMember) => {
+      const host = vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
+      const run = vi
+        .spyOn(programThread, "programEnd")
+        .mockRejectedValue(new Error("no commands can start"));
+      const table = vi.spyOn(linuxProcesses, "readProcTable");
+      const entry = (pid: number, state: string): linuxProcesses.ProcTable["entries"][number] => [
+        String(pid),
+        `${pid} (process) ${state} 1 123 ${"0 ".repeat(16)}100`,
+        "0 0",
+      ];
+      const zombie = entry(123, "Z");
+      const sample = { entries: [zombie], began: 0, ended: 0, beganWall: 0 };
+      try {
+        table.mockResolvedValueOnce(sample).mockResolvedValueOnce({
+          ...sample,
+          entries: newMember ? [zombie, entry(124, "S")] : [zombie],
+        });
+        expect(await readStopGroup(123, performance.now() + 1000)).toEqual(
+          newMember ? null : [{ pid: 123, group: 123, started: "linux:100", exited: true }],
+        );
+        expect(run).not.toHaveBeenCalled();
+      } finally {
+        table.mockRestore();
+        run.mockRestore();
+        host.mockRestore();
+      }
+    },
+  );
+
   it("distinguishes an empty selection from an unavailable reading", async () => {
     const run = vi.spyOn(programThread, "programEnd");
+    const host = vi.spyOn(platform, "hostPlatform").mockReturnValue("darwin");
     const empty = { stdout: "", stderr: "", code: 1, signal: null, stopped: false };
     try {
       run
@@ -67,6 +100,7 @@ describe("scoped stop process reads", () => {
       expect(await readStopGroup(123, until())).toBeNull();
     } finally {
       run.mockRestore();
+      host.mockRestore();
     }
   });
 });

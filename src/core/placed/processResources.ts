@@ -412,28 +412,45 @@ async function readStopPs(
   return stdout === null ? null : stdout ? processesFromPs(stdout) : [];
 }
 
-export async function readStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
-  const list = () => readStopSelection("/usr/bin/pgrep", ["-g", String(group), ".*"], until);
-  const stdout = await list();
+const linuxStopPass = new SharedPass(
+  () => readProcTable(RESOURCE_READ_TIMEOUT_MS, "identity"),
+  (table) => table,
+);
+
+async function readLinuxStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
+  if (performance.now() >= until) return null;
+  const table = await linuxStopPass.read();
+  if (!table || performance.now() >= until) return null;
+  const members: StopProcess[] = [];
+  for (const [name, stat] of table.entries) {
+    const fields = linuxStatFields(stat);
+    const row = fields && linuxStatIdentity(Number(name), fields);
+    if (!row) return null;
+    if (row.group === group) members.push(row);
+  }
+  return members;
+}
+
+async function readMacStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
+  const stdout = await readStopSelection("/usr/bin/pgrep", ["-g", String(group), ".*"], until);
   if (stdout === null) return null;
   if (!stdout) return [];
   const pids = stdout.split(/\s+/);
   if (!pids.every((pid) => /^[1-9]\d*$/.test(pid))) return null;
-  const rows =
-    hostPlatform() === "linux"
-      ? await readLinuxStopMembers(pids.map(Number), until)
-      : await readStopPs(["-p", pids.join(",")], until);
+  const rows = await readStopPs(["-p", pids.join(",")], until);
   const members = rows?.filter((row) => row.group === group);
-  if (!members) return null;
-  if (members.length && members.every((row) => row.exited)) {
-    const exited = new Set(members.map((row) => String(row.pid)));
-    const current = await list();
-    if (current === null) return null;
-    if (!current) return [];
-    const remaining = current.split(/\s+/);
-    if (!remaining.every((pid) => exited.has(pid))) return null;
-  }
-  return members;
+  return members?.length === pids.length ? members : null;
+}
+
+export async function readStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
+  const read = hostPlatform() === "linux" ? readLinuxStopGroup : readMacStopGroup;
+  const members = await read(group, until);
+  if (!members?.length || members.some((row) => !row.exited)) return members;
+  const exited = new Map(members.map((row) => [row.pid, row.started]));
+  const current = await read(group, until);
+  return current?.every((row) => row.exited && exited.get(row.pid) === row.started)
+    ? current
+    : null;
 }
 
 export async function readStopMembers(

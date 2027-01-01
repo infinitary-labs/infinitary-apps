@@ -369,7 +369,7 @@ describe("a task that no cloud provider can take", () => {
       store.add({ id: provider, provider, name: undefined, ref: provider });
       served.add(provider);
     }
-    cloud.allow(["e2b", "boat", "agent37"], ["website"]);
+    cloud.allow(["boat", "agent37"], ["website"]);
     on.platform = "win32";
     on.bash = "C:\\Git\\bin\\bash.exe";
     // Git without its own OpenSSH.
@@ -377,6 +377,7 @@ describe("a task that no cloud provider can take", () => {
     cloud.first("agent37");
     expect(refused()).toBe(needs("agent37"));
     await cloud.add(e2b);
+    cloud.allow(["e2b"], ["website"]);
     cloud.first("boat");
     expect(chosen()).toBe("e2b");
     on.ssh = "C:\\Git\\usr\\bin\\ssh.exe";

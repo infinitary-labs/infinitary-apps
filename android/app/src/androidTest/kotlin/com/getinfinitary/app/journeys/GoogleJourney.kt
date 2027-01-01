@@ -152,6 +152,9 @@ class GoogleJourney : GoogleSettingsJourney() {
         typeInto(By.res("google-paste"), again.getString("address"))
         press(By.res("google-paste-send").enabled(true))
         // The stand-in's client in Testing brings back the date it stops, a line that outranks the Drive line.
+        // A small screen scrolled to the address field leaves the line above the page's top.
+        if (!waitForGone(By.res("google-paste"), 30_000)) fail("The sign-in never ended\n${dump()}")
+        reveal(line, "The row's line comes back once the sign-in ends", 20_000)
         if (!CardNodes.waitUntil(30_000) { textOf(line)?.startsWith("Stops ") == true }) fail("The row never named the day Google stops\n${dump()}")
         assertTrue(wordsOf(account, "The row still names the account").contains(who))
         assertFalse(googleState().getBoolean("withoutDrive"))

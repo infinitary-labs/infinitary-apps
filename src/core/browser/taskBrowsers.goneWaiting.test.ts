@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { harness } from "../../../tests/helpers/taskBrowserStandIn";
+
+/**
+ * Outside issue #2837: a task browser whose window was closed read as a
+ * crash, and the crewmate whose hand-off card waited for it heard nothing
+ * until the captain pressed the card's button.
+ */
+
+const PAGE = { url: "http://localhost:5173/" };
+const ASK = {
+  site: "localhost:5173",
+  reason: "The account page needs your sign-in",
+  after: "read the account page",
+};
+
+async function openedWithCardWaiting() {
+  const h = harness({ session: "run-1" });
+  const browser = h.browsers.forTask("t1");
+  await browser.navigate(PAGE);
+  const asked = await h.browsers.requestHelp("t1", ASK);
+  if (!asked.ok) throw new Error(asked.text);
+  return { ...h, browser, handle: asked.handle };
+}
+
+describe("a task browser that ends while its hand-off card waits", () => {
+  it("words a closed window as closed, not as a crash, for the timeline and the crewmate", async () => {
+    const { browser, pages, notes } = await openedWithCardWaiting();
+    pages[0]?.opened.onGone("closed");
+    expect(notes).toContain("t1: its browser's window was closed");
+    const next = (await browser.inspect({})).text;
+    expect(next).toBe(
+      "This task's browser had its window closed. Run `infinitary-browser-axi open <url>` to open a fresh one.",
+    );
+  });
+
+  it("keeps a crash worded as stopped working", async () => {
+    const { browser, pages, notes } = await openedWithCardWaiting();
+    pages[0]?.opened.onGone("crashed");
+    expect(notes).toContain("t1: its browser stopped working and was closed");
+    expect((await browser.inspect({})).text).toContain("stopped working (crashed)");
+  });
+
+  for (const [reason, closed] of [
+    ["closed", true],
+    ["crashed", false],
+    ["Google Chrome closed", false],
+  ] as const) {
+    it(`wakes the crewmate whose card waits once, for ${reason}`, async () => {
+      const { pages, waitingGone } = await openedWithCardWaiting();
+      pages[0]?.opened.onGone(reason);
+      expect(waitingGone).toEqual([
+        { taskId: "t1", gone: { once: "browser-gone:run-1:t1:1", closed } },
+      ]);
+    });
+  }
+
+  it("wakes nobody when no card waits for the browser", async () => {
+    const h = harness({ session: "run-1" });
+    await h.browsers.forTask("t1").navigate(PAGE);
+    h.pages[0]?.opened.onGone("closed");
+    expect(h.waitingGone).toEqual([]);
+  });
+
+  it("wakes nobody when the captain holds the browser", async () => {
+    const { browsers, pages, waitingGone, handle } = await openedWithCardWaiting();
+    await browsers.takeControl("t1", handle);
+    pages[0]?.opened.onGone("closed");
+    expect(waitingGone).toEqual([]);
+  });
+});

@@ -719,6 +719,7 @@
   "recordNoteHostBrowserStoppedUnused": "przeglądarka zadania zatrzymała się po {minutes} min nieużywania",
   "recordNoteHostBrowserTakeOverAsked": "poproszono cię o przejęcie przeglądarki zadania na stronie {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "wycofano prośbę o przejęcie przez ciebie przeglądarki zadania na stronie {site}",
+  "recordNoteHostBrowserWindowClosed": "okno przeglądarki zadania zostało zamknięte",
   "recordNoteHostCopyBranchSaved": "z gałęzi zadania zapisano: {saved}",
   "recordNoteHostCopyInUse": "zachowano kopię roboczą – używa jej program, więc nic w niej nie usunięto; aplikacja próbuje ponownie przy każdym otwarciu",
   "recordNoteHostCopyKept": "zachowano kopię roboczą – nie udało się najpierw zapisać jej pracy; odrzuć, aby ją usunąć",

@@ -95,6 +95,7 @@ export type {
   PageUnanswered,
   ProjectPage,
   TaskBrowsersOptions,
+  WaitingBrowserGone,
 } from "./taskBrowserOptions";
 
 /**

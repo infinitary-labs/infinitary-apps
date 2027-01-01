@@ -650,6 +650,7 @@
   "recordNoteHostBrowserStoppedUnused": "{minutes}분 동안 쓰이지 않아 브라우저가 중지됐어요",
   "recordNoteHostBrowserTakeOverAsked": "{site}에서 브라우저를 넘겨받아 달라고 선장님께 요청했어요",
   "recordNoteHostBrowserTakeOverWithdrawn": "{site}에서 브라우저를 넘겨받아 달라는 요청을 철회했어요",
+  "recordNoteHostBrowserWindowClosed": "브라우저 창이 닫혔어요",
   "recordNoteHostCopyBranchSaved": "작업의 브랜치에서 저장했어요: {saved}",
   "recordNoteHostCopyInUse": "작업 사본을 남겨 뒀어요 - 프로그램이 사용하고 있어서 아무것도 삭제하지 않았어요. 앱을 열 때마다 다시 시도해요",
   "recordNoteHostCopyKept": "작업 사본을 남겨 뒀어요 - 작업 내용을 먼저 저장하지 못했어요. 제거하려면 폐기하세요",

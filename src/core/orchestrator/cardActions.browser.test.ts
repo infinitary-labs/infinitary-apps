@@ -862,6 +862,25 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
     expect(told()).toEqual([wake]);
   });
 
+  // Outside issue #2837: a crewmate whose hand-off card waits hears at once that its browser is gone.
+  it("wakes the crewmate once when the browser behind its waiting card is gone", async () => {
+    const h = await crewmateWithBrowser();
+    const prompts = h.crewmate.promptCalls.length;
+    const gone = { once: "browser-gone:run-1:t2:1", closed: true };
+    const wake = renderWake({ facts: { kind: "browser-gone", closed: true } });
+    const told = () => [
+      ...h.crewmate.promptCalls.slice(prompts),
+      ...h.crewmate.steer.mock.calls.map(([text]) => text),
+    ];
+    h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone);
+    await tick();
+    expect(told()).toEqual([wake]);
+    await h.endTurn();
+    h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone);
+    await tick();
+    expect(told()).toEqual([wake]);
+  });
+
   // The captain's words on INF-155's sign-in card: "i clicked "open browser",
   // finished the sign in process and came back. but the card is still here".
   it("takes a request card down when the captain returns the browser he took from its record, leaving a plain door", async () => {

@@ -6,7 +6,12 @@ import {
   type TaskBrowserCommandResult,
   type TaskBrowserHandle,
 } from "@shared/taskBrowser";
-import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import type {
+  BrowserReturned,
+  BrowserSlotFree,
+  PageUnanswered,
+  WaitingBrowserGone,
+} from "../browser/taskBrowsers";
 import type { WakeChoice } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
@@ -303,6 +308,27 @@ export class CardBrowserClicks {
     void this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
       // No conversation to resume: the ladder reads the task on its own clock.
       console.warn("[crew] browser-slot-free steer not delivered:", caught);
+    });
+  }
+
+  /**
+   * A task's browser went while its hand-off card still waited
+   * (docs/task-browser.md, "Asking for help"): its crewmate's one steer for
+   * that, through the task's durable lane.
+   */
+  browserGoneWhileWaiting(taskId: string, gone: WaitingBrowserGone): void {
+    const tasks = this.core.options.tasks;
+    const record = tasks.get(taskId);
+    if (!record || record.status === "done" || record.status === "dropped") return;
+    if (this.core.options.inbox.woken(taskId, gone.once)) return;
+    tasks.turns.endIdle(taskId);
+    const wake: TypedWake = {
+      facts: { kind: "browser-gone", closed: gone.closed },
+      once: gone.once,
+    };
+    void this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+      // No conversation to resume: the ladder reads the task on its own clock.
+      console.warn("[crew] browser-gone steer not delivered:", caught);
     });
   }
 

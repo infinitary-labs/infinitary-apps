@@ -35,7 +35,12 @@ import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { throughNow } from "../askedFromTheCommand";
 import { browserPolicyResult, isOpenBrowser } from "../browser/browserPolicy";
-import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import type {
+  BrowserReturned,
+  BrowserSlotFree,
+  PageUnanswered,
+  WaitingBrowserGone,
+} from "../browser/taskBrowsers";
 import { CARD_DRAFTS_CHANGE } from "../connection/cardCompatibility";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { MOVE_FROM_A_VIEW, SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
@@ -1595,6 +1600,10 @@ export class CardActions {
 
   browserSlotFree(taskId: string, free: BrowserSlotFree): void {
     this.browsers.browserSlotFree(taskId, free);
+  }
+
+  browserGoneWhileWaiting(taskId: string, gone: WaitingBrowserGone): void {
+    this.browsers.browserGoneWhileWaiting(taskId, gone);
   }
 
   holdReturnWords(taskId: string, words: string | null): void {

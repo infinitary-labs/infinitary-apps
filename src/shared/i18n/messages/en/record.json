@@ -673,6 +673,7 @@
   "recordNoteHostBrowserStoppedUnused": "its browser stopped after {minutes} minutes unused",
   "recordNoteHostBrowserTakeOverAsked": "asked you to take over its browser at {site}",
   "recordNoteHostBrowserTakeOverWithdrawn": "withdrew its request for you to take over its browser at {site}",
+  "recordNoteHostBrowserWindowClosed": "its browser's window was closed",
   "recordNoteHostCopyBranchSaved": "saved from the task's branch: {saved}",
   "recordNoteHostCopyInUse": "working copy kept - a program is using it, so nothing in it was deleted; the app tries again each time it opens",
   "recordNoteHostCopyKept": "working copy kept - its work could not be saved first; discard to remove it",

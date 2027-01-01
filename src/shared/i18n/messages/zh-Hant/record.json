@@ -650,6 +650,7 @@
   "recordNoteHostBrowserStoppedUnused": "它的瀏覽器閒置 {minutes} 分鐘後已停止",
   "recordNoteHostBrowserTakeOverAsked": "已請你接手它在 {site} 的瀏覽器",
   "recordNoteHostBrowserTakeOverWithdrawn": "已撤回請你接手它在 {site} 的瀏覽器的請求",
+  "recordNoteHostBrowserWindowClosed": "它的瀏覽器視窗被關閉了",
   "recordNoteHostCopyBranchSaved": "已從任務的分支儲存：{saved}",
   "recordNoteHostCopyInUse": "工作副本已保留：有程式正在使用它，因此其中沒有任何內容被刪除；應用程式每次開啟時都會再試一次",
   "recordNoteHostCopyKept": "工作副本已保留：它的工作無法先儲存；捨棄即可移除",

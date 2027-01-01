@@ -323,6 +323,20 @@ const CASES: WordsCases<CrewmateCaptainWakeKind> = {
         "There is room again for a task browser on the computer that runs this task, for the browser your earlier `infinitary-browser-axi open <url>` was refused at the limit. If you still need it, run that same open again, with the address and every option you gave it, such as --start and --within; another task may take the room first, and then a refused open wakes you again at the next stop. If you no longer need it, carry on without it.",
     },
   ],
+  "browser-gone": [
+    {
+      name: "the window was closed while the hand-off card waited",
+      wake: { facts: { kind: "browser-gone", closed: true } },
+      words:
+        "The browser behind your hand-off card is gone: its window was closed on that computer. The card's button can no longer open its page. Run `infinitary-browser-axi open <url>` to open the page again, then raise a fresh browser_handoff card so the captain's press opens a page; or carry on without the browser if you no longer need the captain's help there.",
+    },
+    {
+      name: "the browser stopped working while the hand-off card waited",
+      wake: { facts: { kind: "browser-gone", closed: false } },
+      words:
+        "The browser behind your hand-off card is gone: it stopped working, so its page is gone. The card's button can no longer open its page. Run `infinitary-browser-axi open <url>` to open the page again, then raise a fresh browser_handoff card so the captain's press opens a page; or carry on without the browser if you no longer need the captain's help there.",
+    },
+  ],
   "page-unanswered": [
     {
       name: "the captain waits at a page nothing answers at",

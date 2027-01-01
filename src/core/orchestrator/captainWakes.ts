@@ -30,6 +30,7 @@ import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { fromWords } from "../integrations/commandWords";
 import type { MessageFile } from "../overflow";
 import { appCardThreadPreamble } from "../prompts/appCardThread";
+import { browserGoneWords } from "../prompts/browserGone";
 import { browserSlotFreeWords } from "../prompts/browserSlotFree";
 import {
   ABANDON,
@@ -386,6 +387,16 @@ export type CaptainFacts =
        * crewmate has"): its one steer for that, to open it again.
        */
       kind: "browser-slot-free";
+    }
+  | {
+      /**
+       * The task's browser went while its hand-off card still waited for the
+       * captain (docs/task-browser.md, "Asking for help"): its crewmate's one
+       * steer, to open the page again and raise a fresh card.
+       */
+      kind: "browser-gone";
+      /** The browser's window was closed, rather than crashing or its process ending. */
+      closed: boolean;
     }
   | {
       /**
@@ -1240,6 +1251,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "browser-returned": (facts) => renderBrowserReturned(facts),
   "page-unanswered": (facts) => pageUnansweredWords(facts),
   "browser-slot-free": () => browserSlotFreeWords(),
+  "browser-gone": (facts) => browserGoneWords(facts.closed),
   "answer-missing": (facts) => renderAnswerMissing(facts),
   "taken-back": (facts) => renderTakenBack(facts),
 };

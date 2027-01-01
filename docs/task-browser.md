@@ -1687,6 +1687,7 @@ A browser in the captain's hands - paused for the captain's help, being taken, o
 However it stops while the captain holds it,
 its page's address is kept without its query and fragment,
 so a sign-in's code there is neither saved with the task nor given to the crewmate by Open again ("After a restart").
+A page whose window is closed in Chrome reads `had its window closed` and the timeline says its window was closed; any other end of the first page reads `stopped working` with its reason, as a crash does.
 A page that crashes while the captain holds it stops as any crashed page does (`its page stopped working`), and its crewmate hears it on its next command; nothing is returned and its own crewmate is not woken, though a crewmate waiting for room under the limit is ("What a crewmate has").
 When the app quits while the captain holds it,
 that address is all of the captain's time that is kept,
@@ -1760,7 +1761,8 @@ Once the captain has taken control, both are refused like every other command.
 The open-browser action is the captain's own click on the card's chrome, or their spoken yes on a call (`docs/live-voice.md`, "Buttons held for the click"): `CardActions.act` refuses it from a body's frame, takes control of the browser the card's attachment names - a newer or older one is never taken - and hands the shell an effect that opens the view, where the row reads `finishing the crewmate's current action…` and then the captain's control.
 Once that page is the captain's and the view has come forward, the page takes the window's focus, so the captain's first keys reach the field the page itself focused, such as a sign-in's first box, with no click first (`browserPageFocus`, read by `useHandedOverFocus` in `TaskBrowserView.tsx`).
 A press begun since the click keeps focus where it put it, and every other way into the view, such as the record's Open, a card's door or Take control, leaves focus where it is.
-It is the one action that does not answer its card: the request stays with the page (`CardBrowserClicks.openBrowserBesideCard`), and its crewmate is told nothing until the captain returns control.
+It is the one action that does not answer its card: the request stays with the page (`CardBrowserClicks.openBrowserBesideCard`), and its crewmate is told nothing until the captain returns control, unless its browser goes first: the first page going while the request waits wakes the crewmate once (`browser-gone`, `docs/inbox.md`) to open the page again and raise a fresh card.
+That wake comes from a browser on the first mate's own computer; a computer that runs work sends none yet, so its crewmate hears at its next command or the captain's press as before.
 An app controlling the first mate from another computer sends that click as a window there does,
 and takes control the same way;
 only one whose first mate is too old for it refuses the click and says so (`docs/view.md`,

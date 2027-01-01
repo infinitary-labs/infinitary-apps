@@ -135,6 +135,7 @@ export const OWN_WORK_ROWS: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["
   "program-ended",
   "browser-returned",
   "browser-slot-free",
+  "browser-gone",
   "named-task-changed",
 ]);
 

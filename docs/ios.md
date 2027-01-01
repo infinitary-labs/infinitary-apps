@@ -1132,10 +1132,38 @@ with an older computer they are plain buttons and press as Auto.
 - A pick starts nothing: it shows in the button, "Critique with" and the model's name in the accent color, and Auto clears it.
   It is a part of the card's draft beside the answers ("Unsent picks on the phone" above), so it shows on every other screen a moment later and goes with the card.
 - The press carries it as `reviewModel` beside the answers (`PhoneReviewModels.pick`), only when it was made on that button and the computer reads picks.
-- The menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
+- `PhoneMenuSplit` draws the pill for this menu and the approval's, and its menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
   With an iPad's keyboard ⌥⌘2 opens the shown card's menu.
 
 The `cards-swipe` part picks a model on each of the three buttons and reads the pick on the computer, and on the iPad opens the menu with ⌥⌘2, picks with ↓ and Return and closes it with Escape.
+
+### The approval's settings menu
+
+A ready plan's approval carries the settings menu the computer's does (`docs/task-graph.md`,
+"Settings picked at approval"),
+on Android too,
+while the computer's welcome lists `build-menu` and marks the action `builds`;
+with an older computer it is a plain button and approves with the usual settings.
+
+- `PhoneBuildSplit` draws it on the same pill as the review button's, as the card's primary button.
+  A tap on the words approves.
+  A tap on the chevron, or a long press on the words, opens the menu: Usual settings, then a row for each setting with its value now, which opens its choices.
+  The rows keep that order when the menu opens above its button, where UIKit would turn them upside down.
+- The rows are read from the computer (`inf:cards:build-menu`) each time the menu opens, naming the computer picked, since a model's room is that computer's.
+  `PhoneBuildMenu` in the kit keeps, words and sends the picks.
+  It words Cloud sandbox in the phone's language, whatever name the computer sent or the draft kept.
+- A start time is picked on the system's own wheel in a sheet, which Set keeps and Cancel leaves alone.
+  The computer reads the clock time in the phone's time zone.
+- A pick starts nothing and never changes the button's words: the picks stand in one line above the buttons (`card-build-picks`) until Usual settings clears them.
+  The card scrolls to its end after a pick on this screen, so the longer line leaves the button whole.
+  They are a part of the card's draft, as a review button's model is.
+- The press carries them as `buildSettings` beside the answers, only on the button they were picked for.
+  With an iPad's keyboard ⌥⌘1 opens the shown card's menu.
+
+The `cards-build` part (`PhoneJourney+CardsBuild.swift`) approves one plan with nothing picked and one with a model,
+a start time,
+a priority and merging picked,
+and reads both plans' builds on the computer.
 
 ### Text size
 
@@ -2873,7 +2901,9 @@ Inside a part the journey asks its test home, which does it the same way, and a 
 `POST turn-book`, `POST turn-side-left` and `POST turn-side-right` turn the open Duo.
 `POST key-tab`, `POST key-return`, `POST key-down` and `POST key-escape` press a key.
 On any device XCTest's typist sends no key event for Escape, so a part whose row in `PHONE_PARTS` is marked `keys` gets the same key route on the iPhone and the iPad, and the gate builds the helper for it too; the `project-filter`, `talk-compose`, `talk-tasks` and `cards-carried` parts press Escape that way (`pressKeyThroughHome`).
-An open UIKit menu ignores the arrows and Return that typist sends and takes them from the key route, so on the iPad `cards-swipe` walks, picks from and closes the review button's model menu that way.
+An open UIKit menu ignores the arrows and Return that typist sends and takes them from the key route,
+so on the iPad `cards-swipe` and `cards-build` walk,
+pick from and close the review button's model menu and the approval's settings menu that way.
 The `fold` part (`testLayoutFollowsTheFold`) checks INF-4210's promises: closed, the one column under the tab strip, upright and on its side alike, since the closed Duo's outer screen keeps the app upright as it turns, and open like a book the sidebar beside the stage reaching the fold with the card beside it.
 With panels shown, the open Duo turns onto its side and back like a book four times, each side twice, and Home's card comes back to the place and width it had like a book each time (INF-4539): TestFlight 0.16.0 narrowed the card from 338 to 239 points on each turn back, since the column kept a fold inset read in the middle of the turn.
 The message box under the sidebar keeps its place and width through the same turns (INF-4838), where it had shrunk to about half the sidebar after each turn back.
@@ -2893,11 +2923,13 @@ three join parts (`join-read`,
 three talk parts (`talk-compose`,
 `talk-tasks`,
 `talk-drafts`),
-four cards parts (`cards-merge`,
+five cards parts (`cards-merge`,
 `cards-stack` (the asked line and which cards the stack holds as they are held,
 seen,
 paged,
 ended and closed),
+`cards-build` (the settings menu on a ready plan's approval,
+its line of picks and the builds it files),
 `cards-form`,
 `cards-media`),
 `cards-files` (a card's files as rows,

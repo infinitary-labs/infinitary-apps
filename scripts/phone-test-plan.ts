@@ -142,6 +142,8 @@ export const PHONE_PARTS = [
   { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, keys: true, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 120 pt decide cap and popover menu on wide screens" },
   // #2904, #2781: a tapped choice or Got it waits 4 seconds with Undo, with Swipe to decide off as on.
   { name: "cards-undo", test: "testCardPressWaits", photos: false, devices: ["ipad"], why: "the upright iPad's pager has a row of its own above the message box, where Undo names its choice beside N new" },
+  // The settings menu on a ready plan's approval: its picks in the line above the buttons, in the card's draft and on the filed builds.
+  { name: "cards-build", test: "testCardBuildMenu", photos: false, keys: true, devices: ["ipad"], why: "the iPad opens, walks, picks from and closes the approval's menu from its own keyboard" },
   // INF-3124: a thread read from its start keeps its place as new lines arrive.
   { name: "cards-place", test: "testThreadKeepsItsPlace", photos: false },
   // INF-3296: notes on a card's parts and selected words, queued and sent as one reply.

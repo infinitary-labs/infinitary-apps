@@ -344,10 +344,14 @@ O que esse computador já executava para você passa a ser do seu imediato: as a
 Se o seu imediato se mudou para lá numa versão anterior, ele faz o mesmo na primeira vez que inicia depois de uma atualização, e Atividade avisa uma vez; se não conseguir, a linha desse computador em Ajustes → **Dispositivos** diz isso, o trabalho dele continua rodando como antes e o seu imediato tenta de novo depois da próxima atualização.
 Quando falta a um computador o espaço em disco de que a mudança precisa, **Procurar espaço para liberar** abaixo dessa linha pede ao seu imediato que verifique lá; o cartão dele lista o que pode sair, e nada é apagado sem a sua escolha.
 
+Quando o computador novo para de responder enquanto as suas tarefas iniciadas se mudam, a mudança avisa e pergunta de novo por um minuto antes de desistir.
 Enquanto a mudança termina lá, o Infinitary no computador novo abre só uma janela dizendo que o seu imediato está se mudando para ele; abra de novo em alguns minutos.
 Se a mudança não puder terminar, o computador novo desfaz o que ela alterou, e o seu imediato volta a iniciar onde estava.
 Quando um programa de lá está com um arquivo aberto de que isso precisa, os dois computadores dizem o nome do arquivo: feche esse programa, e o computador novo continua sozinho.
 Tudo o que o seu imediato escreveu lá antes disso fica guardado e nunca é apagado, e o computador que ele deixou diz o nome da pasta.
+
+Depois da mudança, o computador que o seu imediato deixou separa os arquivos antigos dele, sem apagar nada.
+Quando outro programa de lá está com um deles aberto, o Infinitary diz o nome do arquivo: feche esse programa e escolha **Tentar de novo**, ou reinicie esse computador.
 
 ## Manter uma cópia em outro computador {#keep-a-copy-on-another-computer}
 

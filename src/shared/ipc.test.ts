@@ -413,6 +413,8 @@ describe("ipc contract", () => {
       "inf:devices:reach-at",
       "inf:devices:screen-sharing",
       "inf:devices:secret-recovery",
+      // Try again on what a first mate that moved off this computer left (docs/devices.md, "The computer it leaves").
+      "inf:devices:set-record-aside",
       "inf:devices:set-up-here",
       // Try again on a Mac whose work could not be set up (docs/view.md, "A Mac that runs work").
       "inf:devices:set-up-work",

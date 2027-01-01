@@ -847,6 +847,12 @@ export type FirstmateApi = SignInsApi & {
      */
     setUpWork: () => Promise<{ ok: true }>;
     /**
+     * Tries again to set aside the record a first mate that moved off this
+     * computer left here (docs/devices.md, "The computer it leaves");
+     * `onThisMac` says what it found.
+     */
+    setRecordAside: () => Promise<{ ok: true }>;
+    /**
      * Set up from your first mate's computer, at the first launch
      * (docs/view.md, "Joining"): this computer's addresses, its Remote
      * Login state and check line; its Sharing settings on a Mac; and

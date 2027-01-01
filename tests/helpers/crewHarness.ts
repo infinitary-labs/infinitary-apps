@@ -421,7 +421,8 @@ export type SetupExtras = {
    * computers that run work on the list (docs/helper.md,
    * "Automatic starts"); nothing asks those computers anything here.
    */
-  automatic?: Pick<AutomaticPlacement, "choose"> & Partial<Pick<AutomaticPlacement, "startRan">>;
+  automatic?: Pick<AutomaticPlacement, "choose"> &
+    Partial<Pick<AutomaticPlacement, "startRan" | "moveRefusal">>;
   /** What a project's host answers this computer's sign-in, for a task held on an organization. */
   projectReading?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["projectReading"];
   /** This computer's key and login for an account a project records. */

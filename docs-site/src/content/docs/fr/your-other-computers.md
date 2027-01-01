@@ -344,10 +344,14 @@ Ce que cet ordinateur exécutait déjà pour vous revient à votre second : ses 
 Si votre second s’y est installé avec une version antérieure, il fait de même au premier démarrage après une mise à jour, et Activité le dit une fois ; s’il n’y arrive pas, la ligne de cet ordinateur dans Réglages → **Appareils** le dit, son travail continue comme avant, et votre second réessaie après sa prochaine mise à jour.
 Quand un ordinateur manque de l’espace disque dont le déplacement a besoin, **Chercher de l’espace à libérer** sous cette ligne demande à votre second d’y regarder ; sa carte liste ce qui peut partir, et rien n’est supprimé sans votre choix.
 
+Quand le nouvel ordinateur cesse de répondre pendant le déplacement de vos tâches démarrées, le déplacement le dit et l’interroge à nouveau pendant une minute avant d’abandonner.
 Pendant que le déplacement se termine là-bas, Infinitary n’ouvre sur le nouvel ordinateur qu’une fenêtre disant que votre second s’y déplace ; rouvrez-le dans quelques minutes.
 Si le déplacement ne peut pas se terminer, le nouvel ordinateur annule ce que le déplacement a changé, et votre second redémarre là où il était.
 Quand un programme y a ouvert un fichier dont cela a besoin, les deux ordinateurs nomment le fichier : fermez ce programme, et le nouvel ordinateur continue tout seul.
 Tout ce que votre second y a écrit avant cela est conservé, jamais supprimé, et l’ordinateur qu’il a quitté nomme le dossier.
+
+Après le déplacement, l’ordinateur que votre second a quitté met ses anciens fichiers de côté, sans rien supprimer.
+Quand un autre programme y a ouvert l’un d’eux, Infinitary nomme le fichier : fermez ce programme et choisissez **Réessayer**, ou redémarrez cet ordinateur.
 
 ## Garder une copie sur un autre ordinateur {#keep-a-copy-on-another-computer}
 

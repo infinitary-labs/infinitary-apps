@@ -280,6 +280,12 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
+  // Try again on the notice of a record a moved first mate left here (docs/devices.md, "The computer it leaves").
+  handleInvoke("inf:devices:set-record-aside", rendererSource, async () => {
+    await shell.setRecordAside();
+    return { ok: true as const };
+  });
+
   // Whether a window holds words not yet sent, until it closes (docs/view.md,
   // "Following the home's version").
   const followedUnsent = new WeakSet<WebContents>();

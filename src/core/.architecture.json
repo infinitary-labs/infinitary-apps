@@ -2494,7 +2494,7 @@
     {
       "from": "homeMove",
       "to": "placed",
-      "why": "ends git a stopped app left copying, and lists or removes what moves set aside"
+      "why": "ends git a stopped app left copying, lists or removes what moves set aside, and tells a task's move that waits for an answer from one refused"
     },
     {
       "from": "dispatcher",
@@ -2504,7 +2504,7 @@
     {
       "from": "helper",
       "to": "homeMove",
-      "why": "answers the move's orders, starts the first mate, takes the sign-ins a first mate that moved away left, and checks, lists or removes the folders moves set aside there"
+      "why": "answers the move's orders, starts the first mate, sets aside the record and takes the sign-ins a first mate that moved away left, and checks, lists or removes the folders moves set aside there"
     },
     {
       "from": "main",

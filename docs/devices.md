@@ -410,7 +410,14 @@ A command that gets Infinitary from this Mac alone keeps ten minutes, and the ex
 `inf:devices:invite` with `command` (`another-mac` or `another-user`) answers the link and the command (`joinCommand`, `src/core/devices/joinCommand.ts`): the command for another Mac carries a link for kind `mac`, and the one for another user a link for kind `work`.
 A Mac joined by its command can open Infinitary there any time to control this one, with no new link (`docs/view.md`, "A Mac that runs work"), and its Terminal says so.
 A Linux computer joins a Mac or a Linux home by the command for another computer, with or without a screen (INF-1181); one with a screen may instead paste a link into its own Infinitary at its first launch (`docs/view.md`, "Joining"), and a Mac joins a Linux home either way: each runs its own system's Infinitary, and its work runs in that system's background (`docs/helper.md`, "In the background").
-On Linux with no display (neither `DISPLAY` nor `WAYLAND_DISPLAY`), Infinitary's window does not start: it says "Infinitary's window needs a screen, and this computer has none." and "To run your first mate's work here, use Run a command there in Devices on your other computer, then run that command here.", and exits 1 (`src/main/noScreen.ts`).
+On Linux with no display (neither `DISPLAY` nor `WAYLAND_DISPLAY`),
+Infinitary's window does not start:
+it says "Infinitary's window needs a screen,
+and this computer has none." and "To run your first mate's work here,
+use Run a command there in Devices on your other computer,
+then run that command here.",
+names `infinitary help` for the commands that start it with no window,
+and exits 1 (`src/main/noScreen.ts`).
 The command for another computer runs on a Mac or on a Linux computer with an x64 or ARM64 chip, and gets Infinitary for that computer's system (below, "Infinitary for another system").
 A Mac with no Infinitary to send for any system - a development run, or an installed one that is no release - refuses to make it at once: "This copy of Infinitary cannot send itself to another computer; only an installed one can."
 A Linux home with none to send still makes it, since a Linux computer with Infinitary installed joins with that copy; on any other computer the command says "MacBook Pro cannot send Infinitary for this computer.", "Install Infinitary here, then run this command again." and "Nothing changed on this computer." once the home answers it has nothing to send.
@@ -3670,10 +3677,12 @@ naming those facts in its first reply even when a crewmate checks the rest.
 The computer app can join the person's Tailscale network as its own device (`infinitary-<computer>`) via a bundled Go helper (`tailscale-helper/`, `tsnet`, BSD-3-Clause) shipped outside `app.asar` beside bundled git (`Contents/Resources/tailscale/`) and started through `hostEnv()`.
 It is off by default, keeps private state and its shared `enabled.json` on/off store under `userData/tailscale` (mode `0700`), and compiles out Tailscale log upload (`ts_omit_logtail`).
 Turning it on in Settings → Devices (also with Sign in to Tailscale in Control from a web browser,
-or through the first mate's `device-tailscale` consent card) opens sign-in on Tailscale's own page,
+through the first mate's `device-tailscale` consent card,
+or by `infinitary tailscale on` in the home's terminal (`docs/run.md`, "Tailscale by command")) opens sign-in on Tailscale's own page,
 never with a typed key.
 Until Tailscale gives the page's link, its row reads "Waiting for Tailscale's sign-in page…": Tailscale reaches its control service first, and keeps trying on its own when it cannot.
 Once a try fails, Tailscale raises its login-state health warning with the error, which the helper carries on its status line (`loginError`, read from the IPN bus's health state) and the status as `error`, a field a computer on an older version already reads; the row then reads "This computer could not reach Tailscale's sign-in service.", shows Tailscale's own words under What Tailscale said, and offers Try again, which turns it on again so the helper starts over and tries at once.
+Signed in to a network that approves new devices, it reads "starting", with no page, until someone approves this computer there.
 A link or Running drops the error, since Tailscale keeps its last one after a later try brings a link; a control service that takes the connection and never answers raises no error, so its row keeps waiting.
 Every connected desktop computer uses the same flow from the home or any controlling app: a controlling computer has its own built-in Tailscale on its own row in that list, standing alone while that list cannot be read ("Tailscale on this computer", `LocalTailscaleRow`, `ThisComputerAlone`, `inf:devices:local-tailscale:*`), the home computer has its row under Ways to reach, and every connected desktop computer row in Settings → Devices (`DeviceRow`) shows the same switch, Tailscale sign-in link, status, and Sign out button (`DeviceTailscaleHub`, routing to an open controlling window via `ViewWindows` or to a headless work computer via `inf:tailscale:*` work orders, with live status pushed over `inf:view:tailscale` and `inf:work:tailscale` to `inf:devices:tailscale:devices`).
 Each computer keeps one helper per `userData/tailscale` state folder (`owner.json` and `dial-proxy.json`, mode `0600`): the controlling window or home owns the helper while open, and the work helper on that computer (`dirname(dataDir)/tailscale`) reuses the live `dial-proxy.json` when open or starts a single dial-only helper when headless, yielding automatically if a window takes ownership or `enabled.json` turns off, and keeping its watch active for its whole run so it starts its device again once a live window or home owner exits while `enabled.json` is on.

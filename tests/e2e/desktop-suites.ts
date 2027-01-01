@@ -361,6 +361,7 @@ export const DESKTOP_SUITES = [
   "story-destinations.spec.ts",
   "summary-point.spec.ts",
   "system-resource-scheduler.spec.ts",
+  "tailscale-command.spec.ts",
   "tailscale.spec.ts",
   "take-back.spec.ts",
   "task-board-asks.spec.ts",

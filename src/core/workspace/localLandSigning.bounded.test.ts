@@ -78,6 +78,7 @@ async function project(
     setting?: "true" | "false" | "unset";
     mainMoved?: boolean;
     whileSigning?: string;
+    way?: "squash" | "rebase";
   } = {},
 ) {
   const { place = "in the folder", signer = "signs", setting = "true" } = options;
@@ -146,7 +147,10 @@ exec ssh-keygen "$@"
   const workspace = new WorkspaceService(
     appPathsFor(scratchDir("infinitary-land-signing-data-")),
     // A signer that answers gets the wait people get, so a slow host never cuts it off.
-    signer === "never answers" ? { signingWaitMs: 500 } : {},
+    {
+      localMergeWay: () => options.way,
+      ...(signer === "never answers" ? { signingWaitMs: 500 } : {}),
+    },
   );
   const land = () =>
     workspace.landTaskWork({ taskId: "task1234", cwd: dir, branch: "task", repoDir: dir });
@@ -213,6 +217,52 @@ describe("a project that signs its commits, whose main moved", () => {
       expect(await folderOf(dir)).toEqual(before);
     },
   );
+});
+
+// The same rule where the project's local merge way writes commits of its own.
+const rewrites = (["squash", "rebase"] as const).flatMap((way) =>
+  places.map((place) => ({ way, place })),
+);
+
+describe("a signing project that squashes or rebases, whose main moved", () => {
+  it.each(rewrites)("gets a signed commit by $way, written $place", async ({ way, place }) => {
+    const { dir, from, land } = await project({ way, place });
+
+    expect(await land()).toMatchObject({ mode: "fast-forward", landed: { from } });
+    expect(await parentsOf(dir, "main")).toEqual([from]);
+    expect(await isSigned(dir, "main")).toBe(true);
+    expect(await git(dir, ["rev-parse", "task"])).toBe(await git(dir, ["rev-parse", "main"]));
+  });
+
+  it.each(rewrites)(
+    "changes nothing by $way when its signer has no key, written $place",
+    async ({ way, place }) => {
+      const { dir, head, land } = await project({ way, place, signer: "has no key" });
+      const before = await folderOf(dir);
+
+      await expect(land()).rejects.toMatchObject({ name: "MergeNotSigned" });
+      expect(await folderOf(dir)).toEqual(before);
+      expect(await git(dir, ["rev-parse", "task"])).toBe(head);
+    },
+  );
+});
+
+describe("a signed replay while a git lock is held", () => {
+  it("is signed once", async () => {
+    const { dir, land, timesAsked } = await project({ way: "rebase" });
+    const lock = join(dir, ".git/refs/heads/main.lock");
+    let held = false;
+    vi.spyOn(gitCommands, "git").mockImplementation(async (repo, args, options) => {
+      if (args[0] !== "merge" || held) return git(repo, args, options);
+      held = true;
+      writeFileSync(lock, "");
+      return git(repo, args, options).finally(() => rmSync(lock, { force: true }));
+    });
+
+    expect(await land()).toMatchObject({ mode: "fast-forward" });
+    expect(held).toBe(true);
+    expect(timesAsked()).toBe(1);
+  });
 });
 
 describe("a merge that needs no signature", () => {

@@ -229,6 +229,14 @@ describe("plainProblem", () => {
         "main is checked out at /work/video-script; switch that folder to another branch first.",
         "the branch it merges into is open in another folder - switch that folder to another branch first",
       ],
+      [
+        "The task's worktree has uncommitted changes; commit or stash them first.",
+        "the task's folder has edits that are not committed yet - commit or set them aside first",
+      ],
+      [
+        "Git could not rebase inf/fix-login onto main, and nothing of the rebase is left in /work/app: error: cannot lock ref 'refs/heads/inf/fix-login'",
+        "git could not merge it into your project, which was left as it was - your first mate has git's reason",
+      ],
     ];
     for (const [raw, line] of cases) expect(plainProblem(raw), raw).toBe(line);
   });

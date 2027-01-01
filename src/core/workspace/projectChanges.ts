@@ -14,6 +14,7 @@ import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import type { CoreInvokeChannel } from "@shared/ipc";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD, type PlacementRequirements } from "@shared/placement";
 import {
   opensPullRequest,
@@ -450,6 +451,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     batchBranchRules: m.settingsProjectsBatchBranchRules(),
     contributorDisclosure: m.settingsProjectsDisclosure(),
     workingBranch: m.settingsProjectsWorkingBranch(),
+    localMergeWay: m.settingsProjectsLocalMergeWay(),
   };
   // Each detail as the project has it now; the project keeps Require pull
   // request checks as its record that it runs none.
@@ -503,6 +505,12 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
           : String(value);
     if (key === "workingBranch")
       return value == null || value === "" ? m.settingsProjectsWorkingBranchEmpty() : String(value);
+    if (key === "localMergeWay")
+      return {
+        merge: m.settingsProjectsLocalMergeWayMerge,
+        squash: m.settingsProjectsLocalMergeWaySquash,
+        rebase: m.settingsProjectsLocalMergeWayRebase,
+      }[(value ?? "merge") as LocalMergeWay]();
     if (key === "runsOn")
       return value === AUTOMATIC_COMPUTER
         ? AUTOMATIC_WORD

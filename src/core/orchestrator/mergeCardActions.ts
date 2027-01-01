@@ -29,7 +29,7 @@ import { currentChange } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import type { LocalConflict } from "../workspace/localLand";
+import { conflictHolds, type LocalConflict } from "../workspace/localLand";
 import { branchCheckTarget, currentChecksPassed } from "./branchCheckException";
 import type { CardActionUndone } from "./captainWakes";
 import { FIRSTMATE_CARD_PREFIX } from "./cardIds";
@@ -162,7 +162,12 @@ export class MergeCardActions {
       (offer) => offer.cardId === card.id && offer.offerId === card.offerId,
     );
     const clash = delivery?.localConflict;
-    if (clash && this.mergeModeFor(associated.id) === "land" && offered?.headSha === clash.head)
+    if (
+      clash &&
+      this.mergeModeFor(associated.id) === "land" &&
+      offered?.headSha === clash.head &&
+      conflictHolds(clash, this.core.options.repos.get(associated.repoId ?? "")?.localMergeWay)
+    )
       return { why: "conflict", shown: clash.head, conflict: clash };
     // A card with no offer of its own shows no version to fall behind.
     if (!offered) return undefined;

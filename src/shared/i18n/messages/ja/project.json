@@ -27,6 +27,8 @@
   "projectFilesHeldRunbook": "ランブック「{runbook}」は最後に適用したバージョンのままです。",
   "projectFilesHeldSettings": "設定は最後に適用したバージョンのままです。",
   "projectFilesLearnMore": "詳しく見る",
+  "projectFilesLocalMergeWay": "マージすると、このリポジトリのマージの書き方が「{way}」になります。",
+  "projectFilesLocalMergeWayRemoved": "マージすると、このリポジトリのマージの書き方がアプリに保存された設定に戻ります。",
   "projectFilesMergeAdd": "マージするとルール「{rule}」がオフの状態で追加されます。",
   "projectFilesMergeBoth": "マージするとルール「{rule}」のプロンプトと、名前または時刻が変わります。",
   "projectFilesMergeChecksOff": "マージすると、このリポジトリでプルリクエストのチェックを必須にしなくなります。",

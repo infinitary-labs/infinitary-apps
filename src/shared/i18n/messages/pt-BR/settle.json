@@ -210,6 +210,7 @@
   "settleRunRest": "Execução {run} solicitada em {head}, que o app acompanha; lida {age}",
   "settleRunningFor": "em execução há {duration}",
   "settleSigning": "Assinando a mesclagem. Se o seu programa de assinatura pedir uma frase secreta ou um toque, responda a ele neste computador.",
+  "settleTaskWorktreeUncommitted": "a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro",
   "settleVerdictBaselineBlocked": "Quebrado também no branch principal",
   "settleVerdictFailsOnMain": "Falha também no branch principal",
   "settleVerdictMainLine": "A execução mais recente desta verificação no branch principal também falhou, em {head}, lida {age}, então a falha está fora desta alteração; o app acompanha a execução do branch principal.",

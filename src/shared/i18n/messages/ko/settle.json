@@ -194,6 +194,7 @@
   "settleRunRest": "{head}에서 요청한 실행 {run}, 앱이 지켜보고 있어요. {age} 읽음",
   "settleRunningFor": "{duration} 실행 중",
   "settleSigning": "병합에 서명하는 중이에요. 서명 프로그램이 암호 문구나 터치를 요청하면 이 컴퓨터에서 응답하세요.",
+  "settleTaskWorktreeUncommitted": "이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요",
   "settleVerdictBaselineBlocked": "기본 분기에서도 깨져 있음",
   "settleVerdictFailsOnMain": "기본 분기에서도 실패",
   "settleVerdictMainLine": "기본 분기에서 이 검사의 최신 실행도 {head}에서 실패했어요({age} 읽음). 그래서 이 실패는 이 변경과 무관해요. 앱이 기본 분기의 이 검사 실행을 지켜봐요.",

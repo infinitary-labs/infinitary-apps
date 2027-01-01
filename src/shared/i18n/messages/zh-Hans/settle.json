@@ -194,6 +194,7 @@
   "settleRunRest": "在 {head} 请求的运行 {run}，应用正在关注；{age}读取",
   "settleRunningFor": "已运行 {duration}",
   "settleSigning": "正在为合并签名。如果你的签名程序要求输入密码短语或触碰，请在这台电脑上回应。",
+  "settleTaskWorktreeUncommitted": "这个任务的文件夹有尚未提交的改动——请先提交或暂存它们",
   "settleVerdictBaselineBlocked": "主分支上也已损坏",
   "settleVerdictFailsOnMain": "主分支上也未通过",
   "settleVerdictMainLine": "主分支上这项检查最新的一次运行也未通过，版本 {head}，{age}读取，所以失败与这个改动无关；应用会关注主分支上的这项检查。",

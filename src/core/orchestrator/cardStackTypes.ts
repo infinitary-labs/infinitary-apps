@@ -69,6 +69,8 @@ export type CardServiceHost = {
   newerMessages?: NewerMessages;
   /** The fact strip a settle card carries (an HTML fragment), as much of it as the card takes. */
   settleFacts(taskId: string, part: TaskFactsPart, target?: SettleFactsTarget): string | undefined;
+  /** Whether the task's saved local conflict was met under the way its project merges now. */
+  localClashHolds?(taskId: string): boolean;
   /** Someone else's pull request a card is about, for the mark in its head (`SettleFacts.theirMark`). */
   theirMark?: (card: Card) => Card["theirs"];
   /** The new versions a card offers of what its own work changed (`NewVersionOffers.of`). */

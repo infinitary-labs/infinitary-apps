@@ -275,7 +275,36 @@ The per-turn project index and project filter line do not repeat them, and the h
 **Crewmates** are multi-turn model sessions opened from the crewmate preset on the same session factories (only when the agent commissions work): worktree per task, the backend's full coding toolset including bash (`builtins: "coding"`; isolation is social, §4), quota-routed model and account, on Pi or Claude by the account's provider.
 A completed turn leaves the task idle and steerable - follow-ups continue the same crewmate; Done on the task card decommissions it.
 Each runtime's `CrewTurn` owns one phase for opening, preparing, prompted work, provider continuations, idle or stopped preparation, together with the inbox batch and any requested end or move that phase carries (`docs/inbox.md`, "Preparing a crewmate's first turn").
-A local-only finish goes in with `land` (`WorkspaceService.landTaskWork`): a local git merge into the branch work goes into, the task's own branch when it names one (`docs/forge.md`, "A task's own branch"), else the project's working branch when Settings names one, and otherwise the default branch, the one a task with no remote starts from (`dispatchBase`), whichever branch the folder has checked out when neither is a local branch - fast-forward when possible, a merge commit otherwise, written without touching the folder's files when it is on another branch, and nothing written for a branch already in - and a conflict read with `git merge-tree` before writing or from unmerged paths before aborting an in-folder merge goes back to the card’s author for repair and a fresh merge choice.
+A local-only finish goes in with `land` (`WorkspaceService.landTaskWork`):
+a local git merge into the branch work goes into,
+the task's own branch when it names one (`docs/forge.md`,
+"A task's own branch"),
+else the project's working branch when Settings names one,
+and otherwise the default branch,
+the one a task with no remote starts from (`dispatchBase`),
+whichever branch the folder has checked out when neither is a local branch,
+and nothing written for a branch already in.
+The repository's local merge way (`docs/project-files.md`,
+"Settings") says what it writes:
+a merge commit's way,
+the default,
+fast-forwards when possible and writes a merge commit otherwise;
+squash makes the task's work one commit that carries its story's words;
+rebase replays the task's commits,
+so those words reach no commit and the merge card says so.
+A replay whose files would differ from the reviewed work's, as when git drops a merge commit holding an edit of its own, is refused as a conflict.
+Both rewriting ways build their commits without moving the task's branch,
+a rebase in a scratch worktree (`rewriteFor` in `src/core/workspace/localLand.ts`),
+fast-forward the branch work goes into onto them by the same two landings,
+and only then move the task's branch,
+so a refused land leaves the task as it was.
+A task with a clone of its own has the clone moved before the project's branch (`src/core/workspace/taskLanding.ts`),
+so the next sync does not read the branch as someone else's.
+Only edits to tracked files in the task's folder refuse either way,
+and a squash with no story names the task's commit subjects.
+A saved conflict counts only while the repository keeps the way it was met under (`conflictHolds`).
+A merge into a branch the folder does not have checked out is written without touching the folder's files,
+and a conflict read with `git merge-tree` before writing or from unmerged paths goes back to the card’s author for repair and a fresh merge choice.
 A tracked edit in the folder or an untracked file where the merge would write still refuses the merge (`requireFolderTakesMerge`), while any other untracked file stays where it is; the answer names the branch it merged into.
 Local merges of one repository take turns from their first read to their last write,
 so the folder check and the approval check run when a merge's turn comes (`landInTurn` in `src/core/workspace/localLand.ts`).
@@ -294,7 +323,7 @@ a required project filter that fails on the old files too,
 or a git older than 2.38, which cannot say what a merge commit was writing.
 The refusal then says the folder was not put back and where copies of the replaced ignored files are.
 Any other failure that leaves no unmerged paths, such as a project filter that fails on the change's files, is refused with git's own reason and never as a conflict.
-A merge commit is signed when the project's own `commit.gpgsign` asks for it,
+A merge, squash or replayed commit is signed when the project's own `commit.gpgsign` asks for it,
 which every other git command the app runs leaves off, a new project's first commit aside (`MergeSigner` in `src/core/workspace/signedMerge.ts`; `docs/fleet.md`, "A new project's first commit").
 It is signed before the folder or the branch changes,
 with the person's own signing program asking in its own window for at most 60 seconds,

@@ -717,7 +717,7 @@ describe("WorkspaceService", () => {
       return git(repo, ["rev-parse", "HEAD"]);
     };
     const lines = (count: number, tag: string) =>
-      Array.from({ length: count }, (_, index) => `${tag} line ${index + 1}`).join("\n") + "\n";
+      `${Array.from({ length: count }, (_, index) => `${tag} line ${index + 1}`).join("\n")}\n`;
     writeFileSync(join(repo, "meter.ts"), lines(30, "meter"));
     writeFileSync(join(repo, "old-name.ts"), lines(40, "kept"));
     writeFileSync(join(repo, "gone.ts"), lines(5, "gone"));

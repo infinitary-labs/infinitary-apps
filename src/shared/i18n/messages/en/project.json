@@ -28,6 +28,8 @@
   "projectFilesHeldRunbook": "The {runbook} runbook keeps its last applied version.",
   "projectFilesHeldSettings": "The settings keep their last applied version.",
   "projectFilesLearnMore": "Learn more",
+  "projectFilesLocalMergeWay": "Merging sets how this repository writes a merge: {way}.",
+  "projectFilesLocalMergeWayRemoved": "Merging returns how this repository writes a merge to the choice saved in the app.",
   "projectFilesMergeAdd": "Merging adds the {rule} rule, turned off.",
   "projectFilesMergeBoth": "Merging changes the {rule} rule's prompt and its name or times.",
   "projectFilesMergeChecksOff": "Merging stops requiring pull request checks for this repository.",

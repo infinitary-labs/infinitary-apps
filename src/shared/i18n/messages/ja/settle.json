@@ -194,6 +194,7 @@
   "settleRunRest": "{head} で依頼した実行 {run} をアプリが見守っています。取得：{age}",
   "settleRunningFor": "{duration}実行中",
   "settleSigning": "マージに署名しています。署名プログラムがパスフレーズやタッチを求めたら、このコンピューターで応じてください。",
+  "settleTaskWorktreeUncommitted": "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください",
   "settleVerdictBaselineBlocked": "メインブランチでも壊れている",
   "settleVerdictFailsOnMain": "メインブランチでも失敗",
   "settleVerdictMainLine": "メインブランチでのこのチェックの最新の実行も {head} で失敗しました（取得：{age}）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。",

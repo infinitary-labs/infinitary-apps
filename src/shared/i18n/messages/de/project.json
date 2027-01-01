@@ -28,6 +28,8 @@
   "projectFilesHeldRunbook": "Der Leitfaden {runbook} behält seine zuletzt übernommene Version.",
   "projectFilesHeldSettings": "Die Einstellungen behalten ihre zuletzt übernommene Version.",
   "projectFilesLearnMore": "Mehr erfahren",
+  "projectFilesLocalMergeWay": "Das Zusammenführen legt fest, wie dieses Repository eine Zusammenführung schreibt: {way}.",
+  "projectFilesLocalMergeWayRemoved": "Das Zusammenführen setzt die Schreibweise einer Zusammenführung für dieses Repository auf die in der App gespeicherte Wahl zurück.",
   "projectFilesMergeAdd": "Das Zusammenführen fügt die Regel {rule} hinzu, ausgeschaltet.",
   "projectFilesMergeBoth": "Das Zusammenführen ändert den Prompt der Regel {rule} und ihren Namen oder ihre Zeiten.",
   "projectFilesMergeChecksOff": "Das Zusammenführen hebt die Pflicht zu Überprüfungen für Pull Requests in diesem Repository auf.",

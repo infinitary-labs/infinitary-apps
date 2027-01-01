@@ -254,6 +254,14 @@ Los detalles de la tarea nombran esa rama, y cada tarjeta de fusión nombra la r
 
 Un proyecto que solo se aloja en la computadora donde vive tu primer oficial ofrece solo **fusión local**.
 
+**Cómo se escribe una fusión** decide lo que una fusión local deja en tu historial:
+
+- **Fusión de ramas**, la opción predeterminada: se conservan las confirmaciones de la tarea, unidas por una confirmación de fusión con el título y la descripción del cambio cuando tu rama ha avanzado.
+- **Una confirmación por tarea**: el trabajo de la tarea pasa a ser una sola confirmación con ese título y esa descripción.
+- **Rebase de ramas**: las confirmaciones de la tarea se colocan una a una sobre tu rama. El título y la descripción del cambio no quedan en el historial, y la tarjeta de fusión lo dice.
+
+Las dos últimas mantienen tu historial en una sola línea, y ninguna escribe nada mientras la carpeta de la tarea tenga cambios sin confirmar en archivos que git rastrea.
+
 Cuando un cambio está listo, su tripulante te trae una tarjeta de fusión.
 El botón de la tarjeta dice lo que hace, como **Fusionar la solicitud de incorporación de cambios**, **Fusionar la rama** o **Fusionar en el próximo lote**.
 Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando se superen las comprobaciones**, e Infinitary fusiona cuando se superen.
@@ -329,7 +337,7 @@ Cambia la línea y pulsa **Guardar**, o desactiva el interruptor para no incluir
 
 ## Ajustes desde los archivos de un proyecto {#settings-from-a-projects-files}
 
-Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comprobaciones en las solicitudes de incorporación de cambios** y **Rama de trabajo** en `.infinitary/settings.json` de su rama predeterminada, para que todos los que trabajan en él los compartan.
+Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comprobaciones en las solicitudes de incorporación de cambios**, **Rama de trabajo** y **Cómo se escribe una fusión** en `.infinitary/settings.json` de su rama predeterminada, para que todos los que trabajan en él los compartan.
 Un ajuste que el archivo nombra aparece en la página del proyecto con el archivo y la versión de la que viene, y solo cambia en el archivo.
 Un cambio que no fusionó Infinitary espera a **Aplicar** en la página del proyecto.
 Consulta [Archivos del proyecto](/es/project-files/) para ver cada ajuste, un ejemplo y lo que se queda en Configuración.

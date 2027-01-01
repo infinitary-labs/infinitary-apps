@@ -38,6 +38,7 @@ export function projectSettingsRead(projects: RepoView[]): Record<string, unknow
       fileSettings,
       reviewGate,
       workingBranch,
+      localMergeWay,
     }) => ({
       id,
       name,
@@ -63,6 +64,7 @@ export function projectSettingsRead(projects: RepoView[]): Record<string, unknow
       contributorDisclosure: contributorDisclosure ?? null,
       ...(fileSettings ? { fileSettings } : {}),
       workingBranch: workingBranch ?? null,
+      localMergeWay: localMergeWay ?? "merge",
     }),
   );
 }

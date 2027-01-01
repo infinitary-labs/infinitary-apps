@@ -1,5 +1,7 @@
 import { shortCommit } from "@shared/buildIdentity";
 import * as m from "@shared/i18n/messages.generated";
+import type { LocalMergeWay } from "@shared/localMergeWay";
+import { localMergeWaySchema } from "@shared/localMergeWay";
 import {
   PROJECT_SETTINGS_PATH,
   type ProjectFileSettingKey,
@@ -54,7 +56,14 @@ function settingName(key: ProjectFileSettingKey): string {
   if (key === "scope") return m.settingsProjectsScope();
   if (key === "rigor") return PROJECT_POLICY_WORDS.rigorTitle;
   if (key === "workingBranch") return m.settingsProjectsWorkingBranch();
+  if (key === "localMergeWay") return m.settingsProjectsLocalMergeWay();
   return PROJECT_POLICY_WORDS.checksTitle;
+}
+
+export function localMergeWayWords(way: LocalMergeWay): string {
+  if (way === "squash") return m.settingsProjectsLocalMergeWaySquash();
+  if (way === "rebase") return m.settingsProjectsLocalMergeWayRebase();
+  return m.settingsProjectsLocalMergeWayMerge();
 }
 
 /** One setting's value as Settings writes it. */
@@ -67,6 +76,8 @@ function valueWords(key: ProjectFileSettingKey, value: string | boolean | null):
   }
   // No working branch is the host's default branch, as the field's own empty value says.
   if (key === "workingBranch" && !value) return m.settingsProjectsWorkingBranchEmpty();
+  if (key === "localMergeWay")
+    return localMergeWayWords(localMergeWaySchema.catch("merge").parse(value));
   return typeof value === "string" && value ? value : m.projectFilesSettingEmpty();
 }
 

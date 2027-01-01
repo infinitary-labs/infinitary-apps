@@ -346,6 +346,8 @@ export class CardEmits {
     if (
       ownMerge &&
       clash &&
+      context.taskId &&
+      (this.host.localClashHolds?.(context.taskId) ?? true) &&
       task?.delivery?.mode === "local-only" &&
       (!ready || ready.head === clash.head)
     )

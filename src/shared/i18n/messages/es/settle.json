@@ -210,6 +210,7 @@
   "settleRunRest": "Ejecución {run} solicitada en {head}, que la app vigila; leída {age}",
   "settleRunningFor": "en ejecución durante {duration}",
   "settleSigning": "Firmando la fusión. Si tu programa de firma pide una frase de contraseña o un toque, respóndele en esta computadora.",
+  "settleTaskWorktreeUncommitted": "la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero",
   "settleVerdictBaselineBlocked": "También roto en la rama principal",
   "settleVerdictFailsOnMain": "También falla en la rama principal",
   "settleVerdictMainLine": "La ejecución más reciente de esta comprobación en la rama principal también falló, en {head}, leída {age}, así que el fallo está fuera de este cambio; la app vigila la ejecución de la rama principal.",

@@ -32,6 +32,8 @@
   "projectFilesHeldRunbook": "يحتفظ دليل التشغيل {runbook} بآخر نسخة طُبّقت.",
   "projectFilesHeldSettings": "تحتفظ الإعدادات بآخر نسخة طُبّقت.",
   "projectFilesLearnMore": "اعرف المزيد",
+  "projectFilesLocalMergeWay": "الدمج يضبط طريقة كتابة الدمج في هذا المستودع: {way}.",
+  "projectFilesLocalMergeWayRemoved": "الدمج يعيد طريقة كتابة الدمج في هذا المستودع إلى الخيار المحفوظ في التطبيق.",
   "projectFilesMergeAdd": "الدمج يضيف القاعدة {rule} وهي متوقفة.",
   "projectFilesMergeBoth": "الدمج يغيّر موجّه القاعدة {rule} واسمها أو أوقاتها.",
   "projectFilesMergeChecksOff": "الدمج يوقف طلب فحوصات طلبات السحب لهذا المستودع.",

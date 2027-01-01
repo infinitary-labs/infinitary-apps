@@ -194,6 +194,7 @@
   "settleRunRest": "在 {head} 請求的執行 {run}，Infinitary 正在關注；{age}讀取",
   "settleRunningFor": "已執行 {duration}",
   "settleSigning": "正在為合併簽署。如果你的簽署程式要求輸入密碼短語或觸碰，請在這台電腦上回應。",
+  "settleTaskWorktreeUncommitted": "這個任務的資料夾有尚未提交的變更，請先提交或暫存它們",
   "settleVerdictBaselineBlocked": "主分支上也已損壞",
   "settleVerdictFailsOnMain": "主分支上也未通過",
   "settleVerdictMainLine": "主分支上這項檢查最新的一次執行也未通過，版本 {head}，{age}讀取，所以失敗與這項變更無關；Infinitary 會關注主分支上的這項檢查。",

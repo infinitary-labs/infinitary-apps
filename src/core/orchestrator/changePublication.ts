@@ -42,7 +42,12 @@ import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation
 import { reviewDiffBase } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
-import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
+import {
+  checkLocalMergeTree,
+  conflictHolds,
+  LocalMergeConflict,
+  landingBranch,
+} from "../workspace/localLand";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -541,15 +546,17 @@ export class ChangePublication {
   async checkLocalMerge(taskId: string, head: string): Promise<void> {
     const record = this.options.tasks.get(taskId);
     if (!record?.branch) return;
-    const previous = record.delivery?.localConflict;
-    if (previous?.head === head) throw new LocalMergeConflict(previous);
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const way = repo?.localMergeWay;
+    const previous = record.delivery?.localConflict;
+    if (previous?.head === head && conflictHolds(previous, way))
+      throw new LocalMergeConflict(previous);
     // presentationHead brought a placed branch home before this read.
     const dir = this.context.projectDir(record.repoId, record.repoDir);
     const into = await landingBranch(dir, branchWorkGoesInto(record, repo));
     if (!into) throw new Error("Check out the landing branch before showing the merge card.");
     const target = await git(dir, ["rev-parse", `refs/heads/${into}^{commit}`]);
-    await checkLocalMergeTree(dir, into, target, head);
+    await checkLocalMergeTree(dir, into, target, head, way === "merge" ? undefined : way);
   }
 
   /**

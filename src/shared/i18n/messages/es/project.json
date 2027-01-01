@@ -29,6 +29,8 @@
   "projectFilesHeldRunbook": "El manual {runbook} conserva su última versión aplicada.",
   "projectFilesHeldSettings": "Los ajustes conservan su última versión aplicada.",
   "projectFilesLearnMore": "Más información",
+  "projectFilesLocalMergeWay": "Al fusionar, la forma de escribir una fusión en este repositorio queda así: {way}.",
+  "projectFilesLocalMergeWayRemoved": "Al fusionar, la forma de escribir una fusión en este repositorio vuelve a la opción guardada en la app.",
   "projectFilesMergeAdd": "Fusionar añade la regla {rule}, desactivada.",
   "projectFilesMergeBoth": "Fusionar cambia la instrucción de la regla {rule} y su nombre u horarios.",
   "projectFilesMergeChecksOff": "Al fusionar, este repositorio deja de exigir comprobaciones en las solicitudes de incorporación de cambios.",

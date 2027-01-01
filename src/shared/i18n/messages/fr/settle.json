@@ -210,6 +210,7 @@
   "settleRunRest": "Exécution {run} demandée sur {head}, que l’app surveille ; lue {age}",
   "settleRunningFor": "en cours depuis {duration}",
   "settleSigning": "Signature de la fusion en cours. Si votre programme de signature demande une phrase secrète ou un contact, répondez-lui sur cet ordinateur.",
+  "settleTaskWorktreeUncommitted": "le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord",
   "settleVerdictBaselineBlocked": "Cassé aussi sur la branche principale",
   "settleVerdictFailsOnMain": "Échoue aussi sur la branche principale",
   "settleVerdictMainLine": "La dernière exécution de cette vérification sur la branche principale a aussi échoué, sur {head}, lue {age} : l’échec est donc extérieur à cette modification ; l’app surveille l’exécution de la branche principale.",

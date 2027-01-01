@@ -67,6 +67,7 @@ import { dictationHandlers } from "./dispatcher/dictationHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
+import { applyFileSettings, redrawMergeWay } from "./dispatcher/mergeWayCards";
 import {
   answerBrowserFrames,
   answerBrowserPush,
@@ -619,11 +620,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return await saveWithBatchName(services, repoId, changes, (rest) =>
+        const saved = await saveWithBatchName(services, repoId, changes, (rest) =>
           saveFollowingFolder(services, repoId, rest, () =>
             configureWithAccount(services, before, repoId, rest),
           ),
         );
+        redrawMergeWay(services, changes);
+        return saved;
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
         services.broadcastEvent({
@@ -636,12 +639,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:batch-name-files": (repoId, name) => batchNameFiles(services, repoId, name),
 
-    "inf:repos:apply-file-settings": async (repoId, commit) => {
-      await services.projectFiles.applySettings(repoId, commit);
-      const repo = services.repos.get(repoId);
-      if (!repo) throw new Error(`Unknown repo_id "${repoId}".`);
-      return repo;
-    },
+    "inf:repos:apply-file-settings": (repoId, commit) =>
+      applyFileSettings(services, repoId, commit),
 
     "inf:repos:offer-folder": (path) => services.projectSetups.offerFolder(path),
 

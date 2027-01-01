@@ -30,6 +30,8 @@
   "projectFilesHeldRunbook": "Procedura {runbook} zachowuje ostatnią zastosowaną wersję.",
   "projectFilesHeldSettings": "Ustawienia zachowują ostatnią zastosowaną wersję.",
   "projectFilesLearnMore": "Dowiedz się więcej",
+  "projectFilesLocalMergeWay": "Scalenie ustawia sposób zapisu scalenia w tym repozytorium: {way}.",
+  "projectFilesLocalMergeWayRemoved": "Scalenie przywraca sposób zapisu scalenia w tym repozytorium do wyboru zapisanego w aplikacji.",
   "projectFilesMergeAdd": "Scalenie dodaje regułę {rule}, wyłączoną.",
   "projectFilesMergeBoth": "Scalenie zmienia wiadomość reguły {rule} oraz jej nazwę lub godziny.",
   "projectFilesMergeChecksOff": "Po scaleniu kontrole pull requesta nie będą już wymagane w tym repozytorium.",

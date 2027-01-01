@@ -256,8 +256,10 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** A project's batch branch names on their way in and out (docs/saved-data/project-batch-names.md), the newest project column, undone first. */
-export const REVERSE_PROJECT_BATCH_NAMES = "ALTER TABLE repos DROP COLUMN batch_names_json;\n";
+/** How a local merge is written (docs/saved-data/repo-local-merge-way.md), the newest project column, undone first. */
+const REVERSE_PROJECT_LOCAL_MERGE_WAY = "ALTER TABLE repos DROP COLUMN local_merge_way;\n";
+/** A project's batch branch names on their way in and out (docs/saved-data/project-batch-names.md), undone after the later local merge way. */
+export const REVERSE_PROJECT_BATCH_NAMES = `${REVERSE_PROJECT_LOCAL_MERGE_WAY}ALTER TABLE repos DROP COLUMN batch_names_json;\n`;
 /** A project's batch branch name (docs/saved-data/project-batch-branch.md), undone after the names that wait and leave. */
 export const REVERSE_PROJECT_BATCH_BRANCH = `${REVERSE_PROJECT_BATCH_NAMES}ALTER TABLE repos DROP COLUMN batch_branch;\n`;
 /** What a project's crew commands run in (docs/saved-data/project-runs-in.md), undone after the later batch branch name. */

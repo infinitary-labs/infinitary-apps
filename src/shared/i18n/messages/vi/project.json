@@ -27,6 +27,8 @@
   "projectFilesHeldRunbook": "Quy trình {runbook} giữ nguyên phiên bản được áp dụng gần nhất.",
   "projectFilesHeldSettings": "Cài đặt giữ nguyên phiên bản được áp dụng gần nhất.",
   "projectFilesLearnMore": "Tìm hiểu thêm",
+  "projectFilesLocalMergeWay": "Gộp sẽ đặt cách ghi lần gộp của kho lưu trữ này: {way}.",
+  "projectFilesLocalMergeWayRemoved": "Gộp sẽ đưa cách ghi lần gộp của kho lưu trữ này về lựa chọn đã lưu trong ứng dụng.",
   "projectFilesMergeAdd": "Gộp sẽ thêm quy tắc {rule} ở trạng thái tắt.",
   "projectFilesMergeBoth": "Gộp sẽ thay đổi yêu cầu cũng như tên hoặc thời gian của quy tắc {rule}.",
   "projectFilesMergeChecksOff": "Gộp sẽ ngừng yêu cầu các kiểm tra pull request cho kho lưu trữ này.",

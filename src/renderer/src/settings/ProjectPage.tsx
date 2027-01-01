@@ -16,6 +16,7 @@ import { FACT_GAP } from "@shared/factGap";
 import { forgeOf, hasChangeRequests } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
+import { localMergeWaySchema } from "@shared/localMergeWay";
 import {
   hostTakesBatches,
   ownsBatches,
@@ -57,6 +58,7 @@ import {
   FileSettingsWaiting,
   FileSettingValue,
   fromFile,
+  localMergeWayWords,
 } from "./ProjectFileSettings";
 import { ProjectIntegrations } from "./ProjectIntegrations";
 import { ProjectTags } from "./ProjectTags";
@@ -664,6 +666,10 @@ function RepositorySettings({
       )}
       {!personal && (
         <WorkingBranchField repo={repo} error={refusal("workingBranch")} onPatch={onPatch} />
+      )}
+      {/* A pull request's history is the host's, so the choice reaches only a local merge. */}
+      {!personal && (repo.delivery ?? "local-only") === "local-only" && (
+        <LocalMergeWayRow repo={repo} error={refusal("localMergeWay")} onPatch={onPatch} />
       )}
       <PolicyRow
         // The personal workspace is a workspace kind, not a posture, so
@@ -1365,6 +1371,45 @@ function WorkingBranchField({
         </p>
       )}
     </>
+  );
+}
+
+/** How a finished task's work is written where it merges on this computer (`landTaskWork`). */
+function LocalMergeWayRow({
+  repo,
+  error,
+  onPatch,
+}: {
+  repo: RepoView;
+  error: string | undefined;
+  onPatch: (changes: RepoPolicyPatch) => Promise<boolean>;
+}) {
+  const way = repo.localMergeWay ?? "merge";
+  const managed = fromFile(repo, "localMergeWay");
+  return (
+    <PolicyRow
+      title={m.settingsProjectsLocalMergeWay()}
+      note={managed ? undefined : m.settingsProjectsLocalMergeWayDescription()}
+      line={managed && <FileSettingLine repo={repo} setting="localMergeWay" />}
+      error={error}
+      wrapsBesideControl
+      control={
+        managed ? (
+          <FileSettingValue>{localMergeWayWords(way)}</FileSettingValue>
+        ) : (
+          <GroupedPills
+            name={m.settingsProjectsLocalMergeWay()}
+            htmlName={`merge-way-${repo.id}`}
+            value={way}
+            options={localMergeWaySchema.options.map((value) => ({
+              value,
+              label: localMergeWayWords(value),
+            }))}
+            onChange={(value) => void onPatch({ localMergeWay: localMergeWaySchema.parse(value) })}
+          />
+        )
+      }
+    />
   );
 }
 

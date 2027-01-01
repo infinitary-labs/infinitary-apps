@@ -11,6 +11,7 @@ import { type ForgeKind, hasChangeRequests } from "./forge";
 import { changeRequestHost, serverFactsAt } from "./forgeKinds";
 import * as m from "./i18n/messages.generated";
 import { englishOf, type Said, type SaidPart, said } from "./i18n/said";
+import { localMergeWaySchema } from "./localMergeWay";
 import { placementRequirementsSchema } from "./placement";
 import { repoFileSettingsSchema } from "./projectFiles";
 import { rigorSchema } from "./rigor";
@@ -446,6 +447,8 @@ export const repoPolicyPatchSchema = z
      * an empty setting keeps the host's default branch.
      */
     workingBranch: workingBranchSchema.nullable().optional(),
+    /** Settings → Projects' How a merge is written; null returns to a merge commit. */
+    localMergeWay: localMergeWaySchema.nullable().optional(),
     /**
      * The project page's Account, shown once its host holds two accounts
      * (docs/forge.md, "Several accounts on one host"): the host's permanent
@@ -460,7 +463,7 @@ export const repoPolicyPatchSchema = z
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     // i18n-exempt: a tool answer served to the first mate
     message:
-      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch (with batchBranchRules), contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch (with batchBranchRules), contributorDisclosure, reviewGate, workingBranch, localMergeWay, forgeAccount, or several",
   })
   .refine((patch) => patch.batchBranchRules === undefined || patch.batchBranch !== undefined, {
     // i18n-exempt: a tool answer served to the first mate
@@ -658,6 +661,8 @@ export const repoViewSchema = z.object({
    * offered onto; absent, the host's default branch.
    */
   workingBranch: workingBranchSchema.optional(),
+  /** How a merge is written here; absent, a merge commit. */
+  localMergeWay: localMergeWaySchema.optional(),
   /**
    * Whether a runbook that is on at the home offers batched pull requests,
    * so the project may newly choose them (`deliveryChoices`); absent from an

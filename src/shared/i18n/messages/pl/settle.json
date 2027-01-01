@@ -218,6 +218,7 @@
   "settleRunRest": "Zlecony przebieg {run} na {head}, który aplikacja obserwuje; odczyt {age}",
   "settleRunningFor": "w toku od {duration}",
   "settleSigning": "Podpisywanie scalenia. Jeśli twój program do podpisywania prosi o hasło lub dotknięcie, odpowiedz mu na tym komputerze.",
+  "settleTaskWorktreeUncommitted": "folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok",
   "settleVerdictBaselineBlocked": "Zepsute także na gałęzi głównej",
   "settleVerdictFailsOnMain": "Nie przechodzi także na gałęzi głównej",
   "settleVerdictMainLine": "Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na {head}, odczyt {age}, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.",

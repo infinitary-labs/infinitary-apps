@@ -30,6 +30,8 @@
   "projectFilesHeldRunbook": "Postup {runbook} si ponechává naposledy použitou verzi.",
   "projectFilesHeldSettings": "Nastavení si ponechává naposledy použitou verzi.",
   "projectFilesLearnMore": "Další informace",
+  "projectFilesLocalMergeWay": "Sloučení nastaví způsob zápisu sloučení v tomto repozitáři: {way}.",
+  "projectFilesLocalMergeWayRemoved": "Sloučení vrátí způsob zápisu sloučení v tomto repozitáři na volbu uloženou v aplikaci.",
   "projectFilesMergeAdd": "Sloučení přidá pravidlo {rule}, vypnuté.",
   "projectFilesMergeBoth": "Sloučení změní zprávu pravidla {rule} a jeho název nebo časy.",
   "projectFilesMergeChecksOff": "Po sloučení už tento repozitář nebude vyžadovat kontroly pull requestů.",

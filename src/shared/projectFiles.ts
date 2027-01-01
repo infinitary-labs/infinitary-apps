@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AutomationSpec } from "./automation";
 import { dateTimeFormat } from "./i18n/format";
 import { type Said, said } from "./i18n/said";
+import { localMergeWaySchema } from "./localMergeWay";
 import { rigorSchema } from "./rigor";
 import { runbookManifestSchema } from "./runbooks";
 import { commitSchema } from "./workIdentity";
@@ -154,7 +155,7 @@ export type ProjectRuleFile = z.infer<typeof projectRuleFileSchema>;
 
 /**
  * The settings file: the repository's own scope, standing rigor, Require
- * pull request checks and working branch, each optional
+ * pull request checks, working branch and local merge way, each optional
  * (docs/project-files.md, "Settings"), and the commands that take their own
  * place in a computer's load line, which only the load wrapper reads
  * (docs/heavy-runs.md, "A listed command").
@@ -167,6 +168,7 @@ export const projectSettingsFileSchema = z.strictObject({
   rigor: rigorSchema.optional(),
   requireChecks: z.boolean().optional(),
   workingBranch: workingBranchSchema.optional(),
+  localMergeWay: localMergeWaySchema.optional(),
   ownPlaceCommands: z.array(z.string().trim().min(1)).optional(),
 });
 
@@ -187,6 +189,7 @@ export const PROJECT_FILE_SETTING_KEYS = [
   "rigor",
   "requireChecks",
   "workingBranch",
+  "localMergeWay",
 ] as const;
 export type ProjectFileSettingKey = (typeof PROJECT_FILE_SETTING_KEYS)[number];
 
@@ -196,6 +199,7 @@ export const projectFileSettingsSchema = z.strictObject({
   rigor: rigorSchema.optional(),
   requireChecks: z.boolean().optional(),
   workingBranch: z.string().optional(),
+  localMergeWay: localMergeWaySchema.optional(),
 });
 export type ProjectFileSettings = z.infer<typeof projectFileSettingsSchema>;
 
@@ -247,6 +251,13 @@ const REMOVED_SAID = {
   rigor: "projectFilesMergeRigorRemoved",
   requireChecks: "projectFilesMergeChecksRemoved",
   workingBranch: "projectFilesMergeWorkingBranchRemoved",
+  localMergeWay: "projectFilesLocalMergeWayRemoved",
+} as const;
+
+const LOCAL_MERGE_WAY_SAID = {
+  merge: { m: "settingsProjectsLocalMergeWayMerge" },
+  squash: { m: "settingsProjectsLocalMergeWaySquash" },
+  rebase: { m: "settingsProjectsLocalMergeWayRebase" },
 } as const;
 
 /** The merge card's sentence for one setting a change sets or returns to the app's value. */
@@ -255,6 +266,12 @@ export function projectSettingSaid(change: ProjectSettingChange): Said {
   if (change.key === "scope") return said("projectFilesMergeScope");
   if (change.key === "workingBranch")
     return said("projectFilesMergeWorkingBranch", { branch: String(change.to) });
+  if (change.key === "localMergeWay") {
+    const way = localMergeWaySchema.safeParse(change.to);
+    return way.success
+      ? said("projectFilesLocalMergeWay", { way: LOCAL_MERGE_WAY_SAID[way.data] })
+      : said("projectFilesMergeSettings");
+  }
   if (change.key === "requireChecks")
     return said(change.to === true ? "projectFilesMergeChecksOn" : "projectFilesMergeChecksOff");
   const rigor = rigorSchema.safeParse(change.to);
@@ -279,6 +296,7 @@ export const repoFileSettingsSchema = z.object({
     requireChecks: z.boolean(),
     /** Absent from an older home, which kept no working branch. */
     workingBranch: z.string().nullable().optional(),
+    localMergeWay: localMergeWaySchema.nullable().optional(),
   }),
   pending: z.object({ commit: z.string(), settings: projectFileSettingsSchema }).optional(),
 });

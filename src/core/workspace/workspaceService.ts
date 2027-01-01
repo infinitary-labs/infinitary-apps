@@ -4,12 +4,14 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
+import { contributionOriginMatches } from "@shared/contributions";
 import type { UnremovedMounts } from "@shared/folderMounts";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
@@ -47,14 +49,7 @@ import {
 import { saveKeptCommit } from "./keptSave";
 import { batchCountBase, countChangeLines, type LineTotals } from "./lineCount";
 import { linkOutOf, NODE_MODULES_LEADS_OUT } from "./linkOut";
-import {
-  headLandedIn,
-  type LocalLanding,
-  landBesideFolder,
-  landInFolder,
-  landInTurn,
-  landingBranch,
-} from "./localLand";
+import { headLandedIn, landInTurn, landingBranch } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import type { ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
@@ -77,7 +72,6 @@ import {
 } from "./taskBranches";
 import {
   bindCloneRemote,
-  bringTaskBranch,
   checkOutClone,
   forgetTaskClone,
   giveToClone,
@@ -86,6 +80,7 @@ import {
   syncTaskClone,
 } from "./taskClone";
 import { taskCloneAt } from "./taskCloneFile";
+import { type AuthoredWorkspace, type Landed, landTaskWorkNow } from "./taskLanding";
 import { trackedIntegrationRefs } from "./trackedIntegrationRefs";
 import {
   assertCheckoutRoot,
@@ -201,6 +196,8 @@ export type WorkspaceServiceOptions = {
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
   /** Whether the task's commands run in a container, so its working copy is a clone of its own (`makeTaskClone`). */
   ownClone?: (taskId: string) => boolean;
+  /** How a finished task's work is written where it merges here (`landTaskWork`); absent, a merge commit. */
+  localMergeWay?: (repoDir: string) => LocalMergeWay | null | undefined;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -998,9 +995,11 @@ export class WorkspaceService {
   /**
    * Lands a finished task's branch into the branch work goes into, whichever
    * branch the folder has checked out. Deliberately forge-agnostic: pure
-   * local git, fast-forward when possible, a merge commit otherwise, and
-   * never a forge API. With that branch checked out the merge runs in the
-   * folder (`landInFolder`); on any other branch the folder is never
+   * local git, and never a forge API. The repository's local merge way says what
+   * is written (docs/architecture.md, "A local-only finish"): a fast-forward
+   * or a merge commit, one squashed commit, or the task's commits replayed.
+   * With that branch checked out the merge runs in the folder
+   * (`landInFolder`); on any other branch the folder is never
    * touched (`landBesideFolder`). A refusal gives the concrete reason and
    * leaves the project as found, or says the folder could not be put back. Lands of one repository take turns,
    * so every read here, `beforeDispatch` included, runs once this one's turn
@@ -1008,57 +1007,16 @@ export class WorkspaceService {
    * program is about to be asked, in a project that signs its commits.
    */
   landTaskWork(
-    workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
+    workspace: AuthoredWorkspace,
     beforeDispatch?: (head?: string) => string | undefined,
     onSigning?: () => void,
-  ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
+  ): Promise<Landed> {
     const signer = new MergeSigner(workspace.repoDir, onSigning, this.options.signingWaitMs);
     return landInTurn(
       workspace.repoDir,
-      () => this.landTaskWorkNow(workspace, signer, beforeDispatch),
+      () => landTaskWorkNow(this.options, workspace, signer, beforeDispatch),
       this.options.heldLockWaitMs,
     );
-  }
-
-  private async landTaskWorkNow(
-    workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
-    signer: MergeSigner,
-    beforeDispatch?: (head?: string) => string | undefined,
-  ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
-    const { repoDir, branch, authored } = workspace;
-    await bringTaskBranch(workspace.cwd);
-    const head = await git(repoDir, ["rev-parse", `${branch}^{commit}`]);
-    const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
-      () => "",
-    );
-    const into = await landingBranch(
-      repoDir,
-      this.options.workingBranch?.(repoDir, workspace.taskId || undefined),
-    );
-    if (!into) throw new Error("The repository is on a detached HEAD; check out a branch first.");
-    const target = await git(repoDir, ["rev-parse", `refs/heads/${into}^{commit}`]);
-    const base = await git(repoDir, ["merge-base", target, head]);
-
-    const check = () => {
-      const refusal = beforeDispatch?.(head);
-      if (refusal) throw new Error(refusal);
-    };
-    if (authored && authored.head !== head)
-      throw new Error("The local branch changed after its story was checked.");
-    // A branch already in, merged by hand (#1074), lands with nothing to
-    // write: a merge commit beside the folder would add an empty one. It
-    // names nothing landed, since this land brought no commit in.
-    if (base === head) {
-      check();
-      return { mode: "fast-forward", into };
-    }
-    const message = authored
-      ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
-      : "integrate task work";
-    const input = { repoDir, branch, into, target, head, message, signer, check };
-    const { mode, landed } =
-      into === current ? await landInFolder({ ...input, base }) : await landBesideFolder(input);
-    return { mode, into, landed };
   }
 
   /**

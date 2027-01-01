@@ -27,6 +27,8 @@
   "projectFilesHeldRunbook": "操作手册“{runbook}”保留上次应用的版本。",
   "projectFilesHeldSettings": "设置保留上次应用的版本。",
   "projectFilesLearnMore": "了解更多",
+  "projectFilesLocalMergeWay": "合并后，此仓库的合并写法设为“{way}”。",
+  "projectFilesLocalMergeWayRemoved": "合并后，此仓库的合并写法恢复为应用中保存的选项。",
   "projectFilesMergeAdd": "合并会添加规则“{rule}”，并保持关闭。",
   "projectFilesMergeBoth": "合并会更改规则“{rule}”的提示词及其名称或时间。",
   "projectFilesMergeChecksOff": "合并后，此仓库不再要求拉取请求检查。",

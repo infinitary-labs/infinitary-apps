@@ -85,6 +85,7 @@ import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
 import { SandboxLacks } from "./sandboxLacks";
 import { endReadsCutOff } from "./secondReads";
 import { SettleFacts } from "./settleCardFacts";
+import { localClashHolds } from "./settleMergeWay";
 import { createSettleOwners, type SettleOwners } from "./settleOwners";
 import { CrewStarts } from "./starts";
 import { eventWatchGoneWake } from "./startWakes";
@@ -453,6 +454,7 @@ export class CrewSupervisor {
       closeAnsweredTask: (...answer) => this.settling.declared.closeAnsweredTask(...answer),
       newerMessages: this.facts.newerMessages,
       settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
+      localClashHolds: (taskId) => localClashHolds(this.options, taskId),
       theirMark: (card) => this.settleFacts.theirMark(card),
       ...(options.newVersions ? { newVersions: options.newVersions } : {}),
       withTheirStory: (card) =>

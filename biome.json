@@ -919,6 +919,7 @@
         "!src/core/orchestrator/copyInUse.start.integration.test.ts",
         "!src/core/orchestrator/copyInUse.move.integration.test.ts",
         "!src/core/placed/copyInUse.link.integration.test.ts",
+        "!src/core/workspace/taskLanding.test.ts",
         "!src/core/workspace/gitFetchLocks.integration.test.ts",
         "!src/core/workspace/gitHooksOff.integration.test.ts",
         "!src/core/workspace/gitLfsHooksOff.integration.test.ts",

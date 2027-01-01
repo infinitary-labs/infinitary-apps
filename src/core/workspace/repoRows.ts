@@ -8,12 +8,14 @@ import { type BatchNames, batchNamesSchema } from "@shared/batchNames";
 import { contributionRouteSchema } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
 import { forgeOf, type KnownForgeHost, withoutSignIn } from "@shared/forge";
+import { type LocalMergeWay, localMergeWaySchema } from "@shared/localMergeWay";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
   type NoChecksRecord,
   noChecksRecordSchema,
   type RepoDelivery,
   type RepoKind,
+  type RepoPolicyPatch,
   type RepoSetupKind,
   type RepoView,
   type ReviewGateRecord,
@@ -24,6 +26,7 @@ import type { Rigor } from "@shared/rigor";
 import { CLOUD } from "@shared/runsIn";
 import type { AppDatabase } from "../storage/db";
 import { ensureRepoProject, joinableProject } from "../storage/projectStore";
+import { fileManages } from "./repoFileSettings";
 import { forgetProjectServers, type HostRow, hostOf } from "./repoHosts";
 
 /**
@@ -56,13 +59,14 @@ export type Row = HostRow & {
   file_settings_json?: string | null;
   review_gate_json?: string | null;
   working_branch?: string | null;
+  local_merge_way?: string | null;
 };
 
 // The batch record's text can run to hundreds of kilobytes, so the row says only whether one is saved.
 // `typeof` reads that from the row's header, where `IS NOT NULL` loads the whole text first.
 // i18n-exempt: a database statement's columns, read by no person
 export const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, batch_names_json, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, batch_names_json, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, local_merge_way, forge_account";
 
 export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
   const contribution = row.contribution_json ? JSON.parse(row.contribution_json) : null;
@@ -105,7 +109,14 @@ export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
     mergeNotes: row.merge_notes !== 0,
     runsIn: row.runs_in === CLOUD ? null : (row.runs_in ?? null),
     ...(row.working_branch ? { workingBranch: row.working_branch } : {}),
+    ...localMergeWayOf(row.local_merge_way),
   };
+}
+
+/** A value no build wrote reads as nothing chosen, so the merge stays a merge commit. */
+function localMergeWayOf(saved: string | null | undefined): { localMergeWay?: LocalMergeWay } {
+  const parsed = localMergeWaySchema.safeParse(saved);
+  return parsed.success ? { localMergeWay: parsed.data } : {};
 }
 
 /** Whether the project's merges need a review; a garbled value reads as nothing said, so pull requests open ready. */
@@ -146,6 +157,25 @@ export function batchAsksOf(json: string): { batchAsks?: BatchAsks } {
   } catch {
     return {};
   }
+}
+
+/** The settings a repository's file can name: as for scope and rigor, the app's saved value stays beneath the file's. */
+export function saveFileSettableColumns(
+  db: AppDatabase,
+  repo: RepoView,
+  id: string,
+  changes: RepoPolicyPatch,
+): void {
+  if (changes.workingBranch !== undefined && !fileManages(repo, "workingBranch"))
+    db
+      // i18n-exempt: SQL, never shown
+      .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
+      .run(changes.workingBranch, id);
+  if (changes.localMergeWay !== undefined && !fileManages(repo, "localMergeWay"))
+    db
+      // i18n-exempt: SQL, never shown
+      .prepare("UPDATE repos SET local_merge_way = ? WHERE id = ?")
+      .run(changes.localMergeWay, id);
 }
 
 /** A new project's row as `saveNewRepo` saves it; each absent policy takes the registry's default. */

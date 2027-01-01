@@ -99,7 +99,7 @@ import {
   sameProject,
 } from "./repoFolders";
 import { forgetProjectServers, hostOf, hostRows, projectServers } from "./repoHosts";
-import { fromRow, ROW_COLUMNS, type Row, saveNewRepo } from "./repoRows";
+import { fromRow, ROW_COLUMNS, type Row, saveFileSettableColumns, saveNewRepo } from "./repoRows";
 import { applyRepositoryMove, planRepositoryMove, type RepositoryMove } from "./repositoryMove";
 
 /** A folder itself, never a link to one: a fleet-root index link is not a project's folder. */
@@ -995,12 +995,7 @@ export class RepoRegistry {
             ? (changes.forgeAccount ?? null)
             : changes.forgeAccount;
         if (account !== undefined) this.accounts.record(id, account);
-        // As for scope and rigor: the app's saved branch stays beneath the file's.
-        if (changes.workingBranch !== undefined && !fileManages(repo, "workingBranch"))
-          this.db
-            // i18n-exempt: SQL, never shown
-            .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
-            .run(changes.workingBranch, id);
+        saveFileSettableColumns(this.db, repo, id, changes);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);

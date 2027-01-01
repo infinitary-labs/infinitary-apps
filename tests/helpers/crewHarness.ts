@@ -746,9 +746,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     // Reads no commits: a handoff then names the git commands that list them.
     sinceRead: vi.fn(async () => null as import("@shared/work").SinceRead | null),
   } as unknown as WorkspaceService;
-  // Wired as the app wires its home workspace (src/core/services.ts): the branch a task's work goes into.
+  // Wired as the app wires its home workspace (src/core/homeProjectGit.ts): the branch a task's work goes into, and the project's local merge way.
   const realWorkspace = extras.realWorkspace
     ? new RealWorkspaceService(paths, {
+        localMergeWay: (repoDir) =>
+          repos.list().find((repo) => resolve(repo.path) === resolve(repoDir))?.localMergeWay,
         workingBranch: (repoDir, taskId) =>
           branchWorkGoesInto(
             taskId ? tasks.get(taskId) : undefined,

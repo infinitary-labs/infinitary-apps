@@ -21,6 +21,7 @@ import type {
   ForgeKeySignInResult,
   ForgeSignInFlow,
 } from "@shared/forges";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { ModelCheck } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
@@ -298,13 +299,14 @@ export class ComputerPort {
 /**
  * The home's copy keeper: the hosts the person
  * signs in to, the pool's own limits, the dispatch fetch's bound and each
- * project's working branch.
+ * project's working branch and local merge way.
  */
 export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
   ownClone?: (taskId: string) => boolean,
+  localMergeWay?: (repoDir: string) => LocalMergeWay | undefined,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
@@ -312,6 +314,7 @@ export function homeCopyKeeper(
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
     ...(workingBranch ? { workingBranch } : {}),
     ...(ownClone ? { ownClone } : {}),
+    ...(localMergeWay ? { localMergeWay } : {}),
   });
 }
 

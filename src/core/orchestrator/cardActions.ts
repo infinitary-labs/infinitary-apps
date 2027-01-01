@@ -84,7 +84,8 @@ import { reviewedTaskOf } from "./reviewCard";
 import { reviewHistory } from "./reviewHistory";
 import { ReviewModelMenu } from "./reviewModelMenu";
 import { decliningAction, parseRunCardArg, rowOwnAnswers } from "./runCards";
-import { holdsMerge, localConflictFills, type MergeBehind } from "./settleCardFacts";
+import { holdsMerge, type MergeBehind } from "./settleCardFacts";
+import { localConflictFills } from "./settleMergeWay";
 import { type ChoiceSource, clickOnlyForVoice } from "./voiceClickOnly";
 import type { TypedWake } from "./wakes";
 

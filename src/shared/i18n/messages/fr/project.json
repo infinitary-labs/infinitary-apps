@@ -29,6 +29,8 @@
   "projectFilesHeldRunbook": "La procédure {runbook} garde sa dernière version appliquée.",
   "projectFilesHeldSettings": "Les réglages gardent leur dernière version appliquée.",
   "projectFilesLearnMore": "En savoir plus",
+  "projectFilesLocalMergeWay": "La fusion règle l’écriture d’une fusion dans ce dépôt : {way}.",
+  "projectFilesLocalMergeWayRemoved": "La fusion rend à l’écriture d’une fusion de ce dépôt le choix enregistré dans l’app.",
   "projectFilesMergeAdd": "La fusion ajoute la règle {rule}, désactivée.",
   "projectFilesMergeBoth": "La fusion modifie la consigne de la règle {rule} ainsi que son nom ou ses horaires.",
   "projectFilesMergeChecksOff": "La fusion cesse d’exiger les vérifications des demandes de tirage pour ce dépôt.",

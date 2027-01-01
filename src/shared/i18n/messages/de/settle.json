@@ -202,6 +202,7 @@
   "settleRunRest": "Angeforderter Lauf {run} bei {head}, den die App beobachtet; gelesen {age}",
   "settleRunningFor": "laufend seit {duration}",
   "settleSigning": "Die Zusammenführung wird signiert. Wenn dein Signaturprogramm nach einer Passphrase oder Berührung fragt, antworte auf diesem Computer.",
+  "settleTaskWorktreeUncommitted": "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite",
   "settleVerdictBaselineBlocked": "Auch auf dem Hauptbranch kaputt",
   "settleVerdictFailsOnMain": "Schlägt auch auf dem Hauptbranch fehl",
   "settleVerdictMainLine": "Der neueste Lauf dieser Überprüfung auf dem Hauptbranch ist ebenfalls fehlgeschlagen, bei {head}, gelesen {age}; der Fehler liegt also außerhalb dieser Änderung. Die App beobachtet den Lauf auf dem Hauptbranch.",

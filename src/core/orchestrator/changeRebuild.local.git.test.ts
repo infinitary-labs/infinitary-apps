@@ -213,6 +213,42 @@ describe("local merge conflict repair", () => {
     });
   }
 
+  // Issue #2844: a rebase replays each commit, so it can clash where one merge commit goes in cleanly.
+  it("offers a merge again once the project leaves the way that clashed", async () => {
+    const lab = await localTask();
+    const { at, taskId, dir, worktree, git, crewmate } = lab;
+    const repoId = at.tasks.get(taskId)?.repoId ?? "";
+    at.repos.configure(repoId, { localMergeWay: "rebase" });
+    lab.commit(worktree, "flag.txt", "task\n", "feat(meter): add a flag");
+    git(worktree, "rm", "-q", "flag.txt");
+    git(worktree, "commit", "-qm", "fix(meter): drop the flag");
+    const head = git(worktree, "rev-parse", "HEAD");
+    lab.commit(dir, "flag.txt", "main\n", "feat(meter): add main's flag");
+    expect(await lab.prepare(lab.start, head)).toContain("Prepared presentation 1");
+    await lab.showMergeCard("merge-meter");
+    crewmate.finishPrompt();
+    await tick();
+    const merge = () =>
+      at.cards().find((card) => card.actions.some((a) => a.effect?.kind === "merge")) as Card;
+    at.supervisor.cardActions.act(merge().id, "merge");
+    await tick();
+    await vi.waitFor(
+      () =>
+        expect(at.tasks.get(taskId)?.delivery?.localConflict).toMatchObject({
+          head,
+          files: ["flag.txt"],
+          way: "rebase",
+        }),
+      { timeout: 4000 },
+    );
+    expect(await lab.showMergeCard("merge-meter")).toContain("flag.txt");
+
+    at.repos.configure(repoId, { localMergeWay: null });
+    expect(await lab.showMergeCard("merge-meter")).toContain(
+      "Showed the merge card from story revision 1",
+    );
+  });
+
   it("refuses both story preparation and a card before the first press", async () => {
     const lab = await localTask();
     lab.commit(

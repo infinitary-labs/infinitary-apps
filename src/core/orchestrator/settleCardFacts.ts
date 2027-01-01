@@ -105,6 +105,7 @@ import { currentHandoff } from "./draftHandoff";
 import { ownChangeLines } from "./ownChangeLines";
 import { offeredDraftReview, offeredPullReview, owedProjectReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
+import { localConflictFills, mergeReplayLine } from "./settleMergeWay";
 import { reviewSlot, type TheirChange, type TheirStory, theirChangeOf } from "./theirChange";
 
 /**
@@ -174,10 +175,6 @@ export type MergeBehind = {
 /** Whether a reason refuses the card's click, and so holds its Merge. */
 export function holdsMerge(behind: MergeBehind | null | undefined): behind is MergeBehind {
   return behind != null && behind.why !== "story";
-}
-
-export function localConflictFills(conflict: { into: string; files: string[] }) {
-  return { branch: conflict.into, files: conflict.files.join(", ") };
 }
 
 /** The held line itself, keeping the merges it took off. */
@@ -1043,7 +1040,7 @@ export class SettleFacts {
             .map((each) => each.html)
             .join("")}</span>`
         : ""
-    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}`;
+    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}${mergeReplayLine(part, delivery, repo)}`;
     // The host's own buttons beside the merge carry English labels, which
     // the served record and the crew read; the facts they were worded from
     // ride the strip, so each window and phone words them in its own

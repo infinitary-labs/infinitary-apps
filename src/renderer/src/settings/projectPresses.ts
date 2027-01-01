@@ -61,6 +61,7 @@ function patched(repo: RepoView, patch: RepoPolicyPatch, at: number): RepoView {
   if (patch.runsIn !== undefined) next.runsIn = patch.runsIn;
   if (patch.batchGap !== undefined) next.batchGap = patch.batchGap ?? undefined;
   if (patch.workingBranch !== undefined) next.workingBranch = patch.workingBranch ?? undefined;
+  if (patch.localMergeWay !== undefined) next.localMergeWay = patch.localMergeWay ?? undefined;
   if (patch.forgeAccount !== undefined) next.forgeAccount = patch.forgeAccount ?? undefined;
   if (patch.contributorDisclosure !== undefined)
     next.contributorDisclosure = patch.contributorDisclosure ?? undefined;

@@ -218,6 +218,7 @@
   "settleRunRest": "Vyžádaný běh {run} na {head}, který aplikace sleduje; načteno {age}",
   "settleRunningFor": "běží {duration}",
   "settleSigning": "Sloučení se podepisuje. Pokud váš podepisovací program žádá o heslovou frázi nebo dotyk, odpovězte mu na tomto počítači.",
+  "settleTaskWorktreeUncommitted": "složka úkolu má úpravy, které ještě nejsou commitnuté – nejdřív je commitněte nebo odložte stranou",
   "settleVerdictBaselineBlocked": "Rozbité i na hlavní větvi",
   "settleVerdictFailsOnMain": "Selhává i na hlavní větvi",
   "settleVerdictMainLine": "Nejnovější běh této kontroly na hlavní větvi také selhal, na {head}, načteno {age}, takže selhání leží mimo tuto změnu; aplikace běh na hlavní větvi sleduje.",

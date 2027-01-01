@@ -23,18 +23,18 @@ export function homeProjectWorkspace(
       if (worktreeDir !== "" && (await samePlace(worktreeDir, dir))) return true;
     return false;
   });
+  const repoAt = (repoDir: string) =>
+    repos()
+      .list()
+      .find((repo) => resolve(repo.path) === resolve(repoDir));
   return homeCopyKeeper(
     paths,
     knownHosts,
     (repoDir, taskId) =>
-      branchWorkGoesInto(
-        taskId ? tasks().get(taskId) : undefined,
-        repos()
-          .list()
-          .find((repo) => resolve(repo.path) === resolve(repoDir)),
-      ),
+      branchWorkGoesInto(taskId ? tasks().get(taskId) : undefined, repoAt(repoDir)),
     // Settled before the start makes its copy (`TaskPlacement.settleRunsIn`).
     (taskId) => Boolean(tasks().get(taskId)?.runsIn),
+    (repoDir) => repoAt(repoDir)?.localMergeWay,
   );
 }
 

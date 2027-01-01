@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { Socket } from "node:net";
 import { delimiter, join } from "node:path";
+import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
@@ -647,23 +648,28 @@ export class JobManager {
    * owner never learns of another's job. The job's own group takes a
    * termination signal, and so does each group a program under it leads: a
    * heavy run that took its own place in the line runs in a group of its
-   * own, which the job's signal alone never reaches. Whatever is left of
-   * those groups after `JOB_STOP_GRACE_MS` is killed. On Windows the job
-   * the shell leads is ended at once instead, a heavy run's job inside it
-   * included (`killGroup`). It answers once every process the table listed
-   * in them has ended, or `JOB_STOP_KILL_MS` after the kill, naming those
-   * still running, so the answer never claims an end it did not see
-   * (#2088). Its exit is still told, once, marked as its owner's stop.
+   * own, which the job's signal alone never reaches. After `JOB_STOP_GRACE_MS`
+   * only a group with a verified original member, including the still-live
+   * owned shell, can take a kill signal. On Windows the job is ended at once,
+   * a heavy run's job inside it included (`killGroup`). The reply names verified
+   * survivors and identifies incomplete cleanup. Its exit is still told once,
+   * marked as its owner's stop.
    */
   async stopOwned(ownerId: string, jobId: string): Promise<JobStop | undefined> {
     const job = this.jobs.get(jobId);
     if (!job || job.ownerId !== ownerId) return undefined;
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
-    const reading = await this.readJob(job);
+    const lookupUntil = performance.now() + RESOURCE_READ_TIMEOUT_MS;
+    const reading = job.windows
+      ? await this.readJob(job)
+      : ((await withinStopBudget(lookupUntil - JOB_STOP_POLL_MS, () => this.readJob(job))) ??
+        undefined);
     const root = job.child.pid;
     const fallback =
       !reading && !job.windows && root && !ended(job)
-        ? await (this.options.stopGroup ?? readStopGroup)(root)
+        ? await withinStopBudget(lookupUntil, () =>
+            (this.options.stopGroup ?? readStopGroup)(root, lookupUntil),
+          )
         : null;
     // While the table was read another stop may have begun, which this one
     // reports as already stopped, or the job may have exited by itself.
@@ -686,56 +692,59 @@ export class JobManager {
     } else {
       const watching = new Set([root, ...groups.map((group) => group.id)]);
       const groupExists = this.options.groupExists ?? loadGroupExists;
-      const readGroup = this.options.stopGroup ?? readStopGroup;
-      const retireAbsent = (group: number) => {
-        if (watching.has(group) && !groupExists(group)) watching.delete(group);
-        return !watching.has(group);
+      const retireAbsent = () => {
+        for (const group of watching) if (!groupExists(group)) watching.delete(group);
       };
-      const read = async () => {
-        for (const group of watching) retireAbsent(group);
-        const active = found?.filter((row) => watching.has(row.group)) ?? [];
-        if (!watching.size) return [];
-        const table = reading ? await (this.options.processes ?? readProcesses)() : null;
-        const rows = table ?? (active.length ? await readStopMembers(active) : null);
-        const living = matchingStopMembers(active, rows ?? [], watching);
-        for (const group of watching) {
-          if (living.some((member) => member.group === group) || (group === root && !ended(job)))
-            continue;
-          const current = (table ?? (await readGroup(group)))?.filter((row) => row.group === group);
-          if (retireAbsent(group) || (current?.length && current.every((row) => row.exited)))
-            watching.delete(group);
-        }
-        return living;
-      };
+      const active = () => found?.filter((row) => watching.has(row.group)) ?? [];
       const wait = async (ms: number) => {
         const until = performance.now() + ms;
+        let rows: StopProcess[] | null = null;
         for (;;) {
-          const living = await read();
-          if (!watching.size || performance.now() >= until) return living;
-          await new Promise((resolve) => setTimeout(resolve, JOB_STOP_POLL_MS).unref?.());
+          retireAbsent();
+          if (!watching.size) return [];
+          const members = active();
+          if (performance.now() >= until)
+            return rows && matchingStopMembers(members, rows, watching);
+          const table =
+            reading && members.length
+              ? await withinStopBudget(until, this.options.processes ?? readProcesses)
+              : null;
+          rows =
+            table ??
+            (members.length
+              ? await withinStopBudget(until, () => readStopMembers(members, until))
+              : null);
+          const delay = Math.min(until - performance.now(), JOB_STOP_POLL_MS);
+          if (delay > 0)
+            await new Promise((resolve) => setTimeout(resolve, Math.ceil(delay)).unref?.());
         }
       };
       let living = await wait(JOB_STOP_GRACE_MS);
       if (watching.size) {
-        const refreshed: StopProcess[] = [];
+        const originals = active();
+        const until = performance.now() + JOB_STOP_POLL_MS;
+        const fresh = originals.length
+          ? await withinStopBudget(until, () => readStopMembers(originals, until))
+          : null;
+        retireAbsent();
+        const verified = fresh && matchingStopMembers(originals, fresh, watching);
         for (const group of watching) {
-          const originals = found?.filter((member) => member.group === group) ?? [];
-          const fresh = originals.length ? await readStopMembers(originals) : null;
-          if (retireAbsent(group)) continue;
-          const verified = matchingStopMembers(originals, fresh ?? [], watching);
-          refreshed.push(...verified);
-          if ((group === root && !ended(job)) || verified.length) {
+          if (
+            (group === root && !ended(job)) ||
+            verified?.some((member) => member.group === group)
+          ) {
             signalGroup(group, "SIGKILL");
             signal = "KILL";
           }
         }
-        living = signal === "KILL" ? await wait(JOB_STOP_KILL_MS) : refreshed;
+        living = signal === "KILL" ? await wait(JOB_STOP_KILL_MS) : watching.size ? verified : [];
       }
-      left = living.map((member) => member.pid);
-      if (watching.has(root) && !ended(job) && !left.includes(root)) left.push(root);
+      left = living?.map((member) => member.pid);
+      if (watching.has(root) && !ended(job) && !left?.includes(root))
+        left = [...(left ?? []), root];
       unverified = [...watching].some(
         (group) =>
-          !(group === root && !ended(job)) && !living.some((member) => member.group === group),
+          !(group === root && !ended(job)) && !living?.some((member) => member.group === group),
       );
     }
     return {
@@ -747,7 +756,7 @@ export class JobManager {
       ...(reading || job.windows ? {} : { unread: true as const }),
       ...(found ? { found: found.length } : {}),
       ...(unverified ? { unverified: true as const } : {}),
-      ...(left === undefined || (unverified && !left.length) ? {} : { left }),
+      ...(left === undefined ? {} : { left }),
     };
   }
 
@@ -918,6 +927,23 @@ export class JobManager {
 
 function ended(job: RunningJob): boolean {
   return job.child.exitCode !== null || job.child.signalCode !== null;
+}
+
+async function withinStopBudget<T>(until: number, read: () => Promise<T>): Promise<T | null> {
+  const remaining = Math.ceil(until - performance.now());
+  if (remaining <= 0) return null;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      new Promise<null>((resolve) => {
+        timeout = setTimeout(resolve, remaining).unref?.();
+      }),
+      read(),
+    ]);
+    return performance.now() < until ? result : null;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function matchingStopMembers(

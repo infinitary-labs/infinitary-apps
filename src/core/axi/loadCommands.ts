@@ -77,6 +77,22 @@ function jobStopped(stop: JobStop): string {
     // i18n-exempt: a command answer served to a model in English
     count === 1 ? "1 process" : `${count} processes`;
   const after = [
+    ...(left?.length
+      ? [
+          // i18n-exempt: a command answer served to a model in English
+          ` ${left.length} of the ${processes(stop.found ?? left.length)} it found still ${left.length === 1 ? "runs, process" : "run, processes"} ${left.join(", ")}.`,
+        ]
+      : left && stop.found !== undefined
+        ? [
+            // i18n-exempt: a command answer served to a model in English
+            ` None of the ${processes(stop.found)} it found still runs.`,
+          ]
+        : left && !stop.unverified
+          ? [
+              // i18n-exempt: a command answer served to a model in English
+              " No processes in the groups checked are still running.",
+            ]
+          : []),
     // i18n-exempt: a command answer served to a model in English
     ...(stop.unread
       ? [" The process list was unavailable, so it could not check for additional groups."]
@@ -85,19 +101,6 @@ function jobStopped(stop: JobStop): string {
     ...(stop.unverified || !left
       ? [" Cleanup could not be confirmed for every group checked."]
       : []),
-    ...(left?.length
-      ? [
-          // i18n-exempt: a command answer served to a model in English
-          ` Still running: ${processes(left.length)} (${left.join(", ")}).`,
-        ]
-      : left && !stop.unverified
-        ? // i18n-exempt: a command answer served to a model in English
-          [
-            stop.unread
-              ? " Its original group has no processes still running."
-              : " No processes in the groups checked are still running.",
-          ]
-        : []),
   ].join("");
   // i18n-exempt: a command answer served to a model in English
   const end = left?.length

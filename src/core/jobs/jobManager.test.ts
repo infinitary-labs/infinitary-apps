@@ -1252,7 +1252,7 @@ describe.skipIf(process.platform === "win32")(
       12_000,
     );
 
-    it.each(["new member", "stale member"])(
+    it.each(["new member", "stale member", "zombie sample", "timed-out sample"])(
       "retires an absent group and reports incomplete cleanup with a %s",
       async (status) => {
         vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
@@ -1280,10 +1280,17 @@ describe.skipIf(process.platform === "win32")(
         const groupExists = (group: number) => group !== root || ++rootProbes > 1;
         const { jobs } = manager(undefined, {
           groupExists,
-          processes: async () =>
-            ++reads === 1
-              ? [rootRow, belowRow]
-              : [rootRow, status === "new member" ? { ...belowRow, pid: below + 1 } : belowRow],
+          processes: async () => {
+            if (++reads === 1) return [rootRow, belowRow];
+            if (status === "timed-out sample") return new Promise<never>(() => {});
+            const sampled =
+              status === "new member"
+                ? { ...belowRow, pid: below + 1 }
+                : status === "zombie sample"
+                  ? { ...belowRow, exited: true }
+                  : belowRow;
+            return [rootRow, sampled];
+          },
         });
         try {
           const outcome = await jobs.run({

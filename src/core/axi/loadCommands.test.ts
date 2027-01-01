@@ -69,22 +69,23 @@ describe("the load command", () => {
     });
 
   it.each([
-    [{ left: [], signal: "KILL" }, "Its original group has no processes still running."],
+    [{ left: [], signal: "KILL" }, "None of the 3 processes it found still runs."],
     [
       { left: [12345], unverified: true, signal: "KILL" },
-      "Cleanup could not be confirmed for every group checked. Still running: 1 process (12345).",
+      "1 of the 3 processes it found still runs, process 12345.",
     ],
   ] as const)(
     "reports known job cleanup and unknown coverage separately",
     async (outcome, result) => {
       vi.mocked(hostPlatform).mockReturnValue("linux");
       const text = await printed(["cancel", "job-id"], "/tmp", {
-        job: { jobId: "job-id", already: false, groups: 1, unread: true, ...outcome },
+        job: { jobId: "job-id", already: false, groups: 1, unread: true, found: 3, ...outcome },
       });
       expect(text).toContain(
         "The process list was unavailable, so it could not check for additional groups.",
       );
       expect(text).toContain(result);
+      expect(text.includes("Cleanup could not be confirmed")).toBe("unverified" in outcome);
     },
   );
 

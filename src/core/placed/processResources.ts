@@ -394,7 +394,12 @@ function emptySelection(error: unknown): boolean {
   );
 }
 
-async function readStopPs(selection: readonly string[]): Promise<StopProcess[] | null> {
+async function readStopPs(
+  selection: readonly string[],
+  until: number,
+): Promise<StopProcess[] | null> {
+  const remaining = Math.ceil(until - performance.now());
+  if (remaining <= 0) return null;
   try {
     const { stdout } = await exec(
       "/bin/ps",
@@ -402,7 +407,7 @@ async function readStopPs(selection: readonly string[]): Promise<StopProcess[] |
       {
         env: hostEnv({ LC_ALL: "C" }),
         maxBuffer: 16 * 1024 * 1024,
-        timeout: RESOURCE_READ_TIMEOUT_MS,
+        timeout: remaining,
       },
     );
     return stdout.trim() ? processesFromPs(stdout) : [];
@@ -411,15 +416,17 @@ async function readStopPs(selection: readonly string[]): Promise<StopProcess[] |
   }
 }
 
-export async function readStopGroup(group: number): Promise<StopProcess[] | null> {
+export async function readStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
+  const remaining = Math.ceil(until - performance.now());
+  if (remaining <= 0) return null;
   try {
     const { stdout } = await exec("/usr/bin/pgrep", ["-g", String(group), ".*"], {
       env: hostEnv({ LC_ALL: "C" }),
-      timeout: RESOURCE_READ_TIMEOUT_MS,
+      timeout: remaining,
     });
     const pids = stdout.trim().split(/\s+/);
     if (!pids.every((pid) => /^[1-9]\d*$/.test(pid))) return null;
-    const rows = await readStopPs(["-p", pids.join(",")]);
+    const rows = await readStopPs(["-p", pids.join(",")], until);
     return rows?.filter((row) => row.group === group) ?? null;
   } catch (error) {
     return emptySelection(error) ? [] : null;
@@ -428,12 +435,14 @@ export async function readStopGroup(group: number): Promise<StopProcess[] | null
 
 export async function readStopMembers(
   found: readonly StopProcess[],
+  until: number,
 ): Promise<StopProcess[] | null> {
   if (found.length === 0) return [];
   if (!found.every((row) => row.started.startsWith("linux:")))
-    return readStopPs(["-p", found.map((row) => row.pid).join(",")]);
+    return readStopPs(["-p", found.map((row) => row.pid).join(",")], until);
   const rows: StopProcess[] = [];
   for (const { pid } of found) {
+    if (performance.now() >= until) return null;
     let stat: string;
     try {
       stat = await readFile(`/proc/${pid}/stat`, "utf8");

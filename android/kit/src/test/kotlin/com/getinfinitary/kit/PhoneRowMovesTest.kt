@@ -1,10 +1,12 @@
 package com.getinfinitary.kit
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -110,8 +112,9 @@ class PhoneRowMovesTest {
                 val reason = wantStart["reason"].text
                 assertEquals("$name: Start, or Try again after a start that failed", wantStart["label"].text, entry!!.label)
                 assertEquals("$name: dim exactly when the Mac's row says it cannot start", reason != null, entry.disabled)
-                assertEquals("$name: the Mac's reason, or that it starts at once as the board's moves say",
-                    reason ?: PhoneMessages.phoneRowMoveRowStartDetail(), entry.detail)
+                val does = if (row.savedPlan == true) PhoneMessages.taskReopenPlanDetail() else PhoneMessages.phoneRowMoveRowStartDetail()
+                assertEquals("$name: the Mac's reason, that it starts at once, or that a saved plan's card comes back",
+                    reason ?: does, entry.detail)
                 assertFalse("$name: one Start, the row's, in Start now's place", entries.any { it.id == PhoneRowMoves.Entry.ID.start })
             } else {
                 assertFalse("$name: the Mac's row shows no Start", entries.any { it.id == PhoneRowMoves.Entry.ID.rowStart })
@@ -131,6 +134,21 @@ class PhoneRowMovesTest {
         }
     }
 
+    /**
+     * INF-18586: a shortage a newer Mac names has no words here, so the phone offers no Start now it could not ask about,
+     * and the row still reads.
+     */
+    @Test fun aShortageThePhoneCannotWordOffersNoStartNow() {
+        val row = readings.first { it["name"].text == "queued, waiting for room: critical" }["row"]!!
+        val newer = Json.parseToJsonElement(row.toString().replace("\"short\":\"critical\"", "\"short\":\"disk\""))
+        val before = PhoneTask.read(row)
+        val task = PhoneTask.read(newer)
+        assertEquals(PhoneTask.RoomStart.Short.critical, before.queueWait?.startNow?.short)
+        assertEquals("The wait still reads", before.queueWait?.line, task.queueWait?.line)
+        assertNull(task.queueWait?.startNow)
+        assertNull("The record offers no Start now", PhoneRecord.bar(task)?.next)
+    }
+
     @Test fun dropTaskAsksInTheRecordsWords() {
         val drops = recorded["drops"].list
         assertTrue(drops.size > 4)
@@ -138,7 +156,7 @@ class PhoneRowMovesTest {
             val name = drop["name"].text!!
             val effects = drop["effects"]?.takeUnless { it.isNull }?.let(PhoneTask.DropEffects::read)
             val want = drop["ask"]
-            when (val ask = PhoneRowMoves.dropAsk(drop["key"].text!!, effects)) {
+            when (val ask = PhoneRowMoves.dropAsk(drop["key"].text!!, effects, openQuestions(drop["questions"]))) {
                 is PhoneRowMoves.DropAsk.ask -> {
                     assertEquals("$name: it asks", "ask", want["kind"].text)
                     assertEquals("$name: the question", want["sentence"].text, ask.sentence)
@@ -151,5 +169,14 @@ class PhoneRowMovesTest {
                 }
             }
         }
+        val stops = recorded["stops"].list
+        assertEquals(listOf(0, 1, 2), stops.map { it["questions"].list.size })
+        for (stop in stops) {
+            assertEquals("started work with ${stop["questions"].list.size} cards still asking", stop["sentence"].text,
+                PhoneRowMoves.stopSentence(stop["key"].text!!, openQuestions(stop["questions"])))
+        }
     }
+
+    private fun openQuestions(value: JsonElement?): List<PhoneTask.OpenQuestion> =
+        value.list.map { PhoneTask.OpenQuestion(it["id"].text!!, it["title"].text!!) }
 }

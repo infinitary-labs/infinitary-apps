@@ -14,6 +14,7 @@ import type { SessionBinding, SessionFactories, TaskShell } from "../session/ses
 import type { BoundTool, CrewmateTool } from "../session/tools";
 import type { CommitName } from "../workspace/commitName";
 import type { BesideImagesHere } from "./besideImages";
+import type { BesideVideosHere } from "./besideVideos";
 import type { BesideWebSearchOptions } from "./besideWebSearch";
 import type { OwnAccounts } from "./ownAccounts";
 import type { PersonalCopy } from "./personalCopy";
@@ -32,6 +33,11 @@ export type SessionHostOptions = {
   secretRunsDir?: string;
   /** Infinitary's own command folders here, which a protected run may never name (`task-command`). */
   commandFolders?: string[];
+  /** This computer's task containers; absent, a task whose commands run in one is refused here. */
+  environments?: Pick<
+    import("../environments/taskEnvironments").TaskEnvironments,
+    "open" | "refusal" | "insideOf"
+  >;
   /** Asks the home one work request; asked again after every drop until it answers. */
   ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
   factories: Partial<SessionFactories>;
@@ -58,6 +64,12 @@ export type SessionHostOptions = {
    * bound no `generate_image`.
    */
   images?: BesideImagesHere;
+  /**
+   * The videos made here beside a crewmate, on this computer's own Grok
+   * subscriptions (`besideVideos.ts`). Absent, a crewmate here is bound no
+   * `generate_video`.
+   */
+  videos?: BesideVideosHere;
   /** This computer's own Pi shell jobs; Claude reports its own background work. */
   runningJobCount?: (task: string) => number;
   /** The task's longest-running Pi shell job, which the count names to the home. */
@@ -178,6 +190,8 @@ export type SessionHostOptions = {
    * the task's ended stays (`LoadLine.beganStay`).
    */
   stayBegan?: (task: string, stay: number) => void;
+  /** A task moves to another account or model here: its waiting heavy runs keep their places (`LoadLine.accountMoved`). */
+  accountMoved?: (task: string) => void;
   /**
    * The close's sweep of what the task left running here (docs/leftover-programs.md):
    * its stops run, or go to the task that carries its work on here, and the

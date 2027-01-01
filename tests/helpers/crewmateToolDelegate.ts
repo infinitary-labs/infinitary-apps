@@ -47,6 +47,14 @@ export function crewmateToolDelegate(): Required<
     onImageUsage: (input) => {
       calls.push({ callback: "onImageUsage", input });
     },
+    onGenerateVideo: async (input) => {
+      calls.push({ callback: "onGenerateVideo", input });
+      return { text: "made" };
+    },
+    videoChoice: () => ({ grok: true, model: "full" }),
+    onVideoUsage: (input) => {
+      calls.push({ callback: "onVideoUsage", input });
+    },
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
     },
@@ -59,6 +67,7 @@ export function crewmateToolDelegate(): Required<
     },
     taskId: "task-1",
     cwd: "/nowhere",
+    guides: true,
     tempDir: "/nowhere-temp",
     onCard: (card) => {
       calls.push({ callback: "onCard", input: card });
@@ -91,6 +100,22 @@ export function crewmateToolDelegate(): Required<
     onPlacePanel: async (input) => {
       calls.push({ callback: "onPlacePanel", input });
       return { ok: true as const, waitedMs: 0, panels: [] };
+    },
+    onPreviewPanel: async (input) => {
+      calls.push({ callback: "onPreviewPanel", input });
+      return {
+        ok: true as const,
+        cut: false,
+        unanswered: [],
+        images: (["dark", "light"] as const).map((theme) => ({
+          theme,
+          path: `${input.folder}/preview-${theme}.png`,
+          width: 640,
+          height: 460,
+          data: "aGk=",
+          mimeType: "image/png" as const,
+        })),
+      };
     },
     onCapturePanel: async (input) => {
       calls.push({ callback: "onCapturePanel", input });

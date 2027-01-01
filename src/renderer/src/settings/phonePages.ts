@@ -1,6 +1,6 @@
 import type { AccountView } from "@shared/accounts";
 import type { AddedItem } from "@shared/addedItems";
-import { addedStateLine } from "@shared/addedItemWords";
+import { addedFromLine, addedStateLine } from "@shared/addedItemWords";
 import type {
   AutomationList,
   AutomationRule,
@@ -9,7 +9,8 @@ import type {
 } from "@shared/automation";
 import {
   automationDateWords,
-  automationEventWords,
+  automationEventFactOf,
+  automationEventWhen,
   automationLooksFailingWords,
   automationNextWords,
   automationRuleTitle,
@@ -24,6 +25,7 @@ import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
+import { FACT_GAP } from "@shared/factGap";
 import { joinedRow } from "@shared/i18n/direction";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -35,13 +37,8 @@ import type { ProjectRunbookView, RunbookView } from "@shared/runbooks";
 import { runbookName, runbooksSummary } from "@shared/runbookWords";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import type { ProjectView } from "@shared/tasks";
-import {
-  DEFAULT_USAGE_QUERY,
-  type UsagePeriod,
-  type UsageSummary,
-  type UsageUnit,
-  usageValue,
-} from "@shared/usage";
+import { DEFAULT_USAGE_QUERY, type UsageSummary, type UsageUnit, usageValue } from "@shared/usage";
+import type { UsagePeriod } from "@shared/usageReadArgs";
 import {
   AUTONOMY_SWITCH_NAME,
   AUTONOMY_WORDS,
@@ -83,6 +80,7 @@ import {
   oneActiveSeats,
   saysNotActive,
 } from "./oneActiveGroup";
+import { communityPage } from "./phoneCommunityPage";
 import { projectAccountNames } from "./projectAccountsWords";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import { projectEntries } from "./projectGroups";
@@ -132,8 +130,7 @@ import {
 /** Sentences only the phone says: where the things it leaves to the computer are done. */
 export const PHONE_SETTINGS_WORDS = {
   /** Where a waiting account signs in: "Sign in on Mac mini.", with the row's own action where it has one. */
-  signIn: (where: string, action = m.settingsPhoneSignInAction()) =>
-    m.settingsPhoneSignIn({ action, where }),
+  signIn: (where: string, action: string) => m.settingsPhoneSignIn({ action, where }),
   accountsThere: (home: string) => m.settingsPhoneAccountsThere({ home }),
   get noAccounts() {
     return m.settingsPhoneNoAccounts();
@@ -267,10 +264,17 @@ function accountRow(
   const provider = providerName(account.providerId);
   const month =
     spend && rowSaysMonth(account)
-      ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(" · ")
+      ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(FACT_GAP)
       : undefined;
   const stateText = [view.stateText, month].filter(Boolean).join(" ");
-  const stale = view.kind === "stale";
+  // An address that refused is tried again there, or signed in to while that may be the way back.
+  const way = view.tryAgain
+    ? view.signIn
+      ? m.settingsPhoneTryAgainOrSignIn()
+      : m.accountsGatewayTryAgain()
+    : view.signIn
+      ? (view.signInLabel ?? m.settingsPhoneSignInAction())
+      : undefined;
   // The first-run sentence already says where to sign in; every other waiting row gets the line.
   const saysWhere = view.stateText === SUBSCRIPTIONS_WORDS.claudeFirstRun;
   return {
@@ -278,7 +282,7 @@ function accountRow(
     provider,
     name: account.label,
     // The plan or email that opens it is Latin where the words after it are the phone's language.
-    sub: joinedRow(view.sub.split(" · ")),
+    sub: joinedRow(view.sub.split(FACT_GAP)),
     dot: view.dot,
     dotLabel: view.dotLabel,
     marks: [
@@ -295,7 +299,7 @@ function accountRow(
         percentRemaining: meter.percent,
         pace: meter.pace,
         clockPercent: meter.clock,
-        stale,
+        stale: meter.stale,
       });
       return {
         id: meter.id,
@@ -305,7 +309,7 @@ function accountRow(
         bar: look.bar,
         figure: look.figure,
         ...(look.clock !== undefined ? { clock: look.clock } : {}),
-        stale,
+        stale: meter.stale,
         ...(meter.resetText ? { reset: meter.resetText } : {}),
       };
     }),
@@ -318,8 +322,8 @@ function accountRow(
           },
         }
       : {}),
-    ...(view.signIn && !saysWhere
-      ? { signIn: PHONE_SETTINGS_WORDS.signIn(place.where, view.signInLabel) }
+    ...(way !== undefined && !saysWhere
+      ? { signIn: PHONE_SETTINGS_WORDS.signIn(place.where, way) }
       : {}),
     ...(seat
       ? {
@@ -486,7 +490,7 @@ export type PhoneAutomation = {
 };
 
 function ruleWhen(rule: AutomationRule): string {
-  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
+  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule);
 }
 
 function runsNext(rule: AutomationRule): boolean {
@@ -606,7 +610,7 @@ function listenedOf(
   const event = integration?.events?.find((one) => one.name === spec.event);
   if (!integration || !event) return undefined;
   return {
-    when: rule.when ?? automationEventWords(event.label, integration.name),
+    when: automationEventWhen(rule.event ?? automationEventFactOf(integration, event)),
     every: event.every,
     ...(event.filters ? { filters: event.filters } : {}),
   };
@@ -748,9 +752,9 @@ export function automationRulePage(input: RuleInput): PhoneRule {
           id: run.id,
           tone: DELIVERY_TONES[run.delivery],
           state: runStateWords(run),
-          line: `${runWords(run)} · ${m.settingsAutomationVersion({ version: String(run.revision) })}${
+          line: `${runWords(run)}${FACT_GAP}${m.settingsAutomationVersion({ version: String(run.revision) })}${
             rule.source && run.sourceCommit
-              ? ` · ${m.projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}`
+              ? `${FACT_GAP}${m.projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}`
               : ""
           }`,
           ...(note ? { note } : {}),
@@ -1048,7 +1052,7 @@ export function projectsPage(input: {
       id: repo.id,
       name: repo.name,
       ...(group ? { group } : {}),
-      line: words.join(" · "),
+      line: words.join(FACT_GAP),
       ...(!personal && folder !== null && words.includes(PROJECT_ROW_WORDS.linked)
         ? { path: repo.path }
         : {}),
@@ -1245,7 +1249,7 @@ function addedLines(
 ): Pick<PhoneRunbook, "from" | "notes" | "error" | "presses"> {
   const line = addedStateLine(added);
   return {
-    from: m.settingsAddedFrom(added),
+    from: addedFromLine(added),
     ...(line ? (added.stopped ? { error: line } : { notes: [line] }) : {}),
     presses: [
       ...(added.stopped
@@ -1352,6 +1356,7 @@ export const PHONE_PAGES = {
   usage: usagePage,
   projects: projectsPage,
   runbooks: runbooksPage,
+  community: communityPage,
 } as const;
 
 export type PhonePageName = keyof typeof PHONE_PAGES;

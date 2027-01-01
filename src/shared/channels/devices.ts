@@ -2,6 +2,19 @@ import { z } from "zod";
 import { appFollowReportSchema } from "../appFollow";
 import { browserFileAnswer, browserFileRequest } from "../browserFiles";
 import {
+  browserPushAnswerSchema,
+  browserPushKeySchema,
+  browserPushSubscriptionSchema,
+  notificationsHereSchema,
+} from "../browserPush";
+import {
+  browserAnyDeviceRequestSchema,
+  browserIdSchema,
+  browserInviteSchema,
+  browsersViewSchema,
+  browserTailscalePermissionSchema,
+} from "../browsers";
+import {
   customApiAddressSchema,
   customApiConnectInputSchema,
   customApiConnectResultSchema,
@@ -55,9 +68,16 @@ import {
 import { schedulerAnswerSchema } from "../loadScheduler";
 import { macPromptSchema, macQuestionSchema } from "../macosQuestions";
 import { managedPolicySchema } from "../managedPolicy";
+import { memoryStoppedSchema } from "../memoryStopped";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
 import { computerDirectedSchema } from "../placement";
+import {
+  cardFrameMountRequestSchema,
+  frameMountAnswerSchema,
+  panelFrameMountRequestSchema,
+  pluginFrameMountRequestSchema,
+} from "../plugins/frameDocument";
 import { recoveryAnswerSchema, recoveryAskSchema } from "../recoveryWindow";
 import {
   packageUpdateAddressQuestionSchema,
@@ -71,6 +91,7 @@ import {
 } from "../remoteLogin";
 import { repoViewSchema } from "../repos";
 import { computerResourcesSchema, RESOURCE_TASK_USE_DEMAND } from "../resources";
+import { guestsTooSchema, runtimeFactSchema } from "../runsIn";
 import { remoteProofSchema } from "../secrets";
 import {
   deviceSignInsSchema,
@@ -94,6 +115,17 @@ import { windowAnswerSchema, windowAskSchema } from "../windowAsks";
 import { workHoursSchema } from "../workHours";
 import { workSetupReportSchema } from "../workSetup";
 import { type ChannelDeclaration, okSchema } from "./common";
+
+/**
+ * A mount request as a browser's connection carries it: the window's own
+ * (`frameMountRequestSchema`), with a plugin's template written without the
+ * `kind` it never has, which JSON Schema cannot say is absent.
+ */
+const browserFrameMountRequestSchema = z.union([
+  cardFrameMountRequestSchema,
+  panelFrameMountRequestSchema,
+  pluginFrameMountRequestSchema.omit({ kind: true }),
+]);
 
 /** Your computers and phones: who is in reach, pairing, their sign-ins and joining another Mac. */
 export const deviceChannels = {
@@ -122,6 +154,17 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: z.array(computerDirectedSchema),
+  },
+  // How the container apps of the home (null) or of one computer that runs
+  // work are now, for a project's Runs in; null where it cannot say
+  // (`container-app-states.md`), with its virtual machine apps where they are
+  // asked for (`tart-guests.md`).
+  "inf:computers:container-apps": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64).nullable(), guestsTooSchema.optional()]),
+    response: z.array(runtimeFactSchema).nullable(),
   },
   // Devices and pairing (docs/devices.md). A paired view asks them too, as
   // the captain at another computer (`DEVICES_FROM_A_VIEW`): the invite's
@@ -241,8 +284,9 @@ export const deviceChannels = {
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
   // Where the running move stands, as its last push said, so a Devices tab
-  // opened mid-move shows it at once rather than at the next push; null with
-  // no move running (`home-move-steps.md`).
+  // opened mid-move shows it at once rather than at the next push; with none
+  // running, how the move ended that this app started again after, or null
+  // (`home-move-steps.md`, `home-move-undo-kept.md`).
   "inf:home-move:now": {
     effect: "read",
     surface: "core",
@@ -466,6 +510,16 @@ export const deviceChannels = {
       }),
     ]),
     response: z.strictObject({ ok: z.literal(true) }),
+  },
+  // A computer that runs work says its guard stopped a program of the crew's
+  // before the computer ran out of memory (docs/run.md, "The hard memory limit").
+  // `kept` is false until the home has it for good, and the computer says it again.
+  "inf:work:memory-stopped": {
+    effect: "change",
+    surface: "core",
+    reach: "work",
+    request: z.tuple([memoryStoppedSchema]),
+    response: z.strictObject({ kept: z.boolean() }),
   },
   // A computer that runs work says its administrator's policy whole as it
   // reaches the home and on each change (docs/managed-policy.md, "On every computer").
@@ -1100,5 +1154,112 @@ export const deviceChannels = {
     surface: "host",
     request: z.tuple([z.string().min(1).max(64).optional()]),
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
+  },
+  // Settings -> Devices' browsers (docs/browser-door.md): each paired one, and
+  // where a browser on another device finds this computer.
+  "inf:browsers:list": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: browsersViewSchema,
+  },
+  // A browser's one-use link, open ten minutes, at each origin the door serves.
+  "inf:browsers:invite": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: browserInviteSchema,
+  },
+  // Stop it: closes an open browser link by its handle before it expires.
+  "inf:browsers:stop": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().uuid()]),
+    response: okSchema,
+  },
+  // Remove: the browser comes off the list and its connections are cut at once.
+  "inf:browsers:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([browserIdSchema]),
+    response: okSchema,
+  },
+  // Get my address: the captain's press beside the line that anyone can find the name,
+  // which asks Tailscale on this computer for its HTTPS certificate.
+  "inf:browsers:tailscale-certificate": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: browsersViewSchema,
+  },
+  // Open Tailscale: the page of Tailscale's own that allows this computer's network such a
+  // certificate, asked of Tailscale and changing nothing.
+  "inf:browsers:tailscale-permission": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: browserTailscalePermissionSchema,
+  },
+  // Any device: the captain's switch beside the address, after the words that strangers can then
+  // reach the page.
+  "inf:browsers:any-device": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([browserAnyDeviceRequestSchema]),
+    response: browsersViewSchema,
+  },
+  // The card bodies and panels a paired browser mounts, which the door serves it under the key
+  // its welcome named (docs/browser-door.md, "Frames").
+  "inf:browsers:frame-mount": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([browserFrameMountRequestSchema]),
+    response: frameMountAnswerSchema,
+  },
+  "inf:browsers:frame-unmount": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: okSchema,
+  },
+  // A paired browser's notifications, each asked on that browser's own connection
+  // (docs/browser-door.md, "Notifications"): the computer's public push key,
+  // made and saved the first time, then the browser's subscription, or null once it has none.
+  "inf:browsers:push-key": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: browserPushKeySchema,
+  },
+  "inf:browsers:push": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([browserPushSubscriptionSchema.nullable()]),
+    response: browserPushAnswerSchema,
+  },
+  // Whether cards can notify the browser this window runs in, and Turn on
+  // notifications, which asks it; the desktop app answers neither way.
+  "inf:browsers:notifications-here": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: notificationsHereSchema,
+  },
+  "inf:browsers:notify-here": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: notificationsHereSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

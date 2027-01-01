@@ -7,11 +7,13 @@ import {
 import type { HooksChange } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import type { ImageGenerationRow } from "@shared/imageGeneration";
-import type { ShareItem } from "@shared/listingShare";
+import type { ShareRequest } from "@shared/listingShare";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { projectPanelItemOf } from "@shared/projectPanels";
 import { projectRunbookOf } from "@shared/runbooks";
+import type { CopyChangeRequest } from "@shared/sharedCopies";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
+import type { VideoGenerationChoice } from "@shared/videoGeneration";
 import {
   type SearchService,
   WEB_SEARCH_PLAN_PROVIDERS,
@@ -32,8 +34,9 @@ import { modelLookup } from "./pi/modelRuntime";
  * the app's cost limit (docs/usage.md, "The cost limit"), the reporting
  * connection (docs/usage-report.md), the Crew actions pick
  * (docs/managed-policy.md, "Approval modes"), where long conversations summarize
- * (INF-6693), the Web search list's switches (docs/web-search.md) and the Image
- * generation list's switches (docs/image-generation.md). The dispatcher
+ * (INF-6693), the Web search list's switches (docs/web-search.md), the Image
+ * generation list's (docs/image-generation.md) and the Video generation
+ * list's switch and model (docs/video-generation.md). The dispatcher
  * spreads them into its table, so it stays under the size check's ceiling.
  */
 export function plainSettingsChannels(
@@ -42,6 +45,7 @@ export function plainSettingsChannels(
     | "runbooks"
     | "removeRunbook"
     | "startShare"
+    | "sharedCopies"
     | "added"
     | "projectFiles"
     | "projectPanels"
@@ -55,8 +59,11 @@ export function plainSettingsChannels(
     | "deviceSignIns"
     | "webSearchKeys"
     | "images"
+    | "videos"
     | "policy"
     | "hooks"
+    | "cloudSandboxes"
+    | "repos"
   > &
     Partial<Pick<CoreServices, "placed" | "policy">>,
 ) {
@@ -87,7 +94,11 @@ export function plainSettingsChannels(
       await services.projectFiles.applyPanel(named.repoId, id, commit);
       return services.projectPanels.views(services.runbooks.projectsAllowed());
     },
-    "inf:settings:share": (item: ShareItem) => services.startShare(item),
+    "inf:settings:share": (item: ShareRequest) => services.startShare(item),
+    "inf:settings:listings:mine": () => services.sharedCopies.made(),
+    "inf:settings:listings:copies": (fresh: boolean) => services.sharedCopies.view(fresh),
+    "inf:settings:listings:link": (request: CopyChangeRequest) =>
+      services.sharedCopies.change(request),
     // The same removal as the first mate's, by the installer's queue (docs/runbooks.md, "Adding and removing").
     "inf:settings:runbooks:remove": async (id: string) => {
       await services.removeRunbook(id);
@@ -152,6 +163,11 @@ export function plainSettingsChannels(
     "inf:settings:image-generation:set": (row: ImageGenerationRow, allowed: boolean) => {
       services.settings.setImageGenerationRow(row, allowed);
       return services.images.view();
+    },
+    "inf:settings:video-generation:get": () => services.videos.view(),
+    "inf:settings:video-generation:set": (change: VideoGenerationChoice) => {
+      services.settings.setVideoGeneration(change);
+      return services.videos.view();
     },
     "inf:settings:web-search:add": async (
       service: SearchService,

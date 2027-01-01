@@ -23,6 +23,7 @@ import { GraphicsRunNotice, type LiveRunFacts } from "./graphicsRunNotice";
 import { finishedTask, LineBlocked, leftBehindReader } from "./leftBehindNotices";
 import { LineStoppedNotice } from "./lineStoppedNotice";
 import { type LineReach, LineWait } from "./lineWait";
+import { LowDiskTasks } from "./lowDiskTasks";
 import { OverAskNotice } from "./overAskNotice";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
 import { PrivacyWaitNotices } from "./privacyWaitNotices";
@@ -30,7 +31,7 @@ import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
 import type { WaitingMovesFeed } from "./waitingMoves";
 import type { WorkDevices } from "./workDevices";
-import { hoursOpen } from "./workHours";
+import { hoursOpenFor } from "./workHours";
 
 /**
  * Resource notices share the home's feed, independently of work admission.
@@ -45,7 +46,8 @@ export function attachComputerNotices(
       snapshot: () => ComputerResourcesView;
       readNext?: (computerIds: readonly (string | null)[]) => Promise<unknown>;
     };
-    computerResources: Pick<ComputerResources, "acknowledgeDisk">;
+    computerResources: Pick<ComputerResources, "acknowledgeDisk"> &
+      Partial<Pick<ComputerResources, "taskSpace">>;
     /** Each computer's own work hours; a feed without them reads as any time. */
     pairing?: { hours: Pick<PairingHours, "of"> };
   },
@@ -71,14 +73,14 @@ export function attachComputerNotices(
     notify: (wake: TypedWake) => unknown;
     /** Sends a task's crewmate a wake through the task's own lane. */
     steer: (taskId: string, wake: TypedWake) => unknown;
-    /** Tells a task's crewmate its program was held or stopped (`CrewMemoryNotices`, `CaptureStopNotices`). */
+    /** Tells a task's crewmate its program was held, stopped or ended (`CrewMemoryNotices`, `CaptureStopNotices`, `PrivacyWaitNotices`). */
     steerProgram?: (taskId: string, wake: TypedWake) => unknown;
     /**
      * Tells a task's crewmate its run is past its ask or fills the graphics chip,
      * reaching one that waits on the run (`OverAskNotice`, `GraphicsRunNotice`).
      */
     steerOverAsk: (taskId: string, wake: TypedWake & { facts: LiveRunFacts }) => unknown;
-    inbox: Pick<InboxStore, "wokenNames" | "recordOnce" | "woken">;
+    inbox: Pick<InboxStore, "wokenNames" | "wokenTimes" | "recordOnce" | "woken">;
     broadcast: (event: FmEvent) => void;
     observeDaemon?: (view: ComputerResourcesView) => void;
     /** A task's work posture, so a memory warning reads a background job as working. */
@@ -87,7 +89,7 @@ export function attachComputerNotices(
     /** The app's own moves of Automatic work waiting in a line (`WaitingMoves`), by the reach the line's card reads. */
     waitingMoves?: (reach: LineReach) => WaitingMovesFeed;
   },
-): void {
+): { lowDiskTasks: LowDiskTasks | undefined } {
   const { tasks, inbox } = options;
   const now = feed.computerResourceFeed.snapshot();
   const heard = (prefix: string) => inbox.wokenNames("", prefix);
@@ -117,15 +119,29 @@ export function attachComputerNotices(
         ...(fact.pressure === "normal" ? {} : { tone: "warn" as const }),
       }),
   });
-  const diskWarning = new DiskWarning({
+  const open = (id: string) => {
+    const status = tasks.get(id)?.status;
+    return status === "open" || status === "active";
+  };
+  const taskSpace = feed.computerResources.taskSpace?.bind(feed.computerResources);
+  const lowDiskTasks = taskSpace
+    ? new LowDiskTasks({
+        measure: taskSpace,
+        warned: (computerId) => diskWarning.isOpen(computerId),
+        openKey: (id) => (open(id) ? (tasks.get(id)?.key ?? id) : undefined),
+        snapshot: () => feed.computerResourceFeed.snapshot(),
+        readNext: async (id) => feed.computerResourceFeed.readNext?.([id]),
+      })
+    : undefined;
+  const diskWarning: DiskWarning = new DiskWarning({
     acknowledge: (id, receipt) => feed.computerResources.acknowledgeDisk(id, receipt),
     notify: options.notify,
     heard,
     remember: (name) => inbox.recordOnce("", name),
-    openTask: (id) => {
-      const task = tasks.get(id);
-      return task?.status === "open" || task?.status === "active";
-    },
+    openTask: open,
+    ...(lowDiskTasks
+      ? { largestTasks: (id, epoch, volumes) => lowDiskTasks.read(id, { epoch, volumes }) }
+      : {}),
     activity: ({ label, filling }) =>
       options.broadcast({
         type: "firstmate_note",
@@ -176,7 +192,7 @@ export function attachComputerNotices(
     snapshot: () => feed.computerResourceFeed.snapshot(),
     readNext: async (id) => feed.computerResourceFeed.readNext?.([id]),
     takesWork: (id) => options.work.inReach(id) && options.work.takesCurrentWork(id),
-    inHours: (id) => hoursOpen(feed.pairing?.hours.of(id), Date.now()),
+    inHours: (id, lastMs = 0) => hoursOpenFor(feed.pairing?.hours.of(id), Date.now(), lastMs),
     moveDestinations: async (taskId, computers) => {
       const idOf = (computerId: string | null) => computerId ?? RUNS_ON_THIS_MAC;
       const move = await options.moves.readMoveOptions(
@@ -212,13 +228,10 @@ export function attachComputerNotices(
     kept: (taskId, computerId) =>
       kept(taskId, computerId) || waitingMoves?.movesItself(taskId) === true,
     waitsFor: (taskId) => options.moves.eligibility.moveWouldWaitFor(taskId),
+    ...(lowDiskTasks ? { largestTasks: (id) => lowDiskTasks.underFloor(id) } : {}),
     notify: options.notify,
     heard,
   });
-  const open = (id: string) => {
-    const status = tasks.get(id)?.status;
-    return status === "open" || status === "active";
-  };
   const woken = (taskId: string, once: string) => inbox.woken(taskId, once);
   const quietRun = new QuietRun({ open, woken, steer: options.steer });
   const overAsk = new OverAskNotice({ open, woken, steer: options.steerOverAsk });
@@ -251,7 +264,14 @@ export function attachComputerNotices(
         question,
         said: line.said,
       }),
+    note: (taskId, line) => tasks.note(taskId, line.text, { news: true, data: line }),
     activity: (line) => options.broadcast({ type: "firstmate_note", ...line, tone: "warn" }),
+    wokenAt: (taskId, once) => inbox.wokenTimes(taskId, once).at(-1)?.at,
+    recordWake: (taskId, once) => {
+      const told = inbox.wokenTimes(taskId, once).length;
+      inbox.recordOnce(taskId, told === 0 ? once : `${once}:again:${told}`);
+    },
+    steer: steerProgram,
   });
   const observe = (view: ComputerResourcesView): void => {
     const home = view.computers.find(({ computerId }) => computerId === null);
@@ -312,6 +332,7 @@ export function attachComputerNotices(
     observePauses(sample.computerId, sample.label, sample.sample);
   });
   observe(now);
+  return { lowDiskTasks };
 }
 
 const LINE_STOPPED_WORDS = {

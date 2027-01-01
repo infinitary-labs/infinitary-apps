@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { Card } from "@shared/cards";
 import { inLanguage } from "@shared/i18n/current";
 import { said, saidLine } from "@shared/i18n/said";
 import {
@@ -48,6 +49,40 @@ describe("the task protocol (task-system P3)", () => {
       ["Reading the log.", ["Read the failing journey's log", "Run the journey alone"]],
     ]);
     expect(f.tasks.timeline("t")).toHaveLength(before);
+    f.protocol.dispose();
+    f.db.close();
+  });
+
+  it("lists the cards still asking, put off or not, while the task is open, which Drop task names first", () => {
+    const f = taskProtocolFixture();
+    f.tasks.create({ id: "t", title: "Publish the charts", prompt: "p", repoId: "r1" });
+    const card = (id: string, title: string, actions: Card["actions"]): Card => ({
+      id,
+      taskId: "t",
+      author: "crewmate",
+      priority: 50,
+      title,
+      meta: "",
+      body: "<p>The charts are ready.</p>",
+      actions,
+      status: "ready",
+      createdAt: f.tick(),
+    });
+    f.cards.push(
+      card("ask", "Make the charts public?", [{ id: "yes", label: "Yes", default: true }]),
+      card("note", "The charts are up", []),
+    );
+    f.putOffs.push({
+      card: card("later", "Print the charts too?", [{ id: "yes", label: "Yes", default: true }]),
+      putOff: { action: "later", until: { kind: "word" }, at: f.tick(), task: "t" },
+    });
+    const read = () => taskDetailSchema.parse(f.protocol.detail("t")).openQuestions;
+    expect(read()).toEqual([
+      { id: "ask", title: "Make the charts public?" },
+      { id: "later", title: "Print the charts too?" },
+    ]);
+    f.tasks.close("t", { status: "dropped", reason: "cancelled", actor: "captain" });
+    expect(read()).toBeUndefined();
     f.protocol.dispose();
     f.db.close();
   });
@@ -1113,9 +1148,12 @@ describe("the task protocol (task-system P3)", () => {
       export: planKey,
     });
     expect(shown("free")).toEqual({ detail: null, view: null, export: null });
+    // The task it names now, for the record's Builds on row (outside request #471).
+    const task = { id: "plan", key: planKey, title: "Plan the panel" };
     expect(protocol.detail("build").basis).toEqual({
       ref: planKey,
       verified: false,
+      task,
     });
 
     // The plan answers: the verdict follows with no write to the build row.
@@ -1124,7 +1162,22 @@ describe("the task protocol (task-system P3)", () => {
     expect(protocol.detail("build").basis).toEqual({
       ref: planKey,
       verified: true,
+      task,
     });
+    // A reference that finds no task names none.
+    tasks.create({
+      id: "loose",
+      title: "Built on a lost plan",
+      prompt: "l",
+      repoId: "r1",
+      shape: {
+        kind: "implement",
+        kind_source: "classifier:test",
+        basis: "NIM-404",
+        basis_verified: true,
+      },
+    });
+    expect(protocol.detail("loose").basis).toEqual({ ref: "NIM-404", verified: false });
     expect(tasks.get("build")?.updatedAt).toBe(before);
     expect(protocol.detail("free").basis).toBeNull();
   });
@@ -1148,7 +1201,7 @@ describe("the task protocol (task-system P3)", () => {
     tick();
     activity.record({
       kind: "info",
-      text: "First mate · remembered: squash merges",
+      text: "First mate\u2003remembered: squash merges",
     });
     tick();
     tasks.turns.recordReport("a", { text: "Built. Tests green." });
@@ -1156,7 +1209,7 @@ describe("the task protocol (task-system P3)", () => {
     expect(feed.map((line) => [line.text, line.taskKey ?? null])).toEqual([
       ["Captain: build it", null],
       ["Started", "NIA-1"],
-      ["First mate · remembered: squash merges", null],
+      ["First mate\u2003remembered: squash merges", null],
       ["Built.", "NIA-1"],
     ]);
     expect(feed.map((line) => line.kind)).toEqual(["you", "info", "info", "info"]);
@@ -1165,7 +1218,7 @@ describe("the task protocol (task-system P3)", () => {
     expect(feed.map((line) => line.event ?? null)).toEqual([null, "dispatched", null, "report"]);
     // The limit cuts the oldest, whichever table they came from.
     expect(recentFeed(tasks, activity, 2).map((line) => line.text)).toEqual([
-      "First mate · remembered: squash merges",
+      "First mate\u2003remembered: squash merges",
       "Built.",
     ]);
   });
@@ -1250,7 +1303,7 @@ describe("the task protocol (task-system P3)", () => {
       tasks.get("ordinary-child")?.key,
       program?.key,
     ]);
-    expect(feed().at(-1)?.text).toBe("0/29 parts done · Research release questions");
+    expect(feed().at(-1)?.text).toBe("0/29 parts done\u2003Research release questions");
     tasks.close("part-0", {
       status: "done",
       reason: "finished",
@@ -1265,7 +1318,7 @@ describe("the task protocol (task-system P3)", () => {
     expect(feed().at(-1)).toMatchObject({
       taskKey: program?.key,
       kind: "warn",
-      text: "1/29 parts done · 1 stopped · Research release questions",
+      text: "1/29 parts done\u20031 stopped\u2003Research release questions",
     });
     expect(tasks.get("part-0")?.status).toBe("done");
   });

@@ -22,10 +22,10 @@ const globals = {
 
 // vi.mock("node:fs", { spy: true }) spies the methods of Node's own fs objects in
 // place (fs itself through its default export, fs.promises and each class's
-// prototype), not on copies, so the spies outlive the file. Node's ReadStream takes a replaced prototype.open for a
-// caller's override and calls the deprecated no-op open (DEP0135) instead, so
-// every later createReadStream in the worker never opens and its reader waits
-// forever. Only the file teardown is checked: a file may spy and restore.
+// prototype), not on copies, so the spies outlive the file. On Node 24,
+// ReadStream treats a replaced prototype.open as a caller's override and calls
+// the deprecated no-op open (DEP0135). Later read streams never open. Checking
+// only at file teardown lets tests restore spies before their file finishes.
 const fs = process.getBuiltinModule("node:fs");
 
 function fsSpies() {

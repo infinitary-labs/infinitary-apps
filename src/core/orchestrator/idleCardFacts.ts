@@ -1,5 +1,6 @@
 import { type CardPlace, keepsCaptainTurn, shownToCaptain } from "@shared/cardPlace";
-import { type Card, cardWord, mergeHeldOn } from "@shared/cards";
+import { mergeHeldOn } from "@shared/cardStanding";
+import { type Card, cardWord } from "@shared/cards";
 import { cardEmitter } from "./cardIds";
 import { asksAbout } from "./reviewCard";
 
@@ -12,7 +13,7 @@ export function idleCardFacts(
   decisionRef: string | undefined,
   waiting: boolean,
   finished: boolean,
-  /** The plan card its Critique press sent away, which keeps the captain's turn as a card up does. */
+  /** The card its Critique or Advise press sent away, which keeps the captain's turn as a card up does. */
   away?: string,
 ) {
   let decision = false;
@@ -35,10 +36,17 @@ export function idleCardFacts(
     asks ||= holdsDecision && !mergeHeldOn(card);
     own ||= crew;
     if (holdsDecision || waiting || (finished && crew)) {
-      // A card away for its critique comes back by itself, never one he put aside.
+      // A card away for its critique or advice comes back by itself, never one he put aside.
       if (sentAway || shownToCaptain(place)) shown = true;
       else aside = true;
     }
   }
   return { decision, asks, any, own, aside: aside && !shown };
+}
+
+export function newestCard(cards: Card[]): Card | undefined {
+  return cards.reduce<Card | undefined>(
+    (newest, card) => (!newest || card.createdAt >= newest.createdAt ? card : newest),
+    undefined,
+  );
 }

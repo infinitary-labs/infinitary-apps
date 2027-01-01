@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { SECRET_ROWS_WORDS, SECRETS_WORDS, secretRowField } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
+import { allowButton } from "./allowMenu";
 import { cardBody } from "./frames";
 import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
@@ -45,30 +46,31 @@ test("crew uses that wait together share one Secrets card, answered by keys and 
   try {
     await resizeWindow(app, page, { width: 1280, height: 900 });
     const asked = await app.evaluate(
-      async (_electron, { label, tasks, cwd }) => {
-        const services = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services;
-        const view = await services.secrets.put({
-          label,
-          value: "invented-release-signing-value",
-          expectedVersion: 0,
-          expectedRevision: null,
-          environment: "",
-        });
-        const ref = view.entries.find((entry) => entry.label === label)?.ref ?? "";
-        const requests: string[] = [];
-        for (const [i, task] of tasks.entries()) {
-          services.tasks.create({ ...task, prompt: task.title, repoId: null });
-          const receipt = await services.secrets.commandFor({ task: task.id }).inject({
-            id: `upload-${i}`,
-            reason: task.title,
-            cwd,
-            argv: ["/bin/sh", "upload.sh", `--run-${i}`],
-            env: { KEY: ref },
+      (_electron, { label, tasks, cwd }) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+          const services = core.services;
+          const view = await services.secrets.put({
+            label,
+            value: "invented-release-signing-value",
+            expectedVersion: 0,
+            expectedRevision: null,
+            environment: "",
           });
-          requests.push(receipt.request);
-        }
-        return requests;
-      },
+          const ref = view.entries.find((entry) => entry.label === label)?.ref ?? "";
+          const requests: string[] = [];
+          for (const [i, task] of tasks.entries()) {
+            services.tasks.create({ ...task, prompt: task.title, repoId: null });
+            const receipt = await services.secrets.commandFor({ task: task.id }).inject({
+              id: `upload-${i}`,
+              reason: task.title,
+              cwd,
+              argv: ["/bin/sh", "upload.sh", `--run-${i}`],
+              env: { KEY: ref },
+            });
+            requests.push(receipt.request);
+          }
+          return requests;
+        }),
       { label: LABEL, tasks: TASKS, cwd },
     );
     const [a, , c] = asked as [string, string, string];
@@ -115,7 +117,7 @@ test("crew uses that wait together share one Secrets card, answered by keys and 
       await regionShot(shownEntry(page), test.info().outputPath("shared-card-ticked.png"));
       // ⌘J lands on the first row's box; Enter on a box goes on to the next
       // row's without changing it, and Space unticks it (docs/keyboard.md).
-      const once = shownEntry(page).getByRole("button", { name: SECRETS_WORDS.once, exact: true });
+      const once = await allowButton(shownEntry(page), "once");
       await focusOn(once);
       await pressWindowKey(app, "J", ["meta"]);
       await untilFocused(boxA);
@@ -125,7 +127,7 @@ test("crew uses that wait together share one Secrets card, answered by keys and 
       await expect(boxC).not.toBeChecked();
       await expect(boxA).toBeChecked();
       await regionShot(shownEntry(page), test.info().outputPath("shared-card-unticked.png"));
-      // Past the last row, Enter puts focus on the default button, Only this time.
+      // Past the last row, Enter puts focus on the Allow button, which names the picked yes.
       await page.keyboard.press("Enter");
       await expect(once).toBeFocused();
       await page.keyboard.press("Enter");
@@ -133,16 +135,18 @@ test("crew uses that wait together share one Secrets card, answered by keys and 
       await expect.poll(runs).toEqual(["--run-0"]);
       expect(await confirmations()).toBe(1);
       const states = () =>
-        app.evaluate(async (_electron, requests) => {
-          const view = await (
-            globalThis as SecretsJourneyGlobal
-          ).secretsJourney.core.services.secrets.view();
-          return requests.map(
-            (request) =>
-              view.uses.find((use) => use.request === request)?.state ??
-              view.history.find((item) => item.request === request)?.state,
-          );
-        }, asked);
+        app.evaluate(
+          (_electron, requests) =>
+            (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+              const view = await core.services.secrets.view();
+              return requests.map(
+                (request) =>
+                  view.uses.find((use) => use.request === request)?.state ??
+                  view.history.find((item) => item.request === request)?.state,
+              );
+            }),
+          asked,
+        );
       // The script notes its run before its process ends, and the first use
       // reads executing until the run's end is recorded.
       await expect.poll(states).toEqual(["completed", "cancelled", "denied"]);

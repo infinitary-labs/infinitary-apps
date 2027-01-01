@@ -79,7 +79,7 @@ import { parseTasksQueryText } from "../../src/core/pi/taskTools.ts";
 import { renderWake, type WakeFacts } from "../../src/core/orchestrator/wakes.ts";
 import { FIRSTMATE_EMOTES } from "../../src/shared/emotes.ts";
 import { UNSTATED_TURN_ERROR } from "../../src/shared/events.ts";
-import { FIRSTMATE_SESSION_ID } from "../../src/shared/observe.ts";
+import { FIRSTMATE_SESSION_ID } from "../../src/shared/firstmateSession.ts";
 import { cardIdFromEmitResult } from "../dispatch-corpus/cards.ts";
 import { taskIdFromSpawnResult } from "../extract-dispatch-corpus.ts";
 import {
@@ -146,6 +146,7 @@ import {
   recordedActions,
   recordedAttribution,
   recordedQuestions,
+  declareRecordedWork,
   recordedShape,
   seededShape,
 } from "./translation.ts";
@@ -535,25 +536,24 @@ class Replay {
     recordedAnswer: (args, ids) => this.recordedAnswer(args, ids),
   });
 
-  constructor(
-    private readonly sources: ReplaySources,
-    private readonly firstmateCommands: boolean,
-  ) {}
+  constructor(private readonly sources: ReplaySources) {}
 
   async run(): Promise<SessionReport> {
-    this.load();
-    this.recorded = recordedTimeline({
-      captainTurns: this.captainTurns,
-      opTurns: this.opTurns,
-      folds: this.folds,
-      crew: this.crew,
-      tables: this.tables,
-    });
-    this.fidelity.recorded_thread_replies = this.recorded.threadReplies;
-    const timeline = this.recorded.events;
-    const startAt = timeline[0]?.at ?? 0;
-    this.clock.install(startAt);
+    // The folder exists from construction: everything after it, the
+    // recording's read included, sits inside the try that removes it.
     try {
+      this.load();
+      this.recorded = recordedTimeline({
+        captainTurns: this.captainTurns,
+        opTurns: this.opTurns,
+        folds: this.folds,
+        crew: this.crew,
+        tables: this.tables,
+      });
+      this.fidelity.recorded_thread_replies = this.recorded.threadReplies;
+      const timeline = this.recorded.events;
+      const startAt = timeline[0]?.at ?? 0;
+      this.clock.install(startAt);
       this.wire();
       await this.seedBefore(Math.min(startAt, this.recorded.begins));
       await this.supervisor.watch.reconcileFleetHygiene();
@@ -571,8 +571,10 @@ class Replay {
       await this.flush();
       return this.report();
     } finally {
-      this.firstmate?.dispose();
-      this.supervisor?.disposeAll();
+      // An attach still opening as the run ends makes the seat's folders
+      // under `dir` again; the disposes settle it (and the crew's releases)
+      // first, so the removal comes after every write into the folder.
+      await Promise.allSettled([this.firstmate?.dispose(), this.supervisor?.disposeAll()]);
       this.clock.restore();
       rmSync(this.dir, { recursive: true, force: true });
     }
@@ -669,7 +671,6 @@ class Replay {
       // services.ts wires it, so the duplicate metric counts it.
       flagDuplicate: (input) => this.supervisor.flagDuplicate(input),
       seats: { pi: sessions },
-      appToolCommands: () => this.firstmateCommands,
       // Each recorded report had a turn of its own, and a captain turn plays no
       // answer to a report it carries: a held one would lose what it led to.
       reportHold: null,
@@ -1104,6 +1105,7 @@ class Replay {
       // meant, so the replay exercises today's tool with what the captain
       // actually asked for.
       if (call.name === "spawn_crewmate") recordedShape(args);
+      if (call.name === "create_task") declareRecordedWork(args, args);
       // These recordings predate correlated response expectations, just as
       // their spawns predate care. Preserve that recorded contract instead
       // of inventing questions their fixed model outputs could never answer.
@@ -1688,13 +1690,6 @@ function refusedMessage(text: string): string | undefined {
   return [...text.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
 }
 
-/**
- * `firstmateCommands` serves the first mate its tools as commands (docs/axi-commands.md, "The first
- * mate's commands"), and its recorded calls play as those commands' lines.
- */
-export async function replaySession(
-  sources: ReplaySources,
-  firstmateCommands = false,
-): Promise<SessionReport> {
-  return new Replay(sources, firstmateCommands).run();
+export async function replaySession(sources: ReplaySources): Promise<SessionReport> {
+  return new Replay(sources).run();
 }

@@ -8,6 +8,7 @@ import {
   elapsedWords,
   CREWMATE_WORDS as WORDS,
 } from "@shared/crewTranscript";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
 import { messagePicturesGo, picturesBytes, toTurnFile } from "@shared/pictureSets";
@@ -44,7 +45,7 @@ import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
-import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import { type CrewState, crewStateOf, liveHidden, liveWords, runningCalls } from "./crewmateState";
 import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { privateSitesNow } from "./privateSitesView";
 import { RecordPaneChrome } from "./RecordPaneChrome";
@@ -96,6 +97,7 @@ const PROMPT_LINE_CAP = 6;
 const NO_PASTES: PastedText[] = [];
 const NO_FILES: AttachedFile[] = [];
 const NO_IMAGES: ImageAttachment[] = [];
+const NO_LINES: CrewTranscript["lines"] = [];
 
 /**
  * One task's read, kept current by the app's read executor: null until it
@@ -549,7 +551,8 @@ const Composer = memo(function Composer({
             </span>
           )}
           <span className="to" data-crew-sends="">
-            {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo} ·{" "}
+            {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo}
+            {FACT_GAP}
             <KeyCap>{thisDesktop().mac ? "↩" : "Enter"}</KeyCap>
           </span>
         </div>
@@ -616,7 +619,7 @@ export function CrewmateView({
   );
   const state: CrewState = detail ? crewStateOf(detail, live) : "idle";
   const working = state === "working";
-  const lines = transcript?.lines ?? [];
+  const lines = transcript?.lines ?? NO_LINES;
   const running = useMemo(() => runningCalls(lines, working), [lines, working]);
   const words = working || dock ? liveWords(transcript, live) : "";
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
@@ -679,7 +682,7 @@ export function CrewmateView({
   const awayCardId = detail?.awayCardId;
   const showCard = useCallback(
     (cardId: string, open: boolean) => {
-      // A plan card away for its critique is open but off the stack: it comes forward now.
+      // A card away for its critique or advice is open but off the stack: it comes forward now.
       if (open && cardId === awayCardId) void bringForwardHeld(cardId);
       else if (open) useShellStore.getState().focusCard(cardId);
       else void window.infinitary.cards.showPast(cardId).catch(() => {});
@@ -740,7 +743,7 @@ export function CrewmateView({
           lines={lines}
           earlier={transcript.earlier}
           running={running}
-          live={words}
+          live={{ text: words, hidden: liveHidden(live) }}
           opened={opened}
           onStage={onStage}
           onToggle={toggle}

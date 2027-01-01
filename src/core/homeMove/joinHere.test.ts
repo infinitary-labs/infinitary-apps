@@ -14,14 +14,18 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   CODEX,
   DEVICE,
+  KEPT,
   listing,
   reading,
   recordOf,
   world,
   writeJson,
 } from "../../../tests/helpers/workTakeoverWorld";
+import { CARRIED_PROXY_FILE } from "../helper/carriedProxy";
 import { AccountVault } from "../pi/accountVault";
+import { removeUnlocking } from "../removePastRefusals";
 import { dropLeftCopy } from "../standby/leftCopy";
+import { KeptFilesStore } from "../tasks/keptFilesStore";
 import { keptJobsAt } from "../tasks/keptJobs";
 import { KeptRunning, keptJobId } from "../tasks/keptRunning";
 import {
@@ -123,6 +127,10 @@ describe("a first mate joining the work service beside it at its start", () => {
     async () => {
       const at = await world();
       const plist = withBackground(at.workDir);
+      writeJson(join(at.workDir, CARRIED_PROXY_FILE), {
+        version: 1,
+        proxy: { HTTPS_PROXY: "http://dev:s3cret@proxy.example.com:8080" },
+      });
       const service = serviceManager();
       const before = await reading(at.copy);
 
@@ -142,6 +150,8 @@ describe("a first mate joining the work service beside it at its start", () => {
       // Its grant and the file that starts it went aside, so nothing starts it again.
       expect(existsSync(join(at.workDir, "home.json"))).toBe(false);
       expect(existsSync(plist)).toBe(false);
+      // Its proxy, which can hold a password, is left nowhere (infinitary-labs/infinitary-apps#2149).
+      expect(listing(at.root).filter((line) => line.includes(CARRIED_PROXY_FILE))).toEqual([]);
       expect(JSON.parse(readFileSync(join(at.workDir, "installed.json"), "utf8"))).toEqual({
         version: 1,
         service: null,
@@ -198,6 +208,29 @@ describe("a first mate joining the work service beside it at its start", () => {
       });
       expect(await kept.remove(second)).toMatchObject({ removed: true });
       expect(folders.map((folder) => existsSync(folder))).toEqual([true, false]);
+    },
+    TIMEOUT_MS,
+  );
+
+  // INF-17255: the files a person chose to keep went aside with the work, where no row listed them.
+  it(
+    "keeps the working files kept there listed and removable beside the first mate's own",
+    async () => {
+      const at = await world();
+      const dir = join(at.homeData, "kept-files");
+      const kept = new KeptFilesStore(dir, join(at.homeData, "worktree-trash"), removeUnlocking);
+
+      expect(await join_(at)).toBe("joined");
+
+      const bytes = [...KEPT.home, ...KEPT.service].map((each) => each.evidenceBytes);
+      expect(kept.list().map((each) => each.bytes)).toEqual(bytes);
+      expect(
+        kept.list().map((each) => statSync(join(dir, each.key, "evidence", "after.png")).size),
+      ).toEqual(bytes);
+
+      await kept.pass([{ closedBy: null, keptBy: 1_000 }]);
+      expect(kept.list()).toEqual([]);
+      expect(readdirSync(dir)).toEqual(["index.json"]);
     },
     TIMEOUT_MS,
   );

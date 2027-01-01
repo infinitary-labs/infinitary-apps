@@ -72,6 +72,18 @@ describe("a tag wait (INF-7716 Part 1)", () => {
     expect(await h.look()).toHaveLength(1);
   });
 
+  it("fires for work whose close saved a short merge commit id", async () => {
+    const h = shop();
+    h.merge("fix", "Fix the negative reading", undefined, "short");
+    h.wait({ tasks: "fix", tag: "^v[0-9]" });
+    expect(await h.look()).toEqual([]);
+
+    h.tag("v0.8.20-alpha.213");
+    const fired = await h.look();
+    expect(fired).toHaveLength(1);
+    expect(fired[0]).toContain("reached tag v0.8.20-alpha.213 in shop");
+  });
+
   // Plan tests: "a phone-v0.24.0 tag does not fire a ^v[0-9] wait".
   it("leaves a tag of another kind out, and with no expression takes the first tag of any kind", async () => {
     const h = shop();
@@ -418,7 +430,9 @@ describe("a tag-moment side-effect task whose waits merged in two projects (INF-
 
     expect(h.tasks.get("tell-item")?.status).toBe("open");
     expect(h.crewmate.promptCalls).toHaveLength(0);
-    expect(queryTasks(h.tasks, { key: key("tell-item") }).rows[0]?.waiting?.split(" · ")[0]).toBe(
+    expect(
+      queryTasks(h.tasks, { key: key("tell-item") }).rows[0]?.waiting?.split("\u2003")[0],
+    ).toBe(
       `Cannot start by itself: no one tag holds work merged in more than one project (${key("runner")} in pad; the rest in shop)`,
     );
     expect(wakes().map((row) => row.ref)).toEqual(["tell-item"]);

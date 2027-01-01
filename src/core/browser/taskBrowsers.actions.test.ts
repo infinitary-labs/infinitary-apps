@@ -105,6 +105,29 @@ describe("piece 4 browser actions", () => {
     expect(page.effects).not.toContain("insert second");
   });
 
+  it("stops a pick after the press that opens a list moved the page", async () => {
+    // The press that opens a list may move the page, and the old element number then names nothing of it.
+    const { browsers, pages } = harness();
+    const browser = browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173" });
+    const page = pages[0] as FakePage;
+    page.choose = async (target, option) => {
+      page.effects.push(`choose ${target} ${option}`);
+      return { kind: "closed" };
+    };
+    page.click = async (point) => {
+      page.effects.push(`click ${point.x},${point.y}`);
+      page.current = "http://localhost:5173/next";
+      page.opened.onNavigated(page.current);
+    };
+    const result = await browser.act({ action: "select", ref: "g1:e2", option: "Window" });
+    expect(result).toMatchObject({ refused: "refused" });
+    expect(result.text).toContain("was opened and the page moved, so nothing was picked");
+    expect(page.effects.filter((effect) => effect.startsWith("choose"))).toEqual([
+      "choose 17 Window",
+    ]);
+  });
+
   it("captures an element but keeps whole-page privacy and captain-control guards", async () => {
     const { browsers, pages } = harness();
     const browser = browsers.forTask("t1");
@@ -206,7 +229,7 @@ describe('a frame on the page (docs/task-browser.md, "Frames")', () => {
       { action: "drag", ref: "g1:e1", to: "g1:e4" },
     ] as const) {
       expect((await browser.act(input)).text).toBe(
-        'checkbox "Verify you are human" [g1:e4] is in a human check from challenges.cloudflare.com, which only the captain answers. On a search engine\'s page, ask no one: find pages with your web search tool instead, or, with none, with another search engine or from addresses you know. On a page your task needs, ask the captain on a card with emit_card browser_handoff.',
+        'checkbox "Verify you are human" [g1:e4] is in a human check from challenges.cloudflare.com, which only the captain answers. On a search engine\'s page, ask no one: find pages with your web search tool instead, or, with none, with another search engine or from addresses you know. On a page your task needs, ask the captain on a card with infinitary-card-axi emit browser_handoff.',
       );
     }
     expect(page.effects).toEqual(before);

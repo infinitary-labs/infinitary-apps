@@ -30,11 +30,14 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import { CHOOSE_OPTION, chosenWords } from "./pageChoose";
+import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { focusedField } from "./pageField";
-import { pickerGuard } from "./pageGuard";
-import { answerScript, type Holding, holdPage, holdReady, newHolding } from "./pageHold";
-import { inputsBesideStill, stillFrame, takeStill, WATCH_QUALITY } from "./pageStill";
+import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
+import { leaveAsked } from "./pageLeaving";
+import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
+import { POINTER_BUTTONS } from "./pointerArrival";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
@@ -77,21 +80,6 @@ const SELECT_ALL = `function () {
   selection.addRange(range);
 }`;
 
-/** Choose a list's option by label (or value), as a person's pick would announce it. */
-const CHOOSE_OPTION = `function (wanted) {
-  if (!(this instanceof HTMLSelectElement)) return { kind: "not-a-list" };
-  const norm = (text) => String(text).replace(/\\s+/g, " ").trim().toLowerCase();
-  const options = Array.from(this.options);
-  const match =
-    options.find((option) => norm(option.label) === norm(wanted)) ||
-    options.find((option) => option.value === wanted);
-  if (!match) return { kind: "no-match", options: options.map((option) => option.label.trim()) };
-  match.selected = true;
-  this.dispatchEvent(new Event("input", { bubbles: true }));
-  this.dispatchEvent(new Event("change", { bubbles: true }));
-  return { kind: "chosen" };
-}`;
-
 /** The engine's own permissions a yes to each ask grants: none for a passkey, which the page's call itself asks. */
 const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
   passkey: [],
@@ -102,6 +90,9 @@ const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
   notifications: ["notifications"],
   clipboard: ["clipboard-read"],
 };
+
+/** The asks whose yes opens a device. */
+const CAPTURES: ReadonlySet<HostAskKind> = new Set(["camera", "microphone", "camera-microphone"]);
 
 /** A permission an ask, or the captain's hold (`AskGrants.allowWrites`), may grant, by its name in the browser's own protocol. */
 export type AskPermission =
@@ -118,11 +109,19 @@ export type AskPermission =
  * permission handlers read `has` instead.
  */
 export class AskGrants {
+  /** The guard's function the host answers an ask through, and one window's guard finds another's by: one name for the browser. */
+  readonly answerName = `a${randomUUID().replaceAll("-", "")}`;
   private readonly held = new Set<string>();
   /** Whether the captain holds the browser, so a site his input reaches may write the clipboard. */
   private writing = false;
   /** Counts revokes, so a grant still being made when one runs is taken back too. */
   private revokes = 0;
+  /** What each camera or microphone call the page's guard let run, and that has not ended, may still open. */
+  private readonly calls = new Set<{ origin: string; permissions: readonly AskPermission[] }>();
+  /** How many camera and microphone calls were let run, and which was each site's last. */
+  readonly captured = { calls: 0, last: new Map<string, number>() };
+  /** A page of the browser opened a window (`endUnfollowed`, ./taskBrowser.ts). */
+  openedWindow = false;
 
   constructor(
     private readonly apply: (
@@ -147,6 +146,31 @@ export class AskGrants {
       await this.apply(permission, origin, true);
       this.held.add(`${origin} ${permission}`);
     }
+  }
+
+  /** A guard's camera or microphone call is let run; the answer ends it. */
+  letCapture(kind: HostAskKind, origin: string): () => void {
+    const call = { origin, permissions: ASK_PERMISSIONS[kind] };
+    this.calls.add(call);
+    this.captured.calls += 1;
+    this.captured.last.set(origin, this.captured.calls);
+    return () => this.calls.delete(call);
+  }
+
+  /**
+   * Whether the engine may open these devices for a site: once for each call
+   * the page's guard let run, since only the guard ends what a call opened
+   * at Return control (`pickerGuard`).
+   */
+  takeCapture(origin: string, permissions: readonly AskPermission[]): boolean {
+    const fits = [...this.calls].filter(
+      (call) =>
+        call.origin === origin &&
+        permissions.every((permission) => call.permissions.includes(permission)),
+    );
+    // Two frames of a site may ask at once: the call that asked for just these goes first.
+    const call = fits.find((each) => each.permissions.length === permissions.length) ?? fits[0];
+    return call !== undefined && this.calls.delete(call);
   }
 
   /** The captain holds the browser: `allowWrites` grants a site the clipboard until the revoke. */
@@ -175,6 +199,7 @@ export class AskGrants {
     this.revokes += 1;
     const held = [...this.held];
     this.held.clear();
+    this.calls.clear();
     for (const each of held) {
       const at = each.lastIndexOf(" ");
       await this.apply(each.slice(at + 1) as AskPermission, each.slice(0, at), false).catch(
@@ -187,19 +212,6 @@ export class AskGrants {
 function isAskKind(kind: string): kind is HostAskKind {
   return (HOST_ASK_KINDS as readonly string[]).includes(kind);
 }
-
-/**
- * Every page draws its dropdowns' lists itself, Chromium's in-page list,
- * rather than as a Mac's own menu: that menu is a window of its own, which
- * closes at once beside a hidden page and is never in the page's pictures
- * (docs/task-browser.md, "The page itself"). The rule sits in a layer and is
- * important, so a site's own styles do not win it back.
- */
-const IN_PAGE_LISTS = `(() => {
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync("@layer infinitary-lists { select, ::picker(select) { appearance: base-select !important; } }");
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-})();`;
 
 function textOfArgs(args: { value?: unknown; description?: string }[] | undefined): string {
   return (args ?? [])
@@ -238,6 +250,18 @@ export type ProtocolPage = {
   clipboard: PageClipboard;
   /** The clipboard the page's browser keeps to itself, where it cannot reach the computer's. */
   ownClipboard?: OwnClipboard;
+  /**
+   * Settles once every window the browser's pages are opening has its guard or
+   * is gone (`OpeningWindows`), which a page that opened one waits for
+   * (`pickerGuard`). Absent in an engine that holds each new window itself.
+   */
+  windowsReady?: () => Promise<unknown>;
+  /**
+   * The protocol attaches to the page's frames alone, never to its workers:
+   * for an engine that hears a worker's requests another way. Absent in one
+   * that asks the core about them over the protocol.
+   */
+  framesOnly?: true;
 };
 
 /** What a clipboard holds, in the forms a page pastes and copies: the picture is a PNG in base64, and an absent form is empty. */
@@ -283,13 +307,15 @@ export type ComputerClipboard = PageClipboard & {
 export type ProtocolState = {
   size: HostBrowserViewport;
   watcher: ((frame: HostBrowserFrame) => void) | undefined;
+  /** While the newest picture is not the page's size: its next ask (`keepToSize`), and how many asks went. */
+  wrongSize?: { asked: number; cancel: () => void };
   pickerBinding: string;
-  /** The guard's function the host answers an ask through, in the asking document. */
-  answerName: string;
   /** Whether the captain holds the browser, which its documents' clipboard follows. */
   holding: Holding;
   /** Each ask let run or still waiting, by its document's session and number. */
   asking: Map<string, { context: number; sessionId?: string; end: () => void }>;
+  /** The last window each session's documents told they opened, by its session ("" for the page's own), until the stop that follows takes it. */
+  opened: Map<string, { context: number; n: number }>;
   /**
    * The dialog each frame holds open, by its session (none for the page's
    * own document): what ends it for the core once it closed, answered or not.
@@ -302,8 +328,14 @@ export type ProtocolState = {
   frames: PageFrames;
   /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
   still?: Promise<void>;
-  /** The page's size as the last still began. */
-  stillOf?: HostBrowserViewport;
+  /** Called when a new document replaces the page's, which ends a still the browser was taking. */
+  renewed?: () => void;
+  /** Until when the browser may send the pointer by the page as a still drew it. */
+  strayUntil?: number;
+  /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
+  streamHeld?: boolean;
+  /** Called at the first picture of the stream asked for after a still. */
+  shown?: () => void;
   /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
   besideStill: Set<Promise<void>>;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
@@ -358,9 +390,9 @@ export function protocolState(
     size: { width: size.width, height: size.height },
     watcher: undefined,
     pickerBinding: `b${randomUUID().replaceAll("-", "")}`,
-    answerName: `a${randomUUID().replaceAll("-", "")}`,
     holding: newHolding(),
     asking: new Map(),
+    opened: new Map(),
     dialogs: new Map(),
     copying: {
       writes: 0,
@@ -380,55 +412,6 @@ export function protocolState(
     ),
   };
   return state;
-}
-
-/**
- * What every document of the page gets before its own script runs: the
- * guard against the Mac's pickers and passkey prompts, held for the
- * clipboard while the captain holds the browser, the in-page lists, a
- * request for a file brought to the host, the belief that it is in front,
- * and its own frames from other sites attached the same way.
- */
-async function prepareDocument(
-  page: ProtocolPage,
-  state: ProtocolState,
-  sessionId?: string,
-): Promise<void> {
-  const { sendTo } = page;
-  if (sessionId) {
-    await sendTo("Page.enable", {}, sessionId);
-    await sendTo("Runtime.enable", {}, sessionId);
-    await sendTo("DOM.enable", {}, sessionId);
-  }
-  // Chromium holds each pointer move for the page's next frame, and draws a
-  // window that is never shown about once a second on Linux X11 and Windows.
-  // With its overlay domain on it hands over each move as it comes; the
-  // domain needs `DOM.enable` first and draws nothing by itself.
-  await sendTo("Overlay.enable", {}, sessionId);
-  await sendTo("Page.setInterceptFileChooserDialog", { enabled: true }, sessionId);
-  await sendTo("Runtime.addBinding", { name: state.pickerBinding }, sessionId);
-  await sendTo(
-    "Page.addScriptToEvaluateOnNewDocument",
-    {
-      source: pickerGuard(state.pickerBinding, state.answerName, state.holding.key),
-      runImmediately: true,
-    },
-    sessionId,
-  );
-  await holdReady(page, state, sessionId);
-  await sendTo(
-    "Page.addScriptToEvaluateOnNewDocument",
-    { source: IN_PAGE_LISTS, runImmediately: true },
-    sessionId,
-  );
-  // A page nobody looks at is never in front, so it would think it is in
-  // the background: no clipboard, and a site that waits to be looked at.
-  await sendTo("Emulation.setFocusEmulationEnabled", { enabled: true }, sessionId);
-  await sendTo(
-    "Target.setAutoAttach",
-    { autoAttach: true, waitForDebuggerOnStart: true, flatten: true },
-    sessionId,
-  );
 }
 
 /**
@@ -453,9 +436,22 @@ export function protocolMessage(
     });
     return true;
   }
+  if (method === "Debugger.paused") {
+    // The page opened a window (`openWindow` in pageGuard.ts), or its own
+    // script has a `debugger` statement, which waits for nothing else. The
+    // answer goes first: the page has the window only if it came by then.
+    const opened = state.opened.get(sessionId ?? "");
+    state.opened.delete(sessionId ?? "");
+    void Promise.resolve(page.windowsReady?.())
+      .then(() => opened && answerPage(page, state, opened.n, true, opened.context, sessionId))
+      .then(() => sendTo("Debugger.resume", {}, sessionId))
+      .catch(() => undefined);
+    return true;
+  }
   if (method === "Runtime.bindingCalled" && params.name === state.pickerBinding) {
     const payload = String(params.payload ?? "");
     if (payload === "print" || payload === "color") events.onPicker(payload);
+    else if (payload === "leaving") leaveAsked(page);
     else if (payload === "write") {
       // Counted before the read: on Linux the read runs other work while it
       // waits, which may bring this write's end, and an end counted first
@@ -494,8 +490,14 @@ export function protocolMessage(
       page.allow({ url: address.join(" "), topLevel: where === "top" && !sessionId, page: maker });
     } else if (payload.startsWith("ask ")) {
       pageAsked(page, state, payload, Number(params.executionContextId), sessionId);
+    } else if (payload.startsWith("opened ")) {
+      state.opened.set(sessionId ?? "", {
+        context: Number(params.executionContextId),
+        n: Number(payload.slice("opened ".length)),
+      });
     } else if (payload.startsWith("done ")) {
-      endAsk(state, `${sessionId ?? ""} ${payload.slice("done ".length)}`);
+      const n = payload.slice("done ".length);
+      endAsk(state, `${sessionId ?? ""} ${Number(params.executionContextId)} ${n}`);
     }
     return true;
   }
@@ -519,6 +521,10 @@ export function protocolMessage(
   }
   // The rest is the page's own: a frame from another site logs nothing to the crewmate.
   if (sessionId) return false;
+  if (method === "Page.frameNavigated") {
+    if (!(params.frame as { parentId?: string }).parentId) state.renewed?.();
+    return false;
+  }
   if (method === "Page.screencastFrame") {
     // Acknowledged at once, so the stream never stalls on a slow window:
     // the window keeps only the newest picture it has not drawn yet.
@@ -530,13 +536,15 @@ export function protocolMessage(
       return true;
     }
     const metadata = params.metadata as { deviceWidth?: number; deviceHeight?: number };
-    // A still draws the page larger for a moment, and the stream may catch it.
-    if (stillFrame(state, metadata)) return true;
-    state.watcher?.({
+    const frame = {
       data: String(params.data ?? ""),
       width: Math.round(metadata?.deviceWidth ?? state.size.width),
       height: Math.round(metadata?.deviceHeight ?? state.size.height),
-    });
+    };
+    keepToSize((command, options) => sendTo(command, options), state, frame);
+    state.watcher?.(frame);
+    state.shown?.();
+    state.shown = undefined;
     return true;
   }
   if (method === "Network.requestWillBeSent") {
@@ -596,6 +604,21 @@ export function protocolMessage(
   return false;
 }
 
+/** Answers what a document's guard told by its number, in that document; one that is gone takes no answer. */
+function answerPage(
+  page: ProtocolPage,
+  state: ProtocolState,
+  n: number,
+  allow: boolean,
+  contextId: number,
+  sessionId: string | undefined,
+): Promise<unknown> {
+  const expression = answerScript(page.grants.answerName, state.holding.key, n, allow);
+  return page
+    .sendTo("Runtime.evaluate", { expression, contextId }, sessionId)
+    .catch(() => undefined);
+}
+
 /**
  * One ask a document's guard sent (`ask <n> <kind> <origin>`): answered yes
  * at once when its site already holds what it asks for, otherwise by the
@@ -611,7 +634,8 @@ function pageAsked(
   const [, n = "", kind = "", origin = ""] = payload.split(" ");
   const number = Number(n);
   if (!Number.isSafeInteger(number)) return;
-  const key = `${sessionId ?? ""} ${number}`;
+  // Each document counts its own asks from one.
+  const key = `${sessionId ?? ""} ${context} ${number}`;
   let end = (): void => undefined;
   const ended = new Promise<void>((resolve) => {
     end = resolve;
@@ -619,16 +643,11 @@ function pageAsked(
   state.asking.set(key, { context, ...(sessionId ? { sessionId } : {}), end });
   const tell = (allow: boolean): void => {
     if (!state.asking.has(key) || !page.alive()) return;
-    void page
-      .sendTo(
-        "Runtime.evaluate",
-        {
-          expression: answerScript(state.answerName, state.holding.key, number, allow),
-          contextId: context,
-        },
-        sessionId,
-      )
-      .catch(() => undefined);
+    if (allow && isAskKind(kind) && CAPTURES.has(kind)) {
+      state.holding.capturing.add(sessionId ?? "");
+      void ended.then(page.grants.letCapture(kind, origin));
+    }
+    void answerPage(page, state, number, allow, context, sessionId);
   };
   const answer = (allow: boolean): void => {
     if (allow && kind === "clipboard" && page.ownClipboard) {
@@ -661,8 +680,7 @@ function pageAsked(
  * A dialog a frame raised (docs/task-browser.md, "A page's dialog"): the
  * page's call waits until the core answers, and the answer goes to the
  * frame that raised it. A dialog that closed first, or a page that is gone,
- * takes no answer; a core that fails answers Cancel, as a page leaving is
- * let go.
+ * takes no answer; a core that fails answers Cancel, or lets a page leave.
  */
 function pageDialog(
   page: ProtocolPage,
@@ -731,25 +749,29 @@ export function endAsks(state: ProtocolState): void {
 }
 
 /**
- * Ready a page's protocol: the domains its events come from, what every
- * document of it gets (`prepareDocument`), and its size.
+ * Ready a page's protocol: what every document of it gets
+ * (`prepareDocument`), the domains its events come from, and its size.
+ * `guarded` hears once its guard is in.
  */
-export async function prepareProtocolPage(page: ProtocolPage, state: ProtocolState): Promise<void> {
+export async function prepareProtocolPage(
+  page: ProtocolPage,
+  state: ProtocolState,
+  guarded: () => void = () => undefined,
+): Promise<void> {
   const send = pageSend(page);
-  await send("Page.enable");
-  await send("Runtime.enable");
+  await guardDocument(page, state);
+  guarded();
   await send("Log.enable");
   // Nothing here reads a request's body, and a large one would come whole in
   // the event that tells of its request. One byte is the least there is: zero
   // means no limit.
   await send("Network.enable", { maxPostDataSize: 1 });
-  await send("DOM.enable");
   // A page's request for a file comes here rather than to a picker of the
   // Mac's, which would attach to the page's window and put it on the
   // desktop with no way to close it (docs/task-browser.md, "A page that asks
   // for a file"); printing and the color picker never open at all. Each
   // frame from another site is prepared the same way as it starts.
-  await prepareDocument(page, state);
+  await furnishDocument(page);
   await layOut(send, state);
 }
 
@@ -766,9 +788,10 @@ export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknow
 /**
  * Ask for the page's picture stream. A stream asked for while a new
  * document commits may be lost with the old one, so a watched page asks
- * again once its document is in.
+ * again once its document is in. A still starts it at its own end.
  */
 export function screencast(send: ProtocolSend, state: ProtocolState): void {
+  if (state.streamHeld) return;
   void send("Page.startScreencast", {
     format: "jpeg",
     quality: WATCH_QUALITY,
@@ -782,15 +805,51 @@ export function screencast(send: ProtocolSend, state: ProtocolState): void {
  * resize needs. Chrome refuses a second stream while one runs and goes on
  * drawing at the old size, so the running one stops first. A picture being
  * taken holds the stream until it is taken, then starts the watcher's again
- * at the size of that moment.
+ * at the size of that moment. `shown` is called at the first picture the
+ * watcher gets once the old stream has stopped, or at once when nobody
+ * watches.
  */
-export async function restream(send: ProtocolSend, state: ProtocolState): Promise<void> {
+export async function restream(
+  send: ProtocolSend,
+  state: ProtocolState,
+  shown?: () => void,
+): Promise<void> {
   const watcher = state.watcher;
-  if (!watcher || state.picture) return;
-  await send("Page.stopScreencast").catch(() => undefined);
+  if (watcher && !state.picture) await send("Page.stopScreencast").catch(() => undefined);
+  if (!state.watcher) {
+    shown?.();
+    return;
+  }
+  if (shown) state.shown = shown;
   // A watcher that left or came anew during the stop, or a picture begun in
   // it, already has the stream it needs.
   if (state.watcher === watcher && !state.picture) screencast(send, state);
+}
+
+/** How long a picture of another size stands before the stream is asked again: a resize's own new picture comes well within it. */
+const WRONG_SIZE_MS = 250;
+
+/** How often one is asked for before the page draws again: a page stopped on a dialog keeps its old picture until then. */
+const WRONG_SIZE_ASKS = 8;
+
+/**
+ * Chrome may send a picture at the old size after the one at the new size,
+ * when a page is resized as its document commits. A page at rest draws no
+ * other, so a newest picture that is not the page's size is asked for again.
+ */
+function keepToSize(send: ProtocolSend, state: ProtocolState, frame: HostBrowserViewport): void {
+  const asked = state.wrongSize?.asked ?? 0;
+  state.wrongSize?.cancel();
+  state.wrongSize = undefined;
+  if (frame.width === state.size.width && frame.height === state.size.height) return;
+  const timer = setTimeout(() => {
+    // A still asks for the stream again as it ends.
+    if (asked >= WRONG_SIZE_ASKS || state.still) return;
+    state.wrongSize = { asked: asked + 1, cancel: () => undefined };
+    void restream(send, state);
+  }, WRONG_SIZE_MS);
+  timer.unref?.();
+  state.wrongSize = { asked, cancel: () => clearTimeout(timer) };
 }
 
 /** How long a wait for the page to draw lasts before it goes on anyway, since a page Chrome stopped drawing never answers. */
@@ -1322,25 +1381,33 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // reads the page (wheelScroll).
       await wheelScroll(send, direction, state.size);
     },
-    choose: async (target, option) => {
+    choose: async (target, option, options) => {
       const objectId = await objectOf(target);
       if (!objectId) return { kind: "not-a-list" };
-      const result = await sendTo<{ result?: { value?: unknown } }>(
+      const { sessionId } = placed(target);
+      const { result, exceptionDetails } = await sendTo<{
+        result?: { subtype?: string; value?: unknown; objectId?: string };
+        exceptionDetails?: unknown;
+      }>(
         "Runtime.callFunctionOn",
         {
           objectId,
           functionDeclaration: CHOOSE_OPTION,
-          arguments: [{ value: option }],
-          returnByValue: true,
+          arguments: [{ value: option }, { value: options?.orType === true }],
         },
-        placed(target).sessionId,
+        sessionId,
       );
-      const value = result.result?.value as
-        | { kind: "chosen" }
-        | { kind: "no-match"; options: string[] }
-        | { kind: "not-a-list" }
-        | undefined;
-      return value ?? { kind: "not-a-list" };
+      // A script the page made throw picked nothing: its result is the error.
+      if (exceptionDetails) return { kind: "not-a-list" };
+      // A string is the page's own answer; an element is the option to press.
+      if (typeof result?.value === "string") return chosenWords(result.value);
+      if (result?.subtype !== "node" || !result.objectId) return { kind: "not-a-list" };
+      const { node } = await sendTo<{ node: { backendNodeId: number } }>(
+        "DOM.describeNode",
+        { objectId: result.objectId },
+        sessionId,
+      );
+      return { kind: "option", target: frames.targetOf(node.backendNodeId, sessionId) };
     },
     capture: async ({ fullPage, target }) => {
       const size = state.size;
@@ -1497,9 +1564,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       takeStill(send, state, {
         layOut: () => layOut(send, state),
         drawn: () => pageDrawn(send),
-        restream: async () => {
-          if (state.watcher) await restream(send, state);
-        },
+        restream: (shown) => restream(send, state, shown),
       }),
     field: () => focusedField(page, state, (target) => boxOf(target, false)),
     allowCopies: () => {
@@ -1579,9 +1644,6 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     }
   }
 }
-
-/** The browser protocol's bit for each held mouse button, on a move. */
-const POINTER_BUTTONS: Record<string, number> = { left: 1, right: 2, middle: 4 };
 
 /**
  * A page's clipboard writes end within this many milliseconds, or their

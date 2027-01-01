@@ -1,8 +1,10 @@
-import { type Card, isReadyDecision, mergeHeldOn } from "@shared/cards";
+import { isReadyDecision, mergeHeldOn } from "@shared/cardStanding";
+import type { Card } from "@shared/cards";
 import type { Slot } from "@shared/modelSlots";
-import { waitsOnCaptain } from "@shared/nowPanel";
+import { savedPlanTasks } from "@shared/putOff";
 import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import { waitsOnCaptain } from "@shared/stepWaits";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
 import type {
@@ -15,8 +17,9 @@ import type {
 } from "@shared/tasks";
 import { goesIntoOwnBranch } from "@shared/workingBranch";
 import type { WorkPosture } from "@shared/workPosture";
-import { critiqueHolds } from "../orchestrator/critiqueHold";
+import { secondReadHolds } from "../orchestrator/critiqueHold";
 import { withoutReaderMarksIn } from "../orchestrator/readerData";
+import { reviewedTaskOf } from "../orchestrator/reviewCard";
 import type { ProjectRecord } from "../storage/projectStore";
 import type { ClosedBlocker, TaskLink } from "../storage/taskLinkStore";
 import type { PartCounts, TaskRecord } from "../storage/taskRecords";
@@ -66,14 +69,21 @@ export type Graph = {
   blockersOf: Lookup<readonly (TaskRecord | ClosedBlocker)[]>;
   blockingOf: Lookup<readonly TaskRecord[]>;
   children: ReadonlyMap<string, PartCounts>;
-  /** Each task's first crewmate-filed discovered-from edge. */
+  /**
+   * The edge that says which task each row was found on: a crewmate's own
+   * filing first, else the first mate's link written as the row was filed
+   * (`TaskGraph.linkFound`). A link added to a task that already existed is
+   * later than the task and is never one.
+   */
   filedFrom: Lookup<TaskLink | undefined>;
   decisionCards: Map<string, Card>;
   openCardIds: Set<string>;
-  /** Plan cards away for their critique (`critiqueHolds`). */
+  /** Plan and Review finding cards away for their critique or advice (`secondReadHolds`). */
   awayCardIds: Set<string>;
-  /** Each task's plan card away for its critique, by task id. */
+  /** Each task's card away for its critique or advice, by task id; a Review finding card's under its builder too. */
   awayCards: Map<string, string>;
+  /** The tasks whose plan the captain saved, by the put-off that keeps each one's card (`savesToBacklog`). */
+  savedPlans: ReadonlySet<string>;
   durableDecisions: Set<string>;
   /** What carries each dropped or superseded row's work on (`TaskService.graph.replacementsOf`). */
   replacedBy: ReadonlyMap<string, string>;
@@ -157,7 +167,7 @@ export function graphFor(
  * index next changes.
  */
 export function graphOf(
-  options: Pick<TaskProtocolOptions, "cards" | "now">,
+  options: Pick<TaskProtocolOptions, "tasks" | "cards" | "now">,
   index: GraphIndex,
   replacedBy: ReadonlyMap<string, string>,
   children: ReadonlyMap<string, PartCounts>,
@@ -169,15 +179,16 @@ export function graphOf(
   const openCardIds = new Set<string>();
   const awayCardIds = new Set<string>();
   const awayCards = new Map<string, string>();
+  // A Review finding card outlives its review, so its closed reviewer may be off this index.
+  const records = { get: (id: string) => byId.get(id) ?? options.tasks.get(id) };
   for (const card of options.cards.listOpen()) {
-    // A plan card away for its critique is not the captain's turn - as its
-    // task, a gate or a captain wait naming it - until it returns.
-    if (
-      card.taskId &&
-      critiqueHolds(byId.get(card.taskId), card, false, (options.now ?? Date.now)())
-    ) {
+    // A card away for its critique or advice is not the captain's turn - as
+    // its task, a gate or a captain wait naming it - until it returns.
+    if (card.taskId && secondReadHolds(records, card, false, (options.now ?? Date.now)())) {
       awayCardIds.add(card.id);
       awayCards.set(card.taskId, card.id);
+      const reviewed = reviewedTaskOf(card, records);
+      if (reviewed) awayCards.set(reviewed, card.id);
       continue;
     }
     // A merge card whose Merge is held waits on its crewmate's next card, so
@@ -204,16 +215,24 @@ export function graphOf(
     blockingOf: { get: (id) => index.blockedBy(id) },
     children,
     filedFrom: {
-      get: (id) =>
-        index
-          .linksOutOf(id)
-          .find((link) => link.type === "discovered-from" && link.actor === "crewmate"),
+      get: (id) => {
+        const found = index.linksOutOf(id).filter((link) => link.type === "discovered-from");
+        const filedAt = byId.get(id)?.createdAt;
+        return (
+          found.find((link) => link.actor === "crewmate") ??
+          found.find(
+            (link) =>
+              link.actor === "firstmate" && filedAt !== undefined && link.createdAt <= filedAt,
+          )
+        );
+      },
     },
     decisionCards,
     durableDecisions,
     openCardIds,
     awayCardIds,
     awayCards,
+    savedPlans: savedPlanTasks(options.cards.listPutOff?.() ?? []),
     replacedBy,
   };
 }
@@ -367,6 +386,7 @@ export function viewOf(
       handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
       ...(filing ? { filing } : {}),
       ...(crewStop ? { stop: crewStop } : {}),
+      savedPlan: graph.savedPlans.has(record.id),
     }),
     closedReason: record.closedReason,
     ...(replaced(record) ? { replacedBy: graph.replacedBy.get(record.id) } : {}),
@@ -428,6 +448,7 @@ export function viewOf(
       ? {
           backlogSince: record.backlogSince,
           ...backlogStopOf(crewStop),
+          ...(graph.savedPlans.has(record.id) ? { savedPlan: true as const } : {}),
         }
       : {}),
     ...(record.pinnedAt != null ? { pinnedAt: record.pinnedAt } : {}),
@@ -596,7 +617,7 @@ export function waitChainIn(
   });
 }
 
-export function reviewBuilderOf(record: TaskRecord): string | null {
+export function reviewBuilderOf(record: Pick<TaskRecord, "shape" | "parentId">): string | null {
   return record.shape?.kind === "review" && record.shape.kind_source === "host:review"
     ? record.parentId
     : null;
@@ -619,17 +640,21 @@ export function replaced(record: TaskRecord): boolean {
 /** A crewmate-authored discovered-from edge, and the origin it names. */
 export function crewFilingOrigin(record: TaskRecord, graph: Graph): TaskRecord | undefined {
   const link = graph.filedFrom.get(record.id);
-  return link ? graph.byId.get(link.toId) : undefined;
+  return link?.actor === "crewmate" ? graph.byId.get(link.toId) : undefined;
 }
 
 function filingMarks(
   record: TaskRecord,
   graph: Graph,
-): { foundOn: string; filingNew: boolean } | undefined {
-  const origin = crewFilingOrigin(record, graph);
+): { foundOn: string; filingNew?: boolean } | undefined {
+  const link = graph.filedFrom.get(record.id);
+  const origin = link && graph.byId.get(link.toId);
   if (!origin) return undefined;
+  const foundOn = origin.key || origin.id;
+  // The new mark is a crew filing's alone: the first mate read what it files.
+  if (link.actor !== "crewmate") return { foundOn };
   return {
-    foundOn: origin.key || origin.id,
+    foundOn,
     filingNew: record.captainOpenedAt == null && !TaskService.isClosed(record),
   };
 }

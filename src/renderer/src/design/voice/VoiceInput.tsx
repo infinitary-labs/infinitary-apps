@@ -12,11 +12,14 @@ import {
   type PastedText,
   typingSlashCommand,
 } from "@shared/composer";
+import { FACT_GAP } from "@shared/factGap";
+import { currentDirection } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { cutText } from "@shared/textCut";
 import type React from "react";
 import { useCallback, useId, useRef, useState } from "react";
 import { useAnimationLoop } from "../../character/motion";
+import { phoneLayoutNow } from "../../phone/phoneLayout";
 import { readLiveVoiceLevel } from "../../voice/liveVoiceLevel";
 import { TextReader } from "../cards/TextReader";
 import { WaitingPictures } from "../cards/WaitingPictures";
@@ -39,7 +42,15 @@ import { IconButton } from "../core/IconButton";
 import { KeyCap } from "../core/KeyCap";
 import { TypingMark } from "../core/TypingMark";
 import { focusWithRing } from "../focus";
-import { CallButton, type CallFace, CallRow, type ControlKeys } from "./CallControls";
+import {
+  CallButton,
+  type CallFace,
+  CallRow,
+  type ControlKeys,
+  InterruptButton,
+  type OtherCallFace,
+  OtherCallRow,
+} from "./CallControls";
 
 const vicoS = {
   fill: "none",
@@ -242,17 +253,25 @@ export type VoiceInputProps = {
   files?: FileIntake;
   /**
    * Calls with the first mate (docs/live-voice.md): the Call button at the
-   * end of the empty box and, while `face` is on, the row the box grows by.
-   * Absent, the input offers no call.
+   * end of the empty box and, while `face` or `other` is on, the row the box
+   * grows by in the button's place. Absent, the input offers no call.
    */
   call?: {
     /** Null while no call may start, as during any field's recording: the button is not drawn. */
     onCall: (() => void) | null;
     keys?: ControlKeys;
     face: CallFace | null;
+    /** A call on another device, null while none is or `face` is on. */
+    other: OtherCallFace | null;
     /** What the row says while muted: how the captain opens the microphone again. */
     mutedWords: string;
   };
+  /**
+   * Interrupts the first mate's turn (docs/composer.md, "Interrupting your
+   * first mate"): the button just before Call or Submit. Absent, no turn is
+   * one to interrupt and no room is kept for it.
+   */
+  interrupt?: { onInterrupt: () => void; stopping: boolean } | undefined;
 };
 
 /** The field stops growing here and scrolls inside (design skill, "Shape"). */
@@ -288,13 +307,21 @@ function HintLine({ id, hint }: { id: string; hint: ComposerHint }) {
         color: hint === "too-long" ? "var(--fg-2)" : "var(--fg-3)",
       }}
     >
-      {composerHint(hint, thisDesktop().keys).map((part, i) =>
+      {composerHint(hint, thisDesktop().keys).map((part, i, parts) =>
         "key" in part ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
           <KeyCap key={i}>{part.key}</KeyCap>
         ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
-          <span key={i}>{part.words}</span>
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
+            key={i}
+            // Room after a key's own words, so the next key reads as another choice.
+            style={
+              i > 0 && i < parts.length - 1 ? { marginInlineEnd: "var(--space-2)" } : undefined
+            }
+          >
+            {part.words}
+          </span>
         ),
       )}
     </span>
@@ -473,7 +500,7 @@ export function PastedTextChip({
         </span>
       }
       name={name}
-      meta={paste.name ? `${fileSizeWords(bytes)} · ${FILE_WORDS.ready}` : pasteMeta}
+      meta={paste.name ? `${fileSizeWords(bytes)}${FACT_GAP}${FILE_WORDS.ready}` : pasteMeta}
       removeLabel={PASTED_TEXT_WORDS.remove(lines, paste.name)}
       removeOff={sending}
       onRemove={onRemove}
@@ -494,7 +521,7 @@ export function PastedTextChip({
           name={openedName}
           size={
             paste.name
-              ? `${m.composerLines({ count: lines })} · ${fileSizeWords(bytes)}`
+              ? `${m.composerLines({ count: lines })}${FACT_GAP}${fileSizeWords(bytes)}`
               : pasteMeta
           }
           // A lone carriage return draws as a space, so the reader breaks lines where the chip
@@ -555,7 +582,7 @@ export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRem
         </span>
       }
       name={file.name}
-      meta={`${fileSizeWords(file.bytes)} · ${file.reference ? FILE_WORDS.staysOnComputer : FILE_WORDS.ready}`}
+      meta={`${fileSizeWords(file.bytes)}${FACT_GAP}${file.reference ? FILE_WORDS.staysOnComputer : FILE_WORDS.ready}`}
       removeLabel={PASTED_TEXT_WORDS.remove(0, file.name)}
       onRemove={onRemove}
     />
@@ -602,6 +629,7 @@ export function VoiceInput({
   replacing = false,
   files,
   call,
+  interrupt,
 }: VoiceInputProps) {
   const recording = mode === "recording";
   const text = value ?? "";
@@ -633,8 +661,23 @@ export function VoiceInput({
   const slash = typingSlashCommand(text);
   const foot = multiLine || recording || slash || replacing;
   const onCall = call?.face != null;
+  const callAnywhere = onCall || call?.other != null;
   // The Call button stands where Submit does, while there is nothing to send.
-  const startCall = !onCall && !foot && !disabled && !sendable ? call?.onCall : null;
+  const startCall = !callAnywhere && !foot && !disabled && !sendable ? call?.onCall : null;
+  const rightToLeft = currentDirection() === "rtl";
+  const column = SEND_SIZE + ROW_GAP;
+  // The text keeps the clear width at every height, so no line re-wraps when
+  // the controls move down to the foot row. Empty beside Add files (the send
+  // control's size), the field clears the same width at its end, so the
+  // placeholder centers on the input; the Call button fills that column itself.
+  const endPad = foot
+    ? FIELD_PAD + column * (interrupt ? 2 : 1)
+    : files && !disabled && text === "" && !startCall
+      ? FIELD_PAD + column
+      : FIELD_PAD;
+  // Over the empty field's end, the button moves nothing as it comes and goes.
+  const interruptOver = interrupt !== undefined && text === "" && !foot && !disabled;
+  const hintInset = interruptOver && endPad === FIELD_PAD ? column : 0;
   // Recording from an empty field is the one-row waveform pill.
   const showText = !(recording && text === "");
   const hint: ComposerHint = over
@@ -646,6 +689,8 @@ export function VoiceInput({
         : replacing
           ? "replace"
           : "keys";
+  // A phone's screen has no keys to teach.
+  const hintShown = hint === "too-long" || !phoneLayoutNow();
 
   // Stable, so React never detaches them between commits: the field
   // measures the shell in its own layout effect, which runs before a
@@ -684,6 +729,11 @@ export function VoiceInput({
     </IconButton>
   );
 
+  const interruptButton =
+    interrupt && !disabled ? (
+      <InterruptButton {...interrupt} leavesFocusTo={() => fieldRef.current} />
+    ) : null;
+
   const shell: React.CSSProperties = {
     position: "relative",
     display: "flex",
@@ -696,7 +746,7 @@ export function VoiceInput({
     // Clear over the window material (docs/translucent-window.md): the
     // hairline is the shell, the tint behind it the surface.
     background: "transparent",
-    border: `1px solid ${drop.over ? "var(--accent)" : recording || onCall || focus ? "var(--line-2)" : "var(--line-1)"}`,
+    border: `1px solid ${drop.over ? "var(--accent)" : recording || onCall || focus ? "var(--field-line, var(--line-2))" : "var(--field-line, var(--line-1))"}`,
     boxShadow:
       recording || onCall || drop.over
         ? "var(--glow-accent)"
@@ -773,6 +823,7 @@ export function VoiceInput({
         data-voice-input-text=""
         style={{
           display: showText ? "flex" : "none",
+          position: "relative",
           alignItems: "center",
           gap: ROW_GAP,
           flex: "1 0 auto",
@@ -791,8 +842,9 @@ export function VoiceInput({
           name="task-prompt"
           aria-label={m.uiVoiceTaskPrompt()}
           aria-describedby={
-            [foot && !recording && hintId, showMark && markId].filter(Boolean).join(" ") ||
-            undefined
+            [foot && !recording && hintShown && hintId, showMark && markId]
+              .filter(Boolean)
+              .join(" ") || undefined
           }
           messageField="main-message"
           disabled={disabled}
@@ -823,22 +875,38 @@ export function VoiceInput({
             onFocusChange?.(false);
           }}
           placeholder={keybindHint}
+          hintInset={hintInset}
           data-voice-input-field=""
           style={{
             flex: 1,
             fontSize: "var(--text-md)",
             lineHeight: "var(--leading-body)",
-            // The text keeps the send control's column clear at every
-            // height, so no line re-wraps when the control moves down. Empty
-            // beside Add files (the send control's size), it clears the same
-            // width on the right, so the placeholder centers on the input;
-            // the Call button fills that column itself.
-            padding: `0 ${foot || (files && !disabled && text === "" && !startCall) ? FIELD_PAD + SEND_SIZE + ROW_GAP : FIELD_PAD}px 0 ${FIELD_PAD}px`,
+            // The field itself is always left to right; the row it stands in follows the language.
+            padding: rightToLeft
+              ? `0 ${FIELD_PAD}px 0 ${endPad}px`
+              : `0 ${endPad}px 0 ${FIELD_PAD}px`,
             opacity: recording ? 0.55 : 1,
             transition: "opacity var(--dur-med) var(--ease-out)",
           }}
         />
         {showMark && <TypingMark id={markId} keys={typingMark ?? null} />}
+        {!foot && interruptButton ? (
+          <span
+            style={
+              interruptOver
+                ? {
+                    position: "absolute",
+                    insetBlock: 0,
+                    insetInlineEnd: startCall ? column : 0,
+                    display: "flex",
+                    alignItems: "center",
+                  }
+                : { display: "flex", margin: "calc(-1 * var(--space-1)) 0" }
+            }
+          >
+            {interruptButton}
+          </span>
+        ) : null}
         {!foot && !disabled && sendable ? (
           // Held to the line's height, so the one-line pill never grows.
           <span style={{ display: "flex", margin: "calc(-1 * var(--space-1)) 0" }}>{send}</span>
@@ -877,6 +945,7 @@ export function VoiceInput({
               <IconButton label={m.uiVoiceAccept()} tone="ok" onClick={onAccept}>
                 {VIco.check}
               </IconButton>
+              {interruptButton}
               <IconButton
                 label={m.uiVoiceSubmit()}
                 tone="accent"
@@ -888,8 +957,9 @@ export function VoiceInput({
             </>
           ) : (
             <>
-              <HintLine id={hintId} hint={hint} />
+              {hintShown ? <HintLine id={hintId} hint={hint} /> : <span style={{ flex: 1 }} />}
               <ComposerCount length={length} max={CONVERSE_TEXT_MAX_CHARS} />
+              {interruptButton}
               {!disabled && sendable ? send : null}
             </>
           )}
@@ -901,6 +971,8 @@ export function VoiceInput({
           mutedWords={call.mutedWords}
           leavesFocusTo={() => fieldRef.current}
         />
+      ) : call?.other ? (
+        <OtherCallRow call={call.other} leavesFocusTo={() => fieldRef.current} />
       ) : null}
       <ComposerCountAnnouncer length={length} max={CONVERSE_TEXT_MAX_CHARS} />
       <FilesStatus intake={files} />

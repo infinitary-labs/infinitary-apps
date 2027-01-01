@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { BatchHoldRow } from "@shared/batches";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
@@ -8,7 +9,7 @@ import { isFolderRepair } from "@shared/routingPolicy";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
-import { appToolCommandsOn } from "../axi/appToolSwitch";
+import { readBatches } from "../batches/agentRead";
 import { withoutBrowserAttachment } from "../browser/browserPolicy";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
@@ -20,6 +21,7 @@ import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import { type FeedbackHost, taskFeedback } from "../feedback/feedbackCommand";
 import type { startHomeFiles } from "../files/homeFiles";
+import { callsByTask } from "../forge/callOwners";
 import { projectCommitNames } from "../forge/commitAs";
 import type { HomeForges } from "../forge/homeForges";
 import type { HostCapabilities } from "../host";
@@ -27,7 +29,7 @@ import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
 import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
-import { type ShareHost, taskShare } from "../listings/shareCommand";
+import { type ShareHost, taskPanelPreview, taskShare } from "../listings/shareCommand";
 import { takeOwnTurn } from "../ownTurns";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
@@ -38,10 +40,12 @@ import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
+import { hostPlatform } from "../platform";
 import { captainWords } from "../policy/actionGateService";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
 import { timeZoneFact } from "../prompts/timeZone";
+import { crewAccountStop } from "../quota/accountStops";
 import type { HomeQuota } from "../quota/homeQuota";
 import type { QuotaService } from "../quota/quotaService";
 import type { RecordReader } from "../recordReads/recordReader";
@@ -76,13 +80,15 @@ import { resolveCommitName, sessionCommitName } from "../workspace/commitName";
 import type { ProjectContributions } from "../workspace/projectContributions";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
-import type { CardDrafts } from "./cardDrafts";
+import { sayAccountHeld } from "./accountHeldNews";
+import type { CardDrafts, EndedDrafts } from "./cardDrafts";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { unreadableDirectionLine } from "./mergeDirections";
 import { runBatchFacts } from "./ownBatches";
+import { withPlaceQuestion } from "./placeQuestion";
 import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
@@ -100,6 +106,7 @@ import type { WorkflowEvidenceService } from "./workflowEvidence";
 export function startHomeCrew({
   webSearch,
   images,
+  videos,
   captainPlaces,
   decisions,
   tasks,
@@ -122,6 +129,7 @@ export function startHomeCrew({
   classifier,
   workspace,
   gitCreated,
+  prepareReturnedFiles,
   repos,
   crewRecords,
   taskTime,
@@ -158,6 +166,7 @@ export function startHomeCrew({
   step,
   homePersonal,
   readBrowsers,
+  onDisk,
   browserDisabled,
   crewApproval,
   actionGate,
@@ -167,6 +176,8 @@ export function startHomeCrew({
   leftBehind,
   loadLine,
   loadScheduler,
+  environments,
+  cloud,
   files,
   availableModels,
   quota,
@@ -180,12 +191,22 @@ export function startHomeCrew({
   onCardPlaced,
   later,
   theirStories,
+  newVersions,
+  boardTasks,
+  onSpentAt,
 }: {
+  /** An account's spent allowance holds crew work: its run-out card (`startHomeCredits`). */
+  onSpentAt: (piProviders: string[], deviceId?: string, accountId?: string) => void;
+  /** The board's rows as its panels read them, waiting for a board not built yet. */
+  boardTasks: () => Promise<readonly BatchHoldRow[]>;
   theirStories: NonNullable<CrewSupervisorOptions["theirStories"]>;
+  newVersions: NonNullable<CrewSupervisorOptions["newVersions"]>;
   /** The app's routed web search (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan (docs/image-generation.md). */
   images?: import("../image/homeImages").HomeImages;
+  /** The crew's videos from a Grok subscription (docs/video-generation.md). */
+  videos?: import("../video/homeVideos").HomeVideos;
   captainPlaces: CaptainPlaces;
   decisions: DecisionModels;
   tasks: TaskService;
@@ -202,12 +223,16 @@ export function startHomeCrew({
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
   reachOf: HomeDevices["reachOf"];
-  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
+  homeDevices: Pick<
+    HomeDevices,
+    "pairing" | "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns"
+  >;
   crewBinder: SessionBinder;
   vault: AccountVault;
   classifier: DecisionKindClassifier;
   workspace: WorkspaceService;
   gitCreated: CrewSupervisorOptions["gitCreated"];
+  prepareReturnedFiles: NonNullable<CrewSupervisorOptions["prepareReturnedFiles"]>;
   repos: RepoRegistry;
   crewRecords: Pick<ReturnType<typeof startHomeCrewRecords>, "timeline" | "crewTranscripts">;
   taskTime: ReturnType<typeof startHomeTaskProtocol>["taskReads"]["taskTime"];
@@ -241,7 +266,10 @@ export function startHomeCrew({
   githubGateway: GithubGatewayService;
   panelAsks: HomeIntegrations["panelAsks"];
   workflowEvidence: WorkflowEvidenceService;
-  batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition" | "standing">;
+  batches: Pick<
+    import("../batches/batches").Batches,
+    "record" | "stackDisposition" | "standing" | "checksReading" | "practiceSnapshot"
+  >;
   forgeFor: HomeForges["forgeFor"];
   /** The home's one gate, shared with Automation's watches. */
   watchGate: WatchGate;
@@ -250,6 +278,7 @@ export function startHomeCrew({
   homePersonal: Pick<HomePersonal, "live">;
   readBrowsers: () => ReturnType<typeof startTaskBrowsers>;
   browserDisabled: (taskId: string) => boolean;
+  onDisk: () => Promise<void>;
   /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
   crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
   /** The home's action gate (`ActionGate`, docs/action-gate.md). */
@@ -262,6 +291,10 @@ export function startHomeCrew({
   leftBehind: ReturnType<LeftoverPrograms["leftBehind"]>;
   loadLine: HomeDevices["loadLine"];
   loadScheduler: HomeDevices["scheduler"];
+  /** This computer's task containers (docs/worker-environments.md, "In the app"). */
+  environments: import("../environments/taskEnvironments").TaskEnvironments;
+  /** The cloud accounts a task's Runs on may name (docs/worker-environments.md). */
+  cloud: import("../environments/cloudSandboxes").CloudSandboxes;
   files: ReturnType<typeof startHomeFiles>;
   availableModels: HomeRouting["availableModels"];
   quota: QuotaService;
@@ -271,7 +304,7 @@ export function startHomeCrew({
   /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
   crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
-  cardDrafts: Pick<CardDrafts, "prefill" | "replied" | "kept" | "giveBack">;
+  cardDrafts: Pick<CardDrafts, "prefill" | "replied" | "kept" | "giveBack"> & EndedDrafts;
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
@@ -330,7 +363,11 @@ export function startHomeCrew({
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
+    hostDefaultBranch: (repo) => forgeFor(repo).defaultBranch(),
     theirStories,
+    newVersions,
+    projectReading: (computerId, origin, account) =>
+      automaticPlacement.projectReading(computerId, origin, account),
     forgeAccountOf: (host, user) => {
       const key = forgeSignIns.keyOfUser(host, user);
       const login = forgeSignIns.loginOfUser(host, user);
@@ -367,6 +404,12 @@ export function startHomeCrew({
       ...(host.recordProcess ? { rowsAhead: (input) => recordReader.mergeQuestion(input) } : {}),
       wordsAhead: (record) => crewRecords.crewTranscripts.readAhead(record.id),
       directions: (repo) => knowledge.directions.applying(repo),
+      mergingLogin: (project) => {
+        const key =
+          project.host?.name &&
+          forgeSignIns.keyServing({ host: project.host.name, account: project.forgeAccount });
+        return key ? (forgeSignIns.signInOn(key)?.login ?? undefined) : undefined;
+      },
       onUnreadable: (direction) =>
         broadcastEvent({
           type: "firstmate_note",
@@ -379,6 +422,7 @@ export function startHomeCrew({
         knowledge.held()
           ? knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false })
           : [],
+      onUsesChanged: (listener) => settings.onDecisionsChanged(listener),
     },
     readerCheck: cardReader(decisions),
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
@@ -412,12 +456,10 @@ export function startHomeCrew({
     },
     ...(webSearch ? { webSearch } : {}),
     ...(images ? { images } : {}),
+    ...(videos ? { videos } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,
     build: host.app.version,
-    // Each runtime's switch, read at each crewmate's open (docs/axi-commands.md, "The switch").
-    appToolCommands: (backend) =>
-      appToolCommandsOn("crewmate", backend, { version: host.app.version, env: process.env }),
     source: () => readSelfSourceAsync(sourceLocation),
     sessions: sessionFactories,
     machines: placed,
@@ -440,6 +482,7 @@ export function startHomeCrew({
     classifier,
     workspace,
     gitCreated,
+    prepareReturnedFiles,
     repos,
     tasks,
     taskTimeline: crewRecords.timeline,
@@ -455,6 +498,12 @@ export function startHomeCrew({
       ...selectorsAttachment(selectors),
       // An account a computer that runs work holds is named by its key there.
       accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
+      gatewayRefusal: (providerId) =>
+        vault
+          .list(providerId)
+          .filter((account) => account.enabled)
+          .map((account) => vault.cutOff(account.id)?.gateway)
+          .find((refusal) => refusal !== undefined),
       allowsTask: (accountId, taskId) =>
         limits.allows(accountId, selectors.at(null).projectOf(taskId)),
       activateOneActive: (toAccountKey, fromAccountKey) =>
@@ -501,11 +550,14 @@ export function startHomeCrew({
         return seat !== null && accountKeyOn(null, seat) === key;
       },
     },
-    // Crew delivery reads that fact: a lane is held while a cut-off stands
-    // on its account, and the Firstmate hears the cut-off and its end.
+    // Crew delivery reads these facts: a lane is held while a cut-off stands
+    // on its account, or its settings or reading stop it, and the Firstmate
+    // hears the hold and its end.
     serveability: {
       cutOff: (accountId) => vault.cutOff(accountId),
       modelHeld: (accountId, model) => vault.modelHolds.held(accountId, model),
+      stop: (accountId, model) =>
+        crewAccountStop(vault.get(accountId), quota.latest(), ticker.now(), model),
       providerName: (accountId) => {
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";
@@ -513,6 +565,12 @@ export function startHomeCrew({
       // An account a computer that runs work holds is named by its key there.
       movesByItself: (taskId, accountId) => runOutTarget(taskId, accountId) !== undefined,
     },
+    accountHeld: sayAccountHeld({
+      accountsOf: (deviceId) => later.port().at(deviceId).signIns.now()?.accounts,
+      onSpentAt,
+      modelName: (model) => router.modelLabel(model),
+      say: (fact) => broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
+    }),
     costLimits: {
       store: costLimitStore,
       appLimit: () => settings.getTaskCostLimit(),
@@ -526,11 +584,14 @@ export function startHomeCrew({
       void credentialHealth.tick(now);
       // The sign-ins where projects live, on the same tick (PR 1.2).
       void forgeSignIns.checkHealth();
+      supervisor.organizationWaits.tick();
     },
     jobEnds,
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
+    accountMoved: (taskId) => loadLine.accountMoved(taskId),
+    runningJobCount: (taskId) => jobs.runningJobCount(taskId),
     lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
     moveChangedLine: (computerId) =>
       computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
@@ -557,6 +618,7 @@ export function startHomeCrew({
         effect?.();
       });
     },
+    heldPartSince: (taskId, since) => ledger.heldPartSince(taskId, since),
     ...changeDelivery.settleHooks,
     sendDraftOnly: changeDelivery.sendDraftOnly,
     // An integration's ask runs through its binding, a reader's web page
@@ -565,7 +627,11 @@ export function startHomeCrew({
       const kind = tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === askId)?.kind;
       if (kind === "integration") return integrations.sendAsk(taskId, askId, choice);
       if (kind === "web")
-        return readerWeb.sendTaken(taskId, tasks.delivery.takeWriteAsk(taskId, askId), choice);
+        return readerWeb.sendTaken(
+          taskId,
+          tasks.delivery.takeWriteAsk(taskId, askId, askId),
+          choice,
+        );
       return githubGateway.sendAsk(taskId, askId);
     },
     // An unsafe data reader's write and web page join the same approval cards:
@@ -581,18 +647,23 @@ export function startHomeCrew({
     reviewGate: (taskId, reviewId) => changeDelivery.reviews.reviewGate(taskId, reviewId),
     readPull: (taskId, prNumber, mergeTask, place) =>
       changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place),
+    openPulls: (taskId) => changeDelivery.openPulls(taskId),
     mergedStory: (taskId, pull) => changeDelivery.merges.mergedStory(taskId, pull),
     closePullRequest: (taskId) => changeDelivery.merges.close(taskId),
-    checkCi: (taskId) => changeDelivery.checks.readForOffer(taskId),
+    checkCi: (taskId) => callsByTask(taskId, () => changeDelivery.checks.readForOffer(taskId)),
     prepareChange: (taskId, input) => changeDelivery.publication.preparePresentation(taskId, input),
-    openChange: (taskId, input) => changeDelivery.publication.open(taskId, input),
-    mergeCardSteps: (taskId, story) => changeDelivery.mergeCard.walk(taskId, story),
+    openChange: (taskId, input) =>
+      callsByTask(taskId, () => changeDelivery.publication.open(taskId, input)),
+    mergeCardSteps: (taskId, story) =>
+      callsByTask(taskId, () => changeDelivery.mergeCard.walk(taskId, story)),
     completionPresentation: (taskId, revision, selectedRequest) =>
       changeDelivery.publication.completionPresentation(taskId, revision, selectedRequest),
     validateLocalStory: (taskId) => changeDelivery.publication.validateLocalStory(taskId),
-    checkChange: (taskId, input) => changeDelivery.checkTool.checkForCrew(taskId, input),
+    checkChange: (taskId, input) =>
+      callsByTask(taskId, () => changeDelivery.checkTool.checkForCrew(taskId, input)),
     readWorkflow: (taskId, input) => workflowEvidence.read(taskId, input),
-    downloadArtifact: (taskId, input) => workflowEvidence.download(taskId, input),
+    downloadArtifact: (taskId, input) =>
+      callsByTask(taskId, () => workflowEvidence.download(taskId, input)),
     githubRead: (taskId, input) => githubGateway.readForCrew(taskId, input),
     githubWrite: (taskId, input) => githubGateway.write(taskId, input),
     webRead: (taskId, input, signal) => readerWeb.read(taskId, input, signal),
@@ -608,6 +679,7 @@ export function startHomeCrew({
     readNewerRun: (taskId, runId) => workflowEvidence.newerRun(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),
     batchStanding: batches.standing.bind(batches),
+    readBatches: (ask) => readBatches({ repos, batches, tasks, board: boardTasks }, ask),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
     killJobs: (taskId, also) => jobs.killForOwner(taskId, also),
     purgedFolders,
@@ -621,18 +693,34 @@ export function startHomeCrew({
       return readBrowsers();
     },
     browserDisabled,
+    onDisk,
+    environments,
+    cloud,
     ...(taskCommands
       ? {
           taskCommands,
           // Every crewmate here registers how to stop what it leaves running.
           stops: {
             forTask: (taskId: string) =>
-              taskStopsCommand(join(paths.crewmatesDir, taskId), ticker.now, leftBehind),
+              taskStopsCommand(
+                join(paths.crewmatesDir, taskId),
+                ticker.now,
+                leftBehind,
+                undefined,
+                Boolean(tasks.get(taskId)?.runsIn),
+              ),
           },
           ...(feedback
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
             : {}),
-          ...(share ? { share: { forTask: (taskId: string) => taskShare(share, taskId) } } : {}),
+          ...(share
+            ? {
+                share: {
+                  forTask: (taskId: string) => taskShare(share, taskId),
+                  previewPanel: (taskId: string) => taskPanelPreview(share, taskId),
+                },
+              }
+            : {}),
           load: {
             // A crewmate here stops its own background job with its run cancel.
             forTask: (taskId: string) => withJobStop(loadLine.forTask(taskId), jobs, taskId),
@@ -644,6 +732,11 @@ export function startHomeCrew({
             // Read at each conversation's start (docs/heavy-runs.md, "When the scheduler is off").
             scheduled: (machine: string) =>
               loadScheduler.isOn(machine === LOCAL_MACHINE_ID ? null : machine),
+            onWindows: (machine: string) =>
+              machine === LOCAL_MACHINE_ID
+                ? hostPlatform() === "win32"
+                : homeDevices.pairing.list().find((device) => device.id === machine)?.system ===
+                  "windows",
           },
         }
       : {}),
@@ -692,7 +785,10 @@ export function startHomeCrew({
       emit(
         "inf:cards",
         cards.map((card) =>
-          card.taskId && browserDisabled(card.taskId) ? withoutBrowserAttachment(card) : card,
+          withPlaceQuestion(
+            card.taskId && browserDisabled(card.taskId) ? withoutBrowserAttachment(card) : card,
+            tasks,
+          ),
         ),
       );
       onCardsChanged();
@@ -701,6 +797,7 @@ export function startHomeCrew({
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
     // One card's thread, whole, after any message lands on it (cards-as-

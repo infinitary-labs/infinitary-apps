@@ -8,7 +8,7 @@
 
 import type { BatchRecord } from "@shared/batches";
 import { type Card, withAnythingElse } from "@shared/cards";
-import { formatDurationShort } from "@shared/quotaSignals";
+import { formatDurationShort } from "@shared/durationWords";
 import { describe, expect, it, vi } from "vitest";
 import {
   askedOn,
@@ -1103,6 +1103,9 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
         {
           tasks: tasks,
           repos: { get: () => undefined, list: () => [] },
+          computer: () => {
+            throw new Error("no part");
+          },
           file: () => {
             throw new Error("no part");
           },
@@ -1178,6 +1181,37 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       await endTurn(crewmate, taskId, "Checks are green.");
       expect(tasks.get(taskId)?.idleSince).toBeGreaterThanOrEqual(steeredAt);
       expect(idleWakes(ops)).toEqual([]);
+    });
+
+    // INF-21588's approved plan: "A build that also needs other work starts at
+    // the later of the two."
+    it("a start time that has come leaves queued work waiting on the work it still needs, and it starts when that closes", async () => {
+      const { supervisor, tasks, idleSince } = await stopped();
+      const needed = seedTask(tasks, {
+        id: "fixture-fix",
+        title: "Fix the shared fixture",
+        status: "running",
+      });
+      const build = seedTask(tasks, {
+        id: "meter-page",
+        title: "Show the reset date on the meter page",
+        status: "queued",
+        startPolicy: "when-ready",
+      });
+      tasks.graph.link(needed.id, build.id, "blocks", "firstmate");
+      const until = idleSince + minutes(30);
+      tasks.placement.setGate(build.id, { kind: "at-time", until });
+
+      clock.now = until + minutes(1);
+      await supervisor.watch.sweepGates(clock.now);
+      await settle();
+      expect(tasks.get(build.id)?.status).toBe("open");
+      expect(tasks.timeline(build.id).map((event) => event.kind)).not.toContain("dispatched");
+
+      tasks.close(needed.id, { status: "done", reason: "merged", actor: "host" });
+      await supervisor.watch.sweepGates(clock.now);
+      await settle();
+      expect(tasks.timeline(build.id).map((event) => event.kind)).toContain("dispatched");
     });
 
     // INF-5145 part 1: the first mate holds a started task that only waits on
@@ -1322,15 +1356,32 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
         return harness;
       }
 
-      it("a turn that ends with a job running and names no time is asked once for one", async () => {
-        const { supervisor, crewmate, taskId } = await withJob();
-        // `stopped` ended the first turn with the job running: one ask went out.
-        expect(checkBackAsks(crewmate.promptCalls)).toHaveLength(1);
-        expect(checkBackAsks(crewmate.promptCalls)[0]).toContain(`"${TEST_RUN}"`);
+      // The captain's pick on outside issue #2074's evaluation (INF-19783): the
+      // question waits 15 minutes from the turn's end, not from the job's start.
+      it("a job still running 15 minutes after its turn ended is asked about once", async () => {
+        const { supervisor, crewmate, taskId, at } = await withJob();
+        await at(minutes(10));
         await supervisor.steer.steerCrewmate(taskId, "rebase onto main");
         await settle();
         await endTurn(crewmate, taskId, "Rebased; the tests still run.");
+        // The job is 24 minutes old by then, and the turn ended 14 minutes ago.
+        await at(minutes(24));
+        expect(checkBackAsks(crewmate.promptCalls)).toEqual([]);
+        await at(minutes(25));
         expect(checkBackAsks(crewmate.promptCalls)).toHaveLength(1);
+        expect(checkBackAsks(crewmate.promptCalls)[0]).toContain(`"${TEST_RUN}"`);
+        await endTurn(crewmate, taskId, "Not waiting on it.");
+        for (const later of [40, 41, 60]) await at(minutes(later));
+        expect(checkBackAsks(crewmate.promptCalls)).toHaveLength(1);
+      });
+
+      // The first mate's hold is a timed wait whose own end names the job (INF-5145).
+      it("a hold set inside the 15 minutes keeps the question back", async () => {
+        const { crewmate, taskId, tasks, idleSince, at } = await withJob();
+        tasks.turns.hold(taskId, { until: idleSince + minutes(60), reason: "the alpha" });
+        await at(minutes(30));
+        expect(checkBackAsks(crewmate.promptCalls)).toEqual([]);
+        expect(tasks.get(taskId)?.gate?.until).toBe(idleSince + minutes(60));
       });
 
       it("holds the task until its time, then wakes the crewmate naming the job and its age", async () => {

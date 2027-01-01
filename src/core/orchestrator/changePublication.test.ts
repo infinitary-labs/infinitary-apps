@@ -467,7 +467,7 @@ describe("ChangePublication", () => {
   // by a pull request the task opened, never one it only reviewed or checked.
   // The slot keeps the newest MERGE_REVIEW_CAP reviews, so the one open_change
   // left would be gone after that many later reviews of the same pull request.
-  it("keeps a pull request open_change opened on another branch the task's own through every later review of it, and one it only reviewed is not", async () => {
+  it("keeps a pull request infinitary-change-axi open opened on another branch the task's own through every later review of it, and one it only reviewed is not", async () => {
     const forge = new FakeForge();
     forge.change = null;
     const { tasks, repos, service } = setup({ forge });
@@ -989,7 +989,7 @@ describe("the route a held batch's fix is published on", () => {
 
 /**
  * The crewmate's pair where the project lives and the app's own sign-in
- * (git integration PR 1.2): open_change offers the branch as a proposed
+ * (git integration PR 1.2): infinitary-change-axi open offers the branch as a proposed
  * change and records it; check_change reads the same checks check_pr_ci
  * does, in the crewmate's words; a missing sign-in is a typed fact every
  * caller turns into its own words, never a raw 401.
@@ -1093,7 +1093,7 @@ describe("the change delivery and the sign-in where the project lives", () => {
       body: "## Intent",
     });
     expect(text).toBe(
-      "Opened pull request #42 https://github.com/x/y/pull/42 for fm/task-ab12cd34. Read its checks with check_change. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.",
+      "Opened pull request #42 https://github.com/x/y/pull/42 for fm/task-ab12cd34. Read its checks with infinitary-change-axi check. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.",
     );
     expect(forge.calls).toEqual([
       "changeFor fm/task-ab12cd34",
@@ -1132,7 +1132,7 @@ describe("the change delivery and the sign-in where the project lives", () => {
   });
 
   /**
-   * INF-291, from INF-87's PR #39: a corrected body passed to open_change on a
+   * INF-291, from INF-87's PR #39: a corrected body passed to infinitary-change-axi open on a
    * pull request opened before saved stories was answered "already open"
    * while GitHub kept the stale description. A body now replaces such a
    * description, and the answer says what the host shows when read back.
@@ -1152,7 +1152,7 @@ describe("the change delivery and the sign-in where the project lives", () => {
       expect(replaced).toContain(
         `Replaced its description: GitHub now shows the ${CORRECTED.length}-character body you passed, at version feedbee.`,
       );
-      expect(replaced).toContain("Read its checks with check_change.");
+      expect(replaced).toContain("Read its checks with infinitary-change-axi check.");
       expect(forge.change?.body).toBe(CORRECTED);
       // One write, made only after reading the change, and read back before answering.
       expect(forge.calls).toEqual([
@@ -1192,7 +1192,7 @@ describe("the change delivery and the sign-in where the project lives", () => {
       expect(forge.change?.body).toBe(STALE);
     });
 
-    it("says the title stays, since open_change never renames one", async () => {
+    it("says the title stays, since infinitary-change-axi open never renames one", async () => {
       const { tasks, repos, service, forge } = setup();
       await insertDirectPrTask(tasks, repos);
       const text = await service.publication.open("ab12cd34", {
@@ -1213,7 +1213,9 @@ describe("the change delivery and the sign-in where the project lives", () => {
         body: CORRECTED,
       });
       expect(text).toContain("Sent the new description, but GitHub shows different words");
-      expect(text).toContain("Read it with github_read before calling open_change again.");
+      expect(text).toContain(
+        "Read it with infinitary-forge-axi read before calling infinitary-change-axi open again.",
+      );
       expect(text).not.toContain("Replaced its description");
     });
 
@@ -1250,7 +1252,9 @@ describe("the change delivery and the sign-in where the project lives", () => {
       expect(text).toContain(
         "Its description may or may not have been replaced: GitHub answered 502",
       );
-      expect(text).toContain("Read it with github_read before calling open_change again.");
+      expect(text).toContain(
+        "Read it with infinitary-forge-axi read before calling infinitary-change-axi open again.",
+      );
       expect(forge.calls.filter((call) => call.startsWith("updateChangeBody"))).toHaveLength(1);
     });
 
@@ -1322,7 +1326,7 @@ describe("the change delivery and the sign-in where the project lives", () => {
 /**
  * INF-148, the captain's words: a passed review should not start over only
  * because main moved. The three gates read a typed carry; these cover
- * open_change and the merge that runs before its boundary.
+ * infinitary-change-axi open and the merge that runs before its boundary.
  */
 describe("a passed review covers the same change", () => {
   it("opens at the exact reviewed head without reading git", async () => {
@@ -1535,8 +1539,12 @@ describe("the crew's pull request in a project whose merges need a review", () =
     const harness = setup({ forge });
     await insertDirectPrTask(harness.tasks, harness.repos);
     const repoId = harness.tasks.get("ab12cd34")?.repoId as string;
-    const open = () =>
-      harness.service.publication.open("ab12cd34", { title: "fix: ship the meter", body: "b" });
+    const open = (extra: { branch?: string; base?: string } = {}) =>
+      harness.service.publication.open("ab12cd34", {
+        title: "fix: ship the meter",
+        body: "b",
+        ...extra,
+      });
     return { ...harness, forge, repoId, open };
   }
 
@@ -1547,6 +1555,43 @@ describe("the crew's pull request in a project whose merges need a review", () =
     expect(forge.ruleReads).toEqual(["main"]);
     expect(repos.get(repoId)?.reviewGate).toMatchObject({ state: "on", from: "rules" });
     expect(tasks.get("ab12cd34")?.delivery?.reviewDraft).toEqual({ number: 42, draft: true });
+  });
+
+  it("opens a locally renamed task branch as a review draft when its base is named", async () => {
+    const own = "fm/task-ab12cd34";
+    const renamed = "bugfix/abo/renamed-review-draft";
+    const forge = new RuledForge();
+    forge.rules = true;
+    forge.change = null;
+    const harness = setup({ forge });
+    const { repo } = await harness.repos.setup({ kind: "init", name: "review-renamed-local" });
+    harness.repos.configure(repo.id, { delivery: "direct-pr" });
+    const { id: repoId, path } = repo;
+    execFileSync("git", ["-C", path, "checkout", "-q", "-b", own]);
+    execFileSync("git", ["-C", path, "branch", "-m", renamed]);
+    insertTask(harness.tasks, { repoId, repoDir: path, worktreeDir: path, branch: own });
+    const opened = await harness.service.publication.open("ab12cd34", {
+      title: "fix: ship the meter",
+      body: "b",
+      base: "main",
+    });
+    expect(opened).toContain("Opened pull request #42");
+    expect(forge.drafts).toEqual([true]);
+    expect(forge.bases).toEqual(["main"]);
+    expect(forge.ruleReads).toEqual(["main"]);
+    expect(harness.tasks.get("ab12cd34")?.delivery?.reviewDraft).toEqual({
+      number: 42,
+      draft: true,
+    });
+  });
+
+  it("opens a different explicitly named branch as before when reviews are required", async () => {
+    const { forge, repos, repoId, open } = await opening(true);
+
+    expect(await open({ branch: "bugfix/abo/other-change" })).toContain("Opened pull request #42");
+    expect(forge.drafts).toEqual([false]);
+    expect(forge.ruleReads).toEqual([]);
+    expect(repos.get(repoId)?.reviewGate).toBeUndefined();
   });
 
   it("opens it ready when the rules ask for none, the read fails, or the person turned it off", async () => {
@@ -1653,6 +1698,7 @@ describe("the crew's review draft keeps its record whatever its story's first wr
         title: change.title,
         readiness: change.draft ? "draft" : "clean",
         review: change.draft ? { state: "none", asks: [{ name: "alice" }] } : { state: "approved" },
+        approvals: { by: change.draft ? [] : [{ name: "alice" }], changesBy: [] },
       };
     }
     override async putIn(change: ForgeChange, sha: string) {
@@ -1664,32 +1710,37 @@ describe("the crew's review draft keeps its record whatever its story's first wr
     }
   }
 
-  async function run(opener: (typeof OPENERS)[number], lose: Loss) {
+  async function run(opener: (typeof OPENERS)[number], lose: Loss, rename = false) {
+    const own = "fm/task-ab12cd34";
+    const branch = rename ? "bugfix/abo/recovered-review-draft" : own;
     const forge = new LossyForge();
     forge.opened = { ...forge.opened, headSha: head };
     forge.change =
-      opener === "a person"
-        ? { ...forge.opened, branch: "fm/task-ab12cd34", body: "", draft: true }
-        : null;
-    const { tasks, repos, service, readHead } = setup({ forge });
-    await insertDirectPrTask(tasks, repos);
+      opener === "a person" ? { ...forge.opened, branch, body: "", draft: true } : null;
+    const { tasks, repos, service, readHead } = setup({
+      forge,
+      ...(rename
+        ? { checkedOut: async () => ({ branch, head, dirty: false, renamedFrom: [own] }) }
+        : {}),
+    });
+    await insertDirectPrTask(tasks, repos, rename ? { deviceId: "remote" } : {});
     repos.configure(tasks.get("ab12cd34")?.repoId as string, {
       origin: "https://github.com/x/y.git",
     });
     readHead.mockResolvedValue(head);
-    tasks.delivery.updateChangePresentation("ab12cd34", () => ({
-      revisions: [{ ...storyFixture(), destination }],
-      receipts: [],
-    }));
+    tasks.delivery.updateChangePresentation(
+      "ab12cd34",
+      () => ({ revisions: [{ ...storyFixture(), destination }], receipts: [] }),
+      branch,
+    );
     const open = () =>
       service.publication.open("ab12cd34", { title: "fix: ship it", presentation: 1 });
     forge.lose = lose;
     await open();
-    // The crewmate's next open_change reconciles the write whose outcome was lost.
+    // The crewmate's next infinitary-change-axi open reconciles the write whose outcome was lost.
     if (lose !== "nothing") await open();
     forge.states = ["success"];
     await service.checks.run("ab12cd34");
-    const before = forge.calls.length;
     const click = await service.merges.merge("ab12cd34", {
       head,
       prNumber: 42,
@@ -1702,7 +1753,7 @@ describe("the crew's review draft keeps its record whatever its story's first wr
       delivery: tasks.get("ab12cd34")?.delivery,
       opened: [...forge.drafts],
       click,
-      sent: forge.calls.slice(before).filter((call) => /^(markReady|putIn)/.test(call)),
+      sent: forge.calls.filter((call) => /^(markReady|putIn)/.test(call)),
     };
   }
 
@@ -1733,5 +1784,17 @@ describe("the crew's review draft keeps its record whatever its story's first wr
         }
       }
     expect(cases).toBe(OPENERS.length * LOSSES.length);
+  });
+
+  it("keeps a renamed task branch's draft record when its opening answer was lost", async () => {
+    const seen = await run("the review rule", "answer", true);
+
+    expect(seen.opened).toEqual([true]);
+    expect(seen.delivery?.reviewDraft).toMatchObject({ number: 42, draft: false });
+    expect(seen.click).toMatchObject({ ok: true });
+    expect(seen.sent).toEqual([
+      `markReady ${head}`,
+      `putIn bugfix/abo/recovered-review-draft ${head}`,
+    ]);
   });
 });

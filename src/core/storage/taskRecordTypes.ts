@@ -278,7 +278,11 @@ export type MergeWait =
   /** The review's questions about the task wait on the captain's answers. */
   | "questions"
   /** The captain's answer holds it at the last look: an open question about the task, or a recorded wait or gate on him. */
-  | "decisions";
+  | "decisions"
+  /** The task's scheduled continuation holds it at the last look; it runs once the task continues. */
+  | "continuation"
+  /** The task waits for the plan's allowance at the last look; it runs once the allowance is back. */
+  | "allowance";
 
 /**
  * The captain's merge approval (FI3-304), version 1: minted by his click on
@@ -313,6 +317,14 @@ export type MergeAuthorization = {
    * decisions hold at every last look. An older app reads it as a click.
    */
   fromWords?: true;
+  /**
+   * The captain's click said to merge without the approval the project's
+   * Merges need a review asks for: on Merge without an approval, or on the
+   * plain merge words a sign-in the host lets skip reviews reads (INF-8780).
+   * Never set by the app's own approvals or by words. An older app ignores it
+   * and merges as it always has.
+   */
+  withoutApproval?: true;
   at: number;
   /** The offer the captain clicked: the card, its occurrence and version, the action and the gesture. */
   card: {
@@ -489,9 +501,14 @@ export type QueueApprovalRemoval = Pick<MergeAuthorization, "target" | "review">
  * A plan card's critique (#426, docs/delivery-rigor.md "Critiquing a plan").
  * `shown` is the plan card up now and its version, a digest of what the
  * planner wrote on it; `run` is the newest critique and the version it read.
+ * `drawnOn` is the card its block is on and the version there now: the plan
+ * card up, and still that card once a later version is no ready plan, such
+ * as one that asks a question. A record from before it was kept has none,
+ * and its card is `shown`.
  */
 export type PlanCritique = {
   shown?: { cardId: string; version: string };
+  drawnOn?: { cardId: string; version: string };
   run?: PlanCritiqueRun;
 };
 
@@ -499,12 +516,16 @@ export type PlanCritiqueRun = {
   cardId: string;
   version: string;
   state: "running" | "done" | "not-run";
-  /** The critique task, a review child of the planner; absent when none started. */
+  /** The task that reads, a review child of the card's author; absent when none started. */
   reviewId?: string;
   /** The model the critique runs on, by its label. */
   model?: string;
-  /** Findings by seriousness, once its verdict is in. */
+  /** Findings by seriousness, once its verdict is in; all a run from before `findings` kept. */
   counts?: { serious: number; worthRaising: number };
+  /** What it raised, whole, once its verdict is in, which the card's Critique block draws from. */
+  findings?: import("@shared/planCritique").PlanCritiqueFinding[];
+  /** The version the card was at when the verdict landed: a later one was revised after it. */
+  toldVersion?: string;
   /**
    * Why it did not run: no model could take it, the model picked on the
    * button cannot take it now (`miss` says why), it stopped before reporting,
@@ -526,6 +547,32 @@ export type PlanCritiqueRun = {
   at: number;
   /** When the findings went to the planner, so they go once. */
   toldAt?: number;
+};
+
+/** What a second read's run keeps, a critique's or an advice's (`secondReads.ts`). */
+export type SecondReadRun = Omit<PlanCritiqueRun, "cardId" | "counts" | "findings" | "toldVersion">;
+
+/**
+ * One Review finding card's advice (docs/delivery-rigor.md, "Advising on
+ * review findings"), kept on the builder its question is about, since the
+ * card outlives its review's passing close. `version` is the digest of what
+ * the reviewer wrote on the card up now; `run` is the newest advice on it.
+ */
+export type ReviewAdvice = { cardId: string; version: string; run?: ReviewAdviceRun };
+
+/** `reviewId` is the advice task, a review child of the reviewer. */
+export type ReviewAdviceRun = SecondReadRun & {
+  /** The reviewer whose card this is, which answers the advice. */
+  reviewerId: string;
+  counts?: import("@shared/reviewAdvice").ReviewAdviceCounts;
+  /** The option each question recommended when the advice was asked for, by control name. */
+  recommended: Record<string, string>;
+  /** What the card asked at the press, so the card can say what changed since; absent on a run from before it was kept. */
+  asked?: import("../orchestrator/reviewAdviceDraw").AskedQuestion[];
+  /** The version the card was at when the reviewer was told: a later one is their answer. */
+  toldVersion?: string;
+  /** What it said, whole, which the card's Advice block draws from. */
+  questions?: import("@shared/reviewAdvice").AdvisedQuestion[];
 };
 
 /** Delivery facts, as they become known (check_pr_ci, land, merge-pr, review). */
@@ -644,6 +691,8 @@ export type TaskDelivery = {
    * no migration adds it.
    */
   planCritique?: PlanCritique;
+  /** The advice on each open Review finding card about this change; saved with the change evidence, as `planCritique` is. */
+  reviewAdvice?: ReviewAdvice[];
   /** This row is a first-mate step a merge filed; saved with the change evidence, so no migration adds it. */
   firstmateStep?: import("@shared/afterMerge").FirstmateStepRow;
   /** Policies frozen with the closed outcome, never a routing/dispatch stamp. */
@@ -680,7 +729,8 @@ export type TaskDelivery = {
   headSha?: string;
   /**
    * Commits on the task's branch in its working copy that `pushed`, the
-   * `headSha` read beside it, does not hold (INF-7438): `head` is the
+   * `headSha` read beside it or, while the check watch reads none, the branch's own
+   * remote-tracking copy, does not hold (INF-7438): `head` is the
    * checked-out tip, `commits` the newest of the commits it is ahead by (at
    * most `UNPUSHED_COMMITS_KEPT`). Read by the host after
    * the crewmate's turn; absent while nothing is unpushed or nothing was
@@ -883,6 +933,15 @@ export type TaskDelivery = {
   branchAbsence?: import("@shared/mergeReview").AbsentChecksDeclaration & { branch: string };
   /** Non-PR run watches, saved until their named terminal wake or a crewmate outcome read. */
   runWatches?: RunWatch[];
+  /** Runs the task watched, and those its change's failed checks ran in, newest last (`ownRuns.ts`). */
+  ownRuns?: number[];
+  /**
+   * The runs the task started or ran again through the app, newest last, at
+   * most `STARTED_RUNS_KEPT`: a later read of one watches it as the task's
+   * own, even where its watch was never saved or has ended (docs/forge.md,
+   * "The run watch").
+   */
+  startedRuns?: number[];
   /** Contract 4.66's unversioned kept click; retired at boot, never run. */
   mergeOrder?: MergeOrder;
   /**
@@ -968,6 +1027,13 @@ export type TaskDelivery = {
    * next turn starts, with the task's `at-time` gate it places.
    */
   checkBack?: CheckBack;
+  /**
+   * When a turn ended with a background job running and nothing said of when
+   * its crewmate looks again (INF-1244): the question about it counts from
+   * here (`TimedWaits.askAboutJob`). Kept until the next turn starts, so a
+   * restart in between loses no question.
+   */
+  jobLeftAt?: number;
   /**
    * The task's report calls and how many of them the first mate has heard
    * (#2004, docs/report-sort.md "Reports that woke nobody"). Unlike the
@@ -1196,6 +1262,12 @@ export type TaskRecord = {
    * Null while it is not there; only `task_execution` holds it.
    */
   backlogSince?: number | null;
+  /**
+   * The container runtime its commands run in, fixed as it starts; null or
+   * absent in a working copy. Only `task_execution` holds it, and
+   * `savedRunsIn` reads it where a command would run.
+   */
+  runsIn?: string | null;
   /**
    * When the captain pinned this task to the top of Tasks (INF-3127). Null
    * while it is not pinned, and on rows written before the column.

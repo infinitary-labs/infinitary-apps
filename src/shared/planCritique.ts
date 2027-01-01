@@ -1,4 +1,5 @@
 import { isRepairAssessment } from "./checkRepair";
+import { isReviewAdvice } from "./reviewAdvice";
 
 /**
  * A plan's critique (#426, docs/delivery-rigor.md "Critiquing a plan"): the
@@ -70,9 +71,20 @@ export type PlanCritiqueVerdict = {
   blocked_reason: string;
 };
 
+/** How many findings are serious and how many are only worth raising. */
+export function planCritiqueCounts(findings: readonly Pick<PlanCritiqueFinding, "seriousness">[]): {
+  serious: number;
+  worthRaising: number;
+} {
+  const serious = findings.filter((finding) => finding.seriousness === "serious").length;
+  return { serious, worthRaising: findings.length - serious };
+}
+
 /**
  * The verdict a report's result carries, already checked against the
- * schema by the report intake; anything else reads as none.
+ * schema by the report intake; anything else reads as none. The schema lets
+ * a critic say clear or blocked beside findings, or findings beside none, so
+ * what it raised settles the word: every reader then says the same of it.
  */
 export function planCritiqueVerdictOf(result: unknown): PlanCritiqueVerdict | undefined {
   if (!result || typeof result !== "object") return undefined;
@@ -82,21 +94,23 @@ export function planCritiqueVerdictOf(result: unknown): PlanCritiqueVerdict | un
     !Array.isArray(value.findings)
   )
     return undefined;
+  const raised = value.findings.length > 0;
   return {
-    verdict: value.verdict,
+    verdict: raised ? "findings" : value.verdict === "findings" ? "clear" : value.verdict,
     findings: value.findings,
     blocked_reason: typeof value.blocked_reason === "string" ? value.blocked_reason : "",
   };
 }
 
 /**
- * A review-kind child that reads no change of its builder's: a repair
- * assessment or a plan critique. Each answers once through its own owner,
+ * A review-kind child that is no review of its parent's change: a repair
+ * assessment, a plan critique or the advice on a reviewer's findings. Each
+ * answers once through its own owner,
  * and the code-review machinery - open reviews, verdicts, versions read,
  * review history - leaves it out.
  */
 export function isHostAssessment(
   shape: { kind?: string; kind_source?: string } | null | undefined,
 ): boolean {
-  return isRepairAssessment(shape) || isPlanCritique(shape);
+  return isRepairAssessment(shape) || isPlanCritique(shape) || isReviewAdvice(shape);
 }

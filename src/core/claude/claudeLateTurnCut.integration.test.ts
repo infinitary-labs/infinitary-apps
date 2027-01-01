@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import { frameServedInput, typedWords } from "@shared/servedFrame";
 import { Type } from "typebox";
@@ -22,6 +22,7 @@ import {
   answersTool,
   type ClaudeSeatBox,
   claudeSeatBox,
+  clientTranscript,
   seatBoxesFlushed,
 } from "../../../tests/helpers/claudeSeatHarness";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -31,12 +32,15 @@ import {
   setupWithFlagship,
 } from "../../../tests/helpers/firstmateFlagship";
 import { manualClock } from "../../../tests/helpers/manualClock";
+import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import { CUT_RECOVERY } from "../orchestrator/contextRecovery";
 import { firstmateUsage } from "../orchestrator/firstmateUsage";
+import { FIRSTMATE_FAILURE_CARD_ID } from "../orchestrator/hostCards";
 import { BoundsWatcher } from "../session/bounds";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
 import { homeUsage } from "../storage/homeUsage";
+import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { seedTask } from "../tasks/seedTask";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
@@ -54,14 +58,19 @@ import { resetStoreLeasesForTest } from "./claudeStoreLease";
 vi.setConfig({ testTimeout: 30_000 });
 
 const ACCOUNT = "acct_claude";
+const STATUS_COMMAND = "infinitary-crew-axi status";
 const LONG = "INF-204 is merged and its crewmate is idle. ".repeat(200);
 
+let reported = 0;
 const report = boundTool({
   name: "crew_status",
   label: "Crew status",
   description: "What the crew is doing.",
   parameters: Type.Object({}),
-  run: () => ({ text: LONG }),
+  run: () => {
+    reported += 1;
+    return { text: LONG };
+  },
 });
 
 let api: StubApi;
@@ -91,8 +100,8 @@ const works: Reply = (request, res) => {
   } else {
     writeAnthropicToolUse(res, 0, {
       id: `toolu_${request.n}`,
-      name: "mcp__infinitary__crew_status",
-      args: {},
+      name: `mcp__infinitary__${SEAT_COMMAND_TOOL_NAME}`,
+      args: { command: STATUS_COMMAND },
     });
     finishAnthropicStream(res, "tool_use", 7);
   }
@@ -176,9 +185,123 @@ const hash = (file: string) => createHash("sha256").update(readFileSync(file)).d
 const cuts = (events: SessionEvent[]) => events.filter((event) => event.type === "late_cut");
 const failures = (events: SessionEvent[]) => events.filter((event) => event.type === "turn_failed");
 
+const NOTE = `You ran \`${STATUS_COMMAND}\``;
+const SECOND = "And the pier lights?";
+const SECOND_INPUT = `[user] ${SECOND}`;
+
+/**
+ * Refuses the copy, its first request only once `release` is called, so a
+ * message can come to wait beside it. With `takesSecond` the provider takes a
+ * request of the copy that carries that message.
+ */
+function refusesCopy(takesSecond = false) {
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const reply: Reply = (request, res) => {
+    const words = read(request);
+    if (!words.includes(NOTE) || (takesSecond && words.includes(SECOND))) works(request, res);
+    else
+      void released.then(() =>
+        writeAnthropicError(res, 400, { type: "invalid_request_error", message: "refused" }),
+      );
+  };
+  return { reply, release };
+}
+
+/**
+ * The client has the second message in its queue, behind the request the provider still holds. It
+ * records no words of a framed message there, and the copy carries none of the original's queue.
+ */
+const secondWaits = (b: ClaudeSeatBox, copy: string) =>
+  clientTranscript(
+    b,
+    copy,
+    (entries) =>
+      entries.filter((entry) => entry.type === "queue-operation" && entry.operation === "enqueue")
+        .length === 2,
+  );
+
+/** The requests whose answers and calls the session told, by their numbers. */
+const heardFrom = (events: SessionEvent[]) =>
+  events.flatMap((event) => {
+    if (event.type === "tool_start") return [Number(event.callId.replace("toolu_", ""))];
+    if (event.type !== "assistant_delta") return [];
+    return [...event.text.matchAll(/Said in request (\d+)\./g)].map(([, n]) => Number(n));
+  });
+
+/** The turn that just ended is on record in the copy its client read it in, not in the original. */
+async function readInCopy(
+  b: ClaudeSeatBox,
+  session: ModelSession,
+  { copy, from, inputs }: { copy: string; from: string; inputs: string[] },
+) {
+  const expected = inputs.map((text) => createHash("sha256").update(text).digest("hex"));
+  const state = session.servedState();
+  expect(state?.sessionFile).toBe(b.store.transcriptPath(copy));
+  const read = [state?.prompt, ...(state?.steers ?? [])].map((message) => message?.textSha256);
+  expect(read).toEqual(expected);
+  await b.store.flushed();
+  const stamps = (id: string) =>
+    b.store
+      .sidecar(id)
+      .flatMap((record) => (record.kind === "served" ? [record] : []))
+      .map(({ prompt, steers }) => [prompt, ...steers].map((message) => message?.textSha256));
+  expect(stamps(copy).at(-1)).toEqual(expected);
+  for (const digest of expected) expect(stamps(from).flat()).not.toContain(digest);
+}
+
 async function close(session: ModelSession): Promise<void> {
   session.dispose();
   await session.closed();
+}
+
+/**
+ * The whole way: the agent, its seat, its own tools and the usage ledger over the client, its
+ * sessions opened as the app opens them, under the watcher of the seat's time bounds, ten turns in.
+ */
+async function firstmateAfterTen(b: ClaudeSeatBox) {
+  vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+  const db = freshDatabase();
+  const usage = firstmateUsage(
+    homeUsage(db, {
+      appLimit: () => DEFAULT_COST_LIMIT,
+      projectLimit: () => null,
+      isTask: () => false,
+      hearEvents: () => {},
+    }),
+  );
+  const t = setupWithFlagship({
+    claudeSeat: {
+      userData: b.home,
+      sessions: new BoundsWatcher(manualClock()).factory(b.sessions),
+    },
+    accounts: [claudeLogin()],
+    availableModels: [CLAUDE_MODEL],
+    usage,
+  });
+  t.settings.setFirstmateModel(CLAUDE_MODEL);
+  t.setHeadroom(claudeLogin().id, 80);
+  for (let n = 1; n <= 120; n += 1)
+    seedTask(t.tasks, {
+      id: `task-${n}`,
+      title: `Check harbor chart ${n} against the survey the captain sent`,
+      status: "running",
+    });
+  api.answer(works);
+  const says = async (words: string) => {
+    const first = api.requests.length;
+    await t.agent.converse(words);
+    await vi.waitFor(() => {
+      expect(api.requests.length).toBeGreaterThan(first);
+      expect(t.agent.isBusy()).toBe(false);
+    }, 10_000);
+    return api.requests[first];
+  };
+  for (let turn = 1; turn <= 10; turn += 1) await says(`Captain's words in turn ${turn}.`);
+  const quietFor = (ms: number) => vi.setSystemTime((usage.lastRequestAt() as number) + ms);
+  return { t, says, quietFor };
 }
 
 describe("a late first mate turn on the real Claude client", () => {
@@ -200,7 +323,7 @@ describe("a late first mate turn on the real Claude client", () => {
     for (let said = 2; said <= 16; said += 2) expect(words).toContain(`Said in request ${said}.`);
     const states = [...words.matchAll(/\\nstate (\d)\\n/g)].map(([, turn]) => turn);
     expect(states).toEqual(["6", "7", "8", "9"]);
-    expect(words.split("You ran `crew_status`")).toHaveLength(6);
+    expect(words.split(NOTE)).toHaveLength(6);
     expect(words.split(LONG)).toHaveLength(4);
     expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "answered" }]);
     expect(failures(events)).toEqual([]);
@@ -270,7 +393,7 @@ describe("a late first mate turn on the real Claude client", () => {
     const { session, events, from, files, hashes } = await cutAfterEight(b);
     const copy = session.sessionId;
     api.answer((request, res) =>
-      read(request).includes("You ran `crew_status`")
+      read(request).includes(NOTE)
         ? writeAnthropicError(res, 400, {
             type: "invalid_request_error",
             message: "messages.3.content.0: Invalid `signature` in `thinking` block",
@@ -292,6 +415,44 @@ describe("a late first mate turn on the real Claude client", () => {
     expect(files.map(hash)).not.toEqual(hashes);
     expect(b.store.entries(copy).length).toBeGreaterThan(0);
   });
+
+  // The refused client holds the second message too: left to finish, it runs a turn of its own on it.
+  it.each([
+    ["refuses", false],
+    ["would take", true],
+  ])(
+    "answers a message waiting beside a refused copy once, whole, when the provider %s the copy's next request",
+    async (_name, takesSecond) => {
+      const b = box();
+      const { session, events, from } = await cutAfterEight(b);
+      const copy = refusesCopy(takesSecond);
+      api.answer(copy.reply);
+      const first = api.requests.length;
+      const heard = events.length;
+      const ran = reported;
+      const turn = session.prompt(input(9));
+      await vi.waitFor(() => expect(api.requests.length).toBeGreaterThan(first));
+      await session.steer(`[user] ${SECOND}`);
+      await secondWaits(b, session.sessionId);
+      copy.release();
+      await turn;
+      expect(failures(events)).toEqual([]);
+      expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "refused" }]);
+      expect(session.sessionId).toBe(from);
+      const served = read(api.requests.at(-1));
+      expect(served).toContain("\\nstate 1\\n");
+      expect(served.split("Captain's words in turn 9.")).toHaveLength(2);
+      expect(served.split(SECOND)).toHaveLength(2);
+      // Every answer and call the owner heard is the whole conversation's.
+      const told = heardFrom(events.slice(heard));
+      expect(told.length).toBeGreaterThan(0);
+      expect(told.filter((n) => read(api.requests[n - 1]).includes(NOTE))).toEqual([]);
+      const calls = events.slice(heard).filter((event) => event.type === "tool_start");
+      expect(reported - ran).toBe(calls.length);
+      expect(session.takeUndeliveredSteers()).toEqual([]);
+      await close(session);
+    },
+  );
 
   it("goes on in the whole conversation when the copy's file is gone", async () => {
     const b = box();
@@ -325,6 +486,7 @@ describe("a late first mate turn on the real Claude client", () => {
     expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "refused", inputLost: true }]);
     expect(failures(events)).toHaveLength(2);
     expect(session.sessionId).toBe(from);
+    await readInCopy(b, session, { copy, from, inputs: [input(10)] });
     api.answer(works);
     const first = api.requests.length;
     await session.prompt(input(11));
@@ -333,54 +495,46 @@ describe("a late first mate turn on the real Claude client", () => {
     await close(session);
   });
 
-  // The whole way: the agent, its seat, its own tools and the usage ledger over the client, an hour apart,
-  // its sessions opened as the app opens them, under the watcher of the seat's time bounds.
+  it("keeps the outage a turn failed for when the copy then refuses the message beside it", async () => {
+    const b = box();
+    const { session, events, from } = await cutAfterEight(b);
+    const copy = session.sessionId;
+    const first = api.requests.length;
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    api.answer((request, res) => {
+      if (read(request).includes(SECOND))
+        writeAnthropicError(res, 400, { type: "invalid_request_error", message: "refused" });
+      else
+        void released.then(() =>
+          writeAnthropicError(res, 529, { type: "overloaded_error", message: "Overloaded" }),
+        );
+    });
+    const turn = session.prompt(input(9));
+    await vi.waitFor(() => expect(api.requests.length).toBeGreaterThan(first));
+    await session.steer(SECOND_INPUT);
+    await secondWaits(b, copy);
+    release();
+    await turn;
+    expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "refused", inputLost: true }]);
+    expect(failures(events)).toEqual([
+      expect.objectContaining({ error: expect.stringContaining("Overloaded") }),
+    ]);
+    expect(session.sessionId).toBe(from);
+    await readInCopy(b, session, { copy, from, inputs: [input(9), SECOND_INPUT] });
+    await close(session);
+  });
+
   it("cuts the running first mate's conversation an hour after its last request", async () => {
     const b = box();
-    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
-    const db = freshDatabase();
-    const usage = firstmateUsage(
-      homeUsage(db, {
-        appLimit: () => DEFAULT_COST_LIMIT,
-        projectLimit: () => null,
-        isTask: () => false,
-        hearEvents: () => {},
-      }),
-    );
-    const t = setupWithFlagship({
-      claudeSeat: {
-        userData: b.home,
-        sessions: new BoundsWatcher(manualClock()).factory(b.sessions),
-      },
-      accounts: [claudeLogin()],
-      availableModels: [CLAUDE_MODEL],
-      usage,
-    });
-    t.settings.setFirstmateModel(CLAUDE_MODEL);
-    t.setHeadroom(claudeLogin().id, 80);
-    for (let n = 1; n <= 120; n += 1)
-      seedTask(t.tasks, {
-        id: `task-${n}`,
-        title: `Check harbor chart ${n} against the survey the captain sent`,
-        status: "running",
-      });
-    api.answer(works);
-    const says = async (words: string) => {
-      const first = api.requests.length;
-      await t.agent.converse(words);
-      await vi.waitFor(() => {
-        expect(api.requests.length).toBeGreaterThan(first);
-        expect(t.agent.isBusy()).toBe(false);
-      }, 10_000);
-      return api.requests[first];
-    };
-    for (let turn = 1; turn <= 10; turn += 1) await says(`Captain's words in turn ${turn}.`);
+    const { t, says, quietFor } = await firstmateAfterTen(b);
     const from = t.settings.getFirstmateClaudeSession() as string;
-    const quietFor = (ms: number) => vi.setSystemTime((usage.lastRequestAt() as number) + ms);
     quietFor(59 * 60_000);
     const whole = await says("Fifty-nine minutes on.");
     expect(t.settings.getFirstmateClaudeSession()).toBe(from);
-    expect(read(whole)).not.toContain("You ran `crew_status`");
+    expect(read(whole)).not.toContain(NOTE);
 
     await transcriptWhole(b, from);
     const file = clientFile(b, from);
@@ -389,13 +543,47 @@ describe("a late first mate turn on the real Claude client", () => {
     const cut = await says("An hour on.");
     expect(t.settings.getFirstmateClaudeSession()).not.toBe(from);
     expect((size(whole) - size(cut)) / 2.4).toBeGreaterThan(20_000);
-    expect(read(cut)).toContain("You ran `crew_status`");
+    expect(read(cut)).toContain(NOTE);
     expect(read(cut)).toContain("Captain's words in turn 1.");
     // One whole state, compact, with the words that say why, at the end.
     expect(read(cut).split(CUT_RECOVERY.slice(0, 80))).toHaveLength(2);
     expect(read(cut).split("complete, compact after a fold")).toHaveLength(2);
     expect(readFileSync(file, "utf8").startsWith(before)).toBe(true);
     expect(t.events.filter((event) => event.type === "turn_failed")).toEqual([]);
+    await t.agent.dispose();
+  });
+
+  it("shows no problem when a second message waits beside a refused copy, and serves neither again", async () => {
+    const b = box();
+    const { t, quietFor } = await firstmateAfterTen(b);
+    const from = t.settings.getFirstmateClaudeSession() as string;
+    await transcriptWhole(b, from);
+    quietFor(60 * 60_000);
+    const copy = refusesCopy();
+    api.answer(copy.reply);
+    const first = api.requests.length;
+    const turn = t.agent.converse("An hour on.");
+    await vi.waitFor(() => expect(api.requests.length).toBeGreaterThan(first), 10_000);
+    expect(read(api.requests[first])).toContain(NOTE);
+    const [copyFile] = readdirSync(dirname(clientFile(b, from))).filter(
+      (file) => file.endsWith(".jsonl") && file !== `${from}.jsonl`,
+    );
+    const id = String(copyFile).replace(".jsonl", "");
+    const second = t.agent.converse(SECOND);
+    await secondWaits(b, id);
+    copy.release();
+    await Promise.all([turn, second]);
+    await vi.waitFor(() => expect(t.agent.isBusy()).toBe(false), 10_000);
+    expect(t.events.filter((event) => event.type === "turn_failed")).toEqual([]);
+    expect(t.cardsEverUp).not.toContain(FIRSTMATE_FAILURE_CARD_ID);
+    const served = read(api.requests.at(-1));
+    expect(served).not.toContain(NOTE);
+    // The person's words go as a block of their own; the state beside them lists open messages too.
+    expect(served.split('"text":"An hour on.')).toHaveLength(2);
+    expect(served.split(`"text":"${SECOND}`)).toHaveLength(2);
+    // Nothing waits to be served a second time.
+    expect(t.inbox.allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
+    expect(t.settings.getFirstmateClaudeSession()).toBe(from);
     await t.agent.dispose();
   });
 });

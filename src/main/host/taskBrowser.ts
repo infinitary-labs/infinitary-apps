@@ -50,10 +50,12 @@ import { findInstalledBrowser, hideAppArguments, ownBrowserArguments } from "./c
 import { endingWithFrame } from "./endingWithFrame";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { inputThroughFrames } from "./offscreenInput";
+import { OpeningWindows } from "./openingWindows";
 import { systemClipboard } from "./pageClipboard";
 import { givePagePrompt } from "./pagePrompt";
 import {
   AskGrants,
+  type AskPermission,
   cookieUrl,
   endAsks,
   firstFrame,
@@ -437,12 +439,14 @@ function grantsAllow(
   // A site's plain-text write, granted while the captain holds the browser (`AskGrants.allowWrites`).
   if (permission === "clipboard-sanitized-write") return grants.has("clipboard-write", origin);
   if (permission !== "media" || media.length === 0) return false;
-  return media.every(
-    (type) =>
-      (type === "video" && grants.has("camera", origin)) ||
-      (type === "audio" && grants.has("microphone", origin)),
-  );
+  return media.every((type) => {
+    const device = DEVICE_OF[type];
+    return device !== undefined && grants.has(device, origin);
+  });
 }
+
+/** The permission each media type of the engine's needs. */
+const DEVICE_OF: Partial<Record<string, AskPermission>> = { video: "camera", audio: "microphone" };
 
 /** Whether the page's browser, or with no page any browser of the session, was let use it. */
 function granted(
@@ -470,17 +474,15 @@ function originOf(url: string): string {
  * are, but what the captain let a site use for now (`pageGrants`).
  */
 function refuseEveryPermission(ses: Session): void {
-  ses.setPermissionRequestHandler((contents, permission, callback, details) =>
+  ses.setPermissionRequestHandler((contents, permission, callback, details) => {
+    const origin = originOf(details.requestingUrl);
+    const media = "mediaTypes" in details ? (details.mediaTypes ?? []) : [];
+    const devices = media.flatMap((type) => DEVICE_OF[type] ?? []);
     callback(
-      granted(
-        ses,
-        contents,
-        permission,
-        originOf(details.requestingUrl),
-        "mediaTypes" in details ? (details.mediaTypes ?? []) : [],
-      ),
-    ),
-  );
+      granted(ses, contents, permission, origin, media) &&
+        (permission !== "media" || pageGrants.get(contents)?.takeCapture(origin, devices) === true),
+    );
+  });
   // The check names the origin as a URL ("http://site/"), not an origin.
   ses.setPermissionCheckHandler((contents, permission, origin, details) =>
     granted(
@@ -499,14 +501,22 @@ async function forgetAllInKeptProfile(): Promise<void> {
   const jar = cookieJar(ses);
   await jar.remove(await jar.all());
   await ses.clearStorageData({
-    storages: ["cookies", "localstorage", "indexdb", "cachestorage", "serviceworkers"],
+    storages: [
+      "cookies",
+      "localstorage",
+      "indexdb",
+      "cachestorage",
+      "serviceworkers",
+      "filesystem",
+    ],
   });
   await ses.clearCache();
 }
 
 /**
  * The built-in engine's kept profile, signed out of sites: the cookies the
- * core picks, and each origin's own site data.
+ * core picks, and each origin's own site data, on its own pages and inside
+ * any other site's.
  */
 async function forgetInKeptProfile(
   pick: (cookies: readonly HostCookie[]) => HostCookie[],
@@ -515,12 +525,14 @@ async function forgetInKeptProfile(
   const ses = keptSession?.ses ?? electronSession.fromPartition(KEPT_PARTITION);
   const jar = cookieJar(ses);
   await jar.remove(pick(await jar.all()));
-  for (const origin of origins) {
-    await ses.clearStorageData({
-      origin,
-      storages: ["localstorage", "indexdb", "cachestorage", "serviceworkers"],
-    });
-  }
+  if (origins.length === 0) return;
+  // `clearStorageData` reaches only what an origin kept on its own pages. No cookies
+  // here: `clearData` takes those of every name under the origin's whole domain.
+  await ses.clearData({
+    origins: [...origins],
+    originMatchingMode: "origin-in-all-contexts",
+    dataTypes: ["localStorage", "indexedDB", "serviceWorkers", "fileSystems", "cache"],
+  });
 }
 
 async function openKeptPage(input: HostBrowserOpen): Promise<HostBrowserPage> {
@@ -614,11 +626,16 @@ async function openTaskPage(input: HostBrowserOpen): Promise<HostBrowserPage> {
   });
   // Every connection off this Mac's loopback goes through the browser's own
   // guard, which connects only to a public address it checked; loopback,
-  // which the browser never resolves through a name server, goes direct.
+  // which the browser never resolves through a name server, goes direct,
+  // unless the browser asks for that to go through its guard as well.
   answerSignIns();
   const { port } = input.proxy;
   guardSignIns.set(port, { username: input.proxy.username, password: input.proxy.password });
-  await ses.setProxy({ mode: "fixed_servers", proxyRules: `${input.proxy.host}:${port}` });
+  await ses.setProxy({
+    mode: "fixed_servers",
+    proxyRules: `${input.proxy.host}:${port}`,
+    ...(input.guardsLoopback ? { proxyBypassRules: "<-loopback>" } : {}),
+  });
   await signInToGuard(ses, input.proxy);
   ses.setSpellCheckerEnabled(false);
 
@@ -661,9 +678,12 @@ async function drivePage(
   end?: () => void,
   joined?: (contents: WebContents) => void,
   grants: AskGrants = new AskGrants(),
+  opening: OpeningWindows = new OpeningWindows(),
 ): Promise<HostBrowserPage> {
   taskWindows.add(win);
   const contents = win.webContents;
+  // From here, so no camera or microphone call let run from now on is missed.
+  const endUnfollowed = unfollowedCaptures(contents, grants);
   pageRefusals.set(contents, open.onRefused);
   // A page another page opened is let use what its browser was.
   pageGrants.set(contents, grants);
@@ -746,8 +766,8 @@ async function drivePage(
   });
   contents.on("select-client-certificate", (event, url, _list, callback) => {
     event.preventDefault();
-    // No certificate: Electron's typing asks for one, its behavior takes none.
-    (callback as (certificate?: Electron.Certificate) => void)();
+    // Electron goes on with no certificate only when given null, which its typing leaves out.
+    (callback as (certificate: Electron.Certificate | null) => void)(null);
     open.onRefused({ kind: "client-certificate", url: url.toString() });
   });
   // A page another page opens joins the browser when the core lets it: a
@@ -757,6 +777,7 @@ async function drivePage(
     const popup = events.onPopup(url);
     if (!popup) return { action: "deny" };
     popups.push(popup);
+    grants.openedWindow = true;
     return {
       action: "allow",
       overrideBrowserWindowOptions: {
@@ -773,7 +794,17 @@ async function drivePage(
     }
     // A page of a browser in the kept profile is that browser's too.
     joined?.(child.webContents);
-    void drivePage(child, popup.events, open, popup.viewport, undefined, joined, grants).then(
+    opening.opened(child);
+    void drivePage(
+      child,
+      popup.events,
+      open,
+      popup.viewport,
+      undefined,
+      joined,
+      grants,
+      opening,
+    ).then(
       (page) => popup.opened(page),
       () => {
         if (!child.isDestroyed()) child.destroy();
@@ -801,6 +832,9 @@ async function drivePage(
     alive: () => !contents.isDestroyed(),
     url: () => (contents.isDestroyed() ? "" : contents.getURL()),
     clipboard: systemClipboard,
+    windowsReady: () => opening.allReady(),
+    // The session's own hooks ask the core about a worker's requests.
+    framesOnly: true,
   };
   const send = pageSend(shared);
   // The size it lays out at now: its own, until the core resizes it.
@@ -815,7 +849,7 @@ async function drivePage(
     if (method === "Page.javascriptDialogOpening" && params.type !== "beforeunload") dialogHeard();
     protocolMessage(shared, state, method, params, sessionId || undefined);
   });
-  await prepareProtocolPage(shared, state);
+  await prepareProtocolPage(shared, state, () => opening.guarded(win));
   await givePagePrompt(shared.sendTo);
 
   let lastStatus: number | undefined;
@@ -898,6 +932,11 @@ async function drivePage(
       await nextLoad(contents, SETTLE_MS);
     },
     ...commands,
+    revokeAsks: async () => {
+      const unfollowed = endUnfollowed();
+      await commands.revokeAsks();
+      await unfollowed?.();
+    },
     click: async (point) => {
       await drawn.wait();
       await commands.click(point);
@@ -957,6 +996,68 @@ async function drivePage(
       if (!win.isDestroyed()) win.destroy();
       end?.();
     },
+  };
+}
+
+/**
+ * What Return control does beyond ending the guard's own tracks. A track's
+ * copy can outlive the window it was made in, and only a load ends every
+ * track of a document whether or not a guard keeps it. So once a page of the
+ * browser has opened a window, each page of a site that was let use a camera
+ * or microphone since the last return is loaded again. Read as the return
+ * begins, it answers that load, or nothing.
+ */
+function unfollowedCaptures(
+  contents: WebContents,
+  grants: AskGrants,
+): () => (() => Promise<void>) | undefined {
+  let seen = grants.captured.calls;
+  return () => {
+    const { calls, last } = grants.captured;
+    const since = seen;
+    seen = calls;
+    if (calls === since || !grants.openedWindow || contents.isDestroyed()) return undefined;
+    const used = (frame: Electron.WebFrameMain): boolean => (last.get(frame.origin) ?? 0) > since;
+    if (!contents.mainFrame.framesInSubtree.some(used)) return undefined;
+    return async () => {
+      if (contents.isDestroyed()) return;
+      let gone = false;
+      const left = (): void => {
+        gone = true;
+      };
+      const failed = (_event: unknown, code: number, _why: string, _url: string, main: boolean) => {
+        // A load replaced by another (-3) leaves the page where it was.
+        if (main && code !== -3) gone = true;
+      };
+      // The page's own "Leave site?" may not keep its document.
+      const leave = (event: Electron.Event): void => event.preventDefault();
+      contents.on("did-navigate", left);
+      contents.on("did-fail-load", failed);
+      contents.on("will-prevent-unload", leave);
+      try {
+        const url = contents.getURL().split("#", 1)[0] ?? "";
+        // Chromium loads no window again that never left its first blank page.
+        if (url && url !== "about:blank") {
+          const done = nextLoad(contents, SETTLE_MS);
+          // Its address alone, so a form is not sent again; one with a
+          // fragment would stay on its document.
+          if (documentRequests.get(contents)?.formAnswer)
+            void contents.loadURL(url).catch(() => undefined);
+          else contents.reload();
+          await done;
+        }
+        // A site that answers slowly keeps the old document until it does.
+        if (!gone && !contents.isDestroyed()) {
+          await contents.loadURL("about:blank").catch(() => contents.forcefullyCrashRenderer());
+        }
+      } finally {
+        if (!contents.isDestroyed()) {
+          contents.off("did-navigate", left);
+          contents.off("did-fail-load", failed);
+          contents.off("will-prevent-unload", leave);
+        }
+      }
+    };
   };
 }
 
@@ -1088,9 +1189,9 @@ export function createTaskBrowserHost(
     ...(openApp ? { openApp } : {}),
     kept: {
       // Each engine keeps separate sign-ins, even after the preferred engine changes.
-      forget: async (pick, origins) => {
+      forget: async (pick, origins, shownIn) => {
         await forgetInKeptProfile(pick, origins);
-        for (const { kept } of installed) await kept.forget?.(pick, origins);
+        for (const { kept } of installed) await kept.forget?.(pick, origins, shownIn);
       },
       forgetAll: async () => {
         await forgetAllInKeptProfile();

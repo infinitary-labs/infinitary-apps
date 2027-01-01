@@ -6,9 +6,10 @@ import { fileURLToPath } from "node:url";
 import { compileFunction, constants } from "node:vm";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { expect } from "vitest";
+import { PARALLEL_GROUPS } from "../../scripts/check-lanes.mjs";
 import type { HookedClient } from "../../scripts/github-patience.mjs";
 import { SIGNING_TEAMS } from "../../scripts/release-signing-team.ts";
-import { laterParts, needsPart } from "../../scripts/unit-repeats.ts";
+import { branchReaderParts, laterParts, needsPart } from "../../scripts/unit-repeats.ts";
 import { hostEnv } from "../../src/core/hostEnv";
 import { scratchDir } from "./scratchDirs";
 
@@ -220,8 +221,8 @@ export function recordedWorkflowCall(
 
 /** verify.yml's full Mac e2e command: half the job's cores on the project's own Macs, whose
  * runner slots share a processor, and every core but one on GitHub's (scripts/job-cores.ts); the
- * job's group of the desktop lane alone, two groups there and nine on GitHub's, or the job's
- * group of the parallel lanes, seven parallel groups beside the mac job on GitHub's
+ * job's group of the desktop lane alone, or the job's group of the parallel lanes,
+ * including the mac job on GitHub's
  * (scripts/journey-groups.ts, INF-2987). */
 export const VERIFY_E2E_RUN = [
   "set -o pipefail",
@@ -243,7 +244,7 @@ export const VERIFY_E2E_RUN = [
   '  node scripts/journey-groups.ts --platform "$platform" --lane desktop --group "${LANE#desktop-}/$desktop" -- --no-deps --project=desktop "$workers" --pass-with-no-tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"',
   "else",
   "  parallel=1",
-  '  [ "$LANE" = parallel ] || [ "$platform" = mac ] || parallel=7',
+  `  [ "$LANE" = parallel ] || [ "$platform" = mac ] || parallel=${PARALLEL_GROUPS.length}`,
   '  case "$LANE" in',
   "    parallel) index=1 ;;",
   '    parallel-*) index="${LANE#parallel-}" ;;',
@@ -294,7 +295,7 @@ export type CiJob = {
   needs?: unknown;
   "runs-on": string;
   "continue-on-error"?: boolean;
-  strategy?: { matrix: Record<string, unknown[]>; "fail-fast"?: boolean };
+  strategy?: { matrix: Record<string, unknown>; "fail-fast"?: boolean };
   steps: Array<{
     id?: string;
     name?: string;
@@ -332,8 +333,9 @@ export function ciJobs(
   // A request's `branch_check` input, which runs the branch check as a push
   // of its branch does (docs/testing.md, "A diagnostic branch").
   branchCheck = false,
+  unread: { list?: "reader-parts" | "browser" | "both"; code?: boolean; cancelled?: boolean } = {},
+  ci = loadCi(),
 ): { id: string; name: string; runs: string[] }[] {
-  const ci = loadCi();
   const repository = "infinitary-labs/infinitary-apps";
   const github = {
     event_name: eventName,
@@ -367,31 +369,75 @@ export function ciJobs(
   // A request asks for the sweep through ci.yml's `sweep` input; a push and
   // a pull request carry no inputs.
   const inputs = eventName === "workflow_dispatch" ? { sweep, branch_check: branchCheck } : {};
-  // The code checks' count of the parts, when its step runs, in the output
-  // its own script writes.
-  const count = ci.jobs["code-checks"]?.steps.find((step) => step.id === "reach-parts");
+  const partList = Array.from({ length: parts }, () => []);
+  const jobs = ci.jobs as Record<string, CiJob & { outputs?: Record<string, string> }>;
+  const outputs = (job: string, selectedSteps: Record<string, unknown>) =>
+    Object.fromEntries(
+      Object.entries(jobs[job]?.outputs ?? {}).map(([key, expression]) => [
+        key,
+        workflowValue(expression, { steps: { ...steps, ...selectedSteps } }),
+      ]),
+    );
+  const count = jobs["code-checks"]?.steps.find((step) => step.id === "reach-parts");
   const counted =
-    count?.if === undefined || workflowValue(count.if, { github, inputs, steps }) === true
-      ? laterParts(Array.from({ length: parts }, () => []))
+    !unread.code && count && workflowValue(count.if ?? "true", { github, inputs, steps }) === true
+      ? laterParts(partList) || "[]"
       : "";
-  const needs = { "code-checks": { outputs: { "reach-parts": counted } } };
+  const list = eventName === "push" || branchCheck;
+  const needs = {
+    "code-checks": {
+      outputs: outputs("code-checks", { "reach-parts": { outputs: { later: counted } } }),
+    },
+    "journeys-list": {
+      result: !list ? "skipped" : unread.list ? "failure" : "success",
+      outputs: list
+        ? outputs("journeys-list", {
+            "windows-tests": {
+              outputs: {
+                "reader-parts":
+                  unread.list && unread.list !== "browser" ? "" : branchReaderParts(partList),
+                browser: unread.list && unread.list !== "reader-parts" ? "" : String(paths.browser),
+              },
+            },
+          })
+        : {},
+    },
+  };
   return Object.entries(ci.jobs).flatMap(([id, job]) => {
-    if (job.if !== undefined && workflowValue(job.if, { github, inputs, needs }) !== true)
-      return [];
-    const { include, ...axes } = (job.strategy?.matrix ?? {}) as Record<string, unknown[]> & {
-      include?: unknown;
+    const contexts = { github, inputs, needs };
+    const status = {
+      success: !unread.list && !unread.code,
+      failure: !!unread.list || !!unread.code,
+      always: true,
+      cancelled: !!unread.cancelled,
     };
-    const matrix = Object.entries(axes);
-    if (matrix.some(([, values]) => !Array.isArray(values))) {
-      throw new Error(`${id}: only a matrix of plain lists is read here`);
-    }
-    // A matrix the code checks counted lists its entries in the JSON their step wrote.
+    if (
+      job.if !== undefined &&
+      !jobStarts(
+        job.if,
+        contexts,
+        job.needs
+          ? status
+          : {
+              ...status,
+              success: true,
+              failure: false,
+            },
+      )
+    )
+      return [];
+    const { include, ...axes } = job.strategy?.matrix ?? {};
     const entries =
       typeof include === "string"
-        ? (workflowValue(include, { needs }) as Record<string, unknown>[])
-        : matrix.reduce<Record<string, unknown>[]>(
-            (combos, [key, values]) =>
-              combos.flatMap((combo) => values.map((value) => ({ ...combo, [key]: value }))),
+        ? (workflowValue(include, contexts) as Record<string, unknown>[])
+        : Object.entries(axes).reduce<Record<string, unknown>[]>(
+            (combos, [key, declared]) => {
+              const values =
+                typeof declared === "string" ? workflowValue(declared, contexts) : declared;
+              if (!Array.isArray(values))
+                throw new Error(`${id}: expected a matrix list for ${key}`);
+              return combos.flatMap((combo) => values.map((value) => ({ ...combo, [key]: value })));
+            },
             [{}],
           );
     return entries.map((entry, index) => {
@@ -449,11 +495,22 @@ export function isCheckout(step: { uses?: string; run?: string }): boolean {
 }
 
 /**
+ * Whether a step's failure fails its job: a checkout that goes on after one
+ * does through its second try (tests/workflow-hygiene.test.ts).
+ */
+export function failsJob(step: {
+  uses?: string;
+  run?: string;
+  "continue-on-error"?: boolean;
+}): boolean {
+  return !step["continue-on-error"] || isCheckout(step);
+}
+
+/**
  * A job's steps when GitHub takes its token at every checkout: a checkout's
  * wait and its second try run only once it failed, so they are left out
- * (docs/testing.md, "GitHub refusing a job's token";
- * tests/workflow-hygiene.test.ts holds every checkout of main's check and a
- * release to them).
+ * (docs/testing.md, "A checkout GitHub refuses or leaves hanging";
+ * tests/workflow-hygiene.test.ts holds every checkout to them).
  */
 export function firstTry<S extends { id?: string; if?: string; uses?: string; run?: string }>(
   steps: S[],

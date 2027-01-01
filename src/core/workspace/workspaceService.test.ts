@@ -6,20 +6,27 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
+import * as m from "@shared/i18n/messages.generated";
+import { said } from "@shared/i18n/said";
+import { plainProblem } from "@shared/plainProblem";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { giveToAnother, takeBack } from "../../../tests/helpers/anothersFolders";
+import { heldProgram } from "../../../tests/helpers/heldProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { emptyService, service } from "../../../tests/helpers/workspaceServices";
 import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
 import { writeLoginShellStub } from "../loginShellStub";
 import { appPathsFor } from "../paths";
+import { processRoots } from "../placed/processRoots";
 import { removeAll } from "../removeWhole";
 import * as gitCommands from "./git";
-import { git } from "./git";
+import { APP_GIT_IDENTITY, git } from "./git";
+import { installSaid } from "./installText";
 import { checkLocalMergeTree, LocalMergeConflict } from "./localLand";
 import { branchNameRefusal, nameTaskBranch, taskBranchStem } from "./taskBranches";
 import { keptRefFor, WorkspaceService } from "./workspaceService";
@@ -88,6 +95,19 @@ describe("dependency install at commission (interaction P0, WI-7)", () => {
     writeFileSync(join(cwd, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     return { workspace, cwd };
   }
+
+  // INF-18541's approved plan never ends a program the app runs for itself, which this mark names.
+  it("marks a running install as the app's own work until it ends", async () => {
+    const pnpm = join(scratchDir("infinitary-pnpm-"), "pnpm-held.sh");
+    const held = heldProgram(pnpm);
+    const { workspace, cwd } = directoryWithLockfile(pnpm);
+    const installing = workspace.installDependencies(cwd);
+    const pid = await held.started();
+    expect([...processRoots.readOwnWork()]).toEqual([pid]);
+    await held.release();
+    expect((await installing).outcome).toBe("offline");
+    expect([...processRoots.readOwnWork()]).toEqual([]);
+  });
 
   it("falls back to an online frozen install when the store misses a package", async () => {
     const stub = stubPnpm(scratchDir("infinitary-pnpm-"), 1, 0);
@@ -186,6 +206,23 @@ describe("dependency install at commission (interaction P0, WI-7)", () => {
     expect(await workspace.installDependencies(cwd)).toEqual({ outcome: "skipped" });
     expect(stub.calls()).toEqual([]);
   });
+
+  // The ask: no install the app runs in a working copy writes to or deletes
+  // from another folder. A copy a task brings along can hold its own link.
+  it.each(["node_modules", "packages/web/node_modules", "node_modules/.pnpm"])(
+    "runs nothing through a %s that links outside the working copy, and says why",
+    async (place) => {
+      const stub = stubPnpm(scratchDir("infinitary-pnpm-"), 0, 0);
+      const { workspace, cwd } = directoryWithLockfile(stub.bin);
+      mkdirSync(dirname(join(cwd, place)), { recursive: true });
+      symlinkSync(scratchDir("infinitary-others-modules-"), join(cwd, place));
+      const install = await workspace.installDependencies(cwd);
+      expect(stub.calls()).toEqual([]);
+      if (install.outcome === "skipped") throw new Error("the refusal left no line to read");
+      // Not the failed install's line, which tells the crewmate to run it itself.
+      expect(installSaid(install)).toEqual(said("recordNoteCrewDependenciesLeadOut"));
+    },
+  );
 
   it("lists every fm/task-* branch with the task id it names, and nothing else", async () => {
     const { paths, workspace } = await service();
@@ -307,6 +344,33 @@ describe("a new task's branch name (INF-4195's plan, piece 2)", () => {
     );
   });
 
+  // #2613: the branch the task itself pushed read as another's, so its folder could not be made again.
+  it("takes back the branch the task pushed, at what was pushed, and still refuses it to a task that pushed none", async () => {
+    const { paths, workspace } = await service();
+    const repo = paths.defaultWorkspaceDir;
+    const name = "inf/count-presses";
+    const tree = await git(repo, ["rev-parse", "HEAD^{tree}"]);
+    const pushed = await git(repo, [
+      ...APP_GIT_IDENTITY,
+      "commit-tree",
+      tree,
+      "-p",
+      "HEAD",
+      "-m",
+      "feat: count presses",
+    ]);
+    await git(repo, ["update-ref", `refs/remotes/origin/${name}`, pushed]);
+    await expect(
+      workspace.createTaskWorktree("another1", undefined, undefined, undefined, name),
+    ).rejects.toThrow(`The branch ${name} is taken.`);
+
+    const made = await workspace.createTaskWorktree(ID, undefined, undefined, undefined, {
+      pushed: name,
+    });
+    expect(made.branch).toBe(name);
+    expect(await git(made.cwd, ["rev-parse", "HEAD"])).toBe(pushed);
+  });
+
   it("keeps the name a start that did not finish chose, by the repository's mark", async () => {
     const { workspace } = await service();
     const made = await workspace.createTaskWorktree(
@@ -377,6 +441,27 @@ describe("a new task's branch name (INF-4195's plan, piece 2)", () => {
     expect(branchNameRefusal(`${BATCH_BRANCH_PREFIX}mine`)).toBe(
       `The branch name "${BATCH_BRANCH_PREFIX}mine" starts with ${BATCH_BRANCH_PREFIX}, which the app keeps for its batches.`,
     );
+  });
+
+  // INF-23273: a batch branch name of the project's own is kept from its tasks as the app's is.
+  it("refuses a name that would clash with the project's own batch branches", () => {
+    const project = { batchBranch: "acme/batch-" };
+    for (const name of ["acme/batch-", "acme/batch-1a2b3c4d", "acme", "infinitary-batch/mine"])
+      expect(branchNameRefusal(name, project), name).toContain("the app keeps for its batches");
+    for (const name of ["acme/batches", "acme-2", "feat/acme"])
+      expect(branchNameRefusal(name, project), name).toBeUndefined();
+    expect(branchNameRefusal("acme/batch-1a2b3c4d")).toBeUndefined();
+
+    // INF-23525: the next batch may take a name that waits, so no task's branch may stand in its way.
+    const waits = {
+      ...project,
+      batchNames: {
+        wait: { name: "train/", at: 1_790_000_000_000, listed: {}, state: "adding" as const },
+      },
+    };
+    for (const name of ["train/1a2b3c4d", "train", "acme/batch-1a2b3c4d"])
+      expect(branchNameRefusal(name, waits), name).toContain("the app keeps for its batches");
+    expect(branchNameRefusal("train/1a2b3c4d", project)).toBeUndefined();
   });
 });
 
@@ -991,6 +1076,20 @@ describe("taskWorkStatus (P1: what a discard would destroy)", () => {
     expect(await workspace.taskWorkStatus(task)).toEqual({ dirty: false, unlandedCommits: 0 });
   });
 
+  // #2613: a takeover left the project without the branch, and the merge failed in git's own words.
+  it("says plainly that a task's branch is not in the project when a local merge finds none", async () => {
+    const { workspace } = await service();
+    const task = await workspace.createTaskWorktree("landgone1");
+    await git(task.repoDir, ["worktree", "remove", "--force", task.cwd]);
+    await git(task.repoDir, ["branch", "-D", task.branch]);
+    const refused = await workspace.landTaskWork(task).then(
+      () => "",
+      (caught: unknown) => String((caught as Error).message),
+    );
+    expect(refused).toBe(`The branch ${task.branch} is not in ${task.repoDir}.`);
+    expect(plainProblem(refused)).toBe(m.settleProblemBranchGone());
+  });
+
   it("treats task commits on the tracked remote integration branch as landed", async () => {
     const { paths, workspace } = await serviceWithRemote();
     const task = await workspace.createTaskWorktree("statremote1");
@@ -1122,7 +1221,7 @@ describe("retireTaskWorktree (always clean, work saved first)", () => {
     expect(await git(repo, ["show", `${ref}^2:first.txt`])).toBe("first");
   });
 
-  it("never reads an enclosing repository as the tree's own: a plain directory is refused, not removed", async () => {
+  it("never reads an enclosing repository as the tree's own: a plain directory is left, not removed", async () => {
     const { paths } = emptyService();
     // The worktrees area itself sits inside a repository.
     await git(paths.userData, ["init", "--initial-branch=main"]);
@@ -1139,7 +1238,7 @@ describe("retireTaskWorktree (always clean, work saved first)", () => {
       branch: "",
       repoDir: paths.userData,
     });
-    expect(retired).toMatchObject({ outcome: "kept" });
+    expect(retired).toMatchObject({ outcome: "removed", left: true });
     expect(readFileSync(join(dir, "notes.txt"), "utf8")).toBe("not a checkout\n");
   });
 

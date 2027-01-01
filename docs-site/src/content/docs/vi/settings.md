@@ -51,6 +51,8 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
   Ghi chú của chính Infinitary, như phần có gì mới sau khi cập nhật, không bao giờ gửi thông báo trên thiết bị nào khi xuất hiện; câu trả lời cho phản hồi của bạn bên dưới thì vẫn gửi.
 - **Hiện thông tin cá nhân** tắt ngay từ đầu, nên email, địa chỉ mạng và khóa hiện thành thanh xám, và bạn có thể chia sẻ, ghi hoặc phát trực tiếp màn hình mà không để lộ chúng.
   Trỏ vào một thanh để xem nó ẩn gì, rồi bấm vào nó, hoặc nhấn Return trên nó, để hiện; Esc ẩn lại.
+  Mật khẩu và các bí mật khác trong thẻ mục **Thủy thủ** của một tác vụ và trong các báo cáo đã lưu của nó cũng là thanh.
+  Mỗi bí mật chờ cú bấm riêng, kể cả khi công tắc đang bật.
   ⌥⌘S (Ctrl+Alt+S trên Linux và Windows) bật hoặc tắt công tắc.
   Hình ảnh giữ nguyên như đã vẽ, và những gì thuyền phó và thủy thủ đoàn của bạn đọc không thay đổi.
   Thông báo và các yêu cầu Touch ID, mật khẩu hay Windows Hello ghi [email đã ẩn] và những chữ tương tự thay vào đó.
@@ -58,6 +60,8 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
   Ban đầu mục này tắt; khi bật, nó liệt kê từng hook trong cài đặt người dùng Claude Code của bạn, trong cài đặt `.claude` của các dự án và những hook bạn thêm ở đó, kèm lệnh chính xác và các tệp mà hook chạy.
   Không hook nào chạy cho đến khi bạn nhấn **Bật** của nó, và một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại.
   Nếu sau đó lệnh hoặc các tệp của một hook thay đổi, nó hiện **Đã thay đổi**, và phiên bản bạn đã bật vẫn tiếp tục chạy cho đến khi bạn nhấn **Bật lại**.
+  Chương trình trong thư mục chính hoặc thư mục dự án của bạn, chẳng hạn Python, chạy tại nơi nó được cài đặt thay vì từ bản sao; nếu chương trình thay đổi, hook dừng mọi lệnh gọi thuộc phạm vi của nó cho đến khi bạn nhấn **Bật lại**.
+  Trên các máy tính khác của bạn, cùng phiên bản đó phải được cài đặt ở cùng vị trí, nếu không hook sẽ dừng mọi lệnh gọi thuộc phạm vi của nó ở đó.
   Mỗi tệp mà lệnh chạy có nút **Đọc** để hiện nội dung của tệp, và dòng này cho biết hook chạy trên máy tính chạy thủy thủ, trong bản sao làm việc của thủy thủ đó.
   Trên máy tính do tổ chức của bạn quản lý, hook của tổ chức hiện trước trong **Do tổ chức của bạn đặt**, kèm nơi đặt từng hook; chúng chạy trước hook của bạn trên mọi mô hình, dù Hook có bật hay không, và bạn không thể thay đổi chúng.
   Với thủy thủ chạy Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code, nó trả lời theo quy tắc riêng và chạy song song với hook của bạn.
@@ -118,6 +122,7 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
   Hàng này chỉ hiện một vài chủ đề; nhấn **Hiện cả 15 chủ đề** để xem những chủ đề còn lại.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.
+  Chủ đề của bạn cũng có thể đổi diện mạo của Infinitary: hãy yêu cầu góc vuông, đường kẻ rõ hơn, không có ánh sáng, chữ trên thẻ trắng hơn hoặc thanh cuộn rộng hơn.
   **Tự mô tả chủ đề riêng** bắt đầu tin nhắn đó, và **Gỡ bỏ** gỡ chủ đề của riêng bạn đang được dùng.
   Các chủ đề của bạn có trên mọi máy tính, nên **Gỡ bỏ** gỡ một chủ đề khỏi tất cả máy tính, và một máy tính đang dùng nó sẽ quay về **Tối** hoặc **Sáng**.
 
@@ -149,7 +154,7 @@ Nhạc tắt cho đến khi bạn bật lên.
   Ban đầu là **Infinitary**.
 - **Nhạc của riêng bạn** có **Mô tả phong cách riêng**, để bắt đầu một tin nhắn gửi thuyền phó.
   Hãy mô tả loại nhạc bạn muốn, và thuyền phó viết nó thành một phong cách, được liệt kê dưới **Của bạn** trong **Phong cách**.
-  **Gỡ bỏ** hiện khi một trong các phong cách của riêng bạn đang được chọn, và gỡ nó khỏi danh sách.
+  **Gỡ bỏ** hiện khi một trong các phong cách của riêng bạn đang được chọn. Nút này hỏi lại ngay trên cùng hàng trước: chỉ **Gỡ bỏ** bên cạnh **Hủy** mới gỡ phong cách khỏi danh sách.
   Các phong cách của bạn cũng có trên mọi máy tính, nên **Gỡ bỏ** gỡ một phong cách khỏi tất cả máy tính, và một máy tính đang phát nó sẽ phát **Infinitary**.
 - **Âm lượng** đặt độ lớn của nhạc.
 - **Tạm dừng khi bạn vắng mặt**, trên máy Mac hoặc máy tính Windows, tạm dừng nhạc khi màn hình tắt hoặc khóa, để nhạc không giữ máy tính của bạn thức.
@@ -175,13 +180,30 @@ Xem [Quy trình](/vi/runbooks/).
 
 ## Cộng đồng {#community}
 
-Cộng đồng liệt kê các quy trình và bảng mà mọi người chia sẻ, và có những nơi mà người dùng Infinitary gặp nhau.
+Cộng đồng có bốn thẻ mục và mở ở thẻ mục bạn dùng gần nhất, cho đến khi bạn đóng cửa sổ.
 
-Gõ vào **Tìm quy trình hoặc bảng** để tìm trong cả hai danh sách.
-Nhấn một mục để đọc các tệp của quy trình hoặc xem bảng đọc những gì, kèm giấy phép, kho mã và **Báo cáo**.
-**Thêm** mở cùng một thẻ như khi bạn nhờ thuyền phó, và không có gì được thêm cho đến khi bạn nhấn **Thêm** trên thẻ đó.
+- **Tìm** liệt kê các quy trình và bảng mà mọi người chia sẻ.
+  Thẻ mục mở ra với những mục mới nhất của mỗi loại, và **Hiện tất cả** mở toàn bộ danh sách quy trình hoặc bảng.
+  Gõ vào **Tìm quy trình hoặc bảng** để tìm trong cả hai danh sách, mục khớp nhất đứng trước.
+  **Thứ tự** đưa lên đầu các mục mới nhất, được thêm nhiều nhất hoặc mới cập nhật.
+  Mỗi mục, ở đây, trên trang của nó và trong **Của tôi**, cho biết đã được thêm bao nhiêu lần, hoặc là dưới 10 lần.
+  Mỗi bảng hiện bằng một hình ảnh của chính nó, do Infinitary vẽ từ dữ liệu bịa ra khi bảng được chia sẻ.
+  Nhấn một mục để mở trang của nó, nơi cho biết bên trong có gì theo chính các tệp của nó: khi nào và ai dùng quy trình, các kỹ năng và mọi tệp, hoặc bảng đọc, dùng và thay đổi những gì.
+  Trang còn có các phiên bản, giấy phép, kho mã, **Báo cáo** và các mục khác của cùng người đó; nút quay lại hoặc Esc đưa bạn về đúng chỗ trong danh sách.
+  **Thêm** mở cùng một thẻ như khi bạn nhờ thuyền phó, và không có gì được thêm cho đến khi bạn nhấn **Thêm** trên thẻ đó.
+- **Đã thêm** liệt kê mọi quy trình và bảng bạn đã thêm từ nơi khác, kèm **Gỡ bỏ**, và **Cập nhật** khi danh sách có phiên bản mới hơn.
+  Phiên bản mới mang lại điều gì, theo lời người làm ra nó, hiện cạnh **Cập nhật** và trên trang của mục.
+- **Của tôi** liệt kê mọi quy trình và bảng bạn đã tạo, và cho biết mục nào đang được chia sẻ.
+  Mục đã chia sẻ cho biết bản nào đã thay đổi kể từ lần chia sẻ gần nhất: bản của bạn, bản trên GitHub hoặc cả hai.
+  **Có gì thay đổi** kể lại bằng lời trong báo cáo của thủy thủ đoàn và trong các thay đổi trên GitHub, còn **Giữ cho riêng tôi** để thay đổi của bạn nằm ngoài các phiên bản sau.
+  **Chia sẻ**, **Chia sẻ phiên bản mới** và **Rút lại** đều giao việc cho một thủy thủ, và không có gì được công khai hay rút lại trước khi bạn nhấn nút trên thẻ của thủy thủ đó.
+  Khi một thành viên thủy thủ đoàn hoàn tất thay đổi cho thứ bạn đã chia sẻ, thẻ báo cho bạn cũng có **Chia sẻ phiên bản mới**; nút **Đã hiểu** vẫn hoạt động như trước.
+  Phiên bản mới bắt đầu từ bản trên GitHub như hiện tại rồi thêm những gì đã thay đổi trong bản của bạn, nên không hủy thay đổi của ai ở đó; thẻ của nó nói bằng lời điều gì đã thay đổi, điều gì được giữ lại từ GitHub và điều gì bị để ra ngoài.
+  **Đưa vào** thêm những gì đã thay đổi trên GitHub vào bản của bạn, còn **Gộp hai bản** làm việc đó khi cả hai bản đều đã thay đổi.
+  Thẻ của một thủy thủ nói bằng lời các thay đổi đó làm gì và chúng có đọc hay thay đổi nhiều hơn trước không, và bản của bạn giữ nguyên cho đến khi bạn chọn ở đó đưa chúng vào, hoặc đưa vào rồi chia sẻ kết quả thành phiên bản mới.
+- **GitHub, Discord và X** có những nơi mà người dùng Infinitary gặp nhau.
 
-Mỗi nút bên dưới các danh sách mở một trang trong trình duyệt của bạn.
+Mỗi nút trong thẻ mục cuối đó mở một trang trong trình duyệt của bạn.
 
 - **Infinitary trên GitHub** mở trang của dự án, nơi bạn có thể tự tặng sao.
   Infinitary không bao giờ tặng sao thay bạn.

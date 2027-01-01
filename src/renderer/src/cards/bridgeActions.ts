@@ -1,4 +1,6 @@
+import { hasBuildMenu } from "@shared/buildMenu";
 import type { CardAction } from "@shared/cards";
+import { asksSecondRead } from "@shared/reviewAdvice";
 
 /**
  * Which of a card's actions its own body may raise over the frame bridge.
@@ -18,13 +20,22 @@ import type { CardAction } from "@shared/cards";
  * Like a merge, it belongs to the footer alone.
  * A put-off choice (`until`, INF-3846 piece 3) is withheld too: on its click
  * the host keeps the card off the stack, which only the captain may ask.
- * So is Critique on a plan card: it starts a critique, which only the
- * captain's own press may.
+ * So are Critique on a plan card and Advise on a Review finding card: each
+ * starts another model's read, which only the captain's own press may.
+ * So is the approval that opens the settings menu: a body's press would file
+ * the plan's builds without the settings the card shows.
  */
 export function bridgeActionIds(actions: readonly CardAction[]): string[] {
   const effectIds = new Set(
     actions
-      .filter((action) => action.effect || action.until || action.critique || action.sendDraft)
+      .filter(
+        (action) =>
+          action.effect ||
+          action.until ||
+          asksSecondRead(action) ||
+          hasBuildMenu(action) ||
+          action.sendDraft,
+      )
       .map((action) => action.id),
   );
   const declared = new Set<string>();

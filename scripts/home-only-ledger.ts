@@ -41,6 +41,7 @@ export const LEDGER: Ledger = {
   "inf:standby:saved-addresses": windowOnly,
   "inf:devices:link-at": windowOnly,
   "inf:own-window:here": windowOnly,
+  "inf:own-window:unsent-words": windowOnly,
   "inf:own-window:answer": windowOnly,
   "inf:own-window:focused": windowOnly,
   "inf:own-window:secret-copy": windowOnly,
@@ -93,7 +94,9 @@ export const LEDGER: Ledger = {
 
   "settings/DevicesTabView.tsx": [
     ...olderHandover,
-    { count: 5, kind: "window" },
+    { count: 7, kind: "window" },
   ],
+  // The localhost link names the computer the browser runs on, so only a window on the first mate's own computer shows it.
+  "settings/BrowsersSection.tsx": [{ count: 3, kind: "window" }],
   "settings/ownComputerNames.ts": [{ count: 2, kind: "window" }],
 };

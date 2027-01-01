@@ -7,12 +7,14 @@ import { COMMAND_WAIT_MS, STILL_RUNNING_DETAILS } from "../session/stillRunning"
 import type { BoundTool, ToolOutput } from "../session/tools";
 import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
+import { holdOf } from "./commandHolds";
 import {
   COMMAND_ANSWERED_REF,
   type CommandAnsweredFacts,
   type LeftCommand,
   picturesLine,
 } from "./commandWakes";
+import { INTERRUPTED_CALL_REFUSAL } from "./firstmateInterrupt";
 
 /**
  * No single command holds the first mate's turn
@@ -28,6 +30,8 @@ type Outcome = { output: ToolOutput } | { error: unknown };
 type Call<Turn> = LeftCommand & {
   /** What its turn held when it left; set once it has. */
   turn?: Turn;
+  /** The signal it runs with, which names what holds it (`commandHolds.ts`). */
+  signal?: AbortSignal;
 };
 
 /** Where a late command and its answer are saved. */
@@ -128,8 +132,11 @@ function keptAnswer(facts: CommandAnsweredFacts): ToolOutput {
 export class CommandWaits<Turn> {
   /** The call the running code belongs to, so a late one keeps its own turn. */
   private readonly scope = new AsyncLocalStorage<Call<Turn>>();
-  /** Calls a turn still waits on, oldest first, each with what lets that turn go on without it. */
-  private readonly waited = new Map<Call<Turn>, () => void>();
+  /**
+   * Calls a turn still waits on, oldest first, each with what lets that turn
+   * go on without it, `stopped` when the command is told to stop too.
+   */
+  private readonly waited = new Map<Call<Turn>, (stopped?: boolean) => void>();
   private readonly left = new Map<string, Call<Turn>>();
 
   constructor(private readonly host: CommandWaitsHost<Turn>) {}
@@ -150,8 +157,21 @@ export class CommandWaits<Turn> {
 
   /** The command the turn has waited on longest, by name. */
   waitingOn(): string | undefined {
+    return this.longestWait()?.name;
+  }
+
+  longestWait(): { name: string; since: number } | undefined {
     const [first] = this.waited.keys();
-    return first?.command;
+    return first && { name: first.command, since: first.startedAt };
+  }
+
+  /**
+   * The captain stopped the turn: every command it waits on leaves it and is
+   * told to stop. What one answers still arrives once, and until then the
+   * same call runs nothing.
+   */
+  cutAll(): void {
+    for (const leave of [...this.waited.values()]) leave(true);
   }
 
   /** Whether a command run for this message still runs outside its turn, or its answer waits unread. */
@@ -192,10 +212,14 @@ export class CommandWaits<Turn> {
     this.store.save([]);
   }
 
-  bound<Tool extends BoundTool>(tool: Tool): Tool {
+  /** `over`: the captain stopped the turn of the session these tools were given, which runs nothing more. */
+  bound<Tool extends BoundTool>(tool: Tool, over: () => boolean = () => false): Tool {
     return {
       ...tool,
-      run: (params: unknown, signal?: AbortSignal) => this.run(tool, params, signal),
+      run: async (params: unknown, signal?: AbortSignal) => {
+        if (over()) throw new Error(INTERRUPTED_CALL_REFUSAL);
+        return this.run(tool, params, signal);
+      },
     };
   }
 
@@ -232,6 +256,7 @@ export class CommandWaits<Turn> {
   ): Promise<ToolOutput> {
     // The turn's own signal would stop a command its turn no longer waits on.
     const stop = new AbortController();
+    call.signal = stop.signal;
     const run = this.scope.run(call, async () => tool.run(params, stop.signal));
     return new Promise((resolve, reject) => {
       const leave = () => {
@@ -251,7 +276,10 @@ export class CommandWaits<Turn> {
         signal?.removeEventListener("abort", cut);
       };
       signal?.addEventListener("abort", cut, { once: true });
-      this.waited.set(call, leave);
+      this.waited.set(call, (stopped) => {
+        leave();
+        if (stopped) stop.abort();
+      });
       const settle = (outcome: Outcome) => {
         if (!this.waited.delete(call)) return this.answer(call, outcome);
         release();
@@ -310,9 +338,10 @@ export class CommandWaits<Turn> {
     const lead = again
       ? `Nothing was run: this same command has been running for ${since} seconds.`
       : `Still running after ${since} seconds: ${call.command} has not answered yet, and it goes on by itself.`;
+    const hold = call.signal && holdOf(call.signal);
     return {
       // i18n-exempt: served to the first mate in English
-      text: `${lead} Its answer arrives as a message once it has one. Do not run it again, and do not say it worked or failed before then. Go on with anything that does not need its answer, or end your turn.`,
+      text: `${lead}${hold ? ` ${hold}` : ""} Its answer arrives as a message once it has one. Do not run it again, and do not say it worked or failed before then. Go on with anything that does not need its answer, or end your turn.`,
       details: { ...STILL_RUNNING_DETAILS },
     };
   }

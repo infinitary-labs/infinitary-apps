@@ -1,4 +1,7 @@
 import { inLanguage } from "@shared/i18n/current";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { recordAttentionWaits } from "@shared/taskWaits";
+import type { WorkPosture } from "@shared/workPosture";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
@@ -197,6 +200,27 @@ describe("approved desktop task wait projection", () => {
       });
       expect(parked.find((wait) => wait.kind === "backlog")?.label).toBe("Waiting for Start");
       expect(parked.every((wait) => wait.next === undefined)).toBe(true);
+      // The captain, 2026-12-29: a saved plan is reopened, so its tile names no Start.
+      const saved = (posture: WorkPosture, decision: boolean) =>
+        taskWaitsOf({
+          record: mustTask(tasks, "parked"),
+          holding: [],
+          since: {},
+          posture,
+          decision,
+          savedPlan: true,
+        });
+      // The save put the plan away, so no decision waits and its record draws no box.
+      const away = saved({ state: "idle", reason: "captain", putOff: "word" }, false);
+      expect(away.map((wait) => [wait.kind, wait.label])).toEqual([
+        ["backlog", "Saved until you reopen the plan"],
+      ]);
+      expect(recordAttentionWaits({ waits: away, savedPlan: true })).toEqual([]);
+      // Another card of the plan that is up still waits on the captain.
+      expect(saved({ state: "idle", reason: "captain" }, true).map((wait) => wait.kind)).toEqual([
+        "decision",
+        "backlog",
+      ]);
     } finally {
       db.close();
     }
@@ -220,15 +244,142 @@ it("names a level gate's wait by the level's word, never its saved value", () =>
       taskWaitsOf({ record: mustTask(tasks, "map"), holding: [], since: {}, decision: false }).find(
         (wait) => wait.kind === "allowance",
       )?.label;
-    expect(label()).toBe("on demand model allowance");
+    expect(label()).toBe("On demand model allowance");
     tasks.placement.setGate("map", {
       kind: "quota-reset",
       ref: "bucket:premium",
       cause: "pictures",
     });
-    expect(label()).toBe("on demand model that reads pictures");
+    expect(label()).toBe("On demand model that reads pictures");
     tasks.placement.setGate("map", { kind: "quota-reset", ref: "bucket:high", cause: "empty" });
-    expect(label()).toBe("hard model");
+    expect(label()).toBe("Hard model");
+  } finally {
+    db.close();
+  }
+});
+
+// INF-19229: every allowance wait reads in the reader's language, the level by its own label.
+it("words each allowance wait in the language the core speaks", () => {
+  const db = openInMemoryDatabase();
+  try {
+    const tasks = new TaskService({ db, strict: true });
+    seedTask(tasks, {
+      id: "chart",
+      title: "Chart the harbour",
+      status: "queued",
+      gate: { kind: "quota-reset", ref: "bucket:high" },
+    });
+    seedTask(tasks, { id: "rig", title: "Rig the mast", status: "queued" });
+    const allowance = (
+      id: string,
+      language: string,
+      facts?: Parameters<typeof taskWaitsOf>[0]["facts"],
+    ) =>
+      inLanguage(
+        language,
+        () =>
+          taskWaitsOf({
+            record: mustTask(tasks, id),
+            holding: [],
+            since: {},
+            decision: false,
+            ...(facts ? { facts } : {}),
+          }).find((wait) => wait.kind === "allowance")?.label,
+      );
+    const shapes = (language: string) => {
+      const read: (string | undefined)[] = [];
+      tasks.placement.setGate("chart", { kind: "quota-reset", ref: "bucket:high" });
+      read.push(allowance("chart", language));
+      tasks.placement.setGate("chart", {
+        kind: "quota-reset",
+        ref: "bucket:medium",
+        cause: "pictures",
+      });
+      read.push(allowance("chart", language));
+      tasks.placement.setGate("chart", { kind: "quota-reset", ref: "bucket:low", cause: "empty" });
+      read.push(allowance("chart", language));
+      tasks.placement.setGate("chart", { kind: "quota-reset", ref: CLAUDE_PROVIDER_ID });
+      read.push(allowance("chart", language));
+      tasks.placement.setGate("chart", { kind: "quota-reset" });
+      read.push(allowance("chart", language));
+      read.push(
+        allowance("rig", language, {
+          job: false,
+          timerOwned: false,
+          hold: { class: "no_headroom", provider: "Claude" },
+        }),
+      );
+      return read;
+    };
+    expect(shapes("en")).toEqual([
+      "Hard model allowance",
+      "Normal model that reads pictures",
+      "Simple model",
+      "Claude allowance",
+      "Plan allowance",
+      "Claude allowance",
+    ]);
+    expect(shapes("de")).toEqual([
+      "Kontingent eines Modells der Stufe Schwer",
+      "Modell der Stufe Normal, das Bilder liest",
+      "Modell der Stufe Einfach",
+      "Kontingent von Claude",
+      "Kontingent des Tarifs",
+      "Kontingent von Claude",
+    ]);
+    expect(shapes("ja")).toEqual([
+      "難しい のモデルの利用枠",
+      "画像を読める 普通 のモデル",
+      "簡単 のモデル",
+      "Claude の利用枠",
+      "プランの利用枠",
+      "Claude の利用枠",
+    ]);
+    expect(shapes("ar")).toEqual([
+      "رصيد نموذج من مستوى صعبة",
+      "نموذج من مستوى عادية يقرأ الصور",
+      "نموذج من مستوى بسيطة",
+      "رصيد Claude",
+      "رصيد الباقة",
+      "رصيد Claude",
+    ]);
+  } finally {
+    db.close();
+  }
+});
+
+// Outside issue #3155: a wait on the person's own spending budget names that budget, not the
+// provider's allowance.
+it("names the spending budget a task waits on, with its amount and reset", () => {
+  const db = openInMemoryDatabase();
+  try {
+    const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+    seedTask(tasks, { id: "rig", title: "Rig the mast", status: "running" });
+    const waits = (language: string) =>
+      inLanguage(language, () =>
+        taskWaitsOf({
+          record: mustTask(tasks, "rig"),
+          holding: [],
+          since: {},
+          decision: false,
+          facts: {
+            job: false,
+            timerOwned: false,
+            hold: {
+              class: "no_headroom",
+              provider: "OpenRouter",
+              resetsAt: 1_600_000,
+              budget: { usd: 10, period: "week" },
+            },
+          },
+        }).find((wait) => wait.kind === "allowance"),
+      );
+    expect(waits("en")).toMatchObject({
+      label: "OpenRouter budget of $10 a week",
+      next: { kind: "reset", at: 1_600_000 },
+    });
+    expect(waits("de")?.label).toContain("OpenRouter");
+    expect(waits("de")?.label).not.toContain("Kontingent");
   } finally {
     db.close();
   }
@@ -340,6 +491,57 @@ describe("a job wait with no check-back", () => {
   });
 });
 
+// The approved plan for outside request #1840: a step only the person can do
+// has no Start, so its record never says it waits for one.
+it("never says a step only the person can do waits for Start", () => {
+  const db = openInMemoryDatabase();
+  try {
+    const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+    seedTask(tasks, { id: "office", title: "Plan the chart", status: "completed" });
+    seedTask(tasks, { id: "pier", title: "Survey the pier", status: "queued" });
+    seedTask(tasks, {
+      id: "chart",
+      title: "Chart the pier",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    tasks.delivery.declareRequiredActions(
+      "office",
+      {
+        cardId: "card-sign",
+        offerId: "offer-sign",
+        actions: [
+          {
+            id: "sign",
+            target: "the harbour office",
+            title: "Sign the pier's chart",
+            consequence: "Until then the chart stays unpublished.",
+            instructions: ["Sign it at the harbour office."],
+            criterion: "The office has the signed chart.",
+            prerequisites: ["pier"],
+            completion: { kind: "manual", label: "I signed it" },
+          },
+        ],
+      },
+      true,
+    );
+    const step = tasks.listOpen().find((task) => task.delivery?.captainAction);
+    if (!step) throw new Error("the step was not filed");
+    const kinds = (id: string) =>
+      taskWaitsOf({
+        record: mustTask(tasks, id),
+        holding: tasks.graph.waitingOn(id),
+        since: {},
+        decision: false,
+      }).map((wait) => wait.kind);
+    expect(step.startPolicy).toBe("on-request");
+    expect(kinds(step.id)).toEqual(["dependency"]);
+    expect(kinds("chart")).toEqual(["backlog"]);
+  } finally {
+    db.close();
+  }
+});
+
 function mustTask(tasks: TaskService, id: string) {
   const record = tasks.get(id);
   if (!record) throw new Error(`Missing task ${id}`);
@@ -376,7 +578,7 @@ it("names a crew stop on the backlog wait the board's tile shows", () => {
         .tasks.find((row) => row.id === id)
         ?.waits?.find((wait) => wait.kind === "backlog")?.label;
     expect(backlog("work")).toBe(
-      "Stopped by its crewmate · CONTRIBUTING.md says a release workflow change waits for a maintainer",
+      "Stopped by its crewmate: CONTRIBUTING.md says a release workflow change waits for a maintainer",
     );
     expect(backlog("plain")).toBe("Waiting for Start");
     // INF-18136: the label reads in the language the core speaks.

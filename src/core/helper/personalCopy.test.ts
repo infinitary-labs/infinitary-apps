@@ -3,6 +3,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -17,6 +18,7 @@ import {
 } from "../../../tests/helpers/claudePluginHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { readEnabledClaudePlugins } from "../claude/claudePlugins";
+import { createManagedPolicy } from "../policy/managedPolicy";
 import { personalResources } from "../session/personalResources";
 import {
   type PersonalFile,
@@ -24,7 +26,7 @@ import {
   personalFingerprintOf,
   personalSetFiles,
 } from "../session/personalSet";
-import { PersonalCopy, type PersonalKeep } from "./personalCopy";
+import { followPersonalPolicy, keepOrdered, PersonalCopy, type PersonalKeep } from "./personalCopy";
 
 /**
  * The home's set as a computer that runs work keeps it
@@ -119,6 +121,29 @@ describe("the personal set a computer keeps", () => {
     }
   });
 
+  // Issue #2693: a computer whose kept folder was emptied said it kept the
+  // set, so nothing ever filled it again and calls under its hooks stopped.
+  it("asks for a set whose kept folder is empty again, and fills it when it is sent", () => {
+    const copy = new PersonalCopy(scratchDir("infinitary-personal-copy-"));
+    const sent = set(skill("Rule one.\n"), 42);
+    copy.keep(sent);
+    for (const name of readdirSync(copy.root()))
+      rmSync(join(copy.root(), name), { recursive: true });
+    expect(copy.held()).toBeUndefined();
+    expect(copy.keep(sent)).toEqual({ version: sent.version, since: 42, files: 3 });
+    expect(copy.held()?.version).toBe(sent.version);
+    expect(readFileSync(join(copy.root(), "AGENTS.md"), "utf8")).toBe("Rule one.\n");
+  });
+
+  it("fills a kept set that lost one of its files when it is sent", () => {
+    const copy = new PersonalCopy(scratchDir("infinitary-personal-copy-"));
+    const sent = set(skill("Rule one.\n"));
+    copy.keep(sent);
+    rmSync(join(copy.root(), "AGENTS.md"));
+    copy.keep(sent);
+    expect(readFileSync(join(copy.root(), "AGENTS.md"), "utf8")).toBe("Rule one.\n");
+  });
+
   // INF-11292's plan, part personal-hooks: the approved copies of a hook's
   // files travel in the personal set and run there.
   it("keeps a hook's approved copy under its fingerprint, executable, and refuses any other hook path", () => {
@@ -204,5 +229,59 @@ describe("the personal set a computer keeps", () => {
     expect(listed.flatMap((each) => each.skills.map((skill) => skill.name))).toEqual([
       "claude-security",
     ]);
+  });
+});
+
+// A work computer's own disablePersonalResources keeps none of the home's
+// set on its disk, whatever the home sends (docs/managed-policy.md, "The
+// skill and personal-resource keys").
+describe("the personal set under the computer's own disablePersonalResources", () => {
+  it("removes the set kept before the key turned on, and refuses the next one", async () => {
+    const policyDir = scratchDir("infinitary-personal-policy-");
+    const policy = await createManagedPolicy({ standIns: { policyDir } });
+    const dir = scratchDir("infinitary-personal-copy-");
+    const copy = new PersonalCopy(dir);
+    const following = followPersonalPolicy(copy, policy, (line) => {
+      throw new Error(line);
+    });
+    try {
+      expect((await keepOrdered(copy, [set(skill("First."))])).personal.files).toBe(3);
+      expect(readFileSync(join(copy.root(), "AGENTS.md"), "utf8")).toBe("First.");
+
+      writeFileSync(
+        join(policyDir, "managed-policy.json"),
+        JSON.stringify({ disablePersonalResources: true }),
+      );
+      await policy.refresh();
+      await following.cleared();
+      expect(existsSync(dir)).toBe(false);
+      expect(copy.held()).toBeUndefined();
+
+      await expect(keepOrdered(copy, [set(skill("Second."))], true)).rejects.toThrow(
+        "This computer's administrator turned off personal instructions and skills.",
+      );
+      expect(existsSync(dir)).toBe(false);
+    } finally {
+      following.stop();
+      policy.stop();
+    }
+  });
+
+  it("removes a set already kept when it starts under the key", async () => {
+    const policyDir = scratchDir("infinitary-personal-policy-");
+    writeFileSync(
+      join(policyDir, "managed-policy.json"),
+      JSON.stringify({ disablePersonalResources: true }),
+    );
+    const dir = scratchDir("infinitary-personal-copy-");
+    new PersonalCopy(dir).keep(set(skill("Kept before.")));
+    const policy = await createManagedPolicy({ standIns: { policyDir } });
+    const following = followPersonalPolicy(new PersonalCopy(dir), policy, (line) => {
+      throw new Error(line);
+    });
+    await following.cleared();
+    following.stop();
+    policy.stop();
+    expect(existsSync(dir)).toBe(false);
   });
 });

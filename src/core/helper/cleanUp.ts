@@ -5,8 +5,11 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { CLAUDE_FOLDER_FILE, MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import { HOME_ADDRESSES_FILE, JoinedHome } from "../devices/joinedHome";
 import { DISPLAY_KEY_FILE, isDisplayKeyPart } from "../displayKey";
+import { endEveryContainer } from "../environments/computerEnvironments";
+import { ENVIRONMENTS_DIR } from "../environments/environmentFolders";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
 import { removeUnlocking } from "../removePastRefusals";
+import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import { STANDBY_DIR } from "../standby/keeper";
 import { holdsUnmergedWork } from "../workspace/unmergedWork";
 import {
@@ -54,6 +57,10 @@ import { WorkingCopies } from "./workingCopies";
  * (`LEFT_CLAUDE_ACCOUNTS`) for the run: until then the removal has not
  * finished, and the agent stays to finish it.
  *
+ * The containers its tasks ran in go first, while the folder still says which
+ * app they are of. A container app that does not answer leaves the removal
+ * unfinished, with what the driver kept of them.
+ *
  * What stays in the folder while a removal has not finished, or while
  * unmerged work is kept: the note of which home removed it (`left.json`,
  * which `status` says then). Once nothing is kept and the removal has
@@ -96,6 +103,8 @@ const ALWAYS = [
   "worktree-seeds",
   "worktree-trash",
   "task-channel",
+  // What tells each working copy from another folder at its place (`markCopy`).
+  "copy-notes",
   // The branches the home named for each task, which only this computer's git endpoint reads.
   "task-branches",
   HOME_ARRIVING_DIR,
@@ -188,13 +197,19 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   for (const task of listed ?? []) {
     if (begun.has(copies.dir(task))) continue;
     // One that cannot be read is kept: nobody can tell it holds nothing.
-    const status = await copies.status(task).catch(() => null);
+    // `status` would answer clean for a folder that is not the task's.
+    const status = await copies.copyStatus(task).catch(() => null);
     if (!status) unreadable.push(copies.dir(task));
     if (!status || (status.present && holdsUnmergedWork(status))) kept.push(copies.dir(task));
   }
   // Before its account's folder goes with the rest.
   const claude = await claudeLogin(dataDir, options.signOutClaude);
+  const environments = join(dataDir, ENVIRONMENTS_DIR);
+  if (await endEveryContainer({ dataDir, log: (line) => console.warn(`[work] ${line}`) }))
+    await remove(environments);
+  else unremoved.push(environments);
   for (const folder of ALWAYS) await remove(join(dataDir, folder));
+  for (const left of workSecretRunsLeft(dataDir, workSecretRunsDir(dataDir))) await remove(left);
   if (kept.length === 0) {
     for (const folder of CLONES) await remove(join(dataDir, folder));
     await remove(copies.worktreesDir);

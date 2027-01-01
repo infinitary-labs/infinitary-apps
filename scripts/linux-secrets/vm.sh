@@ -87,8 +87,27 @@ set -euo pipefail
 . /etc/os-release
 echo "$PRETTY_NAME"
 systemd-creds --version | head -1
-sudo apt-get -o DPkg::Lock::Timeout=180 update -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus-daemon tpm2-tools libtss2-tcti-device0t64 tpm-udev
+apt=(sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180)
+packages=(gnome-keyring libsecret-1-0 dbus-daemon tpm2-tools libtss2-tcti-device0t64 tpm-udev)
+# Debian's server can reset a connection partway through a package, and apt
+# then gives that package up with status 100, though its own retries may not
+# have run. So the lists and packages download alone, up to three times.
+# On Debian a refused list is only a warning, which the download then fails
+# on, so each try refreshes the lists again. The install itself, which needs
+# no network, runs once, so a failure to unpack or configure fails the job
+# at once.
+try=1
+until "${apt[@]}" update -qq && "${apt[@]}" install -y --no-install-recommends --download-only "${packages[@]}"; do
+  status=$?
+  if ((try == 3)); then
+    echo "Downloading the packages failed on all 3 tries." >&2
+    exit "$status"
+  fi
+  try=$((try + 1))
+  echo "Downloading the packages failed; trying again in 15 seconds (try $try of 3)." >&2
+  sleep 15
+done
+"${apt[@]}" install -y --no-install-recommends "${packages[@]}"
 if [[ $1 == device ]]; then sudo usermod -aG tss sealcheck; fi
 umask 077
 head -c 32 /dev/urandom | base64 | tr -d '\n' > .password
@@ -100,6 +119,11 @@ for phase in no-chip migrate locked recover recovered; do
   fi
   if [[ $phase == migrate ]]; then
     remote "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/missing-bus ./node guest.mjs alone $mode"
+    remote 'XDG_DATA_HOME=$(mktemp -d) dbus-run-session -- bash -s --' "$mode" <<'EOF'
+set -euo pipefail
+gnome-keyring-daemon --daemonize --components=secrets >/dev/null
+./node guest.mjs no-keyring "$1"
+EOF
   fi
   remote dbus-run-session -- bash -s -- "$phase" "$mode" <<'EOF'
 set -euo pipefail

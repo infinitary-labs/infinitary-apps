@@ -1,4 +1,6 @@
+import type { IncomingMessage } from "node:http";
 import type { Server as NetServer } from "node:net";
+import type { Duplex } from "node:stream";
 import type { Spelling } from "@shared/codeNames";
 import type { ContractAccess } from "@shared/contractFeatures";
 import type { DeviceRole, DeviceSystem } from "@shared/devices";
@@ -42,6 +44,11 @@ export type Client = {
   /** Which card buttons it reads: Allow for the rest of this task, Keep going on credits. */
   actionReads: ActionReads;
   /**
+   * The newest card push sent on this connection and the name of this
+   * computer it was written with; none until the first, which is whole.
+   */
+  sentCards?: { seq: number; name: string | undefined };
+  /**
    * How it is sent streamed reply pieces and tool starts and ends
    * (`STREAMED_EVENTS_LIVE`): as `live` frames, under the newest number
    * for a view from before the change, or not at all, as a phone.
@@ -72,6 +79,8 @@ export type Client = {
   nameOnly: boolean;
   /** A phone (its hello says `ios` or `android`): its welcome and `inf:home:routes` name each copy (`standby-phone`). */
   phone: boolean;
+  /** Admitted at the browser door by a paired browser's key (docs/browser-door.md): it asks as a phone does, never the secrets page. */
+  browser?: boolean;
   /** Where its socket came from, read only for the route its catch-up names (`routeOf`). */
   readonly remote: string | undefined;
   /** How its socket reached this computer, for the organization's policy (`allowListAdmits`). */
@@ -113,4 +122,6 @@ export type Run = {
   readonly clients: Set<Client>;
   readonly detach: () => void;
   readonly stopHeartbeat: () => void;
+  /** Takes a browser the browser door admitted as a window (docs/browser-door.md). */
+  readonly browser: (request: IncomingMessage, socket: Duplex, head: Buffer, id: string) => void;
 };

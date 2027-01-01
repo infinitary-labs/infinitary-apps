@@ -6,8 +6,16 @@ import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
-import { shareItemSchema, shareStartSchema } from "../listingShare";
-import { listedAddAnswerSchema, listedLookSchema, listingsViewSchema } from "../listings";
+import { mineItemSchema, shareRequestSchema, shareStartSchema } from "../listingShare";
+import {
+  listedAddAnswerSchema,
+  listedAskSchema,
+  listedFoundSchema,
+  listedLookSchema,
+  listedPictureAnswerSchema,
+  listedPictureAskSchema,
+  listingsViewSchema,
+} from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
 import {
   outputReportAnswerSchema,
@@ -33,6 +41,8 @@ import {
 } from "../preferences";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookViewSchema } from "../runbooks";
+import { settingsShowSchema } from "../settingsShow";
+import { copiesViewSchema, copyChangeAnswerSchema, copyChangeRequestSchema } from "../sharedCopies";
 import {
   phoneDiagnosticSchema,
   sharingAskAnswerSchema,
@@ -40,7 +50,6 @@ import {
   sharingPreviewSchema,
   sharingViewSchema,
 } from "../sharing";
-import { settingsShowSchema } from "../showActions";
 import { summaryPointSchema, summaryPointViewSchema } from "../summaryPoint";
 import { tagCheckChangeSchema, tagCheckReadSchema, tagCheckViewSchema } from "../tagCheck";
 import { tagSuggestionRequestSchema, tagSuggestionResultSchema } from "../tagSuggestion";
@@ -51,6 +60,7 @@ import {
   usageConnectionSaveSchema,
   usageConnectionViewSchema,
 } from "../usageConnection";
+import { videoGenerationChoiceSchema, videoGenerationViewSchema } from "../videoGeneration";
 import {
   searchServiceSchema,
   webSearchAddedSchema,
@@ -471,9 +481,10 @@ export const settingsChannels = {
     response: z.object({ ok: z.literal(true) }),
   },
   /**
-   * The public list of shared panels and runbooks as the home keeps it
+   * The whole public list of shared panels and runbooks as the home keeps it
    * (docs/personal-panels.md, "Adding a listed one"); true asks for it again
-   * first, else it is asked for only when a day old.
+   * first, else it is asked for only when a day old. For the phone apps,
+   * and windows from before `inf:settings:listings:find`, which answers a page.
    */
   "inf:settings:listings:get": {
     effect: "read",
@@ -482,13 +493,52 @@ export const settingsChannels = {
     request: z.tuple([z.boolean()]),
     response: listingsViewSchema,
   },
+  /** What a question to the public list finds, at most a page of rows (docs/personal-panels.md, "Finding one"). */
+  "inf:settings:listings:find": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([listedAskSchema]),
+    response: listedFoundSchema,
+  },
   /** Share on a panel or runbook of the captain's own (docs/listing-share.md, "Where it starts"). */
   "inf:settings:share": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([shareItemSchema]),
+    request: z.tuple([shareRequestSchema]),
     response: shareStartSchema,
+  },
+  /**
+   * The captain's own panels and runbooks with how each stands in the public
+   * list as last read; it asks for no newer list (docs/listing-share.md, "Mine").
+   */
+  "inf:settings:listings:mine": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(mineItemSchema),
+  },
+  /**
+   * The same items with how each one's copy and its shared copy stand, and the
+   * captain's listings no item is linked to; asked `fresh`, it reads each
+   * shared copy on GitHub first (docs/listing-share.md, "Linked copies").
+   */
+  "inf:settings:listings:copies": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: copiesViewSchema,
+  },
+  /** Keeps a change of the captain's own out of later versions, or says which item a listing belongs to. */
+  "inf:settings:listings:link": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([copyChangeRequestSchema]),
+    response: copyChangeAnswerSchema,
   },
   /** A listing's details by its id, read from its files at the listed commit; nothing is added. */
   "inf:settings:listings:look": {
@@ -497,6 +547,17 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.string()]),
     response: listedLookSchema,
+  },
+  /**
+   * A shared panel's picture, read from its files at the listed commit and answered only when its
+   * bytes have the fingerprint the registry recorded (docs/personal-panels.md, "A panel's picture").
+   */
+  "inf:settings:listings:picture": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([listedPictureAskSchema]),
+    response: listedPictureAnswerSchema,
   },
   /** Community's Add: the listed add asking the first mate starts, whose consent card then waits. */
   "inf:settings:listings:add": {
@@ -591,6 +652,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([imageGenerationRowSchema, z.boolean()]),
     response: imageGenerationViewSchema,
+  },
+  /** The Video generation list (docs/video-generation.md): its switch and its model. */
+  "inf:settings:video-generation:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: videoGenerationViewSchema,
+  },
+  "inf:settings:video-generation:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([videoGenerationChoiceSchema]),
+    response: videoGenerationViewSchema,
   },
   /**
    * Adds a search service with the person's key, kept in Secrets and never

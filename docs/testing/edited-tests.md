@@ -39,7 +39,15 @@ runs three rounds of each test file it edits since it left `main`,
 and one of each unedited probe that reads its changes,
 with the requested run's own scripts,
 on as many machines as they fill (`node scripts/unit-repeats.ts --owed`).
+Its checkout downloads,
+with the run's token,
+the files that differ at the commit's base,
+so reading the older lockfile and listing the changed files download nothing unsigned (`docs/testing/older-files.md`).
 It marks that commit with the status `Edited tests, three rounds`: pending while it runs, then passed or failed, so every check the commit already passed stands beside it.
+It reads the Windows-only tests from the commit's own `.github/windows-tests/` beside main's,
+so a test file the commit adds there is named as left to the Windows job,
+whose cases skip on Linux,
+and the other files still run their three rounds.
 The rounds of a file hosted Linux cannot prove, and an unedited Mac-listed reader's round, are still owed on a Mac.
 A change that needs its rounds before its own branch is pushed,
 as when a careful review reads that proof first,
@@ -52,4 +60,6 @@ the status stays with the commit,
 so the later push of the same commit to its own branch carries it.
 A branch that holds this rule needs no request: each push's branch check runs the rounds.
 A branch built on another change's version, or on a batch's, repeats the test files of everything it adds to `main`.
+A fix built on a held batch's version makes neither this request nor those rounds in its branch check:
+its focused request on the commit it proposes names the unit test files it edits and runs their three rounds (`docs/testing/first-repair.md`).
 `tests/unit-repeats-workflow.test.ts` holds the request to its own jobs and the status to every way they can end.

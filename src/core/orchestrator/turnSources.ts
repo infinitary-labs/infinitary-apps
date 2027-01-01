@@ -49,6 +49,8 @@ export type ActionAuthority = {
   typed: boolean;
   spoken?: true;
   asked: readonly string[];
+  /** When the earliest of the messages whose words it carries was sent. */
+  askedAt?: number;
   clicks: readonly ChoseOrigin[];
 };
 
@@ -63,7 +65,11 @@ export const NO_AUTHORITY: ActionAuthority = {
 };
 
 /** The captain's messages: full authority, with their words, `spoken` when any came from a call. */
-export function messageAuthority(words: readonly string[], spoken = false): ActionAuthority {
+export function messageAuthority(
+  words: readonly string[],
+  spoken = false,
+  askedAt?: number,
+): ActionAuthority {
   return {
     origin: "captain-turn",
     canCreate: true,
@@ -71,6 +77,7 @@ export function messageAuthority(words: readonly string[], spoken = false): Acti
     typed: true,
     ...(spoken ? { spoken: true as const } : {}),
     asked: words,
+    ...(askedAt === undefined ? {} : { askedAt }),
     clicks: [],
   };
 }
@@ -189,9 +196,18 @@ export function messageBesideSourcesRefusal(
 }
 
 /**
+ * The line saying why the first mate's last turn stopped. It is about the
+ * turn before and brings no work: it opens the very next turn, and neither
+ * lowers that turn's effort nor counts among its sources.
+ */
+export function tellsLastStop(row: Pick<InboxRow, "facts">): boolean {
+  return row.facts?.kind === "turn-resumed";
+}
+
+/**
  * The source an inbox row the turn reads is, other than a message of the
  * captain's: those are held by their saved message (`asks`). Every other
- * row is one, so a notice counts as much as a report does.
+ * row that brings work or news is one, so a notice counts as much as a report does.
  */
 export function heldReadOf(
   row: InboxRow,
@@ -200,7 +216,7 @@ export function heldReadOf(
   const facts = row.facts;
   // The answer-delivery retry serves a held message of the captain's again,
   // alone: it is that message's, never a source of its own.
-  if (facts?.kind === "answer-missing") return undefined;
+  if (facts?.kind === "answer-missing" || tellsLastStop(row)) return undefined;
   const name = nameOf(row, turnOrigin);
   if (row.origin === "captain") {
     if (facts?.kind === "captain-turn") {

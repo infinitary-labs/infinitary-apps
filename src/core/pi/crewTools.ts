@@ -2,36 +2,36 @@ import { formatUsd } from "@shared/costLimit";
 import { DONE_WHYS, type DoneWhy } from "@shared/deliveryFacts";
 import { softHoldWords } from "@shared/holds";
 import { type ReasoningPick, reasoningPickSchema, savedPick } from "@shared/modelSlots";
-import type { PlacementRequirements } from "@shared/placement";
+import { type PlacementRequirements, placementRequirementsSchema } from "@shared/placement";
 import type { RepoDelivery } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { CLASSIFIABLE_KINDS, type WorkKind, type WorkShapeAsk } from "@shared/routingPolicy";
 import { Type } from "typebox";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { CiReadingFact } from "../orchestrator/ciFact";
 import type { LaneHold, SteerDelivery } from "../orchestrator/crewRuntime";
 import { crewHoldWays, type HoldRefusal, renderHold } from "../orchestrator/holds";
-import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
+import {
+  parseSpawnIntent,
+  type SpawnIntent,
+  undeclaredWorkRefusal,
+} from "../orchestrator/intentBrief";
 import { formatServedLocalTime } from "../prompts/timeZone";
+import { openedField } from "../session/toolArgs";
 import { boundTool, stringEnum } from "../session/tools";
 import type { CardRefusalReason } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { crewStatusLines } from "./crewStatusLines";
 import { carriedWords, handOverTitle, type NamedWords } from "./handOver";
 
-export const PLACEMENT_REQUIREMENTS_PARAM = Type.Object(
-  {
-    systems: Type.Optional(
-      Type.Array(stringEnum(["macos", "linux"]), { minItems: 1, maxItems: 2 }),
-    ),
-    chips: Type.Optional(Type.Array(stringEnum(["arm64", "x64"]), { minItems: 1, maxItems: 2 })),
-    tools: Type.Optional(
-      Type.Array(Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9._+-]{0,79}$" }), { maxItems: 32 }),
-    ),
-    profile: Type.Optional(stringEnum(["conversation", "standard", "heavy"])),
-  },
-  { additionalProperties: false },
-);
+/**
+ * placement_requirements as create_task, spawn_crewmate and update_task take it. Each serves it
+ * as an open object (the task-settings guide spells its fields), and a new task's record keeps
+ * what it is handed.
+ */
+export function placementAsk(raw: unknown): PlacementRequirements {
+  return openedField(placementRequirementsSchema, raw, "placement_requirements");
+}
 
 /**
  * The Firstmate agent's crew control plane: typed in-process tools
@@ -251,6 +251,8 @@ export type CrewDelegate = NamedWords & {
     priority?: number;
     /** Writes about the new task, given its id: they commit with its row or not at all. */
     alongside?: (taskId: string) => void;
+    /** The change whose story left open what this task is filed for (`TaskGraph.linkFound`). */
+    foundOn?: string;
   }): Promise<{
     taskId: string;
     /** `queued` for work that waits, otherwise starting behind the answer (INF-3060). */
@@ -293,12 +295,17 @@ export type CrewDelegate = NamedWords & {
     message: string,
     response?: import("@shared/crewResponses").AskedResponsePolicy,
   ): Promise<void>;
-  /** Answers `approvalEnded` when the stop ended a kept merge approval that stood before it. */
+  /**
+   * Answers `approvalEnded` when the stop ended a kept merge approval that stood before it, and
+   * `lost` with the sentence naming the open questions a cancel takes down.
+   */
   interruptCrewmate(
     taskId: string,
     mode: "interrupt" | "cancel",
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true; refused?: string; wrote?: string[] } | undefined>;
+  ): Promise<
+    { approvalEnded?: true; refused?: string; wrote?: string[]; lost?: string } | undefined
+  >;
   crewStatus(taskId?: string): CrewStatusEntry[];
   /**
    * Moves a started task to another computer at a safe pause, or cancels
@@ -408,7 +415,7 @@ function groupDescription(lead: string, rules: Record<string, string>): string {
 export const CONSTRAINTS_DESCRIPTION = groupDescription(
   "Constraints. Add no ask, here or in the goal, for a confirmation the captain's words already gave.",
   {
-    kind: "read-only: answer; operation: named effect; never code, merge or prepare a merge card. Steer the pull request's owning crewmate to its merge card (past branch rules, check_change skipRules), or start one without this kind; otherwise change; free: relayed verbatim",
+    kind: `read-only: answer; operation: named effect; never code, merge or prepare a merge card. Steer the pull request's owning crewmate to its merge card (past branch rules, ${appTool("check_change")} skipRules), or start one without this kind; otherwise change; free: relayed verbatim`,
     text: "Required when kind is free; optional qualifier otherwise",
   },
 );
@@ -448,7 +455,7 @@ const SHAPE_FIELD_RULES = {
     "True for work continuing across turns until explicitly finished; its routine turns commit without waking you.",
   intelligence:
     "Low, medium or high; premium needs the captain's premium ask. To the captain a level is its difficulty: high Hard, medium Normal, low Simple, premium On demand.",
-  kind: "Declare kind: read-only answers use plan/retrieval/research/reproduce; changes use implement/fix/chore. The classifier sorts what you omit; review is host-owned.",
+  kind: "Declare kind: read-only answers use plan/retrieval/research/reproduce; changes use implement/fix/chore. Omit it only beside the read-only or operation constraint; review is host-owned.",
   delivery_ask:
     "Only when the user asked in words for this task to ship as a pull request or stay local. The repository default is unchanged.",
   basis: BASIS_DESCRIPTION,
@@ -466,7 +473,7 @@ const SHAPE_FIELD_RULES = {
   runs_on_ask: "As update_task's runs_on.",
   internal_step: INTERNAL_STEP_DESCRIPTION,
   unsafe_data_reader:
-    "True only on a read-only task, given the read-only constraint, whose brief reads words strangers can write, such as its project's issues and pull requests. Its crewmate gets no shell or browser and reads only its own project (or with no repo_id an empty folder of its own), the integrations' reads the captain set to Always allow, and public web pages, each new address waiting for the captain's click once it holds something of theirs; every other call it makes waits for the captain's click. It has no folder for files, so it can never open an email's attachment or any other file an integration saves: a brief that needs one is not a reader's.",
+    "True only on a read-only task, given the read-only constraint, whose brief reads words strangers can write. Read task-settings before choosing it.",
   in_folder: "Operate in the project's folder; ships nothing.",
   skipped_plan_because:
     "For a direct build without a chosen basis, which sequences test parts passed. The host shows it unjudged.",
@@ -596,6 +603,8 @@ export type IntoChecker = (input: {
   task?: string;
   /** The branch name written on the same call. */
   branch?: string;
+  /** The delivery written on the same call; null returns an edited task to its project's. */
+  delivery?: RepoDelivery | null;
 }) => Promise<IntoAnswer>;
 
 /**
@@ -652,11 +661,11 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
     case "model":
       switch (hold.cause) {
         case "update":
-          return `Task ${taskId}'s model is on no level in Settings any more, and the computer it runs on must be updated before its conversation can leave that model, ${kept} once it is. ${seatWords(softHoldWords("model-levels", "firstmate"))} ${tail}`;
+          return `Task ${taskId}'s model is on no level in Settings any more, and the computer it runs on must be updated before its conversation can leave that model, ${kept} once it is. ${inSeatCommands(softHoldWords("model-levels", "firstmate"))} ${tail}`;
         case "unread":
           return `Task ${taskId}'s subscriptions have not said yet which models they serve, ${kept} once they have. ${tail}`;
         default:
-          return `Task ${taskId}'s model is on no level in Settings any more and no other model there can take it, ${kept} once one can. ${seatWords(softHoldWords("model-levels", "firstmate"))} ${tail}`;
+          return `Task ${taskId}'s model is on no level in Settings any more and no other model there can take it, ${kept} once one can. ${inSeatCommands(softHoldWords("model-levels", "firstmate"))} ${tail}`;
       }
     case "account":
       if (hold.model && hold.limit !== undefined)
@@ -665,6 +674,12 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
       if (hold.model)
         // i18n-exempt: served to the first mate, never shown to a person
         return `Task ${taskId}'s model ${hold.model} needs usage credits that are used up, ${kept} once a reading shows credits again or it resets; you will hear when it does. ${tail}`;
+      if (hold.paused)
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `The captain paused the account task ${taskId} runs on, ${kept} once they end the pause in Settings; you will hear when it does. ${tail}`;
+      if (hold.budget)
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `The captain's spending budget on the account task ${taskId} runs on is spent, ${kept} once they raise or remove it or it resets; you will hear when it does. ${tail}`;
       return `Task ${taskId}'s account is not answering right now, ${kept} when it answers again; you will hear when it does. ${tail}`;
     case "update":
       return `The computer task ${taskId} runs on is being updated, ${kept} once the update is over and it is back. ${tail}`;
@@ -710,7 +725,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       leave_merging_to_project: Type.Optional(
         Type.Boolean({
           description:
-            "True when no heard direction lets this change's kind merge on its own, so its merging stays with its project and the merge offer. While the merge decision use is on and a direction heard from the captain is served to it, a change started now in a project that asks first, with neither this nor autonomy_ask, is refused: such a direction sets merging only as work starts.",
+            "See the delivery guide before setting merging from a direction or leaving it to the project.",
         }),
       ),
       goal: Type.String({
@@ -747,6 +762,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       priority: Type.Optional(
         Type.Integer({ minimum: 0, maximum: 3, description: "As create_task's priority." }),
       ),
+      found_on: Type.Optional(Type.String({ description: "As create_task's found_on." })),
       shape: Type.Optional(
         Type.Object(
           {
@@ -840,6 +856,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
         ...(params.parent ? { parent: params.parent } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
+        ...(shapeParams.delivery_ask ? { delivery: shapeParams.delivery_ask } : {}),
       });
       if (into && "refused" in into) return { text: `${NOTHING_SPAWNED} ${into.refused}` };
       const startAfter = startAfterFrom(params.start_after ?? {});
@@ -847,7 +864,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       const shape = shapeAskFrom({
         ...shapeRest,
         ...(params.placement_requirements
-          ? { placement_requirements: params.placement_requirements }
+          ? { placement_requirements: placementAsk(params.placement_requirements) }
           : {}),
         ...(params.result_schema
           ? { result_schema: params.result_schema as Record<string, unknown> }
@@ -865,12 +882,8 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.delivery_note !== undefined ? { delivery_note: params.delivery_note } : {}),
         ...(params.personal_ui ? { kind: "personal-ui" } : {}),
       });
-      const contradicts = answerKindRefusal(
-        intent,
-        shapeParams.kind,
-        shapeParams.in_folder === true,
-      );
-      if (contradicts) return { text: `${NOTHING_SPAWNED} ${contradicts}` };
+      const undeclared = undeclaredWorkRefusal(intent, shapeParams);
+      if (undeclared) return { text: `${NOTHING_SPAWNED} ${undeclared}` };
       let repairLine: string | undefined;
       const { taskId, crewmate, review, key, title } = await delegate.commission({
         title: handOverTitle(params.title),
@@ -887,6 +900,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           ? { blockedBy: params.blocked_by }
           : {}),
         ...(params.priority !== undefined ? { priority: params.priority } : {}),
+        ...(params.found_on?.trim() ? { foundOn: params.found_on.trim() } : {}),
         ...(repairsBatch
           ? {
               alongside: (filed: string) => {
@@ -1038,7 +1052,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       return {
         text:
           params.mode === "cancel"
-            ? `Cancelled task ${params.task_id}.${wrote}`
+            ? `Cancelled task ${params.task_id}.${wrote}${done?.lost ? ` ${done.lost}` : ""}`
             : `Interrupted task ${params.task_id}; it remains steerable.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
       };
     },
@@ -1134,29 +1148,20 @@ export function createCrewTools(delegate: CrewDelegate) {
         Type.String({ description: "The computer's name or deviceId from app_state, or this-mac" }),
       ),
       cancel: Type.Optional(Type.Boolean()),
-      from_card: Type.Optional(
-        Type.String({
-          description: "Card id whose captain choice asked this move",
-        }),
-      ),
+      // The task-settings guide, read before any move, says what from_card and keep take.
+      from_card: Type.Optional(Type.String()),
       why: Type.Optional(
         Type.String({
           description:
             "With cancel of a move asked on a card: to the captain, what you cancel and why; the app writes it in that card's thread as your line",
         }),
       ),
-      keep: Type.Optional(
-        Type.Array(Type.String(), {
-          description:
-            "Ignored files or folders to move too, by working-copy path, as the captain or its crewmate named them",
-        }),
-      ),
+      keep: Type.Optional(Type.Array(Type.String())),
       // The description above is the one home of its rule.
       leave_behind: Type.Optional(Type.Boolean()),
       stay_from: Type.Optional(
         Type.String({
-          description:
-            "Alone, instead of a move: keeps this task on its computer, off the app's own moves of Automatic work waiting in line. The card or d: id its wake names, or report once its crewmate's report says its next steps need that computer; a move the captain asks for still goes. Never for a computer's hours: the move card skips it.",
+          description: "Keep this task on its computer (task-settings guide).",
         }),
       ),
     }),

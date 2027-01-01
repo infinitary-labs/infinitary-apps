@@ -1,8 +1,9 @@
+import { TASK_KEYS_PER_READ } from "@shared/boardDelta";
 import type { FrameTaskPoint } from "@shared/plugins/bridge";
 import { taskKeysIn } from "@shared/taskKeys";
 import type { TaskBoard, TaskView } from "@shared/tasks";
-import { TASK_KEYS_PER_READ } from "@shared/tasks";
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import type { Box } from "../character/crew/hover";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
@@ -36,6 +37,8 @@ let boardRows = new Map<string, TaskView>();
 /** The same rows by id, and the row waiting on each card (`waitingCardId`). */
 let boardById = new Map<string, TaskView>();
 let boardByCard = new Map<string, TaskView>();
+/** The row each card off the stage for a second read is away from (`awayCardId`). */
+let boardByAway = new Map<string, TaskView>();
 let boardSeen = false;
 let stopBoard: (() => void) | null = null;
 const earlier = new Map<string, TaskView>();
@@ -110,6 +113,9 @@ function readBoard(): void {
         boardByCard = new Map(
           rows.flatMap((row) => (row.waitingCardId ? [[row.waitingCardId, row] as const] : [])),
         );
+        boardByAway = new Map(
+          rows.flatMap((row) => (row.awayCardId ? [[row.awayCardId, row] as const] : [])),
+        );
         boardSeen = true;
         for (const key of wanted.keys()) lookUp(key);
         changed();
@@ -168,6 +174,10 @@ export const taskKeyIndex = {
   },
   waitingOn(cardId: string): TaskView | undefined {
     return boardByCard.get(cardId);
+  },
+  /** The task a card is away from while a second read runs; for a Review finding card, the builder or its open reviewer. */
+  awayFrom(cardId: string): TaskView | undefined {
+    return boardByAway.get(cardId);
   },
   subscribe(listener: () => void): () => void {
     listeners.add(listener);
@@ -252,11 +262,18 @@ export function taskKeyGesture(
     return;
   }
   if (gesture !== "rest" || !box) return;
-  const at = frame.getBoundingClientRect();
-  const card = (frame.closest(CARD_SURFACE) ?? frame).getBoundingClientRect();
   taskPeek.set({
     ...(part === "project" ? { taskId: null, projectId: task.projectId } : { taskId: task.id }),
     frame,
+    ...framedKeyBoxes(frame, box),
+  });
+}
+
+/** A link in a body's frame and the card it is in, in window coordinates: what its summary sits beside. */
+export function framedKeyBoxes(frame: HTMLIFrameElement, box: Box): { key: Box; card: Box } {
+  const at = frame.getBoundingClientRect();
+  const card = (frame.closest(CARD_SURFACE) ?? frame).getBoundingClientRect();
+  return {
     key: {
       left: box.left + at.left,
       top: box.top + at.top,
@@ -264,5 +281,5 @@ export function taskKeyGesture(
       bottom: box.bottom + at.top,
     },
     card: { left: card.left, top: card.top, right: card.right, bottom: card.bottom },
-  });
+  };
 }

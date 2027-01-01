@@ -6,7 +6,7 @@ import { decidePageRequest, opensAnotherApp } from "@core/browser/destinations";
 import type { HostBrowserOpen, HostBrowserPage } from "@core/host";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
-import { chrome, displaylessLinux, NO_CLIPBOARD } from "../../../../tests/helpers/chromeEngineSite";
+import { chrome, NO_CLIPBOARD } from "../../../../tests/helpers/chromeEngineSite";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { type ChromeEngine, createChromeEngine } from "./chromeEngine";
 
@@ -47,21 +47,29 @@ addEventListener('message', (event) => {
   } else if (me === 'top') s.textContent = 'case ' + event.data;
 });
 if (me === 'f2') top.postMessage('loaded', '*');`;
-const PROBE = (path: string) =>
-  `fetch('http://127.0.0.1:' + location.hash.slice(1) + '/${path}').then((answer) => 'probe ' + answer.status, () => 'probe refused')
+const PROBE = `fetch('http://127.0.0.1:' + location.hash.slice(1) + '/probe').then((answer) => 'probe ' + answer.status, () => 'probe refused')
   .then((words) => { document.getElementById('probe').textContent = words; });`;
 const PAGES: Record<string, string> = {
-  "/authenticator": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><script>${PROBE("probe")}</script>`,
+  "/authenticator": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><script>${PROBE}</script>`,
   "/framed": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><iframe id="f"></iframe><script>
 f.src = 'http://localhost:' + location.port + '/frame' + location.hash;
-${PROBE("probe")}</script>`,
-  "/frame": `<!doctype html><title>Frame</title><p id="probe">probe waiting</p><iframe id="n"></iframe><script>
+${PROBE}</script>`,
+  // The frame moves once each of its calls has its answer: a move ends its
+  // workers, and on a slow computer they may not have called yet.
+  "/frame": `<!doctype html><title>Frame</title><iframe id="n"></iframe><script>
 const port = location.hash.slice(1);
+const waiting = new Set(['nested', 'dedicated', 'shared', 'frame-fetch']);
+const answered = (call) => {
+  waiting.delete(call);
+  if (waiting.size === 0) location.href = 'http://127.0.0.1:' + port + '/frame-move';
+};
+const workers = new BroadcastChannel('answered');
+workers.onmessage = (event) => answered(event.data);
+n.onload = () => answered('nested');
 n.src = 'http://127.0.0.1:' + port + '/nested';
 new Worker('/worker.js?' + port + '&dedicated');
 new SharedWorker('/worker.js?' + port + '&shared');
-${PROBE("frame-fetch")}
-setTimeout(() => { location.href = 'http://127.0.0.1:' + port + '/frame-move'; }, 300);</script>`,
+fetch('http://127.0.0.1:' + port + '/frame-fetch').catch(() => undefined).then(() => answered('frame-fetch'));</script>`,
   "/app-top": `<!doctype html><title>Verify</title><iframe id="o"></iframe><script>
 o.src = 'http://localhost:' + location.port + '/app-other';
 const f = document.createElement('iframe'); f.setAttribute('src', 'msauth://top-frame'); document.body.append(f);</script>`,
@@ -109,7 +117,8 @@ addEventListener('load', () => setTimeout(go, 100));</script>`,
   "/closes": `<!doctype html><title>Closes</title><script>close()</script>`,
 };
 const WORKER = `const [port, path] = location.search.slice(1).split('&');
-fetch('http://127.0.0.1:' + port + '/' + path).catch(() => undefined);`;
+fetch('http://127.0.0.1:' + port + '/' + path).catch(() => undefined)
+  .then(() => new BroadcastChannel('answered').postMessage(path));`;
 
 const site = { server: undefined as Server | undefined, port: 0 };
 const openedPorts = new Set<number>();
@@ -279,49 +288,53 @@ describe.skipIf(!chrome)("a program on this computer in Google Chrome", () => {
    * Allow once never reaches a frame from another site inside the page, nor
    * that frame's own moves and workers.
    */
-  // INF-19331: a page's first request can be judged as the page before it.
-  it.skipIf(displaylessLinux)(
-    "keeps a port Allow once let a page reach from a frame of another site inside that page, its moves and its workers",
-    async () => {
-      const listening = await program();
-      const allowedPage = `http://${PUBLIC_NAME}:${site.port}`;
-      const framed = `http://localhost:${site.port}`;
-      try {
-        const decided: string[] = [];
-        const { open } = await opening((request) => {
-          const at = URL.parse(request.url);
-          if (at?.port !== String(listening.port)) return true;
-          const { allowed } = decidePageRequest(
-            request,
-            new Set(),
-            new Set(),
-            () => false,
-            new Set(),
-            undefined,
-            new Set([`${allowedPage} http://127.0.0.1:${listening.port}`]),
-          );
-          decided.push(`${at.pathname} ${request.page ?? "no page"} ${allowed}`);
-          return allowed;
-        });
-        openedPorts.add(listening.port);
-        const page = await engine().open(open);
-        await page.load(`${allowedPage}/framed#${listening.port}`);
-        await until(() => decided.length >= 6 || undefined);
-        expect(decided.sort()).toEqual([
-          `/dedicated ${framed} false`,
-          `/frame-fetch ${framed} false`,
-          `/frame-move ${allowedPage}/framed#${listening.port} false`,
-          `/nested ${allowedPage}/framed#${listening.port} false`,
+  it("keeps a port Allow once let a page reach from a frame of another site inside that page, its moves and its workers", async () => {
+    const listening = await program();
+    const allowedPage = `http://${PUBLIC_NAME}:${site.port}`;
+    const framed = `http://localhost:${site.port}`;
+    try {
+      const decided: string[] = [];
+      const { open } = await opening((request) => {
+        const at = URL.parse(request.url);
+        if (at?.port !== String(listening.port)) return true;
+        const { allowed } = decidePageRequest(
+          request,
+          new Set(),
+          new Set(),
+          () => false,
+          new Set(),
+          undefined,
+          new Set([`${allowedPage} http://127.0.0.1:${listening.port}`]),
+        );
+        decided.push(`${at.pathname} ${request.page ?? "no page"} ${allowed}`);
+        return allowed;
+      });
+      openedPorts.add(listening.port);
+      const page = await engine().open(open);
+      await page.load(`${allowedPage}/framed#${listening.port}`);
+      await until(() => decided.length >= 6 || undefined);
+      expect(decided.sort()).toEqual([
+        `/dedicated ${framed} false`,
+        `/frame-fetch ${framed} false`,
+        `/frame-move ${allowedPage}/framed#${listening.port} false`,
+        `/nested ${allowedPage}/framed#${listening.port} false`,
+        // Chrome can pause the page's own call before or after it tells of
+        // it: the core then hears the site Chrome sent with the call, or
+        // the page's whole address (docs/task-browser.md).
+        expect.toBeOneOf([
+          `/probe ${allowedPage} true`,
           `/probe ${allowedPage}/framed#${listening.port} true`,
-          `/shared ${framed} false`,
-        ]);
-        expect(listening.heard).toEqual([`/probe ${allowedPage}`]);
-        page.close();
-      } finally {
-        listening.close();
-      }
-    },
-  );
+        ]),
+        `/shared ${framed} false`,
+      ]);
+      // The core lets the call on before the program hears it.
+      await until(() => listening.heard.length > 0 || undefined);
+      expect(listening.heard).toEqual([`/probe ${allowedPage}`]);
+      page.close();
+    } finally {
+      listening.close();
+    }
+  });
 
   /**
    * Intent: pull request #2381's need, Allow once for a sign-in page's own

@@ -8,7 +8,6 @@ import {
   PLAN_CRITIQUE_VERDICT_SCHEMA,
 } from "@shared/planCritique";
 import { shortTaskTitle } from "@shared/taskTitle";
-import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
@@ -21,13 +20,9 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { TaskIntakeHost } from "./intake";
 import { renderReviewBrief, type SpawnConstraint, type SpawnIntent } from "./intentBrief";
 import { critiqueFacts } from "./planCritiqueFacts";
-import {
-  nameRunningModel,
-  planCritiqueOf,
-  recordCritiqueRun,
-  refreshPlanCard,
-} from "./planCritiques";
+import { PLAN_CRITIQUE, planCritiqueOf, recordCritiqueRun, refreshPlanCard } from "./planCritiques";
 import { renderPlanCritiqueBrief } from "./planCritiqueWords";
+import { reviewAvoids } from "./reviewAvoids";
 import {
   acceptedValidationOf,
   carryPassedReview,
@@ -35,6 +30,7 @@ import {
   taskChangeReader,
 } from "./reviewCarry";
 import { reviewPick, reviewPickSaid } from "./reviewPick";
+import { nameOpenedModel, servedLabel } from "./secondReads";
 import { describeStatus } from "./settleService";
 import { switchedShape } from "./switchLines";
 import { workspaceOf } from "./taskClose";
@@ -151,9 +147,15 @@ export class IntakeReviews {
     // change with commits can be reviewed on request, at any care. Care is
     // a name the record carries; what it asks for is runbook guidance.
     const delivery = this.host.taskDelivery(builder.id) ?? "local-only";
+    // A review after an earlier pass reads only what changed since that
+    // pass (INF-401), and only the live proof at the passed version itself
+    // (INF-2672): the passed version rides the brief and this review's own
+    // record, so its later turns keep the same scope.
+    const passedHead =
+      builder.delivery?.reviewVerdict === "pass" ? builder.delivery.reviewSha : undefined;
     // The reviewer reads the commit the builder's working copy has checked
     // out and its evidence, including unpublished repairs to an existing PR.
-    const facts = await this.host.reviews.reviewFacts(builder);
+    const facts = await this.host.reviews.reviewFacts(builder, { passed: passedHead });
     const { headSha, prUrl } = facts;
     if (input.passAnswers) {
       const pass = await this.passCovering(builder, headSha, facts.changeReading);
@@ -177,18 +179,11 @@ export class IntakeReviews {
       userWords: input.intent.userWords || builder.intent?.userWords || "",
       goal: `Review the change for "${builder.title}" and report findings.`,
     };
-    // A review after an earlier pass reads only what changed since that
-    // pass (INF-401), and only the live proof at the passed version itself
-    // (INF-2672): the passed version rides the brief and this review's own
-    // record, so its later turns keep the same scope.
-    const passedHead =
-      builder.delivery?.reviewVerdict === "pass" ? builder.delivery.reviewSha : undefined;
-    // Kept for its reader: the reviewer's conversation names the app's tools
-    // in its own words, known only once it opens (docs/axi-commands.md).
-    const brief = keepAppToolMentions(() =>
-      renderReviewBrief(intent, delivery, passedHead ? { ...facts, passedHead } : facts),
+    const brief = renderReviewBrief(
+      intent,
+      delivery,
+      passedHead ? { ...facts, passedHead } : facts,
     );
-    const told = renderKeptAppToolMentions(brief, "tools");
     const taskId = randomUUID().slice(0, 8);
     const title = shortTaskTitle(`Review: ${builder.title}`);
     // The host establishes the kind: a review is never classified, and its
@@ -204,11 +199,10 @@ export class IntakeReviews {
     const leveled = input.level ? switchedShape(asked, { level: input.level }) : asked;
     // Prefer another provider on the builder's computer, never move the
     // review to another computer just to get a different provider.
-    const avoidProvider = this.options.router?.servedProvider(builder.id);
     // The builder's pictures ride the review's brief (its basis), so it
     // routes only to a model that reads them.
     const images = briefCarriesPictures(this.options.tasks, taskId, asked);
-    const route = { ...(avoidProvider ? { avoidProvider } : {}), images };
+    const route = { ...reviewAvoids(this.options.router, { shape: asked }), images };
     // With no model named, the decision model reads the standing directions
     // and answers usual or a model one calls for (INF-5021).
     const pick = input.named
@@ -216,7 +210,7 @@ export class IntakeReviews {
       : await reviewPick(this.options, this.host.placement, {
           builder,
           reviewId: taskId,
-          brief: told,
+          brief,
           shape: leveled,
           route,
           started: input.behind ? "first-mate" : "click",
@@ -230,8 +224,8 @@ export class IntakeReviews {
     // Use on reads the review as a task of its builder's project before its row is filed.
     expectTaskProject(this.options.tasks, taskId, builder.projectId ?? null);
     const routed = await this.host.placement
-      .routeTask(taskId, told, shape, builder.deviceId ?? null, route, (routed) => {
-        this.refuseUnservedName(builder, handle, input.named, routed);
+      .routeTask(taskId, brief, shape, builder.deviceId ?? null, route, (routed) => {
+        refuseUnservedName(this.options, this.host, builder, input.named, routed);
         // Two asks for the same review at once - the captain's click and the
         // first mate's spawn - open one review: the second finds the first.
         const raced = this.host.openReviewOf(builder.id);
@@ -324,7 +318,7 @@ export class IntakeReviews {
    * and record keep beside the critique's own read-only one. Refused before
    * a row exists when the planner has no plan card up, a critique already
    * runs or that spawn asks for an operation; with no model to take it,
-   * nothing starts and the line says so.
+   * nothing starts and the block says so.
    */
   async commissionCritique(
     plannerRef: string,
@@ -368,7 +362,7 @@ export class IntakeReviews {
     const card = shown ? this.host.cards.get(shown.cardId) : undefined;
     if (!shown || !card || card.taskId !== planner.id)
       throw new Error(
-        `${NOTHING_SPAWNED} ${handle} has no ready plan card up, so there is no plan to critique. A critique reads a planning task's plan card once it is up and asks nothing more.`,
+        `${NOTHING_SPAWNED} ${handle} has no ready plan card up, so there is no plan to critique. A critique reads a planning task's plan card once it is up; a card that only asks a question or only shows a design is not one.`,
       );
     const open = this.options.tasks.graph
       .children(planner.id)
@@ -386,14 +380,11 @@ export class IntakeReviews {
       input.words,
       input.userWords,
     );
-    const brief = keepAppToolMentions(() =>
-      renderPlanCritiqueBrief({
-        ...facts,
-        ...(constraints.length ? { constraints } : {}),
-        ...(deliveryNote ? { deliveryNote } : {}),
-      }),
-    );
-    const told = renderKeptAppToolMentions(brief, "tools");
+    const brief = renderPlanCritiqueBrief({
+      ...facts,
+      ...(constraints.length ? { constraints } : {}),
+      ...(deliveryNote ? { deliveryNote } : {}),
+    });
     // i18n-exempt: a task title the critic and the record read, like a review's
     const title = shortTaskTitle(`Critique: ${planner.title}`);
     const asked = withBasisVerdict(this.options.tasks, {
@@ -405,16 +396,15 @@ export class IntakeReviews {
     });
     const leveled = input.level ? switchedShape(asked, { level: input.level }) : asked;
     // Independent: prefer another provider than the planner's, on its own computer (R9).
-    const avoidProvider = this.options.router?.servedProvider(planner.id);
     const images = briefCarriesPictures(this.options.tasks, taskId, asked);
-    const route = { ...(avoidProvider ? { avoidProvider } : {}), images };
+    const route = { ...reviewAvoids(this.options.router, { shape: asked }), images };
     // The reviewer question reads the press's words and the standing directions first.
     const pick = input.named
       ? undefined
       : await reviewPick(this.options, this.host.placement, {
           builder: planner,
           reviewId: taskId,
-          brief: told,
+          brief,
           shape: leveled,
           route,
           started: input.started,
@@ -426,8 +416,8 @@ export class IntakeReviews {
       !this.host.placement.startFindsModel(planner.deviceId ?? null, routed);
     expectTaskProject(this.options.tasks, taskId, planner.projectId ?? null);
     const routed = await this.host.placement
-      .routeTask(taskId, told, shape, planner.deviceId ?? null, route, (routed) => {
-        this.refuseUnservedName(planner, handle, input.named, routed);
+      .routeTask(taskId, brief, shape, planner.deviceId ?? null, route, (routed) => {
+        refuseUnservedName(this.options, this.host, planner, input.named, routed);
         if (unserved(routed)) return;
         const raced = this.options.tasks.graph
           .children(planner.id)
@@ -464,7 +454,7 @@ export class IntakeReviews {
     const kept = run?.state === "running" && run.version === shown.version ? run : undefined;
     if (!created) {
       const notRun = unserved(routed) ? "no-model" : "failed";
-      // i18n-exempt: an English why the record keeps; the card's line words it from notRun
+      // i18n-exempt: an English why the record keeps; the card's block words it from notRun
       const why =
         notRun === "no-model"
           ? "no model can take it now"
@@ -514,9 +504,9 @@ export class IntakeReviews {
         messageFiles: files,
       });
     const opened = () => {
-      const served = this.host.runtime(taskId)?.session?.modelRef();
-      const label = served && (this.options.router?.modelLabel(served) ?? served.id);
-      nameRunningModel(this.options.tasks, this.host.cards, planner.id, taskId, label);
+      const label = servedLabel(this.options.router, this.host.runtime(taskId));
+      const at = { ownerId: planner.id, cardId: shown.cardId };
+      nameOpenedModel(this.options.tasks, this.host.cards, PLAN_CRITIQUE, at, taskId, label);
     };
     if (input.behind) {
       const started = this.host.startTaskBehind(taskId, title, start, input.named).then(opened);
@@ -526,29 +516,6 @@ export class IntakeReviews {
       opened();
       return out;
     });
-  }
-
-  /**
-   * A review or critique never runs on another model than the one the
-   * captain named: it has no queue to wait in, so nothing starts and the
-   * first mate asks, as a start's named-model wait does.
-   */
-  private refuseUnservedName(
-    builder: TaskRecord,
-    handle: string,
-    named: string | undefined,
-    routed: RouteResult | undefined,
-  ): void {
-    if (!routed || !named) return;
-    if (this.host.placement.servesNamed(named, builder.deviceId ?? null, routed)) return;
-    const useOn = limitWaitFor({ options: this.options }, builder, routed);
-    if (useOn)
-      throw new Error(
-        `${NOTHING_SPAWNED} The account that serves ${named} on ${handle}'s computer leaves its project out of its Use on. ${useOn.words} Ask the captain whether to allow it, or to review on another model: the same call without override_model_id starts it now.`,
-      );
-    throw new Error(
-      `${NOTHING_SPAWNED} No sign-in on ${handle}'s computer serves ${named}, the model named for this review, so it would run on another model. Ask the captain whether to wait for ${named}, such as until they sign in to it there, or to review on another model: the same call without override_model_id starts it now.`,
-    );
   }
 
   /** Whether a builder's working copy holds edits not yet committed; null when unreadable. */
@@ -561,4 +528,29 @@ export class IntakeReviews {
     ).catch(() => null);
     return status ? status.dirty : null;
   }
+}
+
+/**
+ * A review, critique or advice never runs on another model than the one the
+ * captain named: it has no queue to wait in, so nothing starts and the
+ * first mate asks, as a start's named-model wait does.
+ */
+export function refuseUnservedName(
+  options: CrewSupervisorOptions,
+  host: Pick<TaskIntakeHost, "placement">,
+  builder: TaskRecord,
+  named: string | undefined,
+  routed: RouteResult | undefined,
+): void {
+  if (!routed || !named) return;
+  if (host.placement.servesNamed(named, builder.deviceId ?? null, routed)) return;
+  const handle = builder.key || builder.id;
+  const useOn = limitWaitFor({ options }, builder, routed);
+  if (useOn)
+    throw new Error(
+      `${NOTHING_SPAWNED} The account that serves ${named} on ${handle}'s computer leaves its project out of its Use on. ${useOn.words} Ask the captain whether to allow it, or to review on another model: the same call without override_model_id starts it now.`,
+    );
+  throw new Error(
+    `${NOTHING_SPAWNED} No sign-in on ${handle}'s computer serves ${named}, the model named for this review, so it would run on another model. Ask the captain whether to wait for ${named}, such as until they sign in to it there, or to review on another model: the same call without override_model_id starts it now.`,
+  );
 }

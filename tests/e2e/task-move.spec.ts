@@ -508,15 +508,20 @@ test("a task whose review passed the code moves at once, and the review goes alo
   });
 
   await test.step("the task's report on the Mac mini reaches its review there, told it moved, and the review took no turn before it", async () => {
+    // The words its conversation is told it moved with, as the builder's are.
+    const [moved = ""] = crewmateRestartText({
+      restart: {
+        from: "earlier",
+        changed: "computer",
+        to: MINI,
+        left: { on: HOME.the, home: true },
+      },
+      taskKey: "",
+    }).split("\n\n");
     const reviewerMoved = () =>
-      bodies().filter(
-        (body) => body.includes(REVIEW_BRIEF_OPENING) && body.includes("your task moved to"),
-      );
+      bodies().filter((body) => body.includes(REVIEW_BRIEF_OPENING) && body.includes(moved));
     await expect.poll(() => reviewerMoved().length, { timeout: 90_000 }).toBeGreaterThan(0);
-    for (const body of reviewerMoved()) {
-      expect(body).toContain(`your task moved to ${MINI}`);
-      expect(body).toContain(MOVED_REPORT);
-    }
+    for (const body of reviewerMoved()) expect(body).toContain(MOVED_REPORT);
   });
 });
 

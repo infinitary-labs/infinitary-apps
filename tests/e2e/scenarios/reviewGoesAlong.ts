@@ -40,7 +40,6 @@ const CHECK: ValidationScenario = {
 };
 const ASSIGNMENT = /with kind review, head ([a-f0-9]{40}) and revision (\d+)/g;
 const PROOF = REVIEW_HANDOFF_NEXT.proof;
-const MOVED = "your task moved to";
 
 export const reviewGoesAlong: Scenario = () => (request) => {
   if (!request.wantsStream) return undefined;
@@ -83,10 +82,10 @@ function crewmateMove({ body }: ScenarioRequest): ScenarioAnswer | undefined {
   return body.includes(REVIEW_ALONG_MARKER) ? builderMove(body) : undefined;
 }
 
-/** The reviewer clears the code at the version it is assigned; told it moved, it reads on. */
+/** The reviewer clears the code at the version it is assigned; handed the moved task's report, it reads on. */
 function reviewerMove(body: string): ScenarioAnswer {
   const turn = sinceLastUser(body);
-  if (turn.results.length || turn.user.includes(MOVED)) return { text: REVIEWER_READ };
+  if (turn.results.length || turn.user.includes(MOVED_REPORT)) return { text: REVIEWER_READ };
   const assigned = [...turn.user.matchAll(ASSIGNMENT)].at(-1);
   if (!assigned?.[1] || assigned[2] === undefined) return { text: "" };
   return {

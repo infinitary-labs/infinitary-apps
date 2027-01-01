@@ -546,7 +546,7 @@ export function StackedCard({
   // What the approval's menu holds now, named above the buttons while anything is picked.
   const builds = card.actions.find((action) => menuOf(action) === "build");
   const buildPicks = builds && picked?.actionId === builds.id ? buildPickWords(picked) : undefined;
-  const buildWaits = useBuildWaits(
+  const { waits: buildWaits, menuOpened } = useBuildWaits(
     card.id,
     active && !bare && homeTakesBuildWaits(thisMac) ? builds?.id : undefined,
   );
@@ -761,6 +761,7 @@ export function StackedCard({
                 variant={footerVariant(action)}
                 busy={Boolean(pending)}
                 waits={buildWaits}
+                onOpen={menuOpened}
               >
                 {button}
               </BuildSplit>

@@ -5,7 +5,7 @@ import {
   withoutCounts,
 } from "@shared/buildWaits";
 import { RESOURCE_MAX_AGE_MS } from "@shared/resources";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { windowSeen } from "../ambient/windowSeen";
 import { renewWhileSeen } from "../plugins/reads/renewWhileSeen";
 
@@ -20,16 +20,20 @@ const AGAIN_MS = 1_000;
  * window seen, apart from the menu's own rows. Null while nothing was read.
  * After a failed read, or too long with no answer, the places stay and their
  * counts go, since an old count would pass for the wait now. An answer that
- * leaves nothing to show ends the reading until the window is seen again.
+ * leaves nothing to show ends the reading until the window is seen again or
+ * the menu opens (`menuOpened`), since a computer may have joined by then.
  */
 export function useBuildWaits(
   cardId: string,
   /** The approval's action, or undefined where none is shown or the home takes no such read. */
   actionId: string | undefined,
-): ReadBuildWaits | null {
+): { waits: ReadBuildWaits | null; menuOpened: () => void } {
   const [held, setHeld] = useState<{ of: string; waits: ReadBuildWaits | null } | null>(null);
   // When an answer last counted; kept across effects, since what it brought is.
   const heardAt = useRef(0);
+  // Starts the reading again where it ended.
+  const resume = useRef(() => {});
+  const menuOpened = useCallback(() => resume.current(), []);
   const of = `${cardId}\n${actionId}`;
   useEffect(() => {
     if (actionId === undefined) return;
@@ -82,17 +86,20 @@ export function useBuildWaits(
     };
     const rest = () => {
       stop();
-      stop = windowSeen.onChange(() => {
+      resume.current = () => {
         if (!windowSeen.now()) return;
+        resume.current = () => {};
         stop();
         renew();
         read();
-      });
+      };
+      stop = windowSeen.onChange(resume.current);
     };
     if (windowSeen.now()) read();
     renew();
     return () => {
       live = false;
+      resume.current = () => {};
       clearTimeout(again);
       stop();
     };

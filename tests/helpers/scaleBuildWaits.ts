@@ -6,6 +6,7 @@ import { keptLoadRunOf } from "@core/tasks/keptLoadRuns";
 import { movingOffLine } from "@core/tasks/movingOffLine";
 import { seedTask } from "@core/tasks/seedTask";
 import type { TaskService } from "@core/tasks/taskService";
+import type { Card } from "@shared/cards";
 import type { LoadSnapshot } from "@shared/load";
 import type { PlanPart } from "@shared/planParts";
 import { expect } from "vitest";
@@ -67,7 +68,13 @@ export async function measureBuildWaits(
 ) {
   const id = "plan";
   const cardId = `card-${id}`;
-  seedTask(tasks, { id, title: "Plan the meter", status: "idle", deviceId: computerId });
+  seedTask(tasks, {
+    id,
+    title: "Plan the meter",
+    status: "idle",
+    deviceId: computerId,
+    startedAt: Date.now(),
+  });
   seedDelivery(tasks, id, {
     requiredActionOffer: {
       cardId,
@@ -81,7 +88,9 @@ export async function measureBuildWaits(
       },
     },
   });
-  cardStore.upsert({
+  // The supervisor reads the open cards once, as it starts, so this later one joins what it holds.
+  const { cards } = supervisor.cards as unknown as { cards: Map<string, Card> };
+  const plan: Card = {
     id: cardId,
     taskId: id,
     author: "crewmate",
@@ -92,7 +101,9 @@ export async function measureBuildWaits(
     actions: [{ id: "build", label: "Approve and build", builds: true }],
     status: "ready",
     createdAt: Date.now(),
-  });
+  };
+  cardStore.upsert(plan);
+  cards.set(cardId, plan);
   await settled();
   await measure("build menu's waits", async () => {
     const said = supervisor.cardActions.buildMenus.waits(cardId, "build", HOME);

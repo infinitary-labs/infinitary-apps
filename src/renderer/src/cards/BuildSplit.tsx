@@ -300,6 +300,7 @@ export function BuildSplit({
   variant,
   busy,
   waits,
+  onOpen: opened,
   children,
 }: {
   cardId: string;
@@ -311,6 +312,8 @@ export function BuildSplit({
   busy: boolean;
   /** The heavy runs waiting on each computer, as the card last read them. */
   waits: ReadBuildWaits | null;
+  /** The menu opened, which reads the waits again where that had ended. */
+  onOpen: () => void;
   children: SplitHalf;
 }) {
   const stored = useShellStore((s) => s.buildSettings[cardId]);
@@ -339,7 +342,10 @@ export function BuildSplit({
       items={buildMenuItems(view, action.id, picks, choose, waits)}
       picked={picks !== undefined}
       onClear={() => choose(null)}
-      onOpen={onOpen}
+      onOpen={() => {
+        onOpen();
+        opened();
+      }}
       onPointed={onPointed}
     >
       {children}

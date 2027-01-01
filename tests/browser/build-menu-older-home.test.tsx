@@ -52,6 +52,8 @@ test("a plan's approval has no arrow and presses as it did, whatever picks are s
   expect(inShown("[data-card-action-default]").textContent).toContain("Approve and build");
   expect(document.querySelector("[data-build-menu]")).toBeNull();
   expect(document.querySelector("[data-build-picks]")).toBeNull();
+  // Nor is it asked, over and over, how many heavy runs wait on each computer.
+  expect(bridge.requests("inf:cards:build-waits")).toEqual([]);
 
   await userEvent.click(inShown("[data-card-action-default]"));
   await expect.poll(() => bridge.requests("inf:cards:act").length).toBe(1);

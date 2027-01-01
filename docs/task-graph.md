@@ -327,7 +327,7 @@ the one reader of every menu whose rows the first mate's computer lists):
 - The home answers from the readings it already holds and asks each line again behind the answer, unless a round read it within two seconds;
   the shown card reads every four seconds while its window is seen,
   and once more a second after a first answer that leaves one unknown.
-  With nothing to show, such as one computer, it asks again only when its window is seen again, and a home without the read is never asked.
+  With nothing to show, such as one computer, it asks again only when its window is seen again or the menu opens, as a computer may have joined, and a home without the read is never asked.
 - After a failed read, or ten seconds with no answer, the places stay and their waits read as unknown, so the line never goes and comes back.
 - A computer with no current reading, a silent one or one out of reach reads as unknown, never as none; a cloud sandbox has no line, so nothing waits there.
 - When the builds would run on another computer than the plan did, by the pick or, with none, by their projects' Runs on, a line above the buttons names both computers with both waits.

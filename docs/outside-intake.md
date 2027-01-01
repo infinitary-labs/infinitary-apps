@@ -1577,7 +1577,12 @@ A digest's `reproduced` is such a result too, made on GitHub's machines, and the
 
 While the step has no result, or the maintainer kept it for later, the round sends nothing more.
 
-Outside its one more paragraph ("Which bugs the crew takes"), a reply says only what the step's typed result says: the version from its version, and where or how the step ran only in the result's own words, never a platform, computer or install the result does not name.
+Outside its one more paragraph ("Which bugs the crew takes"),
+a reply says only what the step's typed result says:
+the version from its version,
+and where or how the step ran only in the result's own words,
+never a platform,
+computer or install the result does not name.
 Before drafting a reproduced bug's reply, the proposer checks the fix on the waiting task's waits and whether a published release already holds its `merge_commit` ("The thank-you send task").
 Once one does for a fix the report led to,
 the proposer drafts no reply here and the thank-you send task thanks the reporter for a bug the crew both reproduced and fixed ("When the work ends").
@@ -2522,7 +2527,9 @@ It checks each draft:
   runs `release-holds.mjs` for the release the reply names, or for work on a phone app checks its store ("Phone work in a round's reply"),
   and passes `draft-check.mjs` `--prerelease` as for any release.
   It passes though a crew reply already came after the newest outside act,
-  as long as no outside comment came after the crew's last reply and the issue carries no `released`, `answered` or `declined`, nor `pr-welcome` while it is open unless all of its work shipped ("An open issue that welcomes a pull request").
+  as long as no outside comment came after the crew's last reply and the issue carries no `released`,
+  `answered` or `declined`,
+  nor `pr-welcome` while it is open unless all of its work shipped ("An open issue that welcomes a pull request").
   Once the reply reached GitHub,
   its report asks the first mate to drop the waiting task with a `drop` line ("For the first mate").
 - **A reply the crew's own later work makes owed**:
@@ -2907,13 +2914,19 @@ as it never moves the round's clock ("What a round lists").
 It names that waiting task in its report, which stays open, and the next round reads the comment and drafts the thank-you ("A comment after the crew's last reply").
 
 For an issue whose outstanding part welcomes a pull request, do not send the closing thank-you below.
-This task reads no report, so for an open one labeled `pr-welcome` it goes by the commits alone, as GitHub's side does: it sends that thank-you only when `node scripts/intake/outside-issue.mjs --issue N` prints `complete` as true.
+This task reads no report,
+so for an open one labeled `pr-welcome` it goes by the commits alone,
+as GitHub's side does:
+it sends that thank-you only when `node scripts/intake/outside-issue.mjs --issue N` prints `complete` as true.
 A round goes by "An open issue that welcomes a pull request" instead.
 If `complete` is false and the welcome was the last crew reply, before the holding release's `published_at`, use the unmarked reply in "An offer still unanswered".
 The waiting task stays open after a welcome sent before release; just before the follow-up, check the issue is still open with `pr-welcome` and that no new comment arrived.
 Check this draft with `node scripts/intake/draft-check.mjs --welcome-release`, passing `--item-kind issue`, `--author`, `--release`, `--release-url` and `--prerelease` from the same reads as below.
 Leave the issue and its labels as they are, and ask for the waiting task's drop only after GitHub accepts the reply.
-If the welcome was sent at or after that release's publication or the check cannot tell, do not send this update; if another crew reply came after the welcome, leave the waiting task to a round ("An open issue that welcomes a pull request").
+If the welcome was sent at or after that release's publication or the check cannot tell,
+do not send this update;
+if another crew reply came after the welcome,
+leave the waiting task to a round ("An open issue that welcomes a pull request").
 
 For every other item it drafts the reply word for word, each part in brackets only where its rule says, and adds nothing, whatever its goal or the record says about the work's scope.
 For an issue:
@@ -2944,7 +2957,15 @@ For a merged pull request from outside the maintainers:
   and the waiting task is left until one is published.
   GitHub's side reads no waiting task and names the earliest,
   so that work's commits carry no `Outside-issue:` line.
-  The task record keeps no release (`docs/task-record.md`, "First tag of merged work"), so check whether a published release holds one or more `merge_commit` values by running `node scripts/intake/release-holds.mjs` with the commits and tag pattern (runs `git fetch --tags` and lists holding tags in version order), then confirming only the earliest holding tag's published (not a draft) and pre-release state with one `github_read` (`/repos/{owner}/{repo}/releases/tags/{tag}`), never `/compare` reads; if that tag is a draft or unpublished, or a pre-release where the goal asks for a stable one, check the next holding tag in version order, and a failing script answer leaves the draft or waiting task unsent.
+  The task record keeps no release (`docs/task-record.md`,
+  "First tag of merged work"),
+  so check whether a published release holds one or more `merge_commit` values by running `node scripts/intake/release-holds.mjs` with the commits and tag pattern (runs `git fetch --tags` and lists holding tags in version order),
+  then confirming only the earliest holding tag's published (not a draft) and pre-release state with one `github_read` (`/repos/{owner}/{repo}/releases/tags/{tag}`),
+  never `/compare` reads;
+  if that tag is a draft or unpublished,
+  or a pre-release where the goal asks for a stable one,
+  check the next holding tag in version order,
+  and a failing script answer leaves the draft or waiting task unsent.
 - The alpha sentence is there when GitHub marks the release a pre-release.
 - The reproduced sentence is there only when the issue does not carry `accepted`, because the fix shipped before a round replied after the reproduce step ("After the reproduce step"), its step's typed result says it reproduced, and the step tested a published release of this project, running a reproduction against that release's tagged source and seeing it fail; **version** is that release's tag.
   The thank-you send task reads which release was tested from the step's version alone, which names what the step tried: a published release it names counts, unless the version says the step only read that release's source at its tag, or names it only inside a describe string of a later commit, such as `v1.2.0-14-gabc1234` for a commit on `main`.

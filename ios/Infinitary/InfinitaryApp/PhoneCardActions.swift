@@ -95,7 +95,9 @@ extension PhoneCardPane {
 
     /// Whether the press now waits for Undo, or was taken back before it could; false when it is to go at once.
     private func holds(_ prepared: PhoneSwipePreparedSend, _ version: PhoneSwipeCardVersion, _ flyOff: PhoneSwipeTapDirection) async -> Bool {
-        await deckBridge?.holdTap?(prepared, version, flyOff) ?? false
+        // A newer version can arrive while the press reads the card's answers.
+        if updateWaits, !takesPress() { return true }
+        return await deckBridge?.holdTap?(prepared, version, flyOff) ?? false
     }
 
     /// The press takes control on the computer and leaves the card up until Return control, so the card stays, its words

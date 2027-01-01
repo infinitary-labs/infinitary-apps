@@ -66,6 +66,9 @@ class PhoneTypedCard internal constructor(
     }
 
     companion object {
+        /** How long after the last box lets go a version that waited comes up. */
+        const val ENDS_MS = 300L
+
         private fun same(one: PhoneCard, other: PhoneCard) = one.faceId == other.faceId && one.lifecycleId == other.lifecycleId
 
         /**

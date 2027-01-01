@@ -321,9 +321,6 @@ private const val SECTION_DRAW_MS = 2_000L
 private const val SECTION_GROW_MS = 1_000L
 private const val SECTION_POLL_MS = 16L
 
-/** How long after the last box lets go a revision that waited for the typing comes up. */
-private const val TYPING_ENDS_MS = 300L
-
 /**
  * One card: the Mac's raised surface with its bar, then its title, its body in a sandboxed WebView, its thread's latest
  * line, the reply row and its choices; the latest line turns it over to its thread on the back ([CardBack]). A choice, a
@@ -641,7 +638,7 @@ internal fun CardPage(
         if (typesInBody) drafts.typed.types(typedIn)
         else {
             // The caret moving from one box to the next is not a stop, and the body reads its last letters meanwhile.
-            delay(TYPING_ENDS_MS)
+            delay(PhoneTypedCard.ENDS_MS)
             drafts.typed.stops(newest.id)
         }
     }

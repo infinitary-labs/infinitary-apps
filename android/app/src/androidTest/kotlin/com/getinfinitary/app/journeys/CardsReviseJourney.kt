@@ -132,6 +132,7 @@ class CardsReviseJourney : Journey() {
             (0 until cards.length()).any { cards.getJSONObject(it).optString("title") == title })
         reveal(choice, "the choice on the revision").tapWhenStill()
         if (!waitForGone(By.res("card-title").text(title))) throw AssertionError("The choice pressed on the revision never went\n${dump()}")
+        undoRunsOut(title)
     }
 
     /**

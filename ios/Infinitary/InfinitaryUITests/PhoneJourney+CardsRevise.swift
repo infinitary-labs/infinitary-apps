@@ -102,6 +102,7 @@ extension PhoneJourney {
                       "A choice pressed on a version that had changed was taken")
         reveal(choice); tapOnPhone(choice)
         XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 20), "The choice pressed on the revision never went\n\(app.debugDescription)")
+        try await undoRunsOut(closing: title)
         // Done puts the keyboard down and leaves the box focused in the page, and the revision then shows with no press.
         _ = try await home("typed-card")
         XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), app.debugDescription)

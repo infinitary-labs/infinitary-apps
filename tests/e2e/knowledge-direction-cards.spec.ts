@@ -306,6 +306,8 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
     await showsWhole(app, title);
     if (note) await card.getByRole("textbox").fill(note);
     await press(page, choice);
+    // The choice is sent once its time for Undo is over, and only then can a turn cite it.
+    await expectNoCard(page, title);
     await waitForFirstmateIdle(page);
     await changeDirections(app, `Save the ${id} rule.`, [
       { op: "add", id, scope: HARBOR.id, text, from: `card-fm-offer-${id}` },

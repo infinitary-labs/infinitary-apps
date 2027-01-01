@@ -99,8 +99,7 @@ A computer whose link drops mid-run is asked again until it answers, also after 
 An installed app starts the shell from native files and a helper program its archive cannot hold, which a build from source never shows.
 `tests/installed/stepInCard.ts` runs a step there as a person does: one command ends with a failing status, and quitting the app ends another.
 Each Linux package's check and the packaged Mac app's run it (`tests/installed/installed-terminal.spec.ts`),
-and so does the Windows installer's journey,
-which also sees that quitting opens no second copy.
+and so does the Windows installer's journey.
 
 ## A lost link
 

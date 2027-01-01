@@ -380,16 +380,12 @@ async function psPass(): Promise<{ rows: ProcessReading[] | null; failed?: strin
 
 export type StopProcess = Pick<ProcessReading, "pid" | "group" | "started" | "exited">;
 
-async function readStopSelection(
-  file: string,
-  args: readonly string[],
-  until: number,
-): Promise<string | null> {
+async function readStopSelection(args: readonly string[], until: number): Promise<string | null> {
   const remaining = Math.ceil(until - performance.now());
   if (remaining <= 0) return null;
   try {
     const end = await programEnd(
-      { file, args, env: hostEnv({ LC_ALL: "C" }), maxBuffer: 16 * 1024 * 1024 },
+      { file: "/bin/ps", args, env: hostEnv({ LC_ALL: "C" }), maxBuffer: 16 * 1024 * 1024 },
       remaining,
     );
     if (!end || end.error || end.over || end.late || end.stopped) return null;
@@ -405,7 +401,6 @@ async function readStopPs(
   until: number,
 ): Promise<StopProcess[] | null> {
   const stdout = await readStopSelection(
-    "/bin/ps",
     [...selection, "-o", "pid=,ppid=,pgid=,time=,rss=,lstart=,stat="],
     until,
   );
@@ -432,14 +427,8 @@ async function readLinuxStopGroup(group: number, until: number): Promise<StopPro
 }
 
 async function readMacStopGroup(group: number, until: number): Promise<StopProcess[] | null> {
-  const stdout = await readStopSelection("/usr/bin/pgrep", ["-g", String(group), ".*"], until);
-  if (stdout === null) return null;
-  if (!stdout) return [];
-  const pids = stdout.split(/\s+/);
-  if (!pids.every((pid) => /^[1-9]\d*$/.test(pid))) return null;
-  const rows = await readStopPs(["-p", pids.join(",")], until);
-  const members = rows?.filter((row) => row.group === group);
-  return members?.length === pids.length ? members : null;
+  const rows = await readStopPs(["-g", String(group)], until);
+  return rows?.filter((row) => row.group === group) ?? null;
 }
 
 export async function readStopGroup(group: number, until: number): Promise<StopProcess[] | null> {

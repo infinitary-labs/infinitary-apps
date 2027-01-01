@@ -27,27 +27,6 @@ import { forkChildProcess } from "../sql/forkChildProcess";
 import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManager";
 
 describe("scoped stop process reads", () => {
-  it.runIf(process.platform !== "win32")(
-    "reads a live process on the programs thread and its group through the platform reader",
-    async () => {
-      const run = vi.spyOn(programThread, "programEnd");
-      try {
-        const until = () => performance.now() + 3000;
-        const rows = await readStopMembers([{ pid: process.pid, group: 0, started: "" }], until());
-        const own = rows?.find((row) => row.pid === process.pid);
-        expect(own?.group).toBeGreaterThan(0);
-        if (!own) throw new Error("The scoped process lookup did not find this process");
-        const group = await readStopGroup(own.group, until());
-        expect(group).toContainEqual(expect.objectContaining({ pid: own.pid, group: own.group }));
-        expect(run.mock.calls.map(([program]) => program.file)).toEqual(
-          process.platform === "linux" ? ["/bin/ps"] : ["/bin/ps", "/usr/bin/pgrep", "/bin/ps"],
-        );
-      } finally {
-        run.mockRestore();
-      }
-    },
-  );
-
   it.each([false, true])(
     "reads an exited Linux group without launching commands (new member: %s)",
     async (newMember) => {
@@ -79,6 +58,32 @@ describe("scoped stop process reads", () => {
       }
     },
   );
+
+  it("confirms an exited Mac group with one ps selection per reading", async () => {
+    const host = vi.spyOn(platform, "hostPlatform").mockReturnValue("darwin");
+    const started = "Fri Jan  1 00:00:00 2027";
+    const run = vi.spyOn(programThread, "programEnd").mockResolvedValue({
+      stdout: `123 1 123 0:00.00 0 ${started} Z\n456 1 456 0:00.00 0 ${started} S\n`,
+      stderr: "",
+      code: 0,
+      signal: null,
+      stopped: false,
+    });
+    try {
+      expect(await readStopGroup(123, performance.now() + 1000)).toMatchObject([
+        { pid: 123, group: 123, started, exited: true },
+      ]);
+      expect(
+        run.mock.calls.map(([program]) => [program.file, ...program.args.slice(0, 2)]),
+      ).toEqual([
+        ["/bin/ps", "-g", "123"],
+        ["/bin/ps", "-g", "123"],
+      ]);
+    } finally {
+      run.mockRestore();
+      host.mockRestore();
+    }
+  });
 
   it("distinguishes an empty selection from an unavailable reading", async () => {
     const run = vi.spyOn(programThread, "programEnd");

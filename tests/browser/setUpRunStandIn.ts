@@ -23,6 +23,8 @@ export function setUpRunStandIn(engine: {
   };
   const ready: SetUpRun[] = [];
   let bridge: FakeBridge | null = null;
+  // A computer out of reach holds each dial until it gives up, past the time the run keeps trying.
+  let dialed = 0;
   const runs = new SetUpRuns({
     engine: () => ({
       homeAt: (address, options) => {
@@ -36,6 +38,7 @@ export function setUpRunStandIn(engine: {
       },
       join: () => {
         asked.joins += 1;
+        dialed += 60_000;
         return engine.join();
       },
     }),
@@ -43,6 +46,7 @@ export function setUpRunStandIn(engine: {
     changed: (run) => bridge?.push("inf:devices:set-up", run),
     ready: (run) => ready.push(run),
     focused: () => true,
+    now: () => Date.now() + dialed,
   });
   const answers: Answers = {
     "inf:devices:set-up-run": () => runs.read(),

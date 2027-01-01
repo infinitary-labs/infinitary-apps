@@ -18,6 +18,11 @@ import type {
 
 /** How long connecting waits for the first mate there to open, unless it waits for a login. */
 const OPENS_WITHIN_MS = 60_000;
+/**
+ * How long it dials anew one whose door gives links before it can be reached, as
+ * one still opening does; a computer that stays out of reach is soon said so.
+ */
+const REACHES_WITHIN_MS = 15_000;
 const ASK_EVERY_MS = 2_000;
 /** How long quitting waits for the step under way to hear it stops. */
 const STOPS_WITHIN_MS = 3_000;
@@ -267,6 +272,7 @@ export class SetUpRuns {
     // A start that found no private address still tries: its words only say why a join failed.
     this.set(job, { ...base(job), at: "working", step: "connect", name: started.name, started });
     const until = now() + OPENS_WITHIN_MS;
+    let reachesUntil: number | null = null;
     for (;;) {
       if (job.left) return;
       if (job.cancelled) return this.stopAt(job, started, { of: "running" });
@@ -298,6 +304,7 @@ export class SetUpRuns {
       // Its key line was said yes to before it started; any other question is not this setup's.
       if (answer.asks !== "join")
         return this.stopAt(job, started, { of: "link", refused: "failed" });
+      reachesUntil ??= now() + REACHES_WITHIN_MS;
       let joined: Awaited<ReturnType<SetUpEngine["join"]>>;
       try {
         joined = await job.engine.join();
@@ -307,7 +314,7 @@ export class SetUpRuns {
       if (job.left) return;
       if (!joined.ok) {
         // Its door gives a link before its connection listens; an unused link's dial spends nothing.
-        if (joined.refused === "unreachable" && now() < until) {
+        if (joined.refused === "unreachable" && now() < reachesUntil) {
           await wait(ASK_EVERY_MS);
           continue;
         }

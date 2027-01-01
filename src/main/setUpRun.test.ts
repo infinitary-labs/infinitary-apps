@@ -200,7 +200,7 @@ describe("a setup the program holds", () => {
     expect(at.time).toBe(4_000);
   });
 
-  it("stops within the minute when it stays out of reach, and at once for any other refusal", async () => {
+  it("stops soon when it stays out of reach, and at once for any other refusal", async () => {
     const stopped = async (refused: "unreachable" | "expired") => {
       const { at, runs, answer, start } = setup({ join: async () => ({ ok: false, refused }) });
       start();
@@ -209,7 +209,7 @@ describe("a setup the program holds", () => {
       expect(runs.current()).toMatchObject({ why: { of: "join", refused } });
       return at.time;
     };
-    expect(await stopped("unreachable")).toBe(60_000);
+    expect(await stopped("unreachable")).toBe(16_000);
     expect(await stopped("expired")).toBe(0);
   });
 

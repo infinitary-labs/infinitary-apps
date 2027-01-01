@@ -135,9 +135,10 @@ Continue runs seven steps in a list under "Setting up your first mate on studio"
 6. **Connect from here** - port 47623:
    Join by its address's two requests,
    asked again every two seconds for up to a minute while the first mate there opens,
-   its door not answering yet or its link not reachable yet,
    or for as long as a Mac account that is not logged in waits for its login,
    which a line says.
+   Its door gives a link before it can be reached,
+   so a link it cannot be reached with is asked for anew for 15 seconds more (`REACHES_WITHIN_MS`, `src/main/setUpRun.ts`).
    Its key line was said yes to at step 1, so it joins without asking again.
 7. **Connect a subscription for it** - joined, the window starts over as that computer's, whose own first launch signs in from here.
    This computer joined it from its own first launch as a Mac that runs work, and that first mate's "Finish setting up" card for this computer (`docs/devices.md`) waits while no subscription answers it, so the subscription step shows first; once one answers, the stage greeting is recorded and the card follows it.

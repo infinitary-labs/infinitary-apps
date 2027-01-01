@@ -15,10 +15,11 @@ A build from before the answer reads each of these as yes, which is all it asks 
 `aside` in the same file says why a container or virtual machine on the person's own computer stayed after its task closed (`docs/worker-environments.md`, "The copy inside"):
 
 - `unread`: the files git there has no right to read.
-- `repositories`: the folders, as in `home`.
+- `repositories`: the folders, as in `home`, empty beside `unread` where there are none.
 
 It is written as the container stops, so that no later start of the app starts it to hear the same.
 It goes once the container runs for its task again or is destroyed.
+A computer its home removed keeps the file with the container (`docs/helper/container-work-at-a-removal.md`).
 It is not `home`, which a build from before `aside` reads as yes for any task: that build would destroy the container with the files it stayed for.
 Such a build passes `aside` over, so it starts the container and asks it, and keeps it for unread files as it always did.
 A container it worked in and that stopped since can carry an `aside` from before that work, which only ever keeps the container.

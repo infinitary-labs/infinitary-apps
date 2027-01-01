@@ -376,6 +376,7 @@ those tasks open new containers,
 and the first mate's next start destroys the ones that computer's service had opened (`endJoinedContainers`).
 A computer its home removed, and a first mate that steps down for one that took over, destroy every container they made (`endEveryContainer`),
 since no task closes them there any more.
+A removal brings out what each holds first, as a close does, and keeps one that holds work that cannot come out (`docs/helper/container-work-at-a-removal.md`).
 A runtime that does not answer leaves the removal unfinished, and its next try asks again;
 so does a WSL or Hyper-V that Windows no longer lets the app use while the driver's record still names an environment there;
 a step-down goes on without it, and logs that they stay.

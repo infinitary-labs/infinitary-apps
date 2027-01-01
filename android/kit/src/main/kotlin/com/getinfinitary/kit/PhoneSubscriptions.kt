@@ -40,7 +40,7 @@ data class PhoneSignInStep(
     val waiting: String? = null,
     val foot: String? = null,
 ) {
-    @Serializable data class Choice(val id: String, val label: String, val note: String? = null)
+    @Serializable data class Choice(val id: String, val label: String, val note: String? = null, val chosen: Boolean? = null)
     /** The one sign-in and prompt the typed words are for. */
     @Serializable data class Answer(val signInId: String, val promptId: String)
     @Serializable
@@ -198,7 +198,7 @@ class PhoneSubscriptions(
                 back += "ok" to JsonPrimitive(true)
             } catch (error: Exception) {
                 back += "ok" to JsonPrimitive(false)
-                back += failure(error)
+                back += error.saidToScript()
                 _state.update { if (it.answering == answer.promptId) it.copy(answering = null) else it }
             }
             happen("answered", *back.toTypedArray())
@@ -305,7 +305,7 @@ class PhoneSubscriptions(
             back += "ok" to JsonPrimitive(true)
         } catch (error: Exception) {
             back += "ok" to JsonPrimitive(false)
-            back += failure(error)
+            back += error.saidToScript()
         }
         happen("sent", *back.toTypedArray())
     }
@@ -317,15 +317,15 @@ class PhoneSubscriptions(
         null
     }
 
-    /** A change the connection dropped may have gone through: its outcome is read again, never guessed. */
-    private suspend fun failure(error: Exception): Pair<String, JsonElement> {
-        if (error is CancellationException) currentCoroutineContext().ensureActive()
-        return when (error) {
-            is PhoneError.Unavailable, is PhoneError.Unconfirmed, is CancellationException -> "away" to JsonPrimitive(true)
-            else -> "error" to JsonPrimitive(error.message.orEmpty())
-        }
-    }
-
     private fun given(vararg fields: Pair<String, String?>): Array<Pair<String, JsonElement>> =
         fields.mapNotNull { (name, value) -> value?.let { name to JsonPrimitive(it) } }.toTypedArray()
+}
+
+/** A change the connection dropped may have gone through: its outcome is read again, never guessed. */
+internal suspend fun Exception.saidToScript(): Pair<String, JsonElement> {
+    if (this is CancellationException) currentCoroutineContext().ensureActive()
+    return when (this) {
+        is PhoneError.Unavailable, is PhoneError.Unconfirmed, is CancellationException -> "away" to JsonPrimitive(true)
+        else -> "error" to JsonPrimitive(message.orEmpty())
+    }
 }

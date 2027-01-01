@@ -101,6 +101,7 @@ import com.getinfinitary.kit.PhoneSettings
 import com.getinfinitary.kit.PhoneSettingsPlace
 import com.getinfinitary.kit.PhoneSubscriptions
 import com.getinfinitary.kit.PhoneUsagePage
+import com.getinfinitary.kit.PhoneWords
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -159,6 +160,8 @@ fun SettingsSheet(
     val reach by session.reach.collectAsState()
     val overTailscale by session.overTailscale.collectAsState()
     val googleState = google?.state?.collectAsState()?.value
+    val connections = LocalConnections.current
+    val connected = connections?.state?.collectAsState()?.value
     val secrets = LocalSecrets.current
     val approvalsAnswer = secrets?.approvals?.collectAsState()?.value
     val approves = secrets != null && secrets.showsApprovals
@@ -309,6 +312,7 @@ fun SettingsSheet(
     PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else back() }, tall = true, onKey = keys) {
         BackHandler(enabled = page != SettingsPage.List, onBack = back)
         LocalSubscriptions.current?.let { SubscriptionSteps(session, it, PhoneSubscriptions.Place.Settings, frosted) }
+        connections?.let { ConnectionSteps(session, it, frosted) }
         // Each page opens at its top, whatever the page it came from was scrolled to.
         val pageScroll = key(page, path.size) { rememberScrollState() }
         // Community waits under an item's page, and that under a file of it, each scrolled where it was left.
@@ -363,11 +367,15 @@ fun SettingsSheet(
                             if (googleState?.read == true) {
                                 SettingsRow(
                                     PhoneMessages.`phoneSettingsIntegrations`(),
-                                    PhoneMessages.`phoneSettingsGoogleSummary`(
-                                        `account` = googleState.rows.takeIf { it.isNotEmpty() }
-                                            ?.let { rows -> PhoneFormats.list(rows.map { it.account ?: PhoneMessages.`phoneSettingsGoogleSignedIn`() }) }
-                                            ?: PhoneMessages.`phoneSettingsGoogleSignedOut`(),
-                                    ),
+                                    PhoneWords.row(
+                                        listOf(
+                                            PhoneMessages.`phoneSettingsGoogleSummary`(
+                                                `account` = googleState.rows.takeIf { it.isNotEmpty() }
+                                                    ?.let { rows -> PhoneFormats.list(rows.map { it.account ?: PhoneMessages.`phoneSettingsGoogleSignedIn`() }) }
+                                                    ?: PhoneMessages.`phoneSettingsGoogleSignedOut`(),
+                                            ),
+                                        ) + connected?.names.orEmpty(),
+                                    ).joinToString(""),
                                     null, "settings-integrations",
                                 ) { page = SettingsPage.Integrations }
                             }
@@ -419,6 +427,7 @@ fun SettingsSheet(
                 SettingsPage.Integrations -> if (google != null) {
                     Heading(PhoneMessages.`phoneSettingsIntegrations`())
                     GoogleSection(session, google)
+                    connected?.listed?.let { ConnectionsList(it, onOpen = connections::open, onAdd = connections::add) }
                 }
                 SettingsPage.Community -> {
                     val sides = rememberSaveableStateHolder()

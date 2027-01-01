@@ -52,6 +52,7 @@ import {
   integrationSignInConsentSchema,
   integrationSignInTargetSchema,
   integrationsViewSchema,
+  signInStoreSchema,
 } from "../integrations";
 import { slotSchema } from "../modelSlots";
 import { providerViewSchema } from "../providers";
@@ -684,13 +685,27 @@ export const signInChannels = {
     response: z.object({ id: integrationIdSchema, view: integrationsViewSchema }).strict(),
   },
   // Sign one row in again in the person's browser (an MCP server whose
-  // sign-in ended); the cancel below ends its wait too.
+  // sign-in ended); the cancel below ends its wait too. With an attempt, the
+  // asking view's own id for it, only that view's Cancel and page reach it
+  // (`integrations-from-a-phone` change).
   "inf:integrations:sign-in-again": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([integrationIdSchema]),
+    request: z.tuple([
+      integrationIdSchema,
+      z.strictObject({ attempt: integrationSignInAttemptSchema }).optional(),
+    ]),
     response: integrationsViewSchema,
+  },
+  // Whether Secrets can keep a new sign-in now, or what is in the way: asked
+  // before a sign-in starts, and nothing of what Secrets keeps is answered.
+  "inf:integrations:sign-in-store": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: signInStoreSchema,
   },
   // Open the waiting sign-in's page once more (`IntegrationsView.signingIn`);
   // with an attempt, only that attempt's page.

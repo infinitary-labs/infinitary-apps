@@ -25,6 +25,7 @@ struct PhoneSettingsSheet: View {
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(PhoneGoogle.self) private var google: PhoneGoogle?
     @Environment(PhoneSubscriptions.self) private var subscriptions: PhoneSubscriptions?
+    @Environment(PhoneConnections.self) private var connections: PhoneConnections?
     @Environment(PhoneSettings.self) private var settings: PhoneSettings?
     @Environment(PhonePushes.self) private var pushes: PhonePushes?
     @FocusState private var themeFocused: Bool
@@ -154,6 +155,7 @@ struct PhoneSettingsSheet: View {
         .task { await session.follow { await google?.refresh() } }
         .task(id: watch) { await follow() }
         .modifier(PhoneSubscriptionSteps(session: session, place: .settings))
+        .modifier(PhoneConnectionSteps(session: session))
         // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
         .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) + [settings.community.itemsReach] }, initial: true) { settings?.community.build() }
         // A page the computer stopped answering leaves the list, and the sheet with it.
@@ -174,6 +176,8 @@ struct PhoneSettingsSheet: View {
                     PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() },
                                        openTask: { id in openTask(id); dismiss() }, back: back)
                 }
+            } else if section == .integrations {
+                PhoneIntegrationsView(session: session, google: google, connections: connections, back: back)
             } else if section.live == nil {
                 page { own(section) }
             } else if let settings {
@@ -245,14 +249,11 @@ struct PhoneSettingsSheet: View {
             .onDisappear { aboutRing = nil }
         case .appearance:
             if let appearance { theme(appearance) }
-        case .integrations:
-            // INF-3454's phone part: Google's row, under Integrations as on the computer.
-            if let google { PhoneGoogleSection(session: session, google: google) }
         case .notifications:
             if let pushes { PhonePushSection(session: session, pushes: pushes) }
         case .approvals:
             if let secrets, secrets.showsApprovals { approvalsPage(secrets) }
-        case .projects, .intelligence, .runbooks, .usage, .automation, .community:
+        case .projects, .intelligence, .runbooks, .usage, .automation, .integrations, .community:
             EmptyView()
         }
     }
@@ -526,7 +527,9 @@ struct PhoneSettingsSheet: View {
         case .usage: settings?.usage?.summary ?? ""
         case .automation: settings?.automation?.summary ?? ""
         case .community: settings?.community.page?.summary ?? ""
-        case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google.flatMap { $0.rows.isEmpty ? nil : PhoneFormats.list($0.rows.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() }) } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
+        case .integrations:
+            PhoneWords.row([PhoneMessages.phoneSettingsGoogleSummary(account: google.flatMap { $0.rows.isEmpty ? nil : PhoneFormats.list($0.rows.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() }) } ?? PhoneMessages.phoneSettingsGoogleSignedOut())]
+                + (connections?.names ?? [])).joined()
         }
     }
 

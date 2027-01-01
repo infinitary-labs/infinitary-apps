@@ -81,6 +81,7 @@ import {
   saysNotActive,
 } from "./oneActiveGroup";
 import { communityPage } from "./phoneCommunityPage";
+import { connectionPage, connectionsPage } from "./phoneIntegrations";
 import { signInHomePage, signInPage } from "./phoneSignIn";
 import "./phoneUrl";
 import { projectAccountNames } from "./projectAccountsWords";
@@ -1379,6 +1380,8 @@ export const PHONE_PAGES = {
   community: communityPage,
   signIn: signInPage,
   signInHome: signInHomePage,
+  connections: connectionsPage,
+  connection: connectionPage,
 } as const;
 
 export type PhonePageName = keyof typeof PHONE_PAGES;

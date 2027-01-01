@@ -15,14 +15,28 @@ internal class PhoneSessionSignIns {
     var onFlow: ((JsonElement) -> Unit)? = null
     /** Whether the computer runs a sign-in under the name this phone gives it (`named-sign-ins`). */
     var named = false; private set
+    /** The same two for the other integrations; the first answers whether the page was theirs (docs/android/integrations.md). */
+    var onConnectionPage: ((PhoneSignInPage) -> Boolean)? = null
+    var onConnectionEnded: ((String) -> Unit)? = null
+    /** The computer's integrations, whole, as each change there is heard. */
+    var onIntegrations: ((JsonElement) -> Unit)? = null
+    /** Whether the computer takes the other integrations' sign-ins from a phone (`integrations-from-a-phone`). */
+    var connectsFromPhones = false; private set
 
-    fun welcomed(changes: Set<String>) { named = PhoneContract.namedSignIns in changes }
+    fun welcomed(changes: Set<String>) {
+        named = PhoneContract.namedSignIns in changes
+        connectsFromPhones = PhoneContract.phoneIntegrations in changes
+    }
 
     fun pushed(channel: String?, payload: JsonElement?, replayed: Boolean) {
         when (channel) {
             // A page opens only as it is asked; an ending still ends the wait after a reconnect.
-            PAGE -> if (!replayed) PhoneSignInPage.read(payload)?.let { onPage?.invoke(it) }
-            ENDED -> payload["id"].text?.let { onEnded?.invoke(it) }
+            PAGE -> if (!replayed) PhoneSignInPage.read(payload)?.let { page ->
+                // The home has one sign-in waiting at a time, so a page is for one of the two.
+                if (onConnectionPage?.invoke(page) != true) onPage?.invoke(page)
+            }
+            ENDED -> payload["id"].text?.let { onEnded?.invoke(it); onConnectionEnded?.invoke(it) }
+            INTEGRATIONS -> if (payload != null) onIntegrations?.invoke(payload)
             FLOW -> if (payload != null) onFlow?.invoke(payload)
         }
     }
@@ -31,6 +45,7 @@ internal class PhoneSessionSignIns {
         private const val PAGE = "inf:app:sign-in-page"
         private const val ENDED = "inf:app:sign-in-ended"
         private val FLOW = PhoneRequest.`authFlow`.raw
-        val CHANNELS = setOf(PAGE, ENDED, FLOW)
+        private const val INTEGRATIONS = "inf:integrations"
+        val CHANNELS = setOf(PAGE, ENDED, INTEGRATIONS, FLOW)
     }
 }

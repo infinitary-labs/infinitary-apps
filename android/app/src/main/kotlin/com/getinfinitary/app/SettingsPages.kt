@@ -1098,7 +1098,7 @@ private fun ProblemLine(problem: String?) {
 
 /** The computer's status dot: one small dot a row, a hollow ring for nothing read yet. */
 @Composable
-private fun Dot(tone: PhoneDotTone) {
+internal fun Dot(tone: PhoneDotTone) {
     val palette = LocalPalette.current
     val color = when (tone) {
         PhoneDotTone.Ok -> palette.ok

@@ -10,7 +10,7 @@ import {
 import { focusPanelCard } from "../app/shellCommands";
 import { Button } from "../design";
 import { openKnowledgeDirections, useKnowledgeHere } from "../plugins/point/openKnowledge";
-import { ruleWords } from "./IntegrationRule";
+import { ruleWords } from "./integrationWords";
 
 /**
  * The Always choice the place keeps for the call this action is named for

@@ -8,6 +8,8 @@ public struct PhoneSignInStep: Decodable, Sendable, Equatable {
         public let id: String
         public let label: String
         public let note: String?
+        /// The choice that stands now, where the list shows one.
+        public var chosen: Bool?
     }
     public struct Field: Decodable, Sendable, Equatable {
         /// The one sign-in and prompt the typed words are for.
@@ -249,7 +251,7 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
         try? await session.request(request, as: PhoneJSON.self)
     }
 
-    private static func failure(_ error: Error) -> [String: PhoneJSON] {
+    static func failure(_ error: Error) -> [String: PhoneJSON] {
         switch error {
         case PhoneError.unavailable, PhoneError.unconfirmed: ["away": .bool(true)]
         default: ["error": .string(error.localizedDescription)]

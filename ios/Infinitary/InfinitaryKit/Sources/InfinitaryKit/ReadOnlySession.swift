@@ -219,6 +219,8 @@ import Observation
     public private(set) var homePreviewsRule = false
     /// Whether the computer runs a sign-in under the name this phone gives it (`named-sign-ins`).
     public private(set) var homeNamesSignIns = false
+    /// Whether the computer takes the other integrations' sign-ins from a phone (`integrations-from-a-phone`).
+    public private(set) var homeConnectsFromPhones = false
     /// Whether the computer searches the public list of shared runbooks and panels (`community-find`), and whether it says
     /// how the person's own stand in it (`community-tabs`); Community asks an older one for neither.
     public private(set) var homeFindsShared = false
@@ -345,6 +347,12 @@ import Observation
     /// waiting, heard live or replayed (docs/ios.md, "Google in Settings").
     public var onSignInPage: ((PhoneSignInPage) -> Void)?
     public var onSignInEnded: ((String) -> Void)?
+    /// The same two for the other integrations; the first answers whether the page was theirs (docs/ios.md, "Integrations
+    /// from the phone").
+    public var onConnectionPage: ((PhoneSignInPage) -> Bool)?
+    public var onConnectionEnded: ((String) -> Void)?
+    /// The computer's integrations, whole, as each change there is heard.
+    public var onIntegrations: ((PhoneJSON) -> Void)?
     /// A sign-in some phone or window named, whole after one of its steps (docs/ios.md, "Subscriptions from the phone").
     public var onSignInFlow: ((PhoneJSON) -> Void)?
     /// The computer takes a sign-in's return from this phone (`sign-in-return`), said in its welcome or folded into major 16.
@@ -1317,6 +1325,7 @@ import Observation
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             homeNamesSignIns = homeChanges.contains(PhoneContract.namedSignIns)
+            homeConnectsFromPhones = homeChanges.contains(PhoneContract.phoneIntegrations)
             homeFindsShared = homeChanges.contains(PhoneContract.communityFind)
             homeKeepsOwn = homeChanges.contains(PhoneContract.communityTabs)
             homeShowsItems = homeChanges.contains(PhoneContract.communityItemPages)

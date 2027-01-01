@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { SECRETS_CREW_OFF_WORDS, type SecretsView } from "@shared/secrets";
 import { useId } from "react";
 import { GroupedPills, WorkingMark } from "../design";
-import { ruleWords } from "./IntegrationRule";
+import { ruleWords } from "./integrationWords";
 
 /**
  * Both answers side by side, the chosen one lit, with the warning only while

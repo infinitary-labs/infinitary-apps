@@ -6,7 +6,12 @@ import type {
 } from "@shared/integrations";
 import { Fragment, type ReactNode, useId, useState } from "react";
 import { Button, Input } from "../design";
-import { ruleWords } from "./IntegrationRule";
+import {
+  groupState,
+  INTEGRATION_EFFECTS,
+  INTEGRATION_GROUP_WORDS,
+  ruleWords,
+} from "./integrationWords";
 
 /**
  * An open connection's actions under one line per effect they have
@@ -18,8 +23,6 @@ import { ruleWords } from "./IntegrationRule";
  * actions draw one per line as before.
  */
 
-const ORDER: readonly IntegrationEffect[] = ["reads", "changes", "sends"];
-
 /**
  * Past this many actions a connection's groups start folded: about two
  * screens of action lines, where reaching the Changes line otherwise meant
@@ -28,31 +31,6 @@ const ORDER: readonly IntegrationEffect[] = ["reads", "changes", "sends"];
  * several actions, whatever the count.
  */
 export const ACTIONS_SHOWN_OPEN = 40;
-
-/** What a group's one button shows: every action it sets allowed, none, or how many. */
-export type GroupState = {
-  rule: "allow" | "ask" | "mixed";
-  allowed: number;
-  count: number;
-};
-
-/**
- * A group's rule over the actions its press sets that are on: an action
- * turned Off keeps its rule but shows Off, and one marked destructive keeps
- * its own rule, so neither makes the line read Mixed.
- */
-export function groupState(actions: readonly IntegrationActionView[]): GroupState {
-  const set = actions.filter((action) => !action.destructive && action.enabled);
-  const allowed = set.filter((action) => action.rule === "allow").length;
-  const rule = allowed === 0 ? "ask" : allowed === set.length ? "allow" : "mixed";
-  return { rule, allowed, count: set.length };
-}
-
-const GROUP_WORDS: Record<IntegrationEffect, () => string> = {
-  reads: () => m.settingsIntegrationsGroupReads(),
-  changes: () => m.settingsIntegrationsGroupChanges(),
-  sends: () => m.settingsIntegrationsGroupSends(),
-};
 
 /**
  * The group's standing rule is Always allowed, so a tool the server adds
@@ -88,11 +66,11 @@ export function GroupedActions({
 }) {
   const many = integration.actions.length > ACTIONS_SHOWN_OPEN;
   const [open, setOpen] = useState<ReadonlySet<IntegrationEffect>>(() =>
-    many ? new Set() : new Set(ORDER),
+    many ? new Set() : new Set(INTEGRATION_EFFECTS),
   );
   const [find, setFind] = useState("");
   const findId = useId();
-  const groups = ORDER.map((effect) => ({
+  const groups = INTEGRATION_EFFECTS.map((effect) => ({
     effect,
     actions: integration.actions.filter((action) => action.effect === effect),
   })).filter((group) => group.actions.length > 0);
@@ -187,7 +165,7 @@ function GroupLine({
   const state = groupState(actions);
   const destructive = actions.filter((action) => action.destructive).length;
   const standing = standsAllowed(integration, effect);
-  const name = GROUP_WORDS[effect]();
+  const name = INTEGRATION_GROUP_WORDS[effect]();
   const sends = effect === "sends";
   const words =
     state.rule === "mixed"

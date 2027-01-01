@@ -23,9 +23,24 @@ extension ReadOnlySession {
     /// A page opens only as it is asked; an ending still ends the wait after a reconnect.
     func hearSignIn(_ push: [String: Any], replayed: Bool) {
         let channel = push["channel"] as? String
-        if channel == "inf:app:sign-in-page", !replayed, let page = PhoneSignInPage(push["payload"]) { onSignInPage?(page) }
-        if channel == "inf:app:sign-in-ended", let id = (push["payload"] as? [String: Any])?["id"] as? String { onSignInEnded?(id) }
+        if channel == "inf:app:sign-in-page", !replayed, let page = PhoneSignInPage(push["payload"]) {
+            // The home has one sign-in waiting at a time, so a page is for one of the two.
+            if onConnectionPage?(page) != true { onSignInPage?(page) }
+        }
+        if channel == "inf:app:sign-in-ended", let id = (push["payload"] as? [String: Any])?["id"] as? String { onSignInEnded?(id); onConnectionEnded?(id) }
+        if channel == "inf:integrations", let view = push["payload"].flatMap({ try? PhoneJSON.read($0) }) { onIntegrations?(view) }
         if channel == PhoneRequest.authFlow.rawValue, let flow = push["payload"].flatMap({ try? PhoneJSON.read($0) }) { onSignInFlow?(flow) }
+    }
+}
+
+extension ReadOnlySession {
+    /// Passes the browser's return to the computer and answers the page it said; one it cannot pass says why.
+    nonisolated func handSignInBack(id: String, address: String) async -> PhoneSignInAnswer {
+        do {
+            return try await request(.signInReturn, args: [["id": id, "address": address]], as: PhoneSignInAnswer.self)
+        } catch {
+            return PhoneSignInAnswer(status: 502, page: "<!doctype html><meta charset=utf-8><p>\(error.localizedDescription)</p>")
+        }
     }
 }
 
@@ -79,6 +94,10 @@ public final class PhoneSignInReturnListener: @unchecked Sendable {
     }
 
     public func stop() { listener.cancel() }
+
+    /// The isolated phone check never opens a browser: the simulator shares its computer's loopback address, so a
+    /// browser there would reach the computer's own sign-in directly, which no phone does.
+    static var isolated: Bool { ProcessInfo.processInfo.environment["INFINITARY_ISOLATED_PHONE_TEST"] == "1" }
 
     private func serve(_ connection: NWConnection) {
         connection.start(queue: queue)

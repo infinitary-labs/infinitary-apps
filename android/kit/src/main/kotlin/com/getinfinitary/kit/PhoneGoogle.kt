@@ -650,16 +650,11 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
     }
 
     /** Passes the browser's return to the computer and answers the page it said; one it cannot pass says why. */
-    private suspend fun handBack(id: String, address: String): PhoneSignInAnswer = try {
+    private suspend fun handBack(id: String, address: String): PhoneSignInAnswer =
         // The session is used on its scope's one thread; the listener answers on its own.
         withContext(scope.coroutineContext[ContinuationInterceptor] ?: EmptyCoroutineContext) {
-            PhoneSignInAnswer.read(session.ask(PhoneRequest.`signInReturn`, listOf(returnArgs(id, address))))
+            PhoneSignInAnswer.handedBack { session.ask(PhoneRequest.`signInReturn`, listOf(returnArgs(id, address))) }
         }
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: Exception) {
-        PhoneSignInAnswer(502, "<!doctype html><meta charset=utf-8><p>${escape(error.message.orEmpty())}</p>")
-    }
 
     /** The return could not reach the computer: the address is asked for instead, as on the computers. */
     private fun lost(id: String) {
@@ -702,7 +697,5 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
 
         private fun returnArgs(id: String, address: String) =
             PhoneJson.obj("id" to JsonPrimitive(id), "address" to JsonPrimitive(address))
-
-        private fun escape(words: String) = words.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     }
 }

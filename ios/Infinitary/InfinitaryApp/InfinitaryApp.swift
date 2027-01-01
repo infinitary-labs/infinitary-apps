@@ -168,7 +168,7 @@ struct PhoneView: View {
                                        leave: { named in Task { await model.leave(named) } },
                                        forget: { pin in model.forgetMac(pin) }, add: { way in addWay = way },
                                        openTask: { id in settingsTask = id })
-                        .environment(model.secrets).environment(model.google).environment(model.subscriptions).environment(model.settings).environment(model.pushes)
+                        .environment(model.secrets).environment(model.google).environment(model.subscriptions).environment(model.connections).environment(model.settings).environment(model.pushes)
                 }
             }
             .onPhoneKeyboard { up in keyboardVisible = up }

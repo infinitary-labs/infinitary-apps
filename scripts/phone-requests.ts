@@ -28,6 +28,10 @@ export const requests = {
   integrationCheck: "inf:integrations:check",
   // Several Google accounts: a sign-in that came back as another account is added as its own row or let go (docs/ios.md, "Google in Settings").
   otherAccount: "inf:integrations:other-account",
+  // The other integrations, added, signed in again and kept from the phone (docs/ios.md, "Integrations from the phone").
+  integrationAdd: "inf:integrations:add", integrationSignInAgain: "inf:integrations:sign-in-again",
+  integrationSignInPage: "inf:integrations:sign-in-page", integrationDiscord: "inf:integrations:discord",
+  signInStore: "inf:integrations:sign-in-store",
   // INF-3563: the phone's Settings pages read what the computer's Settings reads and change it through the
   // computer's own actions (docs/ios.md, "Settings pages in the computer's words").
   accounts: "inf:accounts:list", quota: "inf:quota:snapshot", providers: "inf:auth:providers",

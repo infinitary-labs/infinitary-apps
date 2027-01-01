@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -104,7 +105,6 @@ private fun SubscriptionSheet(subscriptions: PhoneSubscriptions, step: PhoneSign
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SubscriptionStepBody(step: PhoneSignInStep, sending: Boolean, onPress: (String) -> Unit, onEnter: (String) -> Unit, onOpen: (String) -> Unit) {
     val palette = LocalPalette.current
@@ -113,12 +113,7 @@ internal fun SubscriptionStepBody(step: PhoneSignInStep, sending: Boolean, onPre
             .padding(bottom = PhoneTheme.space5).testTag("sign-in-step-${step.id}"),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
     ) {
-        Text(step.title, style = PhoneFonts.title, color = palette.text, modifier = Modifier.semantics { heading() }.testTag("sign-in-title"))
-        if (step.lines.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-            step.lines.forEachIndexed { at, line ->
-                Text(line, style = PhoneFonts.callout, color = palette.secondary, modifier = Modifier.testTag("sign-in-line-$at"))
-            }
-        }
+        StepHead(step.title, step.lines)
         step.code?.let { code ->
             SelectionContainer {
                 Text(
@@ -137,36 +132,59 @@ internal fun SubscriptionStepBody(step: PhoneSignInStep, sending: Boolean, onPre
         }
         if (step.choices.isNotEmpty()) SignInChoices(step.choices, onPress = onPress)
         step.field?.let { field -> Entry(step, field, sending, onEnter) }
-        for (link in step.links) Text(
-            link.label, style = PhoneFonts.callout, color = palette.accent,
-            modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { onOpen(link.url) }.padding(vertical = PhoneTheme.space3),
-        )
-        step.waiting?.let { waiting ->
-            Row(
-                Modifier.semantics(mergeDescendants = true) {}.testTag("sign-in-waiting"),
-                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CircularProgressIndicator(Modifier.size(16.dp), color = palette.secondary, strokeWidth = 2.dp)
-                Text(waiting, style = PhoneFonts.callout, color = palette.secondary)
-            }
-        }
-        step.problem?.let { problem ->
-            Text(
-                problem, style = PhoneFonts.callout, color = palette.warning,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("sign-in-problem"),
-            )
-        }
-        if (step.buttons.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-            for (button in step.buttons) PhoneButton(
-                button.label, primary = button.tone == PhoneSignInStep.Tone.Primary, danger = button.tone == PhoneSignInStep.Tone.Danger,
-                enabled = !button.busy, tag = "sign-in-${button.id}",
-            ) { onPress(button.id) }
-        }
-        step.foot?.let { NoteLine(it, tag = "sign-in-foot") }
+        for (link in step.links) StepLink(link, Modifier, onOpen)
+        StepFoot(step.waiting, step.problem, step.buttons, step.foot, onPress)
     }
 }
 
-private fun Modifier.inset(palette: PhonePalette): Modifier {
+/** A step's name and its sentences, as every sheet of steps leads. */
+@Composable
+internal fun StepHead(title: String, lines: List<String>) {
+    val palette = LocalPalette.current
+    Text(title, style = PhoneFonts.title, color = palette.text, modifier = Modifier.semantics { heading() }.testTag("sign-in-title"))
+    if (lines.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        lines.forEachIndexed { at, line ->
+            Text(line, style = PhoneFonts.callout, color = palette.secondary, modifier = Modifier.testTag("sign-in-line-$at"))
+        }
+    }
+}
+
+@Composable
+internal fun StepLink(link: PhoneSignInStep.Page, modifier: Modifier, onOpen: (String) -> Unit) = Text(
+    link.label, style = PhoneFonts.callout, color = LocalPalette.current.accent,
+    modifier = modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { onOpen(link.url) }.padding(vertical = PhoneTheme.space3),
+)
+
+/** What a step waits for, what went wrong, its buttons and its small print, as every sheet of steps ends. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun StepFoot(waiting: String?, problem: String?, buttons: List<PhoneSignInStep.Button>, foot: String?, onPress: (String) -> Unit) {
+    val palette = LocalPalette.current
+    waiting?.let {
+        Row(
+            Modifier.semantics(mergeDescendants = true) {}.testTag("sign-in-waiting"),
+            horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(Modifier.size(16.dp), color = palette.secondary, strokeWidth = 2.dp)
+            Text(it, style = PhoneFonts.callout, color = palette.secondary)
+        }
+    }
+    problem?.let {
+        Text(
+            it, style = PhoneFonts.callout, color = palette.warning,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("sign-in-problem"),
+        )
+    }
+    if (buttons.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        for (button in buttons) PhoneButton(
+            button.label, primary = button.tone == PhoneSignInStep.Tone.Primary, danger = button.tone == PhoneSignInStep.Tone.Danger,
+            enabled = !button.busy, tag = "sign-in-${button.id}",
+        ) { onPress(button.id) }
+    }
+    foot?.let { NoteLine(it, tag = "sign-in-foot") }
+}
+
+internal fun Modifier.inset(palette: PhonePalette): Modifier {
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
     return background(palette.background, shape).border(1.dp, palette.line, shape)
 }
@@ -206,7 +224,8 @@ internal fun SignInChoices(choices: List<PhoneSignInStep.Choice>, enabled: Boole
                 Text(choice.label, style = PhoneFonts.body, color = if (enabled) palette.text else palette.muted)
                 choice.note?.let { Text(it, style = PhoneFonts.caption, color = palette.secondary) }
             }
-            RowChevron()
+            if (choice.chosen == null) RowChevron()
+            else if (choice.chosen == true) Icon(PhoneIcons.check, contentDescription = null, tint = palette.accent, modifier = Modifier.size(16.dp))
         }
     }
 }

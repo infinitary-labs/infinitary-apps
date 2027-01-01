@@ -27,16 +27,7 @@ struct PhoneSubscriptionSheet: View {
     var body: some View {
         NavigationStack {
             PhoneStopsPage(stops: stops, active: !typing && subscriptions.page == nil, back: subscriptions.close) { ring in
-                Text(step.title).font(PhoneFont.title).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader).accessibilityIdentifier("sign-in-title")
-                if !step.lines.isEmpty {
-                    VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-                        ForEach(Array(step.lines.enumerated()), id: \.offset) { at, line in
-                            Text(line).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("sign-in-line-\(at)")
-                        }
-                    }
-                }
+                PhoneStepHead(title: step.title, lines: step.lines)
                 if let code = step.code {
                     Text(code).font(.custom("JetBrainsMono-Regular", size: 28, relativeTo: .title)).textSelection(.enabled)
                         .lineLimit(1).minimumScaleFactor(0.5)
@@ -57,26 +48,7 @@ struct PhoneSubscriptionSheet: View {
                             .phoneStop(link.url, ring)
                     }
                 }
-                if let waiting = step.waiting {
-                    HStack(spacing: PhoneTheme.space2) {
-                        ProgressView().controlSize(.small)
-                        Text(waiting).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                    }
-                    .accessibilityElement(children: .combine).accessibilityIdentifier("sign-in-waiting")
-                }
-                if let problem = step.problem {
-                    Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
-                        .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("sign-in-problem")
-                }
-                PhoneChoiceRow {
-                    ForEach(buttons) { button in
-                        Button(button.label) { subscriptions.press(button.id) }
-                            .buttonStyle(PhoneChoiceStyle(primary: button.tone == .primary, danger: button.tone == .danger))
-                            .disabled(button.busy == true)
-                            .accessibilityIdentifier("sign-in-\(button.id)").phoneStop(button.id, ring)
-                    }
-                }
-                if let foot = step.foot { PhoneNoteLine(foot).accessibilityIdentifier("sign-in-foot") }
+                PhoneStepFoot(waiting: step.waiting, problem: step.problem, buttons: buttons, foot: step.foot, ring: ring) { subscriptions.press($0) }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -118,7 +90,59 @@ struct PhoneSubscriptionSheet: View {
     }
 }
 
-/// The subscriptions to pick from, one row each, as Home and the sheet list them.
+/// A step's name and its sentences, as every sheet of steps leads.
+struct PhoneStepHead: View {
+    let title: String
+    let lines: [String]
+
+    var body: some View {
+        Text(title).font(PhoneFont.title).fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("sign-in-title")
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { at, line in
+                    Text(line).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("sign-in-line-\(at)")
+                }
+            }
+        }
+    }
+}
+
+/// What a step waits for, what went wrong, its buttons and its small print, as every sheet of steps ends.
+struct PhoneStepFoot: View {
+    let waiting: String?
+    let problem: String?
+    let buttons: [PhoneSignInStep.Button]
+    let foot: String?
+    let ring: PhoneStopRing
+    let press: (String) -> Void
+
+    var body: some View {
+        if let waiting {
+            HStack(spacing: PhoneTheme.space2) {
+                ProgressView().controlSize(.small)
+                Text(waiting).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier("sign-in-waiting")
+        }
+        if let problem {
+            Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("sign-in-problem")
+        }
+        PhoneChoiceRow {
+            ForEach(buttons) { button in
+                Button(button.label) { press(button.id) }
+                    .buttonStyle(PhoneChoiceStyle(primary: button.tone == .primary, danger: button.tone == .danger))
+                    .disabled(button.busy == true)
+                    .accessibilityIdentifier("sign-in-\(button.id)").phoneStop(button.id, ring)
+            }
+        }
+        if let foot { PhoneNoteLine(foot).accessibilityIdentifier("sign-in-foot") }
+    }
+}
+
+/// What a step offers to pick from, one row each, as Home and the sheets list them.
 struct PhoneSignInChoices: View {
     let choices: [PhoneSignInStep.Choice]
     var ring = PhoneStopRing(at: nil)
@@ -134,12 +158,15 @@ struct PhoneSignInChoices: View {
                             if let note = choice.note { Text(note).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary) }
                         }.multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        PhoneSymbol.rowChevron.foregroundStyle(PhoneTheme.muted).accessibilityHidden(true)
+                        if let chosen = choice.chosen {
+                            if chosen { Image(systemName: "checkmark").foregroundStyle(PhoneTheme.accent).accessibilityHidden(true) }
+                        } else { PhoneSymbol.rowChevron.foregroundStyle(PhoneTheme.muted).accessibilityHidden(true) }
                     }
                     .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                 }
                 .buttonStyle(PhoneRowStyle())
+                .accessibilityAddTraits(choice.chosen == true ? .isSelected : [])
                 .accessibilityIdentifier("sign-in-choice-\(choice.id)").phoneStop(choice.id, ring)
             }
         }

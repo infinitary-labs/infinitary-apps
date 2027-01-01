@@ -58,7 +58,8 @@ import { landOnForge } from "./forgeLanding";
 import { IntegrationActions } from "./IntegrationActions";
 import { InboxDeleteRow, InboxSection } from "./IntegrationInbox";
 import { IntegrationKeys } from "./IntegrationKeys";
-import { IntegrationRow, type IntegrationRowPlace } from "./IntegrationRow";
+import { IntegrationRow } from "./IntegrationRow";
+import type { IntegrationRowPlace } from "./integrationWords";
 import { IntegrationNoticeAside, ReturnPaste } from "./IntegrationSignInAsides";
 import {
   drawEnabled,

@@ -1,9 +1,9 @@
 package com.getinfinitary.kit
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -36,6 +36,17 @@ data class PhoneSignInAnswer(val status: Int, val page: String) {
     companion object {
         fun read(value: JsonElement): PhoneSignInAnswer =
             PhoneSignInAnswer(value["status"].whole ?: throw PhoneError.InvalidReply, value["page"].text ?: throw PhoneError.InvalidReply)
+
+        /** What the computer said to the browser's return; a return it could not be passed says why, under 502. */
+        suspend fun handedBack(ask: suspend () -> JsonElement): PhoneSignInAnswer = try {
+            read(ask())
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            PhoneSignInAnswer(502, "<!doctype html><meta charset=utf-8><p>${escape(error.message.orEmpty())}</p>")
+        }
+
+        private fun escape(words: String) = words.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     }
 }
 
@@ -58,9 +69,9 @@ class PhoneSignInReturnListener private constructor(
         }
     }
 
+    /** Takes no more returns. One already taken still gets its page, as on the iPhone. */
     fun stop() {
         runCatching { server.close() }
-        scope.cancel()
     }
 
     private suspend fun serve(connection: Socket) = connection.use {
@@ -104,13 +115,13 @@ class PhoneSignInReturnListener private constructor(
         private const val READ_MS = 10_000
 
         /** Listens on `port`, or answers null when this phone cannot: the port is taken, or the system refused. */
-        suspend fun start(port: Int, handBack: suspend (String) -> PhoneSignInAnswer): PhoneSignInReturnListener? =
+        suspend fun start(port: Int, host: String = "127.0.0.1", handBack: suspend (String) -> PhoneSignInAnswer): PhoneSignInReturnListener? =
             withContext(Dispatchers.IO) {
                 val server = ServerSocket()
                 try {
                     // A taken port is refused, never shared: the browser's return must reach this listener alone.
                     server.reuseAddress = false
-                    server.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port))
+                    server.bind(InetSocketAddress(InetAddress.getByName(host), port))
                 } catch (_: IOException) {
                     runCatching { server.close() }
                     return@withContext null

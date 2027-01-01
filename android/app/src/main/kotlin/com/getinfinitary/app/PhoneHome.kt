@@ -39,6 +39,8 @@ import com.getinfinitary.kit.PhoneRunFacts
 import com.getinfinitary.kit.PhonePrivateNetwork
 import com.getinfinitary.kit.PhoneSettings
 import com.getinfinitary.kit.PhoneSubscriptions
+import com.getinfinitary.kit.PhoneConnections
+import com.getinfinitary.kit.connectionsHome
 import com.getinfinitary.kit.PhoneCommunity
 import com.getinfinitary.kit.communityHome
 import com.getinfinitary.kit.PhoneTailscaleBackend
@@ -175,6 +177,7 @@ class PhoneHome(
     private var launched = false
     private val onScreen = PhoneOnScreen { (_screen.value as? Screen.Joined)?.session }
     private var google: Pair<PhoneSession, PhoneGoogle>? = null
+    private var connections: Pair<PhoneSession, PhoneConnections>? = null
     private val settings = mutableMapOf<PhoneSession, PhoneSettings>()
     private val community = mutableMapOf<PhoneSession, PhoneCommunity>()
     private val subscriptions = mutableMapOf<PhoneSession, PhoneSubscriptions>()
@@ -213,6 +216,23 @@ class PhoneHome(
                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, text))
             })
         }
+
+    /**
+     * Connecting and disconnecting the other integrations, kept with the session as Google's row is, so a waiting sign-in
+     * and its listener outlive a rotation; the sample has none (docs/android/integrations.md).
+     */
+    fun connections(session: PhoneSession): PhoneConnections? {
+        if (session.isSample) return null
+        connections?.takeIf { it.first === session }?.let { return it.second }
+        closeConnections()
+        return PhoneConnections(session.connectionsHome, SettingsScript.shared(context), scope, { reason -> ownerAnswer(context, reason) })
+            .also { connections = session to it }
+    }
+
+    private fun closeConnections() {
+        connections?.second?.stop()
+        connections = null
+    }
 
     private fun closeGoogle() {
         google?.second?.close()
@@ -309,6 +329,7 @@ class PhoneHome(
         going.remove(session)?.cancel()
         // A sign-in waiting on another computer ends with that computer's connection.
         if (google?.first !== session) closeGoogle()
+        if (connections?.first !== session) closeConnections()
         _screen.value = Screen.Joined(session)
         session.found(nearby.found.value.map { it.address })
         if (onScreen.shown) session.start()
@@ -393,6 +414,7 @@ class PhoneHome(
         session.stop()
         sessions.remove(mac.pin)?.let { secrets.remove(it); settings.remove(it); community.remove(it); subscriptions.remove(it)?.stop() }
         if (google?.first === session) closeGoogle()
+        if (connections?.first === session) closeConnections()
         val next = _kept.value.forget(mac.pin)
         runCatching { store.write(next) }
         _kept.value = next
@@ -653,6 +675,7 @@ class PhoneHome(
         _kept.value = next
         sessions.remove(pin)?.let { it.stop(); secrets.remove(it); settings.remove(it); community.remove(it) }
         if (google?.first?.mac?.value?.pin == pin) closeGoogle()
+        if (connections?.first?.mac?.value?.pin == pin) closeConnections()
         val shown = (_screen.value as? Screen.Joined)?.session
         if (shown == null || shown.isSample || shown.mac.value.pin == pin) {
             glancing?.cancel(); glancing = null

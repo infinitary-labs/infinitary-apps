@@ -465,23 +465,14 @@ private struct PhoneOtherAnswered: Decodable, Sendable { let id: String?; let vi
         Task {
             let session = session
             let started = await PhoneSignInReturnListener.start(port: page.port) { [weak self] path in
-                let answer = await Self.handBack(session, id: page.id, address: path)
+                let answer = await session.handSignInBack(id: page.id, address: path)
                 if answer.status == 502 { await self?.lost(page.id) }
                 return answer
             }
             guard case .waiting(let now?, _) = stage, now.id == page.id else { started?.stop(); return }
             listener = started
             stage = .waiting(page: page, caught: started != nil)
-            if !Self.isolated { showing = page.url }
-        }
-    }
-
-    /// Passes the browser's return to the computer and answers the page it said; one it cannot pass says why.
-    nonisolated private static func handBack(_ session: ReadOnlySession, id: String, address: String) async -> PhoneSignInAnswer {
-        do {
-            return try await session.request(.signInReturn, args: [["id": id, "address": address]], as: PhoneSignInAnswer.self)
-        } catch {
-            return PhoneSignInAnswer(status: 502, page: "<!doctype html><meta charset=utf-8><p>\(error.localizedDescription)</p>")
+            if !PhoneSignInReturnListener.isolated { showing = page.url }
         }
     }
 
@@ -511,8 +502,4 @@ private struct PhoneOtherAnswered: Decodable, Sendable { let id: String?; let vi
         if let target, !rows.contains(where: { $0.id == target }), stage == .idle { self.target = nil }
         read = true
     }
-
-    /// The isolated phone check never opens a browser: the simulator shares its computer's loopback address, so a
-    /// browser there would reach the computer's own sign-in directly, which no phone does.
-    private static var isolated: Bool { ProcessInfo.processInfo.environment["INFINITARY_ISOLATED_PHONE_TEST"] == "1" }
 }

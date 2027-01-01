@@ -1015,11 +1015,11 @@ Do not repeat this call; read ${name} to check what happened first.`
    * Sign one connection in again in the person's browser (an MCP server
    * whose sign-in ended). Its switches stay; its yeses end (`SignInTurns`).
    */
-  async signInAgain(id: string): Promise<IntegrationsView> {
+  async signInAgain(id: string, attempt?: string): Promise<IntegrationsView> {
     const row = this.byId(id);
     if (!row.binding.signInAgain || !row.connection.signIn)
       throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
-    const waiting = this.browserSignIn.start(this.viewOf(row).name);
+    const waiting = this.browserSignIn.start(this.viewOf(row).name, attempt);
     try {
       const keep = this.signInTurns.keep(row, waiting, () => this.rows());
       await row.binding.signInAgain(row.connection.id, waiting.handle, keep);

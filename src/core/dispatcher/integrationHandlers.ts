@@ -1,5 +1,6 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type { CoreServices } from "../coreServices";
+import { signInStoreOf } from "../secrets/signInStore";
 import { SIGN_IN_RETURN_WORDS, type SignInReturns } from "../signInReturns";
 
 type IntegrationHandlers = {
@@ -12,7 +13,12 @@ type IntegrationHandlers = {
 export function integrationHandlers(
   services: Pick<
     CoreServices,
-    "integrations" | "integrationInbox" | "integrationDiscord" | "cloudSandboxes" | "repos"
+    | "integrations"
+    | "integrationInbox"
+    | "integrationDiscord"
+    | "cloudSandboxes"
+    | "repos"
+    | "secrets"
   >,
   signInReturns: SignInReturns | undefined,
   say: (text: string) => void,
@@ -47,7 +53,11 @@ export function integrationHandlers(
       }
       return { view: services.integrations.changed() };
     },
-    "inf:integrations:sign-in-again": (id) => services.integrations.signInAgain(id),
+    "inf:integrations:sign-in-again": (id, only) =>
+      services.integrations.signInAgain(id, only?.attempt),
+    "inf:integrations:sign-in-store": async () => ({
+      store: signInStoreOf(await services.secrets.view()),
+    }),
     "inf:integrations:sign-in-page": (only) => services.integrations.openSignInPage(only?.attempt),
     "inf:integrations:sign-in": async (kind, consent, target) => {
       const signedIn = await services.integrations.signIn(kind, consent, target);

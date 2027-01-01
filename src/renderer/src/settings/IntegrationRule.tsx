@@ -1,21 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
-import {
-  INTEGRATION_RULE_WORDS,
-  type IntegrationActionView,
-  type IntegrationView,
-} from "@shared/integrations";
+import type { IntegrationActionView, IntegrationView } from "@shared/integrations";
 import { Button } from "../design";
-
-/**
- * An action's rule as Settings draws it: where the connection's place asks
- * itself (`IntegrationView.asker`, docs/integrations.md "The rules"), Always
- * allowed reads as that place asking, such as Google asks.
- */
-export function ruleWords(rule: IntegrationActionView["rule"], asker?: string): string {
-  return asker && rule === "allow"
-    ? m.settingsIntegrationsRuleAsker({ asker })
-    : INTEGRATION_RULE_WORDS[rule];
-}
+import { ruleWords } from "./integrationWords";
 
 /** The line over such a connection's actions: Infinitary does not ask there, the place does. */
 export function AskerLine({ integration }: { integration: IntegrationView }) {

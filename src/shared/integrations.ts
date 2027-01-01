@@ -406,6 +406,27 @@ export const GOOGLE_FOLLOW_UP_WAITS_MS = [5_000, 15_000, 30_000, 60_000, 120_000
  */
 export const SIGN_IN_WAIT_MS = 15 * 60_000;
 
+/**
+ * Whether the home can keep a new sign-in (`inf:integrations:sign-in-store`):
+ * `ready`, or the one thing in the way, by what fixes it. `off` is a home that
+ * keeps no Secrets, `repair` one whose saved Secrets were lost or changed,
+ * and `unavailable` a failure with no closer name.
+ */
+export const signInStoreSchema = z.strictObject({
+  store: z.enum([
+    "ready",
+    "off",
+    "locked",
+    "no-keyring",
+    "no-store",
+    "unanswered",
+    "restart",
+    "repair",
+    "unavailable",
+  ]),
+});
+export type SignInStore = z.infer<typeof signInStoreSchema>["store"];
+
 /** A client file as the person drops or pastes it: Google's JSON is a few hundred bytes. */
 export const integrationClientFileSchema = z
   .string()

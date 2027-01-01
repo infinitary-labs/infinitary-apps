@@ -406,7 +406,11 @@ The strip is at most two parts: the status line, and under it what needs the cap
   Each refresh shares a fact strip across those revisions inside the task-read projection, keyed by strip part and target so two open merge cards targeting different pull requests on one task do not share a cached strip; a task write invalidates it, and the next refresh reads again so time wording stays current.
   The shown strip takes a refresh in place: its frame keeps the one document it was born with and the bridge rewrites only what changed (`markup`, `docs/ui-plugins.md` "Bridge v2"), so a press on its pull request link that the minute's refresh lands in still opens the pull request (FI3-1093).
   Each state and each part of the reference names its fact in `data-fact` (one of `SETTLE_FACTS`, `src/shared/cards.ts`), so a test finds a fact by what it is (`factsStrip` in `tests/e2e/stack.ts`), never by its label's words.
-  The stage lifts the strip out of the body (`splitSettleFacts`, `src/shared/cards.ts`) and shows it in a sandboxed frame of its own in the card's foot, so a long body never scrolls it out of view.
+  The stage lifts the strip out of the body (`splitSettleFacts`,
+  `src/shared/cards.ts`) and shows it in a sandboxed frame of its own in the card's foot,
+  so on the desktop a long body never scrolls it out of view (`docs/browser-door.md`,
+  "On a phone's screen",
+  has the phone page's foot).
   A strip that is one status line starts the buttons' row when it fits there: its frame reports the width its facts take on one line (`resize`'s `line`, `src/shared/plugins/frameScript.ts`),
   `ResponseCard` gives the strip that width, and the row wraps unless it and the buttons all fit, so a strip with more facts, or with something that needs the captain,
   keeps the card's full width above the buttons.
@@ -1629,7 +1633,10 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   Every card whose author can read a reply (`cardTakesReplies` in `src/shared/cards.ts`) draws the field: a crewmate's card about its task and the first mate's card, merge cards, previews and notes included.
   The app's own cards, the welcome, a task's record and a panel card draw none.
 - **The field.**
-  It is host chrome (`ReplyRow`, `src/renderer/src/cards/CardThread.tsx`), in a row of its own under a hairline after the body and its attachment and above the buttons, so it stays in view however long the body is.
+  It is host chrome (`ReplyRow`,
+  `src/renderer/src/cards/CardThread.tsx`),
+  in a row of its own under a hairline after the body and its attachment and above the buttons,
+  so on the desktop it stays in view however long the body is.
   It reads "anything to add?"
   (`CARD_REPLY_HINT`) while empty, with ⇧⌘L at its far end, and the clip inside it at its left end takes files and pictures; nothing else shares its row, and Point at sits first in the card's head (`docs/card-threads.md`, "Pointing at a card").
   It grows to five lines, then scrolls; it holds a reply's 4,000 characters (`CARD_REPLY_MAX_CHARS`), and its count shows from 80 percent of that (`docs/composer.md`, "The card reply row").

@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Перейти к ответу в карточке",
   "commandFocusCardReplyWords": "что добавить, комментарий",
   "commandFocusMainMessage": "Перейти к главному сообщению",
+  "commandHomeFigureToggle": "Показать или скрыть старпома на Главной",
+  "commandHomeFigureToggleWords": "робот, фигура, персонаж, анимация, скрыть, показать",
   "commandHomeUpdate": "Обновить компьютер старпома",
   "commandHomeUpdateWords": "обновить, компьютер, удалённый, перезапустить, версия",
   "commandMessageDeleteToLineEnd": "Удалить до конца строки",

@@ -301,6 +301,9 @@ fun PhoneWorkspace(
     val heardGrouping by session.crewGrouping.collectAsState()
     LaunchedEffect(heardGrouping) { appearance?.heardCrewGrouping(heardGrouping) }
     val phoneGrouping = appearance?.crewGrouping?.collectAsState()?.value
+    val heardFigure by session.homeFigure.collectAsState()
+    LaunchedEffect(heardFigure) { appearance?.heardHomeFigure(heardFigure) }
+    val phoneFigure = appearance?.homeFigure?.collectAsState()?.value
     val context = LocalContext.current
     val panels = remember(session) { PanelsModel(session, context) }
     DisposableEffect(panels) { onDispose { panels.release() } }
@@ -702,7 +705,7 @@ fun PhoneWorkspace(
             val panelShown = if (wide) !folded && !maximized else shown != PhoneTab.Home
             val sizeControl = if (wide && homeStage.isNotEmpty()) CardSizeControl(maximized) { foldPrefs.maximize(!maximized) } else null
             SideEffect { voiceMover.sizeOffered = sizeControl != null }
-            CompositionLocalProvider(LocalStylus provides stylus, LocalCrewGrouping provides phoneGrouping, LocalHomeChrome provides chrome) {
+            CompositionLocalProvider(LocalStylus provides stylus, LocalCrewGrouping provides phoneGrouping, LocalHomeFigure provides phoneFigure, LocalHomeChrome provides chrome) {
             PhonePagesBox(room, choices, pages, keyboard, Modifier.weight(1f).fillMaxWidth(), stageOverRow = if (chrome.overRow) chrome.bottomSafe else null) {
                 if (panelShown) {
                     DisposableEffect(Unit) { onDispose { panelFocused = false } }

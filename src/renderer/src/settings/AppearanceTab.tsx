@@ -168,6 +168,8 @@ export function AppearanceTab() {
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
   const groupingShown = useCrewGroupingShown();
+  const homeFigure = useShellStore((s) => s.homeFigure);
+  const setHomeFigure = useShellStore((s) => s.setHomeFigure);
   // On a Mac controlling another, its look is its own (docs/view.md).
   const thisMac = useShellStore((s) => s.thisMac);
   // A refused choice is told beside its own control, over the saved look.
@@ -261,6 +263,19 @@ export function AppearanceTab() {
               checked={sideBySideViews}
               aria-label={m.settingsAppearanceSideBySide()}
               onChange={setSideBySideViews}
+            />
+          }
+        />
+        <SettingRow
+          id="home-figure"
+          error={errorFor("homeFigure")}
+          title={m.settingsAppearanceHomeFigure()}
+          description={m.settingsAppearanceHomeFigureDescription()}
+          control={
+            <Switch
+              checked={homeFigure}
+              aria-label={m.settingsAppearanceHomeFigure()}
+              onChange={setHomeFigure}
             />
           }
         />

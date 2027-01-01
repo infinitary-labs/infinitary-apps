@@ -664,6 +664,8 @@
   "phoneSettingsGoogleSignedIn": "Đã đăng nhập",
   "phoneSettingsGoogleSignedOut": "Chưa đăng nhập",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "Thuyền phó trên Trang chủ",
+  "phoneSettingsHomeFigureScope": "Vẽ thuyền phó ở giữa Trang chủ. Chỉ áp dụng trên {device} này.",
   "phoneSettingsIntegrations": "Tích hợp",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary dùng theo ngôn ngữ của điện thoại này. {computer} giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.",
   "phoneSettingsLanguageOpen": "Thay đổi trong Cài đặt",

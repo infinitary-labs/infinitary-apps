@@ -1187,7 +1187,17 @@ On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets 
 Each row has its name, one current-state line and a chevron, with no icon save the computer's glyph on its own row, and opens its page inside the same sheet on iPhone and iPad alike.
 The computer's row says its reach and, while the phone keeps other computers, how many (`phoneSettingsMoreComputers`); Notifications says On or Off, and Secrets approvals On, Off, Confirm on the computer or Set up approvals again.
 The computer's page holds, under its computers, what this phone can do there and that the conversation stays on the computer, then Infinitary on the computer with its update, then Tailscale in this app.
-Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation and, on a device that folds, Split at the fold, each this device's own; Integrations holds Google on the computer it controls (below); Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
+Appearance holds Theme,
+Text size,
+Language,
+Swipe to decide,
+Group crew animation,
+First mate on Home and,
+on a device that folds,
+Split at the fold,
+each this device's own;
+Integrations holds Google on the computer it controls (below);
+Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
 Projects,
 Intelligence,
 Runbooks,
@@ -1550,6 +1560,20 @@ Seats and program rings are prepared with the roster, outside the display callba
 No joining time is invented.
 Joining still confirms the link's computer address, not a name obtained before authenticating that computer.
 The details sheet names the connected view's ability to answer cards, send messages and control tasks, or explains read-only access when the Mac requires an update.
+
+### Hiding the first mate's figure
+
+The phone's Settings → Appearance holds First mate on Home, this device's own switch (`PhoneHomeFigure`, owned by `PhoneAppearance`), never sent to the computer.
+Off,
+the scene draws no figure,
+does not advance its motion and gives it no accessibility element or cues;
+the crew,
+their summaries and the working line above the message box stay (`docs/crew-orbits.md`,
+"Hiding the first mate's figure").
+A device with no saved choice takes the computer's once:
+it lists `home-figure`,
+reads `inf:settings:home-figure:get` at each reach and the preferences push after,
+and saves the first answer as its own.
 
 ## Panels
 

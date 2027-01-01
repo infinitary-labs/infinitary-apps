@@ -122,3 +122,7 @@ export function requestFirstmateFlicker(strength: number): void {
 export function takeFirstmateFlicker(): number | undefined {
   return pendingFirstmate.shift();
 }
+
+export function discardFirstmateFlickers(): void {
+  pendingFirstmate.length = 0;
+}

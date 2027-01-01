@@ -37,6 +37,8 @@ internal object PhoneHello {
         // No grouping in it, which a computer sends a phone that does not list it as by computer.
         PhoneContract.crewGrouping,
         PhoneContract.crewGroupingNone,
+        // The look's first mate figure choice, which a computer leaves out for a phone that does not list it.
+        PhoneContract.homeFigure,
         // An own theme's look, which a computer leaves out for a phone that does not list it.
         PhoneContract.themeLooks,
         // A phone that lists it is asked to dial a move's addresses before the move.

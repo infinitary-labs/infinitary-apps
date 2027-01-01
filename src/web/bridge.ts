@@ -28,7 +28,7 @@ import { askForLink, onHomeScreen } from "./homeScreen";
 import { inOpeningLanguage, startOpening } from "./openingScreen";
 import { cardInAddress, onPressedCard, PageNotifications } from "./pageNotifications";
 import { PagePresence } from "./pagePresence";
-import { answerHere, installedKeymap, type StandInContext } from "./standIns";
+import { answerHere, installedKeymap, type StandInContext, withOwnLook } from "./standIns";
 import { browserThisMac } from "./thisMac";
 
 /**
@@ -150,7 +150,8 @@ async function start(): Promise<void> {
 
   const handlers = new Map<string, Set<Handler>>();
   const push = (channel: string, payload: unknown) => {
-    for (const handler of handlers.get(channel) ?? []) handler(undefined, payload);
+    const taken = withOwnLook(channel, payload);
+    for (const handler of handlers.get(channel) ?? []) handler(undefined, taken);
   };
   let contact: DoorContact = "reaching";
   let welcome: DoorWelcome | null = null;
@@ -300,7 +301,10 @@ async function start(): Promise<void> {
         if (isBrowserWatchChannel(channel)) return watches.view(channel, args, thisWindow);
         if (channel === "inf:call:start")
           return calls.start(() => link.ask(channel, args), thisWindow);
-        return link.ask(channel, args);
+        const answer = link.ask(channel, args);
+        // Only the preferences are touched: every other answer keeps its own timing against the pushes.
+        if (channel !== "inf:shell:preferences") return answer;
+        return answer.then((preferences) => withOwnLook(channel, preferences));
       },
       on: (channel, handler) => {
         const set = handlers.get(channel) ?? new Set();

@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Ir a la respuesta de la tarjeta",
   "commandFocusCardReplyWords": "algo que agregar, comentario",
   "commandFocusMainMessage": "Ir al mensaje principal",
+  "commandHomeFigureToggle": "Mostrar u ocultar el primer oficial en Inicio",
+  "commandHomeFigureToggleWords": "robot, figura, personaje, animación, ocultar, mostrar",
   "commandHomeUpdate": "Actualizar la computadora del primer oficial",
   "commandHomeUpdateWords": "actualizar, computadora, remoto, reiniciar, versión",
   "commandMessageDeleteToLineEnd": "Borrar hasta el final de la línea",

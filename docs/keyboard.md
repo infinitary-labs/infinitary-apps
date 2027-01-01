@@ -167,6 +167,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `ambient.style`, Choose ambient music | window, run by the shell page | none: chosen by name (music, style, lofi, sound, ambience, pick and change find it too) |
 | `private.toggle`, Show or hide personal details | window, run by the shell page | ⌥⌘S |
 | `crew-grouping.computer`, Group crew animation by computer; `crew-grouping.project`, Group crew animation by project; `crew-grouping.none`, No grouping in crew animation | window, run by the shell page | none |
+| `home-figure.toggle`, Show or hide the first mate on Home | window, run by the shell page | none: chosen by name (robot, figure, character, animation, hide and show find it too) |
 | `usage.unit`, Switch Usage units | window, run by the shell page | none: chosen by name (tokens, cost, dollars and estimate find it too) |
 | `usage.wrapped`, Open Wrapped | window, run by the shell page | none: chosen by name (wrapped, share, picture, year in review and post find it too) |
 | `allowance.recheck`, Recheck allowance | window, run by the shell page | none: chosen by name (quota, refresh, usage, limit, account and switch find it too) |

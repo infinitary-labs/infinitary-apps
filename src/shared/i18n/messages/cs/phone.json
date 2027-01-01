@@ -718,6 +718,8 @@
   "phoneSettingsGoogleSignedIn": "Přihlášeno",
   "phoneSettingsGoogleSignedOut": "Nepřihlášeno",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "První důstojník na stránce Domů",
+  "phoneSettingsHomeFigureScope": "Kreslí prvního důstojníka uprostřed stránky Domů. Platí jen pro toto zařízení {device}.",
   "phoneSettingsIntegrations": "Integrace",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary se řídí jazykem tohoto telefonu. Počítač {computer} si ponechává vlastní jazyk a posádka píše v něm.",
   "phoneSettingsLanguageOpen": "Změnit v Nastavení",

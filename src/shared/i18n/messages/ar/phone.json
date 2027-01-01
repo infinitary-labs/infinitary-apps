@@ -754,6 +754,8 @@
   "phoneSettingsGoogleSignedIn": "تم تسجيل الدخول",
   "phoneSettingsGoogleSignedOut": "لم يُسجَّل الدخول",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "نائب القبطان في الرئيسية",
+  "phoneSettingsHomeFigureScope": "يرسم نائب القبطان في وسط الرئيسية. مضبوط على جهاز {device} هذا فقط.",
   "phoneSettingsIntegrations": "التكاملات",
   "phoneSettingsLanguageFollowsAndroid": "يتبع Infinitary لغة هذا الهاتف. يحتفظ {computer} بلغته الخاصة، ويكتب بها الطاقم.",
   "phoneSettingsLanguageOpen": "التغيير في الإعدادات",

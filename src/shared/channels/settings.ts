@@ -234,6 +234,16 @@ export const settingsChannels = {
     request: z.tuple([z.strictObject({ grouping: crewGroupingSchema })]),
     response: z.strictObject({ grouping: crewGroupingSchema }),
   },
+  // Whether Home draws the first mate's figure (`home-figure`): a phone reads
+  // it at each reach and keeps the first answer as its own choice when it has
+  // none.
+  "inf:settings:home-figure:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.strictObject({ on: z.boolean() }),
+  },
   // The settings a panel reads (`settings.current`, primitives/live-reads.md):
   // each named line's panel value, by name, and never a line without one.
   "inf:settings:current": {

@@ -83,6 +83,7 @@ import com.getinfinitary.kit.PhoneCommunity
 import com.getinfinitary.kit.PhoneCommunityPage
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneCrewGrouping
+import com.getinfinitary.kit.PhoneHomeFigure
 import com.getinfinitary.kit.PhoneLook as LookChoice
 import com.getinfinitary.kit.PhoneFormats
 import com.getinfinitary.kit.PhoneGoogle
@@ -516,6 +517,7 @@ private fun AppearancePage(session: PhoneSession, appearance: PhoneAppearance, c
         }
     }
     SwipeToDecide(appearance, device)
+    HomeFigure(session, appearance, device)
     LocalFoldPrefs.current?.let { FoldSplit(it); StylusTop(it) }
 }
 
@@ -574,6 +576,35 @@ private fun SwipeToDecide(appearance: PhoneAppearance, device: String) {
             )
         }
         Text(PhoneMessages.`phoneSettingsSwipeToDecideScope`(`device` = device), style = PhoneFonts.callout, color = palette.secondary)
+    }
+}
+
+/** First mate on Home is this phone's own switch (`PhoneHomeFigure`), never sent to the computer; the row turns it. */
+@Composable
+private fun HomeFigure(session: PhoneSession, appearance: PhoneAppearance, device: String) {
+    val palette = LocalPalette.current
+    val saved by appearance.homeFigure.collectAsState()
+    val heard by session.homeFigure.collectAsState()
+    val on = PhoneHomeFigure.drawn(saved, heard)
+    val words = PhoneMessages.`phoneSettingsHomeFigure`()
+    Spacer(Modifier.height(PhoneTheme.space2))
+    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(value = on, role = Role.Switch, onValueChange = appearance::homeFigure)
+                .testTag("phone-home-figure"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(words, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.weight(1f))
+            Switch(
+                checked = on, onCheckedChange = null,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent,
+                    uncheckedThumbColor = palette.secondary, uncheckedTrackColor = palette.panel, uncheckedBorderColor = palette.lineStrong,
+                ),
+            )
+        }
+        Text(PhoneMessages.`phoneSettingsHomeFigureScope`(`device` = device), style = PhoneFonts.callout, color = palette.secondary)
     }
 }
 

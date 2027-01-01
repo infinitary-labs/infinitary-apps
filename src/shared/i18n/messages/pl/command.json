@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Przejdź do odpowiedzi na kartę",
   "commandFocusCardReplyWords": "coś do dodania, komentarz",
   "commandFocusMainMessage": "Przejdź do głównej wiadomości",
+  "commandHomeFigureToggle": "Pokaż lub ukryj pierwszego oficera na stronie Główna",
+  "commandHomeFigureToggleWords": "robot, figurka, postać, animacja, ukryj, pokaż",
   "commandHomeUpdate": "Zaktualizuj komputer pierwszego oficera",
   "commandHomeUpdateWords": "aktualizacja, komputer, zdalny, uruchom ponownie, wersja",
   "commandMessageDeleteToLineEnd": "Usuń do końca wiersza",

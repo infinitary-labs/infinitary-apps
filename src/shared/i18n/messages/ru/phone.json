@@ -718,6 +718,8 @@
   "phoneSettingsGoogleSignedIn": "Вход выполнен",
   "phoneSettingsGoogleSignedOut": "Вход не выполнен",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "Старпом на Главной",
+  "phoneSettingsHomeFigureScope": "Рисует вашего старпома в центре Главной. Действует только на этом {device}.",
   "phoneSettingsIntegrations": "Интеграции",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary следует языку этого телефона. Компьютер {computer} использует свой язык, и экипаж пишет на нём.",
   "phoneSettingsLanguageOpen": "Изменить в Настройках",

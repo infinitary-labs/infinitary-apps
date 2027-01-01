@@ -718,6 +718,8 @@
   "phoneSettingsGoogleSignedIn": "Zalogowano",
   "phoneSettingsGoogleSignedOut": "Nie zalogowano",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "Pierwszy oficer na stronie Główna",
+  "phoneSettingsHomeFigureScope": "Rysuje pierwszego oficera na środku strony Główna. Ustawiane tylko na urządzeniu {device}.",
   "phoneSettingsIntegrations": "Integracje",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary używa języka tego telefonu. Komputer {computer} zachowuje własny język i w nim pisze załoga.",
   "phoneSettingsLanguageOpen": "Zmień w Ustawieniach",

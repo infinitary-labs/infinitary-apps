@@ -18,8 +18,9 @@ import { shownCard, shownEntry } from "./stack";
  * part 4: at a phone's 393 x 852 the tab shows the iPhone app's screens. A
  * finger on a card's body, which the door's frame keeps from the page, turns
  * the card under the door's own policy; Tasks shows the captain's tasks, with
- * search as its only button; Settings says the first mate's computer is live; and a choice pressed on
- * the phone reaches the first mate's computer. The layout itself is
+ * search as its only button; Settings says the first mate's computer is live; a choice pressed on
+ * the phone reaches the first mate's computer; and this browser's own Appearance hides the first mate's
+ * figure (#1196) and keeps that across a reload. The layout itself is
  * tests/browser/phone-layout.test.tsx's.
  */
 
@@ -138,6 +139,22 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
         ),
       )
       .toEqual({ chosen_action: "east" });
+
+    const figure = tab.getByRole("img", { name: /^First mate - /, includeHidden: true });
+    await expect(figure).toHaveCount(1);
+    await tab.getByRole("button", { name: m.phoneCommonSettings(), exact: true }).tap();
+    await settings.getByRole("radio", { name: m.phoneSettingsThisPhone(), exact: true }).tap();
+    await settings.locator("[data-phone-open=appearance]").tap();
+    const shown = tab.getByRole("switch", {
+      name: m.settingsAppearanceHomeFigure(),
+      exact: true,
+    });
+    await shown.tap();
+    await expect(shown).not.toBeChecked();
+    await expect(figure).toHaveCount(0);
+    await tab.reload();
+    await expect(shownCard(tab, SECOND)).toBeVisible();
+    await expect(figure).toHaveCount(0);
   } finally {
     await browser?.close();
     await launched.close();

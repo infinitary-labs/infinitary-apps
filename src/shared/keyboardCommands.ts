@@ -961,6 +961,20 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCrewGroupingNoneWords());
     },
   },
+  // Settings → Appearance's First mate on Home, the other way. No default key.
+  "home-figure.toggle": {
+    get label() {
+      return m.commandHomeFigureToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandHomeFigureToggleWords());
+    },
+  },
   // Tokens or estimated dollars, everywhere in Usage at once; it opens
   // Usage, so the switch is seen, and the core remembers the choice.
   "usage.unit": {

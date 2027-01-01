@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Đi tới phần trả lời của thẻ",
   "commandFocusCardReplyWords": "thêm ý kiến, bình luận",
   "commandFocusMainMessage": "Đi tới tin nhắn chính",
+  "commandHomeFigureToggle": "Hiện hoặc ẩn thuyền phó trên Trang chủ",
+  "commandHomeFigureToggleWords": "robot, hình, nhân vật, hình động, ẩn, hiện",
   "commandHomeUpdate": "Cập nhật máy tính của thuyền phó",
   "commandHomeUpdateWords": "cập nhật, máy tính, từ xa, khởi động lại, phiên bản",
   "commandMessageDeleteToLineEnd": "Xóa đến cuối dòng",

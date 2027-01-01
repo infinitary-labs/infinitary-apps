@@ -15,6 +15,8 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
     struct Input {
         var roster: PhoneSceneRoster
         var state: PhoneCharacter.State
+        /// Whether the first mate's figure is drawn in the middle (`PhoneHomeFigure`).
+        var figure = true
         /// The first mate shortening its conversation (CharacterCinch).
         var fold = CharacterFold()
         /// A settled drawing: Reduce Motion, hidden, behind a record or in the background.
@@ -235,12 +237,14 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         let started = ProcessInfo.processInfo.systemUptime
         #endif
         let roster = input.roster, still = input.still, now = still ? 0 : self.now
-        let pose = still ? CharacterPose.still(input.state, folding: input.fold.folding, at: 0)
+        // Hidden, the figure's motion does not advance, and none of the crew effects it sets off plays.
+        let pose: CharacterPose? = !input.figure ? nil : still ? CharacterPose.still(input.state, folding: input.fold.folding, at: 0)
             : character.advance(to: now, state: input.state, fold: input.fold, stormHome: cache.stormHome)
         // A warp takes the home crew along (CharacterWarp), as the first mate's 280-point drawing plays it.
-        let frame = lit(crew.frame(roster: roster, now: now, settled: still, warp: CharacterWarp.frame(pose, coreR: 280 * 0.27),
-                                   supernova: CharacterSupernova.frame(pose, coreR: 280 * 0.27),
-                                   meteors: CharacterMeteors.frame(pose, coreR: 280 * 0.27, home: cache.stormHome)),
+        let frame = lit(crew.frame(roster: roster, now: now, settled: still,
+                                   warp: pose.flatMap { CharacterWarp.frame($0, coreR: 280 * 0.27) },
+                                   supernova: pose.flatMap { CharacterSupernova.frame($0, coreR: 280 * 0.27) },
+                                   meteors: pose.flatMap { CharacterMeteors.frame($0, coreR: 280 * 0.27, home: cache.stormHome) }),
                         project: input.lit, byComputer: input.litComputer, elapsed: lightElapsed, duration: still ? 0 : PhoneTheme.surfaceSeconds)
         let palette = input.palette
         // A warp's wormhole and stars lie behind every crewmate and the first mate.
@@ -258,16 +262,20 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
             CharacterMeteors.drawSky(meteors, at: CGPoint(x: roster.homeX, y: roster.height / 2), scale: PhoneSceneRoster.ringScale, palette: palette, near: false, in: &pen)
         }
         PhoneCrewPainter.draw(frame, roster: roster, now: now, still: still, in: &pen, palette: palette, inspected: input.bracketed?.task)
-        var firstmate = pen
-        firstmate.translateBy(x: roster.homeX - 140, y: roster.height / 2 - 140)
-        CharacterPainter.draw(pose, in: &firstmate, size: CGSize(width: 280, height: 280), cache: cache, palette: palette, source: input.source)
+        if let pose {
+            var firstmate = pen
+            firstmate.translateBy(x: roster.homeX - 140, y: roster.height / 2 - 140)
+            CharacterPainter.draw(pose, in: &firstmate, size: CGSize(width: 280, height: 280), cache: cache, palette: palette, source: input.source)
+        }
         if let meteors {
             CharacterMeteors.drawSky(meteors, at: CGPoint(x: roster.homeX, y: roster.height / 2), scale: PhoneSceneRoster.ringScale, palette: palette, near: true, in: &pen)
         }
         PhoneCrewPainter.drawMarks(frame, selection: input.selection, bracketed: input.bracketed, in: &pen, palette: palette)
         #if DEBUG
         // The scene scope excludes the nested first mate's separate character reading.
-        CharacterFrameMetrics.shared.record(start: started, source: input.source, mode: pose.mode.rawValue, heat: pose.heat, rotation: pose.a, drawing: .scene)
+        if let pose {
+            CharacterFrameMetrics.shared.record(start: started, source: input.source, mode: pose.mode.rawValue, heat: pose.heat, rotation: pose.a, drawing: .scene)
+        }
         #endif
     }
 }
@@ -327,6 +335,7 @@ struct PhoneSceneBackdrop {
     let renderer: PhoneSceneRenderer
     let roster: PhoneSceneRoster
     let state: PhoneCharacter.State
+    let figure: Bool
     let fold: CharacterFold
     let still: Bool
     let running: Bool
@@ -352,7 +361,7 @@ extension View {
                 if let backdrop {
                     // The stage's corner in the window's space, so the scene sits where the stage shows it.
                     let stage = window[backdrop.stage]
-                    PhoneSceneSurface(renderer: backdrop.renderer, roster: backdrop.roster, state: backdrop.state, fold: backdrop.fold,
+                    PhoneSceneSurface(renderer: backdrop.renderer, roster: backdrop.roster, state: backdrop.state, figure: backdrop.figure, fold: backdrop.fold,
                                       still: backdrop.still, running: backdrop.running,
                                       offset: CGSize(width: backdrop.offset.width + stage.minX, height: backdrop.offset.height + stage.minY),
                                       scale: backdrop.scale, selection: backdrop.selection, bracketed: backdrop.bracketed, lit: backdrop.lit,
@@ -371,6 +380,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
     let renderer: PhoneSceneRenderer
     let roster: PhoneSceneRoster
     let state: PhoneCharacter.State
+    var figure = true
     var fold = CharacterFold()
     let still: Bool
     let running: Bool
@@ -394,7 +404,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
         #else
         let source = ""
         #endif
-        renderer.update(.init(roster: roster, state: state, fold: fold, still: still, running: running, offset: offset, scale: scale,
+        renderer.update(.init(roster: roster, state: state, figure: figure, fold: fold, still: still, running: running, offset: offset, scale: scale,
                               palette: CharacterPainter.Palette(context.environment), selection: selection, bracketed: bracketed, lit: lit,
                               litComputer: litComputer, source: source))
     }

@@ -122,6 +122,18 @@ describe("a crew grouping sent to a view or phone that may not know No grouping"
   });
 });
 
+// #1196: an older app reads the look strictly, so it must never meet the
+// first mate figure field.
+it("sends a hidden first mate figure only to a view that lists the change", () => {
+  const older = { protocolVersion: "16.0.0", system: "macos", changes: [] };
+  const newer = { ...older, changes: ["home-figure"] };
+  const look = { theme: "dark", homeFigure: false };
+  expect(lookFor("inf:settings:appearance:get", look, unreadLook(older))).toEqual({
+    theme: "dark",
+  });
+  expect(lookFor("inf:settings:appearance:get", look, unreadLook(newer))).toEqual(look);
+});
+
 it("answers and pushes an android phone as ios to a connected view that does not list android-system", async () => {
   const pixel: DeviceView = {
     id: "pixel",

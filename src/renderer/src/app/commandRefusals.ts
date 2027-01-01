@@ -667,6 +667,7 @@ const REFUSALS: Readonly<
   "ambient.toggle": () => null,
   "private.toggle": () => null,
   "ambient.style": () => null,
+  "home-figure.toggle": () => null,
   "crew-grouping.computer": () => null,
   "crew-grouping.project": () => null,
   "crew-grouping.none": () => null,

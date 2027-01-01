@@ -57,6 +57,7 @@ export const APPLICATION_SUITES = [
   "ci-queue.spec.ts",
   "claude-seat-own-turn.spec.ts",
   "computer-work-hours-row.spec.ts",
+  "home-figure.spec.ts",
   "continued-merge.spec.ts",
   "conversation-new-card.spec.ts",
   "build-menu.spec.ts",

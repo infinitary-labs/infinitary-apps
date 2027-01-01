@@ -1,5 +1,6 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { ownThemesRead } from "@shared/ownColorThemes";
+import { homeFigureValue } from "@shared/settingValues";
 import type { CoreServices } from "../coreServices";
 
 type AppearanceHandlers = {
@@ -8,6 +9,7 @@ type AppearanceHandlers = {
     | "inf:settings:appearance:get"
     | "inf:settings:own-themes:get"
     | "inf:settings:appearance:set"
+    | "inf:settings:home-figure:get"
     | "inf:settings:own-list:get"
     | "inf:settings:own-list:set"
     | "inf:settings:own-list:remove"
@@ -24,6 +26,7 @@ type AppearanceHandlers = {
 export function appearanceHandlers(services: CoreServices): AppearanceHandlers {
   return {
     "inf:settings:appearance:get": () => services.settings.getAppearance(),
+    "inf:settings:home-figure:get": () => homeFigureValue(services.settings.getAppearance()),
     "inf:settings:own-themes:get": () => ownThemesRead(services.settings.getAppearance()),
     "inf:settings:appearance:set": (appearance) => services.preferences.setAppearance(appearance),
     "inf:settings:own-list:get": () => services.preferences.ownList(),

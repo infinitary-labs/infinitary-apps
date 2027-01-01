@@ -138,6 +138,8 @@
   "commandFocusCardReply": "カードの返信欄へ移動",
   "commandFocusCardReplyWords": "追記, コメント, 返信",
   "commandFocusMainMessage": "メインのメッセージ欄へ移動",
+  "commandHomeFigureToggle": "ホームの一等航海士を表示または非表示",
+  "commandHomeFigureToggleWords": "ロボット, 姿, キャラクター, アニメーション, 隠す, 表示",
   "commandHomeUpdate": "一等航海士のコンピューターをアップデート",
   "commandHomeUpdateWords": "アップデート, コンピューター, リモート, 再起動, バージョン",
   "commandMessageDeleteToLineEnd": "行末まで削除",

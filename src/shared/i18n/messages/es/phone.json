@@ -700,6 +700,8 @@
   "phoneSettingsGoogleSignedIn": "Sesión iniciada",
   "phoneSettingsGoogleSignedOut": "Sin sesión iniciada",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "Primer oficial en Inicio",
+  "phoneSettingsHomeFigureScope": "Dibuja a tu primer oficial en el centro de Inicio. Solo se aplica en este {device}.",
   "phoneSettingsIntegrations": "Integraciones",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary sigue el idioma de este teléfono. {computer} conserva su propio idioma, y la tripulación escribe en él.",
   "phoneSettingsLanguageOpen": "Cambiar en Ajustes",

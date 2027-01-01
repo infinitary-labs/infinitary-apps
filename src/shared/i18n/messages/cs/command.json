@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Přejít na odpověď na kartě",
   "commandFocusCardReplyWords": "něco dodat, komentář",
   "commandFocusMainMessage": "Přejít na hlavní zprávu",
+  "commandHomeFigureToggle": "Zobrazit nebo skrýt prvního důstojníka na stránce Domů",
+  "commandHomeFigureToggleWords": "robot, postava, figurka, animace, skrýt, zobrazit",
   "commandHomeUpdate": "Aktualizovat počítač prvního důstojníka",
   "commandHomeUpdateWords": "aktualizace, počítač, vzdálený, restart, verze",
   "commandMessageDeleteToLineEnd": "Smazat do konce řádku",

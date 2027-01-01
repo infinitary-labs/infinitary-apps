@@ -69,6 +69,7 @@ export type AppearanceSlice = {
   cardView: CardView;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
+  homeFigure: boolean;
   /**
    * Whether the window draws emails, network addresses and keys in the open,
    * rather than hidden until pressed (docs/private-details.md).
@@ -128,6 +129,7 @@ export type AppearanceSlice = {
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
   setSideBySideViews: (on: boolean) => void;
+  setHomeFigure: (on: boolean) => void;
   setPrivateDetailsShown: (shown: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
@@ -160,6 +162,7 @@ function lookOf(s: ShellState, appearance: Appearance, stackOnly: boolean): Part
     // disk, never from these, so the overlay leaves the window's look as it is.
     cardView: overlay || stackOnly ? "stack" : (appearance.cardView ?? "stack"),
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
+    homeFigure: appearance.homeFigure ?? true,
     privateDetailsShown: appearance.privateDetailsShown ?? false,
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
@@ -287,6 +290,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
         sideBySideViews: s.sideBySideViews,
+        homeFigure: s.homeFigure,
         ...(s.privateDetailsShown ? { privateDetailsShown: true } : {}),
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
@@ -318,6 +322,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewGrouping: "computer",
     cardView: "stack",
     sideBySideViews: true,
+    homeFigure: true,
     privateDetailsShown: false,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
@@ -402,6 +407,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });
       saveAppearance("sideBySideViews", { sideBySideViews });
+    },
+    setHomeFigure: (homeFigure) => {
+      set({ homeFigure });
+      saveAppearance("homeFigure", { homeFigure });
     },
     setPrivateDetailsShown: (privateDetailsShown) => {
       set({ privateDetailsShown });

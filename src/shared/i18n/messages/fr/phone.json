@@ -700,6 +700,8 @@
   "phoneSettingsGoogleSignedIn": "Connecté",
   "phoneSettingsGoogleSignedOut": "Non connecté",
   "phoneSettingsGoogleSummary": "Google : {account}",
+  "phoneSettingsHomeFigure": "Second sur l’Accueil",
+  "phoneSettingsHomeFigureScope": "Dessine votre second au milieu de l’Accueil. Réglé sur cet {device} uniquement.",
   "phoneSettingsIntegrations": "Intégrations",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary suit la langue de ce téléphone. {computer} garde sa propre langue, dans laquelle l’équipage écrit.",
   "phoneSettingsLanguageOpen": "Modifier dans Réglages",

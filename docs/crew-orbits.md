@@ -285,6 +285,15 @@ Until the board names any project, as before the first board or with an older ho
 By project, while a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
 `crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage.
 
+## Hiding the first mate's figure
+
+Settings → Appearance → First mate on Home is on by default; command search and the first mate set it too (`home-figure`).
+Off, Home does not mount the first mate's figure, so its animation loop stops.
+The crew ring, its labels and summaries, opening a task from it and the working mark above the message box stay, and the middle of the ring is left empty.
+The crew's effects that the figure sets off end with it, and requests for the figure made while it is hidden are dropped, so showing it again replays nothing.
+Each computer and each phone keeps its own choice, and a phone that has made none starts from the computer's, once (`docs/ios.md`, "Hiding the first mate's figure", and `docs/android/home-figure.md`).
+A phone-size browser draws the figure too, and its own Appearance page has the same switch, kept in that browser.
+
 ## Visible seats
 
 On desktop, iPhone and iPad, each main orbit spaces only the occupants drawn on it (INF-1375, approved A: keep small circles and close the gaps).

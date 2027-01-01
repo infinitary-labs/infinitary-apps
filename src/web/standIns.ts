@@ -25,6 +25,7 @@ import { DEFAULT_KEY_REMINDERS } from "@shared/keyReminders";
 import { isSafeCardHref } from "@shared/linkify";
 import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
 import type { KeySystem } from "@shared/platform";
+import type { Appearance, ShellPreferences } from "@shared/preferences";
 import { privateSitesViewSchema } from "@shared/privateSites";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import { opensFromCard } from "../core/openExternal";
@@ -83,6 +84,26 @@ function keepLook(name: string, value: unknown): unknown {
   look[name] = value;
   localStorage.setItem(LOOK_KEY, JSON.stringify(look));
   return value;
+}
+
+/**
+ * What the first mate says on `channel`, as this window takes it. Its preferences carry its own
+ * computer's look, which would repaint over this browser's saved one at every load and push. The
+ * lists of own styles and themes stay the first mate's, the one copy (docs/view.md).
+ */
+export function withOwnLook(channel: string, value: unknown): unknown {
+  if (channel !== "inf:shell:preferences") return value;
+  const { appearance, layout } = savedLook();
+  if (!appearance && !layout) return value;
+  const theirs = value as ShellPreferences;
+  const { ownColorThemes, ambientOwnStyles } = theirs.appearance;
+  return {
+    ...theirs,
+    ...(appearance
+      ? { appearance: { ...(appearance as Appearance), ownColorThemes, ambientOwnStyles } }
+      : {}),
+    ...(layout ? { layout } : {}),
+  };
 }
 
 /** Plain http opens only to a name the captain's Private sites list covers, as the desktop's program opens it. */

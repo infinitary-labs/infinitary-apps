@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useCrewGroupingShown } from "../../app/crewGroupingShown";
 import { windowDefaultLanguage } from "../../app/language";
 import { useShellStore } from "../../app/store";
-import { Button } from "../../design";
+import { Button, Switch } from "../../design";
 import { changesOff, type ViewMac } from "../../devices/viewWords";
 import { LanguageRow } from "../../settings/AppearanceTab";
 import { ControllingTab } from "../../settings/ControllingTab";
@@ -67,6 +67,8 @@ export function NotificationsPage({
 export function AppearancePage({ mac }: { mac: ViewMac }) {
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
+  const homeFigure = useShellStore((s) => s.homeFigure);
+  const setHomeFigure = useShellStore((s) => s.setHomeFigure);
   const error = useShellStore((s) => s.appearanceError);
   const grouping = useCrewGroupingShown();
   return (
@@ -100,6 +102,16 @@ export function AppearancePage({ mac }: { mac: ViewMac }) {
           />
         </section>
       )}
+      <section className="phone-group phone-switch-row">
+        <div className="phone-heading">
+          <h3>{m.settingsAppearanceHomeFigure()}</h3>
+        </div>
+        <Switch
+          checked={homeFigure}
+          aria-label={m.settingsAppearanceHomeFigure()}
+          onChange={setHomeFigure}
+        />
+      </section>
       {error && <Note tone="warn">{error.message}</Note>}
     </>
   );

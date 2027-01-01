@@ -168,6 +168,16 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     ).toEqual(["Crew animation grouped by computer"]);
   });
 
+  // #1196: the first mate hides and shows its own figure on Home.
+  it("hides the first mate's figure on Home and shows it again", async () => {
+    const was = await appearance();
+    const hidden = await asked("home-figure", { on: false });
+    expect(await appearance()).toEqual({ ...was, homeFigure: false });
+    expect(hidden.lines).toEqual(["First mate on Home hidden"]);
+    await asked("home-figure", { on: true });
+    expect((await appearance()).homeFigure).toBeUndefined();
+  });
+
   // INF-14053's plan, the captain's "an option for this setting to do no
   // grouping": the first mate sets it on its own computer's look, with its
   // own Activity line, and the pair answers it to a view that reads none.

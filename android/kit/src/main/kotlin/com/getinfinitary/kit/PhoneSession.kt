@@ -188,6 +188,7 @@ class PhoneSession(
         call::turned)
     init { call.recorded = { strip.recordedUntil } }
     private val grouping = PhoneSessionCrewGrouping(scope, { contact }) { read(it) }
+    private val figure = PhoneSessionHomeFigure(scope, { contact }) { read(it) }
     private val sites = PhoneSessionPrivateSites(scope, { contact }) { read(it) }
     /**
      * INF-6366, the iPhone's `stripRounds`: the newest recorded rounds the message area draws from, newest first, from the conversation's newest page
@@ -246,6 +247,8 @@ class PhoneSession(
     val privateSites: StateFlow<List<String>> get() = sites.sites
     /** The computer answers its grouping, so the phone's Appearance offers its own choice. */
     val homeGroupsCrew: StateFlow<Boolean> get() = grouping.homeGroups
+    /** Whether the computer's Home draws the first mate's figure; null until heard (`PhoneSessionHomeFigure`). */
+    val homeFigure: StateFlow<Boolean?> get() = figure.figure
     private val usage = PhoneSessionUsage(
         appVersion, run, scope, wall,
         inReach = { contact == PhoneReach.InReach && socket != null },
@@ -973,6 +976,7 @@ class PhoneSession(
         homeHearsShown = PhoneContract.catchUpShown in changes
         usage.welcomed(changes)
         grouping.welcomed(PhoneContract.crewGrouping in changes)
+        figure.welcomed(PhoneContract.homeFigure in changes)
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         moveReach.homeKeepsGivenAddresses = PhoneContract.homeAddedAddresses in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
@@ -1116,6 +1120,9 @@ class PhoneSession(
             if (grouping.homeGroups.value && channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
                 grouping.heard(look["crewGrouping"].text)
             }
+            if (channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
+                figure.heard(look["homeFigure"].bool)
+            }
             panels.pushed(channel, payload, held?.panelPushes)
         } finally {
             if (seq >= welcomeSeq) { showHeld(); settleCatchUp() }
@@ -1227,6 +1234,7 @@ class PhoneSession(
             waitingReads.wake()
             readDrafts()
             grouping.reached()
+            figure.reached()
             sites.reached()
             usage.handOver()
             attention.sendOwedSightings()

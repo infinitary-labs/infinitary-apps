@@ -7,7 +7,7 @@ import { builtInProject } from "../character/crew/crewGroups";
 import { crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
 import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
-import { requestStageClearedFidget } from "../character/emoteSignal";
+import { discardCharacterRequests, requestStageClearedFidget } from "../character/emoteSignal";
 import { Firstmate } from "../character/Firstmate";
 import { motionToken } from "../design/motion";
 import { useStageCovered } from "../phone/phoneStore";
@@ -160,6 +160,12 @@ export const HomeMate = memo(function HomeMate() {
   // "Grouping the crew"): by project, the focused project, not a rest, picks
   // the middle.
   const crewGrouping = useShellStore((s) => s.crewGrouping);
+  const homeFigure = useShellStore((s) => s.homeFigure);
+  // Reactions asked for while no figure was drawn are old news when it returns.
+  useLayoutEffect(() => {
+    if (homeFigure) return;
+    return discardCharacterRequests;
+  }, [homeFigure]);
   const projects = useBoardProjects();
   const grouping = useMemo(
     () =>
@@ -250,17 +256,19 @@ export const HomeMate = memo(function HomeMate() {
           teach={teach}
           focus={crewFocus}
         >
-          <Firstmate
-            listening={listening}
-            busy={firstmateBusy}
-            folding={firstmateFolding}
-            foldStarts={firstmateFoldStarts}
-            hidden={showCards}
-            size={300}
-            kick={readKick}
-            submitSignal={submitted}
-            theme={theme}
-          />
+          {homeFigure && (
+            <Firstmate
+              listening={listening}
+              busy={firstmateBusy}
+              folding={firstmateFolding}
+              foldStarts={firstmateFoldStarts}
+              hidden={showCards}
+              size={300}
+              kick={readKick}
+              submitSignal={submitted}
+              theme={theme}
+            />
+          )}
         </CrewOrbit>
       </div>
     </div>

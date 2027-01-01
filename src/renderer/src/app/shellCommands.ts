@@ -773,6 +773,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     const s = useShellStore.getState();
     s.setPrivateDetailsShown(!s.privateDetailsShown);
   },
+  "home-figure.toggle": () => {
+    const shell = useShellStore.getState();
+    shell.setHomeFigure(!shell.homeFigure);
+  },
   "crew-grouping.computer": () => useShellStore.getState().setCrewGrouping("computer"),
   "crew-grouping.project": () => useShellStore.getState().setCrewGrouping("project"),
   "crew-grouping.none": () => useShellStore.getState().setCrewGrouping("none"),

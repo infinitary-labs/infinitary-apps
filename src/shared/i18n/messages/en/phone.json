@@ -682,6 +682,8 @@
   "phoneSettingsGoogleSignedIn": "Signed in",
   "phoneSettingsGoogleSignedOut": "Not signed in",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "First mate on Home",
+  "phoneSettingsHomeFigureScope": "Draws your first mate in the middle of Home. Set on this {device} only.",
   "phoneSettingsIntegrations": "Integrations",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary follows this phone's language. {computer} keeps its own language, and the crew writes in it.",
   "phoneSettingsLanguageOpen": "Change in Settings",

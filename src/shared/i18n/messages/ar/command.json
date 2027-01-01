@@ -138,6 +138,8 @@
   "commandFocusCardReply": "الانتقال إلى رد البطاقة",
   "commandFocusCardReplyWords": "إضافة, تعليق, رد",
   "commandFocusMainMessage": "الانتقال إلى الرسالة الرئيسية",
+  "commandHomeFigureToggle": "إظهار نائب القبطان في الرئيسية أو إخفاؤه",
+  "commandHomeFigureToggleWords": "روبوت, شكل, شخصية, رسوم متحركة, إخفاء, إظهار",
   "commandHomeUpdate": "تحديث حاسوب نائب القبطان",
   "commandHomeUpdateWords": "تحديث, حاسوب, عن بعد, إعادة تشغيل, نسخة",
   "commandMessageDeleteToLineEnd": "الحذف حتى نهاية السطر",

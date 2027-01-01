@@ -30,6 +30,7 @@ struct PhoneSettingsSheet: View {
     @FocusState private var foldFocused: Bool
     @FocusState private var pencilFocused: Bool
     @FocusState private var groupingFocused: Bool
+    @FocusState private var figureFocused: Bool
     /// Which About link the keyboard rings; none until Tab is pressed.
     @State private var aboutRing: String?
     @Environment(\.openURL) private var openURL
@@ -588,6 +589,7 @@ struct PhoneSettingsSheet: View {
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
             if groupingShown { crewGrouping(appearance) }
+            homeFigure(appearance)
         }
     }
 
@@ -752,6 +754,28 @@ struct PhoneSettingsSheet: View {
             Text(PhoneMessages.phoneSettingsSwipeToDecideScope(device: label))
                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("phone-swipe-to-decide-scope")
+        }
+    }
+
+    /// #1196: First mate on Home is this device's own switch (`PhoneHomeFigure`), never sent to the computer. Tab
+    /// reaches it; Return or Space flips it.
+    private func homeFigure(_ appearance: PhoneAppearance) -> some View {
+        let drawn = PhoneHomeFigure.drawn(saved: appearance.homeFigure, heard: session.homeFigure)
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            HStack(spacing: PhoneTheme.space3) {
+                Text(PhoneMessages.phoneSettingsHomeFigure()).font(PhoneFont.headline)
+                Spacer(minLength: 0)
+                Toggle(PhoneMessages.phoneSettingsHomeFigure(), isOn: Binding(get: { drawn }, set: { appearance.homeFigure = $0 }))
+                    .labelsHidden().tint(PhoneTheme.accent)
+                    .focusable().focused($figureFocused)
+                    .onKeyPress(.return) { appearance.homeFigure = !drawn; return .handled }
+                    .onKeyPress(.space) { appearance.homeFigure = !drawn; return .handled }
+                    .overlay { if figureFocused { Capsule().strokeBorder(PhoneTheme.accent, lineWidth: 1.5).padding(-3) } }
+                    .accessibilityIdentifier("phone-home-figure")
+            }
+            .padding(.top, PhoneTheme.space3)
+            Text(PhoneMessages.phoneSettingsHomeFigureScope(device: label))
+                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 

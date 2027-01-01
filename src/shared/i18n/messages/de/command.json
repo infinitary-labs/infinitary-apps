@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Zur Antwort der Karte gehen",
   "commandFocusCardReplyWords": "ergänzen, hinzufügen, Kommentar, kommentieren",
   "commandFocusMainMessage": "Zur Hauptnachricht gehen",
+  "commandHomeFigureToggle": "Ersten Offizier in der Übersicht ein- oder ausblenden",
+  "commandHomeFigureToggleWords": "Roboter, Figur, Charakter, Animation, ausblenden, einblenden",
   "commandHomeUpdate": "Computer des ersten Offiziers aktualisieren",
   "commandHomeUpdateWords": "aktualisieren, Computer, Fernzugriff, Neustart, Version",
   "commandMessageDeleteToLineEnd": "Bis zum Zeilenende löschen",

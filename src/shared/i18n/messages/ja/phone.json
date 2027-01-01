@@ -664,6 +664,8 @@
   "phoneSettingsGoogleSignedIn": "サインイン済み",
   "phoneSettingsGoogleSignedOut": "サインインしていません",
   "phoneSettingsGoogleSummary": "Google：{account}",
+  "phoneSettingsHomeFigure": "ホームの一等航海士",
+  "phoneSettingsHomeFigureScope": "ホームの中央に一等航海士を描きます。この {device} でのみ設定されます。",
   "phoneSettingsIntegrations": "連携",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary はこの電話の言語に従います。{computer} は独自の言語を保ち、乗組員はその言語で書きます。",
   "phoneSettingsLanguageOpen": "設定で変更",

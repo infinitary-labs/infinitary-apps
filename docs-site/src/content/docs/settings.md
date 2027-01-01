@@ -113,6 +113,10 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
 - **Crew labels** chooses what each crewmate's label in the crew animation shows: **Model**, **Task key**, **Short title**, the default, which names its task in a few words, or **Off**.
   Labels show while one orbit holds 12 crew or fewer, and pointing at a crewmate still opens its summary.
+- **First mate on Home** draws your first mate in the middle of Home, on by default.
+  Turn it off to keep the crew ring and the working mark with an empty middle.
+  It is set on this computer only, and command search and your first mate can change it too.
+  Your iPhone, iPad and Android phone have the same switch and keep their own choice, starting from this computer's.
 - **Group crew animation** seats the crew in the crew animation **By computer**, the default, **By project**, each project's crew together whichever computer runs them, or with **No grouping**, every crewmate around your first mate.
   It is set on this computer only, so your other computers and phones keep their own choice.
   It shows once you have two projects or more or a second computer that runs work, and command search and your first mate can change it too.

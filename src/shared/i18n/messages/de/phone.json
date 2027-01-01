@@ -682,6 +682,8 @@
   "phoneSettingsGoogleSignedIn": "Angemeldet",
   "phoneSettingsGoogleSignedOut": "Nicht angemeldet",
   "phoneSettingsGoogleSummary": "Google: {account}",
+  "phoneSettingsHomeFigure": "Erster Offizier in der Übersicht",
+  "phoneSettingsHomeFigureScope": "Zeichnet deinen ersten Offizier in die Mitte der Übersicht. Nur auf diesem {device} eingestellt.",
   "phoneSettingsIntegrations": "Integrationen",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary folgt der Sprache dieses Telefons. {computer} behält seine eigene Sprache, und die Crew schreibt in ihr.",
   "phoneSettingsLanguageOpen": "In den Einstellungen ändern",

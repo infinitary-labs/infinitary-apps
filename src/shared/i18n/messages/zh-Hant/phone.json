@@ -664,6 +664,8 @@
   "phoneSettingsGoogleSignedIn": "已登入",
   "phoneSettingsGoogleSignedOut": "未登入",
   "phoneSettingsGoogleSummary": "Google：{account}",
+  "phoneSettingsHomeFigure": "首頁上的大副",
+  "phoneSettingsHomeFigureScope": "在首頁中央繪製大副。只套用在這台 {device} 上。",
   "phoneSettingsIntegrations": "整合",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary 會跟隨這支手機的語言。{computer} 會保留自己的語言，船員用它來寫。",
   "phoneSettingsLanguageOpen": "在設定中更改",

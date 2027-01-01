@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Aller à la réponse de la carte",
   "commandFocusCardReplyWords": "ajouter, commentaire, remarque",
   "commandFocusMainMessage": "Aller au message principal",
+  "commandHomeFigureToggle": "Afficher ou masquer le second sur l’Accueil",
+  "commandHomeFigureToggleWords": "robot, figure, personnage, animation, masquer, afficher",
   "commandHomeUpdate": "Mettre à jour l’ordinateur du second",
   "commandHomeUpdateWords": "mise à jour, ordinateur, distance, redémarrer, version",
   "commandMessageDeleteToLineEnd": "Supprimer jusqu’à la fin de la ligne",

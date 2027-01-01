@@ -138,6 +138,8 @@
   "commandFocusCardReply": "Go to the card's reply",
   "commandFocusCardReplyWords": "anything to add, comment",
   "commandFocusMainMessage": "Go to the main message",
+  "commandHomeFigureToggle": "Show or hide the first mate on Home",
+  "commandHomeFigureToggleWords": "robot, figure, character, animation, hide, show",
   "commandHomeUpdate": "Update the first mate's computer",
   "commandHomeUpdateWords": "update, computer, remote, restart, version",
   "commandMessageDeleteToLineEnd": "Delete to the end of the line",

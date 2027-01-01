@@ -54,6 +54,7 @@ import SwiftUI
                 .onChange(of: model.keptPins) { _, pins in if let pins { appearance.kept(pins) } }
                 // INF-14053: a device that has not chosen its own crew grouping starts from the computer's, once.
                 .onChange(of: model.connection?.crewGrouping, initial: true) { _, grouping in appearance.heardCrewGrouping(grouping) }
+                .onChange(of: model.connection?.homeFigure, initial: true) { _, drawn in appearance.heardHomeFigure(drawn) }
         }
         .commands {
             CommandGroup(after: .textEditing) {

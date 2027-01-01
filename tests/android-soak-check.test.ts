@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { standInPlay } from "../scripts/android-play-handover.ts";
 import { STEP_JOB } from "../scripts/android-release-steps.ts";
 import { look, print, readPhones, soleBuild } from "../scripts/android-soak-check.ts";
+import { deferred } from "./helpers/deferred";
 
 const pause = vi.hoisted(() => vi.fn<(milliseconds: number) => Promise<void>>());
 vi.mock("node:timers/promises", async (load) => {
@@ -446,8 +447,8 @@ describe("the phone counts", () => {
       () => Response.json({ error: "counts unavailable" }, { status: 503 }),
       () => Response.json(ANSWER),
     );
-    const requested = Promise.withResolvers<number>();
-    const elapsed = Promise.withResolvers<void>();
+    const requested = deferred<number>();
+    const elapsed = deferred<void>();
     pause.mockImplementationOnce((milliseconds) => {
       requested.resolve(milliseconds);
       return elapsed.promise;

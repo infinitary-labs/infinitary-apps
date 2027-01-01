@@ -130,6 +130,13 @@ const openTitles = (page: Page) =>
   page.evaluate(async () =>
     (await window.infinitary.cards.list()).map((card) => card.title).toSorted(),
   );
+const asideTitles = (page: Page) =>
+  page.evaluate(async () =>
+    (await window.infinitary.cards.list())
+      .filter((card) => card.minimized)
+      .map((card) => card.title)
+      .toSorted(),
+  );
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
 test("one press takes Got it on every merge note and leaves every other card", async ({}) => {
@@ -229,6 +236,25 @@ test("with every card put aside, the same action runs from command search", asyn
     await runFromSearch(app, page, "cards.minimize-all");
     await expect(page.locator("[data-card-layer]")).toHaveCount(0);
 
+    await test.step("Undo stands alone over the empty stage and puts every note aside again", async () => {
+      const before = await openTitles(page);
+      await runFromSearch(app, page, "cards.got-it-all");
+      const alone = page.locator("[data-card-undo-alone] [data-card-undo]");
+      await expect(alone).toBeVisible();
+      await expect(alone).toHaveAccessibleName(
+        m.phoneCardsSwipeUndoChoice({
+          choice: m.uiCardGotItAll({ count: MERGED.length + ASIDE.length + 1 }),
+        }),
+      );
+      expect(await openTitles(page)).toEqual(before);
+      await alone.click();
+      await expect(undo(page)).toHaveCount(0);
+      await pastTheWait(page);
+      await expect(page.locator("[data-card-layer]")).toHaveCount(0);
+      expect(await asideTitles(page)).toEqual(before);
+    });
+
+    // The same press again, left alone: it takes every note Undo brought back.
     await runFromSearch(app, page, "cards.got-it-all");
     await expect.poll(() => openTitles(page)).toEqual([ANSWER, DECISION, OTHER, TALKED].toSorted());
 

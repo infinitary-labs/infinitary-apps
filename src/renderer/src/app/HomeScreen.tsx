@@ -22,6 +22,8 @@ export const HomeScreen = memo(function HomeScreen() {
   const [layerUp, setLayerUp] = useState(showCards);
   if (showCards && !layerUp) setLayerUp(true);
   const emptied = useCallback(() => setLayerUp(false), []);
+  // A press can wait with the stage empty all along, every card put aside: the layer draws its Undo.
+  const undoes = useShellStore((s) => s.waitingPress !== null);
   const listening = useListening();
   const screenLabel = showCards ? "Working" : listening ? "Listening" : "Null state"; // i18n-exempt: not shown, screen name for the design tools
   return (
@@ -31,7 +33,7 @@ export const HomeScreen = memo(function HomeScreen() {
     >
       {!showCards && !greetingShown && <GateLayer open={gateUp} />}
       {greetingShown && <StageGreeting />}
-      {(showCards || layerUp) && <CardLayer onEmptied={emptied} />}
+      {(showCards || layerUp || undoes) && <CardLayer onEmptied={emptied} />}
     </div>
   );
 });

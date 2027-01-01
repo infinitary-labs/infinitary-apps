@@ -241,6 +241,7 @@ The pager updates its position at the press and dims that numeral to 40% opacity
 While a choice waits for Undo,
 the pill stands between the arrows in the page number's place (`UndoPress` in `src/renderer/src/app/stage/UndoPress.tsx`),
 and alone in the pager's place once fewer than two cards are left.
+It stands there too when the stage was already empty at the press, as when **Got it on every merge note** runs with every card put aside: `HomeScreen` keeps the card layer mounted while a press waits.
 The unread dots, New badge and New jump use the held entry’s position until reveal; repeated New jumps keep their one-pass order and undrawn return.
 Arrows still step from the latest selection and the total updates immediately.
 A card that leaves the stack starts its drop immediately, independently of the next body’s readiness; choices, confirmed closes and withdrawals share this path.

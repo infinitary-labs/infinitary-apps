@@ -1744,7 +1744,10 @@ and the look for fixed and repeated issues,
 `Agreement check` (the start of a listing that waited for the contributor agreement,
 once that check finishes) and `Handed over` (the list of issues that GitHub's side of intake hands the local rounds,
 which its own run starts,
-`docs/public-ci.md` "Intake").
+`docs/public-ci.md` "Intake",
+and a conflicting outside version near its turn,
+which the start of reviewed outside checks hands the crew,
+`docs/public-ci.md` "Starting a reviewed version").
 A called workflow takes its caller's trigger through its `trigger` input, so each level of GitHub's full name leads with it: `Main push · Desktop checks / Main push · Linux journeys / Main push · App journeys (Linux; serial group 3/4)`; a runner list that shows only the last level still says what started it.
 A workflow only a caller starts (`alpha-wait.yml`, `batch-checks.yml`, `linux-startup.yml`, `mac-installer.yml`, `mac-update.yml`) requires that input and keeps no fallback of its own, and a release says its trigger once, in its `resolve` job's `trigger` output, which every later job's name and every workflow it calls read (INF-2539).
 Workflow names and files, job ids, run titles, concurrency groups and artifact names keep their earlier names, so triggers, queues and the readers of `github.workflow` are unchanged.

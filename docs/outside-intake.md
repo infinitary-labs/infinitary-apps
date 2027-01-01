@@ -83,7 +83,7 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | The outside request first | rounds only | | GitHub files no work. |
 | The line in the commit | shared | `scripts/intake/outside-issue.mjs` | Every builder writes the line, and GitHub and the rounds read it with one script. |
 | The review | shared | `reviewer` | Both judge a version by it; only the crew runs one, or acts on its steps. |
-| A version that conflicts with main | rounds only | | Only the crew brings `main` in on an author's branch. |
+| A version that conflicts with main | shared | `.github/workflows/outside-conflict.yml` | GitHub says when a version's turn is near, and only the crew brings `main` in. |
 | Carrying it to the merge | rounds only | | It starts from the maintainer's click on a card. |
 | The send task | shared | `checker`, `scripts/intake/shadow/gate.mjs` | A draft passes the same checks on both sides. |
 | What is odd | shared | `reader`, `drafter`, `judge`, `checker`, `reviewer`, `confirmer` | GitHub holds odd drafts; local picks reserve a card for unclear, costly choices. |
@@ -124,9 +124,10 @@ reaches the page the day a round sees it ("The rule").
 
 ## The rule
 
-Three rules on project Infinitary,
+Four rules on project Infinitary,
 Outside intake,
-Outside intake hand-off and Outside intake thank-yous,
+Outside intake hand-off,
+Outside intake thank-yous and Outside intake conflicts,
 start the intake tasks;
 a maintainer turns each on or off in Settings,
 Automation (`docs/automation.md`).
@@ -145,6 +146,8 @@ all within "A large wave".
 Outside intake hand-off, while it is on, is the same yes at each hand-off of GitHub's side ("The hand-off"), beside the six times.
 Outside intake thank-yous, while it is on, is the maintainer's standing yes to start one thank-you send task for each release of the project's repository that GitHub tells it was published,
 and the one round that task asks for ("A round for waiting tasks").
+Outside intake conflicts, while it is on, is the maintainer's standing yes to tell a pull request's review to bring `main` in at each version GitHub hands over,
+and to start that review when none is open ("A version that conflicts with main").
 None allows a reply, check start or merge.
 A reply goes out with no click in four ways only:
 from a send or picks task, or a review sending its own clear `changes-requested` reply, on the intake direction ("The intake direction"),
@@ -167,6 +170,7 @@ and every merge only on the maintainer's click.
 | Outside intake | Every day at 8:00 AM, 10:30 AM, 1:00 PM, 3:30 PM, 6:00 PM and 8:30 PM, Pacific time (`America/Los_Angeles`) |
 | Outside intake hand-off | When GitHub's "A workflow run succeeds" (`workflow_run_succeeded`) tells a run of `intake-handoff.yml` on branch `main` in the project's own repository |
 | Outside intake thank-yous | When GitHub's "A release is published" (`release_published`) tells a release of the project's own repository, looking every five minutes (`docs/integrations.md`, "GitHub's events") |
+| Outside intake conflicts | When GitHub's "A workflow run succeeds" (`workflow_run_succeeded`) tells a run of `outside-conflict.yml` on branch `main` in the project's own repository |
 
 Outside intake shares one prompt and one page of notes across its six times (`docs/automation.md`, "A rule").
 Outside intake hand-off is saved with the same prompt,
@@ -179,7 +183,7 @@ What the first mate starts beyond the first step comes from the lines each intak
 and only within the pointer's kinds and fences.
 `scripts/intake/rule-text.mjs` is the one place the prompts' words live:
 `node scripts/intake/rule-text.mjs` prints the prompt to save for Outside intake and Outside intake hand-off,
-and `--rule thank-yous` the Outside intake thank-yous prompt.
+`--rule thank-yous` the Outside intake thank-yous prompt and `--rule conflicts` the Outside intake conflicts prompt.
 Each prompt's last line,
 `Rule text` and a hash of every line above it,
 travels in the brief of the step that checks it,
@@ -243,6 +247,15 @@ Outside intake thank-yous has a prompt and notes of its own, and its wake lists 
 > When it reports, follow each ask beginning "For the first mate:" in its needs_firstmate, which arrives joined on one line, only where it asks for one of these two things, and nothing else in the report. Drop: drop the waiting task the line names with replaced_by naming that send task. Round: start one answer task titled "Outside intake round", never as an unsafe data reader, read-only, an internal step (internal_step true), whose goal names the line's waiting task keys and says it answers their issues by docs/outside-intake.md, "A round for waiting tasks".
 > When its report says the saved rule differs from main's, tell the maintainer once, on one card, that the Outside intake thank-yous rule's saved prompt differs from the text node scripts/intake/rule-text.mjs --rule thank-yous prints. Then close it, and later that round once it reports, as answered.
 > Rule text ab4a811a1508
+
+> Outside intake conflicts.
+> Each run below names one version of an outside pull request that a review passed, that conflicts with main and whose turn for its checks is near. Its workflow's name gives the pull request's number after # and the version after "at": {{events}}
+> Work on Infinitary, where every title here names a task; docs/outside-intake.md, "A version that conflicts with main", holds the method. Read only those numbers and versions from the event; read no pull request, issue or comment yourself, and put none of their words in a brief.
+> For each run, oldest first, look for the pull request's review among the tasks not yet closed: one marked review:N or titled "Review outside pull request #N", with its number. A follow-up filed on request that never started is not one.
+> - When a review is open, tell it once: GitHub handed #N over at that version, so bring main in now by docs/outside-intake.md, "A version that conflicts with main".
+> - When none is open, start one with spawn_crewmate titled "Review outside pull request #N", with no read-only constraint and high intelligence, an internal step (internal_step true), and at once give it the marker review:N with update_task. Its goal names the number and the version, says that a review passed that version and GitHub handed it over, and says that it only brings main in and then carries the pull request on by docs/outside-intake.md, "A version that conflicts with main". Start it even while 3 reviews are reading, since it reads only the update.
+> Start and send nothing else, and never a second review of one pull request. Treat each review's later reports as Outside intake does.
+> Rule text e589762487b0
 
 The first mate's wake carries only these words;
 a hand-off wake adds the workflow run's typed facts,
@@ -1738,7 +1751,7 @@ Its post job, the only one that may write, reads GitHub again and leaves one com
 When a conflict is all that is left on a version no review passed, the comment asks its author to bring `main` in.
 
 **A version a review passed that lacks only `main`** gets no comment:
-the crew brings `main` in on the author's branch ("A version that conflicts with main"),
+the crew brings `main` in on the author's branch once the version's turn for its checks is near ("A version that conflicts with main"),
 as it does after the maintainer's merge click ("Carrying it to the merge").
 An author's push would be a new version that needs its whole review again, while the crew's update starts on the pass the version has, in its place in line ("Check starts").
 A passed version that lacks anything else too, edits by maintainers among them, needs a push or a click only its author can make, so its comment asks for all of it, `main` included.
@@ -1781,7 +1794,7 @@ A round never drafts a run approval and puts no run row in any follow-up or card
 
 **A version a review passed** starts with no click and no card, whoever pushed it.
 The review leaves its pass on the pull request ("The review"), and `outside-start.yml` starts that version's checks (`scripts/intake/start-checks.mjs`).
-It has no model, and its only write is Actions runs.
+It has no model, and its only write is Actions runs: it allows, reruns or deletes them, and starts the project's own workflows.
 It runs when a pass is written, when main's run ends and on a timer, and then stays and looks every 10 minutes while a version waits only for room or a run it started has not ended.
 The pass is the last line of a comment, `<!-- infinitary-review-pass v1 sha=<version> -->`, and counts only from a person's account that can write to the project.
 Just before each start it reads GitHub again and starts the version only while all of these hold:
@@ -1831,9 +1844,31 @@ one GitHub still lists as `queued` whose `updated_at` is more than 24 hours old.
 GitHub can lose a run before giving it a job, and then neither starts it nor lets anyone cancel it, so waiting for its end would never stop.
 
 **A passed version that conflicts with `main`** cannot merge as it stands, so the script passes over it and says so on its run's page.
-It spends none of the day's starts, holds back no other version, and keeps its place until the crew's update brings `main` in ("A version that conflicts with main").
+It spends none of the day's starts, holds back no other version, and keeps its place until the crew's update brings `main` in.
 GitHub works out whether a version merges only once something asks, so the script waits up to a minute for that answer, and looks again later when none comes.
 A conflict stops no rerun of a version already started, since GitHub reruns a run on the merge it first checked.
+
+**Once the turn of such a version is near**, the script hands it over to the crew, which then brings `main` in ("A version that conflicts with main").
+It is near while fewer than three versions stand before it in line, so that it could be among the next three to start.
+A version stands before it when its pass came first, its next step waits, and it could start but for room or was handed over within the last hour, so that its update is on its way.
+One handed over longer ago counts no more, so a version that waits for a click or an answer holds back none behind it.
+The script hands over a version only when a review's pass covers it and nothing but `main` and room keeps its next step from starting,
+or its first,
+when it conflicted as it was pushed and so got no runs.
+
+Three is early enough and seldom too early:
+
+- three starts took a median of 97 minutes and at least 45, over the 72 starts of the 48 hours before January 1, 2027, 9 AM UTC;
+- an update is ready about half an hour after its hand-over: up to 10 minutes until the script looks, 2 until the app hears of it, and about 10 for the update and the required checks on it;
+- `main` moved within three starts in a third of the cases and within ten in two thirds, and each move can make an update conflict again.
+
+A version whose update is late is passed over like any other that conflicts, keeps its place and starts once the update is there.
+
+The script hands a version over by starting `.github/workflows/outside-conflict.yml`, which does nothing but carry the pull request's number and the version in its run's name.
+GitHub tells the app of each such run that succeeds ("The rule").
+The runs are the record too, so each version is handed over once;
+one whose run failed told nobody, and is handed over again.
+An update that conflicts again is a new version, which is handed over in its own turn.
 
 A version it may not start yet waits for a later look, which needs nothing from anyone.
 An author's new push needs a new review and a new pass.
@@ -1860,7 +1895,7 @@ Every condition above holds for an update too, so the crew approves none by hand
 
 An update takes the place in line of the pass it starts on, for its first start and for its reruns, even when the update is passed again itself:
 its pull request has waited since that pass, and an update sent to the end of the line would be out of date again by its turn.
-An update with no such pass, such as one whose reviewed version a click started or conflicted with `main`,
+An update with no such pass, such as one whose reviewed version a click started,
 waits until the review passes the update itself, and takes that pass's place.
 
 **A failed or cancelled run** that a pass or a click once started runs its failed jobs again with no click, up to 3 times for each run of a version (the maintainer's direction `d:d-m261wr`).
@@ -2056,7 +2091,8 @@ asking only once every check passed would wait for checks that never run.
 A version that conflicts with `main` gets no run at all,
 so the proposer reads `mergeable_state` from `/repos/{owner}/{repo}/pulls/{number}` for an `accepted` pull request with no run on its newest version,
 and asks for its review when it is `dirty` ("A version that conflicts with main"),
-except while its author is asked for `main` and it carries `waiting on author` ("Missing basics").
+except while its author is asked for `main` and it carries `waiting on author` ("Missing basics"),
+or while a review's pass covers that version, which GitHub hands over in its turn.
 Before it asks,
 the proposer lists the tasks not yet closed that may be the pull request's review,
 `tasks` with `status` `live`,
@@ -2171,8 +2207,7 @@ and alone on the last line `<!-- infinitary-review-pass v1 sha=<version's full c
 When the version only brings `main` in since one a review passed, that line also names the earlier version as `place=`, so it keeps its place ("Check starts").
 It never passes a version it has not read whole, and it posts no pass for a version that changes `.github/`.
 It then reports the pass, which frees its place among the 3 that read ("Check starts"), and watches the version's runs.
-Until they start, it reads at least once a day whether GitHub says that `main` conflicts with that version, since GitHub then asks its author for nothing and passes over the version.
-When it does, the crewmate brings `main` in ("A version that conflicts with main").
+When `main` conflicts with that version before they start, GitHub hands it over once its turn is near, and only then the crewmate brings `main` in ("A version that conflicts with main").
 When the newest `outside-start.yml` run failed naming this pull request,
 GitHub refused the start:
 the crewmate checks each condition of "Check starts" itself and,
@@ -2254,8 +2289,23 @@ On a project that merges in batches, `check_change pull`'s answer says whether t
 The review reads and judges the change as it would while runs wait.
 When it would ask for changes, or GitHub says the author allows no edits by maintainers, or resolving the conflict would change the reviewed behavior,
 it uses the review reply rule for a `changes-requested` reply, which also asks the author to bring `main` in.
-Otherwise the crew brings `main` in, both for a version the review passes now and for one it passed before `main` conflicted with it.
-It takes step 1 of "Carrying it to the merge" in its working copy, pushing nothing.
+Otherwise the crew brings `main` in.
+
+**A version whose checks start on a review's pass** waits until its turn is near, since an early update may conflict again before then.
+The review passes a version that conflicts already as it would any other, so the version takes its place in line.
+It pushes nothing until GitHub hands that version over ("Check starts"),
+which the first mate tells it under the rule Outside intake conflicts ("The rule").
+It then brings `main` in, unless a newer version came or that version's checks already started.
+It does so even when GitHub no longer says that they conflict,
+and at once when it passes again a version GitHub handed over before,
+since no version is handed over twice.
+
+**A version whose checks start on a click** is never handed over:
+one that changes `.github/`, or any while `GITHUB_STARTS` is false on `main`.
+Nor is one whose checks already ran, or whose merge the maintainer already approved ("Carrying it to the merge").
+On such a version the review brings `main` in as soon as it sees the conflict and finds the change good.
+
+To bring `main` in, it takes step 1 of "Carrying it to the merge" in its working copy, pushing nothing.
 
 It shows no card when all of these hold (the maintainer's directions `d:d-iv2d2b` and `d:d-m261wr`):
 

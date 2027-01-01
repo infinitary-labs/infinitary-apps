@@ -96,7 +96,8 @@ function takesThroughout(taskId: string, steps: readonly Step[]): boolean {
       arrived += steps[at]?.received ?? 0;
       taken += took[at] ?? 0;
     }
-    // The last steps are under a piece, which the piece that ends with them covers.
+    // The last steps are under a piece. With uneven readings they can lie in none, and count only
+    // in the whole minute.
     if (overMs < leastMs) return true;
     return taken >= arrived * TASK_PART && taken >= LEAST_SPEED * (overMs / 1000);
   };

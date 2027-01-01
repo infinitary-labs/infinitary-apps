@@ -577,6 +577,8 @@ so the held choice still goes.
 The same value closes the swipe menu and the question before Discard or Review carefully, and returns a card still flying off.
 The open question's buttons stay in view when the card loses room (`PhoneQuestionHold`),
 as when a new card's count takes the pager from beside the message box to a row of its own at a large text size,
+with the scroll held until UIKit's scroller has the height SwiftUI gave, looked for 60 times a second for at most a second (`keepQuestion`),
+since SwiftUI puts back a scroll past the taller scroller's end;
 and they rest at the card's end once the top bar and the bottom row are back after reading;
 a fold opened, a body still growing or a scroll leaves what the captain reads where it is, as on Android (`docs/android/swipe-changed-card.md`).
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.

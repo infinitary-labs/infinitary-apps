@@ -18,6 +18,8 @@ extension ScrollGeometry {
 @MainActor final class PhoneQuestionPlace {
     var hold = PhoneQuestionHold()
     var offset: Double = 0, content: Double = 0, height: Double = 0
+    /// Counts the readings and the looks between them, so a look a newer one replaced does nothing.
+    var look = 0
 }
 
 struct PhoneCardPane: View {
@@ -556,7 +558,13 @@ struct PhoneCardPane: View {
 
     /// Brings an open question back to the card's end when `PhoneQuestionHold` says so. While the end zone outlasts the
     /// chrome's return (`chromeEndRoom`), a scroll to the end lands a whole zone past it, so the answer waits.
-    func keepQuestion() {
+    ///
+    /// SwiftUI tells a lost height before UIKit's scroller has it. A scroll to the end asked for then lands past the taller
+    /// scroller's end, and SwiftUI puts it back, which read as the reader's own scroll and let the question go. So the
+    /// scroll waits for the scroller, and each look asks the whole rule again: a question closed or a finger or typing
+    /// since ends the wait. After `looks` looks, a second, it is asked for all the same.
+    func keepQuestion(looks: Int = 60) {
+        questionHold.look += 1
         guard questionHold.height > 0, questionHold.content > 0 else { return }
         let zone = tucked && messageContext.chromeHidden ? endZone : 0
         let room = questionHold.height - zone
@@ -565,7 +573,15 @@ struct PhoneCardPane: View {
             reading, slack: PhoneTheme.space3,
             moves: messageContext.readerScrolls || messageContext.keyboardUp || replyFocus != nil || noteFocus,
             settles: tucked && messageContext.chromeEndRoom && !messageContext.chromeHidden)
-        if follows, shown, !showsBack, discardOffer != nil || carefulOffer != nil { questionMoves += 1 }
+        guard follows, shown, !showsBack, discardOffer != nil || carefulOffer != nil else { return }
+        if questionHold.hold.owed, looks > 0, !frontHold.shows(questionHold.height, margin: endMargin) {
+            let look = questionHold.look
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 / 60) {
+                if look == questionHold.look { keepQuestion(looks: looks - 1) }
+            }
+            return
+        }
+        questionMoves += 1
     }
 
     /// A card's scroller closes the keyboard as a person starts to scroll it, never as the scroller follows the caret.
@@ -733,7 +749,7 @@ struct PhoneCardPane: View {
                 // stepped the chrome aside, a tap on the strip under the card's edge pressed the thread's line scrolled
                 // out of sight below it and turned the card over. Taps reach only what the scroller shows.
                 .contentShape(Rectangle())
-                .contentMargins(.bottom, tucked && messageContext.chromeEndRoom ? endZone + messageContext.returnRoom : 0, for: .scrollContent)
+                .contentMargins(.bottom, endMargin, for: .scrollContent)
                 .scrollPosition($voicePosition)
                 // The captain's full-screen cards: the top bar's leaving or return moves the stage's top, and the side
                 // that shows scrolls by as much frame by frame, under a finger, in a coast or at rest, so the words being

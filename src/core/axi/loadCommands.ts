@@ -80,7 +80,9 @@ function jobStopped(stop: JobStop): string {
     ...(left?.length
       ? [
           // i18n-exempt: a command answer served to a model in English
-          ` ${left.length} of the ${processes(stop.found ?? left.length)} it found still ${left.length === 1 ? "runs, process" : "run, processes"} ${left.join(", ")}.`,
+          stop.found !== undefined && stop.found >= left.length
+            ? ` ${left.length} of the ${processes(stop.found)} it found still ${left.length === 1 ? "runs, process" : "run, processes"} ${left.join(", ")}.`
+            : ` Still running: ${processes(left.length)} (${left.join(", ")}).`,
         ]
       : left && stop.found !== undefined
         ? [

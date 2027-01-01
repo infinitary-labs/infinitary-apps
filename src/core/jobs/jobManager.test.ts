@@ -19,12 +19,13 @@ import { plantProgram, writeLoginShellStub } from "../loginShellStub";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir, removeOverflowFiles } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
-import { processesFromPs, readProcesses } from "../placed/processResources";
+import { processesFromPs, readProcesses, readStopMembers } from "../placed/processResources";
 import { JobEnds } from "../session/conversationRules";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { JobStore } from "../storage/jobStore";
 import { TASK_OOM_SCORE_ADJ } from "../taskPrograms";
 import {
+  JOB_STOP_GRACE_MS,
   type JobExit,
   JobManager,
   jobExitWake,
@@ -68,7 +69,7 @@ function manager(
   now?: () => number,
   options?: Pick<
     ConstructorParameters<typeof JobManager>[0],
-    "processes" | "stopGroup" | "groupExists"
+    "processes" | "stopGroup" | "stopMembers" | "groupExists"
   >,
 ) {
   const exits: JobExit[] = [];
@@ -1221,6 +1222,18 @@ describe.skipIf(process.platform === "win32")(
         const closed = once(child, "close");
         const outcome = await running;
         if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+        const root = child.pid;
+        if (!root) throw new Error("The shell has no process number");
+        const signals: { event: string; at: number; listed: number }[] = [];
+        const mark = (event: string) =>
+          signals.push({ event, at: performance.now(), listed: jobs.runningJobCount("t1") });
+        child.once("exit", (_code, signal) => mark(`exit ${signal}`));
+        const kill = process.kill.bind(process);
+        const probe = vi.spyOn(process, "kill").mockImplementation((pid, sig) => {
+          const sent = kill(pid, sig);
+          if (sent && pid === -root && (sig === "SIGTERM" || sig === "SIGKILL")) mark(sig);
+          return sent;
+        });
         try {
           const writer = await vi.waitFor(() => {
             expect(existsSync(join(cwd, "ready"))).toBe(true);
@@ -1228,28 +1241,44 @@ describe.skipIf(process.platform === "win32")(
             expect(pid).toBeGreaterThan(0);
             return pid;
           }, 3000);
-          const stopped = jobs.stopOwned("t1", outcome.jobId);
+          const result = await jobs.stopOwned("t1", outcome.jobId);
+          const [term, exited, escalated] = signals;
+          expect(term?.event).toBe("SIGTERM");
           if (table !== "live shell") {
-            await vi.waitFor(() => expect(jobs.runningJobCount("t1")).toBe(0), 3000);
+            expect(exited?.event).toBe("exit SIGTERM");
+            expect((exited?.at ?? Infinity) - (term?.at ?? 0)).toBeLessThan(JOB_STOP_GRACE_MS);
+            expect(jobs.runningJobCount("t1")).toBe(0);
             expect(exits).toHaveLength(1);
           }
-          const result = await stopped;
           if (table === "unverifiable") {
+            expect(escalated).toBeUndefined();
             expect(result).toMatchObject({ signal: "TERM", unread: true, unverified: true });
             expect(result?.left).toBeUndefined();
-          } else if (table === "live shell") {
-            expect(result).toMatchObject({ signal: "KILL", unread: true });
           } else {
-            expect(result).toMatchObject({ signal: "KILL", left: [] });
-            expect(result?.left).not.toContain(writer);
+            if (table === "live shell") {
+              expect(exited?.event).toBe("SIGKILL");
+              expect(escalated?.event).toBe("exit SIGKILL");
+              expect(result).toMatchObject({ signal: "KILL", unread: true });
+            } else {
+              expect(escalated).toMatchObject({ event: "SIGKILL", listed: 0 });
+              expect(result).toMatchObject({ signal: "KILL", left: [] });
+            }
+            const writerRows = await readStopMembers(
+              [{ pid: writer, group: root, started: process.platform === "linux" ? "linux:" : "" }],
+              performance.now() + 2500,
+            );
+            expect(writerRows).not.toBeNull();
+            expect(writerRows?.filter((row) => !row.exited)).toEqual([]);
+            if (table === "later unreadable") expect(reads).toBe(1);
           }
         } finally {
+          probe.mockRestore();
           writeFileSync(join(cwd, "release"), "");
           await closed;
         }
         expect(existsSync(join(cwd, "released"))).toBe(table === "unverifiable");
       },
-      12_000,
+      16_000,
     );
 
     it.each(["new member", "stale member", "zombie sample", "timed-out sample"])(
@@ -1275,21 +1304,16 @@ describe.skipIf(process.platform === "win32")(
           .mockImplementation((pid, sig) =>
             pid === -root || pid === -below ? true : kill(pid, sig),
           );
-        let reads = 0;
         let rootProbes = 0;
         const groupExists = (group: number) => group !== root || ++rootProbes > 1;
         const { jobs } = manager(undefined, {
           groupExists,
-          processes: async () => {
-            if (++reads === 1) return [rootRow, belowRow];
+          processes: async () => [rootRow, belowRow],
+          stopMembers: async () => {
             if (status === "timed-out sample") return new Promise<never>(() => {});
-            const sampled =
-              status === "new member"
-                ? { ...belowRow, pid: below + 1 }
-                : status === "zombie sample"
-                  ? { ...belowRow, exited: true }
-                  : belowRow;
-            return [rootRow, sampled];
+            if (status === "new member") return [{ ...belowRow, pid: below + 1 }];
+            if (status === "zombie sample") return [{ ...belowRow, exited: true }];
+            return performance.now() < JOB_STOP_GRACE_MS ? [belowRow] : [];
           },
         });
         try {
@@ -1318,6 +1342,45 @@ describe.skipIf(process.platform === "win32")(
         }
       },
     );
+
+    it("counts a verified shell that was not in the initial snapshot", async () => {
+      vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+      const root = 2_000_000_000;
+      const writer = {
+        pid: root + 1,
+        parent: root,
+        group: root,
+        started: "linux:100",
+        residentBytes: 0,
+      };
+      const child = Object.assign(new ChildProcess(), { pid: root });
+      vi.mocked(spawn).mockReturnValueOnce(child);
+      const kill = process.kill.bind(process);
+      const signal = vi
+        .spyOn(process, "kill")
+        .mockImplementation((pid, sig) => (pid === -root ? true : kill(pid, sig)));
+      try {
+        const { jobs } = manager(undefined, {
+          processes: async () => [writer],
+          stopMembers: async () => [writer],
+          groupExists: () => true,
+        });
+        const outcome = await jobs.run({
+          ownerId: "t1",
+          cwd: "/tmp",
+          command: "test",
+          background: true,
+        });
+        if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+        const stopped = jobs.stopOwned("t1", outcome.jobId);
+        await vi.advanceTimersByTimeAsync(7500);
+        expect(await stopped).toMatchObject({ found: 2, left: [writer.pid, root], signal: "KILL" });
+        child.emit("close", null, "SIGKILL");
+      } finally {
+        signal.mockRestore();
+        vi.useRealTimers();
+      }
+    });
 
     // #2088: a stop names the processes it found that the table still lists after it, and only those.
     it("counts a found process as still running only by its number and birth, and never once it has exited", () => {

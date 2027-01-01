@@ -74,6 +74,11 @@ describe("the load command", () => {
       { left: [12345], unverified: true, signal: "KILL" },
       "1 of the 3 processes it found still runs, process 12345.",
     ],
+    [
+      { left: [12345, 67890], found: 1, signal: "KILL" },
+      "Still running: 2 processes (12345, 67890).",
+    ],
+    [{ left: [12345], found: undefined, signal: "KILL" }, "Still running: 1 process (12345)."],
   ] as const)(
     "reports known job cleanup and unknown coverage separately",
     async (outcome, result) => {

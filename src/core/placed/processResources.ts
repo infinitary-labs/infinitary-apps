@@ -426,7 +426,10 @@ export async function readStopGroup(group: number, until: number): Promise<StopP
     });
     const pids = stdout.trim().split(/\s+/);
     if (!pids.every((pid) => /^[1-9]\d*$/.test(pid))) return null;
-    const rows = await readStopPs(["-p", pids.join(",")], until);
+    const rows =
+      hostPlatform() === "linux"
+        ? await readLinuxStopMembers(pids.map(Number), until)
+        : await readStopPs(["-p", pids.join(",")], until);
     return rows?.filter((row) => row.group === group) ?? null;
   } catch (error) {
     return emptySelection(error) ? [] : null;
@@ -440,8 +443,18 @@ export async function readStopMembers(
   if (found.length === 0) return [];
   if (!found.every((row) => row.started.startsWith("linux:")))
     return readStopPs(["-p", found.map((row) => row.pid).join(",")], until);
+  return readLinuxStopMembers(
+    found.map((row) => row.pid),
+    until,
+  );
+}
+
+async function readLinuxStopMembers(
+  pids: readonly number[],
+  until: number,
+): Promise<StopProcess[] | null> {
   const rows: StopProcess[] = [];
-  for (const { pid } of found) {
+  for (const pid of pids) {
     if (performance.now() >= until) return null;
     let stat: string;
     try {

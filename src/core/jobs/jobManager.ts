@@ -228,6 +228,7 @@ export type JobManagerOptions = {
   /** This computer's process table (tests); absent reads it (`readProcesses`). */
   processes?: () => Promise<ProcessReading[] | null>;
   stopGroup?: typeof readStopGroup;
+  stopMembers?: typeof readStopMembers;
   groupExists?: typeof loadGroupExists;
 };
 
@@ -686,6 +687,7 @@ export class JobManager {
     for (const group of groups) signalGroup(group.id, "SIGTERM");
     let signal: "TERM" | "KILL" = job.windows ? "KILL" : "TERM";
     let left: number[] | undefined;
+    let foundCount = found?.length;
     let unverified = false;
     if (job.windows || !root) {
       left = (await this.waitEnded(job, reading?.found, JOB_STOP_KILL_MS)).left;
@@ -696,6 +698,9 @@ export class JobManager {
         for (const group of watching) if (!groupExists(group)) watching.delete(group);
       };
       const active = () => found?.filter((row) => watching.has(row.group)) ?? [];
+      const readMembers = this.options.stopMembers ?? readStopMembers;
+      const observe = (members: StopProcess[], until: number) =>
+        members.length ? withinStopBudget(until, () => readMembers(members, until)) : null;
       const wait = async (ms: number) => {
         const until = performance.now() + ms;
         let rows: StopProcess[] | null = null;
@@ -705,15 +710,7 @@ export class JobManager {
           const members = active();
           if (performance.now() >= until)
             return rows && matchingStopMembers(members, rows, watching);
-          const table =
-            reading && members.length
-              ? await withinStopBudget(until, this.options.processes ?? readProcesses)
-              : null;
-          rows =
-            table ??
-            (members.length
-              ? await withinStopBudget(until, () => readStopMembers(members, until))
-              : null);
+          rows = await observe(members, until);
           const delay = Math.min(until - performance.now(), JOB_STOP_POLL_MS);
           if (delay > 0)
             await new Promise((resolve) => setTimeout(resolve, Math.ceil(delay)).unref?.());
@@ -723,9 +720,7 @@ export class JobManager {
       if (watching.size) {
         const originals = active();
         const until = performance.now() + JOB_STOP_POLL_MS;
-        const fresh = originals.length
-          ? await withinStopBudget(until, () => readStopMembers(originals, until))
-          : null;
+        const fresh = await observe(originals, until);
         retireAbsent();
         const verified = fresh && matchingStopMembers(originals, fresh, watching);
         for (const group of watching) {
@@ -740,8 +735,11 @@ export class JobManager {
         living = signal === "KILL" ? await wait(JOB_STOP_KILL_MS) : watching.size ? verified : [];
       }
       left = living?.map((member) => member.pid);
-      if (watching.has(root) && !ended(job) && !left?.includes(root))
+      if (watching.has(root) && !ended(job) && !left?.includes(root)) {
         left = [...(left ?? []), root];
+        if (foundCount !== undefined && !found?.some((member) => member.pid === root))
+          foundCount += 1;
+      }
       unverified = [...watching].some(
         (group) =>
           !(group === root && !ended(job)) && !living?.some((member) => member.group === group),
@@ -754,7 +752,7 @@ export class JobManager {
       signal,
       ...(job.windows ? { windows: true as const } : {}),
       ...(reading || job.windows ? {} : { unread: true as const }),
-      ...(found ? { found: found.length } : {}),
+      ...(foundCount === undefined ? {} : { found: foundCount }),
       ...(unverified ? { unverified: true as const } : {}),
       ...(left === undefined ? {} : { left }),
     };

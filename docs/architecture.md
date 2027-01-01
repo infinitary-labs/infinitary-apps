@@ -751,7 +751,8 @@ Persistence:
   `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/own-chrome.json` (0600,
   what the person chose about their own Chrome on this computer,
   and each task's stops and yeses there;
-  `userData/own-chrome/` holds the app's key to its extension) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each,
+  `userData/own-chrome/` holds the relay's launcher and socket,
+  and the app's key to its extension is in the computer's secret store) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each,
   with the names of the sites it showed,
   0700 with one 0600 file per site and one for those names;
   `docs/task-browser.md`,

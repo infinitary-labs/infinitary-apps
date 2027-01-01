@@ -49,7 +49,8 @@ export type OwnChromeSetting = z.infer<typeof ownChromeSettingSchema>;
  * How the way to the person's Chrome stands while the switch is on:
  * `waiting` until an extension joined once, then `connected`, or why not now:
  * `other-profile` where only a profile that is not on is open, and
- * `no-profile` where the person turned each of them off.
+ * `no-profile` where the person turned each of them off; `no-key` while the
+ * computer's secret store holds back the app's key.
  */
 export const OWN_CHROME_LINKS = [
   "waiting",
@@ -60,6 +61,7 @@ export const OWN_CHROME_LINKS = [
   "not-trusted",
   "other-profile",
   "no-profile",
+  "no-key",
 ] as const;
 export type OwnChromeLinkState = (typeof OWN_CHROME_LINKS)[number];
 
@@ -75,6 +77,8 @@ export const ownChromeViewSchema = ownChromeSettingSchema.extend({
   organization: z.literal(true).optional(),
   /** Why it cannot be turned on there: no Google Chrome, or a build whose extension has no store page yet. */
   cannot: z.enum(["no-chrome", "not-listed"]).optional(),
+  /** The person's other programs can read the app's key to the extension there, which the consent says. */
+  keyOpen: z.literal(true).optional(),
   /** It was turned off while Chrome was closed, so the extension is still in it, where it does nothing. */
   left: z.literal(true).optional(),
 });

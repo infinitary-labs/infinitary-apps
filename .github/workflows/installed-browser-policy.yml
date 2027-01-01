@@ -198,6 +198,10 @@ jobs:
       # The app's own windows need Electron's sandbox helper set up too.
       - if: ${{ matrix.platform == 'Linux' }}
         uses: ./.github/actions/linux-desktop
+      - if: ${{ matrix.platform == 'Linux' }}
+        uses: ./.github/actions/window-recorder
+      - if: ${{ matrix.platform == 'Linux' }}
+        uses: ./.github/actions/demo-encoder
       - name: Install the window manager of its screen
         if: ${{ matrix.platform == 'Linux' }}
         timeout-minutes: 10

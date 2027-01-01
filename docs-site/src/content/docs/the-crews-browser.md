@@ -194,6 +194,7 @@ The switch opens once the Infinitary extension is in the Chrome Web Store; until
 Tasks on that computer then open public websites in your Chrome, with no card for each site.
 A task can use every site you are signed in to there, but only in tabs it opens itself: never your other tabs or your saved passwords.
 Infinitary's own rule keeps it to those tabs; Chrome does not.
+On Windows and Linux, other programs you run there, the crew's commands included, can read the key Infinitary uses to reach your Chrome, and could reach it too; on a Mac, the Keychain asks you first.
 While a task works there, every Chrome window shows a bar saying that Infinitary started debugging the browser, and the pages join your Chrome history.
 Pages a project serves, your private sites and websites without https stay in Infinitary's own browser.
 When Chrome is closed, tasks use Infinitary's own browser too.

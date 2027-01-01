@@ -1,17 +1,16 @@
 import { spawn } from "node:child_process";
-import { createHash, webcrypto } from "node:crypto";
-import { mkdir, readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { writePrivate } from "@core/devices/identity";
 import { appLauncher } from "@core/helper/launcher";
 import { type HostOwnChrome, HostOwnChromeRefused, type HostOwnChromeWay } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
+import type { SecretCustody } from "@core/secrets/custody";
 import { settingFrom } from "@shared/envSettings";
-import { type Identity, identityOf, newIdentityKeys } from "@shared/ownChrome/channel";
 import { STORE_LISTED, STORE_PAGE } from "@shared/ownChrome/wire";
 import { findChrome, ownBrowserArguments } from "../chrome/findChrome";
 import type { PageClipboard } from "../pageProtocol";
+import { appIdentity, keyFile } from "./appIdentity";
 import { createOwnChrome, type OwnChromeEngine } from "./ownChrome";
 import { personsChrome } from "./personsChrome";
 import { listening, type RelayRegistration, register, unregister } from "./registration";
@@ -28,8 +27,10 @@ import { listening, type RelayRegistration, register, unregister } from "./regis
 const SOCKET_BYTES = 100;
 
 export type OwnChromeWayOptions = {
-  /** The app's own folder for the launcher, its key and the socket. */
+  /** The app's own folder for the launcher and the socket. */
   folder: string;
+  /** This computer's secret store for the app's key; undefined on a run that reaches none of the person's. */
+  keyStore: SecretCustody | undefined;
   packaged: boolean;
   platform: NodeJS.Platform;
   /** The checkout's folder, which an unpackaged run loads. */
@@ -55,7 +56,12 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
   const executable = () => program ?? findChrome(platform, process.env, homedir());
   const socket = socketAt(folder, platform);
 
+  const keyStore =
+    options.keyStore ?? (packaged ? undefined : keyFile(join(folder, "app-key.json")));
+
   let engine: OwnChromeEngine | undefined;
+  /** The secret store did not hand over the app's key the last time it was asked. */
+  let keyless = false;
   let asked: Parameters<HostOwnChromeWay["start"]>[0] | undefined;
 
   const registration = (): RelayRegistration => {
@@ -98,6 +104,8 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
   };
 
   const way: HostOwnChromeWay = {
+    // Only a Mac's Keychain keeps an item from the person's other programs.
+    keyOpen: platform !== "darwin" || !options.keyStore,
     cannot: () => {
       if (!executable()) return "no-chrome";
       return STORE_LISTED || program ? undefined : "not-listed";
@@ -105,10 +113,15 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
     start: async (by) => {
       asked = by;
       if (engine) return;
+      const identity = await appIdentity(keyStore, by.fresh).catch((error: unknown) => {
+        keyless = true;
+        throw error;
+      });
+      keyless = false;
       const made = createOwnChrome({
         socket,
         platform,
-        identity: () => appIdentity(join(folder, "app-key.json")),
+        identity: async () => identity,
         trusts: (key) => asked?.trusts(key) ?? false,
         uses: (key) => asked?.uses(key) ?? false,
         chromeRuns: chrome.runs,
@@ -132,6 +145,7 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
     stop: async ({ remove }) => {
       const ending = engine;
       engine = undefined;
+      keyless = false;
       const removed = remove && ending ? await ending.removeExtension() : false;
       const how = registration();
       if (remove) await unregister(how);
@@ -148,7 +162,11 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
 
   return {
     ready: () => engine?.ready() ?? false,
-    gap: async () => (engine ? engine.gap() : (await chrome.runs()) ? "no-extension" : "closed"),
+    gap: async () => {
+      if (engine) return engine.gap();
+      if (keyless) return "no-key";
+      return (await chrome.runs()) ? "no-extension" : "closed";
+    },
     open: (input) =>
       engine ? engine.open(input) : Promise.reject(new HostOwnChromeRefused("closed")),
     joined: () => engine?.joined?.() ?? [],
@@ -164,35 +182,4 @@ function socketAt(folder: string, platform: NodeJS.Platform): string {
   return Buffer.byteLength(inFolder) <= SOCKET_BYTES
     ? inFolder
     : join("/tmp", `infinitary-own-chrome-${own}`, "socket");
-}
-
-const KEY = { name: "ECDSA", namedCurve: "P-256" } as const;
-
-/**
- * The app's lasting key, which an extension that joined answers from then on,
- * so it is made once and kept, readable by this person alone.
- */
-async function appIdentity(file: string): Promise<Identity> {
-  const { subtle } = webcrypto;
-  try {
-    const kept = JSON.parse(await readFile(file, "utf8")) as Record<
-      "publicKey" | "privateKey",
-      JsonWebKey
-    >;
-    return await identityOf({
-      publicKey: await subtle.importKey("jwk", kept.publicKey, KEY, true, ["verify"]),
-      privateKey: await subtle.importKey("jwk", kept.privateKey, KEY, false, ["sign"]),
-    } as CryptoKeyPair);
-  } catch {
-    const pair = await newIdentityKeys(true);
-    await mkdir(join(file, ".."), { recursive: true, mode: 0o700 });
-    writePrivate(
-      file,
-      JSON.stringify({
-        publicKey: await subtle.exportKey("jwk", pair.publicKey),
-        privateKey: await subtle.exportKey("jwk", pair.privateKey),
-      }),
-    );
-    return identityOf(pair);
-  }
 }

@@ -110,6 +110,7 @@ Your own Chrome, whether tasks use the Chrome the person browses with (`docs/tas
 Below it is one group per computer that keeps task browsers, headed as Website sign-ins' are ("On this computer", "On Mac mini"), since each keeps its own choice.
 A group's first row is "Use my own Chrome for tasks" over its hint, with the `Switch` at its end and the state before it: "Off", "Waiting for Chrome", "On, Chrome 159 connected", "On, Chrome is closed", or "Set by your organization" with the switch off and not to be pressed.
 Turning it on opens the `ConsentDialog`: four rows, Reaches, Your choice, You will see and Cannot hold, then "Not now" and the filled "Add to Chrome", which stays pending until the computer answers and holds a refusal above its buttons.
+On Windows and Linux its Cannot hold row ends with one more sentence: programs the person runs there can read the key Infinitary proves itself to the extension with.
 Turning it off acts at once.
 While it is on, and never before, three rows follow: "Use on", with the projects picker a connection has; "Where its tabs open", a select of "A tab group in my window" and "A window of its own"; and "Sites that ask first", each site a row as a private site is, "asks on a card before a task uses it in your Chrome" after its name and a small secondary "Remove", with the "+ Site" chip and its form as Private sites has them.
 A last row, "Chrome profiles", follows with a small secondary "Add another profile" at its end.

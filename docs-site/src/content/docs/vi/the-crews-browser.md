@@ -194,6 +194,7 @@ Công tắc dùng được khi tiện ích Infinitary có trên Cửa hàng Chro
 Từ đó các tác vụ trên máy tính ấy mở trang web công khai trong Chrome của bạn, không cần thẻ cho từng trang.
 Một tác vụ có thể dùng mọi trang bạn đã đăng nhập ở đó, nhưng chỉ trong các tab do chính nó mở: không bao giờ là các tab khác hay mật khẩu đã lưu của bạn.
 Quy tắc riêng của Infinitary giữ nó trong các tab đó; Chrome thì không.
+Trên Windows và Linux, các chương trình khác bạn chạy ở đó, kể cả lệnh của thủy thủ đoàn, có thể đọc khóa mà Infinitary dùng để tới Chrome của bạn, và cũng có thể tới được; trên máy Mac, Chuỗi khóa hỏi bạn trước.
 Khi một tác vụ làm việc ở đó, mọi cửa sổ Chrome hiện một thanh báo rằng Infinitary đã bắt đầu gỡ lỗi trình duyệt, và các trang sẽ vào lịch sử Chrome của bạn.
 Các trang do dự án phục vụ, trang riêng tư của bạn và trang web không có https vẫn ở trong trình duyệt riêng của Infinitary.
 Khi Chrome đang đóng, các tác vụ cũng dùng trình duyệt riêng của Infinitary.

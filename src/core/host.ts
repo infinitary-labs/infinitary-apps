@@ -801,7 +801,8 @@ export type HostOwnChromeGap =
   | "other-version"
   | "not-trusted"
   | "no-window"
-  | "no-tab";
+  | "no-tab"
+  | "no-key";
 
 /** The person's own Chrome would not open a tab, for a named reason. */
 export class HostOwnChromeRefused extends Error {
@@ -843,8 +844,12 @@ export type HostOwnTab = {
 export type HostOwnChromeWay = {
   /** Why it cannot be made here: no Google Chrome, or a build whose extension has no store page yet. */
   cannot: () => "no-chrome" | "not-listed" | undefined;
-  /** Lets the extension find this app; again while it does is nothing. */
+  /** The person's other programs can read the app's key to the extension on this computer. */
+  keyOpen?: boolean;
+  /** Lets the extension find this app; again while it does is nothing. Throws `HostOwnChromeRefused` for a key the secret store holds back. */
   start: (asked: {
+    /** No extension joined yet, so a key the store lost for good is made again. */
+    fresh: boolean;
     /** Whether an extension that proved itself is one the person joined. */
     trusts: (key: string) => boolean;
     /** Whether it is in the Chrome profile tasks use: of several that joined, tabs open in that one alone. */

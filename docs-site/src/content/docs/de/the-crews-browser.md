@@ -194,6 +194,7 @@ Der Schalter lässt sich nutzen, sobald die Infinitary-Erweiterung im Chrome Web
 Aufgaben auf diesem Computer öffnen öffentliche Websites dann in deinem Chrome, ohne Karte für jede Website.
 Eine Aufgabe kann jede Website nutzen, bei der du dort angemeldet bist, aber nur in Tabs, die sie selbst öffnet: nie deine anderen Tabs oder deine gespeicherten Passwörter.
 Infinitarys eigene Regel hält sie in diesen Tabs; Chrome tut das nicht.
+Unter Windows und Linux können andere Programme, die du dort ausführst, auch die Befehle der Crew, den Schlüssel lesen, mit dem Infinitary dein Chrome erreicht, und es damit ebenfalls erreichen; auf einem Mac fragt dich vorher der Schlüsselbund.
 Solange eine Aufgabe dort arbeitet, zeigt jedes Chrome-Fenster eine Leiste, dass Infinitary das Debugging des Browsers gestartet hat, und die Seiten kommen in deinen Chrome-Verlauf.
 Seiten, die ein Projekt bereitstellt, deine privaten Websites und Websites ohne https bleiben in Infinitarys eigenem Browser.
 Auch wenn Chrome geschlossen ist, nutzen Aufgaben Infinitarys eigenen Browser.

@@ -12,7 +12,7 @@ import {
 } from "@shared/ownChrome/setting";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
-import type { HostOwnChrome } from "../host";
+import { type HostOwnChrome, HostOwnChromeRefused } from "../host";
 import type { OwnChromeChoice } from "./ownChrome";
 import type { TaskBrowsers } from "./taskBrowsers";
 
@@ -80,12 +80,20 @@ export type OwnChromeHereOptions = {
   title: (taskId: string) => string;
   browsers: () => TaskBrowsers;
   log?: (line: string) => void;
+  /** Stands in for `KEY_LOOK_MS` in a test. */
+  keyLookMs?: number;
 };
+
+/** How often a secret store that held back the app's key is asked again, which asks the person nothing. */
+const KEY_LOOK_MS = 30_000;
+
+const keyless = (error: unknown) => error instanceof HostOwnChromeRefused && error.gap === "no-key";
 
 export class OwnChromeHere {
   private held: OwnChromeRecord | undefined;
   /** The way being made or ended, one at a time, so the last thing asked is how it stays. */
   private way: Promise<unknown> = Promise.resolve();
+  private keyLook: NodeJS.Timeout | undefined;
 
   /** The record as it was left; until it is read, no task uses the person's Chrome. */
   private readonly read: Promise<void>;
@@ -186,6 +194,7 @@ export class OwnChromeHere {
       ...(version ? { version } : {}),
       ...(organization ? { organization: true as const } : {}),
       ...(cannot ? { cannot } : {}),
+      ...(own.way?.keyOpen ? { keyOpen: true as const } : {}),
       ...(left && !on ? { left } : {}),
     };
   }
@@ -311,7 +320,7 @@ export class OwnChromeHere {
       this.options.log?.(`the way to the person's Chrome did not open: ${String(error)}`);
       this.save({ on: false, profiles: [], used: undefined, adding: undefined });
       await this.end(false);
-      return m.settingsOwnChromeFailed();
+      return keyless(error) ? m.settingsOwnChromeNoKey() : m.settingsOwnChromeFailed();
     }
     return undefined;
   }
@@ -340,6 +349,7 @@ export class OwnChromeHere {
     return this.next(async () => {
       if (!this.record.on || this.off()) return;
       await this.options.own.way?.start({
+        fresh: this.record.profiles.length === 0,
         trusts: (key) => this.trusts(key),
         uses: (key) => this.uses(key),
         onChange: () => this.options.browsers().ownChromeHeard(),
@@ -363,10 +373,14 @@ export class OwnChromeHere {
   async open(): Promise<void> {
     await this.read;
     if (!this.record.on || this.options.own.way?.cannot()) return;
-    await this.start().catch((error: unknown) =>
+    await this.start().catch((error: unknown) => {
       // i18n-exempt: a log line
-      this.options.log?.(`the way to the person's Chrome did not open: ${String(error)}`),
-    );
+      this.options.log?.(`the way to the person's Chrome did not open: ${String(error)}`);
+      if (!keyless(error)) return;
+      clearTimeout(this.keyLook);
+      this.keyLook = setTimeout(() => void this.open(), this.options.keyLookMs ?? KEY_LOOK_MS);
+      this.keyLook.unref();
+    });
   }
 
   /** What the home's organization says, kept here while the home is out of reach. */
@@ -394,6 +408,7 @@ export class OwnChromeHere {
 
   /** The app quits: the extension closes every tab a task has there. */
   close(): void {
+    clearTimeout(this.keyLook);
     void this.end(false).catch(() => undefined);
   }
 }

@@ -194,6 +194,7 @@ El interruptor se podrá usar cuando la extensión de Infinitary esté en la Chr
 Desde entonces, las tareas de esa computadora abren los sitios web públicos en tu Chrome, sin una tarjeta por sitio.
 Una tarea puede usar todos los sitios donde tienes la sesión iniciada ahí, pero solo en pestañas que abre ella misma: nunca tus otras pestañas ni tus contraseñas guardadas.
 Es la regla de Infinitary la que la limita a esas pestañas; Chrome no lo hace.
+En Windows y Linux, otros programas que ejecutas allí, incluidos los comandos de la tripulación, pueden leer la clave con la que Infinitary llega a tu Chrome y podrían llegar también; en un Mac, el Llavero te pregunta antes.
 Mientras una tarea trabaja ahí, todas las ventanas de Chrome muestran una barra que dice que Infinitary empezó a depurar el navegador, y las páginas se suman a tu historial de Chrome.
 Las páginas que sirve un proyecto, tus sitios privados y los sitios web sin https se quedan en el navegador de Infinitary.
 Cuando Chrome está cerrado, las tareas también usan el navegador de Infinitary.

@@ -194,6 +194,7 @@ L’interrupteur sera utilisable une fois l’extension Infinitary dans le Chrom
 Les tâches de cet ordinateur ouvrent alors les sites web publics dans votre Chrome, sans carte pour chaque site.
 Une tâche peut utiliser chaque site où vous y êtes connecté, mais seulement dans des onglets qu’elle ouvre elle-même : jamais vos autres onglets ni vos mots de passe enregistrés.
 C’est la règle d’Infinitary qui la limite à ces onglets ; Chrome ne le fait pas.
+Sous Windows et Linux, les autres programmes que vous y lancez, y compris les commandes de l’équipage, peuvent lire la clé avec laquelle Infinitary atteint votre Chrome, et pourraient l’atteindre aussi ; sur un Mac, le Trousseau vous demande d’abord.
 Tant qu’une tâche y travaille, chaque fenêtre de Chrome affiche une barre indiquant qu’Infinitary a commencé à déboguer le navigateur, et les pages rejoignent votre historique Chrome.
 Les pages que sert un projet, vos sites privés et les sites web sans https restent dans le navigateur d’Infinitary.
 Quand Chrome est fermé, les tâches utilisent aussi le navigateur d’Infinitary.

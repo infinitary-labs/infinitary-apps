@@ -90,6 +90,9 @@ const gapWords: Record<HostOwnChromeGap, string> = {
   "no-window": "the captain's own Chrome has no window to open a tab in",
   // i18n-exempt: served only to the crewmate's model
   "no-tab": "the captain's own Chrome opened no tab that answered",
+  // i18n-exempt: served only to the crewmate's model
+  "no-key":
+    "this computer's secret store is not open, and it keeps Infinitary's key to the captain's own Chrome",
 };
 
 /** The crewmate's first word of a page in the person's own Chrome. */

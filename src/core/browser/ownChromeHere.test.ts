@@ -1,9 +1,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { ASKS_FIRST_MAX, type OwnChromeView } from "@shared/ownChrome/setting";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { HostOwnChrome, HostOwnChromeGap, HostOwnChromeWay } from "../host";
+import {
+  type HostOwnChrome,
+  type HostOwnChromeGap,
+  HostOwnChromeRefused,
+  type HostOwnChromeWay,
+} from "../host";
 import { OwnChromeHere } from "./ownChromeHere";
 import type { TaskBrowsers } from "./taskBrowsers";
 
@@ -24,7 +30,8 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
     cannot: undefined as ReturnType<HostOwnChromeWay["cannot"]>,
     organization: false,
     removes: true,
-    fails: false,
+    fails: false as boolean | "no-key",
+    fresh: undefined as boolean | undefined,
     project: null as string | null,
     /** The extensions joined now, each by its key. */
     joined: [] as string[],
@@ -41,7 +48,12 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
         cannot: () => world.cannot,
         start: async (by) => {
           asked.push("start");
-          if (world.fails) throw new Error("no folder");
+          world.fresh = by.fresh;
+          if (world.fails === "no-key") world.gap = "no-key";
+          if (world.fails)
+            throw world.fails === "no-key"
+              ? new HostOwnChromeRefused("no-key")
+              : new Error("no folder");
           trusts = by.trusts;
           uses = by.uses;
         },
@@ -64,6 +76,7 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
     off: () => world.organization,
     project: () => world.project,
     title: (taskId) => taskId,
+    keyLookMs: 5,
     browsers: () =>
       ({
         ownChromeHeard: () => undefined,
@@ -265,5 +278,31 @@ describe("the person's own Chrome on one computer", () => {
     one.world.fails = true;
     expect(await one.choice.change({ kind: "on" })).toMatchObject({ ok: false });
     expect((await one.choice.view()).on).toBe(false);
+  });
+
+  // docs/task-browser.md, "The app's key": a locked store holds the key back, and no new one takes its place.
+  it("waits for the computer's secret store to open, and says so", async () => {
+    const one = here();
+    one.world.fails = "no-key";
+    expect(await one.choice.change({ kind: "on" })).toEqual({
+      ok: false,
+      text: m.settingsOwnChromeNoKey(),
+    });
+    expect(one.world.fresh).toBe(true);
+    one.world.fails = false;
+    await one.choice.change({ kind: "on" });
+    one.extensionSays("first");
+
+    const next = here(one.file);
+    next.world.fails = "no-key";
+    await next.choice.open();
+    expect(next.world.fresh).toBe(false);
+    expect(await next.choice.view()).toMatchObject({ on: true, link: "no-key" });
+    next.world.fails = false;
+    next.world.gap = "closed";
+    const tried = next.asked.length;
+    await expect.poll(() => next.asked.length).toBeGreaterThan(tried);
+    next.extensionSays("first");
+    expect((await next.choice.view()).link).toBe("connected");
   });
 });

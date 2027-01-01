@@ -126,6 +126,8 @@ export function ownChromeStatusOf(
       return m.settingsOwnChromeOtherProfile({ computer });
     case "no-profile":
       return m.settingsOwnChromeNoProfile();
+    case "no-key":
+      return m.settingsOwnChromeNoKey();
   }
   if (view.useOn) {
     const ticked = [...names].filter(([id]) => usedOn(view.useOn ?? undefined, id));
@@ -137,6 +139,12 @@ export function ownChromeStatusOf(
   if (!only) return m.settingsOwnChromeAll({ computer });
   return more.length > 0 ? m.settingsOwnChromeAskSome() : m.settingsOwnChromeAskOne({ site: only });
 }
+
+/** What the consent says Infinitary cannot hold, which on some computers includes its own key. */
+export const ownChromeCannotHoldOf = (view: OwnChromeView) =>
+  view.keyOpen
+    ? `${m.settingsOwnChromeCannotHoldText()} ${m.settingsOwnChromeCannotHoldKey()}`
+    : m.settingsOwnChromeCannotHoldText();
 
 /** Whether the extension is still to be added, so Add to Chrome is offered again. */
 const wantsAdding = (view: OwnChromeView) =>
@@ -526,7 +534,7 @@ export function OwnChromeComputerView({
             [m.settingsOwnChromeReaches(), m.settingsOwnChromeReachesText()],
             [m.settingsOwnChromeChoice(), m.settingsOwnChromeChoiceText()],
             [m.settingsOwnChromeSee(), m.settingsOwnChromeSeeText()],
-            [m.settingsOwnChromeCannotHold(), m.settingsOwnChromeCannotHoldText()],
+            [m.settingsOwnChromeCannotHold(), ownChromeCannotHoldOf(view)],
           ]}
           act={m.settingsOwnChromeAdd()}
           acting={busy}

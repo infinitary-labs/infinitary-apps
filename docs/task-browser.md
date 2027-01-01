@@ -2549,6 +2549,32 @@ and all that follows is sealed in order,
 so a word changed,
 repeated or left out ends the connection.
 
+**The app's key.**
+The app's half of that proof is one lasting key for this computer (`appIdentity.ts`),
+kept in the secret store Secrets uses, the Keychain, the Secret Service, Linux TPM custody or Credential Manager,
+as one item under a name of its own (`OWN_CHROME_KEY_NAMES`,
+`src/main/host/nativeSecrets.ts`),
+so turning Chrome on never reads the person's Secrets.
+It is never kept in a file:
+where the store is locked or does not answer, the way to Chrome stays closed,
+tasks use Infinitary's own browser,
+Settings says to unlock the store,
+and the app asks it again every half minute, silently.
+A key the store lost for good is made again only while no extension has joined, since a joined one answers the old key alone.
+Only a run from source on a folder of its own, as a test's is, keeps the key in its folder, and it never answers for the person's own app.
+
+What this leaves open:
+
+- On a Mac the Keychain gives the item to the app that made it, and asks the person before any other program reads it.
+  On Windows and Linux any program running as the person can read it,
+  a crewmate's shell included,
+  and could then pose as the app to the extension and open pages signed in as them,
+  past the sites that ask first and past the stops.
+  The dialog that turns Chrome on says so there (`keyOpen`).
+- An extension takes the first app that proves itself after it is added.
+  So on every system a program running as the person that puts its own relay in place of the app's before then could be that app;
+  Settings goes on saying that the extension is still to be added.
+
 **What differs from Infinitary's own browser.**
 
 - The app reads and saves no cookie, sign-in or storage of these pages, and offers no saved sign-in there.

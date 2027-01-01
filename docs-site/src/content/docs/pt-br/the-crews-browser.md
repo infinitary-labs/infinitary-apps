@@ -194,6 +194,7 @@ O interruptor poderá ser usado quando a extensão do Infinitary estiver na Chro
 As tarefas desse computador passam então a abrir sites públicos no seu Chrome, sem um cartão para cada site.
 Uma tarefa pode usar todo site em que você está com login feito ali, mas só em abas que ela mesma abre: nunca as suas outras abas nem as suas senhas salvas.
 É a regra do Infinitary que a limita a essas abas; o Chrome não limita.
+No Windows e no Linux, outros programas que você executa ali, incluindo os comandos da tripulação, podem ler a chave com que o Infinitary chega ao seu Chrome e poderiam chegar também; em um Mac, as Chaves perguntam a você antes.
 Enquanto uma tarefa trabalha ali, todas as janelas do Chrome mostram uma barra dizendo que o Infinitary começou a depurar o navegador, e as páginas entram no seu histórico do Chrome.
 As páginas que um projeto serve, os seus sites privados e os sites sem https ficam no navegador do Infinitary.
 Quando o Chrome está fechado, as tarefas também usam o navegador do Infinitary.

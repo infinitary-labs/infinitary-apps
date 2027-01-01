@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   drawnChange,
   OwnChromeComputerView,
+  ownChromeCannotHoldOf,
   ownChromeLabelOf,
   ownChromeStatusOf,
 } from "./OwnChromeSection";
@@ -97,9 +98,18 @@ describe("the person's own Chrome, in Settings", () => {
     expect(say({ useOn: ["web"] })).toBe(m.settingsOwnChromeProjects({ projects: "Web shop" }));
     expect(say({ useOn: [] })).toBe(m.settingsOwnChromeProjectsNone());
     expect(say({ link: "closed" })).toBe(m.settingsOwnChromeClosed({ computer: "Kitchen Mac" }));
+    expect(say({ link: "no-key" })).toBe(m.settingsOwnChromeNoKey());
     expect(say({ on: false, left: true })).toBe(m.settingsOwnChromeLeft());
     expect(say({ on: false, cannot: "not-listed" })).toBe(m.settingsOwnChromeNotListed());
     expect(ownChromeLabelOf(ON)).toBe(m.settingsOwnChromeLabelConnected({ version: "143" }));
+  });
+
+  // docs/task-browser.md, "The app's key": where other programs can read the key, the consent says so.
+  it("says in the consent where other programs can read the app's key", () => {
+    expect(ownChromeCannotHoldOf(OFF)).not.toContain(m.settingsOwnChromeCannotHoldKey());
+    expect(ownChromeCannotHoldOf({ ...OFF, keyOpen: true })).toContain(
+      m.settingsOwnChromeCannotHoldKey(),
+    );
   });
 
   it("draws a press at once, except Add to Chrome, which only the computer can answer", () => {

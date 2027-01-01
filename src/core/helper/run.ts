@@ -416,6 +416,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         someoneUsing: options.someoneUsing,
       })
     : undefined;
+  // The one PlacedTasks of this run, which the conversations write through,
+  // so the open tasks it keeps in memory see every close (docs/helper.md).
+  const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
     crewCeiling: crewWatch.ceiling,
@@ -423,11 +426,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
     ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     owners: { shells: (group) => shellGroups.of(group) },
+    taskFolders: (taskId) => {
+      if (!placedTasks.has(taskId)) return [];
+      const { work, temp } = placedTasks.sampledFolders(taskId);
+      return work ? [work, temp] : [temp];
+    },
   });
   const unguardCrew = guardsCrewPrograms({ shellGroups, loadLine });
-  // The one PlacedTasks of this run, which the conversations write through,
-  // so the open tasks it keeps in memory see every close (docs/helper.md).
-  const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
   const setAside = setAsideOnWork({
     dataDir,
     homeKey: joined.grant.homeKey,

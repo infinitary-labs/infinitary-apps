@@ -3,6 +3,7 @@ import { readdir, readFile, readlink, stat } from "node:fs/promises";
 import { hostEnv } from "../hostEnv";
 import { programEnd, programFailure } from "../programThread";
 import { execFailure } from "./execFailure";
+import type { ProcessReading } from "./processResources";
 
 /**
  * What programs hold open, as the system lists it: lsof on a Mac, /proc on
@@ -63,28 +64,120 @@ export async function procOpenFiles(pid: number): Promise<string[]> {
   return targets.filter((target) => target !== "");
 }
 
+async function readProcWrittenFiles(pid: number, strict: boolean): Promise<string[] | null> {
+  let fds: string[];
+  try {
+    fds = await readdir(`/proc/${pid}/fd`);
+  } catch {
+    return strict ? null : [];
+  }
+  const written: string[] = [];
+  for (const fd of fds) {
+    try {
+      const info = await readFile(`/proc/${pid}/fdinfo/${fd}`, "utf8");
+      const flags = Number.parseInt(/^flags:\s*([0-7]+)/m.exec(info)?.[1] ?? "0", 8);
+      if ((flags & (constants.O_WRONLY | constants.O_RDWR)) === 0) continue;
+      const file = await readlink(`/proc/${pid}/fd/${fd}`);
+      if (!file.startsWith("/") || file.startsWith("/memfd:") || file.endsWith(" (deleted)"))
+        continue;
+      const kind = await stat(`/proc/${pid}/fd/${fd}`);
+      if (kind.isFile() || kind.isBlockDevice()) written.push(file);
+    } catch (error) {
+      if (strict && (error as NodeJS.ErrnoException).code !== "ENOENT") return null;
+    }
+  }
+  return written;
+}
+
 /**
  * The files and disks a program on Linux has open for writing. One with no
  * name left, such as the shared memory of a virtual machine, is left out: it
  * is no file anyone keeps.
  */
 export async function procWrittenFiles(pid: number): Promise<string[]> {
-  const fds = await readdir(`/proc/${pid}/fd`).catch(() => [] as string[]);
-  const written = await Promise.all(
-    fds.map(async (fd) => {
-      try {
-        const info = await readFile(`/proc/${pid}/fdinfo/${fd}`, "utf8");
-        const flags = Number.parseInt(/^flags:\s*([0-7]+)/m.exec(info)?.[1] ?? "0", 8);
-        if ((flags & (constants.O_WRONLY | constants.O_RDWR)) === 0) return "";
-        const file = await readlink(`/proc/${pid}/fd/${fd}`);
-        if (!file.startsWith("/") || file.startsWith("/memfd:") || file.endsWith(" (deleted)"))
-          return "";
-        const kind = await stat(`/proc/${pid}/fd/${fd}`);
-        return kind.isFile() || kind.isBlockDevice() ? file : "";
-      } catch {
-        return "";
-      }
-    }),
+  return (await readProcWrittenFiles(pid, false)) ?? [];
+}
+
+/** Strict variant returning null if `/proc/<pid>/fd` or an open descriptor cannot be read. */
+export async function procWrittenFilesComplete(pid: number): Promise<string[] | null> {
+  return readProcWrittenFiles(pid, true);
+}
+
+/** One consistent Mac process snapshot from `ps -ww -axo pid=,ppid=,pgid=,stat=,lstart=,comm=`. */
+export function parseMacCancelPass(
+  text: string,
+): { rows: ProcessReading[]; names: Map<number, string> } | null {
+  const rows: ProcessReading[] = [];
+  const names = new Map<number, string>();
+  const re =
+    /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+([A-Z][a-z]{2}\s+[A-Z][a-z]{2}\s+\d{1,2}\s+\d\d:\d\d:\d\d\s+\d{4})(?:\s+(.*?))?\s*$/;
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    const m = re.exec(line);
+    if (!m) return null;
+    const [pid, parent, group] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const [stat, started] = [m[4] ?? "", m[5] ?? ""];
+    if (
+      ![pid, parent, group].every(Number.isSafeInteger) ||
+      pid <= 0 ||
+      parent < 0 ||
+      group < 0 ||
+      !started
+    )
+      return null;
+    const bornMs = Date.parse(started);
+    const row: ProcessReading = { pid, parent, group, started, residentBytes: 0 };
+    if (Number.isFinite(bornMs)) row.bornMs = bornMs;
+    if (stat.includes("Z") || stat.includes("X")) row.exited = true;
+    if (stat.includes("T") || stat.includes("t")) row.stopped = true;
+    rows.push(row);
+    const raw = m[6]?.trim() ?? "";
+    const name = raw.slice(raw.lastIndexOf("/") + 1);
+    if (name) names.set(pid, name);
+  }
+  return rows.length ? { rows, names } : null;
+}
+
+/** One consistent Mac cancel snapshot, or `{ rows: null }` if `ps` failed, timed out, or was malformed. */
+export async function macCancelPass(
+  timeoutMs: number,
+): Promise<{ rows: ProcessReading[] | null; names?: Map<number, string> }> {
+  const args = ["-ww", "-axo", "pid=,ppid=,pgid=,stat=,lstart=,comm="];
+  const end = await programEnd(
+    { file: "/bin/ps", args, env: hostEnv({ LC_ALL: "C" }), maxBuffer: 16 * 1024 * 1024 },
+    timeoutMs,
   );
-  return written.filter((file) => file !== "");
+  return (
+    (end && !end.over && end.code === 0 ? parseMacCancelPass(end.stdout) : null) ?? { rows: null }
+  );
+}
+
+/** Files and block devices `targetPid` has open for writing in `lsof -F pfatn` output. */
+export function writtenFilesFromLsof(text: string, targetPid: number): string[] {
+  const written: string[] = [];
+  let [pid, access, type] = [0, "", ""];
+  for (const line of text.split("\n")) {
+    const [field, value] = [line[0], line.slice(1)];
+    if (field === "p") pid = Number(value);
+    else if (field === "f") [access, type] = ["", ""];
+    else if (field === "a") access = value;
+    else if (field === "t") type = value;
+    else if (
+      field === "n" &&
+      pid === targetPid &&
+      (access === "w" || access === "u") &&
+      (type === "REG" || type === "BLK")
+    )
+      written.push(value);
+  }
+  return written;
+}
+
+/** Files and disks a single program on a Mac has open for writing, or null if lsof failed or was partial. */
+export async function macWrittenFiles(pid: number, timeoutMs: number): Promise<string[] | null> {
+  const listed = await readLsof(["-p", String(pid), "-F", "pfatn"], {
+    timeoutMs,
+    requireComplete: true,
+  });
+  return listed === null ? null : writtenFilesFromLsof(listed, pid);
 }

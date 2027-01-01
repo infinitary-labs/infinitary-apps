@@ -1,6 +1,6 @@
 import { type ChildProcessWithoutNullStreams, execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { realpathSync } from "node:fs";
+import { chmodSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ResourceObservation } from "@shared/resources";
@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { trackChildTree } from "../../../tests/helpers/stopChildTree";
 import { AxiChannel, type TaskShell } from "../axi/channel";
 import { hostEnv } from "../hostEnv";
 import { forkChildProcess } from "../sql/forkChildProcess";
@@ -373,5 +374,210 @@ print "moved\n"; sleep 600;`;
     expect(stopped.stdout).toContain(`cancelled: ${id}\nwas: running\nsignal: TERM`);
     expect(stopped.code).toBe(0);
     expect(f.line.snapshot().runs).toEqual([]);
+  });
+});
+
+/**
+ * #2982: cancel ends every program a run started outside its process group (separate group or
+ * detached session) and frees inherited locks while sparing unrelated programs and shared runtimes.
+ * The supervisor still returns the payload's own exit status immediately (docs/heavy-runs.md).
+ */
+describe("programs a cancelled run started outside its group (#2982)", () => {
+  const PROGRAM = `use Fcntl ':flock'; use POSIX (); $^F = 100; $| = 1;
+open(my $lock, '>', $ARGV[0]) or die $!; flock($lock, LOCK_EX) or die $!;
+my $own = fork() // die $!;
+if ($own == 0) { setpgrp(0, 0) or die $!; sleep 600; exit 0 }
+my $server = 0;
+if ($ARGV[1] eq 'server') {
+  pipe(my $r, my $w) or die $!; my $s = fork() // die $!;
+  if ($s == 0) { my $p = fork() // die $!; if ($p) { print $w "$p\\n"; close $w; POSIX::_exit(0) } POSIX::setsid(); sleep 600; exit 0 }
+  close $w; $server = <$r> + 0; waitpid($s, 0);
+}
+print "started $own $server\\n"; sleep 600;`;
+  const TRY_LOCK = `use Fcntl ':flock'; open(my $l, '>', $ARGV[0]) or die $!; print flock($l, LOCK_EX | LOCK_NB) ? "free" : "held";`;
+  const LEFT = `use POSIX (); $| = 1; my @pids;
+for my $sec (0, 600) {
+  pipe(my $r, my $w); my $s = fork() // die $!;
+  if ($s == 0) { my $p = fork() // die $!; if ($p) { print $w $p; close $w; POSIX::_exit(0) } POSIX::setsid(); close $w; close STDOUT; close STDERR; sleep $sec; exit 0 }
+  close $w; my $p = <$r> + 0; waitpid($s, 0); push @pids, $p; print "$p\\n";
+}
+my $until = time + 5; select(undef, undef, undef, 0.05) while kill(0, $pids[0]) && time < $until;
+die "orphan $pids[0] was not collected" if kill(0, $pids[0]); exit 7;`;
+
+  const living = async (pids: number[]) =>
+    ((await readProcesses()) ?? []).filter((row) => pids.includes(row.pid) && !row.exited);
+
+  const openEnv = async (dir: string, taskFolders?: () => string[]) => {
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      wallClock: stillClock,
+      taskFolders,
+    });
+    lines.push(line);
+    line.observe(busy, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    return { line, channel, shell: channel.grant("INF-2982", { load: line.forTask("INF-2982") }) };
+  };
+
+  // A Mac hands a program whose starter ended to launchd at once, and no reading of its
+  // process table can tie that program to the run any more (docs/heavy-runs.md, "Cancelling a run").
+  const starts = process.platform === "linux" ? ["group", "server"] : ["group"];
+  it.each(starts)("ends them and frees the lock they held: %s", async (kind) => {
+    const dir = scratchDir("infinitary-load-outside-");
+    const lock = join(dir, "check.lock");
+    const { line, channel, shell } = await openEnv(dir);
+    const bystander = spawn("perl", ["-e", "sleep 600"], { stdio: "ignore", detached: true });
+    const program = run(shell, dir, ["perl", "-e", PROGRAM, lock, kind]);
+    let outside: number[] = [];
+    try {
+      await expect.poll(program.output, { timeout: 15_000 }).toMatch(/^started \d+ \d+\n$/);
+      outside = program.output().trim().split(" ").slice(1).map(Number).filter(Boolean);
+      const [held] = line.forTask("INF-2982").groups();
+      if (!held?.id) throw new Error("the run holds a place");
+      const before = await living(outside);
+      expect(before.map((row) => row.group === held.pid)).toEqual(outside.map(() => false));
+
+      const stopped = await command(shell, dir, ["cancel", held.id]);
+      expect(stopped.stdout).toContain(`cancelled: ${held.id}\nwas: running\nsignal: TERM`);
+      expect([
+        (await exec("perl", ["-e", TRY_LOCK, lock])).stdout,
+        await living(outside),
+        (await living([bystander.pid ?? 0])).length,
+        line.snapshot().runs,
+      ]).toEqual(["free", [], 1, []]);
+    } finally {
+      for (const row of await living(outside)) process.kill(row.pid, "SIGKILL");
+      bystander.kill("SIGKILL");
+      program.child.stdin.end();
+      channel.close();
+      await program.ended;
+    }
+  });
+
+  it("answers a program's own status while a server it started lives on", async () => {
+    const dir = scratchDir("infinitary-load-server-left-");
+    const supervisor = resolve(bin, "../../vendor/load-bin/infinitary-load-supervisor");
+    const receipt = join(dir, "receipt");
+    writeFileSync(receipt, "exit 0\n");
+    const child = spawn(supervisor, [receipt, "hold", "perl", "-e", LEFT], {
+      env: hostEnv(),
+      stdio: ["ignore", "pipe", "inherit"],
+      timeout: 15_000,
+      killSignal: "SIGKILL",
+    });
+    let printed = "";
+    child.stdout.on("data", (chunk) => {
+      printed += chunk.toString();
+    });
+    const [code] = await once(child, "close");
+    const [, server] = printed.trim().split("\n").map(Number);
+    const left = await living([server ?? 0]);
+    for (const row of left) process.kill(row.pid, "SIGKILL");
+    expect([left.length, code]).toEqual([1, 7]);
+  });
+
+  it("spares a shared runtime and its child while ending the task's own runtime through real readers", async () => {
+    const dir = scratchDir("infinitary-load-runtime-");
+    const [taskDir, outsideDir, bins] = ["task-area", "shared-area", "bins"].map((n) =>
+      join(dir, n),
+    ) as [string, string, string];
+    for (const d of [taskDir, outsideDir, bins]) mkdirSync(d, { recursive: true });
+    // Shebang perl scripts set Linux/Mac comm to the script filename and close inherited fds > 2.
+    const runtimeBody = `#!/usr/bin/perl
+use POSIX (); my $fd = -d "/proc/$$/fd" ? "/proc/$$/fd" : (-d "/dev/fd" ? "/dev/fd" : "");
+if ($fd && opendir(my $dh, $fd)) { POSIX::close($_) for grep { /^\\d+$/ && $_ > 2 } readdir($dh); closedir($dh); }
+POSIX::setsid() if $ARGV[1] eq 'direct'; open(my $f, '>', $ARGV[0]) or die $!; my $sub = 0;
+if ($ARGV[1] eq 'child') { $sub = fork() // die $!; if ($sub == 0) { close $f; POSIX::setsid(); sleep 600; exit 0 } }
+if ($ARGV[2]) { open(my $m, '>', $ARGV[2]) or die $!; print $m "$$\\n"; print $m "$sub\\n" if $sub; close $m; }
+if ($ARGV[1] eq 'direct') { select((select(STDOUT), $| = 1)[0]); print "direct $$\\n"; }
+sleep 600;\n`;
+    const [fakeDocker, fakeQemu] = [join(bins, "dockerd"), join(bins, "qemu-system-x86")] as const;
+    for (const f of [fakeDocker, fakeQemu]) {
+      writeFileSync(f, runtimeBody);
+      chmodSync(f, 0o755);
+    }
+    const launcherScript = join(dir, "start-runtimes.mjs");
+    writeFileSync(
+      launcherScript,
+      `import { spawn } from "node:child_process"; import { existsSync, readFileSync } from "node:fs";
+const [,, dBin, qBin, sDisk, sMark, oMark, oDisk] = process.argv;
+const shared = spawn(dBin, [sDisk, "child", sMark], { detached: true, stdio: "ignore" });
+const own = spawn(qBin, [oDisk, "", oMark], { detached: true, stdio: "ignore" });
+const waitLines = (p, n) => new Promise((res, rej) => { const end = Date.now() + 10_000; const t = setInterval(() => { const l = existsSync(p) ? readFileSync(p, "utf8").trim().split("\\n").filter(Boolean) : []; if (l.length >= n) { clearInterval(t); res(l); } else if (Date.now() >= end) { clearInterval(t); rej(new Error("timeout " + p)); } }, 50); });
+try { const [, sub] = await waitLines(sMark, 2); await waitLines(oMark, 1); console.log("ready", shared.pid, sub, own.pid); } catch (err) { console.error(String(err)); process.exit(1); }
+process.stdin.resume(); process.stdin.on("end", () => process.exit(0)); setTimeout(() => process.exit(0), 60_000).unref();`,
+    );
+    const { line, channel, shell } = await openEnv(dir, () => [taskDir]);
+    const [sharedMarker, ownMarker] = [join(dir, "shared-ready"), join(dir, "own-ready")] as const;
+    const cancelHeld = async (sig: "TERM" | "KILL", expectedSharedPid: number) => {
+      const [held] = line.forTask("INF-2982").groups();
+      if (!held?.id) throw new Error("the run holds a place");
+      const stopped = await command(shell, dir, ["cancel", held.id]);
+      expect(stopped.stdout).toContain(`cancelled: ${held.id}\nwas: running\nsignal: ${sig}`);
+      expect(stopped.stdout).toContain(`dockerd (process ${expectedSharedPid})`);
+      if (sig === "KILL") {
+        expect(stopped.stdout).toContain("without a group termination signal");
+        expect(stopped.stdout).not.toContain("5 seconds after the termination signal");
+      }
+      expect(line.snapshot().runs).toEqual([]);
+    };
+    const stops: (() => Promise<void>)[] = [];
+    const start = (argv: string[]) => {
+      const prog = run(shell, dir, argv);
+      stops.push(trackChildTree(prog.child, dir));
+      return prog;
+    };
+    const [sImg, oImg] = [join(outsideDir, "shared.img"), join(taskDir, "own.img")] as const;
+    const program = start([
+      process.execPath,
+      launcherScript,
+      fakeDocker,
+      fakeQemu,
+      sImg,
+      sharedMarker,
+      ownMarker,
+      oImg,
+    ]);
+    const within = <T>(p: Promise<T>, ms: number, fallback: T) =>
+      Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+    try {
+      await expect.poll(program.output, { timeout: 15_000 }).toMatch(/^ready \d+ \d+ \d+\n$/);
+      const [sharedPid, childPid, ownPid] = program.output().trim().split(" ").slice(1).map(Number);
+      await cancelHeld("TERM", sharedPid ?? 0);
+      expect((await living([sharedPid ?? 0, childPid ?? 0])).map((r) => r.pid).sort()).toEqual(
+        [sharedPid ?? 0, childPid ?? 0].sort(),
+      );
+      expect(await living([ownPid ?? 0])).toEqual([]);
+
+      // Direct payload detaching via setsid under compiled supervisor must not get relayed TERM on cancel.
+      const directProg = start([fakeDocker, join(outsideDir, "direct.img"), "direct"]);
+      await expect.poll(directProg.output, { timeout: 15_000 }).toMatch(/^direct \d+\n$/);
+      const directPid = Number(directProg.output().trim().split(" ")[1]);
+      await cancelHeld("KILL", directPid);
+      expect((await living([directPid])).map((r) => r.pid)).toEqual([directPid]);
+
+      // Ordinary SIGTERM (outside cancel) still forwards through load-supervisor to a separate-group payload.
+      const sepProg = start([
+        "perl",
+        "-MPOSIX",
+        "-e",
+        'POSIX::setsid();$|=1;print"sep $$\\n";sleep 600',
+      ]);
+      await expect.poll(sepProg.output, { timeout: 15_000 }).toMatch(/^sep \d+\n$/);
+      const sepPid = Number(sepProg.output().trim().split(" ")[1]);
+      sepProg.child.kill("SIGTERM");
+      expect(await within<number | null | string>(sepProg.ended, 3_000, "timeout")).toBe(143);
+      expect(await living([sepPid])).toEqual([]);
+    } finally {
+      channel.close();
+      for (const stop of stops) await stop();
+    }
   });
 });

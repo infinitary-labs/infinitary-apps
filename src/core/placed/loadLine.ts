@@ -63,9 +63,11 @@ import { RESTART_PLACES_FILE, RestartPlaces } from "./loadRestartPlaces";
 import {
   CANCEL_GRACE_MS,
   CANCELLED_WHY,
+  cancelDeps,
   type Held,
   heldSchema,
   type LoadCancel,
+  type LoadCancelOptions,
   type LoadPeak,
   type LoadReceipt,
   LoadRunCalls,
@@ -290,6 +292,8 @@ export class LoadLine {
    * whichever pass sees the group end first, it keeps no place.
    */
   private readonly cancelling = new Map<string, boolean>();
+  /** Holds inside a provisional pre-signal cancel check: paused from admission without a terminal refusal. */
+  private readonly cancellingPending = new Set<string>();
   /** Runs whose task moved to another account or model before they were told to start (`accountMoved`). */
   private readonly movedAccount = new Set<string>();
   /**
@@ -417,7 +421,7 @@ export class LoadLine {
       captureStops?: () => LoadSnapshot["captureStops"];
       /** The programs macOS holds here (`QuestionWatch`). */
       privacyWaits?: () => LoadSnapshot["privacyWaits"];
-    },
+    } & LoadCancelOptions,
   ) {
     const folder = dirname(options.stateFile);
     this.journalLog = new LoadJournal(options.journalFile ?? join(folder, JOURNAL_FILE));
@@ -463,11 +467,15 @@ export class LoadLine {
       commit: (next, why, keep, ending) => this.commit(next, why, keep, ending),
       landed: () => this.saves.landed(),
       processes: () => (options.processes ?? readProcesses)(),
+      ...cancelDeps(options),
+      isProgramOver: (id) => this.exited.has(id) && !this.unclaimed.has(id),
       rowsFor: (pid) => this.rowsFor(pid),
       groupLives: (held) => this.groupLives(held),
       owners: options.owners,
       stopGroup: () => options.stopGroup ?? stopLoadGroup(this.jobs()),
       cancelling: this.cancelling,
+      cancellingPending: this.cancellingPending,
+      admit: () => this.admit(),
       left: this.left,
       peaks: this.peaks,
       jobPeak: (held) => this.jobs()?.peakBytes?.(held.pid, held.started),
@@ -1194,6 +1202,7 @@ export class LoadLine {
     const disk = off ? undefined : this.disk.pass(this.now(), this.held);
     // Lowest rank first, then least held, then in the order they joined; a running run is never in this order.
     for (const held of order) {
+      if (this.cancellingPending.has(held.id)) continue;
       const level = levels.get(held.taskId) ?? NORMAL_LEVEL;
       // No disk pass ran because the scheduler is off: each waiting run starts in this order.
       if (!disk) {

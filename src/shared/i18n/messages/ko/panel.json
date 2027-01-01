@@ -136,6 +136,7 @@
   "panelReadsClosedTasks": "안에 있는 단어로 찾은 종료된 작업과 일치한 단어",
   "panelReadsDirectionHistory": "상시 지침과 수정 기록",
   "panelReadsDirections": "내 상시 지침",
+  "panelReadsHeavyRuns": "각 컴퓨터에서 기다리거나 실행 중인 무거운 실행",
   "panelReadsKeptJobs": "작업이 끝난 뒤에도 계속 실행 중인 일",
   "panelReadsKnowledgeCollections": "선원들이 배운 내용의 모음별 개수",
   "panelReadsKnowledgeEntries": "각 개념과 발견의 전체 내용과 근거",

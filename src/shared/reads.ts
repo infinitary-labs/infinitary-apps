@@ -233,6 +233,19 @@ export const readCatalog = {
     description:
       "Current CPU, memory and disk space readings for the computers that run work, with age or why unavailable.",
   }),
+  "computers.runs": entry({
+    channel: "inf:computers:resources",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: {
+      valueFromPush: "inf:computers:resources",
+      pollMs: RESOURCE_DEMAND_RENEW_MS,
+      pollWhileSeen: true,
+    },
+    // i18n-exempt: read by whoever writes a panel, never shown in the app
+    description:
+      "Each computer's heavy-run line: the runs running and waiting, with what each asked for, or that the line cannot be read.",
+  }),
   "observe.sessions": entry({
     channel: "inf:observe:sessions",
     args: noArgs,

@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { inLanguage } from "./i18n/current";
 import { macBookResourcesView } from "./macBookResourceReading";
-import { panelComputerResources } from "./panelResources";
-import { taskResourceWords, validMemoryUsedBytes } from "./resources";
+import { panelComputerResources, panelComputerRuns } from "./panelResources";
+import {
+  type ComputerResourcesView,
+  computerResourcesSchema,
+  taskResourceWords,
+  validMemoryUsedBytes,
+} from "./resources";
 
 describe("panelComputerResources", () => {
   it("gives a panel installed memory, the figure and pressure, and no raw counts", () => {
@@ -34,6 +39,128 @@ describe("panelComputerResources", () => {
     const fresh = projected.computers[0]?.reading;
     expect(fresh?.status).toBe("fresh");
     expect(fresh && "memoryUsedBytes" in fresh).toBe(false);
+  });
+});
+
+// Intent: issue #1549: `computers.runs` gives a panel each
+// computer's heavy-run line, never a command, argument, path or program name, and
+// `computers.resources` stays without runs.
+describe("panelComputerRuns", () => {
+  // The program names are what a computer's crew, capture and macOS readings carry beside the runs.
+  const waiting = {
+    id: "3c2f1a90-6b4d-4e87-a1d5-92f0c7b8e614",
+    taskId: "a41f9c02",
+    demand: { cpu: 2, memoryBytes: 3_145_728_000 },
+    state: "waiting",
+    ahead: 0,
+    reason: "capacity",
+    free: { cpu: 0.89, memoryBytes: 0 },
+    diskFreeBytes: 4_294_967_296,
+    ageMs: 140_291,
+  } as const;
+  const running = {
+    id: "7d0a4c51-3b8e-4f2a-9c46-1e5b8a2d6f30",
+    taskId: "5d80b3e7",
+    demand: { cpu: 1, memoryBytes: 2_147_483_648 },
+    state: "running",
+    ahead: 0,
+    ageMs: 512_004,
+    runningMs: 498_120,
+    container: true,
+  } as const;
+  const [first, second] = macBookResourcesView.computers;
+  if (!first || !second) throw new Error("fixture");
+  const view: ComputerResourcesView = computerResourcesSchema.parse({
+    computers: [
+      {
+        ...first,
+        load: {
+          status: "fresh",
+          runs: [
+            {
+              ...running,
+              priority: 1,
+              rebuild: true,
+              quietMs: 60_000,
+              processesLeft: 2,
+              overAsk: { processors: { times: 2, used: 1.8, overMs: 312_000 } },
+              fillsGraphics: { busyFraction: 0.97, runPart: 0.91, overMs: 64_000 },
+            },
+            waiting,
+          ],
+          crew: {
+            ceilingBytes: 8_589_934_592,
+            events: [
+              {
+                id: "e1",
+                taskId: "a41f9c02",
+                kind: "stopped",
+                program: "node /Users/a/repo/vitest.mjs",
+                memoryBytes: 9_000_000_000,
+                ceilingBytes: 8_589_934_592,
+                agoMs: 1_000,
+              },
+            ],
+          },
+          captureStops: [{ id: "c1", device: "camera", program: "ffmpeg", agoMs: 2_000 }],
+          privacyWaits: [
+            {
+              id: "w1",
+              taskId: "a41f9c02",
+              question: "any",
+              program: "osascript",
+              state: "waiting",
+              agoMs: 3_000,
+            },
+          ],
+        },
+      },
+      // A line last read with a run in it, since out of reach.
+      { ...second, load: { status: "unknown", runs: [waiting], scheduler: "off" } },
+      {
+        computerId: "c2",
+        label: "studio",
+        reading: { status: "unknown", reason: "out-of-reach" },
+        load: {
+          status: "unknown",
+          runs: [waiting],
+          stopped: { cause: "disk-full", since: 1_798_700_000_000 },
+        },
+      },
+      { computerId: "c3", label: "laptop", reading: { status: "unknown", reason: "missing" } },
+    ],
+  });
+
+  it("gives each line's runs by the named fields alone, the last known ones for a line it cannot read", () => {
+    expect(panelComputerRuns(view)).toStrictEqual({
+      computers: [
+        {
+          computerId: first.computerId,
+          label: first.label,
+          line: { status: "fresh", runs: [running, waiting] },
+        },
+        {
+          computerId: second.computerId,
+          label: second.label,
+          line: { status: "unknown", scheduler: "off", runs: [waiting] },
+        },
+        {
+          computerId: "c2",
+          label: "studio",
+          line: {
+            status: "unknown",
+            stopped: { cause: "disk-full", since: 1_798_700_000_000 },
+            runs: [waiting],
+          },
+        },
+        { computerId: "c3", label: "laptop", line: { status: "unknown" } },
+      ],
+    });
+  });
+
+  it("leaves `computers.resources` with no runs", () => {
+    for (const computer of panelComputerResources(view).computers)
+      expect(Object.keys(computer)).toStrictEqual(["computerId", "label", "reading"]);
   });
 });
 

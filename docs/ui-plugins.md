@@ -297,6 +297,8 @@ not a subscriber's executor,
 owns the single per-computer sampling cadence.
 The renderer shares its upstream resource push and fans the same frozen value out to every local subscriber.
 Personal panels may declare this read; no undeclared frame or panel can subscribe.
+The `computers.runs` read is a second view of that reading for the heavy-run lines,
+declared by its own name so a panel that reads `computers.resources` is given nothing new.
 No resource refresh writes the task record or the panel store.
 
 The host executes and pushes: `ReadExecutor` (`src/renderer/src/plugins/reads/executor.ts`) validates args, runs the read over `window.infinitary.plugins.read` (the preload maps the name to its channel and validates the response like any invoke), re-runs on each declared invalidation, and coalesces bursts to one read per `COALESCE_MS` with exactly one follow-up for an invalidation that lands mid-read.

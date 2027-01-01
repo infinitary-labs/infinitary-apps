@@ -8,7 +8,7 @@ import { wordedActivity, wordedCardEndings, wordedRunsOn } from "@shared/i18n/wo
 import type { CorePushChannel } from "@shared/ipc";
 import { isLostAnswer } from "@shared/lostAnswer";
 import { panelQuotaSnapshot } from "@shared/panelQuota";
-import { panelComputerResources } from "@shared/panelResources";
+import { panelComputerResources, panelComputerRuns } from "@shared/panelResources";
 import type { PanelFeedLine } from "@shared/personal/contracts";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerResourcesView } from "@shared/resources";
@@ -347,6 +347,7 @@ export function firstmateReadApi(): ReadApi {
       // stops a panel from computing its own RAM used.
       if (name === "computers.resources")
         return panelComputerResources(value as ComputerResourcesView);
+      if (name === "computers.runs") return panelComputerRuns(value as ComputerResourcesView);
       if (name === "quota.snapshot") return panelQuotaSnapshot(value as QuotaSnapshotView | null);
       return value;
     },

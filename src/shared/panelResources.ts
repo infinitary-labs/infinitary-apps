@@ -1,7 +1,11 @@
 import * as m from "./i18n/messages.generated.ts";
+import type { ComputerLoadReading, LoadRun } from "./load.ts";
 import type {
   PanelComputerResourceReading,
   PanelComputerResources,
+  PanelComputerRuns,
+  PanelHeavyRun,
+  PanelHeavyRunLine,
 } from "./personal/computerContracts.ts";
 import type { ComputerResourceReading, ComputerResourcesView } from "./resources.ts";
 
@@ -54,5 +58,46 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
       },
       ...(graphics ? { graphics: { busyFraction: graphics.busyFraction } } : {}),
     },
+  };
+}
+
+/**
+ * What a panel is given for `computers.runs`. Built field by field, so program
+ * names, stops and any field later added to the reading reach no panel.
+ */
+export function panelComputerRuns(view: ComputerResourcesView): PanelComputerRuns {
+  return {
+    computers: view.computers.map((computer) => ({
+      computerId: computer.computerId,
+      label: computer.label,
+      line: panelRunLine(computer.load),
+    })),
+  };
+}
+
+function panelRunLine(load: ComputerLoadReading | undefined): PanelHeavyRunLine {
+  if (!load) return { status: "unknown" };
+  return {
+    status: load.status,
+    ...(load.scheduler ? { scheduler: load.scheduler } : {}),
+    ...(load.stopped ? { stopped: { cause: load.stopped.cause, since: load.stopped.since } } : {}),
+    runs: load.runs.map(panelRun),
+  };
+}
+
+function panelRun(run: LoadRun): PanelHeavyRun {
+  const { reason, free, diskFreeBytes, ageMs, runningMs, container } = run;
+  return {
+    id: run.id,
+    taskId: run.taskId,
+    state: run.state,
+    demand: { cpu: run.demand.cpu, memoryBytes: run.demand.memoryBytes },
+    ahead: run.ahead,
+    ...(reason === undefined ? {} : { reason }),
+    ...(free ? { free: { cpu: free.cpu, memoryBytes: free.memoryBytes } } : {}),
+    ...(diskFreeBytes === undefined ? {} : { diskFreeBytes }),
+    ...(ageMs === undefined ? {} : { ageMs }),
+    ...(runningMs === undefined ? {} : { runningMs }),
+    ...(container ? { container } : {}),
   };
 }

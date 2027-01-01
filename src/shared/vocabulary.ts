@@ -471,6 +471,7 @@ export function reviewSameFilesWords(head?: string): string {
  * a saved card's line is worded in the language of whoever shows it.
  */
 const READ_MESSAGES: Readonly<Record<string, BareMessage>> = {
+  "computers.runs": "panelReadsHeavyRuns",
   "quota.snapshot": "panelReadsAllowance",
   "tasks.board": "panelReadsTasks",
   "tasks.detail": "panelReadsTaskDetail",

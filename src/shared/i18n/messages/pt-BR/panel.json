@@ -140,6 +140,7 @@
   "panelReadsClosedTasks": "suas tarefas encerradas, buscadas pelas palavras que contêm, com as palavras encontradas",
   "panelReadsDirectionHistory": "uma diretriz permanente e seu histórico de edições",
   "panelReadsDirections": "suas diretrizes permanentes",
+  "panelReadsHeavyRuns": "as execuções pesadas na fila e em andamento em cada computador",
   "panelReadsKeptJobs": "os processos mantidos em execução depois que a tarefa foi encerrada",
   "panelReadsKnowledgeCollections": "o que sua tripulação aprendeu, contado por coleção",
   "panelReadsKnowledgeEntries": "cada ideia e descoberta por completo, com as evidências",

@@ -142,6 +142,7 @@
   "panelReadsClosedTasks": "vaše uzavřené úkoly, hledané podle slov v nich, a slova, která se shodovala",
   "panelReadsDirectionHistory": "trvalou zásadu a historii jejích úprav",
   "panelReadsDirections": "vaše trvalé zásady",
+  "panelReadsHeavyRuns": "náročné běhy, které na každém počítači čekají a běží",
   "panelReadsKeptJobs": "práce, které běží dál i po uzavření úkolu",
   "panelReadsKnowledgeCollections": "co se vaše posádka naučila, počty podle sbírek",
   "panelReadsKnowledgeEntries": "každý poznatek a zjištění celé, s doklady",

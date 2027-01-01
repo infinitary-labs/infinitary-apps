@@ -1,4 +1,4 @@
-import type { PanelComputerResources } from "./computerContracts";
+import type { PanelComputerResources, PanelComputerRuns } from "./computerContracts";
 import type {
   PanelKnowledgeCollections,
   PanelKnowledgeConcepts,
@@ -65,7 +65,8 @@ export type PanelTheme = "dark" | "light";
 
 /**
  * The reads a panel may declare in `manifest.json` (`reads`) and subscribe
- * to through `PanelProps.reads`: the app's own quota reading, its live task
+ * to through `PanelProps.reads`: each computer's readings and heavy-run line,
+ * the app's own quota reading, its live task
  * board, one task in full, closed work found by its words, its
  * activity feed, the captain's open pull requests where their projects
  * live, and - in alpha and development builds only - what the crew learned
@@ -74,6 +75,7 @@ export type PanelTheme = "dark" | "light";
  */
 export type PanelReadName =
   | "computers.resources"
+  | "computers.runs"
   | "quota.snapshot"
   | "tasks.board"
   | "tasks.detail"
@@ -623,41 +625,43 @@ export type PanelSettings<N extends PanelSettingName = PanelSettingName> = {
 /** The value each read delivers. */
 export type PanelReadValue<N extends PanelReadName> = N extends "computers.resources"
   ? PanelComputerResources
-  : N extends "quota.snapshot"
-    ? PanelQuotaSnapshot
-    : N extends "tasks.board"
-      ? PanelTaskBoard
-      : N extends "tasks.detail"
-        ? PanelTaskDetail
-        : N extends "tasks.search"
-          ? PanelTaskSearch
-          : N extends "tasks.asks"
-            ? PanelTaskAsks
-            : N extends "forge.changes"
-              ? PanelForgeChanges
-              : N extends "automation.list"
-                ? PanelAutomationRules
-                : N extends "automation.kept"
-                  ? PanelKeptJobs
-                  : N extends "batches.list"
-                    ? PanelBatches
-                    : N extends "knowledge.collections"
-                      ? PanelKnowledgeCollections
-                      : N extends "knowledge.graph"
-                        ? PanelKnowledgeGraph
-                        : N extends "knowledge.concepts"
-                          ? PanelKnowledgeConcepts
-                          : N extends "knowledge.findings"
-                            ? PanelKnowledgeFindings
-                            : N extends "knowledge.entry"
-                              ? PanelKnowledgeEntryRead
-                              : N extends "knowledge.directions"
-                                ? PanelKnowledgeDirections
-                                : N extends "knowledge.direction"
-                                  ? PanelKnowledgeDirectionRead
-                                  : N extends "settings.current"
-                                    ? PanelSettings
-                                    : PanelFeedLine[];
+  : N extends "computers.runs"
+    ? PanelComputerRuns
+    : N extends "quota.snapshot"
+      ? PanelQuotaSnapshot
+      : N extends "tasks.board"
+        ? PanelTaskBoard
+        : N extends "tasks.detail"
+          ? PanelTaskDetail
+          : N extends "tasks.search"
+            ? PanelTaskSearch
+            : N extends "tasks.asks"
+              ? PanelTaskAsks
+              : N extends "forge.changes"
+                ? PanelForgeChanges
+                : N extends "automation.list"
+                  ? PanelAutomationRules
+                  : N extends "automation.kept"
+                    ? PanelKeptJobs
+                    : N extends "batches.list"
+                      ? PanelBatches
+                      : N extends "knowledge.collections"
+                        ? PanelKnowledgeCollections
+                        : N extends "knowledge.graph"
+                          ? PanelKnowledgeGraph
+                          : N extends "knowledge.concepts"
+                            ? PanelKnowledgeConcepts
+                            : N extends "knowledge.findings"
+                              ? PanelKnowledgeFindings
+                              : N extends "knowledge.entry"
+                                ? PanelKnowledgeEntryRead
+                                : N extends "knowledge.directions"
+                                  ? PanelKnowledgeDirections
+                                  : N extends "knowledge.direction"
+                                    ? PanelKnowledgeDirectionRead
+                                    : N extends "settings.current"
+                                      ? PanelSettings
+                                      : PanelFeedLine[];
 
 // --- the app's own record, through SQL -------------------------------------
 

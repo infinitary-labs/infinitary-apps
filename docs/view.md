@@ -630,8 +630,14 @@ The first mate keeps each panel, builds it and holds its data; a window asks for
   A switch heard before this Mac has a look of its own waits for the other Mac's saved look, so the window is never drawn in the default look first (`ViewBackend.heardPanels`).
   How the panels sit is each computer's own layout, except in the window opened beside a command, which follows the first mate's whole look.
   A panel's `settings.current` read follows the same split: a setting this Mac's own look holds, such as the theme or the music, is read from that look, and only the rest, such as notifications or the cost limit, is asked of the first mate (`settingsNowWithLook`, `src/main/view/windowLook.ts`).
-- **Settings read by a panel, on an older view.**
-  A view whose hello does not list `settings-current` reads a panel's reads as a closed list, so the first mate leaves out every panel that reads settings, built or being built, from the panel list it answers, pushes and replays to that view (`lookFor`, `src/core/connection/cardCompatibility.ts`).
+- **A newer read in a panel, on an older view.**
+  An older view reads a panel's reads as a closed list,
+  so the first mate leaves out every panel that declares a read the view's hello does not list,
+  built or being built,
+  from the panel list it answers,
+  pushes and replays to that view (`lookFor`,
+  `src/core/connection/cardCompatibility.ts`).
+  That covers settings (`settings-current`) and `computers.runs` (`panel-heavy-runs-read`).
 - **A gap.**
   A window that missed the first mate's pushes, because the first mate was out of reach or restarted, reads its panels again with everything else (`startPersonalPlugins`, `src/renderer/src/personal/personalPlugins.ts`).
   It also asks for the list again each time its link comes back (`linkCameBack`), including when its first read of the link finds it already in reach, since a list refused as the window started is never pushed again and a welcome that replays, or one the window reads before it hears it, counts no re-read.

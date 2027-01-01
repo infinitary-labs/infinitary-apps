@@ -8,7 +8,7 @@ import { panelQuotaSnapshot } from "../../../src/shared/panelQuota";
 import { type ReadName, readCatalog } from "../../../src/shared/reads";
 import { type ReadGrant } from "../../../src/shared/plugins/frameReads";
 import { type ComputerResourcesView } from "../../../src/shared/resources";
-import { panelComputerResources } from "../../../src/shared/panelResources";
+import { panelComputerResources, panelComputerRuns } from "../../../src/shared/panelResources";
 import type { ProjectView, TaskBoard, TaskDetail } from "../../../src/shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "../../../src/shared/taskWaiting";
 import { type ReadApi, ReadExecutor } from "../../../src/renderer/src/plugins/reads/executor";
@@ -121,6 +121,7 @@ export function phoneReads(ask: PhoneAsk): PhoneReads {
         return (value as FeedLine[]).map(({ said, ...line }) => (said ? { ...line, text: wordedLine({ text: line.text, said }) } : line));
       }
       if (name === "computers.resources") return panelComputerResources(value as ComputerResourcesView);
+      if (name === "computers.runs") return panelComputerRuns(value as ComputerResourcesView);
       if (name === "quota.snapshot") return panelQuotaSnapshot(value as QuotaSnapshotView | null);
       return value;
     },

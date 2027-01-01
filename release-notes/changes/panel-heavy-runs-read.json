@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panel-heavy-runs-read",
+      "kind": "feature",
+      "title": "Panels can show the heavy runs on each computer",
+      "body": "A panel you ask for can now show which heavy runs wait and run on each computer, what each asked for and why it waits. It is not given their commands or folders. A panel that reads how busy your computers are is not given their runs unless it asks for them too.",
+      "area": "settings",
+      "noPicture": "This gives panels something new to read; no view of the app itself changes.",
+      "noDocsSite": "The panels page says a panel reads only what its card named, with examples, and the card names this read; nothing there becomes untrue.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

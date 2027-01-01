@@ -136,6 +136,7 @@
   "panelReadsClosedTasks": "你已關閉的任務，依其中的字詞尋找，並附上相符的字詞",
   "panelReadsDirectionHistory": "一條長期指引及其修改紀錄",
   "panelReadsDirections": "你的長期指引",
+  "panelReadsHeavyRuns": "每部電腦上排隊中和進行中的繁重執行",
   "panelReadsKeptJobs": "任務關閉後仍在執行的工作",
   "panelReadsKnowledgeCollections": "船員學到的內容，依集合計數",
   "panelReadsKnowledgeEntries": "每個概念和發現的完整內容及其依據",

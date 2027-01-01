@@ -45829,12 +45829,13 @@
                         "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                       },
                       "reads": {
-                        "maxItems": 19,
+                        "maxItems": 20,
                         "type": "array",
                         "items": {
                           "type": "string",
                           "enum": [
                             "computers.resources",
+                            "computers.runs",
                             "quota.snapshot",
                             "tasks.board",
                             "tasks.detail",
@@ -197643,6 +197644,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.runs",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -198360,6 +198362,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.runs",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -199178,6 +199181,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.runs",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -238298,6 +238302,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.runs",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -239015,6 +239020,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.runs",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -239693,6 +239699,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.runs",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",

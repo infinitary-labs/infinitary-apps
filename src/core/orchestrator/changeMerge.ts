@@ -1717,19 +1717,27 @@ export class ChangeMerge {
     if ("said" in located) return { ok: true, text: "" };
     const { forge, branch } = located;
     try {
+      const stories = this.options.tasks.delivery.presentationsOn(record.id, branch);
       const primary = this.context.namedRequest(record, branch);
       const numbers = new Set<number>();
       if (primary) numbers.add(primary.number);
       else if (delivery?.prNumber !== undefined) numbers.add(delivery.prNumber);
-      for (const story of this.options.tasks.delivery.presentationsOn(record.id, branch)) {
+      for (const story of stories) {
         const number = sentStoryNumberOf(story);
         if (number !== undefined) numbers.add(number);
       }
+      const strict =
+        stories.length > 0 ||
+        (delivery?.checkTarget !== undefined && isForkReview(delivery.checkTarget));
       const closedChanges: ForgeChange[] = [];
       if (numbers.size > 0) {
+        let first = true;
         for (const number of numbers) {
           const found = await forge.changeFor(branch, { number });
-          if (!found || found.number !== number) continue;
+          const mismatched = found?.number !== undefined && found.number !== number;
+          const skip = !found || (mismatched && (strict || !first));
+          first = false;
+          if (skip) continue;
           await forge.close(found);
           closedChanges.push(found);
         }

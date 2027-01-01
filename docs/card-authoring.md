@@ -1403,11 +1403,35 @@ A card cannot merge its own PR.
 ### Task keys
 
 A task key a body writes as text (`FI3-572`, in prose or in `inf-mono`) becomes a link to that task with no markup from the author (FI3-594; the design skill's core rule "Task keys" and ResponseCard, "Task keys in a body").
-It links in two parts (#311), as every key does: resting on its number part opens the task's summary beside the card, resting on its project part the project's, and a click or Enter on either opens the task's record in front.
-Hide or Esc returns to the card the key was clicked from.
+It links in two parts (#311),
+as every key does:
+resting on its number part opens the task's summary beside the card,
+resting on its project part the project's,
+and a click or Enter on either opens the task.
+While the task waits on the captain,
+that brings up what waits,
+as the task's row in Tasks does:
+cards put aside come back first,
+then the waiting decision,
+a deferred required action or the newest showable card comes forward,
+on a finished task too (the captain:
+"anything waiting on me,
+when clicked,
+should bring up what's waiting on me").
+When nothing waits,
+or what waits is the very card the key was clicked on,
+it opens the task's record in front,
+and Hide or Esc returns to the card the key was clicked from (`openTaskFromKey`,
+`src/renderer/src/plugins/point/openTask.ts`).
 Only a key that is exactly a recorded task's key links: a key-shaped word that names no task stays text, and so does a lowercase key or one inside a link, a button, a toggle's summary, a form control, a drawing, a `role=button` element, a draft button or a `data-inf-action` element.
 A key in a choice's label links (INF-3945): a click or Enter on it opens the task and leaves the checkbox or radio as it was, while a click on the label's other words still picks the choice.
-The card's own task's key links too, as every other key does, so a card never shows some keys as links and others as text (the captain: "we should make it a link consistently"); a click or Enter on it opens the task's record in front of the card, as the head's key does.
+The card's own task's key links too,
+as every other key does,
+so a card never shows some keys as links and others as text (the captain:
+"we should make it a link consistently");
+a click or Enter on it opens the task's record in front of the card,
+as the head's key does,
+unless another card of the task waits.
 The host finds the keys: `taskKeysIn` (`src/shared/taskKeys.ts`) reads the body's candidates, the window's one store (`taskKeyIndex`, `useTaskLinks` in `src/renderer/src/cards/taskLinks.ts`) keeps those the board or the search of earlier work answers with that exact key, and the bridge wraps them where text writes them (`tasks` and `task` messages, `docs/ui-plugins.md`).
 The same store links the keys in the card's title, its action error line and its thread's lines (`KeyedText`, `src/renderer/src/cards/TaskKey.tsx`), the card's own task's key included; only a task's record leaves its own key as text, since opening it there would only bring the same record forward (`docs/task-record.md`).
 The phone's reader links the same way: a card body there links the key of every task the phone holds, the card's own task's included (`PhoneCardPane.bodyHost`, `docs/ios.md`).

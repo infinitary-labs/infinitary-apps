@@ -315,14 +315,41 @@ class PhoneBoardTest {
         assertEquals(listOf("c-finding"), cards.filter { it.comesForward(tasks) }.map { it.id })
     }
 
-    /**
-     * INF-2928 piece 1, the captain's pick, until INF-2941: a first mate question's card names no task, so its row opens
-     * the record, where Dismiss is.
-     */
-    @Test fun aFirstMateQuestionOpensItsRecord() {
+    @Test fun aFirstMateQuestionOpensItsCard() {
         val task = row("t-question", kind = "decision", status = "open", waiting = "harbour-review-day")
         val cards = listOf(shown("harbour-review-day", "t-question", 1_793_000_001_000, actions = true, by = "firstmate"))
-        assertEquals(PhoneRowOpening.record, PhoneBoard.opening(task, cards, canChange = true))
+        assertEquals(PhoneRowOpening.card("harbour-review-day"), PhoneBoard.opening(task, cards, canChange = true))
+    }
+
+    @Test fun aRowBringsUpACardItsAuthorEndedWhileItWasPutAside() {
+        val task = row("t-harbour", status = "active")
+        val ended = mapOf("ended" to mapOf("at" to 1_793_000_003_500, "line" to "Its crewmate ended it"))
+        val aside = shown("c-ask", "t-harbour", 1_793_000_003_000, actions = true, extra = ended + ("minimized" to true))
+        assertEquals(PhoneRowOpening.card("c-ask"), PhoneBoard.opening(task, listOf(aside), setOf("c-ask"), canChange = true))
+        assertEquals(PhoneRowOpening.card("c-ask"), PhoneBoard.openingFromKey(task, listOf(aside), canChange = true))
+        // One still on the stack is over, as before.
+        val over = shown("c-ask", "t-harbour", 1_793_000_003_000, actions = true, extra = ended)
+        assertEquals(PhoneRowOpening.record, PhoneBoard.opening(task, listOf(over), canChange = true))
+    }
+
+    /** The captain's "anything waiting on me, when clicked, should bring up what's waiting on me". */
+    @Test fun aKeyOpensWhatItsTaskWaitsOnTheCaptainWith() {
+        val note = shown("c-note", "t-harbour", 1_793_000_001_000, extra = mapOf("minimized" to true))
+        val done = row("t-harbour", status = "done")
+        assertEquals(PhoneRowOpening.card("c-note"), PhoneBoard.openingFromKey(done, listOf(note), canChange = true))
+        // A phone that cannot make changes brings nothing back.
+        assertEquals(PhoneRowOpening.record, PhoneBoard.openingFromKey(done, listOf(note), canChange = false))
+
+        val decision = shown("c-merge", "t-harbour", 1_793_000_001_000, actions = true)
+        val asking = row("t-harbour", status = "active", waiting = "c-merge")
+        assertEquals(PhoneRowOpening.card("c-merge"), PhoneBoard.openingFromKey(asking, listOf(decision), on = "c-other", canChange = true))
+        // Pressed on the very card that waits, it opens the record.
+        assertEquals(PhoneRowOpening.record, PhoneBoard.openingFromKey(asking, listOf(decision), on = "c-merge", canChange = true))
+        assertEquals(PhoneRowOpening.showCard, PhoneBoard.openingFromKey(row("t-harbour", status = "open", step = "deferred"), emptyList(), canChange = true))
+
+        // A task that does not wait opens its record, whatever card it has up.
+        val answer = shown("c-answer", "t-harbour", 1_793_000_002_000)
+        assertEquals(PhoneRowOpening.record, PhoneBoard.openingFromKey(row("t-harbour", status = "active"), listOf(answer), canChange = true))
     }
 
     // INF-1854: re-reading a whole 1,227-row board on every task change stalled the phone's scene each couple of

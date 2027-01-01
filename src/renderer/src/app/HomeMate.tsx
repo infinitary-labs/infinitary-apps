@@ -12,6 +12,7 @@ import { requestStageClearedFidget } from "../character/emoteSignal";
 import { Firstmate } from "../character/Firstmate";
 import { motionToken } from "../design/motion";
 import { useStageCovered } from "../phone/phoneStore";
+import { openTaskFromKey } from "../plugins/point/openTask";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
 import { useCardUp } from "./LastTurn";
 import { useProjectFocus } from "./projectFocus";
@@ -94,6 +95,9 @@ export const useListening = () => {
   const onCall = useAnyCallOn();
   return useShellStore((s) => s.recording || s.inputText.length > 0) || onCall;
 };
+
+/** A press on a crewmate opens its task as a press on its key does. */
+const openCrewmate = (taskId: string) => void openTaskFromKey({ id: taskId }).catch(() => {});
 
 /** The keystroke count, read by the character's own frame: typing never renders the stage. */
 const readKick = () => useShellStore.getState().kick;
@@ -187,7 +191,6 @@ export const HomeMate = memo(function HomeMate() {
       if (fact?.task.projectId) projectOf.set(taskId, fact.task.projectId);
     orbit.setProjectOf(projectOf);
   }, [orbit, facts]);
-  const openRecord = useShellStore((s) => s.openRecord);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the
   // core has read the record, and only for the words not yet taught.
@@ -245,7 +248,7 @@ export const HomeMate = memo(function HomeMate() {
           labelsInMono={crewLabels === "key"}
           facts={facts}
           moveWords={(id) => facts[id] && crewMoveWords(facts[id].task, viewedHome)}
-          onOpen={openRecord}
+          onOpen={openCrewmate}
           summaryRoom={crewSummaryRoom}
           observeSummaryRoom={observeCrewSummaryRoom}
           interactive={!showCards}

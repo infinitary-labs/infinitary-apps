@@ -62,7 +62,7 @@ const CARD_CODE_FILES: ReadonlySet<string> = new Set([
   "personal/contracts.ts", "personal/keptFiles.ts", "personal/panelReadNames.ts", "personal/storeRequest.ts", "reads.ts",
   "screenPatterns.ts", "settingsShow.ts", "sql.ts", "taskLifecycleOps.ts", "transcriptTail.ts", "usageReadArgs.ts",
   // How a page keeps the board and the feed current, and words their rows.
-  "batchMoves.ts", "boardDelta.ts", "feedLine.ts", "feedRule.ts", "limitBand.ts", "recordBarRule.ts",
+  "batchMoves.ts", "boardDelta.ts", "feedLine.ts", "feedRule.ts", "limitBand.ts", "recordBarRule.ts", "rowIds.ts",
   "stepWaits.ts", "taskEventKinds.ts", "taskMoves.ts", "taskPresentation.ts", "taskWaiting.ts", "workPostureWords.ts",
 ].map((name) => `src/shared/${name}`).concat(
   // The microphone a card's capture opens, and the level its row draws.

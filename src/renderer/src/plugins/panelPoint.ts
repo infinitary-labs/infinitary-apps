@@ -7,6 +7,7 @@ import {
   panelDraftSchema,
   panelRestSchema,
 } from "@shared/plugins/panelActionIds";
+import { boardRowIdSchema } from "@shared/rowIds";
 import { settingsShowSchema } from "@shared/settingsShow";
 import { useMemo } from "react";
 import { z } from "zod";
@@ -19,7 +20,7 @@ import { type ShellState, useShellStore } from "../app/store";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
 import { useLitTaskId } from "./point/litTask";
-import { openTask, putAsideCardOf } from "./point/openTask";
+import { openTask, openTaskFromKey, putAsideCardOf } from "./point/openTask";
 import { pointedCard } from "./point/pointedCard";
 import { beginPointing, offersSettingsSection, settingsPlaceState } from "./point/settingsPlace";
 import { taskPeek } from "./point/taskPeek";
@@ -81,7 +82,6 @@ function pageOf(panel: string, card: string | undefined): HTMLElement | null {
   );
 }
 
-const taskIdSchema = z.string().min(1).max(64);
 const boxSchema = z.strictObject({
   top: z.number().finite(),
   right: z.number().finite(),
@@ -91,7 +91,7 @@ const boxSchema = z.strictObject({
 const linePeekSchema = z.strictObject({ line: feedLineSchema.strict(), box: boxSchema }).nullable();
 const peekSchema = z
   .strictObject({
-    taskId: taskIdSchema,
+    taskId: boardRowIdSchema,
     box: boxSchema,
     part: z.enum(["project", "number"]).optional(),
   })
@@ -109,7 +109,7 @@ function listedFor(reads: readonly string[]) {
 }
 
 function idOf(call: string, value: unknown): string {
-  const parsed = taskIdSchema.safeParse(value);
+  const parsed = boardRowIdSchema.safeParse(value);
   if (!parsed.success) throw new Error(`point.${call}: name it by the id the board gave it`);
   return parsed.data;
 }
@@ -145,7 +145,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
         return true;
       });
     },
-    openRecord: async (taskId) => {
+    openRecord: async (taskId, press) => {
       need("openRecord");
       const since = pressesSoFar();
       hearFrameOut(page.frame());
@@ -155,6 +155,10 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       if (!task || !(await page.gate()) || !newest()) return false;
       if (task.minimizedCardId && !task.key)
         return useShellStore.getState().focusCard(task.minimizedCardId, since);
+      if (press?.key === true) {
+        await openTaskFromKey(task, null, since);
+        return true;
+      }
       const shell = useShellStore.getState();
       const from = shownEntry(shell);
       if (from && !isHeldEntry(from)) shell.openRecord(id, { cardId: from.id });
@@ -323,12 +327,13 @@ export function framePointAction(
       text?: unknown;
       section?: unknown;
       item?: unknown;
+      key?: unknown;
     } | null;
     switch (id) {
       case "point.openTask":
         return point.openTask(arg?.taskId as string);
       case "point.openRecord":
-        return point.openRecord(arg?.taskId as string);
+        return point.openRecord(arg?.taskId as string, { key: arg?.key === true });
       case "point.peekLine":
         point.peekLine(value as never);
         return undefined;

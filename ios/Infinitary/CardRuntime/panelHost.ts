@@ -237,7 +237,7 @@ async function onCardAction(id: string, value: unknown): Promise<unknown> {
  * aim or project focus, so those answer nothing.
  */
 async function onPointAction(id: string, value: unknown): Promise<unknown> {
-  const arg = value as { taskId?: unknown; cardId?: unknown; text?: unknown; section?: unknown; item?: unknown } | null;
+  const arg = value as { taskId?: unknown; key?: unknown; cardId?: unknown; text?: unknown; section?: unknown; item?: unknown } | null;
   switch (id) {
     case PANEL_DRAFT_ACTION: {
       const parsed = panelDraftSchema.safeParse(arg?.text);
@@ -256,7 +256,7 @@ async function onPointAction(id: string, value: unknown): Promise<unknown> {
     case "point.openTask":
     case "point.openRecord":
       if (typeof arg?.taskId !== "string" || !(await pressed())) return false;
-      return native({ type: "point", op: id === "point.openTask" ? "task" : "record", taskId: arg.taskId });
+      return native({ type: "point", op: id === "point.openTask" ? "task" : arg.key === true ? "key" : "record", taskId: arg.taskId });
     case "point.showCard":
       if (typeof arg?.cardId !== "string" || !(await pressed())) return false;
       return native({ type: "point", op: "card", cardId: arg.cardId });

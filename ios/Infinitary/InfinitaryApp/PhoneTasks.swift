@@ -36,8 +36,6 @@ struct PhoneTasks: View {
     @State private var asksOpen: Set<String> = []
     /// INF-2928 piece 3: a move from a row's long press that asks once before it runs, as the Mac's board asks.
     @State private var asking: RowAsk?
-    /// The tasks whose pressed move only the computer can judge, until it answers: their rows show it working.
-    @State private var working: Set<String> = []
     /// The Backlog row a swipe holds open on its Start, and how far a swipe under way has moved a row.
     @State private var swiped: String?
     @State private var swiping: (id: String, x: CGFloat)?
@@ -143,7 +141,8 @@ struct PhoneTasks: View {
                 if let problem = problem ?? reading.asideLine ?? sideNotice { Text(problem).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("tasks-problem") }
                 if asksShown {
                     PhoneAskRows(list: reading.asks, narrowed: searching, titleLines: titleLines,
-                                 toggle: { asksOpen.formSymmetricDifference([$0]) }, open: openRecord)
+                                 toggle: { asksOpen.formSymmetricDifference([$0]) },
+                                 open: { task in messageContext.press(task, in: session) { openRecord(task) } })
                 } else {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         // INF-3750: In reach comes before the board's first read, so an empty list says nothing until it is read.
@@ -220,7 +219,7 @@ struct PhoneTasks: View {
         // on screen asks, and only it reads the board for it (INF-2764).
         .onChange(of: shown && (searching || asksShown || expanded.contains(.group(.landed))) && session.board?.closedLeftOut != nil,
                   initial: true) { _, wants in if wants { session.readClosedRows() } }
-        // INF-1524: a task key pressed on a card opens that task's record here. A key the board read without its closed
+        // INF-1524: a task key whose press opens the record (`PhoneMessageContext.press`) opens it here. A key the board read without its closed
         // rows does not list may be work closed this week: those are read, and the key opens once they arrive.
         .onChange(of: "\(messageContext.openTask ?? "")|\(session.board?.closedLeftOut == nil)", initial: true) { _, _ in
             guard takesPoints, let key = messageContext.openTask else { return }
@@ -232,12 +231,12 @@ struct PhoneTasks: View {
             openRecord(task)
         }
         .onChange(of: messageContext.homeCleared) { _, cleared in if !inPlace || cleared.forCard { selected = nil } }
-        // INF-3830 piece 3: a panel's tap on a task opens it as a row's tap does (`openTask`), or straight to its record
-        // (`openRecord`); closed work the board left out is read first, as for a card's task key. A point that comes
+        // INF-3830 piece 3: a panel's tap on a task opens it as a row's tap does (`openTask`), as its key does, or straight
+        // to its record (`openRecord`); closed work the board left out is read first, as for a card's task key. A point that comes
         // before the board is read, as a widget's tap on a cold launch or on another computer does, waits for it. It also
         // waits while Settings, Filter or the one-time notification ask is up: a record presented beside that alert
         // dismisses both, which loses the record and takes the ask as Not now, and one asked for under a sheet can be lost.
-        .onChange(of: "\(messageContext.pointTask?.id ?? "")|\(messageContext.pointTask?.record == true)|\(session.board == nil)|\(session.board?.closedLeftOut == nil)|\(covered)",
+        .onChange(of: "\(messageContext.pointTask?.id ?? "")|\(messageContext.pointTask?.record == true)|\(messageContext.pointTask?.key == true)|\(session.board == nil)|\(session.board?.closedLeftOut == nil)|\(covered)",
                   initial: true) { _, _ in
             guard takesPoints, !covered, let point = messageContext.pointTask, let board = session.board else { return }
             guard let task = board.tasks.first(where: { $0.id == point.id }) else {
@@ -245,7 +244,8 @@ struct PhoneTasks: View {
                 return
             }
             messageContext.pointTask = nil
-            if point.record { openRecord(task) } else { open(task) }
+            if point.key { messageContext.press(task, in: session) { openRecord(task) } }
+            else if point.record { openRecord(task) } else { open(task) }
         }
         // The point stays until its read answers, so whatever drops or replaces it ends the read with it.
         .task(id: unlistedRecord) {
@@ -426,7 +426,7 @@ struct PhoneTasks: View {
         let controls = PhoneRowMoves.rowControls(task, home: part.home(of: task))
         let start = controls.start
         let held = swiped == task.id ? start?.reason : nil
-        let busy = working.contains(task.id)
+        let busy = messageContext.working.contains(task.id)
         let lane: PhoneRowMoves.Lane? = part.section == .earlier ? .earlier : PhoneRowMoves.lane(task)
         let line = Button {
             // A row held open on its Start closes first, as a swiped row does.
@@ -495,15 +495,12 @@ struct PhoneTasks: View {
     /// INF-3588: a tap follows the Mac's `openTask` order. A row whose task has cards put aside brings them all back, on the
     /// phone and every Mac (INF-1517); then it shows the decision the task waits on, a required step the captain put off
     /// through the Mac's `show-card` move, or the task's newest card on the stack, on Home; otherwise it opens the task's
-    /// record. A first mate question opens its record (`PhoneBoard.opening`).
+    /// record.
     private func open(_ task: PhoneTask) {
+        problem = nil
         let aside = session.canChange ? PhoneBoard.minimized(of: task, in: session.cards) : []
-        bringBack(aside)
-        switch PhoneBoard.opening(task, in: session.cards, back: Set(aside.map(\.id)), canChange: session.canChange) {
-        case .card(let card): messageContext.restoring = card
-        case .showCard: showCard(task)
-        case .record: openRecord(task)
-        }
+        let opening = PhoneBoard.opening(task, in: session.cards, back: Set(aside.map(\.id)), canChange: session.canChange)
+        messageContext.show(task, as: opening, in: session) { openRecord(task) }
     }
 
     /// The task whose record was asked for and no board lists, such as one that closed more than a week ago. Nil while the
@@ -600,9 +597,9 @@ struct PhoneTasks: View {
             Task { try? await session.change(press, .run, args: args) }
             return
         }
-        guard working.insert(task.id).inserted else { return }
+        guard messageContext.working.insert(task.id).inserted else { return }
         Task {
-            defer { working.remove(task.id) }
+            defer { messageContext.working.remove(task.id) }
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: args)
                 if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused(computer: session.mac.name)) }
@@ -653,41 +650,12 @@ struct PhoneTasks: View {
         }
     }
 
-    /// The record's Show the card, through the one move the Mac runs it by: once the computer shows the card again, Home
-    /// shows it as soon as the stack holds it; after a refusal or a lost answer, the row goes on as the Mac's does, to the
-    /// task's newest card on the stack, then its record.
-    private func showCard(_ task: PhoneTask) {
-        problem = nil
-        guard working.insert(task.id).inserted else { return }
-        Task {
-            defer { working.remove(task.id) }
-            do {
-                let answer: PhoneAnswer = try await session.request(.run, args: [task.id, "show-card"])
-                if answer.ok, let card = try await session.readDetail(task.id).waitingCardId ?? task.awayCardId {
-                    messageContext.restoring = card; return
-                }
-            } catch {}
-            if case .card(let card) = PhoneBoard.opening(task, in: session.cards, canChange: false) {
-                messageContext.restoring = card
-            } else { openRecord(task) }
-        }
-    }
-
     /// A card put aside with no task is back on Home at the tap, and shows there.
     private func restore(_ card: PhoneCard) {
         guard session.canChange else { return }
-        bringBack([card])
-        messageContext.restoring = card.id
-    }
-
-    /// INF-2553: the cards are back on Home at the tap; one request per card, sent together, each settling on its own.
-    /// A refusal puts that card aside again and the session says why.
-    private func bringBack(_ cards: [PhoneCard]) {
-        guard !cards.isEmpty, session.canChange else { return }
         problem = nil
-        for card in cards {
-            Task { try? await session.change(.bringBack(card: card.id), .minimize, [.string(card.id), .bool(false)]) }
-        }
+        Task { try? await session.change(.bringBack(card: card.id), .minimize, [.string(card.id), .bool(false)]) }
+        messageContext.restoring = card.id
     }
 
     // A card put aside with no task: the Mac's presentation-only row, titled by the card, with no key or project.

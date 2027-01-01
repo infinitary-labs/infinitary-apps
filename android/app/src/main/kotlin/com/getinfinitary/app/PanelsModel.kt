@@ -130,7 +130,8 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     var onDraft: (String) -> Unit = {}
     /** Opens Settings at a section the phone has, and the rule or project its item names, answering whether it did. */
     var onSettings: (section: String, item: String?) -> Boolean = { _, _ -> false }
-    var onTask: (String) -> Unit = {}
+    /** A task a page names, and how it was pressed: `task` as its row, `key` as its key, `record` for its record. */
+    var onTask: (id: String, op: String?) -> Unit = { _, _ -> }
 
     // State, so a card on Home drawn before the panels were read finds its panel and page once they are.
     private var personal by mutableStateOf<List<PhonePanel>>(emptyList())
@@ -361,23 +362,23 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     }
 
     /**
-     * A page's pointing, from the captain's own tap in it: a task opens its record; a waiting card comes forward on Home;
-     * words start the message on Home, unsent; Settings opens at a section the phone has. Each names something the phone
+     * A page's pointing, from the captain's own tap in it: a task opens as its row or its key does, or straight to its
+     * record; a waiting card comes forward on Home; words start the message on Home, unsent; Settings opens at a section the phone has. Each names something the phone
      * holds, or does nothing.
      */
-    private fun point(payload: JsonElement): Boolean = when (payload["op"].text) {
+    private fun point(payload: JsonElement): Boolean = when (val op = payload["op"].text) {
         "draft" -> {
             // The trusted parent page checked the words against the desktop's own rule (`panelDraftSchema`).
             val text = payload["text"].text
             if (text.isNullOrEmpty()) false else { onDraft(text); true }
         }
         "settings" -> payload["section"].text?.let { onSettings(it, payload["item"].text) } ?: false
-        "task", "record" -> {
+        "task", "key", "record" -> {
             val id = payload["taskId"].text
             val board = session.taskBoard.value
             // A task the board read without its closed rows may be closed work: its record reads it.
             if (id == null || board == null || (board.tasks.none { it.id == id } && board.closedLeftOut == null)) false
-            else { onTask(id); true }
+            else { onTask(id, op); true }
         }
         "card" -> {
             val id = payload["cardId"].text

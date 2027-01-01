@@ -67,7 +67,7 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
   Khi một thẻ nhờ bạn đăng nhập trong trình duyệt của tác vụ, bạn cũng làm được trên điện thoại; xem [Từ điện thoại hoặc máy tính bảng của bạn](/vi/the-crews-browser/#from-your-phone-or-tablet).
 - **Tác vụ** liệt kê tác vụ của bạn theo cùng các nhóm như trên máy tính, chẳng hạn **Đang chờ bạn**, **Đang làm** và **Đang xếp hàng**.
   Chạm vào một tác vụ để mở thẻ hoặc hồ sơ của nó, nơi bạn có thể bắt đầu hoặc tiếp tục tác vụ.
-  Ở trên cùng, **Yêu cầu của bạn** liệt kê từng tin nhắn của bạn đã bắt đầu công việc, mới nhất trước, kèm các tác vụ của nó bên dưới; chạm vào một tác vụ để mở hồ sơ, hoặc vào dòng đã xong để xem các tác vụ đã xong.
+  Ở trên cùng, **Yêu cầu của bạn** liệt kê từng tin nhắn của bạn đã bắt đầu công việc, mới nhất trước, kèm các tác vụ của nó bên dưới; chạm vào một tác vụ để mở điều đang chờ bạn, hoặc hồ sơ nếu không có gì đang chờ, hoặc chạm vào dòng đã xong để xem các tác vụ đã xong.
 - **Hoạt động** hiển thị những gì đã xảy ra, mới nhất ở dưới cùng.
 
 Khi các bảng của bạn đang bật, thẻ mục thứ tư, **Bảng**, hiển thị chúng lần lượt từ trên xuống.

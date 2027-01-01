@@ -390,7 +390,7 @@ closed rows are read only when Done is opened,
 Your asks shows,
 a search runs or a closed task's key is pressed.
 A list resting at its top stays there when rows arrive above what it shows, as the iPhone's list does, so new work lands in view; a list scrolled away from its top keeps the rows it showed (`TasksListTopTest`).
-Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
+Pressing a row or a task's key brings up [what waits on the captain](android/waiting-task-keys.md), or else the record.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
 Every move shows at the tap or says it is working, and goes back if the computer refuses it (`docs/android/how-a-press-settles.md`).
 The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Timeline, Cards, Files, Activity and Crewmate.
@@ -428,7 +428,7 @@ A record opened from Tasks takes the list's place, and the list comes back as it
 Cards lists every card the task showed, newest first, as the iPhone's record does: an open card's row shows it on Home, one put aside comes back first, and a closed one's row reads it again and opens it on Home as a past card ("Home").
 Each Cards row names the card's kind, Note or Decision, and where it stands: On Home, Put aside, or for a closed card how it ended and when, in the app's language, worded from the fact the Mac saved beside its English (`endingSaid`, read by `PhoneTask.CardRow.read`), or in that English from an older Mac.
 Files shows when the task's cards carry any, with their count (`PhoneTaskFiles.list`, as the Mac's `TaskFilesView` lists them): one group per card, newest first, under a link that shows that card on Home as its Cards row does; a group's files are its card's rows with Open, its pictures and recordings thumbnails that open the picture viewer or play, the viewer paging every picture of the list, and its sound clips rows whose Listen plays in a strip that stops when another tab shows.
-Activity lists the computer's lines, newest at the bottom, follows new lines while the reader is at the bottom, and opens a line's summary or its task's record.
+Activity lists the computer's lines, newest at the bottom, follows new lines while the reader is at the bottom, and opens a line's summary or its task.
 The project filter (`PhoneProjectFocus`) narrows Tasks,
 Activity,
 Panels (`docs/android/panels-follow-the-filter.md`) and Home's cards to one project,

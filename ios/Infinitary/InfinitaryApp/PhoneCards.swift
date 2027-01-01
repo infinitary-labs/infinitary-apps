@@ -311,6 +311,7 @@ struct PhoneCards<Content: View>: View {
                 replyLeaves: replyLeaves,
                 row: row,
                 onTask: { messageContext.openTask = $0 },
+                onKey: { messageContext.press(key: $0, on: card.id, in: session) },
                 onCrewmate: { id, key in
                     messageContext.voiceTab = .init(task: id, tab: "crewmate"); messageContext.openTask = key
                 },

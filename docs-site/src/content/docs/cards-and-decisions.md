@@ -33,6 +33,7 @@ Point at the project part, or move to it with Tab, to see the project's name, ho
 Point at the number to see the task's summary.
 Clicking either part, or pressing Enter on it, opens the task.
 A task key in a card's words, in its thread, in the conversation's words or in the Activity panel splits the same way, and its parts work the same.
+When that task is waiting on you, clicking its key there shows what waits instead, even a card you put aside.
 A card your first mate writes names no task in its top line. It names the projects of the tasks it acts on or mentions instead, such as `APP WEB first mate`, and a count such as `+1` for any projects past the first two.
 Point at a project, or move to it with Tab, to see its summary; clicking it opens the task from that project.
 

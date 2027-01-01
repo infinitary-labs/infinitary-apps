@@ -126,7 +126,8 @@ function SplitKeyLink({
  * its number or focusing it opens the task's summary beside its card, as a
  * card body's key does, and resting on its project part opens the
  * project's; a click or Enter on either - only the captain's own - opens
- * the task's record, leaving Settings first when the key is there.
+ * what waits on them there, or the task's record (`openTaskFromKey`),
+ * leaving Settings first when the key is there.
  */
 export function TaskKeyLink({
   task,
@@ -141,7 +142,7 @@ export function TaskKeyLink({
     <SplitKeyLink
       task={{ ...task, key: children }}
       look={look}
-      open={() => void openTaskFromKey(task).catch(() => {})}
+      open={(from) => void openTaskFromKey(task, from).catch(() => {})}
     />
   );
 }

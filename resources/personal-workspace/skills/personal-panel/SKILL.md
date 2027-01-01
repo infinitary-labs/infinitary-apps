@@ -234,7 +234,7 @@ Unsubscribe when the view goes away.
 
 A panel that reads `tasks.board` points at tasks by the ids it gave, or a closed one its own
 `tasks.search` found: `point.openTask(id)` opens one as a Tasks row does,
-`point.openRecord(id)` opens its record even while its card waits, `point.peekTask({ taskId, box })` (the row's box from
+`point.openRecord(id)` opens its record even while its card waits (`{ key: true }` for a press on its key), `point.peekTask({ taskId, box })` (the row's box from
 `getBoundingClientRect()`, or `null` to let go) opens its crew summary beside the panel, or in a card beside that row,
 `point.showCard(waitingCardId)` brings its waiting card forward, and in a card view
 `point.aim(id)` makes the captain's next message about that task while the card is shown

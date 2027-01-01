@@ -177,9 +177,10 @@ function framePoint(
       need("openTask");
       return answer("point.openTask", { taskId });
     },
-    openRecord: async (taskId) => {
+    openRecord: async (taskId, press) => {
       need("openRecord");
-      return answer("point.openRecord", { taskId });
+      // An app from before keys did more than open the record reads only the task.
+      return answer("point.openRecord", { taskId, ...(press?.key ? { key: true } : {}) });
     },
     peekLine: (peek) => {
       if (!config.reads.includes("feed.recent"))
@@ -193,7 +194,7 @@ function framePoint(
       bridge
         .action("point.peekTask", peek)
         .catch((error: unknown) => warn("point.peekTask:", error));
-      // A press on a key's part opens a project or the task's record, never its put-aside card.
+      // Only a row's put-aside card is prepared ahead, never one a key's press may bring back.
       if (peek && peek.part === undefined) restOn(peek.taskId, peek.box);
       else restOn(null, peek?.box);
     },

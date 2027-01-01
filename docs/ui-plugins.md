@@ -864,7 +864,12 @@ A card's own page declares `card.keep` beside the card actions (`PANEL_CARD_VIEW
 A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plugins/panelPoint.ts`), in either realm:
 
 - `openTask(taskId)` opens a task as a Tasks row does: restore put-aside cards, then show its waiting decision, deferred action, newest showable card or record (`openTask` in `plugins/point/openTask.ts`).
-- `openRecord(taskId)` opens the task's record at the front even while a card waits for it, as the board's Open record does.
+- `openRecord(taskId, { key }?)` opens the task's record at the front even while a card waits for it,
+  as the board's Open record does;
+  with `key: true`,
+  for a press on the task's key,
+  it does what every key in the app does,
+  bringing up what the task waits on the captain with and the record only when nothing waits (`openTaskFromKey`).
 - `peekTask({ taskId, box, part? } | null)` rests on a task: `part: "project"` rests on a task key's project part and opens the summary of the project the window reads for that task (#311), never one the page names; the box is in the page's own pixels, the host adds where the page's frame currently sits, and the crew summary opens beside the panel on its rail, as a Tasks row's does, or on the stack beside the box itself, as the task board's tiles' always have (`PanelPeek` in `plugins/point/taskPeek.ts`, drawn by `PeekSummary` as `[data-point-summary]`).
   The page's runtime also tells the window when that rest is long enough to prepare the task's put-aside card (`point.restTask`,
   `docs/renderer.md` "The card you point at");
@@ -893,7 +898,13 @@ A panel draws `litTaskId` as its own rest, without the summary: the Tasks panel 
 A card body's and a record's frame hears the same through the bridge's host-to-frame `lit` message, the key of the lit task or null, pushed only to a mount whose `taskKeys` name that key and again to every new document: the bridge sets `data-inf-lit` on each `[data-inf-key]` it split for that key, and on a lone `a[data-inf-task]` an author wrote, and the frame stylesheet draws it as the hover surface on the key's number part, or on that lone link.
 A panel that does not read the board gets an empty view, and its `point` throws at the call - every call but `draft`.
 
-A panel links the task keys its words write with the library's own pieces (FI3-1271; the design skill's core rule "Task keys"): `usePanelTaskKeys(reads, texts)` finds which keys name tasks from the panel's own `tasks.board` read, and from one exact `tasks.search` for a key the board does not list, and `PanelTaskKeyText` draws the words with each such key a `SplitTaskKey`, its project part and number part two links (#311) - a rest on either is `point.peekTask` with the part's box and `part`, a click or Enter on either is `point.openRecord`.
+A panel links the task keys its words write with the library's own pieces (FI3-1271;
+the design skill's core rule "Task keys"):
+`usePanelTaskKeys(reads, texts)` finds which keys name tasks from the panel's own `tasks.board` read,
+and from one exact `tasks.search` for a key the board does not list,
+and `PanelTaskKeyText` draws the words with each such key a `SplitTaskKey`,
+its project part and number part two links (#311) - a rest on either is `point.peekTask` with the part's box and `part`,
+a click or Enter on either is `point.openRecord` with `key: true`.
 Activity links every key on its lines and the Knowledge browser the keys in its inspector, outside its rows; neither changes the shape of a read.
 
 ### Moving tasks (piece 4)

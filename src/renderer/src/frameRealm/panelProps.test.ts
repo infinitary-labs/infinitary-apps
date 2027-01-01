@@ -245,12 +245,14 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
     );
     await expect(props.point.openTask("t1")).resolves.toBe(true);
     await expect(props.point.openRecord("t1")).resolves.toBe(true);
+    await expect(props.point.openRecord("t1", { key: true })).resolves.toBe(true);
     await expect(props.point.showCard("card-1")).resolves.toBe(false);
     await expect(props.point.aim(null)).resolves.toBe(true);
     props.point.peekTask({ taskId: "t1", box: { top: 1, right: 2, bottom: 3, left: 0 } });
     expect(action.mock.calls).toEqual([
       ["point.openTask", { taskId: "t1" }],
       ["point.openRecord", { taskId: "t1" }],
+      ["point.openRecord", { taskId: "t1", key: true }],
       ["point.showCard", { cardId: "card-1" }],
       ["point.aim", { taskId: null }],
       ["point.peekTask", { taskId: "t1", box: { top: 1, right: 2, bottom: 3, left: 0 } }],

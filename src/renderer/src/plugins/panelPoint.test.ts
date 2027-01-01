@@ -34,8 +34,10 @@ vi.mock("../app/projectFocus", () => ({
   useProjectFocus: () => ({ focus: null }),
 }));
 const opened = vi.fn(async (_value: { taskId: string; cardId?: string }) => {});
+const pressedKey = vi.fn(async (_task: { id: string }, _at: Element | null) => {});
 vi.mock("./point/openTask", () => ({
   openTask: (value: never) => opened(value),
+  openTaskFromKey: (task: never, at: never) => pressedKey(task, at),
   putAsideCardOf: (taskId: string) => (taskId === "t-waits" ? "card-decide" : null),
 }));
 
@@ -136,6 +138,13 @@ describe("point", () => {
     expect(openRecord).not.toHaveBeenCalled();
     await expect(panelPoint("desk", page(true)).openRecord("t-waits")).resolves.toBe(true);
     expect(openRecord).toHaveBeenCalledWith("t-waits");
+    expect(pressedKey).not.toHaveBeenCalled();
+    // A key in the panel's words opens as every key does, on no card.
+    await expect(panelPoint("desk", page(true)).openRecord("t-open", { key: true })).resolves.toBe(
+      true,
+    );
+    expect(pressedKey).toHaveBeenCalledWith(expect.objectContaining({ id: "t-open" }), null);
+    expect(openRecord).toHaveBeenCalledTimes(1);
     expect(opened).not.toHaveBeenCalled();
   });
 

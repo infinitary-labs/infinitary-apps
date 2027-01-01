@@ -28,7 +28,7 @@ extension EnvironmentValues {
     var taskID: String?
     /// INF-1517: a card a Tasks row brought back, shown on Home once the computer's stack holds it again.
     var restoring: String? { didSet { if restoring != nil { pointTask = nil } } }
-    /// INF-1524: a task key pressed on a card, for Tasks to open its record.
+    /// INF-1524: the key of a task whose record Tasks opens.
     var openTask: String? { didSet { if openTask != nil { pointTask = nil } } }
     /// A task's browser over the whole app, which a card's press or strip opened.
     var browser: PhoneBrowserOpening?
@@ -91,10 +91,61 @@ extension EnvironmentValues {
             showPast(id)
         }
     }
+    /// The tasks whose pressed move only the computer can judge, until it answers: their rows show it working.
+    var working: Set<String> = []
+
+    /// Shows what a row or a key of this task opens (`PhoneBoard.opening`, `PhoneBoard.openingFromKey`): its cards put
+    /// aside come back, on the phone and every computer, and its card shows on Home, a required step's through the
+    /// computer's `show-card` move. `record` opens the task's record, where there is no card to show.
+    func show(_ task: PhoneTask, as opening: PhoneRowOpening, in session: ReadOnlySession, record: @escaping @MainActor () -> Void) {
+        if session.canChange {
+            // INF-2553: back on Home at the tap; one request per card, sent together, each settling on its own. A refusal
+            // puts that card aside again and the session says why.
+            for card in PhoneBoard.minimized(of: task, in: session.cards) {
+                Task { try? await session.change(.bringBack(card: card.id), .minimize, [.string(card.id), .bool(false)]) }
+            }
+        }
+        switch opening {
+        case .card(let card): restoring = card
+        case .record: record()
+        case .showCard:
+            guard working.insert(task.id).inserted else { return }
+            Task {
+                defer { working.remove(task.id) }
+                do {
+                    let answer: PhoneAnswer = try await session.request(.run, args: [task.id, "show-card"])
+                    if answer.ok, let card = try await session.readDetail(task.id).waitingCardId ?? task.awayCardId {
+                        restoring = card; return
+                    }
+                } catch {}
+                // After a refusal or a lost answer the press goes on as the Mac's does, to the task's newest card, then
+                // its record.
+                if case .card(let card) = PhoneBoard.opening(task, in: session.cards, canChange: false) {
+                    restoring = card
+                } else { record() }
+            }
+        }
+    }
+
+    /// A press on a task's key, anywhere but a card's own head, or on its crewmate's Open task: while the task waits on the
+    /// captain, what waits, unless that is the card the key was pressed `on`; otherwise `record` opens its record.
+    func press(_ task: PhoneTask, on card: String? = nil, in session: ReadOnlySession, record: @escaping @MainActor () -> Void) {
+        show(task, as: PhoneBoard.openingFromKey(task, in: session.cards, on: card, canChange: session.canChange), in: session, record: record)
+    }
+
+    /// The same press by the key alone, as a card's body and an Activity line name it.
+    func press(key: String, on card: String? = nil, in session: ReadOnlySession) {
+        guard let task = session.board?.tasks.first(where: { $0.key == key }) else { openTask = key; return }
+        press(task, on: card, in: session) { self.openTask = key }
+    }
+
     /// INF-3830 piece 3: a task a panel pointed at from the captain's own tap, for Tasks to open as a row's tap opens
-    /// it, or straight to its record.
+    /// it, as a press on its key does, or straight to its record.
     /// It can wait on the computer, so a record or card the person opens meanwhile, and their leaving Tasks, each drop it.
-    struct PointTask: Equatable { let id: String; let record: Bool }
+    struct PointTask: Equatable {
+        let id: String; let record: Bool
+        var key = false
+    }
     var pointTask: PointTask?
     func openedRecord(of id: String) { taskID = id; pointTask = nil }
     /// INF-3830 piece 3: a card Home brings forward, the computer's or one of a panel's own (`PhonePanelsModel`).
@@ -820,7 +871,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             messageContext.pastCard = nil
             selection = .home; session.showCardID = id
         }
-        // INF-1524: a card's task key opens its record on Tasks, or in the sidebar beside the stage.
+        // INF-1524: a task key that opens its record opens it on Tasks, or in the sidebar beside the stage.
         .onChange(of: messageContext.openTask) { _, key in
             if key != nil { showTasks() }
         }
@@ -1056,7 +1107,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     }
 
     private var activity: some View {
-        PhoneActivityFeed(session: session, openTask: tasks == nil ? nil : { messageContext.openTask = $0 })
+        PhoneActivityFeed(session: session, openTask: tasks == nil ? nil : { messageContext.press(key: $0, in: session) })
     }
 
     // INF-589 item 16: Tasks and Activity as a segmented pair at the sidebar's top, each scrolling alone.

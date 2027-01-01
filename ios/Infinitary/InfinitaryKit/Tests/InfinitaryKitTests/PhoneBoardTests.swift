@@ -294,12 +294,42 @@ struct PhoneBoardTests {
         #expect(cards.filter { $0.comesForward(on: tasks) }.map(\.id) == ["c-finding"])
     }
 
-    /// INF-2928 piece 1, the captain's pick, until INF-2941: a first mate question's card names no task, so its row opens
-    /// the record, where Dismiss is.
-    @Test func aFirstMateQuestionOpensItsRecord() throws {
+    @Test func aFirstMateQuestionOpensItsCard() throws {
         let task = try row("t-question", kind: "decision", status: "open", waiting: "harbour-review-day")
         let cards = [try shown("harbour-review-day", task: "t-question", at: 1_793_000_001_000, actions: true, by: "firstmate")]
-        #expect(PhoneBoard.opening(task, in: cards, canChange: true) == .record)
+        #expect(PhoneBoard.opening(task, in: cards, canChange: true) == .card("harbour-review-day"))
+    }
+
+    @Test func aRowBringsUpACardItsAuthorEndedWhileItWasPutAside() throws {
+        let task = try row("t-harbour", status: "active")
+        let ended: [String: PhoneJSON] = ["ended": .object(["at": .number(1_793_000_003_500), "line": .string("Its crewmate ended it")])]
+        let aside = try shown("c-ask", task: "t-harbour", at: 1_793_000_003_000, actions: true,
+                              extra: ended.merging(["minimized": .bool(true)]) { _, new in new })
+        #expect(PhoneBoard.opening(task, in: [aside], back: ["c-ask"], canChange: true) == .card("c-ask"))
+        #expect(PhoneBoard.openingFromKey(task, in: [aside], canChange: true) == .card("c-ask"))
+        // One still on the stack is over, as before.
+        let over = try shown("c-ask", task: "t-harbour", at: 1_793_000_003_000, actions: true, extra: ended)
+        #expect(PhoneBoard.opening(task, in: [over], canChange: true) == .record)
+    }
+
+    /// The captain's "anything waiting on me, when clicked, should bring up what's waiting on me".
+    @Test func aKeyOpensWhatItsTaskWaitsOnTheCaptainWith() throws {
+        let note = try shown("c-note", task: "t-harbour", at: 1_793_000_001_000, extra: ["minimized": .bool(true)])
+        let done = try row("t-harbour", status: "done")
+        #expect(PhoneBoard.openingFromKey(done, in: [note], canChange: true) == .card("c-note"))
+        // A phone that cannot make changes brings nothing back.
+        #expect(PhoneBoard.openingFromKey(done, in: [note], canChange: false) == .record)
+
+        let decision = try shown("c-merge", task: "t-harbour", at: 1_793_000_001_000, actions: true)
+        let asking = try row("t-harbour", status: "active", waiting: "c-merge")
+        #expect(PhoneBoard.openingFromKey(asking, in: [decision], on: "c-other", canChange: true) == .card("c-merge"))
+        // Pressed on the very card that waits, it opens the record.
+        #expect(PhoneBoard.openingFromKey(asking, in: [decision], on: "c-merge", canChange: true) == .record)
+        #expect(PhoneBoard.openingFromKey(try row("t-harbour", status: "open", step: "deferred"), in: [], canChange: true) == .showCard)
+
+        // A task that does not wait opens its record, whatever card it has up.
+        let answer = try shown("c-answer", task: "t-harbour", at: 1_793_000_002_000)
+        #expect(PhoneBoard.openingFromKey(try row("t-harbour", status: "active"), in: [answer], canChange: true) == .record)
     }
 
     // INF-1854: re-reading a whole 1,227-row board on every task change stalled the phone's scene each couple of

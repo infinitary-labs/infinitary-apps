@@ -85,7 +85,7 @@ The status, the task title, the project, the tags and a program's counts wrap in
 The other facts stay one line: the panel is as wide as its longest line up to 360px - wide enough that every state the app can show reads whole beside its key - and a longer note ends in an ellipsis while the age stays whole.
 The status, the task title and the project may wrap; the status to two lines at most.
 Its type is never scaled with a fitted formation.
-It is read-only and has no buttons, so its change is plain text, never a link; a click on the crewmate (or its name) opens the same task record its Tasks row opens, which has the full text.
+It is read-only and has no buttons, so its change is plain text, never a link; a click on the crewmate (or its name) opens its task as the task's key does (`../core/TaskKey`, Click).
 It works at every crew size and on every orbit, whether or not names show.
 Resting on a Tasks row opens the same summary for that row's task, placed beside the row (`components/now/NowPanel`, Row hover).
 That rest also puts the summary's corner brackets (`--fg-3`) round the task's crewmate on the stage, at once, with no summary or hairline: the stage neither slows nor pauses (the 2026-10-01 ruling), and the brackets follow the crewmate as it moves.

@@ -593,16 +593,19 @@ public struct PhoneBoard: Decodable, Sendable {
     /// Presentation only; the card stays minimized until a row brings it back.
     public func presenting(_ cards: [PhoneCard]) -> PhoneBoard {
         var board = self
-        board.tasks = tasks.map { task in
-            let associated = { (card: PhoneCard) in card.taskID == task.id || card.id == task.waitingCardId }
-            let authorWorking = task.status == "active" && (task.workPosture?.state == "active"
-                || (task.workPosture == nil && task.activity == "running")
-                || cards.contains { associated($0) && $0.awaiting == "answer" })
-            var shown = task
-            shown.minimizedCardId = authorWorking ? nil : cards.first { $0.minimized && associated($0) && !$0.mergeHeld }?.id
-            return shown
-        }
+        board.tasks = tasks.map { Self.presented($0, cards) }
         return board
+    }
+
+    /// One task as `presenting` lists it.
+    private static func presented(_ task: PhoneTask, _ cards: [PhoneCard]) -> PhoneTask {
+        let associated = { (card: PhoneCard) in card.taskID == task.id || card.id == task.waitingCardId }
+        let authorWorking = task.status == "active" && (task.workPosture?.state == "active"
+            || (task.workPosture == nil && task.activity == "running")
+            || cards.contains { associated($0) && $0.awaiting == "answer" })
+        var shown = task
+        shown.minimizedCardId = authorWorking ? nil : cards.first { $0.minimized && associated($0) && !$0.mergeHeld }?.id
+        return shown
     }
 
     /// The cards put aside that belong to no task here, each listed as its own row titled by the card, as the Mac's
@@ -621,8 +624,8 @@ public struct PhoneBoard: Decodable, Sendable {
     /// INF-3588: what a task's row shows once it has brought back the cards put aside named in `back`, in the Mac's
     /// `openTask` order (src/renderer/src/plugins/point/openTask.ts): the decision the task waits on; a required step the
     /// captain put off, shown again only by a phone that can make changes; the newest card the task owns or waits on that
-    /// is on the stack, finished being written and not ended; then the task's record. A first mate question shows its
-    /// record instead, since its card names no task and offers no way to it on the phone yet (INF-2928, INF-2941).
+    /// is on the stack and finished being written, one its author ended only when this tap brought it back; then the
+    /// task's record.
     public static func opening(_ task: PhoneTask, in cards: [PhoneCard], back: Set<String> = [], canChange: Bool) -> PhoneRowOpening {
         let stack = cards.filter { card in
             (card.taskID == task.id || card.id == task.waitingCardId)
@@ -639,10 +642,22 @@ public struct PhoneBoard: Decodable, Sendable {
         func created(_ card: PhoneCard) -> Double { card.value["createdAt"].numeric ?? 0 }
         let newest = stack.reduce(nil as PhoneCard?) { newest, card in
             let later = newest.map { created(card) > created($0) } ?? true
-            return later && card.value["status"].text != "streaming" && card.value["ended"] == .null ? card : newest
+            let showable = card.value["ended"] == .null || back.contains(card.id)
+            return later && showable && card.value["status"].text != "streaming" ? card : newest
         }
         guard let shown = waiting ?? newest else { return .record }
-        return task.kind == "decision" && shown.isFirstmateOwn ? .record : .card(shown.id)
+        return .card(shown.id)
+    }
+
+    /// What a press on a task's key shows, the Mac's `openTaskFromKey`: while the task waits on the captain, what its row
+    /// shows, unless that is the card the key was pressed `on`; otherwise its record.
+    public static func openingFromKey(_ task: PhoneTask, in cards: [PhoneCard], on pressed: String? = nil, canChange: Bool) -> PhoneRowOpening {
+        let row = presented(task, cards)
+        guard row.group == .waiting else { return .record }
+        let back = canChange ? Set(minimized(of: row, in: cards).map(\.id)) : []
+        let shown = opening(row, in: cards, back: back, canChange: canChange)
+        if let pressed, shown == .card(pressed) { return .record }
+        return shown
     }
 
     /// Keep a working parent and its live parts together, as the Mac's Tasks panel does (`nowGroupsOf`): the tree is live

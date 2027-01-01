@@ -332,6 +332,9 @@ fun PhoneWorkspace(
     }
 
     fun openTask(id: String) { record = id }
+    val taskPress = remember(session, focus, scope) { TaskPress(session, focus, scope) }
+    fun task(id: String) = session.taskBoard.value?.tasks?.firstOrNull { it.id == id }
+    fun pressKey(id: String, openRecord: (String) -> Unit) = task(id)?.let { taskPress.key(it) { openRecord(id) } } ?: openRecord(id)
     // A card shown from a row or a line, or from the computer, is on Home: a compact window turns to it.
     val shownCard by session.shownCard.collectAsState()
     // A closed card the computer opened again stands alone on Home, read-only, until it is hidden, another card is shown or
@@ -394,7 +397,15 @@ fun PhoneWorkspace(
         sceneRecord = null
         tab = PhoneTab.Home
     }
-    panels.onTask = { id -> tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id; sceneRecord = null }
+    panels.onTask = { id, op ->
+        val openRecord = { tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id; sceneRecord = null }
+        val task = task(id)
+        when {
+            task != null && op == "task" -> taskPress.row(task, openRecord)
+            task != null && op == "key" -> taskPress.key(task, openRecord)
+            else -> openRecord()
+        }
+    }
     // A widget tap's place (`PhoneHome.open`): a working task's record in Tasks, Home ready to type, or Home.
     val opening by home.opening.collectAsState()
     LaunchedEffect(opening) {
@@ -674,7 +685,7 @@ fun PhoneWorkspace(
                 PhoneTab.Tasks -> panes.SaveableStateProvider(PhoneTab.Tasks.name) {
                     TasksPane(session, focus, findAsked, { findAsked = false }, ::openTask, modifier)
                 }
-                PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier, homeCleared)
+                PhoneTab.Activity -> ActivityPane(session, focus, frosted, { id -> pressKey(id, ::openTask) }, modifier, homeCleared)
                 PhoneTab.Panels -> PanelsColumn(panels, modifier, readingRoom = TOP_BAR * barFolded + if (barStepsAside) underBar else 0.dp)
                 PhoneTab.Home -> {}
             }
@@ -754,7 +765,7 @@ fun PhoneWorkspace(
                     // 48dp touch area: Compose widens a shorter round's touch area up into the pager, and the node drawn on top
                     // keeps the overlap.
                     Box(Modifier.layoutId(PagePart.Stage).zIndex(1f).waits(homeWaits)) {
-                        HomeStage(session, homeStage, bodies, scene, focus.focus, Modifier.fillMaxSize(), panels, pagerKeys, frosted, ::openFromScene, keeper, ::hidePast, typing, fieldPhotos, pagerAside = cardTyping || (imeUp && onItsSide) || (beside && chrome.composerFocused), snug = imeUp && onItsSide,
+                        HomeStage(session, homeStage, bodies, scene, focus.focus, Modifier.fillMaxSize(), panels, pagerKeys, frosted, { id -> pressKey(id, ::openFromScene) }, keeper, ::hidePast, typing, fieldPhotos, pagerAside = cardTyping || (imeUp && onItsSide) || (beside && chrome.composerFocused), snug = imeUp && onItsSide,
                             greetingDraft = { words -> draft.put(words) }, swipe = swipe, hold = hold, onUndo = ::leavePast) { card ->
                             inView = card
                             homeCard = card?.takeIf { it.panelEntryId == null }?.id

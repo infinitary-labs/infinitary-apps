@@ -10,8 +10,8 @@ import {
   semanticKind,
 } from "../../../panels/activity/feedRows";
 import { useProjectFocus } from "../app/projectFocus";
-import { useShellStore } from "../app/store";
 import { useBoardTasks } from "../character/crew/useCrewBoard";
+import { openTaskFromKey } from "../plugins/point/openTask";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 
 /** Activity, newest first (design skill PhoneView): a kind dot, the task's key, the computer's words and an age. */
@@ -35,7 +35,6 @@ export function PhoneActivity() {
   }, [lines, pills, focus]);
   const tasks = useBoardTasks();
   const ids = useMemo(() => new Map(tasks.map((task) => [task.key, task.id])), [tasks]);
-  const openRecord = useShellStore((s) => s.openRecord);
   if (lines === null) return null;
   if (rows.length === 0) return <p className="phone-empty">{m.phoneActivityEmpty()}</p>;
   return (
@@ -60,7 +59,7 @@ export function PhoneActivity() {
                 type="button"
                 className="phone-activity-row"
                 aria-description={m.phoneActivityOpenTaskHint()}
-                onClick={() => openRecord(task)}
+                onClick={() => void openTaskFromKey({ id: task }).catch(() => {})}
               >
                 {words}
               </button>

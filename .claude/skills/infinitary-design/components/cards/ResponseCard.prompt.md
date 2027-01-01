@@ -31,7 +31,7 @@ Inside it reads as the card's own story does, with the same headings, view table
 
 A card about a task leads its meta line with that task's key as a quiet key link, then the space between facts, then the meta words (`../core/TaskKey`, "The card's own key"): the key keeps its whole width and is two Tab stops between the kind chip and Maximize, its project part at full strength and its number dim, so the card's project reads at a glance when several projects send cards (`../core/TaskKey`, "Two parts").
 The meta words beside it give way.
-Resting on the project part opens the project's summary and on the number part the task's, and a click or Enter on either opens the task's record in front of the card, which Hide returns to.
+Resting on the project part opens the project's summary and on the number part the task's, and a click or Enter on either brings up another card the task waits on the captain with, or opens the task's record in front of the card, which Hide returns to (`../core/TaskKey`, Click).
 Every card about a task has it the same way, and a card about no task draws none; the key rides as its own field too, never inside the meta text.
 A card from a task that runs on another computer names where it runs right after the meta line, in the meta line's voice, "Fix the footer on Mac mini" (`../devices/RunsOn.prompt.md`).
 The place rides as its own field too: the meta line gives way first, and the place keeps its whole words, cut only when they are longer than all the room there is.

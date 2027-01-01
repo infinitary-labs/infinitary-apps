@@ -281,7 +281,7 @@ A round is one thing the captain did and what came back: a message and the reply
   Each word that is exactly a recorded task's key links as it does on a card,
   in every round's words, a call's live ones once they settle, and in Cards' "You replied" line,
   with its summary placed outside the conversation's column (`KEY_SURFACE` in `TaskKey.tsx`);
-  a click opens the task's record in front of the conversation and Esc returns to it,
+  a click opens what its task waits on the captain with, or else its record, in front of the conversation and Esc returns to it,
   and a card tile keeps its key as text.
   A message taken back draws Reverted before its struck bubble, as on the strip; a replacement draws an Edited mark under its bubble that unfolds the words it replaced (`takenBack` and `replaces` on a message round).
   A call's turn draws as one round under one key,

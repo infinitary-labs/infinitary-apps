@@ -153,7 +153,10 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     var steerFocused by remember { mutableStateOf(false) }
     // A related key the board read without its closed rows does not list opens once those rows arrive.
     var askedKey by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(board, askedKey) { board?.tasks?.firstOrNull { it.key == askedKey }?.let { askedKey = null; opened = it.id } }
+    // A related task that waits on the captain shows what waits on Home instead (`TaskPress`).
+    val press = remember(session, focus, scope) { TaskPress(session, focus, scope) }
+    fun openRelated(task: PhoneTask) = press.key(task) { opened = task.id }
+    LaunchedEffect(board, askedKey) { board?.tasks?.firstOrNull { it.key == askedKey }?.let { askedKey = null; openRelated(it) } }
     val intents by session.intents.collectAsState()
     var live by remember(opened) { mutableStateOf<PhoneCrewLive?>(null) }
     var readProblem by remember { mutableStateOf<String?>(null) }
@@ -329,7 +332,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             readProblem?.let { Text(it, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning) }
             val openKey = { key: String ->
                 val linked = board?.tasks?.firstOrNull { it.key == key }
-                if (linked != null) opened = linked.id else if (board?.closedLeftOut != null) { askedKey = key; session.readClosedRows() }
+                if (linked != null) openRelated(linked) else if (board?.closedLeftOut != null) { askedKey = key; session.readClosedRows() }
             }
             when (shown) {
                 "crewmate" -> CrewContent(session, task.id, transcript, live)

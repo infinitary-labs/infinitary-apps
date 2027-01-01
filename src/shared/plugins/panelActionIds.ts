@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 import { PANEL_DRAFT_MAX } from "../personal/contracts";
+import { boardRowIdSchema } from "../rowIds";
 
 /** The ids a panel's or a card's frame raises its cards through (docs/ui-plugins.md, "A panel's cards"). */
 export const PANEL_CARD_ACTIONS = ["cards.emit", "cards.close", "cards.open"] as const;
@@ -26,7 +27,7 @@ export const PANEL_REST_ACTION = "point.restTask";
  */
 export const panelRestSchema = z
   .strictObject({
-    taskId: z.string().min(1).max(64),
+    taskId: boardRowIdSchema,
     by: z.enum(["pointer", "key", "press"]),
     byHand: z.boolean(),
   })

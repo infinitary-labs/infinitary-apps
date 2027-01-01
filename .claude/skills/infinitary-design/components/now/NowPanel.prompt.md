@@ -332,7 +332,7 @@ Resting on a row still does not slow the stage.
 - **The stage is untouched.**
   Pointing at a row selects no crewmate, pauses nothing and slows nothing; a working row's crewmate keeps its orbit.
 - **The same summary from a card.**
-  A task key anywhere the app shows one opens this same summary (`../core/TaskKey`), and a click on the key opens the task's record.
+  A task key anywhere the app shows one opens this same summary (`../core/TaskKey`), and a click on the key opens the task as its row does while it waits on the captain, its record otherwise.
 
 ## Keyboard
 

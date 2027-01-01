@@ -694,7 +694,10 @@ So a journey's `pointAtCrewmate` waits for settled planes and the crewmate it wa
 The pause begins the moment a crewmate is acquired.
 It ends when the pointer leaves it, on Esc (which keeps it closed until the pointer has left that crewmate), under a card, or when the crewmate itself is gone.
 It works at every crew size and on both orbits, independent of the model-name switch; the sweep follows each orbit at the radius its crew give it (`planeRadius`).
-A click on the crewmate being read calls the shell's `openRecord(taskId)` - the record its Tasks row opens - and is not a tap on the character behind it.
+A click on the crewmate being read opens its task as the task's key does (`openTaskFromKey`):
+what it waits on the captain with,
+or its record when nothing waits;
+it is not a tap on the character behind it.
 
 **The summary.**
 One DOM panel (`crew/CrewSummary.tsx`,

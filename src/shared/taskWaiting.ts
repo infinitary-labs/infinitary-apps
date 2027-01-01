@@ -2,6 +2,7 @@ import { isReadyDecision, mergeHeldOn } from "./cardStanding";
 import type { Card } from "./cards";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
+import { minimizedRowId } from "./rowIds";
 import { waitsOnCaptain } from "./stepWaits";
 import { cardMerges, taskMovesOf } from "./taskMoves";
 import type { ProjectView, TaskBoard, TaskView } from "./tasks";
@@ -138,6 +139,3 @@ export function presentBoard(board: TaskBoard, cards: readonly Card[]): TaskBoar
   }
   return { ...board, tasks, projects: presentProjects(board.projects, tasks) };
 }
-
-/** Stable id for the presentation-only row of a card with no task. */
-export const minimizedRowId = (cardId: string): string => `minimized-card:${cardId}`;

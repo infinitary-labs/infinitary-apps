@@ -1,0 +1,150 @@
+import type { Card } from "@shared/cards";
+import type { TaskBoard, TaskView } from "@shared/tasks";
+import { afterAll, expect, it, vi } from "vitest";
+import { shownEntry, stackOf } from "../../app/stack";
+import { useShellStore } from "../../app/store";
+import { openTask, openTaskFromKey } from "./openTask";
+
+/**
+ * What a press on a task's key shows, in every state of a task with up to two
+ * cards, on the real press and the real stack.
+ *
+ * Intent: "anything waiting on me, when clicked, should bring up what's
+ * waiting on me".
+ *
+ * The rules:
+ * - while a task waits on the captain, its key shows what its row shows,
+ *   unless that is the card the key was pressed on, which opens the record;
+ * - the key of a task that does not wait opens its record;
+ * - a row or key of a task with a card put aside shows a card, never the
+ *   record, whether or not the card's author has ended it.
+ */
+
+const screen = vi.hoisted(() => ({ board: undefined as TaskBoard | undefined }));
+vi.mock("../reads/appExecutor", () => ({
+  boardOnScreen: () => screen.board,
+  searchedTask: () => undefined,
+}));
+
+type Shape = {
+  asks: boolean;
+  aside: boolean;
+  state: "up to date" | "ended" | "answered";
+} | null;
+const SHAPES: Shape[] = [
+  null,
+  ...[true, false].flatMap((asks) =>
+    [true, false].flatMap((aside) =>
+      (["up to date", "ended", "answered"] as const).map((state) => ({ asks, aside, state })),
+    ),
+  ),
+];
+const TASKS = [
+  { status: "active", activity: "idle" },
+  { status: "active", activity: "running" },
+  { status: "open", activity: null },
+  { status: "done", activity: null },
+] as const;
+const STEPS = [undefined, "deferred", "blocked"] as const;
+
+const card = (id: string, createdAt: number, shape: Shape): Card =>
+  ({
+    id,
+    ...(id === "elsewhere" ? {} : { taskId: "t" }),
+    author: "crewmate",
+    priority: 20,
+    title: id,
+    meta: "",
+    body: "",
+    actions: shape?.asks ? [{ id: "ok", label: "Go", default: true }] : [],
+    status: "ready",
+    createdAt,
+    ...(shape?.aside ? { minimized: true } : {}),
+    ...(shape?.state === "ended" ? { ended: { by: "crewmate", at: 9, line: "Ended" } } : {}),
+    ...(shape?.state === "answered" ? { awaiting: "answer", sentBackAt: 5 } : {}),
+  }) as Card;
+
+/** The window with these cards, `front` shown, and what one press leaves on it. */
+async function after(cards: Card[], task: TaskView, front: string, press: () => Promise<void>) {
+  let held = cards;
+  const asked: string[] = [];
+  vi.stubGlobal("window", {
+    infinitary: {
+      cards: {
+        minimize: async (id: string) => {
+          held = held.map((one) => {
+            if (one.id !== id) return one;
+            const { minimized: _aside, ...back } = one;
+            return back;
+          });
+        },
+        list: async () => held,
+      },
+      task: {
+        run: async (_id: string, op: string) => {
+          asked.push(op);
+          return { ok: false, text: "not now" };
+        },
+      },
+    },
+  });
+  screen.board = { seq: 1, at: 1, tasks: [task], projects: [], links: [] };
+  useShellStore.setState({ cards, records: [], cardIndex: 0, cardFocusTarget: null });
+  useShellStore.setState({
+    cardIndex: stackOf(useShellStore.getState()).findIndex((one) => one.id === front),
+  });
+  expect(shownEntry(useShellStore.getState())?.id).toBe(front);
+  await press();
+  const shell = useShellStore.getState();
+  return {
+    record: shell.records.length > 0,
+    card: shell.records.length ? null : shell.cardFocusTarget,
+    asked,
+  };
+}
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+  useShellStore.setState({ cards: [], records: [], cardIndex: 0, cardFocusTarget: null });
+});
+
+it("a key shows what waits on the captain as its row does, in every state of a task's cards", async () => {
+  const pressed = { closest: () => ({}) } as unknown as Element;
+  let cases = 0;
+  for (const kind of TASKS)
+    for (const step of STEPS)
+      for (const first of SHAPES)
+        for (const second of SHAPES) {
+          const own = [
+            ...(first ? [{ shape: first, card: card("first", 1, first) }] : []),
+            ...(second ? [{ shape: second, card: card("second", 2, second) }] : []),
+          ];
+          const live = kind.status !== "done";
+          const decision = own.find(({ shape }) => shape.asks && shape.state === "up to date");
+          const answering = own.some(({ shape }) => shape.state === "answered");
+          const working = kind.status === "active" && (kind.activity === "running" || answering);
+          const putAside = own.some(({ shape }) => shape.aside);
+          const waits =
+            (putAside && !working) || (live && (decision !== undefined || step === "deferred"));
+          const task = {
+            id: "t",
+            ...kind,
+            waitingCardId: live ? (decision?.card.id ?? null) : null,
+            ...(step ? { requiredAction: { state: step, cardId: "step" } } : {}),
+          } as unknown as TaskView;
+          const cards = [card("elsewhere", 0, null), ...own.map((one) => one.card)];
+          for (const on of cards.filter((one) => !one.minimized)) {
+            cases += 1;
+            const where = JSON.stringify({ kind, step, first, second, on: on.id });
+            const row = await after(cards, task, on.id, () => openTask({ taskId: "t" }));
+            const key = await after(cards, task, on.id, () =>
+              openTaskFromKey({ id: "t" }, pressed),
+            );
+            if (putAside) expect(row.record, `row: ${where}`).toBe(false);
+            if (!waits || row.card === on.id)
+              expect(key, where).toEqual({ record: true, card: null, asked: [] });
+            else expect(key, where).toEqual(row);
+          }
+        }
+  expect(cases).toBe(4056);
+});

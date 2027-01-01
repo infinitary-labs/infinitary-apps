@@ -49,7 +49,10 @@ struct PhoneCardPane: View {
     var visible: Bool { inDeck ? desk.onTop && desk.read : placed.visible }
     let replyLeaves: Bool
     let row: PhoneCardRow
+    /// The card's own key in its head, which opens its task's record.
     let onTask: (String) -> Void
+    /// A task's key in the card's words (`PhoneMessageContext.press`).
+    let onKey: (String) -> Void
     /// Opens the task record's Crewmate tab, by the task's id and key.
     let onCrewmate: (String, String) -> Void
     let onDraft: (String) -> Void
@@ -186,13 +189,13 @@ struct PhoneCardPane: View {
 
     init(card: PhoneCard, session: ReadOnlySession, bodies: PhoneCardBodies?, desk: PhoneCardDesk,
          onSeen: @escaping () -> Void, onRead: @escaping () -> Void, onHide: @escaping () -> Void, onSent: @escaping () -> Void, placed: Placed, inDeck: Bool = false, replyLeaves: Bool,
-         row: PhoneCardRow, onTask: @escaping (String) -> Void, onCrewmate: @escaping (String, String) -> Void,
+         row: PhoneCardRow, onTask: @escaping (String) -> Void, onKey: @escaping (String) -> Void, onCrewmate: @escaping (String, String) -> Void,
          onDraft: @escaping (String) -> Void,
          deckBridge: PhoneDeckBridge? = nil, voice: PhoneVoiceHooks? = nil) {
         self.card = card; self.session = session; self.desk = desk
         self.onSeen = onSeen; self.onRead = onRead; self.onHide = onHide; self.onSent = onSent
         self.placed = placed; self.inDeck = inDeck; self.replyLeaves = replyLeaves
-        self.row = row; self.onTask = onTask; self.onCrewmate = onCrewmate; self.onDraft = onDraft
+        self.row = row; self.onTask = onTask; self.onKey = onKey; self.onCrewmate = onCrewmate; self.onDraft = onDraft
         self.bodies = bodies
         self.deckBridge = deckBridge
         self.voice = voice

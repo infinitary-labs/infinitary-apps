@@ -1,6 +1,8 @@
 import { type Card, onStage } from "@shared/cards";
+import { boardRowIdSchema, minimizedRowId } from "@shared/rowIds";
+import { waitsOnCaptain } from "@shared/stepWaits";
 import type { TaskView } from "@shared/tasks";
-import { minimizedRowId, presentTask } from "@shared/taskWaiting";
+import { presentTask } from "@shared/taskWaiting";
 import { z } from "zod";
 import { bringForwardHeld } from "../../app/bringForwardHeld";
 import { pressesSoFar } from "../../app/presses";
@@ -11,7 +13,7 @@ import { boardOnScreen, searchedTask } from "../reads/appExecutor";
 
 /** A pointing gesture at a task: it opens its waiting decision, or its record. */
 export const openTaskValueSchema = z.strictObject({
-  taskId: z.string().min(1).max(64),
+  taskId: boardRowIdSchema,
   cardId: z.string().min(1).max(128).optional(),
 });
 export type OpenTaskValue = z.infer<typeof openTaskValueSchema>;
@@ -56,6 +58,33 @@ type TaskCards = Pick<TaskView, "id" | "waitingCardId">;
 const cardOfTask = (task: TaskCards, card: Card): boolean =>
   card.taskId === task.id || card.id === task.waitingCardId;
 
+/** These cards once a press has brought back what this task has put aside, and which those were. */
+function withBroughtBack(task: TaskCards, cards: readonly Card[]) {
+  const broughtBack = new Set<string>();
+  const back = cards.map((card) => {
+    if (!card.minimized || !cardOfTask(task, card)) return card;
+    broughtBack.add(card.id);
+    const { minimized: _aside, ...shown } = card;
+    return shown;
+  });
+  return { back, broughtBack };
+}
+
+/**
+ * What a press on this task's row shows, without changing anything: a card,
+ * `"asks"` when the home has to put one up first, or null for its record.
+ */
+function shownByRow(task: TaskView, cards: readonly Card[]): { cardId: string } | "asks" | null {
+  const { back, broughtBack } = withBroughtBack(task, cards);
+  const { waitingCardId } = presentTask(task, back);
+  if (!waitingCardId && (showableRequiredAction(task) || task.awayCardId)) return "asks";
+  const cardId = waitingCardId ?? newestTaskCard(task, back, broughtBack)?.id;
+  return cardId ? { cardId } : null;
+}
+
+const taskOnScreen = (taskId: string): TaskView | undefined =>
+  boardOnScreen()?.tasks.find((task) => task.id === taskId) ?? searchedTask(taskId);
+
 /**
  * The put-aside card `openTask` would show for a press on this task, or null
  * when the press shows anything else: a card already on the stack, a card it
@@ -66,29 +95,28 @@ export function putAsideCardOf(taskId: string): string | null {
   const { cards } = useShellStore.getState();
   const standalone = cards.find((card) => card.minimized && minimizedRowId(card.id) === taskId);
   if (standalone) return standalone.id;
-  const task =
-    boardOnScreen()?.tasks.find((candidate) => candidate.id === taskId) ?? searchedTask(taskId);
-  if (!task) return null;
-  const broughtBack = cards.map((card) => {
-    if (!card.minimized || !cardOfTask(task, card)) return card;
-    const { minimized: _aside, ...back } = card;
-    return back;
-  });
-  const { waitingCardId } = presentTask(task, broughtBack);
-  if (!waitingCardId && (showableRequiredAction(task) || task.awayCardId)) return null;
-  const id = waitingCardId ?? newestTaskCard(task, broughtBack)?.id;
-  return cards.find((card) => card.id === id)?.minimized ? (id ?? null) : null;
+  const task = taskOnScreen(taskId);
+  const shown = task ? shownByRow(task, cards) : null;
+  if (shown === null || shown === "asks") return null;
+  return cards.find((card) => card.id === shown.cardId)?.minimized ? shown.cardId : null;
 }
 
 /**
  * Tasks rows and board tiles restore put-aside cards, then show the waiting
  * decision, a deferred required action, a card away for its critique or advice,
- * the newest showable card, or the record.
+ * the newest showable card, or the record. A card its author ended counts as
+ * showable only for the press that brings it back.
  * Use the task already presented to the row; bringing a held card forward
  * does not wait for a task lookup, and one put aside comes back at the press
- * (primitives/predicted-changes.md), or the window says why it did not. Task links have their own record-only rule.
+ * (primitives/predicted-changes.md), or the window says why it did not. A task key
+ * comes here only while its task waits (`openTaskFromKey`), with the row it was
+ * drawn from as `known`.
  */
-export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Promise<void> {
+export async function openTask(
+  value: OpenTaskValue,
+  since = pressesSoFar(),
+  known?: TaskView,
+): Promise<void> {
   const shell = useShellStore.getState();
   const standalone = shell.cards.find(
     (card) => card.minimized && minimizedRowId(card.id) === value.taskId,
@@ -99,12 +127,10 @@ export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Pr
     return;
   }
   let detail =
-    boardOnScreen()?.tasks.find((task) => task.id === value.taskId) ??
-    searchedTask(value.taskId) ??
-    (await window.infinitary.tasks.detail(value.taskId));
+    taskOnScreen(value.taskId) ?? known ?? (await window.infinitary.tasks.detail(value.taskId));
   const cards = useShellStore.getState().cards;
-  const minimized = cards.filter((card) => card.minimized && cardOfTask(detail, card));
-  if (minimized.length && !(await shell.bringBackCards(minimized.map((card) => card.id)))) return;
+  const { broughtBack } = withBroughtBack(detail, cards);
+  if (broughtBack.size && !(await shell.bringBackCards([...broughtBack]))) return;
   let { waitingCardId } = presentTask(detail, useShellStore.getState().cards);
   if (!waitingCardId && showableRequiredAction(detail)) {
     const shown = await window.infinitary.task.run(value.taskId, "show-card");
@@ -122,19 +148,24 @@ export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Pr
   openTaskOn(
     {
       taskId: value.taskId,
-      cardId: waitingCardId ?? newestTaskCard(detail, useShellStore.getState().cards)?.id,
+      cardId:
+        waitingCardId ?? newestTaskCard(detail, useShellStore.getState().cards, broughtBack)?.id,
     },
     useShellStore.getState(),
     since,
   );
 }
 
-function newestTaskCard(task: TaskCards, cards: readonly Card[]): Card | undefined {
+function newestTaskCard(
+  task: TaskCards,
+  cards: readonly Card[],
+  broughtBack: ReadonlySet<string>,
+): Card | undefined {
   return cards.reduce<Card | undefined>(
     (newest, card) =>
       cardOfTask(task, card) &&
       card.status === "ready" &&
-      !card.ended &&
+      (!card.ended || broughtBack.has(card.id)) &&
       onStage(card) &&
       (!newest || card.createdAt > newest.createdAt)
         ? card
@@ -143,11 +174,32 @@ function newestTaskCard(task: TaskCards, cards: readonly Card[]): Card | undefin
   );
 }
 
-/** Every task link opens its record; Hide returns to the originating live card. */
-export async function openTaskFromKey(task: Pick<TaskView, "id">): Promise<void> {
+/** What a card, a record or a past card is drawn in on the stage. */
+const CARD_SURFACE = "[data-card-presentation]";
+
+/**
+ * A press that names a task - its key anywhere, a part's row, its crewmate on
+ * the stage, an Activity line. While the task waits on the captain it does
+ * what the task's row does, unless what waits is the very card the press was
+ * on (`at`, the element pressed). Otherwise it opens the task's record, and
+ * Hide returns to the card that was shown.
+ */
+export async function openTaskFromKey(
+  task: Pick<TaskView, "id"> & Partial<TaskView>,
+  at: Element | null = null,
+  since = pressesSoFar(),
+): Promise<void> {
   const shell = useShellStore.getState();
   const from = shownEntry(shell);
   if (shell.view !== "home") shell.setView("home");
+  const pressedOn = at?.closest(CARD_SURFACE) ? from?.id : undefined;
+  const row = taskOnScreen(task.id) ?? (task.status === undefined ? undefined : (task as TaskView));
+  if (row && waitsOnCaptain(presentTask(row, shell.cards))) {
+    const shown = shownByRow(row, shell.cards);
+    const waits = shown === "asks" ? (row.requiredAction?.cardId ?? row.awayCardId) : shown?.cardId;
+    if (shown && (waits === undefined || waits !== pressedOn))
+      return openTask({ taskId: task.id }, since, row);
+  }
   // A key pressed in the conversation's column leaves the keyboard on the key there; Esc would
   // then close the conversation rather than the record, so the card's column takes it, as it does
   // when a conversation tile opens a card.

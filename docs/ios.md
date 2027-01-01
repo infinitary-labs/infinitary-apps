@@ -765,7 +765,7 @@ On Home, unread cards besides the shown one are counted beside the pager in the 
 A card's picks, the words in its field and its queued notes are its draft, which survives paging and follows the captain to every other screen through a computer that keeps drafts ("Unsent picks on the phone" below); with a computer that does not, it lives only in the phone's memory.
 Native controls own the head, footer choices and reply field; a body cannot draw over or press them.
 The head draws the Mac's, in two parts: the top bar holds the kind (Attention in the danger color), Review finding, the task's key in mono and where the task runs, which shortens first on a narrow line, then on a shared card the count of what came in from its link and the card menu ("Sharing a card as a link" below), Report's flag on a card the first mate or a crewmate wrote ("Reporting a model's words" below), the size control and the minus, all centred on one line; under it, scrolling with the body, come the model chip and the risk, the title, the revised line and the asked lines; it names no sender.
-The task's key opens its record on Tasks, or in the sidebar beside the stage.
+The task's key in the head opens its record on Tasks, or in the sidebar beside the stage.
 A merge card's risk, on a merge card, a past merge card or a self-merge note, is a row of seven dots in the levels' colors, and a press opens a sheet naming each dimension, its level's words and the crewmate's why.
 The card has one minimize minus, after Maximize card wherever a side panel shares the window (below), with ⇧⌘M from a keyboard; its label and rest words come from the core’s optional `corner` (`src/shared/cardLeave.ts`).
 The head of the card's thread carries the same minus, at the captain's ask that a card showing its thread still offers it, and ⇧⌘M presses the one on the side that shows.
@@ -847,7 +847,15 @@ and `PhoneCardOpens.generated.json` holds a seeded sample of the Mac's typed cas
 which the kit's `opens` replays so it cannot drift from the Mac,
 whose check covers every case of the table.
 A line someone other than the card's answerer wrote carries the same small line as on the Mac, "Revised by …" or "Written by …", and ", after the card closed" on a clarification (`PhoneCardWords.contributor`, generated from `contributorWords`; `docs/card-threads.md`, "Shared cards").
-The body's change bars mark the parts the revised line counts, and the body's task keys open their records: every key of a task the phone holds links, the card's own task's included, as on the Mac (`docs/card-authoring.md`, "Task keys").
+The body's change bars mark the parts the revised line counts,
+and the body's task keys open their tasks as the Mac's do (`PhoneBoard.openingFromKey`):
+what a task waits on the captain with comes up on Home,
+unless it is the card the key was pressed on,
+and otherwise its record opens;
+every key of a task the phone holds links,
+the card's own task's included,
+as on the Mac (`docs/card-authoring.md`,
+"Task keys").
 A standing direction's id in the body links too:
 a tap,
 or Return on it,
@@ -1409,7 +1417,7 @@ The choice is saved on the device beside Theme (`PhoneCardMaximized`), so it hol
 It shows only while a card shows, and never on an iPhone, a closed Duo or an upright iPad, which have no sidebar beside the card.
 On a foldable's pages a task's record opens in the Tasks panel's place, with a "Tasks" way back that Command-[ also presses, since the card beside it keeps Shift-Command-M for its minus, instead of as a sheet; another task's key in it opens that record there too, and an iPad keeps its sheet.
 A card's task key, a panel's pointing and the crew scene's Open task reach it through the sidebar's Tasks list, which then answers them alone: the Tasks tab kept away does not (`phoneTasksTakesPoints`).
-A crewmate's summary's Open task opens the record there as well, through the same path as a panel's press (`pointTask`).
+A crewmate's summary's Open task opens a record there as well, through the same path as a panel's press (`pointTask`).
 On its side, open or half folded, with the keyboard up for the message box, a card's reply or a text box in a panel's own card on Home (`panelCardTyping`), the card keeps the page above the fold while the panel waits under the keyboard (`PhoneLayout.Pages.typing`).
 Typing in the message box itself, the message box rides over the keyboard, growing upward with its draft and so under the card's pager where the keyboard fills the lower page.
 Wherever the window has a fold, open on its side, half folded or like a book, a card's reply or a text box in a panel's own card steps the pager, the message box and its last turn aside, as on every other device (INF-3468, INF-4350), so the card keeps the room above the keyboard.
@@ -1861,6 +1869,7 @@ A panel that reads the board may point at the phone's own things only from the c
 read as the card page reads one (`personPress`):
 `openTask` opens the task as a Tasks row's tap does,
 `openRecord` opens its record,
+or with `key` what a press on the task's key opens,
 and `showCard` brings one of the computer's cards forward on Home;
 the phone keeps no pointer rest,
 aim or project focus,
@@ -2044,10 +2053,19 @@ and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.
-Then it shows on Home the first of these: the decision the task waits on; the card of a required step put off, which the Mac's `show-card` move puts up again; the newest card the task owns or waits on that is on the stack and not ended, a note or a card replied under included.
+Then it shows on Home the first of these:
+the decision the task waits on;
+the card of a required step put off,
+which the Mac's `show-card` move puts up again;
+the newest card the task owns or waits on that is on the stack,
+a note or a card replied under included,
+and one its author ended only when this tap brought it back.
 A row with none of these opens the task's record.
 While the phone cannot make changes, it brings nothing back and shows again no step put off, so a row shows only a card already on the stack.
-A first mate question is the one exception: its card shows no task key and the phone's cards have no Info tab, so its row opens its record, where Decline is.
+A first mate question's card shows no task key and the phone's cards have no Info tab, so its record, where Decline is, opens from its row's long press.
+A task's key anywhere but a card's head,
+its crewmate's Open task and its line under Your asks follow the same order while the task waits on the captain,
+and open its record when nothing waits (`PhoneMessageContext.press`).
 A search keeps the groups,
 opens every one,
 matches the title or the key as the Mac's does,
@@ -2188,7 +2206,7 @@ and under them its state,
 what it waits for and where that stops,
 then its release.
 Done work folds into one "N done" line naming its keys, which a tap opens and closes; a merged task whose change is not in the captain's app yet keeps a line of its own.
-A tap on a task opens its record, never its card, and a line has no long press.
+A tap on a task opens it as its key does, what it waits on the captain with or else its record, and a line has no long press.
 The project filter,
 a pressed tag and the search narrow both sides together:
 a message stays while one of its tasks passes the project and the tag,

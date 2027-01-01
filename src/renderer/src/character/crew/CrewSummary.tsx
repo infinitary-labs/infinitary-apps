@@ -147,7 +147,11 @@ function Reviewing({ builderId }: { builderId: string }) {
     <div className="blocked" data-crew-reviewing="">
       <span className="label">{m.crewSummaryReviewing()}</span>
       {builder ? (
-        <TaskKey look="quiet" onRest={() => {}} onOpen={() => void openTaskFromKey(builder)}>
+        <TaskKey
+          look="quiet"
+          onRest={() => {}}
+          onOpen={() => void openTaskFromKey(builder).catch(() => {})}
+        >
           {builder.key}
         </TaskKey>
       ) : (
@@ -169,7 +173,11 @@ function PartOf({ parentId }: { parentId: string }) {
   return (
     <div className="blocked" data-crew-part-of="">
       <span className="label">{m.crewSummaryPartOf()}</span>
-      <TaskKey look="quiet" onRest={() => {}} onOpen={() => void openTaskFromKey(program)}>
+      <TaskKey
+        look="quiet"
+        onRest={() => {}}
+        onOpen={() => void openTaskFromKey(program).catch(() => {})}
+      >
         {program.key}
       </TaskKey>
     </div>
@@ -208,7 +216,11 @@ function ProgramParts({ programId }: { programId: string }) {
           <div className="running" data-crew-program-running="">
             {running.map((part) => (
               <span key={part.id} className="part">
-                <TaskKey look="quiet" onRest={() => {}} onOpen={() => void openTaskFromKey(part)}>
+                <TaskKey
+                  look="quiet"
+                  onRest={() => {}}
+                  onOpen={() => void openTaskFromKey(part).catch(() => {})}
+                >
                   {part.key}
                 </TaskKey>
                 {whereWords(part) && <span className="where"> {whereWords(part)}</span>}
@@ -236,7 +248,11 @@ function BlockedBy({ keys }: { keys: readonly string[] }) {
         return (
           <span key={key} className="wait" data-crew-blocked-wait={key}>
             {task ? (
-              <TaskKey look="quiet" onRest={() => {}} onOpen={() => void openTaskFromKey(task)}>
+              <TaskKey
+                look="quiet"
+                onRest={() => {}}
+                onOpen={() => void openTaskFromKey(task).catch(() => {})}
+              >
                 {key}
               </TaskKey>
             ) : (

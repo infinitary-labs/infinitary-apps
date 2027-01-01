@@ -41,7 +41,16 @@ While the captain only watches, those tabs are disabled and the current page's t
 
 ## From a card
 
-A card about a task is another way in (INF-358): the task's key in its head opens the record in front of the card (`docs/card-authoring.md`, "Task keys"), Show Info does the same by name, and Show Cards, Show Files, Show Activity, Show Crewmate and Show Browser open the task's other tabs from the card where it has them; a card about no task refuses them with "This card is not about a task".
+A card about a task is another way in (INF-358):
+the task's key in its head opens the record in front of the card,
+even while another card of the task waits (`docs/card-authoring.md`,
+"Task keys"),
+Show Info does the same by name,
+and Show Cards,
+Show Files,
+Show Activity,
+Show Crewmate and Show Browser open the task's other tabs from the card where it has them;
+a card about no task refuses them with "This card is not about a task".
 A card's live attachment opens the browser view the same way (`docs/task-browser.md`, "From a card").
 The entry carries the card it came from (`EntryFrom` on the record, the Crewmate tab and the browser view, `src/renderer/src/app/stack.ts`), and the task's next tab keeps it (`goToTab`), so Hide or Esc on any of its tabs returns to that card while it is still shown; once the card is gone, Hide reveals as any record does.
 A tab opened from a Tasks row, a board tile or a key in a body names no card.

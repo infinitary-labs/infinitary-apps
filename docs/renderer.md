@@ -232,7 +232,7 @@ plus a populated Info document only during the same task’s tab visit and the t
 - **The card you point at** takes the prepared slot from the successor while the pointer or the keyboard rests on a Tasks row or a board tile whose card is put aside,
   since a press there comes sooner than a close (`stage/useEntryToPrepare.ts`, by `entryToPrepare`,
   `stage/entryView.ts`).
-  A task's key in a panel's words counts for none, since a press there opens the task's record or its project.
+  A task's key in a panel's words counts for none, since most presses there open the task's record or its project.
   A panel's page says when a rest counts (`frameRealm/rowRest.ts`), as the window hears no move inside a frame:
   once the pointer has been still on one row for 50 ms, with each move, row change or scroll starting that over;
   at once on the keyboard's focus, unless an arrow key is held;

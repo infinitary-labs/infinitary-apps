@@ -1002,13 +1002,7 @@ data class PhoneBoard(
      * owes the card an answer, or the card is a merge card whose Merge is held (`PhoneCard.mergeHeld`). Presentation
      * only; the card stays minimized until a row brings it back.
      */
-    fun presenting(cards: List<PhoneCard>): PhoneBoard = copy(tasks = tasks.map { task ->
-        val associated = { card: PhoneCard -> card.taskId == task.id || card.id == task.waitingCardId }
-        val authorWorking = task.status == "active" && (task.workPosture?.state == "active" ||
-            (task.workPosture == null && task.activity == "running") ||
-            cards.any { associated(it) && it.awaiting == "answer" })
-        task.copy(minimizedCardId = if (authorWorking) null else cards.firstOrNull { it.minimized && associated(it) && !it.mergeHeld }?.id)
-    })
+    fun presenting(cards: List<PhoneCard>): PhoneBoard = copy(tasks = tasks.map { presented(it, cards) })
 
     /**
      * The cards put aside that belong to no task here, each listed as its own row titled by the card, as the Mac's
@@ -1070,6 +1064,15 @@ data class PhoneBoard(
             )
         }
 
+        /** One task as `presenting` lists it. */
+        private fun presented(task: PhoneTask, cards: List<PhoneCard>): PhoneTask {
+            val associated = { card: PhoneCard -> card.taskId == task.id || card.id == task.waitingCardId }
+            val authorWorking = task.status == "active" && (task.workPosture?.state == "active" ||
+                (task.workPosture == null && task.activity == "running") ||
+                cards.any { associated(it) && it.awaiting == "answer" })
+            return task.copy(minimizedCardId = if (authorWorking) null else cards.firstOrNull { it.minimized && associated(it) && !it.mergeHeld }?.id)
+        }
+
         /** The minimized cards a task's row brings back: every card of the task put aside, as the Mac's row does. */
         fun minimized(of: PhoneTask, `in`: List<PhoneCard>): List<PhoneCard> = `in`.filter {
             it.minimized && (it.taskId == of.id || it.id == of.waitingCardId || it.id == of.minimizedCardId)
@@ -1079,9 +1082,8 @@ data class PhoneBoard(
          * INF-3588: what a task's row shows once it has brought back the cards put aside named in `back`, in the Mac's
          * `openTask` order (src/renderer/src/plugins/point/openTask.ts): the decision the task waits on; a required step
          * the captain put off, shown again only by a phone that can make changes; the newest card the task owns or waits
-         * on that is on the stack, finished being written and not ended; then the task's record. A first mate question
-         * shows its record instead, since its card names no task and offers no way to it on the phone yet (INF-2928,
-         * INF-2941).
+         * on that is on the stack and finished being written, one its author ended only when this tap brought it back; then
+         * the task's record.
          */
         fun opening(task: PhoneTask, `in`: List<PhoneCard>, back: Set<String> = emptySet(), canChange: Boolean): PhoneRowOpening {
             val stack = `in`.filter { card ->
@@ -1101,10 +1103,22 @@ data class PhoneBoard(
             var newest: PhoneCard? = null
             for (card in stack) {
                 val later = newest?.let { created(card) > created(it) } ?: true
-                if (later && card.value["status"].text != "streaming" && card.value["ended"].isNull) newest = card
+                if (later && card.value["status"].text != "streaming" && (card.value["ended"].isNull || card.id in back)) newest = card
             }
             val shown = waiting ?: newest ?: return PhoneRowOpening.record
-            return if (task.kind == "decision" && shown.isFirstmateOwn) PhoneRowOpening.record else PhoneRowOpening.card(shown.id)
+            return PhoneRowOpening.card(shown.id)
+        }
+
+        /**
+         * What a press on a task's key shows, the Mac's `openTaskFromKey`: while the task waits on the captain, what its
+         * row shows, unless that is the card the key was pressed `on`; otherwise its record.
+         */
+        fun openingFromKey(task: PhoneTask, `in`: List<PhoneCard>, on: String? = null, canChange: Boolean): PhoneRowOpening {
+            val row = presented(task, `in`)
+            if (row.group != PhoneTaskGroup.waiting) return PhoneRowOpening.record
+            val back = if (canChange) minimized(row, `in`).map { it.id }.toSet() else emptySet()
+            val shown = opening(row, `in`, back, canChange)
+            return if (on != null && shown == PhoneRowOpening.card(on)) PhoneRowOpening.record else shown
         }
     }
 }

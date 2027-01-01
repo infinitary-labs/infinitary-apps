@@ -127,13 +127,15 @@ struct PhoneCrewScene: View {
                 PhoneCrewSummary(session: session, task: task, tasks: roster.allTasks,
                                  show: { task in preview = task; previewComputer = roster.groupID(task) },
                                  open: { task in
-                                     // INF-1208's direction C: on a foldable's pages the record opens in the Tasks
-                                     // panel's place, as a panel's own press opens it, never as a sheet over both pages.
-                                     if recordInPlace {
-                                         preview = nil; previewComputer = nil
-                                         messageContext.pointTask = .init(id: task.id, record: true)
-                                     } else {
-                                         record = task; preview = nil; messageContext.openedRecord(of: task.id)
+                                     preview = nil; previewComputer = nil
+                                     messageContext.press(task, in: session) {
+                                         // INF-1208's direction C: on a foldable's pages the record opens in the Tasks
+                                         // panel's place, as a panel's own press opens it, never as a sheet over both pages.
+                                         if recordInPlace {
+                                             messageContext.pointTask = .init(id: task.id, record: true)
+                                         } else {
+                                             record = task; messageContext.openedRecord(of: task.id)
+                                         }
                                      }
                                  },
                                  close: { preview = nil; previewComputer = nil })

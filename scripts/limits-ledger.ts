@@ -24,6 +24,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the registry refuses a larger picture, so a record naming one is not its own; the panel shows its name in place of a picture",
     ),
   },
+  // A board row's id as a page names it (`boardRowIdSchema`): a longer one is no row's, so only a page's own mistake meets it.
+  "src/shared/rowIds.ts": {
+    TASK_ID_MAX: physical("the app gives no task a longer id; the press is refused and the row stays as it was"),
+    CARD_ID_MAX: physical(
+      "a card with a longer id is refused when it is shown, so no row carries one; its author gives a shorter id",
+    ),
+  },
   // The start of every batch's branch (docs/forge.md, "A project's batch branch name").
   "src/shared/batchBranchName.ts": {
     BATCH_BRANCH_NAME_MAX: outside(

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "waiting-task-key-shows-its-card",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Clicking a task that waits on you shows what waits",
+      "body": "Clicking a task's key, in a card's words, the conversation, a panel or another task's record, now shows what that task waits on you with, even a card you put aside and even on finished work. Before, it always opened the task's record. Clicking a crewmate on the stage does the same. A card whose author ended it while you had it aside, and a card with a very long id and no task, now open from their rows too. The phone and tablet apps follow the same rule, and a question from your first mate opens there as its card.",
+      "noPicture": "The same cards and records are drawn as before; only which of them a click opens has changed.",
+      "docsSite": ["cards-and-decisions", "iphone-and-ipad"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -969,8 +969,12 @@ export type PanelPoint = {
    * waiting decision, deferred action, newest showable card or record.
    */
   openTask: (taskId: string) => Promise<boolean>;
-  /** Opens a task's record at the front of the stack, even while a card of it waits. */
-  openRecord: (taskId: string) => Promise<boolean>;
+  /**
+   * Opens a task's record at the front of the stack, even while a card of it
+   * waits. `key` says the press was on the task's key: while the task waits on
+   * the captain it then does what `openTask` does, as every key in the app does.
+   */
+  openRecord: (taskId: string, press?: { key?: boolean }) => Promise<boolean>;
   /**
    * The task the pointer or the keyboard rests on, with its box in this
    * page, or null to let go: the app opens the crew summary beside it,

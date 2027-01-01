@@ -308,7 +308,13 @@ struct PhoneTaskRecord: View {
             let label = Text(key).font(PhoneFont.mono).foregroundStyle(PhoneTheme.accent)
                 // Each key answers a 44-point touch without spacing the row apart.
                 .padding(.vertical, 12).contentShape(Rectangle()).padding(.vertical, -12)
-            if let open {
+            if PhoneBoard.openingFromKey(other, in: session.cards, canChange: session.canChange) != .record {
+                // What waits on the captain shows on Home, so the record leaves for it.
+                Button {
+                    messageContext.press(other, in: session) { messageContext.pointTask = .init(id: other.id, record: true) }
+                    leave()
+                } label: { label }.buttonStyle(.plain).accessibilityIdentifier("task-record-key-\(key)")
+            } else if let open {
                 Button { open(other) } label: { label }.buttonStyle(.plain).accessibilityIdentifier("task-record-key-\(key)")
             } else {
                 NavigationLink { PhoneTaskRecord(session: session, initial: other, leave: leave) } label: { label }

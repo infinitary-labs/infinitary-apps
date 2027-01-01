@@ -1271,7 +1271,12 @@ The task export carries each event's concerns on its line (`concerns`), and an i
 
 ## Other tasks' keys in the record
 
-Every other task's key the record shows is a link to that task (FI3-1271; the design skill's core rule "Task keys"): resting on it opens that task's summary beside the record, and a click or Enter opens its record in front.
+Every other task's key the record shows is a link to that task (FI3-1271;
+the design skill's core rule "Task keys"):
+resting on it opens that task's summary beside the record,
+and a click or Enter brings up what that task waits on the captain with,
+or its record in front when nothing waits (`docs/card-authoring.md`,
+"Task keys").
 That holds for the Waiting on box, the Info tab's Part of, Waits on and Holds up rows, the Now line, Activity's lines and the texts they open to, the goal, the captain's words and a refused drop; the record's own key keeps its number as text and links only its project part, whose rest opens the project's summary (`RecordTaskKey`); Cards tab titles, an Activity line's toggle and Drop task's question stay text.
 The window finds which keys name tasks from the record's own read (`recordWords` in `RecordCard.tsx`, then `useTaskLinks`), and the record's frame links them where its text writes them, as a card's body does (`docs/card-authoring.md`, "Task keys").
 Part of names the parent's key,
@@ -1357,7 +1362,17 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
    the row leaves out a basis that is also the parent or that no longer resolves (`recordBuildsOn`,
    `src/shared/recordBuildsOn.ts`,
    which the phone kits replay).
-   Parts is a fold, open at first, its summary the count of closed parts and a bar of them by status; open, it lists every part in filing order, each with its status mark, title, key and status word, and pressing a part opens its record (`RecordParts`, `TaskDetail.parts`, INF-6805).
+   Parts is a fold,
+   open at first,
+   its summary the count of closed parts and a bar of them by status;
+   open,
+   it lists every part in filing order,
+   each with its status mark,
+   title,
+   key and status word,
+   and pressing a part opens it as its key does (`RecordParts`,
+   `TaskDetail.parts`,
+   INF-6805).
    Past eight parts with some closed, the closed rows fold behind one line counting them.
    A part row has no Start or Show the card: the captain opens the part and acts there.
    Each part row is its own Tab stop, an exception to the one-Tab-stop list rule (`docs/keyboard.md`) that the captain chose for this list.

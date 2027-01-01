@@ -271,11 +271,12 @@ import SwiftUI
                   let place = PhoneSettingsPlace(section: section, item: payload["item"].text) else { return false }
             context.openSettings = place
             return true
-        case "task", "record":
+        case "task", "key", "record":
             guard let id = payload["taskId"].text, let board = session.board else { return false }
             // A task the board read without its closed rows may be closed work: Tasks reads those rows and opens it then.
             guard board.tasks.contains(where: { $0.id == id }) || board.closedLeftOut != nil else { return false }
-            context.pointTask = PhoneMessageContext.PointTask(id: id, record: payload["op"].text == "record")
+            context.pointTask = PhoneMessageContext.PointTask(id: id, record: payload["op"].text == "record",
+                                                              key: payload["op"].text == "key")
             return true
         case "card":
             guard let id = payload["cardId"].text, session.openStack.contains(where: { $0.id == id }) else { return false }

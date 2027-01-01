@@ -442,7 +442,8 @@ function boxOf(key: HTMLElement) {
  * two parts (#311): resting on the number part opens the task's summary
  * beside the panel (`point.peekTask`), resting on the project part the
  * summary of the project the app reads for that task (`part: "project"`),
- * and a click or Enter on either opens the task’s record (`point.openRecord`).
+ * and a click or Enter on either opens what waits on the captain there, or the
+ * task’s record (`point.openRecord` with `key`).
  */
 export function PanelTaskKeyText({
   text,
@@ -469,7 +470,7 @@ export function PanelTaskKeyText({
             {...(look ? { look } : {})}
             lit={litTaskId === taskId}
             onRest={(part, at) => point.peekTask(at ? { taskId, box: boxOf(at), part } : null)}
-            onOpen={() => void point.openRecord(taskId).catch(() => {})}
+            onOpen={() => void point.openRecord(taskId, { key: true }).catch(() => {})}
           >
             {key}
           </SplitTaskKey>

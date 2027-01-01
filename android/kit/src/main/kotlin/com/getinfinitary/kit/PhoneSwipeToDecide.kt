@@ -194,12 +194,15 @@ object PhoneSwipeDecision {
     }
 
     /** Whether a footer action happens only on the computer, as the iPhone's `PhoneCardFoot.onMac` reads it. */
-    fun onMac(action: JsonElement, card: PhoneCard): Boolean {
+    fun onMac(action: JsonElement, card: PhoneCard): Boolean =
+        computerAction(action) || PhoneSecrets.onComputer(action, card)
+
+    /** Approval choices have their own footer and are not ordinary computer actions. */
+    fun computerAction(action: JsonElement): Boolean {
         val effect = action["effect"]
         val kind = effect["kind"].text
         return (kind == "open" && effect["target"].text != "browser") ||
-            (kind == "host" && effect["op"].text == "restore-account") ||
-            PhoneSecrets.onComputer(action, card)
+            (kind == "host" && effect["op"].text == "restore-account")
     }
 
     /**

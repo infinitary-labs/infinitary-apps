@@ -821,14 +821,17 @@ struct PhoneCardPane: View {
                 // the foot stands below the card's edge, out of the flow, and rides back in with the end zone's last
                 // lines; it stays in the tree, so a draft in its reply field stays.
                 let away = tucked && (messageContext.chromeHidden || messageContext.composerFocused)
-                PhoneCardFoot(pane: self)
-                    .background(away ? PhoneTheme.surface : .clear)
-                    .frame(height: away ? 0 : nil, alignment: .top)
-                    .offset(y: away && messageContext.chromeHidden ? -messageContext.chromeRide * (footHeight + messageContext.chromeSpan) : 0)
-                    .opacity(away && reduceMotion ? messageContext.chromeRide : 1)
-                    .accessibilityHidden(away && messageContext.chromeRide < 1)
-                    // Drawn below the card's edge while away, where a tap must press nothing.
-                    .allowsHitTesting(!away || messageContext.chromeRide >= 1)
+                Group {
+                    PhonePinnedAnswer(pane: self)
+                    PhoneCardFoot(pane: self)
+                        .background(away ? PhoneTheme.surface : .clear)
+                        .frame(height: away ? 0 : nil, alignment: .top)
+                }
+                .offset(y: away && messageContext.chromeHidden ? -messageContext.chromeRide * (footHeight + messageContext.chromeSpan) : 0)
+                .opacity(away && reduceMotion ? messageContext.chromeRide : 1)
+                .accessibilityHidden(away && messageContext.chromeRide < 1)
+                // Drawn below the card's edge while away, where a tap must press nothing.
+                .allowsHitTesting(!away || messageContext.chromeRide >= 1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -933,6 +936,8 @@ struct PhoneCardPane: View {
     var backFoot: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if let problem { Text(problem).foregroundStyle(PhoneTheme.warning) }
+            // A tap on the thread must answer on that side, not behind it on the face.
+            if let notice = host.notice { Text(notice).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("card-notice") }
             if takesReply { PhoneCardReplyField(pane: self, side: .back) }
             PhoneCarryLine(carry: carry)
             PhoneCardChoices(pane: self, back: true)
@@ -1028,7 +1033,7 @@ struct PhoneCardPane: View {
             // INF-8391, the captain's "it should be close to the bottom": a merge card's strip follows the change's own
             // account, as the Mac's ends its body.
             if merges { afterMerge }
-            if let notice = host.notice { Text(notice).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("card-notice") }
+            if !hasFoot, let notice = host.notice { Text(notice).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("card-notice") }
             if card.value["attachment"] != .null {
                 PhoneBrowserStrip(attachment: card.value["attachment"], session: session) {
                     if let task = card.value["attachment"]["taskId"].text { messageContext.browser = PhoneBrowserOpening(task: task, card: card) }

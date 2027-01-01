@@ -1148,6 +1148,10 @@ export class CrewSupervisor {
     });
   }
 
+  homeComputerName(): string | undefined {
+    return this.options.captainPlaces?.homeComputerName?.();
+  }
+
   addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite, writer?: WritingModel): string {
     if (input.requiredActions !== undefined) {
       const priorSource = input.id

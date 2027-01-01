@@ -552,6 +552,16 @@ It slides out as the card travels, keeping 14 points under the card and its notc
 In either layout direction the card moves and leans with the finger, so it heads to the side whose choice the throw makes, and the bookmark comes out of the edge it moves away from: the deck holds the card's travel and lean on screen, as the finger's, and `PhoneCardDeckPlace` draws them flipped in a right-to-left layout, where SwiftUI mirrors `offset` and `rotationEffect` (INF-10796); a tapped fly-off, the parked menu and Undo's fly-in follow the same screen sides.
 `PhoneSwipeDecision` resolves each side from typed facts only, from the buttons the shown side offers (the thread's foot carries the face's choices but leaves out Save secret and Bring into Secrets, so a throw from the thread and its menu offer neither): toward the main button presses the `default` action or a note's one button; the other way puts a note aside, presses a lone non-danger other button, or opens a popover menu (`PhoneSwipeMenuPopover`) above the pager's centre when there are two or more other buttons or a lone `danger` button (danger rows first and set apart, others in footer order, the card's no last; rows wake 300 ms after let-go; outside tap, Escape, a changed card or a lost computer closes it and glides the card back).
 A throw alone never presses a `danger` choice, an `onMac` choice, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, shows its reason in a dashed 48-point pill in the tab strip's place, the tabs fading under it, and returns (stepping to an unanswered required question), and on the other side opens the menu.
+An ordinary action only a computer can perform (`PhoneSwipeDecision.computerAction`:
+opening Settings or another view,
+or restoring an account) is drawn off under an ember tag on a line above the choice row,
+on both sides of the card and before any press;
+a press sends nothing,
+pulses the tag and says "Do this on {computer}.",
+and a throw's pill reads "On {computer}".
+The tag reads "Only on a computer" for every such choice.
+While changes are off, the line that says so sits over every live footer that has a button, a Secrets use's and a note's Got it or Done included, not only under the message box.
+Open browser and the browser strip work on the phone and have no such tag ("A task's browser" below).
 A deciding let-go flies the card off from its first frame at the finger's speed on the row's release spring and frame driver, reading the card's answers in flight; a reading that fails glides the card back and its pane says why.
 A thrown choice or menu pick waits 4 seconds in `PhoneSwipeHold` with an Undo capsule (`arrow.uturn.backward`,
 choice label and draining ring,
@@ -681,6 +691,8 @@ WebKit's `document.fonts.ready`, which the bridge waits for otherwise, resolves 
 The choices stay at the foot only while the top bar and they take at most a quarter of the room the stage offers (`PhoneCardPane.pinShare`, the captain's share in INF-6269), so the body keeps three quarters; otherwise, as on an upright iPhone for most cards with a reply field and choices and on an iPhone or an iPad on its side, the choices come after the body in that scroller instead, under the bar that still stays on an upright phone; on an iPhone on its side the bar scrolls with them, so a reply or a note's editor keeps the little room the keyboard leaves.
 The rule reads the stage's room, never which device it is, so an upright iPad, whose room is tall, keeps most cards' choices at the foot.
 The rule reads the face's own foot, never the blanks the face draws while the thread shows, and reads again whenever the stage, the bar or the foot measures a new height.
+What a press at a pinned foot answers lies over the body just above the foot until a tap or Escape puts it away, so it adds nothing the rule reads and the press never moves its own button.
+A card with no foot answers a press in its body, under it.
 The keyboard its reply raises never reshapes the frame (INF-1524), so the card stays inside the room the stage offers (INF-2568): a pinned card taller than that room rises inside it while its reply types, as far as shows its choices without the field's top leaving the room, and the top bar comes back as the keyboard closes.
 A reply inside the scroller of a card that scrolls whole keeps its last line in view as it grows.
 A text box inside the card's body that takes the keyboard stays in view: the body's web view keeps its page at its top when WebKit would slide it to reveal the box, and the card's scroller brings the box, with 16 points under it, into the room it shows (INF-3427, INF-3468).

@@ -408,9 +408,8 @@ describe("card action receipts", () => {
     expect(useShellStore.getState()).toMatchObject({
       cards: [paused, link],
       pendingCardActions: {},
-      cardActionErrors: {
-        link: "Update Infinitary on MacBook Pro to do this from here.",
-      },
+      awayPresses: { link: { actionId: "open", count: 1 } },
+      cardActionErrors: {},
       view: "home",
       settingsSection: null,
       accountArrival: null,
@@ -492,11 +491,10 @@ describe("card action receipts", () => {
     expect(useShellStore.getState()).toMatchObject({
       cards: [asked],
       pendingCardActions: {},
-      cardActionErrors: {
-        asked: "Update Infinitary on MacBook Pro to show this task's browser here.",
-      },
+      awayPresses: { asked: { actionId: "own", count: 1 } },
       records: [],
     });
+    expect(useShellStore.getState().cardActionErrors).toEqual({});
     // The saved sign-in needs no one at the page: that Mac answers it, and the page shows here.
     const granted = useShellStore.getState().actOnCard("asked", "saved");
     expect(ipc.act).toHaveBeenCalledWith("asked", "saved", "chrome", undefined, gesture());

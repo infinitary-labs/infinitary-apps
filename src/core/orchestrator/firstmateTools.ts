@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import type { AttachmentRef } from "@shared/attachments";
 import { shownToCaptain } from "@shared/cardPlace";
 import { type CardMutation, TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
+import { HOME, namedOffer } from "@shared/deviceNames";
 import { deviceUpdateCardOfOffer } from "@shared/deviceUpdateNudge";
 import type { HostReplyEmote } from "@shared/emotes";
 import { cardWordsMark, saidMark } from "@shared/i18n/said";
@@ -1091,7 +1092,10 @@ export function buildFirstmateTools(
       // The host builds the card from the line's offer, never the
       // Firstmate, so its button does what its words say (docs/devices.md,
       // "Asking the first mate").
-      handover: (target, offer) => {
+      homeName: () => supervisor.homeComputerName(),
+      handover: (target, offered) => {
+        const home = supervisor.homeComputerName();
+        const offer = namedOffer(offered, home);
         // The app's own card for a computer behind is the one card.
         const standing = deviceUpdateCardOfOffer(offer.cardId);
         if (standing && supervisor.cards.has(standing))
@@ -1129,7 +1133,16 @@ export function buildFirstmateTools(
         host.decisions.noteCard(id);
         recordCardFiling(host, card, id);
         host.noteDelivery({ outcome: "action", kind: "card", tool: "app_change", ref: id });
-        return `Settings button offered on ${id}.`;
+        // The first mate answers where the button works, so it never sends the
+        // captain to press it on a phone.
+        const computer = home ?? HOME.the;
+        // Secrets also opens from a paired window that has its page (`cardActions.ts`).
+        const secrets =
+          offer.arrival && "section" in offer.arrival && offer.arrival.section === "secrets";
+        const where = secrets
+          ? `in Infinitary's window on ${computer}, or in another computer's window that shows Secrets, not on a phone`
+          : `only in Infinitary's window on a computer, not on a phone; the first mate's computer is ${computer}`;
+        return `Settings button offered on ${id}. It works ${where}.`;
       },
       // The setup card is the host's own, written from the checked
       // request: the turn's ask lands on its row, and the card is what

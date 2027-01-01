@@ -62,6 +62,7 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 
 - **Início** mostra seus cartões, um de cada vez; deslize para ir ao próximo.
   Responda a um cartão no celular como faria no computador.
+  Um botão que só funciona em um computador aparece ali desativado, sob uma etiqueta laranja: **Somente em um computador**.
   **Criticar**, **Aconselhar** e **Revisar com cuidado** também têm sua pequena seta ali: toque nela, ou mantenha o botão pressionado, para escolher o modelo.
   Quando um cartão pede que você faça login no navegador de uma tarefa, dá para fazer isso no celular também; veja [Do seu celular ou tablet](/pt-br/the-crews-browser/#from-your-phone-or-tablet).
 - **Tarefas** lista suas tarefas nos mesmos grupos do seu computador, como **Aguardando você**, **Trabalhando** e **Na fila**.

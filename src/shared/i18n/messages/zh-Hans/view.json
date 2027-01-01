@@ -34,6 +34,7 @@
   "viewHomeUpdateWaitingWords": "{name} 上正在输入或听写的消息或回复发送或清除后，那里的更新才会继续。",
   "viewLineControlOff": "无法从这里控制",
   "viewModelCheckUpdateThere": "请先更新 {mac} 上的 Infinitary，再在这里检查新模型。",
+  "viewOnlyOn": "仅限 {places}",
   "viewOwnListOutOfReach": "{mac} 无法联系。恢复联系后请重试。",
   "viewOwnUpdatePastHome": "这台电脑跟随大副所在的电脑，那台电脑运行的是 {version}。请先更新那台电脑。",
   "viewPillControlOff": "这台电脑为 {name} 上的大副接工作，但不能控制它。要从这里控制，请在 {name} 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。",

@@ -186,6 +186,12 @@ export function doneThereWords(mac: ViewMac, action: Pick<CardAction, "effect">)
   return null;
 }
 
+export function awayOf(thisMac: ThisMac | null, action: Pick<CardAction, "effect">) {
+  if (!isView(thisMac)) return null;
+  const why = doneThereWords(thisMac, action);
+  return why === null ? null : { computer: thisMac.name, why };
+}
+
 /**
  * What a task's browser view shows in place of its page while the first mate
  * there is too old to show it here.

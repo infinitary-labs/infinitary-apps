@@ -34,6 +34,7 @@
   "viewHomeUpdateWaitingWords": "Aktualizace na počítači {name} čeká, až se zpráva nebo odpověď, která se tam píše nebo diktuje, odešle nebo smaže.",
   "viewLineControlOff": "odsud ho nelze ovládat",
   "viewModelCheckUpdateThere": "Než tu zkontrolujete nové modely, aktualizujte Infinitary na počítači {mac}.",
+  "viewOnlyOn": "Jen na počítači {places}",
   "viewOwnListOutOfReach": "Počítač {mac} je mimo dosah. Zkuste to znovu, až bude zpět.",
   "viewOwnUpdatePastHome": "Tento počítač sleduje počítač prvního důstojníka, na kterém běží verze {version}. Nejdřív aktualizujte ten počítač.",
   "viewPillControlOff": "Tento počítač přijímá práci pro vašeho prvního důstojníka na počítači {name}. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači {name}.",

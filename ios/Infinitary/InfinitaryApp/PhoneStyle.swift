@@ -1,3 +1,4 @@
+import InfinitaryKit
 import SwiftUI
 
 /// INF-589 item 15: one reading column, centred, holds the card, its pager, the message box, Tasks and Activity on any width.
@@ -250,14 +251,15 @@ struct PhoneChoiceStyle: ButtonStyle {
     /// The button a call's voice got ready: a ring just outside the button, as the Mac's window draws it, so it shows
     /// on the accent-filled default too, which an edge of the same accent would vanish into.
     var armed = false
+    var away = false
 
-    init(_ kind: Kind, chosen: Bool = false, armed: Bool = false) { self.kind = kind; self.chosen = chosen; self.armed = armed }
+    init(_ kind: Kind, chosen: Bool = false, armed: Bool = false, away: Bool = false) { self.kind = kind; self.chosen = chosen; self.armed = armed; self.away = away }
     init(primary: Bool, danger: Bool = false) { kind = primary ? .primary : danger ? .danger : .secondary }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space2)
-            .modifier(PhoneChoiceFace(kind: kind, chosen: chosen, armed: armed, pressed: configuration.isPressed))
+            .modifier(PhoneChoiceFace(kind: kind, chosen: chosen, armed: armed, away: away, pressed: configuration.isPressed))
     }
 }
 
@@ -266,6 +268,7 @@ struct PhoneChoiceFace: ViewModifier {
     let kind: PhoneChoiceStyle.Kind
     var chosen = false
     var armed = false
+    var away = false
     var pressed = false
     @Environment(\.isEnabled) private var enabled
 
@@ -295,7 +298,7 @@ struct PhoneChoiceFace: ViewModifier {
                         .strokeBorder(PhoneTheme.accent, lineWidth: 2).padding(-3)
                 }
             }
-            .opacity(chosen || armed ? 1 : !enabled ? 0.5 : pressed ? 0.7 : 1)
+            .opacity(chosen || armed ? 1 : away ? 0.4 : !enabled ? 0.5 : pressed ? 0.7 : 1)
             .padding(.vertical, (44 - PhoneChoiceRow.drawnHeight) / 2)
             .contentShape(Rectangle())
     }
@@ -352,6 +355,51 @@ struct PhoneChoiceRow: Layout {
         }
         if !line.items.isEmpty { lines.append(line) }
         return lines
+    }
+}
+
+/// Where a choice this phone cannot make is made, over its off button, so it reads before any press (design skill
+/// Button, "A choice made on another device"). Each press pulses it once.
+private struct PhoneElsewhereTag: View {
+    let presses: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let words = PhoneMessages.phoneCardsOnlyOnAComputer()
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        HStack(spacing: 5) {
+            Image(systemName: "desktopcomputer").foregroundStyle(PhoneTheme.warning)
+            Text(words).foregroundStyle(PhoneTheme.text)
+        }
+        .font(PhoneFont.caption.weight(.medium))
+        .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 3)
+        .background(PhoneTheme.warning.opacity(0.14), in: shape)
+        .overlay { shape.strokeBorder(PhoneTheme.warning.opacity(0.55)) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(words)
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier("card-elsewhere-tag")
+        .keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? 0 : presses) { tag, scale in
+            tag.scaleEffect(scale)
+        } keyframes: { _ in
+            LinearKeyframe(1.08, duration: 0.14)
+            LinearKeyframe(1.0, duration: 0.22)
+        }
+    }
+}
+
+/// A card's choices made only elsewhere: their tag over their off buttons, at the trailing edge as the choices are.
+/// `buttons` is handed the pulse each press gives the tag.
+struct PhoneElsewhere<Buttons: View>: View {
+    @ViewBuilder let buttons: (_ pulse: @escaping () -> Void) -> Buttons
+    @State private var presses = 0
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            PhoneElsewhereTag(presses: presses)
+            PhoneChoiceRow { buttons { presses += 1 } }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 

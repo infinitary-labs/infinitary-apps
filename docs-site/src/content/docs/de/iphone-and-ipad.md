@@ -62,6 +62,7 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 
 - **Übersicht** zeigt deine Karten, eine nach der anderen; wisch zur nächsten.
   Beantworte eine Karte auf dem Telefon, wie du es auf deinem Computer tun würdest.
+  Eine Schaltfläche, die nur auf einem Computer funktioniert, ist dort ausgegraut, unter einem orangefarbenen Schild: **Nur auf einem Computer**.
   **Kritik**, **Beraten** und **Sorgfältig prüfen** haben ihren kleinen Pfeil auch dort: Tipp darauf oder halte die Taste gedrückt, um das Modell zu wählen.
   Wenn eine Karte dich bittet, dich im Browser einer Aufgabe anzumelden, geht auch das auf dem Telefon; siehe [Auf deinem Telefon oder Tablet](/de/the-crews-browser/#from-your-phone-or-tablet).
 - **Aufgaben** listet deine Aufgaben in denselben Gruppen wie dein Computer auf, etwa **Wartet auf dich**, **Arbeitet** und **Eingereiht**.

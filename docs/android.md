@@ -191,7 +191,8 @@ The task's key opens that task's record when the board holds the task, as the iP
 Under the bar, a card that declares its risk shows the seven dots in their levels' colors, and a press opens a sheet with each dimension's level and why (`CardRiskDots`).
 Under the title, a card revised since it opened says when and how many parts changed, and a card made from the person's words says who asked and when, the words in a bubble folded past two lines, its label opening the card those words answered (`CardAskedLine`, the kit's `PhoneAsked`).
 A merge card lists under its body the steps only the person can take, then the steps the crew starts after the merge, in one box (`CardSteps`, the kit's `PhoneCard.captainSteps` and `afterMerge`); a plan card lists them above its body, unless its body draws its own steps.
-A card with a browser attached says who drives it over its thread's latest line, and Open browser opens its page (`docs/android/task-browser.md`).
+A card with a browser attached says who drives it over its thread's latest line,
+and Open browser opens the page on the phone (`docs/android/task-browser.md`) without a computer-only label (`docs/android/computer-actions.md`).
 The line reads that record again each time the board shows a change to its task and each time the computer comes in reach, so it shows whatever order the first reads answer in.
 `CardBrowserLineTest` answers the first reads in every order and checks the line after each, then drops the connection and checks it again.
 The title, body, sound, files, the thread's latest line, secret fields, reply row and choices scroll under the bar in the card's one scroller (`card-scroll`), in the iPhone's foot order with the choices last; on a phone on its side, a window shorter than 480 dp, or while the keyboard leaves the card less than twice the bar's height, the bar scrolls with them so the card's words and its reply's Send keep the room, and it comes back as the keyboard closes.

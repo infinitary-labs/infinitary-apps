@@ -426,8 +426,10 @@ export class CardActions {
         move: askingViewLists(MOVE_FROM_A_VIEW),
         secrets: askingViewLists(SECRETS_FROM_A_VIEW),
       })
-    )
-      throw new Error(m.viewFromHomeOnlyThere());
+    ) {
+      const computer = this.core.options.captainPlaces?.homeComputerName?.();
+      throw new Error(computer ? m.viewFromHomeOnly({ mac: computer }) : m.viewFromHomeOnlyThere());
+    }
     if (chosen.effect?.kind === "host") {
       this.core.hostOps.checkFseventsdPress(card, chosen.effect, source);
       this.core.hostOps.checkSettingPress(card, chosen.effect, source);

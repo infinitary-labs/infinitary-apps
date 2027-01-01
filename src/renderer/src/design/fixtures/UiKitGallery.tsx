@@ -7,6 +7,7 @@ import {
   ChecksLead,
   checksCountList,
   Disclosure,
+  ElsewhereTag,
   Empty,
   FeedLine,
   Fold,
@@ -284,6 +285,9 @@ export function UiKitGallery() {
         <Badge tone="accent" dot>
           On pace
         </Badge>
+      </Item>
+      <Item name="ElsewhereTag">
+        <ElsewhereTag words="Only on MacBook Pro" pulse={0} />
       </Item>
       <Item name="SlotBadge">
         <SlotBadge slot="high" />

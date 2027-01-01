@@ -1159,7 +1159,7 @@ internal fun CardPage(
         if (!drawNow.ready) return
         if (action["confirmDiscard"].flag) { discard = action; return }
         if (PhoneTheirs.carefulQuestion(card.value, action) != null) { careful = action; return }
-        if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
+        if (PhoneSwipeDecision.onMac(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
         if (PhoneSwipeDecision.opensBrowser(action)) { openBrowser(action); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.flush?.invoke(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.flush?.invoke(); bringSecrets(bring); return }
@@ -1303,6 +1303,8 @@ internal fun CardPage(
     /** The choices, on either side: Chat leads them on a secret ask's face, and the back leaves Save secret and Bring on the face. */
     @Composable
     fun Choices(back: Boolean) {
+        // The reply field says the reason itself; a secret ask's face has no field, so its foot says it.
+        if (!back && ask != null && !card.isPast && (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null)) ChangesOffLine(session)
         val question = discard
         val carefulAsk = careful
         val face = if (back) null else CardFacePlace(scroll, { bodySpan.second - bodySpan.first }, { factsPlace.laid }, { typingNow }, placedIn)
@@ -1321,6 +1323,16 @@ internal fun CardPage(
         } else if (use != null && secrets != null) {
             ApprovalFoot(card, use, secrets, computer, enabled && draw.ready, ::decide)
         } else {
+            // A past card keeps every choice in one row, so the chosen one reads where it was made; a phone that may only
+            // read keeps them there too, off under its own line.
+            val elsewhere = if (card.isPast || refusal != null) emptyList() else card.actions.filter { PhoneSwipeDecision.computerAction(it) }
+            if (elsewhere.isNotEmpty()) {
+                // The thread spaces its footer children itself. Only the face needs a gap after the reply field.
+                if (!back && ask == null) Spacer(Modifier.height(PhoneTheme.space2))
+                ComputerChoices(card, elsewhere, enabled && draw.ready && !carry.holds, typing = replyTyping) {
+                    if (replyTyping) keyboardDown() else choose(it)
+                }
+            }
             // The line names what goes with a button, so it shows only over a foot that has one.
             if (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null) CarriedLine(carry)
             CardChoices(
@@ -1335,7 +1347,7 @@ internal fun CardPage(
                     { PhoneButton(PhoneCardWords.chat, enabled = refusal == null, tag = "card-chat") { focusTo = true; turned = true } }
                 } else null,
                 onStep = if (draw == PhoneCardDraw.Drawn) { step, unpicked -> stepQuestion(step, unpicked, keyboard = false) } else null,
-                omitted = { back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it))) },
+                omitted = { it in elsewhere || (back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it)))) },
                 armed = callArmed?.takeIf { it.card == card.id }?.action,
                 review = if (takesReviewModels) ReviewModelChoices(
                     pick = { PhoneReviewModels.pick(reviewModel, it, takesReviewModels) },

@@ -34,6 +34,7 @@
   "viewHomeUpdateWaitingWords": "Aktualizacja na komputerze {name} czeka, aż pisana lub dyktowana tam wiadomość lub odpowiedź zostanie wysłana lub usunięta.",
   "viewLineControlOff": "nie można nim sterować stąd",
   "viewModelCheckUpdateThere": "Zaktualizuj Infinitary na komputerze {mac}, zanim sprawdzisz tutaj, czy są nowe modele.",
+  "viewOnlyOn": "Tylko na {places}",
   "viewOwnListOutOfReach": "Komputer {mac} jest poza zasięgiem. Spróbuj ponownie, gdy wróci.",
   "viewOwnUpdatePastHome": "Ten komputer podąża za komputerem pierwszego oficera, na którym działa wersja {version}. Najpierw zaktualizuj tamten komputer.",
   "viewPillControlOff": "Ten komputer przyjmuje pracę dla twojego pierwszego oficera na komputerze {name}. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze {name}.",

@@ -13,6 +13,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
+import com.getinfinitary.kit.PhoneMessages
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,6 +72,8 @@ class CardsMediaJourney : Journey() {
         refuseThePutAside(note)
         closeTheNote(note)
         askForTheLatePicture()
+        signInOnlyOnTheComputer()
+        controlsOnlyOnAComputer()
 
         val hero = home("hero-card").getString("title")
         val heroId = home("hero-state", method = "GET").getJSONObject("card").getString("id")
@@ -229,9 +232,130 @@ class CardsMediaJourney : Journey() {
         reveal("the thread's latest line on the face", By.res("thread-cue")).tapWhenStill()
         reveal("the answer that landed in the thread", line)
         picture("card-thread")
+        // Issue #3041: Open browser belongs on the phone. BrowserJourney exercises the device check and page.
+        assertTrue("The phone can open the browser", requireVisible(By.res("card-action-browser"), "Open browser in the thread").isEnabled)
+        requireAbsent(By.res("card-elsewhere-tag"), "The browser choice needs no computer")
+        // A computer that lets this phone only read: the foot says why its buttons are off.
+        home("read-only")
+        // The connection drops and returns as the phone's access changes, so the line first reads out of reach.
+        eventually("The foot never said why its buttons are off", REACH_CHANGE_MS) {
+            device.findObject(By.res("changes-off"))?.let { textOf(it) == PhoneMessages.`phoneSessionUpdatePhone`() }?.takeIf { it }
+        }
+        assertFalse("Reading only, the choice is off\n${dump()}", requireVisible(By.res("card-action-body"), "the card's default choice").isEnabled)
+        picture("card-read-only")
+        home("within-floor")
+        assertTrue("Back in full access the reason leaves\n${dump()}", waitForGone(By.res("changes-off"), REACH_CHANGE_MS))
+        eventually("Full access lights the choice again", REACH_CHANGE_MS) {
+            device.findObject(By.res("card-action-body"))?.isEnabled?.takeIf { it }
+        }
         // Back to the face, where the body and its choice are.
         turnTheCard()
         assertTrue("The face hides the back\n${dump()}", waitForGone(By.res("card-back")))
+    }
+
+    /** A sign-in restored on any computer: the tag over its off button says so before any press, the press names the home, and nothing is sent. */
+    private fun signInOnlyOnTheComputer() {
+        val title = home("restore-card").getString("title")
+        showCard(title)
+        assertEquals("Only on a computer", textOf(reveal("the computer's tag", By.res("card-elsewhere-tag"))))
+        val chosen = actWrites()
+        reveal("Sign in again", By.res("card-action-restore")).tapWhenStill()
+        noticeReads("Do this on Test Mac mini.", "Sign in again")
+        assertEquals("A choice only the computer makes is never sent", chosen, actWrites())
+        assertTrue("The notice clears\n${dump()}", waitForGone(By.res("change-notice")))
+        // The same footer's ordinary choice does send, so the count above would have seen a send.
+        reveal("Keep waiting", By.res("card-action-wait")).tapWhenStill()
+        eventually("The ordinary choice never reached the computer") { (actWrites() == chosen + 1).takeIf { it } }
+        assertTrue("The answered card leaves\n${dump()}", waitForGone(By.res("card-title").text(title)))
+    }
+
+    /** Issue #3041: only Settings needs a computer on this card. A tap on either side must explain why without sending. */
+    private fun controlsOnlyOnAComputer() {
+        val title = home("computer-choices-card", body = """{"number":1}""").getString("title")
+        showCard(title)
+        assertEquals("Only on a computer", textOf(reveal("the computer's tag", By.res("card-elsewhere-tag"))))
+        val chosen = actWrites()
+        eventually("The strip never named the stopped browser") {
+            device.findObject(By.res("card-browser-line"))?.let { textOf(it) }?.takeIf { it.startsWith("tides.example.com") }
+        }
+        assertTrue("The browser strip opens on the phone", reveal("Open browser", By.res("card-browser")).isEnabled)
+        requireAbsent(By.res("card-browser-strip").hasDescendant(By.res("card-elsewhere-tag")), "No computer label on the strip")
+        picture("card-computer-choices")
+        pressOnlyOnAComputer("card-action-settings", "Settings on the face")
+        // Animations are off until access returns. Measure the same label at rest before the change.
+        val resting = eventually("Only Settings should have a tag") { tagWidth() }
+        home("read-only")
+        eventually("The foot never said why its buttons are off", REACH_CHANGE_MS) {
+            revealOrNull(listOf(By.res("changes-off")))?.let { textOf(it) == PhoneMessages.`phoneSessionUpdatePhone`() }?.takeIf { it }
+        }
+        // The connection returns as access changes, so the foot can read out of reach between two readings: it is read until it says why once.
+        eventually("Reading only, the card never said why exactly once", REACH_CHANGE_MS) {
+            (device.findObjects(By.text(PhoneMessages.`phoneSessionUpdatePhone`())).size == 1).takeIf { it }
+        }
+        assertFalse("Reading only, Settings is off\n${dump()}", reveal("Open Settings", By.res("card-action-settings")).isEnabled)
+        requireAbsent(By.res("card-elsewhere-tag"), "Reading only, no tag")
+        // The runner turns animations off, and Compose then finishes a pulse in no time. They run for this reading, at a tenth
+        // of their speed so that a pulse lasts long enough to be read in the tag's bounds.
+        // Its previous value, or its absence, goes back whatever the reading ends with.
+        val animatorScale = device.executeShellCommand("settings get global animator_duration_scale").trim()
+        device.executeShellCommand("settings put global animator_duration_scale 10")
+        try {
+            home("within-floor")
+            // A press count retained across read-only would replay its pulse as soon as the tag reappears.
+            // Include the first reading and compare with the earlier rest width in case the pulse has already started.
+            val first = CardNodes.observe(REACH_CHANGE_MS, ::tagWidth, TAG_SAMPLE_MS) { it != null }
+                ?: throw AssertionError("The Settings tag did not come back with access\n${dump()}")
+            val widths = mutableListOf(first)
+            CardNodes.staysTrue(TAG_WINDOW_MS, "A restored tag disappeared before a press", TAG_SAMPLE_MS) {
+                val width = tagWidth()
+                if (width != null) widths += width
+                width != null
+            }
+            println("CARDSMEDIA Settings after access returned: resting $resting, widths $widths")
+            assertTrue("Too few readings to tell a pulse: ${widths.size} in $TAG_WINDOW_MS ms", widths.size >= TAG_MIN_READINGS)
+            assertTrue("A tag pulsed as access returned, with no press: widths $widths, resting $resting",
+                widths.max() - widths.min() <= 2 && widths.max() <= resting + 2)
+            assertTrue("Back in full access the reason leaves\n${dump()}", waitForGone(By.res("changes-off"), REACH_CHANGE_MS))
+            // The same reading must detect a real press, not merely report constant widths.
+            reveal("Settings after access returned", By.res("card-action-settings")).tapWhenStill()
+            assertTrue("A press never pulsed the Settings tag\n${dump()}", CardNodes.waitUntil(WAIT_MS) {
+                tagWidth()?.let { it > resting + 2 } == true
+            })
+            saysWhereAndSendsNothing("Settings after access returned")
+        } finally {
+            device.executeShellCommand(if (animatorScale.toFloatOrNull() == null) "settings delete global animator_duration_scale" else "settings put global animator_duration_scale $animatorScale")
+        }
+        turnTheCard()
+        requireVisible(By.res("card-back"), "the card's back")
+        requireAbsent(By.res("card-browser"), "The strip is the face's only")
+        assertEquals("Only on a computer", textOf(requireVisible(By.res("card-elsewhere-tag"), "the tag on the thread")))
+        picture("card-thread-computer-choice")
+        pressPinnedOnlyOnAComputer("card-action-settings", "Settings on the thread's side")
+        turnTheCard()
+        assertTrue("The face hides the back\n${dump()}", waitForGone(By.res("card-back")))
+        assertEquals("A choice only the computer makes is never sent", chosen, actWrites())
+        // Answered, so the steps after it find their own card in front.
+        reveal("Keep waiting", By.res("card-action-keep")).tapWhenStill()
+        assertTrue("The answered card leaves\n${dump()}", waitForGone(By.res("card-title").text(title)))
+    }
+
+    private fun pressOnlyOnAComputer(tag: String, why: String) {
+        reveal(why, By.res(tag)).tapWhenStill()
+        saysWhereAndSendsNothing(why)
+    }
+
+    private fun pressPinnedOnlyOnAComputer(tag: String, why: String) {
+        requireVisible(By.res(tag), why).tapWhenStill()
+        saysWhereAndSendsNothing(why)
+    }
+
+    private fun saysWhereAndSendsNothing(why: String) {
+        noticeReads("Do this on Test Mac mini.", why)
+        assertTrue("The notice clears\n${dump()}", waitForGone(By.res("change-notice")))
+    }
+
+    private fun tagWidth(): Int? = device.findObjects(By.res("card-elsewhere-tag")).singleOrNull()?.let {
+        runCatching { it.visibleBounds.width() }.getOrNull()
     }
 
     private fun turnTheCard() = device.pressKeyCode(KeyEvent.KEYCODE_BACKSLASH, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
@@ -616,6 +740,11 @@ class CardsMediaJourney : Journey() {
         const val PLAYER_MS = 15_000L
         const val LOG_MS = 20_000L
         const val POLL_MS = 250L
+        const val TAG_SAMPLE_MS = 20L
+        /** At one tenth speed, a stray pulse would still be growing a second after the Settings tag returns. */
+        const val TAG_WINDOW_MS = 1_000L
+        /** Fewer readings than this in the window show a run too starved to tell a still tag from a pulse. */
+        const val TAG_MIN_READINGS = 10
         const val HELD_PRESS_MS = 1_500L
         const val TAP_HOLD_MS = 40L
         const val TAP_GAP_MS = 100L

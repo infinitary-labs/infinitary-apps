@@ -68,6 +68,7 @@ import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, raiseLateCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
 import { keepChoiceEngine, phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
+import { raiseHeroCard, raiseRestoreCard } from "./phoneChoiceCards";
 import {
   type ControlAnswer,
   type ControlRequest,
@@ -81,6 +82,7 @@ import {
   raiseDraftCard,
   withdrawDraftCard,
 } from "./phoneDraftCard";
+import { raiseComputerChoicesCard } from "./phoneElsewhereCards";
 import { raiseEndedCard, raiseTaskEndedCard } from "./phoneEndedCards";
 import { phoneGoogleControls, startPhoneGoogle } from "./phoneGoogle";
 import { phoneHeavyCards } from "./phoneHeavyCards";
@@ -1447,6 +1449,9 @@ export async function startPhoneHome(
           };
           break;
         }
+        case "POST computer-choices-card":
+          result = raiseComputerChoicesCard(core, userData, await controlBody(request));
+          break;
         // INF-1610: a card about a long message of the captain's, which the phone draws as its "You asked" line.
         case "POST move-card":
           result = await raiseMoveCard(core, ["ar", "ja", "en"]);
@@ -2055,27 +2060,13 @@ export async function startPhoneHome(
           result = { title, line };
           break;
         }
+        case "POST restore-card":
+          result = raiseRestoreCard(core);
+          break;
         case "POST hero-card": {
-          // INF-1892: the earlier choice now stays put aside. Give this separate
-          // entrance choice its own title so Tasks restores the card it names.
-          const title = "Choose the harbour entrance";
-          heroId = core.services.supervisor.addFirstmateCard({
-            id: "phone-hero",
-            title,
-            body: `<p>Choose which entrance to keep clear on the next chart.</p>
-              <fieldset data-inf-options-only><legend>Which entrance should stay clear?</legend>
-              <label><input type="radio" name="entrance" required value="north"> North Basin</label>
-              <label><input type="radio" name="entrance" required value="south"> South Basin</label></fieldset>
-              <p id="light"></p><script>
-              const light = theme => document.getElementById("light").textContent = theme === "dark" ? "Chart for night sailing" : "Chart for daylight sailing";
-              light(inf.theme); inf.onTheme(light);
-              </script>`,
-            actions: [
-              { id: "keep", label: "Use this entrance", default: true },
-              { id: "wait", label: "Not now" },
-            ],
-          });
-          result = { title };
+          const hero = raiseHeroCard(core);
+          heroId = hero.id;
+          result = { title: hero.title };
           break;
         }
         case "POST conversation-card":

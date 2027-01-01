@@ -35,6 +35,14 @@ Its `note` says why on rest, the pointer's or the keyboard's focus, in the icon 
 Its `alsoDescribed` is a fact the page already shows beside the button, such as the settings picked for its press: a screen reader hears it after the `note`, and the label on rest leaves it out.
 `disabled` stays for a button nothing explains, and for a pending one.
 
+## A choice made on another device
+
+A button for a choice only another device makes is drawn off in its place under an ember tag, "Only on {places}", naming where it is made (`Badge.prompt.md`), so it reads before any press.
+Consecutive such buttons made in the same places share one tag.
+It keeps its own variant and key, is dimmed to 40%, stays a Tab stop with `aria-disabled`, and a press sends nothing: the tag pulses once, a cut under reduced motion, and the sentence saying why shows as the button's label on rest.
+A phone draws these buttons on a line of their own above its choice row, at the trailing edge.
+A viewer whose changes are all off shows no tag: its buttons stay disabled under their own line.
+
 Action feedback: acknowledge a click before the next paint.
 Close/commit the surface immediately when possible.
 If it must remain while waiting, set `pending` synchronously before starting the request, disable competing actions, and clear it on completion.

@@ -88,7 +88,8 @@
     "scene-tier": 99000
   },
   "phone-mid": {
-    "scene-tier": 103000
+    "scene-tier": 103000,
+    "cards-keyboard-tap": 60000
   },
   "phone-high": {
     "scene-tier": 120000

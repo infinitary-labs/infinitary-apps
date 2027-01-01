@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ActionLine, HandoverOffer } from "./actions";
 import { deviceAbilityLines } from "./deviceAbilityActions";
 import { offersAddressChange, offersHomeMove } from "./deviceActs";
-import { COMPUTER, HERE, HOME } from "./deviceNames";
+import { COMPUTER, HERE, HOME, offerHomeWords } from "./deviceNames";
 import { GITHUB_HOST } from "./deviceSetup";
 import { type DeviceView, deviceRunsWork, deviceWords } from "./devices";
 import { inLanguage } from "./i18n/current.ts";
@@ -118,15 +118,16 @@ export const handoverLines = {
     toRequest: () => [],
     readValue: devicesValue,
     done: () => `offered to change a ${COMPUTER.one}'s address`,
-    offer: (v, c) => {
+    offer: (v, c, here) => {
+      const home = offerHomeWords(here.home);
       const { device, label } = workComputer(c, v.deviceId);
       if (!device.remoteLogin)
         throw new Error(`${label} was not added by its address, so it has no address to change.`);
       if (!offersAddressChange(device))
-        throw new Error(`${HERE.This} does not reach ${label} by its address now.`);
+        throw new Error(`${home.This} does not reach ${label} by its address now.`);
       return deviceCard("app-device-change-address", device, `Change the address of ${label}?`, [
         `Open ${label} in Settings → Devices, choose Change address in its ⋯ menu, and type the address it answers at now.`,
-        `${HERE.This} looks there first and keeps the new address only if the same ${COMPUTER.one} answers.`,
+        `${home.This} looks there first and keeps the new address only if the same ${COMPUTER.one} answers.`,
       ]);
     },
   },
@@ -142,7 +143,8 @@ export const handoverLines = {
     toRequest: () => [],
     readValue: devicesValue,
     done: () => "offered to move the first mate",
-    offer: (v, c) => {
+    offer: (v, c, here) => {
+      const home = offerHomeWords(here.home);
       const { device, label } = workComputer(c, v.deviceId);
       if (device.inReach !== true)
         throw new Error(`${label} is out of reach, so the first mate cannot move there now.`);
@@ -154,7 +156,7 @@ export const handoverLines = {
         device,
         `Move your first mate to ${label}?`,
         [
-          `Your first mate and its record would then run on ${label}. ${HOME.The} would still control your first mate and keep a copy, so it could run it again.`,
+          `Your first mate and its record would then run on ${label}. ${home.This} would still control your first mate and keep a copy, so it could run it again.`,
           `Turning on Runs your first mate on its row shows what differs after the move first. Only your Move now starts it.`,
         ],
         true,
@@ -200,7 +202,8 @@ export const handoverLines = {
       })),
     }),
     done: () => "offered a GitHub sign-in on a computer",
-    offer: (v, c) => {
+    offer: (v, c, here) => {
+      const home = offerHomeWords(here.home);
       const device = (c as DeviceSignIns[]).find((candidate) => candidate.deviceId === v.deviceId);
       if (!device)
         throw new Error(
@@ -226,7 +229,7 @@ export const handoverLines = {
         cardId: `app-device-forge-sign-in-${slug(device.deviceId)}`,
         title: `Sign in to GitHub ${place.where}`,
         paragraphs: [
-          `${place.who} signs in to GitHub with a sign-in of its own, so its tasks can clone and open pull requests. Nothing from ${HERE.this}'s sign-in goes there.`,
+          `${place.who} signs in to GitHub with a sign-in of its own, so its tasks can clone and open pull requests. Nothing from ${home.this}'s sign-in goes there.`,
           `Sign in opens Settings → Integrations, where the code to enter on GitHub shows under ${place.label}.`,
         ],
         label: "Sign in",

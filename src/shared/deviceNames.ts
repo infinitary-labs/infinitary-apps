@@ -1,6 +1,7 @@
+import type { HandoverOffer } from "./actionLine";
 import type { DeviceChip, DeviceSystem } from "./devices";
 import * as m from "./i18n/messages.generated.ts";
-import { type Said, saidPart } from "./i18n/said.ts";
+import { englishOf, type Said, saidPart } from "./i18n/said.ts";
 
 /**
  * What a device is called (design skill `copy/Vocabulary.prompt.md`, "a
@@ -172,6 +173,49 @@ export function placesAs(fact: Said, name: string): Said {
   return moved ? { ...fact, a: fills } : fact;
 }
 
+/**
+ * `HERE` as an offered card's own words say it: the home's name when the card
+ * must carry one. A label put beside these words stays as it was typed.
+ */
+export function offerHomeWords(home: string | undefined): { this: string; This: string } {
+  return home === undefined ? HERE : { this: home, This: home };
+}
+
+/**
+ * A card the first mate offers, with its computer named wherever its catalog
+ * facts say this computer. Phones draw a card as it is written and nothing
+ * renames it for them, so the name goes in when the card is made
+ * (docs/devices.md, "Asking the first mate"). Words that are not facts took the
+ * name where they were written (`offerHomeWords`).
+ */
+export function namedOffer(offer: HandoverOffer, name: string | undefined): HandoverOffer {
+  if (name === undefined) return offer;
+  const fact = (said: Said) => placesAs(said, name);
+  const said = offer.said && {
+    title: fact(offer.said.title),
+    paragraphs: offer.said.paragraphs.map(fact),
+    label: fact(offer.said.label),
+    decline: fact(offer.said.decline),
+  };
+  const parts = offer.parts?.map((words) =>
+    words.map((word) => (typeof word === "string" ? word : fact(word))),
+  );
+  const english = (word: string | Said) => (typeof word === "string" ? word : englishOf(word));
+  return {
+    ...offer,
+    ...(said
+      ? {
+          said,
+          title: englishOf(said.title),
+          paragraphs: said.paragraphs.map(englishOf),
+          label: englishOf(said.label),
+          decline: englishOf(said.decline),
+        }
+      : {}),
+    ...(parts ? { parts, paragraphs: parts.map((words) => words.map(english).join(" ")) } : {}),
+  };
+}
+
 /** The computer where your first mate lives, named from another one that does not know its name. */
 export const HOME = {
   the: "the computer where your first mate lives",
@@ -216,7 +260,11 @@ export function deviceNoun(device: { system?: DeviceSystem | undefined }): Devic
  * administrator, makes users in Settings, and installs Infinitary for each
  * user apart, so that user installs it too.
  */
-export function anotherUserHere(platform: string): {
+export function anotherUserHere(
+  platform: string,
+  /** The home as the card's own words say it (`offerHomeWords`). */
+  home: { this: string } = HERE,
+): {
   /** The sentence the question in a terminal says. */
   reads: string;
   /** The same, as Firstmate's card says it of that user. */
@@ -239,7 +287,7 @@ export function anotherUserHere(platform: string): {
   return platform === "darwin"
     ? {
         reads: `Like every user on ${HERE.this}, it can read files in your home folder, outside private folders such as Desktop and Documents.`,
-        thatUserReads: `That user, like every user on ${HERE.this}, can read files in your home folder, outside private folders such as Desktop and Documents.`,
+        thatUserReads: `That user, like every user on ${home.this}, can read files in your home folder, outside private folders such as Desktop and Documents.`,
         get readsHere() {
           return m.settingsDevicesUserReadsMac();
         },
@@ -247,7 +295,7 @@ export function anotherUserHere(platform: string): {
       }
     : {
         reads: `Like every user on ${HERE.this}, it can read the files your home folder lets other users read.`,
-        thatUserReads: `That user, like every user on ${HERE.this}, can read the files your home folder lets other users read.`,
+        thatUserReads: `That user, like every user on ${home.this}, can read the files your home folder lets other users read.`,
         get readsHere() {
           return m.settingsDevicesUserReadsLinux();
         },

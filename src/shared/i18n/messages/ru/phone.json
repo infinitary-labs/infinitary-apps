@@ -131,6 +131,7 @@
   "phoneCardsChoosePhotos": "Выбрать фото",
   "phoneCardsChosen": "Выбрано",
   "phoneCardsDoThisOn": "Сделайте это на компьютере {computer}.",
+  "phoneCardsOnlyOnAComputer": "Только на компьютере",
   "phoneCardsPagerPast": "Прошлая карточка",
   "phoneCardsPagerPosition": "{position} из {total}",
   "phoneCardsPhotoNotAdded": "Не удалось добавить это фото. Выберите другое.",

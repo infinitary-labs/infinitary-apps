@@ -62,6 +62,7 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
 
 - **Trang chủ** hiển thị thẻ của bạn, từng thẻ một; vuốt để sang thẻ tiếp theo.
   Trả lời thẻ trên điện thoại như bạn làm trên máy tính.
+  Nút chỉ hoạt động trên máy tính sẽ bị tắt ở đó, bên dưới một nhãn màu cam: **Chỉ trên máy tính**.
   **Phản biện**, **Tư vấn** và **Rà soát kỹ** ở đó cũng có mũi tên nhỏ: chạm vào mũi tên, hoặc nhấn giữ nút, để chọn mô hình.
   Khi một thẻ nhờ bạn đăng nhập trong trình duyệt của tác vụ, bạn cũng làm được trên điện thoại; xem [Từ điện thoại hoặc máy tính bảng của bạn](/vi/the-crews-browser/#from-your-phone-or-tablet).
 - **Tác vụ** liệt kê tác vụ của bạn theo cùng các nhóm như trên máy tính, chẳng hạn **Đang chờ bạn**, **Đang làm** và **Đang xếp hàng**.

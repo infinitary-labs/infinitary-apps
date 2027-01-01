@@ -62,6 +62,7 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 
 - **Inicio** muestra tus tarjetas, una a la vez; desliza para pasar a la siguiente.
   Responde una tarjeta en el teléfono como lo harías en tu computadora.
+  Un botón que solo funciona en una computadora aparece allí desactivado, bajo una etiqueta naranja: **Solo en una computadora**.
   **Criticar**, **Aconsejar** y **Revisar con cuidado** también tienen allí su pequeña flecha: tócala, o mantén presionado el botón, para elegir el modelo.
   Cuando una tarjeta te pide iniciar sesión en el navegador de una tarea, también puedes hacerlo en el teléfono; consulta [Desde tu teléfono o tableta](/es/the-crews-browser/#from-your-phone-or-tablet).
 - **Tareas** enumera tus tareas en los mismos grupos que tu computadora, como **Esperándote**, **Trabajando** y **En cola**.

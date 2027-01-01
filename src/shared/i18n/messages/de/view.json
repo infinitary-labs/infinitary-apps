@@ -34,6 +34,7 @@
   "viewHomeUpdateWaitingWords": "Das Update auf {name} wartet, bis die Nachricht oder Antwort, die dort getippt oder diktiert wird, gesendet oder gelöscht ist.",
   "viewLineControlOff": "kann von hier nicht gesteuert werden",
   "viewModelCheckUpdateThere": "Aktualisiere Infinitary auf {mac}, bevor du hier nach neuen Modellen suchst.",
+  "viewOnlyOn": "Nur auf {places}",
   "viewOwnListOutOfReach": "{mac} ist außer Reichweite. Versuche es erneut, sobald er wieder erreichbar ist.",
   "viewOwnUpdatePastHome": "Dieser Computer folgt dem Computer des ersten Offiziers, auf dem {version} läuft. Aktualisiere zuerst den Computer des ersten Offiziers.",
   "viewPillControlOff": "Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf {name}. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf {name} unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.",

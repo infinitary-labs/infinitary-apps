@@ -6,6 +6,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
+import com.getinfinitary.kit.PhoneMessages
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -123,7 +124,8 @@ class CardsSwipeJourney : CardBodyJourney() {
         showCard(onMac)
         waitForShownBodyRevealed()
         throwCard(main = true, title = onMac)
-        requireVisible(By.res("swipe-reason"), "the reason the throw could not decide")
+        val hint = requireVisible(By.res("swipe-reason"), "the reason the throw could not decide").text
+        assertEquals("The hint names the computer", PhoneMessages.`phoneCardsSwipeOnComputer`(`computer` = "Test Mac mini"), hint)
         requireAbsent(UNDO, "A choice made on the computer opens no Undo")
         requireVisible(By.res("card-title").text(onMac), "the card that resisted")
         assertNull("A resisted throw sends nothing", swipeState().past["swipe-onmac"])
@@ -469,11 +471,11 @@ class CardsSwipeJourney : CardBodyJourney() {
         CardNodes.awaitSettled()
     }
 
-    /** A sideways swipe across the row with the switch off, starting clear of the screen's edges. */
+    /** On a tablet the card row can be narrower than half the screen, so a screen-wide drag can skip the next card. */
     private fun swipeRow(title: UiObject2) {
-        val screen = device.displayWidth
+        val row = requireVisible(By.res("card-row"), "the row of cards").visibleBounds
         val y = title.visibleBounds.centerY()
-        device.swipe(screen * 3 / 4, y, screen / 6, y, THROW_STEPS)
+        device.swipe(row.left + row.width() * 3 / 4, y, row.left + row.width() / 6, y, THROW_STEPS)
         CardNodes.awaitSettled()
     }
 
@@ -488,7 +490,8 @@ class CardsSwipeJourney : CardBodyJourney() {
     }
 
     private fun openTheSwitch(): UiObject2 {
-        tap(By.res("settings-button"))
+        // Straight after a relaunch the app draws Home's bar again as the computer answers.
+        tapRedrawn(By.res("settings-button"))
         showThisPhoneSide()
         tapSettingsRow("settings-appearance")
         repeat(MOST_SCROLLS) {

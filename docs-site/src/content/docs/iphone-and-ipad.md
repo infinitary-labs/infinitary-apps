@@ -62,6 +62,7 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
 
 - **Home** shows your cards, one at a time; swipe to the next.
   Answer a card on the phone as you would on your computer.
+  Buttons that need a computer appear dimmed, with an orange **Only on a computer** label above them.
   **Critique**, **Advise** and **Review carefully** have their small arrow there too: tap it, or hold the button, to choose the model.
   When a card asks you to sign in on a task's browser, you can do that on the phone too; see [From your phone or tablet](/the-crews-browser/#from-your-phone-or-tablet).
 - **Tasks** lists your tasks in the same groups as your computer, such as **Waiting on you**, **Working** and **Queued**.

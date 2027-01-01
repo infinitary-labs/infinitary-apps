@@ -1075,7 +1075,9 @@ A window on a version that does not list the change gets the card without Save s
 ## Card buttons that open Settings
 
 A card's button whose click opens a Settings section is sent, and opens that section here, Devices included, with what to do on arrival, such as making a link.
-Only a first mate too old to answer it keeps the button from being sent (`doneThereWords`): it says so on the button's rest, the pointer's or the keyboard's focus, and, once clicked, as its inline line, and the card stays on both Macs.
+When the pairing cannot open that control here (`doneThereWords`), the button is dimmed under “Only on {that computer}” (`ElsewhereTag`; design skill Button, “A choice made on another device”).
+A press sends nothing, pulses the tag and explains where to choose instead; the card stays on both computers.
+A window that supports the move controls opens them as usual, without the tag.
 The card's other buttons, such as Move to Grok beside Sign in, are sent as before, and while changes are off every button is marked off.
 
 ## Unsent picks on a view
@@ -1105,7 +1107,10 @@ A drop ends every watch there, so each welcome watches again, with that room.
   When the sign-in cannot be used, the browser stays paused there and the feed says why, as on that Mac (`docs/task-browser.md`, "Signed-in sites").
 - **A first mate too old to send pictures.**
   A first mate older than major 16 whose welcome does not list `browser-from-any-view` answers no watch, so this Mac marks itself `browserNeedsUpdateThere` and asks nothing of a task's browser.
-  The take-over buttons send nothing and the card says so (`browserNotHereWords`, through `doneThereWords`), on the button's rest, the pointer's or the keyboard's focus, and, once clicked, as its inline line: "Update Infinitary on MacBook Pro to show this task's browser here."
+  The take-over buttons are off under the same tag and send nothing,
+  and the button says why (`browserNotHereWords`,
+  through `doneThereWords`) on rest and at a press:
+  "Update Infinitary on MacBook Pro to show this task's browser here."
   The card's door and the record's Open still open the task's browser view, which shows the stopped panel's shape in place of a page (`browserShownThereWords`), with that line over "Until then, only a window on MacBook Pro can show it.", and no Open again.
 
 ## Leave, and Remove at the other Mac

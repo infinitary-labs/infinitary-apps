@@ -47,6 +47,7 @@ import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneFormats
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRecord
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.flag
@@ -339,3 +340,36 @@ internal fun stepMomentLines(action: JsonElement?): List<String> = listOfNotNull
     } else null,
     action["waits_for"]["why"].text?.let { PhoneMessages.`planNeedEvent`(event = it) },
 ).map { PhoneMessages.`planStepAsksAfter`(need = it) }
+
+/** Why the buttons are off while the computer lets this phone only read; out of reach is said once, by the reach line. */
+@Composable
+internal fun ChangesOffLine(session: PhoneSession) {
+    val inReach = session.reach.collectAsState().value == PhoneReach.InReach
+    val off = session.changesOff.collectAsState().value.takeIf { inReach } ?: return
+    Text(off, style = PhoneFonts.caption, color = LocalPalette.current.secondary,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).testTag("card-changes-off"))
+}
+
+/** The tag is shared; only the response to a press names the computer. */
+@Composable
+internal fun ComputerChoices(
+    card: PhoneCard,
+    actions: List<JsonElement>,
+    enabled: Boolean,
+    typing: Boolean,
+    onChoose: (JsonElement) -> Unit,
+) {
+    Elsewhere(Modifier.padding(horizontal = PhoneTheme.space4)) { pulse ->
+        for (action in actions) {
+            PhoneButton(
+                card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
+                primary = action["default"].flag, danger = action["danger"].flag,
+                enabled = enabled, tag = "card-action-${action["id"].text}", follows = card.follows(action), away = true,
+            ) {
+                // The first tap while the reply field has the keyboard only puts it away, as on every choice.
+                if (!typing) pulse()
+                onChoose(action)
+            }
+        }
+    }
+}

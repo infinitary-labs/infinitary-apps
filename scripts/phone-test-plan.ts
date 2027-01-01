@@ -110,7 +110,7 @@ export const PHONE_PARTS = [
   // INF-9315 part files-place-phone: a task record's Files tab, what its cards hold gathered newest card first.
   { name: "task-files", test: "testTaskFiles", photos: false, devices: ["ipad"], why: "the iPad presents the system viewer and the full-screen picture viewer in layouts of their own" },
   { name: "cards-form", test: "testCardForm", photos: false },
-  { name: "cards-media", test: "testCardMediaAndBody", photos: false },
+  { name: "cards-media", test: "testCardMediaAndBody", photos: false, keys: true },
   // INF-17658: a card's code uses the camera and microphone behind the card's own row, over WebKit's stand-in devices.
   { name: "cards-capture", test: "testCardCapture", photos: false },
   // INF-1183: joining a home by its address, against the Mac's own sshd beside the test home.

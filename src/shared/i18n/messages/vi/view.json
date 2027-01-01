@@ -34,6 +34,7 @@
   "viewHomeUpdateWaitingWords": "Bản cập nhật trên {name} chờ đến khi tin nhắn hoặc câu trả lời đang được gõ hoặc đọc chính tả ở đó được gửi hoặc xóa.",
   "viewLineControlOff": "không điều khiển được từ đây",
   "viewModelCheckUpdateThere": "Cập nhật Infinitary trên {mac} trước khi kiểm tra mô hình mới ở đây.",
+  "viewOnlyOn": "Chỉ trên {places}",
   "viewOwnListOutOfReach": "{mac} đang ngoài tầm với. Hãy thử lại khi máy trở lại.",
   "viewOwnUpdatePastHome": "Máy tính này theo máy tính của thuyền phó, máy đó đang chạy {version}. Hãy cập nhật máy tính đó trước.",
   "viewPillControlOff": "Máy tính này nhận công việc cho thuyền phó của bạn trên {name}. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên {name}.",

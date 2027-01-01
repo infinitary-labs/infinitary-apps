@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "name-answering-devices",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Card buttons show when you need a computer",
+      "body": "On iPhone, iPad and Android, an orange label marks buttons that need a computer. Tap one to see which computer to use without sending a choice. If your first mate’s computer runs an older version, a linked window names it above buttons that only work there.",
+      "picture": {
+        "dark": "name-answering-devices-dark.webp",
+        "light": "name-answering-devices-light.webp",
+        "alt": "A linked window shows Only on MacBook Pro above the dimmed Open Mac mini button because the MacBook Pro runs an older version."
+      },
+      "docsSite": [
+        "iphone-and-ipad"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

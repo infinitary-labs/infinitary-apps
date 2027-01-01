@@ -671,6 +671,16 @@ import XCTest
         func passed(_ answer: String) -> XCUIElement {
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "card-action-\(answer):")).firstMatch
         }
+        // A pinned foot puts the answer on a dismiss button. The always-visible approval note can have the same
+        // words, but only the press should produce the answer in either layout.
+        func pressNotice(_ words: String) -> XCUIElement {
+            let notices = app.otherElements["card-frame"].exists
+                ? app.buttons.matching(identifier: "card-notice-dismiss")
+                : app.staticTexts.matching(identifier: "card-notice")
+            return notices.matching(NSPredicate(format: "label == %@", words)).firstMatch
+        }
+        let turnOn = "To allow here, turn on Approves secret uses in Settings. You can also allow on Test Mac mini."
+        let onComputer = "Do this on Test Mac mini."
         let allowHere = passed("allow-once"), allowOnComputer = passed("allow-short"), denyHere = app.buttons["approval-deny"]
         XCTAssertTrue(denyHere.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(allowHere.exists && allowOnComputer.exists, app.debugDescription)
@@ -683,10 +693,10 @@ import XCTest
         reveal(allowHere)
         try await appearances("secrets-use-not-set-up", showing: allowHere)
         tapOnPhone(allowHere, repeatDiscarded: false)
-        XCTAssertTrue(app.staticTexts["To allow here, turn on Approves secret uses in Settings. You can also allow on Test Mac mini."]
-            .waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(pressNotice(turnOn).waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["approval-note"].label, turnOn)
         reveal(allowOnComputer); tapOnPhone(allowOnComputer, repeatDiscarded: false)
-        XCTAssertTrue(app.staticTexts["Do this on Test Mac mini."].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(pressNotice(onComputer).waitForPresence(timeout: 10), app.debugDescription)
         picture("secrets-use-not-set-up-pressed")
         let untouched = try await home("secrets-state", method: "GET")
         XCTAssertEqual((untouched["uses"] as? [[String: Any]])?.first { $0["request"] as? String == unset["request"] as? String }?["state"] as? String,
@@ -699,7 +709,6 @@ import XCTest
         // on; its Bring runs nothing and asks nothing of the computer, and Don't bring still ends it here.
         let unsetKey = try await home("secrets-bring-key")
         let keyTitle = try XCTUnwrap(unsetKey["title"] as? String)
-        let turnOn = "To allow here, turn on Approves secret uses in Settings. You can also allow on Test Mac mini."
         showCard(keyTitle)
         waitForShownBodyRevealed()
         let keyNote = app.staticTexts["secret-bring-approval-note"]
@@ -739,8 +748,8 @@ import XCTest
         reveal(headlessAllow)
         try await appearances("secrets-use-cannot-confirm", showing: headlessAllow)
         tapOnPhone(headlessAllow, repeatDiscarded: false)
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", onDevices)).element(boundBy: 1)
-            .waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(pressNotice(onDevices).waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(headlessNote.label, onDevices)
         picture("secrets-use-cannot-confirm-pressed")
         reveal(denyHere); tapOnPhone(denyHere, repeatDiscarded: false)
         XCTAssertTrue(cardHeading(headlessTitle).waitForAbsence(timeout: 20), app.debugDescription)
@@ -792,7 +801,7 @@ import XCTest
         waitUntilEnabled(confirmHere)
         picture("secrets-enrollment-card")
         reveal(confirmHere); tapOnPhone(confirmHere, repeatDiscarded: false)
-        XCTAssertTrue(app.staticTexts["Do this on Test Mac mini."].waitForPresence(timeout: 10))
+        XCTAssertTrue(pressNotice(onComputer).waitForPresence(timeout: 10), app.debugDescription)
         let unconfirmed = try await home("secrets-state", method: "GET")
         XCTAssertEqual((unconfirmed["devices"] as? [Any])?.count, 0)
         let confirmed = try await home("secrets-confirm")

@@ -88,14 +88,15 @@ import { useBodyEntrance } from "../../cards/SurfaceReveal";
 import { LinkButtonVotes } from "../../cards/share/LinkInputPanel";
 import { CardProjectParts, CardTaskKey, KeyedText } from "../../cards/TaskKey";
 import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
-import { Button, ResponseCard } from "../../design";
+import { Button, ElsewhereTag, ResponseCard } from "../../design";
 import { RiskChart, riskBodyInset, riskChartBox } from "../../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../../design/cards/riskRadar";
 import { thisDesktop } from "../../design/core/desktop";
+import { labelNow } from "../../design/core/iconLabel";
 import { focusWithRing } from "../../design/focus";
 import { AdminStep, terminalSource } from "../../devices/AdminStep";
 import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
-import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
+import { awayOf, changesOff, changesOffWords, isView } from "../../devices/viewWords";
 import { isCardOverlayPage } from "../../overlay/overlayPage";
 import { PhoneRisk } from "../../phone/PhoneRisk";
 import { usePhoneLayout } from "../../phone/phoneLayout";
@@ -260,12 +261,10 @@ export function StackedCard({
   // The button a call's voice got ready here, lit while it waits for the
   // captain's yes to its read-back (docs/live-voice.md, "Buttons held for the click").
   const armed = useArmedAction(card.id);
-  // A button done only on that Mac - one that opens one of its Settings
-  // sections, or hands the captain a task's browser - says so on rest,
-  // before the click; the click sends nothing (`actOnCard`).
+  // A choice made on another device is drawn off under a tag naming where it
+  // works, before any press; the press sends nothing (`actOnCard`).
   const thisMac = useShellStore((s) => s.thisMac);
-  const thereWords = (action: CardAction) =>
-    isView(thisMac) ? doneThereWords(thisMac, action) : null;
+  const awayPress = useShellStore((s) => s.awayPresses[card.id]);
   const noticeCovers = useConnectionNoticeCovers(offWords);
   const choiceKeys = [
     useCommandKeys(CARD_CHOICE_COMMANDS[0]),
@@ -603,6 +602,9 @@ export function StackedCard({
         {footerAnswers(answers)}
       </span>
     ));
+  // While changes are off every button is off at once, so none is tagged.
+  const elsewhereOf = (action: CardAction) => (offWords ? null : awayOf(thisMac, action));
+  const anyTagged = card.actions.some((action) => elsewhereOf(action));
   const drawGroup = (
     group: { key: string; actions: readonly CardAction[] },
     index: number,
@@ -616,7 +618,13 @@ export function StackedCard({
     <div
       key={group.key}
       data-card-footer-group={group.key}
-      style={{ ...FOOTER_GROUP_ROW, display: choicesIn ? "contents" : "flex" }}
+      style={{
+        ...FOOTER_GROUP_ROW,
+        display: choicesIn ? "contents" : "flex",
+        // A tagged run stands taller than a button, which keeps its height at the row's foot.
+        // Only then: an untagged row's buttons share one top, however their labels wrap.
+        ...(anyTagged ? { alignItems: "flex-end", alignSelf: "flex-end" } : {}),
+      }}
     >
       {group.key === "choices" && terminal && (
         <AdminStep
@@ -625,7 +633,7 @@ export function StackedCard({
         />
       )}
       {withChat(index === all.length - 1, group.actions.at(-1), [
-        ...group.actions.map((action) => {
+        ...tagged(group.actions, elsewhereOf, awayPress, (action) => {
           const at = choiceIndex.get(action.id);
           const choiceKey = at === undefined ? undefined : choiceKeys[at];
           const answering =
@@ -633,6 +641,7 @@ export function StackedCard({
             action.effect.op === "confirm-required-action" &&
             card.awaiting === "answer";
           const actionOff = answering ? m.shellCardMateAnswering() : offWords;
+          const away = elsewhereOf(action);
           const lit = armed === action.id;
           const words = action.confirmDiscard
             ? m.cardMergeDiscard()
@@ -651,6 +660,7 @@ export function StackedCard({
               // The key sits inside the button at the size its label gives it.
               keys={choiceKey?.keys}
               variant={footerVariant(action)}
+              data-card-away={away ? "" : undefined}
               style={{
                 minWidth: choicesIn ? undefined : 0,
                 maxWidth: "100%",
@@ -666,6 +676,8 @@ export function StackedCard({
                   : {}),
                 ...(lit ? { boxShadow: "0 0 0 2px var(--accent), var(--glow-accent)" } : {}),
                 ...half?.style,
+                // Drawn as `off` draws it, while its press still says where it works.
+                ...(away ? { opacity: 0.4, cursor: "default" } : {}),
               }}
               pending={pending?.actionId === action.id}
               disabled={Boolean(pending)}
@@ -675,7 +687,8 @@ export function StackedCard({
                   ? undefined
                   : (actionOff ??
                     (lit ? m.uiCallArmed() : undefined) ??
-                    (filesFirst ? pendingReplyWords : thereWords(action)) ??
+                    away?.why ??
+                    (filesFirst ? pendingReplyWords : null) ??
                     (mergeEffectOf(action) ? closesWords : undefined) ??
                     // Where in Settings it opens, named before the press.
                     settingsPlaceWords(action) ??
@@ -695,9 +708,14 @@ export function StackedCard({
                   ? formatList(buildPicks)
                   : undefined
               }
-              aria-disabled={unanswered && action.default ? true : undefined}
+              aria-disabled={away || (unanswered && action.default) ? true : undefined}
               // The offer this footer belongs to rides the click, read now.
               onClick={(event) => {
+                if (away) {
+                  labelNow(event.currentTarget, away.why);
+                  void onAction(action.id);
+                  return;
+                }
                 if (unanswered && action.default) {
                   void collect(true);
                   return;
@@ -1409,4 +1427,55 @@ function AnswerDone({ done }: { done: NonNullable<Card["answerDone"]> }) {
       </Button>
     </div>
   );
+}
+
+/**
+ * A group's buttons with each run of choices made on another device under one
+ * tag naming where they work (design skill Button).
+ */
+function tagged(
+  actions: readonly CardAction[],
+  elsewhereOf: (action: CardAction) => ReturnType<typeof awayOf>,
+  press: { actionId: string; count: number } | undefined,
+  draw: (action: CardAction) => React.ReactElement,
+): React.ReactNode[] {
+  const runs: { computer: string | undefined; actions: CardAction[] }[] = [];
+  for (const action of actions) {
+    const computer = elsewhereOf(action)?.computer;
+    const run = runs.at(-1);
+    if (run && run.computer === computer) run.actions.push(action);
+    else runs.push({ computer, actions: [action] });
+  }
+  return runs.flatMap(({ computer, actions: run }) => {
+    if (computer === undefined) return run.map(draw);
+    return [
+      <span
+        key={`elsewhere-${run[0]?.id}`}
+        data-card-elsewhere=""
+        style={{
+          display: "inline-flex",
+          flexDirection: "column",
+          alignItems: "flex-end",
+          gap: 6,
+          minWidth: 0,
+          maxWidth: "100%",
+        }}
+      >
+        <ElsewhereTag
+          words={m.viewOnlyOn({ places: computer })}
+          pulse={press && run.some((action) => action.id === press.actionId) ? press.count : 0}
+        />
+        <span
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+            gap: "var(--space-2)",
+          }}
+        >
+          {run.map(draw)}
+        </span>
+      </span>,
+    ];
+  });
 }

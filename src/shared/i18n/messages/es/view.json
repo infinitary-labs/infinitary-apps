@@ -34,6 +34,7 @@
   "viewHomeUpdateWaitingWords": "La actualización en {name} espera a que el mensaje o la respuesta que se está escribiendo o dictando allí se envíe o se borre.",
   "viewLineControlOff": "no se puede controlar desde aquí",
   "viewModelCheckUpdateThere": "Actualiza Infinitary en {mac} antes de buscar modelos nuevos aquí.",
+  "viewOnlyOn": "Solo en {places}",
   "viewOwnListOutOfReach": "{mac} está fuera de alcance. Vuelve a intentarlo cuando vuelva.",
   "viewOwnUpdatePastHome": "Esta computadora sigue a la computadora del primer oficial, que ejecuta {version}. Actualiza primero esa computadora.",
   "viewPillControlOff": "Esta computadora acepta trabajo para tu primer oficial en {name}. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en {name}.",

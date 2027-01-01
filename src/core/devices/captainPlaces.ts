@@ -70,6 +70,8 @@ export type CaptainPlaceReads = {
   latest(): CaptainPlace | undefined;
   /** The structured place of the captain input running now; undefined outside one, or with one computer. */
   place(): CaptainInputPlace | undefined;
+  /** The first mate's computer's name, for words a phone or another computer reads. */
+  homeComputerName?(): string | undefined;
   /** The authenticated computer that sent the active request, for stamping referenced files (home or paired device). */
   sourceComputer?(): FileReferenceComputer;
 };
@@ -124,6 +126,10 @@ export class CaptainPlaces implements CaptainPlaceReads {
     if (view === undefined) return false;
     const device = this.options.devices().find((each) => each.id === view);
     return device !== undefined && isPhone(device);
+  }
+
+  homeComputerName(): string | undefined {
+    return this.options.homeName?.();
   }
 
   inputFrom(): string | undefined {

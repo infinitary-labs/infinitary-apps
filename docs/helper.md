@@ -1366,8 +1366,15 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The home answers each request of the app's own crewmate tools within five minutes without progress (`REQUEST_QUIET_MS`, `RequestLimit` in `src/core/session/requestLimit.ts`), at the hooks `CrewToolHooks` gives a crewmate's session, so it holds for a crewmate on this Mac and on a computer that runs work alike.
   Progress is a step the handler names as it goes (`noteStep`, such as `check_change`'s reading of the default branch's checks, `open_change`'s confirming of a story or a story's media upload) or bytes a transfer moves (`noteProgress`, an artifact download's parts and a release file's upload); the limit counts from the request's start or its latest progress.
   At the limit a read answers that nothing was changed and it may be asked again, and a change answers the warning a begun change gets after a restart, naming the operation and what to check before trying again (`src/core/session/workRecovery.ts`).
-  On a computer that runs work that answer is kept under its call id like any other (`PlacedLedger`), so a repeat of the same call reads it and a new call runs afresh; a late end of the work behind it changes nothing the crewmate heard.
-  At the limit the request's signal aborts, and the GitHub fetches inside it that join it (`requestSignal`, `requestAbort`) stop; a `show_merge_card` whose card is not yet written writes none.
+  On a computer that runs work that answer is kept under its call id like any other (`PlacedLedger`),
+  so a repeat of the same call reads it and a new call runs afresh;
+  a late end of the work behind it changes nothing the crewmate heard,
+  unless it is a declared repair (`docs/helper/repair-ends-late.md`).
+  At the limit the request's signal aborts,
+  and the GitHub fetches inside it that join it (`requestSignal`,
+  `requestAbort`) stop,
+  while a declared repair's go on with its work for up to an hour (`docs/helper/repair-ends-late.md`);
+  a `show_merge_card` whose card is not yet written writes none.
   Work that holds a mark until it settles, such as `show_merge_card`'s hold on the app's redraws of that task's merge card (`CrewmateCards.whileShowing`), lets the mark go at the limit (`untilLimit`).
   The timeline notes each request answered this way with the step it stopped at; the quiet note, its wakes and the crew status name the step a request the home still works on is at; and the same tool reaching the limit twice in a row on one task, with no answer of its own between, wakes the first mate once (`request-limit`).
   A write to a project's batch record asked inside a request reads that request through `currentRequest` and, while it waits its turn, names what it waits behind as the step (`BatchTurns`, `src/core/batches/turns.ts`), so the limit counts from there.
@@ -1574,7 +1581,7 @@ The home's own working copies and each computer's that runs work go by the same 
   An older computer must update before continuing placed project work because it cannot verify the working copy’s effective fetch and push destinations.
 - **Reading its branch here.**
   Before this Mac's own git reads a placed task's branch - to open its change, to check a declared repair, to merge it, to merge it locally - the branch is brought home as a bundle of only the commits this Mac lacks, into `refs/heads/<branch>` of the task's repository here (`bringBranchHome`, called by `ChangeContext`, `ChangePublication` and `SettleService`).
-  The verified bundle arrives on a private ref first.
+  The bundle, checked as `docs/helper/bundles-in-a-partial-clone.md` says, arrives on a private ref first.
   The home marks the task’s own branch, refuses a name another branch occupies, and updates only the ref value it checked.
   Older transfers can reuse the task’s recorded home commit.
   When a rebuild returns to a former branch, its recorded home commit for this repository allows the same local ref to be reused, never a different tip.

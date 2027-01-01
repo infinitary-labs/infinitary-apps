@@ -163,7 +163,7 @@ async function carriedOver(
 ): Promise<TipMember[]> {
   // One built on another change's version is carried only onto a version that moved forward: one
   // that lost a change may have lost what it holds, which only its own try reads. Nor can a merge
-  // of an outside pull request, or a change without its generated files, be read as whole there.
+  // of a reviewed pull request, or a change without its generated files, be read as whole there.
   const ahead = await contains(repoDir, onto, from);
   const own = ({ member }: TipMember) =>
     !member.onBatch && !member.after && !member.base && !member.heldBase;

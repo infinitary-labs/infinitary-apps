@@ -27,6 +27,7 @@ import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { BATCH_SENT_BACK_WORDS, projectBranchStopped } from "./batchSentBackWords";
 import { bringAnsweredWords } from "./bringWakes";
 import {
   approvalOwner,
@@ -50,6 +51,8 @@ export type DeliveryFacts =
       kind: "kept-merge-stopped";
       exactOffer?: true;
       issuer?: MergeIssuer;
+      /** The approval covers a reviewed pull request on a branch of the project, which the crew never rewrites. */
+      projectBranch?: true;
       wait: "conflict" | "repair" | "host-removed";
       /** The version the approval covers. */
       head: string;
@@ -307,11 +310,13 @@ export type DeliveryFacts =
       kind: "batch-sent-back";
       exactOffer?: true;
       /**
-       * The change is an outside pull request the task reviewed: its author
+       * The change is a pull request the task reviewed: an outside one's author
        * repairs it, after a reply the captain's click sends (docs/forge.md,
        * "An outside pull request in a batch").
        */
       outside?: true;
+      /** Beside `outside`: its branch is the project's own, the captain's or a teammate's. */
+      projectBranch?: true;
       /** Earlier send-backs of the same change, oldest first. */
       earlier?: SentBackFacts[];
       /** The kept approval's line and what clears it; absent when no approval covers the version. */
@@ -343,8 +348,10 @@ export type DeliveryFacts =
        * and place is a new end.
        */
       ended: string;
-      /** An outside pull request its review task put in line: the branch is its author's. */
+      /** A pull request its review task put in line: the branch is its author's. */
       outside?: true;
+      /** Beside `outside`: its branch is the project's own, the captain's or a teammate's. */
+      projectBranch?: true;
     }
   | {
       /**
@@ -358,8 +365,10 @@ export type DeliveryFacts =
       head: string;
       /** The change ahead it clashed with, by task key and title. */
       ahead: { task: string; title: string };
-      /** An outside pull request its review task put in line: the branch is its author's. */
+      /** A pull request its review task put in line: the branch is its author's. */
       outside?: true;
+      /** Beside `outside`: its branch is the project's own, the captain's or a teammate's. */
+      projectBranch?: true;
     }
   | {
       /**
@@ -571,25 +580,6 @@ export function sentBackLine(entry: Omit<SentBackFacts, "head"> & { head?: strin
   return `${where ? `${where}: ` : ""}"${entry.reason.trim().replace(/[.]+$/, "")}"${never}`;
 }
 
-/** The words a sent-back change's crewmate reads that a spec or another owner names. */
-export const BATCH_SENT_BACK_WORDS = {
-  opening: "was sent back from its batch of approved changes",
-  neverRan: (names: readonly string[]) =>
-    `The batch's checks that never ran to an end on it, cancelled, skipped or unfinished: ${names.join(", ")}.`,
-  once: "This change has been sent back once, this time: no earlier send-back is on its record.",
-  get reproof() {
-    // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-    return `Run at the repaired version the checks your project's rules name for a change sent back from its batch, and the checks that never ran on it, and let them finish before you declare the repair with ${appTool("check_change")} conflictRepair or put up a new merge card for it: a repair declared with impact none rejoins the next batch with no card, and a batch can be the first place many of a project's tests run, so a repair that re-proves only the failure named can be sent back again.`;
-  },
-  past: (tip: string, issuer: MergeIssuer) =>
-    // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-    `${approvalOwner(issuer, true)} merge approval is kept and already covers a newer version, ${tip}, which the batch never carried. Until you answer this send-back, the host wakes you for this change's runs and checks instead of letting it rest in line. If ${tip} still needs a repair, push it and declare it with ${appTool("check_change")} conflictRepair from ${tip}. If ${tip} already repairs it, let the checks above finish at ${tip}, then declare conflictRepair from ${tip} to ${tip} with impact none: that puts it back in line with no new card.`,
-  get outside() {
-    // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-    return `This change is a contributor's pull request, so its author repairs it, never you on their branch. Read the failed checks and name what in their code fails, then draft a reply asking them for changes, following the project's own method for outside pull requests, and show it on a card: it goes to their pull request only on the captain's click. Their next version needs a new review with ${appTool("check_change")} pull and a new merge card.`;
-  },
-} as const;
-
 /**
  * What a crewmate runs before it pushes an approved change brought onto a newer version, in every
  * wake that asks for that. A project can ask for less than its whole validation there, even for no
@@ -601,6 +591,7 @@ const REBUILD_CHECKS =
   "run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it";
 
 function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-stopped" }>): string {
+  if (facts.projectBranch && facts.wait !== "host-removed") return projectBranchStopped(facts);
   const declare =
     facts.exactOffer || facts.issuer === "direction"
       ? NEW_MERGE_OFFER
@@ -638,7 +629,7 @@ function renderBatchSentBack(facts: Extract<WakeFacts, { kind: "batch-sent-back"
       ? ` ${BATCH_SENT_BACK_WORDS.neverRan(facts.notRun)}`
       : "";
   // A change that left the line for a moved project address carries no batch checks:
-  // there is nothing of the batch's to re-prove. An outside pull request's author repairs it,
+  // there is nothing of the batch's to re-prove. A reviewed pull request is its author's branch,
   // and its next version takes a new review, so no repair of the crew's rejoins the batch.
   // i18n-exempt: checks the crewmate must run before its next offer
   const reproof =
@@ -648,7 +639,7 @@ function renderBatchSentBack(facts: Extract<WakeFacts, { kind: "batch-sent-back"
         ? " Run the required repair checks and the checks that never ran on this change before offering it again."
         : ` ${BATCH_SENT_BACK_WORDS.reproof}`;
   const next = facts.outside
-    ? ` ${BATCH_SENT_BACK_WORDS.outside}`
+    ? ` ${facts.projectBranch ? BATCH_SENT_BACK_WORDS.projectBranch : BATCH_SENT_BACK_WORDS.outside}`
     : facts.approval
       ? facts.past
         ? ` ${facts.approval}`
@@ -678,13 +669,16 @@ function renderApprovalLeftLine(facts: Extract<WakeFacts, { kind: "approval-left
     return `[fm-op] ${whose} kept merge approval of task ${facts.task.key || facts.task.id} "${facts.task.title}" ended: ${why}. Its change at ${facts.head} ${left} The ended approval does not carry on, whatever its checks read next: never tell its crewmate that it does, or that its change still waits for a batch. Its crewmate heard this too; only a new merge card the captain clicks puts the change back in line.`;
   if (facts.outside)
     // i18n-exempt: served to the crewmate, never shown to a person
-    return `${whose} merge approval of the outside pull request you review ended: ${why}. Its version at ${facts.head} ${left} The ended approval does not carry on, even once its checks pass, and an update declared with ${appTool("check_change")} conflictRepair keeps nothing. Read the pull request again with ${appTool("check_change")} pull and put up a new merge card naming that review: the captain's click puts the version it approves back in line for the next batch.`;
+    return `${whose} merge approval of the ${facts.projectBranch ? "" : "outside "}pull request you review ended: ${why}. Its version at ${facts.head} ${left} The ended approval does not carry on, even once its checks pass, and an update declared with ${appTool("check_change")} conflictRepair keeps nothing. Read the pull request again with ${appTool("check_change")} pull and put up a new merge card naming that review: the captain's click puts the version it approves back in line for the next batch.`;
   // i18n-exempt: served to the crewmate, never shown to a person
   return `${whose} merge approval of your change ended: ${why}. Your change at ${facts.head} ${left} The ended approval does not carry on, even once your checks pass, and a repair declared with ${appTool("check_change")} conflictRepair keeps nothing. Finish your work, drive the checks green and put up a new merge card with ${appTool("show_merge_card")}: the captain's click puts the version it approves back in line for the next batch.`;
 }
 
 /** A left-out change whose clash merged, with no approval to run its kept merge: its crewmate asks again. */
 function renderBatchClashMerged(facts: Extract<WakeFacts, { kind: "batch-clash-merged" }>): string {
+  if (facts.outside && facts.projectBranch)
+    // i18n-exempt: served to the crewmate, never shown to a person
+    return `${facts.ahead.task} "${facts.ahead.title}", the approved change the pull request you review clashed with at ${facts.head} in its batch, merged into the branch work goes into, so that pull request can be brought up to date now. No merge approval covers it, so nothing puts it back in line on its own: its branch is the captain's or a teammate's in this project, so never rebase or force-push it. Merge the branch work goes into into it with an ordinary merge commit that only resolves the clash, push, read it again with ${appTool("check_change")} pull, review the difference and put up a new merge card naming that review. The captain's click puts it in line for the next batch.`;
   if (facts.outside)
     // i18n-exempt: served to the crewmate, never shown to a person
     return `${facts.ahead.task} "${facts.ahead.title}", the approved change the outside pull request you review clashed with at ${facts.head} in its batch, merged into the branch work goes into, so that pull request can be brought up to date now. No merge approval covers it, so nothing puts it back in line on its own: bring it up to date on its author's branch where they allow edits, or ask its author to, then read it again with ${appTool("check_change")} pull and put up a new merge card naming that review. The captain's click puts it in line for the next batch.`;

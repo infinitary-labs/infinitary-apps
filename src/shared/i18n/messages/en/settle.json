@@ -30,6 +30,7 @@
   "settleApprovalDraftUnknown": "your click sends it for review, then merges once approved",
   "settleApprovalLabel": "Approval",
   "settleApprovalNoOne": "required, no one is asked yet",
+  "settleApprovalOlderCommits": "New commits since approval",
   "settleApprovalSignInMaySkip": "{state}; your sign-in may merge without it",
   "settleApprovalUnread": "required; who has approved could not be read yet",
   "settleApprovalWaitsOn": "waits on {who}",

@@ -9,11 +9,11 @@ import { presentationBodyLimit } from "../../src/core/forge/presentation";
 import { fileAnswer } from "./githubStubFiles";
 import { stubIssues, tooLong } from "./githubStubIssues";
 import { appLimits } from "./githubStubLimits";
+import { reviewAnswer } from "./githubStubReviews";
 import { stubRuns } from "./githubStubRuns";
 import { STUB_LOGIN, STUB_NAME, STUB_USER_ID, stubSignIns } from "./githubStubSignIn";
 import {
   type GitHubStub,
-  newestReviewsOf,
   STUB_REVIEW_REFUSAL,
   type StubAccount,
   type StubAsyncMerge,
@@ -352,28 +352,16 @@ export async function startGitHubStub(
           }
           // GitHub's review state of one pull request, which its REST reading does not carry.
           if (asked.query?.includes("reviewDecision")) {
-            const review = reviewsHeld.get(asked.variables?.number ?? -1);
-            const newestReviews = newestReviewsOf(review);
-            send(200, {
-              data: {
-                repository: {
-                  pullRequest: {
-                    reviewDecision: review?.decision ?? null,
-                    viewerCanMergeAsAdmin: review?.adminMayMerge === true,
-                    reviewRequests: {
-                      nodes: (review?.requested ?? []).map((who) => ({
-                        asCodeOwner: who.codeOwner === true,
-                        requestedReviewer: who.team
-                          ? { __typename: "Team", slug: who.team, organization: { login: "octo" } }
-                          : { __typename: "User", login: who.login },
-                      })),
-                    },
-                    latestOpinionatedReviews: newestReviews,
-                    counted: newestReviews,
-                  },
-                },
-              },
-            });
+            const number = asked.variables?.number ?? -1;
+            const review = reviewsHeld.get(number);
+            if (review?.readFails) {
+              send(502, { message: "Bad Gateway" });
+              return;
+            }
+            const pull =
+              [...opened.values()].find((entry) => entry.number === number) ??
+              (anyPull?.number === number ? anyPull : undefined);
+            send(200, reviewAnswer(review, pull ? headOfPull(pull) : undefined, asked.query));
             return;
           }
           // GitHub's own reading of its merge queue, which its REST pull request does not carry.

@@ -326,7 +326,7 @@ async function seedReviewedOffer(
     priority: 30,
     title,
     meta: "crewmate 1",
-    body: `<p>The checks passed. GitHub still asks for a review.</p>${SETTLE_FACTS_OPEN}</div>`,
+    body: `<p>${review.decision === "APPROVED" ? "The checks passed." : "The checks passed. GitHub still asks for a review."}</p>${SETTLE_FACTS_OPEN}</div>`,
     status: "ready",
     createdAt: Date.now(),
     actions: [
@@ -342,6 +342,66 @@ async function seedReviewedOffer(
   db.close();
   return { userDataDir, taskId, repo, github, change, title };
 }
+
+test("the merge card warns when GitHub approvals cover only earlier commits (#3334)", async () => {
+  const { userDataDir, taskId, repo, github, change, title } = await seedReviewedOffer(
+    "older-approval",
+    { decision: "APPROVED" },
+  );
+  const earlier = execFileSync("git", ["-C", repo.worktreeDir, "rev-parse", "HEAD^"], {
+    encoding: "utf8",
+  }).trim();
+  const approved: StubReview = {
+    decision: "APPROVED",
+    approvals: [{ login: "alice", oid: earlier }],
+  };
+  github.setReview(change.number, approved);
+  const launch = () => launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  let launched = await launch();
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1280, height: 800 });
+    const button = page.getByRole("button", { name: MERGE, exact: true });
+    await expect(button).toBeVisible();
+    const strip = factsStrip(cardBody(page, title));
+    // The warning is complete on its own; the full item must not repeat the Approval label.
+    await expect(strip.cell("approval")).toHaveText(m.settleApprovalOlderCommits());
+    await regionShot(strip.strip, test.info().outputPath("approval-after.png"));
+    await heroShot(app, page, {
+      region: shownCard(page, title),
+      anchors: [strip.approval, button],
+      name: "approvals-on-earlier-commits",
+      dir: test.info().outputPath("hero"),
+    });
+
+    await expect(button).toBeEnabled();
+
+    // The review of #3455 requires a failed refresh to keep the warning for this commit.
+    await launched.close();
+    github.setReview(change.number, { ...approved, readFails: true });
+    github.setChecks([
+      { name: "linux-checks", status: "completed", conclusion: "success" },
+      { name: "windows-checks", status: "completed", conclusion: "skipped" },
+    ]);
+    const db = openDatabase(userDataDir);
+    try {
+      const tasks = new TaskService({ db, strict: true });
+      tasks.delivery.recordChangeEvidence(taskId, { ciAt: 0 });
+    } finally {
+      db.close();
+    }
+    launched = await launch();
+    await resizeWindow(launched.app, launched.page, { width: 1280, height: 800 });
+    const refreshed = factsStrip(cardBody(launched.page, title));
+    await expect(refreshed.rest("checks")).toContainText(m.taskChecksSkippedCount({ count: 1 }));
+    await regionShot(refreshed.strip, test.info().outputPath("approval-after-failed-read.png"));
+    await expect(refreshed.cell("approval")).toHaveText(m.settleApprovalOlderCommits());
+    await expect(launched.page.getByRole("button", { name: MERGE, exact: true })).toBeEnabled();
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
 
 // INF-8759's approved plan, piece 1: a pull request GitHub still holds for a
 // review its rules require reads Merge once approved and names who it waits

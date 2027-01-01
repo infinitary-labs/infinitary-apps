@@ -276,6 +276,8 @@ export type ForgePullOptions = {
   recipients?: true;
   /** Read who approved an open pull request (`ForgePull.approvals`), even one its host reads clean. */
   approvals?: true;
+  /** Read approval commits for display even when the host reads the pull request clean. */
+  approvalCommits?: true;
 };
 
 /** One pull request (a merge request on GitLab) read by its number, whatever its state (FI3-304). */

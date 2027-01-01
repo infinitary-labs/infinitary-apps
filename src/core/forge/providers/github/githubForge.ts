@@ -758,12 +758,16 @@ export class GitHubForge implements Forge {
   }
 
   /** The pull request's review fact and who approved it (`./reviews.ts`). */
-  private review(number: number): Promise<ReviewReading> {
+  private review(
+    number: number,
+    head: string,
+    displayOnly: boolean,
+  ): Promise<ReviewReading | undefined> {
     const variables = { owner: this.owner(), name: this.location.name as string, number };
     const url = githubGraphqlUrl(this.base);
     const body = { query: REVIEW_QUERY, variables };
     const ask = () => this.request("POST", "", body, API_VERSION, undefined, url);
-    return readReview(ask, this.place, number);
+    return readReview(ask, this.place, number, head, displayOnly);
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -832,8 +836,22 @@ export class GitHubForge implements Forge {
   }
 
   pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
-    const call = ["pull", options?.recipients, options?.description];
-    return this.unlessKept(number, call, () => this.readPull(number, options), keepsPull);
+    const call = [
+      "pull",
+      options?.recipients,
+      options?.description,
+      options?.approvals,
+      options?.approvalCommits,
+    ];
+    return this.unlessKept(
+      number,
+      call,
+      () => this.readPull(number, options),
+      // An empty advisory read leaves no fact to reuse on a later quiet refresh.
+      (pull) =>
+        keepsPull(pull) &&
+        (!options?.approvalCommits || pull.readiness !== "clean" || !!pull.review),
+    );
   }
 
   private async readPull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
@@ -848,14 +866,20 @@ export class GitHubForge implements Forge {
     // for the approvals or reviewers, which GitHub lists whatever its rules hold.
     // A draft's review is read too, with who marking it ready would ask
     // (docs/forge.md, "A project whose merges need a review").
+    const displayOnly =
+      readiness === "clean" &&
+      options?.approvalCommits === true &&
+      !options.approvals &&
+      !options.recipients;
     const answered =
       open &&
       (options?.recipients ||
         options?.approvals ||
+        displayOnly ||
         readiness === "blocked" ||
         readiness === "behind" ||
         readiness === "draft")
-        ? await this.review(number)
+        ? await this.review(number, pull.head.sha, displayOnly)
         : undefined;
     const read = answered?.review;
     const asks =

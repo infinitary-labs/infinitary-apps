@@ -78,7 +78,7 @@ describe("saved request authority at a project cutover", () => {
       expect(await service.merges.pullState(task.id, 23)).toBeUndefined();
       expect(pull).not.toHaveBeenCalled();
       expect(await service.checkTool.checkForCrew(task.id, { pull: 23 })).toContain("#23");
-      expect(pull).toHaveBeenCalledWith(23);
+      expect(pull).toHaveBeenCalledWith(23, { approvalCommits: true });
       expect(tasks.get(task.id)?.delivery).toMatchObject({ prNumber: 23, prUrl: url });
       expect(await service.checkTool.checkForCrew(task.id)).not.toContain("former address");
       expect(await service.merges.pullState(task.id, 23)).toMatchObject({ url });

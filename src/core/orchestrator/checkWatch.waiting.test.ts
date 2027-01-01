@@ -44,6 +44,29 @@ it("asks about 45 unchanged pull requests in two requests, and records each read
     expect(w.tasks.get(id)?.delivery).toMatchObject({ ci: "red", ciAt: START + 10 * MINUTE });
 });
 
+// #3334: a failed check does not need an extra review read unless an open offer can show the advisory.
+it("reads review evidence for a failing pull request only while its exact offer is open", async () => {
+  const cardId = "card-w0000000-reviewed-change";
+  const offerId = "offer-reviewed-change";
+  let openOffer = offerId;
+  const w = watchWorld(2, {
+    waiting: true,
+    mergeOfferOpen: (card, offer) => card === cardId && offer === openOffer,
+  });
+  const [id] = w.taskIds as [string];
+  const [run] = w.runs as [WatchedRunFixture];
+  seedDelivery(w.tasks, id, {
+    completionOffers: [{ cardId, offerId, shownFor: FIRST_PULL, headSha: run.head, at: START }],
+  });
+  const reviewed = (made: Awaited<ReturnType<World["tick"]>>) =>
+    made
+      .filter(({ path, body }) => path === "/graphql" && body.includes("query Review("))
+      .map(({ body }) => JSON.parse(body).variables);
+  expect(reviewed(await w.tick(0))).toEqual([{ owner: OWNER, name: PROJECT, number: FIRST_PULL }]);
+  openOffer = "offer-replacement";
+  expect(reviewed(await w.tick(5))).toEqual([]);
+});
+
 it("tells of a merge and of passed checks on the pass that follows them, reading only those whole", async () => {
   const w = await settled(4);
   const [, passed, merged] = w.taskIds as [string, string, string];

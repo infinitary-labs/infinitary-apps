@@ -27,6 +27,7 @@
   "settleApprovalDraftUnknown": "nhấn sẽ gửi đi rà soát, sau đó gộp ngay khi được phê duyệt",
   "settleApprovalLabel": "Phê duyệt",
   "settleApprovalNoOne": "bắt buộc, chưa mời ai",
+  "settleApprovalOlderCommits": "Có commit mới kể từ khi phê duyệt",
   "settleApprovalSignInMaySkip": "{state}; tài khoản đăng nhập của bạn có thể gộp mà không cần bước này",
   "settleApprovalUnread": "bắt buộc; chưa đọc được ai đã phê duyệt",
   "settleApprovalWaitsOn": "đang chờ {who}",

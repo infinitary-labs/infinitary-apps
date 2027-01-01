@@ -27,6 +27,7 @@ import {
   type ForgeChange,
   ForgeError,
   type ForgePull,
+  type ForgePullOptions,
   type ForgeRepo,
   forkStoryForge,
   isForkReview,
@@ -94,6 +95,7 @@ export type ChangeDeliveryOptions = {
    * so what a merge card shows of that version can be read before the card.
    */
   checksRecorded?: (taskId: string) => void;
+  mergeOfferOpen?: (cardId: string, offerId: string) => boolean;
   tasks: TaskService;
   repos: RepoRegistry;
   /**
@@ -563,10 +565,17 @@ export class ChangeContext {
    * keeps the review or decides a merge reads it here, so none sees the
    * host's looser answer.
    */
-  async readPull(taskId: string, forge: Forge, prNumber: number): Promise<ForgePull> {
+  async readPull(
+    taskId: string,
+    forge: Forge,
+    prNumber: number,
+    options?: Pick<ForgePullOptions, "approvalCommits">,
+  ): Promise<ForgePull> {
     if (!forge.pull) return this.pullOf(forge, prNumber);
-    if (!this.needsProjectReview(taskId, prNumber)) return forge.pull(prNumber);
-    return projectReviewed(await forge.pull(prNumber, { approvals: true }));
+    if (this.needsProjectReview(taskId, prNumber)) {
+      return projectReviewed(await forge.pull(prNumber, { ...options, approvals: true }));
+    }
+    return options ? forge.pull(prNumber, options) : forge.pull(prNumber);
   }
 
   /** Whether the project's own rule asks for an approval on this pull request, whatever its host requires. */

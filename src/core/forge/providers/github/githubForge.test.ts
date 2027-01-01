@@ -502,12 +502,62 @@ describe("GitHubForge", () => {
       expect((await errors.forge.pull(23)).review).toEqual({ state: "unknown" });
     });
 
-    it("asks nothing more of a pull request GitHub reads clean", async () => {
-      const { forge, seen } = await answering("clean", () => {
-        throw new Error("a clean pull request needs no review read");
-      });
+    // #3334: the approval read is advisory and only the card's checks opt in.
+    it("asks nothing more of a clean pull without the approval display option", async () => {
+      const { forge, seen } = await answering("clean", decided({ reviewDecision: null }));
       expect(await forge.pull(23)).not.toHaveProperty("review");
       expect(seen.map((call) => call.url)).toEqual(["/repos/octo/meter/pulls/23"]);
+    });
+
+    it("reads only the approval commits for display when GitHub reads the pull clean", async () => {
+      const earlier = "6808758448a4e4342ae267bf86c25cc354e4fb0a";
+      const { forge } = await answering(
+        "clean",
+        decided({
+          headRefOid: PULL.head.sha,
+          reviewDecision: "REVIEW_REQUIRED",
+          viewerCanMergeAsAdmin: true,
+          latestOpinionatedReviews: {
+            pageInfo: { hasNextPage: false },
+            nodes: [{ state: "APPROVED", author: { login: "carol" }, commit: { oid: earlier } }],
+          },
+        }),
+      );
+      const read = await forge.pull(23, { approvalCommits: true });
+      expect(read.readiness).toBe("clean");
+      expect(read.review).toEqual({ state: "none", approvalCommits: [earlier] });
+    });
+
+    // #3334 adds a warning, not another way to satisfy a project's review rule.
+    it("keeps public approval commits separate from approvals that count for a project rule", async () => {
+      const earlier = "6808758448a4e4342ae267bf86c25cc354e4fb0a";
+      const { forge } = await answering(
+        "clean",
+        decided({
+          headRefOid: PULL.head.sha,
+          reviewDecision: null,
+          latestOpinionatedReviews: {
+            pageInfo: { hasNextPage: false },
+            nodes: [{ state: "APPROVED", author: { login: "carol" }, commit: { oid: earlier } }],
+          },
+          counted: { nodes: [] },
+        }),
+      );
+      const read = await forge.pull(PULL.number, { approvals: true, approvalCommits: true });
+      expect(read.approvals).toEqual({ by: [], changesBy: [] });
+      expect(read.review).toEqual({ state: "none", approvalCommits: [earlier] });
+    });
+
+    // The review of #3455 distinguishes a refused read from a successful read with no approvals.
+    it("returns a clean pull without a review fact when GitHub refuses the display-only read", async () => {
+      const { forge, seen } = await answering("clean", () => ({
+        status: 401,
+        json: { message: "Bad credentials" },
+      }));
+      const read = await forge.pull(23, { approvalCommits: true });
+      expect(read.readiness).toBe("clean");
+      expect(read).not.toHaveProperty("review");
+      expect(seen.map((call) => call.url)).toEqual(["/repos/octo/meter/pulls/23", "/graphql"]);
     });
   });
 

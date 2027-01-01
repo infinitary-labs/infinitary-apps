@@ -94,7 +94,14 @@ export function startHomeChangeDelivery({
   later: {
     supervisor: () => Pick<
       CrewSupervisor,
-      "settling" | "reportIntake" | "mergeDirections" | "steer" | "facts" | "watch" | "settleFacts"
+      | "cards"
+      | "settling"
+      | "reportIntake"
+      | "mergeDirections"
+      | "steer"
+      | "facts"
+      | "watch"
+      | "settleFacts"
     >;
     firstmate: () => FirstmateAgent | undefined;
     projectContributions: () => Pick<ProjectContributions, "prepareTask">;
@@ -175,6 +182,7 @@ export function startHomeChangeDelivery({
     presentations,
     prepareContribution,
     checksRecorded: (taskId) => later.supervisor().settleFacts.countAhead(taskId),
+    mergeOfferOpen: (cardId, offerId) => later.supervisor().cards.get(cardId)?.offerId === offerId,
     forgeAccounts,
     theirStories,
     // The forge seam (git integration PR 1.1): GitHub is the REST forge with

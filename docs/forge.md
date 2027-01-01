@@ -15,7 +15,7 @@ This is the one home of what the seam is in the code.
 | `checks(change)` | every page of the check runs (a cancelled run superseded by a later run of its workflow set aside) and commit statuses on the head; a suite past the ten pages read keeps a pending item, so it never reads green | the pipelines for the head and each one's jobs ("GitLab merge requests" below) | the build statuses on the head, up to five pages ("Bitbucket pull requests" below) | none: green with zero checks | none |
 | `holdsCommit(sha)` | whether the Git database holds that exact full commit id (`git/commits`), since the commit reads `checks` uses resolve a longer id by its first 40 characters; a 404 counts only once the repository reads | whether `repository/commits` answers that exact full id, once the project reads | whether the commit read answers that exact full id, once the repository reads | absent | absent |
 | `branchesAt(sha)` | the branches whose head is that version (`branches-where-head`), where a pushed or dispatched run can still start | the branches `repository/commits/:sha/refs` says hold it whose own head it is; a full page is unknown | absent | absent | absent |
-| `pull(number)` | the pull request by its number, open or not, merged or not, with its readiness (`mergeable_state`: clean, conflict, behind, blocked by the branch's rules, computing, draft) and, when not clean or when its approvals are asked for, its review (GraphQL `reviewDecision`, `reviewRequests` and the latest reviews) | the merge request by its number, with its readiness from `detailed_merge_status` and, when not clean or when its approvals are asked for, its review (that status with the reviewers and approvals) | the pull request by its number, with its readiness from Bitbucket's mergeability checks and, when blocked or when its approvals are asked for, its review (the participants); on Data Center, the reviewers behind a veto | absent | absent |
+| `pull(number)` | the pull request by its number, open or not, merged or not, with its readiness (`mergeable_state`: clean, conflict, behind, blocked by the branch's rules, computing, draft) and, when not clean or when its approvals or approval commits are asked for, its review (GraphQL `reviewDecision`, `reviewRequests` and the latest reviews) | the merge request by its number, with its readiness from `detailed_merge_status` and, when not clean or when its approvals are asked for, its review (that status with the reviewers and approvals) | the pull request by its number, with its readiness from Bitbucket's mergeability checks and, when blocked or when its approvals are asked for, its review (the participants); on Data Center, the reviewers behind a veto | absent | absent |
 | `putIn(change, headSha, way)` | merge the way the project allows, read just before (`way`), only at the checked head, taken only when GitHub answers `merged` | merge with or without squash as the project allows, read just before (`way`), only at the checked head (`sha`), taken only when GitLab reads it merged | merge by a strategy the destination branch allows, read just before (`way`): a squash, a rebase merge or a merge commit, after reading the branch still at the checked head, since the merge takes no version; the answer names the version merged, and a branch with Bitbucket's merge queue answers queued | fast-forward the branch work goes into onto the checked head and send it up, never forced | not through the seam: the local land (`WorkspaceService.landTaskWork`) through the local-only posture |
 | `close(change)` | close without merging | close without merging | decline it | take the sent-up branch back | nothing to close |
 | `openChange` | open a pull request onto the branch work goes into, unless the call names another base | open a merge request onto that branch, unless the call names another base | open a pull request onto that branch, unless the call names another base | send the branch up | refused as `unsupported` |
@@ -2357,22 +2357,30 @@ Evidence: `repairLane.bounded.test.ts` (every sequence of up to 8 rests, let-gos
 A pull request the host holds for a person's review says so in a typed fact read with it (`ForgePull.review`, `src/shared/pullReview.ts`; INF-8759, from a person's report that merge cards offered "Merge the pull request" while a code owner's approval was still required).
 Its state is `required` (an approval the rules ask for has not come), `changes-requested`, `approved`, `none` (no review holds it) or `unknown` (the host did not say); unknown never reads as none.
 It names who the review waits on - people and teams, each marked when the host asked them as a code owner - and who asked for changes.
-Each host is read in its own terms, and only for an open pull request the host does not read clean.
-The crew's review draft in a project whose merges need a review is the exception:
-who approved it is read whatever the host reads ("A project whose merges need a review",
+Each host is read in its own terms for an open pull request the host may hold for review.
+The crew's review draft in a project whose merges need a review also reads who approved it, whatever the host reads ("A project whose merges need a review",
 "The approval is read,
 whatever the host requires").
 
 | Host | Read from |
 | --- | --- |
-| GitHub | one GraphQL read of `reviewDecision`, the open `reviewRequests` (`asCodeOwner` marks a code owner), `latestOpinionatedReviews`, the same list of only people who can write to the repository (`writersOnly`, the approvals the project's own rule counts) and `viewerCanMergeAsAdmin` (the sign-in may merge without the review); a failed read is unknown |
+| GitHub | one GraphQL read of `reviewDecision`, the open `reviewRequests` (`asCodeOwner` marks a code owner), `latestOpinionatedReviews` (with approval commit IDs), the same list of only people who can write to the repository (`writersOnly`, the approvals the project's own rule counts) and `viewerCanMergeAsAdmin` (the sign-in may merge without the review); a failed hold read is unknown, and a failed approval-only read on a clean pull request returns no review fact |
 | GitLab | `detailed_merge_status` (`not_approved` is required, `requested_changes` a changes request, any other hold unknown, since GitLab shows one hold at a time and another can stand in front of an approval), with `.../approvals` for who has approved and `.../reviewers` for who asked for changes |
 | Bitbucket Cloud | the blocking mergeability checks (`minimum_approvals`, `minimum_default_reviewer_approvals`, `no_changes_requested`) and the pull request's participants |
 | Bitbucket Data Center | a vetoed merge's reviewers by their typed status (`NEEDS_WORK`, `UNAPPROVED`); no reviewer to name is unknown, since the veto's words are never parsed |
 
 Every reading of the task's own pull request keeps the fact on its delivery (`delivery.pullReview`, `observePullReview`, `src/core/orchestrator/pullReviews.ts`), keyed by number and version: the check watch's read, `check_change`, the quiet comments read and every merge read.
 A pull request the task opened as a draft remains its own for later review reads after its task branch is renamed; selecting another request does not transfer ownership.
-A clean reading drops it; a reading with no fact keeps the last one.
+A clean reading without a new review hold drops the last host review hold.
+A project's own review rule can still hold a clean pull request, based on its counted approvals.
+When the pull request does not read clean and the host gives no new review fact, the last fact stays on record.
+A clean reading that does not ask for approval commits, or cannot read them because the request fails, keeps the last ones for the same pull request at the same head.
+A new head does not show the saved commits, and a successful read with no verifiable approval commits clears them.
+A whole check read of a clean GitHub pull request can add one GraphQL request for the advisory unless it already reads approvals or reviewers.
+The background watch skips this extra read when checks have failed and no open merge offer for the version can show it.
+The quiet refresh can reuse a successful read ("Asking which waiting pull requests changed").
+The card warns when all reported approvals cover earlier commits and the full list is known for the offered version.
+The warning does not block merges or change the button.
 At green, the merge card's button reads "Merge once approved" while the kept fact for the offered version is required or a changes request; pending or failed checks keep their own words first.
 The fact strip adds an Approval state beside the crew's Review: who it waits on (code owners marked), who asked for changes, or that no one is asked yet.
 A sign-in the host lets merge without the review (`signInMaySkip`, GitHub's administrator merge) keeps the plain merge words instead, its Approval state adds "your sign-in may merge without it", and its click merges at once; the Activity line then says the host let the sign-in skip the review, naming who was asked, when the merge's own read of the pull request (the checks run's) still finds the review holding; an approval since or an unknown read gives the plain Merged line (the captain's answer to INF-8780's finding f1: "Show Merge the pull request for such sign-ins; still merges at once").
@@ -5738,6 +5746,7 @@ so where a version has such suites a second request reads their checks,
   GitHub works out whether a pull request may merge a moment after its checks end, so the first look at a mark reads whole and keeps nothing, and the second reads whole and keeps its answers.
   A merge state GitHub is still working out is no news.
 - **What is never kept**: a reading with a check pending or missing, a merge state not worked out, a draft, or a closed or merged pull request.
+  A failed approval-only read is also not kept, so the next refresh can retry it even if the mark is unchanged.
 - **Read whole every time**:
   one GitHub leaves out of its answer or cuts short (over 50 check suites, or over 50 checks in another app's suite),
   every one in a request it refuses, for its rate limit too,

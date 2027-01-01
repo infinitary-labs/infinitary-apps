@@ -36,6 +36,7 @@
   "settleApprovalDraftUnknown": "twoje kliknięcie wyśle zmianę do recenzji, a po zatwierdzeniu ją scali",
   "settleApprovalLabel": "Zatwierdzenie",
   "settleApprovalNoOne": "wymagane, nikogo jeszcze nie poproszono",
+  "settleApprovalOlderCommits": "Nowe commity od zatwierdzenia",
   "settleApprovalSignInMaySkip": "{state}; twoje logowanie pozwala scalić bez niego",
   "settleApprovalUnread": "wymagane; nie udało się jeszcze odczytać, kto zatwierdził",
   "settleApprovalWaitsOn": "czeka na: {who}",

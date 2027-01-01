@@ -11,6 +11,7 @@ import { directUnitReach } from "../scripts/unit-reach.ts";
 const root = resolve(import.meta.dirname, "..");
 const DIR = "src/core/orchestrator/";
 const OWNERS = [
+  "approvalCardFact.ts",
   "settleBatchCheck.ts",
   "settleFollowups.ts",
   "settleProjectFiles.ts",

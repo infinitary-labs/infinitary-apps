@@ -18,6 +18,7 @@ function sameReview(a: KeptPullReview | undefined, b: KeptPullReview | undefined
     a.number === b.number &&
     a.head === b.head &&
     a.state === b.state &&
+    a.approvalCommits?.join() === b.approvalCommits?.join() &&
     reviewerHandles(a.waitsOn) === reviewerHandles(b.waitsOn) &&
     reviewerHandles(a.changesBy) === reviewerHandles(b.changesBy) &&
     codeOwners(a) === codeOwners(b) &&
@@ -124,12 +125,14 @@ function ownPull(tasks: TaskService, taskId: string, number: number): boolean {
  * Keep the review fact a reading of the task's own pull request carries on
  * its delivery (docs/forge.md, "A review the host requires"): the merge
  * card's words, its Approval state and a kept merge's review wait read it.
- * A pull request read clean with no review fact is held by none, so the fact
- * goes; one read without a review fact, or with an unknown one at the
- * version already kept, keeps the last, with a draft's fresh list of who
- * its readying would reach. A reading that changes nothing
- * writes nothing, and so does a reading of another pull request the task
- * reviews.
+ * A clean read with no new review hold drops the host's hold, but a
+ * project can require approval even when the host reads the pull clean.
+ * A clean read that could not read approval commits or did not ask for
+ * them keeps them only at the same head. A pull request that does not
+ * read clean keeps its last fact if the host gives none or an unknown
+ * review at the same head, with a fresh list of who a draft would reach
+ * if the host gives one. A reading that changes nothing writes nothing,
+ * and neither does a reading of another pull request the task reviews.
  *
  * A changes request the task did not hold before, while no runbook reads
  * the pull request's comments for its crewmate, tells the captain once that
@@ -163,11 +166,25 @@ export function observePullReview(
           ...(pull.review.asksEligible ? { asksEligible: true as const } : {}),
         }
       : before;
+  const keptCommits =
+    before?.head === pull.headSha && before.number === pull.number
+      ? before.approvalCommits
+      : undefined;
   const next: KeptPullReview | undefined =
     open && pull.review && !unsaid
-      ? { ...pull.review, number: pull.number, head: pull.headSha, at }
-      : open && pull.readiness === "clean"
+      ? pull.readiness === "clean" && pull.review.state === "none" && !pull.review.approvalCommits
         ? undefined
+        : { ...pull.review, number: pull.number, head: pull.headSha, at }
+      : open && pull.readiness === "clean"
+        ? keptCommits
+          ? {
+              state: "none",
+              approvalCommits: keptCommits,
+              number: pull.number,
+              head: pull.headSha,
+              at,
+            }
+          : undefined
         : refreshed;
   observeReviewDraft(tasks, taskId, pull, at);
   if (sameReview(before, next)) return;
@@ -254,6 +271,19 @@ export function offeredPullReview(
   delivery: { pullReview?: KeptPullReview; prNumber?: number; headSha?: string } | null | undefined,
 ): KeptPullReview | undefined {
   return heldPullReview(delivery?.pullReview, delivery?.prNumber, delivery?.headSha);
+}
+
+/** Whether all known, complete approval evidence for the offered pull is on older commits. */
+export function offeredStaleApprovals(
+  delivery: { pullReview?: KeptPullReview; prNumber?: number; headSha?: string } | null | undefined,
+): boolean {
+  const kept = delivery?.pullReview;
+  return (
+    !!kept?.approvalCommits?.length &&
+    kept.number === delivery?.prNumber &&
+    kept.head === delivery?.headSha &&
+    kept.approvalCommits.every((oid) => oid !== kept.head)
+  );
 }
 
 /**

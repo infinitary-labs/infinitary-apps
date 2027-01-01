@@ -380,8 +380,21 @@ export function watchedGitHub(
     ),
   });
 
-  function graphql(query: string, cost: number): unknown {
+  function graphql(query: string, cost: number, number?: number): unknown {
     const items: Record<string, unknown> = {};
+    if (query.startsWith("query Review(")) {
+      const run = runs().find((entry) => entry.pull === number);
+      items.pullRequest = run
+        ? {
+            headRefOid: run.head,
+            reviewDecision: null,
+            viewerCanMergeAsAdmin: false,
+            reviewRequests: { nodes: [] },
+            latestOpinionatedReviews: { pageInfo: { hasNextPage: false }, nodes: [] },
+            counted: { nodes: [] },
+          }
+        : null;
+    }
     for (const [, alias, id] of query.matchAll(
       /(i\d+|run): resource\(url: "[^"]*\/runs\/(\d+)"/g,
     )) {
@@ -541,10 +554,13 @@ export function watchedGitHub(
       });
     if (method === "POST" && path.startsWith(`${REPO}/actions/`))
       return new Response(null, { status: 204 });
-    const query = path === "/graphql" ? (JSON.parse(body) as { query: string }).query : undefined;
-    const cost = query === undefined ? 1 : (control.limits?.points(query) ?? 1);
-    const hour = query === undefined ? control.limits?.rest : control.limits?.graphql;
-    const found = query === undefined ? rest(path) : graphql(query, cost);
+    const asking =
+      path === "/graphql"
+        ? (JSON.parse(body) as { query: string; variables?: { number?: number } })
+        : undefined;
+    const cost = asking ? (control.limits?.points(asking.query) ?? 1) : 1;
+    const hour = asking ? control.limits?.graphql : control.limits?.rest;
+    const found = asking ? graphql(asking.query, cost, asking.variables?.number) : rest(path);
     const text = JSON.stringify(found ?? { message: "Not Found" });
     const etag = `"${createHash("sha256").update(text).digest("hex")}"`;
     const json = { "content-type": "application/json; charset=utf-8", etag };

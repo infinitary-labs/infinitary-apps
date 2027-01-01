@@ -1,6 +1,7 @@
 # What the owners of a merge card's facts select
 
-`SettleFacts` (`src/core/orchestrator/settleCardFacts.ts`) keeps four owners behind its own methods:
+`SettleFacts` (`src/core/orchestrator/settleCardFacts.ts`) keeps five owners behind its own methods:
+`approvalCardFact.ts` draws the Approval state and the earlier-approval warning,
 `settleBatchCheck.ts` words the Batch check state and the send-backs under it,
 `settleReviewState.ts` draws the Review state,
 `settleProjectFiles.ts` says what a merge does to the project's own `.infinitary` files,

@@ -525,7 +525,7 @@ test("Reload, Back, Forward, Close page and Open again in a task's browser read 
       const off = reload(browser);
       await expect(off).toHaveAccessibleName(new RegExp(HOME_NAME));
       await expect(off).toHaveAttribute("aria-disabled", "true");
-      await pressKey(off, "Enter");
+      await pressKey(off, "Enter", { whileOff: true });
       await expect(working(browser)).toHaveCount(0);
     });
   } finally {

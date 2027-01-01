@@ -4,7 +4,12 @@ import { REF_PATTERN } from "../../src/core/browser/outline";
 import { renderWake } from "../../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../../src/core/pi/bashWords";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
-import { isTaskRequest, type ProviderMessage, providerMessages, sinceLastAsked } from "./providerRequest";
+import {
+  isTaskRequest,
+  type ProviderMessage,
+  providerMessages,
+  sinceLastAsked,
+} from "./providerRequest";
 
 /**
  * A scripted crewmate's browser commands and how it reads their answers
@@ -80,8 +85,8 @@ function stillRunning(text: string): boolean {
 type Reading = ProviderMessage & { broughtEnd?: true };
 
 /**
- * The shell can become a job while the app operation still runs. Its receipt is not browser output. Resume from that job's exit wake, or the wake that says a quit
- * stopped it, never by sending the action again. Exits that share a message
+ * The shell can become a job while the app operation still runs. Its receipt is not browser
+ * output. Read that job's exit wake or its Quit recovery wake. Exits that share a message
  * all end there and read as one answer. Keep message positions so handoff
  * scripts can still slice at their wake.
  *

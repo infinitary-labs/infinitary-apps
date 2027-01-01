@@ -253,7 +253,8 @@ describe("JobManager (R2: the exit is the wake)", () => {
     const { jobs } = manager();
     const outcome = await runInLimit(jobs, {
       ownerId: "t1",
-      command: 'printf "%s|%s" "${INFINITARY_SHELL_CAP_MS-unset}" "${INFINITARY_SHELL_STARTED_MS-unset}"',
+      command:
+        'printf "%s|%s" "${INFINITARY_SHELL_CAP_MS-unset}" "${INFINITARY_SHELL_STARTED_MS-unset}"',
       cwd: "/tmp",
       backgroundOnAbort: true,
     });

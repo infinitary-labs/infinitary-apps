@@ -62,6 +62,7 @@ import { CardNewVersions } from "../../cards/CardNewVersions";
 import { CardRefusedLink } from "../../cards/CardRefusedLink";
 import { CardSound } from "../../cards/CardSound";
 import { ChatButton, LiveMessageList, ThreadSegments } from "../../cards/CardThread";
+import { bringIntoView } from "../../cards/cardFind";
 import { useCardReadingPlace } from "../../cards/cardReadingPlace";
 import { useCardTask } from "../../cards/cardTask";
 import {
@@ -372,8 +373,11 @@ export function StackedCard({
     if (!threadLoaded) return;
     const before = belowCount.current;
     belowCount.current = messages.length;
-    if (threadBelow && before !== null && messages.length > before)
-      belowRef.current?.scrollIntoView({ block: "end" });
+    if (!threadBelow || before === null || messages.length <= before) return;
+    // An answer never takes away the reply being typed.
+    const at = document.activeElement;
+    if (at instanceof HTMLTextAreaElement && at.value && at.closest("[data-card-foot]")) return;
+    belowRef.current?.scrollIntoView({ block: "end" });
   }, [threadLoaded, messages.length, threadBelow]);
   useLayoutEffect(() => {
     if (!bodyPending && showThread) {
@@ -381,8 +385,8 @@ export function StackedCard({
       onDrawn?.();
     }
   }, [bodyPending, showThread, noteBodyDrawn, onDrawn]);
-  // A settle card's fact strip stands above its buttons, in view however
-  // long the body is, and the body shows the rest (`factStripOf`); so
+  // A settle card's fact strip stands with its buttons in the card's foot,
+  // and the body shows the rest (`factStripOf`); so
   // does the strip on the note of a task that merges on its own. The stage's
   // draw key names the same body (`drawnBody`).
   const split = useMemo(() => factStripOf(card), [card]);
@@ -432,6 +436,13 @@ export function StackedCard({
     },
     [placeRef],
   );
+  // A phone's footer scrolls with the words, so a key pressed over them can fail out of sight.
+  useEffect(() => {
+    const words = bodyElement.current?.querySelector("[data-card-foot] [data-card-action-error]");
+    if (!phone || !error || !words) return;
+    const { top, bottom } = words.getBoundingClientRect();
+    bringIntoView(words, top, bottom);
+  }, [phone, error]);
   // Past the last question a key goes on to the card's buttons: its
   // default, else its first that can be pressed. It presses nothing.
   const toButtons = useCallback(() => {
@@ -1148,6 +1159,14 @@ export function StackedCard({
           ) : undefined
         }
         unsafeData={card.unsafeData}
+        phone={phone}
+        thread={
+          threadBelow && !bodyPending && !bare ? (
+            <div ref={belowRef} data-card-thread-below="">
+              <LiveMessageList card={card} messages={messages} working={threadWorking} />
+            </div>
+          ) : undefined
+        }
         width="100%"
         // One column of the pair's single container (`CardSurface`), which
         // holds the surface and the floor.
@@ -1342,11 +1361,6 @@ export function StackedCard({
             onQuestionEnd={toButtons}
           />
         )}
-        {threadBelow && !bodyPending && !bare && (
-          <div ref={belowRef} data-card-thread-below="">
-            <LiveMessageList card={card} messages={messages} working={threadWorking} />
-          </div>
-        )}
       </ResponseCard>
     </>
   );
@@ -1390,9 +1404,9 @@ async function draftPickedFirstmateFolder(cardId: string): Promise<void> {
 }
 
 /**
- * Why the card's press was refused, in the strip above the action row: it
- * stays in view however far the body is scrolled, where the top of the body
- * may not be (#1135).
+ * Why the card's press was refused, in the strip above the action row,
+ * beside the buttons the person is at, where the top of the body may be out
+ * of view (#1135). A phone's page scrolls to it.
  */
 function ActionError({ text }: { text: string }) {
   return (

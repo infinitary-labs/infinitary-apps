@@ -982,6 +982,12 @@ One finding runs at a time, in whichever entry the stage shows: a card, a past c
 
 The window's own words are matched in the window (`cardFind.ts`).
 A card's page never receives the words typed: its bridge hands out the words it shows on `find-read`, the window matches them, and `find-mark` sends back only where the matches are, as offsets into those words; the bridge draws them, opens the folded section holding the current one and answers `found` with its box (`frameFindScript.ts`, `bridge.ts`; `docs/live-prototype-security.md`, "Finding in a card").
+A browser draws no frame for a page wholly out of sight,
+and the page's answer waits for one,
+so the window first scrolls that page's nearest edge into sight (`wakePage`,
+also before it asks where a question,
+a section,
+a revised part or a note stands).
 The phone has no find field.
 
 ## Selecting words by keys

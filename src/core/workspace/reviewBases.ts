@@ -1,4 +1,4 @@
-import { resolveCommit, reviewDiffBase } from "./changeReading";
+import { isAncestor, resolveCommit, reviewDiffBase } from "./changeReading";
 import { forgeAuthRequired } from "./forgeAuth";
 import { git, gitFailure, REMOTE_TIMEOUT_MS } from "./git";
 import { landingBranch } from "./localLand";
@@ -36,10 +36,14 @@ export class ReviewBases {
 
   /**
    * The local branch a project's merges land in (`landingBranch`), as a full
-   * ref, where its merges stay on this computer; undefined for every other
-   * project, and where that branch cannot be read. `origin`'s copy of a
-   * local project's branch falls behind with each local merge, so measuring
-   * from it counts merged work as the change's own (#1577).
+   * ref, where its merges stay on this computer and that branch is where a
+   * start takes it from: `origin`'s copy missing or behind it, as
+   * `StartBases.dispatchBase` reads it. `origin`'s copy of a local project's
+   * branch falls behind with each local merge, so measuring from it counts
+   * merged work as the change's own (#1577); where `origin` is ahead or has
+   * moved apart, a start takes `origin`'s, and the local branch would count
+   * `origin`'s newer commits instead. Undefined for every other project and
+   * where the branch cannot be read, so the reader keeps `reviewDiffBase`.
    */
   async landingReviewBase(
     repoDir: string,
@@ -47,7 +51,11 @@ export class ReviewBases {
   ): Promise<string | undefined> {
     if (!this.options.landsLocally?.(repoDir)) return undefined;
     const into = await landingBranch(repoDir, workingBranch).catch(() => "");
-    return into ? `refs/heads/${into}` : undefined;
+    if (!into) return undefined;
+    const local = `refs/heads/${into}`;
+    const hosted = await resolveCommit(repoDir, `refs/remotes/origin/${into}`);
+    if (hosted && !(await isAncestor(repoDir, hosted, local))) return undefined;
+    return local;
   }
 
   /**

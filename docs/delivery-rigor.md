@@ -811,8 +811,9 @@ The host never infers a stop from a wait on the captain and keeps no round count
 3. **The host briefs the reviewer** (`renderReviewBrief`, byte-stable like the escalation brief, its instruction text aligned to the no-mistakes review prompt): the fixed review instruction around the captain's verbatim words, the builder's branch at the assigned commit (worktrees share refs, so the diff of that commit against the branch work goes into - the project's working branch when set, else the default branch - is the change, never the live branch), and the builder's last report and the complete changed-file checklist at that head.
    A project whose merges stay on the computer (local-only delivery) measures the checklist,
    the change's line count and its reading from the local branch a merge lands in (`landingBranch`),
-   never `origin`'s copy that local merges leave behind;
-   every other project reads `origin`'s (#1577).
+   when `origin`'s copy of it is missing or behind, never the copy that local merges leave behind;
+   where `origin`'s copy is ahead or has diverged, and in every other project, it reads `origin`'s (#1577).
+   The brief calls the base the landing branch only when the host measured from it (`ReviewBriefFacts.baseLands`).
    Where the checklist starts at that branch's fork point, the brief names that commit, so the reviewer's own diff starts where the list did (`ReviewBriefFacts.measuredFrom`).
    The reviewer runs on its builder's recorded computer, in a separate working copy at the assigned commit, with the evidence folder on that computer (`docs/helper.md`, "Independent reviews").
    Its provider is selected from that computer's own subscriptions, preferring a different provider than the builder's when one can serve, except that it leaves another provider's model at 10% or less, or on credits, while a model of the builder's provider at its level is above 10% (`docs/routing.md`, "Which model reviews").

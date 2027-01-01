@@ -5,6 +5,9 @@ import type { StagedChangePresentation } from "@shared/changePresentation";
 import { describe, expect, it, vi } from "vitest";
 import { FakeForge, insertTask, setup } from "../../../tests/helpers/prCiHarness";
 import { storyFixture } from "../../../tests/helpers/savedStory";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { homeProjectReadings } from "../homeProjectGit";
+import { WorkspaceService } from "../workspace/workspaceService";
 
 // Integration cohort (docs/test-cohorts.md): real git, each case well under
 // vitest's 5 s default, so the file sets no budget.
@@ -89,5 +92,72 @@ describe("a story's Before base is a commit its version starts from", () => {
       said: expect.stringContaining(`Keep the original Before base ${base}`),
     });
     expect(kept()?.revisions.at(-1)).toMatchObject({ revision: 2, base });
+  });
+
+  // Issue #1577's review: a project whose merges stay on the computer starts its story where the
+  // change meets the local branch it lands in, not where it meets origin's older copy.
+  it("starts a local-only story from the local branch when origin's copy is behind it", async () => {
+    const forge = Object.assign(new FakeForge(), {
+      storyDestination: async () => storyFixture().destination,
+    });
+    let at: ReturnType<typeof setup> | undefined;
+    const readings = homeProjectReadings(
+      () => (at as ReturnType<typeof setup>).tasks,
+      () => (at as ReturnType<typeof setup>).repos,
+    );
+    at = setup({
+      forge,
+      workspace: new WorkspaceService(
+        {
+          worktreesDir: scratchDir("story-local-"),
+          worktreeTrashDir: scratchDir("story-local-trash-"),
+          worktreePoolDir: scratchDir("story-local-pool-"),
+          worktreeSeedsDir: scratchDir("story-local-seeds-"),
+          defaultWorkspaceDir: scratchDir("story-local-default-"),
+        },
+        { pool: false, ...readings },
+      ),
+    });
+    const { repo } = await at.repos.setup({ kind: "init", name: "story-local" });
+    at.repos.configure(repo.id, { delivery: "local-only" });
+    insertTask(at.tasks, { repoId: repo.id, repoDir: repo.path, worktreeDir: repo.path });
+    const run = (...args: string[]) =>
+      execFileSync("git", [
+        "-C",
+        repo.path,
+        "-c",
+        "user.email=test@example.com",
+        "-c",
+        "user.name=Test",
+        ...args,
+      ])
+        .toString()
+        .trim();
+    const hosted = run("rev-parse", "HEAD");
+    run("update-ref", `refs/remotes/origin/${run("branch", "--show-current")}`, hosted);
+    writeFileSync(join(repo.path, "merged.txt"), "Merged here earlier\n");
+    run("add", "merged.txt");
+    run("commit", "-m", "feat: merged here earlier");
+    const local = run("rev-parse", "HEAD");
+    run("checkout", "-b", "fm/task-ab12cd34");
+    writeFileSync(join(repo.path, "tracked.txt"), "The change\n");
+    run("add", "tracked.txt");
+    run("commit", "-m", "fix: make the change");
+    const head = run("rev-parse", "HEAD");
+    at.readHead.mockResolvedValue(head);
+    const { taskId, revision, destination, ...rest } = storyFixture();
+    // The crewmate's working copy measured its Before base from origin's copy.
+    expect(
+      await at.service.publication.prepareStory("ab12cd34", {
+        ...rest,
+        title: "fix: make the change",
+        base: hosted,
+        baseMeasured: true,
+        head,
+      }),
+    ).toMatchObject({ revision: 1 });
+    expect(
+      at.tasks.delivery.changePresentation("ab12cd34", "fm/task-ab12cd34")?.revisions.at(-1),
+    ).toMatchObject({ base: local });
   });
 });

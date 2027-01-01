@@ -318,6 +318,19 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     ).not.toContain("standing override");
   });
 
+  // Issue #1577 review: a local branch a pull-request project works on is not where merges land,
+  // so the brief says the local landing branch only where the host read it as one.
+  it("calls a local branch the landing branch only where the host says merges land there", () => {
+    const words = { goal: "ignored", userWords: "make the meter test stop flaking" };
+    const base = "refs/heads/staging";
+    expect(renderReviewBrief(words, "direct-pr", { ...facts, base })).toContain(
+      "refs/heads/staging, the branch work goes into where the project lives now",
+    );
+    expect(renderReviewBrief(words, "local-only", { ...facts, base, baseLands: true })).toContain(
+      "refs/heads/staging, the local branch this project's merges land in",
+    );
+  });
+
   it("names the builder's evidence folder when the host knows it", () => {
     const brief = renderReviewBrief(
       { goal: "ignored", userWords: "make the meter test stop flaking" },

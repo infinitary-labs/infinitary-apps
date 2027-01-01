@@ -234,6 +234,8 @@ export class Reviews {
     let ownBase: string | undefined;
     // The commit the changed-file checklist was measured from, named only where it was read here.
     let measuredFrom: string | undefined;
+    // Whether `base` is the local branch a local project's merges land in (`landingReviewBase`).
+    let lands = false;
     let countThere: CountThere | undefined;
     // The reading measures from the batch or practice version a rebuild was built on (INF-8988).
     const readingBases = readingBasesOf(this.options.repos, builder);
@@ -351,9 +353,13 @@ export class Reviews {
       const working = builder.repoId
         ? branchWorkGoesInto(builder, this.options.repos.get(builder.repoId))
         : undefined;
-      if (working)
-        base = await this.options.workspace.workingReviewBase(builder.repoDir, working, false);
-      else base = await this.options.workspace.landingReviewBase(builder.repoDir);
+      const landing = await this.options.workspace.landingReviewBase(builder.repoDir, working);
+      lands = landing !== undefined;
+      base =
+        landing ??
+        (working
+          ? await this.options.workspace.workingReviewBase(builder.repoDir, working, false)
+          : undefined);
       // Where the checklist starts at the branch's fork point, the brief names that commit.
       measuredFrom =
         headSha && !builtOnHead && !onBatch
@@ -419,6 +425,7 @@ export class Reviews {
       branch: builder.branch,
       headSha,
       ...(base ? { base } : {}),
+      ...(base && lands ? { baseLands: true } : {}),
       ...(measuredFrom ? { measuredFrom } : {}),
       ...(onBatch ? { onBatch: onBatch.from } : {}),
       ...(passedFrom ? { passedFrom } : {}),

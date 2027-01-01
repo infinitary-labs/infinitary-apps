@@ -627,9 +627,16 @@ export class WorkspaceService {
     );
   }
 
-  /** The local branch a local project's reviews measure from (`ReviewBases.landingReviewBase`). */
-  landingReviewBase(repoDir: string): Promise<string | undefined> {
-    return this.reviewBases.landingReviewBase(repoDir, this.options.workingBranch?.(repoDir));
+  /**
+   * The local branch a local project's reviews measure from
+   * (`ReviewBases.landingReviewBase`): where `workingBranch` lands when it is
+   * named, else where the project's work goes.
+   */
+  landingReviewBase(repoDir: string, workingBranch?: string): Promise<string | undefined> {
+    return this.reviewBases.landingReviewBase(
+      repoDir,
+      workingBranch ?? this.options.workingBranch?.(repoDir),
+    );
   }
 
   /**

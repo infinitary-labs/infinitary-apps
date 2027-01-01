@@ -89,6 +89,18 @@ describe("local-only reviews measure from the landing branch (#1577)", () => {
     expect(await hosted.reviewForkPoint(dir, head)).toBe(git(dir, ["rev-parse", "origin/main"]));
   });
 
+  // The review of #1577's first fix: a start takes origin's copy where it is ahead of the local
+  // branch (`dispatchBase`), so the change is measured from there, never from the older local branch.
+  it("measures from the hosted copy where it is ahead of local main", async () => {
+    const { dir, main, head } = project();
+    git(dir, ["update-ref", "refs/heads/main", git(dir, ["rev-parse", "origin/main"])]);
+    git(dir, ["update-ref", "refs/remotes/origin/main", main]);
+    const local = service(true);
+    expect(await local.landingReviewBase(dir)).toBeUndefined();
+    expect(await local.reviewChangedFiles(dir, head)).toEqual(["footer.ts"]);
+    expect(await local.changeLines(dir, head)).toMatchObject({ base: main, added: 2 });
+  });
+
   it("measures from a local working branch ahead of its hosted copy", async () => {
     const { dir, main, head } = project();
     git(dir, ["branch", "staging", "main"]);

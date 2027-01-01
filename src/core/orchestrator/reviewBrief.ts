@@ -78,9 +78,11 @@ export type ReviewBriefFacts = {
    * the default branch the clone's `origin` names: the project's working
    * branch when set, or for a builder that followed its project to a new
    * address, that address's default branch, or for a project whose merges
-   * stay on the computer, the local branch they land in.
+   * stay on the computer, the local branch they land in (`baseLands`).
    */
   base?: string;
+  /** `base` is the local branch a local project's merges land in (`landingReviewBase`). */
+  baseLands?: boolean;
   /**
    * The commit the changed-file checklist was measured from: where the head
    * meets the branch it is read against. Absent where the checklist starts
@@ -550,7 +552,7 @@ export function reviewBriefParts(
     : facts.builtOn
       ? `${facts.builtOn.head}, the version it started on`
       : facts.base
-        ? `${facts.base}, ${sent ? "the default branch as last sent to this computer" : facts.base.startsWith("refs/heads/") ? "the local branch this project's merges land in" : "the branch work goes into where the project lives now"}`
+        ? `${facts.base}, ${sent ? "the default branch as last sent to this computer" : facts.baseLands ? "the local branch this project's merges land in" : "the branch work goes into where the project lives now"}`
         : "the default branch";
   const range = changeRange(facts.headSha, facts.builtOn?.head ?? from, facts.onBatch);
   // No ref may name the commit a range starts at, so a reviewer's own clone can lack it where it holds the head.

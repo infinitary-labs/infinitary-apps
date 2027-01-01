@@ -410,6 +410,7 @@ const item = (
       approved: false,
       givenBack: false,
       askedSinceAccepted: false,
+      closes: [],
       scripted: [],
       ...pull,
     },

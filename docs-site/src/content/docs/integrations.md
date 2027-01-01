@@ -187,7 +187,7 @@ If the server needs a key, put it at the start of the **Runs** line yourself, su
 Infinitary moves the key into [Secrets](/secrets/), and the line keeps only a reference to it.
 The server gets the key each time it starts, without asking you.
 Your first mate and your crew never see it.
-Removing the server forgets its keys.
+Removing the server keeps its keys in Secrets, unless you tick **Delete the key from Secrets too**.
 If the key is already in Secrets, ask your first mate to [give it to the server](/secrets/#when-a-connection-needs-one) instead.
 
 To change a local server’s command, open the menu at the end of its row, choose **Edit command**, then **Save**.
@@ -329,7 +329,7 @@ Discord forbids using the words of messages to train an AI model without its per
 When Discord asks Infinitary to slow down, that action waits as long as Discord says before it runs again.
 When Discord stops accepting the token, the row says **needs a sign-in again**; paste a new token from **Reset Token** on the row.
 To connect another bot, press **Discord** again.
-Removing a Discord row forgets its token; the token keeps working until you reset it or delete the application in the Developer Portal, which the tab offers to open.
+Removing a Discord row keeps its token in Secrets, unless you tick **Delete the key from Secrets too**; the token keeps working until you reset it or delete the application in the Developer Portal, which the tab offers to open.
 Your first mate can offer Discord on a card too: its **Open Integrations** opens this setup, and nothing starts until you press **Connect**.
 
 #### A server that needs an app of your own
@@ -363,7 +363,7 @@ Connect one here once, then choose **Cloud sandbox** under **Runs on** for each 
    A second account at the same provider also takes a name of its own.
 3. Press **Connect**.
 
-Infinitary tries the key first, then keeps it in [Secrets](/secrets/).
+Infinitary tries the key first, then keeps it in [Secrets](/secrets/), where your crew can ask to use it too.
 Open the new row to set what its sandboxes may do:
 
 - **Monthly limit** is the most this account's sandboxes may cost in one calendar month, for all its projects together.
@@ -377,11 +377,12 @@ The menu at the end of the row has:
 
 - **Use first**: new tasks try this account before the others.
 - **Paused**: no sandbox starts there, and running ones go on until they stop.
-- **Remove**: the tasks' work comes home, then Infinitary deletes their sandboxes and forgets the key.
+- **Remove**: the tasks' work comes home, then Infinitary deletes their sandboxes. The key stays in Secrets, unless you tick **Delete the key from Secrets too**.
 
 If the provider refuses the key later, the row says so and takes a new one in its place.
 Your first mate and your crew can list the active sandboxes and read this month's cost.
 They cannot make or delete a sandbox this way, and they never see the key.
+A crewmate's program that uses the key itself asks you first; it can reach every sandbox on the account, outside the monthly limit.
 
 ## What each action may do without asking you
 

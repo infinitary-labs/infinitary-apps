@@ -8,7 +8,7 @@ export type SignInPlaceReach = Pick<
   | "keyServer"
   | "signInWithGivenKey"
   | "keepsInSecrets"
-  | "keysHolding"
+  | "keptSecrets"
   | "valuesReplaced"
   | "accounts"
   | "signInOn"
@@ -82,7 +82,11 @@ export function signInPlace(signIns: SignInPlaceReach): KeyPlace {
           ),
       };
     },
-    holding: (refs) => signIns.keysHolding(refs).map((key) => signIns.nameOf(key) ?? key),
+    keys: () =>
+      signIns
+        .keptSecrets()
+        .map(({ key, ref }) => ({ ref, id: key, name: signIns.nameOf(key) ?? key })),
     replaced: (refs) => signIns.valuesReplaced(refs),
+    forgotten: (refs) => signIns.valuesReplaced(refs),
   };
 }

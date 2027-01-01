@@ -15,7 +15,13 @@ import { appWords } from "@shared/outsideData";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationAsk, IntegrationScope } from "@shared/writeAsk";
 import type { z } from "zod";
-import type { GivenKey, KeyPlace, KeyPlaceRefused, KeyPlaceTarget } from "../secrets/keyPlaces";
+import type {
+  GivenKey,
+  KeyPlace,
+  KeyPlaceRefused,
+  KeyPlaceTarget,
+  PlaceKey,
+} from "../secrets/keyPlaces";
 import type { AnswersField } from "../yeses/outsideYeses";
 import type { HostReading } from "./answerWatch";
 
@@ -462,14 +468,17 @@ export type IntegrationKeyGiven = {
  * `KeyHandOver` finds the saved connection a give names, holds a new one's id
  * while it is added, and registers the field with Secrets.
  */
-export type IntegrationKeyField = Pick<KeyPlace, "id" | "takes" | "settings" | "replaced"> & {
+export type IntegrationKeyField = Pick<
+  KeyPlace,
+  "id" | "takes" | "settings" | "replaced" | "forgotten"
+> & {
   /** What a give would set: the connection `id` names, or a new one. */
   target: (
     id: string | undefined,
     settings: Record<string, string>,
   ) => Promise<IntegrationKeyTarget | KeyPlaceRefused>;
-  /** The id of each connection, or set-up not yet signed in, holding any of these copies. */
-  holding: (refs: readonly string[]) => string[];
+  /** Each key a connection, or a set-up not yet signed in, uses now; `KeyHandOver` names its connection. */
+  keys: () => Omit<PlaceKey, "name">[];
 };
 
 export type IntegrationKeyTarget = Omit<KeyPlaceTarget, "give"> & {
@@ -631,8 +640,8 @@ export type IntegrationBinding = {
    * names, or why it can go nowhere there.
    */
   keyPlace?: (at: { id: string } | { runs: string }) => IntegrationKeyPlace;
-  /** The kept keys a connection's saved line names, by reference, whether or not it may run now. */
-  heldKeys?: (id: string) => readonly string[];
+  /** The kept keys a connection's saved line names, by variable, whether or not it may run now. */
+  heldKeys?: (id: string) => Readonly<Record<string, string>>;
   /**
    * Start the connection's program with one more key beside the live one, then
    * hand `commit` the save, as `editRuns` does; throws words and leaves the

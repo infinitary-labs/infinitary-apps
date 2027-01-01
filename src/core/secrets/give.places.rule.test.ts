@@ -19,7 +19,7 @@ import type { Fixture } from "./settingsTestKit";
  *
  * A kept secret reaches only the place and field named on the card whose
  * Allow was pressed, and no card, answer, view or saved setting holds its
- * value.
+ * value. Once it is replaced, no use sends the old value.
  *
  * Bound: two of the ten places. Two gives wait at once: the first is one
  * secret for one field of each place, the second each of the seven others over
@@ -27,7 +27,9 @@ import type { Fixture } from "./settingsTestKit";
  * of one place), so 14 of the 56 ordered pairs; one of five
  * events between the cards and the presses (`EVENTS`, on the first give);
  * every answer to them (none, either alone, both in either order, and Not now
- * to one beside Allow to the other); and every press made a second time.
+ * to one beside Allow to the other); every press made a second time; and then
+ * both secrets replaced, with each place used once more. A key typed for a
+ * connection keeps the same rule in typedKeys.rule.test.ts.
  *
  * Secrets, its cards, the registry and both places are the real ones; the
  * services are a local server that takes every key and notes which header of
@@ -106,6 +108,18 @@ afterAll(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
+const replace = async (h: GiveHome, secret: string) => {
+  const kept = (await h.f.entries()).find((entry) => entry.ref === secret);
+  await h.f.settings.put({
+    ref: secret,
+    label: secret,
+    value: replacedValue(secret),
+    expectedVersion: kept?.version ?? 0,
+    expectedRevision: kept?.revision ?? null,
+    environment: "",
+  });
+};
+
 const save = (connection: ReturnType<typeof usageConnection>, id: string, path = "report") =>
   connection.save({ endpoint: `${origin}/${id}/${path}`, format: "standard", headers: [] });
 
@@ -121,6 +135,13 @@ async function joined(h: GiveHome, id: string) {
     urls: { brave: `${origin}/${id}/brave`, "exa-key": `${origin}/${id}/exa` },
   });
   return {
+    /** One ordinary use of each place with whatever keys it holds. */
+    used: async () => {
+      for (const service of ["brave", "exa-key"] as const) await search.search(service, "otters");
+      // A post waits for the next ten-minute send, which the app's quit makes at once.
+      await connection.destinations()[0]?.post?.("metrics", { resourceMetrics: [{}] });
+      await connection.stop();
+    },
     /** What the first card named becomes another target: a new address, or a key the captain typed. */
     moves: async ({ field }: Give) => {
       if (field.path === "report") await save(connection, id, "elsewhere");
@@ -158,17 +179,7 @@ async function check(
   if (event === "withdrawn") await h.f.settings.commandFor({ task: TASK }).cancelGive?.("give-0");
   else if (event === "moved") await places.moves(first);
   else if (event === "restarted") await h.f.restart();
-  else if (event === "replaced") {
-    const kept = (await h.f.entries()).find((entry) => entry.ref === first.secret);
-    await h.f.settings.put({
-      ref: first.secret,
-      label: first.secret,
-      value: replacedValue(first.secret),
-      expectedVersion: kept?.version ?? 0,
-      expectedRevision: kept?.revision ?? null,
-      environment: "",
-    });
-  }
+  else if (event === "replaced") await replace(h, first.secret);
   /** Whether the event ends this give, by what its card showed. */
   const ends = (index: 0 | 1) =>
     event === "restarted" ||
@@ -207,6 +218,17 @@ async function check(
   // The first Allow gives when nothing its card showed changed.
   const [allowed] = pressed;
   if (allowed !== undefined && !ends(allowed)) expect(stateOf(allowed), label).toBe("given");
+
+  // A restart leaves this case's places joined to the Secrets that closed, and nothing given.
+  if (event !== "restarted") {
+    for (const secret of SECRETS) await replace(h, secret);
+    seen().clear();
+    await places.used();
+    const last = new Map(given.map((index) => [gives[index].field, gives[index].secret]));
+    expect(seen(), label).toEqual(
+      new Set([...last].map(([field, secret]) => arrival(field, replacedValue(secret)))),
+    );
+  }
 
   const everything = JSON.stringify([said, h.heard, h.f.cards, await h.f.settings.view()]);
   for (const value of VALUES) expect(everything + h.saved(), label).not.toContain(value);

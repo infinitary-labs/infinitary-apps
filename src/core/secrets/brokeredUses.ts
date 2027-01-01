@@ -11,6 +11,7 @@ import { canonical, sha256 } from "./custody";
 import type { EndState as Ended, UseJournal } from "./journal";
 import type { ReadAccess } from "./readAccess";
 import type { PreparedUse, UseGone } from "./requests";
+import { behindSource } from "./secretGiveCopies";
 import { type PreparedSecret, preparedSecret, type SecretVault, type VaultEntry } from "./vault";
 
 export type BrokerUseDescription = {
@@ -58,6 +59,8 @@ export class BrokeredUses {
       now: () => number;
       /** Whether the owner is recovering or retired: no use is prepared then. */
       stopped: () => boolean;
+      /** Brings a copy an interrupted write left behind its secret level with it (`SharedKeys.level`). */
+      level: (refs: readonly string[]) => Promise<void>;
       /** The named secrets' own counts of writes and removals (`secretWrites`). */
       writes: (refs: readonly string[]) => string;
       /** How many recoveries or start-overs began; one that fails keeps this owner, and still ends the uses before it. */
@@ -113,6 +116,7 @@ export class BrokeredUses {
     if (!prepared) return undefined;
     const facts = structuredClone(prepared.facts);
     const refs = [...new Set(Object.values(facts.secrets))].sort();
+    await this.host.level(refs).catch(() => undefined);
     // Read before the records, so a write to one of them from here on ends this use; another secret's write leaves it.
     const written = this.host.writes(refs);
     const entries: VaultEntry[] = [];
@@ -123,6 +127,11 @@ export class BrokeredUses {
       if (!entry || (adapter.handsOver && !entry.discoverable)) {
         await prepared.dispose?.();
         return { gone: true };
+      }
+      // Its secret was replaced and this copy could not be: the earlier value is never sent.
+      if (await behindSource(ready.vault, entry)) {
+        await prepared.dispose?.();
+        return undefined;
       }
       entries.push(entry);
     }

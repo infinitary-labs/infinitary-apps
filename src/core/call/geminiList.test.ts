@@ -78,7 +78,7 @@ beforeEach(() => {
     fetch: async () => google(),
     secrets: {
       shown: () => true,
-      keepHidden: async () => `gemini-key-${++kept}`,
+      keepTyped: async () => ({ ref: `gemini-key-${++kept}`, undo: async () => {} }),
       forgetHidden: async () => true,
       registerBroker: (registered) => {
         broker = registered;

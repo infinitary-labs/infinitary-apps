@@ -286,7 +286,13 @@ export class SecretAppServices {
     }
   }
 
-  private async freshReference(owner: Owner, label: string): Promise<string> {
+  /** The entry under a fresh reference is written, or never will be. */
+  written(ref: string): void {
+    this.unwritten.delete(ref);
+  }
+
+  /** A reference no entry, rule, history or other unwritten fresh reference names; `written` lets it go. */
+  async freshReference(owner: Pick<Owner, "protected">, label: string): Promise<string> {
     const entries = await owner.protected.metadata();
     const ref = newReference(label, [
       ...entries.map((entry) => entry.ref),

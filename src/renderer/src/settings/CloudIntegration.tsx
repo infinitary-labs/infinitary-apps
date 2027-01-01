@@ -13,6 +13,7 @@ import { sendForAnswer } from "../app/predictedCards";
 import { Button, Input, SecretField } from "../design";
 import { typedBudgetUsd } from "./BudgetSheet";
 import { type CloudProjectAsk, type CloudRow, projectsToAllow } from "./cloudConnections";
+import { KEY_PLACE, useKeyRemoval, useKeysInSecrets } from "./KeyInSecrets";
 import { PolicyRow } from "./PolicyRow";
 import { useDraft } from "./useDraft";
 
@@ -155,7 +156,7 @@ function KeyField({
         autoComplete="off"
       />
       <span id={`${id}-stays`} className="fm-integrations-cloud-hint">
-        {m.integrationsCloudKeyHint({ provider: title })}
+        {m.secretsKeyKeptHint({ provider: title })}
       </span>
     </div>
   );
@@ -173,6 +174,7 @@ export function CloudNewKey({
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const { missing } = useKeysInSecrets({ place: KEY_PLACE.cloud, id: row.id });
   const keep = async () => {
     setBusy(true);
     setProblem("");
@@ -194,7 +196,9 @@ export function CloudNewKey({
         if (key.trim() && !busy) void keep();
       }}
     >
-      <p style={{ margin: 0 }}>{m.integrationsCloudNewKeyWords({ provider: row.name })}</p>
+      <p style={{ margin: 0 }}>
+        {missing ? m.secretsKeyMissing() : m.integrationsCloudNewKeyWords({ provider: row.name })}
+      </p>
       <KeyField
         id={`${ids}-key`}
         provider={row.cloud.provider}
@@ -411,9 +415,10 @@ export function CloudRemoveConfirm({
   onCancel,
 }: {
   row: CloudRow;
-  onRemove: () => void;
+  onRemove: () => Promise<boolean>;
   onCancel: () => void;
 }) {
+  const removal = useKeyRemoval({ place: KEY_PLACE.cloud, id: row.id });
   return (
     <div className="fm-connect-aside fm-forges-aside" data-integration-remove={row.id}>
       <p className="fm-integrations-notice-lead">
@@ -422,8 +427,9 @@ export function CloudRemoveConfirm({
           provider: row.name,
         })}
       </p>
+      {removal.tick}
       <div className="fm-forges-aside-actions">
-        <Button variant="danger" size="sm" onClick={onRemove}>
+        <Button variant="danger" size="sm" onClick={() => void removal.remove(onRemove)}>
           {INTEGRATIONS_MCP_WORDS.remove}
         </Button>
         <Button variant="ghost" size="sm" autoFocus onClick={onCancel}>

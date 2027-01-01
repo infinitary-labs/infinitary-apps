@@ -168,7 +168,7 @@ test.each([
           onResetSlots={() => {}}
           onSetDecisions={() => {}}
           onSetDecisionKey={() => Promise.resolve(true)}
-          onRemoveDecisionKey={() => {}}
+          onRemoveDecisionKey={async () => true}
           onSetDecisionUse={() => {}}
         />,
       ),

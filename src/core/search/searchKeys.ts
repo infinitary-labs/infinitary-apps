@@ -69,17 +69,20 @@ export function searchKeys(deps: SearchKeysDeps): SearchKeys {
       const value = key.trim();
       if (!value) return { added: false, problem: "empty" };
       if (!deps.keys.shown()) return { added: false, problem: "no-secrets" };
-      const ref = await deps.keys.keepHidden({
-        label: m.settingsWebSearchKeyLabel({ service: WEB_SEARCH_SOURCE_NAMES[service] }),
+      const named = { service: WEB_SEARCH_SOURCE_NAMES[service] };
+      const kept = await deps.keys.keepTyped({
+        label: m.settingsWebSearchKeyLabel(named),
+        name: m.settingsWebSearchKeyField(named),
         value: Buffer.from(value, "utf8"),
         consumer: WEB_SEARCH_CONSUMER,
+        replaces: deps.settings.getWebSearchKeys().find((each) => each.service === service)?.ref,
       });
-      if (!ref) return { added: false, problem: "secrets-locked" };
+      if (!kept) return { added: false, problem: "secrets-locked" };
       let replaced: string | undefined;
       try {
-        replaced = deps.settings.addWebSearchService(service, ref);
+        replaced = deps.settings.addWebSearchService(service, kept.ref);
       } catch (caught) {
-        await deps.keys.forgetHidden(ref).catch(() => false);
+        await kept.undo();
         throw caught;
       }
       if (replaced) await deps.keys.forgetHidden(replaced).catch(() => false);
@@ -159,15 +162,21 @@ function searchPlace(deps: SearchKeysDeps): KeyPlace {
         },
       };
     },
-    holding: (refs) =>
-      deps.settings
-        .getWebSearchKeys()
-        .filter((each) => refs.includes(each.ref))
-        .map((each) => WEB_SEARCH_SOURCE_NAMES[each.service]),
+    keys: () =>
+      deps.settings.getWebSearchKeys().map(({ service, ref }) => ({
+        ref,
+        id: service,
+        name: WEB_SEARCH_SOURCE_NAMES[service],
+        secret: m.settingsWebSearchKeyField({ service: WEB_SEARCH_SOURCE_NAMES[service] }),
+      })),
     replaced(refs) {
       // The refusal was of the earlier value.
       for (const each of deps.settings.getWebSearchKeys())
         if (refs.includes(each.ref)) deps.settings.markWebSearchKey(each.service, each.ref, false);
+    },
+    forgotten(refs) {
+      for (const each of deps.settings.getWebSearchKeys())
+        if (refs.includes(each.ref)) deps.settings.markWebSearchKey(each.service, each.ref, true);
     },
   };
 }

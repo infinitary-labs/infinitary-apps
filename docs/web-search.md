@@ -86,14 +86,24 @@ A home answers that ask, and a computer lists the added services among its rows,
 
 Under the list, Add search service offers each service not yet added: Brave Search, and Exa with the person's own key.
 Pressing one opens a form on the list with one hidden field for its API key, which has no reveal button, and Add and Cancel; Escape cancels and returns the keyboard to the service's add button.
-Add keeps the key in Secrets as a hidden entry of the `web-search` consumer (`searchKeys`, `src/core/search/searchKeys.ts`), a key the app keeps for its own service (`docs/secrets.md`, "App services"), and saves only that entry's reference with the service in `web-search-services`; the key is never in a settings file and never comes back to the window.
+Add keeps the key as a secret the crew can ask for too,
+with a hidden copy of the `web-search` consumer for the service's own searches (`searchKeys`,
+`src/core/search/searchKeys.ts`;
+`docs/secrets.md`,
+"One key for a connection and your crewmates"),
+and saves only the copy's reference with the service in `web-search-services`;
+the key is never in a settings file and never comes back to the window.
 The service becomes a row after the others it was added after, before Exa Free, with its own switch, starting on.
 Adding the same service again replaces its key and forgets the old one.
 A secret already kept there can be the key instead, given with one Allow after one search with it (`docs/secrets.md`, "The other places a key goes").
 A home that keeps no Secrets offers no service to add.
 
-Each row has a Remove button, which asks on its row; Remove service drops the row and its switch and forgets the key in Secrets, and Keep service leaves it.
-A key a crash left in Secrets with no service naming it is forgotten when Secrets next opens, unless the saved services cannot be read whole.
+Each row has a Remove button,
+which asks on its row;
+Remove service drops the row and its switch and keeps the key's secret unless Delete the key from Secrets too is ticked,
+and Keep service leaves it.
+The row names the key's secret and opens it; where the service refused the key, or the secret was forgotten, Use another key opens the form again.
+A copy a crash left in Secrets with no service naming it is forgotten when Secrets next opens, unless the saved services cannot be read whole.
 
 A search with a service runs at the home through Secrets' `web-search` broker, which applies the key inside Secrets and sends it only to that service's own address; adding the service was the person's consent, so a search asks nothing, and Secrets' Use history lists each of the newest ten searches with a service and counts older ones by day (`docs/secrets.md`, "History").
 Each service's request and answers are typed from its API's own documents (`keyedSearch`, `src/core/search/keyedSearch.ts`), asking for five pages:

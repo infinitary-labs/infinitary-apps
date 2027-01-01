@@ -10,8 +10,8 @@ import { secretUseFailureSchema } from "./secretUseFailure";
 
 /**
  * The captain's secrets as a task on another computer lists them: each
- * one's reference, name, saved version and environment label, and nothing
- * else - no value, receipt or use crosses to that computer.
+ * one's reference, name, saved version, environment label and the names of
+ * the connections that use it, and nothing else - no value, receipt or use crosses to that computer.
  */
 export const placedSecretsSchema = z.object({
   secrets: z.array(
@@ -20,6 +20,8 @@ export const placedSecretsSchema = z.object({
       label: z.string(),
       version: z.string(),
       environment: z.string().optional(),
+      /** Absent from an older home, and for a secret no connection uses. */
+      usedBy: z.array(z.string()).optional(),
     }),
   ),
 });

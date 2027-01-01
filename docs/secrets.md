@@ -465,6 +465,7 @@ A request refused, cancelled, left to expire or stopped before its program start
 The view's `lastTask` carries that use's task title: the controller reads it from the task its own coordinator saw, or from the task a crewmate's intent names in the history (`taskIntent`), so it survives a restart; a use no task made, or by a task the home no longer knows, names only when.
 A reference appears only when another secret has the same name and place.
 Opening a row offers Copy value, Replace, Forget and that secret's saved decisions; a temporary read shows on the row as Reading until a time, beside End access.
+The row of a secret a connection uses names it ("One key for a connection and your crewmates").
 A hidden entry's row (the view's `kept`, "App sign-ins") instead says Infinitary keeps it for a sign-in made in Integrations and offers Manage in Integrations; the controller refuses Replace and Forget on it.
 A server's key (the view's `kept` with `forProgram`, "Programs that keep running") says Infinitary keeps it for a server added in Integrations and gives it to the server each time it starts, without asking, and offers Copy value and Manage in Integrations with no saved decisions; the controller refuses Replace and Forget on it too.
 Secure entry asks for a name, the masked value and an optional place, never a reference: the controller makes one from the name when saving.
@@ -852,6 +853,58 @@ The first mate's `ask_secret` description says, in one sentence, that secrets al
 That skill is the built-in runbook Moving secrets in (`resources/runbooks/bring-secrets/`), which holds the skill and nothing else, so no session is served any of its guidance: every crewmate's skill list carries its name and one-sentence description, and a crewmate opens it only when its task is a move.
 The skill holds the rules - never run a command that prints a value, never open a secrets file, names only, one bring per source, the source left untouched - and each tool's recipe is its own file beside it, read only for the tool being moved: Automic Vault (`av list --json` for names, then one `av inject +NAME ... -- /usr/bin/env -0` read as `env0` for the value used everywhere and one per project folder with the project's name as the place), a `.env` file (read as `lines`, its names listed on the card first) and the macOS Keychain (`security find-generic-password ... -w` read as a `value`).
 
+### One key for a connection and your crewmates
+
+A key a person types for a connection in Settings is an ordinary secret, which the connection and the crew both use, so nobody keeps a second key for the crew.
+The connection holds a hidden copy of it that names the secret as its `source`, and that copy is what its broker opens.
+`SharedKeys` (`src/core/secrets/sharedKeys.ts`) writes both inside the protected owner's one writer turn, and `TypedKeys` (`typedKeys.ts`) names them and says what uses each secret.
+
+These keys are typed:
+a cloud sandbox provider's,
+a web search service's,
+a decision model's,
+live voice's Gemini and OpenAI keys,
+the reporting connection's headers,
+a Discord bot's token,
+and each `NAME=value` on an MCP server's Runs line.
+A sign-in's own keys stay hidden: Google's, a code host's, an MCP server's at an address and the secret of a person's own app there.
+A custom API's typed key stays in the connection's own file ([Custom APIs](custom-api.md#a-key-from-secrets)).
+On a computer that only runs work, a connection's key stays there.
+
+- **Typing one** (`keepTyped`) tries it with the service as before, then writes the copy and the secret, both or neither.
+  The secret takes the name of the key and its service, such as "boat.dev API key"; where a secret already holds the same value, that one is used and keeps its name.
+  Typing another key for a connection whose copy follows a secret replaces that secret, as Replace does.
+- **Who asks.**
+  The connection's own use asks nothing ("App sign-ins"), and a crewmate's asks as any secret's does.
+  Never on the secret stops the crew alone, since a saved rule names the secret and never its copy.
+  The card of a crewmate's use says which connections use the key too,
+  and for a cloud sandbox provider's that it reaches every sandbox on the account,
+  outside the monthly limit (`SECRET_APPROVAL_CARD_WORDS.reach`).
+- **Rows.**
+  A copy has no row.
+  Its secret's row names each connection that uses it (the view's `usedBy`) and opens where that connection is managed; the connection's row names the secret and opens it.
+  The crew's list names them too (`usedBy`), by name only.
+- **Replace**, from either place, writes the secret and every copy in one step.
+  A copy that could not be written still names the version it holds: a use brings it level first (`SharedKeys.level`), and one that cannot be brought level is not used, so the old value is never sent.
+- **Forget** asks, naming the connections, and then ends both uses: the copies go first, then the secret.
+  Each connection stays, says its key was forgotten (the view's `missingKeys`) and asks for another.
+- **Removing a connection** forgets its copy and keeps the secret,
+  unless the person ticks Delete the key from Secrets too,
+  offered where nothing else uses it (`forget-unused`,
+  which refuses one that something uses).
+- **Keys an earlier version kept hidden** get their secret when Secrets opens and once every connection's file is read (`settle`):
+  the value is compared inside the protected owner alone,
+  equal values become one secret,
+  nothing is asked and no approval is made.
+  A step that stops part way repeats at the next opening onto the same secret, by its value.
+
+A key given from Secrets ("Handing a kept secret to a connection", "The other places a key goes") is the same pair, made from the other side.
+`typedKeys.rule.test.ts` checks that a value reaches only the connection on its row or a program the person allowed, and that no use sends an old value after Replace:
+over two web search services,
+from a key just typed or two an earlier version kept,
+in every order of two of eight events,
+and with each of an event's first four writes failing or the app stopping there.
+
 ### Handing a kept secret to a connection
 
 A connection that runs a program, such as an MCP server, may need a key the captain already keeps here, and the captain only allows it: no one pastes it from one place into another (INF-17632).
@@ -901,11 +954,11 @@ event or log holds the value or the program's own output.
 A waiting give ends at a restart, as every use does.
 
 The copy records its source's reference and version (`source` on `VaultEntry`).
-Replace on the kept secret writes the new value into each copy in the same turn (`replaceCopies`,
+Replace on the kept secret writes the new value into each copy in the same turn (`putWithCopies`,
 `secretGiveCopies.ts`),
 starts those connections again and names them,
 along with any whose copy kept the earlier value.
-Forget asks first, naming the connections that still hold a copy, and leaves those copies in use; removing the connection forgets its copy.
+Forget asks first, naming the connections that hold a copy, and takes the copies with it, so each asks for another key; removing the connection forgets its copy.
 A secret kept later under a forgotten one's reference is another secret, so the copies stop naming that reference before it is saved (`detachCopies`).
 Editing a connection's command keeps its saved keys, the copy included.
 
@@ -920,7 +973,7 @@ which the home shows to a window that does not list `secret-gives-elsewhere` (`w
 A crewmate on a computer that runs work sends the same ask home in `inf:work:secret-ask`,
 behind the contract change `secret-gives-elsewhere`;
 with an older home the command says a give is not offered from there and asks nothing.
-`give.rule.test.ts` checks that a secret reaches only the connection and variable on the card whose Allow was pressed.
+`give.rule.test.ts` checks that a secret reaches only the connection and variable on the card whose Allow was pressed, and that no start sends its old value after Replace.
 
 ### The other places a key goes
 
@@ -954,15 +1007,18 @@ Allow tries the key with the service first.
 A service that refuses it, or cannot be reached, leaves the place as it was with no copy kept, and the give answers `failed`.
 One that takes it gets a hidden copy marked with its own `consumer`, which only that service's broker opens, and its uses ask nothing, as a typed key's do ("App services").
 While the card waits, a place that changed ends the give with nothing given: `at()` says what the target is, and a different answer means the card no longer tells the truth.
-Replace on the kept secret writes the new value into these copies too, and `replaced` lets a place forget a value it holds in memory; Forget names each place that keeps a copy.
-Typing another key there, or removing the service, forgets the copy.
+Replace on the kept secret writes the new value into these copies too,
+and `replaced` lets a place forget a value it holds in memory;
+Forget names each place that keeps a copy and takes the copy with it,
+and `forgotten` has the place ask for another.
+Typing another key there replaces the secret, except where a sign-in keeps it; removing the service forgets the copy.
 
 The browser sign-in at Google and at an MCP server stays the person's own.
 The give keeps the client's secret, and their next sign-in there uses it with nothing typed.
 GitHub's own github.com takes no key, since it signs in with a code.
 A computer that runs work asks behind the contract change `secret-give-places`, as a give to a connection does behind `secret-gives-elsewhere`.
 The place is always one of the first mate's computer's own.
-`give.places.rule.test.ts` checks that a value arrives only where the card whose Allow was pressed says.
+`give.places.rule.test.ts` checks that a value arrives only where the card whose Allow was pressed says, and that no use sends the old one after Replace.
 Its 490 cases use two of the ten places, with two secrets and four key fields.
 One first give of each place waits beside each of the seven others, over five events and seven ways of answering.
 
@@ -1369,7 +1425,10 @@ End access stops unused authority, not an already-sent request or a copy a recip
 
 An app service keeps its own keys here as hidden entries, through `SecretsSettings` (`keepHidden`, `forgetHidden`, `reference`, `programKeys` and `use`, the `IntegrationKeys` interface in `src/core/integrations/secrets.ts`).
 `SecretsSettings` serves these, and the brokers it registers ("Brokered uses and bounded reads"), through `SecretAppServices` (`appServices.ts`).
-A hidden entry is written with `discoverable: false`: Settings → Secrets lists it by its label, while the crew's catalog, a task's request and a program launch never reach it.
+A hidden entry is written with `discoverable: false`:
+Settings → Secrets lists it by its label unless it is a secret's copy ("One key for a connection and your crewmates"),
+while the crew's catalog,
+a task's request and a program launch never reach it.
 `keepHidden` writes under a reference the service names, or a fresh one no entry, rule or history names; it never replaces an entry the captain added, and it zero-fills the value it was handed.
 A fresh reference, from `keepHidden` or `reference`, stays reserved until its entry is written, and its write lands only where no entry stands, so two keeps under one label at the same moment get two references, and a secret saved meanwhile under the picked one sends the keep to the next.
 One from `reference` carries a random part of its own, so no other key is ever kept under it:
@@ -1383,6 +1442,7 @@ and answers that one is gone only once Secrets opened and lists it no more:
 while Secrets is locked it answers no,
 so a service that keeps its record of the entry until a yes can forget it later.
 `use` runs through the service's own registered broker and waits for the use to end with the broker's private result.
+A key the person typed is kept with `keepTyped` instead, as a secret and its copy.
 The Google integration's sign-in,
 MCP servers' keys,
 the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)),
@@ -1402,21 +1462,23 @@ Signing out where the sign-in was made withdraws the consent: the service forget
 A saved decision naming a sign-in's hidden entry no longer applies and is not listed, and the next decision the captain confirms leaves it out of the record (`withoutKept` in `keptDecisions.ts`), since every authority write needs a fresh confirmation and none is made silently.
 Settings → Secrets keeps listing a sign-in's hidden entry, with no Replace, Forget or decisions: it is replaced by signing in again and removed by signing out, in Settings → Integrations.
 A header the person saves on the reporting connection is the same consent: its `usage-report` broker declares `signIn`, sends only to the saved address, and the connection's Remove forgets the entry.
-Its hidden entry carries the typed `consumer` `usage-report`, so its row says Infinitary keeps it for the reporting connection and offers Manage in Intelligence instead of Integrations.
+Its hidden entry carries the typed `consumer` `usage-report`.
+Every typed key below is a secret's copy, so the secret's row names what uses it; one no secret could be made for yet has a row of its own, which says what Infinitary keeps it for and offers Manage.
 The broker also names which entries the connection still uses (`keeps`); a marked entry it no longer names, left by a save that could not forget the old header, shows the view's `unnamed`, says no connection uses it, and offers Forget, which the controller allows on such an entry alone.
 When the protected owner opens, or the broker joins an open one, `SecretAppServices` forgets each such leftover; a connection file that cannot be read names nothing for certain, so nothing is forgotten until it reads again.
 A search service's key the person adds to Web search is the same consent: its `web-search` broker declares `signIn`, sends only to that service's own address, and the service's Remove forgets the entry.
-Its hidden entry carries the typed `consumer` `web-search`, so its row says Infinitary keeps it for a search service and offers Manage in Intelligence, and the broker's `keeps` names the entries the saved list still uses.
+Its hidden entry carries the typed `consumer` `web-search`, and the broker's `keeps` names the entries the saved list still uses.
 A key the person gives a native decision model, Jev or Gemini Decision 1, when turning it on in Settings → Intelligence is the same consent: its `decision-models` broker declares `signIn`, sends only to that model's own address, and the model's Remove forgets the entry, so each decision asks nothing, and Use history counts it ("History").
-Its hidden entry carries the typed `consumer` `decision-models`, so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence, which opens Decisions on the first kept key's menu, and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
+Its hidden entry carries the typed `consumer` `decision-models`,
+its Manage opens Decisions on the first kept key's menu,
+and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
 The Gemini key a person adds for calls in Settings → Intelligence → Models → Live voice is the same consent: its `live-voice` broker declares `signIn` and sends only to Google, for the live model list and a one-session token for each session of a call, and Remove the Gemini key forgets the entry ([Live voice](live-voice.md#the-gemini-key)).
 The OpenAI key added there is the same consent through a broker of its own,
 `live-voice-openai`,
 which sends only to OpenAI,
 to check the key and to open each session of a call ([its page](live-voice/openai-key.md)).
 Each key's hidden entry carries the typed `consumer` `live-voice`,
-so its row says Infinitary keeps it for live voice models and offers Manage in Intelligence,
-which opens the menu on the first kept key's row in Live voice.
+and its Manage opens the menu on the first kept key's row in Live voice.
 The `live-voice` broker's `keeps` names both keys' entries, since Secrets asks one broker for a consumer's.
 A cloud sandbox provider's key a person connects in Settings → Integrations,
 or gives from Secrets,
@@ -1440,7 +1502,8 @@ Right before the start every path and digest is checked again, and a change answ
 The consumer's own transport starts the program with the values in its environment, and the broker deletes them from the environment it handed over once the start returns.
 The program's handle goes privately to that consumer, and a failed start's words come back with every value replaced.
 The keys are hidden entries marked `forProgram` in the vault, the view and the recovery archive.
-A key copied from a kept secret also names that secret ("Handing a kept secret to a connection").
+Each also names the secret it is a copy of ("One key for a connection and your crewmates"):
+one typed on a Runs line gets its secret once the program started with it and the line is saved (`shareTyped`).
 The person gave them with the program, such as the values on an MCP server's Runs line, and that is the consent to every start of it, as signing in is to a sign-in's use ("App sign-ins").
 The broker declares it with `givenWithProgram`, and `prepareBrokered` allows a use with no card, no system confirmation and no saved decision only when every secret it names is a hidden entry marked `forProgram`; a crew-visible entry or a sign-in named for a program asks like any other use, and so does a program's key that a `signIn` adapter would spend.
 The journal marks the use's request `given` and writes no approval line, and history marks the use `given` with no approval ("Added with the program" in Use history).

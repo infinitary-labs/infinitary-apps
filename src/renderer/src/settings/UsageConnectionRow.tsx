@@ -8,6 +8,7 @@ import type {
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Input, SecretField, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
+import { KEY_PLACE, KeyLine, useKeyRemoval } from "./KeyInSecrets";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { SettingError, SettingRow } from "./settingRows";
 import "./usageConnection.css";
@@ -27,6 +28,8 @@ const PROBLEM_WORDS: Record<UsageConnectionProblem, () => string> = {
 
 /** The place whose words a refused removal says, on the row. */
 const REMOVE = "remove";
+/** Its headers' values, as Secrets names what uses them. */
+const KEYS = { place: KEY_PLACE.reporting, id: "connection" };
 
 type HeaderDraft = { key: number; name: string; value: string; kept: boolean };
 
@@ -84,6 +87,7 @@ export function UsageConnectionRow() {
   const [armed, setArmed] = useState(false);
   useEffect(() => void refresh(), [refresh]);
   const focusAfter = useFocusAfter(() => document.querySelector(ROW), [view, editing, armed]);
+  const removal = useKeyRemoval(KEYS);
   if (view === undefined) return null;
   const host = view ? new URL(view.endpoint).host : null;
   const removeButton = (
@@ -138,6 +142,7 @@ export function UsageConnectionRow() {
         ) : armed ? (
           <div className="fm-usage-conn-remove">
             <p>{m.settingsUsageConnectionRemoveWarning()}</p>
+            {removal.tick}
             <div className="fm-usage-conn-acts">
               <Button
                 variant="secondary"
@@ -146,12 +151,14 @@ export function UsageConnectionRow() {
                 onClick={() => {
                   setArmed(false);
                   focusAfter(ROW_BUTTON);
-                  void save(
-                    async () => ({
-                      connection: await window.infinitary.settings.removeUsageConnection(),
-                    }),
-                    () => ({ connection: null }),
-                    REMOVE,
+                  void removal.remove(() =>
+                    save(
+                      async () => ({
+                        connection: await window.infinitary.settings.removeUsageConnection(),
+                      }),
+                      () => ({ connection: null }),
+                      REMOVE,
+                    ),
                   );
                 }}
               >
@@ -171,6 +178,8 @@ export function UsageConnectionRow() {
           </div>
         ) : locked ? (
           <PolicyLockedLine policy={policy} policyKey="disableUsageConnection" />
+        ) : view ? (
+          <KeyLine use={KEYS} />
         ) : null
       }
       control={

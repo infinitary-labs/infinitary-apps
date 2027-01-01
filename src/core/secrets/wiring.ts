@@ -218,6 +218,7 @@ export function startSecrets(options: {
               initialize,
               standing: () => options.alwaysOff?.() !== true,
               copiesReplaced: (refs) => secrets.copiesReplaced(refs),
+              copiesForgotten: (refs) => secrets.copiesForgotten(refs),
             }),
           ...(seal
             ? {

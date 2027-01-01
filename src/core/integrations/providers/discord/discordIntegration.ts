@@ -433,12 +433,34 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
     },
   });
 
-  /** Keep a token under a fresh reference; throws words when Secrets cannot. */
-  type KeepToken = (label: string, token: string) => Promise<string>;
-  const keepTyped: KeepToken = async (label, token) => {
-    const ref = await options.keys.keepHidden({ label, value: Buffer.from(token, "utf8") });
-    if (!ref) throw new Error(m.integrationsDiscordNoSecrets());
-    return ref;
+  /** Keep a token, answering its reference and what a save that fails takes back; throws words when Secrets cannot. */
+  type KeepToken = (
+    label: string,
+    token: string,
+    replaces?: string,
+  ) => Promise<{ ref: string; undo?: () => Promise<void> }>;
+  const keepTyped: KeepToken = async (label, token, replaces) => {
+    const kept = await options.keys.keepTyped({
+      label,
+      name: label,
+      value: Buffer.from(token, "utf8"),
+      replaces,
+    });
+    if (!kept) throw new Error(m.integrationsDiscordNoSecrets());
+    return kept;
+  };
+  /** Save a token just kept, ending the one before; a save that fails takes the new one back. */
+  const saveToken = async (
+    { ref, undo }: Awaited<ReturnType<KeepToken>>,
+    before: string | undefined,
+    change: () => Promise<void>,
+  ): Promise<void> => {
+    try {
+      await ending([...(before ? [before] : []), ref], change);
+    } catch (error) {
+      await undo?.();
+      throw error;
+    }
   };
 
   const addBot = async (
@@ -461,8 +483,10 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
     }
     // i18n-exempt: never reached with fewer than 99 bots
     if (id === undefined) throw new Error("Too many Discord bots.");
-    const ref = await keep(tokenLabel(found.bot.name), token);
-    await ending([ref], () => write((bots) => [...bots, { id, token: ref, ...found }]));
+    const keptToken = await keep(tokenLabel(found.bot.name), token);
+    await saveToken(keptToken, undefined, () =>
+      write((bots) => [...bots, { id, token: keptToken.ref, ...found }]),
+    );
     options.changed();
     return id;
   };
@@ -473,16 +497,16 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
     const found = await facts((path) => askWith(value, path));
     if (found.application !== bot.application)
       throw new Error(m.integrationsDiscordOtherBot({ name: bot.bot.name }));
-    const ref = await keep(tokenLabel(found.bot.name), value);
+    const keptToken = await keep(tokenLabel(found.bot.name), value, bot.token);
     holds.forget(id);
     unreachable.delete(id);
-    await ending([bot.token, ref], () =>
+    await saveToken(keptToken, bot.token, () =>
       update(id, (saved) => {
         const { signedOut: _out, ...rest } = saved;
         return {
           ...rest,
           ...found,
-          token: ref,
+          token: keptToken.ref,
           ...(found.team && saved.team?.you
             ? { team: { ...found.team, you: saved.team.you } }
             : {}),
@@ -541,16 +565,14 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
         }),
         give: async (key, claim) => {
           const token = key.value.toString("utf8");
-          const keep: KeepToken = (label) => key.keep(label);
+          const keep: KeepToken = async (label) => ({ ref: await key.keep(label) });
           if (id === undefined) await addBot(token, keep, claim);
           else await putToken(id, token, keep);
         },
       };
     },
-    holding: (refs) =>
-      read()
-        .filter((bot) => refs.includes(bot.token))
-        .map(({ id }) => id),
+    keys: () =>
+      read().map(({ id, token, bot }) => ({ id, ref: token, secret: tokenLabel(bot.name) })),
     replaced: (refs) => {
       for (const { id, token } of read()) {
         if (!refs.includes(token)) continue;
@@ -561,6 +583,9 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
             console.warn("[integrations] could not check a Discord bot's replaced token", error),
           );
       }
+    },
+    forgotten: (refs) => {
+      for (const { id, token } of read()) if (refs.includes(token)) reach.refused(id);
     },
   };
 

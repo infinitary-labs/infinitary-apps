@@ -90,6 +90,7 @@ import {
   needsSetup,
   useGoogleAim,
 } from "./GoogleRowAsides";
+import { KeyLine, KeyRemoveConfirm, keysOf, keyUseOf, useSecretsView } from "./KeyInSecrets";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
 import { type McpLeftover, mcpLeftover, mcpLeftoverWords } from "./mcpLeftover";
@@ -149,6 +150,9 @@ const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null 
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 /** What belongs to no row, whose refusal stands at the top. */
 const SECTION = "";
+/** The keyboard goes back to the row whose question closed. */
+const focusRow = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-integration-toggle="${CSS.escape(id)}"]`)?.focus();
 /** The rows read again behind a press, which no control shows. */
 const READ_AT = "read";
 /** The two presses on an MCP server's sign-in waiting for the browser. */
@@ -214,6 +218,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   const cloudAllowed = useCallback(() => setCloudAllowing(null), []);
   /** The cloud row whose Remove waits for its answer, since tasks work there. */
   const [cloudRemoving, setCloudRemoving] = useState<string | null>(null);
+  /** The connection whose removal asks whether its key goes too. */
+  const [keyRemoving, setKeyRemoving] = useState<string | null>(null);
+  const secrets = useSecretsView();
   /** A Discord row was removed here: its token works until the person resets it in Discord. */
   const [discordRemoved, setDiscordRemoved] = useState(false);
   /** An X row was removed here: X keeps the app's access until the person removes it there. */
@@ -733,27 +740,33 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       take(next);
     });
   };
-  const remove = async (integration: IntegrationView) => {
+  const remove = async (integration: IntegrationView): Promise<boolean> => {
     setRemoving(null);
+    setKeyRemoving(null);
     const made = await save(
       () => window.infinitary.integrations.remove(integration.id),
       drawRemoved(integration.id),
       rowAt(integration.id, "remove"),
     );
-    if (!made) return;
+    if (!made) return false;
     if (integration.kind === "mcp" && integration.runs && isXAddress(integration.runs))
       setXRemoved(true);
     if (integration.kind === "discord") setDiscordRemoved(true);
     const left = mcpLeftover(integration, "removed");
     if (left) setLeftover(left);
+    return true;
   };
 
   // The tasks' work comes home before the row goes, which can take long and can be refused.
-  const removeCloud = (id: string) => {
+  const removeCloud = async (id: string): Promise<boolean> => {
     setCloudRemoving(null);
-    void ask(rowAt(id, "remove"), () =>
-      sendForAnswer(() => window.infinitary.integrations.remove(id)).then(take),
-    );
+    setKeyRemoving(null);
+    let gone = false;
+    await ask(rowAt(id, "remove"), async () => {
+      take(await sendForAnswer(() => window.infinitary.integrations.remove(id)));
+      gone = true;
+    });
+    return gone;
   };
 
   const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
@@ -866,6 +879,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         ? (onHost.find((row) => row.login !== null && row.login === integration.account) ??
           onHost.find((row) => (row.key ?? row.host) === forgeHost))
         : onHost[0];
+    const keyUse = keyUseOf(integration);
     return (
       <div key={integration.id} {...(forge ? { "data-forge-block": "" } : {})}>
         <IntegrationRow
@@ -958,9 +972,11 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
               : undefined
           }
           onRemove={() => {
+            const asksKey = keyUse && keysOf(secrets, keyUse).deletable.length > 0;
             if (integration.cloud) {
               if (integration.cloud.tasks.length) setCloudRemoving(integration.id);
-              else removeCloud(integration.id);
+              else if (asksKey) setKeyRemoving(integration.id);
+              else void removeCloud(integration.id);
               return;
             }
             // Removing a Google account deletes the Google content read through every one, so
@@ -978,7 +994,8 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
               });
               return;
             }
-            void remove(integration);
+            if (asksKey) setKeyRemoving(integration.id);
+            else void remove(integration);
           }}
           useOn={
             integration.takesUseOn
@@ -1035,13 +1052,25 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
             onRemove={() => removeCloud(integration.id)}
             onCancel={() => {
               setCloudRemoving(null);
-              document
-                .querySelector<HTMLElement>(
-                  `[data-integration-toggle="${CSS.escape(integration.id)}"]`,
-                )
-                ?.focus();
+              focusRow(integration.id);
             }}
           />
+        )}
+        {keyUse && keyRemoving === integration.id && (
+          <KeyRemoveConfirm
+            integration={integration}
+            use={keyUse}
+            onRemove={() => (integration.cloud ? removeCloud(integration.id) : remove(integration))}
+            onCancel={() => {
+              setKeyRemoving(null);
+              focusRow(integration.id);
+            }}
+          />
+        )}
+        {keyUse && open === integration.id && keyRemoving !== integration.id && (
+          <div className="fm-integrations-renamed">
+            <KeyLine use={keyUse} saidAbove={integration.kind !== "mcp"} />
+          </div>
         )}
         {isCloudRow(integration) &&
           cloudAllowing === integration.id &&

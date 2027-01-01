@@ -12,7 +12,14 @@ import {
 
 /** Metadata only. Values never cross this contract. Task labels are not authority (INF-1093). */
 /** One listed secret: metadata only, with the captain's environment label when it has one. */
-export type SecretReference = { ref: string; label: string; version: string; environment?: string };
+export type SecretReference = {
+  ref: string;
+  label: string;
+  version: string;
+  environment?: string;
+  /** The connections and services that use it too, by name (docs/secrets.md, "One key for a connection and your crewmates"). */
+  usedBy?: string[];
+};
 export type Injection = {
   id: string;
   reason: string;

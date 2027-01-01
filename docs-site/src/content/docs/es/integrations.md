@@ -187,7 +187,7 @@ Si el servidor necesita una clave, ponla tú mismo al principio de la línea **E
 Infinitary pasa la clave a [Secretos](/es/secrets/), y la línea solo conserva una referencia a ella.
 El servidor recibe la clave cada vez que se inicia, sin preguntarte.
 Tu primer oficial y tu tripulación nunca la ven.
-Quitar el servidor olvida sus claves.
+Quitar el servidor conserva sus claves en Secretos, a menos que marques **Eliminar también la clave de Secretos**.
 Si la clave ya está en Secretos, pide en cambio a tu primer oficial que [se la dé al servidor](/es/secrets/#when-a-connection-needs-one).
 
 Para cambiar el comando de un servidor local, abre el menú al final de su fila y elige **Editar comando** y luego **Guardar**.
@@ -329,7 +329,7 @@ Discord prohíbe usar el texto de los mensajes para entrenar un modelo de IA sin
 Cuando Discord pide a Infinitary que vaya más despacio, esa acción espera lo que Discord diga antes de volver a ejecutarse.
 Cuando Discord deja de aceptar el token, la fila dice **necesita volver a iniciar sesión**; pega en la fila un token nuevo de **Reset Token**.
 Para conectar otro bot, pulsa **Discord** otra vez.
-Quitar una fila de Discord olvida su token; el token sigue funcionando hasta que lo restablezcas o elimines la aplicación en el Developer Portal, que la pestaña te ofrece abrir.
+Quitar una fila de Discord conserva su token en Secretos, a menos que marques **Eliminar también la clave de Secretos**; el token sigue funcionando hasta que lo restablezcas o elimines la aplicación en el Developer Portal, que la pestaña te ofrece abrir.
 Tu primer oficial también puede ofrecerte Discord en una tarjeta: su **Abrir Integraciones** abre esta configuración, y nada empieza hasta que pulses **Conectar**.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
@@ -363,7 +363,7 @@ Conecta uno aquí una sola vez y luego elige **Sandbox en la nube** en **Se ejec
    Una segunda cuenta del mismo proveedor también lleva un nombre propio.
 3. Presiona **Conectar**.
 
-Infinitary prueba primero la clave y luego la guarda en [Secretos](/es/secrets/).
+Infinitary prueba primero la clave y luego la guarda en [Secretos](/es/secrets/), donde tu tripulación también puede pedir usarla.
 Abre la nueva fila para decidir lo que pueden hacer sus sandboxes:
 
 - **Límite mensual** es lo máximo que pueden costar los sandboxes de esta cuenta en un mes calendario, para todos sus proyectos juntos.
@@ -377,11 +377,12 @@ El menú al final de la fila tiene:
 
 - **Usar primero**: las tareas nuevas prueban esta cuenta antes que las demás.
 - **En pausa**: allí no empieza ningún sandbox, y los que están en marcha siguen hasta detenerse.
-- **Quitar**: el trabajo de las tareas vuelve a casa, y luego Infinitary elimina sus sandboxes y olvida la clave.
+- **Quitar**: el trabajo de las tareas vuelve a casa, y luego Infinitary elimina sus sandboxes. La clave se queda en Secretos, a menos que marques **Eliminar también la clave de Secretos**.
 
 Si más adelante el proveedor rechaza la clave, la fila lo dice y acepta una nueva en su lugar.
 Tu primer oficial y tu tripulación pueden ver la lista de sandboxes activos y leer el costo de este mes.
 No pueden crear ni eliminar un sandbox de esta manera, y nunca ven la clave.
+El programa de un tripulante que usa la propia clave te pregunta primero; puede llegar a todos los sandboxes de la cuenta, fuera del límite mensual.
 
 ## Lo que cada acción puede hacer sin preguntarte {#what-each-action-may-do-without-asking-you}
 

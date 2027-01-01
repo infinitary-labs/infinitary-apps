@@ -15,6 +15,7 @@ import {
   type KeyPlaceNamed,
   KeyPlaces,
   type KeyPlaceTarget,
+  type PlacedKey,
   placeStands,
   validKeyPlaceNamed,
 } from "./keyPlaces";
@@ -75,10 +76,7 @@ export type SecretGiveAnswer =
   | { give: string; state: "unavailable"; refused: SecretGiveRefusal; help: string };
 
 /** What a give reaches of the connections. */
-export type GiveConnections = Pick<
-  KeyHandOver,
-  "target" | "stands" | "give" | "holding" | "restart"
->;
+export type GiveConnections = Pick<KeyHandOver, "target" | "stands" | "give" | "keys" | "restart">;
 
 /** The give verbs of a task's command (`SecretsCommand`). */
 export type SecretGiveCommand = {
@@ -89,6 +87,8 @@ export type SecretGiveCommand = {
 };
 
 const BROKER = "secret-give";
+/** The program connections' place beside the registered ones, as a secret's row opens it. */
+const PROGRAMS = "mcp";
 /** The one credential a key field's give opens, as its facts name it. */
 const KEY = "key";
 const REFERENCE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
@@ -262,7 +262,7 @@ export class SecretGives {
       stands: () => connections.stands(target) && listens().every((rule) => events.includes(rule)),
       give: (_value, keep) =>
         connections.give(target, { variable, keep: (label) => keep({ label, forProgram: true }) }),
-      holds: (copy) => connections.holding([copy]).length > 0,
+      holds: (copy) => connections.keys().some((key) => key.ref === copy),
       replaced: (copy) => void connections.restart([copy]).catch(() => undefined),
     };
   }
@@ -293,7 +293,7 @@ export class SecretGives {
             return ref;
           },
         }),
-      holds: (copy) => this.places.holding([copy]).length > 0,
+      holds: (copy) => this.places.keys().some((key) => key.ref === copy),
       replaced: (copy) => this.places.replaced([copy]),
     };
   }
@@ -341,18 +341,30 @@ export class SecretGives {
     };
   }
 
-  /** What holds any of these copies, by name. */
-  holding(refs: readonly string[]): string[] {
+  /** Every key a connection or service uses now. */
+  keys(): PlacedKey[] {
     return [
-      ...(this.connections?.holding(refs) ?? []).map((one) => one.name),
-      ...this.places.holding(refs),
+      ...(this.connections?.keys() ?? []).map((key) => ({ ...key, place: PROGRAMS })),
+      ...this.places.keys(),
     ];
+  }
+
+  /** What holds any of these copies, by name, each name once. */
+  holding(refs: readonly string[]): string[] {
+    const held = this.keys().filter((key) => refs.includes(key.ref));
+    return [...new Set(held.map((key) => key.name))];
   }
 
   /** A Replace wrote these copies: each holder takes the new value. */
   copiesReplaced(refs: readonly string[]): void {
     void this.connections?.restart(refs).catch(() => undefined);
     this.places.replaced(refs);
+  }
+
+  /** A secret was forgotten with these copies: each holder stops, and asks for another key. */
+  copiesForgotten(refs: readonly string[]): void {
+    void this.connections?.restart(refs).catch(() => undefined);
+    this.places.forgotten(refs);
   }
 
   private async versionOf(copy: string): Promise<number | undefined> {

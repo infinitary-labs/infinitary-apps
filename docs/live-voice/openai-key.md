@@ -6,7 +6,12 @@ The pick's approval screen and test call are the same ones (`docs/live-voice.md`
 
 ## Where the key goes
 
-The key is a Secrets entry of its own (consumer `live-voice`), named by the settings row `live-voice-openai-key`; nothing reads it back.
+The key is a secret the crew can ask for too,
+with a hidden copy for calls (consumer `live-voice`;
+`docs/secrets.md`,
+"One key for a connection and your crewmates"),
+named by the settings row `live-voice-openai-key`;
+nothing reads it back.
 Its broker, `live-voice-openai` (`src/core/call/openAiVoiceKey.ts`), spends it on two requests, both to `https://api.openai.com/v1`:
 
 - **Whether OpenAI takes it**: `GET /models`, which bills nothing, when the key is kept or given and each time Settings asks for the group.
@@ -14,7 +19,7 @@ Its broker, `live-voice-openai` (`src/core/call/openAiVoiceKey.ts`), spends it o
 - **Each session of a call or test call**, opened by the code a connection's voices use (`src/core/pi/openAiVoiceSocket.ts`), under the same address and network checks.
 
 The broker opens the connection itself, so a call holds the open connection and never the key.
-**Remove the OpenAI key** forgets the entry and ends a call open on it.
+**Remove the OpenAI key** forgets that copy, keeps the secret unless the person ticks Delete the key from Secrets too, and ends a call open on it.
 
 ## What OpenAI's row says
 

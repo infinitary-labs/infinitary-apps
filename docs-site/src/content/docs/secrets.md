@@ -156,7 +156,7 @@ Ask your first mate to give it: Infinitary puts up a card naming the secret, the
 **Allow** asks you to confirm once, and the connection then gets the key at every start with no further question.
 What you had set to Always allow there stays, and you can add a new server with the same press.
 If the program does not start with the key, nothing changes.
-The connection keeps its own copy: **Replace** updates it there too, while **Forget** leaves it there until you remove the connection.
+**Replace** updates the key there too, and **Forget** ends its use there, so the connection asks for another key.
 
 ### When another service needs one
 
@@ -170,8 +170,17 @@ The card names the secret, what gets it and each address the key is sent to.
 **Allow** asks you to confirm once; Infinitary then tries the key there and keeps a copy only if it works.
 The copy is used with no further question until you remove it in Settings.
 Google and an MCP server still ask you to sign in in your browser afterward.
-**Replace** updates the copy there too, while **Forget** leaves it there and names where.
+**Replace** updates the copy there too, and **Forget** ends its use there, so that place asks for another key.
 You can still type a key in Settings yourself.
+
+### When you type a key in Settings
+
+A key you type for a connection, such as a cloud sandbox, a web search service or an MCP server, becomes a secret here, such as "boat.dev API key".
+The connection gets it without asking, and your crew asks for it like any other secret, so one key serves both.
+The secret's row lists the connections that use it, and the connection names the secret and opens it.
+**Replace** from either place changes what both use.
+Removing the connection keeps the secret, unless you tick **Delete the key from Secrets too**.
+Keys you typed in an earlier version become secrets on their own when Infinitary updates.
 
 ## Saved decisions
 
@@ -269,11 +278,10 @@ When a site gives its key only through its own Copy button or inside a text box,
 
 ## Keys for your integrations
 
-When you sign in to Google, GitHub, GitLab, Bitbucket or an MCP server, or add an MCP server with keys, in Settings → **Integrations**, Infinitary keeps those keys in Secrets.
+When you sign in to Google, GitHub, GitLab, Bitbucket or an MCP server in Settings → **Integrations**, Infinitary keeps the keys of that sign-in in Secrets.
 It keeps the secret of the Google client you set up there too.
 Secrets lists them with **Manage in Integrations** in place of Replace and Forget.
-A server's key also offers **Copy value**; a sign-in's entry does not.
-Infinitary uses them without asking, because signing in, or adding the server with its keys, was your consent.
+Infinitary uses them without asking, because signing in was your consent.
 Your crew cannot see them or ask to use them.
 Sign out, or remove the server, in Integrations to forget them.
 See [Integrations](/integrations/).

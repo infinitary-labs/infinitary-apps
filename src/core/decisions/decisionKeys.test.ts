@@ -112,6 +112,7 @@ function attachLater(): {
       shown: () => true,
       reference: async (label) => attached?.reference(label),
       keepHidden: async (input) => attached?.keepHidden(input),
+      keepTyped: async (key) => attached?.keepTyped(key),
       forgetHidden: async (ref) => (await attached?.forgetHidden(ref)) ?? false,
       registerBroker: (broker) => {
         if (attached) attached.registerBroker(broker);
@@ -200,6 +201,7 @@ describe("a decision model's key", () => {
       registerBroker: (broker) => secrets.keys.registerBroker(broker),
       reference: (label) => secrets.keys.reference(label),
       keepHidden: (input) => secrets.keys.keepHidden(input),
+      keepTyped: (key) => secrets.keys.keepTyped(key),
       forgetHidden: (ref) => secrets.keys.forgetHidden(ref),
       use: (input) => secrets.keys.use(input),
     });
@@ -371,6 +373,10 @@ describe("the move, stopped at any step", () => {
         keepHidden: async (input) => {
           halt("keep");
           return secrets.keepHidden(input);
+        },
+        keepTyped: async (key) => {
+          halt("keep");
+          return secrets.keepTyped(key);
         },
       },
       files: {

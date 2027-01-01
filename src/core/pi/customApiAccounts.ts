@@ -778,11 +778,11 @@ export class CustomApiAccountOwner {
     return [...this.live.values()].flatMap((live) => refsOf(live.stored.kept));
   }
 
-  /** The saved connections that name one of these entries. */
-  accountsKeeping(refs: readonly string[]): string[] {
-    return [...this.live]
-      .filter(([, live]) => refsOf(live.stored.kept).some((ref) => refs.includes(ref)))
-      .map(([id]) => id);
+  /** Each Secrets entry the saved connections name, with the connection naming it. */
+  keptSecrets(): { id: string; ref: string }[] {
+    return [...this.live].flatMap(([id, live]) =>
+      refsOf(live.stored.kept).map((ref) => ({ id, ref })),
+    );
   }
 
   /**
@@ -790,7 +790,8 @@ export class CustomApiAccountOwner {
    * checks stand: the address, and what each model answers there, are the same.
    */
   valuesReplaced(refs: readonly string[]): void {
-    for (const id of this.accountsKeeping(refs)) {
+    const held = this.keptSecrets().filter(({ ref }) => refs.includes(ref));
+    for (const id of new Set(held.map((one) => one.id))) {
       const live = this.live.get(id);
       if (!live) continue;
       live.locked = true;

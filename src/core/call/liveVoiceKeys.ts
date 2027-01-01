@@ -44,7 +44,7 @@ type Operation = "models" | "token";
 export type LiveVoiceKeysDeps = {
   secrets: Pick<
     IntegrationKeys,
-    "shown" | "keepHidden" | "forgetHidden" | "registerBroker" | "registerPlace" | "use"
+    "shown" | "keepTyped" | "forgetHidden" | "registerBroker" | "registerPlace" | "use"
   >;
   settings: Pick<SettingsStore, "getLiveVoiceKey" | "readLiveVoiceKeys" | "setLiveVoiceKey">;
   /** Google's address, which the key is sent to alone. */

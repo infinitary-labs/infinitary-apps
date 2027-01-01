@@ -224,7 +224,7 @@ describe("giving a kept secret to a connection by command", () => {
           : { refused: "connection" },
       stands: () => true,
       give: async () => undefined,
-      holding: () => [],
+      keys: () => [],
       restart: async () => undefined,
     });
     const { entries } = await settings.put({
@@ -334,7 +334,7 @@ describe("giving a kept secret to a connection by command", () => {
           give: async () => {},
         };
       },
-      holding: () => [],
+      keys: () => [],
     });
     const run = await command(settings.commandFor({ task: "status-task" }));
     const raw = (id: string, to: string) =>

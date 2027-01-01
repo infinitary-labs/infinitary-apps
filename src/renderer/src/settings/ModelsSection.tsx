@@ -115,7 +115,7 @@ export function ModelsSection({
   onSetDecisions: (decisions: DecisionsSettings, asks?: boolean) => unknown;
   /** Write-only: the key goes down, the row's new state comes back. */
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
-  onRemoveDecisionKey: (id: DecisionModelId) => void;
+  onRemoveDecisionKey: (id: DecisionModelId) => Promise<boolean>;
   /** One use switched, after the consent dialog when it asks first. */
   onSetDecisionUse: (request: DecisionUseRequest) => void;
 }) {

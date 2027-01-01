@@ -65,7 +65,7 @@ import {
   toolAnswer,
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
-import { mcpProgramKeys, namedRefs } from "./mcpProgramKeys";
+import { lineKeys, mcpProgramKeys, namedRefs } from "./mcpProgramKeys";
 import {
   connectError,
   loggedWhy,
@@ -734,7 +734,7 @@ export function mcpIntegration(
     link.listening = true;
   };
 
-  const { keepValues, forgetKept, moveKeys } = mcpProgramKeys({
+  const { keepValues, forgetKept, shareKept, moveKeys } = mcpProgramKeys({
     keysOf: () => options.keys,
     servers: () => servers,
     serversReadWhole: launched !== undefined,
@@ -785,6 +785,7 @@ export function mcpIntegration(
     keys: () => options.keys,
     keepValues,
     forgetKept,
+    shareKept,
     policyRefusal,
     editing,
     adding,
@@ -967,6 +968,7 @@ export function mcpIntegration(
         }
         kept = [];
         installLink(id, link);
+        if (options.keys) await shareKept(options.keys, name, runs, undefined);
         return id;
       } catch (error) {
         console.warn(
@@ -1028,7 +1030,7 @@ export function mcpIntegration(
     }),
     giveKey,
     keyPlace,
-    heldKeys: (id) => [...(namedRefs([serverOf(id)]) ?? [])],
+    heldKeys: (id) => lineKeys(serverOf(id).runs),
 
     signInAgain: async (id, handle, commit) => {
       const server = serverOf(id);

@@ -35,6 +35,7 @@ import { useCommandKeys } from "../app/keyHints";
 import {
   openCustomApis,
   openDecisionModels,
+  openIntegration,
   openIntegrations,
   openLiveVoiceKey,
   openUsageConnection,
@@ -46,6 +47,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
+import { KEY_PLACE } from "./KeyInSecrets";
 import {
   KeyringNotice,
   KeyringPasswordForm,
@@ -840,6 +842,7 @@ function SecretRow({
       : projects > 0
         ? m.settingsSecretsProjectsStatus({ count: projects, status: usage })
         : usage;
+  const usedBy = entry.usedBy ?? [];
   return (
     <li className="fm-secrets-key" data-secret-row={entry.ref}>
       <details
@@ -859,7 +862,13 @@ function SecretRow({
             )}
           </span>
           <span className="fm-secrets-key-status" data-secret-status>
-            {status}
+            {usedBy.length > 0 && (
+              <span data-secret-used-by>
+                {m.secretsUsedBy({ connections: formatList(usedBy.map(({ name }) => name)) })}
+              </span>
+            )}
+            {/* A connection uses it, so "Not used yet" would only mean the crew's side. */}
+            {!(usedBy.length > 0 && status === SECRETS_WORDS.notUsed) && <span>{status}</span>}
           </span>
         </summary>
         <div className="fm-secrets-key-body">
@@ -973,6 +982,7 @@ function OwnSecret({
         !question && view.alwaysAllowed !== undefined && <CrewUse entry={entry} asking={asking} />
       )}
       {projects}
+      {!question && <UsedBy entry={entry} />}
       {question ? (
         <SecretQuestion question={question} {...answeringOf(asking)} onAnswer={asking.answer} />
       ) : (
@@ -1010,6 +1020,41 @@ function OwnSecret({
       {rules.length > 0 && <Decisions rules={rules} at={at} asking={asking} />}
     </>
   );
+}
+
+/** Where each connection that uses a secret is managed, by its place (docs/secrets.md, "One key for a connection and your crewmates"). */
+const MANAGED_AT: Record<string, (id: string) => void> = {
+  [KEY_PLACE.cloud]: openIntegration,
+  [KEY_PLACE.discord]: openIntegration,
+  [KEY_PLACE.mcp]: openIntegration,
+  [KEY_PLACE.webSearch]: openWebSearchServices,
+  [KEY_PLACE.decisions]: openDecisionModels,
+  [KEY_PLACE.liveVoice]: openLiveVoiceKey,
+  [KEY_PLACE.reporting]: openUsageConnection,
+  "custom-api": openCustomApis,
+};
+
+/** The connections that use this secret without asking, each with the way to where it is managed. */
+function UsedBy({ entry }: { entry: Entry }) {
+  return (entry.usedBy ?? []).map(({ place, id, name }) => {
+    const manage = MANAGED_AT[place];
+    return (
+      <div
+        key={`${place} ${id}`}
+        className="fm-secrets-key-read"
+        data-secret-used-by-connection={id}
+      >
+        <span>{m.secretsUsesWithoutAsking({ connection: name })}</span>
+        {manage && (
+          <Button variant="secondary" onClick={() => manage(id)}>
+            {manage === openIntegration
+              ? m.settingsSecretsManageInIntegrations()
+              : m.settingsSecretsManageInIntelligence()}
+          </Button>
+        )}
+      </div>
+    );
+  });
 }
 
 /**

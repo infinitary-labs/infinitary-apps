@@ -567,14 +567,18 @@ Ordinary crewmates, the first mate and panels keep the rules above unchanged.
 
 An integration keeps a key it signs in with in [Secrets](secrets.md), never in a file of its own (INF-785; the captain: "secrets used to access the external data should be handled by the planned secret management capability").
 A binding reaches Secrets through one interface, `IntegrationKeys` (`src/core/integrations/secrets.ts`), which the app's Secrets controller implements ([Secrets](secrets.md#app-services)).
-The key is a hidden entry: Settings -> Secrets lists it by its label, and the crew's catalog never does.
+A sign-in's key is a hidden entry: Settings -> Secrets lists it by its label, and the crew's catalog never does.
+A key the person types is a secret the crew can ask for too,
+and the integration uses a hidden copy of it ([Secrets](secrets.md#one-key-for-a-connection-and-your-crewmates)):
+the open row names the secret and opens it,
+and says so when it was forgotten.
 The binding never reads it back: it registers a broker at its first use, and every use goes through that broker inside the protected owner, which applies the key to one checked request and answers the response to the binding alone.
 Signing in on the row is the captain's consent, so the broker declares the app's own sign-in and no use of that key asks: no card, no system confirmation and no saved decision ([Secrets](secrets.md#app-sign-ins)).
 Settings -> Secrets lists the key as kept for a sign-in made here, with Manage in Integrations in place of Replace and Forget.
 The integration's actions keep their own approvals ("The rules").
 A run without Secrets, such as a computer with no system secret store, keeps no key, so a kind that needs one cannot sign in there.
 A key the binding holds in memory, such as an access key, is replaced by "[a kept key]" in every answer and refusal that leaves the service (`IntegrationBinding.redact`), so a place that echoes it back cannot pass it to a caller.
-Removing an integration forgets its key in Secrets.
+Removing an integration forgets a sign-in's key in Secrets; a typed key's secret stays unless the person ticks Delete the key from Secrets too, which the row asks where nothing else uses it.
 No kind takes a key typed into its row except a signed-out Discord row,
 which takes its bot's new token in a field under it through `inf:integrations:discord` ("Discord"),
 and a cloud sandbox row whose key was refused,
@@ -692,7 +696,13 @@ The program is a path when it has a slash, or on Windows a backslash or a drive 
 On Windows each place is tried with the endings `PATHEXT` names, as Windows tries them, so `node` is `node.exe` and `npx` is `npx.cmd`, not the shell script of the same name beside it.
 There the MCP client starts an `.exe` or `.com` file itself, a `.bat` or `.cmd` file through cmd.exe, and a file whose first line is `#!` through the interpreter that line names, while any other file would reach cmd.exe, which opens it with the app Windows keeps for its kind or asks which app to use.
 So on Windows such a program is refused before anything starts, in words naming the program to put in front of it, such as `node.exe` for a JavaScript file.
-A `NAME=value` word is a key: where Secrets is offered, adding the server keeps each value as a hidden Secrets entry labelled with the server's name and the variable, and the saved line names it as `NAME={secret:REF}`, so `mcp.json` holds no value.
+A `NAME=value` word is a key:
+where Secrets is offered,
+adding the server keeps each value as a hidden Secrets entry labelled with the server's name and the variable,
+and the saved line names it as `NAME={secret:REF}`,
+so `mcp.json` holds no value;
+once the line is saved,
+each entry is the copy of a secret the crew can ask for.
 `PATH` is the one setting that stays on the line as written (`STAYS_ON_LINE` in `runs.ts`; the captain: "Keep PATH on the line as a setting that never moves"): the program is found, checked and run with it, so it decides which program runs.
 The binding never reads a key back: each start of such a program is a use through the `mcp-server-keys` broker ([Secrets](secrets.md#programs-that-keep-running)), which checks the program again and hands its keys to it as it starts.
 Putting a key on the line is the captain's consent to the server's use of it (the captain: "when a user puts a value into the mcp server config, that's their consent for it to be used whenever the mcp server is needed"), so no start asks, whether a call, Check or a rule's look starts it.
@@ -742,7 +752,7 @@ Every page of the tool and resource lists is kept, without a total-action row cu
 Existing tools keep their action names and approval rules when the list grows; new actions start by asking.
 The list is read again each time the program starts, and Check now starts it again.
 The menu at the end of a local server’s row offers Edit command, which checks the new program and lists its actions before replacing the old command.
-The connection keeps its row ID, name, pause state, action switches, Use on and saved keys; a new value for a variable goes to Secrets and replaces its earlier key.
+The connection keeps its row ID, name, pause state, action switches, Use on and saved keys; a new value for a variable goes to Secrets and replaces its earlier key's secret.
 A successful edit rotates the connection authority reference, which ends the old program's Always allow grants, place and task allowances, and waiting approvals, even on an older build.
 A Settings draft and a queued first mate edit are tied to the saved command and its key assignments when the request was prepared.
 Event rules and holds cannot follow a replacement without permission.
@@ -1466,7 +1476,7 @@ The kind is addable where the first mate's computer runs macOS or Linux, and a v
 - **Connecting.**
   The Connections box has a chip for each provider under "Cloud sandboxes", with a plus until that provider's rules allow its logo.
   Its form takes the account's API key; a second account of a provider also takes a name, since a key does not say whose it is.
-  The app tries the key with the provider first, keeps it in Secrets and then opens the row, all through `inf:integrations:cloud`.
+  The app tries the key with the provider first, keeps it as a secret the crew can ask for too and then opens the row, all through `inf:integrations:cloud`.
   A refused key opens nothing and is kept nowhere.
 - **The row** says how many sandboxes run and opens to the account's own settings:
   - Monthly limit, one total for all its projects, with what this month used;

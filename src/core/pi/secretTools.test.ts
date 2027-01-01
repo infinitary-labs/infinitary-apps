@@ -49,7 +49,7 @@ function tool() {
           : { refused: "connection", help: `There is no connection named ${connection}.` },
       stands: () => true,
       give: async () => {},
-      holding: () => [],
+      keys: () => [],
       restart: async () => {},
     }),
   });
@@ -164,7 +164,7 @@ describe("the first mate's give_secret", () => {
         asked.push(to);
         return { refused: "no collector answers there" };
       },
-      holding: () => [],
+      keys: () => [],
     });
     const { connection, variable: _variable, ...secret } = GIVE;
     const field = {

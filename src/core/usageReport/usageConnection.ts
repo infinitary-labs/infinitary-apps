@@ -355,7 +355,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     },
     async save(input) {
       if (locked()) throw new PolicyLocked("disableUsageConnection");
-      const kept: string[] = [];
+      const undo: (() => Promise<void>)[] = [];
       try {
         // An older window sends no protocol: the one saved stays at the same address.
         let protocol: UsageConnectionProtocol = input.protocol ?? saved?.protocol ?? "http";
@@ -395,19 +395,22 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
             next.headers.push({ name: header.name, ref: header.old.ref });
             continue;
           }
-          const ref = await deps.keys.keepHidden({
-            label: m.settingsUsageConnectionSecretLabel({ name: header.name }),
+          const label = m.settingsUsageConnectionSecretLabel({ name: header.name });
+          const kept = await deps.keys.keepTyped({
+            label,
+            name: label,
             value: Buffer.from(header.value, "utf8"),
             consumer: USAGE_REPORT_CONSUMER,
+            replaces: header.old?.ref,
           });
-          if (!ref) throw new Refused("secrets-locked");
-          kept.push(ref);
-          next.headers.push({ name: header.name, ref });
+          if (!kept) throw new Refused("secrets-locked");
+          undo.push(kept.undo);
+          next.headers.push({ name: header.name, ref: kept.ref });
         }
         await commit(next);
         return { saved: true, view: viewOf(saved) };
       } catch (caught) {
-        for (const ref of kept) await deps.keys.forgetHidden(ref).catch(() => false);
+        for (const one of undo) await one();
         if (caught instanceof Refused) return { saved: false, problem: caught.problem };
         throw caught;
       }
@@ -577,10 +580,13 @@ function headerPlace(at: {
         },
       };
     },
-    holding: (refs) =>
-      at.saved()?.headers.some((each) => refs.includes(each.ref))
-        ? [m.settingsUsageConnectionTitle()]
-        : [],
+    keys: () =>
+      (at.saved()?.headers ?? []).map(({ name, ref }) => ({
+        ref,
+        id: "connection",
+        name: m.settingsUsageConnectionTitle(),
+        secret: m.settingsUsageConnectionSecretLabel({ name }),
+      })),
     replaced(refs) {
       if (at.saved()?.headers.some((each) => refs.includes(each.ref))) at.replaced();
     },

@@ -94,7 +94,12 @@ A pick the first mate's computer refuses shows a line beside its row.
 
 ### The Gemini key
 
-The key is a Secrets entry of its own (consumer `live-voice`, `docs/secrets.md`), added through a write-only dialog; nothing reads it back.
+The key is a secret the crew can ask for too,
+with a hidden copy for calls (consumer `live-voice`;
+`docs/secrets.md`,
+"One key for a connection and your crewmates"),
+added through a write-only dialog;
+nothing reads it back.
 The dialog stays open until the save answers, and a key Secrets could not keep says so inside it.
 Replace and Remove sit in the menu on Google's row while a key is kept, one Google refused included, whose row also keeps Replace the Gemini key as its step.
 It stays apart from the Gemini key Decisions keeps (`docs/decision-models.md`), each spent only through its own broker in Secrets.

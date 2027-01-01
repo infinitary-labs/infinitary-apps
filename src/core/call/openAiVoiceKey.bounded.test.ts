@@ -138,10 +138,10 @@ function homeOver(
     },
     secrets: {
       shown: () => true,
-      keepHidden: async ({ value }) => {
+      keepTyped: async ({ value }) => {
         const ref = `openai-key-${entries.size}-${value.toString("utf8")}`;
         entries.set(ref, value);
-        return ref;
+        return { ref, undo: async () => void entries.delete(ref) };
       },
       forgetHidden: async (ref) => entries.delete(ref),
       registerBroker: (registered) => {

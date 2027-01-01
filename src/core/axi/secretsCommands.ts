@@ -121,7 +121,8 @@ function mapping(raw: string, nested?: string): Record<string, unknown> {
 const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
   list: {
     usage: "list",
-    description: "List the secrets the captain added: metadata, never values.",
+    description:
+      "List the secrets the captain added: metadata, never values. usedBy names the connections that use a secret too: ask to use that one for the same key, never the captain for another.",
     run: async (args, connection) => {
       if (args.positional.length) invalid();
       return call(connection, "list", "secrets.list", {});

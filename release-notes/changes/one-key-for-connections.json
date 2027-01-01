@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "one-key-for-connections",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "One key serves a connection and your crew",
+      "body": "A key you type for a connection in Settings, such as boat.dev or Brave Search, now becomes a secret your crew can ask for too, so you never keep a second key for them. The connection uses it without asking, and a crewmate asks you first. Replace changes it everywhere at once, and the keys you already saved move on their own.",
+      "picture": {
+        "dark": "one-key-for-connections-dark.webp",
+        "light": "one-key-for-connections-light.webp",
+        "alt": "Settings, Secrets section: the boat.dev API key row says it is used by boat.dev."
+      },
+      "docsSite": ["secrets", "integrations", "subscriptions-and-quota"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

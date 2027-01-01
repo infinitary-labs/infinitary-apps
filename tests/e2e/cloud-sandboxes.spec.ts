@@ -207,10 +207,11 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
     );
   });
 
-  await test.step("a paused account takes none, and one with no work is removed with its key", async () => {
+  await test.step("a paused account takes none, and removing it leaves the key another account uses", async () => {
     await fromMenu("Client work", m.settingsMenuPaused());
     await expect(await where()).not.toContainText("Client work");
-    expect(await keysKept()).toBe(2);
+    // Both accounts were given the same key, which is one secret.
+    expect(await keysKept()).toBe(1);
     await fromMenu("Client work", INTEGRATIONS_MCP_WORDS.remove);
     await expect(cloudRow(page, "e2b-2")).toHaveCount(0);
     expect((await accounts()).map(({ id }) => id)).toEqual(["e2b"]);
@@ -245,7 +246,7 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
     await typeE2bKey(form, newer);
     await expect(form).toHaveCount(0);
     expect(await accounts()).toMatchObject([{ id: "e2b" }, { id: "e2b-2", allowed: [repo.id] }]);
-    expect(await keysKept()).toBe(2);
+    expect(await keysKept()).toBe(1);
     await expect(await where()).not.toContainText(refused);
     await expect(await where()).toContainText("Spare");
   });

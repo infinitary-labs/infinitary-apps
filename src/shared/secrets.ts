@@ -51,6 +51,9 @@ export const secretConsumerSchema = z.enum([
 ]);
 export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 
+/** Where cloud sandbox providers' keys are managed, in an entry's `usedBy`. */
+const CLOUD_KEYS: SecretConsumer = "cloud-sandboxes";
+
 export const secretMetadataSchema = z.strictObject({
   ref: secretRefSchema,
   label: z.string(),
@@ -93,7 +96,16 @@ export const secretMetadataSchema = z.strictObject({
    * the page offers Forget.
    */
   unnamed: z.literal(true).optional(),
+  /**
+   * What uses this secret through a copy of its own (docs/secrets.md, "One key
+   * for a connection and your crewmates"): where its key is managed, which
+   * connection there, and its name. Absent for a kept entry, or from an older home.
+   */
+  usedBy: z
+    .array(z.strictObject({ place: z.string(), id: z.string(), name: z.string() }))
+    .optional(),
 });
+export type SecretUsedBy = NonNullable<z.infer<typeof secretMetadataSchema>["usedBy"]>[number];
 export const secretUseSchema = z.strictObject({
   request: z.string(),
   state: secretStateSchema,
@@ -315,6 +327,12 @@ export const secretsViewSchema = z.strictObject({
   pairedCopyHere: z.boolean().optional(),
   removalMac: z.string().optional(),
   entries: z.array(secretMetadataSchema),
+  /**
+   * The connections whose typed key was forgotten, which ask for another
+   * (docs/secrets.md, "One key for a connection and your crewmates"); absent
+   * while storage is not open, or from an older home.
+   */
+  missingKeys: z.array(z.strictObject({ place: z.string(), id: z.string() })).optional(),
   uses: z.array(secretUseSchema),
   rules: z.array(secretRuleSchema),
   history: z.array(secretHistorySchema),
@@ -518,6 +536,13 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("always-on"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("always-off"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
+  // "Delete it from Secrets too" as a connection is removed: forgets the secret unless something still uses it.
+  z.strictObject({
+    kind: z.literal("forget-unused"),
+    ref: secretRefSchema,
+    version: z.number().int().positive(),
+    revision: z.string().regex(/^[0-9a-f]{64}$/),
+  }),
   z.strictObject({ kind: z.literal("delete-history") }),
   z.strictObject({ kind: z.literal("backup-recovery") }),
   z.strictObject({ kind: z.literal("restore-recovery") }),
@@ -1299,6 +1324,16 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   },
   get goesIn() {
     return m.secretsApprovalGoesIn();
+  },
+  /** What a secret a connection uses too reaches; a cloud provider's reaches its whole account. */
+  reach: (used: readonly Pick<SecretUsedBy, "place" | "name">[]): string | undefined => {
+    if (used.length === 0) return undefined;
+    const names = (all: typeof used) => formatList(all.map(({ name }) => name));
+    const clouds = used.filter(({ place }) => place === CLOUD_KEYS);
+    return [
+      m.secretsApprovalReach({ connections: names(used) }),
+      ...(clouds.length ? [m.secretsApprovalReachCloud({ connections: names(clouds) })] : []),
+    ].join(" ");
   },
   get runs() {
     return m.secretsApprovalRuns();

@@ -29,6 +29,7 @@ import { useShellStore } from "../app/store";
 import { RowMenu, type RowMenuItem, WorkingMark } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
 import { arrivalOf } from "./accountArrival";
+import { KEY_PLACE, KeyLine, KeyRemoveDialog, keysOf, useSecretsView } from "./KeyInSecrets";
 import {
   KEYED_VOICE_SOURCES,
   type KeyedVoiceSource,
@@ -67,6 +68,8 @@ type Dialog =
   /** `answer` hears whether the person agreed, for Hear it, which asks for its sample then. */
   | { kind: "approve"; model: LiveVoiceModel; answer?: (agreed: boolean) => void }
   | { kind: "key"; source: KeyedVoiceSource }
+  /** Removing a key whose secret could go too. */
+  | { kind: "remove"; source: KeyedVoiceSource }
   /** The connection form, for a first mate's computer that keeps no OpenAI key by itself. */
   | { kind: "connection" };
 
@@ -99,6 +102,8 @@ const drawStyle =
           },
         }
       : view;
+
+const keyUse = (source: KeyedVoiceSource) => ({ place: KEY_PLACE.liveVoice, id: source });
 
 /** The group's own words where the home refuses with none a person can use. */
 const orWords = async <T,>(answer: Promise<T>, words: string): Promise<T> => {
@@ -293,6 +298,7 @@ export function LiveVoiceGroup({
    */
   const [checked, setChecked] = useState<LiveVoiceModel | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const secrets = useSecretsView();
   /** The pick whose test call the home holds now. */
   const checking = working?.find((at) => at.includes("/"));
 
@@ -310,12 +316,16 @@ export function LiveVoiceGroup({
   // Secrets sends a person here to remove a key kept on an alpha, whatever build runs now.
   if (!callsShown && !keysKept.length) return null;
 
+  const letKeyGo = (source: KeyedVoiceSource) =>
+    // Which of the provider's voices then need a key is the home's to say.
+    save(() => removeVoiceKey(source), undefined, removeKeyAt(source));
   const removeKey = (source: KeyedVoiceSource): RowMenuItem => ({
     id: "remove-key",
     label: VOICE_KEY_WORDS[source].remove(),
-    onSelect: () =>
-      // Which of the provider's voices then need a key is the home's to say.
-      void save(() => removeVoiceKey(source), undefined, removeKeyAt(source)),
+    onSelect: () => {
+      if (keysOf(secrets, keyUse(source)).deletable.length) setDialog({ kind: "remove", source });
+      else void letKeyGo(source);
+    },
   });
   const removing = (source: KeyedVoiceSource) => working?.includes(removeKeyAt(source)) ?? false;
   const keyMenu = (source: KeyedVoiceSource, items: RowMenuItem[]) => (
@@ -628,6 +638,7 @@ export function LiveVoiceGroup({
                   data={{ "data-live-voice-locked": entry.reason }}
                 />
               )}
+              {keyed && <KeyLine use={keyUse(keyed)} />}
               {keyed && (
                 <SettingError error={errors?.[removeKeyAt(keyed)]} surface="live-voice-key" />
               )}
@@ -648,6 +659,14 @@ export function LiveVoiceGroup({
             else choose(dialog.model, true);
             closeDialog();
           }}
+        />
+      )}
+      {dialog?.kind === "remove" && (
+        <KeyRemoveDialog
+          title={VOICE_KEY_WORDS[dialog.source].remove()}
+          use={keyUse(dialog.source)}
+          onRemove={() => letKeyGo(dialog.source)}
+          onClose={closeDialog}
         />
       )}
       {dialog?.kind === "key" && (

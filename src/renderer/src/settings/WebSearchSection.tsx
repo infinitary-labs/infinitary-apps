@@ -11,6 +11,7 @@ import {
 } from "@shared/webSearch";
 import { useEffect, useId, useState } from "react";
 import { Button, SecretField, Switch } from "../design";
+import { KEY_PLACE, KeyLine, useKeyRemoval, useKeysInSecrets } from "./KeyInSecrets";
 import {
   ROW_GAP,
   SECTION_GAP,
@@ -29,7 +30,7 @@ import { useSettingSave } from "./useSettingSave";
 /** Each row's name, what it spends and where its queries go. */
 const ROW_WORDS: Record<
   WebSearchRow,
-  { name: () => string; uses: () => string; where: () => string }
+  { name: () => string; uses?: () => string; where: () => string }
 > = {
   codex: {
     // i18n-exempt: a product's own name
@@ -45,12 +46,10 @@ const ROW_WORDS: Record<
   },
   brave: {
     name: () => WEB_SEARCH_SOURCE_NAMES.brave,
-    uses: () => m.settingsWebSearchKeyUses(),
     where: () => m.settingsWebSearchBraveWhere(),
   },
   "exa-key": {
     name: () => WEB_SEARCH_SOURCE_NAMES["exa-key"],
-    uses: () => m.settingsWebSearchKeyUses(),
     where: () => m.settingsWebSearchExaKeyWhere(),
   },
   exa: {
@@ -98,8 +97,11 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
   const [armed, setArmed] = useState<SearchService | null>(null);
   const [adding, setAdding] = useState<SearchService | null>(null);
   const focusAfter = useFocusAfter(() => document.querySelector(LIST), [save.value, armed, adding]);
-  const removed = (service: SearchService) => {
-    void save.save(
+  const removed = (service: SearchService): Promise<boolean> => {
+    setArmed(null);
+    // The add button the removal brought back.
+    focusAfter(`[data-web-search-add="${service}"]`);
+    return save.save(
       () =>
         window.infinitary.settings.removeWebSearchService(service).catch(() => {
           throw new Error(m.settingsWebSearchSaveFailed());
@@ -111,9 +113,6 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
       }),
       rowAt(service, "remove"),
     );
-    setArmed(null);
-    // The add button the removal brought back.
-    focusAfter(`[data-web-search-add="${service}"]`);
   };
   return (
     // A section of its own between Models and the rows under it: the board
@@ -147,7 +146,7 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
               id={`web-search-${row.id}`}
               error={save.errors?.[row.id]}
               title={name}
-              description={`${words.uses()}${FACT_GAP}${words.where()}`}
+              description={[words.uses?.(), words.where()].filter(Boolean).join(FACT_GAP)}
               detail={
                 isSearchService(row.id) ? (
                   <ServiceDetail
@@ -155,6 +154,10 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
                     refused={row.refused === true}
                     armed={armed === row.id}
                     onRemove={() => removed(row.id as SearchService)}
+                    onNewKey={() => {
+                      setArmed(null);
+                      setAdding(row.id as SearchService);
+                    }}
                     onKeep={() => {
                       setArmed(null);
                       focusAfter(`[data-web-search-remove="${row.id}"]`);
@@ -259,19 +262,24 @@ function ServiceDetail({
   refused,
   armed,
   onRemove,
+  onNewKey,
   onKeep,
 }: {
   service: SearchService;
   refused: boolean;
   armed: boolean;
-  onRemove: () => void;
+  onRemove: () => Promise<boolean>;
+  onNewKey: () => void;
   onKeep: () => void;
 }) {
   const name = WEB_SEARCH_SOURCE_NAMES[service];
-  if (!refused && !armed) return null;
+  const use = { place: KEY_PLACE.webSearch, id: service };
+  const { missing } = useKeysInSecrets(use);
+  const removal = useKeyRemoval(use);
   return (
     <>
-      {refused ? (
+      <KeyLine use={use} />
+      {refused && !missing ? (
         <div
           data-web-search-refused={service}
           style={{ marginTop: "var(--space-1)", fontSize: "var(--text-sm)", color: "var(--warn)" }}
@@ -279,15 +287,28 @@ function ServiceDetail({
           {m.settingsWebSearchRefused({ service: name })}
         </div>
       ) : null}
+      {(refused || missing) && !armed ? (
+        <div className="fm-usage-conn-acts">
+          <Button
+            variant="secondary"
+            size="sm"
+            data-web-search-new-key={service}
+            onClick={onNewKey}
+          >
+            {m.settingsWebSearchNewKey()}
+          </Button>
+        </div>
+      ) : null}
       {armed ? (
         <div className="fm-usage-conn-remove">
           <p>{m.settingsWebSearchRemoveWarning({ service: name })}</p>
+          {removal.tick}
           <div className="fm-usage-conn-acts">
             <Button
               variant="secondary"
               size="sm"
               data-web-search-confirm={service}
-              onClick={onRemove}
+              onClick={() => void removal.remove(onRemove)}
             >
               {m.settingsWebSearchRemoveConfirm()}
             </Button>
@@ -359,7 +380,7 @@ function AddServiceForm({
           spellCheck={false}
           autoComplete="off"
         />
-        <span className="fm-usage-conn-hint">{m.settingsWebSearchKeyHint({ service: name })}</span>
+        <span className="fm-usage-conn-hint">{m.secretsKeyKeptHint({ provider: name })}</span>
       </div>
       <SettingError error={problem} surface="web-search-add" />
       <div className="fm-usage-conn-acts">

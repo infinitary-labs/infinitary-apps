@@ -61,8 +61,7 @@ export function home() {
   const failures: string[] = [];
   const f = fixture({
     joined: {
-      connections: () =>
-        ({ holding: () => [], restart: async () => {} }) as never as GiveConnections,
+      connections: () => ({ keys: () => [], restart: async () => {} }) as never as GiveConnections,
       gave: (_task, ended) => heard.push(ended),
       notGiven: (secret, connection, place) =>
         failures.push(`${secret} to ${connection} (${place})`),

@@ -64,6 +64,7 @@ export function fixture(
             },
           },
           copiesReplaced: (refs) => settings.copiesReplaced(refs),
+          copiesForgotten: (refs) => settings.copiesForgotten(refs),
         });
         return owner;
       },
@@ -117,9 +118,10 @@ export function fixture(
     get settings() {
       return settings;
     },
-    /** The app starts again over the same saved Secrets, which its first read opens. */
-    restart: async () => {
+    /** The app starts again over the same saved Secrets, which its first read opens once `join` put its services back. */
+    restart: async (join?: () => void) => {
       settings = make();
+      join?.();
       await settings.view();
     },
     /** The owner behind the controller, once its first read opened it. */

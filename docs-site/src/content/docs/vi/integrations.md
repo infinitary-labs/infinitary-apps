@@ -187,7 +187,7 @@ Nếu máy chủ cần một khóa, hãy tự đặt khóa ở đầu dòng **Ch
 Infinitary chuyển khóa vào [Bí mật](/vi/secrets/), và dòng lệnh chỉ giữ một tham chiếu đến nó.
 Máy chủ nhận khóa mỗi lần khởi chạy, mà không hỏi bạn.
 Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy nó.
-Gỡ bỏ máy chủ sẽ quên các khóa của nó.
+Gỡ bỏ máy chủ vẫn giữ các khóa của nó trong Bí mật, trừ khi bạn đánh dấu **Xóa cả khóa khỏi Bí mật**.
 Nếu khóa đã có trong Bí mật, hãy nhờ thuyền phó [cấp khóa đó cho máy chủ](/vi/secrets/#when-a-connection-needs-one).
 
 Để đổi lệnh của một máy chủ cục bộ, mở menu ở cuối hàng của nó, chọn **Sửa lệnh**, rồi **Lưu**.
@@ -329,7 +329,7 @@ Discord cấm dùng nội dung tin nhắn để huấn luyện mô hình AI khi 
 Khi Discord yêu cầu Infinitary chậm lại, thao tác đó chờ đúng khoảng Discord nói rồi mới chạy lại.
 Khi Discord không còn chấp nhận token, hàng hiển thị **cần đăng nhập lại**; hãy dán một token mới lấy từ **Reset Token** vào hàng.
 Để kết nối một bot khác, nhấn **Discord** lần nữa.
-Gỡ một hàng Discord sẽ quên token của nó; token vẫn dùng được cho đến khi bạn đặt lại nó hoặc xóa ứng dụng trong Developer Portal, mà thẻ mục đề nghị mở cho bạn.
+Gỡ một hàng Discord vẫn giữ token của nó trong Bí mật, trừ khi bạn đánh dấu **Xóa cả khóa khỏi Bí mật**; token vẫn dùng được cho đến khi bạn đặt lại nó hoặc xóa ứng dụng trong Developer Portal, mà thẻ mục đề nghị mở cho bạn.
 Thuyền phó cũng có thể đề xuất Discord trên một thẻ: nút **Mở Tích hợp** trên thẻ mở phần thiết lập này, và không gì bắt đầu cho đến khi bạn nhấn **Kết nối**.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}
@@ -363,7 +363,7 @@ Kết nối một nhà cung cấp ở đây một lần, rồi chọn **Sandbox 
    Tài khoản thứ hai tại cùng nhà cung cấp cũng cần một tên riêng.
 3. Nhấn **Kết nối**.
 
-Infinitary thử khóa trước, rồi giữ khóa trong [Bí mật](/vi/secrets/).
+Infinitary thử khóa trước, rồi giữ khóa trong [Bí mật](/vi/secrets/), nơi thủy thủ đoàn của bạn cũng có thể xin dùng nó.
 Mở hàng mới để đặt những gì các sandbox của nó được làm:
 
 - **Giới hạn hằng tháng** là mức tối đa mà các sandbox của tài khoản này có thể tốn trong một tháng dương lịch, cho tất cả dự án của nó cộng lại.
@@ -377,11 +377,12 @@ Menu ở cuối hàng có:
 
 - **Dùng trước**: tác vụ mới thử tài khoản này trước các tài khoản khác.
 - **Đang tạm dừng**: không sandbox nào bắt đầu ở đó, và những sandbox đang chạy tiếp tục cho đến khi dừng.
-- **Gỡ bỏ**: công việc của các tác vụ trở về, rồi Infinitary xóa các sandbox của chúng và quên khóa.
+- **Gỡ bỏ**: công việc của các tác vụ trở về, rồi Infinitary xóa các sandbox của chúng. Khóa ở lại trong Bí mật, trừ khi bạn đánh dấu **Xóa cả khóa khỏi Bí mật**.
 
 Nếu sau này nhà cung cấp từ chối khóa, hàng sẽ báo điều đó và nhận khóa mới ngay tại chỗ.
 Thuyền phó và thủy thủ đoàn có thể xem danh sách sandbox đang hoạt động và đọc chi phí tháng này.
 Họ không thể tạo hay xóa sandbox bằng cách này, và không bao giờ thấy khóa.
+Chương trình của thủy thủ dùng chính khóa đó sẽ hỏi bạn trước; nó có thể tiếp cận mọi sandbox trên tài khoản, ngoài giới hạn hằng tháng.
 
 ## Mỗi thao tác được làm gì mà không cần hỏi bạn {#what-each-action-may-do-without-asking-you}
 

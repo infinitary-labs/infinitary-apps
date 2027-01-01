@@ -122,13 +122,17 @@ export function cloudIntegration(options: {
         },
       };
     },
-    holding: (refs) =>
-      sandboxes
-        .connections()
-        .filter(({ ref }) => refs.includes(ref))
-        .map(({ id }) => id),
+    keys: () =>
+      sandboxes.connections().map(({ id, ref, provider, name }) => ({
+        id,
+        ref,
+        secret: m.integrationsCloudKeyField({ provider: name ?? CLOUD_NAMES[provider] }),
+      })),
     replaced: (refs) => {
       for (const ref of refs) sandboxes.keyReplaced(ref);
+    },
+    forgotten: (refs) => {
+      for (const ref of refs) sandboxes.keyForgotten(ref);
     },
   };
 

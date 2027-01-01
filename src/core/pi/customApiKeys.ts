@@ -291,8 +291,12 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
         };
       return saved(one.id, one.label, field);
     },
-    holding: (refs) => custom.accountsKeeping(refs).map((id) => label(id) ?? CUSTOM_API_BROKER),
+    keys: () =>
+      custom
+        .keptSecrets()
+        .map(({ id, ref }) => ({ ref, id, name: label(id) ?? CUSTOM_API_BROKER })),
     replaced: (refs) => custom.valuesReplaced(refs),
+    forgotten: (refs) => custom.valuesReplaced(refs),
   };
 }
 

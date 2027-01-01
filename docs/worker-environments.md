@@ -394,7 +394,11 @@ Runs on says only Cloud sandbox, and names no account.
   Where the account is removed, the task's work comes home first and its next command goes to another account by the same rules.
 - **The monthly limit** is one total for all the account's projects in one calendar month.
 - **A lease**, shown as Stops after: how long a machine runs on after the crewmate last worked in it.
-- **The key** is a hidden entry in Secrets that only the `cloud-sandboxes` broker opens, and only for that provider's own address (`docs/secrets.md`, "App sign-ins").
+- **The key** is a secret in Secrets,
+  and the account uses a hidden copy of it that only the `cloud-sandboxes` broker opens,
+  and only for that provider's own address (`docs/secrets.md`,
+  "One key for a connection and your crewmates").
+  A crewmate may ask for the secret too, and that use reaches every sandbox on the account, outside the monthly limit, which its card says.
   No key is written inside, given to a program the driver starts or put in a log.
 
 A task that was named for a cloud sandbox and that no account can take waits as queued work,

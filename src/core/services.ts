@@ -717,9 +717,11 @@ async function buildServices(
   secretKeys.attach(secrets);
   // The keys an earlier version kept outside Secrets, a Google sign-in's, an
   // MCP server's or a decision model's, move into it now, and the integration
-  // keys an earlier run was still ending leave it.
-  void moveIntegrationKeys();
-  void moveDecisionKeys();
+  // keys an earlier run was still ending leave it. Once every connection's
+  // file is read, each key typed there is a secret the crew can ask for too.
+  void Promise.allSettled([moveIntegrationKeys(), moveDecisionKeys()]).then(() =>
+    secrets.settleTyped(),
+  );
   // Each sign-in where projects live keeps its token in Secrets from now on,
   // and one an earlier version kept in its own file moves in at an unpaused
   // start (`startHomeSignIns` says why a paused one waits). With no native

@@ -27,34 +27,44 @@ export type VoiceKeySlot = {
   takes(key: string): Promise<boolean>;
   /** A kept secret given here, or its Replace, changed the key. */
   given?: (() => void) | undefined;
+  /** The key is gone: what is open on it ends. */
+  gone?: () => void;
 };
 
-type Hidden = Pick<IntegrationKeys, "keepHidden" | "forgetHidden">;
+type Hidden = Pick<IntegrationKeys, "forgetHidden">;
 
 /** Keeps a typed key and forgets the one it replaces; throws, with nothing changed, when Secrets cannot. */
 export async function keepVoiceKey(
-  secrets: Hidden,
+  secrets: Hidden & Pick<IntegrationKeys, "keepTyped">,
   slot: VoiceKeySlot,
   typed: string,
 ): Promise<void> {
   const value = typed.trim();
   // i18n-exempt: the form sends no empty key, so only a hand-made call meets this
   if (!value) throw new Error("a live voice key cannot be empty");
-  const ref = await secrets.keepHidden({
+  const replaced = slot.kept();
+  const kept = await secrets.keepTyped({
     label: slot.label(),
+    name: slot.label(),
     value: Buffer.from(value, "utf8"),
     consumer: LIVE_VOICE_CONSUMER,
+    replaces: replaced,
   });
-  if (!ref) throw new Error(m.settingsLiveVoiceKeyNotKept());
-  const replaced = slot.kept();
-  slot.save(ref);
-  if (replaced && replaced !== ref) await secrets.forgetHidden(replaced).catch(() => false);
+  if (!kept) throw new Error(m.settingsLiveVoiceKeyNotKept());
+  try {
+    slot.save(kept.ref);
+  } catch (caught) {
+    await kept.undo();
+    throw caught;
+  }
+  if (replaced && replaced !== kept.ref) await secrets.forgetHidden(replaced).catch(() => false);
 }
 
 export async function removeVoiceKey(secrets: Hidden, slot: VoiceKeySlot): Promise<void> {
   const ref = slot.kept();
   if (!ref) return;
   slot.save(undefined);
+  slot.gone?.();
   await secrets.forgetHidden(ref).catch(() => false);
 }
 
@@ -96,9 +106,21 @@ export function voiceKeyPlace(secrets: Hidden, slots: readonly VoiceKeySlot[]): 
         },
       };
     },
-    holding: (refs) => (holding(refs).length ? [m.settingsLiveVoiceHeading()] : []),
+    keys: () =>
+      slots.flatMap((slot) => {
+        const ref = slot.kept();
+        const name = m.settingsLiveVoiceHeading();
+        return ref ? [{ ref, id: slot.provider, name, secret: slot.label() }] : [];
+      }),
     replaced(refs) {
       for (const slot of holding(refs)) slot.given?.();
+    },
+    forgotten(refs) {
+      for (const slot of holding(refs)) {
+        slot.save(undefined);
+        slot.gone?.();
+        slot.given?.();
+      }
     },
   };
 }

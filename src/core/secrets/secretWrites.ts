@@ -19,14 +19,19 @@ export class SecretWrites {
     return refs.map((ref) => this.counts.get(ref) ?? 0).join();
   }
 
-  /** Runs one secret's write or removal, which ends every use of it read before it settles. */
-  async write<T>(ref: string, work: () => Promise<T>): Promise<T> {
-    this.writing.add(ref);
-    this.counts.set(ref, (this.counts.get(ref) ?? 0) + 1);
+  /**
+   * Runs the write or removal of these secrets, which ends every use of one
+   * read before all of them settle. Writes never overlap (`ProtectedSecrets.change`).
+   */
+  async write<T>(refs: readonly string[], work: () => Promise<T>): Promise<T> {
+    for (const ref of refs) {
+      this.writing.add(ref);
+      this.counts.set(ref, (this.counts.get(ref) ?? 0) + 1);
+    }
     try {
       return await work();
     } finally {
-      this.writing.delete(ref);
+      for (const ref of refs) this.writing.delete(ref);
     }
   }
 }

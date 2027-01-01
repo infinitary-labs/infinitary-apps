@@ -60,6 +60,29 @@ export function mcpProgramKeys({
     for (const ref of refs) if (!named.has(ref)) await keys.forgetHidden(ref).catch(() => false);
   };
 
+  /**
+   * Once a line is saved, each key typed on it is a secret the person sees
+   * (docs/secrets.md, "One key for a connection and your crewmates"); one
+   * that took an earlier key's place, by its variable, replaces that secret.
+   */
+  const shareKept = async (
+    keys: IntegrationKeys,
+    name: string,
+    line: string,
+    earlier: string | undefined,
+  ): Promise<void> => {
+    const before = earlier === undefined ? {} : lineKeys(earlier);
+    for (const [variable, ref] of Object.entries(lineKeys(line))) {
+      const replaces = before[variable];
+      if (ref === replaces) continue;
+      await keys.shareTyped({
+        ref,
+        name: `${name}: ${variable}`,
+        ...(replaces ? { replaces } : {}),
+      });
+    }
+  };
+
   let moving: Promise<void> | undefined;
   /**
    * An earlier version kept a server's values on its line: each moves into
@@ -107,7 +130,17 @@ export function mcpProgramKeys({
     return moving;
   };
 
-  return { keepValues, forgetKept, moveKeys };
+  return { keepValues, forgetKept, shareKept, moveKeys };
+}
+
+/** The kept keys a program's line names, by variable; none of a line that cannot be read or is an address. */
+export function lineKeys(line: string): Record<string, string> {
+  try {
+    const runs = parseRuns(line);
+    return runs.kind === "program" ? { ...runs.keys } : {};
+  } catch {
+    return {};
+  }
 }
 
 /** Every kept key's reference the lines name; undefined when a line cannot be read, since it might name any. */

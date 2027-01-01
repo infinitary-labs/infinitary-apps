@@ -74,7 +74,7 @@ export function ConsentDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={factsId}
+        aria-describedby={facts.length > 0 ? factsId : undefined}
         style={{
           width: "min(calc(5 * var(--space-9)), 100%)",
           maxHeight: "calc(100dvh - 2 * var(--space-4))",
@@ -106,45 +106,47 @@ export function ConsentDialog({
           >
             {title}
           </h2>
-          <dl
-            id={factsId}
-            style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", margin: 0 }}
-          >
-            {facts.map(([label, text]) => (
-              <div
-                key={label}
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  columnGap: "var(--space-3)",
-                  rowGap: "var(--space-1)",
-                  alignItems: "baseline",
-                }}
-              >
-                <dt
+          {facts.length > 0 && (
+            <dl
+              id={factsId}
+              style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", margin: 0 }}
+            >
+              {facts.map(([label, text]) => (
+                <div
+                  key={label}
                   style={{
-                    flex: "0 0 7em",
-                    color: "var(--fg-2)",
-                    fontSize: "var(--text-sm)",
-                    fontWeight: 500,
+                    display: "flex",
+                    flexWrap: "wrap",
+                    columnGap: "var(--space-3)",
+                    rowGap: "var(--space-1)",
+                    alignItems: "baseline",
                   }}
                 >
-                  {label}
-                </dt>
-                <dd
-                  style={{
-                    flex: "1 1 24ch",
-                    margin: 0,
-                    color: "var(--fg-2)",
-                    fontSize: "var(--text-sm)",
-                    lineHeight: "var(--leading-body)",
-                  }}
-                >
-                  {text}
-                </dd>
-              </div>
-            ))}
-          </dl>
+                  <dt
+                    style={{
+                      flex: "0 0 7em",
+                      color: "var(--fg-2)",
+                      fontSize: "var(--text-sm)",
+                      fontWeight: 500,
+                    }}
+                  >
+                    {label}
+                  </dt>
+                  <dd
+                    style={{
+                      flex: "1 1 24ch",
+                      margin: 0,
+                      color: "var(--fg-2)",
+                      fontSize: "var(--text-sm)",
+                      lineHeight: "var(--leading-body)",
+                    }}
+                  >
+                    {text}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {children}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
             <Button variant="ghost" size="sm" onClick={onClose}>

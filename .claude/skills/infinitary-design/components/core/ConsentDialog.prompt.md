@@ -13,6 +13,7 @@ The title at `--text-md`, weight 500, `--fg-1`, says the act in a few words: "Tu
 Under it the rows, a definition list: each label in a column of its own at `--text-sm`, weight 500, `--fg-2`, and its sentence at `--text-sm` / `--fg-2` beside it, wrapping under the label when the panel is narrow.
 A decision model's approval has three rows, in this order: Shared (what goes to whom), Your choice (what the person can turn off or remove later), Cost (who pays, and who answers when it cannot).
 The rows say what is sent and to whom in plain words, and promise nothing the code does not keep; they never speak for the vendor.
+A question whose title says it all, such as removing a key with its one tick, has no rows.
 A field the act needs, such as the key, sits under the rows: a labelled mono `Input`, write-only, empty every time the dialog opens, with a `--text-xs` / `--fg-3` line under it saying where the value comes from.
 
 **The buttons.**

@@ -759,7 +759,7 @@ export class ForgeSignIns {
 
   /** The kept secrets these sign-ins name now hold new values: each is read and asked about again. */
   valuesReplaced(refs: readonly string[]): void {
-    for (const key of this.keysHolding(refs))
+    for (const { key } of this.keptSecrets().filter(({ ref }) => refs.includes(ref)))
       void this.custody.reread(key).then(async () => {
         // A check already running sent the earlier value and records nothing.
         await this.checking.get(key);
@@ -767,11 +767,11 @@ export class ForgeSignIns {
       });
   }
 
-  /** The sign-ins whose value is one of these Secrets entries, by key. */
-  keysHolding(refs: readonly string[]): string[] {
-    return this.signedInHosts().filter((key) => {
-      const secret = this.usable(key)?.secret;
-      return secret !== undefined && refs.includes(secret);
+  /** Each sign-in whose value is a Secrets entry, by key, with that entry. */
+  keptSecrets(): { key: string; ref: string }[] {
+    return this.signedInHosts().flatMap((key) => {
+      const ref = this.usable(key)?.secret;
+      return ref === undefined ? [] : [{ key, ref }];
     });
   }
 

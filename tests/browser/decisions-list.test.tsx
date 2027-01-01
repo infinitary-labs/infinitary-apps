@@ -64,7 +64,7 @@ function draw(view: DecisionsView, props: { error?: string | null; saving?: bool
           keys.push([id, key]);
           return keySaved;
         }}
-        onRemoveDecisionKey={() => {}}
+        onRemoveDecisionKey={async () => true}
         onSetDecisionUse={() => {}}
       />,
     ),
@@ -266,7 +266,7 @@ test.each([
           onResetSlots={() => {}}
           onSetDecisions={() => {}}
           onSetDecisionKey={() => Promise.resolve(true)}
-          onRemoveDecisionKey={() => {}}
+          onRemoveDecisionKey={async () => true}
           onSetDecisionUse={() => {}}
         />,
       ),

@@ -109,7 +109,19 @@ export async function secretStillWaiting(
     : SECRET_APPROVAL_CARD_WORDS.confirmElsewhere(secretApprovers(owner));
 }
 
-export type SecretIdentities = readonly { ref: string; label: string; environment: string }[];
+export type SecretIdentities = readonly {
+  ref: string;
+  label: string;
+  environment: string;
+  /** What a key a connection uses too reaches, in words, for its use's card. */
+  reach?: string;
+}[];
+
+/** Under a secret's name on its use's card, what the key reaches where a connection uses it too. */
+const reachDrawn = (identities: SecretIdentities, ref: string): string => {
+  const reach = identities.find((one) => one.ref === ref)?.reach;
+  return reach ? `<span class="secret-request-reach">${escapeCardText(reach)}</span>` : "";
+};
 
 /**
  * A program's run as a person reads it: the checked program's path, so a
@@ -303,6 +315,7 @@ export const SECRET_REQUEST_STYLE = `<style>
     .secret-request ul { list-style:none; margin:0; padding:0; display:grid; row-gap:4px; }
     .secret-request li { margin:0; }
     .secret-request-as { margin-inline-start:6px; color:var(--fg-3); }
+    .secret-request-reach { display:block; color:var(--fg-2); font-weight:400; }
     .secret-request details { margin:var(--space-3) 0 0; padding:0; border:0; border-radius:0; }
     .secret-request summary { font-size:var(--text-sm); font-weight:400; color:var(--fg-2); }
     .secret-request details[open] > summary { margin-bottom:10px; }
@@ -369,7 +382,7 @@ export function secretApprovalBody(
   const secrets = `<ul aria-label="${text(words.listSecrets)}">${use.secrets
     .map((secret) => {
       const as = variables(secret.ref);
-      return `<li data-secret-ref="${text(secret.ref)}"><b data-secret-name>${text(secretName(identities, secret.ref))}</b>${as.length ? ` <span class="secret-request-as">${text(words.goesIn)} ${as.join(", ")}</span>` : ""}</li>`;
+      return `<li data-secret-ref="${text(secret.ref)}"><b data-secret-name>${text(secretName(identities, secret.ref))}</b>${as.length ? ` <span class="secret-request-as">${text(words.goesIn)} ${as.join(", ")}</span>` : ""}${reachDrawn(identities, secret.ref)}</li>`;
     })
     .join("")}</ul>`;
   const what =
@@ -508,7 +521,7 @@ export function secretRowsBody(
                 .filter(([, ref]) => ref === secret.ref)
                 .map(([variable]) => `<code>${text(variable)}</code>`)
             : [];
-        return `<li data-secret-ref="${text(secret.ref)}"><b data-secret-name>${text(secretName(identities, secret.ref))}</b>${as.length ? ` <span class="secret-request-as">${text(card.goesIn)} ${as.join(", ")}</span>` : ""}</li>`;
+        return `<li data-secret-ref="${text(secret.ref)}"><b data-secret-name>${text(secretName(identities, secret.ref))}</b>${as.length ? ` <span class="secret-request-as">${text(card.goesIn)} ${as.join(", ")}</span>` : ""}${reachDrawn(identities, secret.ref)}</li>`;
       })
       .join("");
     const checked = [
@@ -563,6 +576,7 @@ export function secretRowsBody(
     .secret-row-command { margin:var(--space-2) 0 0; }${COMMAND_STYLE}
     .secret-row-secrets { list-style:none; margin:var(--space-1) 0 0; padding:0; display:grid; row-gap:2px; font-size:var(--text-sm); }
     .secret-request-as { margin-inline-start:6px; color:var(--fg-3); }
+    .secret-request-reach { display:block; color:var(--fg-2); font-weight:400; }
     .secret-row-task { margin:var(--space-1) 0 0; font-size:var(--text-sm); color:var(--fg-3); }
     .secret-row-checked { margin:var(--space-1) 0 0; padding:0; border:0; border-radius:0; }
     .secret-row-checked summary { font-size:var(--text-sm); font-weight:400; color:var(--fg-2); }

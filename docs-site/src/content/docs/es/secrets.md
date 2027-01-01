@@ -156,7 +156,7 @@ Pide a tu primer oficial que se la dé: Infinitary muestra una tarjeta con el se
 **Permitir** te pide confirmar una vez, y desde entonces la conexión recibe la clave en cada inicio sin más preguntas.
 Lo que tenías allí en Permitir siempre se mantiene, y puedes añadir un servidor nuevo con la misma pulsación.
 Si el programa no se inicia con la clave, nada cambia.
-La conexión guarda su propia copia: **Reemplazar** la actualiza también allí, mientras que **Olvidar** la deja allí hasta que elimines la conexión.
+**Reemplazar** actualiza la clave también allí, y **Olvidar** termina su uso allí, así que la conexión pide otra clave.
 
 ### Cuando otro servicio necesita uno {#when-another-service-needs-one}
 
@@ -170,8 +170,17 @@ La tarjeta nombra el secreto, qué lo recibe y cada dirección a la que se enví
 **Permitir** te pide confirmar una vez; después Infinitary prueba la clave allí y guarda una copia solo si funciona.
 La copia se usa sin más preguntas hasta que la quites en Configuración.
 Google y un servidor MCP te siguen pidiendo iniciar sesión en tu navegador después.
-**Reemplazar** actualiza la copia también allí, mientras que **Olvidar** la deja allí y dice dónde.
+**Reemplazar** actualiza la copia también allí, y **Olvidar** termina su uso allí, así que ese lugar pide otra clave.
 Todavía puedes escribir tú una clave en Configuración.
+
+### Cuando escribes una clave en Configuración {#when-you-type-a-key-in-settings}
+
+Una clave que escribes para una conexión, como un sandbox en la nube, un servicio de búsqueda web o un servidor MCP, se convierte aquí en un secreto, como «boat.dev API key».
+La conexión la recibe sin preguntar, y tu tripulación la pide como cualquier otro secreto, así que una sola clave sirve para ambas.
+La fila del secreto indica las conexiones que lo usan, y la conexión nombra el secreto y lo abre.
+**Reemplazar** desde cualquiera de los dos lugares cambia lo que usan ambas.
+Quitar la conexión conserva el secreto, a menos que marques **Eliminar también la clave de Secretos**.
+Las claves que escribiste en una versión anterior se convierten solas en secretos cuando Infinitary se actualiza.
 
 ## Decisiones guardadas {#saved-decisions}
 
@@ -269,11 +278,10 @@ Cuando un sitio solo da su clave con su propio botón Copiar o dentro de un cuad
 
 ## Claves de tus integraciones {#keys-for-your-integrations}
 
-Cuando inicias sesión en Google, GitHub, GitLab, Bitbucket o en un servidor MCP, o agregas un servidor MCP con claves, en Configuración → **Integraciones**, Infinitary guarda esas claves en Secretos.
+Cuando inicias sesión en Google, GitHub, GitLab, Bitbucket o en un servidor MCP en Configuración → **Integraciones**, Infinitary guarda las claves de ese inicio de sesión en Secretos.
 También guarda el secreto del cliente de Google que configuras ahí.
 Secretos las enumera con **Gestionar en Integraciones** en lugar de Reemplazar y Olvidar.
-La clave de un servidor también ofrece **Copiar valor**; la entrada de un inicio de sesión, no.
-Infinitary las usa sin preguntar, porque iniciar sesión, o agregar el servidor con sus claves, fue tu consentimiento.
+Infinitary las usa sin preguntar, porque iniciar sesión fue tu consentimiento.
 Tu tripulación no puede verlas ni pedir usarlas.
 Cierra sesión, o quita el servidor, en Integraciones para olvidarlas.
 Consulta [Integraciones](/es/integrations/).

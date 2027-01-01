@@ -73,11 +73,31 @@ export type KeyPlace = {
     to: Omit<KeyPlaceNamed, "place">,
     caller: IntegrationCaller,
   ): KeyPlaceTarget | KeyPlaceRefused | Promise<KeyPlaceTarget | KeyPlaceRefused>;
-  /** What holds any of these copies now, by name; it opens nothing. */
-  holding(refs: readonly string[]): string[];
+  /** Every key the place's saved settings use now; it opens nothing. */
+  keys(): PlaceKey[];
   /** These copies hold a new value: forget any the place keeps in memory. */
   replaced?(refs: readonly string[]): void;
+  /** These copies went with their forgotten secret: what used one asks for another key. */
+  forgotten?(refs: readonly string[]): void;
 };
+
+/** One key a place uses. */
+export type PlaceKey = {
+  /** Its hidden entry. */
+  ref: string;
+  /** Which connection, service or model uses it, as its own settings know it. */
+  id: string;
+  /** What uses it, by name. */
+  name: string;
+  /**
+   * What its secret is called in Secrets when the person types it here;
+   * absent for a sign-in's own key, which stays hidden.
+   */
+  secret?: string;
+};
+
+/** A key with the place that uses it. */
+export type PlacedKey = PlaceKey & { place: string };
 
 const SETTING_MAX = 4096;
 
@@ -132,13 +152,18 @@ export class KeyPlaces {
     return "refused" in target ? refusedAt(found, target.refused) : target;
   }
 
-  holding(refs: readonly string[]): string[] {
-    if (refs.length === 0) return [];
-    return [...this.places.values()].flatMap((place) => place.holding(refs));
+  keys(): PlacedKey[] {
+    return [...this.places.values()].flatMap((place) =>
+      place.keys().map((key) => ({ ...key, place: place.id })),
+    );
   }
 
   replaced(refs: readonly string[]): void {
     for (const place of this.places.values()) place.replaced?.(refs);
+  }
+
+  forgotten(refs: readonly string[]): void {
+    for (const place of this.places.values()) place.forgotten?.(refs);
   }
 }
 

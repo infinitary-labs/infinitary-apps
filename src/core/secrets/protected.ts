@@ -74,8 +74,9 @@ import { homeSecretRunsLeft, runsDirOf } from "./runFolder";
 import { SavedProjectUses } from "./savedProjectUses";
 import { SavedTaskUses } from "./savedTaskUses";
 import { SecretCopies } from "./secretCopies";
-import { putWithCopies, sourceCurrent } from "./secretGiveCopies";
+import { copiesOf, putWithCopies, sourceCurrent } from "./secretGiveCopies";
 import { SecretWrites } from "./secretWrites";
+import { SharedKeys } from "./sharedKeys";
 import { checkSignedUses } from "./signedUses";
 import type { TaskUse, TaskUseSecret } from "./taskUses";
 import { UseChecks } from "./useChecks";
@@ -151,8 +152,10 @@ export type ProtectedSecretsOptions = {
    * nothing. Absent, they apply.
    */
   standing?: () => boolean;
-  /** The connection copies a replaced secret was written into (`putWithCopies`); it returns at once, inside the write. */
+  /** The connection copies a replaced secret was written into (`putWithCopies`); it returns at once. */
   copiesReplaced?: (refs: readonly string[]) => void;
+  /** The connection copies that went with a forgotten secret; it returns at once. */
+  copiesForgotten?: (refs: readonly string[]) => void;
   /**
    * Create the root key when nothing was ever sealed here. Only the trusted
    * controller's first Add sets it; an ordinary start never creates custody.
@@ -236,6 +239,8 @@ export class ProtectedSecrets implements SecretsBackend {
   private readonly confirmedLocks: ConfirmedLocks;
   private readonly checks: UseChecks;
   private readonly confirmations: UseConfirmations;
+  /** The keys connections and the crew share, each step in this owner's writer turn. */
+  readonly shared: SharedKeys;
 
   private constructor(
     private readonly options: ProtectedSecretsOptions,
@@ -257,8 +262,16 @@ export class ProtectedSecrets implements SecretsBackend {
       projectOf: (task) => this.projectOf(task),
       sameProject: (task, other) => options.sameProject?.(task, other) ?? false,
     });
+    this.shared = new SharedKeys(ready?.vault, {
+      change: (work) => this.change(work),
+      current: () => this.custodyCurrent(),
+      writing: (refs, work) => this.writing(refs, work),
+      replaced: (copies) => options.copiesReplaced?.(copies),
+      forgotten: (copies) => options.copiesForgotten?.(copies),
+    });
     this.brokered = new BrokeredUses(ready, {
       now: this.now,
+      level: (refs) => this.shared.level(refs),
       stopped: () => this.recovering || this.retired,
       writes: (refs) => this.secretWrites.of(refs),
       recoveries: () => this.recoveries,
@@ -1488,40 +1501,36 @@ export class ProtectedSecrets implements SecretsBackend {
       )
         return undefined;
       if (!(await sourceCurrent(vault, options.source))) return undefined;
-      // The epoch voids an approval being saved; secretWrites ends uses of this secret, even at a reused version.
-      this.materialEpoch += 1;
-      this.endReadAccess();
-      // Only this secret leaves the yeses naming it; another secret's write, such as a sign-in renewing its token, leaves them.
-      this.yeses.endReplaced(ref);
-      return this.secretWrites.write(ref, async () => {
-        await this.yeses.save();
-        const put = { ref, label, value, options, previous };
-        return putWithCopies(vault, put, this.secretWrites, this.options.copiesReplaced);
-      });
+      const copies = previous ? copiesOf(await vault.list(), ref).map((copy) => copy.ref) : [];
+      const put = { ref, label, value, options, previous };
+      const saved = await this.writing([ref, ...copies], () => putWithCopies(vault, put));
+      if (copies.length > 0) this.options.copiesReplaced?.(copies);
+      return saved;
     });
   }
 
+  /** Forgets a secret, and with it every copy connections hold of it. */
   async forgetSecret(
     ref: string,
     expectedVersion?: number,
     expectedRevision?: string,
   ): Promise<boolean> {
-    return this.change(async () => {
-      if (!(await this.custodyCurrent())) return false;
-      const current = await this.ready?.vault.entry(ref);
-      if (
-        (expectedVersion !== undefined && current?.version !== expectedVersion) ||
-        (expectedRevision !== undefined && current?.revision !== expectedRevision)
-      )
-        return false;
-      this.materialEpoch += 1;
-      this.endReadAccess();
-      this.yeses.endReplaced(ref);
-      return this.secretWrites.write(ref, async () => {
-        await this.yeses.save();
-        await this.ready?.vault.remove(ref);
-        return true;
-      });
+    return (await this.shared.forget(ref, expectedVersion, expectedRevision)) ?? false;
+  }
+
+  /**
+   * A write or removal of these entries. The epoch voids an approval being
+   * saved; `secretWrites` ends their uses, even at a reused version. Only they
+   * leave the yeses naming them: another's write, such as a sign-in renewing
+   * its token, leaves those.
+   */
+  private writing<T>(refs: readonly string[], work: () => Promise<T>): Promise<T> {
+    this.materialEpoch += 1;
+    this.endReadAccess();
+    for (const ref of refs) this.yeses.endReplaced(ref);
+    return this.secretWrites.write(refs, async () => {
+      await this.yeses.save();
+      return work();
     });
   }
 

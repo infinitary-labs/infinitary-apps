@@ -188,18 +188,15 @@ export function mcpOwnAppPlace(deps: {
       "the client secret of an app the captain registered with a web MCP server's sign-in; with: client (its client ID); name: a saved server, or with: address for one not added yet, which the captain then signs in to",
     settings: ["client", "address"],
     target,
-    holding: (refs) => [
+    keys: () => [
       ...signIns().flatMap((entry) =>
         entry.clientKey &&
-        refs.includes(entry.clientKey) &&
         // One that is ending has an id no server has (`endSignIn`), which names nothing to a person.
         servers().some((server) => server.id === entry.id)
-          ? [entry.id]
+          ? [{ id: entry.id, ref: entry.clientKey }]
           : [],
       ),
-      ...given
-        .all()
-        .flatMap((app) => (refs.includes(app.clientKey) ? [app.server ?? app.address] : [])),
+      ...given.all().map((app) => ({ id: app.server ?? app.address, ref: app.clientKey })),
     ],
   };
 }

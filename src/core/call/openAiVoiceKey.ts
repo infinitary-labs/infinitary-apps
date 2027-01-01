@@ -35,10 +35,7 @@ type Ask =
   | { operation: "call"; voice: OpenAiVoice; opened(socket: Promise<WebSocket>): void };
 
 export type OpenAiVoiceKeyDeps = {
-  secrets: Pick<
-    IntegrationKeys,
-    "shown" | "keepHidden" | "forgetHidden" | "registerBroker" | "use"
-  >;
+  secrets: Pick<IntegrationKeys, "shown" | "keepTyped" | "forgetHidden" | "registerBroker" | "use">;
   settings: Pick<SettingsStore, "getLiveVoiceOpenAiKey" | "setLiveVoiceOpenAiKey">;
   /** A stand-in voice's address, as `ws://…/v1`, which a packaged app never has. */
   standIn?: string | undefined;
@@ -73,6 +70,9 @@ export function openAiVoiceKey(deps: OpenAiVoiceKeyDeps): OpenAiVoiceKey {
     save: (ref) => deps.settings.setLiveVoiceOpenAiKey(ref),
     takes: async (key) => (await check(deps, key)).ok,
     given: deps.given,
+    gone: () => {
+      for (const socket of open) socket.terminate();
+    },
   };
   const run = async (ask: Ask): Promise<KeyedOutcome<true>> => {
     if (!deps.secrets.shown()) return { ok: false, why: "unavailable" };
@@ -104,10 +104,7 @@ export function openAiVoiceKey(deps: OpenAiVoiceKeyDeps): OpenAiVoiceKey {
     has: () => deps.secrets.shown() && Boolean(slot.kept()),
     available: () => deps.secrets.shown(),
     set: (key) => keepVoiceKey(deps.secrets, slot, key),
-    async remove() {
-      await removeVoiceKey(deps.secrets, slot);
-      for (const socket of open) socket.terminate();
-    },
+    remove: () => removeVoiceKey(deps.secrets, slot),
     check: () => run({ operation: "check" }),
     async socket(voice) {
       const ref = slot.kept();

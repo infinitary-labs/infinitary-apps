@@ -19,14 +19,16 @@ import { type Fixture, fixture } from "./settingsTestKit";
  * log"):
  *
  * A kept secret reaches only the connection and variable named on the card
- * whose Allow was pressed, and no card, answer or view holds its value.
+ * whose Allow was pressed, and no card, answer or view holds its value. Once
+ * it is replaced, no start of a connection sends the old value.
  *
  * Bound: two gives waiting at once, the first one fixed and the second every
  * other over two secrets, two connections and two variables, so each way a
  * pair can share them; one of six events between the cards and the presses
  * (`EVENTS`, on the first give); every answer to them (none, either alone,
- * both in either order, and Not now to one beside Allow to the other); and
- * every press made a second time.
+ * both in either order, and Not now to one beside Allow to the other);
+ * every press made a second time; and then both secrets replaced, with each
+ * connection started once more.
  *
  * Secrets, its cards and the integrations service are the real ones. The
  * binding is a stand-in that starts no process: a start opens each key its
@@ -146,19 +148,12 @@ async function home() {
       const runs = "id" in at ? rowOf(at.id).runs : at.runs;
       return { program: runs, keys: keysOf(runs) };
     },
-    heldKeys: (id) => Object.values(keysOf(rowOf(id).runs)),
+    heldKeys: (id) => keysOf(rowOf(id).runs),
     giveKey: async (id, { variable, keep }, commit) => {
       const ref = await keep(id);
       if (!ref) throw new Error("Secrets kept no copy.");
       const runs = runsWithKey(rowOf(id).runs, variable, ref, "darwin");
-      starts += 1;
-      const used = await f.settings.use({
-        id: `start-${starts}`,
-        reason: "Start the program",
-        broker: START,
-        input: { id, runs },
-      });
-      if (used.state !== "completed") throw new Error("The program did not start.");
+      if (!(await start(id, runs))) throw new Error("The program did not start.");
       commit(() => {
         rowOf(id).runs = runs;
       });
@@ -169,11 +164,39 @@ async function home() {
     store: new IntegrationSettingsStore(root),
   });
   const made = service;
+  /** Starts a connection's program with the keys its line names, answering whether it had them. */
+  const start = async (id: string, runs: string) => {
+    starts += 1;
+    const used = await f.settings.use({
+      id: `start-${starts}`,
+      reason: "Start the program",
+      broker: START,
+      input: { id, runs },
+    });
+    return used.state === "completed";
+  };
+  const replace = async (secret: string) => {
+    const kept = (await f.entries()).find((entry) => entry.ref === secret);
+    await f.settings.put({
+      ref: secret,
+      label: secret,
+      value: replacedValue(secret),
+      expectedVersion: kept?.version ?? 0,
+      expectedRevision: kept?.revision ?? null,
+      environment: "",
+    });
+  };
   return {
     f,
     root,
     heard,
     arrived,
+    /** Both secrets are replaced, then each connection starts as its saved line says. */
+    replacedAndStarted: async () => {
+      for (const secret of SECRETS) await replace(secret);
+      arrived.clear();
+      for (const { id, runs } of rows) if (Object.keys(keysOf(runs)).length) await start(id, runs);
+    },
     idOf: (name: string) => rowOf(rows.find((one) => one.name === name)?.id ?? "").id,
     happens: async (event: Event, { secret, connection }: Give) => {
       if (event === "names traded") {
@@ -186,15 +209,7 @@ async function home() {
         const row = rows.find((one) => one.name === connection);
         if (row) row.runs += " --later";
       } else if (event === "replaced") {
-        const kept = (await f.entries()).find((entry) => entry.ref === secret);
-        await f.settings.put({
-          ref: secret,
-          label: secret,
-          value: replacedValue(secret),
-          expectedVersion: kept?.version ?? 0,
-          expectedRevision: kept?.revision ?? null,
-          environment: "",
-        });
+        await replace(secret);
       } else if (event === "restarted") {
         await f.restart();
         f.settings.registerBroker(starter);
@@ -269,6 +284,16 @@ async function check(gives: [Give, Give], answers: (typeof ANSWERS)[number], eve
   // The first Allow gives when nothing its card showed changed.
   const [first] = pressed;
   if (first !== undefined && !ends(first)) expect(stateOf(first), label).toBe("given");
+
+  // Each given variable has its own secret's newest value, and no start sends an old one.
+  await h.replacedAndStarted();
+  const last = new Map(
+    given.map((index) => [
+      `${places[index] ?? ""} ${gives[index].variable}`,
+      replacedValue(gives[index].secret),
+    ]),
+  );
+  expect(h.arrived, label).toEqual(new Set([...last].map(([at, value]) => `${at} ${value}`)));
 
   const everything = JSON.stringify([said, h.heard, h.f.cards, await h.f.settings.view()]);
   for (const secret of SECRETS)

@@ -690,7 +690,7 @@ test.describe("the calls", () => {
  * each decision uses it with no question, since turning the model on with its
  * key was the consent.
  */
-test("with Secrets, Jev's key moves in from its file, answers with no question, and is listed as kept for a decision model", async () => {
+test("with Secrets, Jev's key moves in from its file, answers with no question, and is a secret Jev uses", async () => {
   const userDataDir = scratchDir("infinitary-decisions-secrets-");
   const keyDir = join(userDataDir, "decisions", "jev");
   // A run without Secrets keeps the key in its file, as every earlier version did.
@@ -715,14 +715,16 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
     );
   const jevKeys = async (page: Page) =>
     (await page.evaluate(() => window.infinitary.secrets.view())).entries.filter(
-      (entry) => entry.consumer === "decision-models",
+      (entry) => entry.label === m.settingsDecisionsKeyLabel({ model: "Jev" }),
     );
+  /** One secret the crew can ask for, which Jev uses too. */
+  const USED_BY_JEV = [{ label: "Jev key", usedBy: [{ name: "Jev" }] }];
   try {
     const first = launched;
     const { page } = first;
     await test.step("the earlier file moves into Secrets at start", async () => {
       await expect.poll(() => existsSync(keyDir), { timeout: 20_000 }).toBe(false);
-      expect(await jevKeys(page)).toMatchObject([{ label: "Jev key", kept: true }]);
+      await expect.poll(() => jevKeys(page)).toMatchObject(USED_BY_JEV);
       const view = await page.evaluate(() => window.infinitary.models.decisions());
       expect(view.natives[0]).toMatchObject({ id: "jev", keyStored: true });
       expect(savedText()).not.toContain(STUB_KEY);
@@ -787,8 +789,8 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
     });
     launched = second;
 
-    await test.step("after a restart, Secrets lists it as kept for a decision model, and Manage opens the Decisions row", async () => {
-      expect(await jevKeys(second.page)).toMatchObject([{ label: "Jev key", kept: true }]);
+    await test.step("after a restart, Secrets says the decision model uses it, and Manage opens the Decisions row", async () => {
+      expect(await jevKeys(second.page)).toMatchObject(USED_BY_JEV);
       await runFromSearch(second.app, second.page, "settings.secrets");
       const secret = settingsSection(second.page, "secrets").locator("li[data-secret-row]", {
         hasText: m.settingsDecisionsKeyLabel({ model: "Jev" }),
@@ -796,9 +798,7 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
       const summary = secret.locator(":scope > details > summary");
       await focusOn(summary);
       await pressKey(summary, "Enter");
-      await expect(secret.locator('[data-secrets-kept="decision-models"]')).toContainText(
-        m.settingsSecretsKeptDecisionModels(),
-      );
+      await expect(secret).toContainText(m.secretsUsesWithoutAsking({ connection: "Jev" }));
       await pressKey(
         secret.getByRole("button", { name: m.settingsSecretsManageInIntelligence() }),
         "Enter",
@@ -810,12 +810,12 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
       ).toBeFocused();
     });
 
-    await test.step("Remove forgets it", async () => {
+    await test.step("Remove stops Jev and leaves the secret, used by nothing", async () => {
       const view = await second.page.evaluate(() =>
         window.infinitary.models.removeDecisionKey("jev"),
       );
       expect(view.natives[0]).toMatchObject({ keyStored: false });
-      expect(await jevKeys(second.page)).toEqual([]);
+      expect(await jevKeys(second.page)).toMatchObject([{ label: "Jev key", usedBy: [] }]);
     });
   } finally {
     await launched?.close();

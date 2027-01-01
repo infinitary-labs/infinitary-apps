@@ -156,7 +156,7 @@ Hãy nhờ thuyền phó cấp khóa đó: Infinitary hiện một thẻ nêu b�
 **Cho phép** yêu cầu bạn xác nhận một lần, rồi kết nối nhận khóa mỗi lần khởi chạy, không hỏi thêm.
 Những gì bạn đã đặt Luôn cho phép ở đó vẫn giữ nguyên, và bạn có thể thêm máy chủ mới bằng cùng một lần nhấn.
 Nếu chương trình không khởi chạy được với khóa đó, không có gì thay đổi.
-Kết nối giữ bản sao riêng: **Thay thế** cũng cập nhật bản sao ở đó, còn **Quên** để nó lại đó cho đến khi bạn gỡ kết nối.
+**Thay thế** cũng cập nhật khóa ở đó, còn **Quên** chấm dứt việc dùng khóa ở đó, nên kết nối sẽ cần một khóa khác.
 
 ### Khi một dịch vụ khác cần bí mật {#when-another-service-needs-one}
 
@@ -170,8 +170,17 @@ Thẻ nêu bí mật, nơi nhận và từng địa chỉ mà khóa được g�
 **Cho phép** yêu cầu bạn xác nhận một lần; sau đó Infinitary thử khóa ở đó và chỉ giữ bản sao nếu nó hoạt động.
 Bản sao được dùng mà không hỏi thêm cho đến khi bạn gỡ nó trong Cài đặt.
 Google và máy chủ MCP vẫn yêu cầu bạn đăng nhập trong trình duyệt sau đó.
-**Thay thế** cũng cập nhật bản sao ở đó, còn **Quên** để nó lại đó và cho biết ở đâu.
+**Thay thế** cũng cập nhật bản sao ở đó, còn **Quên** chấm dứt việc dùng nó ở đó, nên nơi đó sẽ cần một khóa khác.
 Bạn vẫn có thể tự nhập khóa trong Cài đặt.
+
+### Khi bạn nhập khóa trong Cài đặt {#when-you-type-a-key-in-settings}
+
+Khóa bạn nhập cho một kết nối, như sandbox đám mây, dịch vụ tìm kiếm web hay máy chủ MCP, trở thành một bí mật ở đây, chẳng hạn "boat.dev API key".
+Kết nối nhận khóa mà không cần hỏi, còn thủy thủ đoàn xin dùng nó như mọi bí mật khác, nên một khóa dùng được cho cả hai.
+Hàng của bí mật liệt kê các kết nối đang dùng nó, còn kết nối nêu tên bí mật và mở bí mật đó.
+**Thay thế** từ nơi nào cũng đổi khóa mà cả hai dùng.
+Gỡ kết nối vẫn giữ bí mật, trừ khi bạn đánh dấu **Xóa cả khóa khỏi Bí mật**.
+Các khóa bạn đã nhập ở phiên bản trước tự trở thành bí mật khi Infinitary cập nhật.
 
 ## Quyết định đã lưu {#saved-decisions}
 
@@ -269,11 +278,10 @@ Khi trang web chỉ đưa khóa qua nút Sao chép riêng của nó hoặc trong
 
 ## Khóa cho các tích hợp của bạn {#keys-for-your-integrations}
 
-Khi bạn đăng nhập vào Google, GitHub, GitLab, Bitbucket hoặc vào một máy chủ MCP, hoặc thêm một máy chủ MCP kèm khóa, trong Cài đặt → **Tích hợp**, Infinitary giữ các khóa đó trong Bí mật.
+Khi bạn đăng nhập vào Google, GitHub, GitLab, Bitbucket hoặc vào một máy chủ MCP trong Cài đặt → **Tích hợp**, Infinitary giữ các khóa của đăng nhập đó trong Bí mật.
 Nó cũng giữ bí mật của ứng dụng khách Google mà bạn thiết lập ở đó.
 Bí mật liệt kê chúng với **Quản lý trong Tích hợp** thay cho Thay thế và Quên.
-Khóa của một máy chủ còn có **Sao chép giá trị**; mục của một lần đăng nhập thì không.
-Infinitary dùng chúng mà không hỏi, vì việc đăng nhập, hoặc việc thêm máy chủ kèm khóa của nó, chính là sự đồng ý của bạn.
+Infinitary dùng chúng mà không hỏi, vì việc đăng nhập chính là sự đồng ý của bạn.
 Thủy thủ đoàn của bạn không thể nhìn thấy hay xin dùng chúng.
 Hãy đăng xuất, hoặc gỡ bỏ máy chủ, trong Tích hợp để quên chúng.
 Xem [Tích hợp](/vi/integrations/).

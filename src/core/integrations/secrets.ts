@@ -32,6 +32,20 @@ export interface IntegrationKeys {
     /** The app service it belongs to, when not an Integrations sign-in. */
     consumer?: SecretConsumer;
   }): Promise<string | undefined>;
+  /**
+   * Keep a key the person typed as a secret they see, which the crew can ask
+   * for, with the connection's own hidden copy, whose reference it answers:
+   * the one in `replaces` where that already follows a secret. `undo` takes
+   * back what a save that failed would leave. Undefined when Secrets cannot now.
+   */
+  keepTyped(key: TypedKeyInput): Promise<{ ref: string; undo: () => Promise<void> } | undefined>;
+  /**
+   * The same for a key already kept hidden, such as a program's, which starts
+   * before its line is saved; `replaces` is the key it took the place of.
+   */
+  shareTyped(key: { ref: string; name: string; replaces?: string }): Promise<void>;
+  /** Gives each typed key an earlier version kept hidden its secret, once the connections' files are read. */
+  settleTyped(): Promise<void>;
   /** Every key kept for a program, so the binding can forget one nothing names; undefined when Secrets cannot answer now. */
   programKeys(): Promise<string[] | undefined>;
   /** Forget a key the integration kept; answers whether it is gone. */
@@ -50,6 +64,19 @@ export interface IntegrationKeys {
    */
   use(input: BrokeredUse): Promise<{ state: UseState; result?: unknown; why?: KeyUnavailable }>;
 }
+
+/** A key the person typed for a connection (docs/secrets.md, "One key for a connection and your crewmates"). */
+export type TypedKeyInput = {
+  /** The connection's own hidden entry's label. */
+  label: string;
+  /** What the secret is called in Secrets, unless one there holds the same value. */
+  name: string;
+  /** Zeroed once kept. */
+  value: Buffer;
+  consumer?: SecretConsumer;
+  /** The entry the connection uses now: its secret takes this value, for everything that uses it. */
+  replaces?: string | undefined;
+};
 
 /** The words a key is replaced with wherever it might leave. */
 export const REDACTED = "[a kept key]";

@@ -4,6 +4,7 @@ import type { IntegrationsView, IntegrationView } from "@shared/integrations";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { sendForAnswer } from "../app/predictedCards";
 import { Button, Input } from "../design";
+import { KEY_PLACE, useKeysInSecrets } from "./KeyInSecrets";
 
 const RADIO_ROW = { display: "flex", gap: "var(--space-2)", alignItems: "center" } as const;
 const HINT = { fontSize: "var(--text-sm)", color: "var(--fg-3)" } as const;
@@ -266,6 +267,7 @@ export function DiscordRowDetail({
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const { missing } = useKeysInSecrets({ place: KEY_PLACE.discord, id: integration.id });
   const discord = integration.discord;
   if (!discord) return null;
   const refused = (caught: unknown) =>
@@ -297,7 +299,9 @@ export function DiscordRowDetail({
             if (token.trim()) void keepToken();
           }}
         >
-          <p style={{ margin: 0 }}>{m.integrationsDiscordSignedOut()}</p>
+          <p style={{ margin: 0 }}>
+            {missing ? m.secretsKeyMissing() : m.integrationsDiscordSignedOut()}
+          </p>
           <div className="fm-forges-field">
             <label htmlFor={`${ids}-token`}>{m.integrationsDiscordNewToken()}</label>
             <Input

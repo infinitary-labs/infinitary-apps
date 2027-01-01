@@ -156,7 +156,7 @@ Bitte deinen ersten Offizier, ihn zu geben: Infinitary zeigt eine Karte mit dem 
 **Erlauben** lässt dich einmal bestätigen, danach bekommt die Verbindung den Schlüssel bei jedem Start ohne weitere Rückfrage.
 Was du dort auf „Immer erlauben“ gestellt hast, bleibt, und mit demselben Klick kannst du einen neuen Server hinzufügen.
 Startet das Programm mit dem Schlüssel nicht, ändert sich nichts.
-Die Verbindung behält eine eigene Kopie: **Ersetzen** aktualisiert sie auch dort, während **Vergessen** sie dort lässt, bis du die Verbindung entfernst.
+**Ersetzen** aktualisiert den Schlüssel auch dort, und **Vergessen** beendet seine Nutzung dort, sodass die Verbindung nach einem anderen Schlüssel fragt.
 
 ### Wenn ein anderer Dienst eines braucht {#when-another-service-needs-one}
 
@@ -170,8 +170,17 @@ Die Karte nennt das Geheimnis, wer es bekommt und jede Adresse, an die der Schl�
 **Erlauben** lässt dich einmal bestätigen; danach probiert Infinitary den Schlüssel dort aus und behält nur eine Kopie, wenn er funktioniert.
 Die Kopie wird ohne weitere Rückfrage genutzt, bis du sie in den Einstellungen entfernst.
 Google und ein MCP-Server bitten dich danach weiterhin, dich im Browser anzumelden.
-**Ersetzen** aktualisiert die Kopie auch dort, während **Vergessen** sie dort lässt und sagt, wo.
+**Ersetzen** aktualisiert die Kopie auch dort, und **Vergessen** beendet ihre Nutzung dort, sodass dort ein anderer Schlüssel nötig ist.
 Du kannst einen Schlüssel weiterhin selbst in den Einstellungen eingeben.
+
+### Wenn du einen Schlüssel in den Einstellungen eingibst {#when-you-type-a-key-in-settings}
+
+Ein Schlüssel, den du für eine Verbindung eingibst, etwa für eine Cloud-Sandbox, einen Websuchdienst oder einen MCP-Server, wird hier zu einem Geheimnis, zum Beispiel „boat.dev API key“.
+Die Verbindung erhält ihn ohne Nachfrage, und deine Crew fragt danach wie nach jedem anderen Geheimnis, sodass ein Schlüssel für beide reicht.
+Die Zeile des Geheimnisses nennt die Verbindungen, die es verwenden, und die Verbindung nennt das Geheimnis und öffnet es.
+**Ersetzen** ändert von beiden Stellen aus, was beide verwenden.
+Wenn du die Verbindung entfernst, bleibt das Geheimnis, außer du wählst **Auch den Schlüssel aus Geheimnisse löschen**.
+Schlüssel, die du in einer früheren Version eingegeben hast, werden beim Aktualisieren von Infinitary von selbst zu Geheimnissen.
 
 ## Gespeicherte Entscheidungen {#saved-decisions}
 
@@ -269,11 +278,10 @@ Wenn eine Website ihren Schlüssel nur über ihre eigene Kopieren-Taste oder in 
 
 ## Schlüssel für deine Integrationen {#keys-for-your-integrations}
 
-Wenn du dich in Einstellungen → **Integrationen** bei Google, GitHub, GitLab, Bitbucket oder einem MCP-Server anmeldest oder einen MCP-Server mit Schlüsseln hinzufügst, bewahrt Infinitary diese Schlüssel in Geheimnisse auf.
+Wenn du dich in Einstellungen → **Integrationen** bei Google, GitHub, GitLab, Bitbucket oder einem MCP-Server anmeldest, bewahrt Infinitary die Schlüssel dieser Anmeldung in Geheimnisse auf.
 Auch das Geheimnis des Google-Clients, den du dort einrichtest, bewahrt es auf.
 Geheimnisse listet sie mit **In Integrationen verwalten** statt Ersetzen und Vergessen auf.
-Der Schlüssel eines Servers bietet auch **Wert kopieren** an; der Eintrag einer Anmeldung nicht.
-Infinitary nutzt sie ohne Rückfrage, denn das Anmelden oder das Hinzufügen des Servers mit seinen Schlüsseln war deine Zustimmung.
+Infinitary nutzt sie ohne Rückfrage, denn das Anmelden war deine Zustimmung.
 Deine Crew kann sie weder sehen noch ihre Nutzung anfragen.
 Melde dich in Integrationen ab oder entferne den Server, um sie zu vergessen.
 Siehe [Integrationen](/de/integrations/).

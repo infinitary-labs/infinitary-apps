@@ -39,6 +39,7 @@ import { ConsentDialog } from "../design/core/ConsentDialog";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { Switch } from "../design/core/Switch";
 import { arrivalOf } from "./accountArrival";
+import { KEY_PLACE, KeyLine, KeyRemoveDialog, keysOf, useSecretsView } from "./KeyInSecrets";
 import { DECISION_USES_WORDS, MODELS_WORDS } from "./modelsWords";
 import { ChoiceProvider, ChoiceRow, ChoiceSection, LockedChoice } from "./SupportedChoices";
 import { SettingError } from "./settingRows";
@@ -51,9 +52,13 @@ const LABEL_STYLE = {
   color: "var(--fg-3)",
 } as const;
 
+const keyUse = (id: DecisionModelId) => ({ place: KEY_PLACE.decisions, id });
+
 /** What the consent dialog is open for, if anything. */
 type Consent =
   | { kind: "native"; id: DecisionModelId }
+  /** Removing a key whose secret could go too. */
+  | { kind: "remove"; id: DecisionModelId }
   | { kind: "provider"; provider: string; model: DecisionOffering }
   | { kind: "use"; use: DecisionUseView };
 
@@ -98,7 +103,7 @@ export function DecisionsGroup({
   /** Settles once the home answered; `asks` is a provider's pick, which stands only once its test question was answered. */
   onSetDecisions: (decisions: DecisionsSettings, asks?: boolean) => unknown;
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
-  onRemoveDecisionKey: (id: DecisionModelId) => void;
+  onRemoveDecisionKey: (id: DecisionModelId) => Promise<boolean>;
   onSetDecisionUse: (request: DecisionUseRequest) => void;
 }) {
   const { models, byName } = slots;
@@ -106,6 +111,7 @@ export function DecisionsGroup({
   const [pickingProvider, setPickingProvider] = useState<string | null>(null);
   const [pickingDecisionModel, setPickingDecisionModel] = useState(false);
   const [consent, setConsent] = useState<Consent | null>(null);
+  const secrets = useSecretsView();
   /** The provider model whose test question is being asked, while the home asks it. */
   const [checking, setChecking] = useState<{ provider: string; model: DecisionOffering } | null>(
     null,
@@ -302,6 +308,18 @@ export function DecisionsGroup({
 
   const dialog = () => {
     if (!consent) return null;
+    if (consent.kind === "remove") {
+      const { id } = consent;
+      const row = decisionModelRow(id);
+      return row ? (
+        <KeyRemoveDialog
+          title={m.settingsDecisionsRemove({ model: row.name })}
+          use={keyUse(id)}
+          onRemove={() => onRemoveDecisionKey(id)}
+          onClose={closeConsent}
+        />
+      ) : null;
+    }
     if (consent.kind === "native") {
       const row = decisionModelRow(consent.id);
       if (!row) return null;
@@ -355,6 +373,9 @@ export function DecisionsGroup({
               disabled={keyState === "saving"}
               onChange={(event) => setKeyDraft(event.target.value)}
             />
+            <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+              {m.secretsKeyKeptHint({ provider: row.vendor })}
+            </span>
             <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
               {m.settingsDecisionsKeysFrom({ url: row.keysUrl })}
             </span>
@@ -557,7 +578,11 @@ export function DecisionsGroup({
                         {
                           id: `remove-${row.id}`,
                           label: m.settingsDecisionsRemove({ model: row.name }),
-                          onSelect: () => onRemoveDecisionKey(row.id),
+                          onSelect: () => {
+                            if (keysOf(secrets, keyUse(row.id)).deletable.length)
+                              setConsent({ kind: "remove", id: row.id });
+                            else void onRemoveDecisionKey(row.id);
+                          },
                         },
                       ]}
                     />
@@ -606,6 +631,7 @@ export function DecisionsGroup({
                   data={{ "data-decision-locked": "no-key" }}
                 />
               )}
+              {native.keyStored && <KeyLine use={keyUse(row.id)} />}
             </ChoiceProvider>
           );
         })}

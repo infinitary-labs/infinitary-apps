@@ -22,6 +22,9 @@ export function lateSecretKeys(shown: () => boolean): {
       shown,
       reference: async (label) => attached?.reference(label),
       keepHidden: async (input) => attached?.keepHidden(input),
+      keepTyped: async (key) => attached?.keepTyped(key),
+      shareTyped: async (key) => attached?.shareTyped(key),
+      settleTyped: async () => attached?.settleTyped(),
       programKeys: async () => attached?.programKeys(),
       forgetHidden: async (ref) => (await attached?.forgetHidden(ref)) ?? false,
       registerBroker: (broker) => {

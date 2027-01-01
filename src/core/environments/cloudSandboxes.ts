@@ -67,7 +67,7 @@ export type CloudMachineLine =
     }
   | { ours: false; id: string; running: boolean };
 
-/** Keeps a key's value in Secrets under a label, and answers its reference. */
+/** Keeps a given key's value in Secrets under a label, and answers its reference. */
 export type KeepCloudKey = (label: string) => Promise<string>;
 
 /** The accounts a person connected at cloud providers, on the one computer that holds their keys. */
@@ -90,6 +90,8 @@ export type CloudSandboxes = {
   setKey(id: string, key: string, keep?: KeepCloudKey): Promise<void>;
   /** The person replaced the value kept there, so its refusal was of the earlier one. */
   keyReplaced(ref: string): void;
+  /** The person forgot the value kept there: nothing starts there until the account has another key. */
+  keyForgotten(ref: string): void;
   setLimits(
     id: string,
     limits: { [Name in keyof CloudLimits]?: CloudLimits[Name] | undefined },
@@ -329,14 +331,25 @@ export function cloudSandboxes(options: {
 
   const labelOf = (provider: CloudProvider, name?: string) =>
     m.integrationsCloudKeyLabel({ provider: name ?? CLOUD_NAMES[provider] });
-  const keepTyped =
-    (key: string): KeepCloudKey =>
-    async (label) => {
-      const value = Buffer.from(key, "utf8");
-      const ref = await secrets.keepHidden({ label, value, consumer: CLOUD_CONSUMER });
-      if (!ref) throw new Error(m.integrationsCloudNoSecrets());
-      return ref;
-    };
+  /** The account's key in Secrets: the given one's own copy, else the typed one, which the crew can ask for too. */
+  const kept = async (
+    { provider, name }: Pick<CloudConnection, "provider" | "name">,
+    key: string,
+    keep: KeepCloudKey | undefined,
+    replaces?: string,
+  ): Promise<{ ref: string; undo: () => Promise<void> }> => {
+    const label = labelOf(provider, name);
+    if (keep) return { ref: await keep(label), undo: async () => {} };
+    const typed = await secrets.keepTyped({
+      label,
+      name: m.integrationsCloudKeyField({ provider: name ?? CLOUD_NAMES[provider] }),
+      value: Buffer.from(key, "utf8"),
+      consumer: CLOUD_CONSUMER,
+      replaces,
+    });
+    if (!typed) throw new Error(m.integrationsCloudNoSecrets());
+    return typed;
+  };
   const test = async (provider: CloudProvider, key: string) => {
     const name = CLOUD_NAMES[provider];
     if (!secrets.shown()) throw new Error(m.integrationsCloudNoSecrets());
@@ -437,8 +450,14 @@ export function cloudSandboxes(options: {
       if (id === undefined) throw new Error("Too many accounts.");
       const others = store.all().filter((one) => one.provider === provider).length;
       const called = name ?? (others ? `${CLOUD_NAMES[provider]} ${others + 1}` : undefined);
-      const ref = await (keep ?? keepTyped(key))(labelOf(provider, called));
-      store.add({ id, provider, ref, ...(called === undefined ? {} : { name: called }) });
+      const one = { provider, ...(called === undefined ? {} : { name: called }) };
+      const { ref, undo } = await kept(one, key, keep);
+      try {
+        store.add({ id, ref, ...one });
+      } catch (error) {
+        await undo();
+        throw error;
+      }
       changed();
       return id;
     },
@@ -448,16 +467,16 @@ export function cloudSandboxes(options: {
       if (!one) throw new Error(`No cloud connection ${id}.`);
       const key = given.trim();
       await test(one.provider, key);
-      const replaced = store.setKey(
-        id,
-        await (keep ?? keepTyped(key))(labelOf(one.provider, one.name)),
-      );
+      const replaced = store.setKey(id, (await kept(one, key, keep, one.ref)).ref);
       // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
       if (replaced) await secrets.forgetHidden(replaced).catch(() => false);
       changed();
     },
     keyReplaced(ref) {
       if (store.mark(ref, false)) changed();
+    },
+    keyForgotten(ref) {
+      if (store.mark(ref, true)) changed();
     },
     setLimits(id, limits) {
       store.setLimits(id, limits);

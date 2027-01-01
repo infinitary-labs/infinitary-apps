@@ -258,6 +258,11 @@ test("Discord connects a bot of the person's own from its setup by keys, and its
         .getByRole("menu", { name: label })
         .getByRole("menuitem", { name: INTEGRATIONS_MCP_WORDS.remove });
       await pressKey(remove, "Enter");
+      const question = tab.locator("[data-integration-remove]");
+      await pressKey(
+        question.getByRole("button", { name: INTEGRATIONS_MCP_WORDS.remove }),
+        "Enter",
+      );
       await expect(row).toHaveCount(0);
       const note = tab.locator("[data-integration-discord-removed]");
       await expect(note).toContainText(m.integrationsDiscordRemoved());

@@ -187,7 +187,7 @@ Se o servidor precisar de uma chave, coloque-a você mesmo no começo da linha *
 O Infinitary move a chave para [Segredos](/pt-br/secrets/), e a linha guarda só uma referência a ela.
 O servidor recebe a chave toda vez que é iniciado, sem perguntar a você.
 Seu imediato e sua tripulação nunca a veem.
-Remover o servidor esquece as chaves dele.
+Remover o servidor mantém as chaves dele em Segredos, a menos que você marque **Excluir também a chave de Segredos**.
 Se a chave já estiver em Segredos, peça ao seu imediato para [dá-la ao servidor](/pt-br/secrets/#when-a-connection-needs-one).
 
 Para mudar o comando de um servidor local, abra o menu no fim da linha dele, escolha **Editar comando** e depois **Salvar**.
@@ -329,7 +329,7 @@ O Discord proíbe usar o texto das mensagens para treinar um modelo de IA sem a 
 Quando o Discord pede ao Infinitary para ir mais devagar, essa ação espera o tempo que o Discord disser antes de rodar de novo.
 Quando o Discord deixa de aceitar o token, a linha diz **precisa fazer login de novo**; cole na linha um token novo de **Reset Token**.
 Para conectar outro bot, pressione **Discord** de novo.
-Remover uma linha do Discord esquece o token dela; o token continua funcionando até você redefini-lo ou excluir o aplicativo no Developer Portal, que a aba oferece abrir.
+Remover uma linha do Discord mantém o token dela em Segredos, a menos que você marque **Excluir também a chave de Segredos**; o token continua funcionando até você redefini-lo ou excluir o aplicativo no Developer Portal, que a aba oferece abrir.
 Seu imediato também pode oferecer o Discord em um cartão: o **Abrir Integrações** dele abre esta configuração, e nada começa até você pressionar **Conectar**.
 
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}
@@ -363,7 +363,7 @@ Conecte um aqui uma única vez e depois escolha **Sandbox na nuvem** em **Roda e
    Uma segunda conta no mesmo provedor também recebe um nome próprio.
 3. Aperte **Conectar**.
 
-O Infinitary testa a chave primeiro e depois a guarda em [Segredos](/pt-br/secrets/).
+O Infinitary testa a chave primeiro e depois a guarda em [Segredos](/pt-br/secrets/), onde sua tripulação também pode pedir para usá-la.
 Abra a nova linha para definir o que os sandboxes dela podem fazer:
 
 - **Limite mensal** é o máximo que os sandboxes desta conta podem custar em um mês do calendário, para todos os projetos dela juntos.
@@ -377,11 +377,12 @@ O menu no fim da linha tem:
 
 - **Usar primeiro**: as tarefas novas tentam esta conta antes das outras.
 - **Pausada**: nenhum sandbox começa lá, e os que estão rodando continuam até parar.
-- **Remover**: o trabalho das tarefas volta para casa, e depois o Infinitary exclui os sandboxes delas e esquece a chave.
+- **Remover**: o trabalho das tarefas volta para casa, e depois o Infinitary exclui os sandboxes delas. A chave fica em Segredos, a menos que você marque **Excluir também a chave de Segredos**.
 
 Se o provedor recusar a chave mais tarde, a linha avisa e aceita uma nova no lugar.
 Seu imediato e sua tripulação podem listar os sandboxes ativos e ler o custo deste mês.
 Eles não podem criar nem excluir um sandbox por aí, e nunca veem a chave.
+O programa de um tripulante que usa a própria chave pergunta a você primeiro; ele pode alcançar todos os sandboxes da conta, fora do limite mensal.
 
 ## O que cada ação pode fazer sem perguntar a você {#what-each-action-may-do-without-asking-you}
 

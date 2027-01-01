@@ -6,13 +6,14 @@ import { ConsentDialog } from "../design/core/ConsentDialog";
 import { MODELS_WORDS } from "./modelsWords";
 import { CHOICE_NOTE_STYLE } from "./SupportedChoices";
 
-/** The providers whose key a person gives Live voice itself, kept in Secrets for calls alone. */
+/** The providers whose key a person gives Live voice itself, kept in Secrets. */
 export const KEYED_VOICE_SOURCES = ["gemini", "openai"] as const;
 export type KeyedVoiceSource = (typeof KEYED_VOICE_SOURCES)[number];
 
 type KeyWords = {
   title: () => string;
-  note: () => string;
+  /** Who gets the key, as its note names them. */
+  provider: string;
   label: () => string;
   placeholder: () => string;
   actions: () => string;
@@ -25,7 +26,8 @@ type KeyWords = {
 export const VOICE_KEY_WORDS: Record<KeyedVoiceSource, KeyWords> = {
   gemini: {
     title: m.settingsLiveVoiceKeyTitle,
-    note: m.settingsLiveVoiceKeyNote,
+    // i18n-exempt: a company's own name
+    provider: "Google",
     label: m.settingsLiveVoiceKeyLabel,
     placeholder: m.settingsLiveVoiceKeyPlaceholder,
     actions: m.settingsLiveVoiceKeyActions,
@@ -35,7 +37,8 @@ export const VOICE_KEY_WORDS: Record<KeyedVoiceSource, KeyWords> = {
   },
   openai: {
     title: m.settingsLiveVoiceOpenaiKeyTitle,
-    note: m.settingsLiveVoiceOpenaiKeyNote,
+    // i18n-exempt: a company's own name
+    provider: "OpenAI",
     label: m.settingsLiveVoiceOpenaiKeyLabel,
     placeholder: m.settingsLiveVoiceOpenaiKeyPlaceholder,
     actions: m.settingsLiveVoiceOpenaiKeyActions,
@@ -90,7 +93,12 @@ export function LiveVoiceKeyDialog({
   return (
     <ConsentDialog
       title={words.title()}
-      facts={[[MODELS_WORDS.decisionDisclosureLabels[0], words.note()]]}
+      facts={[
+        [
+          MODELS_WORDS.decisionDisclosureLabels[0],
+          m.secretsKeyKeptHint({ provider: words.provider }),
+        ],
+      ]}
       act={m.settingsLiveVoiceKeySave()}
       actDisabled={!draft.trim()}
       acting={saving}

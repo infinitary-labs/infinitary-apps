@@ -48,7 +48,7 @@ const ANSWER_CARD = {
  * server this test owns, in the standard format with the header, and with
  * prompts and replies off, as the form starts, none of the turn's words. After a
  * relaunch Secrets names the header as the reporting connection's, and
- * Remove forgets the connection and its header.
+ * Remove forgets the connection and keeps its header's secret.
  * The app, its Secrets controller and its sending are real; custody is the
  * Secrets harness's disposable stand-in, kept across the relaunch as a
  * computer's would be, and the model is the mock provider.
@@ -182,7 +182,7 @@ test("the person adds a reporting connection by keys and the crew's usage reache
     const page2 = relaunched.page;
     const row2 = settingRow(page2, "usage-connection");
 
-    await test.step("Secrets names the header as the reporting connection's", async () => {
+    await test.step("Secrets names the reporting connection as what uses the header", async () => {
       await runFromSearch(relaunched.app, page2, "settings.secrets");
       const secret = settingsSection(page2, "secrets").locator("li[data-secret-row]", {
         hasText: m.settingsUsageConnectionSecretLabel({ name: "Authorization" }),
@@ -190,8 +190,8 @@ test("the person adds a reporting connection by keys and the crew's usage reache
       const summary = secret.locator(":scope > details > summary");
       await focusOn(summary);
       await pressKey(summary, "Enter");
-      await expect(secret.locator('[data-secrets-kept="usage-report"]')).toContainText(
-        m.settingsSecretsKeptUsageReport(),
+      await expect(secret).toContainText(
+        m.secretsUsesWithoutAsking({ connection: m.settingsUsageConnectionTitle() }),
       );
       await pressKey(
         secret.getByRole("button", { name: m.settingsSecretsManageInIntelligence() }),
@@ -202,7 +202,7 @@ test("the person adds a reporting connection by keys and the crew's usage reache
       ).toBeFocused();
     });
 
-    await test.step("Remove, by keys, forgets the connection and its header", async () => {
+    await test.step("Remove, by keys, forgets the connection and leaves its header's secret, used by nothing", async () => {
       const row = row2;
       await pressKey(row.getByRole("button", { name: m.settingsUsageConnectionRemove() }), "Enter");
       await expect(row).toContainText(m.settingsUsageConnectionRemoveWarning());
@@ -212,11 +212,11 @@ test("the person adds a reporting connection by keys and the crew's usage reache
       await expect(row).toContainText(m.settingsUsageConnectionNone());
       await expect.poll(() => existsSync(join(userDataDir, USAGE_CONNECTION_FILE))).toBe(false);
       await runFromSearch(relaunched.app, page2, "settings.secrets");
-      await expect(
-        settingsSection(page2, "secrets").locator("li[data-secret-row]", {
-          hasText: m.settingsUsageConnectionSecretLabel({ name: "Authorization" }),
-        }),
-      ).toHaveCount(0);
+      const secret = settingsSection(page2, "secrets").locator("li[data-secret-row]", {
+        hasText: m.settingsUsageConnectionSecretLabel({ name: "Authorization" }),
+      });
+      await expect(secret).toHaveCount(1);
+      await expect(secret.locator("[data-secret-used-by]")).toHaveCount(0);
     });
   } finally {
     await launched?.close();

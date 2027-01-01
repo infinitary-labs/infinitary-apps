@@ -46,6 +46,7 @@ import type {
 } from "@shared/workSecrets";
 import { askingView, askingViewLists } from "../askedFromAView";
 import type { HostSecretsRecovery } from "../host";
+import type { TypedKeyInput } from "../integrations/secrets";
 import { checkedFacts, secretAllowsWhere } from "./approvalCard";
 import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approvals";
 import { type HiddenEntryInput, SecretAppServices } from "./appServices";
@@ -117,6 +118,7 @@ import {
 import { copiesOf } from "./secretGiveCopies";
 import { type SealHost, SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities } from "./settingsUseView";
+import { TypedKeys, type UsedBy } from "./typedKeys";
 import { SecretUseOffers } from "./useOffers";
 import type { VaultEntry } from "./vault";
 
@@ -258,6 +260,7 @@ export class SecretsSettings {
   private readonly asks: SecretAsks;
   private readonly appServices: SecretAppServices;
   private readonly gives: SecretGives;
+  private readonly typed: TypedKeys;
   private readonly usesElsewhere: SecretUsesElsewhere;
   private readonly recovery: SecretsRecovery;
   private readonly remoteDecisions: SecretRemoteDecisions;
@@ -290,6 +293,7 @@ export class SecretsSettings {
       say,
       offers: this.offers,
       requesters: this.requesters,
+      usedBy: (owner) => this.usedBy(owner),
     });
     this.asks = new SecretAsks({
       options: this.options,
@@ -318,6 +322,12 @@ export class SecretsSettings {
       requesters: this.requesters,
     });
     this.appServices.registerBroker(this.gives.broker());
+    this.typed = new TypedKeys({
+      ready: (initialize) => this.ready(initialize),
+      changed: () => this.options.changed(),
+      services: this.appServices,
+      keys: () => this.gives.keys(),
+    });
     this.enrollments = new SecretEnrollments({
       owner: async () => (await this.ready())?.protected,
       offering: (group) => this.offers.offering(group),
@@ -475,6 +485,7 @@ export class SecretsSettings {
         ]);
       this.gives.cutOff(opened.protected.cutOff());
       await this.appServices.sweepUnnamed(opened);
+      await this.typed.settle(opened);
       return this.owner;
     } finally {
       if (this.opening === opening) this.opening = undefined;
@@ -626,6 +637,7 @@ export class SecretsSettings {
     const historyByRequest = new Map(history.map((item) => [item.request, item]));
     const seal = sealReading(this.options);
     const copyLocked = await lockedCopy(this.options, seal);
+    const used = this.typed.usedBy(metadata);
     const snapshot: SecretsView = {
       ...empty,
       message: this.message,
@@ -635,37 +647,40 @@ export class SecretsSettings {
       availability,
       home: authority?.home ?? null,
       recoveryAvailable: this.recovery.available(owner.protected),
-      entries: metadata.map(
-        ({
-          ref,
-          label,
-          version,
-          revision,
-          updatedAt,
-          environment,
-          discoverable,
-          forProgram,
-          consumer,
-        }) => ({
-          ref,
-          label,
-          version,
-          revision,
-          updatedAt,
-          environment: environment ?? "",
-          ...this.lastUse(lastUseOf(history, ref)),
-          ...(discoverable
-            ? {}
-            : {
-                kept: true as const,
-                ...(forProgram ? { forProgram: true as const } : {}),
-                ...(consumer ? { consumer } : {}),
-                ...(consumer && this.appServices.namedFor(consumer)?.includes(ref) === false
-                  ? { unnamed: true as const }
-                  : {}),
-              }),
-        }),
-      ),
+      ...(availability === "available" ? { missingKeys: this.typed.missing(metadata) } : {}),
+      entries: this.typed
+        .rows(metadata)
+        .map(
+          ({
+            ref,
+            label,
+            version,
+            revision,
+            updatedAt,
+            environment,
+            discoverable,
+            forProgram,
+            consumer,
+          }) => ({
+            ref,
+            label,
+            version,
+            revision,
+            updatedAt,
+            environment: environment ?? "",
+            ...this.lastUse(lastUseOf(history, ref)),
+            ...(discoverable
+              ? { usedBy: used(ref) }
+              : {
+                  kept: true as const,
+                  ...(forProgram ? { forProgram: true as const } : {}),
+                  ...(consumer ? { consumer } : {}),
+                  ...(consumer && this.appServices.namedFor(consumer)?.includes(ref) === false
+                    ? { unnamed: true as const }
+                    : {}),
+                }),
+          }),
+        ),
       uses: owner.requests
         .receipts()
         .map((receipt) => receiptView(owner, receipt, historyByRequest)),
@@ -892,6 +907,11 @@ export class SecretsSettings {
     return SECRET_GIVE_WORDS.saved(updated, held, SECRETS_WORDS.saved);
   }
 
+  /** What uses each kept secret, for the crew's list and a use's card; nothing while the entries cannot be read. */
+  private async usedBy(owner: Owner): Promise<(ref: string) => UsedBy[]> {
+    return this.typed.usedBy(await owner.protected.metadata().catch(() => []));
+  }
+
   /** The connections and services holding a copy of this secret, by name, by whether the copy is of this version. */
   private holders(
     entries: readonly VaultEntry[],
@@ -906,6 +926,21 @@ export class SecretsSettings {
       return this.gives.holding(refs);
     };
     return { updated: named(true), held: named(false) };
+  }
+
+  private async forgetNow(
+    owner: Owner,
+    entries: readonly VaultEntry[],
+    entry: VaultEntry,
+  ): Promise<void> {
+    const there = fromAnotherWindow() ? (this.options.homeName?.() ?? HOME.the) : undefined;
+    const forgotten = await owner.protected.forgetSecret(entry.ref, entry.version, entry.revision);
+    this.message = !forgotten
+      ? SECRET_QUESTION_WORDS.notForgotten
+      : there
+        ? SECRET_QUESTION_WORDS.forgottenOn(there)
+        : SECRET_QUESTION_WORDS.forgotten;
+    if (forgotten) await this.changedHere("forgot", () => nameOf(identitiesOf(entries), entry.ref));
   }
 
   async action(
@@ -1055,26 +1090,27 @@ export class SecretsSettings {
             {
               confirm: {
                 label: SECRET_QUESTION_WORDS.forget,
-                run: async () => {
-                  const forgotten = await owner.protected.forgetSecret(
-                    entry.ref,
-                    entry.version,
-                    entry.revision,
-                  );
-                  this.message = !forgotten
-                    ? SECRET_QUESTION_WORDS.notForgotten
-                    : there
-                      ? SECRET_QUESTION_WORDS.forgottenOn(there)
-                      : SECRET_QUESTION_WORDS.forgotten;
-                  if (forgotten)
-                    await this.changedHere("forgot", () =>
-                      nameOf(identitiesOf(entries), entry.ref),
-                    );
-                },
+                run: () => this.forgetNow(owner, entries, entry),
               },
               keep: SECRET_QUESTION_WORDS.keepSecret,
             },
           );
+        break;
+      }
+      case "forget-unused": {
+        const entries = await owner.protected.metadata();
+        const entry = entries.find(
+          (one) =>
+            one.ref === action.ref &&
+            one.discoverable &&
+            one.version === action.version &&
+            one.revision === action.revision,
+        );
+        const unused =
+          entry &&
+          this.gives.holding(copiesOf(entries, entry.ref).map(({ ref }) => ref)).length === 0;
+        if (unused) await this.forgetNow(owner, entries, entry);
+        else this.message = SECRET_QUESTION_WORDS.notForgotten;
         break;
       }
       case "forget-device": {
@@ -1361,7 +1397,15 @@ export class SecretsSettings {
         (this.owner?.requests.receipts() ?? []).filter((receipt) =>
           this.requesters.names(receipt.request, context.task),
         ),
-      list: async () => (await this.ready())?.protected.list() ?? [],
+      list: async () => {
+        const owner = await this.ready();
+        if (!owner) return [];
+        const used = await this.usedBy(owner);
+        return (await owner.protected.list()).map((secret) => {
+          const usedBy = used(secret.ref).map(({ name }) => name);
+          return usedBy.length > 0 ? { ...secret, usedBy } : secret;
+        });
+      },
       // The crew's pre-check: the same checks a request meets, with no card or record.
       check: async (input: UseCheckInput, _asker, leave): Promise<UseCheck> => {
         const owner = await this.ready();
@@ -1490,6 +1534,23 @@ export class SecretsSettings {
   /** A Replace wrote these copies of a kept secret: what holds each takes the new value. */
   copiesReplaced(refs: readonly string[]): void {
     this.gives.copiesReplaced(refs);
+  }
+
+  /** These copies went with a forgotten secret: what held each asks for another key. */
+  copiesForgotten(refs: readonly string[]): void {
+    this.gives.copiesForgotten(refs);
+  }
+
+  keepTyped(key: TypedKeyInput) {
+    return this.typed.keepTyped(key);
+  }
+
+  shareTyped(key: { ref: string; name: string; replaces?: string }): Promise<void> {
+    return this.typed.shareTyped(key);
+  }
+
+  settleTyped(): Promise<void> {
+    return this.typed.settleTyped();
   }
 
   broker(input: BrokeredUse, task?: string): Promise<UseReceipt> {

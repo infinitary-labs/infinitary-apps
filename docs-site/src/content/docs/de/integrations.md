@@ -187,7 +187,7 @@ Wenn der Server einen Schlüssel braucht, setz ihn selbst an den Anfang der Zeil
 Infinitary verschiebt den Schlüssel in die [Geheimnisse](/de/secrets/), und die Zeile behält nur einen Verweis darauf.
 Der Server bekommt den Schlüssel bei jedem Start, ohne dich zu fragen.
 Dein erster Offizier und deine Crew sehen ihn nie.
-Wenn du den Server entfernst, vergisst Infinitary seine Schlüssel.
+Wenn du den Server entfernst, bleiben seine Schlüssel in Geheimnisse, außer du wählst **Auch den Schlüssel aus Geheimnisse löschen**.
 Liegt der Schlüssel schon in den Geheimnissen, bitte stattdessen deinen ersten Offizier, [ihn dem Server zu geben](/de/secrets/#when-a-connection-needs-one).
 
 Um den Befehl eines lokalen Servers zu ändern, öffne das Menü am Ende seiner Zeile, wähle **Befehl bearbeiten** und dann **Speichern**.
@@ -329,7 +329,7 @@ Discord verbietet, ohne seine Erlaubnis ein KI-Modell mit dem Text von Nachricht
 Wenn Discord Infinitary bittet, langsamer zu machen, wartet diese Aktion so lange, wie Discord sagt, bevor sie wieder läuft.
 Wenn Discord das Token nicht mehr annimmt, sagt die Zeile **muss neu angemeldet werden**; füg in der Zeile ein neues Token von **Reset Token** ein.
 Für einen weiteren Bot drück **Discord** noch einmal.
-Das Entfernen einer Zeile für Discord vergisst ihr Token; das Token funktioniert weiter, bis du es zurücksetzt oder die Anwendung im Developer Portal löschst, das der Tab dir zu öffnen anbietet.
+Wenn du eine Zeile für Discord entfernst, bleibt ihr Token in Geheimnisse, außer du wählst **Auch den Schlüssel aus Geheimnisse löschen**; das Token funktioniert weiter, bis du es zurücksetzt oder die Anwendung im Developer Portal löschst, das der Tab dir zu öffnen anbietet.
 Dein erster Offizier kann dir Discord auch auf einer Karte anbieten: ihr **Integrationen öffnen** öffnet diese Einrichtung, und nichts beginnt, bevor du **Verbinden** drückst.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
@@ -363,7 +363,7 @@ Verbinde hier einmal einen davon und wähle dann **Cloud-Sandbox** unter **Läuf
    Ein zweites Konto beim selben Anbieter bekommt auch einen eigenen Namen.
 3. Drück **Verbinden**.
 
-Infinitary probiert den Schlüssel zuerst aus und bewahrt ihn dann in [Geheimnisse](/de/secrets/) auf.
+Infinitary probiert den Schlüssel zuerst aus und bewahrt ihn dann in [Geheimnisse](/de/secrets/) auf, wo auch deine Crew seine Nutzung anfragen kann.
 Öffne die neue Zeile, um festzulegen, was ihre Sandboxes dürfen:
 
 - **Monatslimit** ist der Betrag, den die Sandboxes dieses Kontos in einem Kalendermonat höchstens kosten dürfen, für alle seine Projekte zusammen.
@@ -377,11 +377,12 @@ Das Menü am Ende der Zeile hat:
 
 - **Zuerst verwenden**: Neue Aufgaben probieren dieses Konto vor den anderen.
 - **Pausiert**: Dort startet keine Sandbox, und laufende laufen weiter, bis sie anhalten.
-- **Entfernen**: Die Arbeit der Aufgaben kommt nach Hause, dann löscht Infinitary ihre Sandboxes und vergisst den Schlüssel.
+- **Entfernen**: Die Arbeit der Aufgaben kommt nach Hause, dann löscht Infinitary ihre Sandboxes. Der Schlüssel bleibt in Geheimnisse, außer du wählst **Auch den Schlüssel aus Geheimnisse löschen**.
 
 Lehnt der Anbieter den Schlüssel später ab, sagt die Zeile das und nimmt an seiner Stelle einen neuen an.
 Dein erster Offizier und deine Crew können die aktiven Sandboxes auflisten und die Kosten dieses Monats lesen.
 Sie können auf diesem Weg keine Sandbox erstellen oder löschen und sehen den Schlüssel nie.
+Das Programm eines Crewmitglieds, das den Schlüssel selbst verwendet, fragt dich zuerst; es kann jede Sandbox des Kontos erreichen, außerhalb des Monatslimits.
 
 ## Was jede Aktion ohne Rückfrage tun darf {#what-each-action-may-do-without-asking-you}
 

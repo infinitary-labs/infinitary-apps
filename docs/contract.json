@@ -182679,6 +182679,28 @@
                 "unnamed": {
                   "type": "boolean",
                   "const": true
+                },
+                "usedBy": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "place": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "place",
+                      "id",
+                      "name"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -182689,6 +182711,24 @@
                 "updatedAt",
                 "environment",
                 "lastRequest"
+              ]
+            }
+          },
+          "missingKeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "place": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "place",
+                "id"
               ]
             }
           },
@@ -183773,6 +183813,28 @@
                 "unnamed": {
                   "type": "boolean",
                   "const": true
+                },
+                "usedBy": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "place": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "place",
+                      "id",
+                      "name"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -183783,6 +183845,24 @@
                 "updatedAt",
                 "environment",
                 "lastRequest"
+              ]
+            }
+          },
+          "missingKeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "place": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "place",
+                "id"
               ]
             }
           },
@@ -184882,6 +184962,35 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "forget-unused"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "ref",
+                  "version",
+                  "revision"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "delete-history"
                   }
                 },
@@ -185386,6 +185495,28 @@
                 "unnamed": {
                   "type": "boolean",
                   "const": true
+                },
+                "usedBy": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "place": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "place",
+                      "id",
+                      "name"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -185396,6 +185527,24 @@
                 "updatedAt",
                 "environment",
                 "lastRequest"
+              ]
+            }
+          },
+          "missingKeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "place": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "place",
+                "id"
               ]
             }
           },
@@ -212745,6 +212894,12 @@
                 },
                 "environment": {
                   "type": "string"
+                },
+                "usedBy": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [

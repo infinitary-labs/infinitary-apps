@@ -497,10 +497,10 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         },
       };
     },
-    holding: (refs) =>
+    keys: () =>
       all().flatMap((account) => {
         const own = account.clients.read();
-        return own && refs.includes(own.secret) ? [account.id] : [];
+        return own ? [{ id: account.id, ref: own.secret }] : [];
       }),
     replaced: (refs) => {
       for (const account of all()) {
@@ -511,6 +511,10 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         options.changed();
         void account.check();
       }
+    },
+    forgotten: (refs) => {
+      for (const account of all())
+        if (refs.includes(account.clients.read()?.secret ?? "")) void account.check();
     },
   };
 

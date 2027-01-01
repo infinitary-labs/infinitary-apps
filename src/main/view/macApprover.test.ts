@@ -121,7 +121,7 @@ function world(signedSettings = false) {
       give: async (_target, key) => {
         given.push(`${key.variable} ${(await key.keep("Notes")) !== undefined}`);
       },
-      holding: () => [],
+      keys: () => [],
       restart: async () => {},
     }),
     homeName: () => "MacBook Pro",

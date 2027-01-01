@@ -1008,13 +1008,13 @@ export function SubscriptionsTab() {
                     KEY,
                   )
                 }
-                onRemoveDecisionKey={(id) => {
-                  void decisionSave.save(
+                onRemoveDecisionKey={(id) =>
+                  decisionSave.save(
                     () => window.infinitary.models.removeDecisionKey(id),
                     DECISION_DRAWS.keyRemoved(id),
                     rowAt("", `key-removed:${id}`),
-                  );
-                }}
+                  )
+                }
                 onSetDecisionUse={(request) => {
                   void decisionSave.save(
                     () => window.infinitary.models.setDecisionUse(request),

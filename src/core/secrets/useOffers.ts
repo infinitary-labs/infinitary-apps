@@ -31,6 +31,7 @@ import { receiptView } from "./receiptView";
 import type { SecretUseConsent, UseRequesters } from "./requesters";
 import type { SecretRequests, UseReceipt } from "./requests";
 import { savedIdentities, withUse } from "./settingsUseView";
+import type { UsedBy } from "./typedKeys";
 import { cardGroupOf, UseCards } from "./useCards";
 import { secretYeses } from "./useYeses";
 
@@ -63,6 +64,8 @@ export type UseOffersHost = {
   offers: SecretOffers;
   /** Which tasks asked for each use. */
   requesters: UseRequesters;
+  /** The connections that use each kept secret too. */
+  usedBy: (owner: Owner) => Promise<(ref: string) => UsedBy[]>;
 };
 
 /**
@@ -253,6 +256,7 @@ export class SecretUseOffers {
     if (rows.length === 0) return;
     const home = options.homeName?.() ?? HOME.the;
     const saved = await savedIdentities(owner);
+    const usedBy = await this.host.usedBy(owner);
     const available = await secretAllowsWhere(owner.protected);
     const where =
       available === "elsewhere" &&
@@ -274,6 +278,7 @@ export class SecretUseOffers {
       const identities = withUse(
         saved,
         drawn.flatMap(({ use }) => use.secrets),
+        usedBy,
       );
       // Each lasting button shows only when every row offers it.
       const offers = {
@@ -334,7 +339,7 @@ export class SecretUseOffers {
     const use = receiptView(owner, { request, state: "waiting" });
     const ask = this.ask(owner, request);
     const words = SECRET_APPROVAL_CARD_WORDS;
-    const identities = withUse(saved, use.secrets);
+    const identities = withUse(saved, use.secrets, usedBy);
     const names = use.secrets.map((secret) => nameOf(identities, secret.ref));
     const named = secretsNamedWords(names);
     // Allow for this task is offered only where the protected owner marked the

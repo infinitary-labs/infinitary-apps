@@ -28,6 +28,7 @@ Nothing locked is a radio; a provider nothing on this computer can unlock (no pr
 Every row and button is in the tab order; Enter or Space picks or starts the step.
 A command that sends the person here with nothing picked lands on the first choice to pick, or the first unlock button when none is ready, and never depends on Models being open.
 The list is read again when the sign-ins change and when an unlock step closes, so a new choice appears without reopening Settings.
+A kept key's row names its secret (`../integrations/IntegrationRow.prompt.md`, "The key in Secrets").
 A kept key's Replace and Remove sit in a `RowMenu` on its provider's row, not on the group.
 
 **What a feature uses it for.**

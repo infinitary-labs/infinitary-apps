@@ -69,7 +69,9 @@ export function McpCommandEditor({
             }}
           />
         </div>
-        <p id={`${id}-hint`}>{m.integrationsMcpEditHint()}</p>
+        <p id={`${id}-hint`}>
+          {m.integrationsMcpEditHint()} {m.integrationsMcpKeysKept()}
+        </p>
         <p id={`${id}-status`} role="status">
           {tooLong ? m.integrationsMcpRunsTooLong({ max: formatNumber(MCP_RUNS_MAX) }) : problem}
         </p>

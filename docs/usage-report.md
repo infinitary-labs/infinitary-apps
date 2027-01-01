@@ -37,11 +37,24 @@ A managed setup's destination is kept (`kept`): the reporter hands its batches t
 ## The person's reporting connection
 
 A person adds one reporting connection beside the cost limit in Settings → Intelligence: an address, its protocol, OTLP/HTTP by default or OTLP/gRPC, the headers the tool asks for, and which tool reads it, the standard format by default or Claude Code's.
-Save is the consent to send there, so reporting starts once saved and nothing asks again; Remove stops it, drops what waits and forgets the headers.
+Save is the consent to send there,
+so reporting starts once saved and nothing asks again;
+Remove stops it,
+drops what waits and forgets its headers,
+whose secrets stay unless the person ticks Delete the key from Secrets too.
 The address is reached the way an MCP server's is (`docs/integrations.md`): its network class is read from every DNS answer on Save (`classifyCustomApiAddresses`) and held on every send (`guardedMcpFetch`), plain http only reaches a tool on this computer, an https address is checked against the computer's trusted list as a company setup's collector is (`computerRoots`; `docs/usage.md`, "Certificates"), so a collector on a company's own certificate authority that this computer trusts takes the connection too, and a signal's own address, such as `…/v1/traces`, saves as the base it sits under, or over gRPC as the collector's origin, since a gRPC call names its own path.
 Over gRPC each send resolves the name again, holds every answer to the saved class and makes a channel for that send alone that connects only to those addresses, follows no proxy, and still checks the certificate against the address's name and sends it as `:authority`.
 Header names and values follow a custom API's rules (`assertCustomHeaders`).
-Each header value is a hidden Secrets entry marked as the connection's (`consumer` `usage-report`; `docs/secrets.md`, "App sign-ins"), and `userData/usage-connection.json` keeps only the address, its network class, the format, `protocol` `grpc` over gRPC, each header's name and reference, and `words` while prompts and replies are on.
+Each header value is a secret the crew can ask for too,
+with a hidden copy marked as the connection's (`consumer` `usage-report`;
+`docs/secrets.md`,
+"One key for a connection and your crewmates"),
+and `userData/usage-connection.json` keeps only the address,
+its network class,
+the format,
+`protocol` `grpc` over gRPC,
+each header's name and reference,
+and `words` while prompts and replies are on.
 A secret already kept there can be a header's value instead, given with one Allow (`docs/secrets.md`, "The other places a key goes").
 The collector takes an empty report with it first.
 Such a give may add the connection, with prompts and replies off.

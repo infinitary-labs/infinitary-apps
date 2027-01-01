@@ -4,7 +4,7 @@ import {
   integrationIdSchema,
   integrationMcpAddSchema,
 } from "@shared/integrations";
-import type { KeyPlace, KeyPlaceRefused, KeyPlaceTarget } from "../secrets/keyPlaces";
+import type { KeyPlace, KeyPlaceRefused, KeyPlaceTarget, PlaceKey } from "../secrets/keyPlaces";
 import type {
   IntegrationBinding,
   IntegrationCaller,
@@ -111,22 +111,24 @@ export class KeyHandOver {
     this.host.changed();
   }
 
-  /** The connections whose saved line names one of these copies, by name, with each copy they hold. */
-  holding(refs: readonly string[]): { id: string; name: string; refs: string[] }[] {
-    if (refs.length === 0) return [];
+  /** Each key a program connection's saved line names, whose secret is named as its hidden entry is. */
+  keys(): PlaceKey[] {
     return this.host.rows().flatMap((row) => {
-      const held = (row.binding.heldKeys?.(row.connection.id) ?? []).filter((ref) =>
-        refs.includes(ref),
-      );
-      return held.length > 0
-        ? [{ id: row.connection.id, name: this.names.rowName(row), refs: held }]
-        : [];
+      const { id } = row.connection;
+      const name = this.names.rowName(row);
+      return Object.entries(row.binding.heldKeys?.(id) ?? {}).map(([variable, ref]) => ({
+        ref,
+        id,
+        name,
+        secret: `${name}: ${variable}`,
+      }));
     });
   }
 
-  /** Start each connection again whose copy was replaced, so its program gets the new value. */
+  /** Start each connection again whose copy was replaced or is gone, so its program never goes on with the earlier value. */
   async restart(refs: readonly string[]): Promise<void> {
-    for (const { id } of this.holding(refs)) {
+    const ids = this.keys().flatMap((key) => (refs.includes(key.ref) ? [key.id] : []));
+    for (const id of new Set(ids)) {
       const row = this.host.rows().find((entry) => entry.connection.id === id);
       await row?.binding.check(id);
     }
@@ -143,11 +145,12 @@ export class KeyHandOver {
           ...field,
           reads: ["name"],
           find: (to, caller) => this.fieldOf(binding, to, caller),
-          holding: (refs) => {
+          keys: () => {
             const rows = this.host.rows().filter((row) => row.binding === binding);
-            return field.holding(refs).map((id) => {
-              const row = rows.find((entry) => entry.connection.id === id);
-              return row ? this.names.rowName(row) : INTEGRATION_KIND_NAMES[binding.kind];
+            return field.keys().map((key) => {
+              const row = rows.find((entry) => entry.connection.id === key.id);
+              const name = row ? this.names.rowName(row) : INTEGRATION_KIND_NAMES[binding.kind];
+              return { ...key, name };
             });
           },
         },

@@ -844,6 +844,19 @@ export function openIntegrations(): void {
   openSettingsAt("integrations", INTEGRATIONS_FIRST);
 }
 
+/** Settings → Integrations at one connection's row, from the secret that holds its key. */
+export function openIntegration(id: string): void {
+  openSettingsAt("integrations", `[data-integration-toggle="${CSS.escape(id)}"]`);
+}
+
+/** Settings → Secrets with one secret's row open, from the connection that uses it. */
+export function openSecret(ref: string): void {
+  openSettingsAt("secrets", `[data-secret-row="${CSS.escape(ref)}"] summary`, (found) => {
+    found.closest("details")?.setAttribute("open", "");
+    focusWithRing(found);
+  });
+}
+
 /** Settings → Intelligence at the reporting connection's row; Secrets' rows for its headers open it. */
 export function openUsageConnection(): void {
   // Remove is the row's one button while the administrator's policy turns the connection off.

@@ -9,7 +9,8 @@ The Connections foot has a line "Cloud sandboxes" over three chips of its own, "
 Each keeps its plus until the provider's rules allow its logo, and stays after it is connected, since a person can have two accounts there.
 A first mate's computer that runs Windows has no such line.
 
-A chip opens a form in the foot's place, the same frame as Google's notice: the title "Connect E2B", "E2B API key" as a masked field, one line "Infinitary keeps the key in Secrets and sends it only to E2B.", then "Connect" filled and "Cancel".
+A chip opens a form in the foot's place, the same frame as Google's notice: the title "Connect E2B", "E2B API key" as a masked field, one line "Infinitary keeps the key in Secrets.
+E2B gets it without asking; a crewmate asks you each time.", then "Connect" filled and "Cancel".
 Connect stays disabled until a key is typed.
 A second account of the same provider first takes "Name for this account", with one line on why.
 The key is tried before anything is kept; a refusal stands under the field, and the key stays typed.
@@ -18,7 +19,9 @@ The new row opens itself.
 ## The row
 
 "E2B", "connected", then "2 running · 2 actions", with "paused" and the Use on tag where any row has them.
-A refused key turns the row's words to "key refused" in `--danger`, and under it a line and a field take another key in place, with "Use this key" quiet beside it.
+A refused key turns the row's words to "key refused" in `--danger`, and under it a line and a field take another key in place, with "Use this key" quiet beside it; where its secret was forgotten, that line reads "Its key was forgotten in Secrets.
+Give it another to use it again."
+Open, the row names its secret under the actions (`IntegrationRow.prompt.md`, "The key in Secrets").
 The account keeps its limit, its projects and its tasks.
 
 Open, over the actions:
@@ -34,9 +37,10 @@ There is no action that makes, stops or deletes a sandbox: a task's start and cl
 
 Paused's detail is "No sandbox starts there until you resume it; running ones go on until they stop".
 "Use first" follows Use on, on every cloud row but the first: new tasks try the accounts in the rows' order.
-Remove, in danger, acts at once when no task has work there.
-Otherwise it opens a question in place that names the tasks: "The work of SHOP-41 comes home from E2B first.
-Then Infinitary deletes the sandboxes there and forgets the key.", with Remove in danger and the focus on Cancel.
+Remove, in danger, acts at once when no task has work there and nothing else could go with it.
+With a key only this account uses, it asks as any keyed row does (`IntegrationRow.prompt.md`, "The key in Secrets").
+With work there it opens a question in place that names the tasks: "The work of SHOP-41 comes home from E2B first.
+Then Infinitary deletes the sandboxes there.", over the same tick, with Remove in danger and the focus on Cancel.
 When work could not come home, or the provider does not answer, the row stays and its error says which task's or why.
 A pause, Use on or a full limit that keeps a stopped sandbox from starting is named with its way out, "Resume E2B, then remove it again."
 

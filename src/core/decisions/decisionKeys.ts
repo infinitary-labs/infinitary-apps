@@ -54,6 +54,7 @@ export type DecisionKeysDeps = {
     | "shown"
     | "reference"
     | "keepHidden"
+    | "keepTyped"
     | "forgetHidden"
     | "registerBroker"
     | "registerPlace"
@@ -201,17 +202,18 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
         return;
       }
       await inTurn(id, async () => {
-        const ref = await deps.secrets.keepHidden({
+        const kept = await deps.secrets.keepTyped({
           label: keyLabel(id),
+          name: keyLabel(id),
           value: Buffer.from(value, "utf8"),
           consumer: DECISION_MODELS_CONSUMER,
+          replaces: deps.settings.getDecisionKeys()[id],
         });
-        if (!ref) throw new Error(m.settingsDecisionsKeyNotKept());
+        if (!kept) throw new Error(m.settingsDecisionsKeyNotKept());
         try {
-          await saveKey(id, ref);
+          await saveKey(id, kept.ref);
         } catch (caught) {
-          if (deps.settings.getDecisionKeys()[id] !== ref)
-            await deps.secrets.forgetHidden(ref).catch(() => false);
+          if (deps.settings.getDecisionKeys()[id] !== kept.ref) await kept.undo();
           throw caught;
         }
       });
@@ -303,9 +305,19 @@ function decisionPlace(
         },
       };
     },
-    holding: (refs) => held(refs).map((row) => row.name),
+    keys: () =>
+      DECISION_MODEL_CATALOG.flatMap((row) => {
+        const ref = refOf(row.id);
+        return ref ? [{ ref, id: row.id, name: row.name, secret: keyLabel(row.id) }] : [];
+      }),
     replaced: (refs) => {
       for (const row of held(refs)) gives.replaced(row.id);
+    },
+    forgotten: (refs) => {
+      for (const row of held(refs)) {
+        deps.settings.setDecisionKey(row.id, undefined);
+        gives.replaced(row.id);
+      }
     },
   };
 }

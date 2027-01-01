@@ -187,7 +187,7 @@ Si le serveur a besoin d’une clé, placez-la vous-même au début de la ligne 
 Infinitary déplace la clé dans [Secrets](/fr/secrets/), et la ligne n’en garde qu’une référence.
 Le serveur reçoit la clé à chaque démarrage, sans vous demander.
 Votre second et votre équipage ne la voient jamais.
-Retirer le serveur oublie ses clés.
+Retirer le serveur garde ses clés dans Secrets, sauf si vous cochez **Supprimer aussi la clé de Secrets**.
 Si la clé est déjà dans Secrets, demandez plutôt à votre second de [la donner au serveur](/fr/secrets/#when-a-connection-needs-one).
 
 Pour changer la commande d’un serveur local, ouvrez le menu au bout de sa ligne, choisissez **Modifier la commande**, puis **Enregistrer**.
@@ -329,7 +329,7 @@ Discord interdit d’utiliser le texte des messages pour entraîner un modèle d
 Quand Discord demande à Infinitary de ralentir, cette action attend le temps que Discord indique avant de repartir.
 Quand Discord n’accepte plus le jeton, la ligne indique **doit se reconnecter** ; collez sur la ligne un nouveau jeton obtenu avec **Reset Token**.
 Pour connecter un autre bot, appuyez de nouveau sur **Discord**.
-Retirer une ligne Discord oublie son jeton ; le jeton fonctionne encore jusqu’à ce que vous le réinitialisiez ou supprimiez l’application dans le Developer Portal, que l’onglet propose d’ouvrir.
+Retirer une ligne Discord garde son jeton dans Secrets, sauf si vous cochez **Supprimer aussi la clé de Secrets** ; le jeton fonctionne encore jusqu’à ce que vous le réinitialisiez ou supprimiez l’application dans le Developer Portal, que l’onglet propose d’ouvrir.
 Votre second peut aussi vous proposer Discord sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
@@ -363,7 +363,7 @@ Connectez-en un ici une seule fois, puis choisissez **Sandbox cloud** sous **S�
    Un deuxième compte chez le même fournisseur prend aussi son propre nom.
 3. Appuyez sur **Connecter**.
 
-Infinitary essaie d’abord la clé, puis la garde dans [Secrets](/fr/secrets/).
+Infinitary essaie d’abord la clé, puis la garde dans [Secrets](/fr/secrets/), où votre équipage peut aussi demander à l’utiliser.
 Ouvrez la nouvelle ligne pour fixer ce que ses sandbox peuvent faire :
 
 - **Limite mensuelle** est le maximum que les sandbox de ce compte peuvent coûter sur un mois civil, pour tous ses projets réunis.
@@ -377,11 +377,12 @@ Le menu au bout de la ligne contient :
 
 - **Utiliser en premier** : les nouvelles tâches essaient ce compte avant les autres.
 - **En pause** : aucune sandbox n’y démarre, et celles qui tournent continuent jusqu’à leur arrêt.
-- **Retirer** : le travail des tâches rentre chez vous, puis Infinitary supprime leurs sandbox et oublie la clé.
+- **Retirer** : le travail des tâches rentre chez vous, puis Infinitary supprime leurs sandbox. La clé reste dans Secrets, sauf si vous cochez **Supprimer aussi la clé de Secrets**.
 
 Si le fournisseur refuse la clé plus tard, la ligne le dit et en accepte une nouvelle à sa place.
 Votre second et votre équipage peuvent lister les sandbox actives et lire le coût de ce mois.
 Ils ne peuvent ni créer ni supprimer une sandbox de cette façon, et ne voient jamais la clé.
+Le programme d’un équipier qui utilise la clé elle-même vous demande d’abord ; il peut atteindre toutes les sandbox du compte, hors de la limite mensuelle.
 
 ## Ce que chaque action peut faire sans vous demander {#what-each-action-may-do-without-asking-you}
 

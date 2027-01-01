@@ -156,7 +156,7 @@ Demandez à votre second de la lui donner : Infinitary affiche une carte qui nom
 **Autoriser** vous demande de confirmer une fois, puis la connexion reçoit la clé à chaque démarrage sans autre question.
 Ce que vous y aviez réglé sur Toujours autoriser reste, et vous pouvez ajouter un nouveau serveur d’une même pression.
 Si le programme ne démarre pas avec la clé, rien ne change.
-La connexion garde sa propre copie : **Remplacer** la met aussi à jour là-bas, tandis que **Oublier** l’y laisse jusqu’à ce que vous retiriez la connexion.
+**Remplacer** met aussi à jour la clé là-bas, et **Oublier** y met fin à son utilisation : la connexion demande alors une autre clé.
 
 ### Quand un autre service en a besoin {#when-another-service-needs-one}
 
@@ -170,8 +170,17 @@ La carte nomme le secret, ce qui le reçoit et chaque adresse à laquelle la cl�
 **Autoriser** vous demande de confirmer une fois ; Infinitary essaie ensuite la clé là-bas et n’en garde une copie que si elle fonctionne.
 La copie sert sans autre question jusqu’à ce que vous la retiriez dans Réglages.
 Google et un serveur MCP vous demandent toujours de vous connecter dans votre navigateur ensuite.
-**Remplacer** met aussi à jour la copie là-bas, tandis que **Oublier** l’y laisse et indique où.
+**Remplacer** met aussi à jour la copie là-bas, et **Oublier** y met fin à son utilisation : il faut alors y donner une autre clé.
 Vous pouvez toujours saisir une clé vous-même dans Réglages.
+
+### Quand vous saisissez une clé dans Réglages {#when-you-type-a-key-in-settings}
+
+Une clé que vous saisissez pour une connexion, comme une sandbox cloud, un service de recherche web ou un serveur MCP, devient ici un secret, comme « boat.dev API key ».
+La connexion la reçoit sans demander, et votre équipage la demande comme tout autre secret : une seule clé sert aux deux.
+La ligne du secret indique les connexions qui l’utilisent, et la connexion nomme le secret et l’ouvre.
+**Remplacer**, depuis l’un ou l’autre endroit, change ce que les deux utilisent.
+Retirer la connexion garde le secret, sauf si vous cochez **Supprimer aussi la clé de Secrets**.
+Les clés saisies dans une version antérieure deviennent d’elles-mêmes des secrets quand Infinitary se met à jour.
 
 ## Décisions enregistrées {#saved-decisions}
 
@@ -269,11 +278,10 @@ Quand un site ne donne sa clé que par son propre bouton Copier ou dans une zone
 
 ## Les clés de vos intégrations {#keys-for-your-integrations}
 
-Quand vous vous connectez à Google, GitHub, GitLab, Bitbucket ou à un serveur MCP, ou ajoutez un serveur MCP avec des clés, dans Réglages → **Intégrations**, Infinitary garde ces clés dans Secrets.
+Quand vous vous connectez à Google, GitHub, GitLab, Bitbucket ou à un serveur MCP dans Réglages → **Intégrations**, Infinitary garde les clés de cette connexion dans Secrets.
 Il garde aussi le secret du client Google que vous y configurez.
 Secrets les liste avec **Gérer dans Intégrations** à la place de Remplacer et Oublier.
-La clé d’un serveur propose aussi **Copier la valeur** ; l’entrée d’une connexion ne le propose pas.
-Infinitary les utilise sans demander, car vous connecter, ou ajouter le serveur avec ses clés, valait votre accord.
+Infinitary les utilise sans demander, car vous connecter valait votre accord.
 Votre équipage ne peut ni les voir ni demander à les utiliser.
 Déconnectez-vous, ou retirez le serveur, dans Intégrations pour les oublier.
 Voir [Intégrations](/fr/integrations/).

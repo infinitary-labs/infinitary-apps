@@ -64,7 +64,7 @@ function render(
       onResetSlots={() => {}}
       onSetDecisions={() => {}}
       onSetDecisionKey={() => Promise.resolve(true)}
-      onRemoveDecisionKey={() => {}}
+      onRemoveDecisionKey={async () => true}
       onSetDecisionUse={() => {}}
     />,
   );

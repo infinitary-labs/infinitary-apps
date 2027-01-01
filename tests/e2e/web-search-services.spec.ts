@@ -153,7 +153,7 @@ async function commission(page: Page, title: string): Promise<void> {
   await input.press("Enter");
 }
 
-test("the person adds Brave Search and Exa with their keys by keyboard, a crewmate searches them in order, and Remove forgets the key", async () => {
+test("the person adds Brave Search and Exa with their keys by keyboard, a crewmate searches them in order, and Remove deletes a key only when asked", async () => {
   test.setTimeout(4 * 60_000);
   const brave = await standIn([BRAVE_REFUSED], "/res/v1/web/search");
   const exa = await standIn([EXA_LIMITED, EXA_PAGES], "/search");
@@ -240,17 +240,19 @@ test("the person adds Brave Search and Exa with their keys by keyboard, a crewma
     await expect(again.locator('[data-web-search-refused="exa-key"]')).toHaveCount(0);
   });
 
-  await test.step("Secrets keeps each key for its service, offering Manage in Intelligence", async () => {
-    await runFromSearch(app.app, app.page, "settings.secrets");
-    const secret = settingsSection(app.page, "secrets").locator("li[data-secret-row]", {
-      hasText: m.settingsWebSearchKeyLabel({ service: "Exa" }),
-    });
-    const summary = secret.locator(":scope > details > summary");
-    await focusOn(summary);
-    await pressKey(summary, "Enter");
-    await expect(secret.locator('[data-secrets-kept="web-search"]')).toContainText(
-      m.settingsSecretsKeptWebSearch(),
+  await test.step("each row opens its key's secret, which names the service and offers Manage in Intelligence", async () => {
+    const name = m.settingsWebSearchKeyField({ service: "Exa" });
+    await pressKey(
+      settingRow(app.page, "web-search-exa-key").getByRole("button", { name, exact: true }),
+      "Enter",
     );
+    const secret = settingsSection(app.page, "secrets").locator("li[data-secret-row]", {
+      hasText: name,
+    });
+    await expect(secret.locator("[data-secret-used-by]")).toHaveText(
+      m.secretsUsedBy({ connections: "Exa" }),
+    );
+    await expect(secret).toContainText(m.secretsUsesWithoutAsking({ connection: "Exa" }));
     await pressKey(
       secret.getByRole("button", { name: m.settingsSecretsManageInIntelligence() }),
       "Enter",
@@ -258,7 +260,7 @@ test("the person adds Brave Search and Exa with their keys by keyboard, a crewma
     await expect(app.page.locator('[data-web-search-remove="brave"]')).toBeFocused();
   });
 
-  await test.step("Remove asks on its row, by keys, and forgets the key", async () => {
+  await test.step("Remove asks on its row, by keys, and deletes the key where the box is ticked", async () => {
     const row = settingRow(app.page, "web-search-brave");
     await pressKey(app.page.locator('[data-web-search-remove="brave"]'), "Enter");
     await expect(row).toContainText(m.settingsWebSearchRemoveWarning({ service: "Brave Search" }));
@@ -272,6 +274,7 @@ test("the person adds Brave Search and Exa with their keys by keyboard, a crewma
     await expect(app.page.locator('[data-web-search-remove="brave"]')).toBeFocused();
     await pressKey(app.page.locator('[data-web-search-remove="brave"]'), "Enter");
     await expect(confirm).toBeFocused();
+    await pressKey(row.getByRole("checkbox", { name: m.secretsKeyDeleteToo() }), "Space");
     await pressKey(confirm, "Enter");
     await expect(row).toHaveCount(0);
     await expect(app.page.locator('[data-web-search-add="brave"]')).toBeFocused();
@@ -284,12 +287,12 @@ test("the person adds Brave Search and Exa with their keys by keyboard, a crewma
     const secrets = settingsSection(app.page, "secrets");
     await expect(
       secrets.locator("li[data-secret-row]", {
-        hasText: m.settingsWebSearchKeyLabel({ service: "Exa" }),
+        hasText: m.settingsWebSearchKeyField({ service: "Exa" }),
       }),
     ).toHaveCount(1);
     await expect(
       secrets.locator("li[data-secret-row]", {
-        hasText: m.settingsWebSearchKeyLabel({ service: "Brave Search" }),
+        hasText: m.settingsWebSearchKeyField({ service: "Brave Search" }),
       }),
     ).toHaveCount(0);
   });

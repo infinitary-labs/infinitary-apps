@@ -20,7 +20,10 @@ import { takeLists } from "./toolCall";
 
 type Commit = (save: () => void) => void;
 
-type SwapHost<L> = Pick<ReturnType<typeof mcpProgramKeys>, "keepValues" | "forgetKept"> & {
+type SwapHost<L> = Pick<
+  ReturnType<typeof mcpProgramKeys>,
+  "keepValues" | "forgetKept" | "shareKept"
+> & {
   keys: () => IntegrationKeys | undefined;
   policyRefusal: (line: string) => string | undefined;
   /** The candidate that would take each edited server's place, by that server's id. */
@@ -82,6 +85,7 @@ export function mcpCommandSwap<L extends { client: Client; tools: ReadonlyMap<st
       link = undefined;
       kept = [];
       await stopped;
+      if (keys) await host.shareKept(keys, before.name, runs, before.runs);
       const earlier = parseRuns(before.runs);
       if (keys && earlier.kind === "program")
         await host.forgetKept(keys, Object.values(earlier.keys));

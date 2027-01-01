@@ -196,7 +196,7 @@ export function McpAddForm({
         )}
       </div>
       <div id={`${ids}-hint`} style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-        {here(INTEGRATIONS_MCP_WORDS.runsHint)}
+        {here(INTEGRATIONS_MCP_WORDS.runsHint)} {m.integrationsMcpKeysKept()}
       </div>
       {ownApps && atAddress && (
         <McpOwnAppFields app={ownApp} onChange={setOwnApp} disabled={connecting} />

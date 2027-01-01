@@ -2055,6 +2055,10 @@ On a Mac, the installed engine's Chrome or Edge is the person's own app run from
   So the engine hears from macOS which app comes to the front (`createFrontWatch`, `src/main/host/chrome/chromeFront.ts`),
   and when it is a task browser's Chrome with a page opening, until 1.5 s after the page settles, or with a leave question just told,
   it brings the app the person had there back at once.
+  It also reads which app is in front every 0.1 s while the page opens (`LOOK_MS`),
+  since macOS can tell of a change before the front reads so,
+  or let an ask for the front pass with no effect,
+  and Chrome would keep the keys then.
   It asks AppKit (`src/main/host/darwinFront.ts`), with no permission from the person:
   from its own process when the app itself was in front,
   and for any other app through macOS's `osascript`,

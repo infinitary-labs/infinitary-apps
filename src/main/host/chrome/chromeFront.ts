@@ -33,6 +33,14 @@ const JUST_BEFORE_MS = 250;
 const SLIDES_MS = { from: 250, to: 1_000 };
 const SLIDE_ENDS_MS = 40;
 
+/**
+ * How often the front is read while a page opens, besides each time macOS
+ * tells of a change: it can read as before then, and an ask can pass with no
+ * effect, with nothing more to hear of either. Most asks are met sooner than
+ * this, so few are made twice.
+ */
+const LOOK_MS = 100;
+
 export type FrontWatch = {
   /** Look now, as a page starts to open: Chrome may be in front for it already. */
   look: () => void;
@@ -55,11 +63,13 @@ export function createFrontWatch(mac: MacFront): WatchFront {
   let changedAt = 0;
   /** Each time a Chrome came to the front in the last second, in ms since the epoch. */
   let taken: number[] = [];
-  /** The wait for macOS's slide to end. */
-  let slide: ReturnType<typeof setTimeout> | undefined;
+  /** The next look while a page opens, or as macOS's slide ends. */
+  let next: ReturnType<typeof setTimeout> | undefined;
   let stopHearing: (() => void) | undefined;
 
   const look = (slid = false): void => {
+    clearTimeout(next);
+    if ([...watched.values()].some((takes) => takes())) next = setTimeout(look, LOOK_MS);
     const pid = mac.pid();
     if (pid === undefined) return;
     const now = Date.now();
@@ -79,9 +89,9 @@ export function createFrontWatch(mac: MacFront): WatchFront {
     }
     if (justCame?.()) theirs = before;
     if (theirs === undefined || theirs === pid) return;
-    clearTimeout(slide);
     if (slides) {
-      slide = setTimeout(() => look(true), SLIDE_ENDS_MS);
+      clearTimeout(next);
+      next = setTimeout(() => look(true), SLIDE_ENDS_MS);
       return;
     }
     mac.bring(theirs);
@@ -96,7 +106,7 @@ export function createFrontWatch(mac: MacFront): WatchFront {
       stop: () => {
         watched.delete(pid);
         if (watched.size > 0) return;
-        clearTimeout(slide);
+        clearTimeout(next);
         stopHearing?.();
         stopHearing = undefined;
         theirs = undefined;

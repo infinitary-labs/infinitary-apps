@@ -60,8 +60,16 @@ describe("over an app in full screen", () => {
   /** How late an ask for the front is met: in the app's own process, or by another that asks. */
   const MET = [0, 15, 30, 100];
 
+  /**
+   * The two odd moments of macOS: the front reads as before when it tells of a
+   * change, or an ask passes with no effect. Either can leave Chrome in front
+   * with nothing more to hear of, as one opening in a virtual Mac did.
+   */
+  type Odd = { what: "reads as before" | "passes over"; nth: number };
+  const READS_LATE_MS = 10;
+
   /** The editor's Space and the desktop's, which a page's window opens in. */
-  function spaces(metAfter: number) {
+  function spaces(metAfter: number, odd?: Odd) {
     const heard = new Set<() => void>();
     const state = {
       front: EDITOR,
@@ -70,19 +78,27 @@ describe("over an app in full screen", () => {
       asks: 0,
       met: 0,
     };
+    let changes = 0;
+    let reads: number | undefined;
     const front = (pid: number) => {
       if (state.front === pid) return;
+      changes += 1;
+      if (odd?.what === "reads as before" && odd.nth === changes) {
+        reads = state.front;
+        setTimeout(() => (reads = undefined), READS_LATE_MS);
+      }
       state.front = pid;
       if (pid === EDITOR && Date.now() - state.slidAt > STILL_THERE_MS) state.shown = "editor's";
       for (const each of [...heard]) each();
     };
     const watch = createFrontWatch({
-      pid: () => state.front,
+      pid: () => reads ?? state.front,
       bring: (pid) => {
         state.asks += 1;
+        const passes = odd?.what === "passes over" && odd.nth === state.asks;
         setTimeout(() => {
           state.met += 1;
-          front(pid);
+          if (!passes) front(pid);
         }, metAfter);
       },
       onChange: (each) => {
@@ -127,7 +143,7 @@ describe("over an app in full screen", () => {
         slideEnds(pid);
       }, at + slide);
     }
-    vi.advanceTimersByTime(4_000);
+    vi.advanceTimersByTime(3_000);
     for (const each of watching.values()) each.stop();
     return known;
   }
@@ -155,6 +171,31 @@ describe("over an app in full screen", () => {
                 }
     expect(left.slice(0, 3)).toEqual([]);
     expect(tried).toBeGreaterThan(10_000);
+  });
+
+  it("brings the person back though macOS lets an ask pass or reads as before when it tells of a change", () => {
+    const left: unknown[] = [];
+    let tried = 0;
+    for (const what of ["reads as before", "passes over"] as const)
+      for (const nth of [1, 2, 3, 4, 5])
+        for (const metAfter of MET)
+          for (const again of [undefined, 6, 78])
+            for (const slide of [undefined, 361, 452, 800])
+              for (const second of [undefined, 1_500]) {
+                const screen = spaces(metAfter, { what, nth });
+                const pages = [0, ...(second ? [second] : [])].map((at) => ({
+                  pid: FIRST,
+                  at,
+                  slide,
+                }));
+                if (!open(screen, pages, { again, toldAfter: 0 })) continue;
+                tried += 1;
+                const { front, shown } = screen.state;
+                if (front !== EDITOR || shown !== "editor's")
+                  left.push({ what, nth, metAfter, again, pages, front, shown });
+              }
+    expect(left.slice(0, 3)).toEqual([]);
+    expect(tried).toBeGreaterThan(900);
   });
 
   it("gives the front back at once where nothing slides, and leaves another app there alone", () => {

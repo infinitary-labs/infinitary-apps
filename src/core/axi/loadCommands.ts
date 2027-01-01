@@ -69,9 +69,7 @@ function jobStopped(stop: JobStop): string {
         `Its process group and ${stop.groups - 1} more that programs it started lead, such as a heavy run in its own place, took a termination signal`;
   // i18n-exempt: a command answer served to a model in English
   const killed =
-    !stop.windows && stop.signal === "KILL"
-      ? "; a kill signal was sent to groups still watched after 5 seconds"
-      : "";
+    !stop.windows && stop.signal === "KILL" ? "; what was left 5 seconds later was killed" : "";
   const left = stop.left;
   const processes = (count: number) =>
     // i18n-exempt: a command answer served to a model in English
@@ -214,7 +212,7 @@ export function loadAxi(
       cancel: {
         usage: "cancel <id>",
         description:
-          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs whose start named this command, by the id it gave: a job's own group and the groups it is known to have started take a termination signal. After 5 seconds it sends a kill signal to groups still watched, excluding those seen to disappear or whose leader was found to have changed. It names any verified processes still running and says when cleanup could not be confirmed. The job's end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
+          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs whose start named this command, by the id it gave: its whole process group takes a termination signal, and a kill if it is still there 5 seconds later. A job's stop also reaches the groups of the programs it is known to have started. It names any processes it found still running and says when cleanup could not be confirmed. The job's end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
         flags: {},
         run: async (args, connection) => {
           const [hold, ...rest] = args.positional;

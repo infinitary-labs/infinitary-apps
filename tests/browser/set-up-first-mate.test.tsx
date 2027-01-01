@@ -68,6 +68,7 @@ test("a new first mate is set up from the menu while this one stays shown until 
   await expect.poll(typed).toBe("sam@studio");
   const back = await shown("[data-device-set-up-instead]");
   expect(back.textContent).toContain(m.settingsDevicesSetUpInstead());
+  expect(back.closest("[data-device-address-question]")).not.toBeNull();
   await userEvent.click(button(back, m.devicesFirstMatesSetUp()));
   await gone("[data-device-address-question]");
   field = (await shown("#home-address")) as HTMLInputElement;

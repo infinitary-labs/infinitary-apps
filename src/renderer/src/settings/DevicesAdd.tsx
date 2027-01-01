@@ -130,24 +130,6 @@ function AddAbilities({ addAbilities, onAddAbilities }: DevicesTabViewProps) {
 }
 
 /**
- * + A computer's address form (design skill `components/devices/DevicesTab`,
- * captain's pick on INF-4926): the one thing the captain supplies, the
- * address they use with SSH. Computers nearby stand under it; picking one
- * fills the field with your user name selected, to change before Add it, and
- * ↓ in the field reaches them. Under them, the link and the command for a
- * computer that cannot turn Remote Login on, each with when to use it. A
- * worker's package update draws the same form with its own words and neither.
- */
-export function AddressQuestion(props: DevicesTabViewProps) {
-  return (
-    <>
-      <AddressWays {...props} />
-      {!props.packageUpdate && <SetUpInstead {...props} />}
-    </>
-  );
-}
-
-/**
  * Which of the two it is: a computer added here runs work for the shown
  * first mate, and one with a first mate of its own is set up from Add
  * another first mate, which takes the address typed here.
@@ -158,27 +140,38 @@ function SetUpInstead({ addressDraft, portDraft, onCancelAddress }: DevicesTabVi
   );
   if (!offered) return null;
   return (
-    <div className="fm-devices-other-way" data-device-set-up-instead="">
-      <span className="fm-devices-aside-say">{m.settingsDevicesSetUpInstead()}</span>
-      <Button
-        variant="ghost"
-        size="sm"
-        type="button"
-        onClick={() => {
-          onCancelAddress();
-          const address = addressAtPort(addressDraft, portDraft) ?? addressDraft.trim();
-          useShellStore.setState({
-            firstMateAdd: { way: "set-up", ...(address ? { address } : {}) },
-          });
-        }}
-      >
-        {m.devicesFirstMatesSetUp()}
-      </Button>
+    <div className="fm-devices-other-ways" data-device-set-up-instead="">
+      <div className="fm-devices-other-way">
+        <span className="fm-devices-aside-say">{m.settingsDevicesSetUpInstead()}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          onClick={() => {
+            onCancelAddress();
+            const address = addressAtPort(addressDraft, portDraft) ?? addressDraft.trim();
+            useShellStore.setState({
+              firstMateAdd: { way: "set-up", ...(address ? { address } : {}) },
+            });
+          }}
+        >
+          {m.devicesFirstMatesSetUp()}
+        </Button>
+      </div>
     </div>
   );
 }
 
-function AddressWays(props: DevicesTabViewProps) {
+/**
+ * + A computer's address form (design skill `components/devices/DevicesTab`,
+ * captain's pick on INF-4926): the one thing the captain supplies, the
+ * address they use with SSH. Computers nearby stand under it; picking one
+ * fills the field with your user name selected, to change before Add it, and
+ * ↓ in the field reaches them. Under them, the link and the command for a
+ * computer that cannot turn Remote Login on, each with when to use it. A
+ * worker's package update draws the same form with its own words and neither.
+ */
+export function AddressQuestion(props: DevicesTabViewProps) {
   // A Windows PC's first mate adds no computer by its address: only the link and the command,
   // which work from every home, as while the home has not yet said whether it does.
   if (!props.packageUpdate && (!props.addresses || props.addresses.addsByAddress === false))
@@ -186,6 +179,7 @@ function AddressWays(props: DevicesTabViewProps) {
       <div className="fm-devices-aside" data-device-address-question="">
         <AddAbilities {...props} />
         <OtherWays {...props} alone />
+        <SetUpInstead {...props} />
         <div className="fm-devices-aside-actions">
           <Button variant="ghost" size="sm" type="button" onClick={props.onCancelAddress}>
             {m.settingsDevicesCancel()}
@@ -347,6 +341,7 @@ function AddressForm(props: DevicesTabViewProps) {
         />
       )}
       {!packageUpdate && <OtherWays {...props} alone={false} />}
+      {!packageUpdate && <SetUpInstead {...props} />}
     </form>
   );
 }

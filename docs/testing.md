@@ -2142,7 +2142,8 @@ with no pending rows (`docs/android.md`,
 
 `installed-browser-policy.yml` runs `src/main/host/chrome/installedBrowserPolicy.integration.test.ts` on GitHub's hosted `ubuntu-24.04` under a virtual screen (`docs/task-browser.md`,
 "Under the organization's policy"),
-then drives Chrome and Edge beside a stand-in desktop and clicks the rows a page makes clickable in both (`docs/testing/linux-desktop-browsers.md`), with a job of its own for the person's own Chrome (`docs/testing/own-chrome.md`).
+then drives Chrome and Edge beside a stand-in desktop and clicks the rows a page makes clickable in both (`docs/testing/linux-desktop-browsers.md`),
+with a job of its own for the person's own Chrome (`docs/testing/own-chrome.md`).
 The policy test writes a real Chrome policy file in `/etc/opt/chrome/policies/managed` with `sudo`,
 which changes the computer for every Chrome on it,
 so it acts only where `RUNNER_ENVIRONMENT` is `github-hosted` and the workflow sets `INFINITARY_INSTALLED_BROWSER_POLICY=1`,

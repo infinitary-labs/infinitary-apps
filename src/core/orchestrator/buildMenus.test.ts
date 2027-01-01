@@ -187,7 +187,8 @@ describe("the settings menu on a plan's approval", () => {
       ok: true,
       computers: [
         { id: "this-mac", name: HOME, waiting: 67 },
-        { id: MINI, name: "Running as Builder", ...mini },
+        // As a sentence names it, where the menu's own row says Running as Builder.
+        { id: MINI, name: "Builder", ...mini },
         { id: "cloud", name: "Cloud sandbox", waiting: 0 },
       ],
       plan: "this-mac",

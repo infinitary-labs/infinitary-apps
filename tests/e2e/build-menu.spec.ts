@@ -49,7 +49,11 @@ const SHOTS = process.env.SHOT_DIR;
 const HERO = process.env.HERO_DIR;
 const HEAVY_KEY = `xai/${HEAVY}`;
 const BUILDER = { name: "builder", uid: (process.getuid?.() ?? 501) + 1000 };
-const COMPUTER = signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: true }).label;
+const { label: COMPUTER, who: BUILDER_SAID } = signInPlace({
+  name: "Mac mini",
+  user: BUILDER.name,
+  onThisMac: true,
+});
 const [FIRST, PAGE] = PLAN_CRITIQUE_PARTS.map((part) => part.title) as [string, string];
 
 const apps: LaunchedApp[] = [];
@@ -261,7 +265,7 @@ test("a picked computer and start time hold every build for that time there, and
   await expect(menus(page)).toHaveCount(0);
   await expect(plan(page).locator("[data-builds-elsewhere]")).toHaveText(
     m.buildMenuBuildsElsewhere({
-      builds: COMPUTER,
+      builds: BUILDER_SAID,
       buildsWait: idle,
       plan: "MacBook Pro",
       planWait: idle,

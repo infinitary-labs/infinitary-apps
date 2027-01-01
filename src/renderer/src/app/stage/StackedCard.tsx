@@ -105,7 +105,7 @@ import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
-import { homeTakesBuildMenu } from "../buildSettings";
+import { homeTakesBuildMenu, homeTakesBuildWaits } from "../buildSettings";
 import type { CardMount } from "../cardActions";
 import { endedUnsent } from "../cardDrafts";
 import { mainMessageRefusal } from "../composer";
@@ -546,7 +546,10 @@ export function StackedCard({
   // What the approval's menu holds now, named above the buttons while anything is picked.
   const builds = card.actions.find((action) => menuOf(action) === "build");
   const buildPicks = builds && picked?.actionId === builds.id ? buildPickWords(picked) : undefined;
-  const buildWaits = useBuildWaits(card.id, active && !bare ? builds?.id : undefined);
+  const buildWaits = useBuildWaits(
+    card.id,
+    active && !bare && homeTakesBuildWaits(thisMac) ? builds?.id : undefined,
+  );
   // Said while the builds would run on another computer than the plan did, picked or not.
   const buildsElsewhere = builds
     ? buildsElsewhereWords(buildWaits, buildPicks && picked?.settings.computer)

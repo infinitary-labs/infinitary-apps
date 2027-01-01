@@ -374,13 +374,14 @@ Trong các ứng dụng cho iPhone, iPad và Android, mỗi lựa chọn là m�
 Khi kế hoạch liệt kê các tác vụ sẽ bắt đầu lúc được duyệt, nút chính của nó có một mũi tên nhỏ bên cạnh chữ, mở ra menu cài đặt cho các tác vụ đó.
 Menu bắt đầu ở **Cài đặt thường dùng**: nhấn nút mà không mở menu thì các tác vụ bắt đầu như mọi khi.
 
-- **Máy tính** chọn nơi chúng chạy, khi bạn có nhiều hơn một máy tính cho dự án.
+- **Máy tính** chọn nơi chúng chạy, khi bạn có nhiều hơn một máy tính cho dự án. Dưới tên mỗi máy tính, bạn thấy có bao nhiêu lượt chạy nặng đang chờ ở đó, hoặc **Không rõ hàng chờ**.
 - **Bắt đầu** giữ chúng đến giờ bạn đặt, lần tới đồng hồ của bạn chỉ giờ đó. Tác vụ còn cần việc khác xong trước sẽ bắt đầu vào thời điểm muộn hơn trong hai.
 - **Mô hình** chọn mô hình chúng chạy.
 - **Mức ưu tiên** đặt chúng trước hoặc sau các tác vụ khác của bạn.
 - **Gộp** là **Tự động gộp**, khi các kiểm tra của tác vụ đạt, hoặc **Hỏi trước**, kể cả khi một quy tắc của bạn cho phép gộp.
 
 Những gì bạn chọn hiện trên một dòng phía trên các nút và không bắt đầu gì cho đến khi bạn nhấn nút.
+Khi các tác vụ sẽ chạy trên máy tính khác với máy đã chạy kế hoạch, một dòng phía trên các nút nêu tên cả hai máy tính và số lượt chạy nặng đang chờ trên mỗi máy.
 Lựa chọn chỉ áp dụng cho thẻ đó, và các cửa sổ khác của bạn cũng hiện nó.
 Những gì bạn viết cho một tác vụ được ưu tiên cho tác vụ đó.
 Chọn **Cài đặt thường dùng**, hoặc nhấn Delete trên mũi tên, để xóa mọi lựa chọn.

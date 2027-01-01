@@ -1,6 +1,6 @@
 import type { BuildMenu } from "@shared/buildMenu";
 import type { StoredBuildSettings } from "@shared/buildSettings";
-import { type BuildWaits, buildsElsewhereWords } from "@shared/buildWaits";
+import type { BuildWaits } from "@shared/buildWaits";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
@@ -146,7 +146,12 @@ test("a plan's approval opens a menu of settings whose picks stand above it and 
     [
       "Two builds start now; the old meter stays until the first merges.",
       "Harbor mini",
-      ...buildsElsewhereWords(WAITS, "dev-mini"),
+      m.buildMenuBuildsElsewhere({
+        builds: "Harbor mini",
+        buildsWait: m.buildMenuWaitUnknownInLine(),
+        plan: "Kestrel",
+        planWait: m.buildMenuHeavyRunsWaiting({ count: 67 }),
+      }),
     ].join("\u2003"),
   );
   expect(bridge.requests("inf:cards:act")).toEqual([]);

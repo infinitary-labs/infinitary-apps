@@ -374,13 +374,14 @@ Nos apps para iPhone, iPad e Android, cada opção tem seu próprio botão.
 Quando um plano lista as tarefas que a aprovação vai iniciar, o botão principal tem uma pequena seta ao lado das palavras que abre um menu de ajustes para essas tarefas.
 Ele começa em **Ajustes habituais**: aperte o botão sem abrir o menu e as tarefas começam como sempre.
 
-- **Computador** escolhe onde elas rodam, quando você tem mais de um computador para o projeto.
+- **Computador** escolhe onde elas rodam, quando você tem mais de um computador para o projeto. Abaixo do nome de cada computador você vê quantas execuções pesadas estão na fila dele agora, ou **Espera desconhecida**.
 - **Início** segura as tarefas até o horário que você definir, a próxima vez que seu relógio marcar essa hora. Uma tarefa que também precisa de outro trabalho antes começa no mais tarde dos dois momentos.
 - **Modelo** escolhe o modelo em que elas rodam.
 - **Prioridade** coloca as tarefas à frente ou atrás das suas outras tarefas.
 - **Mesclagem** é **Mescla por conta própria**, quando as verificações de uma tarefa passam, ou **Pergunta antes**, mesmo onde uma regra sua deixaria mesclar.
 
 O que você escolhe aparece em uma linha acima dos botões e não inicia nada até você apertar o botão.
+Quando as tarefas rodariam em outro computador que não o do plano, uma linha acima dos botões mostra os dois computadores e quantas execuções pesadas estão na fila de cada um.
 Vale só para esse cartão, e suas outras janelas também mostram.
 O que você escrever para uma tarefa vale mais para essa tarefa.
 Escolha **Ajustes habituais**, ou aperte Delete na seta, para limpar tudo o que escolheu.

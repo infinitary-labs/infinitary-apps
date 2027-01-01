@@ -76,7 +76,11 @@ export class BuildMenus {
     const computers = places.map((id) => {
       // A cloud sandbox has no line: nothing waits there (docs/heavy-runs.md).
       const waiting = id === CLOUD ? 0 : options.lineWait?.(id);
-      return { id, name: this.nameOf(id, home), ...(waiting === undefined ? {} : { waiting }) };
+      return {
+        id,
+        name: this.nameOf(id, home, "who"),
+        ...(waiting === undefined ? {} : { waiting }),
+      };
     });
     for (const id of places) if (id !== CLOUD) options.askLine?.(id);
     return { ok: true, computers, ...(ran ? { plan: ran } : {}), builds };
@@ -96,12 +100,12 @@ export class BuildMenus {
       : undefined;
   }
 
-  /** As the filed task's Runs on names it: another user on the home computer by that user. */
-  private nameOf(id: string, home: string): string {
+  /** As the filed task's Runs on names it, or with `who` as a sentence does: another user on the home computer by that user. */
+  private nameOf(id: string, home: string, form: "label" | "who" = "label"): string {
     if (id === RUNS_ON_THIS_MAC) return home;
     if (id === CLOUD) return m.recordRunsOnCloud();
     const place = this.core.options.machines?.placeOf(id);
-    return place ? wordedPlace(place).label : id;
+    return place ? wordedPlace(place)[form] : id;
   }
 
   private reposOf(plan: TaskRecord, parts: readonly PlanPart[]): (string | null)[] {

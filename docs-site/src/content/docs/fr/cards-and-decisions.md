@@ -374,13 +374,14 @@ Dans les apps pour iPhone, iPad et Android, chaque choix a son propre bouton.
 Quand un plan énumère les tâches que son approbation lancera, son bouton principal a une petite flèche à côté de ses mots qui ouvre un menu de réglages pour ces tâches.
 Il commence sur **Réglages habituels** : appuie sur le bouton sans ouvrir le menu et les tâches démarrent comme toujours.
 
-- **Ordinateur** choisit où elles tournent, quand tu as plus d’un ordinateur pour le projet.
+- **Ordinateur** choisit où elles tournent, quand tu as plus d’un ordinateur pour le projet. Sous le nom de chaque ordinateur, tu vois combien d’exécutions lourdes y attendent en ce moment, ou **Attente inconnue**.
 - **Démarrage** les retient jusqu’à l’heure que tu fixes, la prochaine fois que ton horloge l’affiche. Une tâche qui attend aussi un autre travail démarre au plus tard des deux moments.
 - **Modèle** choisit le modèle sur lequel elles tournent.
 - **Priorité** les place avant ou après tes autres tâches.
 - **Fusion** est **Fusionne seul**, une fois les vérifications d’une tâche passées, ou **Demande d’abord**, même là où une de tes règles permettrait la fusion.
 
 Ce que tu choisis s’affiche sur une ligne au-dessus des boutons et ne lance rien tant que tu n’appuies pas sur le bouton.
+Quand les tâches tourneraient sur un autre ordinateur que le plan, une ligne au-dessus des boutons nomme les deux ordinateurs et combien d’exécutions lourdes attendent sur chacun.
 Cela ne vaut que pour cette carte, et tes autres fenêtres l’affichent aussi.
 Ce que tu écris pour une tâche l’emporte pour cette tâche.
 Choisis **Réglages habituels**, ou appuie sur Suppr sur la flèche, pour effacer tous tes choix.

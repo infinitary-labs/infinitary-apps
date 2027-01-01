@@ -374,13 +374,14 @@ In den Apps für iPhone, iPad und Android ist jede Möglichkeit ein eigener Knop
 Wenn ein Plan die Aufgaben nennt, die seine Freigabe startet, hat sein Hauptknopf neben den Worten einen kleinen Pfeil, der ein Menü mit Einstellungen für diese Aufgaben öffnet.
 Es beginnt bei **Übliche Einstellungen**: Drück den Knopf, ohne das Menü zu öffnen, und die Aufgaben starten wie immer.
 
-- **Computer** wählt, wo sie laufen, wenn du mehr als einen Computer für das Projekt hast.
+- **Computer** wählt, wo sie laufen, wenn du mehr als einen Computer für das Projekt hast. Unter dem Namen jedes Computers siehst du, wie viele aufwendige Läufe dort gerade warten, oder **Wartezeit unbekannt**.
 - **Start** hält sie bis zu einer Uhrzeit zurück, die du festlegst, dem nächsten Mal, wenn deine Uhr sie zeigt. Eine Aufgabe, die auch auf andere Arbeit wartet, startet zum späteren der beiden Zeitpunkte.
 - **Modell** wählt das Modell, auf dem sie laufen.
 - **Priorität** stellt sie vor oder hinter deine anderen Aufgaben.
 - **Zusammenführen** ist **Führt selbst zusammen**, sobald die Prüfungen einer Aufgabe bestanden sind, oder **Fragt vorher**, auch wo eine deiner Regeln das Zusammenführen erlauben würde.
 
 Was du wählst, steht in einer Zeile über den Knöpfen und startet nichts, bis du den Knopf drückst.
+Würden die Aufgaben auf einem anderen Computer laufen als der Plan, nennt eine Zeile über den Knöpfen beide Computer und wie viele aufwendige Läufe auf jedem warten.
 Es gilt nur für diese Karte, und deine anderen Fenster zeigen es auch.
 Was du für eine Aufgabe schreibst, hat für diese Aufgabe Vorrang.
 Wähl **Übliche Einstellungen** oder drück Entf auf dem Pfeil, um alles zu löschen, was du gewählt hast.

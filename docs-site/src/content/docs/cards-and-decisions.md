@@ -374,13 +374,14 @@ In the iPhone, iPad and Android apps, each choice is its own button.
 When a plan lists the tasks its approval will start, its main button has a small arrow beside its words that opens a menu of settings for those tasks.
 It begins on **Usual settings**: press the button without opening the menu and the tasks start as they always have.
 
-- **Computer** chooses where they run, when you have more than one computer for the project.
+- **Computer** chooses where they run, when you have more than one computer for the project. Under each computer's name you see how many heavy runs wait there now, or **Wait unknown**.
 - **Start** holds them until a time you set, the next time your clock reads it. A task that also needs other work done first starts at the later of the two.
 - **Model** chooses the model they run on.
 - **Priority** puts them ahead of or behind your other tasks.
 - **Merging** is **Merges on its own**, once a task's checks pass, or **Asks first**, even where a rule of yours would let it merge.
 
 What you pick shows in one line above the buttons and starts nothing until you press the button.
+When the tasks would run on another computer than the plan did, a line above the buttons names both computers and how many heavy runs wait on each.
 It holds on that card only, and your other windows show it too.
 What you type for one task wins for that task.
 Choose **Usual settings**, or press Delete on the arrow, to clear every pick.

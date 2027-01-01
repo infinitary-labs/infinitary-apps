@@ -253,10 +253,11 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     /// Whether this phone can allow this use itself: it is enrolled and the home gave it this use's challenge.
     public func allows(_ use: PhoneApprovals.Use) -> Bool { standing == .enrolled && use.nonce != nil }
 
-    /// The line under a use's choices: what Allow asks here, or where else it can be allowed. A computer that cannot
-    /// confirm the person can neither allow nor set this phone up, so the line names the devices that can, and none
-    /// when no device can, since the computer's card already says so (docs/secrets.md, "Saved decisions").
-    /// While the list does not name the use, it says the phone is still reading.
+    /// The line under a use's choices: what Allow asks here, or where else it can be allowed. Where the computer cannot
+    /// confirm the person, it names the devices that can allow. With none of them, it says to turn approvals on here
+    /// while the computer's administrator can confirm this phone, and otherwise says nothing, since the computer's card
+    /// already does (docs/secrets.md, "Saved decisions"). While the list does not name the use, it says the phone is
+    /// still reading.
     public func note(_ use: PhoneApprovals.Use?, computer: String) -> String? {
         guard let use else { return Choice.reading.notice(computer: computer) }
         if allows(use) { return PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation) }

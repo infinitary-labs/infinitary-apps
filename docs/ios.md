@@ -3028,7 +3028,12 @@ INF-2125 (the captain's "Shared fixes, then short parts") split the join, talk a
 A journey that launches the app fresh takes a part of its own, since the rest part's simulator already holds the character journey's join (INF-2095).
 The gate runs each device's parts on lanes: a lane is one simulator the gate starts once and runs parts on one after the other, and each part is its own gate with its own test home and a clean app (INF-1438, the captain's "Start each simulated device once per phone check, not once per part").
 `--simulators` sets how many places the Mac has for simulators, and its default is as many as the Mac holds: one for each 4 processor cores and each 4 GiB of memory, whichever gives fewer, and always one (`phoneLanes` in `scripts/phone-test-plan.ts`, INF-4241 piece 3).
-An iPhone or an iPad takes one place and an iPhone Duo two, so on a Mac of two places the Duo runs alone (`PHONE_DEVICE_PLACES`, INF-6407).
+An iPhone or an iPad takes one place and an iPhone Duo two,
+so on a Mac of two places the Duo runs alone (`PHONE_DEVICE_PLACES`,
+INF-6407);
+in a job dealt only parts marked `alone` in `PHONE_PARTS`,
+each device has one lane that takes every place,
+so its devices run one after another (`partRunsAlone`).
 On the 10-core, 9 GiB compute Mac VMs, a Duo beside another simulated device slowed both 1.8 to 3.6 times: its fold part's test took 257 to 275 seconds against 145 alone, and the iPad's panels part ran past its three-minute allowance beside the Duo's start and beside its fold part, while an iPad beside an iPhone ran within 1.25 times its time alone.
 That rule rests on INF-4308's measurement on a compute Mac VM of 10 cores and 9 GiB, where two simulated devices at once passed every part and three ran out of memory and processors; INF-2101's one at a time rested on 4-core VMs.
 Every device gets one lane, and each further lane goes to the device with the most recorded work per lane, never more lanes than it has parts; with fewer places than devices the devices run one after another, the device with the most work per lane first, so the iPhone's long pass never waits behind the short Duo and iPad passes (`phoneLanePlan`).

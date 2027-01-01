@@ -172,6 +172,9 @@ GitHub Enterprise Server에서는 이 주소가 계정과 연결되지 않을 �
 Antigravity는 컴퓨터에서 직접 명령을 실행하므로 이런 프로젝트의 작업은 맡지 않아요.
 Apple Silicon이 탑재된 Mac에서는 **Tart**로 실행하는 Linux나 macOS 가상 머신도 고를 수 있어요. Tart는 직접 설치하세요. macOS 가상 머신에는 Xcode가 들어 있어요.
 컴퓨터마다 첫 가상 머신은 시스템을 다운로드하며, 수십 기가바이트인 경우가 많아요. macOS 가상 머신은 Mac 한 대에서 동시에 두 개까지만 실행돼요.
+Windows PC에서는 대신 **WSL**과 **Hyper-V**가 작업마다 전용 Linux를 만들고, 작업의 사본도 그 안에 둬요.
+Windows에서 둘 중 하나가 아직 켜져 있지 않거나 내 계정이 Hyper-V를 쓸 수 없으면, 작업은 시작되지 않고 PowerShell에서 실행할 명령을 알려 줘요.
+Claude도 자체 도구가 컴퓨터의 파일을 다루므로 그곳에서는 작업을 맡지 않아요.
 이미 시작한 작업은 이 설정을 바꿔도 있던 곳에 그대로 있어요.
 
 ### 클라우드 샌드박스 {#cloud-sandboxes}

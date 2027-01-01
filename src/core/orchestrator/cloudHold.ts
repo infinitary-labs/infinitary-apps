@@ -99,7 +99,7 @@ export class CloudHolds {
     const { choice } = routed;
     // A spent allowance keeps its own card and reset.
     const stopped = choice
-      ? !providerEnters(servedProviderOf(choice.provider))
+      ? !providerEnters(servedProviderOf(choice.provider), CLOUD)
       : !routed.spent &&
         !routed.levelsWait &&
         (routed.ownLevels || this.core.options.accountlessServes?.() === false);

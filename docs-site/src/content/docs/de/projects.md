@@ -172,6 +172,9 @@ Installiere die Container-App selbst und lass sie auf jedem Computer laufen, der
 Antigravity führt seine Befehle auf dem Computer selbst aus und übernimmt deshalb in einem solchen Projekt keine Aufgaben.
 Auf einem Mac mit Apple Chip bietet die Liste auch eine virtuelle Maschine mit Linux oder macOS auf **Tart** an, das du selbst installierst. Die mit macOS bringt Xcode mit.
 Die erste virtuelle Maschine eines Computers lädt ihr System, oft Dutzende Gigabyte, und macOS lässt auf einem Mac höchstens zwei virtuelle Maschinen mit macOS gleichzeitig laufen.
+Auf einem Windows-PC geben **WSL** und **Hyper-V** stattdessen jeder Aufgabe ein eigenes Linux, in dem auch die Kopie der Aufgabe liegt.
+Ist eines davon in Windows noch nicht eingerichtet oder darf dein Konto Hyper-V noch nicht verwenden, startet die Aufgabe nicht und nennt den Befehl, den du in PowerShell ausführst.
+Auch Claude übernimmt dort keine Aufgaben, da seine eigenen Werkzeuge mit den Dateien des Computers arbeiten.
 Eine bereits gestartete Aufgabe bleibt, wo sie ist, wenn du das änderst.
 
 ### Cloud-Sandboxes {#cloud-sandboxes}

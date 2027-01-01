@@ -13,7 +13,7 @@ import {
 import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import { resetWhen } from "@shared/modelWhy";
 import type { ComputerMove } from "@shared/placement";
-import { providerEnters } from "@shared/providers";
+import { backendEnters, backendForProvider } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { leftBehindSaid, moveOutOfReachSaid } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -381,8 +381,10 @@ export class ComputerMoveEligibility {
   private notEnteredHere(record: TaskRecord): DestinationRefusal | undefined {
     const runsIn = this.landsIn(record);
     const model = this.modelOfTask(record);
-    if (!runsIn || !model || providerEnters(servedProviderOf(model.provider))) return undefined;
-    return { kind: "placement", ...saidLine(notEntered(runsIn)) };
+    if (!runsIn || !model) return undefined;
+    const backend = backendForProvider(servedProviderOf(model.provider));
+    if (backendEnters(backend, runsIn)) return undefined;
+    return { kind: "placement", ...saidLine(notEntered(runsIn, backend)) };
   }
 
   /**

@@ -172,6 +172,9 @@ Install the container app yourself and keep it running on each computer that run
 Antigravity runs its commands on the computer itself, so it takes no tasks in such a project.
 On a Mac with Apple silicon, the list also offers a Linux or a macOS virtual machine on **Tart**, which you install yourself. The macOS one comes with Xcode.
 A computer's first virtual machine downloads its system, often tens of gigabytes, and macOS lets one Mac run at most two macOS virtual machines at a time.
+On a Windows PC, **WSL** and **Hyper-V** give each task a Linux of its own instead, with the task's copy inside it.
+If Windows has yet to turn one on, or to let your account use Hyper-V, the task does not start and names the command to run in PowerShell.
+Claude takes no tasks there either, since its own tools work on the computer's files.
 A task that has started stays where it is when you change this.
 
 ### Cloud sandboxes

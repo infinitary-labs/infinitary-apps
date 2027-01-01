@@ -172,6 +172,9 @@ Hãy tự cài ứng dụng container và giữ nó chạy trên mỗi máy tín
 Antigravity chạy các lệnh ngay trên máy tính, nên không nhận tác vụ trong dự án như vậy.
 Trên máy Mac có Apple silicon, danh sách còn có máy ảo Linux hoặc macOS trên **Tart**, ứng dụng bạn tự cài. Máy ảo macOS có sẵn Xcode.
 Máy ảo đầu tiên của mỗi máy tính tải hệ thống của nó, thường hàng chục gigabyte, và macOS cho một máy Mac chạy tối đa hai máy ảo macOS cùng lúc.
+Trên máy tính Windows, **WSL** và **Hyper-V** thay vào đó cho mỗi tác vụ một Linux riêng, với bản sao của tác vụ nằm bên trong.
+Nếu Windows chưa bật một trong hai, hoặc chưa cho tài khoản của bạn dùng Hyper-V, tác vụ sẽ không bắt đầu và cho biết lệnh cần chạy trong PowerShell.
+Claude cũng không nhận tác vụ ở đó, vì công cụ riêng của Claude làm việc với tệp trên máy tính.
 Tác vụ đã bắt đầu vẫn ở nguyên chỗ khi bạn thay đổi mục này.
 
 ### Sandbox đám mây {#cloud-sandboxes}

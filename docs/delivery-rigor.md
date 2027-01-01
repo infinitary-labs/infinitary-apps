@@ -878,7 +878,11 @@ The host never infers a stop from a wait on the captain and keeps no round count
    The host reads nothing off the report's words: the code judgment is the verdict (`REVIEW_VERDICT_OF_CODE` - clear is a pass), the record refuses one that contradicts itself (clear code beside a finding that blocks, or code findings none of which block; `recordValidation`), and info findings ride a clear review because info never blocks (`findingsBlock` - blocking is an error or warning severity, or an ask-user action at any severity).
    A report with no typed review record, or one naming another head than the assigned commit, records nothing - a reviewer's acknowledgment ("standing by") is not a verdict, and the review stays open, so it still fails toward the human.
    The refusal names the assigned commit and evidence revision, the ones the record named, and the builder's newest commit.
-   The code judgment is the verdict as typed at every care; the reviewer's live-proof judgment is its own typed record beside it ("Careful live validation" below), which Careful's guidance has the reviewer give and the first mate read, and which the host reads only to attest the pull request.
+   The code judgment is the verdict as typed at every care;
+   the reviewer's live-proof judgment is its own typed record beside it ("Careful live validation" below),
+   which Careful's guidance has the reviewer give and the first mate read,
+   and which the host reads for two things alone.
+   It attests the pull request on it, and it lets a Careful merge by number go ahead without a click on it (`docs/forge.md`, "A requested merge").
    The verdict, the head read, the change reading taken at assignment and the risk land on the builder's delivery facts (`reviewVerdict`, `reviewSha`, `reviewChange`, `reviewRisk`, `reviewRiskNote`, `reviewedAt`) as a `review` timeline event whose data also names the review task; which review a builder's verdict came from is otherwise read off the parent edge (`TaskService.graph.verdictReviewOf`).
    The typed findings stay on the live-validation record, the findings wake carries them one line each, and the change record's version carries them with the verdict (`ChangeReview.findings`, `docs/task-record.md`).
    A pass carries to a later version whose stored change reading matches the review's reading, for the attestation and the record; no merge is held on it (INF-1876).
@@ -1569,7 +1573,7 @@ The last column names exceptions, not the normal owner.
 | `waits` | soft | record | close, merge | crewmate, outside, firstmate | a close or merge card while a wait on other work stands, and the first mate's own close as done while a gate the captain does not own holds the task | the override, or the captain's words on the close |
 | `parts` | soft | record | close, merge | crewmate | a close while the task's planned parts are open | `proceed_with_open`, the override, or the captain's words on the close |
 | `checks` | soft | record | merge | outside | a merge card or merge while the checks failed or are running | Merge anyway on the merge card, or the override |
-| `proof` | soft | record | close, merge | crewmate | the first mate's own close as done while its crewmate has not reported, its own pull request is open, or its unmerged work goes nowhere the close names; and the merge card while the live proof at its version is not accepted | the override, or the captain's words on the close |
+| `proof` | soft | record | close, merge | crewmate | the first mate's own close as done while its crewmate has not reported, its own pull request is open, or its unmerged work goes nowhere the close names; the merge card while the live proof at its version is not accepted; and a Careful merge of a pull request named by its number, without a click, while the live proof at that version is not accepted (`docs/forge.md`, "A requested merge") | the override, or the captain's words on the close |
 | `story` | soft | consent | publish, merge | crewmate | a GitHub or GitLab pull request opened, or merged, without its current published story | the override |
 | `other-branch` | soft | consent | publish, merge | crewmate | a pull request of a task given a branch (`into`), opened, offered or merged onto another one (`docs/forge.md`, "A task's own branch") | the override |
 | `escalation` | soft | made-up number | escalate | captain | a stronger model past the ladder's top | the captain names the model |
@@ -2031,10 +2035,12 @@ Before a captain merge approval, an update from the default branch with other fi
 The existing code-review carry still covers an unchanged change; an unavoidable update reviews only its code difference, not the whole change again.
 New evidence at the same commit also needs review, without a dummy commit.
 The host counts no findings rounds and keeps no allowance or reset for them: each typed review of a version-and-evidence pair is one more entry in the review history.
-The current accepted pair is what Careful's guidance asks for before the push, the pull request and the merge card; the host reads it only to attest the pull request (`docs/forge.md`, "No-mistakes' attestation").
+The current accepted pair is what Careful's guidance asks for before the push, the pull request and the merge card.
+The host reads it to attest the pull request (`docs/forge.md`, "No-mistakes' attestation").
+It also reads it to let a Careful merge of a pull request named by its number go ahead without a click (`docs/forge.md`, "A requested merge").
 Raising care on open work serves the Careful section in the policy notice; lowering care removes nothing from the record.
 A reviewer's live-proof judgment stands beside its code verdict in the typed record, and the first mate relays what it says.
-Required checks, autonomy and separate merge consent are unchanged.
+Required checks and separate merge consent are unchanged; autonomy waits for accepted proof only on that merge by number.
 
 ### Repairs after approval
 

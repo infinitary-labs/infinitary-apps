@@ -846,6 +846,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "el primer oficial interrumpió al tripulante",
   "recordNoteMergeWhyGuidanceChangedWork": "su tripulante declaró que la orientación más reciente del capitán cambia el trabajo aprobado",
   "recordNoteMergeWhyMergedOther": "la solicitud de incorporación de cambios se fusionó en otra versión",
+  "recordNoteMergeWhyNoLiveProof": "la versión que se fusionaría no tiene una validación en vivo aceptada",
   "recordNoteMergeWhyNoPullDelivery": "el proyecto ya no entrega como solicitud de incorporación de cambios",
   "recordNoteMergeWhyNotApprovedPull": "la solicitud de incorporación de cambios de la rama no es la aprobada",
   "recordNoteMergeWhyNotOwnMerge": "esta tarea ya no fusiona por su cuenta",

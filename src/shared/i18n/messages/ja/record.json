@@ -792,6 +792,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "一等航海士が担当の乗組員を中断しました",
   "recordNoteMergeWhyGuidanceChangedWork": "担当の乗組員が、あなたの新しいメッセージで承認済みの作業が変わると宣言しました",
   "recordNoteMergeWhyMergedOther": "プルリクエストが別のバージョンでマージされました",
+  "recordNoteMergeWhyNoLiveProof": "マージされるバージョンの実地検証がまだ承認されていません",
   "recordNoteMergeWhyNoPullDelivery": "プロジェクトがプルリクエストで届ける設定ではなくなりました",
   "recordNoteMergeWhyNotApprovedPull": "ブランチのプルリクエストが、承認されたものとは違います",
   "recordNoteMergeWhyNotOwnMerge": "このタスクは自動でマージしなくなりました",

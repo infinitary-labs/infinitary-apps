@@ -927,6 +927,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "أوقف نائب القبطان فرد الطاقم",
   "recordNoteMergeWhyGuidanceChangedWork": "أعلن فرد طاقمها أن إرشادات القبطان الأحدث تغيّر العمل الموافَق عليه",
   "recordNoteMergeWhyMergedOther": "دُمج طلب السحب بنسخة مختلفة",
+  "recordNoteMergeWhyNoLiveProof": "النسخة التي كانت ستُدمج ليس لها تحقق مباشر مقبول",
   "recordNoteMergeWhyNoPullDelivery": "لم يعد المشروع يُسلَّم كطلب سحب",
   "recordNoteMergeWhyNotApprovedPull": "طلب السحب الخاص بالفرع ليس الطلب الموافَق عليه",
   "recordNoteMergeWhyNotOwnMerge": "لم تعد هذه المهمة تدمج تلقائيًا",

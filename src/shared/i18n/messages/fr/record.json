@@ -846,6 +846,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "le second a interrompu l’équipier",
   "recordNoteMergeWhyGuidanceChangedWork": "son équipier a déclaré que les instructions plus récentes du capitaine changent le travail approuvé",
   "recordNoteMergeWhyMergedOther": "la demande de tirage a été fusionnée dans une autre version",
+  "recordNoteMergeWhyNoLiveProof": "la version à fusionner n’a pas de validation en direct acceptée",
   "recordNoteMergeWhyNoPullDelivery": "le projet ne livre plus sous forme de demande de tirage",
   "recordNoteMergeWhyNotApprovedPull": "la demande de tirage de la branche n’est pas celle qui a été approuvée",
   "recordNoteMergeWhyNotOwnMerge": "cette tâche ne fusionne plus seule",

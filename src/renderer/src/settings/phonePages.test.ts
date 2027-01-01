@@ -8,7 +8,7 @@ import {
 } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
-import { quotaSnapshotViewSchema } from "@shared/quota";
+import { formatResetText, quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
 import { runbookViewSchema } from "@shared/runbooks";
 import { deviceSignInsSchema } from "@shared/signIns";
@@ -177,6 +177,7 @@ describe("the phone's Intelligence page for a pay-per-use account", () => {
 // reading that outlives its reset is told apart from what is left now in all three.
 it("keeps a five-hour reading past its reset, dimmed and with its age instead of its reset", () => {
   const reset = NOW + 60 * 60_000;
+  const weekReset = NOW + 5 * 24 * 60 * 60_000;
   const meters = (now: number) =>
     intelligencePage({
       accounts: [account("acct_ag", "Google", { providerId: ANTIGRAVITY_PROVIDER_ID })],
@@ -204,7 +205,7 @@ it("keeps a five-hour reading past its reset, dimmed and with its age instead of
                 label: "weekly (Gemini)",
                 percentRemaining: 80,
                 resetText: "resets Tue",
-                resetsAtMs: NOW + 5 * 24 * 60 * 60_000,
+                resetsAtMs: weekReset,
               },
             ],
           },
@@ -216,15 +217,27 @@ it("keeps a five-hour reading past its reset, dimmed and with its age instead of
       home: "Studio",
       now,
     }).groups.flatMap((group) => group.rows.flatMap((row) => row.meters));
-  const week = { label: "weekly (Gemini)", text: "80%", stale: false, reset: "resets Tue" };
+  // Each reset is worded from its instant by the device drawing the row, not in the words kept with the reading.
+  const week = (now: number) => ({
+    label: "weekly (Gemini)",
+    text: "80%",
+    stale: false,
+    reset: formatResetText(weekReset, now),
+  });
   const session = { label: "session (Gemini)", text: "0%" };
   expect(meters(reset - 1)).toMatchObject([
-    { ...session, stale: false, bar: "danger", figure: "danger", reset: "resets 1:00pm" },
-    week,
+    {
+      ...session,
+      stale: false,
+      bar: "danger",
+      figure: "danger",
+      reset: formatResetText(reset, reset - 1),
+    },
+    week(reset - 1),
   ]);
   expect(meters(reset)).toMatchObject([
     { ...session, stale: true, bar: "idle", figure: "fg-3", reset: "as of 1h ago" },
-    week,
+    week(reset),
   ]);
 });
 

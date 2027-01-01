@@ -1475,12 +1475,14 @@ when its reader needs one of these:
 - what an earlier crew reply on the issue got wrong or left out;
 - a way around that the crew saw work,
   or that `main`'s code or docs show;
-- what the crew found that a pull request needs:
-  the cause,
-  where it is,
-  or what to leave alone.
+- where the cause is,
+  by its file and lines on `main` or a release,
+  or what a pull request must leave alone.
 
-It may hold more than one of them,
+Without one of them the reply stays word for word as above.
+What the crew's run showed is none of them:
+the second or third sentence says it.
+The paragraph may hold more than one of them,
 and it promises no fix,
 merge or date.
 The entry names,

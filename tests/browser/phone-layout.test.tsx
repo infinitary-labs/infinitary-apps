@@ -494,7 +494,7 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   const cardId = cards.find((card) => card.title === MERGE)?.id ?? "";
   bridge.push("inf:cards:thread", {
     cardId,
-    messages: useShellStore.getState().threads[cardId]?.map((message) => ({
+    messages: (useShellStore.getState().threads[cardId] ?? []).map((message) => ({
       ...message,
       text: `${message.text} `.repeat(60),
     })),

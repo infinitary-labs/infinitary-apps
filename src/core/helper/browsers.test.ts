@@ -372,7 +372,7 @@ describe('a work computer\'s browser that goes while its card waits (docs/task-b
       after: "read the account page",
     });
     expect(asked.ok).toBe(true);
-    return { pages, woken, sent, notes };
+    return { pages, woken, sent, notes, home };
   }
 
   it("words the closed-window note in the home's language from a home that takes the fact", async () => {
@@ -381,6 +381,18 @@ describe('a work computer\'s browser that goes while its card waits (docs/task-b
     for (let i = 0; i < 20 && !notes.some((n) => typeof n !== "string" && n.m === CLOSED); i += 1)
       await flush();
     expect(notes).toContainEqual({ m: CLOSED });
+    // The captain chose to word only this line: the open and hand-off lines stay English.
+    expect(notes.filter((n) => typeof n !== "string")).toEqual([{ m: CLOSED }]);
+  });
+
+  it("reads the English beside a fact this catalog cannot word", async () => {
+    const { home, notes } = await waitingThere(["browser-gone", "browser-note-said"]);
+    home.heardEvent("work", "t1", {
+      kind: "note",
+      text: "a newer computer's line",
+      said: { m: "aMessageOnlyANewerCatalogHas" },
+    });
+    expect(notes.at(-1)).toBe("a newer computer's line");
   });
 
   it("gives an older home the English line alone", async () => {

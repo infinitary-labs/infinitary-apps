@@ -941,6 +941,12 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
           },
         }),
       );
+      // The feed says the crewmate already had the instruction, and blames no quit for a closure already recorded.
+      expect(h.events).toContainEqual({
+        type: "firstmate_note",
+        text: `The card's browser for "Help me book a flight to Lisbon" had already ended, and its crewmate was already told to open the site again, so it now hears only your choice.`,
+        taskId: expect.any(String),
+      });
     });
 
     it("keeps the saved sign-in unnamed when a later saved sign-in click finds the browser gone", async () => {

@@ -272,6 +272,7 @@
   "cardBrowserRuleLegend": "{site} のサインインは {place} に残ります。今後のタスク:",
   "cardBrowserShowChrome": "Chrome のウィンドウを表示",
   "cardBrowserSignInChanged": "このカードが示したサインインは、今のページに合わなくなりました。操作を引き継いで自分でサインインするか、乗組員にもう一度頼ませてください。",
+  "cardBrowserGoneToldAlready": "「{title}」のカードのブラウザーはすでに終了しており、担当のクルーにはサイトをもう一度開くよう伝え済みなので、今回はあなたの選択だけを伝えます。",
   "cardBrowserStaleReplaced": "このカードのブラウザは停止しました。これはタスクの新しいブラウザで、前のものは何も引き継いでいません。",
   "cardBrowserStaleRestarted": "このカードのブラウザは Infinitary の終了時に停止しました。サインインの依頼でサインインしたものだけが残ります。",
   "cardBrowserStop": "ブラウザを停止",

@@ -68,17 +68,22 @@ describe("a task browser that ends while its hand-off card waits", () => {
   });
 
   it("wakes the crewmate while the captain's take has not yet passed the page", async () => {
-    const { browsers, browser, pages, waitingGone, handle } = await openedWithCardWaiting();
+    const h = harness({ session: "run-1" });
+    const browser = h.browsers.forTask("t1");
+    await browser.navigate(PAGE);
+    // A command still loading when the request goes up is what keeps the captain's take pending.
     const load = deferred<HostLoadOutcome>();
-    (pages[0] as FakePage).pendingLoad = load.promise;
+    (h.pages[0] as FakePage).pendingLoad = load.promise;
     const running = browser.navigate({ url: "http://localhost:5173/slow" });
     await new Promise((resolve) => setImmediate(resolve));
-    void browsers.takeControl("t1", handle);
-    expect(browsers.fact("t1")).toMatchObject({ control: "taking" });
-    pages[0]?.opened.onGone("closed");
-    expect(waitingGone).toHaveLength(1);
+    const asking = h.browsers.requestHelp("t1", ASK);
+    expect(h.browsers.fact("t1")).toMatchObject({ control: "waiting" });
+    const taking = h.browsers.takeControl("t1", { session: "run-1", generation: 1 });
+    expect(h.browsers.fact("t1")).toMatchObject({ control: "taking" });
+    h.pages[0]?.opened.onGone("closed");
+    expect(h.waitingGone).toHaveLength(1);
     load.resolve({ ok: true });
-    await running;
+    await Promise.all([running, asking, taking]);
   });
 
   it("wakes nobody when the captain holds the browser", async () => {

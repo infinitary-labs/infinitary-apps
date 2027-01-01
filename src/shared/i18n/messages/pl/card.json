@@ -299,6 +299,7 @@
   "cardBrowserRuleLegend": "Twoje logowanie w {site} zostaje w tym miejscu: {place}. Kolejne zadania:",
   "cardBrowserShowChrome": "Pokaż okno Chrome",
   "cardBrowserSignInChanged": "Logowanie zaproponowane na tej karcie nie pasuje już do strony. Przejmij sterowanie i zaloguj się samodzielnie albo poproś członka załogi o ponowne pytanie.",
+  "cardBrowserGoneToldAlready": "Przeglądarka karty dla \"{title}\" już się zakończyła, a jego członek załogi dostał już polecenie ponownego otwarcia strony, więc teraz usłyszy tylko twój wybór.",
   "cardBrowserStaleReplaced": "Przeglądarka tej karty się zatrzymała, więc to jest nowsza przeglądarka zadania, która nic z niej nie zachowała.",
   "cardBrowserStaleRestarted": "Przeglądarka tej karty zatrzymała się, gdy zamknięto Infinitary; zostają tylko logowania wykonane na prośbę o zalogowanie.",
   "cardBrowserStop": "Zatrzymaj przeglądarkę",

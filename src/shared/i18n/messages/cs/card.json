@@ -299,6 +299,7 @@
   "cardBrowserRuleLegend": "Vaše přihlášení k webu {site} si ponechá {place}. Další úkoly:",
   "cardBrowserShowChrome": "Zobrazit okno Chrome",
   "cardBrowserSignInChanged": "Přihlášení, které tato karta nabídla, už stránce neodpovídá. Převezměte ovládání a přihlaste se, nebo nechte člena posádky, ať se zeptá znovu.",
+  "cardBrowserGoneToldAlready": "Prohlížeč karty pro \"{title}\" už skončil a jeho člen posádky už dostal pokyn otevřít web znovu, takže nyní slyší jen tvou volbu.",
   "cardBrowserStaleReplaced": "Prohlížeč této karty se zastavil, takže toto je novější prohlížeč úkolu, který si z něj nic neponechal.",
   "cardBrowserStaleRestarted": "Prohlížeč této karty se zastavil při ukončení aplikace Infinitary; zůstává jen to, k čemu jste se přihlásili na žádost o přihlášení.",
   "cardBrowserStop": "Zastavit prohlížeč",

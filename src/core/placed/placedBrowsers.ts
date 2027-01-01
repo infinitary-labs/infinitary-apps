@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AuditEvent } from "@shared/auditEvents";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
-import type { Said } from "@shared/i18n/said";
+import { type Said, wordSaid } from "@shared/i18n/said";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { type BrowserRuleValues, browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import type {
@@ -689,7 +689,8 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   ): void {
     switch (event.kind) {
       case "note":
-        this.options.note(task, event.said ?? event.text);
+        // A fact this catalog cannot word (a newer computer's message) stands as the English beside it.
+        this.options.note(task, event.said && wordSaid(event.said) !== undefined ? event.said : event.text);
         return;
       case "returned":
         this.options.onReturned(task, {

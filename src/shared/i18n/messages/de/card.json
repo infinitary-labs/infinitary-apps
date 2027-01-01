@@ -281,6 +281,7 @@
   "cardBrowserRuleLegend": "Deine Anmeldung bei {site} bleibt auf {place}. Spätere Aufgaben:",
   "cardBrowserShowChrome": "Chrome-Fenster zeigen",
   "cardBrowserSignInChanged": "Die Anmeldung, die diese Karte angeboten hat, passt nicht mehr zur Seite. Übernimm die Kontrolle und melde dich selbst an, oder lass das Crewmitglied noch einmal fragen.",
+  "cardBrowserGoneToldAlready": "Der Browser der Karte für \"{title}\" war bereits beendet, und sein Crewmitglied wurde schon angewiesen, die Seite erneut zu öffnen; es hört jetzt nur noch deine Wahl.",
   "cardBrowserStaleReplaced": "Der Browser dieser Karte wurde gestoppt, daher ist dies der neuere der Aufgabe, der nichts von ihm behalten hat.",
   "cardBrowserStaleRestarted": "Der Browser dieser Karte wurde beim Beenden von Infinitary gestoppt; nur was du für eine Anmeldeanfrage angemeldet hast, bleibt.",
   "cardBrowserStop": "Browser stoppen",

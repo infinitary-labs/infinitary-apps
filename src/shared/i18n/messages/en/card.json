@@ -281,6 +281,7 @@
   "cardBrowserRuleLegend": "Your {site} sign-in stays on {place}. Later tasks:",
   "cardBrowserShowChrome": "Show Chrome window",
   "cardBrowserSignInChanged": "The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again.",
+  "cardBrowserGoneToldAlready": "The card's browser for \"{title}\" had already ended, and its crewmate was already told to open the site again, so it now hears only your choice.",
   "cardBrowserStaleReplaced": "This card's browser has stopped, so this is the task's newer one, which kept nothing from it.",
   "cardBrowserStaleRestarted": "This card's browser stopped when Infinitary quit; only what you signed in to for a sign-in request stays.",
   "cardBrowserStop": "Stop browser",

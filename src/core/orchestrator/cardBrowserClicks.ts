@@ -94,9 +94,12 @@ export class CardBrowserClicks {
   ): void {
     // The recorded `browser-gone` wake already gave the one instruction to open the page again.
     const toldAlready = this.core.options.inbox.woken(taskId, browserGoneOnce(taskId, handle));
+    // A recorded wake means the browser ended on its own and its crewmate already has the instruction.
     this.core.options.broadcastEvent({
       type: "firstmate_note",
-      text: `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
+      text: toldAlready
+        ? m.cardBrowserGoneToldAlready({ title: this.host.taskTitle(taskId) })
+        : `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
       taskId,
     });
     this.host.steerChoice(taskId, card, "chrome", told, gone, toldAlready || undefined);

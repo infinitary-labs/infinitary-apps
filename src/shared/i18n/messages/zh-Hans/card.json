@@ -272,6 +272,7 @@
   "cardBrowserRuleLegend": "你在 {site} 的登录保留在 {place} 上。之后的任务：",
   "cardBrowserShowChrome": "显示 Chrome 窗口",
   "cardBrowserSignInChanged": "这张卡片提供的登录已与当前页面不符。请接管控制自行登录，或让船员重新询问。",
+  "cardBrowserGoneToldAlready": "「{title}」的卡片浏览器早已结束，负责的船员也已被告知重新打开该网站，所以这次它只会听到你的选择。",
   "cardBrowserStaleReplaced": "这张卡片的浏览器已停止，因此这是任务较新的浏览器，没有保留之前的任何内容。",
   "cardBrowserStaleRestarted": "这张卡片的浏览器在 Infinitary 退出时已停止；只有你应登录请求而登录的内容会保留。",
   "cardBrowserStop": "停止浏览器",

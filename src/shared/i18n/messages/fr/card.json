@@ -290,6 +290,7 @@
   "cardBrowserRuleLegend": "Votre connexion à {site} reste sur {place}. Tâches suivantes :",
   "cardBrowserShowChrome": "Afficher la fenêtre de Chrome",
   "cardBrowserSignInChanged": "La connexion proposée par cette carte ne correspond plus à la page. Prenez le contrôle pour vous connecter vous-même, ou demandez à l’équipier de reposer la question.",
+  "cardBrowserGoneToldAlready": "Le navigateur de la carte pour \"{title}\" avait déjà pris fin, et son équipier a déjà reçu l'instruction de rouvrir le site ; il n'entend donc plus que ton choix.",
   "cardBrowserStaleReplaced": "Le navigateur de cette carte s’est arrêté ; voici donc le plus récent de la tâche, qui n’en a rien conservé.",
   "cardBrowserStaleRestarted": "Le navigateur de cette carte s’est arrêté quand Infinitary a quitté ; seules les connexions faites pour une demande de connexion restent.",
   "cardBrowserStop": "Arrêter le navigateur",

@@ -30,7 +30,10 @@ import { BitbucketForge } from "./bitbucketForge";
  * spelling of the repository, on one that reads and one that does not. The
  * spellings are those api.bitbucket.org answered for a public repository: its
  * name in any case, a UUID in braces for the repository or its workspace,
- * `{}` for the workspace and a `.git` ending.
+ * `{}` for the workspace, a `.git` ending and an escaped letter in the word
+ * `repositories`.
+ *
+ * Deleting the repository, which takes every branch with it, is never sent.
  */
 
 const cleanup: (() => Promise<void> | void)[] = [];
@@ -50,9 +53,13 @@ const REPOSITORIES = [
   "field-notes.GIT",
 ];
 const SPELLINGS = [
-  ...WORKSPACES.flatMap((workspace) => REPOSITORIES.map((name) => `${workspace}/${name}`)),
-  `${escaped("{}")}/${escaped(REPOSITORY_UUID)}`,
-].map((spelled) => `/repositories/${spelled}`);
+  ...[
+    ...WORKSPACES.flatMap((workspace) => REPOSITORIES.map((name) => `${workspace}/${name}`)),
+    `${escaped("{}")}/${escaped(REPOSITORY_UUID)}`,
+  ].map((spelled) => `/repositories/${spelled}`),
+  "/%72epositories/field-team/field-notes",
+  `/%72epositories/field-team/${escaped(REPOSITORY_UUID)}`,
+];
 
 type Write = { method: GithubWriteInput["method"]; rest: string; body?: Record<string, unknown> };
 
@@ -192,9 +199,14 @@ const PATHS: Record<string, Path> = {
 
 /**
  * Sends each write by each path and spelling, and expects each to reach
- * Bitbucket `sent` times; one that never does is answered with the merge card's pointer.
+ * Bitbucket `sent` times; one that never does is answered with `refusal`.
  */
-async function check(f: Awaited<ReturnType<typeof fixture>>, writes: Write[], sent: number) {
+async function check(
+  f: Awaited<ReturnType<typeof fixture>>,
+  writes: Write[],
+  sent: number,
+  refusal = MERGE_WRITE_REFUSAL,
+) {
   let cases = 0;
   for (const [through, path] of Object.entries(PATHS))
     for (const at of SPELLINGS)
@@ -210,17 +222,21 @@ async function check(f: Awaited<ReturnType<typeof fixture>>, writes: Write[], se
         cases++;
         const called = `${through}: ${method} ${at}${rest} ${JSON.stringify(body)}`;
         expect(f.sent, called).toHaveLength(sent);
-        if (sent === 0) expect(answer, called).toContain(MERGE_WRITE_REFUSAL);
+        if (sent === 0) expect(answer, called).toContain(refusal);
       }
   return cases;
 }
 
 const WAYS = Object.keys(PATHS).length * SPELLINGS.length;
 
+const REPOSITORY: Write[] = [{ method: "DELETE", rest: "" }];
+const REPOSITORY_REFUSAL = "Deleting the repository itself is not available.";
+
 it("holds every Bitbucket write to the merge card's limits, and sends the rest", async () => {
   const f = await fixture();
   expect(await check(f, HELD, 0)).toBe(WAYS * 15);
   expect(await check(f, [...OTHER_BRANCH, ...NO_BRANCH], 1)).toBe(WAYS * 6);
+  expect(await check(f, REPOSITORY, 0, REPOSITORY_REFUSAL)).toBe(WAYS);
 });
 
 it("holds every Bitbucket write that could move a branch while Bitbucket does not answer for the repository", async () => {

@@ -247,6 +247,37 @@ describe("the gateway on a Bitbucket Data Center repository, through crewmate to
     expect(seen).toEqual([]);
   });
 
+  // The server routes an escaped letter in a path word as the letter itself.
+  it.each([
+    "/rest/api/latest/%70rojects/PRJ/repos/app",
+    "/rest/api/latest/projects/PRJ/%72epos/app",
+  ])("holds the task's own repository to the merge card through %s", async (repository) => {
+    const { write, seen } = await fixture();
+    for (const [method, path, body] of [
+      ["PUT", `${repository}/default-branch`, '{"id":"refs/heads/inf/fix-notes"}'],
+      [
+        "DELETE",
+        `${repository.replace("/rest/api/", "/rest/branch-utils/")}/branches`,
+        '{"name":"refs/heads/main"}',
+      ],
+    ] as const) {
+      expect((await write.run({ method, path, body })).text).toContain("requires the merge card");
+    }
+    expect((await write.run({ method: "DELETE", path: repository })).text).toContain(
+      "Deleting the repository itself",
+    );
+    expect(seen).toEqual([]);
+  });
+
+  it("reads an escaped `users` as a repository's path, so the repository is not deleted", async () => {
+    const { write, seen } = await fixture();
+    const path = "/rest/api/latest/%75sers/jane.doe/repos/app";
+    expect((await write.run({ method: "DELETE", path })).text).toContain(
+      "Deleting the repository itself",
+    );
+    expect(seen).toEqual([]);
+  });
+
   it.each([
     ["PUT", "pull-requests/36", '{"description":"Raw replacement","version":2}'],
     ["POST", "pull-requests", '{"title":"fix","fromRef":{"id":"refs/heads/inf/fix-notes"}}'],

@@ -1712,6 +1712,9 @@ Evidence: `src/core/forge/api.test.ts` (the policy), `src/core/forge/apiPath.bou
 protected-branch write and ordinary write by repository id through every path that sends one,
 on a repository that reads and one that does not.
 Bitbucket's are `src/core/forge/providers/bitbucket/gateway.test.ts` (the tool entries over a Bitbucket stand-in: reads with the token and Bitbucket's next page, a `pagelen` out of range, own-repository writes and asks elsewhere, the repository's deletion, raw merges and main branch moves, the task's own description, a pipeline start arming the watch, a release file to Downloads and a redirect).
+`src/core/forge/providers/bitbucket/gatewayRepositoryId.bounded.test.ts` sends each merge,
+protected-branch write, the repository's deletion and ordinary write by each spelling of the repository through every path that sends one,
+on a repository that reads and one that does not.
 Bitbucket Data Center's are `src/core/forge/providers/bitbucket/dataCenterGateway.test.ts` (the tool entries over a Data Center stand-in: reads with the token and the server's next page start, a path outside `/rest/`, own-repository writes and asks elsewhere, the repository's deletion, raw merges, auto-merge, rebases, ref sync and main branch moves, the task's own description, a release file refused in words and a redirect, and the integration row's actions).
 GitLab's are `src/core/forge/providers/gitlab/api.test.ts` (its policy:
 encoded paths,

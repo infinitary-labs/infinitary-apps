@@ -69,8 +69,19 @@ export function parseDataCenterApiRequest(
     // i18n-exempt: served to the crewmate in the gateway's answer
     refuse(`Give a REST path such as /rest/api/latest/... ${SCOPE}`);
   }
-  const [, module = "", version = "", root = "", owner = "", repos = "", slug = "", ...under] =
-    segments;
+  const [
+    ,
+    module = "",
+    version = "",
+    rootWord = "",
+    owner = "",
+    reposWord = "",
+    slug = "",
+    ...under
+  ] = segments;
+  // Decoded, as the server reads them: an escaped letter in either word routes as the letter.
+  const root = decodeURIComponent(rootWord);
+  const repos = decodeURIComponent(reposWord);
   const inRepository =
     (root === "projects" || root === "users") && Boolean(owner) && repos === "repos" && !!slug;
   const placeholder =

@@ -52,12 +52,13 @@ export function parseBitbucketApiRequest(
     example: "/repositories/workspace/repo_slug/pullrequests/12",
     pageParam: BITBUCKET_PAGE_PARAM,
   });
-  if (segments[0]?.toLowerCase() === "graphql") {
+  // Decoded, as the host reads it: an escaped letter in the word routes as the letter.
+  const lead = decodeURIComponent(segments[0] ?? "");
+  if (lead.toLowerCase() === "graphql") {
     // i18n-exempt: served to the crewmate in the gateway's answer
     refuse("GraphQL is not available: the gateway sends REST calls only.");
   }
-  const inRepository =
-    segments[0] === "repositories" && Boolean(segments[1]) && Boolean(segments[2]);
+  const inRepository = lead === "repositories" && Boolean(segments[1]) && Boolean(segments[2]);
   const [, workspace = "", slug = "", ...restSegments] = segments;
   const placeholder =
     inRepository && standsForOwnProject([workspace, slug], REPOSITORY_PATH, project !== null);

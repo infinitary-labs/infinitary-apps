@@ -9,7 +9,7 @@ import { ComputerMoveEligibility } from "./computerMoveEligibility";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 
 // INF-17750, the captain on Dec 29, 2026: "Carry the review across: keeps its
-// conversation". docs/helper.md, "A review that goes along", and docs/heavy-runs.md,
+// conversation". docs/helper/review-goes-along.md, and docs/heavy-runs.md,
 // "A task that moves". Two rules, each over every case below:
 //
 // 1. A task's open review goes along with its move, holding it for nothing but a turn

@@ -2129,7 +2129,10 @@ a heavy run waits too long ([Declared heavy runs](heavy-runs.md),
 "Waiting work that moves") or a crewmate says what a cloud sandbox Automatic picked is missing ([Off a cloud sandbox](helper/off-a-cloud-sandbox.md)).
 
 - **What may move.**
-  Started work with a working copy of its own moves; the personal workspace, work in a project's own folder and an independent review do not (`ComputerMoveEligibility.moveBlocker`), though a review goes along when its builder moves (below, "A review that goes along").
+  Started work with a working copy of its own moves;
+  the personal workspace,
+  work in a project's own folder and an independent review do not (`ComputerMoveEligibility.moveBlocker`),
+  though a review goes along when its builder moves ([A review that goes along](helper/review-goes-along.md)).
   A task that has not started, with no conversation, branch or standing Automatic choice, is refused with a pointer to `update_task runs_on`, which sets where it starts.
   A computer that runs work takes a move only when it takes work on the home's contract major (`PlacedSessions.takesMoves`); an older one is named with "Update it first."
   A destination must be in reach and must serve the task's own model through a signed-in account of its own (`ComputerMoveEligibility.destinationRefusal`); the task changes model on the way only when its model left every level, as the conversation it opens there routes again (`docs/routing.md`, "A model that left every level").
@@ -2142,8 +2145,28 @@ a heavy run waits too long ([Declared heavy runs](heavy-runs.md),
   The record offers Move to a computer only while the task may move and another computer is on the list (`TaskView.movable`), and its picker lists every other computer, with why one cannot take the task now (`inf:task:move-options`).
 - **A safe pause.**
   The ask is kept on the record as `WorkShape.computer_move` (`ComputerMove`) in phase `waiting`, so a quit finds it.
-  The task moves once its crewmate's turn ends, the commands it started finish, its merge is settled, its independent review finishes or can go along with it (below, "A review that goes along"), its switch to another model ends ([Task record](task-record.md), "Switching a started task to another model"), its browser is closed and both computers are in reach (`ComputerMoveEligibility.pauseBlockers`; a move off a computer out of reach waits for less, below); no turn is cut short, and no live page, or one in the captain's hands, moves or closes.
-  A heavy run already running finishes first; one still waiting in the line of the computer the task leaves leaves that line before it starts and keeps its place until the move ends, and its command ends, telling the crewmate it will be woken then to run it again where the task continues, except while the move waits for the task's own independent review, when its runs stay in the line so the move and the review never wait on each other (`reviewHoldsMove`, `src/core/tasks/reviewFollows.ts`); the move and its cancel count only once that computer's line answered an order sent after them ([Declared heavy runs](heavy-runs.md), "A task that moves").
+  The task moves once its crewmate's turn ends,
+  the commands it started finish,
+  its merge is settled,
+  its independent review finishes or can go along with it ([A review that goes along](helper/review-goes-along.md)),
+  its switch to another model ends ([Task record](task-record.md),
+  "Switching a started task to another model"),
+  its browser is closed and both computers are in reach (`ComputerMoveEligibility.pauseBlockers`;
+  a move off a computer out of reach waits for less,
+  below);
+  no turn is cut short,
+  and no live page,
+  or one in the captain's hands,
+  moves or closes.
+  A heavy run already running finishes first;
+  one still waiting in the line of the computer the task leaves leaves that line before it starts and keeps its place until the move ends,
+  and its command ends,
+  telling the crewmate it will be woken then to run it again where the task continues,
+  except while the move waits for the task's own independent review,
+  when its runs stay in the line so the move and the review never wait on each other (`reviewHoldsMove`,
+  `src/core/tasks/reviewFollows.ts`);
+  the move and its cancel count only once that computer's line answered an order sent after them ([Declared heavy runs](heavy-runs.md),
+  "A task that moves").
   The crewmate keeps working where it is meanwhile: a move still waiting for its pause holds no lane, so steers, job results and the review's findings reach it, as what the move waits for, such as its own review, may need its next turn.
   At each turn's end the move looks before any waiting message (`afterTurn`), so once nothing else stops it, it starts at that pause rather than behind a new turn.
   A move held only because a computer it names was not in reach or not caught up goes on as soon as that computer is back and caught up (`PlacedSessions.release`, `placedCaughtUp`), not at the next shared tick.
@@ -2166,19 +2189,6 @@ a heavy run waits too long ([Declared heavy runs](heavy-runs.md),
   ends the ask until the work starts crossing.
   A cancel the computer it stays on has not confirmed yet is kept as `WorkShape.move_cancel` (`MoveCancel`), and the footer says the task stays there and its messages wait until that computer confirms the cancel (`ComputerMoveView.cancelling`).
   A move the first mate asks from the captain's choice on a card names that card (`move_task`'s `from_card`, kept as `ComputerMove.card`); its cancel by the first mate then needs `why`, which the app writes in that card's thread as the first mate's line ([Card threads](card-threads.md), "The settle hand-off, with no classifier").
-  A `move_task` for a task whose move already waits answers that it is already moving, and what that move still waits for.
-- **A review that goes along** (`reviewFollows`, `src/core/tasks/reviewFollows.ts`; the captain, Dec 29, 2026: "Carry the review across: keeps its conversation").
-  An independent review that passed the code at the version it was assigned and waits for the builder's live validation, with no question to the first mate left and no advice on its findings open, holds its builder's move only while a turn of it is under way.
-  The same reading decides the heavy-run line: while the move waits for no review, the builder's waiting runs leave the line and keep their place, as any moving task's do, so a proof run far back in the line holds neither the move nor the review.
-  This holds for a move the captain or the first mate asks and for one the app asks for waiting work ([Declared heavy runs](heavy-runs.md), "Waiting work that moves").
-  A review that is still reading, asked the first mate, or returned findings the builder still works on holds the move as before.
-  When the move is asked, each open review is read as a move of it to the same computer would be read, for its own model (`ComputerMoveEligibility.reviewRefusal`): one that cannot run there keeps the move waiting for the review to close, as before (`ComputerMove.reviewStays`), the answer saying why, and the app asks no move of its own for waiting work then.
-  At the safe pause it is read again, fresh; one that cannot run there then stops the move before anything is let go, its words naming the review (`crewmateMoveReviewCannotFollow`).
-  Once the builder's move commits, each review that goes along gets a move of its own to the same computer (`ComputerMove.follows`, the builder's task id), asked by the app for whoever asked the builder's, written in the same step so a quit finds it.
-  It moves at its own safe pause as any move does: its working copy, branch and folders cross, its record says it moved with the task it reviews (`placeReviewFollowed`), and its conversation reopens there told it moved.
-  It takes no turn of its own there: its move's end wakes it only for runs of its own in the line (`MovedPlaces.moveEnded`), the builder's next report reaches it as before, with the words that it moved, and its messages wait while its work crosses.
-  Its move cannot be cancelled, since its builder already moved.
-  A move out of a cloud sandbox, or off a computer out of reach, takes no review along and waits or leaves it as before.
 - **A move's rehearsal** (`ComputerMoveEligibility.landingRefusal`).
   Before the computer the task leaves lets anything go, the computer it moves to runs the checks its landing runs and changes nothing: once when the move is asked, and again at the safe pause, just before the conversation is let go.
   At the safe pause it reads again,

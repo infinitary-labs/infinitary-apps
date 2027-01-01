@@ -1051,8 +1051,8 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * `from` is `cloud` for a task that leaves its cloud sandbox.
  * `follows`: the app asked it itself for an independent review, by its
  * builder's task id, once that builder's move landed: the review goes with
- * its builder rather than holding the builder's move (docs/helper.md,
- * "A review that goes along"); `by` is the builder move's.
+ * its builder rather than holding the builder's move
+ * (docs/helper/review-goes-along.md); `by` is the builder move's.
  * `reviewStays`: the task's open review cannot run where it moves, as read
  * when the move was asked, so the move waits for that review to close, as
  * a move did before reviews went along.

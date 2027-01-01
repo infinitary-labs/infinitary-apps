@@ -563,6 +563,7 @@ export class ComputerMoves {
     if (record.shape?.computer_move?.phase !== "waiting") return line;
     const waits = this.eligibility.pauseBlockers(record.id);
     if (!waits.length) return line;
+    // i18n-exempt: served only to the first mate, whose text stays English
     return { ...line, text: `${line.text} It moves once ${waits.join(" and ")}.` };
   }
 
@@ -571,7 +572,7 @@ export class ComputerMoves {
    * committed: its own move to where the builder went, asked by the app
    * for the one who asked the builder's (`ComputerMove.follows`), which
    * moves at its own safe pause as any move does and reopens its
-   * conversation there told it moved (docs/helper.md, "A review that goes along").
+   * conversation there told it moved (docs/helper/review-goes-along.md).
    */
   private followBuilder(review: TaskRecord, builderId: string, move: ComputerMove): void {
     const from = this.eligibility.placeOf(review);

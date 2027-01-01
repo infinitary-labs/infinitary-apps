@@ -1021,11 +1021,22 @@ On the first mate's own computer the line also takes out the waiting runs of a t
 nothing ran,
 and the run keeps no place (`homeLineLeaves`,
 `src/core/tasks/movingOffLine.ts`).
-A move that waits for the task's own independent review leaves its runs in the line until the review closes, since the review may need the crewmate's next runs and each would otherwise wait on the other (`movingOffLine`, `src/core/tasks/movingOffLine.ts`); the move still waits for the turn and commands those runs belong to. A review that goes along with the move holds neither (`reviewHoldsMove`; [Running work for another Mac](helper.md), "A review that goes along"), so the task's runs leave the line as any moving task's do.
+A move that waits for the task's own independent review leaves its runs in the line until the review closes,
+since the review may need the crewmate's next runs and each would otherwise wait on the other (`movingOffLine`,
+`src/core/tasks/movingOffLine.ts`);
+the move still waits for the turn and commands those runs belong to.
+A review that goes along with the move holds neither (`reviewHoldsMove`;
+[A review that goes along](helper/review-goes-along.md)),
+so the task's runs leave the line as any moving task's do.
 The home's own line reads the task's move from its record; a computer that runs work reads the home's list of tasks moving off it from the `moving` field of the `inf:computer:load` order, beside the overrides.
 The home sends that order at once when a move is asked for or cancelled, beside any round already on its way, rather than at its next two-second round.
 That computer's claims follow the new list from when its line answers the order.
-A move or a cancel counts only once that line answered an order sent after it, one listing the task as moving or, while the move waits for its review, leaving it out (`ComputerLoads.confirm`, `SourceConfirmations`), so a computer that is slow or does not answer never looks as if it had the change.
+A move or a cancel counts only once that line answered an order sent after it,
+one listing the task as moving or,
+while the move waits for its review,
+leaving it out (`ComputerLoads.confirm`,
+`SourceConfirmations`),
+so a computer that is slow or does not answer never looks as if it had the change.
 Until then the answer to the move or the cancel says that computer has not confirmed it yet, and the task's record keeps it unconfirmed, so a restart asks that line again.
 A move is written unconfirmed before anything reads it, and it does not look for its safe pause before that answer, at a turn's end, a command's exit or the shared tick alike; its footer says it moves once that computer confirms it.
 So a run the line granted just before it had the move is read as running, and the move waits for it.
@@ -1066,7 +1077,7 @@ It reads the home's resource feed, looks the lines over at most every 15 seconds
   and no settling merge,
   open page or open independent review that would hold the move,
   since its waiting run would otherwise leave the line for a move that cannot start;
-  a review that goes along with the move holds none ([Running work for another Mac](helper.md), "A review that goes along"),
+  a review that goes along with the move holds none ([A review that goes along](helper/review-goes-along.md)),
   and one that cannot run where the move goes refuses the app's move when it is asked.
 - **Where.**
   To a computer that takes work,

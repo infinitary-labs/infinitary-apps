@@ -478,7 +478,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
 
   it("takes a passed review that waits for the live validation along: the builder moves at once, and the review follows there with its conversation and takes no turn", async () => {
     // INF-17750, the captain: "Carry the review across: keeps its conversation".
-    // docs/helper.md, "A review that goes along".
+    // docs/helper/review-goes-along.md.
     const { h, reviewer, reviewId, asked } = await passedReviewWaiting();
     expect(asked.ok, asked.text).toBe(true);
     // The builder's turn ends and it moves at once, going on there in a turn of its own.
@@ -515,7 +515,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
   });
 
   it("waits for a passed review that cannot run where the move goes, says why, and goes once the review closes", async () => {
-    // docs/helper.md, "A review that goes along": a review that cannot run there keeps the move waiting, as before.
+    // docs/helper/review-goes-along.md: a review that cannot run there keeps the move waiting, as before.
     const { h, reviewId, asked, endTurn } = await passedReviewWaiting(true);
     expect(asked.ok, asked.text).toBe(true);
     expect(asked.text).toContain("Its independent review goes with it and cannot run there");

@@ -428,9 +428,14 @@ type link struct {
 	trip  time.Duration
 	// servers take turns as the one timed, each 15 ms farther than the last.
 	servers int
+	// late is the second whose answer comes back late though the link is not
+	// full, or with none never comes back; 0 is no such second.
+	late int
+	none bool
 }
 
-func (l link) run(paced bool) (quiet, list time.Duration, share float64) {
+// run measures the download from the second from until the second until.
+func (l link) run(paced bool, from, until time.Duration) (quiet, list time.Duration, share float64) {
 	const step = 5 * time.Millisecond
 	const size = 2_400_000
 	alone := l.list()
@@ -446,7 +451,7 @@ func (l link) run(paced bool) (quiet, list time.Duration, share float64) {
 	listQueue, second, got, total, measured := 0.0, 0, 0.0, 0.0, 0.0
 	turn := 0
 	began := now
-	for tick := range int(4 * time.Minute / step) {
+	for tick := range int(until / step) {
 		now = now.Add(step)
 		dt := step.Seconds()
 		delay := l.trip + time.Duration((queue+listQueue)/l.holds*1e9)
@@ -474,16 +479,24 @@ func (l link) run(paced bool) (quiet, list time.Duration, share float64) {
 				listQueue = 0
 			}
 			got += d
-			if tick > int(20*time.Second/step) {
+			if tick > int(from/step) {
 				total += d
 			}
 		}
-		if tick > int(20*time.Second/step) {
+		if tick > int(from/step) {
 			measured += dt
 		}
 		if second++; second == int(time.Second/step) {
 			if paced {
-				c.heard(now, fmt.Sprint(turn), delay+time.Duration(turn)*15*time.Millisecond, got)
+				took := delay + time.Duration(turn)*15*time.Millisecond
+				switch at := (tick + 1) / int(time.Second/step); {
+				case at != l.late:
+					c.heard(now, fmt.Sprint(turn), took, got)
+				case l.none:
+					c.lost(now, got)
+				default:
+					c.heard(now, fmt.Sprint(turn), took+200*time.Millisecond, got)
+				}
 				turn = (turn + 1) % l.servers
 			}
 			second, got = 0, 0
@@ -512,16 +525,16 @@ func (l link) list() time.Duration {
 // at most twice its quiet time, and the download keeps at least half the link.
 func TestACardListStaysQuickBesideADownload(t *testing.T) {
 	for l, keeps := range map[link]float64{
-		{11.6e6, 68 * time.Millisecond, 1}: 0.5,
-		{11.6e6, 20 * time.Millisecond, 1}: 0.5,
-		{40e6, 30 * time.Millisecond, 1}:   0.5,
-		{11.6e6, 68 * time.Millisecond, 2}: 0.5,
-		{11.6e6, 68 * time.Millisecond, 8}: 0.5,
+		{holds: 11.6e6, trip: 68 * time.Millisecond, servers: 1}: 0.5,
+		{holds: 11.6e6, trip: 20 * time.Millisecond, servers: 1}: 0.5,
+		{holds: 40e6, trip: 30 * time.Millisecond, servers: 1}:   0.5,
+		{holds: 11.6e6, trip: 68 * time.Millisecond, servers: 2}: 0.5,
+		{holds: 11.6e6, trip: 68 * time.Millisecond, servers: 8}: 0.5,
 		// Lists this close together take more of a slow link themselves.
-		{5e6, 100 * time.Millisecond, 1}: 0.4,
+		{holds: 5e6, trip: 100 * time.Millisecond, servers: 1}: 0.4,
 	} {
-		quiet, list, share := l.run(true)
-		_, before, _ := l.run(false)
+		quiet, list, share := l.run(true, 20*time.Second, 4*time.Minute)
+		_, before, _ := l.run(false, 20*time.Second, 4*time.Minute)
 		t.Logf("%.1f MB/s, %v, %d servers: %v quiet, %v beside a paced download that keeps %.1f%%, %v beside an unpaced one",
 			l.holds/1e6, l.trip, l.servers, quiet, list, share*100, before)
 		if list > 2*quiet || share < keeps {
@@ -529,6 +542,21 @@ func TestACardListStaysQuickBesideADownload(t *testing.T) {
 		}
 		if before <= 2*quiet {
 			t.Errorf("this link shows no difference, so it checks nothing")
+		}
+	}
+}
+
+// One late or lost answer while the download still speeds up says little about
+// the link, so it does not leave the download under half of it.
+func TestOneLateAnswerDoesNotHoldTheDownloadBack(t *testing.T) {
+	for _, none := range []bool{false, true} {
+		for late := 1; late <= 15; late++ {
+			l := link{holds: 11.6e6, trip: 68 * time.Millisecond, servers: 1, late: late, none: none}
+			quiet, list, share := l.run(true, 15*time.Second, time.Minute)
+			t.Logf("second %d, lost %v: %v beside a download that keeps %.1f%%", late, none, list, share*100)
+			if list > 2*quiet || share < 0.5 {
+				t.Errorf("missed the bar")
+			}
 		}
 	}
 }

@@ -46,6 +46,7 @@ A download that takes parts from several servers is timed by one of them for as 
 - Two answers in a row more than 40 ms over that quiet time, one more than 80 ms over, or a lost one, mean the link is full: the download drops to two thirds of what it really got.
 - A link that queues little answers only slightly late; three such answers in a row while the download cannot reach its speed count the same.
 - It then stays at two thirds of what the link held when it was last full, and looks for more every 30 seconds.
+  One late answer can come from anything, so it looks again 4 seconds after the first one and waits twice as long after each look that finds no more.
 - When someone comes back, it drops at once to two thirds of what it was getting.
 - It is never held below 256 KB a second.
 - A server slower than the link is not cut: its download keeps its own speed.
@@ -85,6 +86,7 @@ A change takes effect within ten seconds, and an app restart neither ends a down
   Its wrapper refuses the flag in plain words, and nothing starts.
 - **A link that drops data instead of queueing it.**
   With some queue the download still gives way; with almost none, everything else on the link can stay slow at times, as it does without the relay.
+  The download itself can take many times as long there.
 - **A slow link asked for much at once.**
   Below about 5 MB a second, back-to-back loads leave the download less than half the link.
 
@@ -95,7 +97,7 @@ A change takes effect within ten seconds, and an app restart neither ends a down
   everything but a fresh `away` counts as in use,
   no order of answers takes the speed under the floor or makes a read wait longer than the floor allows,
   and nothing is carried without the password.
-  It also runs the control over a link that queues, in virtual time.
+  It also runs the control over a link that queues, in virtual time, and with one late or lost answer in each of its first 15 seconds.
 - `tailscale-helper/pace/relay_test.go` runs programs through the relay: the person's proxy, an exit status and signals passed on, and a presence change.
 - `src/core/placed/downloadPresence.bounded.test.ts` tries every answer a computer, window and phone can give.
 - `src/core/placed/loadDownload.integration.test.ts` runs the real wrapper through the task channel, with a stand-in relay, beside a full line.

@@ -14,8 +14,12 @@ const (
 	// became longer for good, such as a VPN turned on, is learned again.
 	quietSpan  = 30 * time.Second
 	quietSpans = 4
-	// lookAgain is how long the download stays at its speed before it tries for more.
+	// lookAgain is how long the download stays at its speed before it tries for
+	// more, once it knows what the link holds. One late answer can come from
+	// anything, so after the first it looks again at lookSoon, then waits twice
+	// as long after each look that finds no more.
 	lookAgain = 30 * time.Second
+	lookSoon  = 4 * time.Second
 )
 
 type bestOf struct {
@@ -39,6 +43,7 @@ type control struct {
 	// download stays at two thirds of it and looks for more at times.
 	full    float64
 	looked  time.Time
+	again   time.Duration
 	looking bool
 }
 
@@ -105,9 +110,13 @@ func (c *control) heard(now time.Time, server string, took time.Duration, flow f
 	switch hold := c.full * 2 / 3; {
 	case c.full == 0:
 		c.speed *= 1.5
-	case now.Sub(c.looked) >= lookAgain:
+	case now.Sub(c.looked) >= c.again:
 		c.looking = true
-		c.speed *= 1.12
+		if c.again < lookAgain {
+			c.speed *= 1.25
+		} else {
+			c.speed *= 1.12
+		}
 	case c.speed < hold:
 		c.speed = min(hold, c.speed*1.5)
 	}
@@ -123,7 +132,17 @@ func (c *control) lost(now time.Time, flow float64) {
 func (c *control) giveWay(now time.Time, flow float64) {
 	flow = min(c.speed, flow)
 	if c.full == 0 || c.looking {
-		c.full = max(Floor, flow, c.full*0.85)
+		held := c.full
+		if c.again == lookAgain {
+			// The link may hold less than it did. Early looks leave that open.
+			held *= 0.85
+		}
+		if flow > c.full*1.25 {
+			c.again = lookSoon
+		} else {
+			c.again = min(c.again*2, lookAgain)
+		}
+		c.full = max(Floor, flow, held)
 		c.looked, c.looking = now, false
 	}
 	c.slow, c.tight = 0, 0

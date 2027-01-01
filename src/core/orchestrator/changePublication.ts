@@ -63,10 +63,12 @@ import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
 import { goesElsewhere, openElsewhereWords } from "./otherBranch";
 import {
+  guardOpenBeforePrepare,
   isMaintainerForkReview,
   lookupPriorStory,
   resolvePlacedBranchRead,
   resolveRangeHead,
+  selectedUpstreamFork,
   writesChangeDescription,
 } from "./priorStory";
 import { publicationRepo } from "./publicationRepo";
@@ -267,29 +269,18 @@ export class ChangePublication {
         // checked out; each change keeps its own (INF-2490).
         const current = currentChange(located.record.delivery, located.branch);
         const branch = (await this.presentationBranch(taskId)) ?? current.branch;
-        const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
-        const skipOpenCheck = isMaintainerForkReview(
+        const selectedFork = selectedUpstreamFork(fork, located, branch);
+        const ledger = this.options.tasks.delivery.changePresentation(taskId, branch, selectedFork);
+        const refused = await guardOpenBeforePrepare({
           fork,
-          located.elsewhere,
-          located.record,
-          located.repo,
-        );
-        // Only an open pull request with no closed-task saved story predates saved stories.
-        const open =
-          !ledger && !skipOpenCheck && hasChangeRequests(located.forge.kind)
-            ? await located.forge.changeFor(
-                branch,
-                this.context.namedRequest(located.record, branch),
-              )
-            : null;
-        if (open) {
-          const prior = await this.priorStoryFor(taskId, located.forge, branch, open);
-          if (prior.kind === "active") return said(prior.said);
-          if (prior.kind === "none")
-            return said(
-              `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`,
-            );
-        }
+          located,
+          branch,
+          selectedFork,
+          ledger,
+          namedRequest: this.context.namedRequest(located.record, branch),
+          priorStoryFor: (open) => this.priorStoryFor(taskId, located.forge, branch, open),
+        });
+        if (refused) return said(refused);
         const merged =
           branch === located.record.branch
             ? await this.mergedBeforeStories(
@@ -317,7 +308,7 @@ export class ChangePublication {
             : {}),
         });
         const saved = this.options.tasks.delivery
-          .changePresentation(taskId, branch)
+          .changePresentation(taskId, branch, selectedFork)
           ?.revisions.find((entry) => entry.revision === revision);
         const destination = saved?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);

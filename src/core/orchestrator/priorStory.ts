@@ -7,6 +7,7 @@ import {
   sameProjectAnyAudience,
 } from "@shared/presentationDestination";
 import type { RepoView } from "@shared/repos";
+import { appTool } from "../axi/appToolWords";
 import { type Forge, type ForgeChange, presentationLines, readPresentationRegion } from "../forge";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -252,6 +253,59 @@ export function isMaintainerForkReview(
   return Boolean(
     review && isForkReview(review) && !(!elsewhere && taskContributesUpstream(record, repo)),
   );
+}
+
+/** The selected upstream fork PR number when preparing its own branch's story. */
+export function selectedUpstreamFork(
+  review: MergeReview | undefined,
+  located: { elsewhere?: boolean; record: TaskRecord; repo?: RepoView },
+  branch: string,
+): number | undefined {
+  return review &&
+    isForkReview(review) &&
+    branch === review.branch &&
+    !located.elsewhere &&
+    taskContributesUpstream(located.record, located.repo)
+    ? review.number
+    : undefined;
+}
+
+/**
+ * Checks an open pull request before preparing a new story ledger:
+ * rejects mismatched fork fallback and legacy pull requests without a saved story.
+ */
+export async function guardOpenBeforePrepare(params: {
+  fork: MergeReview | undefined;
+  located: { elsewhere?: boolean; record: TaskRecord; repo?: RepoView; forge: Forge };
+  branch: string;
+  selectedFork: number | undefined;
+  ledger: ChangePresentationRecord | undefined;
+  namedRequest: { number: number } | undefined;
+  priorStoryFor: (
+    open: ForgeChange,
+  ) => Promise<
+    | { kind: "prior"; prior: PriorPublishedStory }
+    | { kind: "active"; said: string }
+    | { kind: "none" }
+  >;
+}): Promise<string | undefined> {
+  const { fork, located, branch, selectedFork, ledger } = params;
+  const skip = isMaintainerForkReview(fork, located.elsewhere, located.record, located.repo);
+  if (ledger || skip || !hasChangeRequests(located.forge.kind)) return undefined;
+  const open = await located.forge.changeFor(
+    branch,
+    selectedFork !== undefined ? { number: selectedFork } : params.namedRequest,
+  );
+  if (selectedFork !== undefined && open?.number !== selectedFork)
+    // i18n-exempt: a tool refusal served to the crewmate
+    return `The selected ${numberLabel(located.forge, selectedFork)} is not the open request for ${branch}. No story was prepared.`;
+  if (!open) return undefined;
+  const prior = await params.priorStoryFor(open);
+  if (prior.kind === "active") return prior.said;
+  if (prior.kind === "none")
+    // i18n-exempt: a tool refusal served to the crewmate
+    return `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`;
+  return undefined;
 }
 
 /** Whether an open PR without a ledger on `taskId` has a closed-task story or an active owner. */

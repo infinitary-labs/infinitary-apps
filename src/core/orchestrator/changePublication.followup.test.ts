@@ -4,9 +4,11 @@ import { join } from "node:path";
 import type { ChangePresentation } from "@shared/changePresentation";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
+import type { HostedPresentationDestination } from "@shared/presentationDestination";
 import { describe, expect, it, vi } from "vitest";
 import { readRecord } from "../../../scripts/careful-review-check.mjs";
 import { insertDirectPrTask, insertTask, setup } from "../../../tests/helpers/prCiHarness";
+import { RequestsHost } from "../../../tests/helpers/requestsHost";
 import {
   original,
   publishedStory,
@@ -1092,5 +1094,188 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     expect(await legacy.service.publication.preparePresentation("ab12cd34", legacyStory)).toContain(
       "This pull request predates saved stories",
     );
+  });
+
+  it("pins selected upstream fork preparation to the selected request number across multiple bases and rejects fallback", async () => {
+    const branch = "fm/task-ab12cd34";
+    const title = "feat: share the story";
+    const ownFork = reviewOf({
+      id: "mr-own-fork",
+      number: 23,
+      branch,
+      base: "main",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+    const destination = storyFixture().destination as HostedPresentationDestination;
+
+    const multiBaseWorld = async (
+      mode: "saved-23-legacy-24" | "legacy-23-saved-24" | "closed-23-saved-24",
+    ) => {
+      const host = new RequestsHost(repaired, destination);
+      const commentCalls: string[] = [];
+      const api: ForgeApi = {
+        place: "GitHub",
+        defaultPerPage: 100,
+        nextPath: () => null,
+        route: (_method, path) => ({
+          method: "GET",
+          path,
+          write: false,
+          rest: "",
+          rerun: false,
+          own: false,
+        }),
+        call: async (method, path) => {
+          commentCalls.push(`${method} ${path}`);
+          throw new Error(`Unexpected review comment API call: ${method} ${path}`);
+        },
+      };
+      Object.assign(host, { api, checksReadRecord: async () => false });
+      const bringBranchHome = vi.fn(async () => "");
+      const at = setup({
+        forge: host,
+        checkedOut: async () => ({ branch, head: repaired }),
+        bringBranchHome,
+      });
+      const { repo } = await at.repos.setup({ kind: "init", name: `multi-${mode}` });
+      at.repos.configure(repo.id, { origin: "https://github.com/x/y.git", delivery: "direct-pr" });
+      for (const id of ["ab12cd34", "ff7f9938"]) {
+        insertTask(at.tasks, {
+          id,
+          branch: `fm/task-${id}`,
+          repoId: repo.id,
+          repoDir: repo.path,
+          worktreeDir: repo.path,
+          deviceId: "sleeping-work-computer",
+        });
+      }
+      at.readHead.mockResolvedValue(repaired);
+
+      const oldStory = v2Story(storyFixture(), {
+        taskId: "ab12cd34",
+        head: original,
+        title,
+        validationRows: undefined,
+      });
+      const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+      const savedNumber = mode === "saved-23-legacy-24" ? 23 : 24;
+      publishClosedLedger(at.tasks, "ab12cd34", branch, oldStory, savedNumber, oldRegion);
+
+      host.hold({
+        number: 23,
+        branch,
+        base: "main",
+        title,
+        body: mode === "saved-23-legacy-24" ? oldRegion : "Hand-written legacy description on #23.",
+        state: mode === "closed-23-saved-24" ? "closed" : "open",
+        merged: false,
+      });
+      host.hold({
+        number: 24,
+        branch,
+        base: "release",
+        title,
+        body: mode === "saved-23-legacy-24" ? "Hand-written legacy description on #24." : oldRegion,
+        state: "open",
+        merged: false,
+      });
+
+      seedDelivery(at.tasks, "ff7f9938", {
+        contribution: UPSTREAM_ROUTE,
+        mergeReviews: [ownFork],
+        checkTarget: ownFork,
+      });
+
+      const staged = (why: string) =>
+        v2Story(storyFixture(), {
+          taskId: "ff7f9938",
+          head: repaired,
+          title,
+          why: [why],
+          validationRows: undefined,
+        });
+
+      return { at, host, commentCalls, oldStory, oldRegion, staged };
+    };
+
+    // Ordering 1: #23 has the closed task's saved story, #24 (listed first by RequestsHost) is legacy.
+    const valid = await multiBaseWorld("saved-23-legacy-24");
+    expect(
+      await valid.at.service.publication.preparePresentation(
+        "ff7f9938",
+        valid.staged(
+          "Update the selected fork description without being blocked by the legacy sibling.",
+        ),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    expect(
+      await valid.at.service.publication.open("ff7f9938", { title, presentation: 1 }),
+    ).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(valid.host.held(23).body).toContain(
+      "Update the selected fork description without being blocked by the legacy sibling",
+    );
+    expect(valid.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call))).toEqual(
+      ["updateChangeBody #23"],
+    );
+    expect(valid.host.held(24).body).toBe("Hand-written legacy description on #24.");
+    expect(valid.commentCalls).toEqual([]);
+
+    // Ordering 2: #23 is legacy, #24 (listed first by RequestsHost) has the closed task's saved story.
+    const legacySelected = await multiBaseWorld("legacy-23-saved-24");
+    expect(
+      await legacySelected.at.service.publication.preparePresentation(
+        "ff7f9938",
+        legacySelected.staged("Must not qualify the legacy request using its sibling."),
+      ),
+    ).toContain("This pull request predates saved stories");
+    expect(
+      legacySelected.at.tasks.delivery.changePresentation("ff7f9938", branch, 23),
+    ).toBeUndefined();
+    expect(
+      legacySelected.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual([]);
+    expect(legacySelected.host.held(23).body).toBe("Hand-written legacy description on #23.");
+    expect(legacySelected.host.held(24).body).toBe(legacySelected.oldRegion);
+
+    // Even when the follow-up already has a published ledger bound to sibling #24, legacy #23 stays guarded.
+    const pub24 = {
+      ...publishedStory(legacySelected.oldStory, 24),
+      head: repaired,
+      region: legacySelected.oldRegion,
+      title,
+    };
+    legacySelected.at.tasks.delivery.updateChangePresentation("ff7f9938", () => ({
+      branch,
+      revisions: [legacySelected.oldStory],
+      receipts: [],
+      publication: pub24,
+      published: pub24,
+    }));
+    expect(
+      await legacySelected.at.service.publication.preparePresentation(
+        "ff7f9938",
+        legacySelected.staged("Must not skip the legacy guard via the sibling ledger."),
+      ),
+    ).toContain("This pull request predates saved stories");
+
+    // Mismatched fallback: #23 is closed while sibling #24 is open with a saved story.
+    const closedSelected = await multiBaseWorld("closed-23-saved-24");
+    expect(
+      await closedSelected.at.service.publication.preparePresentation(
+        "ff7f9938",
+        closedSelected.staged("Must reject fallback when the selected request is closed."),
+      ),
+    ).toContain(
+      "The selected #23 is not the open request for fm/task-ab12cd34. No story was prepared.",
+    );
+    expect(
+      closedSelected.at.tasks.delivery.changePresentation("ff7f9938", branch, 23),
+    ).toBeUndefined();
+    expect(
+      closedSelected.host.calls.filter((call) => /^(openChange|updateChangeBody) /.test(call)),
+    ).toEqual([]);
+    expect(closedSelected.host.held(24).body).toBe(closedSelected.oldRegion);
   });
 });

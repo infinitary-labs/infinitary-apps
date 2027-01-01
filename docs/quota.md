@@ -154,9 +154,16 @@ Each account keeps its own hold and wait, the home and every computer that runs 
 ## Allowances read while work runs and on a press
 
 Antigravity's allowance has no sensor: the program's own usage report is read every five minutes for the active account alone while a turn runs on it, for every enabled signed-in Antigravity account sequentially when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`) or finishes a sign-in, and once for other enabled signed-in accounts when the active account runs out (`no_headroom`) so the switch card can name one with room, never while an account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance"), and once for a turn's account when the program ends that turn as a failed one, which holds the turn's model and its group's other models only when the report shows a limit of that model's own group spent ("A hold on one model" below, `docs/antigravity-client.md`, "A reached limit").
-Each model group's weekly limit is kept as its own `model:<families>:7d` pushed reading, such as `model:gemini:7d` and `model:claude+gpt:7d`, which bounds only that group's models; a new reading replaces the account's earlier ones whole (`PushedQuotaStore.replace`).
-They are drawn like Claude's pushed windows (`pushedProviderViews`), one meter a group, marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
-The first mate's allowance line lists each group's room for such an account, since it has no account-wide number (`modelGroupRooms`).
+Each model group's weekly and five-hour limits are kept as pushed readings of their own,
+such as `model:gemini:7d`,
+`model:gemini:5h` and `model:claude+gpt:7d`,
+which bound only that group's models;
+a new reading replaces the account's earlier ones whole (`PushedQuotaStore.replace`).
+They are drawn like Claude's pushed windows (`pushedProviderViews`), one meter a limit of each group, marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
+The first mate's allowance line lists each group's limits for such an account under the labels its meters carry,
+such as "session (Gemini) 0%" and "weekly (Gemini) 80%",
+since it has no account-wide number (`modelGroupLimits`).
+A five-hour reading whose reset has passed is drawn as a past one and left out of what the account has left now (`docs/antigravity-client.md`).
 
 ## One active account per provider
 
@@ -227,6 +234,7 @@ The first mate offers, once per account, to have a crewmate write an account's a
   The home's own list reads each custom connection's token command and reader from its saved settings (`AccountVault.customCredentialFacts`), building no connection view: a view builds a model catalog, whose cost grows with each Pi sign-in, and the Claude account cards' sync reads the home's sign-ins on every run of task writes (outside issue #2067).
   A computer older than `reported-limit-refusals` sends no refusal times, so its accounts are listed with none.
   The line goes to the first mate again only when an account's state in it changes (`allowanceState`: running out, coming back, credits, a held reading, a refusal time or a reader offer), never when only a percentage moves (`docs/orchestrator-contract.md`, "What decides a change").
+  Where each limit names its models, a limit leaving or joining the current ones is such a change, so a five-hour reading whose cycle ended with room left does not stay in the line.
   The same line says when to offer (`READER_OFFER_WHEN`): once, when it shows a refusal for the limit or the captain asks about limits, allowance or routing, and after that only when asked for a reader.
   It sits on the line because a refusal reaches the first mate as a bare report, in a turn that opens no `app_state`.
 - **The offer.**
@@ -241,7 +249,10 @@ The first mate offers, once per account, to have a crewmate write an account's a
   The crewmate runs the command in its own shell; no crewmate tool reaches the sheet's Check now runner, which the person presses in the sheet.
   When the hub reports no allowance, the crewmate says so and sets nothing.
 - **The sheet, filled in.**
-  The crewmate's card shows the reading and the whole command, which the closed card keeps after a Cancel, and its button is an open effect with `reader_account` and `reader_command` (`readerFill` in `src/core/pi/cardTool.ts`), which become the Intelligence item `reader:<account id>` and `readerCommand`.
+  The crewmate's card shows the reading and the whole command,
+  which the closed card keeps after a Cancel,
+  and its button is an open effect with `reader_account` and `reader_command` (`readerFill` in `src/core/pi/cardEffects.ts`),
+  which become the Intelligence item `reader:<account id>` and `readerCommand`.
   For Claude Code access, the click opens that account's sheet with the command in its field (`openReaderSheet` in `src/renderer/src/settings/AllowanceReaderSheet.tsx`); for a custom connection with a token command, it opens that connection's Edit dialog with its Allowance reader field filled in (`CustomApiAccountsSection` in `src/renderer/src/accounts/CustomApiConnections.tsx`).
   Neither saves anything: only Run it and save in the sheet, or Save and command approval in Edit, sets the reader, as for a command the person typed.
   The first mate's `show-settings` opens the same sheet or Edit dialog with the item alone.
@@ -437,7 +448,9 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   Crewmates on the held model wait without turns and go on when it ends, as on a held account (`docs/inbox.md`, "A lane on a withheld account"); a computer that runs work reports its own holds on its account rows (`AccountView.modelHolds`), so a crewmate there on the held model waits the same way (`docs/helper.md`, "Its own sign-ins").
   With no room on the plan, or no reading, the cut-off holds the account as above.
   A cut-off that also names a model group's own spent limit (`CutOff.limit`, the group's name, from an Antigravity usage report read when the turn failed) holds that model whatever room the account's other groups have, and the account holds every other model it offers in that group too (`AntigravityHome`); a spent limit of one group never holds another group's model, so the account's other group serves on.
-  Such a hold keeps its group's name (`AccountView.modelHolds[].limit`), the first mate hears the group's limit rather than usage credits, and a later usage report ends it early once every limit of that group has room.
+  Such a hold keeps its group's name (`AccountView.modelHolds[].limit`),
+  the first mate hears the group's limit rather than usage credits,
+  and a later usage report ends it early once every limit of that group it names has room.
   The hold keeps the extra usage left the reading showed, and ends at its reset, when a later reading shows more extra usage left (so Recheck allowance ends it once extra usage has room again), when the store names another login, or on the captain's "Try <provider> again".
   The first mate's seat pauses while its own model is held (`Flagship.pause`), and its card offers to move it to another model of the same provider (`docs/architecture.md` §16.8).
 - **Clearing, only when a fact changes** (owner Q1 a: never an automatic attempt).

@@ -3,7 +3,8 @@ name: outside-start
 # Starts an outside pull request's checks once a review passed its exact
 # version or the one the crew brought up to date to it, and reruns its failed
 # or cancelled ones (docs/outside-intake.md, "Check starts";
-# scripts/intake/start-checks.mjs holds the whole rule). A version's Linux
+# scripts/intake/start-checks.mjs holds the whole rule). It passes over a
+# version that conflicts with main, which keeps its place. A version's Linux
 # checks start first and its Mac run only once they passed; a crew update of a
 # version that passed everything has that Mac run deleted instead. No model runs
 # here. It starts when a review's pass is written, when main's run ends and on a timer,

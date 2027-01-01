@@ -54,7 +54,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | builder (the crewmate whose change a review reads) | 构建者 | The crewmate whose change a review reads; 服务商 as in 构建者的服务商. |
 | built in place | 就地构建 | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 缓存标记 | |
-| Calendar, Drive, Docs, Sheets (Google's products) | 日历、云端硬盘、文档、表格 | Google's own Simplified Chinese names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | 日历、云端硬盘、文档、表格 | Google's own Simplified Chinese names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | 通话 | Kept apart from 调用, one request an integration sends. |
 | call (one request an integration action sends) | 调用 | “停止了这次调用”. |
 | camera (a computer's own, which a card may ask for) | 摄像头 | As macOS and Windows Chinese name a computer's own. |
